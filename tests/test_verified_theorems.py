@@ -399,25 +399,25 @@ def Eq(x, y):
     return Id(TClass(), x, y)
 
 def Subset(x, y):
-    return Id(TProp(), App(App(Const("Subset"), x), y), Const("true"))
+    return Id(TProp(), App(App(Const("Subclass"), x), y), Const("true"))
 
 def IsSet(x):
-    return Id(TProp(), App(Const("Set"), x), Const("true"))
+    return Id(TProp(), App(Const("isSet"), x), Const("true"))
 
 def IsProper(x):
-    return Id(TProp(), App(Const("Proper"), x), Const("true"))
+    return Id(TProp(), App(Const("isProper"), x), Const("true"))
 
 def Power(x):
     return App(Const("Power"), x)
 
 def Ind(x):
-    return Id(TProp(), App(Const("Ind"), x), Const("true"))
+    return Id(TProp(), App(Const("isIndClass"), x), Const("true"))
 
 def Trans(x):
-    return Id(TProp(), App(Const("Trans"), x), Const("true"))
+    return Id(TProp(), App(Const("isTransClass"), x), Const("true"))
 
 def Ord(x):
-    return Id(TProp(), App(Const("Ord"), x), Const("true"))
+    return Id(TProp(), App(Const("isOrdClass"), x), Const("true"))
 
 def Iff(a, b):
     return And(Impl(a, b), Impl(b, a))
@@ -437,14 +437,14 @@ def get_base_context():
         "V": TClass(),
         "omega": TClass(),
         "In": Pi("_", TClass(), Pi("_", TClass(), TProp())),
-        "Subset": Pi("_", TClass(), Pi("_", TClass(), TProp())),
-        "Set": Pi("_", TClass(), TProp()),
-        "Proper": Pi("_", TClass(), TProp()),
+        "Subclass": Pi("_", TClass(), Pi("_", TClass(), TProp())),
+        "isSet": Pi("_", TClass(), TProp()),
+        "isProper": Pi("_", TClass(), TProp()),
         "Power": Pi("_", TClass(), TClass()),
-        "Ind": Pi("_", TClass(), TProp()),
-        "Trans": Pi("_", TClass(), TProp()),
-        "Ord": Pi("_", TClass(), TProp()),
-        "On": TClass(),
+        "isIndClass": Pi("_", TClass(), TProp()),
+        "isTransClass": Pi("_", TClass(), TProp()),
+        "isOrdClass": Pi("_", TClass(), TProp()),
+        "ON": TClass(),
         "choice": Pi("_", TClass(), TClass()),
         "false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
         "pst_dneg_elim": Pi("P", TProp(), Pi("_", Impl(Impl(Var("P"), Const("False")), Const("False")), Var("P"))),
@@ -484,10 +484,10 @@ def get_base_context():
         return UPair(UPair(a, a), UPair(a, b))
     ctx["Pair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
     ctx["DOPair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
-    ctx["Func"] = Pi("_", TClass(), TProp())
+    ctx["isFunc"] = Pi("_", TClass(), TProp())
     ctx["def_dunaev_opair_witness"] = Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
                                                                            App(App(Const("DOPair"), Var("a")), Var("b")))))
-    ctx["plan_relational_func_def"] = Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
+    ctx["plan_relational_func_def"] = Pi("F", TClass(), Iff(App(Const("isFunc"), Var("F")),
                                                             Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
                                                                Impl(And(In(App(App(Const("DOPair"), Var("x")), Var("y")), Var("F")),
                                                                         In(App(App(Const("DOPair"), Var("x")), Var("z")), Var("F"))),
@@ -798,7 +798,7 @@ class TestVerifiedTheorems(unittest.TestCase):
 
             # 36. Relational Function Application Definition (Question #7 Resolution)
             (36, "def_relational_func",
-             Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
+             Pi("F", TClass(), Iff(App(Const("isFunc"), Var("F")),
                                    Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
                                       Impl(And(In(App(App(Const("DOPair"), Var("x")), Var("y")), Var("F")),
                                                In(App(App(Const("DOPair"), Var("x")), Var("z")), Var("F"))),

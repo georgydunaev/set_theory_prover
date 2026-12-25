@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
-\newcommand{\On}{\mathrm{On}}
+\newcommand{\On}{\mathrm{ON}}
 \newcommand{\inj}{\preccurlyeq}
 \title{The Union Axiom and Limitation of Size}
 \papersummary{Limitation of size gives the union axiom if it says that every proper class is as large as V, but not if it only compares cardinal numbers: a short proof of the first, a countermodel for the second, and the theorem that the first form is replacement, union and global choice in one sentence.}
@@ -10,7 +10,7 @@
 
 \begin{abstract}
 Azriel Levy derived the union axiom from limitation of size. We ask whether this works if the axiom only compares cardinal numbers:
-$X\in V\leftrightarrow|X|\prec|V|$, where $|X|$ is $\ab{On}$ for every class that
+$X\in V\leftrightarrow|X|\prec|V|$, where $|X|$ is $\ab{ON}$ for every class that
 injects into no ordinal. It does not. All class axioms of Morse--Kelley theory except the union axiom hold with this form in a
 structure that \textup{ZFC} proves to exist, and in it some set has no union. What is
 missing is that $V$ is \emph{tight}: every proper class admits an injection from $V$. From tightness the
@@ -24,10 +24,10 @@ tightness are equivalent, and tightness is equivalent to replacement, union and 
 We write $A\preccurlyeq B$ if there is an injective class function from $A$ into $B$, and
 $A\prec B$ for $\neg(B\preccurlyeq A)$. We define
 \[
-|A|=\ab{On}\cap\bigcap\classof{\alpha\in\ab{On}}{A\preccurlyeq\alpha},\qquad
+|A|=\ab{ON}\cap\bigcap\classof{\alpha\in\ab{ON}}{A\preccurlyeq\alpha},\qquad
 B\text{ proper}\leftrightarrow B\text{ is not a set}.
 \]
-So $|A|$ is the least ordinal into which $A$ injects, and $|A|=\ab{On}$ if there is none.
+So $|A|$ is the least ordinal into which $A$ injects, and $|A|=\ab{ON}$ if there is none.
 
 \begin{definition}
 \begin{enumerate}[label=(\alph*),nosep]
@@ -81,7 +81,7 @@ $\in$-induction, infinity, the cardinal form or Tarski's axiom. The argument is 
 smaller than the product, and $d$ is a member of the product that $i$ misses.
 
 \begin{remark}
-Levy's proof \cite{Levy68} goes through the ordinals: an enumeration of $V$ by $\ab{On}$, and a lemma that a set of
+Levy's proof \cite{Levy68} goes through the ordinals: an enumeration of $V$ by $\ab{ON}$, and a lemma that a set of
 ordinals is bounded. It also
 starts from a strong form, in which $V$ is an image of every proper class. The proof above needs no ordinals.
 \end{remark}
@@ -109,7 +109,7 @@ For global choice, $\varepsilon$ takes the first member in a fixed well-ordering
 
 \emph{The cardinal form.} $M$ is closed under ordered pairs, so the injections between classes in the sense of
 the structure are the injections between subsets of $M$. An ordinal $\alpha$ is in $M$ if and only if $\alpha<\kappa$: smaller ordinals
-satisfy the condition, and a larger one has $\kappa$ as a member or is $\kappa$, which has $\kappa$ members. So the structure's $\ab{On}$ is $\kappa$.
+satisfy the condition, and a larger one has $\kappa$ as a member or is $\kappa$, which has $\kappa$ members. So the structure's $\ab{ON}$ is $\kappa$.
 Let $X\subseteq M$. If $X$ has fewer than $\kappa$ members, then $X\in M$ and $|X|$ is an ordinal below $\kappa$. Otherwise $X$ injects into no ordinal below
 $\kappa$, hence $X\notin M$ and $|X|=\kappa$. In particular $|M|=\kappa$. As $\kappa$ injects into $\kappa$ and into no smaller ordinal,
 $|X|\prec|M|$ holds in the first case only.
@@ -119,9 +119,9 @@ But $\bigcup x=\kappa$ is not in $M$.
 \end{proof}
 
 \begin{remark}[What else fails]\label{rem:fails}
-In $M$ the class $\ab{On}$ is proper, but $V\not\preccurlyeq\ab{On}$: $M$ contains all countable subsets of $\kappa$, and there are
+In $M$ the class $\ab{ON}$ is proper, but $V\not\preccurlyeq\ab{ON}$: $M$ contains all countable subsets of $\kappa$, and there are
 $\kappa^{\omega}>\kappa$ of them. So $V$ is not tight, and
-$|A|\prec|B|\leftrightarrow A\prec B$ fails for $A=\ab{On}$, $B=V$. Replacement holds in $M$, by \eqref{eq:small}.
+$|A|\prec|B|\leftrightarrow A\prec B$ fails for $A=\ab{ON}$, $B=V$. Replacement holds in $M$, by \eqref{eq:small}.
 Tarski's axiom must fail, since it gives unions (Section~\ref{sec:equiv}). Directly: a transitive set that is closed under power sets
 and contains $\omega$ contains the members of each $\Pow^n(\omega)$, so it has at least $\kappa$ members.
 \end{remark}
@@ -141,20 +141,20 @@ Over $\ab{K}_{\mathrm{card}}$ the following are equivalent: \textup{(U)} the uni
 \begin{proof}
 (T)$\,\Rightarrow\,$(U) is Theorem~\ref{thm:union}. Assume (U).
 
-\emph{Every set injects into an ordinal.} Otherwise $|x|=\ab{On}$ for a set $x$, and $|V|\subseteq\ab{On}=|x|$ contradicts $|x|\prec|V|$.
+\emph{Every set injects into an ordinal.} Otherwise $|x|=\ab{ON}$ for a set $x$, and $|V|\subseteq\ab{ON}=|x|$ contradicts $|x|\prec|V|$.
 
 \emph{Replacement.} If $B$ is the class of values of a class function on a set $s$, then choosing arguments gives $B\preccurlyeq s$,
 so $|B|\subseteq|s|$. If $B$ were proper, then $|V|\preccurlyeq|B|\subseteq|s|$, which contradicts $|s|\prec|V|$.
 
-\emph{$V\preccurlyeq\ab{On}$.} With unions, replacement and power sets the stages $V_\alpha$ are sets, by recursion, and $\in$-induction gives every
+\emph{$V\preccurlyeq\ab{ON}$.} With unions, replacement and power sets the stages $V_\alpha$ are sets, by recursion, and $\in$-induction gives every
 set a rank. Choose for each $\alpha$ an injection of $V_{\alpha+1}$ into an ordinal. Order the sets
 by rank, and the sets of rank $\alpha$ by the chosen injection. This is a well-ordering of $V$ whose initial segments are
-sets, so recursion along it gives an injection into $\ab{On}$.
+sets, so recursion along it gives an injection into $\ab{ON}$.
 
-\emph{$\ab{On}\preccurlyeq B$ for a proper class $B$.} By recursion choose $b_\alpha\in B$ outside $\classof{b_\beta}{\beta<\alpha}$. This is
+\emph{$\ab{ON}\preccurlyeq B$ for a proper class $B$.} By recursion choose $b_\alpha\in B$ outside $\classof{b_\beta}{\beta<\alpha}$. This is
 possible, because the latter is a set by replacement and $B$ is not.
 
-Together, $V\preccurlyeq\ab{On}\preccurlyeq B$ for every proper class $B$.
+Together, $V\preccurlyeq\ab{ON}\preccurlyeq B$ for every proper class $B$.
 \end{proof}
 
 With Tarski's axiom both statements are theorems, because it gives (U) directly: if $x$ is a member of a universe $u$ that is a set, then

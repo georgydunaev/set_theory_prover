@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
-\newcommand{\On}{\mathrm{On}}
+\newcommand{\On}{\mathrm{ON}}
 \newcommand{\Cn}{\mathrm{Cn}}
 \newcommand{\inj}{\preccurlyeq}
 \newcommand{\sinj}{\prec}
@@ -26,7 +26,7 @@ Regularity is here the axiom of $\in$-induction, $\Pow(K)\subseteq K\to V\subset
 \section{Ordinals}
 
 The definitions are \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
-\raw{def_successor}. The predicate $\ab{LimitOrd}$ is also true of
+\raw{def_successor}. The predicate $\ab{isLimitOrd}$ is also true of
 $\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1}{thm_transfinite_recursion}. The operations are in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}. The letters refer to the parts of the theorem on the operation in the paper.
 
 \paragraph{Sum.} The sum is constructed by a general iteration along the ordinals, which

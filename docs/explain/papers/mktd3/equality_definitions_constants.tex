@@ -51,10 +51,10 @@ The theorem is about these rules, not about the program. The checker differs in 
 
 \paragraph{Membership rewrites are not abbreviations.} \MKTDthree{} also has rules of the form
 \[
-\ab{In}\;z\;(C\,\vec a)\;\equiv\;\ab{Set}\,z\wedge\varphi(z,\vec a),
+\ab{In}\;z\;(C\,\vec a)\;\equiv\;\ab{isSet}\,z\wedge\varphi(z,\vec a),
 \]
 the definition by members as a conversion rule. The theorem on unfolding does not cover them. They also behave differently: if $C$ is $\{z\mid z\in z\}$, then
-$\ab{In}\,C\,C\equiv\ab{Set}\,C\wedge\ab{In}\,C\,C$, and unfolding again and again does not end, although $C$ is a harmless class and its definition is not circular. So for these rules the bound on the number of steps is necessary. Their justification is the \sitelink{models/mktd3_model.pdf}{model}: propositions are truth values there, and
+$\ab{In}\,C\,C\equiv\ab{isSet}\,C\wedge\ab{In}\,C\,C$, and unfolding again and again does not end, although $C$ is a harmless class and its definition is not circular. So for these rules the bound on the number of steps is necessary. Their justification is the \sitelink{models/mktd3_model.pdf}{model}: propositions are truth values there, and
 both sides have the same one.
 
 \section{Postulates}

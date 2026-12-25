@@ -138,7 +138,7 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-abbrevFm Set (A : Class)
+abbrevFm isSet (A : Class)
   := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
@@ -147,7 +147,7 @@ Const Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
+         =COMP= (And (_ : (isSet z)) * (A z)) : prop ;
 End ;
 
 abbrevFm True
@@ -170,7 +170,7 @@ Const Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
+         =COMP= (And (_ : (isSet A)) * (Id Class z A)) : prop ;
 End ;
 
 Const UPair
@@ -179,7 +179,7 @@ Const UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
@@ -223,7 +223,7 @@ Axm thm_dunaev_pr1_derived :
 Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
-abbrevFm Subset (A : Class) (B : Class)
+abbrevFm Subclass (A : Class) (B : Class)
   := (Forall (z : Class) -> (Forall (_ : (In z A)) -> (In z B))) ;
 
 Const Dom
@@ -232,7 +232,7 @@ Const Dom
   Computation
     (z : Class) (A : Class)
       |- (In z (Dom A))
-         =COMP= (And (_ : (Set z)) * (Exists (y : Class) * (In (DOPair z y) A))) : prop ;
+         =COMP= (And (_ : (isSet z)) * (Exists (y : Class) * (In (DOPair z y) A))) : prop ;
 End ;
 
 abbrevFm Or (A : prop) (B : prop)
@@ -245,7 +245,7 @@ Const ValOf
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (ValOf A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Or
                     (Exists (s : Class) * (And (_ : (In (DOPair B s) A)) * (In z s)))
                     (Forall (_ : (Exists (s : Class) * (In (DOPair B s) A))) -> False))) : prop ;
@@ -267,17 +267,17 @@ Thm empty_class_is_subclass :
 
 Thm universal_class_characterization :
   (Forall (z : Class) ->
-    (And (_ : (Forall (_ : (In z (Kappa (fn (_ : Class) => True)))) -> (Set z))) *
-      (Forall (_ : (Set z)) -> (In z (Kappa (fn (_ : Class) => True))))))
+    (And (_ : (Forall (_ : (In z (Kappa (fn (_ : Class) => True)))) -> (isSet z))) *
+      (Forall (_ : (isSet z)) -> (In z (Kappa (fn (_ : Class) => True))))))
   := (fn (z : Class) =>
        (pair
-         (_. (Forall (_ : (Set z)) -> (In z (Kappa (fn (_ : Class) => True)))))
+         (_. (Forall (_ : (isSet z)) -> (In z (Kappa (fn (_ : Class) => True)))))
          (fn (hIn : (In z (Kappa (fn (_ : Class) => True)))) => (fst hIn))
-         (fn (hSet : (Set z)) => (pair (_. True) hSet (fn (P : prop) => (fn (h : P) => h)))))) ;
+         (fn (hSet : (isSet z)) => (pair (_. True) hSet (fn (P : prop) => (fn (h : P) => h)))))) ;
 
 Thm russell_class_is_not_a_set :
-  (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
-  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
+  (Forall (_ : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
+  := (fn (hSetR : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
        ((fn (hNotRInR : (Forall (_ : (In
                                        (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
                                        (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) ->
@@ -529,12 +529,12 @@ Thm cantor_diagonal_theorem :
 
 Thm self_in_singleton :
   (Forall (x : Class) ->
-    (Forall (_ : (Set x)) -> (In x (Kappa (fn (x_1 : Class) => (Id Class x_1 x))))))
-  := (fn (x : Class) => (fn (hSetX : (Set x)) => (pair (_. (Id Class x x)) hSetX (refl x)))) ;
+    (Forall (_ : (isSet x)) -> (In x (Kappa (fn (x_1 : Class) => (Id Class x_1 x))))))
+  := (fn (x : Class) => (fn (hSetX : (isSet x)) => (pair (_. (Id Class x x)) hSetX (refl x)))) ;
 
 Thm self_in_succ :
   (Forall (x : Class) ->
-    (Forall (_ : (Set x)) ->
+    (Forall (_ : (isSet x)) ->
       (In x
         (Kappa
           (fn (u : Class) =>
@@ -542,7 +542,7 @@ Thm self_in_succ :
               (Forall (_ : (Forall (_ : (In u x)) -> C)) ->
                 (Forall (_ : (Forall (_ : (Id Class u x)) -> C)) -> C))))))))
   := (fn (x : Class) =>
-       (fn (hSetX : (Set x)) =>
+       (fn (hSetX : (isSet x)) =>
          (pair
            (_.
              (Forall (C : prop) ->
@@ -769,16 +769,16 @@ Thm semi_singleton_sub_elim :
 Thm family_fiber_char :
   (Forall (A : Class) ->
     (Forall (s : Class) ->
-      (Forall (_ : (In s (Kappa (fn (u : Class) => (Subset u A))))) ->
-        (And (_ : (Set s)) * (Subset s A)))))
+      (Forall (_ : (In s (Kappa (fn (u : Class) => (Subclass u A))))) ->
+        (And (_ : (isSet s)) * (Subclass s A)))))
   := (fn (A : Class) =>
-       (fn (s : Class) => (fn (h : (In s (Kappa (fn (u : Class) => (Subset u A))))) => h))) ;
+       (fn (s : Class) => (fn (h : (In s (Kappa (fn (u : Class) => (Subclass u A))))) => h))) ;
 
 Thm sigma_dependent_sum_intro :
   (Forall (B : Class) ->
     (Forall (x : Class) ->
       (Forall (y : Class) ->
-        (Forall (_ : (And (_ : (Set (DOPair x y))) *
+        (Forall (_ : (And (_ : (isSet (DOPair x y))) *
                        (And (_ : (In x (Dom B))) * (In y (ValOf B x))))) ->
           (In (DOPair x y)
             (Kappa
@@ -790,7 +790,8 @@ Thm sigma_dependent_sum_intro :
   := (fn (B : Class) =>
        (fn (x : Class) =>
          (fn (y : Class) =>
-           (fn (h : (And (_ : (Set (DOPair x y))) * (And (_ : (In x (Dom B))) * (In y (ValOf B x))))) =>
+           (fn (h : (And (_ : (isSet (DOPair x y))) *
+                      (And (_ : (In x (Dom B))) * (In y (ValOf B x))))) =>
              (pair
                (_.
                  (Exists (a : Class) *

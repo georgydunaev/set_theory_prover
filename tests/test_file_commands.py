@@ -152,9 +152,9 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             source = Path(work, "universe.mktd3")
             source.write_text(r"""theory MKTD3;
 theorem sethood : forall (U : Class). (U universe) -> (U set) =
-  Lam (U : Class) => fn (h : Universe(U)) => snd(unfold(h, ((U class-universe) /\ (U set))));
+  Lam (U : Class) => fn (h : isUniverse(U)) => snd(unfold(h, ((U class-universe) /\ (U set))));
 theorem class_closure : forall (U : Class). (U universe) -> (U class-universe) =
-  Lam (U : Class) => fn (h : Universe(U)) => fst(unfold(h, ((U class-universe) /\ (U set))));
+  Lam (U : Class) => fn (h : isUniverse(U)) => fst(unfold(h, ((U class-universe) /\ (U set))));
 theorem introduction : forall (U : Class). ((U class-universe) /\ (U set)) -> (U universe) =
   Lam (U : Class) => fn (h : ((U class-universe) /\ (U set))) => fold(h, (U universe));
 """)
@@ -164,7 +164,7 @@ theorem introduction : forall (U : Class). ((U class-universe) /\ (U set)) -> (U
             self.assertEqual(json.loads(good.stdout)["count"], 3)
             source.write_text("""theory MKTD3;
 theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe) =
-  Lam (U : Class) => fn (h : ClassUniverse(U)) => fold(h, (U universe));
+  Lam (U : Class) => fn (h : isClassUniverse(U)) => fold(h, (U universe));
 """)
             bad = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(bad.returncode, 0)
@@ -187,7 +187,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
         # the front end knows that {a, b} is a set when a and b are; the kernel asks for a proof
         surface = """theory MKTD3;
 
-theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set). x = {a, b} =
+theorem pair_set_witness (a b : Class) (h : isSet(a) /\\ isSet(b)) : exists (x : Set). x = {a, b} =
   pack({a, b}, refl({a, b}), exists (x : Set). x = {a, b});
 """
         with tempfile.TemporaryDirectory() as work:

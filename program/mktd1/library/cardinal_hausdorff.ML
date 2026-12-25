@@ -15,7 +15,7 @@ local
   fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
   fun succParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)
   fun succIntro X onA small = bwd (elem def_successor_cardinal_cert [X] (subject onA)) (andI (in_set onA) (andI onA small))
-  (* m : a in On  ==>  {a} <~ omega *)
+  (* m : a in ON  ==>  {a} <~ omega *)
   fun singletonSmall onA =
     let val a = subject onA
         fun isA m = andE2 (fwd (elem def_singleton_cert [a] (subject m)) m)

@@ -1,25 +1,25 @@
 (**
   program/mktd1/library/omega_cardinal.ML
 
-  thm_omega_cardinal: Card(omega), proved in MKTD1 (ticket TKT-8103).
+  thm_omega_cardinal: isCard(omega), proved in MKTD1 (ticket TKT-8103).
 
-  [WHY] Card(omega) <-> exists K. |K| = omega (def_is_cardinal), so it suffices to prove
-  |omega| = omega, where |K| = On n Inter{a | a in On /\ K <= a} (def_cardinality).
+  [WHY] isCard(omega) <-> exists K. |K| = omega (def_is_cardinal), so it suffices to prove
+  |omega| = omega, where |K| = ON n Inter{a | a in ON /\ K <= a} (def_cardinality).
   The proof uses only kernel rules and earlier library lemmas:
 
-    L1  thm_omega_finite_sub      forall n in omega, forall y in On, y c= n --> (y = n \/ y in n)
-    L2  thm_on_omega_compare      forall a in On, forall n in omega, n in a \/ a c= n
-                                  (EpsIndAx on K = {a | a in On --> ...}, using L1)
+    L1  thm_omega_finite_sub      forall n in omega, forall y in ON, y c= n --> (y = n \/ y in n)
+    L2  thm_on_omega_compare      forall a in ON, forall n in omega, n in a \/ a c= n
+                                  (EpsIndAx on K = {a | a in ON --> ...}, using L1)
     L3  thm_omega_pigeonhole      forall n in omega, ~(omega <= n)
     L4  thm_omega_lesseq_self     omega <= omega (the identity {p | exists k in omega. p = (k, k)})
     L5  thm_omega_card_eq         |omega| = omega
-    thm_omega_cardinal thm_3_65_omega_cardinal  Card(omega)
+    thm_omega_cardinal thm_3_65_omega_cardinal  isCard(omega)
 
   L3 avoids building new functions.  It proves by induction on n:
     P(n) = forall f X. ~(f class-injection /\ X c= Dom(f) /\ f[X] c= n /\ Inf(X)),
-    Inf(X) = (exists x. x in X) /\ X c= On /\ forall x in X. exists y in X. x in y.
+    Inf(X) = (exists x. x in X) /\ X c= ON /\ forall x in X. exists y in X. x in y.
   In the step, X' = {x | x in X /\ ~(f(x) = n)} keeps Inf, because at most one element of X has
-  the value n (f is injective) and members of On are transitive.  omega satisfies Inf
+  the value n (f is injective) and members of ON are transitive.  omega satisfies Inf
   (x in x u {x}), so omega <= n would contradict P(n).
 
   Contexts are hypothesis lists with the newest hypothesis first (ImplR discharges the head).
@@ -37,7 +37,7 @@ local
   fun err s = raise OmegaCardError s
 
 
-  (* ---------------- omega and On basics ---------------- *)
+  (* ---------------- omega and ON basics ---------------- *)
   val th_ind_omega_unf = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
   val th_emp_in_omega = andE1 th_ind_omega_unf
   fun succ_in_omega thIn =
@@ -47,11 +47,11 @@ local
   fun on_ord thIn = let val (t, _) = dest_in (concl thIn) in use (allE thm_in_on_to_ordinal [t]) thIn end
   fun ord_tr thOrd = andE1 (fwd (unf def_ordinal_class_cert [concl_arg thOrd]) thOrd)
   and concl_arg th = case concl th of EInject f => (case destHPOrd f of SOME t => t | NONE => err "concl_arg") | _ => err "concl_arg"
-  (* gl |- y in On  ==>  gl |- forall B. (B in y --> B c= y) *)
+  (* gl |- y in ON  ==>  gl |- forall B. (B in y --> B c= y) *)
   fun on_tr_unf thIn =
     let val (t, _) = dest_in (concl thIn)
     in fwd (unf def_transitive_class_cert [t]) (ord_tr (on_ord thIn)) end
-  (* gl |- x in On,  gl |- y in x  ==>  gl |- y in On *)
+  (* gl |- x in ON,  gl |- y in x  ==>  gl |- y in ON *)
   fun on_elem thXon thYx =
     let
       val (y, _) = dest_in (concl thYx)
@@ -116,7 +116,7 @@ local
     end
 
   (* ---------------- L1: finite comparability ---------------- *)
-  (* phi1(n) = forall y. (y in On --> (y c= n --> (y = n \/ y in n))) *)
+  (* phi1(n) = forall y. (y in ON --> (y c= n --> (y = n \/ y in n))) *)
   val y = EVar vy
   val z = EVar vz
   fun phi1 n = Fa vy (Impl (In y on) (Impl (Sub y n) (Or (Eq y n) (In y n))))
@@ -980,4 +980,4 @@ val thm_dunaev_pair_set = OmegaCardinal.thm_dunaev_pair_set;  (* named in the st
 val thm_omega_lesseq_self = OmegaCardinal.thm_omega_lesseq_self;  (* named in the structure (lem_omega_lesseq_self) *)
 val thm_omega_card_eq = OmegaCardinal.thm_omega_card_eq;  (* named in the structure (lem_omega_card_eq) *)
 val thm_3_65_omega_cardinal = OmegaCardinal.thm_3_65_omega_cardinal;  (* named in the structure (lem_omega_cardinal) *)
-val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check) where defined, thm_omega_cardinal Card(omega) among them.\n";
+val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check) where defined, thm_omega_cardinal isCard(omega) among them.\n";

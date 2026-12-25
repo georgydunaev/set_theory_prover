@@ -1,6 +1,6 @@
 (* The stage of the cumulative hierarchy at a strongly inaccessible cardinal is a universe, GitLab #8253.
 
-   Inaccessible(k):  k is a cardinal in On with omega in k, P(a) < k for every a in k (strong limit),
+   isInaccessible(k):  k is a cardinal in ON with omega in k, P(a) < k for every a in k (strong limit),
      and U(B) in k for every B c= k with B < k (regular).
 
    lem_inaccessible_stage_smaller:  a in k  -->  V(a) < k, by induction on a:  V(a) is the union of the
@@ -13,15 +13,15 @@
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
-  fun eInaccessible k = EInject (HP (TpSymbol ("Inaccessible",false,[lo k])))
+  fun eInaccessible k = EInject (HP (TpSymbol ("isInaccessible",false,[lo k])))
   val def_inaccessible_cert = KernelDefinitions.new_pred_definition {
     name = "def_inaccessible", params = [vK], extra_bound = [va,vB],
-    lhs = fn [k] => eInaccessible k | _ => err "Inaccessible arity",
+    lhs = fn [k] => eInaccessible k | _ => err "isInaccessible arity",
     rhs = fn [k] => (fn [a,B] =>
         And (And (And (In k on) (isCard k)) (In om k))
           (And (Fa a (Impl (In (EVar a) k) (lt (Power (EVar a)) k)))
                (Fa B (Impl (Sub (EVar B) k) (Impl (lt (EVar B) k) (In (EInject (CHUnion (EVar B))) k)))))
-      | _ => err "Inaccessible binders") | _ => err "Inaccessible argument"
+      | _ => err "isInaccessible binders") | _ => err "isInaccessible argument"
   }
 end;
 
@@ -36,7 +36,7 @@ in
   fun stage a = app V a
   fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
   fun stageSet m = use (freshAll lem_von_neumann_stage_set [subject m]) m
-  (* bIn : b in a,  onA : a in On,  sub : x c= V(b),  setX  ==>  x in V(a) *)
+  (* bIn : b in a,  onA : a in ON,  sub : x c= V(b),  setX  ==>  x in V(a) *)
   fun enter onA bIn sub setX =
     let val g = OrdinalArithmeticKit.longest [bIn,sub,setX,onA]
         val bIn = lift g bIn and onA = lift g onA
@@ -83,7 +83,7 @@ local
                 val moved = transport (fn w => Eq (f w) u) same (in_set (andE1 (fact u mu))) fu
             in eqTrans (eqSym moved) fv end)) end
 
-  (* the facts of th : Inaccessible(k) *)
+  (* the facts of th : isInaccessible(k) *)
   fun facts k th =
     let
       val info = fwd (unf def_inaccessible_cert [k]) th

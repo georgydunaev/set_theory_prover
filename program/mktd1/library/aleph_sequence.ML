@@ -1,26 +1,26 @@
 (* The alephs as a sequence, GitLab #8253.
 
-   AlephSequence(A):  for every ordinal b,  A(b) = omega u U{SuccCard(A(c)) | c in b},
+   isAlephSequence(A):  for every ordinal b,  A(b) = omega u U{SuccCard(A(c)) | c in b},
    written with members, so that no name for the family is needed.
 
    thm_aleph_sequence_exists:     some A is an aleph sequence (iterate SuccCard from omega).
-   thm_aleph_is_cardinal:         A(b) is a cardinal in On and includes omega.
+   thm_aleph_is_cardinal:         A(b) is a cardinal in ON and includes omega.
    thm_aleph_strictly_increasing: c in b  -->  A(c) in A(b).
-   thm_infinite_cardinal_is_aleph: every cardinal in On that includes omega is A(b) for some b in On.
+   thm_infinite_cardinal_is_aleph: every cardinal in On that includes omega is A(b) for some b in ON.
    The last one is an induction on b: if K in A(b), then K in SuccCard(A(c)) for some c in b, so
    K c= A(c), and either K = A(c) or K in A(c).  Every a is a subclass of A(a), so K in A(succ K). *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
-  fun eAlephSequence A = predSymbol ("AlephSequence",[A])
+  fun eAlephSequence A = predSymbol ("isAlephSequence",[A])
   val def_aleph_sequence_cert = KernelDefinitions.new_pred_definition {
     name = "def_aleph_sequence", params = [vF], extra_bound = [vb,vz,vc],
-    lhs = fn [A] => eAlephSequence A | _ => raise (excErr "AlephSequence arity"),
+    lhs = fn [A] => eAlephSequence A | _ => raise (excErr "isAlephSequence arity"),
     rhs = fn [A] => (fn [b,z,c] =>
         Fa b (Impl (In (EVar b) on) (Fa z (Iff (In (EVar z) (app A (EVar b)))
           (Or (In (EVar z) om) (Ex c (And (In (EVar c) (EVar b)) (In (EVar z) (eSuccCard (app A (EVar c))))))))))
-      | _ => raise (excErr "AlephSequence binders"))
-      | _ => raise (excErr "AlephSequence argument") }
+      | _ => raise (excErr "isAlephSequence binders"))
+      | _ => raise (excErr "isAlephSequence argument") }
 end;
 
 local
@@ -35,13 +35,13 @@ local
     in renamed names (List.foldr (fn (v,t) => allI v t) (prove (map EVar vs)) vs) end
   fun suppose gl h k = impI (k (hyp (h :: gl) h))
 
-  (* ---- cardinals in On ---- *)
+  (* ---- cardinals in ON ---- *)
   fun own K cardK = fwd (freshAll thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
   fun sizeSub xy =                                                  (* X <~ Y  ==>  |X| c= |Y| *)
     let val (x,y) = CardinalKit.leParts xy in fwd (freshAll thm_class_le_iff_cardinality_sub [x,y]) xy end
-  (* a in On  ==>  |a| c= a *)
+  (* a in ON  ==>  |a| c= a *)
   fun cardSub onA = use (freshAll lem_ordinal_cardinality_sub [subject onA]) onA
-  (* K a cardinal, x in K, x in On, K <~ x  ==>  Bot *)
+  (* K a cardinal, x in K, x in ON, K <~ x  ==>  Bot *)
   fun noSmaller K cardK xIn onX small =
     let val g = gl_of small
         val sub = rw (lift g (own K cardK)) (Sub K (EInject (CHCard (subject xIn)))) (sizeSub small)
@@ -52,9 +52,9 @@ local
         val s1 = rw (lift g (own K cardK)) (Sub K (EInject (CHCard L))) (sizeSub small)
     in rw (lift g (own L cardL)) (Sub K L) s1 end
   fun inNext onA = use (freshAll thm_in_own_successor_cardinal [subject onA]) onA
-  fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in On /\ a <~ X *)
+  fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in ON /\ a <~ X *)
 
-  (* ---- the members of A(b), for seq : AlephSequence(A) and onB : b in On ---- *)
+  (* ---- the members of A(b), for seq : isAlephSequence(A) and onB : b in ON ---- *)
   fun rule A seq onB z =
     allE (use (allE (fwd (unf def_aleph_sequence_cert [A]) (at seq onB)) [subject onB]) onB) [z]
   fun elim A seq onB m inOmega inStep =
@@ -79,7 +79,7 @@ local
     let val v = DefGen.fresh_var () val h = In (EVar v) om
     in subI om (app A (subject onB)) v (fromOmega A seq onB (hyp (h :: gl_of onB) h)) end
 
-  (* A(b) in On, by induction on b *)
+  (* A(b) in ON, by induction on b *)
   val lem_aleph_in_on = DefGen.verify "lem_aleph_in_on" (law [vF] (fn [A] =>
     suppose [] (eAlephSequence A) (fn seq =>
       let

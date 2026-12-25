@@ -8,8 +8,8 @@ definition Image (F A : Class) : Class :=
   (Kappa (fn (y : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Id Class (ValOf F x) y))))));
 
 term theorem thm_image_of_singleton :
-  (Pi (F x : Class) (_ : (Set x)) -> (Id Class (Image F (Singleton x)) (Singleton (ValOf F x))))
-  := (fn (F x : Class) (hx : (Set x)) =>
+  (Pi (F x : Class) (_ : (isSet x)) -> (Id Class (Image F (Singleton x)) (Singleton (ValOf F x))))
+  := (fn (F x : Class) (hx : (isSet x)) =>
        (axm_extensionality (Image F (Singleton x)) (Singleton (ValOf F x))
          (fn (y : Class) =>
            (
@@ -19,7 +19,7 @@ term theorem thm_image_of_singleton :
                    (
                      (snd
                        (typed
-                         (And (Set y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
+                         (And (isSet y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
                          hy))
                      (Id Class (ValOf F x) y)
                      (fn (i : Class) (hi : (And (In i (Singleton x)) (Id Class (ValOf F i) y))) =>
@@ -27,10 +27,10 @@ term theorem thm_image_of_singleton :
                          (thm_singleton_elem_eq x i (fst hi)) (snd hi)))))
                  in
                  (
-                   (transport Class (fn (z : Class) => (Set z)) y (ValOf F x) equal
+                   (transport Class (fn (z : Class) => (isSet z)) y (ValOf F x) equal
                      (fst
                        (typed
-                         (And (Set y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
+                         (And (isSet y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
                          hy))),
                    equal) end),
              (fn (hy : (In y (Singleton (ValOf F x)))) =>
@@ -39,8 +39,8 @@ term theorem thm_image_of_singleton :
                    ((thm_singleton_self_in x hx), (eq_sym y (ValOf F x) (thm_singleton_elem_eq (ValOf F x) y hy))))))))));
 
 term theorem thm_union_singleton :
-  (Pi (A : Class) (_ : (Set A)) -> (Id Class (Union (Singleton A)) A))
-  := (fn (A : Class) (ha : (Set A)) =>
+  (Pi (A : Class) (_ : (isSet A)) -> (Id Class (Union (Singleton A)) A))
+  := (fn (A : Class) (ha : (isSet A)) =>
        (axm_extensionality (Union (Singleton A)) A
          (fn (y : Class) =>
            (
@@ -53,25 +53,25 @@ term theorem thm_union_singleton :
                  ((thm_singleton_self_in A ha), hy)))))));
 
 term theorem thm_family_value_vs_image :
-  (Pi (F x : Class) (_ : (Set x)) (_ : (Set (ValOf F x))) ->
+  (Pi (F x : Class) (_ : (isSet x)) (_ : (isSet (ValOf F x))) ->
     (Id Class (ValOf F x) (Union (Image F (Singleton x)))))
-  := (fn (F x : Class) (hx : (Set x)) (hv : (Set (ValOf F x))) =>
+  := (fn (F x : Class) (hx : (isSet x)) (hv : (isSet (ValOf F x))) =>
        (transport Class (fn (k : Class) => (Id Class (ValOf F x) (Union k))) (Singleton (ValOf F x))
          (Image F (Singleton x))
          (eq_sym (Image F (Singleton x)) (Singleton (ValOf F x)) (thm_image_of_singleton F x hx))
          (eq_sym (Union (Singleton (ValOf F x))) (ValOf F x) (thm_union_singleton (ValOf F x) hv))));
 
-definition ClassFunction (F : Class) : Prop := (ClassMap F (Dom F) V);
+definition isClassFunction (F : Class) : Prop := (ClassMap F (Dom F) V);
 # The union of a family of members of U, indexed by a member of U, is a member of U.
-definition IndexedUnionClosed (U : Class) : Prop :=
-  (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) -> (In (Union (Image F D)) U));
+definition isIndexedUnionClosed (U : Class) : Prop :=
+  (Pi (D F : Class) (_ : (And (In D U) (And (isClassFunction F) (And (Subclass D (Dom F)) (Subclass (Image F D) U))))) -> (In (Union (Image F D)) U));
 
 term theorem thm_indexed_union_closed_elim :
-  (Pi (U : Class) (_ : (IndexedUnionClosed U)) (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->
+  (Pi (U : Class) (_ : (isIndexedUnionClosed U)) (D F : Class) (_ : (And (In D U) (And (isClassFunction F) (And (Subclass D (Dom F)) (Subclass (Image F D) U))))) ->
     (In (Union (Image F D)) U))
-  := (fn (U : Class) (closed : (IndexedUnionClosed U)) =>
+  := (fn (U : Class) (closed : (isIndexedUnionClosed U)) =>
        (typed
-         (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->
+         (Pi (D F : Class) (_ : (And (In D U) (And (isClassFunction F) (And (Subclass D (Dom F)) (Subclass (Image F D) U))))) ->
            (In (Union (Image F D)) U))
          closed));
 
@@ -103,15 +103,15 @@ term theorem thm_cantor_no_surjection_power :
                      ((snd ((snd hA) a)) hInFa)))))))));
 
 term theorem thm_ord_succ_trans :
-  (Pi (a x : Class) (_ : (And (Pi (u : Class) (_ : (In u a)) -> (Subset u a)) (Pi (_ : (Subset x a)) -> (Subset x (SuccOrd a))))) (_ : (In x a)) ->
-    (Subset x (SuccOrd a)))
-  := (fn (a x : Class) (hTransSucc : (And (Pi (u : Class) (_ : (In u a)) -> (Subset u a)) (Pi (_ : (Subset x a)) -> (Subset x (SuccOrd a))))) (hxInA : (In x a)) =>
+  (Pi (a x : Class) (_ : (And (Pi (u : Class) (_ : (In u a)) -> (Subclass u a)) (Pi (_ : (Subclass x a)) -> (Subclass x (Succ a))))) (_ : (In x a)) ->
+    (Subclass x (Succ a)))
+  := (fn (a x : Class) (hTransSucc : (And (Pi (u : Class) (_ : (In u a)) -> (Subclass u a)) (Pi (_ : (Subclass x a)) -> (Subclass x (Succ a))))) (hxInA : (In x a)) =>
        ((snd hTransSucc) ((fst hTransSucc) x hxInA)));
 
 term theorem thm_knaster_tarski_post_fixed :
-  (Pi (F A X : Class) (_ : (Pi (B C : Class) (_ : (Subset B C)) -> (Subset (ValOf F B) (ValOf F C)))) (_ : (And (Subset A X) (Subset (ValOf F X) X))) ->
-    (Subset (ValOf F A) X))
-  := (fn (F A X : Class) (hMono : (Pi (B C : Class) (_ : (Subset B C)) -> (Subset (ValOf F B) (ValOf F C)))) (hPost : (And (Subset A X) (Subset (ValOf F X) X))) =>
+  (Pi (F A X : Class) (_ : (Pi (B C : Class) (_ : (Subclass B C)) -> (Subclass (ValOf F B) (ValOf F C)))) (_ : (And (Subclass A X) (Subclass (ValOf F X) X))) ->
+    (Subclass (ValOf F A) X))
+  := (fn (F A X : Class) (hMono : (Pi (B C : Class) (_ : (Subclass B C)) -> (Subclass (ValOf F B) (ValOf F C)))) (hPost : (And (Subclass A X) (Subclass (ValOf F X) X))) =>
        ((snd (def_subclass (ValOf F A) X))
          (fn (z : Class) (hz : (In z (ValOf F A))) =>
            (thm_subset_member (ValOf F X) X (snd hPost) z (thm_subset_member (ValOf F A) (ValOf F X) (hMono A X (fst hPost)) z hz)))));

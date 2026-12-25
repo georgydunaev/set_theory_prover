@@ -478,32 +478,47 @@ val s_pow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
    Around ps : the strings ps are printed around and between the arguments:
                p0 a1 p1 ... an pn, so a constant is Around [glyph] and {a,b} is
                Around ["{", ",", "}"].
+   After w : a unary predicate printed as the word w after its argument: (x set).
    A name without an entry is printed as itself: name(args), or with the infix flag between or
    after its arguments. *)
-datatype symbol_shape = Between of string | Around of string list;
+datatype symbol_shape = Between of string | Around of string list | After of string;
 val symbol_notation : (string * symbol_shape) list = [
   ("Eq",          Between "="),
-  ("Less",        Between s_less),
-  ("Sub",         Between s_sub),
-  ("LessEq",      Between s_less_eq),
+  ("CardLess",    Between s_less),
+  ("Subclass",    Between s_sub),
+  ("CardLessEq",  Between s_less_eq),
   ("ClassMap",    Around ["(",":",g_rightwards_arrow,")"]),
   ("EmptySet",    Around [s_empty_set]),
   ("Sets",        Around ["V"]),
-  ("On",          Around ["On"]),
-  ("Omega",       Around [s_omega]),
+    ("omega",       Around [s_omega]),
   ("Power",       Around [s_pow ^ "(", ")"]),
   ("pr",          Around ["pr(", ")(", ")"]),
   ("Dom",         Around ["Dom(", ")"]),
   ("Singleton",   Around ["{", "}"]),
   ("Image",       Around ["", "[", "]"]),
   ("UPair",       Around ["{", ",", "}"]),
-  ("OPair",       Around ["(", ",", ")"]),
+  ("DOPair",      Around ["(", ",", ")"]),
   ("ValOf",       Around ["", "(", ")"]),
   ("BinInter",    Around ["(", s_bin_inter, ")"]),
   ("BinUnion",    Around ["(", s_bin_union, ")"]),
   ("Inter",       Around [s_inter, ""]),
   ("Union",       Around [s_union, ""]),
-  ("Cardinality", Around ["|", "|"])
+  ("Cardinality", Around ["|", "|"]),
+  ("isSet", After "set"),
+  ("isProper", After "proper"),
+  ("isClassPreuniverse", After "class-preuniverse"),
+  ("isClassUniverse", After "class-universe"),
+  ("isUniverse", After "universe"),
+  ("isSingleton", After "singleton"),
+  ("isFlat", After "flat proper values"),
+  ("isConcentrated", After "concentrated set values"),
+  ("isFamily", After "family"),
+  ("isSetValued", After "set-valued"),
+  ("isClassFunction", After "class-function"),
+  ("isInjective", After "injective"),
+  ("isClassInjection", After "class-injection"),
+  ("isFunc", After "function"),
+  ("isSemiSingleton", After "semi-singleton")
 ];
 (* [WHY] D11 option 2: the glyph of each defined binder symbol, printed
    as  glyph x. body.  A binder without a row is printed with its name. *)

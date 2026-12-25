@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
-\newcommand{\On}{\mathrm{On}}
+\newcommand{\On}{\mathrm{ON}}
 \newcommand{\Suc}{\mathrm{Succ}}
 \title{Ordinal Arithmetic}
 \papersummary{Sum, product and power of ordinals defined by transfinite recursion in class theory, with complete proofs of their laws, division with remainder, the Cantor normal form, fixed points, and closure of universes.}
@@ -36,7 +36,7 @@ choice of the pair does not matter.
 
 \begin{definition}
 A class $A$ is \emph{transitive} if $y\in x\in A$ implies $y\in A$. It is an \emph{ordinal class},
-$\ab{Ord}(A)$, if it is transitive and all its elements are transitive. $\On=\classof{x}{\ab{Ord}(x)}$.
+$\ab{isOrdClass}(A)$, if it is transitive and all its elements are transitive. $\On=\classof{x}{\ab{isOrdClass}(x)}$.
 The elements of $\On$ are called \emph{ordinals} and are written $\alpha,\beta,\gamma,\dots$. We write
 $\alpha<\beta$ for $\alpha\in\beta$, $\alpha\le\beta$ for $\alpha\subseteq\beta$,
 $\Suc(\alpha)=\alpha\cup\set\alpha$, $0=\emptyset$, $1=\Suc(0)$, $2=\Suc(1)$. An ordinal $\lambda\ne0$

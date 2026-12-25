@@ -31,7 +31,7 @@ datatype ParamRole =
   | ParamBoundVar of string * string * string      (* (var_name, dom_sort, body_name) *)
 
 datatype SurfaceSyntax =
-    SynNullary of string                           (* e.g. "\226\136\133", "\226\138\164", "On", "\207\137" *)
+    SynNullary of string                           (* e.g. "\226\136\133", "\226\138\164", "ON", "\207\137" *)
   | SynPrefixApp of string                         (* e.g. "\240\157\146\171", "Dom", "Fm.FFI" *)
   | SynPrefixJuxt of string                        (* e.g. "\194\172", "\226\139\131", "\226\139\130" *)
   | SynPostfixWord of string                       (* e.g. "set", "class-function" *)
@@ -514,12 +514,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_subclass"])
     | "set-pred.html" =>
-        ("HP (TpSymbol (\"set\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSet]",
+        ("HP (TpSymbol (\"isSet\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSet]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_set"])
     | "proper-pred.html" =>
-        ("HP (TpSymbol (\"proper\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPProper]",
+        ("HP (TpSymbol (\"isProper\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPProper]",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_proper_class"])
@@ -539,17 +539,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_power_class"])
     | "trans-pred.html" =>
-        ("HP (TpSymbol (\"Tr\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPTrans]",
+        ("HP (TpSymbol (\"isTransClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPTrans]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_transitive_class"])
     | "ord-pred.html" =>
-        ("HP (TpSymbol (\"Ord\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPOrd]",
+        ("HP (TpSymbol (\"isOrdClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPOrd]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_ordinal_class"])
     | "on-const.html" =>
-        ("CHOn in mktd1/kernel/01_core_ast.ML builds the CpSymbol head On",
+        ("CHOn in mktd1/kernel/01_core_ast.ML builds the CpSymbol head ON",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_class_of_ordinals"])
@@ -594,7 +594,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_singleton_set"])
     | "singleton-pred.html" =>
-        ("HP (TpSymbol (\"singleton\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSingleton]",
+        ("HP (TpSymbol (\"isSingleton\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSingleton]",
          "1. Class term s : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_singleton"])
@@ -614,42 +614,42 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
     | "set-valued-pred.html" =>
-        ("HP (TpSymbol (\"set-valued\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSetValued]",
+        ("HP (TpSymbol (\"isSetValued\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSetValued]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_set_valued"])
     | "concentrated-pred.html" =>
-        ("HP (TpSymbol (\"concentrated set values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPConcentrated]",
+        ("HP (TpSymbol (\"isConcentrated\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPConcentrated]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_has_concentrated_values"])
     | "flat-pred.html" =>
-        ("HP (TpSymbol (\"flat proper values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFlat]",
+        ("HP (TpSymbol (\"isFlat\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFlat]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_flat_values"])
     | "family-pred.html" =>
-        ("HP (TpSymbol (\"family\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFamily]",
+        ("HP (TpSymbol (\"isFamily\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFamily]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_family"])
     | "class-func-pred.html" =>
-        ("HP (TpSymbol (\"class-function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassFunc]",
+        ("HP (TpSymbol (\"isClassFunction\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassFunc]",
          "1. Family class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_function"])
     | "injective-pred.html" =>
-        ("HP (TpSymbol (\"injective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
+        ("HP (TpSymbol (\"isInjective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
          "1. Class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_injective"])
     | "class-injection-pred.html" =>
-        ("HP (TpSymbol (\"class-injection\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassInjection]",
+        ("HP (TpSymbol (\"isClassInjection\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassInjection]",
          "1. Class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Injective Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_injection"])
     | "func-pred.html" =>
-        ("HP (TpSymbol (\"function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
+        ("HP (TpSymbol (\"isFunc\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
          "1. Class-function term f : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_set_function"])
@@ -679,42 +679,42 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_cardinality"])
     | "card-pred.html" =>
-        ("HP (TpSymbol (\"Card\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPCard]",
+        ("HP (TpSymbol (\"isCard\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPCard]",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_cardinal"])
     | "hereditary-pred.html" =>
-        ("HP (TpSymbol (\"Hereditary\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPHereditary]",
+        ("HP (TpSymbol (\"isHereditary\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPHereditary]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_hereditary_class"])
     | "powerful-pred.html" =>
-        ("HP (TpSymbol (\"Powerful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPowerful]",
+        ("HP (TpSymbol (\"isPowerful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPowerful]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_powerful_class"])
     | "pairful-pred.html" =>
-        ("HP (TpSymbol (\"Pairful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPairful]",
+        ("HP (TpSymbol (\"isPairful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPairful]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_pairful_class"])
     | "tight-pred.html" =>
-        ("HP (TpSymbol (\"Tight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
+        ("HP (TpSymbol (\"isTight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_tight_class"])
     | "class-preuniverse-pred.html" =>
-        ("HP (TpSymbol (\"class-preuniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassPreuniverse]",
+        ("HP (TpSymbol (\"isClassPreuniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassPreuniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Class-Preuniverse Closure Conditions, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_preuniverse"])
     | "class-universe-pred.html" =>
-        ("HP (TpSymbol (\"class-universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassUniverse]",
+        ("HP (TpSymbol (\"isClassUniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_universe"])
     | "universe-pred.html" =>
-        ("HP (TpSymbol (\"universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
+        ("HP (TpSymbol (\"isUniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
@@ -734,12 +734,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_second_projection"])
     | "nat-model-pred.html" =>
-        ("HP (TpSymbol (\"NatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
+        ("HP (TpSymbol (\"isNatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
          "1. Class term M : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_natural_number_models"])
     | "ind-pred.html" =>
-        ("HP (TpSymbol (\"Ind\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInd]",
+        ("HP (TpSymbol (\"isIndClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInd]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_inductive_class"])
@@ -799,17 +799,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary derivability predicate (Stmt.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "limit-ord-pred.html" =>
-        ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
+        ("HP (TpSymbol (\"isLimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
          "1. Class term A : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Limit Ordinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_limit_ordinal"])
     | "indexed-union-closed-pred.html" =>
-        ("HP (TpSymbol (\"IndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
+        ("HP (TpSymbol (\"isIndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Indexed-Union Closure, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_indexed_union_closed"])
     | "v-stage-laws-pred.html" =>
-        ("HP (TpSymbol (\"VStageLaws\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
+        ("HP (TpSymbol (\"isVStageSequence\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
          "1. Class graph term V : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Von Neumann Cumulative Stage Laws, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_von_neumann_stage_laws"])
@@ -1096,7 +1096,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "universal-class-const.html" =>
             ("FormNullaryClassConst", mk_form_nullary (g_math_script_cap_v, "Class.Expression"))
         | "on-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("On", "Class.Expression"))
+            ("FormNullaryClassConst", mk_form_nullary ("ON", "Class.Expression"))
         | "omega-const.html" =>
             ("FormNullaryClassConst", mk_form_nullary (g_greek_small_omega, "Class.Expression"))
         | "v-stage-graph-const.html" =>
@@ -1164,9 +1164,9 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "proper-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("K", "Class.Expression"), "(K proper)", "Fm"))
         | "trans-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "Tr(X)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isTransClass(X)", "Fm"))
         | "ord-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "Ord(X)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isOrdClass(X)", "Fm"))
         | "singleton-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("s", "Class.Expression"), "(s singleton)", "Fm"))
         | "set-valued-pred.html" =>
@@ -1188,15 +1188,15 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "semi-singleton-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("s", "Class.Expression"), "(s semi-singleton)", "Fm"))
         | "card-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("C", "Class.Expression"), "Card(C)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("C", "Class.Expression"), "isCard(C)", "Fm"))
         | "hereditary-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Hereditary(U)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isHereditary(U)", "Fm"))
         | "powerful-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Powerful(U)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isPowerful(U)", "Fm"))
         | "pairful-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Pairful(U)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isPairful(U)", "Fm"))
         | "tight-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Tight(U)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isTight(U)", "Fm"))
         | "class-preuniverse-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-preuniverse)", "Fm"))
         | "class-universe-pred.html" =>
@@ -1204,15 +1204,15 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "universe-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U universe)", "Fm"))
         | "nat-model-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("M", "Class.Expression"), "NatModel(M)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("M", "Class.Expression"), "isNatModel(M)", "Fm"))
         | "ind-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "Ind(X)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isIndClass(X)", "Fm"))
         | "limit-ord-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("A", "Class.Expression"), "LimitOrd(A)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("A", "Class.Expression"), "isLimitOrd(A)", "Fm"))
         | "indexed-union-closed-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "IndexedUnionClosed(U)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isIndexedUnionClosed(U)", "Fm"))
         | "v-stage-laws-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("V", "Class.Expression"), "VStageLaws(V)", "Fm"))
+            ("FormUnaryClassPred", mk_form_unary (("V", "Class.Expression"), "isVStageSequence(V)", "Fm"))
         | "in-pred.html" =>
             ("FormBinaryClassPred", mk_form_binary (("x", "Class.Expression"), ("Y", "Class.Expression"), ("(x " ^ g_element_of ^ " Y)"), "Fm"))
         | "notin-pred.html" =>

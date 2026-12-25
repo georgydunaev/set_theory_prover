@@ -76,18 +76,18 @@ $\kappa$ elements are bounded below the regular $\kappa$, and every element of $
 strong limit $\kappa$.
 
 \begin{lemma}[Absoluteness]\label{lem:abs}
-For elements of $V_\kappa$, each of the abbreviations $\ab{Sub}$, $\ab{Empty}$, $\ab{IsPair}$, $\ab{IsOPair}$,
-$\ab{OPairIn}$, $\ab{IsSucc}$, $\ab{Inductive}$, $\ab{IsOmega}$, $\ab{Injects}$ and $\ab{Universe}$ holds in
+For elements of $V_\kappa$, each of the abbreviations $\ab{Sub}$, $\ab{isEmpty}$, $\ab{isPair}$, $\ab{isOPair}$,
+$\ab{OPairIn}$, $\ab{isSucc}$, $\ab{isInductive}$, $\ab{isOmega}$, $\ab{Injects}$ and $\ab{isUniverse}$ holds in
 $(V_\kappa,\in)$ iff it is true.
 \end{lemma}
 \begin{proof}
 In the first seven, every quantifier can be restricted, without changing the meaning, to the parameters, their
 elements and the elements of these, which are in $V_\kappa$ because it is transitive; the two sets $s=\{x\}$,
-$t=\{x,y\}$ of $\ab{IsOPair}$ are in $V_\kappa$ with $x$ and $y$. $\ab{IsOmega}(w)$ quantifies over the inductive sets
+$t=\{x,y\}$ of $\ab{isOPair}$ are in $V_\kappa$ with $x$ and $y$. $\ab{isOmega}(w)$ quantifies over the inductive sets
 $v$ of $V_\kappa$; $\omega\in V_\kappa$ is one of them and is contained in every inductive set, so in $V_\kappa$ and outside
-$\ab{IsOmega}(w)$ says $w=\omega$. $\ab{Injects}(a,b)$ asks for a set $g$; if some $g$ exists, the set of those of
+$\ab{isOmega}(w)$ says $w=\omega$. $\ab{Injects}(a,b)$ asks for a set $g$; if some $g$ exists, the set of those of
 its elements that are pairs $\langle x,y\rangle$ with $x\in a$, $y\in b$ has the same properties for $a$ and $b$, and it
-is a subset of $a\times b$, which is in $V_\kappa$. In $\ab{Universe}(u)$ the quantifiers over all sets range over
+is a subset of $a\times b$, which is in $V_\kappa$. In $\ab{isUniverse}(u)$ the quantifiers over all sets range over
 subsets of $u$ or of elements of $u$, or over the elements of a power set; all these are in $V_\kappa$.
 \end{proof}
 
@@ -133,7 +133,7 @@ below $\kappa$ are unbounded in $\kappa$.
 \end{theorem}
 \begin{proof}
 One direction is Theorem~\ref{thm:model}. For the other, let $\alpha<\kappa$. By \emph{tarski} in $V_\kappa$ there is
-$u\in V_\kappa$ with $\alpha\in u$ such that $\ab{Universe}(u)$ holds in $V_\kappa$, hence is true, as
+$u\in V_\kappa$ with $\alpha\in u$ such that $\ab{isUniverse}(u)$ holds in $V_\kappa$, hence is true, as
 Lemma~\ref{lem:abs} uses only that $\kappa$ is inaccessible. The universes are the sets $V_\lambda$ for strongly
 inaccessible $\lambda$
 (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section). So $u=V_\lambda$ with

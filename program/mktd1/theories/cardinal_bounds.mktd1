@@ -2,34 +2,34 @@ theory MKTD1;
 # Downward size bounds (#8162): ordinal injection bounds reverse inclusion on cardinalities
 # and transfer sethood through limitation of size.
 section "Downward cardinal bounds";
-abbrevTerm SV (T) := {a | a in On /\ T <= a};
+abbrevTerm SV (T) := {a | a in ON /\ T <= a};
 
-lemma lem_cardinality_inclusion_from_ordinal_bounds : forall X D. (forall a. a in On --> D <= a --> X <= a) --> |X| c= |D|
+lemma lem_cardinality_inclusion_from_ordinal_bounds : forall X D. (forall a. a in ON --> D <= a --> X <= a) --> |X| c= |D|
 proof
-  take X D; assume b : forall a. a in On --> D <= a --> X <= a;
+  take X D; assume b : forall a. a in ON --> D <= a --> X <= a;
   have s : forall z. z in |X| --> z in |D| proof
     take z; assume zx : z in |X|;
-    have zi0 : z in On n+ Inter(SV(X)) by rewrite [unfold def_cardinality [X]] zx;
-    have p : z in On /\ z in Inter(SV(X)) by fwd (thm_in_bininter_iff [On, Inter(SV(X)), z]) zi0;
+    have zi0 : z in ON n+ Inter(SV(X)) by rewrite [unfold def_cardinality [X]] zx;
+    have p : z in ON /\ z in Inter(SV(X)) by fwd (thm_in_bininter_iff [ON, Inter(SV(X)), z]) zi0;
     note allOld = andE2 (fwd (elem def_unary_intersection [SV(X)] [z]) (andE2 p));
     have vac : forall y. y in SV(D) --> z in y proof
       take y; assume hy : y in SV(D);
       note u = fwd (compr [SV(D)] [y]) hy;
-      have yOn : y in On by andE1 (andE2 u);
+      have yOn : y in ON by andE1 (andE2 u);
       have xFits : X <= y by use (use (b [y]) yOn) (andE2 (andE2 u));
       have hx : y in SV(X) by bwd (compr [SV(X)] [y]) (andI (andE1 u) (andI yOn xFits));
       show z in y by use (inst allOld [y]) hx;
     qed;
     have zi : z in Inter(SV(D)) by bwd (elem def_unary_intersection [SV(D)] [z]) (andI (in_set zx) vac);
-    have zr : z in On n+ Inter(SV(D)) by bwd (thm_in_bininter_iff [On, Inter(SV(D)), z]) (andI (andE1 p) zi);
+    have zr : z in ON n+ Inter(SV(D)) by bwd (thm_in_bininter_iff [ON, Inter(SV(D)), z]) (andI (andE1 p) zi);
     show z in |D| by rewrite [eqSym (unfold def_cardinality [D])] zr;
   qed;
   show |X| c= |D| by subI s;
 qed;
 
-lemma thm_set_by_ordinal_injection_bounds : forall X D. D set --> (forall a. a in On --> D <= a --> X <= a) --> X set
+lemma thm_set_by_ordinal_injection_bounds : forall X D. D set --> (forall a. a in ON --> D <= a --> X <= a) --> X set
 proof
-  take X D; assume sd : D set; assume b : forall a. a in On --> D <= a --> X <= a;
+  take X D; assume sd : D set; assume b : forall a. a in ON --> D <= a --> X <= a;
   have dV : D in V by use (thm_set_in_universal_class [D]) sd;
   have noInj : ~ (|V| <= |D|) by fwd (unfold def_card_less [|D|, |V|]) (fwd (SizeLimIff [D]) dV);
   have inc : |X| c= |D| by use (lem_cardinality_inclusion_from_ordinal_bounds [X, D]) b;

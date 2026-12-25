@@ -37,8 +37,8 @@ struct
         if dualOk then
           print ("[PASS] Dual Semantics of typetheory.ML verified:\n" ^
                  "       - Syntactic Semantics: Enc(s), ProofsOf(Enc(s)), Theorems\n" ^
-                 "       - Semantic Predicate Semantics: Emb(Class)(V) = \\top, Emb(Set)(x) = Set(x)\n" ^
-                 "       - Decoupling Guard: Set(Enc(s)) = true, Set([|X|]) = false (proper-class safe)\n\n")
+                 "       - Semantic Predicate Semantics: Emb(Class)(V) = \\top, Emb(Set)(x) = isSet(x)\n" ^
+                 "       - Decoupling Guard: isSet(Enc(s)) = true, isSet([|X|]) = false (proper-class safe)\n\n")
         else
           raise Fail "Dual Semantics verification failed!"
 

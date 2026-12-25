@@ -22,10 +22,10 @@ Theory MKTD3;
 class Russell = { x | (x \in x) -> \Bot };
 
 Formula (fm_russell_not_set : Fm) :=
-  (<| ((Set(Russell) -> \Bot) : Bool) |> : Fm);
+  (<| ((isSet(Russell) -> \Bot) : Bool) |> : Fm);
 
-Theorem thm_russell_not_set : ProofsOf(<| Set(Russell) -> \Bot |>) =
-  fn (hSetR : ProofsOf(<| Set(Russell) |>)) =>
+Theorem thm_russell_not_set : ProofsOf(<| isSet(Russell) -> \Bot |>) =
+  fn (hSetR : ProofsOf(<| isSet(Russell) |>)) =>
     ((fn (hNotIn : ProofsOf(<| (Russell \in Russell) -> \Bot |>)) =>
        (hNotIn (intro_in(Russell \in Russell, hSetR, hNotIn)
                 : ProofsOf(<| Russell \in Russell |>))))
@@ -41,9 +41,9 @@ Theorem thm_empty_subset_every_class : ProofsOf(Enc(<| \forall (A : Class). \for
       fn (hInEmpty : ProofsOf(<| (x : Class) \in \emptyset |>)) =>
         abort(snd((fst(compr(u. \Bot, x)) hInEmpty)), ProofsOf(<| (x : Class) \in (A : Class) |>));
 
-Theorem thm_universal_contains_all_sets : ProofsOf(<| \forall (x : Class). (Set(x) -> (x \in V)) |>) =
+Theorem thm_universal_contains_all_sets : ProofsOf(<| \forall (x : Class). (isSet(x) -> (x \in V)) |>) =
   lam (x : Class) =>
-    fn (hSetX : ProofsOf(<| Set(x) |>)) =>
+    fn (hSetX : ProofsOf(<| isSet(x) |>)) =>
       ((snd(compr(u. \Top, x)) pair(hSetX, (unit : ProofsOf(<| \Top |>))))
        : ProofsOf(<| x \in V |>));
 

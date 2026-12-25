@@ -11,21 +11,21 @@
 theory MKTD3;
 
 (* 1. Hypothetical Syllogism for Sets *)
-theorem syllogism_sets (A B C : Class) (f : Set(A) -> Set(B)) (g : Set(B) -> Set(C)) (a : Set(A)) :
-  Set(C) =
+theorem syllogism_sets (A B C : Class) (f : isSet(A) -> isSet(B)) (g : isSet(B) -> isSet(C)) (a : isSet(A)) :
+  isSet(C) =
   g (f a);
 
 (* 2. Contraposition for Sets *)
-theorem contraposition_sets (A B : Class) (f : Set(A) -> Set(B)) (notB : Set(B) -> Bot) (a : Set(A)) :
+theorem contraposition_sets (A B : Class) (f : isSet(A) -> isSet(B)) (notB : isSet(B) -> Bot) (a : isSet(A)) :
   Bot =
   notB (f a);
 
 (* 3. De Morgan Law for Sets *)
-theorem demorgan_not_or_sets (A B : Class) (notOr : (Set(A) \/ Set(B)) -> Bot) :
-  (Set(A) -> Bot) /\ (Set(B) -> Bot) =
+theorem demorgan_not_or_sets (A B : Class) (notOr : (isSet(A) \/ isSet(B)) -> Bot) :
+  (isSet(A) -> Bot) /\ (isSet(B) -> Bot) =
   pair(
-    fn (a : Set(A)) => notOr (inl(a, Set(B))),
-    fn (b : Set(B)) => notOr (inr(b, Set(A)))
+    fn (a : isSet(A)) => notOr (inl(a, isSet(B))),
+    fn (b : isSet(B)) => notOr (inr(b, isSet(A)))
   );
 
 (* 4. Shared Right Endpoint Equality *)
@@ -58,8 +58,8 @@ theorem dunaev_pair_pr2_trans (A B C : Class) (hEq : pr2([A, B]_D) = C) : B = C 
   trans(sym(snd(dunaev_proj(A, B))), hEq);
 
 (* 10. Converse De Morgan Law for Sets *)
-theorem demorgan_not_or_converse_sets (A B : Class) (hBoth : (Set(A) -> Bot) /\ (Set(B) -> Bot))
-    (hOr : Set(A) \/ Set(B)) : Bot =
+theorem demorgan_not_or_converse_sets (A B : Class) (hBoth : (isSet(A) -> Bot) /\ (isSet(B) -> Bot))
+    (hOr : isSet(A) \/ isSet(B)) : Bot =
   case hOr of
     inl hA => (fst(hBoth)) hA
   | inr hB => (snd(hBoth)) hB;

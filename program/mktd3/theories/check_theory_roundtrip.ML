@@ -4,7 +4,7 @@
   to $OBELISK_THEORY_EXPORT (export_theory_file.ML), reads that file back with TheoryReader and
   compares each block with its record: the same name, statement and proof term, in the same order.
   [WHY] No record uses the sort TSet, so sortTerms adds a term with it and one with the predicate
-  Const "Set"; the two must stay apart (#8431).
+  Const "isSet"; the two must stay apart (#8431).
   Run by tools/mktd3_theory_export.sh --check (from program/). Prints ROUNDTRIP_OK n, or one
   ROUNDTRIP_DIFF line per record that does not come back and ROUNDTRIP_FAIL.
 **)
@@ -20,7 +20,7 @@ struct
 
   val sortTerms : DependentSyntax.Term list =
     let open DependentSyntax
-    in [Pi ("x", TSet, TProp), Pi ("x", TClass, App (Const "Set", Var "x"))] end
+    in [Pi ("x", TSet, TProp), Pi ("x", TClass, App (Const "isSet", Var "x"))] end
 
   fun sortTermDiff (t : DependentSyntax.Term) : string option =
     let val text = DependentSyntax.termToString t

@@ -46,7 +46,7 @@ in
   val termCodes = classConstant "TermCodes"
   val formulaCodes = classConstant "FormulaCodes"
   val argumentCodes = classConstant "ArgumentCodes"
-  fun nameClosed n = EInject (HP (TpSymbol ("NameClosed",false,[lo n])))
+  fun nameClosed n = EInject (HP (TpSymbol ("isNameClosed",false,[lo n])))
   fun syntaxClosed (t,f,l) = EInject (HP (TpSymbol ("SyntaxClosed",false,[lo t,lo f,lo l])))
 
   (* A formation step: for all codes of the sorts in domain, the shape filled with them has the sort result. *)
@@ -115,13 +115,13 @@ local
 in
   val def_name_closed_cert = KernelDefinitions.new_pred_definition {
     name = "def_name_closed", params = [vN], extra_bound = vn :: bits,
-    lhs = fn [N] => nameClosed N | _ => err "NameClosed arity",
+    lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
     rhs = fn [N] => (fn n :: bs =>
         And (In emp N)
           (Fa n (Impl (In (EVar n) N) (List.foldr (fn (b,f) => Fa b f)
             (Impl (conjAll (map (fn b => In (EVar b) two) bs))
                   (In (List.foldr (fn (b,r) => kpair (EVar b,r)) (EVar n) bs) N)) bs)))
-      | _ => err "NameClosed binders") | _ => err "NameClosed argument"
+      | _ => err "isNameClosed binders") | _ => err "isNameClosed argument"
   }
   val def_name_codes_cert = KernelDefinitions.new_class_definition {
     name = "def_name_codes", params = [], extra_bound = [vn,vN],
@@ -270,16 +270,16 @@ local
     if null facts then th
     else use (allE (at th (hd facts)) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
 
-  (* n in NameCodes, NameClosed(N) ==> n in N *)
+  (* n in NameCodes, isNameClosed(N) ==> n in N *)
   fun leaveNames m closed =
     let val (n,_) = dest_in (concl m) and N = (case concl closed of
-                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "NameClosed")
+                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed")
     in use (allE (andE2 (fwd (elem def_name_codes_cert [] n) m)) [N]) (at closed m) end
   val names9 = vn :: List.tabulate (8,fn i => vari ("b" ^ Int.toString (i + 1)))
   val nameStep = {domain = [], shape = List.foldr (fn (i,r) => Pair (Part i,r)) (Part 0) (List.tabulate (8,fn i => i + 1)),
                   result = Name}
   val two = num 2
-  (* NameClosed(N) from  empty in N  and  k (n in N) [b1 in 2,...,b8 in 2] : the longer name in N *)
+  (* isNameClosed(N) from  empty in N  and  k (n in N) [b1 in 2,...,b8 in 2] : the longer name in N *)
   fun nameClosedI gl N zero k =
     bwd (unf def_name_closed_cert [N]) (andI (lift gl zero)
       (allI vn (suppose gl (In (EVar vn) N) (fn m =>
@@ -288,7 +288,7 @@ local
           (tl names9)))))
   fun nameClosedE closed =
     let val th = fwd (unf def_name_closed_cert [case concl closed of
-                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "NameClosed"]) closed
+                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"]) closed
     in (andE1 th, fn n :: bs =>
           use (allE (use (allE (at (andE2 th) n) [#1 (dest_in (concl n))]) n) (map (fn b => #1 (dest_in (concl b))) bs)) (allAnd bs)
         | [] => err "nameClosedE") end

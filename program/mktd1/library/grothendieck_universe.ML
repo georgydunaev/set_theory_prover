@@ -9,11 +9,11 @@
     thm_class_universe_iff_grothendieck:
       U class-universe  <->  omega in U, and U is transitive and closed as above
 
-  Tight (def_tight_class) says that the subclasses of U smaller than U are the members of U.
+  isTight (def_tight_class) says that the subclasses of U smaller than U are the members of U.
   The textbook does not list it; it follows:
   (1) A subclass B of U that injects into a member S of U is a member of U: it is contained in the
       union of the family s |-> {b}, where s in S is the value of b.
-  (2) U injects into k = U intersect On.  If k = On, this is global choice.  If k is an ordinal,
+  (2) U injects into k = U intersect ON.  If k = ON, this is global choice.  If k is an ordinal,
       use the exhaustion by rank: the members of U of rank at most R(w) form a subclass of
       P(V(R(w))), which is a member of U, so k does not inject into it: by (1) k would be a
       member of U, hence of itself.
@@ -30,15 +30,15 @@ local
   fun stage a = app V a
   fun img f d = EInject (CHImage (f,d))
   fun inter a b = EInject (CHBinInter (a,b))
-  fun closure u = EInject (HP (TpSymbol ("IndexedUnionClosed",false,[lo u])))
-  (* (U transitive) /\ ((U Pairful) /\ ((U Powerful) /\ IndexedUnionClosed(U))) *)
+  fun closure u = EInject (HP (TpSymbol ("isIndexedUnionClosed",false,[lo u])))
+  (* (U transitive) /\ (isPairful(U) /\ (isPowerful(U) /\ isIndexedUnionClosed(U))) *)
   fun closedClass u = And (EInject (HPTrans u)) (And (EInject (HPPairful u))
                         (And (EInject (HPPowerful u)) (closure u)))
   fun name m = #1 (dest_in (concl m))
   (* th : f maps k into u,  m : x in k  ==>  f(x) in u *)
   fun maps (f,k,u) th m = use (allE (at (fwd (unf def_maps_into_cert [f,k,u]) th) m) [name m]) m
 
-  (* m : a in On  ==>  V(a) = U {P(V(b)) | b in a} *)
+  (* m : a in ON  ==>  V(a) = U {P(V(b)) | b in a} *)
   fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
 
   fun facts u th =

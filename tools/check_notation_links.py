@@ -106,7 +106,7 @@ def check(root, inventory):
     assert "TaggedElement(a,n)" in rows["def_mark"]["formula_unicode"]
     assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
-    assert "ClassList(L)" in rows["def_class_lists"]["formula_unicode"]
+    assert "isClassList(L)" in rows["def_class_lists"]["formula_unicode"]
     assert "(G:A→B)" in rows["def_card_less_eq"]["formula_unicode"]
     for name, head in (("equality", "FamEq"), ("membership", "FamIn")):
         entry = "def_family_" + name
@@ -120,10 +120,10 @@ def check(root, inventory):
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii"):
         blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
-                  if "PureGraph" in b]
+                  if "isPureGraph" in b]
         assert len(blocks) == 2, ("def_family", view)
         for block in blocks:
-            assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
+            assert [dest, "isPureGraph"] in Page(block).links, ("def_family", view)
     assert (site / "MKTD1/definitions/def_pure_graph.html").is_file()
     stage = "../MKTD1/definitions/def_von_neumann_stage_laws.html"
     application = "../MKTD1/symbols/valof-op.html"
@@ -132,7 +132,7 @@ def check(root, inventory):
         variables = [href for href, label in page.links if label == "V"]
         assert variables and all(h.startswith("#binding-") and page.ids[h[1:]] == 1 for h in variables), name
         assert len(set(variables)) == 1, name
-        assert {text for href, text in page.links if href == stage} >= {"VStageLaws", "(", ")"}, name
+        assert {text for href, text in page.links if href == stage} >= {"isVStageSequence", "(", ")"}, name
         if name == "def_von_neumann_stage_laws":
             assert {text for href, text in page.links if href == application} == {"(", ")"}
             uses = [i for i, part in enumerate(page.parts[:-1]) if part == ("V", variables[0])
@@ -178,7 +178,7 @@ def check(root, inventory):
                 assert rows[name]["kind"] == "Definition Schema", name
                 assert re.search(rf"^Def Schema +{name}$", plain, re.M), name
             assert rows["def_value_at_arg"]["kind"] == "Definition"
-            assert ["#def_pure_graph", "PureGraph"] in page.links
+            assert ["#def_pure_graph", "isPureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
             assert ["#mktd3-application", "("] in page.links

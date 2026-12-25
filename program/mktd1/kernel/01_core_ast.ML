@@ -1274,8 +1274,8 @@ fun destCH1 name h = case destCHSymClass name h of SOME [x] => SOME x | _ => NON
 fun destCH2 name h = case destCHSymClass name h of SOME [a, b] => SOME (a, b) | _ => NONE;
 val CHEmptySet : Class.Expre = CHSymClass "EmptySet" [];
 val CHSets : Class.Expre = CHSymClass "Sets" [];
-val CHOn : Class.Expre = CHSymClass "On" [];
-val CHOmega : Class.Expre = CHSymClass "Omega" [];
+val CHOn : Class.Expre = CHSymClass "ON" [];
+val CHOmega : Class.Expre = CHSymClass "omega" [];
 
 (* Functional & Binder symbols (Stage 1b: Class.Expre): *)
 (* [WHY] D4: every binder carries the same payload, a typed variable and
@@ -1299,8 +1299,8 @@ val CHImage : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => 
 val destCHImage = destCH2 "Image";
 val CHUPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "UPair" [a, b];
 val destCHUPair = destCH2 "UPair";
-val CHOPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "OPair" [a, b];
-val destCHOPair = destCH2 "OPair";
+val CHOPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "DOPair" [a, b];
+val destCHOPair = destCH2 "DOPair";
 val CHValOf : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "ValOf" [a, b];
 val destCHValOf = destCH2 "ValOf";
 val CHBinInter : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "BinInter" [a, b];

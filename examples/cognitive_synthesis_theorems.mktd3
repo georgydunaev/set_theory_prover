@@ -11,7 +11,7 @@
 theory MKTD3;
 
 (* 1. Double Negation Introduction for Sets *)
-theorem double_negation_intro_sets (A : Class) (a : Set(A)) (notA : Set(A) -> Bot) : Bot =
+theorem double_negation_intro_sets (A : Class) (a : isSet(A)) (notA : isSet(A) -> Bot) : Bot =
   notA a;
 
 (* 2. Binary Class Intersection Commutativity *)

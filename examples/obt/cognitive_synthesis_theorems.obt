@@ -138,7 +138,7 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-abbrevFm Set (A : Class)
+abbrevFm isSet (A : Class)
   := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
@@ -147,7 +147,7 @@ Const Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
+         =COMP= (And (_ : (isSet z)) * (A z)) : prop ;
 End ;
 
 Const UPair
@@ -156,7 +156,7 @@ Const UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
@@ -168,7 +168,7 @@ Const Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
+         =COMP= (And (_ : (isSet A)) * (Id Class z A)) : prop ;
 End ;
 
 abbrevTerm TaggedElement (A : Class) (B : Class) : Class
@@ -223,15 +223,15 @@ Axm thm_dunaev_pr2_derived :
 # A theorem of the MKTD3 library, assumed in this file:
 Axm thm_dunaev_pair_set :
   (Forall (A : Class) ->
-    (Forall (B : Class) -> (Forall (_ : (And (_ : (Set A)) * (Set B))) -> (Set (DOPair A B))))) ;
+    (Forall (B : Class) -> (Forall (_ : (And (_ : (isSet A)) * (isSet B))) -> (isSet (DOPair A B))))) ;
 
 # ---- theorems ----
 
 Thm double_negation_intro_sets :
   (Forall (A : Class) ->
-    (Forall (_ : (Set A)) -> (Forall (_ : (Forall (_ : (Set A)) -> False)) -> False)))
+    (Forall (_ : (isSet A)) -> (Forall (_ : (Forall (_ : (isSet A)) -> False)) -> False)))
   := (fn (A : Class) =>
-       (fn (a : (Set A)) => (fn (notA : (Forall (_ : (Set A)) -> False)) => (notA a)))) ;
+       (fn (a : (isSet A)) => (fn (notA : (Forall (_ : (isSet A)) -> False)) => (notA a)))) ;
 
 Thm inter_comm_elements :
   (Forall (A : Class) ->
@@ -852,7 +852,7 @@ Thm prod_intro :
                          (And (_ : (And (_ : (In u A)) * (In v B))) *
                            (Id Class (DOPair x y) (DOPair u v))))))
                    (thm_dunaev_pair_set x y
-                     (pair (_. (Set y))
+                     (pair (_. (isSet y))
                        ((fn (_h : (In x A)) => (exists_intro (Y. (In x Y)) A _h)) hx)
                        ((fn (_h : (In y B)) => (exists_intro (Y. (In y Y)) B _h)) hy)))
                    (exists_intro

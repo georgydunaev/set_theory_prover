@@ -1,11 +1,11 @@
 (* The canonical von Neumann hierarchy without hypotheses.
    Transfinite recursion (thm_transfinite_recursion) with the step
-   f |-> U {P(f(b)) | b in Dom f} gives a class function H on On with
+   f |-> U {P(f(b)) | b in Dom f} gives a class function H on ON with
    H(A) = U {P(H(b)) | b in A}.  Every set is a subclass of some H(a), so the
-   same equation holds at the proper class On.  H agrees with every class
-   function satisfying VStageLaws, hence H is the graph VStageGraph. *)
+   same equation holds at the proper class ON.  H agrees with every class
+   function satisfying isVStageSequence, hence H is the graph VStageGraph. *)
 
-(* A member of On is a subclass of On: On is transitive. *)
+(* A member of ON is a subclass of ON: ON is transitive. *)
 local
   open GlobVar ThmWithPrf SeqKit
 in
@@ -13,7 +13,7 @@ in
     (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
 end;
 
-(* A member of an ordinal in On is a subclass of it: an ordinal is transitive. *)
+(* A member of an ordinal in ON is a subclass of it: an ordinal is transitive. *)
 local
   open GlobVar ThmWithPrf SeqKit
   val a = EVar va
@@ -110,7 +110,7 @@ in
     let val b = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
   fun onSub m = use (allE (EqSubst.freshen thm_on_member_subclass) [#1 (dest_in (concl m))]) m
-  (* m : a in b,  n : b in On  ==>  a c= b;  a in On *)
+  (* m : a in b,  n : b in ON  ==>  a c= b;  a in ON *)
   fun inside m n = use (use (allE (EqSubst.freshen lem_ordinal_member_is_subclass) [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = into (onSub n) m
   fun trichotomy ma mb =
@@ -210,8 +210,8 @@ in
   fun family H A = CKappa (ClassBound vy
     (Ex vb (And (In (EVar vb) A) (Eq (EVar vy) (pow (app H (EVar vb)))))))
   fun stageEquation H A = Eq (app H A) (cup (family H A))
-  fun stageLaws H = EInject (HP (TpSymbol ("VStageLaws",false,[lo H])))
-  (* laws : VStageLaws(H),  ord : A ordinal  ==>  stageEquation H A *)
+  fun stageLaws H = EInject (HP (TpSymbol ("isVStageSequence",false,[lo H])))
+  (* laws : isVStageSequence(H),  ord : A ordinal  ==>  stageEquation H A *)
   fun lawAt H laws ord =
     let val A = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in use (allE (fwd (unf def_v_stage_laws_cert [H]) laws) [A]) ord end
@@ -249,11 +249,11 @@ in
         val (x,_) = dest_in (concl m)
     in familyElim H (rw law (In x (#2 (dest_eq (concl law)))) m) k end
 
-  (* H is a class function on On satisfying the stage equation at every member of On. *)
+  (* H is a class function on ON satisfying the stage equation at every member of ON. *)
   fun stageFunction H = And (And (classFn H) (Eq (dom H) on))
     (Fa vA (Impl (In (EVar vA) on) (stageEquation H (EVar vA))))
   fun equationAt core m = use (allE (andE2 core) [#1 (dest_in (concl m))]) m
-  (* m : a in On  ==>  H(a) set *)
+  (* m : a in ON  ==>  H(a) set *)
   fun stageIsSet H core m =
     valueIsSet H (andE1 (andE1 core))
       (rw (eqSym (andE2 (andE1 core))) (In (#1 (dest_in (concl m))) (dom H)) m)
@@ -329,7 +329,7 @@ local
       val value = TypeFormerModels.eval_at member unique (valueIsSet F cf (andE2 (andE2 facts)))
     in renamed [vF,va,vb] (allI fv (allI av (allI bv (impI value)))) end
 
-  (* An ordinal class that is not a set contains every member of On. *)
+  (* An ordinal class that is not a set contains every member of ON. *)
   val ordinalCases =
     let
       val Av = DefGen.fresh_var ()
@@ -400,7 +400,7 @@ in
     DefGen.verify "lem_union_of_ordinal_set_in_on" unionOfOrdinals
 end;
 
-(* Existence of the stage function on On. *)
+(* Existence of the stage function on ON. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun setAt m = use (freshAll lem_von_neumann_step_set [#1 (dest_in (concl m))]) (in_set m)
@@ -454,7 +454,7 @@ local
   val core = hyp g0 (stageFunction H)
 
   (* By epsilon-induction every set is a subclass of some stage.  For a set x the least upper
-     bound of the successors of stages chosen for its members is again a member of On. *)
+     bound of the successors of stages chosen for its members is again a member of ON. *)
   val covers =
     let
       fun body y = And (In (EVar va) on) (Sub y (app H (EVar va)))
@@ -467,7 +467,7 @@ local
       val x = EVar xv
       val gx = In x (pow W) :: g0
       val parts = fwd (elem def_power_class_cert [W] x) (hyp gx (In x (pow W)))
-      (* m : y in x  ==>  chosen y in On /\ y c= H(chosen y) *)
+      (* m : y in x  ==>  chosen y in ON /\ y c= H(chosen y) *)
       fun chosenAt m =
         let val (y,_) = dest_in (concl m)
         in epsFact (candidates y) (andE2 (fwd (kappa_iff W y) (into (andE2 parts) m))) end
@@ -503,7 +503,7 @@ local
     in renamed [vH] (allI hv (impI (allI vx (impI result)))) end
   val lem_stage_function_covers = DefGen.verify "lem_stage_function_covers" covers
 
-  (* At the proper class On both sides of the stage equation are V. *)
+  (* At the proper class ON both sides of the stage equation are V. *)
   val laws =
     let
       val value = use (freshAll (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) thm_burali_forti_on_proper
@@ -600,9 +600,9 @@ in
     DefGen.verify "thm_von_neumann_stage_graph_is_class_function" (andE1 lem_canonical)
   val thm_von_neumann_stage_graph_laws = DefGen.verify "thm_von_neumann_stage_graph_laws"
     (use (freshAll lem_stage_function_laws [stageGraph]) lem_canonical)
-  (* forall a. a in On --> VStageGraph(a) set *)
+  (* forall a. a in ON --> VStageGraph(a) set *)
   val lem_von_neumann_stage_set = DefGen.verify "lem_von_neumann_stage_set" stageSet
-  (* forall x. x set --> exists a. a in On /\ x c= VStageGraph(a) *)
+  (* forall x. x set --> exists a. a in ON /\ x c= VStageGraph(a) *)
   val thm_every_set_in_von_neumann_stage = DefGen.verify "thm_every_set_in_von_neumann_stage"
     (use (freshAll lem_stage_function_covers [stageGraph]) lem_canonical)
 end;

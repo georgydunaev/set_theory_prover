@@ -1,16 +1,16 @@
 (**
-  program/mktd1/library/universe_height.ML: the height U n On of a universe U is an inaccessible cardinal.
+  program/mktd1/library/universe_height.ML: the height U n ON of a universe U is an inaccessible cardinal.
 
-  thm_class_universe_cardinality:    U class-universe  -->  |U| = U n On
+  thm_class_universe_cardinality:    U class-universe  -->  |U| = U n ON
   thm_class_universe_strong_limit:   U class-universe  -->  forall x in U.  |P(x)| in |U|
   thm_class_universe_regular:        U class-universe  -->  forall B c= |U|.  B < |U| --> U(B) in |U|
 
-  thm_inaccessible_above_ordinal:    a in On  -->  Ex u. (u universe) /\ a in |u|
+  thm_inaccessible_above_ordinal:    a in ON  -->  Ex u. (u universe) /\ a in |u|
 
   The second says that |U| is a strong limit, the third that it is regular (a subclass smaller than
-  |U| is bounded in it).  U may be proper: then |U| = On.
+  |U| is bounded in it).  U may be proper: then |U| = ON.
 
-  (1) k = U n On is an ordinal and U <~ k c= U, so |U| = |k|.  If |k| were a member of k, then k
+  (1) k = U n ON is an ordinal and U <~ k c= U, so |U| = |k|.  If |k| were a member of k, then k
       would inject into a member of U, so k would be a member of U and hence of itself.
   (2) P(x) is a member of U and U is tight, so P(x) < U.
   (3) B < U, so B is a member of U, and so is U(B), which is an ordinal.
@@ -96,7 +96,7 @@ in
           val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [B]) (andI (in_set bIn) inOn)
         in rw (eqSym height) (In (union B) card) (inHeight U (union B) unionIn unionOn) end))) end))
 
-  (* Tarski's axiom puts an ordinal a into a set u that is a universe; then a is in u n On = |u|. *)
+  (* Tarski's axiom puts an ordinal a into a set u that is a universe; then a is in u n ON = |u|. *)
   val thm_inaccessible_above_ordinal = law1 "thm_inaccessible_above_ordinal" va (fn a =>
     suppose [] (In a on) (fn aOn =>
       let

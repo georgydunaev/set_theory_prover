@@ -17,7 +17,7 @@ and the unfolding of defined constants in a type theory. The proofs are on paper
 For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur.
 
 A \emph{language} $L$ has the expressions built from names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
-further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
+further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
 $\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBG{} (no class terms, and in a finite axiomatisation no metavariables in $A$) and \MK{} with class terms.
 
 Note that in an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
@@ -99,7 +99,7 @@ Conservative does not mean useless. Let $d_0(x)=\{x,x\}$ and $d_{n+1}(x)=d_n(d_n
 \begin{proposition}\label{prop:member}
 Let $L$ have class terms, and let $\varphi(z,\vec v)$ be a formula of $L$ with no other names than shown. Over $T$ in the language with a new symbol $f$ the axioms
 \[
-\forall z\,(z\in f(\vec v)\leftrightarrow\ab{Set}(z)\wedge\varphi(z,\vec v))\qquad\text{and}\qquad f(\vec v)=\{z\mid\varphi(z,\vec v)\}
+\forall z\,(z\in f(\vec v)\leftrightarrow\ab{isSet}(z)\wedge\varphi(z,\vec v))\qquad\text{and}\qquad f(\vec v)=\{z\mid\varphi(z,\vec v)\}
 \]
 are equivalent. So Theorem~\ref{thm:direct} holds for definitions of the first form, with $\delta=\{z\mid\varphi\}$.
 \end{proposition}
@@ -107,7 +107,7 @@ are equivalent. So Theorem~\ref{thm:direct} holds for definitions of the first f
 By \code{comprehension} the first one says that the two classes in the second one have the same members. Use \code{extensionality} in one direction and \code{leibniz} in the other.
 \end{proof}
 
-The guard $\ab{Set}(z)$ may be left out if it follows from $\varphi$. The definition of $\omega$ by $z\in\omega\leftrightarrow\forall q\,(\ab{Ind}(q)\to z\in q)$ is of this kind: $V$ is inductive, so $z\in V$.
+The guard $\ab{isSet}(z)$ may be left out if it follows from $\varphi$. The definition of $\omega$ by $z\in\omega\leftrightarrow\forall q\,(\ab{isIndClass}(q)\to z\in q)$ is of this kind: $V$ is inductive, so $z\in V$.
 
 \section{Definition by unique existence}\label{sec:unique}
 

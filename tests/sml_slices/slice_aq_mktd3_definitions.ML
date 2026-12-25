@@ -18,7 +18,7 @@ struct
   (* the kernel's symbols and one postulate; the library is not loaded, so the texts below use no symbol of it *)
   val ctx = LibraryBase.globalTheoremContext @ [("axm_example", Id (TClass, Const "EmptySet", Const "EmptySet"))]
   val z = Var "%0" and a = Var "%1"
-  fun set x = App (Const "Set", x)
+  fun set x = App (Const "isSet", x)
   fun member x y = App (App (Const "In", x), y)
   fun both p q = Sigma ("_", p, q)
   val size = List.length (definitionTable ())
@@ -70,7 +70,7 @@ struct
        "definition ReadConst : Class := ReadTwin EmptySet;\n" ^
        "definition ReadIff (P Q : Prop) : Prop := (Sigma (_ : (Pi (_ : P) -> Q)) * (Pi (_ : Q) -> P));\n" ^
        "member definition ReadMeet (A B : Class) (z : Class) := (Sigma (_ : (In z A)) * (In z B));\n" ^
-       "member definition ReadFamily (P : (Pi (_ : Class) -> Prop)) (z : Class) := (Sigma (_ : (Set z)) * (P z));\n" ^
+       "member definition ReadFamily (P : (Pi (_ : Class) -> Prop)) (z : Class) := (Sigma (_ : (isSet z)) * (P z));\n" ^
        "term theorem read_twin : (Pi (A : Class) -> (Id Class (ReadTwin A) (UPair A A))) := (fn (A : Class) => (refl (ReadTwin A)));\n" ^
        "term theorem read_meet : (Pi (A B z : Class) (h : (In z (ReadMeet A B))) -> (In z A))\n" ^
        "  := (fn (A B z : Class) (h : (In z (ReadMeet A B))) => (fst h));\n")),
@@ -78,8 +78,8 @@ struct
     ("a definition used before it is made", fails "Unknown constant: ReadLate"
       "definition ReadEarly : Class := ReadLate;\ndefinition ReadLate : Class := EmptySet;\n"),
     ("a type other than Prop and Class", fails "Prop or Class" "definition ReadNat : Nat := 0;\n"),
-    ("an axiom is a constant and a theorem", reads "axiom read_axiom : (Set EmptySet);\nterm theorem read_uses_axiom : (Set EmptySet) := read_axiom;\n"),
-    ("an axiom under a used name", fails "already used" "constant read_twice : Class;\naxiom read_twice : (Set EmptySet);\n"),
+    ("an axiom is a constant and a theorem", reads "axiom read_axiom : (isSet EmptySet);\nterm theorem read_uses_axiom : (isSet EmptySet) := read_axiom;\n"),
+    ("an axiom under a used name", fails "already used" "constant read_twice : Class;\naxiom read_twice : (isSet EmptySet);\n"),
     ("a constant whose type is no type", fails "read_untyped" "constant read_untyped : (In EmptySet);\n"),
     ("a pair definition", reads "pair definition ReadPairs (A : Class) (x y : Class) := (Sigma (_ : (In x A)) * (In y A));\nterm theorem read_pairs : (Pi (A x y : Class) (h : (In (DOPair x y) (ReadPairs A))) -> (In x A)) := (fn (A x y : Class) (h : (In (DOPair x y) (ReadPairs A))) => (fst h));\n"),
     ("a pair whose second component may be a proper class", fails "proper-class" "pair definition ReadPairsBad (A : Class) (x y : Class) := (In x A);\n"),

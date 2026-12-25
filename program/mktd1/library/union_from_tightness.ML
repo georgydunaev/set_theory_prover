@@ -21,7 +21,7 @@
       of d at y is D(y), so D(y) is in A(y).
 
   [WHY] The kernel's axiom thm_size_limitation is about the cardinalities |X| and |V|, and
-  |V| = On when V injects into no ordinal.  In that form it does not give the union axiom without
+  |V| = ON when V injects into no ordinal.  In that form it does not give the union axiom without
   axm_tarski_universes (docs/explain/papers/math/union_and_size.tex); the tightness of V does.
 **)
 local

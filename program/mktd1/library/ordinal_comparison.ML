@@ -1,4 +1,4 @@
-(* Membership induction on On, with a comprehension as the induction class. *)
+(* Membership induction on ON, with a comprehension as the induction class. *)
 local
   open GlobVar ThmWithPrf SeqKit
   fun induction base resultVar property step =

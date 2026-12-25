@@ -3,9 +3,9 @@ theory MKTD1;
 # and its value there is that second component.
 section "Class functions from their graphs";
 
-lemma lem_single_valued_graph_value : forall F x y. SingleValued(F) --> (x, y) in F --> F(x) = y
+lemma lem_single_valued_graph_value : forall F x y. isSingleValued(F) --> (x, y) in F --> F(x) = y
 proof
-  take F x y; assume s : SingleValued(F); assume m : (x, y) in F;
+  take F x y; assume s : isSingleValued(F); assume m : (x, y) in F;
   have u : forall z. (x, z) in F --> z = y proof
     take z; assume n : (x, z) in F;
     show z = y by eqSym (use (inst (fwd (unfold def_single_valued [F]) s) [x, y, z]) (andI m n));
@@ -13,9 +13,9 @@ proof
   show F(x) = y by use (lem_eval_unique_pair [F, x, y]) (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
 qed;
 
-lemma lem_class_function_from_graph : forall F. PureGraph(F) --> SingleValued(F) --> F class-function
+lemma lem_class_function_from_graph : forall F. isPureGraph(F) --> isSingleValued(F) --> F class-function
 proof
-  take F; assume p : PureGraph(F); assume s : SingleValued(F);
+  take F; assume p : isPureGraph(F); assume s : isSingleValued(F);
   have v : forall x. x in Dom(F) --> F(x) set proof
     take x; assume d : x in Dom(F);
     obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);

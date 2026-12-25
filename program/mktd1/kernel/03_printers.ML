@@ -1438,6 +1438,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
         (* [WHY] D3: the look of a defined predicate comes from shared/libs/notation.ML. *)
         case (symbol_notation_of s, argStrs) of
             (SOME (Between g), [a1, a2]) => parenf innerflag (a1 ^ mark g ^ a2)
+          | (SOME (After w), [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb (mark w))
           | (SOME (Around ps), _) => (case symbol_around (List.map (mark) ps) argStrs of SOME r => r | NONE => plain ())
           | _ => plain ()
       end

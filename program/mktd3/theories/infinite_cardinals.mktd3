@@ -6,26 +6,26 @@ section "The square of an infinite cardinal";
 # block m, of length (m+1).(m+1), and the blocks stand one after the other on the ordinals. The place
 # of the pair is a one-to-one function from b x b, and for an initial ordinal b its values are below b.
 
-abbrevTerm square (c : Class) : Class := (OrdProduct (SuccOrd c) (SuccOrd c));
+abbrevTerm square (c : Class) : Class := (OrdProduct (Succ c) (Succ c));
 abbrevTerm block_step : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (OrdSum x (square c));
 abbrevTerm block_start (b : Class) : Class := (OrdIter EmptySet block_step b);
 
 term theorem thm_square_is_ordinal :
-  (Pi (c : Class) (_ : (In c On)) -> (In (square c) On))
-  := (fn (c : Class) (hc : (In c On)) => (thm_ordinal_product_is_ordinal (SuccOrd c) (SuccOrd c) (thm_successor_is_ordinal c hc) (thm_successor_is_ordinal c hc)));
+  (Pi (c : Class) (_ : (In c ON)) -> (In (square c) ON))
+  := (fn (c : Class) (hc : (In c ON)) => (thm_ordinal_product_is_ordinal (Succ c) (Succ c) (thm_successor_is_ordinal c hc) (thm_successor_is_ordinal c hc)));
 
 term theorem thm_blocks_iterable :
-  (iterable On EmptySet block_step)
+  (iterable ON EmptySet block_step)
   := (thm_ordinals_closed_under_unions,
-       ((fst thm_on_ind), (fn (c x : Class) (hc : (In c On)) (hx : (In x On)) => (thm_ordinal_sum_is_ordinal x (square c) hx (thm_square_is_ordinal c hc)))));
+       ((fst thm_on_ind), (fn (c x : Class) (hc : (In c ON)) (hx : (In x ON)) => (thm_ordinal_sum_is_ordinal x (square c) hx (thm_square_is_ordinal c hc)))));
 
 term theorem thm_block_start_is_ordinal :
-  (Pi (b : Class) (_ : (In b On)) -> (In (block_start b) On))
-  := (fn (b : Class) (hb : (In b On)) => (thm_iteration_in_class On EmptySet block_step b thm_blocks_iterable hb));
+  (Pi (b : Class) (_ : (In b ON)) -> (In (block_start b) ON))
+  := (fn (b : Class) (hb : (In b ON)) => (thm_iteration_in_class ON EmptySet block_step b thm_blocks_iterable hb));
 
 term theorem thm_block_before :
-  (Pi (c b : Class) (_ : (In c On)) (_ : (In b On)) (_ : (In c b)) -> (Subset (OrdSum (block_start c) (square c)) (block_start b)))
-  := (fn (c b : Class) (oc : (In c On)) (hb : (In b On)) (hc : (In c b)) => (thm_iteration_below_subset On EmptySet block_step b c thm_blocks_iterable hb hc));
+  (Pi (c b : Class) (_ : (In c ON)) (_ : (In b ON)) (_ : (In c b)) -> (Subclass (OrdSum (block_start c) (square c)) (block_start b)))
+  := (fn (c b : Class) (oc : (In c ON)) (hb : (In b ON)) (hc : (In c b)) => (thm_iteration_below_subset ON EmptySet block_step b c thm_blocks_iterable hb hc));
 
 # z is at place d of block c, for some c in b.
 abbrevFm in_block (b z c d : Class) := (And (In c b) (And (In d (square c)) (Id Class z (OrdSum (block_start c) d))));
@@ -33,17 +33,17 @@ abbrevFm in_block_at (b z c : Class) := (Exists Class (fn (d : Class) => (in_blo
 abbrevFm in_some_block (b z : Class) := (Exists Class (fn (c : Class) => (in_block_at b z c)));
 
 term theorem thm_block_start_member :
-  (Pi (z b : Class) (_ : (In b On)) (_ : (In z (block_start b))) -> (in_some_block b z))
+  (Pi (z b : Class) (_ : (In b ON)) (_ : (In z (block_start b))) -> (in_some_block b z))
   := (fn (z : Class) =>
        (thm_transfinite_induction (fn (b : Class) => (Pi (_ : (In z (block_start b))) -> (in_some_block b z)))
-         (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) (_ : (In z (block_start c))) -> (in_some_block c z))) (h : (In z (block_start b))) =>
+         (fn (b : Class) (hb : (In b ON)) (ih : (Pi (c : Class) (_ : (In c b)) (_ : (In z (block_start c))) -> (in_some_block c z))) (h : (In z (block_start b))) =>
            (or_elim (In z EmptySet) (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))
-             ((fst (thm_iteration_member On EmptySet block_step b thm_blocks_iterable hb z)) h) (in_some_block b z)
+             ((fst (thm_iteration_member ON EmptySet block_step b thm_blocks_iterable hb z)) h) (in_some_block b z)
              (fn (l : (In z EmptySet)) => (false_elim (in_some_block b z) (thm_empty_no_elements z l)))
              (fn (r : (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))) =>
                (r (in_some_block b z)
                  (fn (c : Class) (hc : (below_iterated EmptySet block_step b z c)) =>
-                   ((fn (oc : (In c On)) =>
+                   ((fn (oc : (In c ON)) =>
                       (or_elim (In z (block_start c)) (sum_tail (block_start c) (square c) z)
                         ((fst (thm_ordinal_sum_member (block_start c) (square c) (thm_block_start_is_ordinal c oc) (thm_square_is_ordinal c oc) z)) (snd hc)) (in_some_block b z)
                         (fn (k : (In z (block_start c))) =>
@@ -62,7 +62,7 @@ term theorem thm_block_start_member :
                      (on_below b c hb (fst hc))))))))));
 
 # The place of (x,y) in block c, counted from the beginning of the first block.
-abbrevTerm place (c x y : Class) : Class := (OrdSum (block_start c) (OrdSum (OrdProduct (SuccOrd c) x) y));
+abbrevTerm place (c x y : Class) : Class := (OrdSum (block_start c) (OrdSum (OrdProduct (Succ c) x) y));
 abbrevTerm place_of (q : Class) : Class := (place (DunaevPr1 q) (DunaevPr1 (DunaevPr2 q)) (DunaevPr2 (DunaevPr2 q)));
 
 term theorem thm_place_of_triple :
@@ -76,24 +76,24 @@ term theorem thm_place_of_triple :
              (transport Class (fn (w : Class) => (Id Class (place c x y) (place c x w))) y (DunaevPr2 (DOPair x y)) (eq_sym (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y)) (refl (place c x y)))))));
 
 term theorem thm_block_start_card :
-  (Pi (b : Class) (_ : (In b On)) -> (CardLessEq (block_start b) (Times b (Times b b))))
-  := (fn (b : Class) (hb : (In b On)) =>
+  (Pi (b : Class) (_ : (In b ON)) -> (CardLessEq (block_start b) (Times b (Times b b))))
+  := (fn (b : Class) (hb : (In b ON)) =>
        (thm_covered_class_card_less_eq (block_start b) (Times b (Times b b)) (fn (q z : Class) => (Id Class z (place_of q)))
          (fn (z : Class) (hz : (In z (block_start b))) =>
            (thm_block_start_member z b hb hz (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
              (fn (c : Class) (hc : (in_block_at b z c)) =>
                (hc (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
                  (fn (d : Class) (hd : (in_block b z c d)) =>
-                   ((fn (os : (In (SuccOrd c) On)) (sb : (Subset (SuccOrd c) b)) =>
-                      ((fst (thm_ordinal_product_member (SuccOrd c) (SuccOrd c) os os d)) (fst (snd hd)) (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
-                        (fn (x : Class) (hx : (product_at (SuccOrd c) (SuccOrd c) d x)) =>
+                   ((fn (os : (In (Succ c) ON)) (sb : (Subclass (Succ c) b)) =>
+                      ((fst (thm_ordinal_product_member (Succ c) (Succ c) os os d)) (fst (snd hd)) (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
+                        (fn (x : Class) (hx : (product_at (Succ c) (Succ c) d x)) =>
                           (hx (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
-                            (fn (y : Class) (hy : (is_product (SuccOrd c) (SuccOrd c) d x y)) =>
+                            (fn (y : Class) (hy : (is_product (Succ c) (Succ c) d x y)) =>
                               (ex_intro Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))) (DOPair c (DOPair x y))
                                 ((thm_times_pair b (Times b b) c (DOPair x y) (fst hd)
-                                    (thm_times_pair b b x y (ms_restrict (SuccOrd c) b x sb (fst hy)) (ms_restrict (SuccOrd c) b y sb (fst (snd hy))))),
+                                    (thm_times_pair b b x y (ms_restrict (Succ c) b x sb (fst hy)) (ms_restrict (Succ c) b y sb (fst (snd hy))))),
                                   (eq_trans z (place c x y) (place_of (DOPair c (DOPair x y)))
-                                    (transport Class (fn (w : Class) => (Id Class z (OrdSum (block_start c) w))) d (OrdSum (OrdProduct (SuccOrd c) x) y) (snd (snd hy)) (snd (snd hd)))
+                                    (transport Class (fn (w : Class) => (Id Class z (OrdSum (block_start c) w))) d (OrdSum (OrdProduct (Succ c) x) y) (snd (snd hy)) (snd (snd hd)))
                                     (thm_place_of_triple c x y)))))))))
                      (thm_successor_is_ordinal c (on_below b c hb (fst hd))) (thm_successor_least c b (snd hb) (fst hd))))))))
          (fn (q : Class) =>
@@ -103,21 +103,21 @@ term theorem thm_block_start_card :
 term theorem thm_block_start_finite :
   (Pi (n : Class) (_ : (In n omega)) -> (In (block_start n) omega))
   := (thm_omega_induction (fn (n : Class) => (In (block_start n) omega))
-       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero On EmptySet block_step thm_blocks_iterable) thm_emptyset_in_omega)
+       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero ON EmptySet block_step thm_blocks_iterable) thm_emptyset_in_omega)
        (fn (n : Class) (hn : (In n omega)) (ih : (In (block_start n) omega)) =>
-         ((fn (on : (In n On)) =>
-            (ms_member_from_eq (OrdSum (block_start n) (square n)) omega (block_start (SuccOrd n))
-              (thm_iteration_successor On EmptySet block_step n thm_blocks_iterable on
+         ((fn (on : (In n ON)) =>
+            (ms_member_from_eq (OrdSum (block_start n) (square n)) omega (block_start (Succ n))
+              (thm_iteration_successor ON EmptySet block_step n thm_blocks_iterable on
                 (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
-              (thm_sum_in_omega (block_start n) (square n) ih (thm_product_in_omega (SuccOrd n) (SuccOrd n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))))
+              (thm_sum_in_omega (block_start n) (square n) ih (thm_product_in_omega (Succ n) (Succ n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))))
            (on_below omega n thm_omega_in_on hn))));
 
 subsection "An infinite ordinal is as large as its successor";
 term theorem thm_one_plus_infinite :
-  (Pi (m : Class) (_ : (In m On)) (_ : (Subset omega m)) -> (Id Class (OrdSum set1 m) m))
-  := (fn (m : Class) (hm : (In m On)) (s : (Subset omega m)) =>
+  (Pi (m : Class) (_ : (In m ON)) (_ : (Subclass omega m)) -> (Id Class (OrdSum set1 m) m))
+  := (fn (m : Class) (hm : (In m ON)) (s : (Subclass omega m)) =>
        (thm_ordinal_subtraction omega m thm_omega_in_on hm s (Id Class (OrdSum set1 m) m)
-         (fn (r : Class) (hr : (And (In r On) (Id Class m (OrdSum omega r)))) =>
+         (fn (r : Class) (hr : (And (In r ON) (Id Class m (OrdSum omega r)))) =>
            (transport Class (fn (w : Class) => (Id Class (OrdSum set1 w) w)) (OrdSum omega r) m (eq_sym m (OrdSum omega r) (snd hr))
              (eq_trans (OrdSum set1 (OrdSum omega r)) (OrdSum (OrdSum set1 omega) r) (OrdSum omega r)
                (eq_sym (OrdSum (OrdSum set1 omega) r) (OrdSum set1 (OrdSum omega r)) (thm_ordinal_sum_associative set1 omega r thm_one_is_ordinal thm_omega_in_on (fst hr)))
@@ -125,15 +125,15 @@ term theorem thm_one_plus_infinite :
                  (refl (OrdSum omega r))))))));
 
 term theorem thm_infinite_successor_card :
-  (Pi (m : Class) (_ : (In m On)) (_ : (Subset omega m)) -> (CardLessEq (SuccOrd m) m))
-  := (fn (m : Class) (hm : (In m On)) (s : (Subset omega m)) =>
-       (typed (CardLessEq (SuccOrd m) m)
+  (Pi (m : Class) (_ : (In m ON)) (_ : (Subclass omega m)) -> (CardLessEq (Succ m) m))
+  := (fn (m : Class) (hm : (In m ON)) (s : (Subclass omega m)) =>
+       (typed (CardLessEq (Succ m) m)
          (thm_union_card_less_eq m (Singleton m) (shifted set1 m) set1 m
            (fst (thm_shifted_card set1 m thm_one_is_ordinal hm))
            (fst (thm_one_member_card (Singleton m) m (thm_singleton_self_in m (fst hm))
              (fn (x y : Class) (hx : (In x (Singleton m))) (hy : (In y (Singleton m))) => (eq_trans x m y (thm_singleton_elem_eq m x hx) (eq_sym y m (thm_singleton_elem_eq m y hy))))))
            (fn (x : Class) (h : (In x (shifted set1 m))) (k : (In x set1)) => (thm_shifted_disjoint set1 m thm_one_is_ordinal hm x k h))
-           (transport Class (fn (w : Class) => (Subset (shifted set1 m) w)) (OrdSum set1 m) m (thm_one_plus_infinite m hm s) (thm_shifted_subset set1 m thm_one_is_ordinal hm))
+           (transport Class (fn (w : Class) => (Subclass (shifted set1 m) w)) (OrdSum set1 m) m (thm_one_plus_infinite m hm s) (thm_shifted_subset set1 m thm_one_is_ordinal hm))
            (thm_trans_member_subset m set1 (fst (snd hm)) (ms_restrict omega m set1 s thm_one_in_omega)))));
 
 subsection "The place of a pair";
@@ -141,102 +141,102 @@ abbrevTerm upper (p : Class) : Class := (BinUnion (DunaevPr1 p) (DunaevPr2 p));
 abbrevTerm pair_place (p : Class) : Class := (place (upper p) (DunaevPr1 p) (DunaevPr2 p));
 
 term theorem thm_union_of_set_ordinals :
-  (Pi (x y : Class) (_ : (In x On)) (_ : (In y On)) -> (In (BinUnion x y) On))
-  := (fn (x y : Class) (hx : (In x On)) (hy : (In y On)) =>
-       (typed (In (BinUnion x y) On) ((thm_binary_union_set x y (fst hx) (fst hy)), (thm_union_of_two_ordinals x y (snd hx) (snd hy)))));
+  (Pi (x y : Class) (_ : (In x ON)) (_ : (In y ON)) -> (In (BinUnion x y) ON))
+  := (fn (x y : Class) (hx : (In x ON)) (hy : (In y ON)) =>
+       (typed (In (BinUnion x y) ON) ((thm_binary_union_set x y (fst hx) (fst hy)), (thm_union_of_two_ordinals x y (snd hx) (snd hy)))));
 
 term theorem thm_union_in_ordinal :
-  (Pi (b x y : Class) (_ : (In b On)) (_ : (In x b)) (_ : (In y b)) -> (In (BinUnion x y) b))
-  := (fn (b x y : Class) (hb : (In b On)) (hx : (In x b)) (hy : (In y b)) =>
-       ((fn (ox : (In x On)) (oy : (In y On)) =>
-          (or_elim (Subset x y) (In y x) (thm_ordinals_comparable_by_inclusion x y ox oy) (In (BinUnion x y) b)
-            (fn (l : (Subset x y)) =>
+  (Pi (b x y : Class) (_ : (In b ON)) (_ : (In x b)) (_ : (In y b)) -> (In (BinUnion x y) b))
+  := (fn (b x y : Class) (hb : (In b ON)) (hx : (In x b)) (hy : (In y b)) =>
+       ((fn (ox : (In x ON)) (oy : (In y ON)) =>
+          (or_elim (Subclass x y) (In y x) (thm_ordinals_comparable_by_inclusion x y ox oy) (In (BinUnion x y) b)
+            (fn (l : (Subclass x y)) =>
               (ms_member_from_eq y b (BinUnion x y)
-                (thm_subset_antisym (BinUnion x y) y (((snd (thm_union_subset x y y)) (l, (typed (Subset y y) (fn (z : Class) (h : (In z y)) => h)))), (thm_union_subset_right x y))) hy))
+                (thm_subset_antisym (BinUnion x y) y (((snd (thm_union_subset x y y)) (l, (typed (Subclass y y) (fn (z : Class) (h : (In z y)) => h)))), (thm_union_subset_right x y))) hy))
             (fn (r : (In y x)) =>
               (ms_member_from_eq x b (BinUnion x y)
                 (thm_subset_antisym (BinUnion x y) x
-                  (((snd (thm_union_subset x y x)) ((typed (Subset x x) (fn (z : Class) (h : (In z x)) => h)), (thm_trans_member_subset x y (fst (snd ox)) r))), (thm_union_subset_left x y))) hx))))
+                  (((snd (thm_union_subset x y x)) ((typed (Subclass x x) (fn (z : Class) (h : (In z x)) => h)), (thm_trans_member_subset x y (fst (snd ox)) r))), (thm_union_subset_left x y))) hx))))
          (on_below b x hb hx) (on_below b y hb hy)));
 
 # The components of p are ordinals.
-abbrevFm ordinal_pair (p : Class) := (And (In (DunaevPr1 p) On) (In (DunaevPr2 p) On));
+abbrevFm ordinal_pair (p : Class) := (And (In (DunaevPr1 p) ON) (In (DunaevPr2 p) ON));
 
 term theorem thm_components_below_upper :
-  (Pi (p : Class) (_ : (ordinal_pair p)) -> (And (In (DunaevPr1 p) (SuccOrd (upper p))) (In (DunaevPr2 p) (SuccOrd (upper p)))))
+  (Pi (p : Class) (_ : (ordinal_pair p)) -> (And (In (DunaevPr1 p) (Succ (upper p))) (In (DunaevPr2 p) (Succ (upper p)))))
   := (fn (p : Class) (op : (ordinal_pair p)) =>
-       ((fn (ou : (In (upper p) On)) =>
-          ((thm_ordinal_subset_then_member (DunaevPr1 p) (upper p) (SuccOrd (upper p)) (fst op) (thm_successor_is_ordinal (upper p) ou)
+       ((fn (ou : (In (upper p) ON)) =>
+          ((thm_ordinal_subset_then_member (DunaevPr1 p) (upper p) (Succ (upper p)) (fst op) (thm_successor_is_ordinal (upper p) ou)
               (thm_union_subset_left (DunaevPr1 p) (DunaevPr2 p)) (thm_member_of_successor (upper p) (fst ou))),
-            (thm_ordinal_subset_then_member (DunaevPr2 p) (upper p) (SuccOrd (upper p)) (snd op) (thm_successor_is_ordinal (upper p) ou)
+            (thm_ordinal_subset_then_member (DunaevPr2 p) (upper p) (Succ (upper p)) (snd op) (thm_successor_is_ordinal (upper p) ou)
               (thm_union_subset_right (DunaevPr1 p) (DunaevPr2 p)) (thm_member_of_successor (upper p) (fst ou)))))
          (thm_union_of_set_ordinals (DunaevPr1 p) (DunaevPr2 p) (fst op) (snd op))));
 
-abbrevTerm inner_place (p : Class) : Class := (OrdSum (OrdProduct (SuccOrd (upper p)) (DunaevPr1 p)) (DunaevPr2 p));
+abbrevTerm inner_place (p : Class) : Class := (OrdSum (OrdProduct (Succ (upper p)) (DunaevPr1 p)) (DunaevPr2 p));
 
 term theorem thm_inner_place_in_square :
   (Pi (p : Class) (_ : (ordinal_pair p)) -> (In (inner_place p) (square (upper p))))
   := (fn (p : Class) (op : (ordinal_pair p)) =>
-       ((fn (os : (In (SuccOrd (upper p)) On)) =>
-          (thm_ordinal_product_pair_member (SuccOrd (upper p)) (SuccOrd (upper p)) (DunaevPr1 p) (DunaevPr2 p) os os
+       ((fn (os : (In (Succ (upper p)) ON)) =>
+          (thm_ordinal_product_pair_member (Succ (upper p)) (Succ (upper p)) (DunaevPr1 p) (DunaevPr2 p) os os
             (fst (thm_components_below_upper p op)) (snd (thm_components_below_upper p op))))
          (thm_successor_is_ordinal (upper p) (thm_union_of_set_ordinals (DunaevPr1 p) (DunaevPr2 p) (fst op) (snd op)))));
 
 term theorem thm_pair_place_injective :
   (Pi (p q : Class) (_ : (ordinal_pair p)) (_ : (ordinal_pair q)) (_ : (Id Class (pair_place p) (pair_place q))) -> (And (Id Class (DunaevPr1 p) (DunaevPr1 q)) (Id Class (DunaevPr2 p) (DunaevPr2 q))))
   := (fn (p q : Class) (op : (ordinal_pair p)) (oq : (ordinal_pair q)) (e : (Id Class (pair_place p) (pair_place q))) =>
-       ((fn (ou : (In (upper p) On)) (ov : (In (upper q) On)) =>
+       ((fn (ou : (In (upper p) ON)) (ov : (In (upper q) ON)) =>
           ((fn (both : (And (Id Class (upper p) (upper q)) (Id Class (inner_place p) (inner_place q)))) =>
-             (thm_ordinal_division_unique (SuccOrd (upper p)) (DunaevPr1 p) (DunaevPr1 q) (DunaevPr2 p) (DunaevPr2 q) (thm_successor_is_ordinal (upper p) ou) (fst op) (fst oq)
+             (thm_ordinal_division_unique (Succ (upper p)) (DunaevPr1 p) (DunaevPr1 q) (DunaevPr2 p) (DunaevPr2 q) (thm_successor_is_ordinal (upper p) ou) (fst op) (fst oq)
                (snd (thm_components_below_upper p op))
-               (transport Class (fn (w : Class) => (In (DunaevPr2 q) (SuccOrd w))) (upper q) (upper p) (eq_sym (upper p) (upper q) (fst both)) (snd (thm_components_below_upper q oq)))
-               (transport Class (fn (w : Class) => (Id Class (inner_place p) (OrdSum (OrdProduct (SuccOrd w) (DunaevPr1 q)) (DunaevPr2 q)))) (upper q) (upper p) (eq_sym (upper p) (upper q) (fst both)) (snd both))))
+               (transport Class (fn (w : Class) => (In (DunaevPr2 q) (Succ w))) (upper q) (upper p) (eq_sym (upper p) (upper q) (fst both)) (snd (thm_components_below_upper q oq)))
+               (transport Class (fn (w : Class) => (Id Class (inner_place p) (OrdSum (OrdProduct (Succ w) (DunaevPr1 q)) (DunaevPr2 q)))) (upper q) (upper p) (eq_sym (upper p) (upper q) (fst both)) (snd both))))
             (thm_block_place_unique (fn (c : Class) => (block_start c)) (fn (c : Class) => (square c))
-              (fn (c : Class) (oc : (In c On)) => (thm_block_start_is_ordinal c oc)) (fn (c : Class) (oc : (In c On)) => (thm_square_is_ordinal c oc))
-              (fn (c d : Class) (oc : (In c On)) (od : (In d On)) (h : (In c d)) => (thm_block_before c d oc od h))
+              (fn (c : Class) (oc : (In c ON)) => (thm_block_start_is_ordinal c oc)) (fn (c : Class) (oc : (In c ON)) => (thm_square_is_ordinal c oc))
+              (fn (c d : Class) (oc : (In c ON)) (od : (In d ON)) (h : (In c d)) => (thm_block_before c d oc od h))
               (upper p) (upper q) (inner_place p) (inner_place q) ou ov (thm_inner_place_in_square p op) (thm_inner_place_in_square q oq) e)))
          (thm_union_of_set_ordinals (DunaevPr1 p) (DunaevPr2 p) (fst op) (snd op)) (thm_union_of_set_ordinals (DunaevPr1 q) (DunaevPr2 q) (fst oq) (snd oq))));
 
 subsection "Hessenberg's theorem";
 abbrevFm shrinks_to (b c : Class) := (And (In c b) (CardLessEq b c));
-abbrevFm square_small (b : Class) := (Pi (_ : (Subset omega b)) -> (CardLessEq (Times b b) b));
+abbrevFm square_small (b : Class) := (Pi (_ : (Subclass omega b)) -> (CardLessEq (Times b b) b));
 
 term theorem thm_blocks_stay_below :
-  (Pi (b m : Class) (_ : (In b On)) (_ : (Subset omega b)) (_ : (In m b)) (_ : (square_small m)) (_ : (Not (Exists Class (fn (c : Class) => (shrinks_to b c))))) -> (Subset (block_start (SuccOrd m)) b))
-  := (fn (b m : Class) (hb : (In b On)) (inf : (Subset omega b)) (hm : (In m b)) (ih : (square_small m)) (n : (Not (Exists Class (fn (c : Class) => (shrinks_to b c))))) =>
-       ((fn (om : (In m On)) =>
-          ((fn (os : (In (SuccOrd m) On)) =>
-             ((fn (og : (In (block_start (SuccOrd m)) On)) =>
-                (or_elim (Subset (block_start (SuccOrd m)) b) (In b (block_start (SuccOrd m))) (thm_ordinals_comparable_by_inclusion (block_start (SuccOrd m)) b og hb) (Subset (block_start (SuccOrd m)) b)
-                  (fn (l : (Subset (block_start (SuccOrd m)) b)) => l)
-                  (fn (r : (In b (block_start (SuccOrd m)))) =>
-                    (false_elim (Subset (block_start (SuccOrd m)) b)
-                      (or_elim (Subset omega m) (In m omega) (thm_ordinals_comparable_by_inclusion omega m thm_omega_in_on om) False
-                        (fn (im : (Subset omega m)) =>
-                          ((fn (sm : (CardLessEq (SuccOrd m) m)) =>
+  (Pi (b m : Class) (_ : (In b ON)) (_ : (Subclass omega b)) (_ : (In m b)) (_ : (square_small m)) (_ : (Not (Exists Class (fn (c : Class) => (shrinks_to b c))))) -> (Subclass (block_start (Succ m)) b))
+  := (fn (b m : Class) (hb : (In b ON)) (inf : (Subclass omega b)) (hm : (In m b)) (ih : (square_small m)) (n : (Not (Exists Class (fn (c : Class) => (shrinks_to b c))))) =>
+       ((fn (om : (In m ON)) =>
+          ((fn (os : (In (Succ m) ON)) =>
+             ((fn (og : (In (block_start (Succ m)) ON)) =>
+                (or_elim (Subclass (block_start (Succ m)) b) (In b (block_start (Succ m))) (thm_ordinals_comparable_by_inclusion (block_start (Succ m)) b og hb) (Subclass (block_start (Succ m)) b)
+                  (fn (l : (Subclass (block_start (Succ m)) b)) => l)
+                  (fn (r : (In b (block_start (Succ m)))) =>
+                    (false_elim (Subclass (block_start (Succ m)) b)
+                      (or_elim (Subclass omega m) (In m omega) (thm_ordinals_comparable_by_inclusion omega m thm_omega_in_on om) False
+                        (fn (im : (Subclass omega m)) =>
+                          ((fn (sm : (CardLessEq (Succ m) m)) =>
                              (n (ex_intro Class (fn (c : Class) => (shrinks_to b c)) m
                                (hm,
-                                 (thm_card_less_eq_transitive b (block_start (SuccOrd m)) m
-                                   (thm_subclass_implies_card_less_eq b (block_start (SuccOrd m)) (thm_trans_member_subset (block_start (SuccOrd m)) b (fst (snd og)) r))
-                                   (thm_card_less_eq_transitive (block_start (SuccOrd m)) (Times (SuccOrd m) (Times (SuccOrd m) (SuccOrd m))) m (thm_block_start_card (SuccOrd m) os)
-                                     (thm_card_less_eq_transitive (Times (SuccOrd m) (Times (SuccOrd m) (SuccOrd m))) (Times m (Times m m)) m
-                                       (thm_times_monotone (SuccOrd m) (Times (SuccOrd m) (SuccOrd m)) m (Times m m) sm (thm_times_monotone (SuccOrd m) (SuccOrd m) m m sm sm))
+                                 (thm_card_less_eq_transitive b (block_start (Succ m)) m
+                                   (thm_subclass_implies_card_less_eq b (block_start (Succ m)) (thm_trans_member_subset (block_start (Succ m)) b (fst (snd og)) r))
+                                   (thm_card_less_eq_transitive (block_start (Succ m)) (Times (Succ m) (Times (Succ m) (Succ m))) m (thm_block_start_card (Succ m) os)
+                                     (thm_card_less_eq_transitive (Times (Succ m) (Times (Succ m) (Succ m))) (Times m (Times m m)) m
+                                       (thm_times_monotone (Succ m) (Times (Succ m) (Succ m)) m (Times m m) sm (thm_times_monotone (Succ m) (Succ m) m m sm sm))
                                        (thm_card_less_eq_transitive (Times m (Times m m)) (Times m m) m
                                          (thm_times_monotone m (Times m m) m m (thm_card_less_eq_reflexive m) (ih im)) (ih im)))))))))
                             (thm_infinite_successor_card m om im)))
                         (fn (fm : (In m omega)) =>
                           (thm_no_class_in_itself b
                             (ms_restrict omega b b inf
-                              (ms_restrict (block_start (SuccOrd m)) omega b
-                                (thm_trans_member_subset omega (block_start (SuccOrd m)) thm_tr_omega (thm_block_start_finite (SuccOrd m) (thm_successor_in_omega m fm))) r)))))))))
-               (thm_block_start_is_ordinal (SuccOrd m) os)))
+                              (ms_restrict (block_start (Succ m)) omega b
+                                (thm_trans_member_subset omega (block_start (Succ m)) thm_tr_omega (thm_block_start_finite (Succ m) (thm_successor_in_omega m fm))) r)))))))))
+               (thm_block_start_is_ordinal (Succ m) os)))
             (thm_successor_is_ordinal m om)))
          (on_below b m hb hm)));
 
 term theorem thm_infinite_ordinal_square :
-  (Pi (b : Class) (_ : (In b On)) (_ : (Subset omega b)) -> (CardLessEq (Times b b) b))
+  (Pi (b : Class) (_ : (In b ON)) (_ : (Subclass omega b)) -> (CardLessEq (Times b b) b))
   := (thm_transfinite_induction (fn (b : Class) => (square_small b))
-       (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) -> (square_small c))) (inf : (Subset omega b)) =>
+       (fn (b : Class) (hb : (In b ON)) (ih : (Pi (c : Class) (_ : (In c b)) -> (square_small c))) (inf : (Subclass omega b)) =>
          (or_elim (Exists Class (fn (c : Class) => (shrinks_to b c))) (Not (Exists Class (fn (c : Class) => (shrinks_to b c)))) (thm_excluded_middle (Exists Class (fn (c : Class) => (shrinks_to b c)))) (CardLessEq (Times b b) b)
            (fn (l : (Exists Class (fn (c : Class) => (shrinks_to b c)))) =>
              (l (CardLessEq (Times b b) b)
@@ -244,10 +244,10 @@ term theorem thm_infinite_ordinal_square :
                  (thm_card_less_eq_transitive (Times b b) (Times c c) b (thm_times_monotone b b c c (snd hc) (snd hc))
                    (thm_card_less_eq_transitive (Times c c) c b
                      (ih c (fst hc)
-                       (or_elim (Subset omega c) (In c omega) (thm_ordinals_comparable_by_inclusion omega c thm_omega_in_on (on_below b c hb (fst hc))) (Subset omega c)
-                         (fn (s : (Subset omega c)) => s)
+                       (or_elim (Subclass omega c) (In c omega) (thm_ordinals_comparable_by_inclusion omega c thm_omega_in_on (on_below b c hb (fst hc))) (Subclass omega c)
+                         (fn (s : (Subclass omega c)) => s)
                          (fn (f : (In c omega)) =>
-                           (false_elim (Subset omega c)
+                           (false_elim (Subclass omega c)
                              (thm_omega_not_card_less_eq_member c f (thm_card_less_eq_transitive omega b c (thm_subclass_implies_card_less_eq omega b inf) (snd hc)))))))
                      (thm_subclass_implies_card_less_eq c b (thm_trans_member_subset b c (fst (snd hb)) (fst hc))))))))
            (fn (n : (Not (Exists Class (fn (c : Class) => (shrinks_to b c))))) =>
@@ -255,10 +255,10 @@ term theorem thm_infinite_ordinal_square :
                 (thm_card_less_eq_by_operation (Times b b) b (fn (p : Class) => (pair_place p))
                   (fn (p : Class) (hp : (In p (Times b b))) =>
                     ((fn (hu : (In (upper p) b)) =>
-                       ((fn (ou : (In (upper p) On)) =>
-                          (ms_restrict (block_start (SuccOrd (upper p))) b (pair_place p) (thm_blocks_stay_below b (upper p) hb inf hu (ih (upper p) hu) n)
-                            (ms_restrict (OrdSum (block_start (upper p)) (square (upper p))) (block_start (SuccOrd (upper p))) (pair_place p)
-                              (thm_block_before (upper p) (SuccOrd (upper p)) ou (thm_successor_is_ordinal (upper p) ou) (thm_member_of_successor (upper p) (fst ou)))
+                       ((fn (ou : (In (upper p) ON)) =>
+                          (ms_restrict (block_start (Succ (upper p))) b (pair_place p) (thm_blocks_stay_below b (upper p) hb inf hu (ih (upper p) hu) n)
+                            (ms_restrict (OrdSum (block_start (upper p)) (square (upper p))) (block_start (Succ (upper p))) (pair_place p)
+                              (thm_block_before (upper p) (Succ (upper p)) ou (thm_successor_is_ordinal (upper p) ou) (thm_member_of_successor (upper p) (fst ou)))
                               (thm_ordinal_sum_strictly_monotone (block_start (upper p)) (square (upper p)) (inner_place p) (thm_block_start_is_ordinal (upper p) ou) (thm_square_is_ordinal (upper p) ou)
                                 (thm_inner_place_in_square p (op p hp))))))
                          (on_below b (upper p) hb hu)))
@@ -272,44 +272,44 @@ term theorem thm_infinite_ordinal_square :
 
 subsection "Infinite sets";
 term theorem thm_infinite_cardinality_contains_omega :
-  (Pi (A : Class) (_ : (CardLessEq omega A)) -> (Subset omega (CardOf A)))
+  (Pi (A : Class) (_ : (CardLessEq omega A)) -> (Subclass omega (Cardinality A)))
   := (fn (A : Class) (inf : (CardLessEq omega A)) =>
-       (transport Class (fn (w : Class) => (Subset w (CardOf A))) (CardOf omega) omega thm_cardinality_of_omega (thm_cardinality_monotone omega A inf)));
+       (transport Class (fn (w : Class) => (Subclass w (Cardinality A))) (Cardinality omega) omega thm_cardinality_of_omega (thm_cardinality_monotone omega A inf)));
 
 term theorem thm_infinite_set_square :
-  (Pi (A : Class) (_ : (Set A)) (_ : (CardLessEq omega A)) -> (CardLessEq (Times A A) A))
-  := (fn (A : Class) (sa : (Set A)) (inf : (CardLessEq omega A)) =>
-       ((fn (s : (same_size (CardOf A) A)) =>
-          (thm_card_less_eq_transitive (Times A A) (Times (CardOf A) (CardOf A)) A (thm_times_monotone A A (CardOf A) (CardOf A) (snd s) (snd s))
-            (thm_card_less_eq_transitive (Times (CardOf A) (CardOf A)) (CardOf A) A
-              (thm_infinite_ordinal_square (CardOf A) (thm_cardinality_of_set_in_on A sa) (thm_infinite_cardinality_contains_omega A inf)) (fst s))))
+  (Pi (A : Class) (_ : (isSet A)) (_ : (CardLessEq omega A)) -> (CardLessEq (Times A A) A))
+  := (fn (A : Class) (sa : (isSet A)) (inf : (CardLessEq omega A)) =>
+       ((fn (s : (same_size (Cardinality A) A)) =>
+          (thm_card_less_eq_transitive (Times A A) (Times (Cardinality A) (Cardinality A)) A (thm_times_monotone A A (Cardinality A) (Cardinality A) (snd s) (snd s))
+            (thm_card_less_eq_transitive (Times (Cardinality A) (Cardinality A)) (Cardinality A) A
+              (thm_infinite_ordinal_square (Cardinality A) (thm_cardinality_of_set_in_on A sa) (thm_infinite_cardinality_contains_omega A inf)) (fst s))))
          (thm_cardinality_same_size A sa)));
 
 # k . l = k for an infinite k and 0 < l <= k.
 term theorem thm_infinite_cardinal_product :
-  (Pi (k l x : Class) (_ : (Set k)) (_ : (CardLessEq omega k)) (_ : (In x l)) (_ : (CardLessEq l k)) -> (Id Class (CardProduct k l) (CardOf k)))
-  := (fn (k l x : Class) (sk : (Set k)) (inf : (CardLessEq omega k)) (hx : (In x l)) (le : (CardLessEq l k)) =>
-       (typed (Id Class (CardProduct k l) (CardOf k))
+  (Pi (k l x : Class) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (In x l)) (_ : (CardLessEq l k)) -> (Id Class (CardProduct k l) (Cardinality k)))
+  := (fn (k l x : Class) (sk : (isSet k)) (inf : (CardLessEq omega k)) (hx : (In x l)) (le : (CardLessEq l k)) =>
+       (typed (Id Class (CardProduct k l) (Cardinality k))
          (same_card (Times k l) k
            ((thm_card_less_eq_transitive (Times k l) (Times k k) k (thm_times_monotone k l k k (thm_card_less_eq_reflexive k) le) (thm_infinite_set_square k sk inf)),
              (thm_card_less_eq_transitive k (Times l k) (Times k l) (thm_second_factor_card_less_eq l k x hx) (thm_times_commutes l k))))));
 
 term theorem thm_infinite_cardinal_square :
-  (Pi (k : Class) (_ : (Set k)) (_ : (CardLessEq omega k)) -> (Id Class (CardProduct k k) (CardOf k)))
-  := (fn (k : Class) (sk : (Set k)) (inf : (CardLessEq omega k)) =>
-       (thm_card_less_eq_gives_operation omega k inf (Id Class (CardProduct k k) (CardOf k))
+  (Pi (k : Class) (_ : (isSet k)) (_ : (CardLessEq omega k)) -> (Id Class (CardProduct k k) (Cardinality k)))
+  := (fn (k : Class) (sk : (isSet k)) (inf : (CardLessEq omega k)) =>
+       (thm_card_less_eq_gives_operation omega k inf (Id Class (CardProduct k k) (Cardinality k))
          (fn (f : Class) (hf : (injects f omega k)) =>
            (thm_infinite_cardinal_product k k (ValOf f EmptySet) sk inf ((fst hf) EmptySet thm_emptyset_in_omega) (thm_card_less_eq_reflexive k)))));
 
 term theorem thm_disjoint_union_in_two_copies :
   (Pi (A : Class) -> (CardLessEq (DisjointUnion A A) (Times set2 A)))
   := (fn (A : Class) =>
-       ((fn (copy : (Pi (t : Class) (_ : (In t set2)) -> (Subset (Times (Singleton t) A) (Times set2 A)))) =>
+       ((fn (copy : (Pi (t : Class) (_ : (In t set2)) -> (Subclass (Times (Singleton t) A) (Times set2 A)))) =>
           (thm_disjoint_union_least A A (left_copy A) (right_copy A) (Times set2 A) (fst (thm_left_copy_card A)) (fst (thm_right_copy_card A)) (thm_copies_disjoint A A)
-            (typed (Subset (left_copy A) (Times set2 A)) (copy EmptySet (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 thm_emptyset_is_set))))
+            (typed (Subclass (left_copy A) (Times set2 A)) (copy EmptySet (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 thm_emptyset_is_set))))
             (copy set1 (typed (In set1 set2) (thm_upair_right_in EmptySet set1 thm_one_set)))))
          (fn (t : Class) (ht : (In t set2)) =>
-           (typed (Subset (Times (Singleton t) A) (Times set2 A))
+           (typed (Subclass (Times (Singleton t) A) (Times set2 A))
              (fn (p : Class) (hp : (In p (Times (Singleton t) A))) =>
                ((fn (s : (splits (Singleton t) A p)) =>
                   (ms_member_from_eq (DOPair (DunaevPr1 p) (DunaevPr2 p)) (Times set2 A) p (snd (snd s))
@@ -319,7 +319,7 @@ term theorem thm_disjoint_union_in_two_copies :
 term theorem thm_two_card_less_eq_omega :
   (CardLessEq set2 omega)
   := (thm_subclass_implies_card_less_eq set2 omega
-       (typed (Subset set2 omega)
+       (typed (Subclass set2 omega)
          (fn (x : Class) (hx : (In x set2)) =>
            (or_elim (Id Class x EmptySet) (Id Class x set1) (thm_upair_member_cases EmptySet set1 x hx) (In x omega)
              (fn (l : (Id Class x EmptySet)) => (ms_member_from_eq EmptySet omega x l thm_emptyset_in_omega))
@@ -327,9 +327,9 @@ term theorem thm_two_card_less_eq_omega :
 
 # k + l = k for an infinite k and l <= k.
 term theorem thm_infinite_cardinal_sum :
-  (Pi (k l : Class) (_ : (Set k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq l k)) -> (Id Class (CardSum k l) (CardOf k)))
-  := (fn (k l : Class) (sk : (Set k)) (inf : (CardLessEq omega k)) (le : (CardLessEq l k)) =>
-       (typed (Id Class (CardSum k l) (CardOf k))
+  (Pi (k l : Class) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq l k)) -> (Id Class (CardSum k l) (Cardinality k)))
+  := (fn (k l : Class) (sk : (isSet k)) (inf : (CardLessEq omega k)) (le : (CardLessEq l k)) =>
+       (typed (Id Class (CardSum k l) (Cardinality k))
          (same_card (DisjointUnion k l) k
            ((thm_card_less_eq_transitive (DisjointUnion k l) (DisjointUnion k k) k (thm_disjoint_union_monotone k l k k (thm_card_less_eq_reflexive k) le)
                (thm_card_less_eq_transitive (DisjointUnion k k) (Times set2 k) k (thm_disjoint_union_in_two_copies k)
@@ -339,8 +339,8 @@ term theorem thm_infinite_cardinal_sum :
 
 # a ^ k = 2 ^ k for an infinite k and 2 <= a <= 2 ^ k.
 term theorem thm_infinite_cardinal_power :
-  (Pi (a k : Class) (_ : (Set a)) (_ : (Set k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq set2 a)) (_ : (CardLessEq a (Maps k set2))) -> (Id Class (CardPower a k) (CardPower set2 k)))
-  := (fn (a k : Class) (sa : (Set a)) (sk : (Set k)) (inf : (CardLessEq omega k)) (low : (CardLessEq set2 a)) (high : (CardLessEq a (Maps k set2))) =>
+  (Pi (a k : Class) (_ : (isSet a)) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq set2 a)) (_ : (CardLessEq a (Maps k set2))) -> (Id Class (CardPower a k) (CardPower set2 k)))
+  := (fn (a k : Class) (sa : (isSet a)) (sk : (isSet k)) (inf : (CardLessEq omega k)) (low : (CardLessEq set2 a)) (high : (CardLessEq a (Maps k set2))) =>
        (typed (Id Class (CardPower a k) (CardPower set2 k))
          (same_card (Maps k a) (Maps k set2)
            ((thm_card_less_eq_transitive (Maps k a) (Maps k (Maps k set2)) (Maps k set2) (thm_maps_monotone k a (Maps k set2) sk (thm_maps_set k set2 sk thm_two_set) high)

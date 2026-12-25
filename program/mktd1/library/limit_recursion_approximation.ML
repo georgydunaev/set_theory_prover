@@ -227,7 +227,7 @@ in
     (allI vG (impI (impI (allI vA (impI atLUnique)))))
 end;
 
-(* Global Transfinite Recursion on On:
+(* Global Transfinite Recursion on ON:
      forall G. ((G class-function /\ Dom(G) = V) -> exists! F. RecSolution(G, F)) *)
 val thm_transfinite_recursion =
   let

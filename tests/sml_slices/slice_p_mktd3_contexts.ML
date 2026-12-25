@@ -86,12 +86,12 @@ struct
       refusedWith "The name of a definition is declared: Bool" (fn () => ignore
         (checkDecl base (ValDecl ("Bool", Universe 0, Const "Unit"))))),
     ("the same for a function", rejects (fn () => ignore
-      (checkDecl [] (FunDecl ("Set", [("x", TClass)], TProp, Const "False"))))),
+      (checkDecl [] (FunDecl ("isSet", [("x", TClass)], TProp, Const "False"))))),
     ("the same for a type", rejects (fn () => ignore (checkDecl base (TypeDecl ("Bool", [], Const "Unit"))))),
     ("membership has one type", refusedWith "Membership declared with another type: In" (fn () => ignore
       (sortOf [("In", Pi ("_", TClass, Pi ("_", TClass, Universe 0)))] TClass))),
     ("the names of bound variables do not matter", (ignore
-      (sortOf [("In", Pi ("x", TClass, Pi ("A", TClass, TProp))), ("Set", Pi ("A", TClass, TProp))] TClass); true)),
+      (sortOf [("In", Pi ("x", TClass, Pi ("A", TClass, TProp))), ("isSet", Pi ("A", TClass, TProp))] TClass); true)),
     ("membership gets no definition, also without an entry", refusedWith "definition In: the name is already used"
       (fn () => ignore (define [] (DependentEval.DefPred ("In", 2, Const "True"))))),
     (* a new constant of this kind needs its type in DependentTypeChecker.declared *)

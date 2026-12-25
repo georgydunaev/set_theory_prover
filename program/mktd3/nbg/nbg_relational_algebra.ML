@@ -63,7 +63,7 @@ struct
 
   (* 2.1 Converse Introduction:
      forall R:Class. forall u:Class. forall v:Class.
-       Set([u, v]_D) -> [v, u]_D in R -> [u, v]_D in mkConverseRel(R)
+       isSet([u, v]_D) -> [v, u]_D in R -> [u, v]_D in mkConverseRel(R)
   *)
   val proofConverseIntro : Expr =
     introAllVars [("R", ClassSort), ("u_0", ClassSort), ("v_0", ClassSort)]
@@ -133,7 +133,7 @@ struct
 
   (* 2.3 Relational Restriction Pair Introduction:
      forall R:Class. forall A:Class. forall u:Class. forall v:Class.
-       Set([u, v]_D) -> [u, v]_D in R -> u in A -> [u, v]_D in mkRelRestrict(R, A)
+       isSet([u, v]_D) -> [u, v]_D in R -> u in A -> [u, v]_D in mkRelRestrict(R, A)
   *)
   val proofRestrictPairIntro : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("u", ClassSort), ("v", ClassSort)]
@@ -232,7 +232,7 @@ struct
 
   (* 2.7 Relational Image Introduction:
      forall R:Class. forall A:Class. forall x:Class. forall y:Class.
-       Set(y) -> x in A -> [x, y]_D in R -> y in mkRelImage(R, A)
+       isSet(y) -> x in A -> [x, y]_D in R -> y in mkRelImage(R, A)
   *)
   val proofImageIntro : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("x", ClassSort), ("y", ClassSort)]
@@ -316,7 +316,7 @@ struct
 
   (* 2.10 Relational Composition Pair Introduction:
      forall R:Class. forall S:Class. forall u:Class. forall v:Class. forall w:Class.
-       Set([u, w]_D) -> [u, v]_D in R -> [v, w]_D in S -> [u, w]_D in mkRelComp(S, R)
+       isSet([u, w]_D) -> [u, v]_D in R -> [v, w]_D in S -> [u, w]_D in mkRelComp(S, R)
   *)
   val proofCompPairIntro : Expr =
     introAllVars [("R", ClassSort), ("S", ClassSort), ("u_0", ClassSort), ("v_0", ClassSort), ("w_0", ClassSort)]
@@ -419,7 +419,7 @@ struct
 
   (* 3.2 Relational Inversion Involutive Introduction:
      forall R:Class. forall u:Class. forall v:Class.
-       Set([u, v]_D) -> Set([v, u]_D) -> [u, v]_D in R -> [u, v]_D in (R^-1)^-1
+       isSet([u, v]_D) -> isSet([v, u]_D) -> [u, v]_D in R -> [u, v]_D in (R^-1)^-1
   *)
   val proofConverseInvolutiveIntro : Expr =
     introAllVars [("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
@@ -436,7 +436,7 @@ struct
 
   (* 3.3 Relational Inversion Involutive Biconditional:
      forall R:Class. forall u:Class. forall v:Class.
-       Set([u, v]_D) -> Set([v, u]_D) ->
+       isSet([u, v]_D) -> isSet([v, u]_D) ->
          ([u, v]_D in (R^-1)^-1 <-> [u, v]_D in R)
   *)
   val proofConverseInvolutiveIff : Expr =
@@ -474,7 +474,7 @@ struct
 
   (* 3.5 Single-Valued Converse Implies Injective Relation (under pair setness):
      forall R:Class.
-       (forall x:Class. forall y:Class. [x, y]_D in R -> Set([y, x]_D)) ->
+       (forall x:Class. forall y:Class. [x, y]_D in R -> isSet([y, x]_D)) ->
          isSingleValued(mkConverseRel(R)) -> isInjectiveRel(R)
   *)
   val proofSingleValuedInvRelToInjective : Expr =
@@ -502,7 +502,7 @@ struct
 
   (* 3.6 Single-Valued Converse Equivalent to Injective Relation:
      forall R:Class.
-       (forall x:Class. forall y:Class. [x, y]_D in R -> Set([y, x]_D)) ->
+       (forall x:Class. forall y:Class. [x, y]_D in R -> isSet([y, x]_D)) ->
          (isSingleValued(mkConverseRel(R)) <-> isInjectiveRel(R))
   *)
   val proofSingleValuedInvIffInjective : Expr =
@@ -550,7 +550,7 @@ struct
 
   (* 3.8 Composition Converse Pair Introduction:
      forall R:Class. forall S:Class. forall u:Class. forall w:Class. forall v:Class.
-       Set([u, w]_D) -> Set([w, u]_D) -> [w, v]_D in R -> [v, u]_D in S ->
+       isSet([u, w]_D) -> isSet([w, u]_D) -> [w, v]_D in R -> [v, u]_D in S ->
          [u, w]_D in mkConverseRel(mkRelComp(S, R))
   *)
   val proofCompConverseIntro : Expr =

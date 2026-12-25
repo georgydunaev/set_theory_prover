@@ -147,10 +147,10 @@ MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
 
 ## 6. Concrete Example of Level-Explicit Verification
 
-Consider `thm_ordinals_is_ordinal` (in `program/mktd3/theories/ordinals.mktd3`: $\operatorname{Ord}(\mathrm{On})$):
+Consider `thm_ordinals_is_ordinal` (in `program/mktd3/theories/ordinals.mktd3`: $\operatorname{isOrdClass}(\mathrm{ON})$):
 ```sml
 (* Level 1: Syntactic statement in Truth.Expression / Term *)
-val stmt_O11 = Ord (Const "On");
+val stmt_O11 = Ord (Const "ON");
 
 (* Level 1: Proof term certificate *)
 val record_O11 = valOf (List.find (fn (r : LibraryBase.TheoremRecord) => #name r = "thm_ordinals_is_ordinal") VerifiedTheorems.allTheorems);
@@ -160,7 +160,7 @@ val proof_O11 = #proofProgram record_O11;
 val () = check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11;
 ```
 - **Syntactic level (`Level 1`):** `stmt_O11` is a finite AST formula; its class code is $\operatorname{Enc}_{\mathrm{Fm}}(\mathtt{stmt\_O11}) \in \operatorname{Code}_{\mathrm{Fm}} \subseteq V$.
-- **Semantic level (`Level 0`):** Under any variable assignment $\rho$, its semantic valuation $[\![ \mathtt{stmt\_O11} ]\!]_\rho = \operatorname{Val}_\rho(\mathtt{stmt\_O11}) \in \mathrm{Bool}$ asserts that $\mathrm{On}$ is transitive and all its members are transitive.
+- **Semantic level (`Level 0`):** Under any variable assignment $\rho$, its semantic valuation $[\![ \mathtt{stmt\_O11} ]\!]_\rho = \operatorname{Val}_\rho(\mathtt{stmt\_O11}) \in \mathrm{Bool}$ asserts that $\mathrm{ON}$ is transitive and all its members are transitive.
 - **Verification:** `check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11` verifies the derivation statically without emitting bytecode.
 
 ---

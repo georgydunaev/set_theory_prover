@@ -9,7 +9,7 @@
 
   [WHY] Definitions such as Succ occur inside other definitions: the derived
   equality substitution mktd1/library/eq_subst.ML needs these three lemmas, and definitions in
-  mktd1/library/universe_definitions.ML (LimitOrd, VStageLaws, SetRankLaws) now need equality
+  mktd1/library/universe_definitions.ML (isLimitOrd, isVStageSequence, SetRankLaws) now need equality
   substitution to give their proofs the expanded form of a definiens. The proofs were in the
   hierarchy block of universe_definitions.ML (steps 1, 2 and 7); they moved here unchanged so
   that eq_subst.ML can be loaded before universe_definitions.ML.

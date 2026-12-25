@@ -21,7 +21,7 @@ struct
   (* [WHY] The words for the type hierarchies and for the sort of sets are written once, here: the lexer reads them, the
      printer writes them and shared/libs/notation.ML names them (principle 7). "Type" alone is the sort of
      all types (FACTBOOK, "Four meanings of Type"); it is not a sort of the calculus.
-     The sort TSet is not written Set: that is the predicate Const "Set" ("is a set"), and printed
+     The sort TSet is not written Set: that is the predicate Const "isSet" ("is a set"), and printed
      text must say which of the two is meant (#8431). *)
   val largeTypeWord = "LargeType"
   val smallTypeWord = "SmallType"

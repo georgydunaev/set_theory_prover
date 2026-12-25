@@ -19,15 +19,15 @@ term theorem def_unary_union :
 
 term theorem def_unary_inter :
   (Pi (A z : Class) ->
-    (Iff (In z (Inter A)) (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)))))
+    (Iff (In z (Inter A)) (And (isSet z) (Pi (y : Class) (_ : (In y A)) -> (In z y)))))
   := (fn (A z : Class) =>
        (def_iff (In z (Inter A))));
 
 term theorem def_singleton :
-  (Pi (a z : Class) -> (Iff (In z (Singleton a)) (And (Set a) (Id Class z a))))
+  (Pi (a z : Class) -> (Iff (In z (Singleton a)) (And (isSet a) (Id Class z a))))
   := (fn (a z : Class) => (def_iff (In z (Singleton a))));
 
 term theorem def_upair :
-  (Pi (a b z : Class) -> (Iff (In z (UPair a b)) (And (Set z) (Or (Id Class z a) (Id Class z b)))))
+  (Pi (a b z : Class) -> (Iff (In z (UPair a b)) (And (isSet z) (Or (Id Class z a) (Id Class z b)))))
   := (fn (a b z : Class) => (def_iff (In z (UPair a b))));
 

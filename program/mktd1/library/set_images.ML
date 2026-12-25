@@ -569,7 +569,7 @@ val piCharacterization =
         val inDomF = rw (eqSym (lift gt domEq)) (In (EVar tv) (dom f)) (hyp gt tPrem)
         val totTh = allI tv (impI (choose (andE2 (fwd (elem def_big_domain_cert [f] (EVar tv)) inDomF))
                       (fn y => fn hxy => exI tEx y hxy)))
-        (* SingleValued *)
+        (* isSingleValued *)
         val (p1, r1) = dest_fora singleFm
         val (q1, r2) = dest_fora r1
         val (s1, r3) = dest_fora r2
@@ -648,7 +648,7 @@ val piFunctionAbstraction =
         val inR = bwd (elem def_domain_restriction_cert [F, D] pxy)
                     (andI (in_set hxy) (andI hxy prInD))
       in exI tEx y inR end)))
-    (* SingleValued(r) *)
+    (* isSingleValued(r) *)
     val (p1, r1) = dest_fora singleFm
     val (q1, r2) = dest_fora r1
     val (s1, r3) = dest_fora r2

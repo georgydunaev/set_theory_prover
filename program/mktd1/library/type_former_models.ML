@@ -54,11 +54,11 @@ local
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 in
 
-  (* MKTD1 families include PureGraph as an explicit conjunct. *)
-  fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
+  (* MKTD1 families include isPureGraph as an explicit conjunct. *)
+  fun pureGraphP t = EInject (HP (TpSymbol ("isPureGraph", false, [EInject (HLO (VClass t))])))
 
   (* #8158 graph extensionality under purity:
-     |- forall G H. PureGraph(G) -> PureGraph(H) -> (forall a b. (a,b) in G <-> (a,b) in H) -> G = H
+     |- forall G H. isPureGraph(G) -> isPureGraph(H) -> (forall a b. (a,b) in G <-> (a,b) in H) -> G = H
      A member z of G is a pair (w1, w2) of sets by purity; the hypothesis moves (w1, w2) to H;
      rewriting back gives z in H. The argument also applies to pure graphs with no functionality assumption. *)
   val thm_pure_graph_ext : Thm =
@@ -135,7 +135,7 @@ in
       fwd (kappa_iff K t) (rw thEq (In t K) thIn)
     end
 
-  (* |- forall G. PureGraph(PurePart(G)) *)
+  (* |- forall G. isPureGraph(PurePart(G)) *)
   val thm_pure_part_pure : Thm =
     let
       val G = EVar vG
@@ -201,7 +201,7 @@ in
 
   (* #8158 regression: purity rejects a graph with a member that is no pair of sets
      (e.g. G with a non-pair object adjoined), so purity is never obtained for free:
-     |- forall G t. t in G -> (forall a b. Set a -> Set b -> ~(t = (a, b))) -> ~PureGraph(G) *)
+     |- forall G t. t in G -> (forall a b. Set a -> Set b -> ~(t = (a, b))) -> ~isPureGraph(G) *)
   val thm_pure_graph_rejects_nonpair : Thm =
     let
       val G = EVar vG
@@ -439,7 +439,7 @@ in
      each x" were written out in Pi(B) and Arrow(A, X); they are defined once here. Proofs read
      the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
   fun totalOnP (f, A) = EInject (HP (TpSymbol ("TotalOn", false, [lo f, lo A])))
-  fun singleValuedP f = EInject (HP (TpSymbol ("SingleValued", false, [lo f])))
+  fun singleValuedP f = EInject (HP (TpSymbol ("isSingleValued", false, [lo f])))
   val def_total_on_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_total_on",
@@ -588,7 +588,7 @@ in
         end)
     end
 
-  (* gl |- PureGraph(X),  gl |- (p, q) in X  ==>  k g (p set) (q set) *)
+  (* gl |- isPureGraph(X),  gl |- (p, q) in X  ==>  k g (p set) (q set) *)
   fun pure_comps thPure thPair k =
     let
       val (pq, X) = dest_in (concl thPair)
@@ -929,7 +929,7 @@ in
   val thm_approximation_unique = DefGen.verify "thm_approximation_unique" thm_approximation_unique
 
   (* Family extensionality turns pointwise uniqueness into equality of the two
-     graph classes once both domains are exactly On; stated with at-most-one and RecSolution. *)
+     graph classes once both domains are exactly ON; stated with at-most-one and RecSolution. *)
   val lem_recursion_graph_unique =
     let
       val G = EVar vG and F = EVar vF and H = EVar vH and x = EVar vx

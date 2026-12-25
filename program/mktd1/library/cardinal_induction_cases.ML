@@ -6,18 +6,18 @@
    thm_limit_cardinal_closed:  for a limit cardinal k, for every cardinal m in k,
      SuccCard(m) is in k.  *)
 
-(* LimitCard(k): k is a cardinal, not empty, and not SuccCard(m) for any cardinal m in On. *)
+(* isLimitCard(k): k is a cardinal, not empty, and not SuccCard(m) for any cardinal m in ON. *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
   fun eSuccessorOf m k = Ex m (And (In (EVar m) on) (And (isCard (EVar m)) (Eq k (eSuccCard (EVar m)))))
-  fun eLimitCard k = EInject (HP (TpSymbol ("LimitCard", false, [lo k])))
+  fun eLimitCard k = EInject (HP (TpSymbol ("isLimitCard", false, [lo k])))
   val def_limit_cardinal_cert = KernelDefinitions.new_pred_definition {
     name = "def_limit_cardinal", params = [vX], extra_bound = [vm],
-    lhs = fn [k] => eLimitCard k | _ => err "LimitCard arity",
+    lhs = fn [k] => eLimitCard k | _ => err "isLimitCard arity",
     rhs = fn [k] => (fn [m] =>
         And (isCard k) (And (Neg (Eq k emp)) (Neg (eSuccessorOf m k)))
-      | _ => err "LimitCard binder") | _ => err "LimitCard argument"
+      | _ => err "isLimitCard binder") | _ => err "isLimitCard argument"
   }
 end;
 

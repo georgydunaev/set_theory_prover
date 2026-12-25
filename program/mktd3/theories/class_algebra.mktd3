@@ -50,15 +50,15 @@ term theorem thm_upair_comm : Pi (A B : Class) -> (Id Class (UPair A B) (UPair B
 
 subsection "The order by inclusion";
 term theorem thm_subset_inter : Pi (A B C : Class) ->
-  (Iff (Subset C (BinInter A B)) (Sigma (_ : (Subset C A)) * (Subset C B))) by routine 3;
+  (Iff (Subclass C (BinInter A B)) (Sigma (_ : (Subclass C A)) * (Subclass C B))) by routine 3;
 term theorem thm_union_subset : Pi (A B C : Class) ->
-  (Iff (Subset (BinUnion A B) C) (Sigma (_ : (Subset A C)) * (Subset B C))) by routine 3;
-term theorem thm_inter_monotone : Pi (A B C : Class) (_ : (Subset A B)) -> (Subset (BinInter A C) (BinInter B C)) by routine 3;
-term theorem thm_union_monotone : Pi (A B C : Class) (_ : (Subset A B)) -> (Subset (BinUnion A C) (BinUnion B C)) by routine 3;
-term theorem thm_complement_antitone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Complement B) (Complement A)) by routine 3;
-term theorem thm_big_union_monotone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Union A) (Union B)) by routine 4;
-term theorem thm_big_inter_antitone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Inter B) (Inter A)) by routine 4;
-term theorem thm_member_subset_big_union : Pi (A x : Class) (_ : (In x A)) -> (Subset x (Union A)) by routine 3;
-term theorem thm_big_inter_subset_member : Pi (A x : Class) (_ : (In x A)) -> (Subset (Inter A) x) by routine 3;
-term theorem thm_power_monotone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Power A) (Power B)) by routine 4;
-term theorem thm_big_union_least : Pi (A B : Class) (_ : (Pi (x : Class) (_ : (In x A)) -> (Subset x B))) -> (Subset (Union A) B) by routine 4;
+  (Iff (Subclass (BinUnion A B) C) (Sigma (_ : (Subclass A C)) * (Subclass B C))) by routine 3;
+term theorem thm_inter_monotone : Pi (A B C : Class) (_ : (Subclass A B)) -> (Subclass (BinInter A C) (BinInter B C)) by routine 3;
+term theorem thm_union_monotone : Pi (A B C : Class) (_ : (Subclass A B)) -> (Subclass (BinUnion A C) (BinUnion B C)) by routine 3;
+term theorem thm_complement_antitone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Complement B) (Complement A)) by routine 3;
+term theorem thm_big_union_monotone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Union A) (Union B)) by routine 4;
+term theorem thm_big_inter_antitone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Inter B) (Inter A)) by routine 4;
+term theorem thm_member_subset_big_union : Pi (A x : Class) (_ : (In x A)) -> (Subclass x (Union A)) by routine 3;
+term theorem thm_big_inter_subset_member : Pi (A x : Class) (_ : (In x A)) -> (Subclass (Inter A) x) by routine 3;
+term theorem thm_power_monotone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Power A) (Power B)) by routine 4;
+term theorem thm_big_union_least : Pi (A B : Class) (_ : (Pi (x : Class) (_ : (In x A)) -> (Subclass x B))) -> (Subclass (Union A) B) by routine 4;

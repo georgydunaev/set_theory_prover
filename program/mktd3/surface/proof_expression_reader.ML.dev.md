@@ -18,7 +18,7 @@ All of them are expanded before any check, so the type checkers see only the lon
 | `forall (A B : Class) (x : Set). phi`, `Lam (A B : Class) => p`, `fn (h : phi) (k : psi) => p` | one binder per name |
 | `h[a, b]` | `tapp(tapp(h, a), b)` |
 | `let val h : phi = p val k : psi = q in r end` | `(fn (h : phi) => (fn (k : psi) => r) q) p` |
-| `elim_in(h)`, `h : z in { x \| phi }` | `fst(compr(x. phi, z)) h`, a proof of `Set(z) /\ phi(z)` |
+| `elim_in(h)`, `h : z in { x \| phi }` | `fst(compr(x. phi, z)) h`, a proof of `isSet(z) /\ phi(z)` |
 | `intro_in(z in { x \| phi }, hSet, hPhi)` | `snd(compr(x. phi, z)) pair(hSet, hPhi)` |
 | `use "file.mktd3";` | the definitions and theorems of that file, its path taken from the directory of the using file; it must name the same theory |
 

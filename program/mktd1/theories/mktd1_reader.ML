@@ -55,11 +55,12 @@ struct
   fun syncDefinedHead (n : string) : unit =
     let
       fun ok s = String.size s > 0 andalso (Char.isAlpha (String.sub (s, 0)) orelse String.sub (s, 0) = #"_")
+      fun shownByWord s = case symbol_notation_of s of SOME (After _) => true | _ => false
       val (_, body) = DefGen.strip_fora (KernelDefinitions.lookup_formula n)
     in
       case body of
           EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, args))), _))) =>
-            if ok s then AnsiiParser.declarePredicate (s, inf, length args) else ()
+            if ok s andalso not (shownByWord s) then AnsiiParser.declarePredicate (s, inf, length args) else ()
         | EInject (HP (TpIff (EInject (HP (TpIn (_, EInject (HC (CpSymbol (s, inf, args)))))), _))) =>
             if ok s then AnsiiParser.declareOperator (s, inf, length args) else ()
         | _ =>
@@ -645,18 +646,16 @@ struct
         else go (i + 1) (step (String.sub (s, i)) d)
     in go 0 0 end
 
-  val builtinPostfixWords =
-    ["set", "proper", "universe", "class-preuniverse", "class-universe", "singleton", "family",
-     "function", "class-function", "class-injection", "injective", "set-valued", "concentrated",
-     "flat", "transitive", "EmptySet", "V", "Sets", "On", "omega", "Dom", "Power", "Pow", "Union",
-     "Inter", "Tight", "Powerful", "Pairful", "Ind", "Ord", "Card", "Set", "isSet", "ProperClass",
-     "opairK", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
+  val builtinWords =
+    List.map #1 AnsiiParser.builtinPredicates @ List.map #1 AnsiiParser.wordsAfterArgument @
+    ["concentrated", "flat", "EmptySet", "V", "Sets", "ON", "omega", "Dom", "Power", "Pow", "Union",
+     "Inter", "opairK", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
 
   fun predeclareLhsHead (isPred : bool) (params : string list) (abbrevs : Abbrev list) (lhsText : string) : unit =
     let
       open AnsiiParser
       val declare = if isPred then declarePredicate else declareOperator
-      fun isBuiltin w = List.exists (fn b => b = w) builtinPostfixWords
+      fun isBuiltin w = List.exists (fn b => b = w) builtinWords
       val toks = tokenize (expandAbbrevs abbrevs lhsText) handle _ => []
     in
       case (params, toks) of

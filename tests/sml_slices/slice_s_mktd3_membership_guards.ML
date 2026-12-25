@@ -13,14 +13,14 @@ struct
   open DependentEval
   open DependentTypeChecker
   fun member x y = App (App (Const "In", x), y)
-  fun isSet x = App (Const "Set", x)
+  fun isSet x = App (Const "isSet", x)
   fun upair x y = App (App (Const "UPair", x), y)
   fun rejects f = (f (); false) handle TypeError _ => true
   val a = Var "A"
   val b = Var "B"
   val z = Var "z"
   val ctx = [("In", Pi ("x", TClass, Pi ("A", TClass, TProp))),
-             ("Set", Pi ("A", TClass, TProp)),
+             ("isSet", Pi ("A", TClass, TProp)),
              ("UPair", Pi ("A", TClass, Pi ("B", TClass, TClass))),
              ("Inter", Pi ("A", TClass, TClass)),
              ("PiModel", Pi ("A", TClass, TClass)),

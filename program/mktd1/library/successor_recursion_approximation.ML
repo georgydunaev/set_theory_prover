@@ -1,4 +1,4 @@
-(* On succ(A), take x to G(g restricted to x). On A the old recursion
+(* ON succ(A), take x to G(g restricted to x). ON A the old recursion
    law identifies this value with g(x), so the new graph extends g. *)
 local
   open GlobVar ThmWithPrf SeqKit

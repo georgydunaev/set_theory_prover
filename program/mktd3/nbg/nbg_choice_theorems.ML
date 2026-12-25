@@ -11,7 +11,7 @@ struct
   open ProofExpressionTactics
 
   (* Theorem: Global Choice selects a set element from any non-empty class *)
-  (* forall A:Class. forall z:Class. z in A -> (Set(eps x. x in A) /\ (eps x. x in A) in A) *)
+  (* forall A:Class. forall z:Class. z in A -> (isSet(eps x. x in A) /\ (eps x. x in A) in A) *)
   val proofChoiceFromNonEmptyClass : Expr =
     introAllVars [("A", ClassSort), ("z", ClassSort)]
       (ELam ("hzInA", TIn (FVar "z", FVar "A"),
@@ -22,8 +22,8 @@ struct
         end))
 
   (* Theorem: Global Choice on singleton equality is the identical element *)
-  (* forall a:Class. Set(a) -> (eps x. x = a) = a *)
-  (* [WHY] eps chooses among sets: for a proper class a no set equals a, so Set(a) is needed. *)
+  (* forall a:Class. isSet(a) -> (eps x. x = a) = a *)
+  (* [WHY] eps chooses among sets: for a proper class a no set equals a, so isSet(a) is needed. *)
   val proofSingletonChoiceEq : Expr =
     ETLam ("a", ClassSort,
       ELam ("hSetA", TSet (FVar "a"),

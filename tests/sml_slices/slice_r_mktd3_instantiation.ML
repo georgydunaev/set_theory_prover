@@ -12,17 +12,17 @@ struct
   open DependentSyntax
   open DependentEval
   fun member x y = App (App (Const "In", x), y)
-  fun subset x y = App (App (Const "Subset", x), y)
+  fun subset x y = App (App (Const "Subclass", x), y)
   fun rejects f = (f (); false) handle DependentTypeChecker.TypeError _ => true
   val context = [("In", Pi ("x", TClass, Pi ("A", TClass, TProp))),
-                 ("Subset", Pi ("A", TClass, Pi ("B", TClass, TProp)))]
+                 ("Subclass", Pi ("A", TClass, Pi ("B", TClass, TProp)))]
   val proof = Lam ("%2", TClass, Lam ("B", TClass,
     Lam ("z", TClass, Lam ("h", member (Var "z") (Var "B"), Var "h"))))
   val claim = Pi ("%2", TClass, Pi ("B", TClass, subset (Var "%2") (Var "B")))
   val reflexiveClaim = Pi ("%2", TClass, Pi ("B", TClass, subset (Var "B") (Var "B")))
   val subsetExpected = Pi ("z", TClass,
     Pi ("_", member (Var "z") (Var "%2"), member (Var "z") (Var "B")))
-  val memberExpected = Sigma ("_", App (Const "Set", Var "A"), Id (TClass, Var "%1", Var "A"))
+  val memberExpected = Sigma ("_", App (Const "isSet", Var "A"), Id (TClass, Var "%1", Var "A"))
   val results = [
     ("earlier arguments retain later placeholder names",
       instantiate (Pair (Var "%1", Var "%2")) [("%1", Var "%2"), ("%2", Var "B")] =

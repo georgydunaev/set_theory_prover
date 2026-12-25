@@ -64,7 +64,7 @@ The only kind of object in [[mk]] and [[nbg]]. Every object is a class, and some
 A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y.
 
 @ math/proper-class | Proper class
-A [[class]] that is not a [[set]]. Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
+A [[class]] that is not a [[set]]. Examples: V, the class of all sets, and ON, the class of all ordinals. A proper class is not an element of any class.
 
 @ math/bound-occurrence | Bound and free occurrences of a variable
 In ∀x φ, the quantifier introduces a variable named x. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free.
@@ -214,7 +214,7 @@ The finite list C = [φ₁, …, φₙ] of hypotheses in a [[sequent]] (𝒯, C 
 The notions of class theory are explained in the part Mathematics. Their statements in MKTD1 are the entries <<def_is_set|set>>, <<def_is_proper_class|proper class>>, <<def_universal_class|universal class V>>, <<def_kuratowski_pair|Kuratowski pair>>, <<def_dunaev_ordered_pair|Dunaev pair>>, <<def_class_lists|class list>> with its <<def_mark|coordinate markers>>, <<def_class_universe|class-universe>>, <<def_universe|universe>>, <<axm_tarski_universes|Tarski's axiom>> and <<axm_global_choice|global choice>>. The formula φ in global choice must be [[object-level]]. The ordered pair of MKTD1 is the [[math/dunaev-pair]].
 
 @ mktd1/application | Application
-F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
+F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In isVStageSequence(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
 
 @ mktd1/kernel | Kernel
 The program in program/mktd1/kernel/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
@@ -519,6 +519,9 @@ An element of the type a = b: a proof that a and b are equal. There may be sever
 
 @ hott/path-induction | Path induction
 The rule for using paths: to prove something for every path, it is enough to prove it for the path refl from a point to itself. Both ends of the path are free.
+
+@ hott/set | Set (in homotopy type theory)
+A type in which any two paths between the same two elements are equal. The book calls this property isSet. It has nothing to do with the predicate isSet of the class theories, which says that a class is an element of some class ([[math/set]]).
 
 @ hott/contractible | Contractible
 A type is contractible if it has an element to which every element is equal.

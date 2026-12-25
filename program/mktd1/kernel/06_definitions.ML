@@ -1060,7 +1060,7 @@ struct
           | _ => false)
       val _ = if has_member_guard orelse is_core_omega then ()
               else raise KernelDefinitionError
-                ("Membership definition '" ^ name ^ "' requires Set(element) as a top-level conjunct.")
+                ("Membership definition '" ^ name ^ "' requires isSet(element) as a top-level conjunct.")
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)
@@ -1824,7 +1824,7 @@ val def_ordinal_class_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_class_of_ordinals:
-   On = {w | (w ordinal)} *)
+   ON = {w | (w ordinal)} *)
 val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2071,7 +2071,7 @@ val def_flat_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_pure_graph (#8158): forall (G:Class), PureGraph(G) <->
+(* def_pure_graph (#8158): forall (G:Class), isPureGraph(G) <->
      forall z. z in G -> exists a b. Set a /\ Set b /\ z = (a, b)
    [WHY] Concentration and flatness speak only about the pairs of a class; without purity a
    family could hold members that are no pairs ({{0}} is then a family with no pairs, different
@@ -2086,7 +2086,7 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
       name = "def_pure_graph",
       params = [vG],
       extra_bound = [vz, va, vb],
-      lhs = fn [G] => hp (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))]))
+      lhs = fn [G] => hp (TpSymbol ("isPureGraph", false, [EInject (HLO (VClass G))]))
              | _ => raise (excErr "def_pure_graph: arity mismatch"),
       rhs = fn [G] => (fn [z, a, b] =>
                          Fora (TyVariable_id (z, TClass))
@@ -2101,8 +2101,8 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
 
 (* def_family:
    forall (F:Class), (F family) <->
-     ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
-   [WHY] PureGraph added: with it, a family is determined by its domain
+     ((F concentrated set values) /\ ((F flat proper values) /\ isPureGraph(F)))
+   [WHY] isPureGraph added: with it, a family is determined by its domain
    and its values (thm_family_ext). *)
 val def_family_cert : KernelDefinitions.def_cert =
   let
@@ -2119,7 +2119,7 @@ val def_family_cert : KernelDefinitions.def_cert =
           EInject (HPConcentrated F),
           EInject (HP (TpAnd (
             EInject (HPFlat F),
-            EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass F))])))
+            EInject (HP (TpSymbol ("isPureGraph", false, [EInject (HLO (VClass F))])))
           )))
         ))))
        | _ => raise (excErr "def_family: params mismatch")
@@ -2215,7 +2215,7 @@ val def_card_lesseq_cert = let open GlobVar in
 end;
 
 (* def_cardinality:
-   forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
+   forall (K:Class), |K| = (ON n Inter({a | (a in ON) /\ (K <= a)})) *)
 val def_cardinality_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2260,7 +2260,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_hereditary_class:
-   forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
+   forall (A:Class), isHereditary(A) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
 val def_hereditary_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2287,7 +2287,7 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_powerful_class:
-   forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
+   forall (U:Class), isPowerful(U) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
 val def_powerful_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2310,7 +2310,7 @@ val def_powerful_class_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_pairful_class:
-   forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
+   forall (U:Class), isPairful(U) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
 val def_pairful_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2337,7 +2337,7 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_tight_class:
-   forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
+   forall (U:Class), isTight(U) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
 val def_tight_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2448,7 +2448,7 @@ val def_bininter_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_successor:  forall (a:Class), Succ(a) = (a u {a})
-   [WHY] Defined before Ind: Ind, NatModel, LimitOrd, VStageLaws and
+   [WHY] Defined before isIndClass: isIndClass, isNatModel, isLimitOrd, isVStageSequence and
    SetRankLaws say Succ(a) instead of repeating a in a u {a}. *)
 fun ord_succ_of (a: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("Succ", false, [EInject (HLO (VClass a))])));
@@ -2492,7 +2492,7 @@ val def_set1_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 1);
 val def_set2_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 2);
 
 (* def_inductive_class:
-   forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
+   forall (X:Class), isIndClass(X) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2518,7 +2518,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_omega:
-   forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
+   forall (x:Class), ((x in omega) <-> forall (Q:Class), (isIndClass(Q) -> (x in Q))) *)
 val def_omega_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2541,7 +2541,7 @@ val def_omega_cert : KernelDefinitions.def_cert =
 
 (* def_class_preuniverse:
    forall (U:Class), (U class-preuniverse) <->
-     ((((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight))) /\ (U Pairful)) *)
+     ((((U transitive) /\ isHereditary(U)) /\ (isPowerful(U) /\ isTight(U))) /\ isPairful(U)) *)
 val def_class_preuniverse_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2660,8 +2660,8 @@ val def_class_lists_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
     name = "def_class_lists", params = [vL],
     extra_bound = [vF,vp,vi],
-    lhs = fn [l] => EInject (HP (TpSymbol ("ClassList", false, [EInject (HLO (VClass l))])))
-          | _ => raise Fail "ClassList arity",
+    lhs = fn [l] => EInject (HP (TpSymbol ("isClassList", false, [EInject (HLO (VClass l))])))
+          | _ => raise Fail "isClassList arity",
     rhs = fn [l] => (fn [f,p,i] =>
       let val family = EVar f and item = EVar p and index = EVar i
           val domain = EInject (CHDom family)
@@ -2670,7 +2670,7 @@ val def_class_lists_cert = let open GlobVar in
           val contents = Fora (TyVariable_id (p,TClass)) (Iff (In item l) atIndex)
       in Exis (TyVariable_id (f,TClass))
            (And (EInject (HPFamily family)) (And (In domain (EInject CHOmega)) contents)) end
-      | _ => raise Fail "ClassList binders") | _ => raise Fail "ClassList argument"
+      | _ => raise Fail "isClassList binders") | _ => raise Fail "isClassList argument"
   }
 end;
 

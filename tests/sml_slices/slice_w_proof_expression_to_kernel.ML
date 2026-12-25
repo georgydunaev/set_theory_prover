@@ -74,11 +74,11 @@ struct
         "Lam (F:Class) => Lam (G:Class) => Lam (A:Class) => fn (h:FamInOver(F,G,A)) => " ^
         "unfold(h, forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)));")),
     ("class universe supplies preuniverse closure",
-      allAccepted ("theorem preuniverse : forall (U:Class). ClassUniverse(U) -> ClassPreuniverse(U) = " ^
-        "Lam (U:Class) => fn (h:ClassUniverse(U)) => snd(unfold(h, ((omega in U) /\\ ClassPreuniverse(U))));")),
+      allAccepted ("theorem preuniverse : forall (U:Class). isClassUniverse(U) -> isClassPreuniverse(U) = " ^
+        "Lam (U:Class) => fn (h:isClassUniverse(U)) => snd(unfold(h, ((omega in U) /\\ isClassPreuniverse(U))));")),
     ("a nonempty limit ordinal supplies a limit ordinal",
-      allAccepted ("theorem limit : forall (A:Class). NonemptyLimitOrd(A) -> LimitOrd(A) = " ^
-        "Lam (A:Class) => fn (h:NonemptyLimitOrd(A)) => fst(unfold(h, (LimitOrd(A) /\\ ((A = 0) -> Bot))));")),
+      allAccepted ("theorem limit : forall (A:Class). isNonemptyLimitOrd(A) -> isLimitOrd(A) = " ^
+        "Lam (A:Class) => fn (h:isNonemptyLimitOrd(A)) => fst(unfold(h, (isLimitOrd(A) /\\ ((A = 0) -> Bot))));")),
     ("relational image binds its witnesses without capturing parameters",
       allAccepted ("theorem image_def : forall (y:Class). forall (x:Class). " ^
         "Image(y,x) = { z | exists (a:Class). ((a in x) /\\ (ValOf(y,a) = z)) } = " ^

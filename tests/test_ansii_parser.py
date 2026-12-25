@@ -4,7 +4,7 @@ Unit and Round-Trip Test Suite for Colorless ANSII Formula Lexer and Parser (Iss
 Tests `program/mktd1/ansii_parser.ML` under Poly/ML:
   1. No compiler pragmas in the library module.
   2. Whitespace-delimited `" in "` and `" notin "` tokenisation vs. identifiers containing `"in"`
-     (`Ind`, `injective`, `Inter`, `iota`, `in_var`).
+     (`isIndClass`, `injective`, `Inter`, `iota`, `in_var`).
   3. Off-by-One invariant (`Class.Expression`, `Class.Expre`, `Truth.Expression`, `Truth.Expre`, `Fm_Expre`)
      and default `Class` sort in quantifiers and class comprehensions `{x | phi(x)}`.
   4. Round-trip printing and parsing to alpha-equivalent AST expressions across `MKTD1-theory`
@@ -56,9 +56,9 @@ fun assertTrue (name: string) (cond: bool) : unit =
   else (print ("[FAIL] " ^ name ^ "\n"); OS.Process.exit OS.Process.failure);
 
 (* 1. Strip ANSI escape sequences and tokenize whitespace-delimited in / notin vs identifiers *)
-val colored = "\027[0;91m(x in Ind)\027[0m /\\ (y notin Inter(A))";
+val colored = "\027[0;91m(x in isIndClass)\027[0m /\\ (y notin Inter(A))";
 val stripped = AnsiiParser.stripAnsi colored;
-val _ = assertTrue "stripAnsi removes escape sequences" (stripped = "(x in Ind) /\\ (y notin Inter(A))");
+val _ = assertTrue "stripAnsi removes escape sequences" (stripped = "(x in isIndClass) /\\ (y notin Inter(A))");
 
 val toks = AnsiiParser.tokenize "forall(x:Class), (x in injective) -> (x notin iota(y, (y = x)))";
 val hasTokIn = List.exists (fn t => t = AnsiiParser.TOK_IN) toks;
@@ -132,7 +132,7 @@ val _ = assertTrue "round-trip iota and eps descriptors inside ordered pair"
           (AnsiiParser.alphaEqClass (clsDesc, clsDescRound));
 
 val fmUniv = AnsiiParser.parseTruthExpression
-  "((V transitive) /\\ ((V Hereditary) /\\ ((V Powerful) /\\ ((V Pairful) /\\ ((V Tight) /\\ (V universe))))))";
+  "((V transitive) /\\ (isHereditary(V) /\\ (isPowerful(V) /\\ (isPairful(V) /\\ (isTight(V) /\\ (V universe))))))";
 val _ = assertTrue "distinct postfix universe predicates"
   (not (AnsiiParser.alphaEqTruth
     (AnsiiParser.parseTruthExpression "(U universe)", AnsiiParser.parseTruthExpression "(U class-universe)")));
@@ -158,10 +158,10 @@ val fmParenClass = AnsiiParser.parseTruthExpression "({y | y in B}) in V";
 val _ = assertTrue "parse class relation with parenthesized comprehension LHS"
   (AnsiiParser.alphaEqTruth (fmParenClass, AnsiiParser.parseTruthExpression "{y | y in B} in V"));
 val () = AnsiiParser.declareOperator ("Succ", false, 1);
-val () = AnsiiParser.declarePredicate ("NatModel", false, 1);
+val () = AnsiiParser.declarePredicate ("isNatModel", false, 1);
 val () = AnsiiParser.declarePredicate ("semi-singleton", true, 1);
 val () = AnsiiParser.declarePredicate ("sss", true, 2);
-val fmDecl = AnsiiParser.parseTruthExpression "NatModel(M) /\\ (s semi-singleton) /\\ (s sss Succ(n))";
+val fmDecl = AnsiiParser.parseTruthExpression "isNatModel(M) /\\ (s semi-singleton) /\\ (s sss Succ(n))";
 val _ = assertTrue "round-trip declared TpSymbol and CpSymbol heads"
   (AnsiiParser.alphaEqTruth (fmDecl, AnsiiParser.parseTruthExpression (AnsiiParser.printAnsiiTruth fmDecl)));
 val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";

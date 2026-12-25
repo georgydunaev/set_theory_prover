@@ -95,10 +95,10 @@ If the language has function symbols $f$, the assumption contains also $a\doteq 
 For sets no induction on formulas is needed. The property is a class, and equal sets are members of the same classes:
 
 \begin{proposition}[Leibniz for sets]\label{prop:sets}
-Let $T$ prove \textup{(E)} and comprehension: $x\in\{z\mid\varphi(z)\}$ iff $x$ is a set and $\varphi(x)$. Then $T$ proves $\ab{Set}(x)\to(x\doteq y\to(\varphi(x)\to\varphi(y)))$.
+Let $T$ prove \textup{(E)} and comprehension: $x\in\{z\mid\varphi(z)\}$ iff $x$ is a set and $\varphi(x)$. Then $T$ proves $\ab{isSet}(x)\to(x\doteq y\to(\varphi(x)\to\varphi(y)))$.
 \end{proposition}
 \begin{proof}
-From $\ab{Set}(x)$ and $\varphi(x)$ follows $x\in\{z\mid\varphi(z)\}$ by comprehension. By (E),
+From $\ab{isSet}(x)$ and $\varphi(x)$ follows $x\in\{z\mid\varphi(z)\}$ by comprehension. By (E),
 $y\in\{z\mid\varphi(z)\}$, so $\varphi(y)$ by comprehension again.
 \end{proof}
 

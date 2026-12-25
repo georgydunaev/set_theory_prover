@@ -78,7 +78,7 @@ the declaration promised another.
 \subsection*{Formulas (types).}
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{A in B}, \texttt{A c= B}, \texttt{A = B} & membership, inclusion, equality of classes\\
-\texttt{Set(A)} & $A$ is a set (a class that is a member of some class)\\
+\texttt{isSet(A)} & $A$ is a set (a class that is a member of some class)\\
 \texttt{\{ x | P \}} & the class of all \emph{sets} $x$ with $P$\\
 \texttt{[A, B]\_D}, \texttt{pr1(..)}, \texttt{pr2(..)} & ordered pair (for any classes) and its projections\\
 \texttt{P -> Q}, \texttt{P /\textbackslash{} Q}, \texttt{P \textbackslash/ Q} & implication, and, or\\
@@ -102,7 +102,7 @@ formula & prove it with & use a proof \texttt{h} of it\\
 \texttt{Bot} & --- & \texttt{abort(h, R)} proves any \texttt{R}\\
 \texttt{A = A} & \texttt{refl(A)} & \texttt{sym(h)}, \texttt{trans(h, k)}, \texttt{rewrite(..)}\\
 \texttt{a in \{ x | P \}} & \multicolumn{2}{l}{\texttt{compr(x. P, a)} proves
-  \texttt{a in \{x|P\}} $\leftrightarrow$ \texttt{Set(a) /\textbackslash{} P(a)}}\\
+  \texttt{a in \{x|P\}} $\leftrightarrow$ \texttt{isSet(a) /\textbackslash{} P(a)}}\\
 \texttt{P \textbackslash/ (P -> Bot)} & \texttt{lem(P)} (classical logic) & \\
 \bottomrule
 \end{tabular}}
@@ -110,7 +110,7 @@ formula & prove it with & use a proof \texttt{h} of it\\
 \smallskip
 Two short forms read the class from the membership: \texttt{elim\_in(h)} uses
 \texttt{h : a in \{x|P\}}, and \texttt{intro\_in(a in \{x|P\}, s, p)} proves the membership from
-\texttt{s : Set(a)} and \texttt{p : P(a)}. Example: an element of an intersection lies in the first
+\texttt{s : isSet(a)} and \texttt{p : P(a)}. Example: an element of an intersection lies in the first
 class.
 \begin{lstlisting}[style=nbg]
 class Inter(A, B) = { x | x in A /\ x in B };
@@ -119,8 +119,8 @@ theorem t_inter_left (A B z : Class) (h : z in Inter(A, B)) : z in A =
   fst(snd(elim_in(h)));
 \end{lstlisting}
 Step by step: \texttt{elim\_in(h)} proves
-\texttt{Set(z) /\textbackslash{} (z in A /\textbackslash{} z in B)}; \texttt{snd} drops
-\texttt{Set(z)}; \texttt{fst} keeps \texttt{z in A}.
+\texttt{isSet(z) /\textbackslash{} (z in A /\textbackslash{} z in B)}; \texttt{snd} drops
+\texttt{isSet(z)}; \texttt{fst} keeps \texttt{z in A}.
 
 \subsection*{Definitions.}
 A name for a term or a formula that repeats. The checker replaces it by its meaning.

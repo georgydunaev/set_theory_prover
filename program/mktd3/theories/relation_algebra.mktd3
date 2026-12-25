@@ -7,7 +7,7 @@ section "The algebra of relations and class functions";
 abbrevFm composite_edge (R S p x y : Class) := (And (Id Class p (DOPair x y)) (rel_comp R S x y));
 # The composition: first R, then S.
 member definition RelCompose (R S : Class) (p : Class) :=
-  (And (Set p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (composite_edge R S p x y))))));
+  (And (isSet p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (composite_edge R S p x y))))));
 
 subsection "The pairs of a composition and of a converse";
 
@@ -47,16 +47,16 @@ term theorem thm_rel_converse_pair :
   (Pi (R x y : Class) -> (Iff (In (DOPair x y) (RelConverse R)) (In (DOPair y x) R)))
   := (fn (R x y : Class) =>
        ((fn (h : (In (DOPair x y) (RelConverse R))) =>
-           ((fn (c : (And (Set x) (Set y))) => ((fst (thm_rel_converse_edge R x y (fst c) (snd c))) h))
+           ((fn (c : (And (isSet x) (isSet y))) => ((fst (thm_rel_converse_edge R x y (fst c) (snd c))) h))
              (thm_dunaev_pair_components_set x y (thm_member_is_set (DOPair x y) (RelConverse R) h)))),
          (fn (h : (In (DOPair y x) R)) =>
-           ((fn (c : (And (Set y) (Set x))) => ((snd (thm_rel_converse_edge R x y (snd c) (fst c))) h))
+           ((fn (c : (And (isSet y) (isSet x))) => ((snd (thm_rel_converse_edge R x y (snd c) (fst c))) h))
              (thm_dunaev_pair_components_set y x (thm_member_is_set (DOPair y x) R h))))));
 
 term theorem thm_rel_converse_pairs_only :
   (Pi (R : Class) -> (pairs_only (RelConverse R)))
   := (fn (R p : Class) (h : (In p (RelConverse R))) =>
-       ((snd (typed (And (Set p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R p x y)))))) h)) (is_pair p)
+       ((snd (typed (And (isSet p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R p x y)))))) h)) (is_pair p)
          (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R p x y)))) =>
            (hx (is_pair p)
              (fn (y : Class) (hy : (converse_edge R p x y)) =>
@@ -126,37 +126,37 @@ term theorem thm_converse_of_composition :
 subsection "Functions and injective relations";
 
 term theorem thm_converse_function_iff_injective :
-  (Pi (R : Class) -> (Iff (Func (RelConverse R)) (Injective R)))
+  (Pi (R : Class) -> (Iff (isFunc (RelConverse R)) (isInjective R)))
   := (fn (R : Class) =>
-       ((fn (f : (Func (RelConverse R))) =>
-           (typed (Injective R)
+       ((fn (f : (isFunc (RelConverse R))) =>
+           (typed (isInjective R)
              (typed (injective_unfolded R)
                (fn (y x u : Class) (hx : (In (DOPair x y) R)) (hu : (In (DOPair u y) R)) =>
                  (thm_func_unique (RelConverse R) f y x u (((snd (thm_rel_converse_pair R y x)) hx), ((snd (thm_rel_converse_pair R y u)) hu))))))),
-         (fn (j : (Injective R)) =>
-           (typed (Func (RelConverse R))
+         (fn (j : (isInjective R)) =>
+           (typed (isFunc (RelConverse R))
              (typed (func_unfolded (RelConverse R))
                (fn (x y z : Class) (h : (And (In (DOPair x y) (RelConverse R)) (In (DOPair x z) (RelConverse R)))) =>
                  (thm_injective_unique R j x y z ((fst (thm_rel_converse_pair R x y)) (fst h)) ((fst (thm_rel_converse_pair R x z)) (snd h)))))))));
 
 term theorem thm_converse_injective_iff_function :
-  (Pi (R : Class) -> (Iff (Injective (RelConverse R)) (Func R)))
+  (Pi (R : Class) -> (Iff (isInjective (RelConverse R)) (isFunc R)))
   := (fn (R : Class) =>
-       ((fn (j : (Injective (RelConverse R))) =>
-           (typed (Func R)
+       ((fn (j : (isInjective (RelConverse R))) =>
+           (typed (isFunc R)
              (typed (func_unfolded R)
                (fn (x y z : Class) (h : (And (In (DOPair x y) R) (In (DOPair x z) R))) =>
                  (thm_injective_unique (RelConverse R) j x y z ((snd (thm_rel_converse_pair R y x)) (fst h)) ((snd (thm_rel_converse_pair R z x)) (snd h))))))),
-         (fn (f : (Func R)) =>
-           (typed (Injective (RelConverse R))
+         (fn (f : (isFunc R)) =>
+           (typed (isInjective (RelConverse R))
              (typed (injective_unfolded (RelConverse R))
                (fn (y x u : Class) (hx : (In (DOPair x y) (RelConverse R))) (hu : (In (DOPair u y) (RelConverse R))) =>
                  (thm_func_unique R f y x u (((fst (thm_rel_converse_pair R x y)) hx), ((fst (thm_rel_converse_pair R u y)) hu)))))))));
 
 term theorem thm_composition_of_functions :
-  (Pi (R S : Class) (_ : (Func R)) (_ : (Func S)) -> (Func (RelCompose R S)))
-  := (fn (R S : Class) (fR : (Func R)) (fS : (Func S)) =>
-       (typed (Func (RelCompose R S))
+  (Pi (R S : Class) (_ : (isFunc R)) (_ : (isFunc S)) -> (isFunc (RelCompose R S)))
+  := (fn (R S : Class) (fR : (isFunc R)) (fS : (isFunc S)) =>
+       (typed (isFunc (RelCompose R S))
          (typed (func_unfolded (RelCompose R S))
            (fn (x y z : Class) (h : (And (In (DOPair x y) (RelCompose R S)) (In (DOPair x z) (RelCompose R S)))) =>
              ((fst (thm_rel_compose_edge R S x y)) (fst h) (Id Class y z)
@@ -167,10 +167,10 @@ term theorem thm_composition_of_functions :
                        ((transport Class (fn (w : Class) => (In (DOPair w y) S)) u v (thm_func_unique R fR x u v ((fst hu), (fst hv))) (snd hu)), (snd hv)))))))))));
 
 term theorem thm_composition_of_injective_relations :
-  (Pi (R S : Class) (_ : (Injective R)) (_ : (Injective S)) -> (Injective (RelCompose R S)))
-  := (fn (R S : Class) (jR : (Injective R)) (jS : (Injective S)) =>
+  (Pi (R S : Class) (_ : (isInjective R)) (_ : (isInjective S)) -> (isInjective (RelCompose R S)))
+  := (fn (R S : Class) (jR : (isInjective R)) (jS : (isInjective S)) =>
        ((fst (thm_converse_function_iff_injective (RelCompose R S)))
-         (transport Class (fn (w : Class) => (Func w)) (RelCompose (RelConverse S) (RelConverse R)) (RelConverse (RelCompose R S))
+         (transport Class (fn (w : Class) => (isFunc w)) (RelCompose (RelConverse S) (RelConverse R)) (RelConverse (RelCompose R S))
            (eq_sym (RelConverse (RelCompose R S)) (RelCompose (RelConverse S) (RelConverse R)) (thm_converse_of_composition R S))
            (thm_composition_of_functions (RelConverse S) (RelConverse R)
              ((snd (thm_converse_function_iff_injective S)) jS) ((snd (thm_converse_function_iff_injective R)) jR)))));
@@ -247,14 +247,14 @@ term theorem thm_equal_after_map_onto :
 
 # The inverse of a bijection from A to B is a bijection from B to A.
 term theorem thm_inverse_of_bijection :
-  (Pi (F A B : Class) (_ : (ClassMap F A B)) (_ : (Injective F)) (_ : (onto F B)) ->
-    (And (ClassMap (RelConverse F) B A) (And (Injective (RelConverse F)) (onto (RelConverse F) A))))
-  := (fn (F A B : Class) (m : (ClassMap F A B)) (j : (Injective F)) (o : (onto F B)) =>
+  (Pi (F A B : Class) (_ : (ClassMap F A B)) (_ : (isInjective F)) (_ : (onto F B)) ->
+    (And (ClassMap (RelConverse F) B A) (And (isInjective (RelConverse F)) (onto (RelConverse F) A))))
+  := (fn (F A B : Class) (m : (ClassMap F A B)) (j : (isInjective F)) (o : (onto F B)) =>
        ((typed (ClassMap (RelConverse F) B A)
            (typed (class_map_unfolded (RelConverse F) B A)
              (((snd (thm_converse_function_iff_injective F)) j),
                ((fn (p : Class) (hp : (In p (RelConverse F))) =>
-                   ((snd (typed (And (Set p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge F p x y)))))) hp)) (pair_in B A p)
+                   ((snd (typed (And (isSet p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge F p x y)))))) hp)) (pair_in B A p)
                      (fn (y : Class) (hy : (Exists Class (fn (x : Class) => (converse_edge F p y x)))) =>
                        (hy (pair_in B A p)
                          (fn (x : Class) (hx : (converse_edge F p y x)) =>
@@ -319,8 +319,8 @@ term theorem thm_compose_identity_right :
                    (h, ((snd (thm_identity_pair B y y)) ((snd (thm_class_map_pair F A B x y m h)), (refl y)))))))))));
 
 term theorem thm_function_then_inverse :
-  (Pi (F A B : Class) (_ : (ClassMap F A B)) (_ : (Injective F)) -> (Id Class (RelCompose F (RelConverse F)) (identity_on A)))
-  := (fn (F A B : Class) (m : (ClassMap F A B)) (j : (Injective F)) =>
+  (Pi (F A B : Class) (_ : (ClassMap F A B)) (_ : (isInjective F)) -> (Id Class (RelCompose F (RelConverse F)) (identity_on A)))
+  := (fn (F A B : Class) (m : (ClassMap F A B)) (j : (isInjective F)) =>
        (thm_pair_classes_equal (RelCompose F (RelConverse F)) (identity_on A) (thm_rel_compose_pairs_only F (RelConverse F))
          (thm_class_map_pairs_only (identity_on A) A A (thm_identity_is_class_map A))
          (fn (x y : Class) =>

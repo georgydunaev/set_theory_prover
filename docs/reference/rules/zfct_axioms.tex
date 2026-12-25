@@ -73,27 +73,27 @@ abbreviation the bound variables are distinct from its parameters.
 \begin{tabular}{@{}l@{\;:=\;}l@{}}
 \toprule
 $\ab{Sub}(a,b)$ & $\forall x{\in}a.\,x\in b$ \\
-$\ab{Empty}(e)$ & $\forall z.\,\neg\,z\in e$ \\
-$\ab{IsPair}(p,x,y)$ & $\forall z.\,(z\in p\leftrightarrow z=x\vee z=y)$ \quad ($p=\{x,y\}$) \\
-$\ab{IsOPair}(p,x,y)$ & $\exists s\,\exists t.\,(\ab{IsPair}(s,x,x)\wedge\ab{IsPair}(t,x,y)\wedge\ab{IsPair}(p,s,t))$ \quad ($p=\langle x,y\rangle$, Kuratowski) \\
-$\ab{OPairIn}(x,y,g)$ & $\exists p{\in}g.\,\ab{IsOPair}(p,x,y)$ \quad ($\langle x,y\rangle\in g$) \\
-$\ab{IsSucc}(s,x)$ & $\forall z.\,(z\in s\leftrightarrow z\in x\vee z=x)$ \quad ($s=x\cup\{x\}$) \\
-$\ab{Inductive}(w)$ & $(\exists e{\in}w.\,\ab{Empty}(e))\wedge\forall x{\in}w\,\exists s{\in}w.\,\ab{IsSucc}(s,x)$ \\
-$\ab{IsOmega}(w)$ & $\ab{Inductive}(w)\wedge\forall v.\,(\ab{Inductive}(v)\to\ab{Sub}(w,v))$ \\
+$\ab{isEmpty}(e)$ & $\forall z.\,\neg\,z\in e$ \\
+$\ab{isPair}(p,x,y)$ & $\forall z.\,(z\in p\leftrightarrow z=x\vee z=y)$ \quad ($p=\{x,y\}$) \\
+$\ab{isOPair}(p,x,y)$ & $\exists s\,\exists t.\,(\ab{isPair}(s,x,x)\wedge\ab{isPair}(t,x,y)\wedge\ab{isPair}(p,s,t))$ \quad ($p=\langle x,y\rangle$, Kuratowski) \\
+$\ab{OPairIn}(x,y,g)$ & $\exists p{\in}g.\,\ab{isOPair}(p,x,y)$ \quad ($\langle x,y\rangle\in g$) \\
+$\ab{isSucc}(s,x)$ & $\forall z.\,(z\in s\leftrightarrow z\in x\vee z=x)$ \quad ($s=x\cup\{x\}$) \\
+$\ab{isInductive}(w)$ & $(\exists e{\in}w.\,\ab{isEmpty}(e))\wedge\forall x{\in}w\,\exists s{\in}w.\,\ab{isSucc}(s,x)$ \\
+$\ab{isOmega}(w)$ & $\ab{isInductive}(w)\wedge\forall v.\,(\ab{isInductive}(v)\to\ab{Sub}(w,v))$ \\
 $\ab{Injects}(a,b)$ & $\exists g.\,\big(\forall x{\in}a\,\exists y{\in}b.\,\ab{OPairIn}(x,y,g)$ \\
 \multicolumn{1}{l}{} & $\qquad\wedge\,\forall x\,\forall y\,\forall z.\,(\ab{OPairIn}(x,y,g)\wedge\ab{OPairIn}(x,z,g)\to y=z)$ \\
 \multicolumn{1}{l}{} & $\qquad\wedge\,\forall x\,\forall y\,\forall z.\,(\ab{OPairIn}(x,z,g)\wedge\ab{OPairIn}(y,z,g)\to x=y)\big)$ \\
-$\ab{IsPower}(p,x)$ & $\forall y.\,(y\in p\leftrightarrow\ab{Sub}(y,x))$ \quad ($p=\mathcal{P}(x)$) \\
-$\ab{CH}$ & $\forall w\,\forall p.\,\big(\ab{IsOmega}(w)\wedge\ab{IsPower}(p,w)$ \\
+$\ab{isPower}(p,x)$ & $\forall y.\,(y\in p\leftrightarrow\ab{Sub}(y,x))$ \quad ($p=\mathcal{P}(x)$) \\
+$\ab{CH}$ & $\forall w\,\forall p.\,\big(\ab{isOmega}(w)\wedge\ab{isPower}(p,w)$ \\
 \multicolumn{1}{l}{} & $\qquad\to\forall s.\,(\ab{Sub}(s,p)\to\ab{Injects}(s,w)\vee\ab{Injects}(p,s))\big)$ \\
 \midrule
-$\ab{Transitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
-$\ab{Hereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
-$\ab{Powerful}(u)$ & $\forall x{\in}u\,\exists p{\in}u.\,\ab{IsPower}(p,x)$ \\
-$\ab{Pairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u\,\exists p{\in}u.\,\ab{IsPair}(p,x,y)$ \\
-$\ab{Tight}(u)$ & $\forall b.\,(\ab{Sub}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
-$\ab{HasOmega}(u)$ & $\exists w{\in}u.\,\ab{IsOmega}(w)$ \\
-$\ab{Universe}(u)$ & $\ab{HasOmega}(u)\wedge\ab{Transitive}(u)\wedge\ab{Hereditary}(u)\wedge\ab{Powerful}(u)\wedge\ab{Tight}(u)\wedge\ab{Pairful}(u)$ \\
+$\ab{isTransitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
+$\ab{isHereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
+$\ab{isPowerful}(u)$ & $\forall x{\in}u\,\exists p{\in}u.\,\ab{isPower}(p,x)$ \\
+$\ab{isPairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u\,\exists p{\in}u.\,\ab{isPair}(p,x,y)$ \\
+$\ab{isTight}(u)$ & $\forall b.\,(\ab{Sub}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
+$\ab{hasOmega}(u)$ & $\exists w{\in}u.\,\ab{isOmega}(w)$ \\
+$\ab{isUniverse}(u)$ & $\ab{hasOmega}(u)\wedge\ab{isTransitive}(u)\wedge\ab{isHereditary}(u)\wedge\ab{isPowerful}(u)\wedge\ab{isTight}(u)\wedge\ab{isPairful}(u)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -114,14 +114,14 @@ foundation & $\forall a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists 
 pairing & $\forall x\,\forall y\,\exists p.\,(x\in p\wedge y\in p)$ \\
 union & $\forall a\,\exists w\,\forall y{\in}a\,\forall x{\in}y.\,x\in w$ \\
 power set & $\forall a\,\exists p\,\forall x.\,(\ab{Sub}(x,a)\to x\in p)$ \\
-infinity & $\exists w.\,\ab{Inductive}(w)$ \\
+infinity & $\exists w.\,\ab{isInductive}(w)$ \\
 separation & $\forall\vec p\,\forall a\,\exists b\,\forall x.\,(x\in b\leftrightarrow x\in a\wedge\varphi)$,
   \ for every formula $\varphi$ in which $b$ is not free \\
 replacement & $\forall\vec p\,\forall a.\,\big(\forall x{\in}a\,\exists y\,\forall y'.\,(\varphi(x,y')\leftrightarrow y'=y)\to\exists b\,\forall x{\in}a\,\exists y{\in}b.\,\varphi(x,y)\big)$, \\
  & \quad for every formula $\varphi(x,y)$ in which $b$ is not free \\
 choice & $\forall a.\,\big(\forall x{\in}a.\,(\exists z.\,z\in x)\wedge\forall x{\in}a\,\forall y{\in}a.\,(x\neq y\to\neg\exists z.\,(z\in x\wedge z\in y))$ \\
  & \quad $\to\exists c\,\forall x{\in}a\,\exists z.\,\forall z'.\,(z'\in x\wedge z'\in c\leftrightarrow z'=z)\big)$ \\
-tarski & $\forall x\,\exists u.\,(x\in u\wedge\ab{Universe}(u))$ \\
+tarski & $\forall x\,\exists u.\,(x\in u\wedge\ab{isUniverse}(u))$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -139,7 +139,7 @@ well-ordering theorem without the axiom of choice \cite{Tarski39}.
 \end{remark}
 
 \begin{remark}
-$\ab{Universe}$ is the condition $\ab{ClassUniverse}$ of NBGT written in the language $\{\in\}$, with
+$\ab{isUniverse}$ is the condition $\ab{ClassUniverse}$ of NBGT written in the language $\{\in\}$, with
 three differences of form: the class $\omega$, the power class and the unordered pair, which are
 function symbols in NBGT, are described by formulas here, and the injection $g$ in
 $\ab{Injects}$ is a set. Over ZFC the universes are exactly the sets $V_\kappa$ for strongly

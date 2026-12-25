@@ -4,7 +4,7 @@
 (* ========================================================================= *)
 (*
    1. A formula is a type. `formula NAME = FORMULA;` names a formula and
-      proves nothing: a false formula such as `Set(Russell)` or `V in V` is a
+      proves nothing: a false formula such as `isSet(Russell)` or `V in V` is a
       well-formed type with no element.
 
    2. A proof is a proof expression, built from `compr`, `fn`, `Lam`,
@@ -17,7 +17,7 @@
 
    Dunaev pairs `[A, B]_D` are classes built from their components, so they
    exist for arbitrary classes A and B, proper classes included, without a
-   hypothesis `Set(A)`. `dunaev_proj(A, B)` proves
+   hypothesis `isSet(A)`. `dunaev_proj(A, B)` proves
    `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B` for all classes (Part II);
    packing `[A, B]_D` as a set is refused (Part III, REJECTED #5).
 *)
@@ -35,8 +35,8 @@ formula EmptyHasNoElements = forall (z:Class). z in Nothing -> Bot;
 
 (* Defining refutable (uninhabited) formulas as Types is 100% legal! *)
 (* They are well-formed Types, NOT theorems: *)
-formula False_RussellIsSet     = Set(Russell);
-formula False_EveryClassIsSet  = forall (X:Class). Set(X);
+formula False_RussellIsSet     = isSet(Russell);
+formula False_EveryClassIsSet  = forall (X:Class). isSet(X);
 formula False_UnivInUniv       = AllSets in AllSets;
 formula False_MembershipSym    = forall (A:Class). forall (B:Class). A in B -> B in A;
 
@@ -61,7 +61,7 @@ theorem thm_empty_subclass (X z : Class) (hIn : z in Nothing) : z in X =
   abort((thm_empty_no_elements[z] hIn), z in X);
 
 (* Theorem 3: Russell's Class { x | x in x -> Bot } is NOT a Set *)
-theorem thm_russell_not_set (hSetR : Set(Russell)) : Bot =
+theorem thm_russell_not_set (hSetR : isSet(Russell)) : Bot =
   ((fn (hNotIn : Russell in Russell -> Bot) =>
      (hNotIn intro_in(Russell in Russell, hSetR, hNotIn)))
    (fn (hIn : Russell in Russell) =>
@@ -74,7 +74,7 @@ theorem thm_russell_not_set (hSetR : Set(Russell)) : Bot =
    Pair -- an axiom of the kernel (`EAxDOPairProj`). The kernel constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction
    `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B`. No Kuratowski-style SetSort
-   obligation (like `Set(A)`, `Set(B)`, or packing into an
+   obligation (like `isSet(A)`, `isSet(B)`, or packing into an
    `exists y:Set. ...`) is ever produced or required. Compare with Part III,
    REJECTED #5, where the compiler rejects the Kuratowski-flavored attempt
    to treat `[A, B]_D` on class variables as a Set. *)
@@ -137,7 +137,7 @@ theorem thm_inter_distrib_union (z A B C : Class) (h : z in (A u B) /\ z in C) :
 (* Theorem 9: Intersection Distributes Over Union (converse direction).      *)
 (*   ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C)   *)
 (* `fold` is the converse of `unfold`: a disjunction of memberships is       *)
-(* membership in the union. No `Set(z)` is needed, since the definition of   *)
+(* membership in the union. No `isSet(z)` is needed, since the definition of   *)
 (* the union is not a comprehension over sets.                               *)
 theorem thm_inter_distrib_union_reverse (z A B C : Class)
     (h : (z in A /\ z in C) \/ (z in B /\ z in C)) : z in (A u B) /\ z in C =
@@ -148,7 +148,7 @@ theorem thm_inter_distrib_union_reverse (z A B C : Class)
 (* Theorem 10: impredicative comprehension (the class quantifier is bound inside) *)
 
 theorem thm_mk_impredicative_compr (z : Class) :
-  z in { x | forall (Y:Class). x in Y -> x in Y } -> (Set(z) /\ (forall (Y:Class). z in Y -> z in Y)) =
+  z in { x | forall (Y:Class). x in Y -> x in Y } -> (isSet(z) /\ (forall (Y:Class). z in Y -> z in Y)) =
   fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
 
 (* ------------------------------------------------------------------------- *)
@@ -157,7 +157,7 @@ theorem thm_mk_impredicative_compr (z : Class) :
 (* ------------------------------------------------------------------------- *)
 (*
    [REJECTED #1] Using a formula definition name as if it were a proof term:
-     theorem bad_1 : Set({ x | x in x -> Bot }) = False_RussellIsSet;
+     theorem bad_1 : isSet({ x | x in x -> Bot }) = False_RussellIsSet;
      --> REJECTED: TypeError: Cannot use formula definition 'False_RussellIsSet'
          as a proof term! Defining a formula only defines a TYPE.
 
@@ -174,13 +174,13 @@ theorem thm_mk_impredicative_compr (z : Class) :
        fn (h : forall (x:Set). x = x) => Lam (X:Class) => tapp(h, X);
      --> REJECTED: TypeError: ETApp sort violation: quantifier requires a `Set`
          term (`forall x:Set. ...`), but argument `X` is a general Class and
-         not proven to satisfy `Set(X)` in context.
+         not proven to satisfy `isSet(X)` in context.
 
-   [REJECTED #4] Claiming V in V ({ x | Top } in { x | Top }) without Set(V):
+   [REJECTED #4] Claiming V in V ({ x | Top } in { x | Top }) without isSet(V):
      theorem bad_4 : { x | Top } in { x | Top } =
        snd(compr(x. Top, { x | Top })) ();
      --> REJECTED: TypeError: EApp argument type mismatch: expected
-         (Set({ x | Top }) /\ Top), got Top.
+         (isSet({ x | Top }) /\ Top), got Top.
 
    [REJECTED #5] Packing a Dunaev Tagged Ordered Pair of ARBITRARY classes
      into a SetSort existential (the Kuratowski-flavored move): the
@@ -193,20 +193,20 @@ theorem thm_mk_impredicative_compr (z : Class) :
              pack([A, B]_D, refl([A, B]_D), exists (y:Set). y = [A, B]_D);
      --> REJECTED: TypeError: Sort violation in EPack: cannot pack ClassSort
          witness '[A, B]_D' into SetSort existential 'exists y:Set' without
-         Set([A, B]_D) proof in context.
+         isSet([A, B]_D) proof in context.
      This is exactly why `thm_dunaev_proj` (Part II, Theorem 4) needs no
      SetSort witnesses: projections on `[A, B]_D` are class-level identities
      provable by the kernel axiom `dunaev_proj(A, B)` for arbitrary classes,
      WITHOUT any attempt to place `[A, B]_D` inside the universe of sets.
 
    [REJECTED #6] Burali-Forti Paradox - Instantiating a SetSort quantifier
-     (ETApp or EPack) with On (the proper class of all ordinals):
-       theorem bad_6a : (forall (x:Set). x = x) -> On = On =
-         fn (h : forall (x:Set). x = x) => tapp(h, On);
-       theorem bad_6b : exists (y:Set). y = On =
-         pack(On, refl(On), exists (y:Set). y = On);
-     --> REJECTED: TypeError: Sort violation in ETApp / EPack: On is the
+     (ETApp or EPack) with ON (the proper class of all ordinals):
+       theorem bad_6a : (forall (x:Set). x = x) -> ON = ON =
+         fn (h : forall (x:Set). x = x) => tapp(h, ON);
+       theorem bad_6b : exists (y:Set). y = ON =
+         pack(ON, refl(ON), exists (y:Set). y = ON);
+     --> REJECTED: TypeError: Sort violation in ETApp / EPack: ON is the
          proper class of all ordinals (isKnownSetTerm COn = false), so it
          cannot be substituted into a SetSort quantifier without an explicit
-         Set(On) proof in context (which would induce Burali-Forti's paradox).
+         isSet(ON) proof in context (which would induce Burali-Forti's paradox).
 *)

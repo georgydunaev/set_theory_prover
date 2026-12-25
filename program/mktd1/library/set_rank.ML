@@ -8,7 +8,7 @@ local
   fun stage a = app stageGraph a
   fun rankLaws R = EInject (HP (TpSymbol ("SetRankLaws",false,[lo R,lo stageGraph])))
 
-  (* t is the least a in On with x c= VStageGraph(a). *)
+  (* t is the least a in ON with x c= VStageGraph(a). *)
   fun leastStage t x = And (And (In t on) (Sub x (stage t)))
     (Fa vb (Impl (And (In (EVar vb) on) (Sub x (stage (EVar vb)))) (Sub t (EVar vb))))
   fun stagesOf x = CKappa (ClassBound va (And (In (EVar va) on) (Sub x (stage (EVar va)))))
@@ -138,7 +138,7 @@ local
             in stageElim (stageLawAt rOn) inR (fn _ => fn bIn => fn yP => fn _ =>
                  let val bOn = inOn bIn (lift (gl_of bIn) rOn)
                  in k bIn (below (in_set (lift (gl_of bIn) my)) bOn (powSub yP)) end) end
-          (* bIn : b in r,  sub : q c= b,  qOn : q in On  ==>  q in r *)
+          (* bIn : b in r,  sub : q c= b,  qOn : q in ON  ==>  q in r *)
           fun strictly bIn sub qOn =
             let
               val (q,_) = dest_sub (concl sub)
@@ -244,7 +244,7 @@ in
   val lem_set_rank_graph_function = lem_canonical
   val thm_set_rank_graph_is_class_function =
     DefGen.verify "thm_set_rank_graph_is_class_function" (andE1 lem_canonical)
-  (* For each set x, SetRankGraph(x) is the least a in On with x c= VStageGraph(a). *)
+  (* For each set x, SetRankGraph(x) is the least a in ON with x c= VStageGraph(a). *)
   val thm_set_rank_is_least_stage =
     DefGen.verify "thm_set_rank_is_least_stage" (andE2 lem_canonical)
   val thm_set_rank_graph_laws = DefGen.verify "thm_set_rank_graph_laws"
@@ -258,7 +258,7 @@ in
     val recursion = andE1 (andE2 (fwd (unf def_rank_laws_cert [Q,stageGraph]) thm_set_rank_graph_laws))
     (* s : x set  ==>  rank x = U (successors Q x) *)
     fun rankEq s = use (allE recursion [valOf (setPart (concl s))]) s
-    (* s : x set  ==>  rank x in On *)
+    (* s : x set  ==>  rank x in ON *)
     fun rankOn s = andE1 (andE1 (use (allE thm_set_rank_is_least_stage [valOf (setPart (concl s))]) s))
     (* m : z in U (successors Q x)  ==>  k y (y in x) (z in succ(rank y)) *)
     fun fromRank x m k =

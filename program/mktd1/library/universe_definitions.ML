@@ -220,7 +220,7 @@ val def_semi_singleton_cert : KernelDefinitions.def_cert =
       name = "def_semi_singleton",
       params = [vs],
       extra_bound = [vx, vy],
-      lhs = fn [s] => EInject (HP (TpSymbol ("semi-singleton", true, [EInject (HLO (VClass s))])))
+      lhs = fn [s] => EInject (HP (TpSymbol ("isSemiSingleton", true, [EInject (HLO (VClass s))])))
              | _ => raise (excErr "def_semi_singleton: arity mismatch"),
       rhs = fn [s] => (fn [x, y] =>
         Fora (TyVariable_id (x, TClass))
@@ -254,7 +254,7 @@ val def_sss_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "def_semi_singleton_subclass: arity mismatch"),
       rhs = fn [s, A] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpSymbol ("semi-singleton", true, [EInject (HLO (VClass s))]))),
+          EInject (HP (TpSymbol ("isSemiSingleton", true, [EInject (HLO (VClass s))]))),
           EInject (HPSub (s, A))
         ))))
        | _ => raise (excErr "def_semi_singleton_subclass: params mismatch")
@@ -365,7 +365,7 @@ fun upair_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_upair_cert;
 
 (* def_natural_number_models:
-   forall (M:Class), NatModel(M) <-> ((emptyset in M) /\ forall (n:Class), ((n in M) -> (Succ(n) in M))) *)
+   forall (M:Class), isNatModel(M) <-> ((emptyset in M) /\ forall (n:Class), ((n in M) -> (Succ(n) in M))) *)
 val def_natural_number_models_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -374,7 +374,7 @@ val def_natural_number_models_cert : KernelDefinitions.def_cert =
       name = "def_natural_number_models",
       params = [vM],
       extra_bound = [vn],
-      lhs = fn [M] => EInject (HP (TpSymbol ("NatModel", false, [EInject (HLO (VClass M))])))
+      lhs = fn [M] => EInject (HP (TpSymbol ("isNatModel", false, [EInject (HLO (VClass M))])))
              | _ => raise (excErr "def_natural_number_models: arity mismatch"),
       rhs = fn [M] => (fn [n] =>
         EInject (HP (TpAnd (
@@ -792,7 +792,7 @@ val (
     val t6 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_B_sub_V)) vB vB TClass (ImplR (Weak (ctx1 fm_B_in_V) t5))
     val th_2_transitive = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_transitive_class_cert [vA, vB])) t6
 
-    (* 3. (V Hereditary) *)
+    (* 3. isHereditary(V) *)
     val fm_X_sub_B = Sub ctX ctB
     val fm_X_in_V = In ctX eSets
     val c_XB = Ctx_EQuote (XCtx_of_formulas [fm_X_sub_B, fm_B_in_V])
@@ -809,7 +809,7 @@ val (
     val h9 = ForaR (Fm_EQuote fm_hered_B) vB vB TClass h8
     val th_3_hereditary = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_hereditary_class_cert [vA, vB, vX])) h9
 
-    (* 4. (V Powerful) *)
+    (* 4. isPowerful(V) *)
     val powB = Power ctB
     val fm_powB_in_V = In powB eSets
     val c_B_in_V = ctx1 fm_B_in_V
@@ -819,7 +819,7 @@ val (
     val p4 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_powB_in_V)) vB vB TClass (ImplR p3)
     val th_4_powerful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_powerful_class_cert [vU, vB])) p4
 
-    (* 6. (V Pairful) *)
+    (* 6. isPairful(V) *)
     val upair_AB = EInject (CHUPair (ctA, ctB))
     val fm_A_in_V = In ctA eSets
     val fm_AB_in_V = And fm_A_in_V fm_B_in_V
@@ -1253,11 +1253,11 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
   let open GlobVar in
     KernelDefinitions.new_pred_definition {
       name = "def_limit_ordinal", params = [vA], extra_bound = [vB],
-      lhs = fn [a] => EInject (HPLimitOrd a) | _ => raise (excErr "LimitOrd arity"),
+      lhs = fn [a] => EInject (HPLimitOrd a) | _ => raise (excErr "isLimitOrd arity"),
       rhs = fn [a] => (fn [b] =>
         And (EInject (HPOrd a)) (Fora (TyVariable_id (b,TClass))
           (Impl (In (EVar b) a) (In (ord_succ_of (EVar b)) a)))
-        | _ => raise (excErr "LimitOrd binder")) | _ => raise (excErr "LimitOrd argument")
+        | _ => raise (excErr "isLimitOrd binder")) | _ => raise (excErr "isLimitOrd argument")
     }
   end;
 val _ = EqSubst.expand_on_unfold def_limit_ord_cert;
@@ -1266,11 +1266,11 @@ val def_nonempty_limit_ord_cert : KernelDefinitions.def_cert =
   let open GlobVar in
     KernelDefinitions.new_pred_definition {
       name = "def_nonempty_limit_ordinal_class", params = [vA], extra_bound = [],
-      lhs = fn [a] => EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass a))])))
-             | _ => raise (excErr "NonemptyLimitOrd arity"),
+      lhs = fn [a] => EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass a))])))
+             | _ => raise (excErr "isNonemptyLimitOrd arity"),
       rhs = fn [a] => (fn [] => And (FLimitOrd a) (Neg (Eq a eEmptySet))
-                        | _ => raise (excErr "NonemptyLimitOrd binders"))
-             | _ => raise (excErr "NonemptyLimitOrd argument")
+                        | _ => raise (excErr "isNonemptyLimitOrd binders"))
+             | _ => raise (excErr "isNonemptyLimitOrd argument")
     }
   end;
 
@@ -1307,7 +1307,7 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
                   EInject (HP (TpIn (val_F (EVar A), val_F (EVar B))))
                 )))))
           val fm_limit_X =
-            EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
+            EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
           val sup_F_X =
             EInject (CHUnion (EInject (CHImage (F, EVar X))))
           val fm_cont =
@@ -1480,7 +1480,7 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
           val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -1591,7 +1591,7 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
           val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -1686,7 +1686,7 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
           val eY = EVar Y
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
-          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
           val c1 = succ_term eEmptySet
 
           val law1_base =
@@ -1857,7 +1857,7 @@ val (
 
 (* 8.11 Transfinite Recursion Operator Graphs (def_ord_add_graph, def_ord_mul_graph, def_ord_exp_graph)
    [P3 #8006, #8016]:
-   Characterizes the unique minimal functional class graphs on On x On generated by
+   Characterizes the unique minimal functional class graphs on ON x ON generated by
    the base, successor, and limit transfinite recursion clauses. *)
 
 val eOrdAddGraph : Class.Expression =
@@ -2351,7 +2351,7 @@ fun second_incompleteness_thm_entry_cmd () =
 
 (* -------------------------------------------------------------------------- *)
 (* 11. Machine-Checked Kernel Derivations for Step 0 and Step 1 of            *)
-(*     "If U is a universe, then U = V_{U n On}" (MKTD1-system / MKTD1-theory)*)
+(*     "If U is a universe, then U = V_{U n ON}" (MKTD1-system / MKTD1-theory)*)
 (* -------------------------------------------------------------------------- *)
 
 val _ = mute ();
@@ -2500,7 +2500,7 @@ val (
         (AndR th_emp_trans th_fa_B_in_emp_to_trans)
 
     (* ---------------------------------------------------------------------- *)
-    (* 2. General Membership-to-Sethood & Class of Ordinals (On) Lemmas       *)
+    (* 2. General Membership-to-Sethood & Class of Ordinals (ON) Lemmas       *)
     (* ---------------------------------------------------------------------- *)
     val fm_X_in_Y = In ctX ctY
     val c_X_in_Y = ctx1 fm_X_in_Y
@@ -2586,7 +2586,7 @@ val (
     val th_fa_elem_of_ord_is_ord =
       close_forall_direct vB (close_forall va th_ctx_a_ord)
 
-    (* thm_ordinals_is_ordinal: (On transitive) and (On ordinal) *)
+    (* thm_ordinals_is_ordinal: (ON transitive) and (ON ordinal) *)
     val fm_B_in_On = In ctB eOn
     val c_aB_On = Ctx_EQuote (XCtx_of_formulas [fm_a_in_B, fm_B_in_On])
     val th_aB_a_in_B = InCtx (ctx1 fm_B_in_On) (Ident Fau fm_a_in_B)
@@ -2626,8 +2626,8 @@ val (
     (* ---------------------------------------------------------------------- *)
     (* 3. Binary Intersection & Step 0a:                                      *)
     (*    ((A transitive /\ B transitive) -> ((A n B) transitive)),           *)
-    (*    ((U transitive) -> ((U n On) ordinal)),                             *)
-    (*    ((U class-universe) -> ((U n On) ordinal))                                *)
+    (*    ((U transitive) -> ((U n ON) ordinal)),                             *)
+    (*    ((U class-universe) -> ((U n ON) ordinal))                                *)
     (* ---------------------------------------------------------------------- *)
     val eAB_inter = EInject (CHBinInter (ctA, ctB))
     val fm_w_in_A = In ctw ctA
@@ -2726,7 +2726,7 @@ val (
     val th_fa_bininter_transitive =
       close_forall_direct vA (close_forall vB th_tr1_inter_tr)
 
-    (* Step 0a: forall (U:Class), ((U transitive) -> ((U n On) ordinal)) *)
+    (* Step 0a: forall (U:Class), ((U transitive) -> ((U n ON) ordinal)) *)
     val eKappa = EInject (CHBinInter (ctU, eOn))
     val fm_U_tr = EInject (HPTrans ctU)
     val c_U_tr = ctx1 fm_U_tr
@@ -2812,7 +2812,7 @@ val (
     val th_step0_foundation =
       close_forall_direct vU (close_forall vx th_fnd_both)
 
-    (* Unconditional universe form: (U class-universe) -> (emptyset in U /\ emptyset in (U n On) /\ ~((U n On) = emptyset)) *)
+    (* Unconditional universe form: (U class-universe) -> (emptyset in U /\ emptyset in (U n ON) /\ ~((U n ON) = emptyset)) *)
     val c_U_univ = ctx1 fm_U_univ
     val th_u_omega_in = u_universe_ctx_omega_in_thm ()
     val th_u_hered_unf = u_universe_ctx_hereditary_unfolded_thm ()
@@ -2908,7 +2908,7 @@ val (
         (AndR th_up_sub_sng th_sng_sub_up)
     val th_fa_upair_diag_eq_sng = close_forall_direct va th_upair_aa_eq_sng_a
 
-    (* Step 1b pairing closure: ((U Pairful) /\ (a in U)) -> (({a} in U) /\ ({a, {a}} in U)) *)
+    (* Step 1b pairing closure: (isPairful(U) /\ (a in U)) -> (({a} in U) /\ ({a, {a}} in U)) *)
     val fm_U_pf = EInject (HPPairful ctU)
     val fm_a_in_U = In cta ctU
     val fm_pf_and_a = And fm_U_pf fm_a_in_U
@@ -3318,7 +3318,7 @@ val (
         (AndR th_aset_succ_sub_uunion (Weak c_a_set th_uunion_sub_succ))
     val th_fa_succ_eq_union_pair = close_forall va th_aset_succ_eq_uunion
 
-    (* Step 1b: (((U Pairful) /\ forall x, (x in U -> U(x) in U)) /\ (a in U)) -> ((a u {a}) in U) *)
+    (* Step 1b: ((isPairful(U) /\ forall x, (x in U -> U(x) in U)) /\ (a in U)) -> ((a u {a}) in U) *)
     val fm_u_union_closed =
       Fora (TyVariable_id (vx, TClass))
         (Impl (In ctx ctU) (In (EInject (CHUnion ctx)) ctU))
@@ -3425,10 +3425,10 @@ val thm_step1c_kappa_is_limit_ord = Thm.name_theorem "thm_universe_inter_on_is_l
 val thm_step0_universe_inter_on_is_ordinal = Thm.name_theorem "thm_universe_inter_on_is_ordinal" thm_step0_universe_inter_on_is_ordinal;  (* #8220: cited by name *)
 
 (* -------------------------------------------------------------------------- *)
-(* 7. Conservative KernelDefinitions for IndexedUnionClosed,                  *)
-(*    VStageLaws, VStageGraph, SetRankLaws, and SetRankGraph, followed by     *)
+(* 7. Conservative KernelDefinitions for isIndexedUnionClosed,                  *)
+(*    isVStageSequence, VStageGraph, SetRankLaws, and SetRankGraph, followed by     *)
 (*    Step 1a, Step 0 (trivial case), Step 2, Step 3, and Conclusion of       *)
-(*    U = V_{U n On}                                                          *)
+(*    U = V_{U n ON}                                                          *)
 (* -------------------------------------------------------------------------- *)
 
 val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
@@ -3441,7 +3441,7 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
       params = [vU],
       extra_bound = [vD, vF],
       lhs = fn [U] =>
-              EInject (HP (TpSymbol ("IndexedUnionClosed", false, [EInject (HLO (VClass U))])))
+              EInject (HP (TpSymbol ("isIndexedUnionClosed", false, [EInject (HLO (VClass U))])))
              | _ => raise (excErr "def_indexed_union_closed: arity mismatch"),
       rhs = fn [U] => (fn [I_var, f_var] =>
         let
@@ -3532,7 +3532,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
       params = [vV],
       extra_bound = [vA, vb, vy],
       lhs = fn [V_op] =>
-              EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass V_op))])))
+              EInject (HP (TpSymbol ("isVStageSequence", false, [EInject (HLO (VClass V_op))])))
              | _ => raise (excErr "def_von_neumann_stage_laws: arity mismatch"),
       rhs = fn [V_op] => (fn [A, B, Y] =>
           Fora (TyVariable_id (A, TClass))
@@ -3561,7 +3561,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKitBase
   val V = EVar vV
-  val laws = EInject (HP (TpSymbol ("VStageLaws", false, [lo V])))
+  val laws = EInject (HP (TpSymbol ("isVStageSequence", false, [lo V])))
   fun app t = EInject (CHValOf (V, t))
   fun pow t = EInject (CHPower t)
   fun sng t = EInject (CHSingleton t)
@@ -3580,7 +3580,7 @@ local
       EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))))) =>
         allE (allI w (ComprIff b)) [t]
     | _ => err "stage: kappa"
-  (* gl |- VStageLaws(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
+  (* gl |- isVStageSequence(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
   fun lawAt thLaws ordA =
     let val a = case concl ordA of EInject h => valOf (destHPOrd h) | _ => err "stage: ordinal"
     in use (allE (fwd (unf def_v_stage_laws_cert [V]) thLaws) [a]) ordA end
@@ -3690,7 +3690,7 @@ local
   val limit =
     let
       val A = EVar vA and B = EVar vB and Y = EVar vY
-      val lim = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [lo A])))
+      val lim = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [lo A])))
       val sets = Fora (TyVariable_id (vB, TClass)) (Impl (In B A) (EInject (HPSet (app B))))
       val hA = And lim sets
       val g = [hA, laws]
@@ -3775,7 +3775,7 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
           (Fora (TyVariable_id (V_var, TClass))
             (Impl
               (And (EInject (HPClassFunc (EVar V_var)))
-                (EInject (HP (TpSymbol ("VStageLaws", false,
+                (EInject (HP (TpSymbol ("isVStageSequence", false,
                   [EInject (HLO (VClass (EVar V_var)))])))))
               (In (EVar z_var) (EVar V_var)))))))
        | _ => raise (excErr "def_von_neumann_stage_graph: extra_bound mismatch"))
@@ -3961,7 +3961,7 @@ val (
       end
     val th_v_graph_sub_witness =
       common_graph_sub_witness eVStageGraph th_def_v_graph vV
-        (fn f => EInject (HP (TpSymbol ("VStageLaws", false,
+        (fn f => EInject (HP (TpSymbol ("isVStageSequence", false,
           [EInject (HLO (VClass f))]))))
     val th_r_graph_sub_witness =
       common_graph_sub_witness eSetRankGraph th_def_r_graph vR
@@ -4124,10 +4124,10 @@ val (
     val th_step1a_id_fn =
       close_forall_direct vf (close_forall vD th_id_img_eq_I)
 
-    (* 6. Step 1a Part 2: From IndexedUnionClosed(U), U transitive, and identity witness f,
+    (* 6. Step 1a Part 2: From isIndexedUnionClosed(U), U transitive, and identity witness f,
           derive unary union closure: forall x, (x in U -> U(x) in U) *)
     val fm_U_tr = EInject (HPTrans ctU)
-    val fm_iuc_U = EInject (HP (TpSymbol ("IndexedUnionClosed", false, [lo_class ctU])))
+    val fm_iuc_U = EInject (HP (TpSymbol ("isIndexedUnionClosed", false, [lo_class ctU])))
     val fm_f_cf = EInject (HPClassFunc ctf)
     val fm_V_sub_Domf = Sub (EInject (CHSets)) (EInject (CHDom ctf))
     val fm_f_id_all = Fora (TyVariable_id (va, TClass)) (Impl (In cta eSets) fm_fa_eq_a)
@@ -4214,7 +4214,7 @@ val (
         (Weak c_x_s1a (inst (lo_class ctU) (inst (lo_class eImg_fx) (Thm.SubDef vX vY va))))
         (close_forall va th_afx_in_U)
 
-    (* Apply IndexedUnionClosed(U) at I := x, f := f to get U(f[x]) in U *)
+    (* Apply isIndexedUnionClosed(U) at I := x, f := f to get U(f[x]) in U *)
     val th_s1a_iuc_unf =
       def_to_elim
         (Weak c_x_s1a (inst (lo_class ctU) th_def_iuc))
@@ -4320,11 +4320,11 @@ val (
     val th_eq_refl = thm_eq_refl
 
     (* 8. Step 0 Trivial Case (U = emptyset):
-          forall V U, (VStageLaws(V) /\ (U = emptyset)) ->
-            (((U n On) = emptyset) /\ (U = V(emptyset))) *)
+          forall V U, (isVStageSequence(V) /\ (U = emptyset)) ->
+            (((U n ON) = emptyset) /\ (U = V(emptyset))) *)
     val eKappa = EInject (CHBinInter (ctU, eOn))
     val eV0 = EInject (CHValOf (ctV, eEmptySet))
-    val fm_v_laws_V = EInject (HP (TpSymbol ("VStageLaws", false, [lo_class ctV])))
+    val fm_v_laws_V = EInject (HP (TpSymbol ("isVStageSequence", false, [lo_class ctV])))
     val fm_U_eq_emp = Eq ctU eEmptySet
     val fm_triv_hyp = And fm_v_laws_V fm_U_eq_emp
     val c_triv = ctx1 fm_triv_hyp
@@ -4332,7 +4332,7 @@ val (
     val th_triv_vlaws = and_elim1_I th_triv_id
     val th_triv_U_emp = and_elim2_I th_triv_id
 
-    (* (U n On) c= emptyset *)
+    (* (U n ON) c= emptyset *)
     val fm_x_in_kap = In ctx eKappa
     val c_xkap_triv = Ctx_EQuote (XCtx_of_formulas [fm_x_in_kap, fm_triv_hyp])
     val th_xkt_in_kap = InCtx c_triv (Ident Fau fm_x_in_kap)
@@ -4371,7 +4371,7 @@ val (
       close_forall_direct vV (close_forall vU (AndR th_triv_kap_eq_emp th_triv_U_eq_v0))
 
     (* 9. Step 2 Base Case:
-          forall V U, (VStageLaws(V) /\ (U class-universe)) -> (V(emptyset) in U) *)
+          forall V U, (isVStageSequence(V) /\ (U class-universe)) -> (V(emptyset) in U) *)
     val fm_U_univ = EInject (HPClassUniverse ctU)
     val fm_s2_base_hyp = And fm_v_laws_V fm_U_univ
     val c_s2_base = ctx1 fm_s2_base_hyp
@@ -4438,9 +4438,9 @@ val (
     val th_step2_v_limit_fam_sub_u =
       close_forall_direct vV (close_forall_direct vU (close_forall vA th_famA_sub_U))
 
-    (* thm_von_neumann_stage_limit at U n On, whose stages lie in U and so are sets:
-       gl |- VStageLaws(V), gl |- NonemptyLimitOrd(U n On), gl |- forall B. B in (U n On) -> V(B) in U
-       ==>  gl |- V(U n On) = U {Y | exists B. B in (U n On) /\ Y = V(B)} *)
+    (* thm_von_neumann_stage_limit at U n ON, whose stages lie in U and so are sets:
+       gl |- isVStageSequence(V), gl |- isNonemptyLimitOrd(U n ON), gl |- forall B. B in (U n ON) -> V(B) in U
+       ==>  gl |- V(U n ON) = U {Y | exists B. B in (U n ON) /\ Y = V(B)} *)
     fun v_limit_stage thLaws thLim thAllB =
       let
         open SeqKitBase
@@ -4454,16 +4454,16 @@ val (
         val (_, kappa) = dest_in hb
       in use (allE atV [kappa]) (andI thLim sets) end
 
-    (* 12. Step 2 Main Inclusion (V_{U n On} c= U):
+    (* 12. Step 2 Main Inclusion (V_{U n ON} c= U):
            forall V U,
-             (VStageLaws(V) /\
+             (isVStageSequence(V) /\
               ((U transitive) /\
-               (LimitOrd(U n On) /\
-                forall B, ((B in (U n On)) -> (V(B) in U))))) ->
-             (V(U n On) c= U) *)
+               (isLimitOrd(U n ON) /\
+                forall B, ((B in (U n ON)) -> (V(B) in U))))) ->
+             (V(U n ON) c= U) *)
     val eVKappa = EInject (CHValOf (ctV, eKappa))
     val fm_lim_kappa =
-      EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [lo_class eKappa])))
+      EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [lo_class eKappa])))
     val fm_all_B_kap_in_U =
       Fora (TyVariable_id (vB, TClass)) (Impl (In ctB eKappa) (In eVB ctU))
     val fm_B_in_kap_and_Y_eq_VB = And (In ctB eKappa) (Eq ctY eVB)
@@ -4874,16 +4874,16 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_universe_eq_canonical_v_inter_on;
 
 (* ========================================================================== *)
-(* SECTION 12: NBG / MKTD1 TRANSFINITE RECURSION ON On AND APPLICATION TO      *)
+(* SECTION 12: NBG / MKTD1 TRANSFINITE RECURSION ON ON AND APPLICATION TO      *)
 (*             THE VON NEUMANN CUMULATIVE HIERARCHY V_alpha                   *)
 (*                                                                            *)
 (* Formalizes the 4-step proof of the NBG Transfinite Recursion Theorem on    *)
-(* On and its specialization to the von Neumann cumulative hierarchy V_alpha: *)
+(* ON and its specialization to the von Neumann cumulative hierarchy V_alpha: *)
 (*   - def_domain_restriction:                                                  *)
 (*       Restrict(F, A) = { z : Class | (z in F) /\ (pr1(z) in A) }           *)
 (*   - def_transfinite_approximation:                                           *)
 (*       TransfiniteApprox(G, g) <->                                          *)
-(*         (g function) /\ (Dom(g) in On) /\                                  *)
+(*         (g function) /\ (Dom(g) in ON) /\                                  *)
 (*         forall B X, ((B in Dom(g)) /\ (X = Restrict(g, B))) ->             *)
 (*                     (valOf(g, B) = valOf(G, X))                            *)
 (*   - def_transfinite_recursion_graph:                                          *)
@@ -4896,10 +4896,10 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
 (*       G-approximations g, h agree on all A in Dom(g) n Dom(h)              *)
 (*   - thm_transfinite_recursion_equation (Steps 2 & 3):                         *)
 (*       Approximation sethood, union inclusion, and global recursion         *)
-(*       equation F(A) = G(Restrict(F, A)) for A in On                        *)
+(*       equation F(A) = G(Restrict(F, A)) for A in ON                        *)
 (*   - thm_transfinite_recursion_uniqueness (Step 4):                            *)
 (*       Genuine EpsIndAx transfinite epsilon-induction proof of uniqueness   *)
-(*       on On from extensional restriction coherence                         *)
+(*       on ON from extensional restriction coherence                         *)
 (*   - thm_von_neumann_hierarchy_by_transfinite_recursion:                          *)
 (*       Base stage G_V(f) = 0 when Dom(f) = 0 and genuine unfolding of       *)
 (*       VonNeumannStepG(f) = U_{B in A} Pow(V_B) via powerclass congruence   *)
@@ -5204,8 +5204,8 @@ fun fold_graph_agree (fm: Truth.Expression) : Truth.Expression option =
            | _ => NONE)
     | _ => NONE;
 
-(* [WHY] RecSolution(G, F) <-> ((F class-function /\ Dom(F) = On) /\ RecursionLaw(F, G, On)),
-   the class-level global solution predicate on On paired with ApproxOn(G, f, A) on set ordinals. *)
+(* [WHY] RecSolution(G, F) <-> ((F class-function /\ Dom(F) = ON) /\ RecursionLaw(F, G, ON)),
+   the class-level global solution predicate on ON paired with ApproxOn(G, f, A) on set ordinals. *)
 fun fmRecSolution (G_t: Class.Expression, F_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
     "RecSolution",
@@ -5975,7 +5975,7 @@ val (
 
     (* Full EpsIndAx proof of Step 1 (`thm_transfinite_approx_coherence`):
        Define K1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) }.
-       Using transitivity of Dom(g) n Dom(h) (since Dom(g), Dom(h) in On are ordinals),
+       Using transitivity of Dom(g) n Dom(h) (since Dom(g), Dom(h) in ON are ordinals),
        prove Pow(K1) c= K1, apply EpsIndAx K1 to get V c= K1, and conclude for any
        A in Dom(g) n Dom(h) that Restrict(g, A) = Restrict(h, A),
        valOf(g, A) = valOf(G, Restrict(g, A)), and valOf(g, A) = valOf(h, A)
@@ -6209,10 +6209,10 @@ val (
           (close_forall_direct vF
             (close_forall_direct vA (AndR th_ap_set_and_sub_impl th_tr_eq_impl))))
 
-    (* 7. Entry thm_transfinite_recursion_uniqueness (Step 4 â Uniqueness of Transfinite Recursion on On):
+    (* 7. Entry thm_transfinite_recursion_uniqueness (Step 4 â Uniqueness of Transfinite Recursion on ON):
           First prove the single-step lemma `thm_transfinite_recursion_uniqueness_step`,
           and then discharge `Restrict(F, B) = Restrict(H, B)` by genuine transfinite
-          epsilon-induction (`EpsIndAx`) on `On`! *)
+          epsilon-induction (`EpsIndAx`) on `ON`! *)
     val eHB = EInject (CHValOf (ctH, ctB))
     val eHA = EInject (CHValOf (ctH, ctA))
     val eRHB = eRestrict (ctH, ctB)
@@ -6260,8 +6260,8 @@ val (
           (close_forall_direct vH (close_forall vA th_uq_FA_eq_HA)))
 
     (* Full EpsIndAx proof of Step 4 (`thm_transfinite_recursion_uniqueness`):
-       Define K4 = { B : Class | (B in On) -> (valOf(F, B) = valOf(H, B)) }.
-       Using transitivity of On (`thm_on_is_transitive`), prove Pow(K4) c= K4,
+       Define K4 = { B : Class | (B in ON) -> (valOf(F, B) = valOf(H, B)) }.
+       Using transitivity of ON (`thm_on_is_transitive`), prove Pow(K4) c= K4,
        apply EpsIndAx K4 to get V c= K4, and conclude for any A in On that
        Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A)
        WITHOUT assuming Restrict(F, A) = Restrict(H, A) in the hypothesis! *)
@@ -7173,12 +7173,12 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 (*                                                                            *)
 (* Eliminates placeholder AST annotations in the manual by deriving genuine   *)
 (* machine-checked Thm witnesses in MKTD1-system for:                         *)
-(*   - thm_universal_class_inductive (thm_3_58_v_inductive : Ind(V))        *)
-(*   - thm_omega_inductive (thm_3_59_omega_inductive : Ind(omega))         *)
-(*   - thm_ordinals_inductive (thm_3_60_on_inductive : Ind(On))            *)
-(*   - thm_omega_transitive (thm_3_61_omega_transitive : Tr(omega))        *)
-(*   - thm_omega_ordinal (thm_3_62_omega_ordinal : Ord(omega))             *)
-(*   - thm_omega_in_ordinals (thm_3_63_omega_in_on : omega in On)           *)
+(*   - thm_universal_class_inductive (thm_3_58_v_inductive : isIndClass(V))        *)
+(*   - thm_omega_inductive (thm_3_59_omega_inductive : isIndClass(omega))         *)
+(*   - thm_ordinals_inductive (thm_3_60_on_inductive : isIndClass(ON))            *)
+(*   - thm_omega_transitive (thm_3_61_omega_transitive : isTransClass(omega))        *)
+(*   - thm_omega_ordinal (thm_3_62_omega_ordinal : isOrdClass(omega))             *)
+(*   - thm_omega_in_ordinals (thm_3_63_omega_in_on : omega in ON)           *)
 (*   - thm_transitive_class_induction (thm_3_71_transitive_class_induction) *)
 (* ========================================================================== *)
 
@@ -7284,8 +7284,8 @@ val (
         (close_forall_direct vY (ImplR (ImplR th_int_X_eq_Y)))
 
     (* ---------------------------------------------------------------------- *)
-    (* 2. thm_omega_inductive: Ind(omega)                                  *)
-    (*    and leastness lemma: forall Q, Ind(Q) -> (omega c= Q)               *)
+    (* 2. thm_omega_inductive: isIndClass(omega)                                  *)
+    (*    and leastness lemma: forall Q, isIndClass(Q) -> (omega c= Q)               *)
     (* ---------------------------------------------------------------------- *)
     val th_ind_def = EqSubst.expanded_cached def_inductive_class_cert [vX, va]
     val th_omega_def = Thm.KernelDef def_omega_cert [vx, vQ]
@@ -7321,7 +7321,7 @@ val (
         (inst (lo_class eOmega) th_ind_def)
         (AndR th_emp_in_omega th_fa_a_omega_succ)
 
-    (* Helper: [Ind(Q)] |- omega c= Q *)
+    (* Helper: [isIndClass(Q)] |- omega c= Q *)
     val fm_x_in_omega = In ctx eOmega
     val c_x_omega_Q = Ctx_EQuote (XCtx_of_formulas [fm_x_in_omega, fm_Q_ind])
     val th_xoQ_x_omega = InCtx c_Q_ind (Ident Fau fm_x_in_omega)
@@ -7335,12 +7335,12 @@ val (
         (close_forall vx th_xoQ_x_in_Q)
 
     (* ---------------------------------------------------------------------- *)
-    (* 3. thm_omega_transitive (Tr(omega)),                                *)
-    (*    thm_omega_ordinal (Ord(omega)), and                              *)
-    (*    thm_omega_in_ordinals (omega in On)                               *)
+    (* 3. thm_omega_transitive (isTransClass(omega)),                                *)
+    (*    thm_omega_ordinal (isOrdClass(omega)), and                              *)
+    (*    thm_omega_in_ordinals (omega in ON)                               *)
     (*    Proved by Peano induction on                                        *)
-    (*      T3 = { u : Class | (u in omega) /\ ((u c= omega) /\ Ord(u)) }     *)
-    (*    which simultaneously establishes a c= omega and Ord(a) for all      *)
+    (*      T3 = { u : Class | (u in omega) /\ ((u c= omega) /\ isOrdClass(u)) }     *)
+    (*    which simultaneously establishes a c= omega and isOrdClass(a) for all      *)
     (*    a in omega without needing any union-set axiom!                     *)
     (* ---------------------------------------------------------------------- *)
     val th_emp_sub_omega = inst (lo_class eOmega) thm_emptyset_subclass_all
@@ -7449,7 +7449,7 @@ val (
         (inst (lo_class eT3) (inst (lo_class eOmega) (Thm.SubDef vP vQ va)))
         th_omega_sub_T3
 
-    (* Conclude Tr(omega): for all a in omega, a in T3, hence a c= omega *)
+    (* Conclude isTransClass(omega): for all a in omega, a in T3, hence a c= omega *)
     val th_a_omega_in_T3 =
       MP (Ident Fau fm_a_in_omega)
          (Weak c_a_omega (inst (lo_class cta) th_omega_sub_T3_unf))
@@ -7464,8 +7464,8 @@ val (
         (inst (lo_class eOmega) (Thm.TransDef vA va))
         (close_forall va th_a_omega_sub_omega)
 
-    (* thm_omega_ordinal: Ord(omega)
-       Every a in omega is in T3, hence Ord(a), hence Tr(a)! *)
+    (* thm_omega_ordinal: isOrdClass(omega)
+       Every a in omega is in T3, hence isOrdClass(a), hence isTransClass(a)! *)
     val th_a_omega_tr =
       and_elim1_I
         (def_to_elim (Weak c_a_omega (inst (lo_class cta) (Thm.OrdDef vA vb))) th_a_omega_ord)
@@ -7474,14 +7474,14 @@ val (
         (inst (lo_class eOmega) (Thm.OrdDef vA va))
         (AndR th_3_61_omega_tr (close_forall va th_a_omega_tr))
 
-    (* thm_omega_in_ordinals: omega in On *)
+    (* thm_omega_in_ordinals: omega in ON *)
     val th_3_63_omega_in_on =
       MP (AndR (OmegaSetAx ()) th_3_62_omega_ord)
          (inst (lo_class eOmega) thm_set_ord_to_in_on)
 
     (* ---------------------------------------------------------------------- *)
-    (* 4. thm_ordinals_inductive: Ind(On)                                  *)
-    (*    Proved without Union-Set Axiom via a u {a} c= Pow(a) for Tr(a),     *)
+    (* 4. thm_ordinals_inductive: isIndClass(ON)                                  *)
+    (*    Proved without Union-Set Axiom via a u {a} c= Pow(a) for isTransClass(a),     *)
     (*    PowSetAx(a), and HeredityAx!                                        *)
     (* ---------------------------------------------------------------------- *)
     val th_emp_in_On =
@@ -7517,7 +7517,7 @@ val (
     (* ---------------------------------------------------------------------- *)
     (* 5. thm_universal_class_not_cardinal: ~(V cardinal)                    *)
     (*    Proved from first principles via c1 = {0}, c2 = {{0}}:              *)
-    (*    c2 in V, ~Tr(c2), hence ~(c2 in On), whereas |K| c= On for all K.   *)
+    (*    c2 in V, ~isTransClass(c2), hence ~(c2 in ON), whereas |K| c= ON for all K.   *)
     (* ---------------------------------------------------------------------- *)
     val th_sng_intro_ax =
       let
@@ -7557,7 +7557,7 @@ val (
       MP (AndR th_c1_set (inst (lo_class e_c1) thm_eq_refl))
          (inst (lo_class e_c1) (inst (lo_class e_c1) th_sng_intro_ax))
 
-    (* Show [c2 in On] |- Bot *)
+    (* Show [c2 in ON] |- Bot *)
     val fm_c2_in_On = In e_c2 eOn
     val c_c2_On = ctx1 fm_c2_in_On
     val th_c2On_ord =
@@ -7644,7 +7644,7 @@ val (
 
     (* ---------------------------------------------------------------------- *)
     (* 6. thm_transitive_class_induction:                                   *)
-    (*    forall K A, ((Tr(K) /\ ((K n Pow(A)) c= A)) -> (K c= A))            *)
+    (*    forall K A, ((isTransClass(K) /\ ((K n Pow(A)) c= A)) -> (K c= A))            *)
     (*    Proved via EpsIndAx on W = { x : Class | (x in K) -> (x in A) }!    *)
     (* ---------------------------------------------------------------------- *)
     val ePowA = EInject (CHPower ctA)
@@ -7766,7 +7766,7 @@ val (
 
     (* ---------------------------------------------------------------------- *)
     (* 7. Universal Membership Irreflexivity (forall x, ~(x in x)),           *)
-    (*    Burali-Forti Properness of On (On proper), and                      *)
+    (*    Burali-Forti Properness of ON (ON proper), and                      *)
     (*    Cantor/Russell Properness of V (V proper)                           *)
     (* ---------------------------------------------------------------------- *)
     val b_Wirr = (ClassBound vu (Neg (In ctu ctu)))
@@ -7840,7 +7840,7 @@ val (
       def_to_intro (inst (lo_class eSets) (Thm.ProperClassDef vK)) (NegR th_V_bot)
 
     (* ---------------------------------------------------------------------- *)
-    (* 8. thm_universal_class_inductive: Ind(V)                             *)
+    (* 8. thm_universal_class_inductive: isIndClass(V)                             *)
     (*    0 in V; for a in V: V is pairful (v_universe_lemma_6_pairful) and   *)
     (*    closed under unions (thm_union, thm_union_set_from_tarski), so a u {a} in V *)
     (*    by thm_step1b_succ_in_u. Folded with def_inductive_class.             *)

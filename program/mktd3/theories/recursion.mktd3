@@ -3,19 +3,19 @@ use "membership_lemmas.mktd3";
 
 section "Steps of transfinite recursion and the families of the ideal model";
 
-definition LimitOrd (A : Class) : Prop := (And (Ord A) (Pi (b : Class) (_ : (In b A)) -> (In (SuccOrd b) A)));
+definition isLimitOrd (A : Class) : Prop := (And (isOrdClass A) (Pi (b : Class) (_ : (In b A)) -> (In (Succ b) A)));
 
 term theorem thm_limit_ordinal_successor_closure_proj :
-  (Pi (A : Class) (_ : (LimitOrd A)) (b : Class) (_ : (In b A)) -> (In (SuccOrd b) A))
-  := (fn (A : Class) (limit : (LimitOrd A)) =>
-       (snd (typed (And (Ord A) (Pi (b : Class) (_ : (In b A)) -> (In (SuccOrd b) A))) limit)));
+  (Pi (A : Class) (_ : (isLimitOrd A)) (b : Class) (_ : (In b A)) -> (In (Succ b) A))
+  := (fn (A : Class) (limit : (isLimitOrd A)) =>
+       (snd (typed (And (isOrdClass A) (Pi (b : Class) (_ : (In b A)) -> (In (Succ b) A))) limit)));
 
 term theorem thm_universe_inter_on_limit_irreflexivity_step :
   (Pi (U kap a : Class) ->
     (Not
-      (And (And (Pi (_ : (In a kap)) -> (In (SuccOrd a) U)) (Pi (_ : (In (SuccOrd a) U)) -> (In kap kap)))
+      (And (And (Pi (_ : (In a kap)) -> (In (Succ a) U)) (Pi (_ : (In (Succ a) U)) -> (In kap kap)))
         (And (Not (In kap kap)) (In a kap)))))
-  := (fn (U kap a : Class) (h : (And (And (Pi (_ : (In a kap)) -> (In (SuccOrd a) U)) (Pi (_ : (In (SuccOrd a) U)) -> (In kap kap))) (And (Not (In kap kap)) (In a kap)))) =>
+  := (fn (U kap a : Class) (h : (And (And (Pi (_ : (In a kap)) -> (In (Succ a) U)) (Pi (_ : (In (Succ a) U)) -> (In kap kap))) (And (Not (In kap kap)) (In a kap)))) =>
        ((fst (snd h)) ((snd (fst h)) ((fst (fst h)) (snd (snd h))))));
 
 term theorem thm_von_neumann_stage_sub_universe_step :
@@ -25,9 +25,9 @@ term theorem thm_von_neumann_stage_sub_universe_step :
        ((snd (fst h)) ((fst (fst h)) (fst (snd h))) (snd (snd h))));
 
 term theorem thm_universe_sub_von_neumann_stage_rank_step :
-  (Pi (U Vstage RankOp kap x : Class) (_ : (And (And (Pi (_ : (In x U)) -> (In (SuccOrd (ValOf RankOp x)) kap)) (Pi (_ : (In x U)) -> (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) (Pi (_ : (And (In (SuccOrd (ValOf RankOp x)) kap) (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))) (_ : (In x U)) ->
+  (Pi (U Vstage RankOp kap x : Class) (_ : (And (And (Pi (_ : (In x U)) -> (In (Succ (ValOf RankOp x)) kap)) (Pi (_ : (In x U)) -> (In x (ValOf Vstage (Succ (ValOf RankOp x)))))) (Pi (_ : (And (In (Succ (ValOf RankOp x)) kap) (In x (ValOf Vstage (Succ (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))) (_ : (In x U)) ->
     (In x (ValOf Vstage kap)))
-  := (fn (U Vstage RankOp kap x : Class) (h : (And (And (Pi (_ : (In x U)) -> (In (SuccOrd (ValOf RankOp x)) kap)) (Pi (_ : (In x U)) -> (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) (Pi (_ : (And (In (SuccOrd (ValOf RankOp x)) kap) (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))) (hxU : (In x U)) =>
+  := (fn (U Vstage RankOp kap x : Class) (h : (And (And (Pi (_ : (In x U)) -> (In (Succ (ValOf RankOp x)) kap)) (Pi (_ : (In x U)) -> (In x (ValOf Vstage (Succ (ValOf RankOp x)))))) (Pi (_ : (And (In (Succ (ValOf RankOp x)) kap) (In x (ValOf Vstage (Succ (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))) (hxU : (In x U)) =>
        ((snd h) (((fst (fst h)) hxU), ((snd (fst h)) hxU))));
 
 # The pairs of F whose first component is in A.
@@ -53,9 +53,9 @@ term theorem thm_transfinite_recursion_equation_step :
        (eq_trans (ValOf F A) (ValOf g A) (ValOf G (Restrict F A)) (fst w) (hLaw (snd w))));
 
 term theorem thm_transfinite_recursion_uniqueness_step :
-  (Pi (G F H A : Class) (_ : (And (And (Pi (_ : (In A On)) -> (Id Class (ValOf F A) (ValOf G (Restrict F A)))) (Pi (_ : (And (In A On) (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A))))) (And (In A On) (Id Class (Restrict F A) (Restrict H A))))) ->
+  (Pi (G F H A : Class) (_ : (And (And (Pi (_ : (In A ON)) -> (Id Class (ValOf F A) (ValOf G (Restrict F A)))) (Pi (_ : (And (In A ON) (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A))))) (And (In A ON) (Id Class (Restrict F A) (Restrict H A))))) ->
     (And (Id Class (ValOf F A) (ValOf G (Restrict F A))) (Id Class (ValOf F A) (ValOf H A))))
-  := (fn (G F H A : Class) (hyp : (And (And (Pi (_ : (In A On)) -> (Id Class (ValOf F A) (ValOf G (Restrict F A)))) (Pi (_ : (And (In A On) (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A))))) (And (In A On) (Id Class (Restrict F A) (Restrict H A))))) =>
+  := (fn (G F H A : Class) (hyp : (And (And (Pi (_ : (In A ON)) -> (Id Class (ValOf F A) (ValOf G (Restrict F A)))) (Pi (_ : (And (In A ON) (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A))))) (And (In A ON) (Id Class (Restrict F A) (Restrict H A))))) =>
        (((fst (fst hyp)) (fst (snd hyp))),
          (eq_trans (ValOf F A) (ValOf G (Restrict F A)) (ValOf H A) ((fst (fst hyp)) (fst (snd hyp)))
            (eq_sym (ValOf H A) (ValOf G (Restrict F A)) ((snd (fst hyp)) (snd hyp))))));
@@ -85,7 +85,7 @@ term theorem thm_pi_family_model_dependent_product_bridge :
     (Exists Class (fn (y : Class) => (And (Id Class y (ValOf f x)) (In y (ValOf F x))))))
   := (fn (F f x : Class) (h : (And (In f (PiModel F)) (In x (Dom F)))) =>
        let val sec : (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u))) =
-         let val member : (And (Set f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) =
+         let val member : (And (isSet f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) =
            (fst h) in (snd member) end
          in
          (ex_intro Class (fn (y : Class) => (And (Id Class y (ValOf f x)) (In y (ValOf F x)))) (ValOf f x)
@@ -107,10 +107,10 @@ term theorem thm_reduced_var_subst_hit_and_miss :
            (or_inr (And (Id Class v x) (In u t)) (And (Not (Id Class v x)) (In u v)) hMiss))));
 
 term theorem thm_unary_inter_subset_bin_inter :
-  (Pi (K A B : Class) (_ : (And (In A K) (In B K))) -> (Subset (Inter K) (BinInter A B)))
+  (Pi (K A B : Class) (_ : (And (In A K) (In B K))) -> (Subclass (Inter K) (BinInter A B)))
   := (fn (K A B : Class) (hAB : (And (In A K) (In B K))) (z : Class) (hzInterK : (In z (Inter K))) =>
        let val hAll : (Pi (y : Class) (_ : (In y K)) -> (In z y)) =
-         let val guarded : (And (Set z) (Pi (y : Class) (_ : (In y K)) -> (In z y))) = hzInterK in
+         let val guarded : (And (isSet z) (Pi (y : Class) (_ : (In y K)) -> (In z y))) = hzInterK in
            (snd guarded) end
          in ((hAll A (fst hAB)), (hAll B (snd hAB))) end);
 
@@ -140,8 +140,8 @@ term theorem thm_irreflexivity_from_well_founded_step :
        ((fst h) x (snd h) (snd h)));
 
 term theorem thm_burali_forti_ordinal_proper_class_step :
-  (Pi (_ : (And (Pi (_ : (Set On)) -> (In On On)) (Not (In On On)))) -> (Not (Set On)))
-  := (fn (h : (And (Pi (_ : (Set On)) -> (In On On)) (Not (In On On)))) (hSetOn : (Set On)) =>
+  (Pi (_ : (And (Pi (_ : (isSet ON)) -> (In ON ON)) (Not (In ON ON)))) -> (Not (isSet ON)))
+  := (fn (h : (And (Pi (_ : (isSet ON)) -> (In ON ON)) (Not (In ON ON)))) (hSetOn : (isSet ON)) =>
        ((snd h) ((fst h) hSetOn)));
 
 term theorem thm_exists_exists_swap :

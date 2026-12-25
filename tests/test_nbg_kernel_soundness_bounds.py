@@ -9,14 +9,14 @@ foundation:
        [A, B]_D = [C, D]_D -> A = C /\\ B = D
      This is exactly the property that Kuratowski pairs lose when a component
      is a proper class.
-  2. A proper class (specifically `On`) cannot instantiate a SetSort
+  2. A proper class (specifically `ON`) cannot instantiate a SetSort
      quantifier (`ETApp`) or be packed into a SetSort existential (`EPack`).
   3. The surface compiler rejects the same illegal SetSort instantiations of
-     `On` for the right reason (not a parser error).
+     `ON` for the right reason (not a parser error).
   4. NBG_Predicative comprehension rejects bound ClassSort quantifiers while
      SetSort quantifiers are accepted; MK_Impredicative accepts both.
 
-Tickets: 693 (negative On tests), 7442 (comprehension quantifier bounds),
+Tickets: 693 (negative ON tests), 7442 (comprehension quantifier bounds),
 7510 (strict Dunaev pair foundation).
 """
 
@@ -95,13 +95,13 @@ use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
 open ProofExpressions;
 
-(* ETApp: (forall (x:Set). x = x) cannot be instantiated with On. *)
+(* ETApp: (forall (x:Set). x = x) cannot be instantiated with ON. *)
 val setInst = ETApp (ETLam ("x", SetSort, ERefl (FVar "x")), COn);
 val setBlocked =
   (typeCheck [] setInst; false)
   handle TypeError msg => String.isSubstring "Sort violation in ETApp" msg;
 
-(* EPack: On cannot be packed as an existential witness of sort Set. *)
+(* EPack: ON cannot be packed as an existential witness of sort Set. *)
 val packOn = EPack (COn, ERefl COn, TSigma ("y", SetSort, TEq (FVar "y", COn)));
 val packBlocked =
   (typeCheck [] packOn; false)
@@ -109,7 +109,7 @@ val packBlocked =
 
 val _ =
   if setBlocked andalso packBlocked then print "ON_SORT_GUARDS_OK\\n"
-  else raise Fail ("On escaped the SetSort boundary: ETApp=" ^ Bool.toString setBlocked ^
+  else raise Fail ("ON escaped the SetSort boundary: ETApp=" ^ Bool.toString setBlocked ^
                    ", EPack=" ^ Bool.toString packBlocked);
 
 OS.Process.exit OS.Process.success;
@@ -122,12 +122,12 @@ OS.Process.exit OS.Process.success;
             "on_set": (
                 "theory MKTD3;\n"
                 "theorem bad_on_set : forall (x:Set). x = x =\n"
-                "  tapp(Lam (z:Set) => refl(z), On);"
+                "  tapp(Lam (z:Set) => refl(z), ON);"
             ),
             "on_pack": (
                 "theory MKTD3;\n"
-                "theorem bad_on_pack : exists (y:Set). y = On =\n"
-                "  pack(On, refl(On), exists (y:Set). y = On);"
+                "theorem bad_on_pack : exists (y:Set). y = ON =\n"
+                "  pack(ON, refl(ON), exists (y:Set). y = ON);"
             ),
         }
         for name, src in sources.items():

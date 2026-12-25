@@ -1,5 +1,5 @@
-(* The successor cardinal of a class X (Hartogs): SuccCard(X) = { a in On | a <~ X }.
-   For a set X it is the least cardinal larger than X; for a proper class it is On. *)
+(* The successor cardinal of a class X (Hartogs): SuccCard(X) = { a in ON | a <~ X }.
+   For a set X it is the least cardinal larger than X; for a proper class it is ON. *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
@@ -18,14 +18,14 @@ local
   val S = eSuccCard
   fun cardOf setX = use (freshAll lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
   fun memberRule X a = elem def_successor_cardinal_cert [X] a
-  (* m : a in S(X)  ==>  a in On /\ a <~ X *)
+  (* m : a in S(X)  ==>  a in ON /\ a <~ X *)
   fun parts X m = andE2 (fwd (at (memberRule X (#1 (dest_in (concl m)))) m) m)
   fun intro X onA small =
     bwd (memberRule X (#1 (dest_in (concl onA)))) (andI (in_set onA) (andI onA small))
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
     in use (use (freshAll lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
-  (* a, b in On ==> a in b \/ b c= a *)
+  (* a, b in ON ==> a in b \/ b c= a *)
   fun memberOrAbove onA onB whenMember whenAbove =
     let
       val a = #1 (dest_in (concl onA)) and b = #1 (dest_in (concl onB))
@@ -109,7 +109,7 @@ in
       use (freshAll thm_set_ord_to_in_on [S X]) (andI (use (freshAll thm_successor_cardinal_set [X]) setX)
         (lift (gl_of setX) (freshAll thm_successor_cardinal_ordinal [X])))))
 
-  (* For a proper class the successor cardinal is On. *)
+  (* For a proper class the successor cardinal is ON. *)
   val thm_successor_cardinal_of_proper_class = law1 "thm_successor_cardinal_of_proper_class" vX (fn X =>
     suppose [] (proper X) (fn p =>
       let

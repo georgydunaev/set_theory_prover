@@ -49,7 +49,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("SELFTESTS_OK", proc.stdout)
         self.assertIn("DEF_COUNT=11", proc.stdout)
-        for expected_name in ["set", "proper", "V", "Tr", "Ord", "Singleton", "Ind", "ω"]:
+        for expected_name in ["isSet", "isProper", "V", "isTransClass", "isOrdClass", "Singleton", "isIndClass", "ω"]:
             self.assertIn(f"DEF:{expected_name}:", proc.stdout)
         # Check typing notation uses (x:Class), never (x ∈ Class)
         self.assertIn("(x:Class)", proc.stdout)
@@ -212,7 +212,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadDuplicateLimitOrd",
                params = [vA],
                extra_bound = [],
-               lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))]))) | _ => Top,
+               lhs = fn [A] => EInject (HP (TpSymbol ("isLimitOrd", false, [EInject (HLO (VClass A))]))) | _ => Top,
                rhs = fn [A] => (fn _ => Set A) | _ => (fn _ => Top)
              }
            in false end)

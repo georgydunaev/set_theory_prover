@@ -138,7 +138,7 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-abbrevFm Set (A : Class)
+abbrevFm isSet (A : Class)
   := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
@@ -147,7 +147,7 @@ Const Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
+         =COMP= (And (_ : (isSet z)) * (A z)) : prop ;
 End ;
 
 Const UPair
@@ -156,7 +156,7 @@ Const UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
@@ -168,7 +168,7 @@ Const Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
+         =COMP= (And (_ : (isSet A)) * (Id Class z A)) : prop ;
 End ;
 
 abbrevTerm TaggedElement (A : Class) (B : Class) : Class
@@ -235,8 +235,8 @@ Thm thm_empty_subclass :
            (false_elim (In z X) (thm_empty_no_elements z hIn))))) ;
 
 Thm thm_russell_not_set :
-  (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
-  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
+  (Forall (_ : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
+  := (fn (hSetR : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
        ((fn (hNotIn : (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
                                      (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) ->
                         False)) =>
@@ -431,12 +431,12 @@ Thm thm_mk_impredicative_compr :
     (Forall (_ : (In z
                    (Kappa
                      (fn (x : Class) => (Forall (Y : Class) -> (Forall (_ : (In x Y)) -> (In x Y))))))) ->
-      (And (_ : (Set z)) * (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))))
+      (And (_ : (isSet z)) * (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))))
   := (fn (z : Class) =>
        (fst
          (pair
            (_.
-             (Forall (_ : (And (_ : (Set z)) *
+             (Forall (_ : (And (_ : (isSet z)) *
                             (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))) ->
                (In z
                  (Kappa
@@ -446,6 +446,6 @@ Thm thm_mk_impredicative_compr :
                          (fn (x : Class) =>
                            (Forall (Y : Class) -> (Forall (_ : (In x Y)) -> (In x Y))))))) =>
              _h)
-           (fn (_h : (And (_ : (Set z)) *
+           (fn (_h : (And (_ : (isSet z)) *
                        (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))) =>
              _h)))) ;

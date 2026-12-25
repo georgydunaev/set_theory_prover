@@ -225,7 +225,7 @@ struct
 
   (* 2.5 Equivalence Class Member Introduction:
      forall A:Class. forall R:Class. forall _rep:Class. forall _elem:Class.
-       Set(_elem) -> _elem in A -> [_rep, _elem]_D in R -> _elem in mkEquivClass(A, R, _rep)
+       isSet(_elem) -> _elem in A -> [_rep, _elem]_D in R -> _elem in mkEquivClass(A, R, _rep)
   *)
   val proofEquivClassMemberIntro : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("_rep", ClassSort), ("_elem", ClassSort)]
@@ -266,7 +266,7 @@ struct
 
   (* 2.7 Equivalence Class Self-Membership:
      forall A:Class. forall R:Class. forall x:Class.
-       isEquivRelOn(A, R) -> Set(x) -> x in A -> x in mkEquivClass(A, R, x)
+       isEquivRelOn(A, R) -> isSet(x) -> x in A -> x in mkEquivClass(A, R, x)
   *)
   val proofEquivClassSelfMember : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
@@ -347,7 +347,7 @@ struct
 
   (* 3.3 Equivalence Class Equality Implies Relatedness:
      forall A:Class. forall R:Class. forall x:Class. forall y:Class.
-       isEquivRelOn(A, R) -> Set(x) -> x in A -> y in A ->
+       isEquivRelOn(A, R) -> isSet(x) -> x in A -> y in A ->
          mkEquivClass(A, R, x) = mkEquivClass(A, R, y) -> [x, y]_D in R
   *)
   val proofClassEqToEquiv : Expr =
@@ -392,7 +392,7 @@ struct
 
   (* 3.5 Equivalence Class Power Set Inclusion:
      forall A:Class. forall R:Class. forall x:Class.
-       Set(mkEquivClass(A, R, x)) -> mkEquivClass(A, R, x) in CPower(A)
+       isSet(mkEquivClass(A, R, x)) -> mkEquivClass(A, R, x) in CPower(A)
   *)
   val proofEquivClassInPower : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
@@ -415,7 +415,7 @@ struct
 
   (* 3.6 Canonical Projection Pair Introduction:
      forall A:Class. forall R:Class. forall x:Class.
-       Set([x, [x]_R]_D) -> x in A -> [x, [x]_R]_D in mkCanonProj(A, R)
+       isSet([x, [x]_R]_D) -> x in A -> [x, [x]_R]_D in mkCanonProj(A, R)
   *)
   val proofCanonProjPairIntro : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
@@ -527,7 +527,7 @@ struct
 
   (* 3.10 Canonical Projection Relation Endpoints:
      forall A:Class. forall R:Class.
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
+       (forall x:Class. x in A -> isSet(mkEquivClass(A, R, x))) ->
          isRelBetween(A, mkQuotientClass(A, R), mkCanonProj(A, R))
   *)
   val proofCanonProjRelBetween : Expr =
@@ -610,7 +610,7 @@ struct
 
   (* 4.1 Induced Quotient Map Pair Introduction:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class. forall x:Class. forall y:Class.
-       Set([[x]_R, y]_D) -> x in A -> y in B -> [x, y]_D in F ->
+       isSet([[x]_R, y]_D) -> x in A -> y in B -> [x, y]_D in F ->
          [[x]_R, y]_D in mkInducedQuotientMap(A, R, B, F)
   *)
   val proofInducedMapPairIntro : Expr =
@@ -694,7 +694,7 @@ struct
 
   (* 4.3 Induced Quotient Map Relation Endpoints:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class.
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
+       (forall x:Class. x in A -> isSet(mkEquivClass(A, R, x))) ->
          isRelBetween(mkQuotientClass(A, R), B, mkInducedQuotientMap(A, R, B, F))
   *)
   val proofInducedMapRelBetween : Expr =
@@ -737,7 +737,7 @@ struct
   (* 4.4 Induced Quotient Map is Single-Valued:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class.
        isEquivRelOn(A, R) ->
-       (forall x:Class. x in A -> Set(x)) ->
+       (forall x:Class. x in A -> isSet(x)) ->
        respectsEquivRel(A, R, F) ->
          isSingleValued(mkInducedQuotientMap(A, R, B, F))
   *)
@@ -786,7 +786,7 @@ struct
   (* 4.5 Induced Quotient Map is Total onto B:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class.
        isTotalOn(A, B, F) ->
-       (forall x:Class. forall y:Class. x in A -> y in B -> Set([mkEquivClass(A, R, x), y]_D)) ->
+       (forall x:Class. forall y:Class. x in A -> y in B -> isSet([mkEquivClass(A, R, x), y]_D)) ->
          isTotalOn(mkQuotientClass(A, R), B, mkInducedQuotientMap(A, R, B, F))
   *)
   val proofInducedMapTotal : Expr =
@@ -835,9 +835,9 @@ struct
   (* 4.6 Induced Quotient Map is a Class Map:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class.
        isEquivRelOn(A, R) ->
-       (forall x:Class. x in A -> Set(x)) ->
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
-       (forall x:Class. forall y:Class. x in A -> y in B -> Set([mkEquivClass(A, R, x), y]_D)) ->
+       (forall x:Class. x in A -> isSet(x)) ->
+       (forall x:Class. x in A -> isSet(mkEquivClass(A, R, x))) ->
+       (forall x:Class. forall y:Class. x in A -> y in B -> isSet([mkEquivClass(A, R, x), y]_D)) ->
        respectsEquivRel(A, R, F) ->
        isTotalOn(A, B, F) ->
          isClassMap(mkQuotientClass(A, R), B, mkInducedQuotientMap(A, R, B, F))
@@ -863,7 +863,7 @@ struct
 
   (* 4.7 Fundamental Factorization: F_bar o pi_R Pointwise Introduction:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class. forall x:Class. forall y:Class.
-       Set([x, y]_D) -> Set([x, [x]_R]_D) -> Set([[x]_R, y]_D) ->
+       isSet([x, y]_D) -> isSet([x, [x]_R]_D) -> isSet([[x]_R, y]_D) ->
        x in A -> y in B -> [x, y]_D in F ->
          [x, y]_D in mkMapComp(mkInducedQuotientMap(A, R, B, F), mkCanonProj(A, R))
   *)
@@ -887,7 +887,7 @@ struct
   (* 4.8 Fundamental Factorization: F_bar o pi_R Pointwise Elimination:
      forall A:Class. forall R:Class. forall B:Class. forall F:Class. forall x:Class. forall y:Class.
        isEquivRelOn(A, R) ->
-       (forall z:Class. z in A -> Set(z)) ->
+       (forall z:Class. z in A -> isSet(z)) ->
        respectsEquivRel(A, R, F) ->
        isClassMap(A, B, F) ->
          [x, y]_D in mkMapComp(mkInducedQuotientMap(A, R, B, F), mkCanonProj(A, R)) ->

@@ -328,7 +328,7 @@ class TestZFCT(unittest.TestCase):
 
     def test_ch_is_a_definition(self):
         """CH is a name for a sentence: it unfolds, and no axiom states it."""
-        unfolded = "(All (w. (All (p. (Implies (And (IsOmega w) (IsPower p w))" \
+        unfolded = "(All (w. (All (p. (Implies (And (isOmega w) (isPower p w))" \
                    " (All (s. (Implies (Sub s p) (Or (Injects s w) (Injects p s))))))))))"
         good = f"Thm ch_unfolds : (Implies CH {unfolded}) := (assume CH (h. h)) ;"
         _, blocks = check(self.text + good)

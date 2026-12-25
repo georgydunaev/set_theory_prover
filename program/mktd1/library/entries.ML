@@ -541,7 +541,7 @@ fun on_ord_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ord_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_on_is_ordinal and thm_on_is_transitive : Thm); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(On)).",
+  field_opt_comment = SOME "Kernel proof term (thm_on_is_ordinal and thm_on_is_transitive : Thm); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(ON)).",
   field_cmd         = Unit_id
 };
 
@@ -983,7 +983,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond On)."),
+  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
   field_cmd         = Unit_id
 };
 
@@ -1034,7 +1034,7 @@ fun size_limitation_elim_axm_entry () : Entry =
   field_title       = "Limitation of size: a set is smaller than V",
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.SizeLimElimAx_closed)),
-  field_opt_comment = SOME ("Here |V| = On (thm_ordinals_cardinal)."),
+  field_opt_comment = SOME ("Here |V| = ON (thm_ordinals_cardinal)."),
   field_cmd         = Unit_id
 };
 
@@ -1043,7 +1043,7 @@ fun size_limitation_intro_axm_entry () : Entry =
   field_title       = "Limitation of size: a class smaller than V is a set",
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.SizeLimIntroAx_closed)),
-  field_opt_comment = SOME ("Here |V| = On (thm_ordinals_cardinal)."),
+  field_opt_comment = SOME ("Here |V| = ON (thm_ordinals_cardinal)."),
   field_cmd         = Unit_id
 };
 
@@ -1074,7 +1074,7 @@ fun nat_num_models_entry () : Entry =
   field_title       = "Set-theoretic models of natural numbers",
   field_yty         = YDef,
   field_data        = DFm (natural_number_models_def_fm),
-  field_opt_comment = SOME (("NatModel(M): M contains " ^ g_empty_set ^ " and is closed under the successor n " ^ g_rightwards_arrow_from_bar ^ " n " ^ g_union ^ " {n}. It says the same as (M Ind) of def_inductive_class, up to renaming of bound variables; NatModel is kept as a separate prefix symbol for statements about models.")),
+  field_opt_comment = SOME (("isNatModel(M): M contains " ^ g_empty_set ^ " and is closed under the successor n " ^ g_rightwards_arrow_from_bar ^ " n " ^ g_union ^ " {n}. It says the same as isIndClass(M) of def_inductive_class, up to renaming of bound variables; isNatModel is kept as a separate prefix symbol for statements about models.")),
   field_cmd         = Unit_id
 };
 
@@ -1142,7 +1142,7 @@ fun v_stage_laws_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy recursion laws",
   field_yty         = YDef,
   field_data        = DFm (v_stage_laws_def_entry_fm),
-  field_opt_comment = SOME (("VStageLaws(V) states the single recursion law V(A) = " ^ g_n_ary_union ^ "{P(V(B)) | B " ^ g_element_of ^ " A} for every ordinal A. The equations at zero, at a successor and at a limit are the theorems thm_von_neumann_stage_zero, thm_von_neumann_stage_successor and thm_von_neumann_stage_limit. Here and in def_von_neumann_stage_graph, def_set_rank_laws, thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage, thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of def_universal_class.")),
+  field_opt_comment = SOME (("isVStageSequence(V) states the single recursion law V(A) = " ^ g_n_ary_union ^ "{P(V(B)) | B " ^ g_element_of ^ " A} for every ordinal A. The equations at zero, at a successor and at a limit are the theorems thm_von_neumann_stage_zero, thm_von_neumann_stage_successor and thm_von_neumann_stage_limit. Here and in def_von_neumann_stage_graph, def_set_rank_laws, thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage, thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of def_universal_class.")),
   field_cmd         = Unit_id
 };
 
@@ -1152,7 +1152,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume VStageLaws(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with isVStageSequence(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume isVStageSequence(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -1182,7 +1182,7 @@ fun universe_inter_on_ord_thm_entry () : Entry =
   field_title       = "The ordinal trace of a class-universe is an ordinal",
   field_yty         = YThm,
   field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
-  field_opt_comment = SOME (("A class-universe U is transitive and On is an ordinal, so U " ^ g_intersection ^ " On is a transitive class of ordinals, hence an ordinal. A companion lemma gives " ^ g_empty_set ^ " " ^ g_element_of ^ " U " ^ g_intersection ^ " On, so U " ^ g_intersection ^ " On is not empty.")),
+  field_opt_comment = SOME (("A class-universe U is transitive and ON is an ordinal, so U " ^ g_intersection ^ " ON is a transitive class of ordinals, hence an ordinal. A companion lemma gives " ^ g_empty_set ^ " " ^ g_element_of ^ " U " ^ g_intersection ^ " ON, so U " ^ g_intersection ^ " ON is not empty.")),
   field_cmd         = Unit_id
 };
 
@@ -1212,7 +1212,7 @@ fun v_stage_sub_universe_thm_entry () : Entry =
   field_title       = "The limit stage at the ordinal trace lies inside a transitive class containing the earlier stages",
   field_yty         = YThm,
   field_data        = DFm (step2_v_kappa_sub_u_thm_entry_fm),
-  field_opt_comment = SOME (("The limit clause gives V(U " ^ g_intersection ^ " On) = " ^ g_n_ary_union ^ "{V(B) | B " ^ g_element_of ^ " U " ^ g_intersection ^ " On}. Each V(B) is in U, and U is transitive, so V(U " ^ g_intersection ^ " On) " ^ g_subset_of_or_equal_to ^ " U.")),
+  field_opt_comment = SOME (("The limit clause gives V(U " ^ g_intersection ^ " ON) = " ^ g_n_ary_union ^ "{V(B) | B " ^ g_element_of ^ " U " ^ g_intersection ^ " ON}. Each V(B) is in U, and U is transitive, so V(U " ^ g_intersection ^ " ON) " ^ g_subset_of_or_equal_to ^ " U.")),
   field_cmd         = Unit_id
 };
 
@@ -1222,7 +1222,7 @@ fun universe_sub_v_stage_thm_entry () : Entry =
   field_title       = "Stage and rank bounds put every member of a class in its limit stage",
   field_yty         = YThm,
   field_data        = DFm (step3_u_sub_v_kappa_thm_entry_fm),
-  field_opt_comment = SOME (("Every a " ^ g_element_of ^ " U has its rank R(a) in U " ^ g_intersection ^ " On, so R(a) " ^ g_union ^ " {R(a)} " ^ g_element_of ^ " U " ^ g_intersection ^ " On (a limit ordinal), and a " ^ g_element_of ^ " V(R(a) " ^ g_union ^ " {R(a)}) " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " On). Hence U " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " On).")),
+  field_opt_comment = SOME (("Every a " ^ g_element_of ^ " U has its rank R(a) in U " ^ g_intersection ^ " ON, so R(a) " ^ g_union ^ " {R(a)} " ^ g_element_of ^ " U " ^ g_intersection ^ " ON (a limit ordinal), and a " ^ g_element_of ^ " V(R(a) " ^ g_union ^ " {R(a)}) " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " ON). Hence U " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " ON).")),
   field_cmd         = Unit_id
 };
 
@@ -1252,7 +1252,7 @@ fun transfinite_approx_def_entry () : Entry =
   field_title       = "Transfinite recursion approximation predicate on ordinal domains",
   field_yty         = YDef,
   field_data        = DFm (transfinite_approx_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_transfinite_approximation, PKernelDef_prf): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to On and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
+  field_opt_comment = SOME "Conservative definition (def_transfinite_approximation, PKernelDef_prf): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to ON and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
   field_cmd         = Unit_id
 };
 
@@ -1282,7 +1282,7 @@ fun single_valued_def_entry () : Entry =
   field_title       = "A class of pairs has at most one value at each point",
   field_yty         = YDef,
   field_data        = DFm (single_valued_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_single_valued, PKernelDef_prf): SingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
+  field_opt_comment = SOME "Conservative definition (def_single_valued, PKernelDef_prf): isSingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
   field_cmd         = Unit_id
 };
 
@@ -1392,10 +1392,10 @@ fun graph_agreement_def_entry () : Entry =
 
 fun recursion_solution_def_entry () : Entry =
 {
-  field_title       = "Global ordinal recursion solution on On",
+  field_title       = "Global ordinal recursion solution on ON",
   field_yty         = YDef,
   field_data        = DFm (recursion_solution_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_recursion_solution, PKernelDef_prf): RecSolution(G, F) holds iff F is a class-function with Dom(F) = On satisfying RecursionLaw(F, G, On). Used with at-most-one in thm_recursion_graph_unique and with exists-unique in thm_transfinite_recursion.",
+  field_opt_comment = SOME "Conservative definition (def_recursion_solution, PKernelDef_prf): RecSolution(G, F) holds iff F is a class-function with Dom(F) = ON satisfying RecursionLaw(F, G, ON). Used with at-most-one in thm_recursion_graph_unique and with exists-unique in thm_transfinite_recursion.",
   field_cmd         = Unit_id
 };
 
@@ -1425,7 +1425,7 @@ fun aleph_sequence_def_entry () : Entry =
   field_title       = "Sequence of the alephs",
   field_yty         = YDef,
   field_data        = DFm (aleph_sequence_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_aleph_sequence, PKernelDef_prf): AlephSequence(A) holds iff for every ordinal b the members of A(b) are the members of omega and the members of SuccCard(A(c)) for c in b. Used in thm_infinite_cardinal_is_aleph.",
+  field_opt_comment = SOME "Conservative definition (def_aleph_sequence, PKernelDef_prf): isAlephSequence(A) holds iff for every ordinal b the members of A(b) are the members of omega and the members of SuccCard(A(c)) for c in b. Used in thm_infinite_cardinal_is_aleph.",
   field_cmd         = Unit_id
 };
 
@@ -1435,7 +1435,7 @@ fun inaccessible_def_entry () : Entry =
   field_title       = "Strongly inaccessible cardinal",
   field_yty         = YDef,
   field_data        = DFm (inaccessible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_inaccessible, PKernelDef_prf): Inaccessible(k) holds iff k is a cardinal in On with omega in k, P(a) is smaller than k for every a in k, and the union of every subclass of k that is smaller than k is in k. Used in thm_inaccessible_stage_is_class_universe.",
+  field_opt_comment = SOME "Conservative definition (def_inaccessible, PKernelDef_prf): isInaccessible(k) holds iff k is a cardinal in ON with omega in k, P(a) is smaller than k for every a in k, and the union of every subclass of k that is smaller than k is in k. Used in thm_inaccessible_stage_is_class_universe.",
   field_cmd         = Unit_id
 };
 
@@ -1445,7 +1445,7 @@ fun name_closed_def_entry () : Entry =
   field_title       = "Class closed under lengthening names by a character",
   field_yty         = YDef,
   field_data        = DFm (name_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): NameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1455,7 +1455,7 @@ fun name_codes_def_entry () : Entry =
   field_title       = "Class of the codes of names",
   field_yty         = YDef,
   field_data        = DFm (name_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_codes, PKernelDef_prf): NameCodes is the least class N with NameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the kernel rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_name_codes, PKernelDef_prf): NameCodes is the least class N with isNameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the kernel rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1555,7 +1555,7 @@ fun context_closed_def_entry () : Entry =
   field_title       = "Classes closed under adding a formula code to a list",
   field_yty         = YDef,
   field_data        = DFm (context_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_closed, PKernelDef_prf): ContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
+  field_opt_comment = SOME "Conservative definition (def_context_closed, PKernelDef_prf): isContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1565,7 +1565,7 @@ fun context_codes_def_entry () : Entry =
   field_title       = "Class of the codes of contexts",
   field_yty         = YDef,
   field_data        = DFm (context_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_codes, PKernelDef_prf): ContextCodes is the least class R with ContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
+  field_opt_comment = SOME "Conservative definition (def_context_codes, PKernelDef_prf): ContextCodes is the least class R with isContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
   field_cmd         = Unit_id
 };
 
@@ -2432,7 +2432,7 @@ fun approximation_on_def_entry () : Entry =
 
 fun transfinite_rec_graph_def_entry () : Entry =
 {
-  field_title       = "Canonical transfinite recursion class-function graph on On",
+  field_title       = "Canonical transfinite recursion class-function graph on ON",
   field_yty         = YDef,
   field_data        = DFm (transfinite_rec_graph_def_entry_fm),
   field_opt_comment = SOME "Conservative definition (def_transfinite_recursion_graph, PKernelDef_prf): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
@@ -2465,7 +2465,7 @@ fun transfinite_recursion_equation_thm_entry () : Entry =
   field_title       = "Recursion approximations are sets and supply the global recursion equation",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_equation_thm_entry_fm),
-  field_opt_comment = SOME (("Every G-approximation g is a set and a subclass of TransfiniteRec(G) = " ^ g_n_ary_union ^ "{g | TransfiniteApprox(G, g)}. If every ordinal B has an approximation h with B " ^ g_element_of ^ " Dom(h) that agrees with F at B and below B, then F(A) = G(Restrict(F, A)) for every A " ^ g_element_of ^ " On.")),
+  field_opt_comment = SOME (("Every G-approximation g is a set and a subclass of TransfiniteRec(G) = " ^ g_n_ary_union ^ "{g | TransfiniteApprox(G, g)}. If every ordinal B has an approximation h with B " ^ g_element_of ^ " Dom(h) that agrees with F at B and below B, then F(A) = G(Restrict(F, A)) for every A " ^ g_element_of ^ " ON.")),
   field_cmd         = Unit_id
 };
 
@@ -2475,7 +2475,7 @@ fun transfinite_recursion_uniqueness_thm_entry () : Entry =
   field_title       = "Uniqueness of the transfinite recursion class-function",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_uniqueness_thm_entry_fm),
-  field_opt_comment = SOME (("Proved by " ^ g_element_of ^ "-induction (EpsIndAx) on the ordinals at which F and H agree: On is transitive, so agreement below A gives Restrict(F, A) = Restrict(H, A), and then F(A) = H(A).")),
+  field_opt_comment = SOME (("Proved by " ^ g_element_of ^ "-induction (EpsIndAx) on the ordinals at which F and H agree: ON is transitive, so agreement below A gives Restrict(F, A) = Restrict(H, A), and then F(A) = H(A).")),
   field_cmd         = Unit_id
 };
 
@@ -2509,7 +2509,7 @@ fun card_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (card_def_entry_fm),
-  field_opt_comment = SOME (("|K| is the least ordinal a with K " ^ g_precedes_or_equal_to ^ " a when such an ordinal exists (K a well-orderable set). When there is none (K a proper class), the intersection is taken over the empty class and |K| = On " ^ g_intersection ^ " V = On. With global choice the two orders agree (thm_card_less_order): (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B).")),
+  field_opt_comment = SOME (("|K| is the least ordinal a with K " ^ g_precedes_or_equal_to ^ " a when such an ordinal exists (K a well-orderable set). When there is none (K a proper class), the intersection is taken over the empty class and |K| = ON " ^ g_intersection ^ " V = ON. With global choice the two orders agree (thm_card_less_order): (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B).")),
   field_cmd         = Unit_id
 };
 
@@ -2568,7 +2568,7 @@ fun omega_def_entry () : Entry =
   field_title       = ("The intersection class of all successor-inductive (Peano-inductive) classes is called omega (" ^ g_subset_of_or_equal_to ^ "-minimal successor-inductive class and smallest successor-inductive ordinal)"),
   field_yty         = YDef,
   field_data        = DFm (omega_def_entry_fm),
-  field_opt_comment = SOME ((g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least successor-inductive class: Ind(" ^ g_greek_small_omega ^ ") and " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " Q for every inductive class Q, which is induction up to " ^ g_greek_small_omega ^ ". The right-hand side has no (x set) guard; it agrees with the guarded form ((x set) " ^ g_logical_and ^ " " ^ g_horizontal_ellipsis ^ ") as soon as some inductive class exists (for example On, thm_ordinals_inductive), because an element of a class is a set (def_is_set). Restricting the intersection to inductive sets, " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | Ind(q)}, gives the same class once an inductive set exists (axm_omega_is_set).")),
+  field_opt_comment = SOME ((g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least successor-inductive class: isIndClass(" ^ g_greek_small_omega ^ ") and " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " Q for every inductive class Q, which is induction up to " ^ g_greek_small_omega ^ ". The right-hand side has no (x set) guard; it agrees with the guarded form ((x set) " ^ g_logical_and ^ " " ^ g_horizontal_ellipsis ^ ") as soon as some inductive class exists (for example ON, thm_ordinals_inductive), because an element of a class is a set (def_is_set). Restricting the intersection to inductive sets, " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | isIndClass(q)}, gives the same class once an inductive set exists (axm_omega_is_set).")),
   field_cmd         = omega_def_entry_cmd
 };
 
@@ -2609,7 +2609,7 @@ fun omega_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = SOME (("Ind(" ^ g_greek_small_omega ^ ") follows from def_omega and def_inductive_class alone: def_omega has no (x set) guard, so " ^ g_empty_set ^ " " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and closure under successor hold directly. Together with def_omega, " ^ g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least inductive class.")),
+  field_opt_comment = SOME (("isIndClass(" ^ g_greek_small_omega ^ ") follows from def_omega and def_inductive_class alone: def_omega has no (x set) guard, so " ^ g_empty_set ^ " " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and closure under successor hold directly. Together with def_omega, " ^ g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least inductive class.")),
   field_cmd         = Unit_id
 };
 
@@ -2645,7 +2645,7 @@ fun ord_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (ord_omega_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof term (thm_3_62_omega_ordinal : Thm): proved by Peano induction on { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } showing both Tr(" ^ g_greek_small_omega ^ ") and that every element of " ^ g_greek_small_omega ^ " is a transitive ordinal."),
+  field_opt_comment = SOME ("Kernel proof term (thm_3_62_omega_ordinal : Thm): proved by Peano induction on { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } showing both isTransClass(" ^ g_greek_small_omega ^ ") and that every element of " ^ g_greek_small_omega ^ " is a transitive ordinal."),
   field_cmd         = Unit_id
 };
 
@@ -2657,7 +2657,7 @@ fun omega_in_on_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set (POmegaSetAx_prf) with Ord(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
+  field_opt_comment = SOME ("Kernel proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set (POmegaSetAx_prf) with isOrdClass(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
   field_cmd         = Unit_id
 };
 
@@ -2691,11 +2691,11 @@ fun omega_card_thm_entry () : Entry =
 fun on_card_thm_entry () : Entry =
 {
   field_title       = (
-      "On is a cardinal class"
+      "ON is a cardinal class"
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = SOME (("Witness K := V in def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and thm_set_less_than_universal_class gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in def_cardinality is taken over the empty class, and |V| = On.")),
+  field_opt_comment = SOME (("Witness K := V in def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and thm_set_less_than_universal_class gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in def_cardinality is taken over the empty class, and |V| = ON.")),
   field_cmd         = Unit_id
 };
 
@@ -2707,7 +2707,7 @@ fun v_not_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_not_card_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in On, whereas |K| c= On for every class K.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in ON, whereas |K| c= ON for every class K.",
   field_cmd         = Unit_id
 };
 
@@ -3167,8 +3167,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_ordinal_class",              ord_def_entry),
   ("def_class_of_ordinals",           on_def_entry),
   ("thm_ordinals_is_ordinal",         on_ord_thm_entry),
-  ("thm_on_member_subclass", checked_class_law "A member of On is a subclass of On" thm_on_member_subclass),
-  ("thm_burali_forti_on_proper", checked_class_law "On is a proper class (Burali-Forti)" thm_burali_forti_on_proper),
+  ("thm_on_member_subclass", checked_class_law "A member of ON is a subclass of ON" thm_on_member_subclass),
+  ("thm_burali_forti_on_proper", checked_class_law "ON is a proper class (Burali-Forti)" thm_burali_forti_on_proper),
   ("def_unary_union",                unary_union_def_entry),
   ("def_unary_intersection",         unary_intersection_def_entry),
   ("def_big_domain",                 big_domain_def_entry),
@@ -3348,7 +3348,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_cardinality_idempotent", checked_class_law "The cardinality of |X| is |X|" thm_cardinality_idempotent),
   ("thm_cardinal_iff_own_cardinality", checked_class_law "C is a cardinal exactly when |C| = C" thm_cardinal_iff_own_cardinality),
   ("thm_cardinality_is_cardinal", checked_class_law "Every cardinality is a cardinal" thm_cardinality_is_cardinal),
-  ("thm_set_cardinality_in_on", checked_class_law "The cardinality of a set is an ordinal in On" thm_set_cardinality_in_on),
+  ("thm_set_cardinality_in_on", checked_class_law "The cardinality of a set is an ordinal in ON" thm_set_cardinality_in_on),
   ("thm_class_size_comparable", checked_class_law "Any two classes are comparable in size (global choice)" thm_class_size_comparable),
   ("thm_class_less_iff_cardinality_member", checked_class_law "X < Y exactly when |X| is a member of |Y|" thm_class_less_iff_cardinality_member),
   ("thm_smaller_class_is_set", checked_class_law "A class smaller than some class is a set" thm_smaller_class_is_set),
@@ -3369,9 +3369,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_functions_class", named_definition "The class of functions from a class X to a class A" def_functions_class_cert),
   ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" thm_successor_cardinal_ordinal),
   ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" thm_successor_cardinal_set),
-  ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in On" thm_successor_cardinal_in_on),
+  ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in ON" thm_successor_cardinal_in_on),
   ("thm_successor_cardinal_is_cardinal", checked_class_law "The successor cardinal is a cardinal" thm_successor_cardinal_is_cardinal),
-  ("thm_successor_cardinal_of_proper_class", checked_class_law "The successor cardinal of a proper class is On" thm_successor_cardinal_of_proper_class),
+  ("thm_successor_cardinal_of_proper_class", checked_class_law "The successor cardinal of a proper class is ON" thm_successor_cardinal_of_proper_class),
   ("thm_set_less_than_successor_cardinal", checked_class_law "Every set is smaller than its successor cardinal" thm_set_less_than_successor_cardinal),
   ("thm_successor_cardinal_least", checked_class_law "The successor cardinal of X injects into every class larger than X" thm_successor_cardinal_least),
   ("thm_less_iff_successor_cardinal_le", checked_class_law "For a set X: X < Y exactly when SuccCard(X) injects into Y" thm_less_iff_successor_cardinal_le),

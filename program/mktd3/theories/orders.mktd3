@@ -13,7 +13,7 @@ abbrevFm trichotomous_on (A R : Class) :=
 # m is a member of S, and no member of S is below m.
 abbrevFm first_in (R S m : Class) := (And (In m S) (Pi (x : Class) (_ : (In x S)) -> (Not (In (DOPair x m) R))));
 abbrevFm well_founded_on (A R : Class) :=
-  (Pi (S : Class) (_ : (Subset S A)) (_ : (Exists Class (fn (x : Class) => (In x S)))) -> (Exists Class (fn (m : Class) => (first_in R S m))));
+  (Pi (S : Class) (_ : (Subclass S A)) (_ : (Exists Class (fn (x : Class) => (In x S)))) -> (Exists Class (fn (m : Class) => (first_in R S m))));
 
 definition PartialOrder (A R : Class) : Prop := (And (relation_on A R) (And (reflexive_on A R) (And (antisymmetric R) (transitive R))));
 definition LinearOrder (A R : Class) : Prop := (And (PartialOrder A R) (total_on A R));
@@ -83,8 +83,8 @@ term theorem thm_least_member_is_minimal :
        ((fst hm), (fn (x : Class) (hx : (In x S)) (l : (In (DOPair x m) R)) => (po_antisymmetric A R h x m l ((snd hm) x hx)))));
 
 term theorem thm_minimal_member_of_linear_order_is_least :
-  (Pi (A R S m : Class) (_ : (LinearOrder A R)) (_ : (Subset S A)) (_ : (minimal_in R S m)) -> (least_in R S m))
-  := (fn (A R S m : Class) (h : (LinearOrder A R)) (s : (Subset S A)) (hm : (minimal_in R S m)) =>
+  (Pi (A R S m : Class) (_ : (LinearOrder A R)) (_ : (Subclass S A)) (_ : (minimal_in R S m)) -> (least_in R S m))
+  := (fn (A R S m : Class) (h : (LinearOrder A R)) (s : (Subclass S A)) (hm : (minimal_in R S m)) =>
        ((fn (u : (And (PartialOrder A R) (total_on A R))) =>
           ((fst hm),
             (fn (x : Class) (hx : (In x S)) =>
@@ -97,8 +97,8 @@ term theorem thm_minimal_member_of_linear_order_is_least :
          (typed (And (PartialOrder A R) (total_on A R)) h)));
 
 term theorem thm_greatest_member_is_supremum :
-  (Pi (A R S m : Class) (_ : (Subset S A)) (_ : (greatest_in R S m)) -> (supremum A R S m))
-  := (fn (A R S m : Class) (s : (Subset S A)) (hm : (greatest_in R S m)) =>
+  (Pi (A R S m : Class) (_ : (Subclass S A)) (_ : (greatest_in R S m)) -> (supremum A R S m))
+  := (fn (A R S m : Class) (s : (Subclass S A)) (hm : (greatest_in R S m)) =>
        ((typed (In m (upper_bounds A R S)) ((thm_member_is_set m S (fst hm)), ((thm_subset_member S A s m (fst hm)), (snd hm)))),
          (fn (u : Class) (hu : (In u (upper_bounds A R S))) => ((snd (snd hu)) m (fst hm)))));
 
@@ -149,9 +149,9 @@ term theorem thm_strict_part_of_partial_order :
 subsection "Well-orders";
 
 term theorem thm_well_order_has_least :
-  (Pi (A R S : Class) (_ : (WellOrder A R)) (_ : (Subset S A)) (_ : (Exists Class (fn (x : Class) => (In x S)))) ->
+  (Pi (A R S : Class) (_ : (WellOrder A R)) (_ : (Subclass S A)) (_ : (Exists Class (fn (x : Class) => (In x S)))) ->
     (Exists Class (fn (m : Class) => (And (In m S) (Pi (x : Class) (_ : (In x S)) -> (Or (Id Class m x) (In (DOPair m x) R)))))))
-  := (fn (A R S : Class) (h : (WellOrder A R)) (s : (Subset S A)) (ne : (Exists Class (fn (x : Class) => (In x S)))) =>
+  := (fn (A R S : Class) (h : (WellOrder A R)) (s : (Subclass S A)) (ne : (Exists Class (fn (x : Class) => (In x S)))) =>
        (wo_founded A R h S s ne (Exists Class (fn (m : Class) => (And (In m S) (Pi (x : Class) (_ : (In x S)) -> (Or (Id Class m x) (In (DOPair m x) R))))))
          (fn (m : Class) (hm : (first_in R S m)) =>
            (ex_intro Class (fn (m : Class) => (And (In m S) (Pi (x : Class) (_ : (In x S)) -> (Or (Id Class m x) (In (DOPair m x) R))))) m
@@ -172,7 +172,7 @@ term theorem thm_well_order_induction :
        (pst_dneg_elim (P x)
          (fn (n : (Not (P x))) =>
            (wo_founded A R h (Kappa (fn (y : Class) => (And (In y A) (Not (P y)))))
-             (typed (Subset (Kappa (fn (y : Class) => (And (In y A) (Not (P y))))) A)
+             (typed (Subclass (Kappa (fn (y : Class) => (And (In y A) (Not (P y))))) A)
                (fn (y : Class) (hy : (In y (Kappa (fn (y : Class) => (And (In y A) (Not (P y))))))) => (fst (snd hy))))
              (ex_intro Class (fn (y : Class) => (In y (Kappa (fn (y : Class) => (And (In y A) (Not (P y))))))) x
                (typed (In x (Kappa (fn (y : Class) => (And (In y A) (Not (P y)))))) ((thm_member_is_set x A hx), (hx, n))))
@@ -192,9 +192,9 @@ term theorem thm_well_order_induction :
 abbrevTerm initial_segment (R x : Class) : Class := (Kappa (fn (y : Class) => (In (DOPair y x) R)));
 
 term theorem thm_initial_segment_monotone :
-  (Pi (A R x y : Class) (_ : (StrictOrder A R)) (_ : (In (DOPair x y) R)) -> (Subset (initial_segment R x) (initial_segment R y)))
+  (Pi (A R x y : Class) (_ : (StrictOrder A R)) (_ : (In (DOPair x y) R)) -> (Subclass (initial_segment R x) (initial_segment R y)))
   := (fn (A R x y : Class) (h : (StrictOrder A R)) (l : (In (DOPair x y) R)) =>
-       (typed (Subset (initial_segment R x) (initial_segment R y))
+       (typed (Subclass (initial_segment R x) (initial_segment R y))
          (fn (z : Class) (hz : (In z (initial_segment R x))) =>
            (typed (In z (initial_segment R y))
              ((fst hz), ((snd (snd (typed (strict_order_unfolded A R) h))) z x y (snd hz) l))))));
@@ -206,7 +206,7 @@ term theorem thm_initial_segment_determines_member :
          (fn (l : (In (DOPair x y) R)) =>
            (false_elim (Id Class x y)
              ((fst (snd (wo_strict A R h))) x
-               (snd (typed (And (Set x) (In (DOPair x x) R))
+               (snd (typed (And (isSet x) (In (DOPair x x) R))
                  (in_equal x (initial_segment R y) (initial_segment R x) (typed (In x (initial_segment R y)) ((thm_member_is_set x A hx), l))
                    (eq_sym (initial_segment R x) (initial_segment R y) e)))))))
          (fn (r : (Or (Id Class x y) (In (DOPair y x) R))) =>
@@ -215,7 +215,7 @@ term theorem thm_initial_segment_determines_member :
              (fn (g : (In (DOPair y x) R)) =>
                (false_elim (Id Class x y)
                  ((fst (snd (wo_strict A R h))) y
-                   (snd (typed (And (Set y) (In (DOPair y y) R))
+                   (snd (typed (And (isSet y) (In (DOPair y y) R))
                      (in_equal y (initial_segment R x) (initial_segment R y) (typed (In y (initial_segment R x)) ((thm_member_is_set y A hy), g)) e))))))))));
 
 subsection "Membership well-orders the ordinals";
@@ -242,8 +242,8 @@ term theorem thm_membership_on_pair :
                  (ex_intro Class (fn (v : Class) => (member_pair A (DOPair x y) x v)) y ((refl (DOPair x y)), h))))))));
 
 term theorem thm_membership_well_orders_ordinals :
-  (Pi (I : Class) (_ : (Subset I On)) -> (WellOrder I (membership_on I)))
-  := (fn (I : Class) (s : (Subset I On)) =>
+  (Pi (I : Class) (_ : (Subclass I ON)) -> (WellOrder I (membership_on I)))
+  := (fn (I : Class) (s : (Subclass I ON)) =>
        (typed (WellOrder I (membership_on I))
          (typed (well_order_unfolded I (membership_on I))
            ((typed (StrictOrder I (membership_on I))
@@ -254,10 +254,10 @@ term theorem thm_membership_well_orders_ordinals :
                        ((fn (a : (And (And (In x I) (In y I)) (In x y))) (b : (And (And (In y I) (In z I)) (In y z))) =>
                           ((snd (thm_membership_on_pair I x z))
                             (((fst (fst a)), (snd (fst b))),
-                              (thm_subset_member y z (thm_trans_member_subset z y (fst (snd (thm_subset_member I On s z (snd (fst b))))) (snd b)) x (snd a)))))
+                              (thm_subset_member y z (thm_trans_member_subset z y (fst (snd (thm_subset_member I ON s z (snd (fst b))))) (snd b)) x (snd a)))))
                          ((fst (thm_membership_on_pair I x y)) h) ((fst (thm_membership_on_pair I y z)) k))))))),
              ((fn (x y : Class) (hx : (In x I)) (hy : (In y I)) =>
-                 (or_elim (In x y) (Or (Id Class x y) (In y x)) (thm_ordinal_trichotomy x y (thm_subset_member I On s x hx) (thm_subset_member I On s y hy))
+                 (or_elim (In x y) (Or (Id Class x y) (In y x)) (thm_ordinal_trichotomy x y (thm_subset_member I ON s x hx) (thm_subset_member I ON s y hy))
                    (Or (In (DOPair x y) (membership_on I)) (Or (Id Class x y) (In (DOPair y x) (membership_on I))))
                    (fn (l : (In x y)) =>
                      (or_inl (In (DOPair x y) (membership_on I)) (Or (Id Class x y) (In (DOPair y x) (membership_on I)))
@@ -268,7 +268,7 @@ term theorem thm_membership_well_orders_ordinals :
                          (fn (e : (Id Class x y)) => (or_inl (Id Class x y) (In (DOPair y x) (membership_on I)) e))
                          (fn (g : (In y x)) =>
                            (or_inr (Id Class x y) (In (DOPair y x) (membership_on I)) ((snd (thm_membership_on_pair I y x)) ((hy, hx), g))))))))),
-               (fn (S : Class) (t : (Subset S I)) (ne : (Exists Class (fn (x : Class) => (In x S)))) =>
+               (fn (S : Class) (t : (Subclass S I)) (ne : (Exists Class (fn (x : Class) => (In x S)))) =>
                  (thm_minimal_member S ne (Exists Class (fn (m : Class) => (first_in (membership_on I) S m)))
                    (fn (m : Class) (hm : (And (In m S) (Pi (y : Class) (_ : (In y m)) -> (Not (In y S))))) =>
                      (ex_intro Class (fn (m : Class) => (first_in (membership_on I) S m)) m

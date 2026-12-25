@@ -1,17 +1,17 @@
 theory MKTD1;
-# The cardinality of the universal class is On, so On is a cardinal class.
+# The cardinality of the universal class is ON, so ON is a cardinal class.
 section "Cardinality of the universal class";
-abbrevTerm SV := {a | a in On /\ V <= a};
+abbrevTerm SV := {a | a in ON /\ V <= a};
 
-lemma thm_cardinality_of_universal_class : |V| = On
+lemma thm_cardinality_of_universal_class : |V| = ON
 proof
   note d = unfold def_cardinality [V];
-  have sub1 : forall x. x in On n+ Inter(SV) --> x in On proof
-    take x; assume h : x in On n+ Inter(SV);
-    show x in On by andE1 (andE2 (fwd (elem def_binary_intersection [On, Inter(SV)] [x]) h));
+  have sub1 : forall x. x in ON n+ Inter(SV) --> x in ON proof
+    take x; assume h : x in ON n+ Inter(SV);
+    show x in ON by andE1 (andE2 (fwd (elem def_binary_intersection [ON, Inter(SV)] [x]) h));
   qed;
-  have sub2 : forall x. x in On --> x in On n+ Inter(SV) proof
-    take x; assume hx : x in On;
+  have sub2 : forall x. x in ON --> x in ON n+ Inter(SV) proof
+    take x; assume hx : x in ON;
     have vac : forall y. y in SV --> x in y proof
       take y; assume hy : y in SV;
       note u = fwd (compr [SV] [y]) hy;
@@ -20,13 +20,13 @@ proof
       show x in y by botE (negE notLe (andE2 (andE2 u))) {x in y};
     qed;
     have hi : x in Inter(SV) by bwd (elem def_unary_intersection [SV] [x]) (andI (in_set hx) vac);
-    show x in On n+ Inter(SV) by bwd (elem def_binary_intersection [On, Inter(SV)] [x]) (andI (in_set hx) (andI hx hi));
+    show x in ON n+ Inter(SV) by bwd (elem def_binary_intersection [ON, Inter(SV)] [x]) (andI (in_set hx) (andI hx hi));
   qed;
-  have eq : On n+ Inter(SV) = On by bwd (unfold def_class_eq [On n+ Inter(SV), On]) (andI (subI sub1) (subI sub2));
-  show |V| = On by eqTrans d eq;
+  have eq : ON n+ Inter(SV) = ON by bwd (unfold def_class_eq [ON n+ Inter(SV), ON]) (andI (subI sub1) (subI sub2));
+  show |V| = ON by eqTrans d eq;
 qed;
 
-lemma thm_ordinals_cardinal : Card(On)
+lemma thm_ordinals_cardinal : isCard(ON)
 proof
-  show Card(On) by bwd (unfold def_is_cardinal [On]) (exI {exists K. |K| = On} [V] thm_cardinality_of_universal_class);
+  show isCard(ON) by bwd (unfold def_is_cardinal [ON]) (exI {exists K. |K| = ON} [V] thm_cardinality_of_universal_class);
 qed;

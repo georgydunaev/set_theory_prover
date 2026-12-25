@@ -90,7 +90,7 @@ struct
         in
           same a b orelse structural () orelse
           (* Compare common subterms before exposing definitions. In particular,
-             R = Set(K) /\ R can be compared after one unfolding without
+             R = isSet(K) /\ R can be compared after one unfolding without
              expanding the shared R forever. *)
           (case (lookupDefinition a, lookupDefinition b) of
              (SOME u, SOME v) => loop (normal u) (normal v)

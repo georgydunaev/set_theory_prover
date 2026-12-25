@@ -307,8 +307,8 @@ datatype NotationForm =
   | NfInfix of string                 (* infix "in"          x in y *)
   | NfPrefix of string                (* prefix "~"          ~ x *)
   | NfPostfix of string               (* postfix "set"       x set *)
-  | NfCall of string                  (* call "Ord"          Ord(x), Ord(x, y): the arguments in parentheses *)
-  | NfApply of string                 (* apply "Ord"         (Ord x), (Ord x y): all in parentheses, with spaces *)
+  | NfCall of string                  (* call "isCard"       isCard(x), F(x, y): the arguments in parentheses *)
+  | NfApply of string                 (* apply "isCard"      (isCard x), (F x y): all in parentheses, with spaces *)
   | NfBrackets of string * string     (* brackets "{" "}"    {x, y} *)
   | NfBinder of string                (* binder "!"          !(x : A)(b) *)
   | NfMixfix of string                (* mixfix "_ : _ -> _" *)
@@ -446,14 +446,14 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("Model",          "symbols/model-const.html", "Inner set model constant (Model)", "\\mathsf{Model}"),
   ("Class",          "symbols/class-type.html", "Class", "\\mathsf{Class}"),
-  ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{Set}"),
+  ("isSet",          "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{isSet}"),
   (* [WHY] Postfix predicates follow their argument ("c set"); TeX math drops the
      plain space, so the leading thin space keeps "c set" from printing as "cset". *)
   ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\,\\mathsf{set}"),
   ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol", "\\,\\mathsf{proper}"),
-  ("Tr",             "symbols/trans-pred.html", "Transitivity unary predicate symbol", "\\mathrm{Tr}"),
-  ("Ord",            "symbols/ord-pred.html", "Ordinality unary predicate symbol", "\\mathrm{Ord}"),
-  ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant", "\\mathbf{On}"),
+  ("isTransClass",             "symbols/trans-pred.html", "Transitivity unary predicate symbol", "\\mathrm{isTransClass}"),
+  ("isOrdClass",            "symbols/ord-pred.html", "Ordinality unary predicate symbol", "\\mathrm{isOrdClass}"),
+  ("ON",             "symbols/on-const.html", "Class of all ordinal sets ON constant", "\\mathbf{ON}"),
   ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol", "\\mathrm{Dom}"),
   ("IF",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{IF}"),
   ("THEN",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{THEN}"),
@@ -472,13 +472,13 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("injective",      "symbols/injective-pred.html", "Is injective unary predicate symbol", "\\mathsf{injective}"),
   ("class-injection", "symbols/class-injection-pred.html", "Is a class-injection unary predicate symbol", "\\mathsf{class\\text{-}injection}"),
   ("function",       "symbols/func-pred.html", "Is a set-sized function unary predicate symbol", "\\mathsf{function}"),
-  ("Func",           "symbols/func-pred.html", "Function predicate / sort", "\\mathsf{Func}"),
+  ("isFunc",         "symbols/func-pred.html", "Function predicate / sort", "\\mathsf{isFunc}"),
   ("semi-singleton", "symbols/semi-singleton-pred.html", "Has at most one element unary predicate symbol", "\\mathsf{semi\\text{-}singleton}"),
   ("sss",            "symbols/sss-pred.html", "Semi-singleton subset binary predicate symbol", "\\mathsf{sss}"),
-  ("Hereditary",     "symbols/hereditary-pred.html", "Is hereditary unary predicate symbol", "\\mathsf{Hereditary}"),
-  ("Powerful",       "symbols/powerful-pred.html", "Is powerful unary predicate symbol", "\\mathsf{Powerful}"),
-  ("Pairful",        "symbols/pairful-pred.html", "Is pairful unary predicate symbol", "\\mathsf{Pairful}"),
-  ("Tight",          "symbols/tight-pred.html", "Is tight unary predicate symbol", "\\mathsf{Tight}"),
+  ("isHereditary",     "symbols/hereditary-pred.html", "Is hereditary unary predicate symbol", "\\mathsf{isHereditary}"),
+  ("isPowerful",       "symbols/powerful-pred.html", "Is powerful unary predicate symbol", "\\mathsf{isPowerful}"),
+  ("isPairful",        "symbols/pairful-pred.html", "Is pairful unary predicate symbol", "\\mathsf{isPairful}"),
+  ("isTight",          "symbols/tight-pred.html", "Is tight unary predicate symbol", "\\mathsf{isTight}"),
   ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
   ("opairK",         "symbols/ordered-pair.html", "Set-restricted Kuratowski ordered pair functional symbol opairK(a, b) = {{a,a},{a,b}} (def_kuratowski_pair, distinct from Dunaev's class pair (A, B) in def_dunaev_ordered_pair)", "\\mathrm{opair}_K"),
   ("pr",             "definitions/def_tagged_projection.html", "Projection at a tag", "\\mathrm{pr}"),
@@ -489,21 +489,21 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Arrow",          "symbols/arrow-op.html", "Function space Arrow(A, X) of set functions from A to X", "\\mathrm{Arrow}"),
   ("WClosed",        "symbols/w-closed-pred.html", "Tree-closure predicate WClosed(B, X)", "\\mathrm{WClosed}"),
   ("MType", "symbols/m-type-op.html", "M-type of coinductive polynomial trees", "\\mathrm{M}"),
-  ("PureGraph",      "definitions/def_pure_graph.html", "Pure graph predicate PureGraph(G): every member is an ordered pair of sets", "\\mathrm{PureGraph}"),
+  ("isPureGraph",      "definitions/def_pure_graph.html", "Pure graph predicate isPureGraph(G): every member is an ordered pair of sets", "\\mathrm{isPureGraph}"),
   ("MPaths",         "definitions/def_m_paths.html", "Class MPaths of finite address codes of M-type trees", "\\mathrm{MPaths}"),
   ("MTail",          "definitions/def_m_tail.html", "Subtree MTail(t, c) of an M-type tree after the first letter c", "\\mathrm{MTail}"),
   ("MInvariant",     "definitions/def_m_invariant.html", "Observation invariant MInvariant(B, X) defining the M-type", "\\mathrm{MInvariant}"),
   ("WType",          "symbols/w-type-op.html", "W-type WType(B) of well-founded trees", "\\mathrm{W}"),
-  ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
-  ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol", "\\mathrm{Ind}"),
-  ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol", "\\mathrm{Card}"),
+  ("isNatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (isNatModel)", "\\mathsf{isNatModel}"),
+  ("isIndClass",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol", "\\mathrm{isIndClass}"),
+  ("isCard",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol", "\\mathrm{isCard}"),
   ("class-preuniverse",    "symbols/class-preuniverse-pred.html", "Class satisfying the five preuniverse closure conditions", "\\text{class-preuniverse}"),
   ("class-universe",       "symbols/class-universe-pred.html", "Class-preuniverse containing omega", "\\text{class-universe}"),
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol", "\\mathsf{universe}"),
-  ("LimitOrd",       "symbols/limit-ord-pred.html", "Successor-closed ordinal class", "\\mathrm{LimitOrd}"),
-  ("NonemptyLimitOrd", "definitions/def_nonempty_limit_ordinal_class.html", "Nonempty successor-closed ordinal class", "\\mathrm{NonemptyLimitOrd}"),
+  ("isLimitOrd",       "symbols/limit-ord-pred.html", "Successor-closed ordinal class", "\\mathrm{isLimitOrd}"),
+  ("isNonemptyLimitOrd", "definitions/def_nonempty_limit_ordinal_class.html", "Nonempty successor-closed ordinal class", "\\mathrm{isNonemptyLimitOrd}"),
   ("TaggedElement", "definitions/def_tagged_element.html", "Tagged element at a coordinate", "\\mathrm{TaggedElement}"),
-  ("ClassList", "definitions/def_class_lists.html", "Finite marker list of classes", "\\mathrm{ClassList}"),
+  ("isClassList", "definitions/def_class_lists.html", "Finite marker list of classes", "\\mathrm{isClassList}"),
   ("IdentityClassFunction", "definitions/def_identity_class_function.html", "Identity class function on all sets", "\\mathrm{IdentityClassFunction}"),
   ("ClassSum", "definitions/def_class_sum.html", "The disjoint sum of two classes", "\\mathrm{ClassSum}"),
   ("ClassProduct", "definitions/def_class_product.html", "The product of two classes: the pairs (a, b) with a in A and b in B", "\\mathrm{ClassProduct}"),
@@ -517,17 +517,17 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("OrdPowerMap", "definitions/def_ordinal_power_map.html", "The map that multiplies an ordinal by a", "\\mathrm{OrdPowerMap}"),
   ("OrdPow", "definitions/def_ordinal_power.html", "The power of two ordinals", "\\mathrm{OrdPow}"),
   ("SuccCard", "definitions/def_successor_cardinal.html", "The successor cardinal of a class: the ordinals that inject into it", "\\mathrm{SuccCard}"),
-  ("LimitCard", "definitions/def_limit_cardinal.html", "A limit cardinal: a nonempty cardinal that is not a successor cardinal", "\\mathrm{LimitCard}"),
+  ("isLimitCard", "definitions/def_limit_cardinal.html", "A limit cardinal: a nonempty cardinal that is not a successor cardinal", "\\mathrm{isLimitCard}"),
   ("Functions", "definitions/def_functions_class.html", "The class of functions from a class X to a class A", "\\mathrm{Functions}"),
-  ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{IndexedUnionClosed}"),
-  ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{VStageLaws}"),
+  ("isIndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{isIndexedUnionClosed}"),
+  ("isVStageSequence",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{isVStageSequence}"),
   ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant", "\\mathrm{VStageGraph}"),
   ("SetRankLaws",    "symbols/set-rank-laws-pred.html", "Mirimanoff-von Neumann set rank recursion laws binary predicate symbol", "\\mathrm{SetRankLaws}"),
   ("SetRankGraph",   "symbols/set-rank-graph-const.html", "Canonical Mirimanoff-von Neumann set rank graph constant", "\\mathrm{SetRankGraph}"),
   ("Restrict",       "symbols/restrict-op.html", "Domain restriction binary functional symbol Restrict(F, A)", "\\mathrm{Restrict}"),
   ("Succ", "definitions/def_successor.html", "Successor Succ(a) = a u {a}", "\\mathrm{Succ}"),
   ("TotalOn", "definitions/def_total_on.html", "TotalOn(f, A): f has a pair (x, y) for every x in A", "\\mathrm{TotalOn}"),
-  ("SingleValued", "definitions/def_single_valued.html", "SingleValued(f): f has at most one pair (x, y) for each x", "\\mathrm{SingleValued}"),
+  ("isSingleValued", "definitions/def_single_valued.html", "isSingleValued(f): f has at most one pair (x, y) for each x", "\\mathrm{isSingleValued}"),
   ("MapsInto", "definitions/def_maps_into.html", "MapsInto(F, A, U): F(x) is in U for every x in A", "\\mathrm{MapsInto}"),
   ("FamEqOver", "definitions/def_family_equality_over.html", "FamEqOver(F, G, A): F and G agree on A", "\\mathrm{FamEqOver}"),
   ("FamEq", "definitions/def_family_equality.html", "FamEq(F, G): F and G agree on Dom(G)", "\\mathrm{FamEq}"),
@@ -536,12 +536,12 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("GraphAgree", "definitions/def_graph_agreement.html", "GraphAgree(g, h): value agreement at pr1(z) implies membership agreement at z", "\\mathrm{GraphAgree}"),
   ("RecursionLaw", "definitions/def_recursion_law.html", "Recursion law RecursionLaw(F, G, A): F(B) = G(Restrict(F, B)) for every B in A", "\\mathrm{RecursionLaw}"),
   ("ApproxOn", "definitions/def_approximation_on.html", "ApproxOn(G, f, A): f is a G-approximation with domain A", "\\mathrm{ApproxOn}"),
-  ("RecSolution", "definitions/def_recursion_solution.html", "RecSolution(G, F): F is a global G-recursion class-function on On", "\\mathrm{RecSolution}"),
+  ("RecSolution", "definitions/def_recursion_solution.html", "RecSolution(G, F): F is a global G-recursion class-function on ON", "\\mathrm{RecSolution}"),
   ("MCoalgHom", "definitions/def_m_coalgebra_hom.html", "MCoalgHom(B, X, a, s, h): h is a coalgebra homomorphism from (X, a, s) into MType(B)", "\\mathrm{MCoalgHom}"),
   ("WAlgHom", "definitions/def_w_algebra_hom.html", "WAlgHom(B, X, a, h): h is an algebra homomorphism from WType(B) to (X, a)", "\\mathrm{WAlgHom}"),
-  ("AlephSequence", "definitions/def_aleph_sequence.html", "AlephSequence(A): A(b) is the b-th infinite cardinal for every ordinal b", "\\mathrm{AlephSequence}"),
-  ("Inaccessible", "definitions/def_inaccessible.html", "Inaccessible(k): k is a strongly inaccessible cardinal", "\\mathrm{Inaccessible}"),
-  ("NameClosed", "definitions/def_name_closed.html", "NameClosed(N): N contains the empty name and is closed under adding a character of 8 bits", "\\mathrm{NameClosed}"),
+  ("isAlephSequence", "definitions/def_aleph_sequence.html", "isAlephSequence(A): A(b) is the b-th infinite cardinal for every ordinal b", "\\mathrm{isAlephSequence}"),
+  ("isInaccessible", "definitions/def_inaccessible.html", "isInaccessible(k): k is a strongly inaccessible cardinal", "\\mathrm{isInaccessible}"),
+  ("isNameClosed", "definitions/def_name_closed.html", "isNameClosed(N): N contains the empty name and is closed under adding a character of 8 bits", "\\mathrm{isNameClosed}"),
   ("NameCodes", "definitions/def_name_codes.html", "NameCodes: the lists of bits of names", "\\mathrm{NameCodes}"),
   ("VariableCodes", "definitions/def_variable_codes.html", "VariableCodes: the codes (8, n) of class variables", "\\mathrm{VariableCodes}"),
   ("SyntaxClosed", "definitions/def_syntax_closed.html", "SyntaxClosed(T, F, L): T, F, L are closed under the formation of codes of terms, formulas and lists of terms", "\\mathrm{SyntaxClosed}"),
@@ -552,7 +552,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("NotFreeCodes", "definitions/def_not_free_codes.html", "NotFreeCodes(x): the codes in which the name x is not free", "\\mathrm{NotFreeCodes}"),
   ("SubstitutionClosed", "definitions/def_substitution_closed.html", "SubstitutionClosed(x, s, R): R is closed under the rules for putting s for the name x in a code", "\\mathrm{SubstitutionClosed}"),
   ("SubstitutionPairs", "definitions/def_substitution_pairs.html", "SubstitutionPairs(x, s): the pairs (c, d) where d is c with s put for the name x", "\\mathrm{SubstitutionPairs}"),
-  ("ContextClosed", "definitions/def_context_closed.html", "ContextClosed(R): R contains the empty list and is closed under adding the code of a formula", "\\mathrm{ContextClosed}"),
+  ("isContextClosed", "definitions/def_context_closed.html", "isContextClosed(R): R contains the empty list and is closed under adding the code of a formula", "\\mathrm{isContextClosed}"),
   ("ContextCodes", "definitions/def_context_codes.html", "ContextCodes: the lists of codes of formulas", "\\mathrm{ContextCodes}"),
   ("SequentCodes", "definitions/def_sequent_codes.html", "SequentCodes: the pairs of the code of a context and the code of a formula", "\\mathrm{SequentCodes}"),
   ("ContextMemberClosed", "definitions/def_context_member_closed.html", "ContextMemberClosed(R): R is closed under the rules for a formula in a context", "\\mathrm{ContextMemberClosed}"),
@@ -1191,7 +1191,7 @@ fun outline_name_href (r : outline_row) =
 
 (* [WHY] (operator, 2026-12-18) definitions: (row, definition) pairs. When both rows are in the tree,
    the row's number links to its own page (where its name linked) and its name to the definition's
-   row in the outline: "92 Symb IndexedUnionClosed" goes to "Def def_indexed_union_closed". *)
+   row in the outline: "92 Symb isIndexedUnionClosed" goes to "Def def_indexed_union_closed". *)
 fun outline_prepare {aliases, definitions, tree} =
   let
     val paths = HashArray.hash 512 : string HashArray.hash

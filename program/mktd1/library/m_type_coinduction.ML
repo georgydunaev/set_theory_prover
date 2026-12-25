@@ -46,7 +46,7 @@ local
   fun last n th = if n = 0 then th else last (n - 1) (andE2 th)
 
   (* gl |- t in MType(B),  k : (gl' |- invariant step for t) -> (gl' |- C)  ==>  gl |- C.
-     The step is: root in Dom(B) /\ branches /\ function /\ PureGraph /\ emp in Dom(t) /\ keys. *)
+     The step is: root in Dom(B) /\ branches /\ function /\ isPureGraph /\ emp in Dom(t) /\ keys. *)
   fun invFacts B thMem k =
     let
       val (t, _) = dest_in (concl thMem)
@@ -67,7 +67,7 @@ local
   val sEmp = conj 4
   val sKeys = last 5
 
-  (* gl |- t function,  gl |- PureGraph(t),  gl |- (x, y) in t  ==>  gl |- t(x) = y *)
+  (* gl |- t function,  gl |- isPureGraph(t),  gl |- (x, y) in t  ==>  gl |- t(x) = y *)
   fun evalPair thFunc thPure thPair =
     pure_comps thPure thPair (fn g => fn setX => fn setY =>
       let

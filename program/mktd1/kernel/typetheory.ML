@@ -1379,7 +1379,7 @@ btw "<" ">" is also a notation. It allows parsup inside.
 Which groups DON'T need "(...)" outside of them:
 1) Variables,
 2) Constants,
-3) Prefix predicate symbols "Tr(X)",
+3) Prefix predicate symbols "isTransClass(X)",
 4) Prefix functional symbols "\Inter X",
 5) ...
 (Which group is for "F(X)"?)

@@ -87,8 +87,8 @@ term theorem thm_listw_cons_not_nil :
   (Pi (A : LargeType 0) (a : A) (l : (ListW A)) (h : (Id (ListW A) (ConsW A a l) (NilW A))) -> False)
   := (fn (A : LargeType 0) (a : A) (l : (ListW A)) (h : (Id (ListW A) (ConsW A a l) (NilW A))) =>
        (
-         (transport (ListW A) (fn (w_q : (ListW A)) => (Pi (_ : (IsNilW A w_q)) -> (IsNilW A (ConsW A a l))))
-           (ConsW A a l) (NilW A) h (fn (w_z : (IsNilW A (ConsW A a l))) => w_z))
+         (transport (ListW A) (fn (w_q : (ListW A)) => (Pi (_ : (isNilW A w_q)) -> (isNilW A (ConsW A a l))))
+           (ConsW A a l) (NilW A) h (fn (w_z : (isNilW A (ConsW A a l))) => w_z))
          (fn (w_P : Prop) (w_h : w_P) => w_h)));
 
 term theorem thm_listw_cons_inj_head :
@@ -156,8 +156,8 @@ term theorem thm_treew_leaf_not_branch :
   := (fn (A : LargeType 0) (a : A) (l r : (TreeW A)) (h : (Id (TreeW A) (BranchW A l r) (LeafW A a))) =>
        (
          (transport (TreeW A)
-           (fn (w_q : (TreeW A)) => (Pi (_ : (IsLeafW A w_q)) -> (IsLeafW A (BranchW A l r))))
-           (BranchW A l r) (LeafW A a) h (fn (w_z : (IsLeafW A (BranchW A l r))) => w_z))
+           (fn (w_q : (TreeW A)) => (Pi (_ : (isLeafW A w_q)) -> (isLeafW A (BranchW A l r))))
+           (BranchW A l r) (LeafW A a) h (fn (w_z : (isLeafW A (BranchW A l r))) => w_z))
          (fn (w_P : Prop) (w_h : w_P) => w_h)));
 
 term theorem thm_treew_leaf_inj :

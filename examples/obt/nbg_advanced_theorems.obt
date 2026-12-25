@@ -138,7 +138,7 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-abbrevFm Set (A : Class)
+abbrevFm isSet (A : Class)
   := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
@@ -147,7 +147,7 @@ Const Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
+         =COMP= (And (_ : (isSet z)) * (A z)) : prop ;
 End ;
 
 Const UPair
@@ -156,7 +156,7 @@ Const UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
@@ -168,7 +168,7 @@ Const Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
+         =COMP= (And (_ : (isSet A)) * (Id Class z A)) : prop ;
 End ;
 
 abbrevTerm TaggedElement (A : Class) (B : Class) : Class
@@ -226,49 +226,50 @@ Thm syllogism_sets :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
       (Forall (C : Class) ->
-        (Forall (_ : (Forall (_ : (Set A)) -> (Set B))) ->
-          (Forall (_ : (Forall (_ : (Set B)) -> (Set C))) -> (Forall (_ : (Set A)) -> (Set C)))))))
+        (Forall (_ : (Forall (_ : (isSet A)) -> (isSet B))) ->
+          (Forall (_ : (Forall (_ : (isSet B)) -> (isSet C))) ->
+            (Forall (_ : (isSet A)) -> (isSet C)))))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (C : Class) =>
-           (fn (f : (Forall (_ : (Set A)) -> (Set B))) =>
-             (fn (g : (Forall (_ : (Set B)) -> (Set C))) => (fn (a : (Set A)) => (g (f a)))))))) ;
+           (fn (f : (Forall (_ : (isSet A)) -> (isSet B))) =>
+             (fn (g : (Forall (_ : (isSet B)) -> (isSet C))) => (fn (a : (isSet A)) => (g (f a)))))))) ;
 
 Thm contraposition_sets :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
-      (Forall (_ : (Forall (_ : (Set A)) -> (Set B))) ->
-        (Forall (_ : (Forall (_ : (Set B)) -> False)) -> (Forall (_ : (Set A)) -> False)))))
+      (Forall (_ : (Forall (_ : (isSet A)) -> (isSet B))) ->
+        (Forall (_ : (Forall (_ : (isSet B)) -> False)) -> (Forall (_ : (isSet A)) -> False)))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
-         (fn (f : (Forall (_ : (Set A)) -> (Set B))) =>
-           (fn (notB : (Forall (_ : (Set B)) -> False)) => (fn (a : (Set A)) => (notB (f a))))))) ;
+         (fn (f : (Forall (_ : (isSet A)) -> (isSet B))) =>
+           (fn (notB : (Forall (_ : (isSet B)) -> False)) => (fn (a : (isSet A)) => (notB (f a))))))) ;
 
 Thm demorgan_not_or_sets :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
       (Forall (_ : (Forall (_ : (Forall (C : prop) ->
-                                  (Forall (_ : (Forall (_ : (Set A)) -> C)) ->
-                                    (Forall (_ : (Forall (_ : (Set B)) -> C)) -> C)))) ->
+                                  (Forall (_ : (Forall (_ : (isSet A)) -> C)) ->
+                                    (Forall (_ : (Forall (_ : (isSet B)) -> C)) -> C)))) ->
                      False)) ->
-        (And (_ : (Forall (_ : (Set A)) -> False)) * (Forall (_ : (Set B)) -> False)))))
+        (And (_ : (Forall (_ : (isSet A)) -> False)) * (Forall (_ : (isSet B)) -> False)))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (notOr : (Forall (_ : (Forall (C : prop) ->
-                                     (Forall (_ : (Forall (_ : (Set A)) -> C)) ->
-                                       (Forall (_ : (Forall (_ : (Set B)) -> C)) -> C)))) ->
+                                     (Forall (_ : (Forall (_ : (isSet A)) -> C)) ->
+                                       (Forall (_ : (Forall (_ : (isSet B)) -> C)) -> C)))) ->
                         False)) =>
-           (pair (_. (Forall (_ : (Set B)) -> False))
-             (fn (a : (Set A)) =>
+           (pair (_. (Forall (_ : (isSet B)) -> False))
+             (fn (a : (isSet A)) =>
                (notOr
                  (fn (_Ci : prop) =>
-                   (fn (_f : (Forall (_ : (Set A)) -> _Ci)) =>
-                     (fn (_ : (Forall (_ : (Set B)) -> _Ci)) => (_f a))))))
-             (fn (b : (Set B)) =>
+                   (fn (_f : (Forall (_ : (isSet A)) -> _Ci)) =>
+                     (fn (_ : (Forall (_ : (isSet B)) -> _Ci)) => (_f a))))))
+             (fn (b : (isSet B)) =>
                (notOr
                  (fn (_Ci : prop) =>
-                   (fn (_ : (Forall (_ : (Set A)) -> _Ci)) =>
-                     (fn (_g : (Forall (_ : (Set B)) -> _Ci)) => (_g b)))))))))) ;
+                   (fn (_ : (Forall (_ : (isSet A)) -> _Ci)) =>
+                     (fn (_g : (Forall (_ : (isSet B)) -> _Ci)) => (_g b)))))))))) ;
 
 Thm eq_shared_right :
   (Forall (x : Class) ->
@@ -408,16 +409,17 @@ Thm dunaev_pair_pr2_trans :
 Thm demorgan_not_or_converse_sets :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
-      (Forall (_ : (And (_ : (Forall (_ : (Set A)) -> False)) * (Forall (_ : (Set B)) -> False))) ->
+      (Forall (_ : (And (_ : (Forall (_ : (isSet A)) -> False)) * (Forall (_ : (isSet B)) -> False))) ->
         (Forall (_ : (Forall (C : prop) ->
-                       (Forall (_ : (Forall (_ : (Set A)) -> C)) ->
-                         (Forall (_ : (Forall (_ : (Set B)) -> C)) -> C)))) ->
+                       (Forall (_ : (Forall (_ : (isSet A)) -> C)) ->
+                         (Forall (_ : (Forall (_ : (isSet B)) -> C)) -> C)))) ->
           False))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
-         (fn (hBoth : (And (_ : (Forall (_ : (Set A)) -> False)) * (Forall (_ : (Set B)) -> False))) =>
+         (fn (hBoth : (And (_ : (Forall (_ : (isSet A)) -> False)) *
+                        (Forall (_ : (isSet B)) -> False))) =>
            (fn (hOr : (Forall (C : prop) ->
-                        (Forall (_ : (Forall (_ : (Set A)) -> C)) ->
-                          (Forall (_ : (Forall (_ : (Set B)) -> C)) -> C)))) =>
-             (hOr False (fn (hA : (Set A)) => ((fst hBoth) hA))
-               (fn (hB : (Set B)) => ((snd hBoth) hB))))))) ;
+                        (Forall (_ : (Forall (_ : (isSet A)) -> C)) ->
+                          (Forall (_ : (Forall (_ : (isSet B)) -> C)) -> C)))) =>
+             (hOr False (fn (hA : (isSet A)) => ((fst hBoth) hA))
+               (fn (hB : (isSet B)) => ((snd hBoth) hB))))))) ;

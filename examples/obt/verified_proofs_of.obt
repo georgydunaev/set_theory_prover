@@ -138,7 +138,7 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-abbrevFm Set (A : Class)
+abbrevFm isSet (A : Class)
   := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
@@ -147,7 +147,7 @@ Const Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
+         =COMP= (And (_ : (isSet z)) * (A z)) : prop ;
 End ;
 
 abbrevTerm EmptySet : Class
@@ -176,7 +176,7 @@ Const Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
+         =COMP= (And (_ : (isSet A)) * (Id Class z A)) : prop ;
 End ;
 
 Const UPair
@@ -185,7 +185,7 @@ Const UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         =COMP= (And (_ : (Set z)) *
+         =COMP= (And (_ : (isSet z)) *
                   (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
@@ -229,8 +229,8 @@ Axm thm_dunaev_pr2_derived :
 # ---- theorems ----
 
 Thm thm_russell_not_set :
-  (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
-  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
+  (Forall (_ : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
+  := (fn (hSetR : (isSet (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
        ((fn (hNotIn : (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
                                      (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) ->
                         False)) =>
@@ -252,9 +252,9 @@ Thm thm_empty_subset_every_class :
        (fn (x : Class) => (fn (hInEmpty : (In x EmptySet)) => (false_elim (In x A) (snd hInEmpty))))) ;
 
 Thm thm_universal_contains_all_sets :
-  (Forall (x : Class) -> (Forall (_ : (Set x)) -> (In x V)))
+  (Forall (x : Class) -> (Forall (_ : (isSet x)) -> (In x V)))
   := (fn (x : Class) =>
-       (fn (hSetX : (Set x)) => (pair (_. True) hSetX (fn (P : prop) => (fn (h : P) => h))))) ;
+       (fn (hSetX : (isSet x)) => (pair (_. True) hSetX (fn (P : prop) => (fn (h : P) => h))))) ;
 
 Thm thm_dunaev_pair_injective :
   (Forall (A : Class) ->

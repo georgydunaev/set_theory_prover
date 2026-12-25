@@ -71,8 +71,8 @@ struct
       DefTerm ("ConsW", Pi ("w_A", Universe 0, Pi ("w_h", Var "w_A", Pi ("w_t", listT (Var "w_A"), listT (Var "w_A")))),
                lamA (Lam ("w_h", A, Lam ("w_t", listT A,
                  Sup (labT, ar A, InR (unitT, A, Var "w_h"), Lam ("w_u", unitT, Var "w_t")))))),
-      (* IsNilW A l, HeadOrW A d l (d for nil), TailW A l (nil for nil) compute by wrec *)
-      DefTerm ("IsNilW", Pi ("w_A", Universe 0, Pi ("w_l", listT (Var "w_A"), TProp)),
+      (* isNilW A l, HeadOrW A d l (d for nil), TailW A l (nil for nil) compute by wrec *)
+      DefTerm ("isNilW", Pi ("w_A", Universe 0, Pi ("w_l", listT (Var "w_A"), TProp)),
                lamA (Lam ("w_l", listT A, WRec (labT, ar A, Lam ("w_m", listT A, TProp),
                  Lam ("w_x", labT, Lam ("w_s", kTy (Var "w_x") (listT A), Lam ("w_k", kTy (Var "w_x") TProp,
                    SumRec (unitT, A, Lam ("w_x2", labT, TProp), Lam ("w_l2", unitT, Const "True"),
@@ -129,7 +129,7 @@ struct
                  Sup (labT, ar A, InR (A, unitT, Const "Tt"),
                       Lam ("w_b", boolT, SumRec (unitT, unitT, Lam ("w_b2", boolT, treeT A),
                                                  Lam ("w_u", unitT, Var "w_l"), Lam ("w_u", unitT, Var "w_r"), Var "w_b"))))))),
-      DefTerm ("IsLeafW", Pi ("w_A", Universe 0, Pi ("w_t", treeT (Var "w_A"), TProp)),
+      DefTerm ("isLeafW", Pi ("w_A", Universe 0, Pi ("w_t", treeT (Var "w_A"), TProp)),
                byCases TProp (fn _ => Const "True") (fn _ => Const "False")),
       DefTerm ("LabelOrW", Pi ("w_A", Universe 0, Pi ("w_d", Var "w_A", Pi ("w_t", treeT (Var "w_A"), Var "w_A"))),
                lamA (Lam ("w_d", A, byCasesBody A (fn a => a) (fn _ => Var "w_d")))),
@@ -345,16 +345,16 @@ struct
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
       (* the weakest proposition that follows from A and from B *)
       DefType ("Or", [TProp, TProp], orP (v 1, v 2)),
-      DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
+      DefPred ("isSet", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
       (* the comprehension {x | False}, so membership in it is the Kappa definition *)
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
-      DefMember ("Singleton", 1, andP (App (Const "Set", v 1), Id (TClass, m, v 1))),
-      DefMember ("UPair", 2, andP (App (Const "Set", m),
+      DefMember ("Singleton", 1, andP (App (Const "isSet", v 1), Id (TClass, m, v 1))),
+      DefMember ("UPair", 2, andP (App (Const "isSet", m),
                                   orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),
       (* class comprehension {x | phi} = Kappa (fn x => phi): members are the sets satisfying phi *)
-      DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m)))
+      DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "isSet", m), App (v 1, m)))
     ] @ wDefinitions @ strictWDefinitions
   end
 
@@ -409,12 +409,12 @@ struct
      definitions"): a membership rewrite  z in c(args) == body  is sound in the class model only
      if body is false whenever z is a proper class, because a proper class belongs to no class.
      properClassFalse m body is a syntactic sufficient condition: body is (a conjunction with)
-     Set(m) or m in X, a conjunction Set(a) and m = a, a disjunction (Or, or its body orP) of two such bodies, or an
+     isSet(m) or m in X, a conjunction isSet(a) and m = a, a disjunction (Or, or its body orP) of two such bodies, or an
      existential over such a body (the impredicative encodings of andP, orP and existsP above).
      omega is the one exception, false for proper m because V is inductive (Q := V); it is
      listed in membershipGuardExceptions with that reason. *)
   val membershipGuardExceptions : (string * string) list = [
-    ("omega", "forall Q (Ind Q -> m in Q) fails at Q = V, which is inductive")
+    ("omega", "forall Q (isIndClass Q -> m in Q) fails at Q = V, which is inductive")
   ]
 
   fun properClassFalse (m: string) (body: Term) : bool =
@@ -423,9 +423,9 @@ struct
         | isM _ = false
       fun go t =
         case t of
-          App (Const "Set", x) => isM x
+          App (Const "isSet", x) => isM x
         | App (App (Const "In", x), _) => isM x
-        | Sigma (_, App (Const "Set", a), Id (TClass, x, a')) => isM x andalso a = a'
+        | Sigma (_, App (Const "isSet", a), Id (TClass, x, a')) => isM x andalso a = a'
         | Sigma (_, a, b) => go a orelse go b
         | App (App (Const "Or", a), b) => go a andalso go b
         (* orP: Pi C:Prop. (a -> C) -> (b -> C) -> C *)

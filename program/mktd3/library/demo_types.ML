@@ -35,12 +35,12 @@ struct
   fun App2 f x y = App (App (f, x), y)
   fun In x y = App2 (Const "In") x y
   fun Eq x y = Id (TClass, x, y)
-  fun Subset x y = App2 (Const "Subset") x y
-  fun IsSet x = App (Const "Set", x)
-  fun IsProper x = App (Const "Proper", x)
+  fun Subset x y = App2 (Const "Subclass") x y
+  fun IsSet x = App (Const "isSet", x)
+  fun IsProper x = App (Const "isProper", x)
   fun Power x = App (Const "Power", x)
-  fun Ord x = App (Const "Ord", x)
-  fun Trans x = App (Const "Trans", x)
+  fun Ord x = App (Const "isOrdClass", x)
+  fun Trans x = App (Const "isTransClass", x)
   (* A <--> B: the defined type Iff (DependentEval.definitionTable) *)
   fun Iff a b = App2 (Const "Iff") a b
   val EmptySet = Const "EmptySet"
@@ -110,13 +110,13 @@ struct
   (* 3. CLASS & SET THEORY AXIOMS AND DEFINITIONS AS TYPES                     *)
   (* ========================================================================= *)
 
-  (* isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
+  (* isSet Definition: forall X. isSet(X) <-> exists Y. X in Y *)
   val type_isSet_def : Term =
     Forall "X" TClass (
       Iff (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y")))
     )
 
-  (* isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
+  (* isProper Definition: forall K. Proper(K) <-> ~ isSet(K) *)
   val type_isProper_def : Term =
     Forall "K" TClass (
       Iff (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False"))
@@ -128,7 +128,7 @@ struct
       Iff (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")))
     )
 
-  (* universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
+  (* universal_class Definition: forall X. X = V <-> forall z. z in X <-> isSet(z) *)
   val type_universal_class_def : Term =
     Forall "X" TClass (
       Iff (Eq (Var "X") UnivV) (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (IsSet (Var "z"))))
@@ -155,7 +155,7 @@ struct
       )
     )
 
-  (* Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ Set(B) -> Set(A) *)
+  (* Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ isSet(B) -> isSet(A) *)
   val type_heredity_axm : Term =
     Forall "A" TClass (
       Forall "B" TClass (
@@ -164,7 +164,7 @@ struct
       )
     )
 
-  (* Power Set / Exponent Axiom: forall x. Set(x) -> Set(Power(x)) *)
+  (* Power Set / Exponent Axiom: forall x. isSet(x) -> isSet(Power(x)) *)
   val type_exponent_axm : Term =
     Forall "x" TClass (
       Impl (IsSet (Var "x"))
@@ -178,7 +178,7 @@ struct
            (Subset UnivV (Var "X"))
     )
 
-  (* Von Neumann Ordinal Definition: forall A. Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
+  (* Von Neumann Ordinal Definition: forall A. isOrdClass(A) <-> isTransClass(A) /\ forall B in A. isTransClass(B) *)
   val type_ord_def : Term =
     Forall "A" TClass (
       Iff (Ord (Var "A")) (And (Trans (Var "A"))
@@ -216,7 +216,7 @@ struct
   *)
   val type_relational_func_def : Term =
     Forall "F" TClass (
-      Iff (App (Const "Func", Var "F"))
+      Iff (App (Const "isFunc", Var "F"))
           (Forall "x" TClass (
             Forall "y" TClass (
               Forall "z" TClass (

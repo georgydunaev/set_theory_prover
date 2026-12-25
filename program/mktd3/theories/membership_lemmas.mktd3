@@ -11,15 +11,15 @@ term theorem thm_dunaev_pair_refl_conj :
        ((refl (DOPair x p)), (fn (hCond : (And (In p P) (In x V))) => ((refl (DOPair x p)), (snd hCond)))));
 
 term theorem thm_eq_sym_with_ord :
-  (Pi (F a : Class) (_ : (And (Ord a) (Id Class (ValOf F a) a))) ->
-    (And (Ord a) (Id Class a (ValOf F a))))
-  := (fn (F a : Class) (hFix : (And (Ord a) (Id Class (ValOf F a) a))) =>
+  (Pi (F a : Class) (_ : (And (isOrdClass a) (Id Class (ValOf F a) a))) ->
+    (And (isOrdClass a) (Id Class a (ValOf F a))))
+  := (fn (F a : Class) (hFix : (And (isOrdClass a) (Id Class (ValOf F a) a))) =>
        ((fst hFix), (eq_sym (ValOf F a) a (snd hFix))));
 
 term theorem thm_union_in_inter_of_union_closed :
-  (Pi (C1 C2 B : Class) (_ : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) ->
+  (Pi (C1 C2 B : Class) (_ : (And (And (Subclass B C1) (Subclass B C2)) (And (Pi (D : Class) (_ : (Subclass D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subclass D C2)) -> (In (Union D) C2))))) ->
     (In (Union B) (BinInter C1 C2)))
-  := (fn (C1 C2 B : Class) (hClub : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) =>
+  := (fn (C1 C2 B : Class) (hClub : (And (And (Subclass B C1) (Subclass B C2)) (And (Pi (D : Class) (_ : (Subclass D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subclass D C2)) -> (In (Union D) C2))))) =>
        ((snd (def_binary_inter C1 C2 (Union B)))
          (((fst (snd hClub)) B (fst (fst hClub))), ((snd (snd hClub)) B (snd (fst hClub))))));
 
@@ -30,13 +30,13 @@ term theorem thm_eq_sym_with_pair_member :
        ((fst hBval), (eq_sym u v (snd hBval))));
 
 term theorem thm_subclass_union_empty :
-  (Pi (L : Class) -> (And (Subset L (BinUnion L EmptySet)) (Subset EmptySet L)))
+  (Pi (L : Class) -> (And (Subclass L (BinUnion L EmptySet)) (Subclass EmptySet L)))
   := (fn (L : Class) => ((thm_union_subset_left L EmptySet), (thm_emptyset_is_subclass L)));
 
 term theorem thm_subclass_transfer_pair_member :
-  (Pi (F B x y : Class) (_ : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) ->
+  (Pi (F B x y : Class) (_ : (And (Subclass F B) (And (In x B) (In (DOPair x y) F)))) ->
     (And (In x B) (In (DOPair x y) B)))
-  := (fn (F B x y : Class) (hFam : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) =>
+  := (fn (F B x y : Class) (hFam : (And (Subclass F B) (And (In x B) (In (DOPair x y) F)))) =>
        ((fst (snd hFam)), (thm_subset_member F B (fst hFam) (DOPair x y) (snd (snd hFam)))));
 
 term theorem thm_eq_sym_mutual_inverse_values :

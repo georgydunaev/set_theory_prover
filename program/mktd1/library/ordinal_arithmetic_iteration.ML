@@ -1,5 +1,5 @@
 (* Transfinite iteration of a class function, the common source of ordinal
-   sums, products and powers.  OrdIteration(S,a) is the class function F on On with
+   sums, products and powers.  OrdIteration(S,a) is the class function F on ON with
      F(b) = a U U{S(F(c)) | c in b}      for every ordinal b,
    for any set a and any S.  Existence comes from thm_transfinite_recursion;
    the canonical graph is the intersection of all solutions, as for VStageGraph. *)
@@ -183,7 +183,7 @@ in
     case concl m of EInject (HP (TpSymbol (_,_,[s,a,f]))) =>
       fwd (unf def_ordinal_iteration_solution_cert (map (fn EInject (HLO (VClass c)) => c | _ => err "class") [s,a,f])) m
     | _ => err "solution"
-  (* core : unfolded facts of F,  m : b in On  ==>  F(b) = a U U{...} *)
+  (* core : unfolded facts of F,  m : b in ON  ==>  F(b) = a U U{...} *)
   fun equationAt core m = use (allE (andE2 core) [#1 (dest_in (concl m))]) m
   fun familyOf eq = case #2 (dest_eq (concl eq)) of
       EInject h => (case #2 (valOf (destCHBinUnion h)) of
@@ -254,7 +254,7 @@ in
       (renamed [vS,va] (allI sv (allI av (impI built))))
 end;
 
-(* Two solutions agree on On, so every solution is contained in every other one. *)
+(* Two solutions agree on ON, so every solution is contained in every other one. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalIterationLaws
   val sv = DefGen.fresh_var () and av = DefGen.fresh_var ()

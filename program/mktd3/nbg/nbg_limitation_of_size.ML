@@ -27,7 +27,7 @@ struct
     end
 
   (* Theorem: Converse Limitation of Size: Any class into which V injects cannot be a set *)
-  (* forall X:Class. (exists F:Class. Injective(F, V, X)) -> (Set(X) -> _|_) *)
+  (* forall X:Class. (exists F:Class. Injective(F, V, X)) -> (isSet(X) -> _|_) *)
   val proofUnivInjectionImpliesNotSet : Expr =
     ETLam ("X", ClassSort,
       ELam ("hInj", TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X")),

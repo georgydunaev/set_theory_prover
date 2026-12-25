@@ -66,26 +66,26 @@ struct
     | CPower of Term                         (* P(A) *)
     | CSucc of Term                          (* Succ(x) = x u {x} *)
     | COmega                                 
-    | COn                                    (* On (Class of all ordinals) *)
+    | COn                                    (* ON (Class of all ordinals) *)
 
   and Type =
       TProp                                  (* Universe of propositions *)
     | TIn of Term * Term                     (* x in Y *)
     | TEq of Term * Term                     (* X = Y *)
-    | TSet of Term                           (* Set(x) <-> exists Y. x in Y *)
+    | TSet of Term                           (* isSet(x) <-> exists Y. x in Y *)
     | TSub of Term * Term                    (* X c= Y *)
-    | TProper of Term                        (* ProperClass(X) <-> ~Set(X) *)
-    | TTrans of Term                         (* Tr(X) <-> forall y:Set. y in X -> y c= X *)
-    | TOrd of Term                           (* Ord(X) *)
+    | TProper of Term                        (* isProper(X) <-> ~isSet(X) *)
+    | TTrans of Term                         (* isTransClass(X) <-> forall y:Set. y in X -> y c= X *)
+    | TOrd of Term                           (* isOrdClass(X) *)
     | TLimitOrd of Term
     | TNonemptyLimitOrd of Term
     | TClassPreuniverse of Term
     | TFamily of FamilyRelation * Term * Term * Term option
-    | TInd of Term                           (* Ind(X) *)
-    | THereditary of Term                    (* Hereditary(A) <-> forall B:Class. forall X:Class. ((B c= X /\ X in A) -> B in A) *)
-    | TPowerful of Term                      (* Powerful(U) <-> forall B:Class. (B in U -> P(B) in U) *)
-    | TPairful of Term                       (* Pairful(U) <-> forall A:Class. forall B:Class. ((A in U /\ B in U) -> {A, B} in U) *)
-    | TTight of Term                         (* Tight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
+    | TInd of Term                           (* isIndClass(X) *)
+    | THereditary of Term                    (* isHereditary(A) <-> forall B:Class. forall X:Class. ((B c= X /\ X in A) -> B in A) *)
+    | TPowerful of Term                      (* isPowerful(U) <-> forall B:Class. (B in U -> P(B) in U) *)
+    | TPairful of Term                       (* isPairful(U) <-> forall A:Class. forall B:Class. ((A in U /\ B in U) -> {A, B} in U) *)
+    | TTight of Term                         (* isTight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
     | TCardLess of Term * Term               (* |A| < |B| *)
     | TCardLessEq of Term * Term             (* |A| <= |B| *)
     | TClassUniverse of Term                      (* (U class-universe) <-> (omega in U) /\ (U class-preuniverse) *)
@@ -131,17 +131,17 @@ struct
     | ERewrite of Expr * string * Type * Expr (* Leibniz substitution: t1 = t2 -> P[x:=t1] -> P[x:=t2] *)
     | EUnfold of Expr * Type                 (* Definitional unfolding / conversion *)
     | EFold of Expr * Type                   (* Definitional folding / conversion *)
-    | EAxCompr of string * Type * Term       (* NBG Comprehension schema: z in {x | phi(x)} <-> Set(z) /\ phi(z) *)
+    | EAxCompr of string * Type * Term       (* NBG Comprehension schema: z in {x | phi(x)} <-> isSet(z) /\ phi(z) *)
     | EAxExt of Term * Term                  (* Extensionality axiom instance for classes A, B *)
-    | EAxSetDef of Term                      (* Set(x) <-> exists Y:Class. x in Y *)
-    | EAxHeredity of Term * Term             (* x in Y -> Set(x) *)
-    | EAxPairing of Term * Term              (* Set(a) /\ Set(b) -> Set({a,b}) /\ forall z. z in {a,b} <-> z=a \/ z=b *)
-    | EAxUnion of Term                       (* Set(a) -> Set(U a) *)
-    | EAxPower of Term                       (* Set(a) -> Set(P(a)) *)
-    | EAxInfinity                            (* Set(omega) /\ Ind(omega) *)
+    | EAxSetDef of Term                      (* isSet(x) <-> exists Y:Class. x in Y *)
+    | EAxHeredity of Term * Term             (* x in Y -> isSet(x) *)
+    | EAxPairing of Term * Term              (* isSet(a) /\ isSet(b) -> isSet({a,b}) /\ forall z. z in {a,b} <-> z=a \/ z=b *)
+    | EAxUnion of Term                       (* isSet(a) -> isSet(U a) *)
+    | EAxPower of Term                       (* isSet(a) -> isSet(P(a)) *)
+    | EAxInfinity                            (* isSet(omega) /\ isIndClass(omega) *)
     | EAxFoundation of Term                  (* Foundation axiom instance for class X *)
-    | EAxLimitationOfSize of Term            (* ProperClass(X) <-> exists F:Class. Injective(F, V, X) *)
-    | EAxGlobalChoice of string * Type       (* (exists x:Set. phi(x)) -> Set(eps x. phi) /\ phi[x := eps x. phi] *)
+    | EAxLimitationOfSize of Term            (* isProper(X) <-> exists F:Class. Injective(F, V, X) *)
+    | EAxGlobalChoice of string * Type       (* (exists x:Set. phi(x)) -> isSet(eps x. phi) /\ phi[x := eps x. phi] *)
     | EAxGlobalChoiceExt of string * Type * Type (* (forall x:Set. phi(x) <-> psi(x)) -> eps x. phi = eps x. psi *)
     | EAxDOPairProj of Term * Term       (* pr1([A, B]_D) = A /\ pr2([A, B]_D) = B *)
 
@@ -191,27 +191,27 @@ struct
     | CPower a => "P(" ^ termToString a ^ ")"
     | CSucc a => "Succ(" ^ termToString a ^ ")"
     | COmega => "omega"
-    | COn => "On"
+    | COn => "ON"
 
   and typeToString ty =
     case ty of
       TProp => "Prop"
     | TIn (x, y) => "(" ^ termToString x ^ " in " ^ termToString y ^ ")"
     | TEq (x, y) => "(" ^ termToString x ^ " = " ^ termToString y ^ ")"
-    | TSet x => "Set(" ^ termToString x ^ ")"
+    | TSet x => "isSet(" ^ termToString x ^ ")"
     | TSub (x, y) => "(" ^ termToString x ^ " c= " ^ termToString y ^ ")"
-    | TProper x => "ProperClass(" ^ termToString x ^ ")"
-    | TTrans x => "Tr(" ^ termToString x ^ ")"
-    | TOrd x => "Ord(" ^ termToString x ^ ")"
-    | TLimitOrd x => "LimitOrd(" ^ termToString x ^ ")"
-    | TNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ termToString x ^ ")"
+    | TProper x => "isProper(" ^ termToString x ^ ")"
+    | TTrans x => "isTransClass(" ^ termToString x ^ ")"
+    | TOrd x => "isOrdClass(" ^ termToString x ^ ")"
+    | TLimitOrd x => "isLimitOrd(" ^ termToString x ^ ")"
+    | TNonemptyLimitOrd x => "isNonemptyLimitOrd(" ^ termToString x ^ ")"
     | TClassPreuniverse x => "(" ^ termToString x ^ " class-preuniverse)"
     | TFamily parts => showFamily termToString parts
-    | TInd x => "Ind(" ^ termToString x ^ ")"
-    | THereditary x => "Hereditary(" ^ termToString x ^ ")"
-    | TPowerful x => "Powerful(" ^ termToString x ^ ")"
-    | TPairful x => "Pairful(" ^ termToString x ^ ")"
-    | TTight x => "Tight(" ^ termToString x ^ ")"
+    | TInd x => "isIndClass(" ^ termToString x ^ ")"
+    | THereditary x => "isHereditary(" ^ termToString x ^ ")"
+    | TPowerful x => "isPowerful(" ^ termToString x ^ ")"
+    | TPairful x => "isPairful(" ^ termToString x ^ ")"
+    | TTight x => "isTight(" ^ termToString x ^ ")"
     | TCardLess (a, b) => "(|" ^ termToString a ^ "| < |" ^ termToString b ^ "|)"
     | TCardLessEq (a, b) => "(|" ^ termToString a ^ "| <= |" ^ termToString b ^ "|)"
     | TClassUniverse x => "(" ^ termToString x ^ " class-universe)"
@@ -313,8 +313,8 @@ struct
     | (StratLatex, COmega) => "\\omega"
     | (StratUnicode, COmega) => g_greek_small_omega
     | (StratAscii, COmega) => "omega"
-    | (StratLatex, COn) => "\\mathrm{On}"
-    | (_, COn) => "On"
+    | (StratLatex, COn) => "\\mathrm{ON}"
+    | (_, COn) => "ON"
 
   and typeToStrategy (st: PrintStrategy) (ty: Type) : string =
     case (st, ty) of
@@ -331,22 +331,22 @@ struct
     | (StratUnicode, TIn (x, y)) => "(" ^ termToStrategy st x ^ (" " ^ g_element_of ^ " ") ^ termToStrategy st y ^ ")"
     | (StratAscii, TIn (x, y)) => "(" ^ termToStrategy st x ^ " in " ^ termToStrategy st y ^ ")"
     | (_, TEq (x, y)) => "(" ^ termToStrategy st x ^ " = " ^ termToStrategy st y ^ ")"
-    | (_, TSet x) => "Set(" ^ termToStrategy st x ^ ")"
+    | (_, TSet x) => "isSet(" ^ termToStrategy st x ^ ")"
     | (StratLatex, TSub (x, y)) => "(" ^ termToStrategy st x ^ " \\subseteq " ^ termToStrategy st y ^ ")"
     | (StratUnicode, TSub (x, y)) => "(" ^ termToStrategy st x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ termToStrategy st y ^ ")"
     | (StratAscii, TSub (x, y)) => "(" ^ termToStrategy st x ^ " c= " ^ termToStrategy st y ^ ")"
-    | (_, TProper x) => "ProperClass(" ^ termToStrategy st x ^ ")"
-    | (_, TTrans x) => "Tr(" ^ termToStrategy st x ^ ")"
-    | (_, TOrd x) => "Ord(" ^ termToStrategy st x ^ ")"
-    | (_, TLimitOrd x) => "LimitOrd(" ^ termToStrategy st x ^ ")"
-    | (_, TNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ termToStrategy st x ^ ")"
+    | (_, TProper x) => "isProper(" ^ termToStrategy st x ^ ")"
+    | (_, TTrans x) => "isTransClass(" ^ termToStrategy st x ^ ")"
+    | (_, TOrd x) => "isOrdClass(" ^ termToStrategy st x ^ ")"
+    | (_, TLimitOrd x) => "isLimitOrd(" ^ termToStrategy st x ^ ")"
+    | (_, TNonemptyLimitOrd x) => "isNonemptyLimitOrd(" ^ termToStrategy st x ^ ")"
     | (_, TClassPreuniverse x) => "(" ^ termToStrategy st x ^ " class-preuniverse)"
     | (_, TFamily parts) => showFamily (termToStrategy st) parts
-    | (_, TInd x) => "Ind(" ^ termToStrategy st x ^ ")"
-    | (_, THereditary x) => "Hereditary(" ^ termToStrategy st x ^ ")"
-    | (_, TPowerful x) => "Powerful(" ^ termToStrategy st x ^ ")"
-    | (_, TPairful x) => "Pairful(" ^ termToStrategy st x ^ ")"
-    | (_, TTight x) => "Tight(" ^ termToStrategy st x ^ ")"
+    | (_, TInd x) => "isIndClass(" ^ termToStrategy st x ^ ")"
+    | (_, THereditary x) => "isHereditary(" ^ termToStrategy st x ^ ")"
+    | (_, TPowerful x) => "isPowerful(" ^ termToStrategy st x ^ ")"
+    | (_, TPairful x) => "isPairful(" ^ termToStrategy st x ^ ")"
+    | (_, TTight x) => "isTight(" ^ termToStrategy st x ^ ")"
     | (_, TCardLess (a, b)) => "(|" ^ termToStrategy st a ^ "| < |" ^ termToStrategy st b ^ "|)"
     | (StratLatex, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| \\le |" ^ termToStrategy st b ^ "|)"
     | (StratUnicode, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ ("| " ^ g_less_than_or_equal_to ^ " |") ^ termToStrategy st b ^ "|)"
@@ -1207,7 +1207,7 @@ struct
     | TEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | TSet a => isPredicativeTerm a
     | TSub (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TProper _ => false (* ProperClass(X) unfolds to ~Set(X) which quantifies over ClassSort *)
+    | TProper _ => false (* isProper(X) unfolds to ~isSet(X) which quantifies over ClassSort *)
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
     | TLimitOrd a => isPredicativeTerm a
@@ -1567,7 +1567,7 @@ struct
                     if isKnownSetTerm sctx ctx t then ()
                     else raise TypeError ("Sort violation in ETApp: cannot instantiate SetSort quantifier 'forall " ^
                                           x ^ ":Set' with ClassSort term '" ^ termToString t ^
-                                          "' without Set(" ^ termToString t ^ ") proof in context")
+                                          "' without isSet(" ^ termToString t ^ ") proof in context")
                 | ClassSort => ()
             in
               substTermInType x t bodyTy
@@ -1585,7 +1585,7 @@ struct
                     if isKnownSetTerm sctx ctx witness then ()
                     else raise TypeError ("Sort violation in EPack: cannot pack ClassSort witness '" ^
                                           termToString witness ^ "' into SetSort existential 'exists " ^
-                                          x ^ ":Set' without Set(" ^ termToString witness ^ ") proof in context")
+                                          x ^ ":Set' without isSet(" ^ termToString witness ^ ") proof in context")
                 | ClassSort => ()
               val expected = substTermInType x witness bodyTy
               val actual = tc sctx ctx prf
@@ -1674,7 +1674,7 @@ struct
         end
 
     (* Kernel-Checked NBG Comprehension Axiom Schema:                          *)
-    (*   z in { x | phi(x) } <-> (Set(z) /\ phi[x := z])                       *)
+    (*   z in { x | phi(x) } <-> (isSet(z) /\ phi[x := z])                       *)
     | EAxCompr (x, phi, z) =>
         let
           val _ =
@@ -2111,7 +2111,7 @@ struct
 
   (* Theorem (Russell's Theorem in Pure NBG):                                  *)
   (*   Let R = { x | x in x -> _|_ }.                                          *)
-  (*   Then Set(R) -> _|_  (i.e. Russell's class R is a Proper Class!)         *)
+  (*   Then isSet(R) -> _|_  (i.e. Russell's class R is a Proper Class!)         *)
   (*   Derived purely from `EAxCompr` instantiated at z := R, with ZERO        *)
   (*   ad-hoc diagonal axiom!                                                  *)
   val russellFormula : Type = TArrow (TIn (FVar "x", FVar "x"), TBottom)
@@ -2122,10 +2122,10 @@ struct
       val rInR = TIn (russellClass, russellClass)
       val notRInR = TArrow (rInR, TBottom)
       (* Comprehension instance at z := R:                                     *)
-      (* compr : (R in R -> Set(R) /\ (R in R -> _|_)) /\                      *)
-      (*         ((Set(R) /\ (R in R -> _|_)) -> R in R)                       *)
+      (* compr : (R in R -> isSet(R) /\ (R in R -> _|_)) /\                      *)
+      (*         ((isSet(R) /\ (R in R -> _|_)) -> R in R)                       *)
       val compr = EAxCompr ("x", russellFormula, russellClass)
-      (* Under hypothesis hSetR : Set(R):                                      *)
+      (* Under hypothesis hSetR : isSet(R):                                      *)
       (* 1. Forward direction: rInR -> notRInR                                 *)
       val fwd =
         ELam ("hIn", rInR,
@@ -2160,7 +2160,7 @@ struct
           ))))
 
   (* Theorem: Universal Class Characterization:                                *)
-  (*   forall z:Class. (z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top }) *)
+  (*   forall z:Class. (z in { x | Top } -> isSet(z)) /\ (isSet(z) -> z in { x | Top }) *)
   val univComprehension : Term = CKappa ("x", TTop)
 
   val proofUniversalClassChar : Expr =
@@ -2284,7 +2284,7 @@ struct
         EAxDOPairProj (FVar "A", FVar "B")))
 
   (* Theorem (Cantor's Diagonal Theorem in Pure NBG with Dunaev Pairs):        *)
-  (*   For any relation R:Class and any index c:Set with Set(c),               *)
+  (*   For any relation R:Class and any index c:Set with isSet(c),               *)
   (*   let D_R = { x | [x, x]_D in R -> _|_ }.                                 *)
   (*   Then D_R cannot be coextensional with the fiber R[c] at c:              *)
   (*     ((c in D_R -> [c, c]_D in R) /\ ([c, c]_D in R -> c in D_R)) -> _|_   *)
@@ -2318,7 +2318,7 @@ struct
         end))
 
   (* Theorem: Self-Membership in Singleton Class:                              *)
-  (*   forall x:Class. Set(x) -> x in { u | u = x }                            *)
+  (*   forall x:Class. isSet(x) -> x in { u | u = x }                            *)
   val proofSelfInSingleton : Expr =
     ETLam ("x", ClassSort,
       ELam ("hSetX", TSet (FVar "x"),
@@ -2330,7 +2330,7 @@ struct
         end))
 
   (* Theorem: Self-Membership in Ordinal Successor Class:                      *)
-  (*   forall x:Class. Set(x) -> x in { u | u in x \/ u = x }                  *)
+  (*   forall x:Class. isSet(x) -> x in { u | u in x \/ u = x }                  *)
   val proofSelfInSucc : Expr =
     ETLam ("x", ClassSort,
       ELam ("hSetX", TSet (FVar "x"),
@@ -2358,7 +2358,7 @@ struct
           end)))
 
   (* Theorem (Russell's Paradox -- Non-Set-hood of the Russell Class):          *)
-  (*   forall r:Class. r = { x | x in x -> _|_ } -> Set(r) -> _|_              *)
+  (*   forall r:Class. r = { x | x in x -> _|_ } -> isSet(r) -> _|_              *)
   (*   Deduces in pure NBG that the Russell class is strictly a proper class.  *)
   val proofRussellProper : Expr =
     let

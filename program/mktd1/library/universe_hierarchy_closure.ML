@@ -9,8 +9,8 @@ local
   fun img f d = EInject (CHImage (f,d))
   fun dom f = EInject (CHDom f)
   fun union t = EInject (CHUnion t)
-  fun closure u = EInject (HP (TpSymbol ("IndexedUnionClosed",false,[lo u])))
-  fun stageLaws f = EInject (HP (TpSymbol ("VStageLaws",false,[lo f])))
+  fun closure u = EInject (HP (TpSymbol ("isIndexedUnionClosed",false,[lo u])))
+  fun stageLaws f = EInject (HP (TpSymbol ("isVStageSequence",false,[lo f])))
   fun rankLaws r f = EInject (HP (TpSymbol ("SetRankLaws",false,[lo r,lo f])))
   fun iffBody th = case concl th of EInject (HP (TpIff (_,q))) => q | _ => err "equivalence"
   fun parts fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "conjunction"

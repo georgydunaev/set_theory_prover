@@ -47,7 +47,7 @@ GROUPS = {
     "class-universe-pred": "class-universe ClassUniverse",
     "class-if-then-else": "if then else IF THEN ELSE FI",
     "let-binder": "let in", "eq-pred": "=", "in-pred": "∈", "sub-pred": "⊆",
-    "universal-class-const": "V", "omega-const": "ω", "on-const": "On",
+    "universal-class-const": "V", "omega-const": "ω", "on-const": "ON",
     "power-op": "𝒫", "emptyset-const": "∅", "bigunion-op": "⋃",
     "card-leq-pred": "≼", "card-lt-pred": "< ≺", "card-op": "|",
     # punctuation (comma, dot, parentheses, list brackets) belongs to no symbol (2026-12-09)

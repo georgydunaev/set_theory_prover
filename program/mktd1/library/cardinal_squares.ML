@@ -1,8 +1,8 @@
 (* Exhaustion by rank, and the square of an infinite cardinal.
 
-   Exhaustion: let every member w of W have an ordinal rank R(w), and let K in On be an ordinal
+   Exhaustion: let every member w of W have an ordinal rank R(w), and let K in ON be an ordinal
    that injects into no initial segment { v in W | R(v) c= R(w) }.  Then W <~ K.
-   Proof: choose F(a), for a in On, of least rank among the members of W that are not values of F
+   Proof: choose F(a), for a in ON, of least rank among the members of W that are not values of F
    below a.  If W does not inject into K, then F is defined and injective on K, and it misses
    some w in W; all values F(a), a in K, have rank at most R(w), so K injects into the initial
    segment of w. *)

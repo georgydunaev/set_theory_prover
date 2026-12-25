@@ -6,10 +6,10 @@ section "Membership, inclusion, singletons, unordered pairs, unions and intersec
 term theorem thm_russell_class_not_set :
   (Not
     (Exists Class
-      (fn (R : Class) => (And (Set R) (Pi (x : Class) -> (Iff (In x R) (And (Set x) (Not (In x x)))))))))
-  := (fn (hExists : (Exists Class (fn (R : Class) => (And (Set R) (Pi (x : Class) -> (Iff (In x R) (And (Set x) (Not (In x x))))))))) =>
+      (fn (R : Class) => (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x)))))))))
+  := (fn (hExists : (Exists Class (fn (R : Class) => (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x))))))))) =>
        (hExists False
-         (fn (R : Class) (hPairR : (And (Set R) (Pi (x : Class) -> (Iff (In x R) (And (Set x) (Not (In x x))))))) =>
+         (fn (R : Class) (hPairR : (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x))))))) =>
            ((fn (hIn : (In R R)) => ((snd ((fst ((snd hPairR) R)) hIn)) hIn))
              ((snd ((snd hPairR) R))
                ((fst hPairR), (fn (hIn : (In R R)) => ((snd ((fst ((snd hPairR) R)) hIn)) hIn))))))));
@@ -27,64 +27,64 @@ term theorem thm_omega_in_v :
   := (thm_every_set_in_v omega axm_omega_set);
 
 term theorem thm_power_omega_is_set :
-  (Set (Power omega))
+  (isSet (Power omega))
   := (axm_exponent omega axm_omega_set);
 
 term theorem thm_singleton_self_in :
-  (Pi (a : Class) (_ : (Set a)) -> (In a (Singleton a)))
-  := (fn (a : Class) (hSetA : (Set a)) => ((snd (def_singleton a a)) (hSetA, (refl a))));
+  (Pi (a : Class) (_ : (isSet a)) -> (In a (Singleton a)))
+  := (fn (a : Class) (hSetA : (isSet a)) => ((snd (def_singleton a a)) (hSetA, (refl a))));
 
 term theorem thm_upair_left_in :
-  (Pi (a b : Class) (_ : (Set a)) -> (In a (UPair a b)))
-  := (fn (a b : Class) (hSetA : (Set a)) =>
+  (Pi (a b : Class) (_ : (isSet a)) -> (In a (UPair a b)))
+  := (fn (a b : Class) (hSetA : (isSet a)) =>
        ((snd (def_upair a b a)) (hSetA, (or_inl (Id Class a a) (Id Class a b) (refl a)))));
 
 term theorem thm_upair_right_in :
-  (Pi (a b : Class) (_ : (Set b)) -> (In b (UPair a b)))
-  := (fn (a b : Class) (hSetB : (Set b)) =>
+  (Pi (a b : Class) (_ : (isSet b)) -> (In b (UPair a b)))
+  := (fn (a b : Class) (hSetB : (isSet b)) =>
        ((snd (def_upair a b b)) (hSetB, (or_inr (Id Class b a) (Id Class b b) (refl b)))));
 
 term theorem thm_inter_subset_left :
-  (Pi (A B : Class) -> (Subset (BinInter A B) A))
+  (Pi (A B : Class) -> (Subclass (BinInter A B) A))
   := (fn (A B : Class) =>
        ((snd (def_subclass (BinInter A B) A))
          (fn (z : Class) (hz : (In z (BinInter A B))) => (fst ((fst (def_binary_inter A B z)) hz)))));
 
 term theorem thm_inter_subset_right :
-  (Pi (A B : Class) -> (Subset (BinInter A B) B))
+  (Pi (A B : Class) -> (Subclass (BinInter A B) B))
   := (fn (A B : Class) =>
        ((snd (def_subclass (BinInter A B) B))
          (fn (z : Class) (hz : (In z (BinInter A B))) => (snd ((fst (def_binary_inter A B z)) hz)))));
 
 term theorem thm_union_subset_left :
-  (Pi (A B : Class) -> (Subset A (BinUnion A B)))
+  (Pi (A B : Class) -> (Subclass A (BinUnion A B)))
   := (fn (A B : Class) =>
        ((snd (def_subclass A (BinUnion A B)))
          (fn (z : Class) (hz : (In z A)) => ((snd (def_binary_union A B z)) (or_inl (In z A) (In z B) hz)))));
 
 term theorem thm_union_subset_right :
-  (Pi (A B : Class) -> (Subset B (BinUnion A B)))
+  (Pi (A B : Class) -> (Subclass B (BinUnion A B)))
   := (fn (A B : Class) =>
        ((snd (def_subclass B (BinUnion A B)))
          (fn (z : Class) (hz : (In z B)) => ((snd (def_binary_union A B z)) (or_inr (In z A) (In z B) hz)))));
 
 term theorem thm_inter_idem_subset :
-  (Pi (A : Class) -> (Subset (BinInter A A) A))
+  (Pi (A : Class) -> (Subclass (BinInter A A) A))
   := (fn (A : Class) => (thm_inter_subset_left A A));
 
 term theorem thm_union_idem_subset :
-  (Pi (A : Class) -> (Subset A (BinUnion A A)))
+  (Pi (A : Class) -> (Subclass A (BinUnion A A)))
   := (fn (A : Class) => (thm_union_subset_left A A));
 
 term theorem thm_inter_set_left :
-  (Pi (A B : Class) (_ : (Set A)) -> (Set (BinInter A B)))
-  := (fn (A B : Class) (hSetA : (Set A)) =>
+  (Pi (A B : Class) (_ : (isSet A)) -> (isSet (BinInter A B)))
+  := (fn (A B : Class) (hSetA : (isSet A)) =>
        (axm_heredity (BinInter A B) A ((thm_inter_subset_left A B), hSetA)));
 
 term theorem thm_semi_singleton_sub_char :
-  (Pi (s A x y : Class) (_ : (And (Subset s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (_ : (And (In x s) (In y s))) ->
+  (Pi (s A x y : Class) (_ : (And (Subclass s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (_ : (And (In x s) (In y s))) ->
     (And (In x A) (Id Class x y)))
-  := (fn (s A x y : Class) (hSSS : (And (Subset s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (hXY : (And (In x s) (In y s))) =>
+  := (fn (s A x y : Class) (hSSS : (And (Subclass s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (hXY : (And (In x s) (In y s))) =>
        ((thm_subset_member s A (fst hSSS) x (fst hXY)), ((snd hSSS) x y hXY)));
 
 # x has a value in the class of pairs F; u is a member of one of the values.
@@ -93,9 +93,9 @@ abbrevFm in_some_value (F x u : Class) := (Exists Class (fn (s : Class) => (And 
 
 # [WHY] As MKTD1 def_value_at_arg: outside its domain F has the value V, of which every set is a member, so that such
 # a value differs from a value that is the empty class.
-member definition Dom (F : Class) (z : Class) := (And (Set z) (Exists Class (fn (y : Class) => (In (DOPair z y) F))));
+member definition Dom (F : Class) (z : Class) := (And (isSet z) (Exists Class (fn (y : Class) => (In (DOPair z y) F))));
 member definition ValOf (F x : Class) (z : Class) :=
-  (And (Set z)
+  (And (isSet z)
     (Or (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In z s))))
       (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))));
 
@@ -108,17 +108,17 @@ definition FamIn (F G : Class) : Prop := (FamInOver F G (Dom G));
 # The class of the pairs (x, y) with y in the value of F at x, given by its pairs.
 pair definition SigmaModel (F : Class) (x y : Class) := (And (In x (Dom F)) (In y (ValOf F x)));
 # [WHY] #8157: the pointwise product; on an empty domain every set is a member. PiGraph is the product of graphs.
-member definition PiModel (F : Class) (f : Class) := (And (Set f) (FamIn f F));
+member definition PiModel (F : Class) (f : Class) := (And (isSet f) (FamIn f F));
 
 term theorem thm_family_value_eval :
-  (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) ->
-    (Subset (ValOf F x) z))
-  := (fn (F x z : Class) (hx : (In x (Dom F))) (bound : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) =>
+  (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subclass s z))) ->
+    (Subclass (ValOf F x) z))
+  := (fn (F x z : Class) (hx : (In x (Dom F))) (bound : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subclass s z))) =>
        ((snd (def_subclass (ValOf F x) z))
          (fn (u : Class) (hu : (In u (ValOf F x))) =>
            (or_elim (in_some_value F x u) (Not (has_value F x)) (snd
                  (typed
-                   (And (Set u)
+                   (And (isSet u)
                      (Or (in_some_value F x u)
                        (Not (has_value F x))))
                    hu)) (In u z) (fn (e : (in_some_value F x u)) =>
@@ -126,7 +126,7 @@ term theorem thm_family_value_eval :
                  (fn (s : Class) (hs : (And (In (DOPair x s) F) (In u s))) =>
                    (thm_subset_member s z (bound s (fst hs)) u (snd hs))))) (fn (absent : (Not (has_value F x))) =>
                (false_elim (In u z)
-                 (absent (snd (typed (And (Set x) (has_value F x)) hx)))))))));
+                 (absent (snd (typed (And (isSet x) (has_value F x)) hx)))))))));
 
 term theorem thm_sigma_model_proj :
   (Pi (F x y : Class) (_ : (In (DOPair x y) (SigmaModel F))) ->
@@ -137,7 +137,7 @@ term theorem thm_pi_model_elim :
   (Pi (F f x : Class) (_ : (In f (PiModel F))) (_ : (In x (Dom F))) -> (In (ValOf f x) (ValOf F x)))
   := (fn (F f x : Class) (hf : (In f (PiModel F))) =>
        (
-         (snd (typed (And (Set f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) hf))
+         (snd (typed (And (isSet f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) hf))
          x));
 
 term theorem thm_if_dep_true_branch :
@@ -153,9 +153,9 @@ term theorem thm_if_dep_false_branch :
        ((snd branches) nh));
 
 term theorem thm_model_stratification_trans :
-  (Pi (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (_ : (And (Subset (mu W) (mu E)) (And (Subset (mu E) (mu T)) (Subset (mu T) (mu F))))) ->
-    (Subset (mu W) (mu F)))
-  := (fn (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (hStrat : (And (Subset (mu W) (mu E)) (And (Subset (mu E) (mu T)) (Subset (mu T) (mu F))))) =>
+  (Pi (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (_ : (And (Subclass (mu W) (mu E)) (And (Subclass (mu E) (mu T)) (Subclass (mu T) (mu F))))) ->
+    (Subclass (mu W) (mu F)))
+  := (fn (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (hStrat : (And (Subclass (mu W) (mu E)) (And (Subclass (mu E) (mu T)) (Subclass (mu T) (mu F))))) =>
        ((snd (def_subclass (mu W) (mu F)))
          (fn (z : Class) (hz : (In z (mu W))) =>
            (thm_subset_member (mu T) (mu F) (snd (snd hStrat)) z (thm_subset_member (mu E) (mu T) (fst (snd hStrat)) z (thm_subset_member (mu W) (mu E) (fst hStrat) z hz))))));
@@ -165,7 +165,7 @@ term theorem thm_singleton_elem_eq :
   := (fn (a z : Class) (hz : (In z (Singleton a))) => (snd ((fst (def_singleton a z)) hz)));
 
 term theorem thm_singleton_subset_upair_left :
-  (Pi (a b : Class) -> (Subset (Singleton a) (UPair a b)))
+  (Pi (a b : Class) -> (Subclass (Singleton a) (UPair a b)))
   := (fn (a b : Class) =>
        ((snd (def_subclass (Singleton a) (UPair a b)))
          (fn (z : Class) (hz : (In z (Singleton a))) =>
@@ -174,7 +174,7 @@ term theorem thm_singleton_subset_upair_left :
                (or_inl (Id Class z a) (Id Class z b) (thm_singleton_elem_eq a z hz)))))));
 
 term theorem thm_singleton_subset_upair_right :
-  (Pi (a b : Class) -> (Subset (Singleton b) (UPair a b)))
+  (Pi (a b : Class) -> (Subclass (Singleton b) (UPair a b)))
   := (fn (a b : Class) =>
        ((snd (def_subclass (Singleton b) (UPair a b)))
          (fn (z : Class) (hz : (In z (Singleton b))) =>
@@ -183,7 +183,7 @@ term theorem thm_singleton_subset_upair_right :
                (or_inr (Id Class z a) (Id Class z b) (thm_singleton_elem_eq b z hz)))))));
 
 term theorem thm_inter_subset_union :
-  (Pi (A B : Class) -> (Subset (BinInter A B) (BinUnion A B)))
+  (Pi (A B : Class) -> (Subclass (BinInter A B) (BinUnion A B)))
   := (fn (A B : Class) =>
        ((snd (def_subclass (BinInter A B) (BinUnion A B)))
          (thm_subset_trans (BinInter A B) A (BinUnion A B)
@@ -191,37 +191,37 @@ term theorem thm_inter_subset_union :
            (thm_subset_member A (BinUnion A B) (thm_union_subset_left A B)))));
 
 term theorem thm_inter_set_right :
-  (Pi (A B : Class) (_ : (Set B)) -> (Set (BinInter A B)))
-  := (fn (A B : Class) (hSetB : (Set B)) =>
+  (Pi (A B : Class) (_ : (isSet B)) -> (isSet (BinInter A B)))
+  := (fn (A B : Class) (hSetB : (isSet B)) =>
        (axm_heredity (BinInter A B) B ((thm_inter_subset_right A B), hSetB)));
 
 term theorem thm_emptyset_subset_all :
-  (Pi (X : Class) -> (Subset EmptySet X))
+  (Pi (X : Class) -> (Subclass EmptySet X))
   := (fn (X : Class) => ((snd (def_subclass EmptySet X)) (thm_emptyset_is_subclass X)));
 
 term theorem thm_subset_antisym :
-  (Pi (X Y : Class) (_ : (And (Subset X Y) (Subset Y X))) -> (Id Class X Y))
-  := (fn (X Y : Class) (hSubPair : (And (Subset X Y) (Subset Y X))) =>
+  (Pi (X Y : Class) (_ : (And (Subclass X Y) (Subclass Y X))) -> (Id Class X Y))
+  := (fn (X Y : Class) (hSubPair : (And (Subclass X Y) (Subclass Y X))) =>
        (axm_extensionality X Y
          (fn (z : Class) =>
            ((thm_subset_member X Y (fst hSubPair) z), (thm_subset_member Y X (snd hSubPair) z)))));
 
 term theorem thm_subset_v :
-  (Pi (A : Class) -> (Subset A V))
+  (Pi (A : Class) -> (Subclass A V))
   := (fn (A : Class) =>
        ((snd (def_subclass A V))
          (fn (z : Class) (hz : (In z A)) => (thm_every_set_in_v z (thm_member_is_set z A hz)))));
 
 term theorem thm_singleton_in_v_if_set :
-  (Pi (a : Class) (_ : (Set (Singleton a))) -> (In (Singleton a) V))
-  := (fn (a : Class) (hSetSing : (Set (Singleton a))) => (thm_every_set_in_v (Singleton a) hSetSing));
+  (Pi (a : Class) (_ : (isSet (Singleton a))) -> (In (Singleton a) V))
+  := (fn (a : Class) (hSetSing : (isSet (Singleton a))) => (thm_every_set_in_v (Singleton a) hSetSing));
 
 term theorem thm_power_omega_in_v :
   (In (Power omega) V)
   := (thm_every_set_in_v (Power omega) thm_power_omega_is_set);
 
 term theorem thm_inter_subset_both :
-  (Pi (A B : Class) -> (And (Subset (BinInter A B) A) (Subset (BinInter A B) B)))
+  (Pi (A B : Class) -> (And (Subclass (BinInter A B) A) (Subclass (BinInter A B) B)))
   := (fn (A B : Class) => ((thm_inter_subset_left A B), (thm_inter_subset_right A B)));
 
 abbrevFm all_members_equal (s : Class) := (Pi (u v : Class) (_ : (In u s)) (_ : (In v s)) -> (Id Class u v));
@@ -233,9 +233,9 @@ term theorem thm_semi_singleton_eq :
        (hSemi x y hx hy));
 
 term theorem thm_semi_singleton_subclass_proj :
-  (Pi (s A : Class) (_ : (And (Subset s A) (all_members_equal s))) ->
-    (And (Subset s A) (all_members_equal s)))
-  := (fn (s A : Class) (hSss : (And (Subset s A) (all_members_equal s))) =>
+  (Pi (s A : Class) (_ : (And (Subclass s A) (all_members_equal s))) ->
+    (And (Subclass s A) (all_members_equal s)))
+  := (fn (s A : Class) (hSss : (And (Subclass s A) (all_members_equal s))) =>
        ((fst hSss), (snd hSss)));
 
 term theorem thm_class_lists_dunaev_step :

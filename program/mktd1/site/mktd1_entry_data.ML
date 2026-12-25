@@ -324,7 +324,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         ("Special Def.: (x " ^ g_union ^ " y) = " ^ g_n_ary_union ^ "{x,y} (set-restricted); General Def.: (A " ^ g_union ^ " B) = {z | (z " ^ g_element_of ^ " A) " ^ g_logical_or ^ " (z " ^ g_element_of ^ " B)} (general class definition).")
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        ("Special Def.: " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by axm_omega_is_set); General Def.: " ^ g_for_all ^ "(x:Class), (x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ ") " ^ g_long_left_right_arrow ^ " (" ^ g_for_all ^ "(Q:Class), Ind(Q) " ^ g_long_rightwards_arrow ^ " (x " ^ g_element_of ^ " Q)).")
+        ("Special Def.: " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | isIndClass(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by axm_omega_is_set); General Def.: " ^ g_for_all ^ "(x:Class), (x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ ") " ^ g_long_left_right_arrow ^ " (" ^ g_for_all ^ "(Q:Class), isIndClass(Q) " ^ g_long_rightwards_arrow ^ " (x " ^ g_element_of ^ " Q)).")
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note

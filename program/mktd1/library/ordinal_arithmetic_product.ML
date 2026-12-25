@@ -55,8 +55,8 @@ in
       | _ => raise (excErr "OrdProd binders")) | _ => raise (excErr "OrdProd arguments") }
 end;
 
-(* An operation T(a,b) = OrdIteration(M(a),start)(b), where M(a)(x) = f x a on On:
-   closure in On and the one-step membership rule, shared by products and powers. *)
+(* An operation T(a,b) = OrdIteration(M(a),start)(b), where M(a)(x) = f x a on ON:
+   closure in ON and the one-step membership rule, shared by products and powers. *)
 fun iteratedOperation {mapCert,mapOf,operation,opCert,start,startOn,step,stepOn,label} =
   let
     open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit

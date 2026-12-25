@@ -326,7 +326,7 @@ forms, all counted as core rules:
 \item \emph{Membership class definitions} ($\proofctor{KernelDef}$):
       $\forall\vec v\,\forall z\,(z\in f(\vec v)\leftrightarrow (z\set\wedge\varphi_f(z,\vec v)))$,
       with $z\set$ required as an explicit top-level conjunct (except the built-in
-      \indexentry{def_omega}, where $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ entails $z\set$ via $q=V$).
+      \indexentry{def_omega}, where $\forall q\,(\mathsf{isIndClass}(q)\to z\in q)$ entails $z\set$ via $q=V$).
 \item \emph{Binder definitions} ($\proofctor{BinderDef}$): for a registered formula binder $\mathcal B$
       or class binder $\mathcal C$ whose object-level template $\delta$ mentions a body placeholder
       $P$ only under a binder of $x$ or as $P\llparenthesis t/x\rrparenthesis$ (or $P[t/x]$),
@@ -376,7 +376,7 @@ such that $\T_1$ derives $e\leftrightarrow e^*$.
 \end{theorem}
 \begin{proof}
 Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by comprehension (\indexentry{thm_class_comprehension}) and
-extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ at
+extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{isIndClass}(q)\to z\in q)$ at
 $q=V$); forms~4 and~5 are instances of forms~1 and~2 parameterized by an object-level formula.
 Define $e^*$ by replacing, innermost first, every defined head by its definiens
 with capture-avoiding substitution. Termination follows from the strict registration order

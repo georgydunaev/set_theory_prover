@@ -8,7 +8,7 @@ local
   fun next lim m =
     let val g = longest [lim,m] val (c,b) = dest_in (concl m)
     in use (allE (andE2 (fwd (unf def_limit_ord_cert [b]) (lift g lim))) [c]) (lift g m) end
-  (* mt : t in On, step m : succ z in t from m : z in t ==> t limit *)
+  (* mt : t in ON, step m : succ z in t from m : z in t ==> t limit *)
   fun makeLimit mt step =
     let val t = subject mt val g = gl_of mt
         val rule = unf def_limit_ord_cert [t]

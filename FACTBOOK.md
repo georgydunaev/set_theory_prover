@@ -240,7 +240,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `thm_right_in_sound` are derived (`mktd1/tactics/08_tactics.ML`; decision `small-axioms`).
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
   transitivity of universes and `HeredityAx` (`mktd1/library/union_from_tarski.ML`). It needs
-  Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = On` when V injects into no
+  Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = ON` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
   `docs/explain/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
   follows without `TarskiAx` (`thm_tightness_implies_union`), and conversely (`thm_union_iff_tightness`). Levy's proof
@@ -297,7 +297,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   match, and then yields the rule `PKernelDef_prf (name, params)`. It evaluates the registration
   callbacks once and retains immutable syntax. Later instances use simultaneous renaming;
   capture of unlisted internal binders is refused. User membership-style definitions
-  must include `Set(element)` as a top-level conjunct, matching the restriction of
+  must include `isSet(element)` as a top-level conjunct, matching the restriction of
   class comprehension. The exact built-in `def_omega` formula is a trusted exception.
   These syntactic checks are not a general conservativity proof.
   The explicitly unchecked GeneralDef schemata above remain a separate mechanism.

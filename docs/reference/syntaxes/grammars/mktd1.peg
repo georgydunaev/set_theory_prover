@@ -29,8 +29,8 @@ disjunct    <- conjunct ('\/' disjunct)?
 conjunct    <- atomic ('/\' conjunct)?
 atomic      <- '~' atomic
              / ('forall' / 'exists' / 'exists!' / '!') bound formula
-             / ('Tr' / 'Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind' / 'Ord' / 'Card' / 'Set' / 'isSet'
-                / 'ProperClass' / 'class-preuniverse' / 'class-universe' / 'universe') '(' class ')'
+             / ('isTransClass' / 'isHereditary' / 'isPowerful' / 'isPairful' / 'isTight' / 'isIndClass' / 'isOrdClass' / 'isCard' / 'isSet'
+                / 'isProper' / 'isClassPreuniverse' / 'isClassUniverse' / 'isUniverse') '(' class ')'
              / '(' relation ')' / relation / '(' formula (':' type)? ')'
              / 'Top' / 'T' / 'Bot' / 'F'
              / variable '(' class (',' class)* ')' / variable
@@ -43,7 +43,7 @@ relation    <- class ('=' / '!=' / 'in' / 'notin' / 'c=' / 'C' / '<=' / '=<=' / 
              / class 'sss' class / class postfix
 postfix     <- 'set' / 'proper' / 'class-preuniverse' / 'class-universe' / 'universe' / 'singleton' / 'family'
              / 'function' / 'class-function' / 'injective' / 'class-injection' / 'set-valued' / 'transitive'
-             / 'semi-singleton' / 'Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind'
+             / 'semi-singleton'
 class       <- applied (('u+' / 'cup' / 'n+' / 'cap') applied)*
 applied     <- primary ('[' class ']' / '(' class ')')*
 primary     <- '(' conditional ')' / conditional / '|' class '|' / '{' '}'
@@ -57,4 +57,4 @@ conditional <- 'IF' formula 'THEN' class 'ELSE' class 'FI'
 variable    <- !reserved NAME
 reserved    <- 'forall' / 'exists' / 'Union' / 'Inter' / 'Dom' / 'pr' / 'pr1' / 'pr2'
               / 'IF' / 'THEN' / 'ELSE' / 'FI' / 'in' / 'notin' / 'cup' / 'cap' / 'by' / 'proof' / 'sss' / 'concentrated'
-             / 'flat' / !('Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind') postfix
+             / 'flat' / postfix

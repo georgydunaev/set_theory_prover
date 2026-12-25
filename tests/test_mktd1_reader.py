@@ -29,19 +29,19 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 RECORDED = {
     "cardinal_bounds.mktd1": [
         ("lem_cardinality_inclusion_from_ordinal_bounds",
-         '(forall (X:Class)forall (D:Class)((forall (a in On)((D <= a) --> (X <= a))) --> (|X| c= |D|)))'),
+         '(forall (X:Class)forall (D:Class)((forall (a in ON)((D <= a) --> (X <= a))) --> (|X| c= |D|)))'),
         ("thm_set_by_ordinal_injection_bounds",
-         '(forall (X:Class)forall (D:Class)((D set) --> ((forall (a in On)((D <= a) --> (X <= a))) --> (X set))))'),
+         '(forall (X:Class)forall (D:Class)((D set) --> ((forall (a in ON)((D <= a) --> (X <= a))) --> (X set))))'),
     ],
     "class_preuniverses.mktd1": [
         ("thm_empty_limit_ordinal",
-         'LimitOrd(EmptySet)'),
+         'isLimitOrd(EmptySet)'),
         ("thm_omega_not_class_preuniverse",
          '(~(omega class-preuniverse))'),
         ("thm_identity_class_function",
          '((IdentityClassFunction class-function) /\\ ((Dom(IdentityClassFunction)=V) /\\ forall (a in V)(IdentityClassFunction(a)=a)))'),
         ("thm_universe_union_closed_from_indexed_union",
-         '(forall (U:Class)((Tr(U) /\\ IndexedUnionClosed(U)) --> forall (x in U)(Unionx in U)))'),
+         '(forall (U:Class)((isTransClass(U) /\\ isIndexedUnionClosed(U)) --> forall (x in U)(Unionx in U)))'),
     ],
     "empty_recursion_approximation.mktd1": [
         ("thm_empty_recursion_approximation",
@@ -63,13 +63,13 @@ RECORDED = {
         ("lem_value_at_proper_class",
          '(forall (F:Class)forall (a:Class)((a proper) --> (F(a)=V)))'),
         ("lem_von_neumann_stage_at_on",
-         '(VStageGraph(On)=V)'),
+         '(VStageGraph(ON)=V)'),
     ],
     "proper_universe.mktd1": [
         ("lem_proper_tight_class_is_universal",
-         '(forall (U:Class)(((U proper) /\\ Tight(U)) --> (U=V)))'),
+         '(forall (U:Class)(((U proper) /\\ isTight(U)) --> (U=V)))'),
         ("lem_proper_universe_eq_von_neumann_stage",
-         '(forall (U:Class)(((U proper) /\\ (U class-universe)) --> (NonemptyLimitOrd((U n+ On)) /\\ (U=VStageGraph((U n+ On))))))'),
+         '(forall (U:Class)(((U proper) /\\ (U class-universe)) --> (isNonemptyLimitOrd((U n+ ON)) /\\ (U=VStageGraph((U n+ ON))))))'),
     ],
     "regularity.mktd1": [
         ("thm_epsilon_induction_iff_regularity",
@@ -88,17 +88,17 @@ RECORDED = {
          '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((y in Y) --> ([| IF F THEN x ELSE y FI |] in [| IF F THEN X ELSE Y FI |])))'),
     ],
     "universal_class_cardinality.mktd1": [
-        ("thm_cardinality_of_universal_class", "(|V|=On)"),
-        ("thm_ordinals_cardinal", "Card(On)"),
+        ("thm_cardinality_of_universal_class", "(|V|=ON)"),
+        ("thm_ordinals_cardinal", "isCard(ON)"),
     ],
     "universal_class_size.mktd1": [
         ("thm_set_less_than_universal_class", "(forall (B in V)(B < V))"),
     ],
     "universal_class_tightness.mktd1": [
         ("thm_universal_tightness_iff_proper_class_injections",
-         '(Tight(V) <--> (forall (B:Class)((B proper) --> (V <= B))))'),
+         '(isTight(V) <--> (forall (B:Class)((B proper) --> (V <= B))))'),
         ("thm_universal_tightness_implies_ordinal_injection",
-         '(Tight(V) --> (V <= On))'),
+         '(isTight(V) --> (V <= ON))'),
     ],
     "unordered_set_pair.mktd1": [
         ("thm_unordered_set_pair",

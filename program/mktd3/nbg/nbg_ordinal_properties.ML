@@ -23,7 +23,7 @@ struct
       EFold (body, TTrans CEmpty)
     end
 
-  (* Theorem: Omega is a Set: Set(omega) *)
+  (* Theorem: Omega is a Set: isSet(omega) *)
   val proofOmegaIsSet : Expr = EFst EAxInfinity
 
   (* Theorem: Empty set is an element of omega: 0 in omega *)

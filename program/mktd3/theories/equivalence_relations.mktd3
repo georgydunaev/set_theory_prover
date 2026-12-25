@@ -10,8 +10,8 @@ abbrevFm relation_on (A R : Class) := (Pi (x y : Class) (_ : (In (DOPair x y) R)
 
 definition Equivalence (A R : Class) : Prop := (And (relation_on A R) (And (reflexive_on A R) (And (symmetric R) (transitive R))));
 # The class of the y with x R y.
-member definition EquivClass (R x : Class) (y : Class) := (And (Set y) (In (DOPair x y) R));
-member definition Quotient (A R : Class) (c : Class) := (And (Set c) (Exists Class (fn (x : Class) => (And (In x A) (Id Class c (EquivClass R x))))));
+member definition EquivClass (R x : Class) (y : Class) := (And (isSet y) (In (DOPair x y) R));
+member definition Quotient (A R : Class) (c : Class) := (And (isSet c) (Exists Class (fn (x : Class) => (And (In x A) (Id Class c (EquivClass R x))))));
 
 abbrevFm equivalence_unfolded (A R : Class) := (And (relation_on A R) (And (reflexive_on A R) (And (symmetric R) (transitive R))));
 abbrevPrf eq_relation (A R : Class) (e : (Equivalence A R)) : (relation_on A R) := (fst (typed (equivalence_unfolded A R) e));
@@ -34,15 +34,15 @@ term theorem thm_member_of_own_equivalence_class :
        ((snd (thm_equivalence_class_member R x x)) (eq_reflexive A R e x hx)));
 
 term theorem thm_equivalence_class_subset :
-  (Pi (A R x : Class) (_ : (Equivalence A R)) -> (Subset (EquivClass R x) A))
+  (Pi (A R x : Class) (_ : (Equivalence A R)) -> (Subclass (EquivClass R x) A))
   := (fn (A R x : Class) (e : (Equivalence A R)) =>
-       (typed (Subset (EquivClass R x) A)
+       (typed (Subclass (EquivClass R x) A)
          (fn (y : Class) (h : (In y (EquivClass R x))) => (snd (eq_relation A R e x y ((fst (thm_equivalence_class_member R x y)) h))))));
 
 term theorem thm_equivalence_class_of_related_subset :
-  (Pi (A R x y : Class) (_ : (Equivalence A R)) (_ : (In (DOPair x y) R)) -> (Subset (EquivClass R y) (EquivClass R x)))
+  (Pi (A R x y : Class) (_ : (Equivalence A R)) (_ : (In (DOPair x y) R)) -> (Subclass (EquivClass R y) (EquivClass R x)))
   := (fn (A R x y : Class) (e : (Equivalence A R)) (h : (In (DOPair x y) R)) =>
-       (typed (Subset (EquivClass R y) (EquivClass R x))
+       (typed (Subclass (EquivClass R y) (EquivClass R x))
          (fn (z : Class) (hz : (In z (EquivClass R y))) =>
            ((snd (thm_equivalence_class_member R x z)) (eq_transitive A R e x y z h ((fst (thm_equivalence_class_member R y z)) hz))))));
 
@@ -68,35 +68,35 @@ term theorem thm_equivalence_classes_with_common_member_equal :
 subsection "The quotient of a set";
 
 term theorem thm_equivalence_class_in_quotient :
-  (Pi (A R x : Class) (_ : (Set A)) (_ : (Equivalence A R)) (_ : (In x A)) -> (In (EquivClass R x) (Quotient A R)))
-  := (fn (A R x : Class) (sA : (Set A)) (e : (Equivalence A R)) (hx : (In x A)) =>
+  (Pi (A R x : Class) (_ : (isSet A)) (_ : (Equivalence A R)) (_ : (In x A)) -> (In (EquivClass R x) (Quotient A R)))
+  := (fn (A R x : Class) (sA : (isSet A)) (e : (Equivalence A R)) (hx : (In x A)) =>
        (typed (In (EquivClass R x) (Quotient A R))
          ((axm_heredity (EquivClass R x) A ((thm_equivalence_class_subset A R x e), sA)),
            (ex_intro Class (fn (u : Class) => (And (In u A) (Id Class (EquivClass R x) (EquivClass R u)))) x (hx, (refl (EquivClass R x)))))));
 
 term theorem thm_quotient_is_set :
-  (Pi (A R : Class) (_ : (Set A)) (_ : (Equivalence A R)) -> (Set (Quotient A R)))
-  := (fn (A R : Class) (sA : (Set A)) (e : (Equivalence A R)) =>
+  (Pi (A R : Class) (_ : (isSet A)) (_ : (Equivalence A R)) -> (isSet (Quotient A R)))
+  := (fn (A R : Class) (sA : (isSet A)) (e : (Equivalence A R)) =>
        (axm_heredity (Quotient A R) (Power A)
-         ((typed (Subset (Quotient A R) (Power A))
+         ((typed (Subclass (Quotient A R) (Power A))
              (fn (c : Class) (hc : (In c (Quotient A R))) =>
                ((snd hc) (In c (Power A))
                  (fn (x : Class) (hx : (And (In x A) (Id Class c (EquivClass R x)))) =>
                    (typed (In c (Power A))
-                     ((fst hc), (transport Class (fn (w : Class) => (Subset w A)) (EquivClass R x) c (eq_sym c (EquivClass R x) (snd hx)) (thm_equivalence_class_subset A R x e)))))))),
+                     ((fst hc), (transport Class (fn (w : Class) => (Subclass w A)) (EquivClass R x) c (eq_sym c (EquivClass R x) (snd hx)) (thm_equivalence_class_subset A R x e)))))))),
            (axm_exponent A sA))));
 
 # x goes to its equivalence class.
 abbrevTerm quotient_map (A R : Class) : Class := (map_of A (fn (x : Class) => (EquivClass R x)));
 
 term theorem thm_quotient_map_is_class_map :
-  (Pi (A R : Class) (_ : (Set A)) (_ : (Equivalence A R)) -> (ClassMap (quotient_map A R) A (Quotient A R)))
-  := (fn (A R : Class) (sA : (Set A)) (e : (Equivalence A R)) =>
+  (Pi (A R : Class) (_ : (isSet A)) (_ : (Equivalence A R)) -> (ClassMap (quotient_map A R) A (Quotient A R)))
+  := (fn (A R : Class) (sA : (isSet A)) (e : (Equivalence A R)) =>
        (thm_operation_map A (Quotient A R) (fn (x : Class) => (EquivClass R x)) (fn (x : Class) (hx : (In x A)) => (thm_equivalence_class_in_quotient A R x sA e hx))));
 
 term theorem thm_quotient_map_onto :
-  (Pi (A R : Class) (_ : (Set A)) (_ : (Equivalence A R)) -> (onto (quotient_map A R) (Quotient A R)))
-  := (fn (A R : Class) (sA : (Set A)) (e : (Equivalence A R)) (c : Class) (hc : (In c (Quotient A R))) =>
+  (Pi (A R : Class) (_ : (isSet A)) (_ : (Equivalence A R)) -> (onto (quotient_map A R) (Quotient A R)))
+  := (fn (A R : Class) (sA : (isSet A)) (e : (Equivalence A R)) (c : Class) (hc : (In c (Quotient A R))) =>
        ((snd hc) (Exists Class (fn (x : Class) => (In (DOPair x c) (quotient_map A R))))
          (fn (x : Class) (hx : (And (In x A) (Id Class c (EquivClass R x)))) =>
            (ex_intro Class (fn (x : Class) => (In (DOPair x c) (quotient_map A R))) x
@@ -136,8 +136,8 @@ term theorem thm_induced_map_is_class_map :
 
 # F is the quotient map followed by the induced map.
 term theorem thm_factorization_through_quotient :
-  (Pi (F A B R : Class) (_ : (Set A)) (_ : (Equivalence A R)) (_ : (ClassMap F A B)) (_ : (respects F R)) -> (Id Class (RelCompose (quotient_map A R) (induced_map F A R)) F))
-  := (fn (F A B R : Class) (sA : (Set A)) (e : (Equivalence A R)) (m : (ClassMap F A B)) (r : (respects F R)) =>
+  (Pi (F A B R : Class) (_ : (isSet A)) (_ : (Equivalence A R)) (_ : (ClassMap F A B)) (_ : (respects F R)) -> (Id Class (RelCompose (quotient_map A R) (induced_map F A R)) F))
+  := (fn (F A B R : Class) (sA : (isSet A)) (e : (Equivalence A R)) (m : (ClassMap F A B)) (r : (respects F R)) =>
        ((fn (mq : (ClassMap (quotient_map A R) A (Quotient A R))) (mi : (ClassMap (induced_map F A R) (Quotient A R) B)) =>
           (thm_maps_with_same_values_equal (RelCompose (quotient_map A R) (induced_map F A R)) F A B B
             (thm_composition_of_class_maps (quotient_map A R) (induced_map F A R) A (Quotient A R) B mq mi) m
@@ -156,9 +156,9 @@ term theorem thm_factorization_through_quotient :
 
 # No other function on the quotient has this property.
 term theorem thm_induced_map_unique :
-  (Pi (F A B R G : Class) (_ : (Set A)) (_ : (Equivalence A R)) (_ : (ClassMap F A B)) (_ : (respects F R)) (_ : (ClassMap G (Quotient A R) B)) (_ : (Id Class (RelCompose (quotient_map A R) G) F)) ->
+  (Pi (F A B R G : Class) (_ : (isSet A)) (_ : (Equivalence A R)) (_ : (ClassMap F A B)) (_ : (respects F R)) (_ : (ClassMap G (Quotient A R) B)) (_ : (Id Class (RelCompose (quotient_map A R) G) F)) ->
     (Id Class G (induced_map F A R)))
-  := (fn (F A B R G : Class) (sA : (Set A)) (e : (Equivalence A R)) (m : (ClassMap F A B)) (r : (respects F R)) (mG : (ClassMap G (Quotient A R) B)) (q : (Id Class (RelCompose (quotient_map A R) G) F)) =>
+  := (fn (F A B R G : Class) (sA : (isSet A)) (e : (Equivalence A R)) (m : (ClassMap F A B)) (r : (respects F R)) (mG : (ClassMap G (Quotient A R) B)) (q : (Id Class (RelCompose (quotient_map A R) G) F)) =>
        (thm_equal_after_map_onto (quotient_map A R) G (induced_map F A R) A (Quotient A R) B
          (thm_quotient_map_is_class_map A R sA e) (thm_quotient_map_onto A R sA e) mG (thm_induced_map_is_class_map F A B R e m r)
          (eq_trans (RelCompose (quotient_map A R) G) F (RelCompose (quotient_map A R) (induced_map F A R)) q

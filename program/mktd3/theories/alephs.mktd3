@@ -4,99 +4,99 @@ use "infinite_cardinals.mktd3";
 section "The next cardinal, the alephs and recursion on the cardinals";
 
 # [WHY] #8475: Hartogs' class: the ordinals that are no larger than A.
-member definition CardSucc (A : Class) (z : Class) := (And (In z On) (CardLessEq z A));
+member definition CardSucc (A : Class) (z : Class) := (And (In z ON) (CardLessEq z A));
 
 term theorem thm_next_cardinal_below_power :
-  (Pi (A : Class) (_ : (Set A)) -> (Subset (CardSucc A) (CardOf (Power A))))
-  := (fn (A : Class) (sa : (Set A)) =>
-       (typed (Subset (CardSucc A) (CardOf (Power A)))
-         (fn (b : Class) (hb : (And (In b On) (CardLessEq b A))) =>
-           (or_elim (Subset (CardOf (Power A)) b) (In b (CardOf (Power A)))
-             (thm_ordinals_comparable_by_inclusion (CardOf (Power A)) b (thm_cardinality_of_set_in_on (Power A) (axm_exponent A sa)) (fst hb)) (In b (CardOf (Power A)))
-             (fn (l : (Subset (CardOf (Power A)) b)) =>
-               (false_elim (In b (CardOf (Power A)))
+  (Pi (A : Class) (_ : (isSet A)) -> (Subclass (CardSucc A) (Cardinality (Power A))))
+  := (fn (A : Class) (sa : (isSet A)) =>
+       (typed (Subclass (CardSucc A) (Cardinality (Power A)))
+         (fn (b : Class) (hb : (And (In b ON) (CardLessEq b A))) =>
+           (or_elim (Subclass (Cardinality (Power A)) b) (In b (Cardinality (Power A)))
+             (thm_ordinals_comparable_by_inclusion (Cardinality (Power A)) b (thm_cardinality_of_set_in_on (Power A) (axm_exponent A sa)) (fst hb)) (In b (Cardinality (Power A)))
+             (fn (l : (Subclass (Cardinality (Power A)) b)) =>
+               (false_elim (In b (Cardinality (Power A)))
                  (thm_power_not_card_less_eq A sa
-                   (thm_card_less_eq_transitive (Power A) (CardOf (Power A)) A (snd (thm_cardinality_same_size (Power A) (axm_exponent A sa)))
-                     (thm_card_less_eq_transitive (CardOf (Power A)) b A (thm_subclass_implies_card_less_eq (CardOf (Power A)) b l) (snd hb))))))
-             (fn (r : (In b (CardOf (Power A)))) => r)))));
+                   (thm_card_less_eq_transitive (Power A) (Cardinality (Power A)) A (snd (thm_cardinality_same_size (Power A) (axm_exponent A sa)))
+                     (thm_card_less_eq_transitive (Cardinality (Power A)) b A (thm_subclass_implies_card_less_eq (Cardinality (Power A)) b l) (snd hb))))))
+             (fn (r : (In b (Cardinality (Power A)))) => r)))));
 
 term theorem thm_next_cardinal_in_on :
-  (Pi (A : Class) (_ : (Set A)) -> (In (CardSucc A) On))
-  := (fn (A : Class) (sa : (Set A)) =>
-       (typed (In (CardSucc A) On)
-         ((axm_heredity (CardSucc A) (CardOf (Power A)) ((thm_next_cardinal_below_power A sa), (card_set (Power A) (axm_exponent A sa)))),
+  (Pi (A : Class) (_ : (isSet A)) -> (In (CardSucc A) ON))
+  := (fn (A : Class) (sa : (isSet A)) =>
+       (typed (In (CardSucc A) ON)
+         ((axm_heredity (CardSucc A) (Cardinality (Power A)) ((thm_next_cardinal_below_power A sa), (card_set (Power A) (axm_exponent A sa)))),
            ((snd (thm_ordinal_iff_transitive_class_of_ordinals (CardSucc A)))
-             ((typed (Trans (CardSucc A))
-                (fn (b : Class) (hb : (And (In b On) (CardLessEq b A))) =>
-                  (typed (Subset b (CardSucc A))
+             ((typed (isTransClass (CardSucc A))
+                (fn (b : Class) (hb : (And (In b ON) (CardLessEq b A))) =>
+                  (typed (Subclass b (CardSucc A))
                     (fn (c : Class) (hc : (In c b)) =>
                       (typed (In c (CardSucc A))
                         ((on_below b c (fst hb) hc),
                           (thm_card_less_eq_transitive c b A (thm_subclass_implies_card_less_eq c b (thm_trans_member_subset b c (fst (snd (fst hb))) hc)) (snd hb)))))))),
-               (typed (Subset (CardSucc A) On) (fn (b : Class) (hb : (And (In b On) (CardLessEq b A))) => (fst hb))))))));
+               (typed (Subclass (CardSucc A) ON) (fn (b : Class) (hb : (And (In b ON) (CardLessEq b A))) => (fst hb))))))));
 
 term theorem thm_next_cardinal_is_cardinal :
-  (Pi (A : Class) (_ : (Set A)) -> (Card (CardSucc A)))
-  := (fn (A : Class) (sa : (Set A)) =>
+  (Pi (A : Class) (_ : (isSet A)) -> (isCard (CardSucc A)))
+  := (fn (A : Class) (sa : (isSet A)) =>
        (thm_initial_ordinal_is_cardinal (CardSucc A) (snd (thm_next_cardinal_in_on A sa))
          (fn (b : Class) (hb : (In b (CardSucc A))) (le : (CardLessEq (CardSucc A) b)) =>
            (thm_no_class_in_itself (CardSucc A)
              (typed (In (CardSucc A) (CardSucc A))
-               ((thm_next_cardinal_in_on A sa), (thm_card_less_eq_transitive (CardSucc A) b A le (snd (typed (And (In b On) (CardLessEq b A)) hb)))))))));
+               ((thm_next_cardinal_in_on A sa), (thm_card_less_eq_transitive (CardSucc A) b A le (snd (typed (And (In b ON) (CardLessEq b A)) hb)))))))));
 
 term theorem thm_cardinality_in_next_cardinal :
-  (Pi (A : Class) (_ : (Set A)) -> (In (CardOf A) (CardSucc A)))
-  := (fn (A : Class) (sa : (Set A)) =>
-       (typed (In (CardOf A) (CardSucc A)) ((thm_cardinality_of_set_in_on A sa), (fst (thm_cardinality_same_size A sa)))));
+  (Pi (A : Class) (_ : (isSet A)) -> (In (Cardinality A) (CardSucc A)))
+  := (fn (A : Class) (sa : (isSet A)) =>
+       (typed (In (Cardinality A) (CardSucc A)) ((thm_cardinality_of_set_in_on A sa), (fst (thm_cardinality_same_size A sa)))));
 
-abbrevPrf own_cardinality (k : Class) (c : (Card k)) : (Id Class (CardOf k) k) := ((fst (thm_cardinal_iff_own_cardinality k)) c);
+abbrevPrf own_cardinality (k : Class) (c : (isCard k)) : (Id Class (Cardinality k) k) := ((fst (thm_cardinal_iff_own_cardinality k)) c);
 
 # A cardinal greater than |A| is at least the next cardinal.
 term theorem thm_next_cardinal_least :
-  (Pi (A k : Class) (_ : (Set A)) (_ : (In k On)) (_ : (Card k)) (_ : (In (CardOf A) k)) -> (Subset (CardSucc A) k))
-  := (fn (A k : Class) (sa : (Set A)) (hk : (In k On)) (ck : (Card k)) (h : (In (CardOf A) k)) =>
-       (typed (Subset (CardSucc A) k)
-         (fn (b : Class) (hb : (And (In b On) (CardLessEq b A))) =>
-           (or_elim (Subset k b) (In b k) (thm_ordinals_comparable_by_inclusion k b hk (fst hb)) (In b k)
-             (fn (l : (Subset k b)) =>
+  (Pi (A k : Class) (_ : (isSet A)) (_ : (In k ON)) (_ : (isCard k)) (_ : (In (Cardinality A) k)) -> (Subclass (CardSucc A) k))
+  := (fn (A k : Class) (sa : (isSet A)) (hk : (In k ON)) (ck : (isCard k)) (h : (In (Cardinality A) k)) =>
+       (typed (Subclass (CardSucc A) k)
+         (fn (b : Class) (hb : (And (In b ON) (CardLessEq b A))) =>
+           (or_elim (Subclass k b) (In b k) (thm_ordinals_comparable_by_inclusion k b hk (fst hb)) (In b k)
+             (fn (l : (Subclass k b)) =>
                (false_elim (In b k)
-                 (thm_no_class_in_itself (CardOf A)
-                   (ms_restrict (CardOf k) (CardOf A) (CardOf A)
+                 (thm_no_class_in_itself (Cardinality A)
+                   (ms_restrict (Cardinality k) (Cardinality A) (Cardinality A)
                      (thm_cardinality_monotone k A (thm_card_less_eq_transitive k b A (thm_subclass_implies_card_less_eq k b l) (snd hb)))
-                     (in_equal (CardOf A) k (CardOf k) h (eq_sym (CardOf k) k (own_cardinality k ck)))))))
+                     (in_equal (Cardinality A) k (Cardinality k) h (eq_sym (Cardinality k) k (own_cardinality k ck)))))))
              (fn (r : (In b k)) => r)))));
 
 # No cardinal is strictly between k and the next cardinal.
 term theorem thm_nothing_before_next_cardinal :
-  (Pi (k j : Class) (_ : (Card k)) (_ : (Card j)) (_ : (In j (CardSucc k))) -> (Subset j k))
-  := (fn (k j : Class) (ck : (Card k)) (cj : (Card j)) (h : (In j (CardSucc k))) =>
-       (transport Class (fn (w : Class) => (Subset w k)) (CardOf j) j (own_cardinality j cj)
-         (transport Class (fn (w : Class) => (Subset (CardOf j) w)) (CardOf k) k (own_cardinality k ck)
-           (thm_cardinality_monotone j k (snd (typed (And (In j On) (CardLessEq j k)) h))))));
+  (Pi (k j : Class) (_ : (isCard k)) (_ : (isCard j)) (_ : (In j (CardSucc k))) -> (Subclass j k))
+  := (fn (k j : Class) (ck : (isCard k)) (cj : (isCard j)) (h : (In j (CardSucc k))) =>
+       (transport Class (fn (w : Class) => (Subclass w k)) (Cardinality j) j (own_cardinality j cj)
+         (transport Class (fn (w : Class) => (Subclass (Cardinality j) w)) (Cardinality k) k (own_cardinality k ck)
+           (thm_cardinality_monotone j k (snd (typed (And (In j ON) (CardLessEq j k)) h))))));
 
 term theorem thm_next_cardinal_at_most_power_of_two :
-  (Pi (A : Class) (_ : (Set A)) -> (Subset (CardSucc A) (CardPower set2 A)))
-  := (fn (A : Class) (sa : (Set A)) =>
-       (transport Class (fn (w : Class) => (Subset (CardSucc A) w)) (CardOf (Power A)) (CardPower set2 A) (thm_cardinality_of_power_class A sa) (thm_next_cardinal_below_power A sa)));
+  (Pi (A : Class) (_ : (isSet A)) -> (Subclass (CardSucc A) (CardPower set2 A)))
+  := (fn (A : Class) (sa : (isSet A)) =>
+       (transport Class (fn (w : Class) => (Subclass (CardSucc A) w)) (Cardinality (Power A)) (CardPower set2 A) (thm_cardinality_of_power_class A sa) (thm_next_cardinal_below_power A sa)));
 
 subsection "The alephs";
-abbrevFm infinite_cardinal (k : Class) := (And (In k On) (And (Card k) (Subset omega k)));
+abbrevFm infinite_cardinal (k : Class) := (And (In k ON) (And (isCard k) (Subclass omega k)));
 abbrevTerm infinite_cardinals : Class := (Kappa (fn (k : Class) => (infinite_cardinal k)));
 abbrevTerm aleph_step : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (CardSucc x);
 definition Aleph (a : Class) : Class := (OrdIter omega aleph_step a);
 abbrevPrf infinite_member (k : Class) (h : (infinite_cardinal k)) : (In k infinite_cardinals) := (typed (In k infinite_cardinals) ((fst (fst h)), h));
 
 term theorem thm_union_as_one_union :
-  (Pi (a k : Class) (_ : (Set a)) -> (Id Class (Union (BinUnion (Singleton a) k)) (BinUnion a (Union k))))
-  := (fn (a k : Class) (sa : (Set a)) =>
+  (Pi (a k : Class) (_ : (isSet a)) -> (Id Class (Union (BinUnion (Singleton a) k)) (BinUnion a (Union k))))
+  := (fn (a k : Class) (sa : (isSet a)) =>
        (thm_subset_antisym (Union (BinUnion (Singleton a) k)) (BinUnion a (Union k))
          ((thm_big_union_least (BinUnion (Singleton a) k) (BinUnion a (Union k))
              (fn (y : Class) (hy : (In y (BinUnion (Singleton a) k))) =>
-               (or_elim (In y (Singleton a)) (In y k) ((fst (def_binary_union (Singleton a) k y)) hy) (Subset y (BinUnion a (Union k)))
+               (or_elim (In y (Singleton a)) (In y k) ((fst (def_binary_union (Singleton a) k y)) hy) (Subclass y (BinUnion a (Union k)))
                  (fn (l : (In y (Singleton a))) =>
-                   (transport Class (fn (w : Class) => (Subset w (BinUnion a (Union k)))) a y (eq_sym y a (thm_singleton_elem_eq a y l)) (thm_union_subset_left a (Union k))))
+                   (transport Class (fn (w : Class) => (Subclass w (BinUnion a (Union k)))) a y (eq_sym y a (thm_singleton_elem_eq a y l)) (thm_union_subset_left a (Union k))))
                  (fn (r : (In y k)) =>
-                   (typed (Subset y (BinUnion a (Union k)))
+                   (typed (Subclass y (BinUnion a (Union k)))
                      (fn (z : Class) (hz : (In z y)) =>
                        (ms_restrict (Union k) (BinUnion a (Union k)) z (thm_union_subset_right a (Union k)) (ms_restrict y (Union k) z (thm_member_subset_big_union k y r) hz)))))))),
            ((snd (thm_union_subset a (Union k) (Union (BinUnion (Singleton a) k))))
@@ -105,17 +105,17 @@ term theorem thm_union_as_one_union :
 
 term theorem thm_infinite_cardinals_closed_under_unions :
   (closed_under_unions infinite_cardinals)
-  := (fn (a k : Class) (ha : (In a infinite_cardinals)) (sk : (Set k)) (s : (Subset k infinite_cardinals)) =>
+  := (fn (a k : Class) (ha : (In a infinite_cardinals)) (sk : (isSet k)) (s : (Subclass k infinite_cardinals)) =>
        (infinite_member (BinUnion a (Union k))
          ((thm_ordinals_closed_under_unions a k (fst (snd ha)) sk
-             (typed (Subset k On) (fn (x : Class) (hx : (In x k)) => (fst (snd (typed (And (Set x) (infinite_cardinal x)) (ms_restrict k infinite_cardinals x s hx))))))),
-           ((transport Class (fn (w : Class) => (Card w)) (Union (BinUnion (Singleton a) k)) (BinUnion a (Union k)) (thm_union_as_one_union a k (fst ha))
+             (typed (Subclass k ON) (fn (x : Class) (hx : (In x k)) => (fst (snd (typed (And (isSet x) (infinite_cardinal x)) (ms_restrict k infinite_cardinals x s hx))))))),
+           ((transport Class (fn (w : Class) => (isCard w)) (Union (BinUnion (Singleton a) k)) (BinUnion a (Union k)) (thm_union_as_one_union a k (fst ha))
                (thm_union_of_cardinals_is_cardinal (BinUnion (Singleton a) k)
                  (fn (y : Class) (hy : (In y (BinUnion (Singleton a) k))) =>
-                   (or_elim (In y (Singleton a)) (In y k) ((fst (def_binary_union (Singleton a) k y)) hy) (Card y)
-                     (fn (l : (In y (Singleton a))) => (transport Class (fn (w : Class) => (Card w)) a y (eq_sym y a (thm_singleton_elem_eq a y l)) (fst (snd (snd ha)))))
-                     (fn (r : (In y k)) => (fst (snd (snd (typed (And (Set y) (infinite_cardinal y)) (ms_restrict k infinite_cardinals y s r)))))))))),
-             (typed (Subset omega (BinUnion a (Union k)))
+                   (or_elim (In y (Singleton a)) (In y k) ((fst (def_binary_union (Singleton a) k y)) hy) (isCard y)
+                     (fn (l : (In y (Singleton a))) => (transport Class (fn (w : Class) => (isCard w)) a y (eq_sym y a (thm_singleton_elem_eq a y l)) (fst (snd (snd ha)))))
+                     (fn (r : (In y k)) => (fst (snd (snd (typed (And (isSet y) (infinite_cardinal y)) (ms_restrict k infinite_cardinals y s r)))))))))),
+             (typed (Subclass omega (BinUnion a (Union k)))
                (fn (x : Class) (hx : (In x omega)) => (ms_restrict a (BinUnion a (Union k)) x (thm_union_subset_left a (Union k)) (ms_restrict omega a x (snd (snd (snd ha))) hx))))))));
 
 term theorem thm_next_cardinal_infinite :
@@ -123,7 +123,7 @@ term theorem thm_next_cardinal_infinite :
   := (fn (k : Class) (hk : (infinite_cardinal k)) =>
        ((thm_next_cardinal_in_on k (fst (fst hk))),
          ((thm_next_cardinal_is_cardinal k (fst (fst hk))),
-           (typed (Subset omega (CardSucc k))
+           (typed (Subclass omega (CardSucc k))
              (fn (n : Class) (hn : (In n omega)) =>
                (typed (In n (CardSucc k))
                  ((on_below omega n thm_omega_in_on hn),
@@ -131,71 +131,71 @@ term theorem thm_next_cardinal_infinite :
 
 term theorem thm_omega_infinite_cardinal :
   (infinite_cardinal omega)
-  := (thm_omega_in_on, (thm_omega_card, (typed (Subset omega omega) (fn (x : Class) (h : (In x omega)) => h))));
+  := (thm_omega_in_on, (thm_omega_card, (typed (Subclass omega omega) (fn (x : Class) (h : (In x omega)) => h))));
 
 term theorem thm_alephs_iterable :
   (iterable infinite_cardinals omega aleph_step)
   := (thm_infinite_cardinals_closed_under_unions,
        ((infinite_member omega thm_omega_infinite_cardinal),
-         (fn (c x : Class) (hc : (In c On)) (hx : (In x infinite_cardinals)) =>
-           (infinite_member (CardSucc x) (thm_next_cardinal_infinite x (snd (typed (And (Set x) (infinite_cardinal x)) hx)))))));
+         (fn (c x : Class) (hc : (In c ON)) (hx : (In x infinite_cardinals)) =>
+           (infinite_member (CardSucc x) (thm_next_cardinal_infinite x (snd (typed (And (isSet x) (infinite_cardinal x)) hx)))))));
 
 term theorem thm_aleph_infinite_cardinal :
-  (Pi (a : Class) (_ : (In a On)) -> (infinite_cardinal (Aleph a)))
-  := (fn (a : Class) (ha : (In a On)) => (snd (typed (And (Set (Aleph a)) (infinite_cardinal (Aleph a))) (thm_iteration_in_class infinite_cardinals omega aleph_step a thm_alephs_iterable ha))));
+  (Pi (a : Class) (_ : (In a ON)) -> (infinite_cardinal (Aleph a)))
+  := (fn (a : Class) (ha : (In a ON)) => (snd (typed (And (isSet (Aleph a)) (infinite_cardinal (Aleph a))) (thm_iteration_in_class infinite_cardinals omega aleph_step a thm_alephs_iterable ha))));
 
 term theorem thm_aleph_zero :
   (Id Class (Aleph EmptySet) omega)
   := (thm_iteration_zero infinite_cardinals omega aleph_step thm_alephs_iterable);
 
 term theorem thm_cardinal_in_next_cardinal :
-  (Pi (k : Class) (_ : (In k On)) (_ : (Card k)) -> (In k (CardSucc k)))
-  := (fn (k : Class) (hk : (In k On)) (ck : (Card k)) => (typed (In k (CardSucc k)) (hk, (thm_card_less_eq_reflexive k))));
+  (Pi (k : Class) (_ : (In k ON)) (_ : (isCard k)) -> (In k (CardSucc k)))
+  := (fn (k : Class) (hk : (In k ON)) (ck : (isCard k)) => (typed (In k (CardSucc k)) (hk, (thm_card_less_eq_reflexive k))));
 
 term theorem thm_aleph_successor :
-  (Pi (a : Class) (_ : (In a On)) -> (Id Class (Aleph (SuccOrd a)) (CardSucc (Aleph a))))
-  := (fn (a : Class) (ha : (In a On)) =>
+  (Pi (a : Class) (_ : (In a ON)) -> (Id Class (Aleph (Succ a)) (CardSucc (Aleph a))))
+  := (fn (a : Class) (ha : (In a ON)) =>
        ((fn (k : (infinite_cardinal (Aleph a))) =>
           (thm_iteration_successor infinite_cardinals omega aleph_step a thm_alephs_iterable ha
             (thm_trans_member_subset (CardSucc (Aleph a)) (Aleph a) (fst (snd (fst (thm_next_cardinal_infinite (Aleph a) k)))) (thm_cardinal_in_next_cardinal (Aleph a) (fst k) (fst (snd k))))))
          (thm_aleph_infinite_cardinal a ha)));
 
 term theorem thm_aleph_limit :
-  (Pi (a : Class) (_ : (In a On)) (_ : (NonemptyLimitOrd a)) (x : Class) -> (Iff (In x (Aleph a)) (Exists Class (fn (c : Class) => (And (In c a) (In x (Aleph c)))))))
-  := (fn (a : Class) (ha : (In a On)) (lim : (NonemptyLimitOrd a)) => (thm_iteration_limit infinite_cardinals omega aleph_step a thm_alephs_iterable ha lim));
+  (Pi (a : Class) (_ : (In a ON)) (_ : (isNonemptyLimitOrd a)) (x : Class) -> (Iff (In x (Aleph a)) (Exists Class (fn (c : Class) => (And (In c a) (In x (Aleph c)))))))
+  := (fn (a : Class) (ha : (In a ON)) (lim : (isNonemptyLimitOrd a)) => (thm_iteration_limit infinite_cardinals omega aleph_step a thm_alephs_iterable ha lim));
 
 term theorem thm_aleph_strictly_monotone :
-  (Pi (a c : Class) (_ : (In a On)) (_ : (In c a)) -> (In (Aleph c) (Aleph a)))
-  := (fn (a c : Class) (ha : (In a On)) (hc : (In c a)) =>
+  (Pi (a c : Class) (_ : (In a ON)) (_ : (In c a)) -> (In (Aleph c) (Aleph a)))
+  := (fn (a c : Class) (ha : (In a ON)) (hc : (In c a)) =>
        ((fn (k : (infinite_cardinal (Aleph c))) =>
           (ms_restrict (CardSucc (Aleph c)) (Aleph a) (Aleph c) (thm_iteration_below_subset infinite_cardinals omega aleph_step a c thm_alephs_iterable ha hc)
             (thm_cardinal_in_next_cardinal (Aleph c) (fst k) (fst (snd k)))))
          (thm_aleph_infinite_cardinal c (on_below a c ha hc))));
 
 term theorem thm_ordinal_subset_aleph :
-  (Pi (a : Class) (_ : (In a On)) -> (Subset a (Aleph a)))
-  := (thm_transfinite_induction (fn (a : Class) => (Subset a (Aleph a)))
-       (fn (a : Class) (ha : (In a On)) (ih : (Pi (c : Class) (_ : (In c a)) -> (Subset c (Aleph c)))) =>
-         (typed (Subset a (Aleph a))
+  (Pi (a : Class) (_ : (In a ON)) -> (Subclass a (Aleph a)))
+  := (thm_transfinite_induction (fn (a : Class) => (Subclass a (Aleph a)))
+       (fn (a : Class) (ha : (In a ON)) (ih : (Pi (c : Class) (_ : (In c a)) -> (Subclass c (Aleph c)))) =>
+         (typed (Subclass a (Aleph a))
            (fn (c : Class) (hc : (In c a)) =>
              (thm_ordinal_subset_then_member c (Aleph c) (Aleph a) (on_below a c ha hc) (fst (thm_aleph_infinite_cardinal a ha)) (ih c hc) (thm_aleph_strictly_monotone a c ha hc))))));
 
 # The ordinals a with k <= aleph a.
-abbrevTerm reaching (k : Class) : Class := (Kappa (fn (a : Class) => (And (In a On) (Subset k (Aleph a)))));
+abbrevTerm reaching (k : Class) : Class := (Kappa (fn (a : Class) => (And (In a ON) (Subclass k (Aleph a)))));
 
 term theorem thm_every_infinite_cardinal_is_aleph :
-  (Pi (k : Class) (_ : (infinite_cardinal k)) -> (Exists Class (fn (a : Class) => (And (In a On) (Id Class k (Aleph a))))))
+  (Pi (k : Class) (_ : (infinite_cardinal k)) -> (Exists Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a))))))
   := (fn (k : Class) (hk : (infinite_cardinal k)) =>
-       (thm_least_ordinal (reaching k) (typed (Subset (reaching k) On) (fn (a : Class) (ha : (In a (reaching k))) => (fst (snd (typed (And (Set a) (And (In a On) (Subset k (Aleph a)))) ha)))))
+       (thm_least_ordinal (reaching k) (typed (Subclass (reaching k) ON) (fn (a : Class) (ha : (In a (reaching k))) => (fst (snd (typed (And (isSet a) (And (In a ON) (Subclass k (Aleph a)))) ha)))))
          (ex_intro Class (fn (a : Class) => (In a (reaching k))) k (typed (In k (reaching k)) ((fst (fst hk)), ((fst hk), (thm_ordinal_subset_aleph k (fst hk))))))
-         (Exists Class (fn (a : Class) => (And (In a On) (Id Class k (Aleph a)))))
-         (fn (m : Class) (hm : (And (In m (reaching k)) (Pi (y : Class) (_ : (In y (reaching k))) -> (Subset m y)))) =>
-           ((fn (rm : (And (Set m) (And (In m On) (Subset k (Aleph m))))) =>
-              (ex_intro Class (fn (a : Class) => (And (In a On) (Id Class k (Aleph a)))) m
+         (Exists Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a)))))
+         (fn (m : Class) (hm : (And (In m (reaching k)) (Pi (y : Class) (_ : (In y (reaching k))) -> (Subclass m y)))) =>
+           ((fn (rm : (And (isSet m) (And (In m ON) (Subclass k (Aleph m))))) =>
+              (ex_intro Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a)))) m
                 ((fst (snd rm)),
                   (thm_subset_antisym k (Aleph m)
                     ((snd (snd rm)),
-                      (typed (Subset (Aleph m) k)
+                      (typed (Subclass (Aleph m) k)
                         (fn (x : Class) (hx : (In x (Aleph m))) =>
                           (or_elim (In x omega) (Exists Class (fn (c : Class) => (below_iterated omega aleph_step m x c)))
                             ((fst (thm_iteration_member infinite_cardinals omega aleph_step m thm_alephs_iterable (fst (snd rm)) x)) hx) (In x k)
@@ -203,33 +203,33 @@ term theorem thm_every_infinite_cardinal_is_aleph :
                             (fn (r : (Exists Class (fn (c : Class) => (below_iterated omega aleph_step m x c)))) =>
                               (r (In x k)
                                 (fn (c : Class) (hc : (below_iterated omega aleph_step m x c)) =>
-                                  ((fn (oc : (In c On)) =>
+                                  ((fn (oc : (In c ON)) =>
                                      ((fn (ic : (infinite_cardinal (Aleph c))) =>
-                                        (or_elim (Subset k (Aleph c)) (In (Aleph c) k) (thm_ordinals_comparable_by_inclusion k (Aleph c) (fst hk) (fst ic)) (In x k)
-                                          (fn (s : (Subset k (Aleph c))) =>
+                                        (or_elim (Subclass k (Aleph c)) (In (Aleph c) k) (thm_ordinals_comparable_by_inclusion k (Aleph c) (fst hk) (fst ic)) (In x k)
+                                          (fn (s : (Subclass k (Aleph c))) =>
                                             (false_elim (In x k) (thm_no_class_in_itself c (ms_restrict m c c ((snd hm) c (typed (In c (reaching k)) ((fst oc), (oc, s)))) (fst hc)))))
                                           (fn (g : (In (Aleph c) k)) =>
                                             (ms_restrict (CardSucc (Aleph c)) k x
                                               (thm_next_cardinal_least (Aleph c) k (fst (fst ic)) (fst hk) (fst (snd hk))
-                                                (ms_member_from_eq (Aleph c) k (CardOf (Aleph c)) (own_cardinality (Aleph c) (fst (snd ic))) g)) (snd hc)))))
+                                                (ms_member_from_eq (Aleph c) k (Cardinality (Aleph c)) (own_cardinality (Aleph c) (fst (snd ic))) g)) (snd hc)))))
                                        (thm_aleph_infinite_cardinal c oc)))
                                     (on_below m c (fst (snd rm)) (fst hc))))))))))))))
-             (typed (And (Set m) (And (In m On) (Subset k (Aleph m)))) (fst hm))))));
+             (typed (And (isSet m) (And (In m ON) (Subclass k (Aleph m)))) (fst hm))))));
 
 subsection "Recursion on the cardinals";
 # [WHY] The function is the restriction to the cardinals of a function on all ordinals; the step sees only
 # the values at the smaller cardinals. The hypothesis is the one of thm_transfinite_recursion.
-abbrevTerm cardinals : Class := (Kappa (fn (k : Class) => (And (In k On) (Card k))));
+abbrevTerm cardinals : Class := (Kappa (fn (k : Class) => (And (In k ON) (isCard k))));
 abbrevTerm step_on_cardinals (G : (Pi (_ : Class) -> Class)) : (Pi (_ : Class) -> Class) := fn (f : Class) => (G (Restrict f cardinals));
 abbrevTerm cardinal_recursor (G : (Pi (_ : Class) -> Class)) : Class := (Restrict (RecOn (step_on_cardinals G)) cardinals);
 abbrevFm cardinal_equation (G : (Pi (_ : Class) -> Class)) (F : Class) := (Pi (k : Class) (_ : (In k cardinals)) -> (Id Class (ValOf F k) (G (Restrict F k))));
 abbrevFm solves (G : (Pi (_ : Class) -> Class)) (F : Class) := (And (ClassMap F cardinals V) (cardinal_equation G F));
 
 term theorem thm_class_map_restriction :
-  (Pi (F A B C : Class) (_ : (ClassMap F A B)) (_ : (Subset C A)) -> (ClassMap (Restrict F C) C B))
-  := (fn (F A B C : Class) (m : (ClassMap F A B)) (s : (Subset C A)) =>
+  (Pi (F A B C : Class) (_ : (ClassMap F A B)) (_ : (Subclass C A)) -> (ClassMap (Restrict F C) C B))
+  := (fn (F A B C : Class) (m : (ClassMap F A B)) (s : (Subclass C A)) =>
        ((snd (def_class_map (Restrict F C) C B))
-         ((typed (Func (Restrict F C))
+         ((typed (isFunc (Restrict F C))
             (fn (x y z : Class) (p : (And (In (DOPair x y) (Restrict F C)) (In (DOPair x z) (Restrict F C)))) =>
               (thm_func_unique F (thm_class_map_func F A B m) x y z ((snd (thm_pair_of_restriction F C x y (fst p))), (snd (thm_pair_of_restriction F C x z (snd p))))))),
            ((fn (p : Class) (hp : (In p (Restrict F C))) =>
@@ -247,18 +247,18 @@ term theorem thm_class_map_restriction :
                  (thm_class_map_value_pair F A B x m (ms_restrict C A x s hx))))))));
 
 term theorem thm_restriction_value :
-  (Pi (F A B C x : Class) (_ : (ClassMap F A B)) (_ : (Subset C A)) (_ : (In x C)) -> (Id Class (ValOf (Restrict F C) x) (ValOf F x)))
-  := (fn (F A B C x : Class) (m : (ClassMap F A B)) (s : (Subset C A)) (hx : (In x C)) =>
+  (Pi (F A B C x : Class) (_ : (ClassMap F A B)) (_ : (Subclass C A)) (_ : (In x C)) -> (Id Class (ValOf (Restrict F C) x) (ValOf F x)))
+  := (fn (F A B C x : Class) (m : (ClassMap F A B)) (s : (Subclass C A)) (hx : (In x C)) =>
        (thm_value_of_graph_pair (Restrict F C) x (ValOf F x) (thm_class_map_func (Restrict F C) C B (thm_class_map_restriction F A B C m s))
          (thm_pair_in_restriction F C x (ValOf F x) hx (snd (thm_class_map_value_pair F A B x m (ms_restrict C A x s hx))))));
 
 term theorem thm_restrictions_commute :
   (Pi (F A B : Class) -> (Id Class (Restrict (Restrict F A) B) (Restrict (Restrict F B) A)))
   := (fn (F A B : Class) =>
-       ((fn (half : (Pi (A B : Class) -> (Subset (Restrict (Restrict F A) B) (Restrict (Restrict F B) A)))) =>
+       ((fn (half : (Pi (A B : Class) -> (Subclass (Restrict (Restrict F A) B) (Restrict (Restrict F B) A)))) =>
           (thm_subset_antisym (Restrict (Restrict F A) B) (Restrict (Restrict F B) A) ((half A B), (half B A))))
          (fn (A B : Class) =>
-           (typed (Subset (Restrict (Restrict F A) B) (Restrict (Restrict F B) A))
+           (typed (Subclass (Restrict (Restrict F A) B) (Restrict (Restrict F B) A))
              (fn (z : Class) (hz : (In z (Restrict (Restrict F A) B))) =>
                ((fn (o : (And (In z (Restrict F A)) (In (DunaevPr1 z) B))) =>
                   ((fn (i : (And (In z F) (In (DunaevPr1 z) A))) =>
@@ -267,26 +267,26 @@ term theorem thm_restrictions_commute :
                  ((fst (thm_domain_restriction_elem_iff (Restrict F A) B z)) hz)))))));
 
 term theorem thm_cardinals_subset_on :
-  (Subset cardinals On)
-  := (typed (Subset cardinals On) (fn (k : Class) (hk : (In k cardinals)) => (fst (snd (typed (And (Set k) (And (In k On) (Card k))) hk)))));
+  (Subclass cardinals ON)
+  := (typed (Subclass cardinals ON) (fn (k : Class) (hk : (In k cardinals)) => (fst (snd (typed (And (isSet k) (And (In k ON) (isCard k))) hk)))));
 
 term theorem thm_cardinal_recursion :
-  (Pi (G : (Pi (_ : Class) -> Class)) (_ : (step_bound (step_on_cardinals G) On V)) -> (solves G (cardinal_recursor G)))
-  := (fn (G : (Pi (_ : Class) -> Class)) (bd : (step_bound (step_on_cardinals G) On V)) =>
-       ((fn (r : (And (ClassMap (RecOn (step_on_cardinals G)) On V) (recursion_equation (step_on_cardinals G) (RecOn (step_on_cardinals G))))) =>
-          ((thm_class_map_restriction (RecOn (step_on_cardinals G)) On V cardinals (fst r) thm_cardinals_subset_on),
+  (Pi (G : (Pi (_ : Class) -> Class)) (_ : (step_bound (step_on_cardinals G) ON V)) -> (solves G (cardinal_recursor G)))
+  := (fn (G : (Pi (_ : Class) -> Class)) (bd : (step_bound (step_on_cardinals G) ON V)) =>
+       ((fn (r : (And (ClassMap (RecOn (step_on_cardinals G)) ON V) (recursion_equation (step_on_cardinals G) (RecOn (step_on_cardinals G))))) =>
+          ((thm_class_map_restriction (RecOn (step_on_cardinals G)) ON V cardinals (fst r) thm_cardinals_subset_on),
             (fn (k : Class) (hk : (In k cardinals)) =>
               (eq_trans (ValOf (cardinal_recursor G) k) (ValOf (RecOn (step_on_cardinals G)) k) (G (Restrict (cardinal_recursor G) k))
-                (thm_restriction_value (RecOn (step_on_cardinals G)) On V cardinals k (fst r) thm_cardinals_subset_on hk)
+                (thm_restriction_value (RecOn (step_on_cardinals G)) ON V cardinals k (fst r) thm_cardinals_subset_on hk)
                 (transport Class (fn (w : Class) => (Id Class (ValOf (RecOn (step_on_cardinals G)) k) (G w))) (Restrict (Restrict (RecOn (step_on_cardinals G)) k) cardinals) (Restrict (cardinal_recursor G) k)
                   (thm_restrictions_commute (RecOn (step_on_cardinals G)) k cardinals)
-                  ((snd r) k (ms_restrict cardinals On k thm_cardinals_subset_on hk)))))))
+                  ((snd r) k (ms_restrict cardinals ON k thm_cardinals_subset_on hk)))))))
          (thm_transfinite_recursion (step_on_cardinals G) V bd)));
 
 term theorem thm_same_values_same_restriction :
-  (Pi (F H A B k : Class) (_ : (ClassMap F A B)) (_ : (ClassMap H A B)) (_ : (Pi (x : Class) (_ : (In x k)) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf H x)))) -> (Subset (Restrict F k) (Restrict H k)))
+  (Pi (F H A B k : Class) (_ : (ClassMap F A B)) (_ : (ClassMap H A B)) (_ : (Pi (x : Class) (_ : (In x k)) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf H x)))) -> (Subclass (Restrict F k) (Restrict H k)))
   := (fn (F H A B k : Class) (mF : (ClassMap F A B)) (mH : (ClassMap H A B)) (e : (Pi (x : Class) (_ : (In x k)) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf H x)))) =>
-       (typed (Subset (Restrict F k) (Restrict H k))
+       (typed (Subclass (Restrict F k) (Restrict H k))
          (fn (p : Class) (hp : (In p (Restrict F k))) =>
            (thm_restriction_pairs_only F k (thm_class_map_pairs_only F A B mF) p hp (In p (Restrict H k))
              (fn (x : Class) (hx : (pair_starting p x)) =>
@@ -305,10 +305,10 @@ term theorem thm_same_values_same_restriction :
 term theorem thm_cardinal_recursion_unique :
   (Pi (G : (Pi (_ : Class) -> Class)) (F H : Class) (_ : (solves G F)) (_ : (solves G H)) -> (Id Class F H))
   := (fn (G : (Pi (_ : Class) -> Class)) (F H : Class) (sF : (solves G F)) (sH : (solves G H)) =>
-       ((fn (values : (Pi (k : Class) (_ : (In k On)) (_ : (In k cardinals)) -> (Id Class (ValOf F k) (ValOf H k)))) =>
-          (thm_maps_with_same_values_equal F H cardinals V V (fst sF) (fst sH) (fn (k : Class) (hk : (In k cardinals)) => (values k (ms_restrict cardinals On k thm_cardinals_subset_on hk) hk))))
+       ((fn (values : (Pi (k : Class) (_ : (In k ON)) (_ : (In k cardinals)) -> (Id Class (ValOf F k) (ValOf H k)))) =>
+          (thm_maps_with_same_values_equal F H cardinals V V (fst sF) (fst sH) (fn (k : Class) (hk : (In k cardinals)) => (values k (ms_restrict cardinals ON k thm_cardinals_subset_on hk) hk))))
          (thm_transfinite_induction (fn (k : Class) => (Pi (_ : (In k cardinals)) -> (Id Class (ValOf F k) (ValOf H k))))
-           (fn (k : Class) (ok : (In k On)) (ih : (Pi (j : Class) (_ : (In j k)) (_ : (In j cardinals)) -> (Id Class (ValOf F j) (ValOf H j)))) (hk : (In k cardinals)) =>
+           (fn (k : Class) (ok : (In k ON)) (ih : (Pi (j : Class) (_ : (In j k)) (_ : (In j cardinals)) -> (Id Class (ValOf F j) (ValOf H j)))) (hk : (In k cardinals)) =>
              (eq_trans (ValOf F k) (G (Restrict F k)) (ValOf H k) ((snd sF) k hk)
                (eq_trans (G (Restrict F k)) (G (Restrict H k)) (ValOf H k)
                  (transport Class (fn (w : Class) => (Id Class (G (Restrict F k)) (G w))) (Restrict F k) (Restrict H k)

@@ -9,7 +9,7 @@ abbrevFm pair_in (A B p : Class) := (Exists Class (fn (x : Class) => (And (In x 
 
 # The class predicates of this section, unfolded, as a proof uses them.
 abbrevFm class_map_unfolded (f A B : Class) :=
-  (And (Func f)
+  (And (isFunc f)
     (And (Pi (p : Class) (_ : (In p f)) ->
            (pair_in A B p))
       (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
@@ -18,39 +18,39 @@ abbrevFm func_unfolded (f : Class) :=
 abbrevFm injective_unfolded (f : Class) :=
   (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u));
 abbrevFm preuniverse_unfolded (U : Class) :=
-  (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
+  (And (isTransClass U) (And (isHereditary U) (And (isPowerful U) (And (isPairful U) (isTight U)))));
 
 term theorem thm_func_unique :
-  (Pi (f : Class) (_ : (Func f)) (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-  := (fn (f : Class) (F : (Func f)) => (typed (func_unfolded f) F));
+  (Pi (f : Class) (_ : (isFunc f)) (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
+  := (fn (f : Class) (F : (isFunc f)) => (typed (func_unfolded f) F));
 
 term theorem thm_injective_unique :
-  (Pi (f : Class) (_ : (Injective f)) (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-  := (fn (f : Class) (J : (Injective f)) => (typed (injective_unfolded f) J));
+  (Pi (f : Class) (_ : (isInjective f)) (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
+  := (fn (f : Class) (J : (isInjective f)) => (typed (injective_unfolded f) J));
 
 term theorem thm_preuniverse_trans :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Trans U))
-  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (typed (preuniverse_unfolded U) p)));
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (isTransClass U))
+  := (fn (U : Class) (p : (isClassPreuniverse U)) => (fst (typed (preuniverse_unfolded U) p)));
 
 term theorem thm_preuniverse_hereditary :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Hereditary U))
-  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (typed (preuniverse_unfolded U) p))));
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (isHereditary U))
+  := (fn (U : Class) (p : (isClassPreuniverse U)) => (fst (snd (typed (preuniverse_unfolded U) p))));
 
 term theorem thm_preuniverse_powerful :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Powerful U))
-  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (snd (typed (preuniverse_unfolded U) p)))));
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (isPowerful U))
+  := (fn (U : Class) (p : (isClassPreuniverse U)) => (fst (snd (snd (typed (preuniverse_unfolded U) p)))));
 
 term theorem thm_preuniverse_pairful :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Pairful U))
-  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (isPairful U))
+  := (fn (U : Class) (p : (isClassPreuniverse U)) => (fst (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
 
 term theorem thm_preuniverse_tight :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Tight U))
-  := (fn (U : Class) (p : (ClassPreuniverse U)) => (snd (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (isTight U))
+  := (fn (U : Class) (p : (isClassPreuniverse U)) => (snd (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
 
 term theorem def_class_function :
-  (Pi (F : Class) -> (Iff (ClassFunction F) (ClassMap F (Dom F) V)))
-  := (fn (F : Class) => (def_iff (ClassFunction F)));
+  (Pi (F : Class) -> (Iff (isClassFunction F) (ClassMap F (Dom F) V)))
+  := (fn (F : Class) => (def_iff (isClassFunction F)));
 
 definition IdentityClassFunction : Class :=
   (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x V) (Id Class p (DOPair x x)))))));
@@ -63,11 +63,11 @@ term theorem def_identity_class_function :
 
 term theorem def_indexed_union_closed :
   (Pi (U : Class) ->
-    (Iff (IndexedUnionClosed U)
-      (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->
+    (Iff (isIndexedUnionClosed U)
+      (Pi (D F : Class) (_ : (And (In D U) (And (isClassFunction F) (And (Subclass D (Dom F)) (Subclass (Image F D) U))))) ->
         (In (Union (Image F D)) U))))
   := (fn (U : Class) =>
-       (def_iff (IndexedUnionClosed U)));
+       (def_iff (isIndexedUnionClosed U)));
 
 term theorem def_family_equality_over :
   (Pi (F G A : Class) ->
@@ -90,7 +90,7 @@ term theorem def_family_membership :
   := (fn (F G : Class) => (def_iff (FamIn F G)));
 
 term theorem def_pointwise_product :
-  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (Set f) (FamIn f F))))
+  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (isSet f) (FamIn f F))))
   := (fn (F f : Class) => (def_iff (In f (PiModel F))));
 
 term theorem def_relational_image :
@@ -101,83 +101,83 @@ term theorem def_relational_image :
   := (fn (F A : Class) => (refl (Image F A)));
 
 term theorem thm_class_preuniverse_pair_closed :
-  (Pi (U : Class) (_ : (ClassPreuniverse U)) (x y : Class) (_ : (And (In x U) (In y U))) ->
+  (Pi (U : Class) (_ : (isClassPreuniverse U)) (x y : Class) (_ : (And (In x U) (In y U))) ->
     (In (UPair x y) U))
-  := (fn (U : Class) (pre : (ClassPreuniverse U)) =>
+  := (fn (U : Class) (pre : (isClassPreuniverse U)) =>
        (thm_preuniverse_pairful U pre));
 
 term theorem thm_empty_limit_ordinal :
-  (LimitOrd EmptySet)
+  (isLimitOrd EmptySet)
   := (thm_emptyset_is_ordinal,
        (fn (b : Class) (hb : (In b EmptySet)) =>
-         (false_elim (In (SuccOrd b) EmptySet) (thm_empty_no_elements b hb))));
+         (false_elim (In (Succ b) EmptySet) (thm_empty_no_elements b hb))));
 
-definition NonemptyLimitOrd (A : Class) : Prop := (And (LimitOrd A) (Not (Id Class A EmptySet)));
+definition isNonemptyLimitOrd (A : Class) : Prop := (And (isLimitOrd A) (Not (Id Class A EmptySet)));
 
 term theorem thm_omega_nonempty_limit_ordinal :
-  (NonemptyLimitOrd omega)
+  (isNonemptyLimitOrd omega)
   := ((thm_ord_omega, thm_successor_in_omega),
        (fn (equal : (Id Class omega EmptySet)) =>
          (dp_not_empty EmptySet omega thm_emptyset_in_omega equal)));
 
 term theorem thm_omega_not_class_preuniverse :
-  (Not (ClassPreuniverse omega))
-  := (fn (pre : (ClassPreuniverse omega)) =>
-       (dp_not_empty EmptySet (SuccOrd EmptySet)
-         (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
+  (Not (isClassPreuniverse omega))
+  := (fn (pre : (isClassPreuniverse omega)) =>
+       (dp_not_empty EmptySet (Succ EmptySet)
+         (ms_restrict dp_tag1 (Succ EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
            (thm_singleton_self_in EmptySet thm_emptyset_is_set))
-         (eq_sym EmptySet (SuccOrd EmptySet)
-           (or_elim (Id Class EmptySet (SuccOrd EmptySet)) (Id Class EmptySet (SuccOrd EmptySet)) (dp_cases (SuccOrd EmptySet) (SuccOrd EmptySet) EmptySet
-                 (ms_restrict (SuccOrd EmptySet) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)) EmptySet
-                   (thm_trans_member_subset (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)) (SuccOrd EmptySet) ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))
+         (eq_sym EmptySet (Succ EmptySet)
+           (or_elim (Id Class EmptySet (Succ EmptySet)) (Id Class EmptySet (Succ EmptySet)) (dp_cases (Succ EmptySet) (Succ EmptySet) EmptySet
+                 (ms_restrict (Succ EmptySet) (UPair (Succ EmptySet) (Succ EmptySet)) EmptySet
+                   (thm_trans_member_subset (UPair (Succ EmptySet) (Succ EmptySet)) (Succ EmptySet) ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (Succ EmptySet) (Succ EmptySet))
                          (
                            (typed (Pi (x y : Class) (_ : (And (In x omega) (In y omega))) -> (In (UPair x y) omega))
                              (thm_class_preuniverse_pair_closed omega pre))
-                           (SuccOrd EmptySet) (SuccOrd EmptySet)
+                           (Succ EmptySet) (Succ EmptySet)
                            ((thm_successor_in_omega EmptySet thm_emptyset_in_omega),
-                             (thm_successor_in_omega EmptySet thm_emptyset_in_omega)))) (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet)
-                       (ex_intro Class (fn (x : Class) => (In (SuccOrd EmptySet) x)) omega
+                             (thm_successor_in_omega EmptySet thm_emptyset_in_omega)))) (thm_upair_left_in (Succ EmptySet) (Succ EmptySet)
+                       (ex_intro Class (fn (x : Class) => (In (Succ EmptySet) x)) omega
                          (thm_successor_in_omega EmptySet thm_emptyset_in_omega))))
-                   (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
-                     (thm_singleton_self_in EmptySet thm_emptyset_is_set)))) (Id Class EmptySet (SuccOrd EmptySet)) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)))));
+                   (ms_restrict dp_tag1 (Succ EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
+                     (thm_singleton_self_in EmptySet thm_emptyset_is_set)))) (Id Class EmptySet (Succ EmptySet)) (fn (h : (Id Class EmptySet (Succ EmptySet))) => h) (fn (h : (Id Class EmptySet (Succ EmptySet))) => h)))));
 
 term theorem def_class_preuniverse :
   (Pi (U : Class) ->
-    (Iff (ClassPreuniverse U)
-      (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))))
-  := (fn (U : Class) => (def_iff (ClassPreuniverse U)));
+    (Iff (isClassPreuniverse U)
+      (And (isTransClass U) (And (isHereditary U) (And (isPowerful U) (And (isPairful U) (isTight U)))))))
+  := (fn (U : Class) => (def_iff (isClassPreuniverse U)));
 
 term theorem def_limit_ordinal :
   (Pi (U : Class) ->
-    (Iff (LimitOrd U) (And (Ord U) (Pi (b : Class) (_ : (In b U)) -> (In (SuccOrd b) U)))))
+    (Iff (isLimitOrd U) (And (isOrdClass U) (Pi (b : Class) (_ : (In b U)) -> (In (Succ b) U)))))
   := (fn (U : Class) =>
-       (def_iff (LimitOrd U)));
+       (def_iff (isLimitOrd U)));
 
 term theorem def_nonempty_limit_ordinal_class :
-  (Pi (U : Class) -> (Iff (NonemptyLimitOrd U) (And (LimitOrd U) (Not (Id Class U EmptySet)))))
-  := (fn (U : Class) => (def_iff (NonemptyLimitOrd U)));
+  (Pi (U : Class) -> (Iff (isNonemptyLimitOrd U) (And (isLimitOrd U) (Not (Id Class U EmptySet)))))
+  := (fn (U : Class) => (def_iff (isNonemptyLimitOrd U)));
 
 term theorem def_class_universe :
-  (Pi (U : Class) -> (Iff (ClassUniverse U) (And (In omega U) (ClassPreuniverse U))))
-  := (fn (U : Class) => (def_iff (ClassUniverse U)));
+  (Pi (U : Class) -> (Iff (isClassUniverse U) (And (In omega U) (isClassPreuniverse U))))
+  := (fn (U : Class) => (def_iff (isClassUniverse U)));
 
 term theorem def_universe :
-  (Pi (U : Class) -> (Iff (Universe U) (And (ClassUniverse U) (Set U))))
-  := (fn (U : Class) => (def_iff (Universe U)));
+  (Pi (U : Class) -> (Iff (isUniverse U) (And (isClassUniverse U) (isSet U))))
+  := (fn (U : Class) => (def_iff (isUniverse U)));
 
 term theorem thm_universe_preuniverse :
-  (Pi (U : Class) (_ : (Universe U)) -> (ClassPreuniverse U))
-  := (fn (U : Class) (h : (Universe U)) =>
-       (snd (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) h)))));
+  (Pi (U : Class) (_ : (isUniverse U)) -> (isClassPreuniverse U))
+  := (fn (U : Class) (h : (isUniverse U)) =>
+       (snd (typed (And (In omega U) (isClassPreuniverse U)) (fst (typed (And (isClassUniverse U) (isSet U)) h)))));
 
 term theorem thm_universe_has_omega :
-  (Pi (U : Class) (_ : (Universe U)) -> (In omega U))
-  := (fn (U : Class) (h : (Universe U)) =>
-       (fst (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) h)))));
+  (Pi (U : Class) (_ : (isUniverse U)) -> (In omega U))
+  := (fn (U : Class) (h : (isUniverse U)) =>
+       (fst (typed (And (In omega U) (isClassPreuniverse U)) (fst (typed (And (isClassUniverse U) (isSet U)) h)))));
 
 term theorem thm_universe_set :
-  (Pi (U : Class) (_ : (Universe U)) -> (Set U))
-  := (fn (U : Class) (h : (Universe U)) => (snd (typed (And (ClassUniverse U) (Set U)) h)));
+  (Pi (U : Class) (_ : (isUniverse U)) -> (isSet U))
+  := (fn (U : Class) (h : (isUniverse U)) => (snd (typed (And (isClassUniverse U) (isSet U)) h)));
 
 term theorem def_set1 :
   (Id Class set1 (Singleton EmptySet))
@@ -215,7 +215,7 @@ term theorem def_second_projection :
 term theorem def_class_map :
   (Pi (F A B : Class) ->
     (Iff (ClassMap F A B)
-      (And (Func F)
+      (And (isFunc F)
         (And
           (Pi (p : Class) (_ : (In p F)) ->
             (pair_in A B p))
@@ -224,7 +224,7 @@ term theorem def_class_map :
   := (fn (F A B : Class) => (def_iff (ClassMap F A B)));
 
 term theorem thm_class_map_func :
-  (Pi (f A B : Class) (_ : (ClassMap f A B)) -> (Func f))
+  (Pi (f A B : Class) (_ : (ClassMap f A B)) -> (isFunc f))
   := (fn (f A B : Class) (m : (ClassMap f A B)) => (fst (typed (class_map_unfolded f A B) m)));
 
 term theorem thm_class_map_total :
@@ -240,19 +240,19 @@ term theorem def_at_most_one :
 
 term theorem def_injective :
   (Pi (F : Class) ->
-    (Iff (Injective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))))
+    (Iff (isInjective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))))
   := (fn (F : Class) =>
-       (def_iff (Injective F)));
+       (def_iff (isInjective F)));
 
-definition ClassInjection (F : Class) : Prop := (And (ClassFunction F) (Injective F));
+definition isClassInjection (F : Class) : Prop := (And (isClassFunction F) (isInjective F));
 
 term theorem def_class_injection :
-  (Pi (F : Class) -> (Iff (ClassInjection F) (And (ClassFunction F) (Injective F))))
-  := (fn (F : Class) => (def_iff (ClassInjection F)));
+  (Pi (F : Class) -> (Iff (isClassInjection F) (And (isClassFunction F) (isInjective F))))
+  := (fn (F : Class) => (def_iff (isClassInjection F)));
 
 term theorem def_card_less_eq :
   (Pi (A B : Class) ->
-    (Iff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (Injective G))))))
+    (Iff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (isInjective G))))))
   := (fn (A B : Class) =>
        (def_iff (CardLessEq A B)));
 

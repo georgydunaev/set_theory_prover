@@ -32,8 +32,8 @@ conjunct    <- atomic ('/\' conjunct)?
 iff         <- '<-->' / '<->'
 implies     <- '-->' / '->' / 'implies'
 atomic      <- 'Top' / 'Bot' / '~' atomic / quantifier
-             / ('Set' / 'ProperClass' / 'LimitOrd' / 'NonemptyLimitOrd' / 'ClassPreuniverse' / 'ClassUniverse'
-                / 'Universe') '(' class ')'
+             / ('isSet' / 'isProper' / 'isLimitOrd' / 'isNonemptyLimitOrd' / 'isClassPreuniverse' / 'isClassUniverse'
+                / 'isUniverse') '(' class ')'
              / ('FamEq' / 'FamIn') '(' class ',' class ')'
              / ('FamEqOver' / 'FamInOver') '(' class ',' class ',' class ')'
              / 'ProofsOf' '(' ('Enc' '(' content ')' / content) ')' / 'Proved' '(' content ')'
@@ -77,5 +77,5 @@ name        <- !reserved WORD
 reserved    <- 'val' / 'theorem' / 'formula' / 'theory' / 'forall' / 'exists' / 'fn' / 'Lam' / 'tapp' / 'pack'
              / 'unpack' / 'as' / 'in_let' / 'pair' / 'fst' / 'snd' / 'inl' / 'inr' / 'case' / 'of' / 'abort'
              / 'dne' / 'lem' / 'unit' / 'refl' / 'sym' / 'trans' / 'rewrite' / 'unfold' / 'fold' / 'compr'
-             / 'ext' / 'heredity' / 'dunaev_proj' / 'Set' / 'ProperClass' / 'pr1' / 'pr2' / 'P' / 'Pow'
+             / 'ext' / 'heredity' / 'dunaev_proj' / 'Set' / 'isSet' / 'isProper' / 'pr1' / 'pr2' / 'P' / 'Pow'
              / 'let' / 'end' / 'Succ' / 'Top' / 'Bot' / 'Holds' / 'implies' / 'in'

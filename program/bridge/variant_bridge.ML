@@ -61,7 +61,7 @@ struct
   (* Types in MKTD1 (MKTD1-framework collections/types from typetheory.ML) *)
   datatype V1Type =
       V1TyClass               (* Class: MKTD1-theory class expression *)
-    | V1TySet                 (* Set: class X satisfying Set(X) <-> exists Y. (X in Y) *)
+    | V1TySet                 (* Set: class X satisfying isSet(X) <-> exists Y. (X in Y) *)
     | V1TyBool                (* Bool: object-level truth value inside quoted formulas *)
     | V1TyFm                  (* Fm: syntactic formula object *)
     | V1TyCtx                 (* Ctx: finite list of hypothesis formulas *)
@@ -133,20 +133,20 @@ struct
     | V1FAnti of string                       (* [|\alpha|]: antiquoted formula parameter *)
     | V1FIn of V1ClassTerm * V1ClassTerm      (* (x \in Y) -- always parenthesized! *)
     | V1FEq of V1ClassTerm * V1ClassTerm      (* (X = Y) *)
-    | V1FSet of V1ClassTerm                   (* Set(X) *)
+    | V1FSet of V1ClassTerm                   (* isSet(X) *)
     | V1FSub of V1ClassTerm * V1ClassTerm     (* (X \subseteq Y) *)
-    | V1FProper of V1ClassTerm                (* ProperClass(X) *)
-    | V1FTrans of V1ClassTerm                 (* Tr(X) *)
-    | V1FOrd of V1ClassTerm                   (* Ord(X) *)
+    | V1FProper of V1ClassTerm                (* isProper(X) *)
+    | V1FTrans of V1ClassTerm                 (* isTransClass(X) *)
+    | V1FOrd of V1ClassTerm                   (* isOrdClass(X) *)
     | V1FLimitOrd of V1ClassTerm
     | V1FNonemptyLimitOrd of V1ClassTerm
     | V1FClassPreuniverse of V1ClassTerm
     | V1FFamily of FamilyRelation * V1ClassTerm * V1ClassTerm * V1ClassTerm option
-    | V1FInd of V1ClassTerm                   (* Ind(X) *)
-    | V1FHereditary of V1ClassTerm            (* Hereditary(X) *)
-    | V1FPowerful of V1ClassTerm              (* Powerful(U) *)
-    | V1FPairful of V1ClassTerm               (* Pairful(U) *)
-    | V1FTight of V1ClassTerm                 (* Tight(U) *)
+    | V1FInd of V1ClassTerm                   (* isIndClass(X) *)
+    | V1FHereditary of V1ClassTerm            (* isHereditary(X) *)
+    | V1FPowerful of V1ClassTerm              (* isPowerful(U) *)
+    | V1FPairful of V1ClassTerm               (* isPairful(U) *)
+    | V1FTight of V1ClassTerm                 (* isTight(U) *)
     | V1FCardLess of V1ClassTerm * V1ClassTerm(* (|A| < |B|) *)
     | V1FCardLessEq of V1ClassTerm * V1ClassTerm (* (|A| <= |B|) *)
     | V1FClassUniverse of V1ClassTerm              (* (U class-universe) *)
@@ -202,7 +202,7 @@ struct
     | V1CDec (t, ty) => "Dec(" ^ v1ClassToString t ^ ", " ^ v1TypeToString ty ^ ")"
     | V1CEmpty => "\\emptyset"
     | V1CUniv => "V"
-    | V1COn => "On"
+    | V1COn => "ON"
     | V1COmega => "\\omega"
     | V1CSingleton a => "{" ^ v1ClassToString a ^ "}"
     | V1CUPair (a, b) => "{" ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ "}"
@@ -229,20 +229,20 @@ struct
     | V1FAnti a => "[|" ^ a ^ "|]"
     | V1FIn (x, y) => "(" ^ v1ClassToString x ^ " \\in " ^ v1ClassToString y ^ ")"
     | V1FEq (x, y) => "(" ^ v1ClassToString x ^ " = " ^ v1ClassToString y ^ ")"
-    | V1FSet x => "Set(" ^ v1ClassToString x ^ ")"
+    | V1FSet x => "isSet(" ^ v1ClassToString x ^ ")"
     | V1FSub (x, y) => "(" ^ v1ClassToString x ^ " \\subseteq " ^ v1ClassToString y ^ ")"
-    | V1FProper x => "ProperClass(" ^ v1ClassToString x ^ ")"
-    | V1FTrans x => "Tr(" ^ v1ClassToString x ^ ")"
-    | V1FOrd x => "Ord(" ^ v1ClassToString x ^ ")"
-    | V1FLimitOrd x => "LimitOrd(" ^ v1ClassToString x ^ ")"
-    | V1FNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ v1ClassToString x ^ ")"
+    | V1FProper x => "isProper(" ^ v1ClassToString x ^ ")"
+    | V1FTrans x => "isTransClass(" ^ v1ClassToString x ^ ")"
+    | V1FOrd x => "isOrdClass(" ^ v1ClassToString x ^ ")"
+    | V1FLimitOrd x => "isLimitOrd(" ^ v1ClassToString x ^ ")"
+    | V1FNonemptyLimitOrd x => "isNonemptyLimitOrd(" ^ v1ClassToString x ^ ")"
     | V1FClassPreuniverse x => "(" ^ v1ClassToString x ^ " class-preuniverse)"
     | V1FFamily parts => showFamily v1ClassToString parts
-    | V1FInd x => "Ind(" ^ v1ClassToString x ^ ")"
-    | V1FHereditary x => "Hereditary(" ^ v1ClassToString x ^ ")"
-    | V1FPowerful x => "Powerful(" ^ v1ClassToString x ^ ")"
-    | V1FPairful x => "Pairful(" ^ v1ClassToString x ^ ")"
-    | V1FTight x => "Tight(" ^ v1ClassToString x ^ ")"
+    | V1FInd x => "isIndClass(" ^ v1ClassToString x ^ ")"
+    | V1FHereditary x => "isHereditary(" ^ v1ClassToString x ^ ")"
+    | V1FPowerful x => "isPowerful(" ^ v1ClassToString x ^ ")"
+    | V1FPairful x => "isPairful(" ^ v1ClassToString x ^ ")"
+    | V1FTight x => "isTight(" ^ v1ClassToString x ^ ")"
     | V1FCardLess (a, b) => "(|" ^ v1ClassToString a ^ "| < |" ^ v1ClassToString b ^ "|)"
     | V1FCardLessEq (a, b) => "(|" ^ v1ClassToString a ^ "| <= |" ^ v1ClassToString b ^ "|)"
     | V1FClassUniverse x => "(" ^ v1ClassToString x ^ " class-universe)"
@@ -300,7 +300,7 @@ struct
     | (V1Unicode, V1CEmpty) => g_empty_set
     | (V1Ascii, V1CEmpty) => "0"
     | (_, V1CUniv) => "V"
-    | (_, V1COn) => "On"
+    | (_, V1COn) => "ON"
     | (V1Latex, V1COmega) => "\\omega"
     | (V1Unicode, V1COmega) => g_greek_small_omega
     | (V1Ascii, V1COmega) => "omega"
@@ -352,22 +352,22 @@ struct
     | (V1Unicode, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ (" " ^ g_element_of ^ " ") ^ v1ClassToStrategy st y ^ ")"
     | (V1Ascii, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " in " ^ v1ClassToStrategy st y ^ ")"
     | (_, V1FEq (x, y)) => "(" ^ v1ClassToStrategy st x ^ " = " ^ v1ClassToStrategy st y ^ ")"
-    | (_, V1FSet x) => "Set(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FSet x) => "isSet(" ^ v1ClassToStrategy st x ^ ")"
     | (V1Latex, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \\subseteq " ^ v1ClassToStrategy st y ^ ")"
     | (V1Unicode, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ v1ClassToStrategy st y ^ ")"
     | (V1Ascii, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ " c= " ^ v1ClassToStrategy st y ^ ")"
-    | (_, V1FProper x) => "ProperClass(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FTrans x) => "Tr(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FOrd x) => "Ord(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FLimitOrd x) => "LimitOrd(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FProper x) => "isProper(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FTrans x) => "isTransClass(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FOrd x) => "isOrdClass(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FLimitOrd x) => "isLimitOrd(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FNonemptyLimitOrd x) => "isNonemptyLimitOrd(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FClassPreuniverse x) => "(" ^ v1ClassToStrategy st x ^ " class-preuniverse)"
     | (_, V1FFamily parts) => showFamily (v1ClassToStrategy st) parts
-    | (_, V1FInd x) => "Ind(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FHereditary x) => "Hereditary(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FPowerful x) => "Powerful(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FPairful x) => "Pairful(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FTight x) => "Tight(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FInd x) => "isIndClass(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FHereditary x) => "isHereditary(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FPowerful x) => "isPowerful(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FPairful x) => "isPairful(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FTight x) => "isTight(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FCardLess (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| < |" ^ v1ClassToStrategy st b ^ "|)"
     | (V1Latex, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| \\le |" ^ v1ClassToStrategy st b ^ "|)"
     | (V1Unicode, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ ("| " ^ g_less_than_or_equal_to ^ " |") ^ v1ClassToStrategy st b ^ "|)"
@@ -540,9 +540,9 @@ struct
     (* Semantics A: Syntactic Class-Encoding Semantics (CpEnc / V1CDec)        *)
     (*   Every syntactic entity s : T is encoded via Enc(s) as a concrete      *)
     (*   hereditarily finite set code in V_omega subset V.                     *)
-    (*   Therefore Set(Enc(s)) is ALWAYS true for syntax objects, whereas      *)
-    (*   Set([|X|]) for an antiquoted class variable X is NOT automatically    *)
-    (*   true because X may be a proper class (like V or On)!                  *)
+    (*   Therefore isSet(Enc(s)) is ALWAYS true for syntax objects, whereas      *)
+    (*   isSet([|X|]) for an antiquoted class variable X is NOT automatically    *)
+    (*   true because X may be a proper class (like V or ON)!                  *)
     (* ----------------------------------------------------------------------- *)
 
     fun syntacticTypingFormula (termName: string) (ty: V1Type) : V1Fm =
@@ -609,15 +609,15 @@ struct
           else c
       | _ => c
 
-    (* Demonstrate why decoupling [|X|] from Enc(s) prevents the Set([|X|]) paradox *)
+    (* Demonstrate why decoupling [|X|] from Enc(s) prevents the isSet([|X|]) paradox *)
     fun isGuaranteedSet (c: V1ClassTerm) : bool =
       case c of
         V1CEnc _ => true          (* Finite syntax encodings live in V_omega, hence sets! *)
       | V1CEmpty => true          (* Empty set is a set *)
       | V1COmega => true          (* omega is a set by Axiom of Infinity *)
-      | V1CAnti _ => false        (* Antiquoted class [|X|] may be a proper class (V, On, Russell)! *)
+      | V1CAnti _ => false        (* Antiquoted class [|X|] may be a proper class (V, ON, Russell)! *)
       | V1CUniv => false          (* V is a proper class *)
-      | V1COn => false            (* On is a proper class *)
+      | V1COn => false            (* ON is a proper class *)
       | _ => false
 
     (* ----------------------------------------------------------------------- *)
@@ -625,7 +625,7 @@ struct
     (*   Every type T embeds via Emb(T) into TyPredicate = (Class -> Bool).     *)
     (*   No "class of all classes" is ever formed; instead:                    *)
     (*     Emb(Class)  = \lambda (X:Class). \top                               *)
-    (*     Emb(Set)    = \lambda (X:Class). Set(X)                             *)
+    (*     Emb(Set)    = \lambda (X:Class). isSet(X)                             *)
     (*     Emb(Theorems) = \lambda (s:Class). \exists (p:Prf), (Enc(p) \in ProofsOf(s)) *)
     (* ----------------------------------------------------------------------- *)
 
@@ -679,7 +679,7 @@ struct
     (* Verify the Dual Semantics Adjunction / Bridge Law on all core types *)
     fun verifyDualSemanticsBridge () : bool =
       let
-        (* 1. Proper class V satisfies Emb(Class)(V) = \top, but NOT Set(V) *)
+        (* 1. Proper class V satisfies Emb(Class)(V) = \top, but NOT isSet(V) *)
         val classV = applyPredicate V1TyClass V1CUniv
         val setVGuaranteed = isGuaranteedSet V1CUniv
         (* 2. Antiquoted class [|X|] is NOT guaranteed to be a set, whereas Enc(s) IS a set *)
@@ -1217,7 +1217,7 @@ struct
   }
 
   (* Axiom Schema of Class Comprehension:
-     ((z \in { x | [|\phi|] }) \iff (Set(z) /\ [|\phi_z|])) *)
+     ((z \in { x | [|\phi|] }) \iff (isSet(z) /\ [|\phi_z|])) *)
   val axiomComprehensionAnatomy : V1TheoremAnatomy = {
     baseName = "comprehension",
     isAxiom = true,
@@ -1262,7 +1262,7 @@ struct
     ctx = [],
     fm = russellClosedFormula,
     prfSource =
-      "fn (hSetR : ProofsOf(Enc(<| Set({ x | ((x \\in x) -> \\bot) }) |>))) => " ^
+      "fn (hSetR : ProofsOf(Enc(<| isSet({ x | ((x \\in x) -> \\bot) }) |>))) => " ^
       "((fn (hNotIn : ProofsOf(Enc(<| (({ x | ((x \\in x) -> \\bot) } \\in { x | ((x \\in x) -> \\bot) }) -> \\bot) |>))) => " ^
       "(hNotIn (snd(compr(x. ((x \\in x) -> \\bot), { x | ((x \\in x) -> \\bot) })) pair(hSetR, hNotIn)))) " ^
       "(fn (hIn : ProofsOf(Enc(<| ({ x | ((x \\in x) -> \\bot) } \\in { x | ((x \\in x) -> \\bot) }) |>))) => " ^

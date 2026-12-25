@@ -2,7 +2,7 @@
      a + b = a U U{Succ(a + c) | c in b},
    and every law below follows from the membership form
      z in a + b  <->  z in a \/ exists c. c in b /\ z = a + c
-   by induction on On, without a split into zero, successor and limit cases. *)
+   by induction on ON, without a split into zero, successor and limit cases. *)
 structure OrdinalArithmeticKit =
 struct
 local
@@ -19,8 +19,8 @@ in
         in List.foldl (fn (x,acc) => andI acc x) t ts end
   fun conjFm [] = err "no hypotheses"
     | conjFm (f::fs) = List.foldl (fn (x,acc) => And acc x) f fs
-  (* lawIf names extra proof:  forall names. (x1 in On /\ ... ) --> extra1 --> ... --> goal,
-     proof receives the variables, the facts xi in On and the extra facts. *)
+  (* lawIf names extra proof:  forall names. (x1 in ON /\ ... ) --> extra1 --> ... --> goal,
+     proof receives the variables, the facts xi in ON and the extra facts. *)
   fun lawOver domain names extra proof =
     let
       val vs = map (fn _ => DefGen.fresh_var ()) names
@@ -36,7 +36,7 @@ in
     in renamed names (List.foldr (fn (v,t) => allI v t) closed vs) end
   fun lawIf names extra proof = lawOver on names extra proof
   fun law names proof = lawIf names (fn _ => []) (fn xs => fn ms => fn _ => proof xs ms)
-  (* Use such a law: ms are the facts xi in On, extras the further premises. *)
+  (* Use such a law: ms are the facts xi in ON, extras the further premises. *)
   fun by th ms extras =
     let val g = longest (ms @ extras)
         val start = use (freshAll th (map subject ms)) (lift g (conjAll ms))
@@ -46,7 +46,7 @@ in
   fun emptyMember m goal = botE (negE (lift (gl_of m) (allE thm_not_in_emptyset [subject m])) m) goal
   val zeroOn = andE1 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
   val zeroSet = in_set zeroOn
-  (* sub : a c= b, m : b in c, with a in On, c in On  ==>  a in c *)
+  (* sub : a c= b, m : b in c, with a in ON, c in ON  ==>  a in c *)
   fun subIn onA onC sub m =
     let val g = longest [sub,m,onA,onC]
         val sub = lift g sub and m = lift g m and onA = lift g onA and onC = lift g onC
@@ -66,11 +66,11 @@ in
           (fn eq => orI2 (In a b) eq)
           (fn gt => botE (absurdSelf (into (lift (gl_of gt) sub) gt)) (Or (In a b) (Eq a b)))
     in orE split (less (hyp (In a b :: g) (In a b))) (equal (hyp (Eq a b :: g) (Eq a b))) end
-  (* m : c in b, n : b in On ==> c in On; trans : c in d, d in b ==> c in b *)
+  (* m : c in b, n : b in ON ==> c in ON; trans : c in d, d in b ==> c in b *)
   fun transIn m n onB = into (inside (lift (gl_of m) n) (lift (gl_of m) onB)) m
   fun comprehensive g A B there back = extensional g A B there back
 
-  (* A definition {p | exists x. x in On /\ p = (x, term x)} has the value term x at x. *)
+  (* A definition {p | exists x. x in ON /\ p = (x, term x)} has the value term x at x. *)
   fun mapValue base cert args term setAt =
     let
       val (symbol,_) = dest_eq (concl (unf cert args))
@@ -116,7 +116,7 @@ in
   val omOn = thm_3_63_omega_in_on
   fun omToOn m = inOn m (lift (gl_of m) omOn)
   fun omIn m n = into (inside (lift (gl_of m) n) (lift (gl_of m) omOn)) m  (* m : c in n, n : n in omega *)
-  (* m : b in c, onC ==> succ b c= c, so succ b in On *)
+  (* m : b in c, onC ==> succ b c= c, so succ b in ON *)
   fun succSub m onC =
     let val (b,c) = dest_in (concl m)
         val v = DefGen.fresh_var ()
@@ -124,7 +124,7 @@ in
         val g = In x (succ b) :: gl_of m
     in subI (succ b) c v (succCases b (hyp g (In x (succ b)))
          (fn l => transIn l m onC) (fn eq => rw (eqSym eq) (In x c) (lift (gl_of eq) m))) end
-  (* a in On, b in On, a in b ==> succ a in succ b *)
+  (* a in ON, b in ON, a in b ==> succ a in succ b *)
   fun succCongruence eq =   (* a = b ==> succ a = succ b *)
     let val (a,b) = dest_eq (concl eq) in rw eq (Eq (succ a) (succ b)) (eqRefl (gl_of eq) (succ a)) end
 end
@@ -151,7 +151,7 @@ in
       | _ => raise (excErr "OrdSum binders")) | _ => raise (excErr "OrdSum arguments") }
 end;
 
-(* Values of any iteration: closure in On, and the membership form. *)
+(* Values of any iteration: closure in ON, and the membership form. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalIterationLaws
   open OrdinalArithmeticKit
@@ -182,12 +182,12 @@ local
     in rw (eqSym eq) (In (app J b) on) total end
   val closed = ordinalInduction g tv (fn t => In (app J t) on) step
 in
-  (* forall S a. a in On --> (forall x. x in On --> S(x) in On) --> forall b. b in On --> OrdIteration(S,a)(b) in On *)
+  (* forall S a. a in ON --> (forall x. x in ON --> S(x) in ON) --> forall b. b in ON --> OrdIteration(S,a)(b) in ON *)
   val thm_ordinal_iteration_in_on = DefGen.verify "thm_ordinal_iteration_in_on"
     (renamed [vS,va] (allI sv (allI av (impI (impI (allI vb (allE closed [EVar vb])))))))
 end;
 
-(* The sum: closure in On and its members. *)
+(* The sum: closure in ON and its members. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalIterationLaws
   open OrdinalArithmeticKit

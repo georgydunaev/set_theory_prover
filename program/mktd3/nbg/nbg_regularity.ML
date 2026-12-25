@@ -10,7 +10,7 @@ struct
   open ProofExpressions
   open ProofExpressionTactics
 
-  (* Theorem: No Self-Membership (Set(a) -> ~(a in a)) *)
+  (* Theorem: No Self-Membership (isSet(a) -> ~(a in a)) *)
   (* Derived purely constructively by instantiating EAxFoundation on { u | u = a } *)
   val proofNoSelfMembership : Expr =
     ETLam ("a", ClassSort,
@@ -30,7 +30,7 @@ struct
               EApp (ETApp (ESnd (EVar "hMin"), FVar "a"), EPair (prfAinY, prfAinSing)))
           end)))
 
-  (* Theorem: No Membership 2-Cycle: (Set(a) /\ Set(b)) -> ~ (a in b /\ b in a) *)
+  (* Theorem: No Membership 2-Cycle: (isSet(a) /\ isSet(b)) -> ~ (a in b /\ b in a) *)
   (* Derived constructively by instantiating EAxFoundation on { u | u = a \/ u = b } *)
   val proofNoTwoCycle : Expr =
     introAllVars [("a", ClassSort), ("b", ClassSort)]
@@ -66,7 +66,7 @@ struct
           end)))
 
   (* Theorem: Universal Class Non-Sethood (TKT-436)                            *)
-  (*   forall V:Class. V = { x | Top } -> Set(V) -> _|_                        *)
+  (*   forall V:Class. V = { x | Top } -> isSet(V) -> _|_                        *)
   (*   Deduces that the Universal Class is strictly a proper class by combining *)
   (*   the Universal Class Characterization and Foundation (No Self-Membership).*)
   val proofUniversalClassNotSet : Expr =

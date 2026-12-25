@@ -58,7 +58,8 @@ struct
     | TokExt
     | TokHeredity
     | TokDunaevProj
-    | TokSetPred
+    | TokSetSort
+    | TokIsSet
     | TokProperPred
     | TokPr1
     | TokPr2
@@ -148,8 +149,9 @@ struct
     | "ext" => TokExt
     | "heredity" => TokHeredity
     | "dunaev_proj" => TokDunaevProj
-    | "Set" => TokSetPred
-    | "ProperClass" => TokProperPred
+    | "Set" => TokSetSort
+    | "isSet" => TokIsSet
+    | "isProper" => TokProperPred
     | "pr1" => TokPr1
     | "pr2" => TokPr2
     | "dunaev_fst" => TokPr1
@@ -329,8 +331,9 @@ struct
     | TokExt => "ext"
     | TokHeredity => "heredity"
     | TokDunaevProj => "dunaev_proj"
-    | TokSetPred => "Set"
-    | TokProperPred => "ProperClass"
+    | TokSetSort => "Set"
+    | TokIsSet => "isSet"
+    | TokProperPred => "isProper"
     | TokPr1 => "pr1"
     | TokPr2 => "pr2"
     | TokPower => "P"
@@ -389,7 +392,7 @@ struct
   fun expectIdent (toks: Token list) : string * Token list =
     case toks of
       TokIdent s :: rest => (s, rest)
-    | TokSetPred :: rest => ("Set", rest)
+    | TokSetSort :: rest => ("Set", rest)
     | TokUnion :: rest => ("U", rest)
     | t :: _ => raise ParseError ("Expected identifier, got '" ^ tokenToString t ^ "'")
     | [] => raise ParseError "Unexpected end of input, expected identifier"
@@ -408,7 +411,7 @@ struct
 
   fun parseSort (toks: Token list) : Sort * Token list =
     case toks of
-      TokSetPred :: rest => (SetSort, rest)
+      TokSetSort :: rest => (SetSort, rest)
     | TokIdent "Class" :: rest => (ClassSort, rest)
     | t :: _ => raise ParseError ("Expected sort 'Set' or 'Class', got '" ^ tokenToString t ^ "'")
     | [] => raise ParseError "Unexpected EOF parsing sort"
@@ -514,7 +517,7 @@ struct
     | TokIdent "set1" :: rest => (Const "set1", rest)
     | TokIdent "set2" :: rest => (Const "set2", rest)
     | TokIdent "omega" :: rest => (COmega, rest)
-    | TokIdent "On" :: rest => (COn, rest)
+    | TokIdent "ON" :: rest => (COn, rest)
     | TokLQuote :: rest =>
         (* Stage III Quotation << Formula >> or << Term >> *)
         ((let
@@ -662,7 +665,7 @@ struct
                   TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDOPair (FVar u, FVar v)))))), rest4)
               end
           | TokColon :: TokIdent "Class" :: TokRParen :: rest2 => (a, rest2)
-          | TokColon :: TokSetPred :: TokRParen :: rest2 => (a, rest2)
+          | TokColon :: TokSetSort :: TokRParen :: rest2 => (a, rest2)
           | TokRParen :: rest2 => (a, rest2)
           | t :: _ => raise ParseError ("Unexpected token in parenthesized term: " ^ tokenToString t)
           | [] => raise ParseError "Unexpected EOF in parenthesized term"
@@ -804,7 +807,7 @@ struct
     | TokNeg :: rest =>
         let val (sub, rest1) = parseAtomFormula rest
         in (TArrow (sub, TBottom), rest1) end
-    | TokSetPred :: TokLParen :: rest =>
+    | TokIsSet :: TokLParen :: rest =>
         let
           val (t, rest1) = parseTerm rest
           val rest2 = expect TokRParen rest1
@@ -822,19 +825,19 @@ struct
     | TokIdent "FamIn" :: TokLParen :: rest => parseFamily FamilyMember false rest
     | TokIdent "FamEqOver" :: TokLParen :: rest => parseFamily FamilyEqual true rest
     | TokIdent "FamInOver" :: TokLParen :: rest => parseFamily FamilyMember true rest
-    | TokIdent "LimitOrd" :: TokLParen :: rest =>
+    | TokIdent "isLimitOrd" :: TokLParen :: rest =>
         let val (a, tail) = parseTerm rest
         in (TLimitOrd a, expect TokRParen tail) end
-    | TokIdent "NonemptyLimitOrd" :: TokLParen :: rest =>
+    | TokIdent "isNonemptyLimitOrd" :: TokLParen :: rest =>
         let val (a, tail) = parseTerm rest
         in (TNonemptyLimitOrd a, expect TokRParen tail) end
-    | TokIdent "ClassPreuniverse" :: TokLParen :: rest =>
+    | TokIdent "isClassPreuniverse" :: TokLParen :: rest =>
         let val (a, tail) = parseTerm rest
         in (TClassPreuniverse a, expect TokRParen tail) end
-    | TokIdent "ClassUniverse" :: TokLParen :: rest =>
+    | TokIdent "isClassUniverse" :: TokLParen :: rest =>
         let val (u, tail) = parseTerm rest
         in (TClassUniverse u, expect TokRParen tail) end
-    | TokIdent "Universe" :: TokLParen :: rest =>
+    | TokIdent "isUniverse" :: TokLParen :: rest =>
         let val (u, tail) = parseTerm rest
         in (TUniverse u, expect TokRParen tail) end
     | TokIdent "ProofsOf" :: TokLParen :: rest =>
@@ -1433,9 +1436,9 @@ struct
   (* Names that parseTerm and parseAtomFormula read in their own way: a definition or a
      parameter with such a name could never be used. *)
   val builtinNames =
-    ["0", "Empty", "V", "set1", "set2", "omega", "On", "pr", "Class", "Bool", "Fm", "Prop",
-     "FamEq", "FamIn", "FamEqOver", "FamInOver", "LimitOrd", "NonemptyLimitOrd",
-     "ClassPreuniverse", "ClassUniverse", "Universe", "ProofsOf", "Proved", "Enc", "_D", "*"]
+    ["0", "Empty", "V", "set1", "set2", "omega", "ON", "pr", "Class", "Bool", "Fm", "Prop",
+     "FamEq", "FamIn", "FamEqOver", "FamInOver", "isLimitOrd", "isNonemptyLimitOrd",
+     "isClassPreuniverse", "isClassUniverse", "isUniverse", "ProofsOf", "Proved", "Enc", "_D", "*"]
 
   fun checkDefinable (name: string) : unit =
     if member name builtinNames then raise ParseError ("'" ^ name ^ "' is built in and cannot be defined") else ()
@@ -1535,7 +1538,7 @@ struct
               val rest1 = expect TokColon rest
               val (make, rest2) =
                 case rest1 of
-                  TokSetPred :: TokRParen :: rest3 => (fn x => SortBinder (x, SetSort), rest3)
+                  TokSetSort :: TokRParen :: rest3 => (fn x => SortBinder (x, SetSort), rest3)
                 | TokIdent "Class" :: TokRParen :: rest3 => (fn x => SortBinder (x, ClassSort), rest3)
                 | _ =>
                     let val (phi, rest3) = parseFormula rest1
@@ -1844,7 +1847,7 @@ struct
   (* Membership in { x | phi }                                                 *)
   (* ========================================================================= *)
 
-  (* elim_in(h), for h : z in { x | phi }, proves Set(z) /\ phi(z); intro_in(z in { x | phi },
+  (* elim_in(h), for h : z in { x | phi }, proves isSet(z) /\ phi(z); intro_in(z in { x | phi },
      hSet, hPhi) proves the membership. Both become the comprehension axiom compr(x. phi, z);
      the first needs the type of h, hence the walk with its contexts. *)
   fun expandMembership theory (sctx: SortContext) (ctx: Context) (e: Expr) : Expr =

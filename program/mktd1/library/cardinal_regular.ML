@@ -7,7 +7,7 @@
    thm_countable_union:  the case X = omega.
    thm_successor_cardinal_regular:  omega <~ X, B c= SuccCard(X), B < SuccCard(X)  -->  U(B) in SuccCard(X)
      Every subclass of SuccCard(X) that is smaller than SuccCard(X) is bounded in it.  X may be
-     proper; then SuccCard(X) = On. *)
+     proper; then SuccCard(X) = ON. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares
   val law1 = CardinalKit.law1 and law2 = CardinalKit.law2

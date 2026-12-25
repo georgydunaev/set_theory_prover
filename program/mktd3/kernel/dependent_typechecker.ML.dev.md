@@ -75,7 +75,7 @@ checks permutations, capture avoidance, membership candidates, and an arbitrary-
 proof that sequential substitution incorrectly accepted.
 
 Membership conversion for `UPair`, `Inter`, and `PiModel` requires `Set` of the candidate
-member. The former unguarded UPair rewrite admitted a proof of `forall A:Class. Set(A)`
+member. The former unguarded UPair rewrite admitted a proof of `forall A:Class. isSet(A)`
 without axioms. Library records `def_upair` and `def_unary_inter` now expose their guards;
 `thm_upair_left_in` / `thm_upair_right_in` require sethood of the introduced component.
 The singleton inclusion, intersection inclusion, and product bridge statements retain their

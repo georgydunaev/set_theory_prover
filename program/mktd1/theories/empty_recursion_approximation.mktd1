@@ -31,7 +31,7 @@ proof
     take x; assume d : x in Dom(0); show x in 0 by botE (use (inst nd [x]) d);
   qed;
   have de : Dom(0) = 0 by eqI (subI s) (thm_empty_set_is_subclass [Dom(0)]);
-  have dOn : Dom(0) in On by rewrite [eqSym de] (use (thm_set_ord_to_in_on [0]) (andI es thm_emptyset_is_ordinal));
+  have dOn : Dom(0) in ON by rewrite [eqSym de] (use (thm_set_ord_to_in_on [0]) (andI es thm_emptyset_is_ordinal));
   take G;
   have law : forall B X. B in Dom(0) /\ X = Restrict(0, B) --> 0(B) = G(X) proof
     take B X; assume h : B in Dom(0) /\ X = Restrict(0, B);

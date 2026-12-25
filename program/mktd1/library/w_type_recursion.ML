@@ -61,7 +61,7 @@ local
         val moved = rw eq (In right carrier) (bwd (kappa_iff carrier left) (andI setLeft fact))
     in andE2 (fwd (kappa_iff carrier right) moved) end
 
-  (* |- forall f x b. ((x, b) in f /\ (b set /\ SingleValued(f))) --> f(x) = b
+  (* |- forall f x b. ((x, b) in f /\ (b set /\ isSingleValued(f))) --> f(x) = b
      [WHY] eval_by_sv generalises over a name that may be free in a larger context, so it is applied
      once, to variables, and the closed law is instantiated. *)
   val evaluation =

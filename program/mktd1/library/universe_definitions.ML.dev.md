@@ -4,7 +4,7 @@
 `program/mktd1/library/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_preuniverse`, `def_class_universe`, live in `mktd1/kernel/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Section index (search for the names; line numbers drift)
-- `thm_omega_cardinal` (Card(ω), with the finite pigeonhole principle and the identity on ω) is
+- `thm_omega_cardinal` (isCard(ω), with the finite pigeonhole principle and the identity on ω) is
   proved in the separate file `program/mktd1/library/omega_cardinal.ML` (header comment there), loaded
   by `mktd1/library/foundations.ML` after `mktd1/library/let_subst.ML`.
 - Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel

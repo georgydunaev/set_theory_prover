@@ -10,7 +10,7 @@
       if present, while requiring zero ANSI color codes for disambiguation).
     - Requires whitespace-delimited " in " and " notin " tokens for membership
       and non-membership, preventing any collision with identifiers containing
-      "in" (such as "Ind", "injective", "Inter", "iota").
+      "in" (such as "isIndClass", "injective", "Inter", "iota").
     - Enforces Class (TClass / OpClass) as the default type of all variables and
       class comprehensions {x | phi(x)}.
 **)
@@ -61,6 +61,8 @@ sig
   val tokenize : string -> token list
   val tokenToString : token -> string
 
+  val builtinPredicates : (string * (Class.Expression -> Truth.Expre)) list
+  val wordsAfterArgument : (string * (Class.Expression -> Truth.Expre)) list
   val declareOperator : string * bool * int -> unit
   val declarePredicate : string * bool * int -> unit
 
@@ -288,6 +290,22 @@ struct
   fun mkTruthVar (s: string) : Truth.Expression =
     EVar (mkVar s)
 
+  (* The names of the built-in unary predicates, written  name(x) . *)
+  val builtinPredicates : (string * (Class.Expression -> Truth.Expre)) list =
+    [("isTransClass", HPTrans), ("isHereditary", HPHereditary), ("isPowerful", HPPowerful),
+     ("isPairful", HPPairful), ("isTight", HPTight), ("isIndClass", HPInd),
+     ("isOrdClass", HPOrd), ("isCard", HPCard), ("isSet", HPSet),
+     ("isProper", HPProper), ("isClassPreuniverse", HPClassPreuniverse), ("isClassUniverse", HPClassUniverse),
+     ("isUniverse", HPUniverse)];
+  (* The words for unary predicates that stand after the argument:  x set . *)
+  val wordsAfterArgument : (string * (Class.Expression -> Truth.Expre)) list =
+    [("set", HPSet), ("proper", HPProper), ("class-preuniverse", HPClassPreuniverse),
+     ("class-universe", HPClassUniverse), ("universe", HPUniverse), ("singleton", HPSingleton),
+     ("semi-singleton", HPSemiSingleton), ("family", HPFamily), ("function", HPFunc),
+     ("class-function", HPClassFunc), ("injective", HPInjective), ("class-injection", HPClassInjection),
+     ("set-valued", HPSetValued), ("transitive", HPTrans)];
+  fun lookupHead table s = Option.map #2 (List.find (fn (n, _) => n = s) table);
+
   (* [WHY] Defined class operators (CpSymbol) and predicates (TpSymbol) registered by
      06_definitions.ML, universe_definitions.ML or a .mktd1 definition declaration (#8480). *)
   val declaredOperators : (string * bool * int) list ref = ref []
@@ -424,9 +442,7 @@ struct
             (case cur of
                TOK_IDENT s :: _ =>
                  if s = "forall" orelse s = "exists" orelse s = "Top" orelse s = "Bot"
-                    orelse s = "Tr" orelse s = "Hereditary" orelse s = "Powerful"
-                    orelse s = "Pairful" orelse s = "Tight" orelse s = "Ind"
-                    orelse s = "Ord" orelse s = "Card" orelse s = "Set" then
+                    orelse Option.isSome (lookupHead builtinPredicates s) then
                    (List.rev acc, cur)
                  else
                    (let
@@ -601,7 +617,7 @@ struct
     | TOK_IDENT "0" :: rest => (CEmptySet, rest)
     | TOK_IDENT "V" :: rest => (CSets, rest)
     | TOK_IDENT "Sets" :: rest => (CSets, rest)
-    | TOK_IDENT "On" :: rest => (EInject (CHOn), rest)
+    | TOK_IDENT "ON" :: rest => (EInject (CHOn), rest)
     | TOK_IDENT "omega" :: rest => (EInject (CHOmega), rest)
     | TOK_IDENT "Dom" :: TOK_LPAREN :: rest =>
         let
@@ -711,7 +727,8 @@ struct
                else raise AnsiiParseError (s ^ " takes " ^ Int.toString k ^ " arguments")
              end
          | NONE =>
-             if s = "THEN" orelse s = "ELSE" orelse s = "FI" orelse isDeclaredAffix s then
+             if s = "THEN" orelse s = "ELSE" orelse s = "FI" orelse isDeclaredAffix s
+                orelse Option.isSome (lookupHead builtinPredicates s) then
                raise AnsiiParseError ("Reserved keyword '" ^ s ^ "' cannot be a class variable")
              else (mkClassVar s, TOK_LPAREN :: rest))
     | TOK_IDENT s :: rest =>
@@ -720,10 +737,9 @@ struct
         else if findOp (s, false) = SOME (s, false, 0) then
           (EInject (HC (CpSymbol (s, false, []))), rest)
         else if s = "THEN" orelse s = "ELSE" orelse s = "FI"
-           orelse s = "set" orelse s = "proper" orelse s = "universe" orelse s = "class-preuniverse" orelse s = "class-universe"
-           orelse s = "singleton" orelse s = "family" orelse s = "function"
-           orelse s = "class-function" orelse s = "class-injection" orelse s = "injective" orelse s = "set-valued"
-           orelse s = "concentrated" orelse s = "flat" orelse s = "transitive"
+           orelse Option.isSome (lookupHead wordsAfterArgument s)
+           orelse Option.isSome (lookupHead builtinPredicates s)
+           orelse s = "concentrated" orelse s = "flat"
            orelse isDeclaredAffix s then
           raise AnsiiParseError ("Reserved keyword '" ^ s ^ "' cannot be a class variable")
         else
@@ -850,48 +866,13 @@ struct
                 end
             | _ => raise AnsiiParseError "Expected '->' in class map g : A -> B"
           end
-      | TOK_IDENT "set" :: rest2 =>
-          (EInject (HPSet t1), rest2)
-      | TOK_IDENT "proper" :: rest2 =>
-          (EInject (HPProper t1), rest2)
-      | TOK_IDENT "class-preuniverse" :: rest2 =>
-          (EInject (HPClassPreuniverse t1), rest2)
-      | TOK_IDENT "class-universe" :: rest2 =>
-          (EInject (HPClassUniverse t1), rest2)
-      | TOK_IDENT "universe" :: rest2 =>
-          (EInject (HPUniverse t1), rest2)
-      | TOK_IDENT "singleton" :: rest2 =>
-          (EInject (HPSingleton t1), rest2)
-      | TOK_IDENT "family" :: rest2 =>
-          (EInject (HPFamily t1), rest2)
-      | TOK_IDENT "function" :: rest2 =>
-          (EInject (HPFunc t1), rest2)
-      | TOK_IDENT "class-function" :: rest2 =>
-          (EInject (HPClassFunc t1), rest2)
-      | TOK_IDENT "injective" :: rest2 =>
-          (EInject (HPInjective t1), rest2)
-      | TOK_IDENT "class-injection" :: rest2 =>
-          (EInject (HPClassInjection t1), rest2)
-      | TOK_IDENT "set-valued" :: rest2 =>
-          (EInject (HPSetValued t1), rest2)
-      | TOK_IDENT "transitive" :: rest2 =>
-          (EInject (HPTrans t1), rest2)
-      | TOK_IDENT "Hereditary" :: rest2 =>
-          (EInject (HPHereditary t1), rest2)
-      | TOK_IDENT "Powerful" :: rest2 =>
-          (EInject (HPPowerful t1), rest2)
-      | TOK_IDENT "Pairful" :: rest2 =>
-          (EInject (HPPairful t1), rest2)
-      | TOK_IDENT "Tight" :: rest2 =>
-          (EInject (HPTight t1), rest2)
-      | TOK_IDENT "Ind" :: rest2 =>
-          (EInject (HPInd t1), rest2)
       | TOK_IDENT "concentrated" :: TOK_IDENT "set" :: TOK_IDENT "values" :: rest2 =>
           (EInject (HPConcentrated t1), rest2)
       | TOK_IDENT "flat" :: TOK_IDENT "proper" :: TOK_IDENT "values" :: rest2 =>
           (EInject (HPFlat t1), rest2)
       | TOK_IDENT s :: rest2 =>
-          (case findPred (s, true) of
+          (case lookupHead wordsAfterArgument s of SOME head => (EInject (head t1), rest2) | NONE =>
+           case findPred (s, true) of
              SOME (_, _, 1) =>
                (EInject (HP (TpSymbol (s, true, [EInject (HLO (VClass t1))] ))), rest2)
            | SOME (_, _, 2) =>
@@ -954,76 +935,6 @@ struct
           val (body, rest2) = parseTruthExpr rest1
         in
           (applyBinderSpecs mkUniq false specs body, rest2)
-        end
-    | TOK_IDENT "Tr" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPTrans t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Tr("
-        end
-    | TOK_IDENT "Hereditary" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPHereditary t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Hereditary("
-        end
-    | TOK_IDENT "Powerful" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPPowerful t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Powerful("
-        end
-    | TOK_IDENT "Pairful" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPPairful t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Pairful("
-        end
-    | TOK_IDENT "Tight" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPTight t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Tight("
-        end
-    | TOK_IDENT "Ind" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPInd t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Ind("
-        end
-    | TOK_IDENT "Ord" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPOrd t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Ord("
-        end
-    | TOK_IDENT "Card" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPCard t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Card("
-        end
-    | TOK_IDENT "Set" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPSet t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Set("
-        end
-    | TOK_IDENT "isSet" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPSet t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after isSet("
-        end
-    | TOK_IDENT "ProperClass" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPProper t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after ProperClass("
-        end
-    | TOK_IDENT "class-preuniverse" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPClassPreuniverse t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after class-preuniverse("
-        end
-    | TOK_IDENT "class-universe" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPClassUniverse t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after class-universe("
-        end
-    | TOK_IDENT "universe" :: TOK_LPAREN :: rest =>
-        let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HPUniverse t), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after universe("
         end
     | TOK_LPAREN :: rest =>
         (* Try parenthesized class relation/postfix predicate (e.g. (x in Y), (A = B), (X set)) first,
@@ -1088,8 +999,11 @@ struct
                        else raise AnsiiParseError (s ^ " takes " ^ Int.toString k ^ " arguments")
                    | NONE => ()
                in
-                 (EInject (HP (TpSymbol (s, false,
-                   List.map (fn t => EInject (HLO (VClass t))) args))), tail)
+                 case (lookupHead builtinPredicates s, args) of
+                     (SOME head, [t]) => (EInject (head t), tail)
+                   | (SOME _, _) => raise AnsiiParseError (s ^ " takes 1 argument")
+                   | (NONE, _) => (EInject (HP (TpSymbol (s, false,
+                       List.map (fn t => EInject (HLO (VClass t))) args))), tail)
                end
            | TOK_IDENT s :: rest =>
                if findPred (s, false) = SOME (s, false, 0) then

@@ -1,7 +1,7 @@
 (* Cardinalities of classes, their order, and induction on cardinals.
 
-   In MKTD1 every class X has a cardinality |X|, a subclass of On: |X| is in On when X is a set
-   and |X| = On when X is proper (thm_proper_class_iff_cardinality_ordinals).  By global choice X
+   In MKTD1 every class X has a cardinality |X|, a subclass of ON: |X| is in ON when X is a set
+   and |X| = ON when X is proper (thm_proper_class_iff_cardinality_ordinals).  By global choice X
    and |X| inject into each other, so for all classes
      X <~ Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.
    The cardinals that are sets are therefore well-ordered by membership, which gives induction on
@@ -66,7 +66,7 @@ in
         val m = hyp g (In (EVar v) a)
     in subI a c v (subE (lift g bc) (subE (lift g ab) m)) end
   fun leParts th = case concl th of
-      EInject h => (case destHPSymClass2 "LessEq" h of SOME p => p | NONE => err "leParts")
+      EInject h => (case destHPSymClass2 "CardLessEq" h of SOME p => p | NONE => err "leParts")
     | _ => err "leParts"
   fun leTrans ab bc =
     let val (a,b) = leParts ab and (_,c) = leParts bc
@@ -77,7 +77,7 @@ in
 end
 end;
 
-(* ---- |X| as a subclass of On; Cantor-Bernstein; cardinals ---- *)
+(* ---- |X| as a subclass of ON; Cantor-Bernstein; cardinals ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
@@ -150,7 +150,7 @@ local
   fun cardOf setX = use (freshAll lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
   fun properCard X properX =
     fwd (lift (gl_of properX) (freshAll thm_proper_class_iff_cardinality_ordinals [X])) properX
-  (* p : |X| = On  ==>  |Y| c= |X| *)
+  (* p : |X| = ON  ==>  |Y| c= |X| *)
   fun belowProper Y eqX =
     let val sub = lift (gl_of eqX) (freshAll thm_cardinality_sub_ordinals [Y])
     in subTrans sub (eq_sub2 eqX) end

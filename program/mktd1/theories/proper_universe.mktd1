@@ -2,9 +2,9 @@ theory MKTD1;
 # Every set-sized subclass of a proper tight class belongs to it; induction equates the class to V.
 section "Proper tight classes and universes";
 
-lemma lem_proper_tight_class_is_universal : forall U. U proper /\ Tight(U) --> U = V
+lemma lem_proper_tight_class_is_universal : forall U. U proper /\ isTight(U) --> U = V
 proof
-  take U; assume h : U proper /\ Tight(U);
+  take U; assume h : U proper /\ isTight(U);
   note ns = fwd (unfold def_is_proper_class [U]) (andE1 h);
   have cl : forall x. x in V n+ Pow(U) --> x in U proof
     take x; assume hx : x in V n+ Pow(U);
@@ -26,23 +26,23 @@ proof
   show U = V by eqI (subI us) vs;
 qed;
 
-lemma lem_proper_universe_eq_von_neumann_stage : forall U. U proper /\ U class-universe --> NonemptyLimitOrd(U n+ On) /\ U = (VStageGraph)(U n+ On)
+lemma lem_proper_universe_eq_von_neumann_stage : forall U. U proper /\ U class-universe --> isNonemptyLimitOrd(U n+ ON) /\ U = (VStageGraph)(U n+ ON)
 proof
   take U; assume h : U proper /\ U class-universe;
   note pre = andE2 (fwd (unfold def_class_universe [U]) (andE2 h));
   note tg = andE2 (andE2 (andE1 (fwd (unfold def_class_preuniverse [U]) pre)));
   have eqV : U = V by use (lem_proper_tight_class_is_universal [U]) (andI (andE1 h) tg);
-  have s1 : forall x. x in U n+ On --> x in On proof
-    take x; assume m : x in U n+ On;
-    show x in On by andE2 (andE2 (fwd (elem def_binary_intersection [U, On] [x]) m));
+  have s1 : forall x. x in U n+ ON --> x in ON proof
+    take x; assume m : x in U n+ ON;
+    show x in ON by andE2 (andE2 (fwd (elem def_binary_intersection [U, ON] [x]) m));
   qed;
-  have s2 : forall x. x in On --> x in U n+ On proof
-    take x; assume m : x in On;
+  have s2 : forall x. x in ON --> x in U n+ ON proof
+    take x; assume m : x in ON;
     note sx = in_set m;
     have xu : x in U by rewrite [eqSym eqV] (use (thm_set_in_universal_class [x]) sx);
-    show x in U n+ On by bwd (elem def_binary_intersection [U, On] [x]) (andI sx (andI xu m));
+    show x in U n+ ON by bwd (elem def_binary_intersection [U, ON] [x]) (andI sx (andI xu m));
   qed;
-  have tr : U n+ On = On by eqI (subI s1) (subI s2);
-  have st : U = (VStageGraph)(U n+ On) by rewrite [eqSym tr] (eqTrans eqV (eqSym lem_von_neumann_stage_at_on));
-  show NonemptyLimitOrd(U n+ On) /\ U = (VStageGraph)(U n+ On) by andI (use (thm_universe_inter_on_is_limit_ordinal [U]) (andE2 h)) st;
+  have tr : U n+ ON = ON by eqI (subI s1) (subI s2);
+  have st : U = (VStageGraph)(U n+ ON) by rewrite [eqSym tr] (eqTrans eqV (eqSym lem_von_neumann_stage_at_on));
+  show isNonemptyLimitOrd(U n+ ON) /\ U = (VStageGraph)(U n+ ON) by andI (use (thm_universe_inter_on_is_limit_ordinal [U]) (andE2 h)) st;
 qed;

@@ -77,23 +77,23 @@ The transformation is elementary: the new derivation is longer than the old one 
 
 Let \MKT{} be Morse--Kelley class theory \cite{Kelley,Morse65} with global choice and Tarski's axiom \cite{Tarski38}, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. Its axioms are
 \code{extensionality}, the two schemas of comprehension (\code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$ and \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, where $\forall_S$ quantifies over sets),
-\code{set\_exists} $\exists x.\,\ab{Set}(x)$, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
+\code{set\_exists} $\exists x.\,\ab{isSet}(x)$, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
 
 Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$, no less and no more. The following example is the axiom
 \code{set\_exists}. Let $\MKT^-$ be \MKT{} without it.
 
 \begin{proposition}[Some set exists]\label{prop:noset}
-$\MKT^-$ does not prove $\exists x.\,\ab{Set}(x)$. So it does not prove $\ab{Set}(\emptyset)$ or $\ab{Set}(\omega)$.
+$\MKT^-$ does not prove $\exists x.\,\ab{isSet}(x)$. So it does not prove $\ab{isSet}(\emptyset)$ or $\ab{isSet}(\omega)$.
 \end{proposition}
 \begin{proof}
-Take the structure with one element $e$ and $e\notin e$. Every term has the value $e$. There is no $x$ with $\ab{Set}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension\_elim}: $x\in\{y\mid\varphi(y)\}$ is false.
-\code{comprehension\_intro}, \code{replacement}, \code{union}, \code{global\_choice} and \code{tarski}: after $\ab{Set}(x)\to$ there is nothing to show.
-\code{regularity}: $\exists u\,(u\in a)$ is false. The rules preserve truth under all assignments. Hence all theorems of $\MKT^-$ hold in this structure, and $\exists x.\,\ab{Set}(x)$ does not.
+Take the structure with one element $e$ and $e\notin e$. Every term has the value $e$. There is no $x$ with $\ab{isSet}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension\_elim}: $x\in\{y\mid\varphi(y)\}$ is false.
+\code{comprehension\_intro}, \code{replacement}, \code{union}, \code{global\_choice} and \code{tarski}: after $\ab{isSet}(x)\to$ there is nothing to show.
+\code{regularity}: $\exists u\,(u\in a)$ is false. The rules preserve truth under all assignments. Hence all theorems of $\MKT^-$ hold in this structure, and $\exists x.\,\ab{isSet}(x)$ does not.
 \end{proof}
 
-So a constant $c$ with the axiom $\ab{Set}(c)$ is \emph{not} a conservative extension of $\MKT^-$. By Theorem~\ref{thm:main} it is the same as the axiom
-$\exists x.\,\ab{Set}(x)$ for formulas without $c$. In \MKT{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
-proves $\ab{Set}(\omega)$; conversely $\ab{Set}(\omega)$ implies the axiom. A theory with the axiom $\ab{Set}(\omega)$ does not need \code{set\_exists}.
+So a constant $c$ with the axiom $\ab{isSet}(c)$ is \emph{not} a conservative extension of $\MKT^-$. By Theorem~\ref{thm:main} it is the same as the axiom
+$\exists x.\,\ab{isSet}(x)$ for formulas without $c$. In \MKT{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
+proves $\ab{isSet}(\omega)$; conversely $\ab{isSet}(\omega)$ implies the axiom. A theory with the axiom $\ab{isSet}(\omega)$ does not need \code{set\_exists}.
 
 If the constant is also unique, it is a \emph{definition}, which can be eliminated from every formula and not only from derivations; see
 \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
@@ -113,7 +113,7 @@ Let $\varphi$ be a formula without $\varepsilon$. Then $\MKT\proves\varphi$ iff 
 \end{theorem}
 \begin{proof}
 \emph{From right to left.} We show $\MKT\proves\exists g.\,\gamma(g)$. Let
-$g=\{p\mid\exists x.\,(\ab{Set}(x)\wedge\varepsilon(x)\in x\wedge p=\pair x{\varepsilon(x)})\}$. Let $x$ be a non-empty set and $y=\varepsilon(x)$.
+$g=\{p\mid\exists x.\,(\ab{isSet}(x)\wedge\varepsilon(x)\in x\wedge p=\pair x{\varepsilon(x)})\}$. Let $x$ be a non-empty set and $y=\varepsilon(x)$.
 Then $y\in x$ by \code{global\_choice}, so $y$ is a set, $\pair xy$ is a set, and $\pair xy\in g$. If also $y'\in x$ and $\pair x{y'}\in g$, then
 $\pair x{y'}=\pair{x'}{\varepsilon(x')}$ for a set $x'$ with $\varepsilon(x')\in x'$. All four components are sets, so $x=x'$ and $y'=\varepsilon(x')=\varepsilon(x)=y$. This uses that a pair of sets is a set
 and that pairs of sets are injective.
@@ -129,7 +129,7 @@ term with the parameter $x$; so the instances of the logical axioms, including \
 \code{global\_choice}, $\forall_S x.\,((\exists y.\,y\in x)\to e(x)\in x)$.
 
 Let $x$ be a non-empty set. By $\gamma(G)$ there is a unique $y_0$ with $y_0\in x$ and $\pair x{y_0}\in G$. As a member of $x$, $y_0$ is a set. So $C=\{y\mid y\in x\wedge\pair xy\in G\}$ has
-the single member $y_0$. For every $z$: $z\in\bigcup C$ iff $z\in y$ for some $y\in C$, iff $z\in y_0$. (Members of classes are sets, so the condition $\ab{Set}(z)$ of \code{comprehension\_intro} is satisfied.) By \code{extensionality} $e(x)=\bigcup C=y_0$, so $e(x)\in x$.
+the single member $y_0$. For every $z$: $z\in\bigcup C$ iff $z\in y$ for some $y\in C$, iff $z\in y_0$. (Members of classes are sets, so the condition $\ab{isSet}(z)$ of \code{comprehension\_intro} is satisfied.) By \code{extensionality} $e(x)=\bigcup C=y_0$, so $e(x)\in x$.
 
 So $\MKT_G\proves\varphi^+$, and $\varphi^+=\varphi$. By Theorem~\ref{thm:main}, applied to $\MKT_\exists$ and $\gamma$, $\MKT_\exists\proves\varphi$.
 \end{proof}

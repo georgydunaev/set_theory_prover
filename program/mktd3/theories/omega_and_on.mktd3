@@ -1,23 +1,23 @@
 theory MKTD3;
 use "naturals.mktd3";
 
-section "Omega, the ordinals On, cardinals and universes";
+section "Omega, the ordinals ON, cardinals and universes";
 
 # F is a function from A to B: every member is a pair from A to B, every x in A occurs, and no x has two values.
 definition ClassMap (F A B : Class) : Prop :=
-  (And (Func F)
+  (And (isFunc F)
     (And
       (Pi (p : Class) (_ : (In p F)) ->
         (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
       (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))));
 definition AtMostOne (P : (Pi (_ : Class) -> Prop)) : Prop := (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u));
 # Every y has at most one argument.
-definition Injective (F : Class) : Prop := (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))));
+definition isInjective (F : Class) : Prop := (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))));
 # A is at most as large as B: there is an injective function from A to B.
-definition CardLessEq (A B : Class) : Prop := (Exists Class (fn (f : Class) => (And (ClassMap f A B) (Injective f))));
+definition CardLessEq (A B : Class) : Prop := (Exists Class (fn (f : Class) => (And (ClassMap f A B) (isInjective f))));
 
 # The ordinals that K is at most as large as; the cardinality of K is the least of them.
-abbrevFm card_bound (K a : Class) := (And (In a On) (CardLessEq K a));
+abbrevFm card_bound (K a : Class) := (And (In a ON) (CardLessEq K a));
 abbrevTerm card_bounds (K : Class) : Class := (Kappa (fn (a : Class) => (card_bound K a)));
 
 # Cantor's diagonal class for f from P(A) to A: the values v of f not in their argument.
@@ -29,11 +29,11 @@ abbrevTerm cantor_diagonal (A f : Class) : Class :=
 # The diagonal class of f is a subclass of A, and it is no argument of f with a value d in A when
 # f has at most one argument for d: d would be in it exactly when it is not.
 term theorem thm_cantor_diagonal_subset :
-  (Pi (A f : Class) -> (Subset (cantor_diagonal A f) A))
+  (Pi (A f : Class) -> (Subclass (cantor_diagonal A f) A))
   := (fn (A f : Class) =>
-       (typed (Subset (cantor_diagonal A f) A)
+       (typed (Subclass (cantor_diagonal A f) A)
          (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
-           (fst (snd (typed (And (Set z) (in_diagonal A f z)) hz))))));
+           (fst (snd (typed (And (isSet z) (in_diagonal A f z)) hz))))));
 
 term theorem thm_cantor_diagonal_not_value :
   (Pi (A f d : Class) (_ : (In d A)) (_ : (In (DOPair (cantor_diagonal A f) d) f))
@@ -43,67 +43,67 @@ term theorem thm_cantor_diagonal_not_value :
        ((fn (outside : (Not (In d (cantor_diagonal A f)))) =>
           (outside
             (typed (In d (cantor_diagonal A f))
-              (typed (And (Set d) (in_diagonal A f d))
+              (typed (And (isSet d) (in_diagonal A f d))
                 ((thm_member_is_set d A hd),
                   (typed (in_diagonal A f d)
                     (hd,
                       (ex_intro Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))) (cantor_diagonal A f)
                         (typed (And (In (DOPair (cantor_diagonal A f) d) f) (Not (In d (cantor_diagonal A f)))) (hv, outside))))))))))
         (fn (e : (In d (cantor_diagonal A f))) =>
-          ((snd (snd (typed (And (Set d) (in_diagonal A f d)) e)))
+          ((snd (snd (typed (And (isSet d) (in_diagonal A f d)) e)))
             False
             (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
               ((snd hw) (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w (one (cantor_diagonal A f) w hv (fst hw)) e)))))));
 
-# Membership in card_bounds K (the ordinals a with K <= a) and in CardOf K (the ordinals below
+# Membership in card_bounds K (the ordinals a with K <= a) and in Cardinality K (the ordinals below
 # every member of card_bounds K), as the proofs of the cardinals use them.
 term theorem thm_card_bound_intro :
-  (Pi (K y : Class) (_ : (In y On)) (_ : (CardLessEq K y)) -> (In y (card_bounds K)))
-  := (fn (K y : Class) (hy : (In y On)) (le : (CardLessEq K y)) =>
+  (Pi (K y : Class) (_ : (In y ON)) (_ : (CardLessEq K y)) -> (In y (card_bounds K)))
+  := (fn (K y : Class) (hy : (In y ON)) (le : (CardLessEq K y)) =>
        (typed (In y (card_bounds K))
-         (typed (And (Set y) (card_bound K y))
-           ((thm_member_is_set y On hy), (typed (card_bound K y) (hy, le))))));
+         (typed (And (isSet y) (card_bound K y))
+           ((thm_member_is_set y ON hy), (typed (card_bound K y) (hy, le))))));
 
 term theorem thm_card_bound_on :
-  (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (In y On))
-  := (fn (K y : Class) (h : (In y (card_bounds K))) => (fst (snd (typed (And (Set y) (card_bound K y)) h))));
+  (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (In y ON))
+  := (fn (K y : Class) (h : (In y (card_bounds K))) => (fst (snd (typed (And (isSet y) (card_bound K y)) h))));
 
 term theorem thm_card_bound_le :
   (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (CardLessEq K y))
-  := (fn (K y : Class) (h : (In y (card_bounds K))) => (snd (snd (typed (And (Set y) (card_bound K y)) h))));
+  := (fn (K y : Class) (h : (In y (card_bounds K))) => (snd (snd (typed (And (isSet y) (card_bound K y)) h))));
 
-# [WHY] The condition Set z: the intersection of the empty class is V.
-member definition Inter (A : Class) (z : Class) := (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)));
+# [WHY] The condition isSet z: the intersection of the empty class is V.
+member definition Inter (A : Class) (z : Class) := (And (isSet z) (Pi (y : Class) (_ : (In y A)) -> (In z y)));
 
 member definition BinInter (A B : Class) (z : Class) := (And (In z A) (In z B));
 
-# [WHY] #8114: the cardinality of K as in MKTD1 def_cardinality: the least ordinal that K is at most as large as, and On if there is none.
-definition CardOf (K : Class) : Class := (BinInter On (Inter (card_bounds K)));
+# [WHY] #8114: the cardinality of K as in MKTD1 def_cardinality: the least ordinal that K is at most as large as, and ON if there is none.
+definition Cardinality (K : Class) : Class := (BinInter ON (Inter (card_bounds K)));
 
 term theorem thm_cardinality_member_intro :
-  (Pi (K z : Class) (_ : (In z On)) (_ : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) -> (In z (CardOf K)))
-  := (fn (K z : Class) (hz : (In z On)) (below : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) =>
-       (typed (In z (CardOf K))
-         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
-           (hz, (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) ((thm_member_is_set z On hz), below))))));
+  (Pi (K z : Class) (_ : (In z ON)) (_ : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) -> (In z (Cardinality K)))
+  := (fn (K z : Class) (hz : (In z ON)) (below : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) =>
+       (typed (In z (Cardinality K))
+         (typed (And (In z ON) (And (isSet z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
+           (hz, (typed (And (isSet z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) ((thm_member_is_set z ON hz), below))))));
 
 term theorem thm_cardinality_member_on :
-  (Pi (K z : Class) (_ : (In z (CardOf K))) -> (In z On))
-  := (fn (K z : Class) (h : (In z (CardOf K))) =>
-       (fst (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h)));
+  (Pi (K z : Class) (_ : (In z (Cardinality K))) -> (In z ON))
+  := (fn (K z : Class) (h : (In z (Cardinality K))) =>
+       (fst (typed (And (In z ON) (And (isSet z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h)));
 
 term theorem thm_cardinality_member_below :
-  (Pi (K z : Class) (_ : (In z (CardOf K))) (y : Class) (_ : (In y (card_bounds K))) -> (In z y))
-  := (fn (K z : Class) (h : (In z (CardOf K))) =>
-       (snd (snd (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h))));
+  (Pi (K z : Class) (_ : (In z (Cardinality K))) (y : Class) (_ : (In y (card_bounds K))) -> (In z y))
+  := (fn (K z : Class) (h : (In z (Cardinality K))) =>
+       (snd (snd (typed (And (In z ON) (And (isSet z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h))));
 
 term theorem thm_omega_ind :
-  (Ind omega)
+  (isIndClass omega)
   := ((snd (def_inductive omega))
-       (((snd (def_omega EmptySet)) (fn (Q : Class) (hIndQ : (Ind Q)) => (fst ((fst (def_inductive Q)) hIndQ)))),
+       (((snd (def_omega EmptySet)) (fn (Q : Class) (hIndQ : (isIndClass Q)) => (fst ((fst (def_inductive Q)) hIndQ)))),
          (fn (y : Class) (hyInOmega : (In y omega)) =>
-           ((snd (def_omega (SuccOrd y)))
-             (fn (Q : Class) (hIndQ : (Ind Q)) =>
+           ((snd (def_omega (Succ y)))
+             (fn (Q : Class) (hIndQ : (isIndClass Q)) =>
                ((snd ((fst (def_inductive Q)) hIndQ)) y ((fst (def_omega y)) hyInOmega Q hIndQ)))))));
 
 term theorem thm_emptyset_in_omega :
@@ -111,83 +111,83 @@ term theorem thm_emptyset_in_omega :
   := (fst ((fst (def_inductive omega)) thm_omega_ind));
 
 term theorem thm_successor_in_omega :
-  (Pi (x : Class) (_ : (In x omega)) -> (In (SuccOrd x) omega))
+  (Pi (x : Class) (_ : (In x omega)) -> (In (Succ x) omega))
   := (snd ((fst (def_inductive omega)) thm_omega_ind));
 
 term theorem thm_omega_elements_transitive :
-  (Pi (B : Class) (_ : (In B omega)) -> (Trans B))
+  (Pi (B : Class) (_ : (In B omega)) -> (isTransClass B))
   := (fn (B : Class) (hB : (In B omega)) =>
        (snd
-         (typed (And (Set B) (Trans B))
-           ((fst (def_omega B)) hB (Kappa (fn (x : Class) => (Trans x)))
-             ((snd (def_inductive (Kappa (fn (x : Class) => (Trans x)))))
-               ((typed (In EmptySet (Kappa (fn (x : Class) => (Trans x))))
+         (typed (And (isSet B) (isTransClass B))
+           ((fst (def_omega B)) hB (Kappa (fn (x : Class) => (isTransClass x)))
+             ((snd (def_inductive (Kappa (fn (x : Class) => (isTransClass x)))))
+               ((typed (In EmptySet (Kappa (fn (x : Class) => (isTransClass x))))
                   (thm_emptyset_is_set, (fst ((fst (def_ord EmptySet)) thm_emptyset_is_ordinal)))),
-                 (fn (y : Class) (hy : (In y (Kappa (fn (x : Class) => (Trans x))))) =>
-                   (typed (In (SuccOrd y) (Kappa (fn (x : Class) => (Trans x))))
-                     ((thm_successor_is_set y (thm_member_is_set y (Kappa (fn (x : Class) => (Trans x))) hy)),
-                       (thm_successor_transitive y (snd (typed (And (Set y) (Trans y)) hy))))))))))));
+                 (fn (y : Class) (hy : (In y (Kappa (fn (x : Class) => (isTransClass x))))) =>
+                   (typed (In (Succ y) (Kappa (fn (x : Class) => (isTransClass x))))
+                     ((thm_successor_is_set y (thm_member_is_set y (Kappa (fn (x : Class) => (isTransClass x))) hy)),
+                       (thm_successor_transitive y (snd (typed (And (isSet y) (isTransClass y)) hy))))))))))));
 
 # The members of omega that are subclasses of omega.
-abbrevTerm omega_below : Class := (Kappa (fn (x : Class) => (And (In x omega) (Subset x omega))));
+abbrevTerm omega_below : Class := (Kappa (fn (x : Class) => (And (In x omega) (Subclass x omega))));
 term theorem thm_tr_omega :
-  (Trans omega)
-  := (typed (Trans omega) (fn (B : Class) (hB : (In B omega)) =>
+  (isTransClass omega)
+  := (typed (isTransClass omega) (fn (B : Class) (hB : (In B omega)) =>
        (snd (snd
-         (typed (And (Set B) (And (In B omega) (Subset B omega)))
+         (typed (And (isSet B) (And (In B omega) (Subclass B omega)))
            ((fst (def_omega B)) hB omega_below
              ((snd (def_inductive omega_below))
                ((typed (In EmptySet omega_below) (thm_emptyset_is_set, (thm_emptyset_in_omega, (thm_emptyset_is_subclass omega)))),
                  (fn (y : Class) (hy : (In y omega_below)) =>
-                   let val k : (And (Set y) (And (In y omega) (Subset y omega))) = hy in
-                     (typed (In (SuccOrd y) omega_below)
+                   let val k : (And (isSet y) (And (In y omega) (Subclass y omega))) = hy in
+                     (typed (In (Succ y) omega_below)
                        ((thm_successor_is_set y (fst k)),
                          ((thm_successor_in_omega y (fst (snd k))),
-                           (fn (z : Class) (hz : (In z (SuccOrd y))) =>
+                           (fn (z : Class) (hz : (In z (Succ y))) =>
                              (successor_cases y z hz (In z omega)
                                (fn (l : (In z y)) => (thm_subset_member y omega (snd (snd k)) z l))
                                (fn (e : (Id Class z y)) => (eq_subst (fn (w : Class) => (In w omega)) y z (eq_sym z y e) (fst (snd k)))))))))
                    end)))))))));
 
 term theorem thm_ord_omega :
-  (Ord omega)
+  (isOrdClass omega)
   := ((snd (def_ord omega)) (thm_tr_omega, thm_omega_elements_transitive));
 
 term theorem thm_omega_in_on :
-  (In omega On)
+  (In omega ON)
   := ((snd (def_on omega)) (axm_omega_set, thm_ord_omega));
 
 term theorem thm_successor_is_ordinal :
-  (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On))
-  := (fn (a : Class) (h : (In a On)) =>
-       ((snd (def_on (SuccOrd a))) ((thm_successor_is_set a (fst ((fst (def_on a)) h))), (thm_successor_ordinal a (snd ((fst (def_on a)) h))))));
+  (Pi (a : Class) (_ : (In a ON)) -> (In (Succ a) ON))
+  := (fn (a : Class) (h : (In a ON)) =>
+       ((snd (def_on (Succ a))) ((thm_successor_is_set a (fst ((fst (def_on a)) h))), (thm_successor_ordinal a (snd ((fst (def_on a)) h))))));
 
 term theorem thm_on_ind :
-  (And (In EmptySet On) (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On)))
+  (And (In EmptySet ON) (Pi (a : Class) (_ : (In a ON)) -> (In (Succ a) ON)))
   := (((snd (def_on EmptySet)) (thm_emptyset_is_set, thm_emptyset_is_ordinal)), thm_successor_is_ordinal);
 
-definition Card (A : Class) : Prop := (Exists Class (fn (K : Class) => (Id Class (CardOf K) A)));
+definition isCard (A : Class) : Prop := (Exists Class (fn (K : Class) => (Id Class (Cardinality K) A)));
 
 term theorem def_is_card :
-  (Pi (C : Class) -> (Iff (Card C) (Exists Class (fn (K : Class) => (Id Class (CardOf K) C)))))
-  := (fn (C : Class) => (def_iff (Card C)));
+  (Pi (C : Class) -> (Iff (isCard C) (Exists Class (fn (K : Class) => (Id Class (Cardinality K) C)))))
+  := (fn (C : Class) => (def_iff (isCard C)));
 
 term theorem thm_on_card :
-  (Card On)
-  := ((snd (def_is_card On))
-       (ex_intro Class (fn (x : Class) => (Id Class (CardOf x) On)) V
+  (isCard ON)
+  := ((snd (def_is_card ON))
+       (ex_intro Class (fn (x : Class) => (Id Class (Cardinality x) ON)) V
          let val emptyFamily% : (Pi (a% : Class) -> (Not (In a% (card_bounds V)))) =
            (fn (a% : Class) (ha% : (In a% (card_bounds V))) =>
-             let val elig% : (And (Set a%) (And (In a% On) (CardLessEq V a%))) = ha% in
-               let val setA% : (Set a%) = (fst elig%) in
-                 ((typed (Exists Class (fn (x : Class) => (And (ClassMap x V a%) (Injective x)))) (snd (snd elig%)))
+             let val elig% : (And (isSet a%) (And (In a% ON) (CardLessEq V a%))) = ha% in
+               let val setA% : (isSet a%) = (fst elig%) in
+                 ((typed (Exists Class (fn (x : Class) => (And (ClassMap x V a%) (isInjective x)))) (snd (snd elig%)))
                    False
-                   (fn (f% : Class) (graph% : (And (ClassMap f% V a%) (Injective f%))) =>
+                   (fn (f% : Class) (graph% : (And (ClassMap f% V a%) (isInjective f%))) =>
                      (
                        (snd
                          (snd
                            (typed
-                             (And (Func f%)
+                             (And (isFunc f%)
                                (And
                                  (Pi (p : Class) (_ : (In p f%)) ->
                                    (Exists Class
@@ -197,7 +197,7 @@ term theorem thm_on_card :
                                    (Exists Class (fn (x1 : Class) => (And (In x1 a%) (In (DOPair x x1) f%)))))))
                              (fst graph%))))
                        (cantor_diagonal a% f%)
-                       (typed (And (Set (cantor_diagonal a% f%)) True)
+                       (typed (And (isSet (cantor_diagonal a% f%)) True)
                          (
                            (axm_heredity (cantor_diagonal a% f%) a%
                              (
@@ -211,15 +211,15 @@ term theorem thm_on_card :
                              (Pi (x% u% : Class) (_ : (In (DOPair x% z%) f%)) (_ : (In (DOPair u% z%) f%)) -> (Id Class x% u%))
                              ((typed (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) f%)))) (snd graph%)) z%))))))) end end)
            in
-           (axm_extensionality (CardOf V) On
+           (axm_extensionality (Cardinality V) ON
              (fn (z% : Class) =>
                (
-                 (fn (h% : (In z% (CardOf V))) => (fst (typed (And (In z% On) (In z% (Inter (card_bounds V)))) h%))),
-                 (fn (h% : (In z% On)) =>
-                   (typed (And (In z% On) (In z% (Inter (card_bounds V))))
+                 (fn (h% : (In z% (Cardinality V))) => (fst (typed (And (In z% ON) (In z% (Inter (card_bounds V)))) h%))),
+                 (fn (h% : (In z% ON)) =>
+                   (typed (And (In z% ON) (In z% (Inter (card_bounds V))))
                      (h%,
-                       (typed (And (Set z%) (Pi (a% : Class) (_ : (In a% (card_bounds V))) -> (In z% a%)))
-                         ((thm_member_is_set z% On h%),
+                       (typed (And (isSet z%) (Pi (a% : Class) (_ : (In a% (card_bounds V))) -> (In z% a%)))
+                         ((thm_member_is_set z% ON h%),
                            (fn (a% : Class) (ha% : (In a% (card_bounds V))) => (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
 
 # The class {{0}} is a set and no ordinal: {0} is its member, and 0 in {{0}} would give 0 = {0}. The members of a
@@ -227,47 +227,47 @@ term theorem thm_on_card :
 abbrevTerm one_pair : Class := (UPair EmptySet EmptySet);
 abbrevTerm one_pair_pair : Class := (UPair one_pair one_pair);
 term theorem thm_cardinality_not_v :
-  (Pi (K : Class) -> (Not (Id Class (CardOf K) V)))
-  := (fn (K : Class) (h : (Id Class (CardOf K) V)) =>
-       let val s1 : (Set one_pair) = (axm_pair_set EmptySet EmptySet (thm_emptyset_is_set, thm_emptyset_is_set)) in
+  (Pi (K : Class) -> (Not (Id Class (Cardinality K) V)))
+  := (fn (K : Class) (h : (Id Class (Cardinality K) V)) =>
+       let val s1 : (isSet one_pair) = (axm_pair_set EmptySet EmptySet (thm_emptyset_is_set, thm_emptyset_is_set)) in
        let val zero : (In EmptySet one_pair) =
          (thm_emptyset_is_set, (or_inl (Id Class EmptySet EmptySet) (Id Class EmptySet EmptySet) (refl EmptySet))) in
        let val one : (In one_pair one_pair_pair) = (s1, (or_inl (Id Class one_pair one_pair) (Id Class one_pair one_pair) (refl one_pair))) in
        let val absurd : (Pi (_ : (Id Class EmptySet one_pair)) -> False) =
          (fn (e : (Id Class EmptySet one_pair)) =>
            (thm_empty_no_elements EmptySet (eq_subst (fn (X : Class) => (In EmptySet X)) one_pair EmptySet (eq_sym EmptySet one_pair e) zero))) in
-       let val on : (In one_pair_pair On) =
+       let val on : (In one_pair_pair ON) =
          (thm_cardinality_member_on K one_pair_pair
-           (eq_subst (fn (X : Class) => (In one_pair_pair X)) V (CardOf K) (eq_sym (CardOf K) V h)
+           (eq_subst (fn (X : Class) => (In one_pair_pair X)) V (Cardinality K) (eq_sym (Cardinality K) V h)
              (thm_every_set_in_v one_pair_pair (axm_pair_set one_pair one_pair (s1, s1))))) in
        let val low : (In EmptySet one_pair_pair) =
          (thm_subset_member one_pair one_pair_pair
            (thm_trans_member_subset one_pair_pair one_pair
              (fst ((fst (def_ord one_pair_pair)) (snd ((fst (def_on one_pair_pair)) on)))) one) EmptySet zero) in
          (or_elim (Id Class EmptySet one_pair) (Id Class EmptySet one_pair)
-           (snd (typed (And (Set EmptySet) (Or (Id Class EmptySet one_pair) (Id Class EmptySet one_pair))) low)) False absurd absurd)
+           (snd (typed (And (isSet EmptySet) (Or (Id Class EmptySet one_pair) (Id Class EmptySet one_pair))) low)) False absurd absurd)
        end end end end end end);
 
 term theorem thm_v_not_card :
-  (Not (Card V))
-  := (fn (hCardV : (Card V)) =>
+  (Not (isCard V))
+  := (fn (hCardV : (isCard V)) =>
        ((fst (def_is_card V)) hCardV False
-         (fn (K : Class) (hEqV : (Id Class (CardOf K) V)) => (thm_cardinality_not_v K hEqV))));
+         (fn (K : Class) (hEqV : (Id Class (Cardinality K) V)) => (thm_cardinality_not_v K hEqV))));
 
 # A preuniverse is transitive, closed under subclasses, powers and pairs of its members, and tight: a subclass of it
 # is a member exactly when it is smaller. A universe is a preuniverse with omega as a member, and a set.
-definition Hereditary (U : Class) : Prop := (Pi (B X : Class) (_ : (And (Subset B X) (In X U))) -> (In B U));
-definition Powerful (U : Class) : Prop := (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U));
-definition Pairful (U : Class) : Prop := (Pi (A B : Class) (_ : (And (In A U) (In B U))) -> (In (UPair A B) U));
+definition isHereditary (U : Class) : Prop := (Pi (B X : Class) (_ : (And (Subclass B X) (In X U))) -> (In B U));
+definition isPowerful (U : Class) : Prop := (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U));
+definition isPairful (U : Class) : Prop := (Pi (A B : Class) (_ : (And (In A U) (In B U))) -> (In (UPair A B) U));
 definition CardLess (A B : Class) : Prop := (Not (CardLessEq B A));
-definition Tight (U : Class) : Prop :=
-  (Pi (B : Class) (_ : (Subset B U)) ->
+definition isTight (U : Class) : Prop :=
+  (Pi (B : Class) (_ : (Subclass B U)) ->
     (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))));
-definition ClassPreuniverse (U : Class) : Prop :=
-  (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
-definition ClassUniverse (U : Class) : Prop := (And (In omega U) (ClassPreuniverse U));
-definition Universe (U : Class) : Prop := (And (ClassUniverse U) (Set U));
+definition isClassPreuniverse (U : Class) : Prop :=
+  (And (isTransClass U) (And (isHereditary U) (And (isPowerful U) (And (isPairful U) (isTight U)))));
+definition isClassUniverse (U : Class) : Prop := (And (In omega U) (isClassPreuniverse U));
+definition isUniverse (U : Class) : Prop := (And (isClassUniverse U) (isSet U));
 
 # Tarski's axiom: every set is a member of a universe.
 axiom axm_tarski_universes :
-  (Pi (X : Class) (_ : (Set X)) -> (Exists Class (fn (U : Class) => (And (Universe U) (In X U)))));
+  (Pi (X : Class) (_ : (isSet X)) -> (Exists Class (fn (U : Class) => (And (isUniverse U) (In X U)))));

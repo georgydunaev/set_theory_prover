@@ -246,13 +246,13 @@ val symbol_definitions = let
 in List.mapPartial ordinary (list_registered_names ()) @ map binder (list_binder_names ()) end;
 
 val primitive_symbol_pages = let open PrintOccurrence in
-  [(Predicate,"Eq",2,"eq-pred"),(Predicate,"Less",2,"card-lt-pred"),
-   (Predicate,"Sub",2,"sub-pred"),(Predicate,"LessEq",2,"card-leq-pred"),
+  [(Predicate,"Eq",2,"eq-pred"),(Predicate,"CardLess",2,"card-lt-pred"),
+   (Predicate,"Subclass",2,"sub-pred"),(Predicate,"CardLessEq",2,"card-leq-pred"),
    (Operator,"EmptySet",0,"emptyset-const"),(Operator,"Sets",0,"universal-class-const"),
-   (Operator,"On",0,"on-const"),(Operator,"Omega",0,"omega-const"),
+   (Operator,"ON",0,"on-const"),(Operator,"omega",0,"omega-const"),
    (Operator,"Power",1,"power-op"),(Operator,"Dom",1,"dom-op"),
    (Operator,"Singleton",1,"singleton-op"),(Operator,"Image",2,"image-op"),
-   (Operator,"UPair",2,"upair-op"),(Operator,"OPair",2,"opair-op"),
+   (Operator,"UPair",2,"upair-op"),(Operator,"DOPair",2,"opair-op"),
    (Operator,"ValOf",2,"valof-op"),(Operator,"BinInter",2,"bininter-op"),
    (Operator,"BinUnion",2,"binunion-op"),(Operator,"Inter",1,"biginter-op"),
    (Operator,"Union",1,"bigunion-op"),(Operator,"Cardinality",1,"card-op"),

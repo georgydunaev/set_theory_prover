@@ -41,17 +41,17 @@ struct
 
   fun In x y = App (App (Const "In", x), y)
   fun Eq x y = Id (TClass, x, y)
-  fun Subset x y = App (App (Const "Subset", x), y)
-  fun IsSet x = App (Const "Set", x)
-  fun IsProper x = App (Const "Proper", x)
+  fun Subset x y = App (App (Const "Subclass", x), y)
+  fun IsSet x = App (Const "isSet", x)
+  fun IsProper x = App (Const "isProper", x)
   fun Power x = App (Const "Power", x)
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"
   val Omega = Const "omega"
-  fun Ind x = App (Const "Ind", x)
-  fun Trans x = App (Const "Trans", x)
-  fun Ord x = App (Const "Ord", x)
-  fun Func x = App (Const "Func", x)
+  fun Ind x = App (Const "isIndClass", x)
+  fun Trans x = App (Const "isTransClass", x)
+  fun Ord x = App (Const "isOrdClass", x)
+  fun Func x = App (Const "isFunc", x)
   fun UPair a b = App (App (Const "UPair", a), b)
   (* Kuratowski encoding, retained only for explicit set-level calculations.
      The general class pair below is Dunaev-tagged and must not use this. *)
@@ -146,7 +146,7 @@ struct
     ("In", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Iff", Pi ("_", TProp, Pi ("_", TProp, TProp))),
     ("Or", Pi ("_", TProp, Pi ("_", TProp, TProp))),
-    ("Set", Pi ("_", TClass, TProp)),
+    ("isSet", Pi ("_", TClass, TProp)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("TaggedElement", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Mark", Pi ("_", TClass, Pi ("_", TClass, TClass))),
@@ -207,9 +207,9 @@ struct
   fun UnionOf a = App (Const "Union", a)
   fun InterOf a = App (Const "Inter", a)
   fun Single a = App (Const "Singleton", a)
-  fun Successor a = App (Const "SuccOrd", a)
+  fun Successor a = App (Const "Succ", a)
   fun CardLessEq a b = App (App (Const "CardLessEq", a), b)
-  val On = Const "On"
+  val On = Const "ON"
 
   fun eqSym x y h = apply (equalityProof "pst_eq_sym") [x, y, h]
   fun eqTrans x y z h k = apply (equalityProof "pst_eq_trans") [x, y, z, h, k]
@@ -367,7 +367,7 @@ struct
                 Option.map (fn p => asT g (ExIntro (x, s, b) c p)) (go (n - 1) cs hs (eval [] (subst x c b)))) cs
             else []
         | _ => (case g of
-                  App (Const "Set", z) =>
+                  App (Const "isSet", z) =>
                     [fn () => case List.find (fn (_, t) => case t of App (App (Const "In", z'), _) => z' = z | _ => false) hs of
                                 SOME (p, App (App (Const "In", _), a)) => SOME (citeMemberIsSet z a p)
                               | _ => NONE]
@@ -398,7 +398,7 @@ struct
     case search keep depth classes hyps goal of
       SOME p => asT goal p
     | NONE => raise Fail ("no proof found: " ^ termToString goal)
-  val keepAtoms = ["Set", "Id"]
+  val keepAtoms = ["isSet", "Id"]
   fun routine depth goal = proveWith keepAtoms depth [] [] goal
   (* forall xs. lhs = rhs for class operations, by extensionality and propositional logic *)
   fun classEquation depth xs lhs rhs =

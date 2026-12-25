@@ -1,12 +1,12 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
-\newcommand{\On}{\mathrm{On}}
+\newcommand{\On}{\mathrm{ON}}
 \newcommand{\Cn}{\mathrm{Cn}}
 \newcommand{\cf}{\operatorname{cf}}
 \newcommand{\inj}{\preccurlyeq}
 \newcommand{\sinj}{\prec}
 \title{Cardinal Arithmetic and Induction on Cardinals}
-\papersummary{Is there induction on cardinals? Yes, in five forms, one of which reaches the cardinal On of the proper classes. With complete proofs of cardinal arithmetic and of the theorem that Tarski's universes are exactly the stages at strongly inaccessible cardinals.}
+\papersummary{Is there induction on cardinals? Yes, in five forms, one of which reaches the cardinal ON of the proper classes. With complete proofs of cardinal arithmetic and of the theorem that Tarski's universes are exactly the stages at strongly inaccessible cardinals.}
 \begin{document}
 \sloppy
 \maketitle
@@ -37,7 +37,7 @@ not $B\inj A$; $A\sim B$ if there is a bijection between them. The \emph{cardina
 \[
 |K|=\On\cap\bigcap\classof{\alpha\in\On}{K\inj\alpha}.
 \]
-A class $C$ is a \emph{cardinal}, $\ab{Card}(C)$, if $C=|K|$ for some class $K$.
+A class $C$ is a \emph{cardinal}, $\ab{isCard}(C)$, if $C=|K|$ for some class $K$.
 \end{definition}
 
 If some ordinal $\alpha$ satisfies $K\inj\alpha$, then $|K|$ is the
@@ -105,7 +105,7 @@ the least ordinal into which it injects. Conversely, if $\kappa$ is this least o
 $\kappa=|\kappa|$. The last sentence is (a).
 \end{proof}
 
-So $V$ is not a cardinal, although every proper class has the cardinality $\On$. Let $\Cn=\classof{\kappa\in\On}{\ab{Card}(\kappa)}$ be the
+So $V$ is not a cardinal, although every proper class has the cardinality $\On$. Let $\Cn=\classof{\kappa\in\On}{\ab{isCard}(\kappa)}$ be the
 class of the cardinals that are sets. From now on $\kappa,\lambda,\mu,\nu$ denote elements of $\Cn$, unless
 said otherwise.
 

@@ -26,7 +26,7 @@ struct
   fun introImpls (hyps: (string * Type) list) (body: Expr) : Expr =
     List.foldr (fn ((h, ty), acc) => ELam (h, ty, acc)) body hyps
 
-  (* Construct an instance of NBG comprehension schema z in {x | phi} <-> (Set(z) /\ phi[x:=z]) *)
+  (* Construct an instance of NBG comprehension schema z in {x | phi} <-> (isSet(z) /\ phi[x:=z]) *)
   fun proveFromComprehension (x: string) (phi: Type) (z: Term) : Expr =
     EAxCompr (x, phi, z)
 

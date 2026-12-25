@@ -362,7 +362,7 @@ struct
 
   (* 1. Quoted Schema for Separation / Generalized Russell Subclass Theorem:   *)
   (*    For any class [[A]], let R_A = <<{ x | x in [[A]] /\ (x in x -> _|_) }>>. *)
-  (*    Then <<(Set(R_A) /\ R_A in [[A]]) -> _|_>>!                             *)
+  (*    Then <<(isSet(R_A) /\ R_A in [[A]]) -> _|_>>!                             *)
   fun quotedSeparationRussellFormula (holeA: string) : QFm =
     let
       val qBody = QProd (QIn (QVar "x", QAntiTerm holeA), QArrow (QIn (QVar "x", QVar "x"), QBottom))
@@ -383,7 +383,7 @@ struct
       val notRInR = TArrow (rInR, TBottom)
       val compr = EAxCompr (xVar, bodyPhi, rA)
       val hypTy = TProd (TSet rA, TIn (rA, classA))
-      (* Under h : Set(rA) /\ rA in A: *)
+      (* Under h : isSet(rA) /\ rA in A: *)
       val fwd =
         ELam ("hInR", rInR,
           ESnd (ESnd (EApp (EFst compr, EVar "hInR"))))

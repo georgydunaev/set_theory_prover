@@ -42,8 +42,8 @@ val ax_A05 : Pi (A : Prop) -> Pi (B : Prop) -> A -> B -> (A * B) =
 (* --- Class Theory Predicates and Operations --- *)
 type In (x : Class) (y : Class) = Prop;
 type Eq (x : Class) (y : Class) = Prop;
-type SetPred (x : Class) = Prop;
-type Proper (x : Class) = Prop;
+type isSet (x : Class) = Prop;
+type isProper (x : Class) = Prop;
 type Subclass (x : Class) (y : Class) = Prop;
 
 val EmptySet : Class = EmptySet_witness;
@@ -51,13 +51,13 @@ val V : Class = V_witness;
 
 (* isSet Definition: Set(X) <-> exists Y. X in Y *)
 type Def_isSet = Pi (X : Class) ->
-  (SetPred X -> (Sigma (Y : Class) * In X Y)) *
-  ((Sigma (Y : Class) * In X Y) -> SetPred X);
+  (isSet X -> (Sigma (Y : Class) * In X Y)) *
+  ((Sigma (Y : Class) * In X Y) -> isSet X);
 
-(* isProper Definition: Proper(K) <-> ~ Set(K) *)
+(* Proper class: isProper(K) <-> ~ isSet(K) *)
 type Def_isProper = Pi (K : Class) ->
-  (Proper K -> (SetPred K -> Prop)) *
-  ((SetPred K -> Prop) -> Proper K);
+  (isProper K -> (isSet K -> Prop)) *
+  ((isSet K -> Prop) -> isProper K);
 
 (* empty_set Definition: X = EmptySet <-> forall z. ~ (z in X) *)
 type Def_empty_set = Pi (X : Class) ->
@@ -76,17 +76,17 @@ type Thm_emptyset_is_subclass = Pi (X : Class) -> Subclass EmptySet X;
 type Ax_extensionality = Pi (X : Class) -> Pi (Y : Class) ->
   (Pi (z : Class) -> (In z X -> In z Y) * (In z Y -> In z X)) -> Eq X Y;
 
-(* Heredity Axiom: x in y /\ Set(y) -> Set(x) *)
+(* Heredity Axiom: x in y /\ isSet(y) -> isSet(x) *)
 type Ax_heredity = Pi (x : Class) -> Pi (y : Class) ->
-  (In x y * SetPred y) -> SetPred x;
+  (In x y * isSet y) -> isSet x;
 
 (* Regularity / Foundation: Power(X) subset X -> V subset X *)
 type Ax_regularity = Pi (X : Class) -> Subclass (Power X) X -> Subclass V X;
 
-(* Von Neumann Ordinal Definition: Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
+(* Von Neumann Ordinal Definition: isOrdClass(A) <-> isTransClass(A) /\ forall B in A. isTransClass(B) *)
 type Def_ord = Pi (A : Class) ->
-  (Ord A -> (Trans A * (Pi (B : Class) -> In B A -> Trans B))) *
-  ((Trans A * (Pi (B : Class) -> In B A -> Trans B)) -> Ord A);
+  (isOrdClass A -> (isTransClass A * (Pi (B : Class) -> In B A -> isTransClass B))) *
+  ((isTransClass A * (Pi (B : Class) -> In B A -> isTransClass B)) -> isOrdClass A);
 
 (* Syntactic Conditional Term Semantics (Question #7 & #10):
    Sem(CIf P A B) = { x : Class | (Sem P /\ x in A) \/ (~ Sem P /\ x in B) }

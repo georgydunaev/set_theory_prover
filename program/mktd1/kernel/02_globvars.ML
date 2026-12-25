@@ -194,10 +194,11 @@ val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
 (* [WHY] D3: a defined predicate is the generic head TpSymbol, and its meaning is the registry
-   definition (def_tight_class, def_class_of_ordinals, ...). Each name is spelled only in this block;
-   HPSymClass1 builds a unary prefix head (Ord(x)), HPSymClass1Post a postfix one
-   (x proper), HPSymClass2 a binary infix one (A Sub B, shown by shared/libs/notation.ML);
-   destHPSymClass1/2 recognise them. *)
+   definition (def_tight_class, def_class_of_ordinals, ...). Each name is spelled only in this block.
+   The name of a unary predicate starts with "is"; shared/libs/notation.ML says how it looks:
+   isOrdClass(x), but x set for the name isSet. HPSymClass1 builds a unary head whose flag says that
+   it stands before its argument, HPSymClass1Post one that stands after it, HPSymClass2 a binary
+   infix one (Subclass, shown as an inclusion sign); destHPSymClass1/2 recognise them. *)
 fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =
   HP (TpSymbol (name, false, [EInject (HLO (VClass u))]));
 fun HPSymClass1Post (name : string) (u : Class.Expression) : Truth.Expre =
@@ -215,43 +216,43 @@ fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option 
     | _ => NONE;
 val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Eq";
 val destHPEq = destHPSymClass2 "Eq";
-val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Less";
-val destHPLess = destHPSymClass2 "Less";
-val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Sub";
-val destHPSub = destHPSymClass2 "Sub";
-val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "LessEq";
-val HPSet          : Class.Expression -> Truth.Expre = HPSymClass1Post "set";
-val destHPSet = destHPSymClass1 "set";
+val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "CardLess";
+val destHPLess = destHPSymClass2 "CardLess";
+val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Subclass";
+val destHPSub = destHPSymClass2 "Subclass";
+val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "CardLessEq";
+val HPSet          : Class.Expression -> Truth.Expre = HPSymClass1Post "isSet";
+val destHPSet = destHPSymClass1 "isSet";
 (* [WHY] Views for code that inspects formulas: the old patterns EInject (HP (TpEq (a, b))) and
    EInject (HP (TpSet t)) become  case eqParts f of SOME (a, b) => ...  (D3). *)
 fun eqParts (f : Truth.Expression) : (Class.Expression * Class.Expression) option =
   case f of EInject h => destHPEq h | _ => NONE;
 fun setPart (f : Truth.Expression) : Class.Expression option =
   case f of EInject h => destHPSet h | _ => NONE;
-val HPProper       : Class.Expression -> Truth.Expre = HPSymClass1Post "proper";
-val HPClassPreuniverse  : Class.Expression -> Truth.Expre = HPSymClass1Post "class-preuniverse";
-val HPClassUniverse     : Class.Expression -> Truth.Expre = HPSymClass1Post "class-universe";
-val HPUniverse     : Class.Expression -> Truth.Expre = HPSymClass1Post "universe";
-val HPTrans        : Class.Expression -> Truth.Expre = HPSymClass1 "Tr";
-val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "Hereditary";
-val HPPowerful     : Class.Expression -> Truth.Expre = HPSymClass1 "Powerful";
-val HPPairful      : Class.Expression -> Truth.Expre = HPSymClass1 "Pairful";
-val HPTight        : Class.Expression -> Truth.Expre = HPSymClass1 "Tight";
-val HPInd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ind";
-val HPOrd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ord";
-val destHPOrd = destHPSymClass1 "Ord";
-val HPCard         : Class.Expression -> Truth.Expre = HPSymClass1 "Card";
-val HPSingleton    : Class.Expression -> Truth.Expre = HPSymClass1Post "singleton";
-val HPFlat         : Class.Expression -> Truth.Expre = HPSymClass1Post "flat proper values";
-val HPConcentrated : Class.Expression -> Truth.Expre = HPSymClass1Post "concentrated set values";
-val HPFamily       : Class.Expression -> Truth.Expre = HPSymClass1Post "family";
-val HPSetValued    : Class.Expression -> Truth.Expre = HPSymClass1Post "set-valued";
-val HPClassFunc    : Class.Expression -> Truth.Expre = HPSymClass1Post "class-function";
-val HPInjective    : Class.Expression -> Truth.Expre = HPSymClass1Post "injective";
-val destHPInjective = destHPSymClass1 "injective";
-val HPClassInjection : Class.Expression -> Truth.Expre = HPSymClass1Post "class-injection";
-val destHPClassInjection = destHPSymClass1 "class-injection";
-val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "function";
+val HPProper       : Class.Expression -> Truth.Expre = HPSymClass1Post "isProper";
+val HPClassPreuniverse  : Class.Expression -> Truth.Expre = HPSymClass1Post "isClassPreuniverse";
+val HPClassUniverse     : Class.Expression -> Truth.Expre = HPSymClass1Post "isClassUniverse";
+val HPUniverse     : Class.Expression -> Truth.Expre = HPSymClass1Post "isUniverse";
+val HPTrans        : Class.Expression -> Truth.Expre = HPSymClass1 "isTransClass";
+val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "isHereditary";
+val HPPowerful     : Class.Expression -> Truth.Expre = HPSymClass1 "isPowerful";
+val HPPairful      : Class.Expression -> Truth.Expre = HPSymClass1 "isPairful";
+val HPTight        : Class.Expression -> Truth.Expre = HPSymClass1 "isTight";
+val HPInd          : Class.Expression -> Truth.Expre = HPSymClass1 "isIndClass";
+val HPOrd          : Class.Expression -> Truth.Expre = HPSymClass1 "isOrdClass";
+val destHPOrd = destHPSymClass1 "isOrdClass";
+val HPCard         : Class.Expression -> Truth.Expre = HPSymClass1 "isCard";
+val HPSingleton    : Class.Expression -> Truth.Expre = HPSymClass1Post "isSingleton";
+val HPFlat         : Class.Expression -> Truth.Expre = HPSymClass1Post "isFlat";
+val HPConcentrated : Class.Expression -> Truth.Expre = HPSymClass1Post "isConcentrated";
+val HPFamily       : Class.Expression -> Truth.Expre = HPSymClass1Post "isFamily";
+val HPSetValued    : Class.Expression -> Truth.Expre = HPSymClass1Post "isSetValued";
+val HPClassFunc    : Class.Expression -> Truth.Expre = HPSymClass1Post "isClassFunction";
+val HPInjective    : Class.Expression -> Truth.Expre = HPSymClass1Post "isInjective";
+val destHPInjective = destHPSymClass1 "isInjective";
+val HPClassInjection : Class.Expression -> Truth.Expre = HPSymClass1Post "isClassInjection";
+val destHPClassInjection = destHPSymClass1 "isClassInjection";
+val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "isFunc";
 
 val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
 val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
@@ -427,27 +428,27 @@ val FCardLt   : Class.Expression * Class.Expression -> Truth.Expression = FLess;
 val FCardLt_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FLess_Class_Class_Truth_Expression;
 
 val HPSemiSingleton : Class.Expression -> Truth.Expre =
-  fn s => HP (TpSymbol ("semi-singleton", true, [class_expr_to_large_obj s]));
+  fn s => HP (TpSymbol ("isSemiSingleton", true, [class_expr_to_large_obj s]));
 val FSemiSingleton : Class.Expression -> Truth.Expression = Fm_id o EInject o HPSemiSingleton;
 val FSemiSingleton_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSemiSingleton;
 
 val HPNatModel : Class.Expression -> Truth.Expre =
-  fn M => HP (TpSymbol ("NatModel", false, [class_expr_to_large_obj M]));
+  fn M => HP (TpSymbol ("isNatModel", false, [class_expr_to_large_obj M]));
 val FNatModel : Class.Expression -> Truth.Expression = Fm_id o EInject o HPNatModel;
 val FNatModel_Class_Truth_Expression : Class.Expression -> Truth.Expression = FNatModel;
 
 val HPLimitOrd : Class.Expression -> Truth.Expre =
-  fn A => HP (TpSymbol ("LimitOrd", false, [class_expr_to_large_obj A]));
+  fn A => HP (TpSymbol ("isLimitOrd", false, [class_expr_to_large_obj A]));
 val FLimitOrd : Class.Expression -> Truth.Expression = Fm_id o EInject o HPLimitOrd;
 val FLimitOrd_Class_Truth_Expression : Class.Expression -> Truth.Expression = FLimitOrd;
 
 val HPIndexedUnionClosed : Class.Expression -> Truth.Expre =
-  fn U => HP (TpSymbol ("IndexedUnionClosed", false, [class_expr_to_large_obj U]));
+  fn U => HP (TpSymbol ("isIndexedUnionClosed", false, [class_expr_to_large_obj U]));
 val FIndexedUnionClosed : Class.Expression -> Truth.Expression = Fm_id o EInject o HPIndexedUnionClosed;
 val FIndexedUnionClosed_Class_Truth_Expression : Class.Expression -> Truth.Expression = FIndexedUnionClosed;
 
 val HPVStageLaws : Class.Expression -> Truth.Expre =
-  fn V => HP (TpSymbol ("VStageLaws", false, [class_expr_to_large_obj V]));
+  fn V => HP (TpSymbol ("isVStageSequence", false, [class_expr_to_large_obj V]));
 val FVStageLaws : Class.Expression -> Truth.Expression = Fm_id o EInject o HPVStageLaws;
 val FVStageLaws_Class_Truth_Expression : Class.Expression -> Truth.Expression = FVStageLaws;
 

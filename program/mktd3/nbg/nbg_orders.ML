@@ -729,7 +729,7 @@ struct
 
   (* 6.6 Initial Segment Member Introduction:
      forall A:Class. forall R:Class. forall a0:Class. forall x:Class.
-       Set(x) -> x in A -> [x, a0]_D in R -> x in mkInitialSegment(A, R, a0)
+       isSet(x) -> x in A -> [x, a0]_D in R -> x in mkInitialSegment(A, R, a0)
   *)
   val proofInitialSegmentMemberIntro : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("a0", ClassSort), ("x", ClassSort)]
@@ -785,7 +785,7 @@ struct
 
   (* 6.9 Initial Segment Downward Closed:
      forall A:Class. forall R:Class. forall a0:Class. forall x:Class. forall y:Class.
-       isTransitiveRel(R) -> Set(y) -> x in mkInitialSegment(A, R, a0) -> y in A -> [y, x]_D in R ->
+       isTransitiveRel(R) -> isSet(y) -> x in mkInitialSegment(A, R, a0) -> y in A -> [y, x]_D in R ->
          y in mkInitialSegment(A, R, a0)
   *)
   val proofInitialSegmentDownwardClosed : Expr =

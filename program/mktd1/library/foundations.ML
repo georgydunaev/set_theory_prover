@@ -868,7 +868,7 @@ fun if_dep_def_entry_show () = (
 val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
 
 
-(* On Dom(F), evaluation takes the union of the fibre at x. *)
+(* ON Dom(F), evaluation takes the union of the fibre at x. *)
 fun family_eval_thm_entry_fm () =
   let
     open GlobVar ThmWithPrf
@@ -916,8 +916,8 @@ fun size_limitation_axm_entry_fm () = (
 );
 
 
-(** Successor-inductive (Peano 0-successor-inductive) class predicate Ind(X):
-    Ind(X) <-> (emptyset in X) /\ forall (a:Class), (a in X) -> ((a U {a}) in X)
+(** Successor-inductive (Peano 0-successor-inductive) class predicate isIndClass(X):
+    isIndClass(X) <-> (emptyset in X) /\ forall (a:Class), (a in X) -> ((a U {a}) in X)
     Here "inductive" is used in the narrowest possible sense (closed under 0 = emptyset
     and ordinal successor a |-> a U {a}), and the bounded quantifier
       forall (a in X), (a U {a}) in X
@@ -1036,11 +1036,11 @@ fun binary_union_def_entry_cmd () = (
 
 (** General definition of omega as the intersection of all successor-inductive
     (Peano-inductive) classes:
-      forall (x:Class), (x in omega) <-> (forall (Q:Class), Ind(Q) -> (x in Q))
-    By this definition and Ind(omega), omega is not only the smallest
+      forall (x:Class), (x in omega) <-> (forall (Q:Class), isIndClass(Q) -> (x in Q))
+    By this definition and isIndClass(omega), omega is not only the smallest
     successor-inductive ordinal, but also the subseteq-minimal (least) element
     among all successor-inductive classes in the subclass (subseteq) order:
-      Ind(omega) /\ forall (Q:Class), Ind(Q) -> (omega subseteq Q),
+      isIndClass(omega) /\ forall (Q:Class), isIndClass(Q) -> (omega subseteq Q),
     which directly expresses countable mathematical (Peano) induction up to omega.
 **)
 
@@ -1048,8 +1048,8 @@ fun binary_union_def_entry_cmd () = (
 fun omega_def_entry_cmd () = (
   let
     val _ = print_endl ("");
-    val _ = print_endl ("Special Def.:            "^s_omega^"  =  "^s_inter^"{ q | Ind(q) }                        ( bad def)");
-    val _ = print_endl ("General Def.:  "^s_fora^" x, (x "^s_in^" "^s_omega^") "^s_iff^" ("^s_fora^"  Q,  Ind(Q) "^s_impl^" (x "^s_in^" Q))               (good def)");
+    val _ = print_endl ("Special Def.:            "^s_omega^"  =  "^s_inter^"{ q | isIndClass(q) }                        ( bad def)");
+    val _ = print_endl ("General Def.:  "^s_fora^" x, (x "^s_in^" "^s_omega^") "^s_iff^" ("^s_fora^"  Q,  isIndClass(Q) "^s_impl^" (x "^s_in^" Q))               (good def)");
   in
     ()
   end

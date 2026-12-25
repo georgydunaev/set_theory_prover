@@ -28,7 +28,7 @@
   aliases, parameter permutations, comprehension binders, capture, and reentrant registration.
 
 Membership-definition guard: `new_membership_class_definition` requires the
-right-hand side to have `Set(element)` as a direct conjunct (either order).
+right-hand side to have `isSet(element)` as a direct conjunct (either order).
 An unrelated sethood fact or a disjunction is insufficient. The only exception
 is the exact predefined `def_omega` statement, checked by name, head, arity,
 binders and body; this is not an exception for arbitrary user code with that name.

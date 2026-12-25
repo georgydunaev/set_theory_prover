@@ -37,7 +37,7 @@
          with capture-avoiding substitution, and folded/verified for definitional
          equivalence (`definitional_eq_formula`).
       5. Includes 8 foundational Obelisk definitions (`set`, `proper`, `EmptySet`,
-         `V`, `Subclass`, `BinUnion`, `Tr`, `Ord`) and a comprehensive self-test suite.
+         `V`, `Subclass`, `BinUnion`, `isTransClass`, `isOrdClass`) and a comprehensive self-test suite.
 **)
 
 signature HOL_DEFINITIONS =
@@ -693,7 +693,7 @@ struct
 
   val (store_1, def_set) =
     new_pred_definition (empty_store ()) {
-      name = "set",
+      name = "isSet",
       is_infix = false,
       params = ["x"],
       rhs = PFExists ("Y", PFIn (PVar "x", PVar "Y")),
@@ -702,11 +702,11 @@ struct
 
   val (store_2, def_proper) =
     new_pred_definition store_1 {
-      name = "proper",
+      name = "isProper",
       is_infix = false,
       params = ["X"],
-      rhs = PFNot (mk_pred_formula store_1 "set" [PVar "X"]),
-      description = "def_is_proper_class: Being a proper class: proper(X) <-> ~set(X)"
+      rhs = PFNot (mk_pred_formula store_1 "isSet" [PVar "X"]),
+      description = "def_is_proper_class: Being a proper class: isProper(X) <-> ~isSet(X)"
     }
 
   val (store_3, def_empty_set) =
@@ -744,23 +744,23 @@ struct
 
   val (store_7, def_transitive) =
     new_pred_definition store_6 {
-      name = "Tr",
+      name = "isTransClass",
       is_infix = false,
       params = ["A"],
       rhs = PFForall ("x", PFImp (PFIn (PVar "x", PVar "A"),
                                   mk_pred_formula store_6 g_subset_of_or_equal_to [PVar "x", PVar "A"])),
-      description = "def_transitive_class: Transitive class predicate: Tr(A) <-> forall(x:Class), ((x in A) -> (x <= A))"
+      description = "def_transitive_class: Transitive class predicate: isTransClass(A) <-> forall(x:Class), ((x in A) -> (x <= A))"
     }
 
   val (store_8, def_ordinal) =
     new_pred_definition store_7 {
-      name = "Ord",
+      name = "isOrdClass",
       is_infix = false,
       params = ["A"],
-      rhs = PFAnd (mk_pred_formula store_7 "Tr" [PVar "A"],
+      rhs = PFAnd (mk_pred_formula store_7 "isTransClass" [PVar "A"],
                    mk_bounded_forall ("x", PVar "A",
-                                      mk_pred_formula store_7 "Tr" [PVar "x"])),
-      description = "def_ordinal_class: Ordinal class predicate: Ord(A) <-> (Tr(A) /\\ forall(x:Class), ((x in A) -> Tr(x)))"
+                                      mk_pred_formula store_7 "isTransClass" [PVar "x"])),
+      description = "def_ordinal_class: Ordinal class predicate: isOrdClass(A) <-> (isTransClass(A) /\\ forall(x:Class), ((x in A) -> isTransClass(x)))"
     }
 
   val (store_9, def_singleton) =
@@ -773,7 +773,7 @@ struct
 
   val (store_10, def_ind) =
     new_pred_definition store_9 {
-      name = "Ind",
+      name = "isIndClass",
       is_infix = false,
       params = ["X"],
       rhs = PFAnd (PFIn (mk_const_term store_9 g_empty_set [], PVar "X"),
@@ -781,7 +781,7 @@ struct
                      PFIn (mk_const_term store_9 g_union
                              [PVar "a", mk_const_term store_9 "Singleton" [PVar "a"]],
                            PVar "X"))),
-      description = "def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
+      description = "def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: isIndClass(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
     }
 
   val (store_11, def_omega) =
@@ -790,9 +790,9 @@ struct
       params = [],
       rhs = PCompr ("x",
               PFForall ("Q",
-                PFImp (mk_pred_formula store_10 "Ind" [PVar "Q"],
+                PFImp (mk_pred_formula store_10 "isIndClass" [PVar "Q"],
                        PFIn (PVar "x", PVar "Q")))),
-      description = "def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (Ind(Q) -> (x in Q))}"
+      description = "def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (isIndClass(Q) -> (x in Q))}"
     }
 
   val standard_store : theory_store = store_11
@@ -814,14 +814,14 @@ struct
         alpha_eq_formula b_exists
           (PFExists ("x", PFAnd (PFIn (PVar "x", PVar "Y"), PFIn (PVar "x", PVar "Z"))))
 
-      (* 2. Check multistep unfolding of proper(V) *)
-      val proper_V = mk_pred_formula standard_store "proper" [mk_const_term standard_store "V" []]
+      (* 2. Check multistep unfolding of isProper(V) *)
+      val proper_V = mk_pred_formula standard_store "isProper" [mk_const_term standard_store "V" []]
       val expected_proper_V =
         PFNot (PFExists ("Y", PFIn (PCompr ("x", PFTop), PVar "Y")))
       val ok_proper_V = definitional_eq_formula standard_store proper_V expected_proper_V
 
-      (* 3. Check multistep unfolding of Tr(A) -> uses Subclass -> uses primitive in *)
-      val tr_A = mk_pred_formula standard_store "Tr" [PVar "A"]
+      (* 3. Check multistep unfolding of isTransClass(A) -> uses Subclass -> uses primitive in *)
+      val tr_A = mk_pred_formula standard_store "isTransClass" [PVar "A"]
       val expected_tr_A =
         PFForall ("u",
           PFImp (PFIn (PVar "u", PVar "A"),

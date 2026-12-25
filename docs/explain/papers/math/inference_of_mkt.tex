@@ -19,14 +19,14 @@ definition. It follows that \MKT{} proves the consistency of Morse--Kelley theor
 Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}, and the coding of formulas and derivations is an idea of G\"odel \cite{Godel31}.
 
 \MKT{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
-$s=t$ with $\to$ and $\forall$. $\ab{Set}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
+$s=t$ with $\to$ and $\forall$. $\ab{isSet}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
 $\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
-\code{comprehension\_intro} $\forall_Sx\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, \code{set\_exists} $\exists x.\,\ab{Set}(x)$,
+\code{comprehension\_intro} $\forall_Sx\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, \code{set\_exists} $\exists x.\,\ab{isSet}(x)$,
 \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and
 \[
-\code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{ClassUniverse}(u)).
+\code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{isClassUniverse}(u)).
 \]
-Here $\ab{ClassUniverse}(u)$ is the conjunction of: $\omega\in u$; members of members of $u$ are in $u$ (\emph{transitive}); subclasses of members of $u$
+Here $\ab{isClassUniverse}(u)$ is the conjunction of: $\omega\in u$; members of members of $u$ are in $u$ (\emph{transitive}); subclasses of members of $u$
 are in $u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\in u\to\{x,y\}\in u$ (\emph{pairful}); and
 \[
 \text{(\emph{tight})}\qquad\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big),
@@ -67,7 +67,7 @@ with the numerals $0,\dots,8$, and let $\ab{Exp}$ be the least class that contai
 $\ab{Exp}$ is a set. The nine operations are injective on sets and have disjoint ranges.
 \end{lemma}
 \begin{proof}
-Let $u$ be a set with $\ab{ClassUniverse}(u)$. As $\omega\in u$ and $u$ is transitive, $\omega\subseteq u$. By pairful $u$ is closed under pairs, so under the nine operations with $n\in\omega$. By induction $\ab{Exp}\subseteq u$.
+Let $u$ be a set with $\ab{isClassUniverse}(u)$. As $\omega\in u$ and $u$ is transitive, $\omega\subseteq u$. By pairful $u$ is closed under pairs, so under the nine operations with $n\in\omega$. By induction $\ab{Exp}\subseteq u$.
 The second claim follows from the injectivity of pairs and the fact that $0,\dots,8$ are different.
 \end{proof}
 
@@ -126,7 +126,7 @@ axiom & code & for all \\
 \code{refl} & $t\mathrel{\dot=}t$ & $t\in\ab{Tm}$ \\
 \code{leibniz} & $s\mathrel{\dot=}t\mathrel{\dot\to}(a[s]\mathrel{\dot\to}a[t])$ & $s,t\in\ab{Tm}$, $a\in\ab{Fm}_1$ \\
 \code{comprehension\_elim} & $\dot\forall(\dot\#_0\mathrel{\dot\in}\dot\{a\dot\}\mathrel{\dot\to}a)$ & $a\in\ab{Fm}_1$ \\
-\code{comprehension\_intro} & $\dot\forall\big(\dot{\ab{Set}}(\dot\#_0)\mathrel{\dot\to}(a\mathrel{\dot\to}\dot\#_0\mathrel{\dot\in}\dot\{a\dot\})\big)$ & $a\in\ab{Fm}_1$ \\
+\code{comprehension\_intro} & $\dot\forall\big(\dot{\ab{isSet}}(\dot\#_0)\mathrel{\dot\to}(a\mathrel{\dot\to}\dot\#_0\mathrel{\dot\in}\dot\{a\dot\})\big)$ & $a\in\ab{Fm}_1$ \\
 the others & the codes of the closed axioms & --- \\
 \bottomrule
 \end{tabular}
@@ -188,7 +188,7 @@ $\dot\forall x_n.\,b\in Q$. By induction $\ab{Prov}(G\cup\{a\})\subseteq Q$.
 
 \section{Truth in a set universe}
 
-A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
+A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
 
 For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
 \begin{gather*}
@@ -218,14 +218,14 @@ Induction on $\ab{Wf}$. (1) $\{m\in u\mid\dots\}\subseteq u$. If $v=\ab{Val}_a(s
 \subsection{Two lemmas about universes}
 
 \begin{lemma}[Replacement in $u$]\label{lem:repl}
-Let $\ab{ClassUniverse}(u)$, $a\in u$, and $F$ a class function with $F(x)\in u$ for $x\in\dom F\subseteq a$. Then $\{F(x)\mid x\in\dom F\}\in u$.
+Let $\ab{isClassUniverse}(u)$, $a\in u$, and $F$ a class function with $F(x)\in u$ for $x\in\dom F\subseteq a$. Then $\{F(x)\mid x\in\dom F\}\in u$.
 \end{lemma}
 \begin{proof}
 Let $r$ be this class; $r\subseteq u$. If $r\notin u$, there is an injection $g:u\to r$, as $u$ is tight. For $w\in u$ the class of $x\in a$ with $F(x)=g(w)$ is a non-empty set; let $h(w)$ be the element chosen by $\varepsilon$. Then $h:u\to a$ is injective, since $F(h(w))=g(w)$. But $a\in u$ and $a\subseteq u$, so there is no such injection, as $u$ is tight.
 \end{proof}
 
 \begin{lemma}[Union in $u$]\label{lem:union}
-Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $a\in u$. Then $\bigcup a\in u$.
+Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $a\in u$. Then $\bigcup a\in u$.
 \end{lemma}
 \begin{proof}
 $\bigcup a\subseteq u$ by transitivity. Suppose $\bigcup a\notin u$, and let $j:u\to\bigcup a$ be injective. For $x\in a$ let $A_x=\{w\in u\mid j(w)\in x\}$. Then $A_x\in u$: otherwise $u$ injects into $A_x$, and by $j$ into $x$, but $x\in u$. By Lemma~\ref{lem:repl} $B=\{A_x\mid x\in a\}\in u$. Since each $j(w)$ is in some $x\in a$,
@@ -241,7 +241,7 @@ Let \textup{MK} be the theory with the axioms of \MKT{} except \code{tarski}, an
 $\ab{Con}_{\mathrm{MK}}$ be defined as in Section~\ref{sec:prov}.
 
 \begin{theorem}\label{thm:sound}
-\MKT{} proves: if $u$ is a set with $\ab{ClassUniverse}(u)$ and $a\in\ab{Prov}_{\mathrm{MK}}$, then $\Pow u\models_{s,b}a$ for all $s,b$.
+\MKT{} proves: if $u$ is a set with $\ab{isClassUniverse}(u)$ and $a\in\ab{Prov}_{\mathrm{MK}}$, then $\Pow u\models_{s,b}a$ for all $s,b$.
 \end{theorem}
 \begin{proof}
 Let $Q$ be the class of $a\in\ab{Fm}$ that hold for all $s,b$. By induction it is enough to show that $Q$ contains the axioms and is closed under the rules.
@@ -270,7 +270,7 @@ Also $\Pow x$, by hereditary.
 $\MKT\proves\ab{Con}_{\mathrm{MK}}$.
 \end{corollary}
 \begin{proof}
-\code{tarski}, applied to $\emptyset$, gives a set $u$ with $\ab{ClassUniverse}(u)$. The value of $\dot\bot$ is $0$, so $\dot\bot\notin\ab{Prov}_{\mathrm{MK}}$.
+\code{tarski}, applied to $\emptyset$, gives a set $u$ with $\ab{isClassUniverse}(u)$. The value of $\dot\bot$ is $0$, so $\dot\bot\notin\ab{Prov}_{\mathrm{MK}}$.
 \end{proof}
 
 \begin{corollary}
@@ -283,10 +283,10 @@ If it did, it would prove all theorems of \MKT, in particular $\ab{Con}_{\mathrm
 \section{What about the consistency of MKT itself?}
 
 \begin{theorem}\label{thm:limit}
-\MKT{} proves: if there is a set $u$ with $\ab{ClassUniverse}(u)$ and $\forall x\in u\,\exists v\in u\,(x\in v\wedge\ab{ClassUniverse}(v))$, then $\ab{Con}$.
+\MKT{} proves: if there is a set $u$ with $\ab{isClassUniverse}(u)$ and $\forall x\in u\,\exists v\in u\,(x\in v\wedge\ab{isClassUniverse}(v))$, then $\ab{Con}$.
 \end{theorem}
 \begin{proof}
-After Theorem~\ref{thm:sound} it remains to show that \code{tarski} holds in $M=\Pow u$. Let $x\in u$ and $v\in u$ be as assumed. We show that $\ab{ClassUniverse}(v)$ holds in $M$. The value of $\omega$ is $\omega$, and \emph{transitive}, \emph{pairful} and \emph{powerful} speak about elements of $u$ and operations with the same value in $M$. \emph{Hereditary}: subclasses of $y\in v$ in $M$ are subclasses.
+After Theorem~\ref{thm:sound} it remains to show that \code{tarski} holds in $M=\Pow u$. Let $x\in u$ and $v\in u$ be as assumed. We show that $\ab{isClassUniverse}(v)$ holds in $M$. The value of $\omega$ is $\omega$, and \emph{transitive}, \emph{pairful} and \emph{powerful} speak about elements of $u$ and operations with the same value in $M$. \emph{Hereditary}: subclasses of $y\in v$ in $M$ are subclasses.
 \emph{Tight}: let $c\subseteq v$; then $c\in u\subseteq M$. If $g$ is an injection from $v$ to $c$, then $g\cap(v\times c)\subseteq u$ is in $M$ and is an injection. Conversely, let $g\in M$ be an injection from $v$ to $c$ in $M$. If $\pair xy\in g$ for sets $x,y$, then $x,y\in u$; so single-valuedness and injectivity hold for all sets, and $g$ is an injection.
 So $\ab{Injects}(v,c)$ has the same truth value in $M$, and \emph{tight} holds.
 \end{proof}

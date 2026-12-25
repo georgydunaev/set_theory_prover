@@ -114,7 +114,7 @@ struct
 
   (* 3.1 Identity Map Pair Introduction:
      forall A:Class. forall x:Class.
-       Set([x, x]_D) -> x in A -> [x, x]_D in mkIdMap(A)
+       isSet([x, x]_D) -> x in A -> [x, x]_D in mkIdMap(A)
   *)
   val proofIdMapPairIntro : Expr =
     introAllVars [("A", ClassSort), ("x_0", ClassSort)]
@@ -232,7 +232,7 @@ struct
 
   (* 3.6 Identity Map is Total on A:
      forall A:Class.
-       (forall z:Class. z in A -> Set([z, z]_D)) ->
+       (forall z:Class. z in A -> isSet([z, z]_D)) ->
          isTotalOn(A, A, mkIdMap(A))
   *)
   val proofIdMapTotal : Expr =
@@ -254,7 +254,7 @@ struct
 
   (* 3.7 Identity Map is Surjective onto A:
      forall A:Class.
-       (forall z:Class. z in A -> Set([z, z]_D)) ->
+       (forall z:Class. z in A -> isSet([z, z]_D)) ->
          isSurjectiveRel(mkIdMap(A), A)
   *)
   val proofIdMapSurjective : Expr =
@@ -275,7 +275,7 @@ struct
 
   (* 3.8 Identity Map is a Class Map:
      forall A:Class.
-       (forall z:Class. z in A -> Set([z, z]_D)) ->
+       (forall z:Class. z in A -> isSet([z, z]_D)) ->
          isClassMap(A, A, mkIdMap(A))
   *)
   val proofIdMapIsClassMap : Expr =
@@ -291,7 +291,7 @@ struct
 
   (* 3.9 Identity Map is a Bijective Class Map:
      forall A:Class.
-       (forall z:Class. z in A -> Set([z, z]_D)) ->
+       (forall z:Class. z in A -> isSet([z, z]_D)) ->
          isClassBij(A, A, mkIdMap(A))
   *)
   val proofIdMapIsClassBij : Expr =
@@ -389,7 +389,7 @@ struct
 
   (* 3.13 Composition Preserves Totality:
      forall A:Class. forall B:Class. forall C:Class. forall F:Class. forall G:Class.
-       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> Set([u, w]_D)) ->
+       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> isSet([u, w]_D)) ->
          isTotalOn(A, B, F) -> isTotalOn(B, C, G) -> isTotalOn(A, C, mkMapComp(G, F))
   *)
   val proofCompTotal : Expr =
@@ -431,7 +431,7 @@ struct
 
   (* 3.14 Composition of Class Maps is a Class Map:
      forall A:Class. forall B:Class. forall C:Class. forall F:Class. forall G:Class.
-       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> Set([u, w]_D)) ->
+       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> isSet([u, w]_D)) ->
          isClassMap(A, B, F) -> isClassMap(B, C, G) -> isClassMap(A, C, mkMapComp(G, F))
   *)
   val proofCompIsClassMap : Expr =
@@ -506,7 +506,7 @@ struct
 
   (* 4.2 Composition Preserves Surjectivity:
      forall B:Class. forall C:Class. forall F:Class. forall G:Class.
-       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> Set([u, w]_D)) ->
+       (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> isSet([u, w]_D)) ->
          isRelBetween(B, C, G) -> isSurjectiveRel(F, B) -> isSurjectiveRel(G, C) ->
            isSurjectiveRel(mkMapComp(G, F), C)
   *)
@@ -638,7 +638,7 @@ struct
 
   (* 4.7 Left Inverse Cancellation Introduction:
      forall F:Class. forall x:Class. forall y:Class.
-       Set([x, x]_D) -> Set([y, x]_D) -> [x, y]_D in F ->
+       isSet([x, x]_D) -> isSet([y, x]_D) -> [x, y]_D in F ->
          [x, x]_D in mkMapComp(mkConverseRel(F), F)
   *)
   val proofCompLeftInverseIntro : Expr =
@@ -657,7 +657,7 @@ struct
 
   (* 4.8 Right Inverse Cancellation Introduction:
      forall F:Class. forall x:Class. forall y:Class.
-       Set([y, y]_D) -> Set([y, x]_D) -> [x, y]_D in F ->
+       isSet([y, y]_D) -> isSet([y, x]_D) -> [x, y]_D in F ->
          [y, y]_D in mkMapComp(F, mkConverseRel(F))
   *)
   val proofCompRightInverseIntro : Expr =

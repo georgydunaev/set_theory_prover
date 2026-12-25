@@ -1,5 +1,5 @@
 (* Every class-universe U is closed under unions of families indexed by its members,
-   hence U = VStageGraph(U intersect On).  The closure is Koenig's diagonal argument:
+   hence U = VStageGraph(U intersect ON).  The closure is Koenig's diagonal argument:
    if U injected into the union Y of the classes f(i), i in d, choose for each i in d a
    member t(i) of U that is not the value at i of any member of U sent into f(i).  The
    graph T of t belongs to U because it injects into d; the index j with e(T) in f(j)
@@ -223,7 +223,7 @@ local
     in negI (negE (lift g absent) (universe_elim_omega_in hf (hyp g (universe hf)))) end
 in
   val thm_class_universe_indexed_union_closed = lem_closed
-  (* forall U. U class-universe --> U = VStageGraph(U intersect On) *)
+  (* forall U. U class-universe --> U = VStageGraph(U intersect ON) *)
   val thm_class_universe_eq_von_neumann_stage =
     DefGen.verify "thm_class_universe_eq_von_neumann_stage" asStage
   val lem_ordinal_not_in_its_stage = lem_outside

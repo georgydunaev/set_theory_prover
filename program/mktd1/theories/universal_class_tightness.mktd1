@@ -3,12 +3,12 @@ theory MKTD1;
 # proper class admits an injection from all sets.
 section "Tightness of the universal class";
 
-lemma thm_universal_tightness_iff_proper_class_injections : Tight(V) <--> (forall B. B proper --> V <= B)
+lemma thm_universal_tightness_iff_proper_class_injections : isTight(V) <--> (forall B. B proper --> V <= B)
 proof
   have s : forall B x. x in B --> x in V proof
     take B x; assume m : x in B; show x in V by use (thm_set_in_universal_class [x]) (in_set m); qed;
-  have n : Tight(V) --> (forall B. B proper --> V <= B) proof
-    assume t : Tight(V);
+  have n : isTight(V) --> (forall B. B proper --> V <= B) proof
+    assume t : isTight(V);
     show forall B. B proper --> V <= B proof
       take B; assume p : B proper;
       have c : ~ (V <= B) --> V <= B proof
@@ -19,7 +19,7 @@ proof
       show V <= B by classical c;
     qed;
   qed;
-  have u : (forall B. B proper --> V <= B) --> Tight(V) proof
+  have u : (forall B. B proper --> V <= B) --> isTight(V) proof
     assume g : forall B. B proper --> V <= B;
     have w : forall B. B c= V --> (B < V <--> B in V) proof
       take B; assume b : B c= V;
@@ -34,13 +34,13 @@ proof
       qed;
       show B < V <--> B in V by iff i (thm_set_less_than_universal_class [B]);
     qed;
-    show Tight(V) by bwd (unfold def_tight_class [V]) w;
+    show isTight(V) by bwd (unfold def_tight_class [V]) w;
   qed;
-  show Tight(V) <--> (forall B. B proper --> V <= B) by iff n u;
+  show isTight(V) <--> (forall B. B proper --> V <= B) by iff n u;
 qed;
 
-lemma thm_universal_tightness_implies_ordinal_injection : Tight(V) --> V <= On
+lemma thm_universal_tightness_implies_ordinal_injection : isTight(V) --> V <= ON
 proof
-  assume t : Tight(V);
-  show V <= On by use (inst (fwd thm_universal_tightness_iff_proper_class_injections t) [On]) thm_burali_forti_on_proper;
+  assume t : isTight(V);
+  show V <= ON by use (inst (fwd thm_universal_tightness_iff_proper_class_injections t) [ON]) thm_burali_forti_on_proper;
 qed;

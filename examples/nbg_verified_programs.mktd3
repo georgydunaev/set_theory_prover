@@ -22,14 +22,14 @@ theorem empty_class_is_subclass (X z : Class) (hIn : z in Nothing) : z in X =
 
 (* 3. Universal Class AllSets = { x | Top } Characterization *)
 theorem universal_class_characterization (z : Class) :
-  (z in AllSets -> Set(z)) /\ (Set(z) -> z in AllSets) =
+  (z in AllSets -> isSet(z)) /\ (isSet(z) -> z in AllSets) =
   pair(
     fn (hIn : z in AllSets) => fst(elim_in(hIn)),
-    fn (hSet : Set(z)) => intro_in(z in AllSets, hSet, unit)
+    fn (hSet : isSet(z)) => intro_in(z in AllSets, hSet, unit)
   );
 
-(* 4. Russell's Theorem in Pure NBG: Set(Russell) -> Bot *)
-theorem russell_class_is_not_a_set (hSetR : Set(Russell)) : Bot =
+(* 4. Russell's Theorem in Pure NBG: isSet(Russell) -> Bot *)
+theorem russell_class_is_not_a_set (hSetR : isSet(Russell)) : Bot =
   (fn (hNotRInR : Russell in Russell -> Bot) =>
      hNotRInR intro_in(Russell in Russell, hSetR, hNotRInR))
   (fn (hInR : Russell in Russell) =>
@@ -103,14 +103,14 @@ theorem cantor_diagonal_theorem (S R c : Class) (hInS : c in S)
   (fn (hCC : [c, c]_D in R) =>
      snd(snd(elim_in(snd(hEqv[c]) hCC))) hCC);
 
-(* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in Single(x) *)
-theorem self_in_singleton (x : Class) (hSetX : Set(x)) : x in Single(x) =
+(* 13. Self-Membership in Singleton Class: forall x:Class. isSet(x) -> x in Single(x) *)
+theorem self_in_singleton (x : Class) (hSetX : isSet(x)) : x in Single(x) =
   intro_in(x in Single(x), hSetX, refl(x));
 
 class Successor(a) = { u | u in a \/ u = a };
 
-(* 14. Self-Membership in Ordinal Successor: forall x:Class. Set(x) -> x in Successor(x) *)
-theorem self_in_succ (x : Class) (hSetX : Set(x)) : x in Successor(x) =
+(* 14. Self-Membership in Ordinal Successor: forall x:Class. isSet(x) -> x in Successor(x) *)
+theorem self_in_succ (x : Class) (hSetX : isSet(x)) : x in Successor(x) =
   intro_in(x in Successor(x), hSetX, inr(refl(x), x in x));
 
 (* 15. Every Class is a Subclass of its Successor (via NBG Heredity + Comprehension) *)
@@ -162,12 +162,12 @@ theorem semi_singleton_sub_elim (s A x y : Class)
   pair(fst(hSSS)[x] (fst(hXY)), snd(hSSS)[x, y] hXY);
 
 (* 22. Family Value Fiber Comprehension Characterization (Foundations ch. 110) *)
-theorem family_fiber_char (A s : Class) (h : s in { u | u c= A }) : Set(s) /\ s c= A =
+theorem family_fiber_char (A s : Class) (h : s in { u | u c= A }) : isSet(s) /\ s c= A =
   elim_in(h);
 
 (* 23. Dependent Sum (Sigma-Type) Fiber Witness Introduction (Foundations ch. 130) *)
 theorem sigma_dependent_sum_intro (B x y : Class)
-    (h : Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) :
+    (h : isSet([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) :
   [x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) } =
   intro_in([x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) }, fst(h),
       pack(

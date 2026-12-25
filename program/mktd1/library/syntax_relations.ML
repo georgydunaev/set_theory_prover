@@ -100,7 +100,7 @@ in
   fun substitutionPairs (x,s) = EInject (HC (CpSymbol ("SubstitutionPairs",false,[lo x,lo s])))
   fun substitutionClosed (x,s,W) = EInject (HP (TpSymbol ("SubstitutionClosed",false,[lo x,lo s,lo W])))
   val contextCodes = classConstant "ContextCodes"
-  fun contextClosed W = EInject (HP (TpSymbol ("ContextClosed",false,[lo W])))
+  fun contextClosed W = EInject (HP (TpSymbol ("isContextClosed",false,[lo W])))
   val sequentCodes = classConstant "SequentCodes"
 
   (* A formation step with the name of the bound variable as a letter, in place of the code of the variable. *)
@@ -198,8 +198,8 @@ in
   }
   val def_context_closed_cert = KernelDefinitions.new_pred_definition {
     name = "def_context_closed", params = [vR], extra_bound = List.take (letterNames,2),
-    lhs = fn [W] => contextClosed W | _ => err "ContextClosed arity",
-    rhs = fn [W] => (fn names => closedFormula names contextRules W) | _ => err "ContextClosed argument"
+    lhs = fn [W] => contextClosed W | _ => err "isContextClosed arity",
+    rhs = fn [W] => (fn names => closedFormula names contextRules W) | _ => err "isContextClosed argument"
   }
   val def_context_codes_cert = KernelDefinitions.new_class_definition {
     name = "def_context_codes", params = [], extra_bound = [vz,vR],

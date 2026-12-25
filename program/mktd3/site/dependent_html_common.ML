@@ -62,13 +62,13 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("in", declaration_page "In", "Class membership relation / let scope (in)", "\\in"),
   ("ValOf", declaration_page "ValOf", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
   ("Image", declaration_page "Image", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
-  ("IsSet", declaration_page "Set", "Sethood predicate IsSet(x)", "\\mathsf{IsSet}"),
-  ("IsProper", declaration_page "Proper", "Proper class predicate IsProper", "\\mathsf{IsProper}"),
+  ("isSet", declaration_page "isSet", "Sethood predicate isSet(x)", "\\mathsf{isSet}"),
+  ("isProper", declaration_page "isProper", "Proper class predicate isProper", "\\mathsf{isProper}"),
   ("UnivV", declaration_page "V", "Universal class V", "\\mathbf{V}"),
   ("EmptySet", declaration_page "EmptySet", "Empty set / class", "\\emptyset"),
   ("UPair", declaration_page "UPair", "Unordered pair {x, y}", "\\mathsf{UPair}"),
   ("Singleton", declaration_page "Singleton", "Singleton class {x}", "\\mathsf{Singleton}"),
-  ("Subset", declaration_page "Subset", "Subclass relation", "\\subseteq"),
+  ("Subclass", declaration_page "Subclass", "Subclass relation", "\\subseteq"),
   ("BinUnion", declaration_page "BinUnion", "Binary union of classes", "\\cup"),
   ("BinInter", declaration_page "BinInter", "Binary intersection of classes", "\\cap"),
   ("UnaryUnion", declaration_page "Union", "Unary union of a class", "\\bigcup"),
@@ -82,14 +82,14 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("transport", "symbols/eq-pred.html", "Equality transport into propositions", "\\mathsf{transport}"),
   ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
   ("choice", declaration_page "choice", ("choice in the " ^ nameMKTD3 ^ " context"), "\\mathsf{choice}"),
-  ("SuccOrd", declaration_page "SuccOrd", ("SuccOrd in the " ^ nameMKTD3 ^ " context"), "\\mathsf{SuccOrd}"),
+  ("Succ", declaration_page "Succ", ("Succ in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Succ}"),
   ("succ", declaration_page "omega", "Peano successor operator (succ)", "\\mathsf{succ}"),
   ("nat_rec", declaration_page "omega", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
-  ("CardOf", declaration_page "CardOf", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
+  ("Cardinality", declaration_page "Cardinality", "Cardinality assignment operator (Cardinality, AST constructor: CpSymbol Cardinality)", "\\mathsf{Cardinality}"),
   ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
-  ("ClassPreuniverse", declaration_page "ClassPreuniverse", "Grothendieck/Tarski class-preuniverse predicate", "\\text{class-preuniverse}"),
-  ("ClassUniverse", declaration_page "ClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{ClassUniverse}"),
-  ("Universe", declaration_page "Universe", "Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
+  ("isClassPreuniverse", declaration_page "isClassPreuniverse", "Grothendieck/Tarski class-preuniverse predicate", "\\mathsf{isClassPreuniverse}"),
+  ("isClassUniverse", declaration_page "isClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{isClassUniverse}"),
+  ("isUniverse", declaration_page "isUniverse", "Grothendieck/Tarski universe predicate", "\\mathsf{isUniverse}"),
   ("True", declaration_page "True", ("True in the " ^ nameMKTD3 ^ " context"), "\\top"),
   ("False", declaration_page "False", ("False in the " ^ nameMKTD3 ^ " context"), "\\bot"),
   ("Nat", declaration_page "Nat", ("Nat in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Nat}"),
@@ -135,7 +135,7 @@ val nbg_extra_utf8_operators : (string * string * string * string) list = [
   ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
   ("->", "symbols/func-arrow.html", (nameMKTD3 ^ "-theory Function Space Operator"), "\\rightarrow"),
   ("<->", "symbols/type-iff.html", (nameMKTD3 ^ "-theory Type Equivalence"), "\\leftrightarrow"),
-  ("c=", declaration_page "Subset", "Subclass relation (c=)", "\\subseteq"),
+  ("c=", declaration_page "Subclass", "Subclass relation (c=)", "\\subseteq"),
   ("u+", declaration_page "BinUnion", "Binary union (u+)", "\\cup"),
   ("n*", declaration_page "BinInter", "Binary intersection (n*)", "\\cap"),
   ("*", "symbols/prod-type.html", (nameMKTD3 ^ "-theory Non-Dependent Product Type (*)"), "\\times"),
@@ -377,24 +377,24 @@ in
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
       | App (App (Const "In", x), y) =>
           "(" ^ term_to_unicode x ^ (" " ^ g_element_of ^ " ") ^ term_to_unicode y ^ ")"
-      | App (App (Const "Subset", x), y) =>
+      | App (App (Const "Subclass", x), y) =>
           "(" ^ term_to_unicode x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Iff", a), b) =>
           "(" ^ paren_quant a ^ (" " ^ #unicode (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant b ^ ")"
       | App (App (Const "Or", a), b) =>
           "(" ^ paren_quant a ^ " " ^ term_constant "Or" (#unicode (#disj v1FormulaSymbols)) ^ " " ^ paren_quant b ^ ")"
-      | App (Const "Set", x) =>
-          named_application "Set" "set" (term_to_unicode x)
-      | App (Const "Proper", x) =>
-          named_application "Proper" "proper" (term_to_unicode x)
-      | App (Const "Ord", x) =>
-          named_application "Ord" "Ord" (term_to_unicode x)
-      | App (Const "Trans", x) =>
-          named_application "Trans" "Tr" (term_to_unicode x)
-      | App (Const "Ind", x) =>
-          named_application "Ind" "Ind" (term_to_unicode x)
-      | App (Const "Func", x) =>
-          named_application "Func" "function" (term_to_unicode x)
+      | App (Const "isSet", x) =>
+          named_application "isSet" "isSet" (term_to_unicode x)
+      | App (Const "isProper", x) =>
+          named_application "isProper" "isProper" (term_to_unicode x)
+      | App (Const "isOrdClass", x) =>
+          named_application "isOrdClass" "isOrdClass" (term_to_unicode x)
+      | App (Const "isTransClass", x) =>
+          named_application "isTransClass" "isTransClass" (term_to_unicode x)
+      | App (Const "isIndClass", x) =>
+          named_application "isIndClass" "isIndClass" (term_to_unicode x)
+      | App (Const "isFunc", x) =>
+          named_application "isFunc" "isFunc" (term_to_unicode x)
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
@@ -443,12 +443,12 @@ in
           named_application "pr" "pr" (term_to_unicode s) ^ application_delimiter "(" ^ term_to_unicode l ^ application_delimiter ")"
       | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_unicode x)
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
-      | App (Const "Card", x) => named_application "Card" "Card" (term_to_unicode x)
-      | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_unicode x)
-      | App (Const "ClassPreuniverse", x) => named_application "ClassPreuniverse" "class-preuniverse" (term_to_unicode x)
-      | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_unicode x)
-      | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_unicode x)
-      | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_unicode x)
+      | App (Const "isCard", x) => named_application "isCard" "isCard" (term_to_unicode x)
+      | App (Const "Cardinality", x) => named_application "Cardinality" "Cardinality" (term_to_unicode x)
+      | App (Const "isClassPreuniverse", x) => named_application "isClassPreuniverse" "isClassPreuniverse" (term_to_unicode x)
+      | App (Const "isClassUniverse", x) => named_application "isClassUniverse" "isClassUniverse" (term_to_unicode x)
+      | App (Const "isUniverse", x) => named_application "isUniverse" "isUniverse" (term_to_unicode x)
+      | App (Const "Succ", x) => named_application "Succ" "Succ" (term_to_unicode x)
       | App (Const "choice", x) => named_application "choice" "choice" (term_to_unicode x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_union ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_intersection ^ " ") ^ term_to_unicode b ^ ")"
@@ -492,24 +492,24 @@ in
       | Succ n => "succ(" ^ term_to_ansii n ^ ")"
       | App (App (Const "In", x), y) =>
           "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"
-      | App (App (Const "Subset", x), y) =>
+      | App (App (Const "Subclass", x), y) =>
           "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
       | App (App (Const "Iff", a), b) =>
           "(" ^ paren_quant_ansii a ^ (" " ^ #ascii (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant_ansii b ^ ")"
       | App (App (Const "Or", a), b) =>
           "(" ^ paren_quant_ansii a ^ " " ^ term_constant "Or" (#ascii (#disj v1FormulaSymbols)) ^ " " ^ paren_quant_ansii b ^ ")"
-      | App (Const "Set", x) =>
-          named_application "Set" "set" (term_to_ansii x)
-      | App (Const "Proper", x) =>
-          named_application "Proper" "proper" (term_to_ansii x)
-      | App (Const "Ord", x) =>
-          named_application "Ord" "Ord" (term_to_ansii x)
-      | App (Const "Trans", x) =>
-          named_application "Trans" "Tr" (term_to_ansii x)
-      | App (Const "Ind", x) =>
-          named_application "Ind" "Ind" (term_to_ansii x)
-      | App (Const "Func", x) =>
-          named_application "Func" "function" (term_to_ansii x)
+      | App (Const "isSet", x) =>
+          named_application "isSet" "isSet" (term_to_ansii x)
+      | App (Const "isProper", x) =>
+          named_application "isProper" "isProper" (term_to_ansii x)
+      | App (Const "isOrdClass", x) =>
+          named_application "isOrdClass" "isOrdClass" (term_to_ansii x)
+      | App (Const "isTransClass", x) =>
+          named_application "isTransClass" "isTransClass" (term_to_ansii x)
+      | App (Const "isIndClass", x) =>
+          named_application "isIndClass" "isIndClass" (term_to_ansii x)
+      | App (Const "isFunc", x) =>
+          named_application "isFunc" "isFunc" (term_to_ansii x)
       | Id (_, x, y) =>
           "(" ^ term_to_ansii x ^ " = " ^ term_to_ansii y ^ ")"
       | Pi ("_", a, Const "False") =>
@@ -558,12 +558,12 @@ in
           named_application "pr" "pr" (term_to_ansii s) ^ application_delimiter "(" ^ term_to_ansii l ^ application_delimiter ")"
       | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_ansii x)
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
-      | App (Const "Card", x) => named_application "Card" "Card" (term_to_ansii x)
-      | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_ansii x)
-      | App (Const "ClassPreuniverse", x) => named_application "ClassPreuniverse" "class-preuniverse" (term_to_ansii x)
-      | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_ansii x)
-      | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_ansii x)
-      | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_ansii x)
+      | App (Const "isCard", x) => named_application "isCard" "isCard" (term_to_ansii x)
+      | App (Const "Cardinality", x) => named_application "Cardinality" "Cardinality" (term_to_ansii x)
+      | App (Const "isClassPreuniverse", x) => named_application "isClassPreuniverse" "isClassPreuniverse" (term_to_ansii x)
+      | App (Const "isClassUniverse", x) => named_application "isClassUniverse" "isClassUniverse" (term_to_ansii x)
+      | App (Const "isUniverse", x) => named_application "isUniverse" "isUniverse" (term_to_ansii x)
+      | App (Const "Succ", x) => named_application "Succ" "Succ" (term_to_ansii x)
       | App (Const "choice", x) => named_application "choice" "choice" (term_to_ansii x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"

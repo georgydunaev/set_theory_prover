@@ -22,7 +22,7 @@ struct
     introAllVars [("x", ClassSort), ("u", ClassSort)]
       (ELam ("h", TIn (u, CSingleton x), ESnd (elimMember (u, CSingleton x) (EVar "h"))))
 
-  (* Set(A) -> A in P(A) *)
+  (* isSet(A) -> A in P(A) *)
   val proofSelfInPower : Expr =
     ETLam ("A", ClassSort, ELam ("hSet", TSet a,
       introMember (a, pow) (EPair (EVar "hSet", ETApp (proofSubRefl, a)))))
@@ -32,12 +32,12 @@ struct
     introAllVars [("A", ClassSort), ("u", ClassSort)]
       (ELam ("h", TIn (u, pow), ESnd (elimMember (u, pow) (EVar "h"))))
 
-  (* (Set(u) /\ u c= A) -> u in P(A) *)
+  (* (isSet(u) /\ u c= A) -> u in P(A) *)
   val proofPowerIntroSub : Expr =
     introAllVars [("A", ClassSort), ("u", ClassSort)]
       (ELam ("h", TProd (TSet u, TSub (u, a)), introMember (u, pow) (EVar "h")))
 
-  (* Set(0) -> 0 in P(A) *)
+  (* isSet(0) -> 0 in P(A) *)
   val proofEmptyInPower : Expr =
     ETLam ("A", ClassSort, ELam ("hSet", TSet CEmpty,
       introMember (CEmpty, pow) (EPair (EVar "hSet",

@@ -1,6 +1,6 @@
 (* Global choice compares classes by their cardinalities.  Transfinite recursion
    with an epsilon step enumerates any class X by the ordinals of |X| (so |X| <~ X),
-   and enumerates V by all ordinals with a breadth-first choice (so V <~ On).
+   and enumerates V by all ordinals with a breadth-first choice (so V <~ ON).
    Together with X <~ |X| this gives |X| <~ |Y| --> X <~ Y and the cardinal order
    theorem thm_card_less_order. *)
 local
@@ -147,7 +147,7 @@ local
   val bu = DefGen.fresh_var () and ba = DefGen.fresh_var ()
   fun belowBody g d u = Ex ba (And (In (EVar ba) d) (In (pr (EVar ba,u)) g))
   fun below g d = CKappa (ClassBound bu (belowBody g d (EVar bu)))
-  (* F a class function with Dom F = On.  aD : a in d, aA : a in alpha, alpha in On. *)
+  (* F a class function with Dom F = ON.  aD : a in d, aA : a in alpha, alpha in ON. *)
   fun belowIntro (r : recursion)
                  aD aA alphaOn =
     let
@@ -206,7 +206,7 @@ local
       val inImg = belowElim r alpha m (fn a => fn _ => fn aA => fn eq =>
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI aA eq))))
     in subI K (img F alpha) uv inImg end
-  (* aOn, bOn : a, b in On;  novel x : ~(F(x) in below(F|x,V));  F(a) = F(b)  ==>  a = b *)
+  (* aOn, bOn : a, b in ON;  novel x : ~(F(x) in below(F|x,V));  F(a) = F(b)  ==>  a = b *)
   fun distinctByNovelty r aOn bOn novelA novelB same =
     let
       val (a,_) = dest_in (concl aOn) and (b,_) = dest_in (concl bOn)
@@ -226,7 +226,7 @@ local
               (lower g2 b a aOn novelA (eqSym (lift g2 same))))
     end
 
-  (* |X| c= On and each alpha in |X| lies in every ordinal that X injects into. *)
+  (* |X| c= ON and each alpha in |X| lies in every ordinal that X injects into. *)
   fun cardParts X m =
     let
       val (z,_) = dest_in (concl m)
@@ -328,7 +328,7 @@ local
           bwd rule (andI (andE1 (lift (ctxOf info) parts))
                          (exI ex a (andI (subE (lift (ctxOf info) sub) (andE1 info)) (andE2 info)))))
     in subI (img F c) (img F d) v moved end
-  (* aD : a in d, aOn : a in On  ==>  F(a) in F[d] *)
+  (* aD : a in d, aOn : a in ON  ==>  F(a) in F[d] *)
   fun imageIntro (r : recursion) aD aOn =
     let val (a,d) = dest_in (concl aD)
         val F = #F r
@@ -350,7 +350,7 @@ local
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI (if atAlpha then aA else aD) eq))))
     in subI K (img F target) uv inImg end
 
-  (* V <~ On.  Stage alpha (C = below(F|alpha,V), the values so far) picks a new set
+  (* V <~ ON.  Stage alpha (C = below(F|alpha,V), the values so far) picks a new set
      x c= below(F|alpha,beta) for the least beta at which a new subset of earlier values exists;
      the least beta keeps every set of earlier values from being passed over for ever. *)
   val universeInjects =
@@ -596,7 +596,7 @@ local
   fun injectsCard t gl = lift gl (allE thm_cardinality_injects [t])
   fun intoV gl X = classInjectionGraph gl X eSets (fn u => u) inV (fn _ => fn _ => fn same => same)
 
-  (* every proper class B: V <~ On = |B| <~ B *)
+  (* every proper class B: V <~ ON = |B| <~ B *)
   val properInjections =
     let
       val B = EVar vB
@@ -607,7 +607,7 @@ local
   val thm_universal_class_is_tight = DefGen.verify "thm_universal_class_is_tight"
     (bwd (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections") properInjections)
   (* [WHY] assembled here, not with the other closure facts in universe_definitions.ML:
-     tightness needs V <~ On, which needs the choice-driven enumeration above. *)
+     tightness needs V <~ ON, which needs the choice-driven enumeration above. *)
   val thm_universal_class_is_class_universe = DefGen.verify "thm_universal_class_is_class_universe"
     (bwd (unf def_class_universe_cert [eSets])
       (andI (v_universe_lemma_1_omega_in_v ())
@@ -616,7 +616,7 @@ local
                       (andI (v_universe_lemma_4_powerful ()) thm_universal_class_is_tight))
                 (v_universe_lemma_6_pairful ())))))
 
-  (* X <~ |X|: a set into its cardinal ordinal; a proper class into V <~ On = |X| *)
+  (* X <~ |X|: a set into its cardinal ordinal; a proper class into V <~ ON = |X| *)
   val injectsIntoCard =
     let
       val X = EVar vX

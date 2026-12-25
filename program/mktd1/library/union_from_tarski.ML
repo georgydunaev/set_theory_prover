@@ -3,7 +3,7 @@
 
   thm_union:  forall x. (x set) --> (U(x) set).
   lem_power_set_from_tarski:  forall x. (x set) --> (P(x) set)  (same universe u; P(x) in u since
-  u is Powerful, so P(x) c= u by transitivity and P(x) is a set by HeredityAx).
+  u is powerful, so P(x) c= u by transitivity and P(x) is a set by HeredityAx).
 
   [WHY] The cardinal
   form of limitation of size (thm_size_limitation) does not give unions without Tarski's axiom
@@ -51,7 +51,7 @@ local
       val th_u_set = andE2 th_parts
       val th_univ_unf = fwd (unf def_class_universe_cert [U]) th_univ
       val th_pre_unf = fwd (unf def_class_preuniverse_cert [U]) (andE2 th_univ_unf)
-      (* (((Tr(u) /\ Hereditary(u)) /\ (Powerful(u) /\ Tight(u))) /\ Pairful(u)) *)
+      (* (((isTransClass(u) /\ isHereditary(u)) /\ (isPowerful(u) /\ isTight(u))) /\ isPairful(u)) *)
       val th_tr = andE1 (andE1 (andE1 th_pre_unf))
       val th_tr_unf = fwd (unf def_transitive_class_cert [U]) th_tr
       (* forall B. (B in u --> B c= u) *)

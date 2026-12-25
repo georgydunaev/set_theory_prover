@@ -60,7 +60,7 @@ proof
   show F(a) = V by eqTrans (unfold def_value_at_arg [F, a]) (use (if_false {exists s. (a, s) in F} [Union({s | (a, s) in F}), V]) (negI np));
 qed;
 
-lemma lem_von_neumann_stage_at_on : (VStageGraph)(On) = V
+lemma lem_von_neumann_stage_at_on : (VStageGraph)(ON) = V
 proof
-  show (VStageGraph)(On) = V by use (lem_value_at_proper_class [VStageGraph, On]) thm_burali_forti_on_proper;
+  show (VStageGraph)(ON) = V by use (lem_value_at_proper_class [VStageGraph, ON]) thm_burali_forti_on_proper;
 qed;

@@ -87,8 +87,8 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
             fn (hIn : z in { x | Bot }) =>
               snd((fst(compr(x. Bot, z)) hIn));
 
-        theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
-          fn (hSetR : Set({ x | x in x -> Bot })) =>
+        theorem thm_russell_not_set : isSet({ x | x in x -> Bot }) -> Bot =
+          fn (hSetR : isSet({ x | x in x -> Bot })) =>
             ((fn (hNotIn : { x | x in x -> Bot } in { x | x in x -> Bot } -> Bot) =>
                (hNotIn (snd(compr(x. x in x -> Bot, { x | x in x -> Bot })) pair(hSetR, hNotIn))))
              (fn (hIn : { x | x in x -> Bot } in { x | x in x -> Bot }) =>
@@ -99,7 +99,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
 
         theorem thm_mk_impredicative_compr :
           forall z:Class. (z in { x | forall Y:Class. x in Y -> x in Y } ->
-            (Set(z) /\\ (forall Y:Class. z in Y -> z in Y))) =
+            (isSet(z) /\\ (forall Y:Class. z in Y -> z in Y))) =
           Lam (z:Class) => fst(compr(x. forall Y:Class. x in Y -> x in Y, z));
         """
         ok, out = compile_surface_in_polyml(src)
@@ -110,8 +110,8 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         """Defining a formula (Type) must never allow using that formula name as a proof term."""
         src = """
         theory MKTD3;
-        formula FalseClaim = Set({ x | x in x -> Bot });
-        theorem bogus_proof : Set({ x | x in x -> Bot }) = FalseClaim;
+        formula FalseClaim = isSet({ x | x in x -> Bot });
+        theorem bogus_proof : isSet({ x | x in x -> Bot }) = FalseClaim;
         """
         ok, out = compile_surface_in_polyml(src)
         self.assertFalse(ok, "Using a formula definition as a proof term must be rejected!")
@@ -130,7 +130,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Sort violation in EPack", out)
 
     def test_04_reject_false_every_class_is_a_set(self):
-        """Refutable proposition: forall X:Class. Set(X) via SetSort instantiation on X:Class must be rejected."""
+        """Refutable proposition: forall X:Class. isSet(X) via SetSort instantiation on X:Class must be rejected."""
         src = """
         theory MKTD3;
         theorem helper_set_refl : forall x:Set. x = x =
@@ -144,14 +144,14 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Sort violation in ETApp", out)
 
     def test_05_reject_false_universal_class_self_membership(self):
-        """Refutable proposition: { x | Top } in { x | Top } (V in V) without Set(V) must be rejected."""
+        """Refutable proposition: { x | Top } in { x | Top } (V in V) without isSet(V) must be rejected."""
         src = """
         theory MKTD3;
         theorem false_v_in_v : { x | Top } in { x | Top } =
           (snd(compr(x. Top, { x | Top })) pair(unit, unit));
         """
         ok, out = compile_surface_in_polyml(src)
-        self.assertFalse(ok, "Attempting to prove V in V without Set(V) must be rejected!")
+        self.assertFalse(ok, "Attempting to prove V in V without isSet(V) must be rejected!")
         self.assertIn("Type mismatch in application", out)
 
     def test_06_reject_false_membership_symmetry(self):
@@ -265,7 +265,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_12_reject_false_union_left_elimination(self):
         """Refutable proposition (Ticket 692 companion): z in (A u B) -> z in A must be
         rejected. The `compr` sandwich only yields the DISJUNCTION
-        `z in A \\/ z in B` together with `Set(z)`; a bogus proof term that
+        `z in A \\/ z in B` together with `isSet(z)`; a bogus proof term that
         (dishonestly) hands the disjunction itself to the A-comprehension is
         rejected by the type checker; the honest route goes through `case`
         (disjunction elimination)."""
@@ -315,28 +315,28 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
 
     def test_14_reject_ordinal_class_on_in_set_sort_quantifiers(self):
         """Ticket 693: Reject instantiating SetSort quantifiers (ETApp / EPack)
-        with proper class On (the class of all ordinals, Burali-Forti paradox)."""
+        with proper class ON (the class of all ordinals, Burali-Forti paradox)."""
         src_etapp = """
         theory MKTD3;
         theorem bad_on_forall_inst :
-          (forall (x:Set). x = x) -> On = On =
-          fn (h : forall (x:Set). x = x) => tapp(h, On);
+          (forall (x:Set). x = x) -> ON = ON =
+          fn (h : forall (x:Set). x = x) => tapp(h, ON);
         """
         ok1, out1 = compile_surface_in_polyml(src_etapp)
-        self.assertFalse(ok1, "Compiler must reject SetSort universal instantiation with On (ETApp)")
+        self.assertFalse(ok1, "Compiler must reject SetSort universal instantiation with ON (ETApp)")
         self.assertIn("Sort violation in ETApp", out1)
-        self.assertIn("On", out1)
+        self.assertIn("ON", out1)
 
         src_epack = """
         theory MKTD3;
         theorem bad_on_exists_pack :
-          exists (y:Set). y = On =
-          pack(On, refl(On), exists (y:Set). y = On);
+          exists (y:Set). y = ON =
+          pack(ON, refl(ON), exists (y:Set). y = ON);
         """
         ok2, out2 = compile_surface_in_polyml(src_epack)
-        self.assertFalse(ok2, "Compiler must reject SetSort existential packing with On (EPack)")
+        self.assertFalse(ok2, "Compiler must reject SetSort existential packing with ON (EPack)")
         self.assertIn("Sort violation in EPack", out2)
-        self.assertIn("On", out2)
+        self.assertIn("ON", out2)
 
     def test_15_ticket_684_boolean_class_identities_and_demorgan(self):
         """Ticket 684: NBG proof terms for binary union commutativity
@@ -384,7 +384,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         theory MKTD3;
         theorem thm_predicative_set_bound_compr :
           forall (z:Class). (z in { x | forall (y:Set). x in y -> x in y } ->
-            (Set(z) /\\ (forall (y:Set). z in y -> z in y))) =
+            (isSet(z) /\\ (forall (y:Set). z in y -> z in y))) =
           Lam (z:Class) => fst(compr(x. forall (y:Set). x in y -> x in y, z));
         """
         ok_nbg, out_nbg = compile_surface_in_polyml(src_nbg_pred)
@@ -395,7 +395,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         theory MKTD3;
         theorem thm_impredicative_class_bound_compr :
           forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->
-            (Set(z) /\\ (forall (Y:Class). z in Y -> z in Y))) =
+            (isSet(z) /\\ (forall (Y:Class). z in Y -> z in Y))) =
           Lam (z:Class) => fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
         """
         ok_mk, out_mk = compile_surface_in_polyml(src_mktd3)

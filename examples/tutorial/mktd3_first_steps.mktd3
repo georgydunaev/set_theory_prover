@@ -26,7 +26,7 @@ theorem t_or_swap (z A B : Class) (h : z in A \/ z in B) : z in B \/ z in A =
   | inr hB => inl(hB, z in A);
 
 (* 4. Classes: a class definition with parameters. For h : z in { x | phi }, elim_in(h) proves
-      Set(z) /\ phi(z). *)
+      isSet(z) /\ phi(z). *)
 class Inter(A, B) = { x | x in A /\ x in B };
 
 theorem t_inter_left (A B z : Class) (h : z in Inter(A, B)) : z in A =

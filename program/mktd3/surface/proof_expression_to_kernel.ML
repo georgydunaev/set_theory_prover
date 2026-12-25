@@ -87,9 +87,9 @@ struct
       | ProofExpressions.CUnion a => App (Const "Union", translateNBGTermToDependent a)
       | ProofExpressions.CInter a => App (Const "Inter", translateNBGTermToDependent a)
       | ProofExpressions.CPower a => App (Const "Power", translateNBGTermToDependent a)
-      | ProofExpressions.CSucc a => App (Const "SuccOrd", translateNBGTermToDependent a)
+      | ProofExpressions.CSucc a => App (Const "Succ", translateNBGTermToDependent a)
       | ProofExpressions.COmega => Const "omega"
-      | ProofExpressions.COn => Const "On"
+      | ProofExpressions.COn => Const "ON"
     end
 
   and translateNBGTypeToDependent (extraCtx: DependentTypeChecker.Context) (ty: ProofExpressions.Type) : DependentSyntax.Term =
@@ -110,22 +110,22 @@ struct
       | ProofExpressions.TProper a => VerifiedTheorems.IsProper (trTm a)
       | ProofExpressions.TTrans a => VerifiedTheorems.Trans (trTm a)
       | ProofExpressions.TOrd a => VerifiedTheorems.Ord (trTm a)
-      | ProofExpressions.TLimitOrd a => pred1 "LimitOrd" a
-      | ProofExpressions.TNonemptyLimitOrd a => pred1 "NonemptyLimitOrd" a
-      | ProofExpressions.TClassPreuniverse a => pred1 "ClassPreuniverse" a
+      | ProofExpressions.TLimitOrd a => pred1 "isLimitOrd" a
+      | ProofExpressions.TNonemptyLimitOrd a => pred1 "isNonemptyLimitOrd" a
+      | ProofExpressions.TClassPreuniverse a => pred1 "isClassPreuniverse" a
       | ProofExpressions.TFamily (r,f,g,d) =>
           List.foldl (fn (a,h) => App (h,trTm a)) (Const (ProofExpressions.familyName (r,d))) (ProofExpressions.familyArgs f g d)
       | ProofExpressions.TInd a => VerifiedTheorems.Ind (trTm a)
-      | ProofExpressions.THereditary a => pred1 "Hereditary" a
-      | ProofExpressions.TPowerful a => pred1 "Powerful" a
-      | ProofExpressions.TPairful a => pred1 "Pairful" a
-      | ProofExpressions.TTight a => pred1 "Tight" a
+      | ProofExpressions.THereditary a => pred1 "isHereditary" a
+      | ProofExpressions.TPowerful a => pred1 "isPowerful" a
+      | ProofExpressions.TPairful a => pred1 "isPairful" a
+      | ProofExpressions.TTight a => pred1 "isTight" a
       | ProofExpressions.TCardLess (a, b) => pred2 "CardLess" a b
       | ProofExpressions.TCardLessEq (a, b) => pred2 "CardLessEq" a b
-      | ProofExpressions.TClassUniverse a => App (Const "ClassUniverse", trTm a)
-      | ProofExpressions.TUniverse a => App (Const "Universe", trTm a)
+      | ProofExpressions.TClassUniverse a => App (Const "isClassUniverse", trTm a)
+      | ProofExpressions.TUniverse a => App (Const "isUniverse", trTm a)
       | ProofExpressions.TFunc (f, a, b) => pred3 "ClassMap" f a b
-      | ProofExpressions.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "ClassInjection" f)
+      | ProofExpressions.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "isClassInjection" f)
       | ProofExpressions.TArrow (a, b) => impl (trTy a) (trTy b)
       | ProofExpressions.TProd (a, b) => conj (trTy a) (trTy b)
       | ProofExpressions.TOr (a, b) => disj (trTy a) (trTy b)
@@ -239,8 +239,8 @@ struct
     let
       open DependentSyntax
       fun setFunction axiom =
-        Lam ("x", TClass, Lam ("_sx", App (Const "Set", Var "x"),
-          Lam ("hx", App (Const "Set", Var "x"), App (App (Const axiom, Var "x"), Var "hx"))))
+        Lam ("x", TClass, Lam ("_sx", App (Const "isSet", Var "x"),
+          Lam ("hx", App (Const "isSet", Var "x"), App (App (Const axiom, Var "x"), Var "hx"))))
     in
       [("pst_dunaev_pair_set", Const "thm_dunaev_pair_set"),
        ("pst_dunaev_pair_swap_set", Const "thm_dunaev_pair_swap_set"),

@@ -2,13 +2,13 @@ theory MKTD1;
 # Ordinal boundary cases and the closure conditions of class-preuniverses.
 section "Class-preuniverses";
 
-lemma thm_empty_limit_ordinal : LimitOrd(EmptySet)
+lemma thm_empty_limit_ordinal : isLimitOrd(EmptySet)
 proof
   have c : forall B. B in EmptySet --> B u+ {B} in EmptySet proof
     take B; assume h : B in EmptySet;
     show B u+ {B} in EmptySet by botE (negE (thm_not_in_emptyset [B]) h);
   qed;
-  show LimitOrd(EmptySet) by bwd (unfold def_limit_ordinal [EmptySet]) (andI thm_emptyset_is_ordinal c);
+  show isLimitOrd(EmptySet) by bwd (unfold def_limit_ordinal [EmptySet]) (andI thm_emptyset_is_ordinal c);
 qed;
 
 # Pair closure at 1 would put {1, 1} in omega; that ordinal would hold 0, but its only member is 1.
@@ -76,9 +76,9 @@ proof
   show I class-function /\ Dom(I) = V /\ (forall a. a in V --> (I)(a) = a) by rewrite [eqSym d] (andI cf (andI (eqI (subI i) (subI o)) v));
 qed;
 
-lemma thm_universe_union_closed_from_indexed_union : forall U. Tr(U) /\ IndexedUnionClosed(U) --> forall x. x in U --> Union(x) in U
+lemma thm_universe_union_closed_from_indexed_union : forall U. isTransClass(U) /\ isIndexedUnionClosed(U) --> forall x. x in U --> Union(x) in U
 proof
-  take U; assume h : Tr(U) /\ IndexedUnionClosed(U);
+  take U; assume h : isTransClass(U) /\ isIndexedUnionClosed(U);
   note i = thm_identity_class_function;
   show forall x. x in U --> Union(x) in U by use (lem_union_closed_from_identity_witness [U, I]) (andI h (andI (andE1 i) (andI (eqSub2 (andE1 (andE2 i))) (andE2 (andE2 i)))));
 qed;

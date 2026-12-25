@@ -86,7 +86,7 @@ struct
     )
 
   (* Set Ordinal:
-     Set(alpha) /\ isOrdinal(alpha)
+     isSet(alpha) /\ isOrdinal(alpha)
   *)
   fun isSetOrdinal (a: Term) : Type =
     TProd (
@@ -494,7 +494,7 @@ struct
     end
 
   (* 2.5 Union of Set of Ordinals is an Ordinal:
-     forall S:Class. Set(S) -> (forall x:Class. x in S -> isOrdinal(x)) -> isOrdinal(U S)
+     forall S:Class. isSet(S) -> (forall x:Class. x in S -> isOrdinal(x)) -> isOrdinal(U S)
   *)
   val proofOrdinalUnionSetIsOrdinal : Expr =
     ETLam ("S", ClassSort,
@@ -709,7 +709,7 @@ struct
     end
 
   (* 3.5 Burali-Forti Non-Sethood Theorem:
-     Set(mkOrdClass) -> False
+     isSet(mkOrdClass) -> False
      If the class of all ordinals Ord were a set, it would be an ordinal,
      yielding Ord in Ord, contradicting irreflexivity of membership.
   *)
@@ -728,7 +728,7 @@ struct
       end)
 
   (* 3.6 Burali-Forti Proper Class Theorem:
-     ProperClass(mkOrdClass)
+     isProper(mkOrdClass)
   *)
   val proofBuraliFortiProperClass : Expr =
     EFold (proofBuraliFortiNotSet, TProper mkOrdClass)
