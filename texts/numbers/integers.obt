@@ -17,8 +17,6 @@ abbrevTerm intOne : Int := (intNat 1) ;
 
 # ---- pairs of natural numbers ----
 
-abbrevType NatPair := (Sigma (a : Nat) * Nat) ;
-abbrevTerm natPair (a : Nat) (b : Nat) : NatPair := (pair (x. Nat) a b) ;
 # a - b = a' - b', without a difference: a + b' = a' + b
 abbrevFm SameDifference (d : NatPair) (e : NatPair) := (Id Nat (plus (fst d) (snd e)) (plus (fst e) (snd d))) ;
 

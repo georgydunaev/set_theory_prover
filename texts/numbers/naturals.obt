@@ -178,3 +178,8 @@ Schema plus_zero_left_part (m : Nat) (n : Nat) (e : (Id Nat (plus m n) 0))
     (fn (h : (Id Nat n 0)) => (refl 0))
     (k. i. (fn (h : (Id Nat (succ (plus k n)) 0)) => (false_elim (Id Nat (succ k) 0) ((succ_not_zero (plus k n)) h))))
     m) e) ;
+
+# ---- pairs ----
+
+abbrevType NatPair := (Sigma (a : Nat) * Nat) ;
+abbrevTerm natPair (a : Nat) (b : Nat) : NatPair := (pair (x. Nat) a b) ;
