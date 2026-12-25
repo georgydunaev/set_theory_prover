@@ -110,7 +110,7 @@ struct
         fun nth 1 th = (andE1 th handle MKTDS _ => th) | nth n th = nth (n - 1) (andE2 th)
         fun belongs th = impE (allE (Var r) (open_def_with ys th)) h
       in close_def_with ys p (allI r (impI properties (use (nth i h, belongs)))) end
-    fun for_set t th = impE (allE t (open_def th)) (is_set t)               (* AllSet x. p  at the set t *)
+    fun for_set t th = allSetE th (is_set t)                                (* AllSet x. p  at the set t *)
 
     (* |- NotFreeIn (x, code)  and  |- FreeForIn (t, x, code) *)
     fun not_free x code =

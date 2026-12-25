@@ -22,7 +22,7 @@ About NBG: https://en.wikipedia.org/wiki/Von_Neumann–Bernays–Gödel_set_theo
 
 @ MKTDS
 MKTDS is Morse–Kelley class theory with global choice and Tarski's axiom of universes, written with schemes of axioms and theorems. It is developed in Obelisk.
-Name: Morse, Kelley, Tarski, Dunaev; S for schematic. In a row, Sch marks a scheme: DefSch, AxmSch, ThmSch. Only connectives and quantifiers are defined by schemes.
+Name: Morse, Kelley, Tarski, Dunaev; S for schematic. In a row, Sch marks a scheme: AxmSch, ThmSch.
 Good for: general theorems about all formulas without quotation. The side conditions of an instance, such as "x is not free in P", are proved in the theory itself.
 About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
 

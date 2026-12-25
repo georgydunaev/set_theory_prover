@@ -32,17 +32,15 @@ local
   val _ = refused "a metavariable with two sorts" (fn () => K.assume (mem (Meta ("P", Term)) (class x P)))
 
   (* definitions *)
-  fun define name vars args apart body =
-    fn () => K.define {name = name, vars = vars, args = args, apart = apart, body = body, result = Form}
-  val a = ("A", Term) val A = Meta a
-  val _ = refused "definition: a free variable" (define "D1" [] [a] [] (mem A (Var mx)))
-  val _ = refused "definition: a name for a variable" (define "D2" [] [a] [] (all x (mem A vx)))
-  val _ = refused "definition: another metavariable" (define "D3" [] [a] [] Q)
-  val _ = refused "definition: again" (define "And" [] [("P", Form), ("Q", Form)] [] (imp P Q))
-  val _ = refused "definition: x is free in A" (define "D4" ["x"] [a, ("P", Form)] [] (conj (mem A A) (all mx P)))
-  val _ = refused "definition: through itself" (define "D5" [] [a] [] (neg (sy "D5" [A])))
-  val _ = check "definition" ((define "D6" ["x"] [a, ("P", Form)] [("x", "A")] (conj (mem A A) (all mx P)) (); true))
-  val _ = refused "unfold_scheme: x is free in A" (fn () => K.unfold_scheme [] (bi "AllIn" x [vx, bot ()]))
+  fun define name args body = fn () => K.define {name = name, args = args, body = body, result = Form}
+  val A = Meta ("A", Term)
+  val _ = refused "definition: a free variable" (define "D1" ["A"] (mem A (Var mx)))
+  val _ = refused "definition: a name for a variable" (define "D2" ["A"] (all x (mem A vx)))
+  val _ = refused "definition: another metavariable" (define "D3" ["A"] (eq (Meta ("B", Term)) A))
+  val _ = refused "definition: a formula as argument" (define "D4" ["P"] (neg P))
+  val _ = refused "definition: a primitive symbol" (define "And" ["A"] (mem A A))
+  val _ = refused "definition: through itself" (define "D5" ["A"] (neg (sy "D5" [A])))
+  val _ = check "definition" ((define "D6" ["A"] (conj (mem A A) (all mx (mem (Var mx) A))) (); true))
   val _ = refused "unfold: the auxiliary variable is free" (fn () => unfold [x] (set vx))
   val set_sentence = all x (iff (set vx) (ex y (mem vx vy)))
   val _ = check "a predicate symbol is defined by a sentence"
@@ -50,14 +48,76 @@ local
   val _ = refused "definition: a bound variable twice" (fn () => K.definition "Set" [x, x])
   val _ = refused "definition: too few bound variables" (fn () => K.definition "Set" [x])
   val _ = refused "definition: the instance binds the argument" (fn () => K.allE vy (K.definition "Set" [x, y]))
-  val _ = refused "definition: a connective has a scheme" (fn () => K.definition "And" [])
-  val _ = refused "unfold_scheme: a predicate symbol has a sentence" (fn () => K.unfold_scheme [y] (set vx))
-  val _ = refused "fold_scheme: a predicate symbol has a sentence" (fn () => K.fold_scheme [y] (set vx))
-  val _ = check "each function and predicate symbol is defined by a theorem, each other symbol by a scheme"
-    (List.all (fn d => is_scheme d orelse K.is_theorem (K.definition (#name d) (MKTDSPrint.bound_names d))) (K.definitions ())
-     andalso List.all (fn d => is_scheme d = member (#name d)
-       ["Not", "And", "Or", "Iff", "Ex", "ExUnique", "AllSet", "AllIn", "ExIn", "D6"]) (K.definitions ()))
-  val _ = refused "allE under a defined binder" (fn () => K.allE vx (K.assume (all z (bi "AllIn" x [vz, mem vx vz]))))
+  val _ = refused "definition: a connective has rules" (fn () => K.definition "And" [])
+  val _ = check "each defined symbol is defined by a theorem"
+    (List.all (fn d => K.is_theorem (K.definition (#name d) (MKTDSPrint.bound_names d))) (K.definitions ()))
+
+  (* ---- the rules of the connectives and quantifiers ---- *)
+  (* They are enough: each symbol is equivalent to its reading by simpler symbols. *)
+  val (p, q) = (mem vx vz, mem vz vx)
+  fun disj p q = sy "Or" [p, q]
+  fun all_set x p = bi "AllSet" x [p]
+  fun all_in x a p = bi "AllIn" x [a, p]
+  fun ex_in x a p = bi "ExIn" x [a, p]
+  fun one x p = bi "ExUnique" x [p]
+  fun reads name form reading =
+    let val (f, b) = reduction form
+    in check ("the rules determine " ^ name)
+         (K.is_theorem f andalso K.is_theorem b andalso null (K.hyps f @ K.hyps b) andalso
+          (case reading of SOME r => K.concl f = imp form r andalso K.concl b = imp r form
+                         | NONE => (case (K.concl f, K.concl b) of
+                              (Node ("Imp", _, [g, Node ("Ex", [y], [r])]), Node ("Imp", _, [Node ("Ex", [y'], [r']), g'])) =>
+                                g = form andalso g' = form andalso y = y' andalso r = r' andalso y <> x andalso
+                                r = all x (iff p (eq vx (Var y)))
+                            | _ => false)))
+    end
+  val _ = reads "Not" (neg p) (SOME (imp p (bot ())))
+  val _ = reads "And" (conj p q) (SOME (neg (imp p (neg q))))
+  val _ = reads "Or" (disj p q) (SOME (imp (neg p) q))
+  val _ = reads "Iff" (iff p q) (SOME (conj (imp p q) (imp q p)))
+  val _ = reads "Ex" (ex x p) (SOME (neg (all x (neg p))))
+  val _ = reads "ExUnique" (one x p) NONE
+  val _ = reads "AllSet" (all_set x p) (SOME (all x (imp (set vx) p)))
+  val _ = reads "AllIn" (all_in x vy p) (SOME (all x (imp (mem vx vy) p)))
+  val _ = reads "ExIn" (ex_in x vy p) (SOME (ex x (conj (mem vx vy) p)))
+  (* They are not too strong: each demand of a rule is refused when it is not met. *)
+  val a = K.assume
+  val _ = refused "notI: not falsity" (fn () => K.notI p (a p))
+  val _ = refused "notE: another formula" (fn () => K.notE (a (neg p)) (a q))
+  val _ = refused "andE1 of a disjunction" (fn () => K.andE1 (a (disj p q)))
+  val _ = refused "andE2 of a disjunction" (fn () => K.andE2 (a (disj p q)))
+  val _ = refused "orI1: no formula" (fn () => K.orI1 vx (a p))
+  val _ = refused "orI2: no formula" (fn () => K.orI2 vx (a p))
+  val _ = refused "orE: two conclusions" (fn () => K.orE (a (disj p q)) (a p) (a q))
+  val _ = check "orE: only its own cases are discharged" (K.hyps (K.orE (a (disj p q)) (a (eq vx vx)) (a (eq vx vx))) = [disj p q, eq vx vx])
+  val _ = refused "iffI: not the converse" (fn () => K.iffI (a (imp p q)) (a (imp p q)))
+  val _ = refused "iffE1 of an implication" (fn () => K.iffE1 (a (imp p q)))
+  val _ = refused "exI: another instance" (fn () => K.exI x p vy (a p))
+  val _ = refused "exI: capture" (fn () => K.exI x (all y (mem vx vy)) vy (a (all y (mem vy vy))))
+  val _ = refused "exE: x is free in the conclusion" (fn () => K.exE (a (ex x p)) (a p))
+  val _ = refused "exE: x is free in a hypothesis" (fn () =>
+    K.exE (a (ex x p)) (K.andE1 (K.andI (a (set vy)) (K.andI (a p) (a q)))))
+  val _ = refused "exUniqueI: another equation" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vz)))
+  val _ = refused "exUniqueI: another instance" (fn () => K.exUniqueI x p vy (a p) (a (eq vx vy)))
+  val _ = refused "exUniqueI: x is free in a hypothesis" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vy)))
+  val _ = refused "exUniqueI: x is free in the term" (fn () => K.exUniqueI x p vx (a p) (refl vx))
+  val _ = refused "exUniqueE1 of an existential formula" (fn () => K.exUniqueE1 (a (ex x p)))
+  val _ = refused "exUniqueE2: another instance" (fn () => K.exUniqueE2 vx vy (a (one x p)) (a p) (a p))
+  val _ = refused "exUniqueE2: capture" (fn () =>
+    K.exUniqueE2 vy vy (a (one x (all y (mem vx vy)))) (a (all y (mem vy vy))) (a (all y (mem vy vy))))
+  val _ = refused "allSetI: x is free in a hypothesis" (fn () => K.allSetI x (a p))
+  val _ = check "allSetI: only Set x is discharged" (K.concl (K.allSetI x (a (set vx))) = all_set x (set vx) andalso null (K.hyps (K.allSetI x (a (set vx)))))
+  val _ = refused "allSetE: no set" (fn () => K.allSetE (a (all_set x p)) (a p))
+  val _ = refused "allSetE: capture" (fn () => K.allSetE (a (all_set x (ex y (mem vx vy)))) (a (set vy)))
+  val _ = refused "allInI: x is free in a hypothesis" (fn () => K.allInI x vy (a p))
+  val _ = refused "allInI: x is free in the class" (fn () => K.allInI x vx (a (mem vx vx)))
+  val _ = refused "allInE: another class" (fn () => K.allInE (a (all_in x vy p)) (a (mem vx vz)))
+  val _ = refused "allInE: capture" (fn () => K.allInE (a (all_in x vz (ex y (mem vx vy)))) (a (mem vy vz)))
+  val _ = refused "allInE: x is free in the class" (fn () => K.allInE (a (all_in x vx p)) (a (mem vz vx)))
+  val _ = refused "exInI: another instance" (fn () => K.exInI x q (a (mem vy vz)) (a (mem vy vz)))
+  val _ = refused "exInI: x is free in the class" (fn () => K.exInI x p (a (mem vx vx)) (a p))
+  val _ = refused "exInE: x is free in the conclusion" (fn () => K.exInE (a (ex_in x vy p)) (a p))
+  val _ = refused "exInE: x is free in the class" (fn () => K.exInE (a (ex_in x vx p)) (a (set vy)))
 
   (* theorem schemes: the conditions of an instance stay until they are proved *)
   fun scheme name = #theorem (valOf (List.find (fn s => #name s = name) MKTDSTheorems.schemes))

@@ -24,30 +24,33 @@ struct
   fun choice t = Node ("choice", [], [t])
 
   type symbol = {name : string, vars : int, args : sort list, result : sort}
-  val primitives : symbol list =
-    [{name = "Bot", vars = 0, args = [], result = Form}, {name = "In", vars = 0, args = [Term, Term], result = Form},
-     {name = "Eq", vars = 0, args = [Term, Term], result = Form}, {name = "Imp", vars = 0, args = [Form, Form], result = Form},
-     {name = "All", vars = 1, args = [Form], result = Form}, {name = "Class", vars = 1, args = [Form], result = Term},
-     {name = "choice", vars = 0, args = [Term], result = Term}]
+  local
+    fun symbol name vars args result : symbol = {name = name, vars = vars, args = args, result = result}
+  in
+    val primitives =
+      [symbol "Class" 1 [Form] Term, symbol "choice" 0 [Term] Term,
+       symbol "In" 0 [Term, Term] Form, symbol "Eq" 0 [Term, Term] Form,
+       symbol "Bot" 0 [] Form, symbol "Not" 0 [Form] Form, symbol "And" 0 [Form, Form] Form, symbol "Or" 0 [Form, Form] Form,
+       symbol "Imp" 0 [Form, Form] Form, symbol "Iff" 0 [Form, Form] Form,
+       symbol "All" 1 [Form] Form, symbol "Ex" 1 [Form] Form, symbol "ExUnique" 1 [Form] Form,
+       (* for all sets x; for all x in a; for some x in a. x is not free in a *)
+       symbol "AllSet" 1 [Form] Form, symbol "AllIn" 1 [Term, Form] Form, symbol "ExIn" 1 [Term, Form] Form]
+  end
 
-  (* The language is the primitives and the defined symbols. A definition: name(vars; args) stands for body. The other variables that body binds are auxiliary: any
-     that satisfy the side conditions may be taken. apart: (x, a) demands that x is not free in the argument a. *)
-  type definition = {name : string, vars : string list, args : (string * sort) list,
-                     apart : (string * string) list, body : expr, result : sort}
-
-  (* A symbol that binds no variable and has only class terms as arguments is a function or predicate symbol: one
-     sentence defines it. A connective or a quantifier has formulas as arguments, so its definition is a scheme. *)
-  fun is_scheme ({vars, args, ...} : definition) = not (null vars andalso List.all (fn (_, s) => s = Term) args)
+  (* The language is the primitives and the defined symbols: constants, function symbols and predicate symbols. A
+     definition: name(args) stands for body, where Meta stands for an argument. The variables that body binds are
+     auxiliary: any that are different may be taken. *)
+  type definition = {name : string, args : string list, body : expr, result : sort}
 
   fun distinct [] = true
     | distinct (x :: xs) = not (List.exists (fn y => y = x) xs) andalso distinct xs
   fun member x xs = List.exists (fn y => y = x) xs
 
-  (* the variables that the body of a definition binds besides vars, in the order of the body *)
+  (* the variables that the body of a definition binds, in the order of the body *)
   fun bound e =
     case e of Node (_, xs, es) => xs @ List.concat (List.map bound es) | _ => []
-  fun auxiliary ({vars, body, ...} : definition) =
-    List.rev (List.foldl (fn (x, xs) => if member x xs orelse member x (List.map MV vars) then xs else x :: xs) [] (bound body))
+  fun auxiliary ({body, ...} : definition) =
+    List.rev (List.foldl (fn (x, xs) => if member x xs then xs else x :: xs) [] (bound body))
 
   (* no metavariable *)
   fun ground e =
@@ -157,16 +160,42 @@ sig
   (* The sentence that defines a function or predicate symbol: all a b. s(a, b) = body, or all a b. s(a, b) <-> body.
      The list names its bound variables: the arguments, then the auxiliary variables. They are different. *)
   val definition : string -> MKTDSLanguage.var list -> thm
-  (* an instance of the definition scheme of a connective or quantifier, with names for the auxiliary variables *)
-  val scheme_conditions : MKTDSLanguage.definition -> MKTDSLanguage.cond list
-  val unfold_scheme : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm                     (* p --> body, or t = body *)
-  val fold_scheme : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm                       (* body --> p *)
   (* natural deduction *)
   val assume : MKTDSLanguage.expr -> thm                                     (* p |- p *)
   val impI : MKTDSLanguage.expr -> thm -> thm                                (* H, p |- q   gives   H |- p --> q *)
   val impE : thm -> thm -> thm                                (* H |- p --> q  and  K |- p   give   H, K |- q *)
   val allI : MKTDSLanguage.var -> thm -> thm               (* H |- p   gives   H |- all x. p,   x not free in H *)
   val allE : MKTDSLanguage.expr -> thm -> thm              (* H |- all x. p  gives  H |- p[t/x], t free for x in p *)
+  val notI : MKTDSLanguage.expr -> thm -> thm                                (* H, p |- Bot   gives   H |- not p *)
+  val notE : thm -> thm -> thm                                (* H |- not p  and  K |- p   give   H, K |- Bot *)
+  val andI : thm -> thm -> thm                                (* H |- p  and  K |- q   give   H, K |- p & q *)
+  val andE1 : thm -> thm                                      (* H |- p & q   gives   H |- p;  andE2: H |- q *)
+  val andE2 : thm -> thm
+  val orI1 : MKTDSLanguage.expr -> thm -> thm                 (* q:  H |- p  gives  H |- p | q *)
+  val orI2 : MKTDSLanguage.expr -> thm -> thm                 (* p:  H |- q  gives  H |- p | q *)
+  val orE : thm -> thm -> thm -> thm      (* H |- p | q  and  K, p |- r  and  L, q |- r   give   H, K, L |- r *)
+  val iffI : thm -> thm -> thm            (* H |- p --> q  and  K |- q --> p   give   H, K |- p <-> q *)
+  val iffE1 : thm -> thm                  (* H |- p <-> q   gives   H |- p --> q;  iffE2: H |- q --> p *)
+  val iffE2 : thm -> thm
+  (* x, p, t:  H |- p[t/x]  gives  H |- ex x. p,  t free for x in p *)
+  val exI : MKTDSLanguage.var -> MKTDSLanguage.expr -> MKTDSLanguage.expr -> thm -> thm
+  (* H |- ex x. p  and  K, p |- q   give   H, K |- q,   x not free in q and K *)
+  val exE : thm -> thm -> thm
+  (* x, p, t:  H |- p[t/x]  and  K, p |- x = t   give   H, K |- ex! x. p,   t free for x in p, x not free in t and K *)
+  val exUniqueI : MKTDSLanguage.var -> MKTDSLanguage.expr -> MKTDSLanguage.expr -> thm -> thm -> thm
+  val exUniqueE1 : thm -> thm                                 (* H |- ex! x. p   gives   H |- ex x. p *)
+  (* s, t:  H |- ex! x. p  and  K |- p[s/x]  and  L |- p[t/x]   give   H, K, L |- s = t,   s and t free for x in p *)
+  val exUniqueE2 : MKTDSLanguage.expr -> MKTDSLanguage.expr -> thm -> thm -> thm -> thm
+  (* In the rules of AllIn and ExIn x is not free in a. *)
+  val allSetI : MKTDSLanguage.var -> thm -> thm      (* H, Set x |- p   gives   H |- all x set. p,   x not free in H *)
+  val allSetE : thm -> thm -> thm      (* H |- all x set. p  and  K |- Set t   give   H, K |- p[t/x],   t free for x in p *)
+  (* x, a:  H, x in a |- p   gives   H |- all x in a. p,   x not free in H *)
+  val allInI : MKTDSLanguage.var -> MKTDSLanguage.expr -> thm -> thm
+  val allInE : thm -> thm -> thm       (* H |- all x in a. p  and  K |- t in a   give   H, K |- p[t/x],   t free for x in p *)
+  (* x, p:  H |- t in a  and  K |- p[t/x]   give   H, K |- ex x in a. p,   t free for x in p *)
+  val exInI : MKTDSLanguage.var -> MKTDSLanguage.expr -> thm -> thm -> thm
+  (* H |- ex x in a. p  and  K, x in a, p |- q   give   H, K |- q,   x not free in q and K *)
+  val exInE : thm -> thm -> thm
   (* schemes *)
   val with_conditions : MKTDSLanguage.cond list -> thm -> thm       (* adds conditions and evaluates under them *)
   val instantiate : MKTDSLanguage.assignment -> thm -> thm          (* its conditions stay, also those that hold *)
@@ -192,7 +221,7 @@ struct
   fun symbol_of name =
     case List.find (fn s : symbol => #name s = name) primitives of
       SOME s => SOME s
-    | NONE => Option.map (fn d : definition => {name = name, vars = length (#vars d), args = List.map #2 (#args d),
+    | NONE => Option.map (fn d : definition => {name = name, vars = 0, args = List.map (fn _ => Term) (#args d),
                                                 result = #result d}) (definition_of name)
   fun sort_of e =
     case e of
@@ -214,31 +243,19 @@ struct
 
   fun pairwise_distinct [] = []
     | pairwise_distinct (x :: rest) = List.map (fn y => Distinct (x, y)) rest @ pairwise_distinct rest
-  (* [WHY] The auxiliary variables are free in no argument, so the choice among them does not matter: the bodies
-     differ only in names of bound variables. *)
-  fun scheme_conditions (d as {vars, args, apart, ...} : definition) =
-    let
-      val (xs, ys) = (List.map MV vars, auxiliary d)
-      fun arg a = Meta (a, valOf (lookup a args))
-    in pairwise_distinct (xs @ ys) @ List.concat (List.map (fn y => List.map (fn a => NotFree (y, Meta a)) args) ys) @
-       List.map (fn (x, a) => NotFree (MV x, arg a)) apart end
-  (* [WHY] What is free in the body is free in the arguments outside the binders vars, so the new symbol can be
-     eliminated, also under a substitution that is free for its variable. *)
-  fun define (d as {name, vars, args, apart, body, result}) =
+  (* [WHY] What is free in the body is an argument, so the new symbol can be eliminated. *)
+  fun define (d as {name, args, body, result}) =
     let
       fun ok scope e =
         case e of
           Var (V x) => raise MKTDS ("definition of " ^ name ^ ": the name " ^ x ^ " instead of a metavariable")
         | Var x => member x scope
-        | Meta (a, s) => member (a, s) args andalso List.all (fn x => member (MV x) scope orelse member (x, a) apart) vars
+        | Meta (a, s) => s = Term andalso member a args
         | Node (_, xs, es) => List.all (fn MV _ => true | V _ => false) xs andalso List.all (ok (xs @ scope)) es
         | Sub _ => false
     in
       if symbol_of name <> NONE then raise MKTDS ("defined before: " ^ name)
-      else if distinct vars andalso distinct (List.map #1 args) andalso
-              List.all (fn (x, a) => member x vars andalso lookup a args <> NONE) apart andalso
-              sort_of body = result andalso ok [] body
-      then defined := d :: !defined
+      else if distinct args andalso sort_of body = result andalso ok [] body then defined := d :: !defined
       else raise MKTDS ("not a definition: " ^ name)
     end
   (* [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured and
@@ -249,36 +266,13 @@ struct
     | SOME (d as {args, body, result, ...}) =>
         let
           val n = length args
-          val _ = if is_scheme d then raise MKTDS ("defined by a scheme: " ^ name) else ()
           val _ = if length xs = n + length (auxiliary d) then () else raise MKTDS ("the bound variables of the definition of " ^ name)
           val (ys, zs) = (List.take (xs, n), List.drop (xs, n))
           fun name_of (MV y) = y | name_of (V y) = y
-          val a = {vars = ListPair.zip (List.map name_of (auxiliary d), zs), exprs = ListPair.zip (List.map #1 args, List.map Var ys)}
+          val a = {vars = ListPair.zip (List.map name_of (auxiliary d), zs), exprs = ListPair.zip (args, List.map Var ys)}
           val (left, right) = (Node (name, [], List.map Var ys), assign a body)
           val p = if result = Form then Node ("Iff", [], [left, right]) else eq left right
         in make (need [] (pairwise_distinct xs), [], List.foldr (fn (y, p) => all y p) p ys) end
-  fun instance_of ys e =
-    case e of
-      Node (s, xs, es) =>
-        (case definition_of s of
-           NONE => raise MKTDS ("not defined: " ^ s)
-         | SOME d =>
-             let
-               val _ = sort_of e
-               val _ = if is_scheme d then () else raise MKTDS ("defined by a sentence: " ^ s)
-               val own = auxiliary d
-               val _ = if length own = length ys then () else raise MKTDS ("the auxiliary variables of " ^ s)
-               fun name_of (MV y) = y | name_of (V y) = y
-               val a = {vars = ListPair.zip (#vars d, xs) @ ListPair.zip (List.map name_of own, ys),
-                        exprs = ListPair.zip (List.map #1 (#args d), es)}
-             in (need [] (List.map (assign_cond a) (scheme_conditions d)), assign a (#body d), #result d) end)
-    | _ => raise MKTDS "no defined symbol"
-  fun unfold_scheme ys e =
-    let val (c, body, s) = instance_of ys e in make (c, [], if s = Form then imp e body else eq e body) end
-  fun fold_scheme ys e =
-    let val (c, body, s) = instance_of ys e
-    in if s = Form then make (c, [], imp body e) else raise MKTDS "fold_scheme: a term; use unfold_scheme" end
-
   (* ---- natural deduction ---- *)
   fun assume p = make ([], [checked Form p], checked Form p)
   fun impI p (Thm (c, h, q)) = make (c, List.filter (fn r => r <> p) h, imp (checked Form p) q)
@@ -289,6 +283,81 @@ struct
   fun allE t (Thm (c, h, Node ("All", [x], [p]))) =
         make (join c (need c [FreeFor (checked Term t, x, p)]), h, put c t x p)
     | allE _ _ = raise MKTDS "allE: not a universal formula"
+
+  (* ---- connectives and quantifiers ----
+     [WHY] Each rule holds if the symbol is read as its usual abbreviation by Bot, Imp and All, so the rules add no
+     strength; that they are enough is tested (tests/mktds_kernel.ML). *)
+  fun node s ps = Node (s, [], ps)
+  fun without p h = List.filter (fn r => r <> p) h
+  fun not_free x es = List.map (fn e => NotFree (x, e)) es
+  (* the conditions c, with t free for x in p, and p[t/x] *)
+  fun put_under c t x p = let val c = join c (need c [FreeFor (checked Term t, x, p)]) in (c, put c t x p) end
+  fun is_instance (c, q) r = evaluate c r = evaluate c q orelse raise MKTDS "not the instance of the formula"
+
+  fun notI p (Thm (c, h, Node ("Bot", _, _))) = make (c, without p h, node "Not" [checked Form p])
+    | notI _ _ = raise MKTDS "notI: not falsity"
+  fun notE (Thm (c, h, Node ("Not", _, [p]))) (Thm (d, k, q)) =
+        if p = q then make (join c d, join h k, bot ()) else raise MKTDS "notE: another formula"
+    | notE _ _ = raise MKTDS "notE: not a negation"
+  fun andI (Thm (c, h, p)) (Thm (d, k, q)) = make (join c d, join h k, node "And" [p, q])
+  fun andE1 (Thm (c, h, Node ("And", _, [p, _]))) = make (c, h, p) | andE1 _ = raise MKTDS "andE1: not a conjunction"
+  fun andE2 (Thm (c, h, Node ("And", _, [_, q]))) = make (c, h, q) | andE2 _ = raise MKTDS "andE2: not a conjunction"
+  fun orI1 q (Thm (c, h, p)) = make (c, h, node "Or" [p, checked Form q])
+  fun orI2 p (Thm (c, h, q)) = make (c, h, node "Or" [checked Form p, q])
+  fun orE (Thm (c, h, Node ("Or", _, [p, q]))) (Thm (d, k, r)) (Thm (e, l, s)) =
+        if r = s then make (join c (join d e), join h (join (without p k) (without q l)), r) else raise MKTDS "orE: two conclusions"
+    | orE _ _ _ = raise MKTDS "orE: not a disjunction"
+  fun iffI (Thm (c, h, Node ("Imp", _, [p, q]))) (Thm (d, k, Node ("Imp", _, [r, s]))) =
+        if p = s andalso q = r then make (join c d, join h k, node "Iff" [p, q]) else raise MKTDS "iffI: not the converse"
+    | iffI _ _ = raise MKTDS "iffI: not implications"
+  fun iffE1 (Thm (c, h, Node ("Iff", _, [p, q]))) = make (c, h, imp p q) | iffE1 _ = raise MKTDS "iffE1: not an equivalence"
+  fun iffE2 (Thm (c, h, Node ("Iff", _, [p, q]))) = make (c, h, imp q p) | iffE2 _ = raise MKTDS "iffE2: not an equivalence"
+
+  fun exI x p t (Thm (c, h, q)) =
+    let val i as (c, _) = put_under c t x (checked Form p) val _ = is_instance i q in make (c, h, Node ("Ex", [x], [p])) end
+  fun exE (Thm (c, h, Node ("Ex", [x], [p]))) (Thm (d, k, q)) =
+        let val (c, k) = (join c d, without p k) in make (join c (need c (not_free x (q :: k))), join h k, q) end
+    | exE _ _ = raise MKTDS "exE: not an existential formula"
+  fun exUniqueI x p t (Thm (c, h, q)) (Thm (d, k, Node ("Eq", _, [y, u]))) =
+        if y <> Var x orelse u <> t then raise MKTDS "exUniqueI: not the equation"
+        else
+          let
+            val i as (c, _) = put_under (join c d) t x (checked Form p)
+            val _ = is_instance i q
+            val k = without p k
+          in make (join c (need c (not_free x (t :: k))), join h k, Node ("ExUnique", [x], [p])) end
+    | exUniqueI _ _ _ _ _ = raise MKTDS "exUniqueI: not an equation"
+  fun exUniqueE1 (Thm (c, h, Node ("ExUnique", [x], [p]))) = make (c, h, Node ("Ex", [x], [p]))
+    | exUniqueE1 _ = raise MKTDS "exUniqueE1: not a formula of unique existence"
+  fun exUniqueE2 s t (Thm (c, h, Node ("ExUnique", [x], [p]))) (Thm (d, k, q)) (Thm (e, l, r)) =
+        let
+          val i as (c, _) = put_under (join c (join d e)) s x p
+          val j as (c, _) = put_under c t x p
+          val _ = is_instance i q andalso is_instance j r
+        in make (c, join h (join k l), eq s t) end
+    | exUniqueE2 _ _ _ _ _ = raise MKTDS "exUniqueE2: not a formula of unique existence"
+
+  fun allSetI x (Thm (c, h, p)) =
+    let val h = without (node "Set" [Var x]) h in make (join c (need c (not_free x h)), h, Node ("AllSet", [x], [p])) end
+  fun allSetE (Thm (c, h, Node ("AllSet", [x], [p]))) (Thm (d, k, Node ("Set", _, [t]))) =
+        let val (c, q) = put_under (join c d) t x p in make (c, join h k, q) end
+    | allSetE _ _ = raise MKTDS "allSetE"
+  (* [WHY] AllIn and ExIn bind x in a too, as Node binds in every argument. So their rules demand that x is not free in a. *)
+  fun allInI x a (Thm (c, h, p)) =
+    let val h = without (mem (Var x) (checked Term a)) h
+    in make (join c (need c (not_free x (a :: h))), h, Node ("AllIn", [x], [a, p])) end
+  fun allInE (Thm (c, h, Node ("AllIn", [x], [a, p]))) (Thm (d, k, Node ("In", _, [t, b]))) =
+        if a <> b then raise MKTDS "allInE: another class"
+        else let val (c, q) = put_under (join c d) t x p in make (join c (need c (not_free x [a])), join h k, q) end
+    | allInE _ _ = raise MKTDS "allInE"
+  fun exInI x p (Thm (c, h, Node ("In", _, [t, a]))) (Thm (d, k, q)) =
+        let val i as (c, _) = put_under (join c d) t x (checked Form p) val _ = is_instance i q
+        in make (join c (need c (not_free x [a])), join h k, Node ("ExIn", [x], [a, p])) end
+    | exInI _ _ _ _ = raise MKTDS "exInI: not a membership"
+  fun exInE (Thm (c, h, Node ("ExIn", [x], [a, p]))) (Thm (d, k, q)) =
+        let val (c, k) = (join c d, without p (without (mem (Var x) a) k))
+        in make (join c (need c (not_free x (a :: q :: k))), join h k, q) end
+    | exInE _ _ = raise MKTDS "exInE"
 
   (* ---- schemes ---- *)
   fun with_conditions new (Thm (c, h, p)) =
@@ -311,12 +380,11 @@ struct
 
   (* ---- the definitions that the axioms and the codes use ---- *)
   local
-    val (P, Q) = (Meta ("P", Form), Meta ("Q", Form))
+    val P = Meta ("P", Form)
     val (A, B, C, F, T, U) = (Meta ("A", Term), Meta ("B", Term), Meta ("C", Term), Meta ("F", Term), Meta ("T", Term), Meta ("U", Term))
     val (x, y, z, u, r) = (MV "x", MV "y", MV "z", MV "u", MV "r")
     val (vx, vy, vz, vu, vr) = (Var x, Var y, Var z, Var u, Var r)
-    fun def result (name, vars, args, apart, body) =
-      define {name = name, vars = vars, args = args, apart = apart, body = body, result = result}
+    fun def result (name, args, body) = define {name = name, args = args, body = body, result = result}
     val (form, term) = (def Form, def Term)
     fun sy s es = Node (s, [], es)
     fun bi s x es = Node (s, [x], es)
@@ -333,66 +401,57 @@ struct
     fun pair a b = sy "pair" [a, b]
     fun imps ps q = List.foldr (fn (p, q) => imp p q) q ps
     fun conjs [p] = p | conjs (p :: ps) = conj p (conjs ps) | conjs [] = raise MKTDS "conjs"
-    val (p, q, a, b, c, f, t, u') = (("P", Form), ("Q", Form), ("A", Term), ("B", Term), ("C", Term), ("F", Term), ("T", Term), ("U", Term))
+    val (a, b, c, f, t, u') = ("A", "B", "C", "F", "T", "U")
   in
     val () = List.app form
-      [("Not", [], [p], [], imp P (bot ())),
-       ("And", [], [p, q], [], neg (imp P (neg Q))),
-       ("Or", [], [p, q], [], imp (neg P) Q),
-       ("Iff", [], [p, q], [], conj (imp P Q) (imp Q P)),
-       ("Ex", ["x"], [p], [], neg (all x (neg P))),
-       ("ExUnique", ["x"], [p], [], ex y (all x (iff P (eq vx vy)))),
-       ("Set", [], [a], [], ex y (mem A vy)),
-       ("AllSet", ["x"], [p], [], all x (imp (set vx) P)),
-       ("AllIn", ["x"], [a, p], [("x", "A")], all x (imp (mem vx A) P)),
-       ("ExIn", ["x"], [a, p], [("x", "A")], ex x (conj (mem vx A) P)),
-       ("Sub", [], [a, b], [], all_in x A (mem vx B))]
+      [("Set", [a], ex y (mem A vy)),
+       ("Sub", [a, b], all_in x A (mem vx B))]
     val () = List.app term
-      [("empty_class", [], [], [], class x (bot ())),
-       ("upair", [], [a, b], [], class x (disj (eq vx A) (eq vx B))),
-       ("singleton", [], [a], [], sy "upair" [A, A]),
+      [("empty_class", [], class x (bot ())),
+       ("upair", [a, b], class x (disj (eq vx A) (eq vx B))),
+       ("singleton", [a], sy "upair" [A, A]),
        (* Kuratowski: (a, b) = {{a}, {a, b}} *)
-       ("pair", [], [a, b], [], sy "upair" [sy "singleton" [A], sy "upair" [A, B]]),
-       ("union", [], [a], [], class x (ex_in y A (mem vx vy))),
-       ("power", [], [a], [], class x (sub vx A)),
-       ("image", [], [f, a], [], class y (ex_in x A (mem (pair vx vy) F))),
-       ("successor", [], [a], [], class x (disj (mem vx A) (eq vx A)))]
+       ("pair", [a, b], sy "upair" [sy "singleton" [A], sy "upair" [A, B]]),
+       ("union", [a], class x (ex_in y A (mem vx vy))),
+       ("power", [a], class x (sub vx A)),
+       ("image", [f, a], class y (ex_in x A (mem (pair vx vy) F))),
+       ("successor", [a], class x (disj (mem vx A) (eq vx A)))]
     val () = List.app form
-      [("SingleValued", [], [f], [], all_set x (all_set y (all_set z
+      [("SingleValued", [f], all_set x (all_set y (all_set z
           (imp (conj (mem (pair vx vy) F) (mem (pair vx vz) F)) (eq vy vz))))),
-       ("Inductive", [], [a], [], conj (mem (sy "empty_class" []) A) (all_in x A (mem (sy "successor" [vx]) A)))]
-    val () = term ("omega", [], [], [], class x (all y (imp (sy "Inductive" [vy]) (mem vx vy))))
+       ("Inductive", [a], conj (mem (sy "empty_class" []) A) (all_in x A (mem (sy "successor" [vx]) A)))]
+    val () = term ("omega", [], class x (all y (imp (sy "Inductive" [vy]) (mem vx vy))))
     val () = List.app form
-      [("OneToOne", [], [f], [], all_set x (all_set y (all_set z
+      [("OneToOne", [f], all_set x (all_set y (all_set z
           (imp (conj (mem (pair vx vz) F) (mem (pair vy vz) F)) (eq vx vy))))),
-       ("Injects", [], [a, b], [], ex z (conj (sy "SingleValued" [vz]) (conj (sy "OneToOne" [vz])
+       ("Injects", [a, b], ex z (conj (sy "SingleValued" [vz]) (conj (sy "OneToOne" [vz])
           (all_in x A (ex_in y B (mem (pair vx vy) vz)))))),
-       ("Transitive", [], [u'], [], all_in x U (sub vx U)),
-       ("Hereditary", [], [u'], [], all_in x U (all y (imp (sub vy vx) (mem vy U)))),
-       ("Powerful", [], [u'], [], all_in x U (mem (sy "power" [vx]) U)),
-       ("Pairful", [], [u'], [], all_in x U (all_in y U (mem (sy "upair" [vx, vy]) U))),
-       ("Tight", [], [u'], [], all y (imp (sub vy U) (iff (neg (sy "Injects" [U, vy])) (mem vy U)))),
-       ("ClassUniverse", [], [u'], [], conjs [mem (sy "omega" []) U, sy "Transitive" [U], sy "Hereditary" [U],
+       ("Transitive", [u'], all_in x U (sub vx U)),
+       ("Hereditary", [u'], all_in x U (all y (imp (sub vy vx) (mem vy U)))),
+       ("Powerful", [u'], all_in x U (mem (sy "power" [vx]) U)),
+       ("Pairful", [u'], all_in x U (all_in y U (mem (sy "upair" [vx, vy]) U))),
+       ("Tight", [u'], all y (imp (sub vy U) (iff (neg (sy "Injects" [U, vy])) (mem vy U)))),
+       ("ClassUniverse", [u'], conjs [mem (sy "omega" []) U, sy "Transitive" [U], sy "Hereditary" [U],
                                               sy "Powerful" [U], sy "Tight" [U], sy "Pairful" [U]])]
     (* Codes. A name is the list of the bits of its characters. A code is a variable, a constant, an application or
        a binder: pairs whose first component is one of four different sets. *)
     fun tag 0 = sy "empty_class" [] | tag n = sy "singleton" [tag (n - 1)]
     val () = List.app term
-      [("bit0", [], [a], [], pair (tag 0) A), ("bit1", [], [a], [], pair (tag 1) A),
-       ("code_var", [], [a], [], pair (tag 0) A), ("code_const", [], [a], [], pair (tag 1) A),
-       ("code_app", [], [a, b], [], pair (tag 2) (pair A B)), ("code_bind", [], [a, b], [], pair (tag 3) (pair A B))]
+      [("bit0", [a], pair (tag 0) A), ("bit1", [a], pair (tag 1) A),
+       ("code_var", [a], pair (tag 0) A), ("code_const", [a], pair (tag 1) A),
+       ("code_app", [a, b], pair (tag 2) (pair A B)), ("code_bind", [a, b], pair (tag 3) (pair A B))]
     (* The least class with the closure properties. X is the code of a name, T and C are codes. *)
     val X = Meta ("X", Term)
-    val x' = ("X", Term)
+    val x' = "X"
     fun inr t = mem t vr
     val () = List.app form
-      [("NotFreeIn", [], [x', c], [], all r (imp (conjs
+      [("NotFreeIn", [x', c], all r (imp (conjs
           [all_set y (imp (neg (eq X vy)) (inr (sy "code_var" [vy]))),
            all_set y (inr (sy "code_const" [vy])),
            all y (all z (imps [inr vy, inr vz] (inr (sy "code_app" [vy, vz])))),
            all_set y (inr (sy "code_bind" [X, vy])),
            all_set y (all z (imp (inr vz) (inr (sy "code_bind" [vy, vz]))))]) (inr C))),
-       ("FreeForIn", [], [t, x', c], [], all r (imp (conjs
+       ("FreeForIn", [t, x', c], all r (imp (conjs
           [all_set y (imp (sy "NotFreeIn" [X, vy]) (inr vy)),
            all_set y (inr (sy "code_var" [vy])),
            all y (all z (imps [inr vy, inr vz] (inr (sy "code_app" [vy, vz])))),
