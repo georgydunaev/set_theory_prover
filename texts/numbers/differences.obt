@@ -87,7 +87,7 @@ abbrevTerm reduce (G : PositiveNumbers) (d : (Pair G)) : (Pair G) := (pairOf G (
 
 Schema reduce_same (G : PositiveNumbers) (d : (Pair G))
     : (SameDifference G (reduce G d) d) :=
-  (or_elim (IsDifference (fst G) (fst d) (snd d)) (IsDifference (fst G) (snd d) (fst d)) (SameDifference G (reduce G d) d)
+  (or_elim (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) (fst d) (snd d)) (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) (snd d) (fst d)) (SameDifference G (reduce G d) d)
     (s. (eq_trans (ncar G) (nadd G (nsub G (fst d) (snd d)) (snd d)) (fst d) (nadd G (fst d) (nsub G (snd d) (fst d)))
     (fst s)
     (eq_trans (ncar G) (fst d) (nadd G (fst d) (nzero G)) (nadd G (fst d) (nsub G (snd d) (fst d)))
@@ -104,7 +104,7 @@ Schema reduce_same (G : PositiveNumbers) (d : (Pair G))
 
 Schema reduce_reduced (G : PositiveNumbers) (d : (Pair G))
     : (Reduced G (reduce G d)) :=
-  (or_elim (IsDifference (fst G) (fst d) (snd d)) (IsDifference (fst G) (snd d) (fst d)) (Reduced G (reduce G d))
+  (or_elim (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) (fst d) (snd d)) (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) (snd d) (fst d)) (Reduced G (reduce G d))
     (s. (or_right (Id (ncar G) (nsub G (fst d) (snd d)) (nzero G)) (Id (ncar G) (nsub G (snd d) (fst d)) (nzero G)) (snd s)))
     (s. (or_left (Id (ncar G) (nsub G (fst d) (snd d)) (nzero G)) (Id (ncar G) (nsub G (snd d) (fst d)) (nzero G)) (snd s)))
     (ndifferences G (fst d) (snd d))) ;

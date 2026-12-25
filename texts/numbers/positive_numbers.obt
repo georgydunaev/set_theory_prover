@@ -3,152 +3,194 @@
 # [WHY] The real numbers are made from cuts as the integers from the natural numbers: as differences (differences.obt). What that needs of the
 # cuts is collected here, so the construction of the differences does not look into cuts. A structure is an element of a nested Sigma type, made of
 # the rules of mktd3_types.obt only: no new rule and no axiom.
-# (nsub G x y) is x - y where that is not negative, and 0 otherwise. (IsDifference D x y) says so without an order. (ninv G 0) is 0.
+# (nsub G x y) is x - y where that is not negative, and 0 otherwise. (IsDifference ... x y) says so without an order. (ninv G 0) is 0.
 use "../common/equality.obt";
 use "../common/logic.obt";
-
-# ---- the operations ----
-
-abbrevType Operations (M : (LargeType 0)) :=
-  (Sigma (add : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (mul : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (sub : (Pi (x : M) -> (Pi (y : M) -> M))) *
-    (Sigma (inv : (Pi (x : M) -> M)) * (Sigma (zero : M) * M))))) ;
-abbrevType NumberData := (Sigma (M : (LargeType 0)) * (Operations M)) ;
-
-abbrevTerm dcar (D : NumberData) : (LargeType 0) := (fst D) ;
-abbrevTerm dadd (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd D)) x) y) ;
-abbrevTerm dmul (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd (snd D))) x) y) ;
-abbrevTerm dsub (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd (snd (snd D)))) x) y) ;
-abbrevTerm dinv (D : NumberData) (x : (dcar D)) : (dcar D) := ((fst (snd (snd (snd (snd D))))) x) ;
-abbrevTerm dzero (D : NumberData) : (dcar D) := (fst (snd (snd (snd (snd (snd D)))))) ;
-abbrevTerm done (D : NumberData) : (dcar D) := (snd (snd (snd (snd (snd (snd D)))))) ;
 
 # ---- the laws ----
 
 # (x - y) + y = x, and y - x is 0
-abbrevFm IsDifference (D : NumberData) (x : (dcar D)) (y : (dcar D)) := (Both (Id (dcar D) (dadd D (dsub D x y) y) x) (Id (dcar D) (dsub D y x) (dzero D))) ;
+abbrevFm IsDifference (M : (LargeType 0)) (add(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (zero : M) (x : M) (y : M) := (Both (Id M (add (sub x y) y) x) (Id M (sub y x) zero)) ;
 
-abbrevFm NAddComm (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Id (dcar D) (dadd D x y) (dadd D y x)))) ;
+abbrevFm NAddComm (M : (LargeType 0)) (add(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Id M (add x y) (add y x)))) ;
 
-abbrevFm NAddAssoc (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dadd D (dadd D x y) z) (dadd D x (dadd D y z)))))) ;
+abbrevFm NAddAssoc (M : (LargeType 0)) (add(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Forall (z : M) -> (Id M (add (add x y) z) (add x (add y z)))))) ;
 
-abbrevFm NZeroLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dadd D (dzero D) x) x)) ;
+abbrevFm NZeroLeft (M : (LargeType 0)) (add(x : M) (y : M) : M) (zero : M) := (Forall (x : M) -> (Id M (add zero x) x)) ;
 
-abbrevFm NAddCancel (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Forall (e : (Id (dcar D) (dadd D x z) (dadd D y z))) -> (Id (dcar D) x y))))) ;
+abbrevFm NAddCancel (M : (LargeType 0)) (add(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Forall (z : M) -> (Forall (e : (Id M (add x z) (add y z))) -> (Id M x y))))) ;
 
 # only 0 + 0 is 0
-abbrevFm NSumZero (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (e : (Id (dcar D) (dadd D x y) (dzero D))) -> (Id (dcar D) x (dzero D))))) ;
+abbrevFm NSumZero (M : (LargeType 0)) (add(x : M) (y : M) : M) (zero : M) := (Forall (x : M) -> (Forall (y : M) -> (Forall (e : (Id M (add x y) zero)) -> (Id M x zero)))) ;
 
-abbrevFm NMulComm (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Id (dcar D) (dmul D x y) (dmul D y x)))) ;
+abbrevFm NMulComm (M : (LargeType 0)) (mul(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Id M (mul x y) (mul y x)))) ;
 
-abbrevFm NMulAssoc (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dmul D (dmul D x y) z) (dmul D x (dmul D y z)))))) ;
+abbrevFm NMulAssoc (M : (LargeType 0)) (mul(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Forall (z : M) -> (Id M (mul (mul x y) z) (mul x (mul y z)))))) ;
 
-abbrevFm NOneLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dmul D (done D) x) x)) ;
+abbrevFm NOneLeft (M : (LargeType 0)) (mul(x : M) (y : M) : M) (one : M) := (Forall (x : M) -> (Id M (mul one x) x)) ;
 
-abbrevFm NZeroMul (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dmul D (dzero D) x) (dzero D))) ;
+abbrevFm NZeroMul (M : (LargeType 0)) (mul(x : M) (y : M) : M) (zero : M) := (Forall (x : M) -> (Id M (mul zero x) zero)) ;
 
-abbrevFm NDistrib (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dmul D x (dadd D y z)) (dadd D (dmul D x y) (dmul D x z)))))) ;
+abbrevFm NDistrib (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) := (Forall (x : M) -> (Forall (y : M) -> (Forall (z : M) -> (Id M (mul x (add y z)) (add (mul x y) (mul x z)))))) ;
 
-abbrevFm NOneNotZero (D : NumberData) := (Not (Id (dcar D) (done D) (dzero D))) ;
+abbrevFm NOneNotZero (M : (LargeType 0)) (zero : M) (one : M) := (Not (Id M one zero)) ;
 
-abbrevFm NZeroOrNot (D : NumberData) := (Forall (x : (dcar D)) -> (Or (Id (dcar D) x (dzero D)) (Not (Id (dcar D) x (dzero D))))) ;
+abbrevFm NZeroOrNot (M : (LargeType 0)) (zero : M) := (Forall (x : M) -> (Or (Id M x zero) (Not (Id M x zero)))) ;
 
-abbrevFm NInvLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (n : (Not (Id (dcar D) x (dzero D)))) -> (Id (dcar D) (dmul D (dinv D x) x) (done D)))) ;
+abbrevFm NInvLeft (M : (LargeType 0)) (mul(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) := (Forall (x : M) -> (Forall (n : (Not (Id M x zero))) -> (Id M (mul (inv x) x) one))) ;
 
-abbrevFm NInvZero (D : NumberData) := (Id (dcar D) (dinv D (dzero D)) (dzero D)) ;
+abbrevFm NInvZero (M : (LargeType 0)) (inv(x : M) : M) (zero : M) := (Id M (inv zero) zero) ;
 
 # x - y or y - x is a difference
-abbrevFm NDifferences (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Or (IsDifference D x y) (IsDifference D y x)))) ;
+abbrevFm NDifferences (M : (LargeType 0)) (add(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (zero : M) := (Forall (x : M) -> (Forall (y : M) -> (Or (IsDifference M add sub zero x y) (IsDifference M add sub zero y x)))) ;
 
-abbrevFm AddLaws (D : NumberData) := (Both (NAddComm D) (Both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D))))) ;
+abbrevFm AddLaws (M : (LargeType 0)) (add(x : M) (y : M) : M) (zero : M) :=
+  (Both (NAddComm M add) (Both (NAddAssoc M add) (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero))))) ;
 
-abbrevFm MulLaws (D : NumberData) := (Both (NMulComm D) (Both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D))))) ;
+abbrevFm MulLaws (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (zero : M) (one : M) :=
+  (Both (NMulComm M mul) (Both (NMulAssoc M mul) (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul))))) ;
 
-abbrevFm InvLaws (D : NumberData) := (Both (NOneNotZero D) (Both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D))))) ;
+abbrevFm InvLaws (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) :=
+  (Both (NOneNotZero M zero one) (Both (NZeroOrNot M zero) (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero))))) ;
 
-abbrevFm NumberLaws (D : NumberData) := (Both (AddLaws D) (Both (MulLaws D) (InvLaws D))) ;
+Schema add_laws_intro (M : (LargeType 0)) (add(x : M) (y : M) : M) (zero : M)
+    (p0 : (NAddComm M add)) (p1 : (NAddAssoc M add)) (p2 : (NZeroLeft M add zero)) (p3 : (NAddCancel M add)) (p4 : (NSumZero M add zero))
+    : (AddLaws M add zero) :=
+  (both (NAddComm M add) (Both (NAddAssoc M add) (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero)))) p0 (both (NAddAssoc M add) (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero))) p1 (both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero)) p2 (both (NAddCancel M add) (NSumZero M add zero) p3 p4)))) ;
+
+Schema mul_laws_intro (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (zero : M) (one : M)
+    (p0 : (NMulComm M mul)) (p1 : (NMulAssoc M mul)) (p2 : (NOneLeft M mul one)) (p3 : (NZeroMul M mul zero)) (p4 : (NDistrib M add mul))
+    : (MulLaws M add mul zero one) :=
+  (both (NMulComm M mul) (Both (NMulAssoc M mul) (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul)))) p0 (both (NMulAssoc M mul) (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul))) p1 (both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul)) p2 (both (NZeroMul M mul zero) (NDistrib M add mul) p3 p4)))) ;
+
+Schema inv_laws_intro (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M)
+    (p0 : (NOneNotZero M zero one)) (p1 : (NZeroOrNot M zero)) (p2 : (NInvLeft M mul inv zero one)) (p3 : (NInvZero M inv zero)) (p4 : (NDifferences M add sub zero))
+    : (InvLaws M add mul sub inv zero one) :=
+  (both (NOneNotZero M zero one) (Both (NZeroOrNot M zero) (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero)))) p0 (both (NZeroOrNot M zero) (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero))) p1 (both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero)) p2 (both (NInvZero M inv zero) (NDifferences M add sub zero) p3 p4)))) ;
+
+# ---- the structure ----
+
+# sum, difference and 0; product, inverse and 1
+abbrevType SumData (M : (LargeType 0)) := (Sigma (add : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (sub : (Pi (x : M) -> (Pi (y : M) -> M))) * M)) ;
+abbrevType ProductData (M : (LargeType 0)) := (Sigma (mul : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (inv : (Pi (x : M) -> M)) * M)) ;
+abbrevType NumberData := (Sigma (M : (LargeType 0)) * (Sigma (s : (SumData M)) * (ProductData M))) ;
+
+abbrevTerm sumData (M : (LargeType 0)) (add(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (zero : M) : (SumData M) :=
+  (pair (a. (Sigma (sub : (Pi (x : M) -> (Pi (y : M) -> M))) * M)) (fn (x : M) => (fn (y : M) => (add x y))) (pair (s. M) (fn (x : M) => (fn (y : M) => (sub x y))) zero)) ;
+abbrevTerm productData (M : (LargeType 0)) (mul(x : M) (y : M) : M) (inv(x : M) : M) (one : M) : (ProductData M) :=
+  (pair (m. (Sigma (inv : (Pi (x : M) -> M)) * M)) (fn (x : M) => (fn (y : M) => (mul x y))) (pair (i. M) (fn (x : M) => (inv x)) one)) ;
+abbrevTerm numberData (M : (LargeType 0)) (s : (SumData M)) (p : (ProductData M)) : NumberData :=
+  (pair (M. (Sigma (s : (SumData M)) * (ProductData M))) M (pair (s. (ProductData M)) s p)) ;
+
+abbrevTerm dcar (D : NumberData) : (LargeType 0) := (fst D) ;
+abbrevTerm sumOf (D : NumberData) : (Pi (x : (dcar D)) -> (Pi (y : (dcar D)) -> (dcar D))) := (fst (fst (snd D))) ;
+abbrevTerm differenceIn (D : NumberData) : (Pi (x : (dcar D)) -> (Pi (y : (dcar D)) -> (dcar D))) := (fst (snd (fst (snd D)))) ;
+abbrevTerm zeroOf (D : NumberData) : (dcar D) := (snd (snd (fst (snd D)))) ;
+abbrevTerm productOf (D : NumberData) : (Pi (x : (dcar D)) -> (Pi (y : (dcar D)) -> (dcar D))) := (fst (snd (snd D))) ;
+abbrevTerm inverseOf (D : NumberData) : (Pi (x : (dcar D)) -> (dcar D)) := (fst (snd (snd (snd D)))) ;
+abbrevTerm oneOf (D : NumberData) : (dcar D) := (snd (snd (snd (snd D)))) ;
+
+abbrevFm OperationLaws (M : (LargeType 0)) (add : (Pi (x : M) -> (Pi (y : M) -> M))) (mul : (Pi (x : M) -> (Pi (y : M) -> M))) (sub : (Pi (x : M) -> (Pi (y : M) -> M))) (inv : (Pi (x : M) -> M)) (zero : M) (one : M) :=
+  (Both (AddLaws M (x. y. ((add x) y)) zero) (Both (MulLaws M (x. y. ((add x) y)) (x. y. ((mul x) y)) zero one) (InvLaws M (x. y. ((add x) y)) (x. y. ((mul x) y)) (x. y. ((sub x) y)) (x. (inv x)) zero one))) ;
+# [WHY] a proposition equivalent to the laws, as a theorem: the type checker does not look into (fst (operation_laws ...)). So it compares two structures by their
+# operations, and not law by law.
+abbrevFm SameAsLaws (M : (LargeType 0)) (add : (Pi (x : M) -> (Pi (y : M) -> M))) (mul : (Pi (x : M) -> (Pi (y : M) -> M))) (sub : (Pi (x : M) -> (Pi (y : M) -> M))) (inv : (Pi (x : M) -> M)) (zero : M) (one : M) (P : prop) := (Both (Forall (p : P) -> (OperationLaws M add mul sub inv zero one)) (Forall (p : (OperationLaws M add mul sub inv zero one)) -> P)) ;
+
+Schema operation_laws (M : (LargeType 0)) (add : (Pi (x : M) -> (Pi (y : M) -> M))) (mul : (Pi (x : M) -> (Pi (y : M) -> M))) (sub : (Pi (x : M) -> (Pi (y : M) -> M))) (inv : (Pi (x : M) -> M)) (zero : M) (one : M)
+    : (Sigma (P : prop) * (SameAsLaws M add mul sub inv zero one P)) :=
+  (pair (P. (SameAsLaws M add mul sub inv zero one P)) (OperationLaws M add mul sub inv zero one)
+    (both (Forall (p : (OperationLaws M add mul sub inv zero one)) -> (OperationLaws M add mul sub inv zero one)) (Forall (p : (OperationLaws M add mul sub inv zero one)) -> (OperationLaws M add mul sub inv zero one))
+      (fn (p : (OperationLaws M add mul sub inv zero one)) => p) (fn (p : (OperationLaws M add mul sub inv zero one)) => p))) ;
+
+abbrevFm NumberLaws (D : NumberData) := (fst (operation_laws (dcar D) (sumOf D) (productOf D) (differenceIn D) (inverseOf D) (zeroOf D) (oneOf D))) ;
 abbrevType PositiveNumbers := (Sigma (D : NumberData) * (NumberLaws D)) ;
 
-Schema add_laws_intro (D : NumberData) (p0 : (NAddComm D)) (p1 : (NAddAssoc D)) (p2 : (NZeroLeft D)) (p3 : (NAddCancel D)) (p4 : (NSumZero D))
-    : (AddLaws D) :=
-  (both (NAddComm D) (Both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D)))) p0 (both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D))) p1 (both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D)) p2 (both (NAddCancel D) (NSumZero D) p3 p4)))) ;
 
-Schema mul_laws_intro (D : NumberData) (p0 : (NMulComm D)) (p1 : (NMulAssoc D)) (p2 : (NOneLeft D)) (p3 : (NZeroMul D)) (p4 : (NDistrib D))
-    : (MulLaws D) :=
-  (both (NMulComm D) (Both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D)))) p0 (both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D))) p1 (both (NOneLeft D) (Both (NZeroMul D) (NDistrib D)) p2 (both (NZeroMul D) (NDistrib D) p3 p4)))) ;
 
-Schema inv_laws_intro (D : NumberData) (p0 : (NOneNotZero D)) (p1 : (NZeroOrNot D)) (p2 : (NInvLeft D)) (p3 : (NInvZero D)) (p4 : (NDifferences D))
-    : (InvLaws D) :=
-  (both (NOneNotZero D) (Both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D)))) p0 (both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D))) p1 (both (NInvLeft D) (Both (NInvZero D) (NDifferences D)) p2 (both (NInvZero D) (NDifferences D) p3 p4)))) ;
+Schema data_laws (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M)
+    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one))
+    : (NumberLaws (numberData M (sumData M add sub zero) (productData M mul inv one))) :=
+  ((snd (snd (operation_laws M (fn (x : M) => (fn (y : M) => (add x y))) (fn (x : M) => (fn (y : M) => (mul x y))) (fn (x : M) => (fn (y : M) => (sub x y))) (fn (x : M) => (inv x)) zero one)))
+    (both (AddLaws M add zero) (Both (MulLaws M add mul zero one) (InvLaws M add mul sub inv zero one)) p (both (MulLaws M add mul zero one) (InvLaws M add mul sub inv zero one) q r))) ;
+
+abbrevTerm positiveNumbers (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M)
+    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one)) : PositiveNumbers :=
+  (pair (D. (NumberLaws D)) (numberData M (sumData M add sub zero) (productData M mul inv one))
+    (data_laws M add mul sub inv zero one p q r)) ;
 
 # ---- the structure as one parameter ----
 
 abbrevTerm ncar (G : PositiveNumbers) : (LargeType 0) := (dcar (fst G)) ;
-abbrevTerm nadd (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dadd (fst G) x y) ;
-abbrevTerm nmul (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dmul (fst G) x y) ;
-abbrevTerm nsub (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dsub (fst G) x y) ;
-abbrevTerm ninv (G : PositiveNumbers) (x : (ncar G)) : (ncar G) := (dinv (fst G) x) ;
-abbrevTerm nzero (G : PositiveNumbers) : (ncar G) := (dzero (fst G)) ;
-abbrevTerm none (G : PositiveNumbers) : (ncar G) := (done (fst G)) ;
+abbrevTerm nadd (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (((sumOf (fst G)) x) y) ;
+abbrevTerm nmul (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (((productOf (fst G)) x) y) ;
+abbrevTerm nsub (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (((differenceIn (fst G)) x) y) ;
+abbrevTerm ninv (G : PositiveNumbers) (x : (ncar G)) : (ncar G) := ((inverseOf (fst G)) x) ;
+abbrevTerm nzero (G : PositiveNumbers) : (ncar G) := (zeroOf (fst G)) ;
+abbrevTerm none (G : PositiveNumbers) : (ncar G) := (oneOf (fst G)) ;
+
+Schema number_laws (G : PositiveNumbers)
+    : (OperationLaws (dcar (fst G)) (sumOf (fst G)) (productOf (fst G)) (differenceIn (fst G)) (inverseOf (fst G)) (zeroOf (fst G)) (oneOf (fst G))) :=
+  ((fst (snd (operation_laws (dcar (fst G)) (sumOf (fst G)) (productOf (fst G)) (differenceIn (fst G)) (inverseOf (fst G)) (zeroOf (fst G)) (oneOf (fst G))))) (snd G)) ;
 
 Schema nadd_comm (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
     : (Id (ncar G) (nadd G x y) (nadd G y x)) :=
-  (((fst (fst (snd G))) x) y) ;
+  (((fst (fst (number_laws G))) x) y) ;
 
 Schema nadd_assoc (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
     : (Id (ncar G) (nadd G (nadd G x y) z) (nadd G x (nadd G y z))) :=
-  ((((fst (snd (fst (snd G)))) x) y) z) ;
+  ((((fst (snd (fst (number_laws G)))) x) y) z) ;
 
 Schema nzero_left (G : PositiveNumbers) (x : (ncar G))
     : (Id (ncar G) (nadd G (nzero G) x) x) :=
-  ((fst (snd (snd (fst (snd G))))) x) ;
+  ((fst (snd (snd (fst (number_laws G))))) x) ;
 
 Schema nadd_cancel (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G)) (e : (Id (ncar G) (nadd G x z) (nadd G y z)))
     : (Id (ncar G) x y) :=
-  (((((fst (snd (snd (snd (fst (snd G)))))) x) y) z) e) ;
+  (((((fst (snd (snd (snd (fst (number_laws G)))))) x) y) z) e) ;
 
 Schema nsum_zero (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (e : (Id (ncar G) (nadd G x y) (nzero G)))
     : (Id (ncar G) x (nzero G)) :=
-  ((((snd (snd (snd (snd (fst (snd G)))))) x) y) e) ;
+  ((((snd (snd (snd (snd (fst (number_laws G)))))) x) y) e) ;
 
 Schema nmul_comm (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
     : (Id (ncar G) (nmul G x y) (nmul G y x)) :=
-  (((fst (fst (snd (snd G)))) x) y) ;
+  (((fst (fst (snd (number_laws G)))) x) y) ;
 
 Schema nmul_assoc (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
     : (Id (ncar G) (nmul G (nmul G x y) z) (nmul G x (nmul G y z))) :=
-  ((((fst (snd (fst (snd (snd G))))) x) y) z) ;
+  ((((fst (snd (fst (snd (number_laws G))))) x) y) z) ;
 
 Schema none_left (G : PositiveNumbers) (x : (ncar G))
     : (Id (ncar G) (nmul G (none G) x) x) :=
-  ((fst (snd (snd (fst (snd (snd G)))))) x) ;
+  ((fst (snd (snd (fst (snd (number_laws G)))))) x) ;
 
 Schema nzero_mul (G : PositiveNumbers) (x : (ncar G))
     : (Id (ncar G) (nmul G (nzero G) x) (nzero G)) :=
-  ((fst (snd (snd (snd (fst (snd (snd G))))))) x) ;
+  ((fst (snd (snd (snd (fst (snd (number_laws G))))))) x) ;
 
 Schema ndistrib (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
     : (Id (ncar G) (nmul G x (nadd G y z)) (nadd G (nmul G x y) (nmul G x z))) :=
-  ((((snd (snd (snd (snd (fst (snd (snd G))))))) x) y) z) ;
+  ((((snd (snd (snd (snd (fst (snd (number_laws G))))))) x) y) z) ;
 
 Schema none_ne_zero (G : PositiveNumbers)
     : (Not (Id (ncar G) (none G) (nzero G))) :=
-  (fst (snd (snd (snd G)))) ;
+  (fst (snd (snd (number_laws G)))) ;
 
 Schema nzero_or_not (G : PositiveNumbers) (x : (ncar G))
     : (Or (Id (ncar G) x (nzero G)) (Not (Id (ncar G) x (nzero G)))) :=
-  ((fst (snd (snd (snd (snd G))))) x) ;
+  ((fst (snd (snd (snd (number_laws G))))) x) ;
 
 Schema ninv_left (G : PositiveNumbers) (x : (ncar G)) (n : (Not (Id (ncar G) x (nzero G))))
     : (Id (ncar G) (nmul G (ninv G x) x) (none G)) :=
-  (((fst (snd (snd (snd (snd (snd G)))))) x) n) ;
+  (((fst (snd (snd (snd (snd (number_laws G)))))) x) n) ;
 
 Schema ninv_zero (G : PositiveNumbers)
     : (Id (ncar G) (ninv G (nzero G)) (nzero G)) :=
-  (fst (snd (snd (snd (snd (snd (snd G))))))) ;
+  (fst (snd (snd (snd (snd (snd (number_laws G))))))) ;
 
 Schema ndifferences (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
-    : (Or (IsDifference (fst G) x y) (IsDifference (fst G) y x)) :=
-  (((snd (snd (snd (snd (snd (snd (snd G))))))) x) y) ;
+    : (Or (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) x y) (IsDifference (ncar G) (a. b. (nadd G a b)) (a. b. (nsub G a b)) (nzero G) y x)) :=
+  (((snd (snd (snd (snd (snd (snd (number_laws G))))))) x) y) ;
 
 # ---- rearranged sums and products ----
 
