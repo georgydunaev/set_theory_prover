@@ -1,6 +1,6 @@
 # obt_type_checker.ML: theory files (.obt)
 
-A theory file defines its types by their rules and proves theorems from them. `types.obt` is an example.
+A theory file defines its types by their rules and proves theorems from them. The standard library `std/` is an example.
 Check a file: `./obelisk compile FILE.obt`. Show it with colours: `./obelisk view FILE.obt`
 (`--html PAGE.html` for a page). Write one from a `.mktd3`
 file: `./obelisk obt FILE.mktd3 -o FILE.obt` (`program/mktd3/theories/mktd3_to_obt.ML`). `compile` also warns about a
@@ -26,7 +26,7 @@ under a hash of the type checker and of all texts read.
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and a numeral above 100000 is refused; the string `"ab"` is a
 `String`, `(implode l)` with `l` the list of its bytes, each `(uchar8 a b c d e f g h)` of 8 bits `b0` and `b1`, the highest
 first: `(implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b1 b0) (nil UChar8))))`
-(the types of `program/obt/types.obt`), with the escapes `\\`, `\"` and `\n`, and ends on
+(the types of `program/obt/std/string.obt`), with the escapes `\\`, `\"` and `\n`, and ends on
 its line (both readers expand it into these tokens, so it has no term of its own); and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.

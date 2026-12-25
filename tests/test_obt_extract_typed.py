@@ -150,7 +150,7 @@ class TestObtExtractTyped(unittest.TestCase):
 
     def test_equations_of_the_repository(self):
         """The terms t and v of every theorem (Id A t v) have the same value in both programs."""
-        paths = [p for folder in ("examples/obt", "examples/tutorial", "program/obt") for p in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt")))]
+        paths = [p for folder in ("examples/obt", "examples/tutorial", "program/obt", "program/obt/std") for p in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt")))]
         body = ""
         for path in paths:
             files = theory_files.Files()
@@ -198,10 +198,9 @@ class TestObtExtractTyped(unittest.TestCase):
         wrong = ["Thm a : Nat", "Type Nat Formation Nat : type ; Introduction 0 : Nat ; End ;\nThm a : Nat := b ;\nThm c : Nat := 0 ;\n",
                  STANDARD + "Thm t : (Id Nat (loop 0) 1) := (refl 1) ;\n", STANDARD + "Thm t : (Id Nat 0 1) := (refl 0) ;\n", "Thm x : A := \x01 ;"]
         texts = [("wrong text %d" % i, t) for i, t in enumerate(wrong)]
-        for folder in ("examples/obt", "program/obt"):
+        for folder in ("examples/obt", "program/obt", "program/obt/std"):
             for path in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt"))):
-                with open(path, encoding="utf-8") as f:
-                    texts.append((os.path.relpath(path, REPO_DIR), f.read()))
+                texts.append((os.path.relpath(path, REPO_DIR), theory_files.Files().whole(path)))
         files = theory_files.Files()
         program = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")))
         rc, out, err = run_polyml(f"""
@@ -248,8 +247,8 @@ class TestObtExtractTyped(unittest.TestCase):
             self.assertIn(b"42", outputs[1][1])
             self.assertIn(b"123456789012345678900", outputs[1][1])
             stuck = os.path.join(tmp, "stuck.obt")
-            with open(source, encoding="utf-8") as f, open(stuck, "w", encoding="utf-8") as g:
-                g.write(f.read().replace("Const main (input : String)", """Const first (l : (List Nat)) |- (first l) : (List Nat) ;
+            with open(stuck, "w", encoding="utf-8") as g:
+                g.write(theory_files.Files().whole(source).replace("Const main (input : String)", """Const first (l : (List Nat)) |- (first l) : (List Nat) ;
   Computation (c : Nat) (cs : (List Nat)) |- (first (cons Nat c cs)) =COMP= (cons Nat c (nil Nat)) : (List Nat) ; End ;
 Const main (input : String)""", 1).split("Computation\n    (input : String)")[0]
                         + "Computation\n    (input : String) |- (main input) =COMP= (fromCodes (first (codes input))) : String ;\nEnd ;\n")

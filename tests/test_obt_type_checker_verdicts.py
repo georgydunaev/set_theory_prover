@@ -8,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_obt_type_checker_obt import BASE, CHECK_ERRORS, OBT_DIR, REPO_DIR, STAGE1, TEXTS, run
+from test_obt_type_checker_obt import BASE, CHECK_ERRORS, OBT_DIR, REPO_DIR, STAGE1, TEXTS, run, whole_files
 
 HELPERS = TEXTS[TEXTS.index("(* names of the reader"):TEXTS.index("fun token (C")]
 OWN = os.path.join(OBT_DIR, "obt_type_checker.obt")
@@ -92,9 +92,7 @@ class TestObtTypeCheckerVerdicts(unittest.TestCase):
         self.same([OWN])
 
     def test_files(self):
-        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
-                       for f in os.listdir(d) if f.endswith(".obt"))
-        files.remove(OWN)
+        files = [f for f in whole_files() if os.path.basename(f) != os.path.basename(OWN)]
         self.same(files)
 
     def test_faults(self):

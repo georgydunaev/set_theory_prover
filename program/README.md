@@ -7,7 +7,7 @@ how to build and test is in `../PROJECT.dev.md`.
 ```
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
-obt/           the type checker of theory files (.obt), independent of every system; types.obt; zfct.obt;
+obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
                rocq.obt; lean3.obt; lean4.obt; hott.obt; antt.obt
 nbgt/          NBGT: kernel, theorems, site/
 mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/

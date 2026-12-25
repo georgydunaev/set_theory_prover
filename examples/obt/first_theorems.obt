@@ -1,0 +1,24 @@
+# examples/obt/first_theorems.obt
+# Theorems about the types of the standard library (program/obt/std/).
+# Check:  ./obelisk compile examples/obt/first_theorems.obt     Show:  ./obelisk view examples/obt/first_theorems.obt
+use "../../program/obt/std/functions.obt";
+use "../../program/obt/std/pairs.obt";
+use "../../program/obt/std/nat.obt";
+
+# 2 + 2 = 4, by computing
+Thm two_plus_two : (Id Nat (plus 2 2) 4) := (refl 4) ;
+
+# the sides of a pair can be exchanged
+Thm swap :
+  (Pi (p : (Sigma (x : Nat) * (Sum Nat Nat))) -> (Sigma (y : (Sum Nat Nat)) * Nat))
+  := (fn (p : (Sigma (x : Nat) * (Sum Nat Nat))) => (pair (y. Nat) (snd p) (fst p))) ;
+
+# equality of numbers is symmetric: a schema of the library, for every x, y and e
+Thm id_sym :
+  (Pi (x : Nat) -> (Pi (y : Nat) -> (Pi (e : (Id Nat x y)) -> (Id Nat y x))))
+  := (fn (x : Nat) => (fn (y : Nat) => (fn (e : (Id Nat x y)) => (sym Nat x y e)))) ;
+
+# n + 0 = n; the library proves it by induction
+Thm add_zero : (Pi (n : Nat) -> (Id Nat (plus n 0) n)) := (fn (n : Nat) => (plus_zero n)) ;
+
+Thm two_plus_zero : (Id Nat (plus 2 0) 2) := (add_zero 2) ;

@@ -2,7 +2,7 @@
   set_theory_prover/program/obt/obt_console.ML
   Runs the program of a theory file in a terminal: `main` is a function from the text that is typed to
   the text that is printed, both strings: (implode l) with l the list of the bytes, each
-  (uchar8 a b c d e f g h) of 8 bits b0 and b1, the highest first (program/obt/types.obt; ./obelisk run).
+  (uchar8 a b c d e f g h) of 8 bits b0 and b1, the highest first (program/obt/std/string.obt; ./obelisk run).
   The runtime holds a byte as B and a string that is known to its end as S (obt_runtime.ML).
 
   [WHY] The theory file needs no input and output: the runtime computes a value when it is looked at,

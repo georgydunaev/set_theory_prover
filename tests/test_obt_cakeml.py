@@ -12,6 +12,7 @@ import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
+from tools import theory_files  # noqa: E402
 PATH = os.path.join(REPO_DIR, "program", "experiments", "cakeml", "cakeml_program.py")
 spec = importlib.util.spec_from_file_location("cakeml_program", PATH)
 experiment = importlib.util.module_from_spec(spec)
@@ -74,8 +75,7 @@ class TestObtCakeML(unittest.TestCase):
 
     def test_a_program_with_a_part_without_types(self):
         """listRec has no SML type, so the typed program converts lists and numbers to ObtRuntime.V and back."""
-        with open(CALCULATOR, encoding="utf-8") as f:
-            functions = f.read().split("Const main (input : String)")[0]
+        functions = theory_files.Files().whole(CALCULATOR).split("Const main (input : String)")[0]
         with tempfile.TemporaryDirectory() as work:
             source = os.path.join(work, "mirror.obt")
             with open(source, "w", encoding="utf-8") as f:
@@ -85,9 +85,8 @@ class TestObtCakeML(unittest.TestCase):
 
     def test_type_checker(self):
         texts = []
-        for name in ("program/obt/types.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
-            with open(os.path.join(REPO_DIR, name), "rb") as f:
-                texts.append(f.read())
+        for name in ("program/obt/std/string.obt", "examples/obt/first_theorems.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
+            texts.append(theory_files.Files().whole(os.path.join(REPO_DIR, name)).encode())
         for typed in (False, True):
             self.assertIn(b"|rule|-\n", self.compare(CHECK, texts + FAULTY, typed))
 

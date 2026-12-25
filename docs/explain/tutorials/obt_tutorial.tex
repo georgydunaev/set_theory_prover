@@ -103,8 +103,8 @@ End ;
 
 \smallskip
 \texttt{program/obt/zfct.obt} is a whole set theory, ZFC with Tarski's axiom, with its logic.
-\texttt{program/obt/types.obt} declares functions, pairs, numbers, sums and equality, and proves
-\texttt{n + 0 = n} by induction.
+\texttt{program/obt/std/} is the standard library: functions, pairs, equality, truth values, numbers, lists and strings.
+Its file \texttt{nat.obt} proves \texttt{n + 0 = n} by induction. A file uses it with a line such as \texttt{use "../../program/obt/std/nat.obt";}.
 
 \section{Reading a file}
 A \texttt{.obt} file has no line numbers, colours or symbols of its own; the viewer adds them.
