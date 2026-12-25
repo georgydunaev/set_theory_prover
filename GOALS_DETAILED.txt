@@ -95,7 +95,7 @@ open; formal/lean/README.md states the gaps of the partial Lean models. These do
 establish full-kernel soundness. Since 2026-11-30 FACTBOOK section 2 and the model article define 𝘍 precisely: the intended
 model is one admissible structure, fixed but arbitrary, in which the reflective vocabulary is read
 literally. The article lists what remains open: that this reading is well-defined (formula
-metavariables are schematic; Dec is read only on codes of object-level formulas), that the
+metavariables are schematic), that the
 postulates about Holds hold under it, which axioms about Holds belong to 𝘛 (D7), and the
 existence of an admissible structure from a large cardinal, checked axiom by axiom. Unchecked
 postulates are the names in general_definition_allowlist (program/mktd1/kernel/06_definitions.ML).

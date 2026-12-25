@@ -1,0 +1,46 @@
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML
+
+What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
+definitions pass `MKTDSKernel.define`, the theorems are values of `MKTDSKernel.thm`. The kernel was not changed for them.
+A wrong definition would not make MKTDS unsound, but it would make a theorem say something else, so the choices follow.
+
+## Coded theories
+
+- `[WHY]` A theory is a class d of sets, its axioms, and modus ponens is the only rule. A first-order theory is of this form if
+  d contains the generalisations of the logical axioms (Enderton's calculus). So quantifiers need no rule here.
+- `[WHY]` Any set may be a formula. A set that is neither `code_bot` nor a `code_imp` is an atom of propositional logic. So the lemmas
+  need no premise "a is a formula".
+- `code_bot`, `code_imp` and `code_all` are the codes that the kernel itself gives to ⊥, ⟶ and ∀ (`MKTDSKernel.statement`); the test
+  compares them. `code_neg(a)` is a ⟶ ⊥, not the code of the primitive symbol `Not`.
+- `[WHY]` Proofs are sets, by_axiom(a) and by_mp(u, v), and `isProofOf` is a least class. A selector has a proof as its value,
+  so "provable" alone (as `Provable` of MKTD1) is not enough.
+- `isProofOf` and `isInstance` demand that their arguments are sets: a pair with a proper class is equal to another pair.
+
+## Selector proofs
+
+- `[WHY]` A verifier is one coded sentence "all x. c", and each c(n) is an instance p(t) of one fixed formula p. A weaker definition, "a
+  formula that implies in d, for each n, some formula that says that s(n) proves f(n)", is worthless: d proves each true formula of this kind, so
+  ⊥ ⟶ ⊥ would be a verifier of every selector.
+- `[WHY]` The names m are a parameter, since different terms name one object: the term s(n) and the numeral of its value.
+- `[WHY]` The variable of an open formula has the empty name. Which name is taken does not matter, and one parameter less is needed.
+- `hasInstances` demands the instantiation axiom only for the indices, which are the numerals.
+
+## Provability operators
+
+- The map b takes a formula a to the formula "a is provable". In an open formula the variable stays free, as in the usual conditions
+  with free variables. The conditions are hypotheses; nothing here proves them for arithmetic or for a coded class theory.
+- `[WHY]` The last part of `isProofFormula` is the rule for "for some x": from e ⟶ c follows b(a) ⟶ c. It is stated for the two
+  sentences c that the proofs use. For each c it would be false: c = e contains the variable.
+- `[WHY]` `isProvabilityOperator` speaks of all sets a. A provability predicate of arithmetic is extended by reading every set that is no
+  formula of arithmetic as ⊥ (an argument on paper).
+
+## Examples
+
+The hypotheses about a theory are satisfied together by examples, which are theorems: `selector_proof_example`,
+`consistency_example`, `inconsistency_example`. They are small models made of truth classes and no arithmetic: they show that the hypotheses do
+not contradict each other, not that they hold for PA. In `consistency_example` b(a) is always a provable formula, so d proves b(⊥).
+
+## Derivations
+
+`derive` takes a term with abstractions, a natural deduction inside d, and eliminates the abstractions by the axioms K and S. `instance_theorem`
+proves `isInstance` for given codes; the test compares it with the substitution of the kernel.

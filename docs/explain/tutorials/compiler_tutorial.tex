@@ -107,7 +107,7 @@ A file may begin with lines such as \texttt{use "../../program/obt/std/string.ob
 use all that the other file declares. The other file is checked on its own, and again only when it changes.
 
 \section*{The compiler compiles itself}
-\texttt{program/obt/obt\_checker.obt} is the checker and the compiler, written as such a program. From
+\texttt{program/obt/obt\_type\_checker.obt} is the checker and the compiler, written as such a program. From
 its own file it writes the same text as the compiler written in Standard ML; a test compares the two.
 \texttt{program/obt/programs/check.obt} and \texttt{compile.obt} make executables of it.
 That the compiled program always does what the rules say is tested, not proved. What exactly is
