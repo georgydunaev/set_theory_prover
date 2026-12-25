@@ -73,20 +73,20 @@ abbrevTerm product (T : TopSpace) (S : TopSpace) : TopSpace := (mkTopSpace (Pair
 
 # ---- maps from and into a product ----
 
-abbrevTerm first (T : TopSpace) (S : TopSpace) : (Map (product T S) T) := (fn (p : (Pairs T S)) => (fst p)) ;
-abbrevTerm second (T : TopSpace) (S : TopSpace) : (Map (product T S) S) := (fn (p : (Pairs T S)) => (snd p)) ;
+abbrevTerm firstOf (T : TopSpace) (S : TopSpace) : (Map (product T S) T) := (fn (p : (Pairs T S)) => (fst p)) ;
+abbrevTerm secondOf (T : TopSpace) (S : TopSpace) : (Map (product T S) S) := (fn (p : (Pairs T S)) => (snd p)) ;
 abbrevTerm pairing (R : TopSpace) (T : TopSpace) (S : TopSpace) (f : (Map R T)) (g : (Map R S)) : (Map R (product T S)) :=
   (fn (r : (pt R)) => (pairOf T S (f r) (g r))) ;
 
-Schema continuous_first (T : TopSpace) (S : TopSpace) : (Continuous (product T S) T (first T S)) :=
+Schema continuous_first (T : TopSpace) (S : TopSpace) : (Continuous (product T S) T (firstOf T S)) :=
   (fn (U : (Sets (pt T))) => (fn (o : (Open T U)) => (fn (p : (Pairs T S)) => (fn (h : (U (fst p))) =>
-    (in_box T S (preimage (product T S) T (first T S) U) p U (fn (y : (pt S)) => (Id (pt S) y y)) o
+    (in_box T S (preimage (product T S) T (firstOf T S) U) p U (fn (y : (pt S)) => (Id (pt S) y y)) o
       (open_whole S (fn (y : (pt S)) => (Id (pt S) y y)) (y. (refl y))) h (refl (snd p))
       (fn (q : (Pairs T S)) => (fn (k : ((box T S U (fn (y : (pt S)) => (Id (pt S) y y))) q)) => (fst k)))))))) ;
 
-Schema continuous_second (T : TopSpace) (S : TopSpace) : (Continuous (product T S) S (second T S)) :=
+Schema continuous_second (T : TopSpace) (S : TopSpace) : (Continuous (product T S) S (secondOf T S)) :=
   (fn (V : (Sets (pt S))) => (fn (o : (Open S V)) => (fn (p : (Pairs T S)) => (fn (h : (V (snd p))) =>
-    (in_box T S (preimage (product T S) S (second T S) V) p (fn (x : (pt T)) => (Id (pt T) x x)) V
+    (in_box T S (preimage (product T S) S (secondOf T S) V) p (fn (x : (pt T)) => (Id (pt T) x x)) V
       (open_whole T (fn (x : (pt T)) => (Id (pt T) x x)) (x. (refl x))) o (refl (fst p)) h
       (fn (q : (Pairs T S)) => (fn (k : ((box T S (fn (x : (pt T)) => (Id (pt T) x x)) V) q)) => (snd k)))))))) ;
 
@@ -127,9 +127,9 @@ Schema hausdorff_product (T : TopSpace) (S : TopSpace) (d : (Decidable (pt T))) 
     : (Hausdorff (product T S)) :=
   (fn (p : (Pairs T S)) => (fn (q : (Pairs T S)) => (fn (n : (Not (Id (Pairs T S) p q))) =>
     (or_elim (Id (pt T) (fst p) (fst q)) (Not (Id (pt T) (fst p) (fst q))) (Separated (product T S) p q)
-      (e. (separated_preimage (product T S) S (second T S) (continuous_second T S) p q
+      (e. (separated_preimage (product T S) S (secondOf T S) (continuous_second T S) p q
         (((hS (snd p)) (snd q)) (fn (k : (Id (pt S) (snd p) (snd q))) => (n (pair_eq T S p q e k))))))
-      (m. (separated_preimage (product T S) T (first T S) (continuous_first T S) p q (((hT (fst p)) (fst q)) m)))
+      (m. (separated_preimage (product T S) T (firstOf T S) (continuous_first T S) p q (((hT (fst p)) (fst q)) m)))
       ((d (fst p)) (fst q)))))) ;
 
 # ---- the space with one point ----

@@ -124,11 +124,6 @@ Schema order_separated (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K
     (points_below_open K (midpoint K x y)) (points_above_open K (midpoint K x y)) (midpoint_above K x y h) (midpoint_below K x y h)
     (fn (z : (rel (ring K))) => (fn (i : (flt K z (midpoint K x y))) => (fn (j : (flt K (midpoint K x y) z)) => (flt_not_le K z (midpoint K x y) i (fst j)))))) ;
 
-Schema separated_sym (T : TopSpace) (x : (pt T)) (y : (pt T)) (h : (Separated T x y)) : (Separated T y x) :=
-  (exists_elim (U. i. (exists_elim (V. k.
-    (separated T y x V U (snd (fst k)) (fst (fst k)) (snd (fst (snd k))) (fst (fst (snd k)))
-      (fn (z : (pt T)) => (fn (v : (V z)) => (fn (u : (U z)) => ((((snd (snd k)) z) u) v)))))) i)) h) ;
-
 Schema hausdorff_order (K : OrderedField) : (Hausdorff (orderSpace K)) :=
   (fn (x : (rel (ring K))) => (fn (y : (rel (ring K))) => (fn (n : (Not (Id (rel (ring K)) x y))) =>
     (or_elim (fle K x y) (flt K y x) (Separated (orderSpace K) x y)

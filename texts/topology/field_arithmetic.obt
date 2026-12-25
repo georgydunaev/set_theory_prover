@@ -197,15 +197,15 @@ Schema continuous_sum_step (K : OrderedField) (S : TopSpace) (s : (Map (product 
       (fn (p : (Pairs (product S (orderSpace K)) (product S (orderSpace K)))) => (pairOf S S (fst (fst p)) (fst (snd p)))) c
       (continuous_pairing (product (product S (orderSpace K)) (product S (orderSpace K))) S S
         (fn (p : (Pairs (product S (orderSpace K)) (product S (orderSpace K)))) => (fst (fst p))) (fn (p : (Pairs (product S (orderSpace K)) (product S (orderSpace K)))) => (fst (snd p)))
-        (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) S (first S (orderSpace K)) (first (product S (orderSpace K)) (product S (orderSpace K)))
+        (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) S (firstOf S (orderSpace K)) (firstOf (product S (orderSpace K)) (product S (orderSpace K)))
           (continuous_first S (orderSpace K)) (continuous_first (product S (orderSpace K)) (product S (orderSpace K))))
-        (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) S (first S (orderSpace K)) (second (product S (orderSpace K)) (product S (orderSpace K)))
+        (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) S (firstOf S (orderSpace K)) (secondOf (product S (orderSpace K)) (product S (orderSpace K)))
           (continuous_first S (orderSpace K)) (continuous_second (product S (orderSpace K)) (product S (orderSpace K))))))
     (continuous_sum (product (product S (orderSpace K)) (product S (orderSpace K))) K
       (fn (p : (Pairs (product S (orderSpace K)) (product S (orderSpace K)))) => (snd (fst p))) (fn (p : (Pairs (product S (orderSpace K)) (product S (orderSpace K)))) => (snd (snd p)))
-      (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (second S (orderSpace K)) (first (product S (orderSpace K)) (product S (orderSpace K)))
+      (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (secondOf S (orderSpace K)) (firstOf (product S (orderSpace K)) (product S (orderSpace K)))
         (continuous_second S (orderSpace K)) (continuous_first (product S (orderSpace K)) (product S (orderSpace K))))
-      (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (second S (orderSpace K)) (second (product S (orderSpace K)) (product S (orderSpace K)))
+      (continuous_compose (product (product S (orderSpace K)) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (secondOf S (orderSpace K)) (secondOf (product S (orderSpace K)) (product S (orderSpace K)))
         (continuous_second S (orderSpace K)) (continuous_second (product S (orderSpace K)) (product S (orderSpace K)))))) ;
 
 Schema continuous_scale_step (K : OrderedField) (S : TopSpace) (s : (Map (product (orderSpace K) S) S)) (c : (Continuous (product (orderSpace K) S) S s))
@@ -215,13 +215,13 @@ Schema continuous_scale_step (K : OrderedField) (S : TopSpace) (s : (Map (produc
     (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (rmul (ring K) (fst p) (snd (snd p))))
     (continuous_compose (product (orderSpace K) (product S (orderSpace K))) (product (orderSpace K) S) S s
       (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (pairOf (orderSpace K) S (fst p) (fst (snd p)))) c
-      (continuous_pairing (product (orderSpace K) (product S (orderSpace K))) (orderSpace K) S (first (orderSpace K) (product S (orderSpace K))) (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (fst (snd p)))
+      (continuous_pairing (product (orderSpace K) (product S (orderSpace K))) (orderSpace K) S (firstOf (orderSpace K) (product S (orderSpace K))) (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (fst (snd p)))
         (continuous_first (orderSpace K) (product S (orderSpace K)))
-        (continuous_compose (product (orderSpace K) (product S (orderSpace K))) (product S (orderSpace K)) S (first S (orderSpace K)) (second (orderSpace K) (product S (orderSpace K)))
+        (continuous_compose (product (orderSpace K) (product S (orderSpace K))) (product S (orderSpace K)) S (firstOf S (orderSpace K)) (secondOf (orderSpace K) (product S (orderSpace K)))
           (continuous_first S (orderSpace K)) (continuous_second (orderSpace K) (product S (orderSpace K))))))
-    (continuous_product (product (orderSpace K) (product S (orderSpace K))) K (first (orderSpace K) (product S (orderSpace K))) (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (snd (snd p)))
+    (continuous_product (product (orderSpace K) (product S (orderSpace K))) K (firstOf (orderSpace K) (product S (orderSpace K))) (fn (p : (Pairs (orderSpace K) (product S (orderSpace K)))) => (snd (snd p)))
       (continuous_first (orderSpace K) (product S (orderSpace K)))
-      (continuous_compose (product (orderSpace K) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (second S (orderSpace K)) (second (orderSpace K) (product S (orderSpace K)))
+      (continuous_compose (product (orderSpace K) (product S (orderSpace K))) (product S (orderSpace K)) (orderSpace K) (secondOf S (orderSpace K)) (secondOf (orderSpace K) (product S (orderSpace K)))
         (continuous_second S (orderSpace K)) (continuous_second (orderSpace K) (product S (orderSpace K)))))) ;
 
 Schema continuous_vector_sum (K : OrderedField) (n : Nat)
