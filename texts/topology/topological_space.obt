@@ -11,10 +11,10 @@
 # [WHY] The rules of the structure are assumptions: they say that a space is a record. topological_space_model.obt
 # checks them for such records. The points are an element of (LargeType 0), as in texts/common/abelian_group.obt.
 use "../common/equality.obt";
+use "../common/logic.obt";
 
 abbrevTerm Sets (X : (LargeType 0)) : (LargeType 0) := (Pi (x : X) -> prop) ;
 abbrevFm Within (X : (LargeType 0)) (U : (Sets X)) (W : (Sets X)) := (Forall (x : X) -> (Forall (h : (U x)) -> (W x))) ;
-abbrevFm Both (P : prop) (Q : prop) := (And (h : P) * Q) ;
 abbrevTerm meet (X : (LargeType 0)) (U : (Sets X)) (V : (Sets X)) : (Sets X) := (fn (x : X) => (Both (U x) (V x))) ;
 
 # x lies in a set of the system O that is a subset of W
@@ -51,8 +51,6 @@ Type TopSpace
 End ;
 
 abbrevFm Open (T : TopSpace) (U : (Sets (pt T))) := ((opens T) U) ;
-
-Schema both (P : prop) (Q : prop) (p : P) (q : Q) : (Both P Q) := (pair (h. Q) p q) ;
 
 # V witnesses that x lies inside W
 Schema inside (X : (LargeType 0)) (O : (Sets (Sets X))) (W : (Sets X)) (x : X)
@@ -185,7 +183,7 @@ abbrevFm Separates (T : TopSpace) (x : (pt T)) (y : (pt T)) (U : (Sets (pt T))) 
 abbrevFm Separated (T : TopSpace) (x : (pt T)) (y : (pt T)) :=
   (Exists (U : (Sets (pt T))) * (Exists (V : (Sets (pt T))) * (Separates T x y U V))) ;
 abbrevFm Hausdorff (T : TopSpace) :=
-  (Forall (x : (pt T)) -> (Forall (y : (pt T)) -> (Forall (n : (Forall (e : (Id (pt T) x y)) -> False)) -> (Separated T x y)))) ;
+  (Forall (x : (pt T)) -> (Forall (y : (pt T)) -> (Forall (n : (Not (Id (pt T) x y))) -> (Separated T x y)))) ;
 
 Schema separated (T : TopSpace) (x : (pt T)) (y : (pt T)) (U : (Sets (pt T))) (V : (Sets (pt T)))
     (oU : (Open T U)) (oV : (Open T V)) (hx : (U x)) (hy : (V y)) (d : (Disjoint (pt T) U V)) : (Separated T x y) :=
@@ -207,7 +205,7 @@ Schema separated_preimage (T : TopSpace) (S : TopSpace) (f : (Map T S)) (cf : (C
 # A space with a continuous injective map into a Hausdorff space is Hausdorff.
 Schema hausdorff_injective (T : TopSpace) (S : TopSpace) (f : (Map T S)) (cf : (Continuous T S f))
     (inj(x : (pt T)) (y : (pt T)) (e : (Id (pt S) (f x) (f y))) : (Id (pt T) x y)) (h : (Hausdorff S)) : (Hausdorff T) :=
-  (fn (x : (pt T)) => (fn (y : (pt T)) => (fn (n : (Forall (e : (Id (pt T) x y)) -> False)) =>
+  (fn (x : (pt T)) => (fn (y : (pt T)) => (fn (n : (Not (Id (pt T) x y))) =>
     (separated_preimage T S f cf x y
       (((h (f x)) (f y)) (fn (e : (Id (pt S) (f x) (f y))) => (n (inj x y e)))))))) ;
 
@@ -221,7 +219,7 @@ Schema discrete_from_singletons (T : TopSpace) (h(a : (pt T)) : (Open T (singlet
       (fn (y : (pt T)) => (fn (e : (Id (pt T) x y)) => (transport (pt T) (z. (U z)) x y e k))))))) ;
 
 Schema discrete_hausdorff (T : TopSpace) (d : (Discrete T)) : (Hausdorff T) :=
-  (fn (x : (pt T)) => (fn (y : (pt T)) => (fn (n : (Forall (e : (Id (pt T) x y)) -> False)) =>
+  (fn (x : (pt T)) => (fn (y : (pt T)) => (fn (n : (Not (Id (pt T) x y))) =>
     (separated T x y (singleton (pt T) x) (singleton (pt T) y) (d (singleton (pt T) x)) (d (singleton (pt T) y)) (refl x) (refl y)
       (fn (z : (pt T)) => (fn (e : (Id (pt T) x z)) => (fn (e' : (Id (pt T) y z)) =>
         (n (eq_trans (pt T) x z y e (eq_sym (pt T) y z e')))))))))) ;

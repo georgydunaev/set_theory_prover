@@ -4,10 +4,10 @@
 # typing rules of the block are checked declarations. The computation rules and the uniqueness rule are the schemas below.
 # No other file uses this one: both declare the same names. The definitions before TopSpace are those of the other file.
 use "../common/equality.obt";
+use "../common/logic.obt";
 
 abbrevTerm Sets (X : (LargeType 0)) : (LargeType 0) := (Pi (x : X) -> prop) ;
 abbrevFm Within (X : (LargeType 0)) (U : (Sets X)) (W : (Sets X)) := (Forall (x : X) -> (Forall (h : (U x)) -> (W x))) ;
-abbrevFm Both (P : prop) (Q : prop) := (And (h : P) * Q) ;
 abbrevTerm meet (X : (LargeType 0)) (U : (Sets X)) (V : (Sets X)) : (Sets X) := (fn (x : X) => (Both (U x) (V x))) ;
 abbrevFm Inside (X : (LargeType 0)) (O : (Sets (Sets X))) (W : (Sets X)) (x : X) :=
   (Exists (V : (Sets X)) * (Both (O V) (Both (V x) (Within X V W)))) ;
