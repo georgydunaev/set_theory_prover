@@ -1,0 +1,149 @@
+% set_theory_prover/docs/reference/rules/hiobtt_rules.tex
+% The rules of HiObTT, and their names in the theory file program/obt/hiobtt.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of HiObTT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of HiObTT, higher observational type theory, by Altenkirch, Kaposi and Shulman. The theory is work in progress, and no paper states all of its rules; a part of it without
+transport is in \cite{AltenkirchChamounKaposiShulman24}. The rules here are written after the documentation of the proof assistant Narya
+(\href{https://narya.readthedocs.io/en/latest/observational.html}{observational primitives}, \href{https://narya.readthedocs.io/en/latest/hott.html}{transport and glue}) and after
+\href{https://math.nmsu.edu/asl-2025/slides/asl-mike-2025.pdf}{slides of Shulman} (2025). The theory file \sitelink{generated/HiObTT.obt}{\code{program/obt/hiobtt.obt}} states them with the names given here. It is a part of the
+theory: the last section says what is left out. The project has no kernel for HiObTT, and the authors of the theory have not checked this article.
+\end{abstract}
+
+\section{Universes and equality}
+
+Every rule may have a context $\Gamma$, which is not written. $\mathcal U_k$ is \code{(U k)}, with $\mathcal U_k:\mathcal U_{k+1}$ (\code{U}); \code{Level} has the indices $k$ and their maximum. Narya has one universe that contains
+itself; the levels are an addition of the file, and the universes are not cumulative.
+
+$\ab{Id}_A(a,b)$ (\code{Id}) is the type of the equalities of $a$ and $b$, and $\ab{refl}_a:\ab{Id}_A(a,a)$. There is no interval and no rule of path induction. Instead $\ab{Id}$ computes by the form of the type, and $\ab{refl}$ by the
+form of the term.
+
+\section{Equality of types}
+
+An equality $E:\ab{Id}_{\mathcal U}(A_0,A_1)$ gives a relation and moves elements in both directions:
+\[
+\frac{a_0:A_0\quad a_1:A_1}{E(a_0,a_1):\mathcal U_k}\qquad
+\frac{a:A_0}{\ab{trr}_E(a):A_1\quad \ab{liftr}_E(a):E(a,\ab{trr}_E(a))}\qquad
+\frac{a:A_1}{\ab{trl}_E(a):A_0\quad \ab{liftl}_E(a):E(\ab{trl}_E(a),a)}
+\]
+$E(a_0,a_1)$ is \code{(Rel E a0 a1)}: $a_0$ and $a_1$ are equal over $E$. For $\ab{refl}_A$, in the file \code{(refl\_type A)}, it is the equality of $A$: $\ab{refl}_A(a,b)\equiv\ab{Id}_A(a,b)$.
+
+An equality is often used together with its two ends. A \emph{cube} $c$ over $E$ (\code{Cube}) has the ends $c.0:A_0$ and $c.1:A_1$ and an element $c.2:E(c.0,c.1)$; in the file these are \code{end0}, \code{end1} and
+\code{between}. A cube is determined by these three parts. \code{(Eqs A)} is the type of the cubes over $\ab{refl}_A$, and \code{(eq A a b p)} is the one of $p:\ab{Id}_A(a,b)$. Narya writes the parts of a cube in the same way; the
+type of cubes in the file is used to give an equality and its ends as one argument.
+
+\section{Functions preserve equality}
+
+For $x_2:\ab{Id}_X(x_0,x_1)$, a family $A(x)$ of types and an element $f(x):A(x)$:
+\[
+\ab{ap\_type}_A(x_2):\ab{Id}_{\mathcal U}(A(x_0),A(x_1))\qquad \ab{ap}_f(x_2):\ab{ap\_type}_A(x_2)(f(x_0),f(x_1)) .
+\]
+Narya writes $\ab{refl}$ for both. They compute:
+\[
+\ab{ap}_{x.x}(x_2)\equiv x_2\qquad \ab{ap}_{x.a}(x_2)\equiv\ab{refl}_a\qquad \ab{ap}_f(\ab{refl}_x)\equiv\ab{refl}_{f(x)}
+\]
+and so does \code{ap\_type}. In the file $x_2$ is given as a cube $d$. \code{ap\_type2} is \code{ap\_type} for a family in two variables $x:X$, $y:A(x)$: it is \code{ap\_type} on the pairs, and its first two rules are the cases in which
+$B$ does not use one of the variables. In the theory these two are properties of substitution.
+
+\section{Types}
+
+$E$ is the equality $\ab{ap\_type}_A(x_2)$, and $B(\ldots)$ is \code{ap\_type} or \code{ap\_type2} of the family $B$.
+\[
+\begin{array}{l@{\quad\equiv\quad}l}
+\ab{Id}_{\Sigma x:A.B(x)}(p,q) & \Sigma e:\ab{Id}_A(p.1,q.1).\;B(e)(p.2,q.2)\\
+\ab{Id}_{\Pi x:A.B(x)}(f,g) & \Pi d:\ab{Eqs}(A).\;B(d)(f(d.0),g(d.1))\\
+\ab{refl}_{(a,b)} & (\ab{refl}_a,\ab{refl}_b)\\
+\ab{refl}_{\lambda x.b(x)} & \lambda d.\;\ab{ap}_b(d)
+\end{array}
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+in the file & elements & use \\
+\midrule
+\code{Pi} & $\lambda x{:}A.\,b$ & application $f\,a$ \\
+\code{Sigma} & $(a,b)$: \code{(pair B a b)} & \code{fst}, \code{snd} \\
+\code{Nat} & \code{zero}, \code{suc} & \code{ind\_Nat} \\
+$\ab{Id}_{\mathbb N}(m,n)$ & \code{(refl Nat zero)}, \code{suc\_eq} & \code{ind\_Nat\_eq} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Equality of numbers is a data type again: $\ab{suc\_eq}$ makes an equality of $m+1$ and $n+1$ from one of $m$ and $n$, and $\ab{refl}_{n+1}\equiv\ab{suc\_eq}(\ab{refl}_n)$.
+
+For families of pairs and of functions, \code{Sigma\_eq} and \code{Pi\_eq} are the equalities of types that \code{ap\_type} gives. They are made from an equality $E$ of $A_0$ and $A_1$ and a \code{Family} over it: families $B_0$ over $A_0$ and
+$B_1$ over $A_1$, and for each cube over $E$ an equality of their types. Their relations are the same as above, with cubes over $E$. Transport computes along them:
+\[
+\ab{trr}(a,b)\equiv(\ab{trr}_E(a),\;\ab{trr}_{B(\ab{liftr}_E(a))}(b))\qquad
+\ab{trr}(f)\equiv\lambda y.\;\ab{trr}_{B(\ab{liftl}_E(y))}(f(\ab{trl}_E(y)))
+\]
+and in the same way for $\ab{trl}$. On numbers $\ab{trr}$ and $\ab{trl}$ go through the constructors.
+
+\section{Squares and symmetry}
+
+\code{(ap\_Id E c d)} is \code{ap\_type} at equality: for two cubes $c$ and $d$ over $E$ it is an equality of the types $\ab{Id}(c.0,d.0)$ and $\ab{Id}(c.1,d.1)$. For $E=\ab{refl}_A$ its relation is the type of the squares
+(\code{Square}). With the ends $a_{00},a_{01}$ of $c$ and $a_{10},a_{11}$ of $d$:
+\[
+\begin{array}{ccc}
+a_{10} & \xrightarrow{\;a_{12}\;} & a_{11}\\
+{\scriptstyle a_{20}}\big\uparrow & & \big\uparrow{\scriptstyle a_{21}}\\
+a_{00} & \xrightarrow{\;a_{02}\;} & a_{01}
+\end{array}
+\]
+The symmetry \code{sym} exchanges the two directions of a square, and twice $\ab{sym}$ is the identity.
+
+\section{Univalence}
+
+A relation $R(a,b)$ is a \emph{one-to-one correspondence} (\code{OneToOne}) if for each $a$ the type $\Sigma b.\,R(a,b)$ is contractible (\code{isContr}: it has a center, and every element is equal to it), and for each $b$ the type $\Sigma a.\,R(a,b)$. From it, \code{glue} makes an equality of $A$ and $B$:
+\[
+\ab{glue}(R,e)(a,b)\equiv R(a,b)\qquad \ab{trr}(a)\equiv\text{the }b\text{ of the center over }a\qquad \ab{liftr}(a)\equiv\text{its proof of }R(a,b)
+\]
+and in the same way for \code{trl} and \code{liftl}. Narya's \code{glue} takes the parts of $e$ one by one; its documentation defines the form with $e$ from it.
+
+\section{What the file proves}
+
+There is no axiom. \code{inverse} and \code{compose} are transports in $\ab{Id}$. Function extensionality is \code{funext}: from $\Pi x.\,\ab{Id}(f(x),g(x))$ an element of $\ab{Id}(f,g)$, which speaks of two equal arguments. Path induction \code{J} is
+constructed as in the slides, with transport and $\ab{sym}$; here it first goes back along the equality for $\ab{refl}$, and so \code{J\_refl}, that on $\ab{refl}$ it is the identity up to equality, follows from \code{one\_right}: only one
+element corresponds to a given one. \code{ap\_compose} says that $\ab{ap}$ of a composite is the composite. An equivalence $f$ gives the correspondence $\ab{Id}_B(f(a),b)$, and so the equality \code{ua}; transport along it is $f$, by computing (\code{ua\_beta}). The file does not prove
+that \code{ua} itself is an equivalence.
+
+\section{What the file leaves out}
+
+\begin{itemize}[nosep]
+\item The uniform operations in higher dimensions: $\ab{trr}$ and the others along \code{ap\_Id} and at a universe do not compute, and $\ab{ap}$ of a relation $R$ is not a correspondence by a rule.
+\item $\ab{liftr}$ and $\ab{liftl}$ at $\Pi$, $\Sigma$ and $\mathbb N$, and transport along \code{(refl\_type A)} for $A$ other than $\mathbb N$.
+\item $\ab{ap}$ at an eliminator, at a dependent pair, and at an application $f(g(x))$; for the last there is the theorem \code{ap\_compose}.
+\item How $\ab{sym}$ computes by the form of the type, and symmetries in higher dimensions.
+\item The schema of data types, records and coinductive types, whose equality is bisimulation; higher inductive types.
+\item In Narya the equality of functions and pairs is a type that behaves like the one given here; the file says that it is this type.
+\end{itemize}
+The rules of the file follow the sources as they are understood here; a proof that they are consistent is not given. \sitelink{rules/cuagda_rules.pdf}{CuAgda} and \sitelink{rules/antt_rules.pdf}{AnTT} reach the same aim with an interval, and in \sitelink{rules/hott_rules.pdf}{HoTT} univalence is an axiom.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

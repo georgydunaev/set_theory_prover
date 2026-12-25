@@ -8,7 +8,7 @@ how to build and test is in `../PROJECT.dev.md`.
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the type checker of theory files (.obt), independent of every system; types.obt; zfct.obt;
-               rocq.obt; lean.obt; hott.obt; antt.obt
+               rocq.obt; lean.obt; hott.obt; antt.obt; hiobtt.obt; cuagda.obt
 nbgt/          NBGT: kernel, theorems, site/
 mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/
 base/          BASE: kernel, theorems, site/
@@ -16,6 +16,8 @@ zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
 rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt/lean.obt; no kernel)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
+hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no kernel)
+cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
                compiler/ site/ examples/
@@ -36,7 +38,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `shared/`, `obt/` | nothing (`obt/site/` uses `shared/`, which the generator loads before it) |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |

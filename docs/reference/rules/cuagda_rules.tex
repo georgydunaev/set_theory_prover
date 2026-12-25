@@ -1,0 +1,145 @@
+% set_theory_prover/docs/reference/rules/cuagda_rules.tex
+% The rules of CuAgda, and their names in the theory file program/obt/cuagda.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of CuAgda}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of CuAgda, the cubical type theory of Cubical Agda, a mode of the proof assistant Agda. They are written after the paper of Vezzosi,
+M\"ortberg and Abel \cite{VezzosiMortbergAbel21}, in the version of
+\href{https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf}{the page of M\"ortberg}; a number in brackets, as [3.2], is a section of it.
+The theory file \sitelink{generated/CuAgda.obt}{\code{program/obt/cuagda.obt}} states the rules with the names given here. It is a part of the theory:
+the last section says what is left out. The project has no kernel for CuAgda, and the authors have not checked this article.
+\end{abstract}
+
+\section{Universes and the interval}
+
+Every rule may have a context $\Gamma$, which is not written. $\ab{Set}_k$ is \code{(Set k)}, and \code{Level} has the indices $k$ and their maximum:
+$\ab{Set}_k:\ab{Set}_{k+1}$. The universes, \code{Set}, are \emph{not} cumulative.
+
+The interval $\mathbb I$ (\code{I}) [3.1] has the ends $0$ (\code{i0}) and $1$ (\code{i1}), the minimum $r\wedge s$ (\code{meet}), the maximum $r\vee s$
+(\code{join}) and the reversal ${\sim}r$ (\code{neg}). They compute at the ends, and
+\[
+r\wedge r\equiv r\qquad r\vee r\equiv r\qquad {\sim}{\sim}r\equiv r\qquad {\sim}(r\wedge s)\equiv{\sim}r\vee{\sim}s\qquad {\sim}(r\vee s)\equiv{\sim}r\wedge{\sim}s .
+\]
+The other laws of a De Morgan algebra (exchange, association, distribution) hold in Cubical Agda by definition; they have no direction in which to compute, and the file has no rule
+for them. $r\wedge{\sim}r\equiv0$ does not hold. $\mathbb I$ is in no universe of the file.
+
+\section{Partial elements}
+
+$[r]$ (\code{IsOne}) has a proof, \code{itIsOne}, if $r\equiv1$ [3.3]. A \emph{partial element} of $A$ on $r$ is an element $u$ of $A$ under the assumption $[r]$; Agda
+writes its type \code{Partial r A}. On $0$ there is nothing to give (\code{empty}). The type $A[r\mapsto u]$ (\code{Sub}) has the elements of $A$ that are equal to $u$ where $r=1$:
+\[
+\frac{a:A}{\ab{inS}(a):A[r\mapsto a]}\qquad\frac{a:A[r\mapsto u]}{\ab{outS}(a):A}\qquad
+\ab{outS}(\ab{inS}(a))\equiv a\qquad \ab{outS}(a)\equiv u\ \text{ if }r\equiv1 .
+\]
+In Cubical Agda $r$ and $1$ are equal by definition under $[r]$. A theory file has no such rule. These rules of the file state what follows from it; in Cubical Agda they need no
+rule of their own.
+\begin{itemize}[nosep]
+\item \code{in\_empty}: every $a:A$ is in $A[0\mapsto u]$.
+\item \code{Sub\_map}: a function takes $A[r\mapsto u]$ to $B[r\mapsto f(u)]$.
+\item \code{split}: an element on $r\vee s$ given by two cases that agree.
+\item \code{ends}, \code{sides}, \code{end\_types}: the system $\{(i=0)\mapsto a;\ (i=1)\mapsto b\}$ on $i\vee{\sim}i$. The two cases never meet.
+\item \code{in\_ends}: every path $p$ agrees, at $i$, with its two ends.
+\end{itemize}
+
+\section{The operations of every type}
+
+\emph{Transport} \code{transp} [3.2] moves an element along a line of types, and \emph{homogeneous composition} \code{hcomp} [3.4] closes an open box:
+\[
+\frac{A:\mathbb I\to\ab{Set}_k\quad A\text{ constant where }r=1\quad a:A(0)}{\ab{transp}\,A\,r\,a:A(1)}\qquad
+\frac{u:\mathbb I\to[r]\to A\quad a:A[r\mapsto u(0)]}{\ab{hcomp}\,[r\mapsto u]\,a:A}
+\]
+\[
+\ab{transp}\,A\,1\,a\equiv a\qquad \ab{hcomp}\,[1\mapsto u]\,a\equiv u(1) .
+\]
+Agda checks the condition on $A$ and writes nothing. In the file it is an element $c$ of the type \code{ConstOn}, \code{(ConstOn r A)}, and the term is \code{(transp A r c a)}. There are two kinds of $c$:
+\code{const\_i0}, for $r=0$, where nothing is to check; and \code{const\_join}, for a line $i\mapsto A(r\vee g(i))$, which is $A(1)$ where $r=1$.
+
+\code{(transport\_line A a)} is $\ab{transp}\,A\,0\,a$: the file states the rules for $r=0$ with it. \code{(to\_end A r a)} goes from $A(r)$ to $A(1)$ along $i\mapsto A(r\vee i)$, \code{back} from $A(1)$ to $A(r)$, and \code{forth} from $A(0)$ to $A(r)$. Composition in a line of types,
+\code{comp}, moves the base and the sides to the end and composes there. Transport computes at the types as follows; $x_j$ is the point of $x:A(1)$ over $j$, and $a_j$ that of $a:A(0)$.
+\[
+\begin{array}{l@{\quad\equiv\quad}l}
+\ab{transp}\,(\ab{Set}_k)\,r\,X & X\\
+\ab{transp}\,(i.\,\Pi x:A(i).\,B(i,x))\,0\,f & \lambda x.\;\ab{transp}\,(j.\,B(j,x_j))\,0\,f(x_0)\\
+\ab{transp}\,(i.\,\Sigma x:A(i).\,B(i,x))\,0\,(a,b) & (a_1,\;\ab{transp}\,(j.\,B(j,a_j))\,0\,b)\\
+\ab{transp}\,(z.\,\ab{PathP}_{A(z)}(a(z),b(z)))\,0\,p & \lambda i.\;\ab{comp}\,(z.\,A(z,i))\,\{(i=0)\mapsto a;\ (i=1)\mapsto b\}\,(p\,i)\\
+\ab{transp}\,(i.\,A(i)+B(i))\,0\,(\ab{inl}\,a) & \ab{inl}\,(a_1)\quad\text{and so for }\ab{inr}\\
+\ab{hcomp}_{\Pi x:A.B(x)}\,[r\mapsto u]\,f & \lambda x.\;\ab{hcomp}_{B(x)}\,[r\mapsto i.\,u(i)(x)]\,f(x)
+\end{array}
+\]
+Along $\mathbb N$ and $S^1$, which have no parameters, it is the identity [3.2.3]. Along one and the same type $A$ it is in general not the identity by computing; \code{transport\_constant} is a path between them.
+
+\section{Types}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+type & in the file & elements & use \\
+\midrule
+$\Pi x{:}A.\,B$ & \code{Pi} & $\lambda x{:}A.\,b$ & application $f\,a$ \\
+$\Sigma x{:}A.\,B$ & \code{Sigma} & $(a,b)$: \code{(pair B a b)} & \code{fst}, \code{snd} \\
+$\ab{PathP}_A(a,b)$ & \code{PathP} & $\lambda i.\,t$: \code{(line t)} & $p\,r$: \code{(at A a b p r)} \\
+$\ab{Glue}\,B\,[r\mapsto(T,e)]$ & \code{Glue} & \code{glue} & \code{unglue} \\
+$\mathbb N$ & \code{Nat} & \code{zero}, \code{suc} & \code{ind\_Nat} \\
+$A+B$ & \code{Sum} & \code{inl}, \code{inr} & \code{ind\_Sum} \\
+$S^1$ & \code{S1} & \code{base}, \code{(loop i)} & \code{ind\_S1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Functions, pairs and paths have a computation and a uniqueness rule. A path $\lambda i.\,t$ goes from $t(0)$ to $t(1)$, and $p\,0\equiv a$, $p\,1\equiv b$ for every $p:\ab{PathP}_A(a,b)$.
+\code{(Path A a b)} is the case of one type $A$.
+
+\section{Equivalences and Glue types}
+
+\code{fiber}, \code{isContr}, \code{isEquiv} and \code{Equiv} are defined with $\Sigma$, $\Pi$ and paths: the fiber of $f$ over $b$ is $\Sigma a{:}A.\,\ab{Path}(f(a),b)$, a type is contractible if it
+has a center and a path from it to every element, and an equivalence is a function with contractible fibers. \code{idEquiv} is the identity. For $B$, and a type $T$ with $e:T\simeq B$ given where $r=1$, the type $\ab{Glue}$ [5.1] is $T$ where $r=1$:
+\[
+\ab{Glue}\,B\,[1\mapsto(T,e)]\equiv T\qquad \ab{unglue}(\ab{glue}\,t\,b)\equiv b\qquad \ab{glue}\,t\,b\equiv t,\quad \ab{unglue}(g)\equiv e(g)\quad\text{ if }r\equiv1 .
+\]
+The line \code{(ua\_line A B e i)} is $\ab{Glue}\,B\,\{(i=0)\mapsto(A,e);\ (i=1)\mapsto(B,\ab{idEquiv})\}$. Transport along it is computed in [5.1]: $a$ goes to $\ab{transp}\,(i.\,B)\,0\,(e(a))$.
+
+\section{What the file proves}
+
+There is no axiom. Function extensionality is \code{funExt}. Paths are reversed with ${\sim}$ (\code{sym}) and composed by an open box (\code{trans}). \code{J} is path induction; on \code{refl} it is the identity up to a path
+(\code{J\_refl}). Equivalent types are equal by \code{ua}, and \code{ua\_beta} says that transport along it is the function of the equivalence, up to a path. The file does not prove that \code{ua} itself is an equivalence, which the paper derives from the two.
+
+\section{What the file leaves out}
+
+\begin{itemize}[nosep]
+\item Definitional equality under an assumption $[r]$, the proof irrelevance of $[r]$, and the equality of partial elements that agree on every face [3.3]. So the checker of theory files finds fewer equations than Agda.
+\item $\ab{transp}$ at $\Pi$, $\Sigma$, paths and sums where $r$ is not $0$, and at Glue types other than the line of \code{ua} [5.2].
+\item $\ab{hcomp}$ at the types other than $\Pi$, among them the universe. At a higher inductive type it is an element that does not compute further; \code{ind\_S1} has no rule for it [4].
+\item The uniqueness rule of Glue types.
+\item The schema of data types and of higher inductive types, inductive families with $\ab{transpX}$ [3.2.4], records and coinductive types; $\mathbb N$, $+$ and $S^1$ are instances.
+\item Pattern matching [4]: the file has eliminators.
+\end{itemize}
+\paragraph{Sources.} \sitelink{rules/antt_rules.pdf}{AnTT} is a cubical type theory with another interval, which has only the two ends; its composition goes between any two points \cite{Angiuli21}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
