@@ -939,8 +939,8 @@ sic! it may be enough, but is not computabely or even , since
       4. RHS Closedness (`FV(RHS) <= params`): every free variable occurring
          on the RHS belongs to `params` (mechanically verified by recursive
          AST traversal `free_vars_truth` / `free_vars_class`).
-      5. Non-Circularity / Acyclicity: the LHS symbol being defined does NOT
-         occur anywhere inside the RHS.
+      5. Order: every symbol of the RHS already has a definition, so no
+         definition uses itself, directly or through other definitions.
     Only definitions certified by `KernelDefinitions` can be derived by
     `PKernelDef_prf (name, vars)` in `ThmWithPrf`.
 **)

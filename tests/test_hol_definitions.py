@@ -128,11 +128,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadCircularRHS",
                params = [vA],
                extra_bound = [],
-               lhs = fn [A] => EInject (HPTrans A) | _ => Top,
-               rhs = fn [A] => (fn _ => EInject (HPTrans A)) | _ => (fn _ => Top)
+               lhs = fn [A] => EInject (HP (TpSymbol ("BadCircular", false, [EInject (HLO (VClass A))]))) | _ => Top,
+               rhs = fn [A] => (fn _ => EInject (HP (TpSymbol ("BadCircular", false, [EInject (HLO (VClass A))])))) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "BadCircular', which has no definition yet" m;
 
         val rejects_missing_lhs_param =
           (let
