@@ -242,8 +242,7 @@ local
     let
       val {domain,...} = List.nth (syntaxSteps,i)
       val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [#1 (dest_in (concl f))]) f | (_,f) => f) (domain,facts)
-      val th = List.nth (splitAnd (length syntaxSteps)
-                 (fwd (unf def_syntax_closed_cert [termCodes,formulaCodes,argumentCodes]) thm_syntax_codes_closed),i)
+      val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,i)
     in if null codes then th else use (allE th (map (fn f => #1 (dest_in (concl f))) codes)) (joinAnd codes) end
   fun stepIndex st = #1 (valOf (List.find (fn (_,t) => #shape t = #shape st andalso #domain t = #domain st) (indexed syntaxSteps)))
   (* the images among the letters of a rule for substitution, as facts "image in its sort" in the order of the parts *)

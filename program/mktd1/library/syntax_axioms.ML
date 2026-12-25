@@ -249,7 +249,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit
   val formation = ListPair.zip (syntaxSteps,
-    splitAnd (length syntaxSteps) (fwd (unf def_syntax_closed_cert [termCodes,formulaCodes,argumentCodes]) thm_syntax_codes_closed))
+    SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
   fun subject m = #1 (dest_in (concl m))
   fun apply' th [] = th
     | apply' th facts = use (allE (EqSubst.freshen th) (map subject facts)) (joinAnd facts)
