@@ -4,7 +4,7 @@
   Generates the pages glossary/<part>.html and decisions/<part>.html of the site from
   docs/reference/glossary.txt and docs/decided/decisions.txt (format described at the top of glossary.txt).
 
-  [WHY] One page for each part (mathematics, the proof assistants, and ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT and CuAgda), no page
+  [WHY] One page for each part (mathematics, the proof assistants, and ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda and ISABELLE), no page
   about all of them. An entry says what a word means in one part; a word with a different meaning
   in two systems has two entries. The pages are plain and white, for readers who are not familiar
   with the project. The generator refuses dangling links: every [[id]] must be an entry and every
@@ -89,7 +89,8 @@ struct
   (* The parts, in display order. The same list is in tools/site_sections.py. *)
   val parts = [("math", "Mathematics"), ("zfct", nameZFCT), ("nbgt", nameNBGT),
                ("mktds", nameMKTDS), ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3),
-               ("base", nameBASE), ("rocq", nameROCQ), ("lean3", nameLEAN3), ("lean4", nameLEAN4), ("hott", nameHOTT), ("antt", nameANTT), ("hiobtt", nameHIOBTT), ("cuagda", nameCUAGDA)]
+               ("base", nameBASE), ("rocq", nameROCQ), ("lean3", nameLEAN3), ("lean4", nameLEAN4), ("hott", nameHOTT), ("antt", nameANTT), ("hiobtt", nameHIOBTT), ("cuagda", nameCUAGDA),
+               ("isabelle", nameISABELLE)]
 
   fun member x l = List.exists (fn y => y = x) l
 

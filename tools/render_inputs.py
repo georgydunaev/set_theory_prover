@@ -20,7 +20,8 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
-MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda")
+MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+           "ISABELLE")
 OWN = {s: f"program/{s.lower()}/" for s in (*MINIMAL, "MKTD1", "MKTD2", "MKTD3")}
 # No system reads these: tests, reports, plans, texts, the PDFs' sources.
 NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", "docs/reference/rules/",

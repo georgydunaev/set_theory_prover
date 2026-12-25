@@ -1,5 +1,5 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
-   (ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   (ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.
