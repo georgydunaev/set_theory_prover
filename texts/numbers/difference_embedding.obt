@@ -99,9 +99,10 @@ abbrevTerm completeDifferenceField (G : PositiveNumbers) (irr : ProofIrrelevance
 
 # c + x = y for some c
 abbrevFm SumOrder (M : (LargeType 0)) (add(x : M) (y : M) : M) (x : M) (y : M) := (Exists (c : M) * (Id M (add c x) y)) ;
+abbrevFm SumSuprema (M : (LargeType 0)) (add(x : M) (y : M) : M) := (FamilySuprema M (x. y. (SumOrder M add x y))) ;
 
 # the same premise in terms of the operations. [WHY] As above: stated for variables, so the two forms are compared here and not for the cuts.
 Schema suprema_of_operations (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M)
     (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one))
-    (sup : (FamilySuprema M (x. y. (SumOrder M add x y))))
+    (sup : (SumSuprema M add))
     : (FamilySuprema M (x. y. (nle (positiveNumbers M add mul sub inv zero one p q r) x y))) := sup ;
