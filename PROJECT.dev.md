@@ -66,12 +66,13 @@ editing and committing here go on meanwhile; pull to receive its generated-file 
 shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses
 to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local gate in the
 working checkout is optional; do not edit sources while one runs there. The export refuses to run unless
-`build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
+`build/KERNEL_PASS.json` names the newest commit that changes more than `docs/generated/` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`,
 `examples/`, or the script `obelisk`.
 Commit the relevant changes first and then re-run the quick gate.
-The gate removes an earlier stamp before starting and refuses to issue one if sources or HEAD
-change during the run. A passing dirty run is useful for development but cannot authorize an
+The gate removes an earlier stamp before starting and refuses to issue one if sources or that commit
+change during the run; a commit of the generated reports alone does not count, because the site run
+makes one while the gate runs. A passing dirty run is useful for development but cannot authorize an
 export. `python3 tools/kernel_pass.py validate` checks the
 stamp without loading the libraries. The exporter rechecks it after generation; a debugging
 bypass (`OBELISK_SKIP_KERNEL_GATE=1`) removes the published certificate and publishes none.
