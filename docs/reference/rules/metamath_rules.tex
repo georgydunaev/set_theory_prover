@@ -60,6 +60,8 @@ the case of a grammar.
 
 \section{The rules of the theory file}
 
+The file has types for expressions (\code{typecode}, \code{Expr}, \code{Exprs}), for conditions on disjoint variables (\code{Disjoint}, \code{Apart}, \code{Distinct}) and for proofs (\code{Proof}).
+
 \paragraph{Expressions.} \code{typecode} has the elements \code{setvar}, \code{wff} and \code{class}. \code{(Expr c)} is the type of the expressions of typecode \code{c}; \code{Setvar}, \code{Wff} and \code{Class} are its three cases. The constructors are those
 of the syntax article. No rule gives an expression of typecode \code{setvar}. \code{Exprs} is the type of finite lists of expressions, written with \code{none} and \code{also}.
 
