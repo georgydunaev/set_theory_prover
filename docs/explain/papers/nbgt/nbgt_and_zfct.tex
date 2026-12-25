@@ -29,12 +29,12 @@ the subsets and the power set of each of its elements and the pair of any two of
 
 \paragraph{\NBGT} is the theory of
 \sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}: every object is a class, a \emph{set}
-is a class that is an element of some class, $\ab{Set}(x)\iffdef\exists y.\,x\in y$. It has function
+is a class that is an element of some class, $\ab{isSet}(x)\iffdef\exists y.\,x\in y$. It has function
 symbols for the unordered pair $\{a,b\}$ (of those of $a$, $b$ that are sets), the membership relation $E$,
 intersection, complement, domain, product with $V$, two permutations of triples ($\mathrm{circ}$ and
 $\mathrm{transp}$), image, union, power class, $\omega$, a choice symbol $\varepsilon$ and $U$, the least
 universe containing a set, and twenty-four axioms, none of them a schema. The universe condition
-$\ab{ClassUniverse}$ of \NBGT{} is the condition $\ab{Universe}$ of \ZFCT{}, clause for clause; the
+$\ab{isClassUniverse}$ of \NBGT{} is the condition $\ab{Universe}$ of \ZFCT{}, clause for clause; the
 only differences are that $\omega$, power classes and pairs are function symbols in \NBGT{}, and that the
 injection in $\ab{Injects}$ is a class. Both theories use Kuratowski's pairs, and triples
 $\langle x,y,z\rangle=\langle\langle x,y\rangle,z\rangle$.
@@ -48,24 +48,24 @@ Sections~\ref{sec:choice} and~\ref{sec:cons}.
 
 \begin{definition}
 For a formula $\varphi$ of the language $\{\in\}$, $\varphi^S$ is the formula of \NBGT{} obtained by
-restricting every quantifier to sets: $(\forall x.\,\psi)^S$ is $\forall x.\,(\ab{Set}(x)\to\psi^S)$,
-$(\exists x.\,\psi)^S$ is $\exists x.\,(\ab{Set}(x)\wedge\psi^S)$, and $^S$ commutes with the connectives
+restricting every quantifier to sets: $(\forall x.\,\psi)^S$ is $\forall x.\,(\ab{isSet}(x)\to\psi^S)$,
+$(\exists x.\,\psi)^S$ is $\exists x.\,(\ab{isSet}(x)\wedge\psi^S)$, and $^S$ commutes with the connectives
 and leaves atomic formulas unchanged.
 \end{definition}
 
-For a sentence $\varphi$, $\varphi^S$ is a sentence. A formula $x\in a$ implies $\ab{Set}(x)$, so a
+For a sentence $\varphi$, $\varphi^S$ is a sentence. A formula $x\in a$ implies $\ab{isSet}(x)$, so a
 quantifier bounded by a set, $\forall x{\in}a$ or $\exists x{\in}a$, is the same in $\varphi$ and in
 $\varphi^S$ up to provable equivalence.
 
 \begin{lemma}[Relativisation]\label{lem:rel}
-Let $T$ be a theory in a language that contains $\in$, with $T\proves\exists x.\,\ab{Set}(x)$ and
+Let $T$ be a theory in a language that contains $\in$, with $T\proves\exists x.\,\ab{isSet}(x)$ and
 $T\proves\psi^S$ for every axiom $\psi$ of \ZFCT. Then $T\proves\varphi^S$ for every sentence $\varphi$
 with $\ZFCT\proves\varphi$.
 \end{lemma}
 \begin{proof}
 The standard lemma on relativisation to a nonempty predicate: by induction on a derivation of $\varphi$,
 every formula $\chi$ in it with free variables $x_1,\dots,x_n$ gives
-$T\proves\ab{Set}(x_1)\wedge\dots\wedge\ab{Set}(x_n)\to\chi^S$. Nonemptiness is used where a rule of
+$T\proves\ab{isSet}(x_1)\wedge\dots\wedge\ab{isSet}(x_n)\to\chi^S$. Nonemptiness is used where a rule of
 logic removes a variable that does not occur in the conclusion.
 \end{proof}
 
@@ -138,7 +138,7 @@ of the subsets of $y$, and for $y,z\in U(x)$, $\{y,z\}\in U(x)$; transitivity an
 statements (heredity in \NBGT{} even for classes). Tightness: for a set $b\subseteq U(x)$, an injection
 that is a set is a class; conversely a class injection $g$ of $U(x)$ into $b$ restricted to $U(x)$ is a
 set injection, by~(b). So $\ab{Injects}$ with a set and with a class say the same, and
-$\ab{Tight}^S(U(x))$ follows from $\ab{Tight}(U(x))$.
+$\ab{isTight}^S(U(x))$ follows from $\ab{isTight}(U(x))$.
 
 \emph{Choice}: the cases above prove $\psi^S$ for every axiom $\psi$ of ZF without using choice, and the
 case \emph{tarski} gives, for every set, a universe $u$ containing it. Such a $u$ contains the subsets
@@ -193,7 +193,7 @@ replacement schema of $M$. \code{omega\_least}: for a definable inductive class 
 set by separation in $M$ and inductive, so it is $\omega^M$. For the three universe axioms: a definable
 class included in a set is a set, by separation in $M$, and an injection between sets that is a definable
 class is, restricted to its domain, a set, by replacement in $M$; so for a set $u$,
-$N\entails\ab{ClassUniverse}(u)$ iff $M\entails\ab{Universe}(u)$, and \code{tarski},
+$N\entails\ab{isClassUniverse}(u)$ iff $M\entails\ab{Universe}(u)$, and \code{tarski},
 \code{universe\_contains}, \code{universe\_least} follow from the choice of $U(x)$.
 
 \emph{The choice symbol.} Let $\varepsilon^N$ be any function on the domain of $N$ with

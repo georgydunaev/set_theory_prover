@@ -127,23 +127,23 @@ struct
     val term_abbreviations : term_abbreviation list =     (* in order of definition *)
       [singleton_def, pair_def, empty_def, universal_def, successor_def]
 
-    val is_set = abbreviate "Set" ["x"] (ex "y" (mem x y))
+    val is_set = abbreviate "isSet" ["x"] (ex "y" (mem x y))
     fun set t = use_abbr is_set [t]
     fun all_set x p = all x (Imp (set (v x), p))
     fun all_in x a p = all x (Imp (mem (v x) a, p))
     fun ex_in x a p = ex x (conj (mem (v x) a) p)
 
-    val subclass = abbreviate "Sub" ["a", "b"] (all_in "x" a (mem x b))
+    val subclass = abbreviate "Subclass" ["a", "b"] (all_in "x" a (mem x b))
     fun sub s t = use_abbr subclass [s, t]
-    val is_empty = abbreviate "Empty" ["a"] (all "x" (neg (mem x a)))
+    val is_empty = abbreviate "isEmpty" ["a"] (all "x" (neg (mem x a)))
     (* [WHY] The quantifiers range over sets: for a proper class y, {x, y} = {x}, so (x, y) is
        (x, x); over all classes, no f with some (x, x) in it would be single-valued. *)
-    val single_valued = abbreviate "SingleValued" ["f"]
+    val single_valued = abbreviate "isSingleValued" ["f"]
       (all_set "x" (all_set "y" (all_set "z"
         (Imp (conj (mem (pair x y) f) (mem (pair x z) f), eq y z)))))
-    val inductive = abbreviate "Inductive" ["a"]
+    val inductive = abbreviate "isIndClass" ["a"]
       (conj (mem empty a) (all_in "x" a (mem (successor x) a)))
-    val one_to_one = abbreviate "OneToOne" ["g"]
+    val one_to_one = abbreviate "isOneToOne" ["g"]
       (all_set "x" (all_set "y" (all_set "z"
         (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
     (* some class is an injection of a into b *)
@@ -151,20 +151,20 @@ struct
       (ex "g" (conj (use_abbr single_valued [g])
               (conj (use_abbr one_to_one [g])
                     (all_in "x" a (ex_in "y" b (mem (pair x y) g))))))
-    val transitive = abbreviate "Transitive" ["u"] (all_in "x" u (sub x u))
-    val hereditary = abbreviate "Hereditary" ["u"] (all_in "x" u (all "y" (Imp (sub y x, mem y u))))
-    val powerful = abbreviate "Powerful" ["u"] (all_in "x" u (mem (power x) u))
-    val pairful = abbreviate "Pairful" ["u"] (all_in "x" u (all_in "y" u (mem (upair x y) u)))
-    val tight = abbreviate "Tight" ["u"]
+    val transitive = abbreviate "isTransClass" ["u"] (all_in "x" u (sub x u))
+    val hereditary = abbreviate "isHereditary" ["u"] (all_in "x" u (all "y" (Imp (sub y x, mem y u))))
+    val powerful = abbreviate "isPowerful" ["u"] (all_in "x" u (mem (power x) u))
+    val pairful = abbreviate "isPairful" ["u"] (all_in "x" u (all_in "y" u (mem (upair x y) u)))
+    val tight = abbreviate "isTight" ["u"]
       (all "b" (Imp (sub b u, iff (neg (use_abbr injects [u, b])) (mem b u))))
-    val class_universe = abbreviate "ClassUniverse" ["u"]
+    val class_universe = abbreviate "isClassUniverse" ["u"]
       (conj (mem omega u)
       (conj (use_abbr transitive [u])
       (conj (use_abbr hereditary [u])
       (conj (use_abbr powerful [u])
       (conj (use_abbr tight [u]) (use_abbr pairful [u]))))))
     (* what Tarski's axiom says of universe(x) *)
-    val set_universe = abbreviate "SetUniverse" ["u"] (conj (set u) (use_abbr class_universe [u]))
+    val set_universe = abbreviate "isUniverse" ["u"] (conj (set u) (use_abbr class_universe [u]))
 
     val abbreviations : abbreviation list =     (* in order of definition *)
       [is_set, subclass, is_empty, single_valued, inductive, one_to_one, injects, transitive,

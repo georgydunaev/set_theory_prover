@@ -44,7 +44,7 @@ struct
         val all_parts = D.conjI u_set (D.conjI x_in (D.conjI u_universe zero))
         val exists = D.impE (D.allE x (D.axiom "tarski")) (D.assume (set x))
       in D.allI "x" (D.impI (set x) (D.exE "u" tarski exists (D.exI "u" uni u all_parts))) end
-    (* for a goal without u:  Set t |- goal  from a proof of the goal from the parts that it needs *)
+    (* for a goal without u:  isSet t |- goal  from a proof of the goal from the parts that it needs *)
     type universe_facts = {member : D.sequent, transitive : D.sequent, hereditary : D.sequent,
                            powerful : D.sequent, pairful : D.sequent, zero : D.sequent}
     fun with_universe t proof =

@@ -18,7 +18,7 @@ struct
   fun both p q = non (To (p, non q))
   fun either p q = To (non p, q)
   fun equiv p q = both (To (p, q)) (To (q, p))
-  fun is_set t = Pred ("Set", [t])
+  fun is_set t = Pred ("isSet", [t])
 
   fun map_tm f d t =
     case t of
@@ -73,9 +73,9 @@ sig
   (* what the search unfolds: body of an abbreviation, params as names *)
   val predicate : string -> (string list * fm) option
   val class_body : string -> (string list * fm) option  (* the params and, with bound variable 0, the members *)
-  (* t in surface syntax, p the members' condition at s:  |- s in t --> (Set s and p), and back *)
+  (* t in surface syntax, p the members' condition at s:  |- s in t --> (isSet s and p), and back *)
   val member_elim : tm * tm * fm -> thm
-  val member_intro : tm * tm * fm -> thm                (* |- (Set s and p) --> s in t *)
+  val member_intro : tm * tm * fm -> thm                (* |- (isSet s and p) --> s in t *)
   val extensionality : thm                              (* all a b. (all x. x in a <-> x in b) --> a = b *)
   val default : tm                                      (* for an unknown that the search left open *)
 end;
@@ -307,7 +307,7 @@ struct
       | (Pred (f, ss), Pred (g, ts)) => f = g andalso tms (ss, ts)
       | _ => false
     end
-  fun about_set (To (Pred ("Set", _), Fals)) = true | about_set _ = false
+  fun about_set (To (Pred ("isSet", _), Fals)) = true | about_set _ = false
 
   (* ways in which two literals contradict each other: an action and a replay *)
   fun clash l m =
@@ -316,7 +316,7 @@ struct
       fun pair_of (neg_atom, atom) =
         let val neg = non neg_atom in
           case (neg_atom, atom) of
-            (Pred ("Set", [s]), Mem (s', t)) =>
+            (Pred ("isSet", [s]), Mem (s', t)) =>
               [(fn () => unify_tm (s, s'), fn () => impE (hyp neg) (set_of s' t))]
           | (Pred (f, ss), Pred (g, ts)) =>
               if f = g then [(fn () => ListPair.app unify_tm (ss, ts), fn () => impE (hyp neg) (hyp atom))] else []
@@ -334,7 +334,7 @@ struct
       | (a, To (b, Fals)) => pair_of (b, a)
       | _ => []
     end
-  and set_of s t =                                       (* s in t |- Set s *)
+  and set_of s t =                                       (* s in t |- isSet s *)
     let val none = ker (Al (non (Mem (shift 1 s, B 0))))
     in impI none (impE (allE (kert t) (assume none)) (hyp (Mem (s, t)))) end
   and symmetric c d =                                    (* c = d |- d = c *)
@@ -460,7 +460,7 @@ struct
                   (case members s t of
                      NONE => lit budget (non (Mem (s, t))) todo br k
                    | SOME c =>
-                       (* s not in {x | c}:  Set s --> not c *)
+                       (* s not in {x | c}:  isSet s --> not c *)
                        let val im = To (is_set s, non c) in
                          go budget (im :: todo) br (fn r => k (fn () =>
                            cut (impI (ker (is_set s)) (impI (ker c)
@@ -599,7 +599,7 @@ struct
           val parts = premises @ [final]
           val m = List.length parts
           val others = List.filter (fn i => i <> j) (List.tabulate (m, fn i => i))
-          (* [WHY] "Set ?x" fits every set, so it is refuted last, when x is known *)
+          (* [WHY] "isSet ?x" fits every set, so it is refuted last, when x is known *)
           val (late, soon) = List.partition (fn i => about_set (List.nth (parts, i))) others
           val order = j :: soon @ late
           val repeated = List.exists (fn p => List.exists (fn l => identical (p, l)) lits) parts

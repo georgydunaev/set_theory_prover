@@ -31,14 +31,14 @@ First, every function symbol $f$ respects $\doteq$ in each argument, provably in
 is an axiom, for the constants $E$ and $\omega$ there is nothing to show. For the others the translated axiom determines \emph{all} members, recall that every member is a set, by a formula in which the
 argument occurs only on the right of $\in$ or in $\doteq$:
 \begin{align*}
-z\in\{a,b\}&\leftrightarrow\ab{Set}(z)\wedge(z\doteq a\vee z\doteq b), &
+z\in\{a,b\}&\leftrightarrow\ab{isSet}(z)\wedge(z\doteq a\vee z\doteq b), &
 x\in a\cap b&\leftrightarrow x\in a\wedge x\in b,\\
-x\in\complement a&\leftrightarrow\ab{Set}(x)\wedge\neg\,x\in a, &
-x\in\ab{dom}(a)&\leftrightarrow\ab{Set}(x)\wedge\exists y\,(\pair xy\in a),\\
-u\in a\times V&\leftrightarrow\ab{Set}(u)\wedge\exists x\,\exists y\,(u\doteq\pair xy\wedge x\in a), &
-y\in f[a]&\leftrightarrow\ab{Set}(y)\wedge\exists x\,(x\in a\wedge\pair xy\in f),\\
+x\in\complement a&\leftrightarrow\ab{isSet}(x)\wedge\neg\,x\in a, &
+x\in\ab{dom}(a)&\leftrightarrow\ab{isSet}(x)\wedge\exists y\,(\pair xy\in a),\\
+u\in a\times V&\leftrightarrow\ab{isSet}(u)\wedge\exists x\,\exists y\,(u\doteq\pair xy\wedge x\in a), &
+y\in f[a]&\leftrightarrow\ab{isSet}(y)\wedge\exists x\,(x\in a\wedge\pair xy\in f),\\
 x\in\bigcup a&\leftrightarrow\exists y\,(y\in a\wedge x\in y), &
-x\in\Pow a&\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a).
+x\in\Pow a&\leftrightarrow\ab{isSet}(x)\wedge\ab{Subclass}(x,a).
 \end{align*}
 If $a\doteq a'$, the right sides for $a$ and $a'$ are equivalent, by the definition of $\doteq$ and its transitivity.
 By induction on $t$, $a\doteq b\to t[a/z]\doteq t[b/z]$. For an atomic formula $s\in t$ use this and (E) as follows: if $s(a)\in t(a)$, then $s(b)\in t(a)$ by (E), and $s(b)\in t(b)$ by $t(a)\doteq t(b)$. So the assumption of the theorem on schemas in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} holds for $E=\,\doteq$. Its proof translates each
@@ -54,7 +54,7 @@ says that the open part depends only on the members of the argument. We do not c
 
 \NBGT{} has two constants, $E$ and $\omega$. Let $A(w)$ be the conjunction of those axioms of \NBGT{} that mention $\omega$, with
 $w$ for $\omega$. They are \code{infinity}, \code{omega\_inductive}, \code{omega\_least}, and the two axioms that use the notion
-$\ab{SetUniverse}$, which contains the condition $\omega\in u$: \code{tarski} and \code{universe\_least}.
+$\ab{isUniverse}$, which contains the condition $\omega\in u$: \code{tarski} and \code{universe\_least}.
 
 \begin{proposition}
 \NBGT{} is a conservative extension of the theory $N$ in the language without $\omega$ whose axioms are the other axioms of \NBGT{} and $\exists w\,A(w)$.
@@ -64,11 +64,11 @@ $\ab{SetUniverse}$, which contains the condition $\omega\in u$: \code{tarski} an
 $\exists w\,A(w)$, the theory $(N)_\omega+A(\omega)$. Apply the theorem on extension by a constant in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.
 \end{proof}
 
-Here the constant is also unique: \code{omega\_least} and \code{omega\_inductive} for $\omega$ and $\omega'$ give $\ab{Sub}(\omega,\omega')$ and
-$\ab{Sub}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. That theorem does not need this. Uniqueness is what makes a
+Here the constant is also unique: \code{omega\_least} and \code{omega\_inductive} for $\omega$ and $\omega'$ give $\ab{Subclass}(\omega,\omega')$ and
+$\ab{Subclass}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. That theorem does not need this. Uniqueness is what makes a
 constant a \emph{definition}, which can be eliminated from every formula and not only from derivations, see \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
 
 
-\NBGT{} has $\ab{Set}(\omega)$ as the axiom \code{infinity}, so it needs no axiom that says that some set exists. Other definitions are abbreviations of the meta-language: the kernel sees only the expanded formula.
+\NBGT{} has $\ab{isSet}(\omega)$ as the axiom \code{infinity}, so it needs no axiom that says that some set exists. Other definitions are abbreviations of the meta-language: the kernel sees only the expanded formula.
 \bibliography{references}
 \end{document}

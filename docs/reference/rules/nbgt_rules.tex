@@ -121,7 +121,7 @@ theorem.
 with Kuratowski pairs, global choice and Tarski's axiom. Function symbols and abbreviations are
 those of the syntax paper. Every axiom is a closed formula, and none is a conjunction: a symbol
 with several properties has one axiom for each. Two axioms state one defined property,
-$\ab{Inductive}$ or $\ab{SetUniverse}$; the same definition is used again in the minimality
+$\ab{isIndClass}$ or $\ab{isUniverse}$; the same definition is used again in the minimality
 axiom of the symbol.
 
 \begin{center}
@@ -130,7 +130,7 @@ axiom of the symbol.
 \toprule
 \code{extensionality} & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
 \midrule
-\code{upair\_members} & $\forall x\,\forall y\,\forall z.\,(z\in\{x,y\}\leftrightarrow\ab{Set}(z)\wedge(z=x\vee z=y))$ \\
+\code{upair\_members} & $\forall x\,\forall y\,\forall z.\,(z\in\{x,y\}\leftrightarrow\ab{isSet}(z)\wedge(z=x\vee z=y))$ \\
 \code{membership} & $\forall_S x\,\forall_S y.\,(\langle x,y\rangle\in E\leftrightarrow x\in y)$ \\
 \code{intersection} & $\forall a\,\forall b\,\forall x.\,(x\in a\cap b\leftrightarrow x\in a\wedge x\in b)$ \\
 \code{complement} & $\forall a\,\forall_S x.\,(x\in\complement a\leftrightarrow\neg\,x\in a)$ \\
@@ -138,22 +138,22 @@ axiom of the symbol.
 \code{product\_by\_v} & $\forall a\,\forall_S u.\,(u\in a\times V\leftrightarrow\exists x\,\exists y.\,(u=\langle x,y\rangle\wedge x\in a))$ \\
 \code{circular\_permutation} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{circ}(a)\leftrightarrow\langle\langle y,z\rangle,x\rangle\in a)$ \\
 \code{transposition} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{transp}(a)\leftrightarrow\langle\langle x,z\rangle,y\rangle\in a)$ \\
-\code{image\_members} & $\forall f\,\forall a\,\forall y.\,(y\in f[a]\leftrightarrow\ab{Set}(y)\wedge\exists x{\in}a.\,\langle x,y\rangle\in f)$ \\
+\code{image\_members} & $\forall f\,\forall a\,\forall y.\,(y\in f[a]\leftrightarrow\ab{isSet}(y)\wedge\exists x{\in}a.\,\langle x,y\rangle\in f)$ \\
 \code{union\_members} & $\forall a\,\forall x.\,(x\in\bigcup a\leftrightarrow\exists y{\in}a.\,x\in y)$ \\
-\code{power\_members} & $\forall a\,\forall x.\,(x\in\mathcal{P}a\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a))$ \\
+\code{power\_members} & $\forall a\,\forall x.\,(x\in\mathcal{P}a\leftrightarrow\ab{isSet}(x)\wedge\ab{Subclass}(x,a))$ \\
 \midrule
-\code{pairing} & $\forall_S x\,\forall_S y.\,\ab{Set}(\{x,y\})$ \\
-\code{replacement} & $\forall f\,\forall_S a.\,(\ab{SingleValued}(f)\to\ab{Set}(f[a]))$ \\
-\code{union} & $\forall_S a.\,\ab{Set}(\bigcup a)$ \\
-\code{power\_set} & $\forall_S a.\,\ab{Set}(\mathcal{P}a)$ \\
-\code{infinity} & $\ab{Set}(\omega)$ \\
-\code{omega\_inductive} & $\ab{Inductive}(\omega)$ \\
-\code{omega\_least} & $\forall a.\,(\ab{Inductive}(a)\to\ab{Sub}(\omega,a))$ \\
+\code{pairing} & $\forall_S x\,\forall_S y.\,\ab{isSet}(\{x,y\})$ \\
+\code{replacement} & $\forall f\,\forall_S a.\,(\ab{isSingleValued}(f)\to\ab{isSet}(f[a]))$ \\
+\code{union} & $\forall_S a.\,\ab{isSet}(\bigcup a)$ \\
+\code{power\_set} & $\forall_S a.\,\ab{isSet}(\mathcal{P}a)$ \\
+\code{infinity} & $\ab{isSet}(\omega)$ \\
+\code{omega\_inductive} & $\ab{isIndClass}(\omega)$ \\
+\code{omega\_least} & $\forall a.\,(\ab{isIndClass}(a)\to\ab{Subclass}(\omega,a))$ \\
 \code{regularity} & $\forall_S a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
 \code{global\_choice} & $\forall_S x.\,((\exists u.\,u\in x)\to\varepsilon(x)\in x)$ \\
-\code{tarski} & $\forall_S x.\,\ab{SetUniverse}(U(x))$ \\
+\code{tarski} & $\forall_S x.\,\ab{isUniverse}(U(x))$ \\
 \code{universe\_contains} & $\forall_S x.\,x\in U(x)$ \\
-\code{universe\_least} & $\forall_S x\,\forall u.\,(\ab{SetUniverse}(u)\to x\in u\to\ab{Sub}(U(x),u))$ \\
+\code{universe\_least} & $\forall_S x\,\forall u.\,(\ab{isUniverse}(u)\to x\in u\to\ab{Subclass}(U(x),u))$ \\
 \bottomrule
 \end{tabular}
 \end{center}

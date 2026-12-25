@@ -87,31 +87,31 @@ neither a symbol nor a principle.
 $\emptyset$, \ $V$ & $\{x\mid\bot\}$, \ $\{x\mid\neg\bot\}$ \\
 $\{a,b\}$, \ $\{a\}$ & $\{x\mid x=a\vee x=b\}$, \ $\{a,a\}$ \\
 $\langle a,b\rangle$ & $\{\{a\},\{a,b\}\}$ \quad (Kuratowski) \\
-$\bigcup a$, \ $\mathcal{P}a$ & $\{x\mid\exists y{\in}a.\,x\in y\}$, \ $\{x\mid\ab{Sub}(x,a)\}$ \\
+$\bigcup a$, \ $\mathcal{P}a$ & $\{x\mid\exists y{\in}a.\,x\in y\}$, \ $\{x\mid\ab{Subclass}(x,a)\}$ \\
 $f[a]$ & $\{y\mid\exists x{\in}a.\,\langle x,y\rangle\in f\}$ \\
 $\mathrm{successor}(a)$ & $\{x\mid x\in a\vee x=a\}$ \\
-$\omega$ & $\{x\mid\forall q.\,(\ab{Inductive}(q)\to x\in q)\}$ \\
+$\omega$ & $\{x\mid\forall q.\,(\ab{isIndClass}(q)\to x\in q)\}$ \\
 \midrule
-$\ab{Set}(x)$ & $\exists y.\,x\in y$ \\
-$\ab{Sub}(a,b)$ & $\forall x{\in}a.\,x\in b$ \\
-$\ab{SingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
-$\ab{Inductive}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
-$\ab{OneToOne}(g)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
-$\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{SingleValued}(g)\wedge\ab{OneToOne}(g)\wedge\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
-$\ab{Transitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
-$\ab{Hereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
-$\ab{Powerful}(u)$ & $\forall x{\in}u.\,\mathcal{P}x\in u$ \\
-$\ab{Pairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u.\,\{x,y\}\in u$ \\
-$\ab{Tight}(u)$ & $\forall b.\,(\ab{Sub}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
-$\ab{ClassUniverse}(u)$ & $\omega\in u\wedge\ab{Transitive}(u)\wedge\ab{Hereditary}(u)$ \\
- \multicolumn{1}{l}{} & $\qquad\wedge\,\ab{Powerful}(u)\wedge\ab{Tight}(u)\wedge\ab{Pairful}(u)$ \\
+$\ab{isSet}(x)$ & $\exists y.\,x\in y$ \\
+$\ab{Subclass}(a,b)$ & $\forall x{\in}a.\,x\in b$ \\
+$\ab{isSingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
+$\ab{isIndClass}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
+$\ab{isOneToOne}(g)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
+$\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{isSingleValued}(g)\wedge\ab{isOneToOne}(g)\wedge\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
+$\ab{isTransClass}(u)$ & $\forall x{\in}u.\,\ab{Subclass}(x,u)$ \\
+$\ab{isHereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Subclass}(y,x)\to y\in u)$ \\
+$\ab{isPowerful}(u)$ & $\forall x{\in}u.\,\mathcal{P}x\in u$ \\
+$\ab{isPairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u.\,\{x,y\}\in u$ \\
+$\ab{isTight}(u)$ & $\forall b.\,(\ab{Subclass}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
+$\ab{isClassUniverse}(u)$ & $\omega\in u\wedge\ab{isTransClass}(u)\wedge\ab{isHereditary}(u)$ \\
+ \multicolumn{1}{l}{} & $\qquad\wedge\,\ab{isPowerful}(u)\wedge\ab{isTight}(u)\wedge\ab{isPairful}(u)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 A proper class is an element of nothing, so $\{a,b\}$ contains only those of $a$, $b$ that are sets.
 For a set $x$ and a proper class $y$ this gives $\langle x,y\rangle=\langle x,x\rangle$; this is why
-$\ab{SingleValued}$ and $\ab{OneToOne}$ quantify over sets.
+$\ab{isSingleValued}$ and $\ab{isOneToOne}$ quantify over sets.
 
 \section{Files}
 BASE has no source format. Its theorems are SML programs over the kernel, \code{program/base/}, and

@@ -4,9 +4,9 @@
 
    by keep facts goal:  from the sequents facts, whose hypotheses stay, derive goal.
    The tableau is the usual one with free variables ("?n") and Skolem terms. In addition
-   - t in {x | p} is replaced by Set t and p[t], unless {x | p} is an instance of one of the term
+   - t in {x | p} is replaced by isSet t and p[t], unless {x | p} is an instance of one of the term
      abbreviations in keep, which are then opaque;
-   - Set t is a literal, and t in s contradicts not Set t;
+   - isSet t is a literal, and t in s contradicts not isSet t;
    - an equation c = t with a name c rewrites the whole branch. *)
 structure BaseTableau =
 struct
@@ -68,13 +68,13 @@ struct
       | Falsity
       | Not_refl of term                         (* not t = t *)
       | Not_sym of term * term                   (* s = t and not t = s *)
-      | Not_set of term * term                   (* t in s and not Set t *)
+      | Not_set of term * term                   (* t in s and not isSet t *)
       | Alpha of form * form * proof             (* from not (a --> b): a, not b *)
       | Beta of form * form * proof * proof      (* from a --> b: not a | b *)
       | Gamma of form * term * proof
       | Delta of form * term * proof
-      | Member of term * form * proof            (* t in {x | p}: Set t, p[t] *)
-      | Not_member of term * form * proof        (* not t in {x | p}: Set t --> not p[t] *)
+      | Member of term * form * proof            (* t in {x | p}: isSet t, p[t] *)
+      | Not_member of term * form * proof        (* not t in {x | p}: isSet t --> not p[t] *)
       | Rewrite of term * term * term * form list * proof
 
     fun set_of (Imp (All (Imp (In (t, Bound 0), Bot)), Bot)) =

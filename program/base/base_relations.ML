@@ -80,7 +80,7 @@ struct
       (all "a b" (set' a ==> set' b ==> set' (product a b)))
 
     (* relations; a relation is a class of pairs of sets *)
-    val _ = define_pred "Relation" "r" (all "p" (p IN r ==> ex_set "x" (ex_set "y" (p == pair x y))))
+    val _ = define_pred "isRelation" "r" (all "p" (p IN r ==> ex_set "x" (ex_set "y" (p == pair x y))))
     (* x and y are sets and r relates x to y; a pair with a proper class in it says nothing about the class *)
     val _ = define_pred "Related" "r x y" (set' x AND set' y AND pair x y IN r)
     fun related r x y = pr "Related" [r, x, y]
@@ -91,14 +91,14 @@ struct
       (cls "p" (ex "x y z" (p == pair x z AND related r x y AND related s y z)))
     val _ = define_term "identity" "a" (cls "p" (ex_in "x" a (p == pair x x)))
     val _ = define_term "restriction" "r a" (cls "p" (p IN r AND ex_in "x" a (ex_set "y" (p == pair x y))))
-    fun relation r = pr "Relation" [r]
+    fun relation r = pr "isRelation" [r]
     fun domain r = tm "domain" [r]
     fun range r = tm "range" [r]
     fun converse r = tm "converse" [r]
     fun composite r s = tm "composite" [r, s]
     fun identity a = tm "identity" [a]
     fun restriction r a = tm "restriction" [r, a]
-    val prove_rel = unfold_all "Sub Relation Related"
+    val prove_rel = unfold_all "Subclass isRelation Related"
     val _ = prove_rel "relation_member" "" (all "r p" (relation r ==> p IN r ==> ex_set "x" (ex_set "y" (p == pair x y))))
     val _ = prove_rel "relation_sub_member" "relation_member in_if_equal eq_symmetric"
       (all "r s p" (relation r ==> all "x y" (related r x y ==> related s x y) ==> p IN r ==> p IN s))
@@ -134,9 +134,9 @@ struct
       (all "r" (relation r ==> r SUB product (domain r) (range r)))
 
     (* functions: single-valued classes *)
-    fun single f = pr "SingleValued" [f]
-    fun one_one f = pr "OneToOne" [f]
-    val prove_fun = unfold_all "Sub SingleValued OneToOne Related"
+    fun single f = pr "isSingleValued" [f]
+    fun one_one f = pr "isOneToOne" [f]
+    val prove_fun = unfold_all "Subclass isSingleValued isOneToOne Related"
     val _ = prove_fun "identity_single_valued" "in_identity" (all "a" (single (identity a)))
     val _ = prove_fun "identity_one_to_one" "in_identity" (all "a" (one_one (identity a)))
     val _ = prove_fun "converse_single_valued" "in_converse" (all "f" (one_one f ==> single (converse f)))

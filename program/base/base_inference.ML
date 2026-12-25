@@ -109,7 +109,7 @@ struct
     val code_is_set =
       generalise ["a", "b", "c"] [set a, set b, set c]
         (mps (at [a, pair b c] pair_set) [D.assume (set a), mps (at [b, c] pair_set) [D.assume (set b), D.assume (set c)]])
-    (* sets_of: a function that gives |- Set t for the names *)
+    (* sets_of: a function that gives |- isSet t for the names *)
     fun code_set sets_of u =
       let
         fun mk n s t hs ht = mps (at [tag n, s, t] code_is_set) [tag_set n, hs, ht]

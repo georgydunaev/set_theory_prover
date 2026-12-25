@@ -84,7 +84,7 @@ $s$ is the premise at a changed assignment.
 and \code{leibniz} hold because $=$ is identity, and \code{instantiation} holds because $s(y)\in M$. In
 \code{quantified\_implication} the truth value of $P$ does not depend on the bound variable.
 
-\emph{Class theory.} An element $m$ of $M$ satisfies $\ab{Set}$ iff $m\in V_\kappa$.
+\emph{Class theory.} An element $m$ of $M$ satisfies $\ab{isSet}$ iff $m\in V_\kappa$.
 \begin{itemize}[nosep]
 \item \code{extensionality}: elements of $M$ are sets of elements of $V_\kappa$.
 \item \code{comprehension\_elim}, \code{comprehension\_intro}: the definition of $[\![\{\varphi\}]\!]$.
@@ -97,7 +97,7 @@ ZFC.
 \item \code{tarski}: for $x\in V_\kappa$ take $u=V_\lambda$ with $\lambda<\kappa$ inaccessible and
 $x\in V_\lambda$. The term $\omega$ has the value $\omega$, since $M$ contains every subset of
 $V_\kappa$; so $\omega\in u$. $V_\lambda$ is transitive and closed under subsets, power sets and
-pairs of its members. It is $\ab{Tight}$: for $b\subseteq V_\lambda$, $b\in V_\lambda$ iff
+pairs of its members. It is $\ab{isTight}$: for $b\subseteq V_\lambda$, $b\in V_\lambda$ iff
 $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$, and $M$ contains every
 such injection.\qedhere
 \end{itemize}

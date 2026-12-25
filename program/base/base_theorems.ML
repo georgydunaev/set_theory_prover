@@ -8,7 +8,7 @@ struct
     open BaseLanguage BaseDeduction
     structure K = BaseKernel
   in
-    (* |- all x. x in {y | F(y)} <-> Set x and F(x):  the two axioms of comprehension in one *)
+    (* |- all x. x in {y | F(y)} <-> isSet x and F(x):  the two axioms of comprehension in one *)
     val comprehension : K.thm =
       let
         val (x, t) = (v "x", class "y" (mF (v "y")))
@@ -21,7 +21,7 @@ struct
     open BaseLanguage BaseDeduction
     structure K = BaseKernel
     val (c, x) = (v "c", v "x")
-    (* |- all x. x in {x | p} <-> Set x and p:  comprehension for the formula p *)
+    (* |- all x. x in {x | p} <-> isSet x and p:  comprehension for the formula p *)
     fun members x p = of_thm (K.inst_meta "F" [x] p comprehension)
 
     (* For every formula F, {y | F(y)} is the only class whose elements are the sets x with F(x). *)
@@ -41,7 +41,7 @@ struct
       let val truth = impI Bot (assume Bot)
       in allI "x" (impI (set x) (impE (conjE2 (allE x (members "x" (neg Bot)))) (conjI (assume (set x)) truth))) end
 
-    (* Russell's class is proper, so comprehension needs its premise Set x *)
+    (* Russell's class is proper, so comprehension needs its premise isSet x *)
     val russell_class_is_proper =
       let
         val r = class "x" (neg (mem x x))

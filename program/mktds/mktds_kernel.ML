@@ -187,8 +187,8 @@ sig
   (* s, t:  H |- ex! x. p  and  K |- p[s/x]  and  L |- p[t/x]   give   H, K, L |- s = t,   s and t free for x in p *)
   val exUniqueE2 : MKTDSLanguage.expr -> MKTDSLanguage.expr -> thm -> thm -> thm -> thm
   (* In the rules of AllIn and ExIn x is not free in a. *)
-  val allSetI : MKTDSLanguage.var -> thm -> thm      (* H, Set x |- p   gives   H |- all x set. p,   x not free in H *)
-  val allSetE : thm -> thm -> thm      (* H |- all x set. p  and  K |- Set t   give   H, K |- p[t/x],   t free for x in p *)
+  val allSetI : MKTDSLanguage.var -> thm -> thm      (* H, isSet x |- p   gives   H |- all x set. p,   x not free in H *)
+  val allSetE : thm -> thm -> thm      (* H |- all x set. p  and  K |- isSet t   give   H, K |- p[t/x],   t free for x in p *)
   (* x, a:  H, x in a |- p   gives   H |- all x in a. p,   x not free in H *)
   val allInI : MKTDSLanguage.var -> MKTDSLanguage.expr -> thm -> thm
   val allInE : thm -> thm -> thm       (* H |- all x in a. p  and  K |- t in a   give   H, K |- p[t/x],   t free for x in p *)
@@ -338,8 +338,8 @@ struct
     | exUniqueE2 _ _ _ _ _ = raise MKTDS "exUniqueE2: not a formula of unique existence"
 
   fun allSetI x (Thm (c, h, p)) =
-    let val h = without (node "Set" [Var x]) h in make (join c (need c (not_free x h)), h, Node ("AllSet", [x], [p])) end
-  fun allSetE (Thm (c, h, Node ("AllSet", [x], [p]))) (Thm (d, k, Node ("Set", _, [t]))) =
+    let val h = without (node "isSet" [Var x]) h in make (join c (need c (not_free x h)), h, Node ("AllSet", [x], [p])) end
+  fun allSetE (Thm (c, h, Node ("AllSet", [x], [p]))) (Thm (d, k, Node ("isSet", _, [t]))) =
         let val (c, q) = put_under (join c d) t x p in make (c, join h k, q) end
     | allSetE _ _ = raise MKTDS "allSetE"
   (* [WHY] AllIn and ExIn bind x in a too, as Node binds in every argument. So their rules demand that x is not free in a. *)
@@ -393,19 +393,19 @@ struct
     fun disj p q = sy "Or" [p, q]
     fun iff p q = sy "Iff" [p, q]
     fun ex x p = bi "Ex" x [p]
-    fun set t = sy "Set" [t]
+    fun set t = sy "isSet" [t]
     fun all_set x p = bi "AllSet" x [p]
     fun all_in x a p = bi "AllIn" x [a, p]
     fun ex_in x a p = bi "ExIn" x [a, p]
-    fun sub a b = sy "Sub" [a, b]
+    fun sub a b = sy "Subclass" [a, b]
     fun pair a b = sy "pair" [a, b]
     fun imps ps q = List.foldr (fn (p, q) => imp p q) q ps
     fun conjs [p] = p | conjs (p :: ps) = conj p (conjs ps) | conjs [] = raise MKTDS "conjs"
     val (a, b, c, f, t, u') = ("A", "B", "C", "F", "T", "U")
   in
     val () = List.app form
-      [("Set", [a], ex y (mem A vy)),
-       ("Sub", [a, b], all_in x A (mem vx B))]
+      [("isSet", [a], ex y (mem A vy)),
+       ("Subclass", [a, b], all_in x A (mem vx B))]
     val () = List.app term
       [("empty_class", [], class x (bot ())),
        ("upair", [a, b], class x (disj (eq vx A) (eq vx B))),
@@ -417,22 +417,22 @@ struct
        ("image", [f, a], class y (ex_in x A (mem (pair vx vy) F))),
        ("successor", [a], class x (disj (mem vx A) (eq vx A)))]
     val () = List.app form
-      [("SingleValued", [f], all_set x (all_set y (all_set z
+      [("isSingleValued", [f], all_set x (all_set y (all_set z
           (imp (conj (mem (pair vx vy) F) (mem (pair vx vz) F)) (eq vy vz))))),
-       ("Inductive", [a], conj (mem (sy "empty_class" []) A) (all_in x A (mem (sy "successor" [vx]) A)))]
-    val () = term ("omega", [], class x (all y (imp (sy "Inductive" [vy]) (mem vx vy))))
+       ("isIndClass", [a], conj (mem (sy "empty_class" []) A) (all_in x A (mem (sy "successor" [vx]) A)))]
+    val () = term ("omega", [], class x (all y (imp (sy "isIndClass" [vy]) (mem vx vy))))
     val () = List.app form
-      [("OneToOne", [f], all_set x (all_set y (all_set z
+      [("isOneToOne", [f], all_set x (all_set y (all_set z
           (imp (conj (mem (pair vx vz) F) (mem (pair vy vz) F)) (eq vx vy))))),
-       ("Injects", [a, b], ex z (conj (sy "SingleValued" [vz]) (conj (sy "OneToOne" [vz])
+       ("Injects", [a, b], ex z (conj (sy "isSingleValued" [vz]) (conj (sy "isOneToOne" [vz])
           (all_in x A (ex_in y B (mem (pair vx vy) vz)))))),
-       ("Transitive", [u'], all_in x U (sub vx U)),
-       ("Hereditary", [u'], all_in x U (all y (imp (sub vy vx) (mem vy U)))),
-       ("Powerful", [u'], all_in x U (mem (sy "power" [vx]) U)),
-       ("Pairful", [u'], all_in x U (all_in y U (mem (sy "upair" [vx, vy]) U))),
-       ("Tight", [u'], all y (imp (sub vy U) (iff (neg (sy "Injects" [U, vy])) (mem vy U)))),
-       ("ClassUniverse", [u'], conjs [mem (sy "omega" []) U, sy "Transitive" [U], sy "Hereditary" [U],
-                                              sy "Powerful" [U], sy "Tight" [U], sy "Pairful" [U]])]
+       ("isTransClass", [u'], all_in x U (sub vx U)),
+       ("isHereditary", [u'], all_in x U (all y (imp (sub vy vx) (mem vy U)))),
+       ("isPowerful", [u'], all_in x U (mem (sy "power" [vx]) U)),
+       ("isPairful", [u'], all_in x U (all_in y U (mem (sy "upair" [vx, vy]) U))),
+       ("isTight", [u'], all y (imp (sub vy U) (iff (neg (sy "Injects" [U, vy])) (mem vy U)))),
+       ("isClassUniverse", [u'], conjs [mem (sy "omega" []) U, sy "isTransClass" [U], sy "isHereditary" [U],
+                                              sy "isPowerful" [U], sy "isTight" [U], sy "isPairful" [U]])]
     (* Codes. A name is the list of the bits of its characters. A code is a variable, a constant, an application or
        a binder: pairs whose first component is one of four different sets. *)
     fun tag 0 = sy "empty_class" [] | tag n = sy "singleton" [tag (n - 1)]
@@ -471,12 +471,12 @@ struct
          ("comprehension_intro", [FreeFor (t, x, P)], imps [set t, Sub (P, t, x)] (mem t (class x P))),
          ("extensionality", [], all a (all b (imp (all x' (iff (mem vx' va) (mem vx' vb))) (eq va vb)))),
          ("set_exists", [], ex x' (set vx')),
-         ("replacement", [], all f (imp (sy "SingleValued" [vf]) (all_set a (set (sy "image" [vf, va]))))),
+         ("replacement", [], all f (imp (sy "isSingleValued" [vf]) (all_set a (set (sy "image" [vf, va]))))),
          ("union", [], all_set a (set (sy "union" [va]))),
          ("regularity", [], all a (imp (ex u' (mem vu' va))
             (ex_in u' va (neg (ex x' (conj (mem vx' vu') (mem vx' va))))))),
          ("global_choice", [], all_set x' (imp (ex y' (mem vy' vx')) (mem (choice vx') vx'))),
-         ("tarski", [], all_set x' (ex u' (conj (set vu') (conj (mem vx' vu') (sy "ClassUniverse" [vu'])))))]
+         ("tarski", [], all_set x' (ex u' (conj (set vu') (conj (mem vx' vu') (sy "isClassUniverse" [vu'])))))]
       end
     val () = List.app (fn (_, _, p) => ignore (checked Form p)) axioms
   end

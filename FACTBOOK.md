@@ -152,7 +152,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | kernel-term notation | the part of a `.mktd3` file whose proofs are kernel terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/kernel_term_reader.ML` |
 | proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/surface/proof_expression_reader.ML` |
 | type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
-| translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToKernel` (`program/mktd3/surface/proof_expression_to_kernel.ML`) |
+| translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with an `isSet` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToKernel` (`program/mktd3/surface/proof_expression_to_kernel.ML`) |
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
 | type checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_type_checker.ML` |
@@ -165,7 +165,7 @@ axiom of the type inference that MKTD3 does not postulate stands for its proof i
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
-- MKTD3 membership in `UPair`, `Inter`, and `PiModel` includes a `Set` guard on the
+- MKTD3 membership in `UPair`, `Inter`, and `PiModel` includes an `isSet` guard on the
   candidate member. Pair introduction requires sethood of the introduced component;
   proper classes are never admitted merely by reflexivity or a vacuous condition.
 - MKTD3 formulas live in `Prop`. The existential is the impredicative
@@ -523,7 +523,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   not a class with every class as a member. Typing and membership stay distinct.
 - MKTD3 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
   constructors of its own term grammar. `TSet`, written `SetSort`, and the library predicate
-  `Const "Set"`, written `Set`, are distinct.
+  `Const "isSet"`, written `isSet`, are distinct.
   Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
 - The marker-tagged pair and guarded family value are the current library
   conventions. Recursive pairs and empty-default evaluation retained in the

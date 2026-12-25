@@ -33,7 +33,7 @@ local
   fun disj p q = sy "Or" [p, q]
   fun iff p q = sy "Iff" [p, q]
   fun ex x p = Node ("Ex", [x], [p])
-  fun set t = sy "Set" [t]
+  fun set t = sy "isSet" [t]
   val one = bi "ExUnique" [formula_p]
   val (all_set, all_in, ex_in) = (bi "AllSet" [formula_p], bi "AllIn" [a, formula_p], bi "ExIn" [a, formula_p])
   val at_t = Sub (formula_p, t, x)

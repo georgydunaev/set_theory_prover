@@ -50,7 +50,7 @@ are
 
 Every variable stands for a set. There is no second sort and no term that names a particular set:
 $\emptyset$, $\{x,y\}$ or $\omega$ are not terms. A statement about such a set is written with a formula that
-describes it, for instance $\ab{Empty}(e)$ for $e=\emptyset$.
+describes it, for instance $\ab{isEmpty}(e)$ for $e=\emptyset$.
 
 \begin{definition}[Binding and substitution]
 $\forall x$ binds $x$ in $\forall x.\,\varphi$; the other occurrences of variables are free. Formulas that
@@ -75,7 +75,7 @@ Only $\bot$, $\to$ and $\forall$ are primitive, as in NBGT. The others are the c
 \exists x{\in}a.\,\varphi & \exists x.\,(x\in a\wedge\varphi)
 \end{array}
 \]
-The set-theoretic abbreviations, from $\ab{Sub}$ to $\ab{Universe}$, are listed with the axioms.
+The set-theoretic abbreviations, from $\ab{Subset}$ to $\ab{isUniverse}$, are listed with the axioms.
 
 \section{Classes}
 
@@ -99,7 +99,7 @@ axioms & sentences and two schemas & sentences, no schema \\
 
 \begin{definition}[Translation into NBGT]
 For a formula $\varphi$ of ZFCT, $\varphi^S$ is the formula of NBGT with every quantifier restricted to sets:
-$(\forall x.\,\varphi)^S$ is $\forall x.\,(\ab{Set}(x)\to\varphi^S)$; $^S$ commutes with $\to$ and leaves $\bot$ and atomic formulas unchanged.
+$(\forall x.\,\varphi)^S$ is $\forall x.\,(\ab{isSet}(x)\to\varphi^S)$; $^S$ commutes with $\to$ and leaves $\bot$ and atomic formulas unchanged.
 \end{definition}
 
 A sentence $\varphi$ is a theorem of ZFCT iff $\varphi^S$ is a theorem of NBGT

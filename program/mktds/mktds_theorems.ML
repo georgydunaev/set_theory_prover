@@ -33,10 +33,10 @@ struct
         val m = mem T (class x P)
         val right = conj (set T) (at T x P)
         val r = assume right
-        (* all x. x in {x | P} --> Set x; y is the bound variable in the definition of Set *)
+        (* all x. x in {x | P} --> isSet x; y is the bound variable in the definition of Set *)
         val h = mem (Var x) (class x P)
         val some = exI y (mem (Var x) (Var y)) (class x P) (with_conditions [Distinct (x, y)] (assume h))
-        val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "Set" [x, y]))) some))
+        val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "isSet" [x, y]))) some))
         val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
       in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end
 

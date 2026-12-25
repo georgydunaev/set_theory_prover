@@ -38,7 +38,7 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
   one, with existence axioms, and it was dropped.
 - `[WHY]` No metatheorem about BASE is formalised. The theorem
   `class_term_unique` says inside BASE that {y | F(y)} is the only class with its elements.
-- `[WHY]` `SingleValued` and `OneToOne` quantify over sets. {x, y} = {x} for a proper class y, so
+- `[WHY]` `isSingleValued` and `isOneToOne` quantify over sets. {x, y} = {x} for a proper class y, so
   (x, y) = (x, x); over all classes no f with some (x, x) in it would be single-valued.
 
 ## Not claimed

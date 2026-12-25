@@ -44,11 +44,11 @@ struct
       | Node ("And", _, [p, q]) => between (part p) s_and (part q)
       | Node ("Or", _, [p, q]) => between (part p) s_or (part q)
       | Node ("In", _, [s, t]) => between (term s) s_in (term t)
-      | Node ("Sub", _, [s, t]) => between (term s) s_sub (term t)
+      | Node ("Subclass", _, [s, t]) => between (term s) s_sub (term t)
       | Node ("Eq", _, [s, t]) => term s ^ " = " ^ term t
       | Node ("Bot", _, _) => s_bot
       | Node ("Not", _, [p]) => s_neg ^ (case p of
-            Node (s, _, _) => if member s ["In", "Eq", "Sub"] then "(" ^ scope p ^ ")" else part p | _ => part p)
+            Node (s, _, _) => if member s ["In", "Eq", "Subclass"] then "(" ^ scope p ^ ")" else part p | _ => part p)
       | _ => term e
     and part e =
       case e of

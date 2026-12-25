@@ -153,7 +153,7 @@ inhabitants of $A$ without losing proper classes, validating the domain conditio
       \]
       and definitional equality $C\vdash t\equiv u : B$ translates to $\sem{t}=\sem{u}$ under the
       same context hypotheses.
-\item A constant symbol $c : \Pi(\vec x{:}\vec A).\,B$ (rule~R7, e.g.\ $\code{In}$, $\code{Set}$,
+\item A constant symbol $c : \Pi(\vec x{:}\vec A).\,B$ (rule~R7, e.g.\ $\code{In}$, $\code{isSet}$,
       $\code{DOPair}$) is not interpreted as a class value; instead, each saturated application
       $c\,\vec t$ translates directly to the corresponding MKTD1 predicate formula
       $c^M(\sem{\vec t})$ (when $B=\Prop$) or class-operator term $c^M(\sem{\vec t})$ (when $B$ is

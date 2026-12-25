@@ -43,7 +43,7 @@ struct
            (BaseTrees.allI "a" (BaseTrees.allI "b" (BaseTrees.impI (B.set a') th))) end
 
     (* ---- names and codes are sets ---- *)
-    (* |- Set t for a term t built from the empty class by singleton, pair and the constructors of codes *)
+    (* |- isSet t for a term t built from the empty class by singleton, pair and the constructors of codes *)
     fun is_set t =
       case t of
         Node ("empty_class", _, _) => empty_is_set

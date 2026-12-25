@@ -119,10 +119,10 @@ The file program/nbgt/nbgt_kernel.ML, which loads nothing: the language, the axi
 A symbol that takes classes to a class, such as {a, b}, the complement of a, dom(a), ω, ε(a) and U(a). Each is specified by axioms about the term it forms, so no axiom only says that some class exists. The list is in the [site:syntaxes/nbgt_syntax.pdf|Syntax of NBGT].
 
 @ nbgt/abbreviation | Abbreviation
-A name for a term or a formula with parameters, such as Set(x) for ∃y. x ∈ y. It is not a symbol of the language: a theorem about Set(x) is a theorem about ∃y. x ∈ y.
+A name for a term or a formula with parameters, such as isSet(x) for ∃y. x ∈ y. It is not a symbol of the language: a theorem about isSet(x) is a theorem about ∃y. x ∈ y.
 
 @ nbgt/set | Set
-Set(x) abbreviates ∃y. x ∈ y: x is an element of some class. See [[math/set]].
+isSet(x) abbreviates ∃y. x ∈ y: x is an element of some class. See [[math/set]].
 
 @ nbgt/pair | Pair
 The pair ⟨x, y⟩ is the [[math/kuratowski-pair]] {{x, x}, {x, y}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
@@ -165,7 +165,7 @@ The rule inst_term puts a term for a free name, and the rule inst_meta puts a fo
 A definition in BASE is notation: pairs, unions, power classes, ω and universes are written out as [[class-term|class terms]] and formulas. The kernel has no symbol and no rule for them, so a definition adds no principle.
 
 @ base/set | Set
-Set(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_exists says that there is a set. See [[math/set]].
+isSet(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_exists says that there is a set. See [[math/set]].
 
 @ base/pair | Pair
 The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
@@ -356,7 +356,7 @@ A type of sort SmallTypeₙ, modelled by a set inside a [[math/universe]] Uₙ. 
 A term that the MKTD3 checker accepts and in which the strict check finds no violation of the rules R1–R7. A record whose statement and proof are strict is an MKTD2 record.
 
 @ mktd2/symbol | Symbol
-A constant whose type takes classes to a strict type, such as Set : Class → Prop or In : Class → Class → Prop. It is never a value and is used only applied (rule R7). Reason: [[decisions:mktd2/symbols|How can MKTD2 have Set : Class → Prop?]]
+A constant whose type takes classes to a strict type, such as isSet : Class → Prop or In : Class → Class → Prop. It is never a value and is used only applied (rule R7). Reason: [[decisions:mktd2/symbols|How can MKTD2 have isSet : Class → Prop?]]
 
 @ mktd2/schema | Schema
 A record with type parameters (A : LargeType 0, read as "A is a type") or symbol parameters (P : Class → Prop, a letter for a predicate). It stands for each of its instances and is labelled Thm Schema, Axm Schema, and so on (rules R5 and R7).

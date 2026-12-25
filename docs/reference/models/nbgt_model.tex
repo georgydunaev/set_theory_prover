@@ -118,7 +118,7 @@ guarantees.
 Work in ZFC and assume an inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$
 there is an inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Let $M=V_{\kappa+1}$ and $E$ be
 membership. The elements of $M$ are the subsets of $V_\kappa$ (the \emph{classes}); an element
-$x$ of $M$ satisfies $\ab{Set}(x)$ iff $x\in V_\kappa$, since $x\in y\subseteq V_\kappa$ gives
+$x$ of $M$ satisfies $\ab{isSet}(x)$ iff $x\in V_\kappa$, since $x\in y\subseteq V_\kappa$ gives
 $x\in V_\kappa$, and $x\in V_\kappa$ gives $x\in\{x\}\in M$. Fix a well-order $<_w$ of
 $V_\kappa$ (axiom of choice). The function symbols are interpreted as follows; $\langle x,y\rangle$
 is the Kuratowski pair, which for sets $x,y$ is the pair of ZFC.
@@ -168,12 +168,12 @@ number.
 \item \code{global\_choice}: by the definition of $\varepsilon^M$.
 \item \code{tarski}, \code{universe\_contains}: for $x\in V_\kappa$ the inaccessible $\lambda$
 exists by the choice of $\kappa$, and $x\in V_\lambda\in V_\kappa$. $u=V_\lambda$ satisfies
-$\ab{SetUniverse}$: $\omega\in u$, $u$ is transitive, contains every subclass of its members,
-the power set and the pair of its members, and is $\ab{Tight}$: for $b\subseteq V_\lambda$,
+$\ab{isUniverse}$: $\omega\in u$, $u$ is transitive, contains every subclass of its members,
+the power set and the pair of its members, and is $\ab{isTight}$: for $b\subseteq V_\lambda$,
 $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$;
 every such injection is a subset of $V_\kappa$, so it is in $M$, and $M$ sees the same
 injections as ZFC.
-\item \code{universe\_least}: a set $u$ with $\ab{SetUniverse}(u)$ in $M$ is transitive, closed
+\item \code{universe\_least}: a set $u$ with $\ab{isUniverse}(u)$ in $M$ is transitive, closed
 under subsets and power sets of its members, contains $\omega$ and every subset of smaller
 cardinality; by Tarski's theorem it is $V_\mu$ for a strongly inaccessible $\mu$. If $x\in V_\mu$,
 then $\lambda\le\mu$ for the least $\lambda$ of $U^M(x)$, so $U^M(x)=V_\lambda\subseteq V_\mu$.

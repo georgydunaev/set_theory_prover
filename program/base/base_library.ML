@@ -148,7 +148,7 @@ struct
   fun a IN b = Mem (a, b)
   fun a NOTIN b = non (Mem (a, b))
   fun a == b = Equ (a, b)
-  fun a SUB b = Pred ("Sub", [a, b])
+  fun a SUB b = Pred ("Subclass", [a, b])
   val op AND = fn (p, q) => both p q
   val op OR = fn (p, q) => either p q
   val op ==> = To
@@ -192,8 +192,8 @@ struct
     fun all_in x a p = all x (n x IN a ==> p)
     fun ex_in x a p = ex x (n x IN a AND p)
     val _ =
-      (known_pred "Set" "x" (ex "y" (x IN y));
-       known_pred "Sub" "a b" (all_in "x" a (x IN b));
+      (known_pred "isSet" "x" (ex "y" (x IN y));
+       known_pred "Subclass" "a b" (all_in "x" a (x IN b));
        known_term "empty_class" "" (cls "x" Fals);
        known_term "universal_class" "" (cls "x" (non Fals));
        known_term "upair" "a b" (cls "x" (x == a OR x == b));
@@ -202,20 +202,20 @@ struct
        known_term "power" "a" (cls "x" (x SUB a));
        known_term "image" "f a" (cls "y" (ex_in "x" a (pair x y IN f)));
        known_term "successor" "a" (cls "x" (x IN a OR x == a));
-       known_pred "SingleValued" "f" (set "x" (set "y" (set "z" (pair x y IN f AND pair x z IN f ==> y == z))));
-       known_pred "Inductive" "a" (empty IN a AND all_in "x" a (succ x IN a));
-       known_term "omega" "" (cls "x" (all "q" (pr "Inductive" [q] ==> x IN q)));
-       known_pred "OneToOne" "g" (set "x" (set "y" (set "z" (pair x z IN g AND pair y z IN g ==> x == y))));
+       known_pred "isSingleValued" "f" (set "x" (set "y" (set "z" (pair x y IN f AND pair x z IN f ==> y == z))));
+       known_pred "isIndClass" "a" (empty IN a AND all_in "x" a (succ x IN a));
+       known_term "omega" "" (cls "x" (all "q" (pr "isIndClass" [q] ==> x IN q)));
+       known_pred "isOneToOne" "g" (set "x" (set "y" (set "z" (pair x z IN g AND pair y z IN g ==> x == y))));
        known_pred "Injects" "a b"
-         (ex "g" (pr "SingleValued" [g] AND pr "OneToOne" [g] AND all_in "x" a (ex_in "y" b (pair x y IN g))));
-       known_pred "Transitive" "u" (all_in "x" u (x SUB u));
-       known_pred "Hereditary" "u" (all_in "x" u (all "y" (y SUB x ==> y IN u)));
-       known_pred "Powerful" "u" (all_in "x" u (power x IN u));
-       known_pred "Pairful" "u" (all_in "x" u (all_in "y" u (upair x y IN u)));
-       known_pred "Tight" "u" (all "b" (b SUB u ==> (non (pr "Injects" [u, b]) <=> b IN u)));
-       known_pred "ClassUniverse" "u"
-         (omega IN u AND pr "Transitive" [u] AND pr "Hereditary" [u] AND pr "Powerful" [u] AND
-          pr "Tight" [u] AND pr "Pairful" [u]))
+         (ex "g" (pr "isSingleValued" [g] AND pr "isOneToOne" [g] AND all_in "x" a (ex_in "y" b (pair x y IN g))));
+       known_pred "isTransClass" "u" (all_in "x" u (x SUB u));
+       known_pred "isHereditary" "u" (all_in "x" u (all "y" (y SUB x ==> y IN u)));
+       known_pred "isPowerful" "u" (all_in "x" u (power x IN u));
+       known_pred "isPairful" "u" (all_in "x" u (all_in "y" u (upair x y IN u)));
+       known_pred "isTight" "u" (all "b" (b SUB u ==> (non (pr "Injects" [u, b]) <=> b IN u)));
+       known_pred "isClassUniverse" "u"
+         (omega IN u AND pr "isTransClass" [u] AND pr "isHereditary" [u] AND pr "isPowerful" [u] AND
+          pr "isTight" [u] AND pr "isPairful" [u]))
     (* they are the kernel's: the same formulas after expansion *)
     val _ = List.app (fn {name, params, body} =>
               if BaseHilbert.term_of (if name = "singleton" then sing a else tm name (List.map n params)) = body then ()
@@ -271,7 +271,7 @@ struct
     (* folded: only the lemmas and first-order logic; open: class terms and the named predicates too *)
     fun folded d unfold = {unfold = unfold, opaque = "*", depth = 7, steps = 40000, directed = d}
     fun opened d unfold = {unfold = unfold, opaque = "pair", depth = 6, steps = 100000, directed = d}
-    val prove = prove_with [folded true "", folded true "Sub", opened true "Sub", folded false "Sub", opened false "Sub"]
+    val prove = prove_with [folded true "", folded true "Subclass", opened true "Subclass", folded false "Subclass", opened false "Subclass"]
     fun unfold_all names = prove_with [folded true names, opened true names, folded false names, opened false names]
     (* a theorem of base_pairs.ML in surface syntax *)
     fun pairs_theorem name statement =

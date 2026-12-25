@@ -11,7 +11,7 @@ struct
     fun conj p q = sy "And" [p, q]
     fun iff p q = sy "Iff" [p, q]
     fun ex x p = bi "Ex" x [p]
-    fun set t = sy "Set" [t]
+    fun set t = sy "isSet" [t]
 
     (* names for auxiliary variables; "@" is in no name of a statement *)
     val count = ref 0
@@ -59,7 +59,7 @@ struct
       let val z = fresh () in case concl th1 of
         Node ("Eq", _, [s, _]) => impE (replace z (eq s (Var z)) th2) th1 | _ => raise MKTDS "trans" end
 
-    (* t in {x | p}  and  p[t/x], Set t *)
+    (* t in {x | p}  and  p[t/x], isSet t *)
     fun class_elim x p t = axiom "comprehension_elim" {vars = [("x", x)], exprs = [("P", p), ("T", t)]}
     fun class_intro x p t = axiom "comprehension_intro" {vars = [("x", x)], exprs = [("P", p), ("T", t)]}
 

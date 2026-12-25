@@ -103,7 +103,7 @@ transitive by logic. Assume $a\doteq b$.
 \begin{itemize}[nosep]
 \item $t$ is a name: either $t=z$ and the claim is $a\doteq b$, or it is $t\doteq t$.
 \item $t=\{y\mid\psi\}$: let $y'$ be a fresh name. By \code{comprehension},
-$y'\in t(a)\leftrightarrow\ab{Set}(y')\wedge\psi(a)[y'/y]$, and the same for $b$. By the induction
+$y'\in t(a)\leftrightarrow\ab{isSet}(y')\wedge\psi(a)[y'/y]$, and the same for $b$. By the induction
 hypothesis for $\psi[y'/y]$ the right sides are equivalent. Generalise over $y'$.
 \item $t=\varepsilon(s)$: $s(a)\doteq s(b)$ by induction, then (C).
 \item $\varphi=(s\in t)$: if $s(a)\in t(a)$, then $s(b)\in t(a)$ by $s(a)\doteq s(b)$ and (E), and so
@@ -183,7 +183,7 @@ holds in $D$ at $(m_1,i_1),\dots$ iff it holds at $m_1,\dots$ in $M$, where $\do
 having values with the corresponding first component, and quantifiers because each $m\in M$ is
 a first component. So (E), \code{set\_exists}, \code{replacement}$^\circ$, \code{union}$^\circ$,
 \code{regularity}$^\circ$ and \code{tarski}$^\circ$ hold in $D$, as they hold in $M$.
-In $D$, $\ab{Set}(m,i)$ holds iff $m\in V_\kappa$, and then $i=0$. So \code{comprehension} holds for every
+In $D$, $\ab{isSet}(m,i)$ holds iff $m\in V_\kappa$, and then $i=0$. So \code{comprehension} holds for every
 relation $F$ on $D$: $(m,i)$ is in $\{y\mid F(y)\}$ iff $m\in V_\kappa$ and $F$ holds at $(m,0)=(m,i)$. \code{global\_choice} speaks only about sets
 and holds by the choice of $\varepsilon^M$.
 
@@ -199,10 +199,10 @@ metavariable stands only for properties that respect equality. In the models of 
 relation does. For sets nothing has to be assumed:
 
 \begin{proposition}\label{prop:sets}
-$\BASE_0$ proves, with the metavariable $F$, $\ab{Set}(x)\to(x\doteq y\to(F(x)\to F(y)))$.
+$\BASE_0$ proves, with the metavariable $F$, $\ab{isSet}(x)\to(x\doteq y\to(F(x)\to F(y)))$.
 \end{proposition}
 \begin{proof}
-From $\ab{Set}(x)$ and $F(x)$ follows $x\in\{z\mid F(z)\}$ by \code{comprehension}. By (E),
+From $\ab{isSet}(x)$ and $F(x)$ follows $x\in\{z\mid F(z)\}$ by \code{comprehension}. By (E),
 $y\in\{z\mid F(z)\}$, so $F(y)$ by \code{comprehension} again.
 \end{proof}
 
@@ -212,11 +212,11 @@ This is the idea of Leibniz inside class theory: the property is a class, and eq
 
 \BASE{} has class terms as primitive syntax. They can be eliminated too. Let $L_0$ have only $\in$, $=$ and the function symbol $\varepsilon$, and let $\BASE^\exists$ be the theory in $L_0$ with the axiom
 \[
-\exists c\,\forall x\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x))
+\exists c\,\forall x\,(x\in c\leftrightarrow\ab{isSet}(x)\wedge F(x))
 \]
 for the two axioms of comprehension, and with the translations $\alpha^\circ$, defined now, of the other axioms. For a term $t$ and a formula $\chi$ of \BASE{} without metavariables let $[y=t]$ and $\chi^\circ$ be as in the proof about definitions by unique existence in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}, that is, with $g=\varepsilon$ and with the clause for class terms
 \[
-[y=\{x\mid\psi\}]\;:=\;\forall x\,(x\in y\leftrightarrow\ab{Set}(x)\wedge\psi^\circ).
+[y=\{x\mid\psi\}]\;:=\;\forall x\,(x\in y\leftrightarrow\ab{isSet}(x)\wedge\psi^\circ).
 \]
 
 \begin{theorem}\label{thm:classterms}
@@ -227,7 +227,7 @@ We use $\BASE^s$. \emph{Elimination.} By induction on the size, \BASE{} proves $
 
 \emph{From right to left.} \BASE{} proves the axioms of $\BASE^\exists$: for $\exists c$ take $c=\{x\mid F(x)\}$; the others by elimination. So it proves $\chi^\circ$ and $\chi$.
 
-\emph{From left to right.} Let $M$ be a model of $\BASE^\exists$ in which $=$ is identity. Give the terms and formulas of \BASE{} values in $M$: the value of $\{x\mid\psi\}$ under an assignment is the $c\in M$ whose members are the $m$ with $\ab{Set}(m)$ at which $\psi$ is true. We prove by induction on the size that this is well defined and that $[y=t]$ holds iff $y$ is the value of $t$, and
+\emph{From left to right.} Let $M$ be a model of $\BASE^\exists$ in which $=$ is identity. Give the terms and formulas of \BASE{} values in $M$: the value of $\{x\mid\psi\}$ under an assignment is the $c\in M$ whose members are the $m$ with $\ab{isSet}(m)$ at which $\psi$ is true. We prove by induction on the size that this is well defined and that $[y=t]$ holds iff $y$ is the value of $t$, and
 $\chi^\circ$ iff $\chi$ is true. For $\{x\mid\psi\}$: $\psi^\circ$ is equivalent to $\psi$ by induction and is a formula of $L_0$, so $c$ exists by the axiom of $\BASE^\exists$ for $\psi^\circ$, and it is unique by \code{extensionality}, which has no class terms and so is an axiom of $\BASE^\exists$ up to logical equivalence.
 
 The axioms of $\BASE^s$ are true in $M$ under these values: the logical ones because \code{instantiation} and \code{leibniz} follow from the fact that substitution corresponds to changing the assignment; \code{comprehension} by the definition of the value; the others because they are equivalent to their translations. The rules preserve truth under all assignments.
@@ -243,7 +243,7 @@ Theorems about extensions by a constant are proved in \sitelink{papers/math/exte
 \paragraph{Choice.} The term $\varepsilon(t)$ with the axiom \code{global\_choice} is a function symbol, and it may occur in comprehension. Nevertheless, by the theorem ``Choice operator and choice class'' of that paper, \BASE{} proves the same formulas without $\varepsilon$ and without metavariables as \BASE{} with one class $g$ that chooses an element of each nonempty set.
 The facts about pairs that the proof uses are checked by the kernel, in \sourcefile{program/base/base_pairs.ML}{program/base/base\_pairs.ML}: \kernelthm{pair_of_sets_is_set} and \kernelthm{pair_injective}.
 
-\paragraph{Some set exists.} The axiom \code{set\_exists}, $\exists x.\,\ab{Set}(x)$, is not a consequence of the other axioms of \BASE: they hold in the structure with one class $e$ and $e\notin e$, also with metavariables, which range there over all relations on $\{e\}$. With \code{set\_exists}, \code{tarski} gives a universe, $\omega$ is an element of it, and so $\omega$ is a set.
+\paragraph{Some set exists.} The axiom \code{set\_exists}, $\exists x.\,\ab{isSet}(x)$, is not a consequence of the other axioms of \BASE: they hold in the structure with one class $e$ and $e\notin e$, also with metavariables, which range there over all relations on $\{e\}$. With \code{set\_exists}, \code{tarski} gives a universe, $\omega$ is an element of it, and so $\omega$ is a set.
 This is \raw{omega_is_set} in the same file.
 \bibliography{references}
 \end{document}

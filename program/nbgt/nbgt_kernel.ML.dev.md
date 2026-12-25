@@ -5,7 +5,7 @@
 A minimal implementation of the finite axiomatization of NBG with Tarski's axiom, in Hilbert style
 after the MKTD1 outline: seven axiom schemas of logic and two rules; natural deduction is derived,
 outside the kernel. Each axiom speaks about a term (the 14 function symbols and 24 axioms below)
-instead of saying "there exists". `SingleValued` and `OneToOne` quantify over sets: over all
+instead of saying "there exists". `isSingleValued` and `isOneToOne` quantify over sets: over all
 classes they were false for every f with some (x,x) in it, because (x,y) = (x,x) for a proper
 class y, and replacement did not apply to such an f.
 
@@ -67,14 +67,14 @@ Choices:
 - `[WHY]` No axiom is a conjunction: a symbol with several properties has one
   axiom for each (`upair_members` and `pairing`; `infinity`, `omega_inductive`, `omega_least`;
   `tarski`, `universe_contains`, `universe_least`). Checked by `tests/nbgt_kernel.ML`, which
-  treats an instance of an abbreviation as one property: `omega_inductive` is `Inductive(omega)`
-  and `tarski` is `SetUniverse(U(x))`, each a single defined property.
+  treats an instance of an abbreviation as one property: `omega_inductive` is `isIndClass(omega)`
+  and `tarski` is `isUniverse(U(x))`, each a single defined property.
 - `[WHY]` omega and U(x) are fixed by an existence axiom and a minimality axiom (operator,
   2026-12-13): each is a subclass of every other class with the same property, written once with the
-  SML helper `least` and the shared definitions `Inductive` and `SetUniverse`. With extensionality
+  SML helper `least` and the shared definitions `isIndClass` and `isUniverse`. With extensionality
   they are unique.
-- "Add a definition of SetUniverse and use it for the universe symbol" is read as: `SetUniverse(u)`
-  is a formula abbreviation (`Set(u)` and `ClassUniverse(u)`), and the function symbol is
+- "Add a definition of isUniverse and use it for the universe symbol" is read as: `isUniverse(u)`
+  is a formula abbreviation (`isSet(u)` and `isClassUniverse(u)`), and the function symbol is
   `universe`, specified by `tarski` and `universe_least` through it.
 - Every symbol is total. On a proper class the axioms still fix the members where they say
   something ({x,y} keeps only the arguments that are sets); where they say nothing (choice of a
@@ -88,7 +88,7 @@ Choices:
   the article; Goedel uses (x,(y,z)), which changes the two permutation axioms.
 - The empty class is E intersected with its complement, V the complement of the empty class;
   successor(x) is the union of {x,{x}}. These are term abbreviations, not symbols.
-- The article's lower-case (set) variables are written with the guard `Set(x)`.
+- The article's lower-case (set) variables are written with the guard `isSet(x)`.
 - Replacement asks that f is single-valued, not that it contains only pairs.
 - Regularity is for sets. MKTD1 has induction over classes instead.
 - Kept although Tarski's axiom makes them redundant (informal arguments, not proved here):
@@ -97,7 +97,7 @@ Choices:
 
 ## Tarski's axiom compared with the project's
 
-`tarski` says: for every set x, U(x) is a `SetUniverse`: a set, omega is in it, and it is
+`tarski` says: for every set x, U(x) satisfies `isUniverse`: a set, omega is in it, and it is
 transitive, contains the subsets and the power set of each element, is tight and contains the pair
 of two elements. Tight: a class b included in u is an element of u exactly if u does not inject
 into b. This follows `def_class_universe`, `def_universe`, `def_tight_class` and

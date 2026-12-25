@@ -149,10 +149,10 @@ local
      andalso NBGTPrint.show_term (successor (singleton a)) = "successor({a})"
      andalso NBGTPrint.show_term (compl (inter a universal)) = s_complement ^ "(a " ^ s_bin_inter ^ " V)")
   val _ = check "print, a term abbreviation is folded inside a formula abbreviation"
-    (NBGTPrint.formula (set (pair a b)) = "Set(" ^ s_l_math_angle ^ "a, b" ^ s_r_math_angle ^ ")")
+    (NBGTPrint.formula (set (pair a b)) = "isSet(" ^ s_l_math_angle ^ "a, b" ^ s_r_math_angle ^ ")")
 
   (* (x, y) = (x, x) for a proper class y, so the two conditions must speak about sets only *)
-  val _ = check "SingleValued quantifies over sets"
+  val _ = check "isSingleValued quantifies over sets"
     (#body single_valued = all_set "x" (all_set "y" (all_set "z"
        (Imp (conj (mem (pair (v "x") (v "y")) (v "f")) (mem (pair (v "x") (v "z")) (v "f")), e "y" "z")))))
 

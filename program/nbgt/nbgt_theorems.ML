@@ -208,9 +208,9 @@ struct
     val at = allE
     val (a, b, u, x, z) = (v "a", v "b", v "u", v "x", v "z")
 
-    fun member_is_set x a = exI "y" (mem x (v "y")) a (assume (mem x a))  (* x in a |- Set x *)
+    fun member_is_set x a = exI "y" (mem x (v "y")) a (assume (mem x a))  (* x in a |- isSet x *)
     fun symmetric th a = subst "t" (eq (v "t") a) th (refl a)               (* a = b |- b = a *)
-    (* H |- Set x  gives  H |- {x, x} is a set *)
+    (* H |- isSet x  gives  H |- {x, x} is a set *)
     fun singleton_is_set th x = impE (at x (impE (at x (axiom "pairing")) th)) th
 
     val eq_symmetric = allI "a" (allI "b" (impI (eq a b) (symmetric (assume (eq a b)) a)))

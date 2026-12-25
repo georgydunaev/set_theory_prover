@@ -23,13 +23,13 @@ val t_inter_left =
     val I = CKappa (ClassBound vx (And (In (EVar vx) A) (In (EVar vx) B)))
     val h = In z I
     val th = hyp [h] h
-    val unfolded = fwd (kappa_iff I z) th  (* Set(z) /\ (z in A /\ z in B) *)
+    val unfolded = fwd (kappa_iff I z) th  (* isSet(z) /\ (z in A /\ z in B) *)
   in
     DefGen.verify "t_inter_left"
       (allI vz (allI vA (allI vB (impI (andE1 (andE2 unfolded))))))
   end
 
-(* 3. Russell: |- ~ Set({x | ~ x in x}) *)
+(* 3. Russell: |- ~ isSet({x | ~ x in x}) *)
 val t_russell =
   let
     val R = CKappa (ClassBound vx (Neg (In (EVar vx) (EVar vx))))

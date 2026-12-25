@@ -44,10 +44,10 @@ local
   val _ = refused "unfold: the auxiliary variable is free" (fn () => unfold [x] (set vx))
   val set_sentence = all x (iff (set vx) (ex y (mem vx vy)))
   val _ = check "a predicate symbol is defined by a sentence"
-    (let val th = K.definition "Set" [x, y] in K.concl th = set_sentence andalso K.is_theorem th end)
-  val _ = refused "definition: a bound variable twice" (fn () => K.definition "Set" [x, x])
-  val _ = refused "definition: too few bound variables" (fn () => K.definition "Set" [x])
-  val _ = refused "definition: the instance binds the argument" (fn () => K.allE vy (K.definition "Set" [x, y]))
+    (let val th = K.definition "isSet" [x, y] in K.concl th = set_sentence andalso K.is_theorem th end)
+  val _ = refused "definition: a bound variable twice" (fn () => K.definition "isSet" [x, x])
+  val _ = refused "definition: too few bound variables" (fn () => K.definition "isSet" [x])
+  val _ = refused "definition: the instance binds the argument" (fn () => K.allE vy (K.definition "isSet" [x, y]))
   val _ = refused "definition: a connective has rules" (fn () => K.definition "And" [])
   val _ = check "each defined symbol is defined by a theorem"
     (List.all (fn d => K.is_theorem (K.definition (#name d) (MKTDSPrint.bound_names d))) (K.definitions ()))
@@ -106,7 +106,7 @@ local
   val _ = refused "exUniqueE2: capture" (fn () =>
     K.exUniqueE2 vy vy (a (one x (all y (mem vx vy)))) (a (all y (mem vy vy))) (a (all y (mem vy vy))))
   val _ = refused "allSetI: x is free in a hypothesis" (fn () => K.allSetI x (a p))
-  val _ = check "allSetI: only Set x is discharged" (K.concl (K.allSetI x (a (set vx))) = all_set x (set vx) andalso null (K.hyps (K.allSetI x (a (set vx)))))
+  val _ = check "allSetI: only isSet x is discharged" (K.concl (K.allSetI x (a (set vx))) = all_set x (set vx) andalso null (K.hyps (K.allSetI x (a (set vx)))))
   val _ = refused "allSetE: no set" (fn () => K.allSetE (a (all_set x p)) (a p))
   val _ = refused "allSetE: capture" (fn () => K.allSetE (a (all_set x (ex y (mem vx vy)))) (a (set vy)))
   val _ = refused "allInI: x is free in a hypothesis" (fn () => K.allInI x vy (a p))

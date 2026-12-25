@@ -18,7 +18,7 @@ A [[glossary:universe|universe]] is required to contain ω. The textbook definit
 The cardinal form: X is a set if and only if |X| is smaller than |V|. The strong form says that V injects into every proper class. With Tarski's axiom both follow. Without it the cardinal form does not give the union axiom, and the strong form does ([site:papers/math/union_and_size.pdf|proof]). So the choice relies on Tarski's axiom staying in the core.
 
 @ math/names-of-symbols | How are the defined symbols of the class theories named?
-Operator, 2026-12-25. A notion has one name in MKTD1, MKTD2 and MKTD3. A predicate with one argument starts with "is": isSet, isProper, isOrdClass, isTransClass, isIndClass, isCard, isUniverse. A class or an operation never does: ON, omega, Succ, Cardinality. So a reader sees from the name whether F(x) is a statement or a class. The word Class in isOrdClass, isTransClass and isIndClass says that a proper class may satisfy it: ON is an ordinal class, but not an ordinal. The class of all ordinals is ON, which cannot be read as the English word "on". A name says what the symbol is, not how it looks: MKTD1 still writes "x set" and "K proper" (decision mktd1/symbol-names). ZFCT names its predicates in the same way (isPair, isOmega). BASE, NBGT and MKTDS keep their own names.
+Operator, 2026-12-25. A notion has one name in every class theory. A predicate with one argument starts with "is": isSet, isProper, isOrdClass, isTransClass, isIndClass, isCard, isUniverse. A class or an operation never does: ON, omega, Succ, Cardinality. So a reader sees from the name whether F(x) is a statement or a class. The word Class in isOrdClass, isTransClass and isIndClass says that a proper class may satisfy it: ON is an ordinal class, but not an ordinal. The class of all ordinals is ON, which cannot be read as the English word "on". A name says what the symbol is, not how it looks: MKTD1 still writes "x set" and "K proper" (decision mktd1/symbol-names). ZFCT, where everything is a set, has no word Class in its names (isTransitive, isInductive, Subset). BASE, NBGT and MKTDS name their predicates in this way too; their terms have names in small letters (upair, omega).
 
 @ math/regularity | Which form of the axiom of regularity is used?
 ∈-induction for classes: if 𝒫(X) ⊆ X, then V ⊆ X. The textbook axiom says that every nonempty set has an ∈-minimal element. In MK the two forms are equivalent.
@@ -41,7 +41,7 @@ So that each axiom speaks about a term instead of saying that something exists (
 The operator asked for fewer rules (2026-12-13). The kernel has axiom schemas of logic and two rules, modus ponens and generalisation. Proofs are still written in natural deduction, which is derived outside the kernel.
 
 @ nbgt/small-axioms | Is an axiom of NBGT ever a conjunction?
-No (operator, 2026-12-13). A symbol with several properties has one axiom for each. An instance of an abbreviation counts as one property, for example Inductive(ω).
+No (operator, 2026-12-13). A symbol with several properties has one axiom for each. An instance of an abbreviation counts as one property, for example isIndClass(ω).
 
 @ nbgt/comprehension | Does NBGT have class comprehension?
 No. There is no axiom schema of class theory and no rule that turns a formula into a class. The classes given by formulas whose quantifiers range over sets are built from the function symbols, as in the finite axiomatization of NBG. No equivalence with another system of Obelisk is claimed.
@@ -67,7 +67,7 @@ Pairs, unions, power classes, ω and the rest are [[glossary:abbreviation|abbrev
 Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction or an equivalence, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. A definition stays one equivalence. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
 
 @ base/set-exists | Does BASE have an axiom that some set exists?
-Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski.
+Yes: set_exists, ∃x. isSet x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski.
 
 @ base/left-out | Which usual axioms does BASE leave out?
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of sets are proved to be sets from tarski and replacement. The number of axioms is small; it is not proved to be minimal, and the independence of the axioms is not examined.
@@ -215,8 +215,8 @@ A data function type Π(x : A). B needs a domain whose elements are all sets, an
 @ mktd2/w-types | Which inductive trees (W-types) does MKTD2 have?
 Labels of a W-type may be classes, and the children of a node are indexed by a set (rule R4), so recursion over the tree is recursion over classes. The W data of MKTD3 (NatW, ListW, TreeW) computes its arities by large elimination; MKTD2 uses strict variants (NatWS, ListWS, TreeWS) whose arities are small types.
 
-@ mktd2/symbols | How can MKTD2 have Set : Class → Prop if functions over classes are not allowed?
-Operator decision 2026-12-09 (rule R7 of docs/reference/rules/mktd2_rules.tex). A constant whose type is Pi (x1 : A1) ... B with strict B, such as Set : Class -> Prop, is a symbol of MKTD1 with class arguments, not an element of a type: it is used only applied, as the motive of a former, or as the instance of a symbol parameter. A statement "for every P : Class -> Prop" is a schema over a predicate symbol. Whether schemata with type parameters (A : LargeType 0) are MKTD2 records is still open (the operator postponed it).
+@ mktd2/symbols | How can MKTD2 have isSet : Class → Prop if functions over classes are not allowed?
+Operator decision 2026-12-09 (rule R7 of docs/reference/rules/mktd2_rules.tex). A constant whose type is Pi (x1 : A1) ... B with strict B, such as isSet : Class -> Prop, is a symbol of MKTD1 with class arguments, not an element of a type: it is used only applied, as the motive of a former, or as the instance of a symbol parameter. A statement "for every P : Class -> Prop" is a schema over a predicate symbol. Whether schemata with type parameters (A : LargeType 0) are MKTD2 records is still open (the operator postponed it).
 
 @ mktd2/schema-label | Does MKTD2 keep the label "Thm Schema"?
 Yes. The label "Thm Schema" marks a record with type or predicate parameters. The change that removed schema letters from MKTD1 is not planned for this label (closed by the operator, 2026-12-11).

@@ -58,19 +58,19 @@ A11	Eliminate falsity	ℱ, [] ⊢ ∀(𝛂:Fm) (⊥ → ⟦𝛂⟧)	From falsity
 A12	Excluded middle	ℱ, [] ⊢ ∀(𝛂:Fm) (⟦𝛂⟧ ∨ ¬⟦𝛂⟧)	Introduce the classical alternative for a chosen formula.
 A13	Truth	ℱ, [] ⊢ ⊤	Assert truth.
 ComprElimAx	A member satisfies the formula	∀(𝛗:Fm) ∀x (x ∈ {x | ⟦𝛗⟧} → ⟦𝛗⟧)	Unfold membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
-ComprIntroAx	A set that satisfies the formula is a member	∀(𝛗:Fm) ∀x (Set(x) → (⟦𝛗⟧ → x ∈ {x | ⟦𝛗⟧}))	Prove membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
+ComprIntroAx	A set that satisfies the formula is a member	∀(𝛗:Fm) ∀x (isSet(x) → (⟦𝛗⟧ → x ∈ {x | ⟦𝛗⟧}))	Prove membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
 EpsIndAx	Membership induction	∀X (𝒫(X) ⊆ X → V ⊆ X)	If `X` contains every member of its power class, membership induction gives that `X` contains every set.
-PowSetAx	Power set	∀X (Set(X) → Set(𝒫(X)))	Use closure of sets under the power-set operation.
+PowSetAx	Power set	∀X (isSet(X) → isSet(𝒫(X)))	Use closure of sets under the power-set operation.
 IffFwd	Biconditional elimination, forward	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛃⟧))	From a biconditional, its left side implies its right side.
 IffBwd	Biconditional elimination, backward	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛃⟧ → ⟦𝛂⟧))	From a biconditional, its right side implies its left side.
 IffIntro	Biconditional introduction	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ → ⟦𝛃⟧) → ((⟦𝛃⟧ → ⟦𝛂⟧) → (⟦𝛂⟧ ↔ ⟦𝛃⟧)))	Two implications in opposite directions give the biconditional.
 EqElemAx	Substitute equal elements	∀X ∀Y ∀W (X = Y → (X ∈ W → Y ∈ W))	Replace the class on the left of a membership sign by an equal class.
-HeredityAx	Subclasses of sets are sets	∀A ∀B ((A ⊆ B ∧ Set(B)) → Set(A))	Deduce sethood by bounding a class inside a set.
+HeredityAx	Subclasses of sets are sets	∀A ∀B ((A ⊆ B ∧ isSet(B)) → isSet(A))	Deduce sethood by bounding a class inside a set.
 SizeLimElimAx	A set is smaller than V	∀X (X ∈ V → |X| < |V|)	Bound the cardinality of a set by that of `V`.
 SizeLimIntroAx	A class smaller than V is a set	∀X (|X| < |V| → X ∈ V)	Deduce sethood by comparing the cardinality of a class with that of `V`.
-PairSetAx	Sethood of an unordered pair	∀A ∀B ((Set(A) ∧ Set(B)) → Set({A,B}))	Build a set containing the two supplied sets as its elements.
-OmegaSetAx	Sethood of the natural numbers	Set(ω)	Use the axiom that the class of natural numbers is a set.
-TarskiAx	Tarski’s universe axiom	Set(x) → ∃u (Universe(u) ∧ x ∈ u ∧ Set(u))	Place a given set inside a universe that is itself a set.
-EpsChoiceAx	Choose a satisfying set	∀(𝛗:Fm) ((∃x (Set(x) ∧ ⟦𝛗⟧)) → (εx.⟦𝛗⟧) ∈ {x | ⟦𝛗⟧})	When an object-level predicate holds of some set, the choice term selects a set satisfying it.
+PairSetAx	Sethood of an unordered pair	∀A ∀B ((isSet(A) ∧ isSet(B)) → isSet({A,B}))	Build a set containing the two supplied sets as its elements.
+OmegaSetAx	Sethood of the natural numbers	isSet(ω)	Use the axiom that the class of natural numbers is a set.
+TarskiAx	Tarski’s universe axiom	isSet(x) → ∃u (isUniverse(u) ∧ x ∈ u ∧ isSet(u))	Place a given set inside a universe that is itself a set.
+EpsChoiceAx	Choose a satisfying set	∀(𝛗:Fm) ((∃x (isSet(x) ∧ ⟦𝛗⟧)) → (εx.⟦𝛗⟧) ∈ {x | ⟦𝛗⟧})	When an object-level predicate holds of some set, the choice term selects a set satisfying it.
 EpsClassAx	Choose a satisfying class	∀(𝛗:Fm) ((∃x ⟦𝛗⟧) → ⟦𝛗⟧(|ϵx.⟦𝛗⟧/x|))	When an object-level predicate holds of some class, the class choice term ϵx.φ is such a class; no set is required.	In the formula `x ⊆ V`, some class satisfies it, so `ϵx.(x ⊆ V) ⊆ V`.
 EncAx	Code of a former	Enc(‹¬⟦𝛂⟧›) = ⟨2, Enc(𝛂)⟩, Enc(‹⟦𝛂⟧ → ⟦𝛃⟧›) = ⟨3, ⟨Enc(𝛂), Enc(𝛃)⟩⟩, Enc(‹∀x.⟦𝛂⟧›) = ⟨10, ⟨Enc(‹x›), Enc(𝛂)⟩⟩, … (one closed axiom of ℱ per former)	Enc sends the quotation of an object-level formula or class term to a set: a Kuratowski pair of a numeral tag and the codes of its parts. A name is coded by the list of its bits. The axiom for a binder takes the name of the variable, the axiom for a symbol its definition.	The code of `¬⊥` is `⟨2, ⟨0, ∅⟩⟩`.

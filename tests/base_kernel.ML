@@ -69,7 +69,7 @@ local
      = Imp (eq y x, Imp (Imp (mP, mem y x), Imp (mP, mem x x))))
   val _ = List.app (fn (n, th) => check ("theorem " ^ n) (closed (K.concl th))) BaseTheorems.theorems
   (* (x, y) = (x, x) for a proper class y, so the condition must speak about sets only *)
-  val _ = check "SingleValued quantifies over sets"
+  val _ = check "isSingleValued quantifies over sets"
     (#body single_valued = all_set "x" (all_set "y" (all_set "z"
        (Imp (conj (mem (pair x y) (v "f")) (mem (pair x (v "z")) (v "f")), eq y (v "z"))))))
 
