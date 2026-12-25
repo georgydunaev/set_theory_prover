@@ -1245,6 +1245,9 @@ If the name x is not free in c, then c is the code of a term, of a formula or of
 @ def_related_in
 Both p and q belong to A, and the pair of p and q belongs to R.
 
+@ def_tagged_related
+R relates the code with the tag k and the contents c to the code with the same tag and the contents d.
+
 @ def_unary_compatible
 If R relates two parts from A, then it relates the two codes built from them with the tag k.
 
@@ -1267,7 +1270,7 @@ If R relates two lists of arguments, then it relates the codes of a symbol appli
 R relates the empty list to itself, and two lists if it relates their first members and their rests.
 
 @ def_scope_substitution
-In the scope of x nothing changes. In the scope of another name y, R relates p to q, and either x is not free in p or y is not free in s.
+The name y binds, and p and q belong to A. If y is x, nothing changes. If y is another name, R relates p to q, and either x is not free in p or y is not free in s.
 
 @ def_binder_compatible
 R relates the code that binds y in p to the code that binds y in q, if q is p with s for x in the scope of y.

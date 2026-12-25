@@ -1690,6 +1690,16 @@ fun related_in_def_entry () : Entry =
 };
 
 
+fun tagged_related_def_entry () : Entry =
+{
+  field_title       = "Two codes with the same tag are related",
+  field_yty         = YDef,
+  field_data        = DFm (tagged_related_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_tagged_related, PKernelDef_prf): TaggedRelated(R, k, c, d) holds iff the pair of the codes (k, c) and (k, d) is in R. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
 fun unary_compatible_def_entry () : Entry =
 {
   field_title       = "Relation compatible with a former with one part",
@@ -1765,7 +1775,7 @@ fun scope_substitution_def_entry () : Entry =
   field_title       = "Substitution in the scope of a bound variable",
   field_yty         = YDef,
   field_data        = DFm (scope_substitution_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_scope_substitution, PKernelDef_prf): ScopeSubstitution(x, s, y, p, q, R) holds iff y is x and q is p, or y is not x, R relates p to q, and x is not free in p or y is not free in s. So nothing is captured. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_scope_substitution, PKernelDef_prf): ScopeSubstitution(x, s, y, A, p, q, R) holds iff y is a name, p and q are in A, and either y is x and q is p, or y is not x, R relates p to q, and x is not free in p or y is not free in s. So nothing is captured. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1775,7 +1785,7 @@ fun binder_compatible_def_entry () : Entry =
   field_title       = "Rule for substitution: a binder",
   field_yty         = YDef,
   field_data        = DFm (binder_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binder_compatible, PKernelDef_prf): BinderCompatible(k, x, s, R) holds iff R relates (k, (y, p)) to (k, (y, q)), with the code of the variable y, for formula codes p and q with ScopeSubstitution(x, s, y, p, q, R). Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_binder_compatible, PKernelDef_prf): BinderCompatible(k, x, s, R) holds iff R relates (k, (y, p)) to (k, (y, q)), with the code of the variable y, for formula codes p and q with ScopeSubstitution(x, s, y, FormulaCodes, p, q, R). Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1795,7 +1805,7 @@ fun binding_compatible_def_entry () : Entry =
   field_title       = "Rule for substitution: let and explicit substitution",
   field_yty         = YDef,
   field_data        = DFm (binding_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binding_compatible, PKernelDef_prf): BindingCompatible(k, x, s, V, S, R) holds iff R relates (k, (y, (v, p))) to (k, (y, (w, q))), with the code of the variable y, for values v and w in V that R relates and bodies p and q in S with ScopeSubstitution(x, s, y, p, q, R). Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_binding_compatible, PKernelDef_prf): BindingCompatible(k, x, s, V, S, R) holds iff R relates (k, (y, (v, p))) to (k, (y, (w, q))), with the code of the variable y, for values v and w in V that R relates and bodies p and q with ScopeSubstitution(x, s, y, S, p, q, R). Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -3939,6 +3949,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_not_free_closed", not_free_closed_def_entry),
   ("def_not_free_codes", not_free_codes_def_entry),
   ("def_related_in", related_in_def_entry),
+  ("def_tagged_related", tagged_related_def_entry),
   ("def_unary_compatible", unary_compatible_def_entry),
   ("def_binary_compatible", binary_compatible_def_entry),
   ("def_ternary_compatible", ternary_compatible_def_entry),

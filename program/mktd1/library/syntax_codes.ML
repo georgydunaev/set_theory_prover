@@ -159,15 +159,19 @@ in
             | (EInject (HP (TpAnd (a,b))),_) => andI (prove a) (prove b)
             | _ => (case unfolding g of SOME iff => bwd iff (prove (rhsOf iff)) | NONE => err "entail")
     in prove goal end
-  (* the goal, a rule, from a rule with the same letters and the same result whose premises follow from those of the goal *)
+  (* the goal, a rule, from a rule with the same letters: its premises follow from those of the goal, and the result of the
+     goal follows from its result *)
   fun convertAt fresh iffOf goal th =
     if concl th = goal then th else
     let
       val ts = map EVar fresh
       val goalAt = concl (allE (Ident Fau goal) ts)
       val thAt = allE th ts
-      val body = if concl thAt = goalAt then thAt
-        else suppose (gl_of thAt) (#1 (dest_impl goalAt)) (fn h => use thAt (entail iffOf h (#1 (dest_impl (concl thAt)))))
+      fun ruleAt () =
+        let val (premise,result) = dest_impl goalAt
+        in suppose (gl_of thAt) premise (fn h =>
+             entail iffOf (use thAt (entail iffOf h (#1 (dest_impl (concl thAt))))) result) end
+      val body = if concl thAt = goalAt then thAt else ruleAt ()
     in List.foldr (fn (w,t) => allI w t) body fresh end
   fun freshFor goal = map (fn _ => DefGen.fresh_var ()) (lettersOf goal)
   (* [WHY] The letters of the result are fresh: their names may be free in the context of th. *)

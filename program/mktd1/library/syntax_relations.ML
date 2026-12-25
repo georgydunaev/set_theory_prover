@@ -194,7 +194,6 @@ local
   fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = kpair (t,pairs ts)
   fun code k ts = kpair (k,pairs ts)
   fun tag former = num (tagOf former)
-  fun two k ts us = kpair (code k ts,code k us)
   fun define name symbol params n body = predicate {name = name,symbol = symbol,params = params,bound = letters n,body = body}
   fun group name symbol params clauses = define name symbol params 0 (fn args => fn _ => clausesFormula (clauses args))
   fun scope x y p W = Or (Eq y x) (In p W)
@@ -242,41 +241,45 @@ in
     (fn W => Group (notFreeClosedDef,[x,W],notFreeClauses [x,W]))
 
   (* ---- s for x ----
-     RelatedIn(R,A,p,q): p and q are in A, and R relates them;  a former is compatible with R if related parts give related codes *)
+     RelatedIn(R,A,p,q): p and q are in A, and R relates them;  TaggedRelated(R,k,c,d): R relates the codes <k,c> and <k,d>;
+     a former is compatible with R if related parts give related codes *)
   val relatedIn = define "def_related_in" "RelatedIn" [vR,vA,vari "p",vari "q"] 0
     (fn [R,A,p,q] => (fn _ => conjAll [In p A,In q A,In (kpair (p,q)) R]) | _ => err "RelatedIn")
   fun related R A p q = #at relatedIn [R,A,p,q]
-  (* what putting s for x makes of the part p in the scope of y; a capture has no result *)
-  val scopeSubstitution = define "def_scope_substitution" "ScopeSubstitution" [vx,vs,vy,vari "p",vari "q",vR] 0
-    (fn [x,s,y,p,q,R] => (fn _ => Or (And (Eq y x) (Eq q p))
-        (And (Neg (Eq y x)) (And (In (kpair (p,q)) R) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y))))))
+  val taggedRelated = define "def_tagged_related" "TaggedRelated" [vR,vk,vari "c",vari "d"] 0
+    (fn [R,k,c,d] => (fn _ => In (kpair (kpair (k,c),kpair (k,d))) R) | _ => err "TaggedRelated")
+  fun two k ts us R = #at taggedRelated [R,k,pairs ts,pairs us]
+  (* what putting s for x makes of the part p in A in the scope of the name y; a capture has no result *)
+  val scopeSubstitution = define "def_scope_substitution" "ScopeSubstitution" [vx,vs,vy,vA,vari "p",vari "q",vR] 0
+    (fn [x,s,y,A,p,q,R] => (fn _ => conjAll [In y nameCodes,In p A,In q A,Or (And (Eq y x) (Eq q p))
+        (And (Neg (Eq y x)) (And (In (kpair (p,q)) R) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y)))))])
       | _ => err "ScopeSubstitution")
-  fun inScope x s y p q R = #at scopeSubstitution [x,s,y,p,q,R]
+  fun inScope x s y A p q R = #at scopeSubstitution [x,s,y,A,p,q,R]
   fun compatible name symbol params n = define name symbol (vk :: params @ [vR]) (2 * n)
     (fn args => fn vs =>
       let val (k,R) = (hd args,List.last args) val ts = map EVar vs
           val (ps,qs) = (List.take (ts,n),List.drop (ts,n))
-      in forAll vs (ListPair.map (fn (A,(p,q)) => related R A p q) (List.take (tl args,n),ListPair.zip (ps,qs))) (In (two k ps qs) R) end)
+      in forAll vs (ListPair.map (fn (A,(p,q)) => related R A p q) (List.take (tl args,n),ListPair.zip (ps,qs))) (two k ps qs R) end)
   val unaryCompatible = compatible "def_unary_compatible" "UnaryCompatible" [vA] 1
   val binaryCompatible = compatible "def_binary_compatible" "BinaryCompatible" [vA,vB] 2
   val ternaryCompatible = compatible "def_ternary_compatible" "TernaryCompatible" [vA,vB,vC] 3
   val symbolCompatible = define "def_symbol_compatible" "SymbolCompatible" [vk,vR] 3
     (fn [k,R] => (fn vs => case map EVar vs of
-        [n,p,q] => forAll vs [In n nameCodes,related R L p q] (In (two k [n,p] [n,q]) R) | _ => err "SymbolCompatible")
+        [n,p,q] => forAll vs [In n nameCodes,related R L p q] (two k [n,p] [n,q] R) | _ => err "SymbolCompatible")
       | _ => err "SymbolCompatible")
   val binderCompatible = define "def_binder_compatible" "BinderCompatible" [vk,vx,vs,vR] 3
     (fn [k,x,s,R] => (fn vs => case map EVar vs of
-        [y,p,q] => forAll vs [In y nameCodes,In p F,In q F,inScope x s y p q R] (In (two k [variableCode y,p] [variableCode y,q]) R)
+        [y,p,q] => forAll vs [inScope x s y F p q R] (two k [variableCode y,p] [variableCode y,q] R)
       | _ => err "BinderCompatible") | _ => err "BinderCompatible")
   val namedBinderCompatible = define "def_named_binder_compatible" "NamedBinderCompatible" [vk,vx,vs,vR] 4
     (fn [k,x,s,R] => (fn vs => case map EVar vs of
-        [n,y,p,q] => forAll vs [In n nameCodes,In y nameCodes,In p F,In q F,inScope x s y p q R]
-          (In (two k [n,variableCode y,p] [n,variableCode y,q]) R)
+        [n,y,p,q] => forAll vs [In n nameCodes,inScope x s y F p q R]
+          (two k [n,variableCode y,p] [n,variableCode y,q] R)
       | _ => err "NamedBinderCompatible") | _ => err "NamedBinderCompatible")
   val bindingCompatible = define "def_binding_compatible" "BindingCompatible" [vk,vx,vs,vV,vS,vR] 5
     (fn [k,x,s,V,S,R] => (fn vs => case map EVar vs of
-        [y,v,p,w,q] => forAll vs [In y nameCodes,related R V v w,In p S,In q S,inScope x s y p q R]
-          (In (two k [variableCode y,v,p] [variableCode y,w,q]) R)
+        [y,v,p,w,q] => forAll vs [related R V v w,inScope x s y S p q R]
+          (two k [variableCode y,v,p] [variableCode y,w,q] R)
       | _ => err "BindingCompatible") | _ => err "BindingCompatible")
 
   (* the place of the rule of a former, and of the first of the two rules of a variable *)
@@ -346,8 +349,8 @@ in
     case f of
       EInject (HP (TpSymbol (name,_,vals))) =>
         let fun args () = map (fn EInject (HLO (VClass t)) => t | _ => err "unfoldRelated") vals
-        in if name = "RelatedIn" then SOME (unf (#cert relatedIn) (args ()))
-           else if name = "ScopeSubstitution" then SOME (unf (#cert scopeSubstitution) (args ())) else NONE end
+            val named = [("RelatedIn",relatedIn),("TaggedRelated",taggedRelated),("ScopeSubstitution",scopeSubstitution)]
+        in Option.map (fn (_,p) => unf (#cert p) (args ())) (List.find (fn (symbol,_) => symbol = name) named) end
     | _ => NONE
   fun substitutionClosure (x,s) = byClauses unfoldRelated letterNames (substitutionRules (x,s))
     (fn W => Group (substitutionClosedDef,[x,s,W],substitutionClauses [x,s,W]))
@@ -361,6 +364,7 @@ val def_not_free_formula_binder_closed_cert = #cert SyntaxRelationClosureKit.not
 val def_not_free_term_binder_closed_cert = #cert SyntaxRelationClosureKit.notFreeTermBinderClosed;
 val def_not_free_closed_cert = #cert SyntaxRelationClosureKit.notFreeClosedDef;
 val def_related_in_cert = #cert SyntaxRelationClosureKit.relatedIn;
+val def_tagged_related_cert = #cert SyntaxRelationClosureKit.taggedRelated;
 val def_unary_compatible_cert = #cert SyntaxRelationClosureKit.unaryCompatible;
 val def_binary_compatible_cert = #cert SyntaxRelationClosureKit.binaryCompatible;
 val def_ternary_compatible_cert = #cert SyntaxRelationClosureKit.ternaryCompatible;
@@ -614,6 +618,7 @@ fun not_free_term_binder_closed_def_entry_fm () = KernelDefinitions.def_formula 
 fun not_free_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_closed_cert;
 fun not_free_codes_def_entry_fm () = KernelDefinitions.def_formula def_not_free_codes_cert;
 fun related_in_def_entry_fm () = KernelDefinitions.def_formula def_related_in_cert;
+fun tagged_related_def_entry_fm () = KernelDefinitions.def_formula def_tagged_related_cert;
 fun unary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_unary_compatible_cert;
 fun binary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_binary_compatible_cert;
 fun ternary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_ternary_compatible_cert;
