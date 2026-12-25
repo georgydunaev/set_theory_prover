@@ -439,7 +439,7 @@ The ordinals in a class-universe form an ordinal.
 A transitive class closed under indexed unions is closed under unions.
 
 @ thm_universe_inter_on_is_limit_ordinal
-If a class-universe is closed under unions, the ordinals in it form a limit ordinal.
+The ordinals in a class-universe form a nonempty limit ordinal.
 
 @ thm_von_neumann_stage_sub_universe
 Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ ON is contained in U.
@@ -448,7 +448,7 @@ Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ ON i
 Under the stated hypotheses, U is contained in the stage of the cumulative hierarchy at U ∩ ON.
 
 @ thm_universe_eq_von_neumann_stage_inter_on
-Under the stated hypotheses, a class-universe closed under unions equals the stage of the cumulative hierarchy at its ordinals.
+Under the stated hypotheses, a class-universe equals the stage of the cumulative hierarchy at its ordinals.
 
 @ def_domain_restriction
 The restriction of F to A keeps the pairs of F whose first component is in A.

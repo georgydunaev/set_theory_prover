@@ -123,8 +123,6 @@ Its statement is ∈-induction: if 𝒫(X) ⊆ X, then V ⊆ X (<<axm_regularity
 @ mktd1/universe | Is a universe in Obelisk the textbook Grothendieck universe?
 A <<def_universe|universe>> is a set satisfying the <<def_class_universe|class-universe conditions>>. The latter ask for ω ∈ U and that U is transitive, hereditary, powerful, tight and pairful. The textbook definition asks for transitivity and closure under pairs, power sets and unions of families indexed by elements. The two agree: <<thm_class_universe_iff_grothendieck>> says that a class is a class-universe exactly when ω is a member of it and it satisfies the textbook conditions. So a universe is a textbook Grothendieck universe that contains ω. The textbook conditions alone do not give ω: they also hold for the empty class and for the class of hereditarily finite sets.
 
-Some theorems about class-universes still state closure under unions as an extra hypothesis (for example <<thm_universe_inter_on_is_limit_ordinal>>). By the equivalence this hypothesis always holds, and it can be removed.
-
 @ mktd1/size-limitation | Why does the axiom of limitation of size compare cardinal numbers, instead of saying that every proper class is as large as V?
 Operator decision 2026-12-14 (ticket #8252): the core keeps the cardinal form, X is a set if and only if |X| is smaller than |V|. The strong form says that V injects into every proper class. With Tarski's axiom both forms are theorems of MKTD1 (the strong one is <<thm_universal_class_is_tight>>), so the choice changes nothing that can be proved. Without Tarski's axiom the cardinal form does not give the union axiom and the strong form does ([site:papers/math/union_and_size.pdf|proof]), so the choice relies on Tarski's axiom staying in the core.
 
