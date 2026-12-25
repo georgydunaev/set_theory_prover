@@ -6,13 +6,14 @@
 # decomposition is a theorem.
 #
 # [WHY] 7.2.11 needs the part u of one vector x at a time, and no operator P. For 7.2.9 there must be a function P. The theorem
-# gives for each x exactly one u, and the rules of MKTD3 in mktd3_types.obt give no function from that, so UniqueChoice is a
-# parameter of orthogonal_projection_exists and of nothing else. Excluded middle is a parameter where completeness is used.
+# gives for each x exactly one u, and the rules of MKTD3 in mktd3_types.obt give no function from that, so UniqueChoice
+# (norm.obt) is a parameter of orthogonal_projection_exists and of nothing else. Excluded middle is a parameter where completeness is used.
 # - |P| = 1 is written NormOne: |P x|^2 <= |x|^2 for all x, and equality for some x that is not 0.
 # - M is not {0} is given by an element that is not 0, and M is not E by a vector that is not in M.
 # How to read the other parameters: see limits.obt.
 use "projection_theorem.obt";
 use "projection_order.obt";
+use "norm.obt";
 
 # ---- closed subspaces: (M^perp)^perp = M ----
 
@@ -78,11 +79,6 @@ Schema dense_perp_zero (E : InnerProductSpace) (U : (Subset (vectors E))) (d : (
   (((snd (snd (snd (snd (snd (fst (space_laws E))))))) x) (((((perp_closure E U) x) p) x) (d x))) ;
 
 # ---- Corollary 7.2.9: the orthogonal projection onto M ----
-# if for every x there is exactly one y with R x y, then a function gives this y
-abbrevFm UniqueChoice (A : type) :=
-  (Forall (R : (Pi (x : A) -> (Pi (y : A) -> prop))) ->
-    (Forall (h : (Forall (x : A) -> (Exists (y : A) * (Both ((R x) y) (Forall (z : A) -> (Forall (k : ((R x) z)) -> (Id A z y))))))) ->
-      (Exists (f : (Pi (x : A) -> A)) * (Forall (x : A) -> ((R x) (f x)))))) ;
 # P x is the part of x in M
 abbrevFm GivesParts (E : InnerProductSpace) (M : (Subset (vectors E))) (P : (Operator E)) := (Splits (vectors E) (Cx E) (form_of E) M P) ;
 abbrevFm IsLinear (E : InnerProductSpace) (P : (Operator E)) := (LinearOperator (vectors E) (Cx E) (scale_of E) P) ;
@@ -100,7 +96,7 @@ Schema parts_give_projection (E : InnerProductSpace) (M : (Subset (vectors E))) 
           (fn (x : (Vector E)) => (fn (w : (Vector E)) => (fn (e : (Id (Vector E) (P w) (gzero (vectors E)))) => (split_orthogonal (vectors E) (Cx E) (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E)) M s P a x w e)))))))) ;
 
 # Corollary 7.2.9, the existence
-Schema orthogonal_projection_exists (E : InnerProductSpace) (h : (HilbertSpace E)) (em : ExcludedMiddle) (uc : (UniqueChoice (Vector E))) (M : (Subset (vectors E))) (cl : (ClosedSet E M)) (s : (SubspaceOf E M))
+Schema orthogonal_projection_exists (E : InnerProductSpace) (h : (HilbertSpace E)) (em : ExcludedMiddle) (uc : (UniqueChoice (Vector E) (Vector E))) (M : (Subset (vectors E))) (cl : (ClosedSet E M)) (s : (SubspaceOf E M))
     : (Exists (P : (Operator E)) * (ProjectionOnto E M P)) :=
   (exists_elim (P. a. (exists_intro (P. (ProjectionOnto E M P)) P (parts_give_projection E M s P a))) 
     ((uc (fn (x : (Vector E)) => (fn (u : (Vector E)) => (PartIn E M x u)))) (fn (x : (Vector E)) => (orthogonal_decomposition E h em M cl s x)))) ;
