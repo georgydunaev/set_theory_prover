@@ -16,7 +16,7 @@ use "program/mktd3/odl/dependent_parser.ML";
 use "program/mktd3/odl/odl_module.ML";
 structure SliceAJ =
 struct
-  datatype Formula = Atom of int | Imp of Formula * Formula
+  datatype Formula = Atom of IntInf.int | Imp of Formula * Formula
   datatype Proof = K of Formula * Formula | S of Formula * Formula * Formula | MP of Proof * Proof
   val a = Atom 0
   val b = Atom 1
@@ -32,7 +32,7 @@ struct
   fun kernel (K (x,y)) = A1 empty (kernelFormula x) (kernelFormula y)
     | kernel (S (x,y,z)) = A2 empty (kernelFormula x) (kernelFormula y) (kernelFormula z)
     | kernel (MP (x,y)) = Thm.MP (kernel x) (kernel y)
-  fun sourceFormula (Atom n) = "(atom " ^ Int.toString n ^ ")"
+  fun sourceFormula (Atom n) = "(atom " ^ IntInf.toString n ^ ")"
     | sourceFormula (Imp (x,y)) = "(implies " ^ sourceFormula x ^ " " ^ sourceFormula y ^ ")"
   fun source (K (x,y)) = "(pK " ^ sourceFormula x ^ " " ^ sourceFormula y ^ ")"
     | source (S (x,y,z)) = "(pS " ^ sourceFormula x ^ " " ^ sourceFormula y ^ " " ^ sourceFormula z ^ ")"

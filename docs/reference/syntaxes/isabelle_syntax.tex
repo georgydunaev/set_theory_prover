@@ -1,0 +1,137 @@
+% set_theory_prover/docs/reference/syntaxes/isabelle_syntax.tex
+% Syntax of ISABELLE (rules: docs/reference/rules/isabelle_rules.tex; theory file: program/obt/isabelle.obt).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Imp}{\Longrightarrow}
+\newcommand{\All}{\textstyle\bigwedge}
+\newcommand{\imp}{\longrightarrow}
+\newcommand{\fun}{\Rightarrow}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Syntax of ISABELLE}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+ISABELLE is the logic of the proof assistant Isabelle, release Isabelle2026: the framework Pure, and in it the object logic HOL.
+This document fixes its types, terms and propositions and says how they are written in the theory file
+\sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}}. The project has no kernel for ISABELLE and proves no library of
+theorems in it.
+\end{abstract}
+
+\noindent\sitelink{rules/isabelle_rules.pdf}{ISABELLE rules (PDF)} \quad
+\sitelink{models/isabelle_model.pdf}{ISABELLE models (PDF)} \quad
+\sitelink{catmodels/isabelle_categorical_semantics.pdf}{ISABELLE categorical semantics (PDF)}
+
+\section{Types and terms}
+
+\begin{definition}[Types]
+Let $\alpha,\beta,\dots$ range over an infinite set of type variables. The types are
+\[
+  \sigma,\tau ::= \alpha \mid \sigma\fun\tau \mid \ab{prop} \mid \ab{bool} \mid \ab{ind} \mid \ab{nat} \mid \sigma\;\ab{set}
+\]
+$\fun$ associates to the right. A type is a \emph{type of HOL} if $\ab{prop}$ does not occur in it and its type variables are declared as types of HOL.
+\end{definition}
+
+In Isabelle a type variable carries a \emph{sort}, a finite set of type classes \cite{WenzelClasses97}. The types of HOL are those of the class called \code{type}; the empty sort
+\code{\{\}} contains every type. ISABELLE has these two sorts only. $\ab{prop}$ belongs to Pure and is no type of HOL.
+
+\begin{definition}[Terms]
+Let $x,y,\dots$ range over an infinite set of variables, each with a type. The terms are
+\[
+  t,u ::= x \mid c \mid \lambda x{:}\sigma.\,t \mid t\;u
+\]
+where $c$ is one of the constants below, at any instance of its type. $\lambda x{:}\sigma.\,t:\sigma\fun\tau$ if $t:\tau$, and $t\;u:\tau$ if $t:\sigma\fun\tau$ and $u:\sigma$.
+\end{definition}
+
+Terms that differ only in the names of bound variables are identified; $t[u/x]$ is substitution without capture. These are the terms of the simple theory of types
+\cite{Church40}, with type variables. No type contains a term. Type variables are not quantified inside a term (\emph{rank-1 polymorphism}): a theorem with type variables holds for each of their instances.
+
+\begin{definition}[Propositions and formulas]
+A \emph{proposition} is a term of the type $\ab{prop}$. A \emph{formula} is a term of the type $\ab{bool}$. The constant $\ab{Trueprop}:\ab{bool}\fun\ab{prop}$ makes a formula $P$ the
+proposition that $P$ is true. As in Isabelle it is not written when no confusion can arise.
+\end{definition}
+
+The constants of Pure are
+\[
+  \Imp\;:\ab{prop}\fun\ab{prop}\fun\ab{prop},\qquad \All:(\alpha\fun\ab{prop})\fun\ab{prop},\qquad \equiv\;:\alpha\fun\alpha\fun\ab{prop}
+\]
+for a type variable $\alpha$ of the empty sort; $\All x{:}\sigma.\,B$ is $\All(\lambda x{:}\sigma.\,B)$. The constants of HOL are, for a type of HOL $\alpha$,
+\[
+\begin{array}{l@{\qquad}l}
+  \imp\;:\ab{bool}\fun\ab{bool}\fun\ab{bool} & =\;:\alpha\fun\alpha\fun\ab{bool} \\
+  \ab{The},\ab{Eps}:(\alpha\fun\ab{bool})\fun\alpha & \ab{Zero\_Rep}:\ab{ind},\quad \ab{Suc\_Rep}:\ab{ind}\fun\ab{ind} \\
+  \ab{Collect}:(\alpha\fun\ab{bool})\fun\alpha\;\ab{set} & \ab{member}:\alpha\fun\alpha\;\ab{set}\fun\ab{bool}
+\end{array}
+\]
+and $\ab{Rep\_Nat}:\ab{nat}\fun\ab{ind}$, $\ab{Abs\_Nat}:\ab{ind}\fun\ab{nat}$. The other connectives, the quantifiers $\forall$, $\exists$ and the numbers are defined
+(\sitelink{rules/isabelle_rules.pdf}{\emph{Rules of ISABELLE}}).
+
+\begin{definition}[Judgements]
+A judgement is $\Gamma\vdash A$, where $\Gamma$ is a finite set of propositions, the hypotheses, and $A$ is a proposition.
+\end{definition}
+
+The variables that occur free in a judgement are not listed in it. So a judgement does not say of a type that it has an element; every type has one.
+
+\section{The theory file}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+here & in Isabelle (ASCII) & in the file \\
+\midrule
+$\alpha$ in the empty sort & \code{'a::\{\}} & \code{(a : (Typ top))} \\
+$\alpha$, a type of HOL & \code{'a::type} & \code{(a : (Typ hol))} \\
+$\sigma\fun\tau$ & \code{s => t} & \code{(fun s t)} \\
+$\lambda x{:}\sigma.\,t$ & \code{\%x::s. t} & \code{(fn (x : s) => t)} \\
+$t\;u$ & \code{t u} & \code{(t u)} \\
+$A\Imp B$ & \code{A ==> B} & \code{(Pure\_imp A B)} \\
+$\All x{:}\sigma.\,B$ & \code{!!x::s. B} & \code{(Pure\_all (fn (x : s) => B))} \\
+$t\equiv u$ & \code{t == u} & \code{(Pure\_eq t u)} \\
+$P$ as a proposition & \code{P} & \code{(Trueprop P)} \\
+$P\imp Q$ & \code{P -{}-> Q} & \code{(implies P Q)} \\
+$t=u$ & \code{t = u} & \code{(eq t u)} \\
+$\forall x{:}\sigma.\,P$ & \code{ALL x::s. P} & \code{(All s (fn (x : s) => P))} \\
+$\exists x{:}\sigma.\,P$ & \code{EX x::s. P} & \code{(Ex s (fn (x : s) => P))} \\
+$\neg P$, \ $P\wedge Q$, \ $P\vee Q$ & \code{\textasciitilde{} P}, \ \code{P \& Q}, \ \code{P | Q} & \code{(Not P)}, \ \code{(conj P Q)}, \ \code{(disj P Q)} \\
+$\ab{The}(\lambda x{:}\sigma.\,P)$ & \code{THE x::s. P} & \code{(The (fn (x : s) => P))} \\
+$\ab{Eps}(\lambda x{:}\sigma.\,P)$ & \code{SOME x::s. P} & \code{(Eps (fn (x : s) => P))} \\
+$\{x{:}\sigma.\,P\}$, \ $x\in A$ & \code{\{x::s. P\}}, \ \code{x : A} & \code{(Collect (fn (x : s) => P))}, \ \code{(member x A)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The file has the types as elements of \code{(Typ s)} for a sort \code{s}, and the propositions as elements of \code{prop}. A proposition is used as the type of its proofs. The proofs are
+written with the names that Isabelle gives them in proof terms: \code{AbsP} and \code{AppP} for $\Imp$, \code{Abst} and \code{Appt} for $\All$.
+
+In Isabelle a constant such as $\imp$ is a term by itself. In the file it is a symbol with its arguments; the constant alone is \code{(fn (P : bool) => (fn (Q : bool) => (implies P Q)))}.
+The names of Pure have the form \code{Pure.imp} in Isabelle; the file has \code{\_} for the dot.
+
+\paragraph{Schematic variables.} A theorem of Isabelle has schematic variables, written \code{?P} or \code{?'a}, for which terms and types may be put. In the file they are the parameters of an axiom
+or theorem, \code{(P : bool)} or \code{(a : (Typ hol))}. Isabelle finds their values by higher-order unification; in the file they are written.
+
+\paragraph{Sources.} The syntax of Pure is that of chapter 2 of \cite{WenzelImplementation}; the constants of HOL are those of the sources \cite{IsabelleSources}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

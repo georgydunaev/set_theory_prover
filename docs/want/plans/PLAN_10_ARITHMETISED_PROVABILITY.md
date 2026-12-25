@@ -30,14 +30,17 @@ ticket (batch `plan10`: #8262-#8267, #8526).
   (stratum 0). Inside T a code is the closed *code term* of a formula: a class term built from ∅,
   numerals and `opairK`. The Enc equations say that `Enc(‹φ›)` equals the code term of φ.
 - **Prov_T is object-level.** `DerivableSequents(D)` is the least class of codes of sequents that contains the axioms of T,
-  with the definitions whose codes are in D, and is closed under the rules; `Prov_T(D, c)` says `⟨∅, c⟩ ∈ DerivableSequents(D)`.
+  the closed formulas whose codes are in D, and is closed under the rules; `Prov_T(D, c)` says `⟨∅, c⟩ ∈ DerivableSequents(D)`.
   Both are expressions of Fm_0 and Class_0, so
   comprehension applies to them, and the diagonal lemma is an ordinary theorem of T. [WHY] There is no code of a derivation and no
   `Prf_T(p, c)`: the induction on derivable sequents is the definition itself, and no step below needs the derivation as a set.
-- **The definitions are a parameter** (Q5). D is a hereditarily finite set of codes. `Prov_T(c)` below stands for
-  `Prov_T(D, c)` with one D that contains `ProvabilityDefinitions`, the codes of the definitions up to that of `Prov_T`.
+- **The definitions and the closed axioms are a parameter** (Q5). D is the class of the formula codes in a list `l`, written
+  `ContextMembers(l)`. `Prov_T(c)` below stands for `Prov_T(ContextMembers(l), c)`, where `l` is the code term of one list: the axioms of T
+  without a letter, and the definitions up to that of `Prov_T`. [WHY] Not an arbitrary set: `Prov_T(D, c)` has a code only if D is given by a
+  closed term, and T must derive "d ∈ D" for each member d (D3). [WHY] Not a defined constant for the list inside the formula: the code of
+  its definition would have to be a member of the list that it defines. A constant may abbreviate the list in statements, outside the codes.
 - **One bridge axiom** in F: `∀(φ : Fm). Holds(T, [] ⊢ φ) ↔ ∃D (D ∈ DefinitionLists ∧ Prov_T(D, Enc(φ)))`, φ ranging over
-  Fm_0 by R; `DefinitionLists` says that every member of D is the code of a definition of T (Q7). It ends property (ii): `Holds(T, .)` then has its literal derivability meaning on
+  Fm_0 by R; `DefinitionLists` says that every member of D is the code of a definition of T or of an axiom of T without a letter (Q7). It ends property (ii): `Holds(T, .)` then has its literal derivability meaning on
   Fm_0 (the admissible structure already gives that meaning), and the model article proves the
   bridge from that clause instead of the replacement argument.
 
@@ -51,7 +54,7 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 | Q4 | Does the bridge axiom interact with Credo or Omnis (open in #8259)? | No conflict if Enc, the Enc equations and the bridge axiom are statements of F only. φ is an R-variable, so `Enc(φ)` denotes the code of a tree of Fm_0. Credo admits no free code variable for a theory other than F, so it never moves the bridge axiom into T. |
 | Q5 | The definitions are axioms of T (Q3), and `Prov_T` is itself a defined symbol. Which definitions does `Prov_T` use? | Those in a parameter D. A fixed list is impossible: D3 speaks of the code of `Prov_T(c)`, so the definition of `Prov_T` would have to be in the list, and the definition would contain its own code. With a parameter the definition of `Prov_T` contains no code of a definition, and the constant `ProvabilityDefinitions` is defined after it. Unfolding all definitions instead would make every code as large as its unfolded formula. |
 | Q6 | A derivation of T may pass through formulas outside Fm_0: the axioms A1-A12, IffFwd, IffBwd, IffIntro and both comprehension axioms begin with `∀(φ : Fm)`, which has no code (step 1). What does `DerivableSequents` contain? | Sequents of Fm_0 only. Each such axiom is a schema: all its instances at codes. The direction `Holds → Prov_T` of the bridge then rests on a fact that the model article must prove: a T-derivation of a sequent of Fm_0 can be written with formulas of Fm_0 only. |
-| Q7 | New definitions are added after `Prov_T`. Is the bridge still true for a formula that uses them? | Only if `DefinitionLists` describes the form of a definition (a new symbol, its parameters, a right side with symbols defined before) and is no list of the present ones. This belongs to step 6; steps 4 and 5 need `ProvabilityDefinitions` only. |
+| Q7 | New definitions are added after `Prov_T`. Is the bridge still true for a formula that uses them? | Only if `DefinitionLists` describes the form of a definition (a new symbol, its parameters, a right side with symbols defined before) and is no list of the present ones. This belongs to step 6; steps 4 and 5 need one list only. The axioms of T without a letter are members of D too (step 3c), so `DefinitionLists` admits them; with definitions alone the direction `Holds → Prov_T` would fail. |
 
 ## 3. Steps
 
@@ -83,10 +86,7 @@ ticket (batch `plan10`: #8262-#8267, #8526).
    d. the least class, its closure and induction, `Prov_T(D, c)`; more definitions derive more (monotone in D).
    [WHY] The code of a name has 8 bits for each character, so the code of one axiom with a symbol, written out, is far above 160
    symbols. A name is written with `Bits0000`, ..., `Bits1111`, two for each character: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
-4. **Derivability conditions**, for each D that contains `ProvabilityDefinitions`. D1: from a T-derivation of φ, a T-derivation of
-   `Prov_T(⌜φ⌝)`, by replaying the derivation on codes; [WHY] not through the bridge, which is an axiom of F and gives no theorem of T. D2: `Prov_T(⌜φ→ψ⌝) → Prov_T(⌜φ⌝) → Prov_T(⌜ψ⌝)` in T. D3:
-   `Prov_T(⌜φ⌝) → Prov_T(⌜Prov_T(⌜φ⌝)⌝)` in T, by formalised Σ_1-completeness. This is the largest
-   step; it may need several tickets.
+4. **Derivability conditions**: section 5.
 5. **Diagonal lemma** in T: representability of `Sub(c, n)` on codes, then the fixed point.
 6. **Löb and Gödel II** as kernel theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
    `thm_loeb` and `thm_second_incompleteness` derived from them, the two postulates deleted from
@@ -97,3 +97,49 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 
 Restriction R (#8260) and stratification stay as they are: Prov_T needs neither a reflective
 formula inside T nor an exception to R.
+
+## 5. Step 4 in small steps
+
+Notation: `⌜φ⌝` is the code term of φ, a class term of T without Enc; `D(l)` is `ContextMembers(l)`; a *code term* of a set c is a closed
+class term that denotes c, built from ∅, the names `set1`, ..., of the tags and `opairK`.
+
+**The three conditions, as they are to be proved in T.**
+
+- D1, one theorem for each closed φ of Fm_0 with a proof in T: `Prov_T(D(l), ⌜φ⌝)`, if the definitions and closed axioms that the proof uses are in l.
+- D2: `thm_provable_detachment` (`program/mktd1/library/syntax_provability.ML`), for every D. Nothing is left to prove; its two
+  premises "is a formula code" are given for a fixed formula by the formation steps.
+- D3: `∀l p k t. l ∈ ContextCodes ∧ p ∈ FormulaCodes ∧ ⟨l,k⟩ ∈ CodeTermPairs ∧ ⟨p,t⟩ ∈ CodeTermPairs ∧ DerivesClosure(D(l)) →
+  (Prov_T(D(l), p) → Prov_T(D(l), ProvableCode(k, t)))`. `ProvableCode(k, t)` is the code of the formula `Prov_T(D(k'), t')` whose class terms
+  k', t' have the codes k, t.
+
+**Corrections to the approach.**
+
+- *Not general Σ_1-completeness.* `Prov_T` is membership in a least class, so its form is "for every class W closed under the rules", which is not
+  Σ_1. D3 follows by induction on derivable sequents: for each rule, the closure of `DerivableSequents(D(k'))` is a theorem of T, by D1 its code
+  is derivable, and it is instantiated at the code terms of the letters. The same argument is needed for each least class that a rule mentions.
+- *A term for each code is needed.* `⌜Prov_T(p)⌝` for a variable p has no meaning: the codes of the terms that denote codes are a relation of their own (4.1).
+- *Negative premises.* The induction needs, for each premise of a rule, that T derives it when it is true. That is not automatic for the premises
+  that are not memberships in a least class: `ContextInclusion` and `NotFreeInContext` (a universal quantifier) and the inequality of names. Each needs a proof along the list or the name (4.4, 4.6).
+- *D1 is a program, not a theorem.* It rebuilds the kernel's proof of φ as a proof of "the code of φ is derivable". A theorem of T with a
+  quantifier over formulas has no code (Q6), so such a theorem is rebuilt again at each of its instances. ReflDec has no code; a proof that uses it is refused.
+- *The size of D1 decides whether the plan can be carried out.* The proof of `thm_derivable_sequents_closed` goes through V_ω, and so through the ordinals,
+  only to show that ∅ and the numerals are sets; `thm_omega_inductive` gives this directly. Therefore 4.2 comes early, and 4.5 is measured on a small theorem before a large one.
+- *D1 and D3 are separate.* D3 has the derivability of the closure theorems as the premise `DerivesClosure(D)`. So D3 can be proved before the program of D1 reaches them.
+
+| Step | To prove or to write | Uses | Hard point | Check |
+|---|---|---|---|---|
+| 4.1 Code terms | `CodeTermPairs`: the least class with ⟨∅,⌜∅⌝⟩, ⟨setk,⌜setk⌝⟩ for each tag k ≥ 1, and ⟨⟨a,b⟩,⌜⟨s,t⟩⌝⟩ for ⟨a,s⟩, ⟨b,t⟩ in it. Theorems: every name, term, formula, list and sequent code has a code term; that is the code of a term; no name is free in it; ⟨⟨a,b⟩,t⟩ in it gives t = ⌜⟨s,s'⟩⌝ with s for a, s' for b; the code term is unique | `LeastClassKit`, `thm_syntax_code_induction`, `lem_kuratowski_pair_injective`, `lem_kuratowski_pair_not_empty`, `memberOfNumeral` | a pair is no numeral (every numeral after ∅ has the member ∅, a Kuratowski pair has not); `set0` has only the code term ⌜∅⌝, or uniqueness fails | InT on each theorem |
+| 4.2 Short proofs of sethood | in the closure theorems, ∅ and `set1`, ... are sets as members of ω, without V_ω; the statements stay | `thm_omega_inductive`, `numeralInOmega` (`syntax_codes.ML`) in place of `thm_hf_empty_member`, `numeralInHf` | none known; the shared helper `build` serves V_ω and sethood, only the second changes | `tools/check_selected.sh --mktd1` on the changed theorems; fewer cited theorems (`ThmWithPrf.prev_proofs`) |
+| 4.3 The calculus on codes | an SML structure whose theorems are `Γ ⊢ ⟨g, p⟩ ∈ DerivableSequents(D)`, with one function for each rule of the kernel; instances at code terms | `thm_derivable_sequents_closed`, `thm_derivable_identity`, `_cut`, `_undischarge`, `_instance_left`, `thm_substitution_not_free` | for a fixed φ and a variable t with ⟨c,t⟩ in `CodeTermPairs`: the pair ⟨⌜φ⌝, ⌜φ[t/x]⌝⟩ is in `SubstitutionPairs`; no capture, since no name is free in t | small formulas with every former, as at the end of `syntax_encoding.ML` |
+| 4.4 Names and sorts | `Derives(D, "s ∈ NameCodes")` for each name with code term s, likewise `VariableCodes`, `TermCodes`, `FormulaCodes`, `ArgumentCodes`; for names a ≠ b with code terms s, t, T derives ¬ s = t | 4.1, 4.3, `thm_name_codes_induction`, `thm_syntax_code_induction` | the inequality: induction on both names, bit by bit | InT |
+| 4.5 D1 | a program from a proof of φ in T to `Prov_T(D(l), ⌜φ⌝)`, one named theorem for each cited theorem | 4.3; `ThmWithPrf.prf`, `named_theorem` | instances of theorems with a quantifier over formulas; the size | `thm_eq_refl` first, with time and memory, then `lem_kuratowski_pair_set` |
+| 4.6 Contexts | `ContextMembers(l)`; "no formula is in ∅", and "p in ⟨q,g⟩ gives p = q or p in g"; T derives the true facts of `ContextCodes`, `ContextMemberPairs`, `ContextInclusion`, `NotFreeInContext` | 4.4, 4.7 for `NotFreeInContext`, `thm_context_member_pairs_induction` | the two premises with a universal quantifier, by induction on the list g | InT |
+| 4.7 Not free, substitution | T derives the true facts of `NotFreeCodes(x)` and `SubstitutionPairs(x, s)` | 4.4, `thm_not_free_codes_induction`, `thm_substitution_pairs_induction` | one case for each clause of the closure conditions | InT |
+| 4.8 Axioms | if `LogicalAxiom(z)`, then T derives it at the code term of z | 4.4, 4.7, `axiomTable` of `syntax_axioms.ML` | the existential letters of a schema get their code terms by 4.1; one program over the table, no proof by hand for each schema | InT |
+| 4.9 D3 | `DerivesClosure(D)`, the conjunction of the closure theorems used in 4.4 to 4.8; D3 by `thm_derivable_sequents_induction`, for the class of the sequents z such that T derives "z ∈ DerivableSequents(D(l))" at every code term of z | 4.4 to 4.8 | with "every code term" the letters that disappear in a rule (p in modus ponens) get a code term by 4.1, and the result is read by the inversion in 4.1 | InT; the statement has at most 160 symbols |
+| 4.10 The list of T | the list l; `DerivesClosure(D(l))` by D1 | 4.2, 4.5, 4.9 | the size; the list holds the definitions that the closure theorems use, not only those up to `Prov_T` | the named theorem `DerivesClosure(D(l))` |
+
+Order: 4.1 and 4.2, then 4.3, then 4.4 and 4.5; 4.7, 4.6, 4.8, 4.9; 4.10 last. The diagonal lemma (step 5) needs 4.1 and 4.3, but not D3.
+
+The steps 4.3, 4.4, 4.7 and 4.8 have one case for each clause of `def_syntax_closed`, `def_not_free_closed` and `def_substitution_closed`, so #8536
+comes before them. 4.1 needs of `def_syntax_closed` only that all codes are built from ∅, tags and pairs; 4.2 does not depend on it.

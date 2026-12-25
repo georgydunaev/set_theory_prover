@@ -7,6 +7,7 @@ use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
+use "program/mktd3/theories/theory_reader.ML";
 
 structure SliceAD =
 struct
@@ -37,9 +38,13 @@ struct
     ("ODL program executes", case result of SOME (ValDecl (_, _, body)) => eval [] body = NatLit 5 | _ => false),
     ("illegal character rejected", lexReject "val x : Nat = -1;"),
     ("truncated comment rejected", lexReject "val x : Nat = 0; (*"),
-    ("nested comments accepted", DependentLexer.tokenize "(* outer (* inner *) outer *) 2" = [DependentLexer.INT_LIT 2, DependentLexer.EOF]),
-    ("oversized numeral rejected", lexReject "9999999999999999999999999999999999999999999999"),
-    ("successor overflow stays symbolic", case Int.maxInt of NONE => true | SOME n => eval [] (Succ (NatLit n)) = Succ (NatLit n))
+    ("nested comments accepted", DependentLexer.tokenize "(* outer (* inner *) outer *) 2" = [DependentLexer.NAT_LIT 2, DependentLexer.EOF]),
+    ("a literal beyond 63 bits is read and computed with", DependentLexer.tokenize "9223372036854775808" = [DependentLexer.NAT_LIT 9223372036854775808, DependentLexer.EOF]
+       andalso eval [] (Succ (NatLit 9223372036854775807)) = NatLit 9223372036854775808
+       andalso (case iotaStep (NatRec (Var "P", Var "b", Var "s", NatLit 9223372036854775808)) of
+                  SOME (App (App (_, k), _)) => k = NatLit 9223372036854775807 | _ => false)),
+    ("a theory file may hold a literal beyond 63 bits", eval [] (TheoryReader.readTerm "(succ 9223372036854775807)") = NatLit 9223372036854775808),
+    ("the level of a universe is not bounded", DependentTypeChecker.infer [] (Universe 9223372036854775807) = Universe 9223372036854775808)
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_ad FAILED: " ^ n ^ "\n")) checks

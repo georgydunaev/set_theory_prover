@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, Metamath
+## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, Metamath, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -105,6 +105,13 @@ equivalent types are constructed in it.
 **CuAgda** (operator, 2026-12-25) is the cubical type theory of Cubical Agda, after the paper of Vezzosi, Mörtberg and Abel. It is given by its rules
 (`docs/reference/rules/cuagda_rules.tex`) and by the theory file `program/obt/cuagda.obt`, which has no axiom. Its interval has minimum, maximum and
 reversal, which the interval of AnTT does not have. Both files are a part of their theory; the articles list what is left out.
+
+**ISABELLE** (operator, 2026-12-25) is the logic of the proof assistant Isabelle, release Isabelle2026: the framework Pure, intuitionistic
+higher-order logic with implication, universal quantification and equality, and in it the object logic HOL, given by types, constants and axioms,
+as Isabelle gives it. It is one system. It is given by its rules (`docs/reference/rules/isabelle_rules.tex`) and by the theory file
+`program/obt/isabelle.obt`. The types are simple types with type variables, not types of a dependent type theory: no type depends on a term. The
+file has one type class, that of the types of HOL, and one type definition, that of the natural numbers, not the schemes of either; overloading is
+left out. That equivalent formulas are equal is the theorem `iffI`, not an axiom.
 
 **Metamath** (operator, 2026-12-25) is the language of Norman Megill for proofs of any formal system, with a part of the axioms of its database
 `set.mm`. The language has one rule, simultaneous substitution under conditions on disjoint variables, and knows no logic: logic and ZFC set

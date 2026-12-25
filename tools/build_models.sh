@@ -2,7 +2,7 @@
 # Build the papers on the syntaxes (docs/reference/syntaxes/*_syntax.tex: the terms of a system; *_file_syntax.tex:
 # a source format, with its grammar from grammars/*.peg), derivation
 # rules (docs/reference/rules/*_rules.tex; and the axioms of ZFCT, zfct_axioms.tex), semantic models (docs/reference/models/*_model.tex) and categorical
-# semantics notes (docs/reference/models/*_categorical_semantics.tex) of ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4 and Metamath.
+# semantics notes (docs/reference/models/*_categorical_semantics.tex) of ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath.
 # With --papers: the papers docs/explain/papers/<part>/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
@@ -101,25 +101,27 @@ if [ "$PAPERS" = 1 ]; then
   exit "$rc"
 fi
 
-build_dir docs/reference/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax zfct_syntax rocq_syntax lean3_syntax lean4_syntax \
+build_dir docs/reference/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax zfct_syntax rocq_syntax lean3_syntax lean4_syntax isabelle_syntax \
   metamath_syntax \
   obt_file_syntax mktd1_file_syntax mktd2_file_syntax mktd3_file_syntax nbgt_file_syntax zfct_file_syntax
 build_dir docs/reference/rules nbgt_rules base_rules mktd1_rules mktd2_rules mktd3_rules zfct_axioms rocq_rules lean3_rules lean4_rules hott_rules antt_rules hiobtt_rules cuagda_rules \
+  isabelle_rules \
   metamath_rules
-build_dir docs/reference/models nbgt_model base_model mktd1_model mktd2_model mktd3_model zfct_model rocq_model lean3_model lean4_model \
+build_dir docs/reference/models nbgt_model base_model mktd1_model mktd2_model mktd3_model zfct_model rocq_model lean3_model lean4_model isabelle_model \
   metamath_model metamath_categorical_semantics \
-  categorical_definitions nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics zfct_categorical_semantics rocq_categorical_semantics lean3_categorical_semantics lean4_categorical_semantics
+  categorical_definitions nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics zfct_categorical_semantics rocq_categorical_semantics lean3_categorical_semantics lean4_categorical_semantics \
+  isabelle_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
   mkdir -p "$SITE/syntaxes" "$SITE/rules" "$SITE/models" "$SITE/catmodels"
-  cp "$ROOT"/docs/reference/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/reference/syntaxes/{nbgt,base,zfct,rocq,lean3,lean4,metamath}_syntax.pdf \
+  cp "$ROOT"/docs/reference/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/reference/syntaxes/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_syntax.pdf \
     "$ROOT"/docs/reference/syntaxes/{obt,mktd1,mktd2,mktd3,nbgt,zfct}_file_syntax.pdf "$SITE/syntaxes/"
-  cp "$ROOT"/docs/reference/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/reference/rules/{nbgt,base,rocq,lean3,lean4,hott,antt,hiobtt,cuagda,metamath}_rules.pdf \
+  cp "$ROOT"/docs/reference/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/reference/rules/{nbgt,base,rocq,lean3,lean4,hott,antt,hiobtt,cuagda,isabelle,metamath}_rules.pdf \
     "$ROOT"/docs/reference/rules/zfct_axioms.pdf "$SITE/rules/"
-  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,metamath}_model.pdf "$SITE/models/"
+  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_model.pdf "$SITE/models/"
   cp "$ROOT"/docs/reference/models/mktd{1,2,3}_categorical_semantics.pdf \
-    "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,metamath}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
+    "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"

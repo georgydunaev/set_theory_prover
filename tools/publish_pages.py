@@ -12,7 +12,7 @@ generated/; physical paths here are relative to the site root (the parent of ROO
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda or Metamath).
+repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE or Metamath).
 """
 import argparse
 from functools import cache
@@ -31,8 +31,9 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-# ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda and Metamath write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
+# ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
 MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+           "ISABELLE",
            "Metamath")
 SYSTEMS = (*MINIMAL, ONE, STRICT, TWO)  # the owners of a page tree
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
@@ -43,11 +44,11 @@ ATTR = re.compile(r'(?P<prefix>\b(?:href|src)=")(?P<url>[^"\s<>]+)(?=")')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] The glossary and the design decisions have one page for each part
-# (mathematics, the proof assistants, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda and Metamath), glossary/<part>.html and decisions/<part>.html at the site
+# (mathematics, the proof assistants, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath), glossary/<part>.html and decisions/<part>.html at the site
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
-TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|Metamath)/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
 
 
 def stored(target):

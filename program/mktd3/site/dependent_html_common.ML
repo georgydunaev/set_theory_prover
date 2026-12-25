@@ -361,8 +361,8 @@ in
 
   fun term_to_unicode (t: Term) : string =
     case t of
-        Universe i => largeTypeWord ^ "_" ^ Int.toString i
-      | SmallUniverse i => smallTypeWord ^ "_" ^ Int.toString i
+        Universe i => largeTypeWord ^ "_" ^ IntInf.toString i
+      | SmallUniverse i => smallTypeWord ^ "_" ^ IntInf.toString i
       | TProp => "Prop"
       | TSet => term_constant setSortWord setSortWord
       | TClass => "Class"
@@ -373,7 +373,7 @@ in
       | Const "False" => g_math_double_struck_digit_zero
       | Const "True" => g_math_double_struck_digit_one
       | Const c => term_constant c c
-      | NatLit n => Int.toString n
+      | NatLit n => IntInf.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
       | App (App (Const "In", x), y) =>
           "(" ^ term_to_unicode x ^ (" " ^ g_element_of ^ " ") ^ term_to_unicode y ^ ")"
@@ -476,8 +476,8 @@ in
 
   fun term_to_ansii (t: Term) : string =
     case t of
-        Universe i => largeTypeWord ^ "_" ^ Int.toString i
-      | SmallUniverse i => smallTypeWord ^ "_" ^ Int.toString i
+        Universe i => largeTypeWord ^ "_" ^ IntInf.toString i
+      | SmallUniverse i => smallTypeWord ^ "_" ^ IntInf.toString i
       | TProp => "Prop"
       | TSet => term_constant setSortWord setSortWord
       | TClass => "Class"
@@ -488,7 +488,7 @@ in
       | Const "False" => term_constant "False" "Void"
       | Const "True" => term_constant "True" "Unit"
       | Const c => term_constant c c
-      | NatLit n => Int.toString n
+      | NatLit n => IntInf.toString n
       | Succ n => "succ(" ^ term_to_ansii n ^ ")"
       | App (App (Const "In", x), y) =>
           "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"

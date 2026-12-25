@@ -162,8 +162,7 @@ struct
             | Succ n =>
                 (case step n of
                    NatLit k =>
-                     if k < 0 then Succ (NatLit k)
-                     else (NatLit (k + 1) handle Overflow => Succ (NatLit k))
+                     if k < 0 then Succ (NatLit k) else NatLit (k + 1)
                  | n' => Succ n')
             | Pair (a, b) => Pair (step a, step b)
             | Pi (x, a, b) => Pi (x, step a, step b)
@@ -322,8 +321,7 @@ struct
           | Refl x => Refl (n x)
           | Succ x =>
               (case n x of
-                 NatLit k => if k < 0 then Succ (NatLit k)
-                             else (NatLit (k + 1) handle Overflow => Succ (NatLit k))
+                 NatLit k => if k < 0 then Succ (NatLit k) else NatLit (k + 1)
                | x' => Succ x')
           | NatRec (p, b, s, target) =>
               let val target' = n target

@@ -637,6 +637,37 @@ In CuAgda it is a construction, not an axiom: an equivalence of A and B gives th
 @ cuagda/theory-file | Theory file
 The file program/obt/cuagda.obt, which states a part of the rules of Cubical Agda. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Agda.
 
+# ---- ISABELLE ----
+
+@ isabelle/isabelle | ISABELLE
+The logic of the proof assistant Isabelle: the framework [[isabelle/pure|Pure]] with the [[isabelle/object-logic|object logic]] [[isabelle/hol|HOL]]. See the [site:syntaxes/isabelle_syntax.pdf|Syntax of ISABELLE] and the [site:rules/isabelle_rules.pdf|Rules of ISABELLE].
+
+ISABELLE has no kernel in Obelisk. It is written down in a [[isabelle/theory-file|theory file]].
+
+@ isabelle/pure | Pure
+The logic in which Isabelle states all rules: intuitionistic higher-order logic with implication ⟹, universal quantification ⋀ and equality ≡. Its propositions are the terms of the type prop.
+
+@ isabelle/object-logic | Object logic
+A logic declared in [[isabelle/pure|Pure]] by types, constants and axioms. A rule of it is a proposition of Pure: the rule "from P ⟶ Q and P follows Q" is the axiom (P ⟶ Q) ⟹ P ⟹ Q.
+
+@ isabelle/hol | HOL
+Higher-order logic: simple types, functions, and formulas as terms of the type bool. It is classical and has a choice operator and an infinite type.
+
+@ isabelle/trueprop | Trueprop
+The constant that makes a formula of HOL a proposition of Pure: Trueprop P says that P is true. Isabelle does not print it.
+
+@ isabelle/schematic-variable | Schematic variable
+A variable of a theorem for which any term, or any type, may be put; Isabelle writes it with a question mark, ?P. In the theory file it is a parameter of the axiom or theorem.
+
+@ isabelle/sort | Sort
+A set of type classes; a type has the sort if it is in all of them. The theory file has two: hol, the types of HOL, and top, all types. The type prop is in top only.
+
+@ isabelle/type-definition | Type definition
+The command typedef adds a type that is a copy of a nonempty set of an existing type, with the two functions between them. The set may not depend on a term variable. In the theory file nat is such a type.
+
+@ isabelle/theory-file | Theory file
+The file program/obt/isabelle.obt, which states rules of Pure and axioms of HOL. The rules and axioms of such a file are assumptions; its theorems are checked by these alone, not by the program Isabelle.
+
 # ---- Metamath ----
 
 @ metamath/metamath | Metamath

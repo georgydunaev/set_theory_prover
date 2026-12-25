@@ -85,9 +85,8 @@ postulate was added to perform these repairs.
 
 ## Numeric syntax/model boundary (2026-12-03)
 
-Raw `Universe` and `NatLit` carry SML `int`, but inference rejects negative
-levels/literals with TypeError. Universe successor overflow is also a TypeError,
-not an uncaught implementation exception. Slice e checks both rejection and
+Raw `Universe`, `SmallUniverse` and `NatLit` carry `IntInf.int`, so no level and no literal
+is too large, but inference rejects negative levels/literals with TypeError. Slice e checks both rejection and
 ordinary zero/positive cases. This implements the model's natural-number
 indices; it does not assert completeness of numeral conversion.
 
@@ -124,7 +123,7 @@ a further one needs its type in `declared`. Slice p has the proof of `False` tha
 
 Slice ad checks literal/successor conversion, NatRec on zero and positive
 literals, dependent equality checking (including rejection), neutral arguments,
-fuel exhaustion, and the host integer boundary. It parses and type-checks every
+fuel exhaustion, and a literal and a level beyond 63 bits. It parses and type-checks every
 declaration in examples/natural_numbers_theorems.odl and evaluates its closed
 addition program. The ODL lexer must reject unsupported input rather than silently
 change the program, and the parser exposes NatRec as nat_rec. The normalize helper now reduces beneath binders with function eta; eval remains

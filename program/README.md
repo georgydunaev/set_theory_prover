@@ -9,7 +9,7 @@ shared/libs/   glyph names, notation roles, system names, helpers   (no system c
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
                rocq.obt; lean3.obt; lean4.obt; hott.obt; antt.obt; hiobtt.obt; cuagda.obt;
-               metamath.obt
+               isabelle.obt; metamath.obt
 nbgt/          NBGT: kernel, theorems, site/
 mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/
 base/          BASE: kernel, theorems, site/
@@ -20,6 +20,7 @@ hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kern
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
 hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no kernel)
 cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no kernel)
+isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no kernel)
 metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
@@ -41,7 +42,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `shared/`, `obt/` | nothing (`obt/site/` uses `shared/`, which the generator loads before it) |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `metamath/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
