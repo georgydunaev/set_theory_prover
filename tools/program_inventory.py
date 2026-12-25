@@ -35,7 +35,7 @@ ROLES = {
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_kernel.ML.dev.md)
-    "mktds/mktds_kernel.ML": ("kernel", "MKTDS kernel: named syntax, side conditions, definition schemes, axioms, rules, use of theorem schemes"),
+    "mktds/mktds_kernel.ML": ("kernel", "MKTDS kernel: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
     "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),

@@ -1,6 +1,5 @@
 (* program/mktds/mktds_kernel.ML: the kernel of MKTDS, the schematic system: Morse-Kelley class theory with
-   global choice and Tarski's axiom, with schemes of axioms, definitions and theorems, and without quotation
-   and antiquotation. Design and choices: mktds_kernel.ML.dev.md. Trusted: this whole file. It loads nothing. *)
+   global choice and Tarski's axiom, with schemes of axioms and theorems, and without quotation and antiquotation. Design and choices: mktds_kernel.ML.dev.md. Trusted: this whole file. It loads nothing. *)
 
 structure MKTDSLanguage =
 struct
@@ -31,10 +30,14 @@ struct
      {name = "All", vars = 1, args = [Form], result = Form}, {name = "Class", vars = 1, args = [Form], result = Term},
      {name = "choice", vars = 0, args = [Term], result = Term}]
 
-  (* A definition scheme: name(vars; args) stands for body. The other variables that body binds are auxiliary: any
+  (* The language is the primitives and the defined symbols. A definition: name(vars; args) stands for body. The other variables that body binds are auxiliary: any
      that satisfy the side conditions may be taken. apart: (x, a) demands that x is not free in the argument a. *)
   type definition = {name : string, vars : string list, args : (string * sort) list,
                      apart : (string * string) list, body : expr, result : sort}
+
+  (* A symbol that binds no variable and has only class terms as arguments is a function or predicate symbol: one
+     sentence defines it. A connective or a quantifier has formulas as arguments, so its definition is a scheme. *)
+  fun is_scheme ({vars, args, ...} : definition) = not (null vars andalso List.all (fn (_, s) => s = Term) args)
 
   fun distinct [] = true
     | distinct (x :: xs) = not (List.exists (fn y => y = x) xs) andalso distinct xs
@@ -148,12 +151,16 @@ sig
   val definitions : unit -> MKTDSLanguage.definition list                          (* in order of definition *)
   val axioms : (string * MKTDSLanguage.cond list * MKTDSLanguage.expr) list
   val sort_of : MKTDSLanguage.expr -> MKTDSLanguage.sort            (* refuses what is not well-formed *)
-  (* an instance of an axiom or of a definition; its conditions are decided, or stay if metavariables are left *)
+  (* an instance of an axiom; its conditions are decided, or stay if metavariables are left *)
   val axiom : string -> MKTDSLanguage.assignment -> thm
   val define : MKTDSLanguage.definition -> unit
-  val definition_conditions : MKTDSLanguage.definition -> MKTDSLanguage.cond list
-  val unfold : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm (* p --> body, or t = body; the auxiliary variables *)
-  val fold : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm                              (* body --> p *)
+  (* The sentence that defines a function or predicate symbol: all a b. s(a, b) = body, or all a b. s(a, b) <-> body.
+     The list names its bound variables: the arguments, then the auxiliary variables. They are different. *)
+  val definition : string -> MKTDSLanguage.var list -> thm
+  (* an instance of the definition scheme of a connective or quantifier, with names for the auxiliary variables *)
+  val scheme_conditions : MKTDSLanguage.definition -> MKTDSLanguage.cond list
+  val unfold_scheme : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm                     (* p --> body, or t = body *)
+  val fold_scheme : MKTDSLanguage.var list -> MKTDSLanguage.expr -> thm                       (* body --> p *)
   (* natural deduction *)
   val assume : MKTDSLanguage.expr -> thm                                     (* p |- p *)
   val impI : MKTDSLanguage.expr -> thm -> thm                                (* H, p |- q   gives   H |- p --> q *)
@@ -205,14 +212,15 @@ struct
     if one_sort (List.concat (List.map metas (p :: h) @ List.map metas_cond c)) then Thm (c, h, p)
     else raise MKTDS "a metavariable with two sorts"
 
+  fun pairwise_distinct [] = []
+    | pairwise_distinct (x :: rest) = List.map (fn y => Distinct (x, y)) rest @ pairwise_distinct rest
   (* [WHY] The auxiliary variables are free in no argument, so the choice among them does not matter: the bodies
      differ only in names of bound variables. *)
-  fun definition_conditions (d as {vars, args, apart, ...} : definition) =
+  fun scheme_conditions (d as {vars, args, apart, ...} : definition) =
     let
       val (xs, ys) = (List.map MV vars, auxiliary d)
-      fun pairs [] = [] | pairs (x :: rest) = List.map (fn y => Distinct (x, y)) rest @ pairs rest
       fun arg a = Meta (a, valOf (lookup a args))
-    in pairs (xs @ ys) @ List.concat (List.map (fn y => List.map (fn a => NotFree (y, Meta a)) args) ys) @
+    in pairwise_distinct (xs @ ys) @ List.concat (List.map (fn y => List.map (fn a => NotFree (y, Meta a)) args) ys) @
        List.map (fn (x, a) => NotFree (MV x, arg a)) apart end
   (* [WHY] What is free in the body is free in the arguments outside the binders vars, so the new symbol can be
      eliminated, also under a substitution that is free for its variable. *)
@@ -233,6 +241,22 @@ struct
       then defined := d :: !defined
       else raise MKTDS ("not a definition: " ^ name)
     end
+  (* [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured and
+     the sentence needs no other condition. An instance for terms is made by allE. *)
+  fun definition name xs =
+    case definition_of name of
+      NONE => raise MKTDS ("not defined: " ^ name)
+    | SOME (d as {args, body, result, ...}) =>
+        let
+          val n = length args
+          val _ = if is_scheme d then raise MKTDS ("defined by a scheme: " ^ name) else ()
+          val _ = if length xs = n + length (auxiliary d) then () else raise MKTDS ("the bound variables of the definition of " ^ name)
+          val (ys, zs) = (List.take (xs, n), List.drop (xs, n))
+          fun name_of (MV y) = y | name_of (V y) = y
+          val a = {vars = ListPair.zip (List.map name_of (auxiliary d), zs), exprs = ListPair.zip (List.map #1 args, List.map Var ys)}
+          val (left, right) = (Node (name, [], List.map Var ys), assign a body)
+          val p = if result = Form then Node ("Iff", [], [left, right]) else eq left right
+        in make (need [] (pairwise_distinct xs), [], List.foldr (fn (y, p) => all y p) p ys) end
   fun instance_of ys e =
     case e of
       Node (s, xs, es) =>
@@ -241,18 +265,19 @@ struct
          | SOME d =>
              let
                val _ = sort_of e
+               val _ = if is_scheme d then () else raise MKTDS ("defined by a sentence: " ^ s)
                val own = auxiliary d
                val _ = if length own = length ys then () else raise MKTDS ("the auxiliary variables of " ^ s)
                fun name_of (MV y) = y | name_of (V y) = y
                val a = {vars = ListPair.zip (#vars d, xs) @ ListPair.zip (List.map name_of own, ys),
                         exprs = ListPair.zip (List.map #1 (#args d), es)}
-             in (need [] (List.map (assign_cond a) (definition_conditions d)), assign a (#body d), #result d) end)
+             in (need [] (List.map (assign_cond a) (scheme_conditions d)), assign a (#body d), #result d) end)
     | _ => raise MKTDS "no defined symbol"
-  fun unfold ys e =
+  fun unfold_scheme ys e =
     let val (c, body, s) = instance_of ys e in make (c, [], if s = Form then imp e body else eq e body) end
-  fun fold ys e =
+  fun fold_scheme ys e =
     let val (c, body, s) = instance_of ys e
-    in if s = Form then make (c, [], imp body e) else raise MKTDS "fold: a term; use unfold" end
+    in if s = Form then make (c, [], imp body e) else raise MKTDS "fold_scheme: a term; use unfold_scheme" end
 
   (* ---- natural deduction ---- *)
   fun assume p = make ([], [checked Form p], checked Form p)

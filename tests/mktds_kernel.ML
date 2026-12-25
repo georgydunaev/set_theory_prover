@@ -42,8 +42,21 @@ local
   val _ = refused "definition: x is free in A" (define "D4" ["x"] [a, ("P", Form)] [] (conj (mem A A) (all mx P)))
   val _ = refused "definition: through itself" (define "D5" [] [a] [] (neg (sy "D5" [A])))
   val _ = check "definition" ((define "D6" ["x"] [a, ("P", Form)] [("x", "A")] (conj (mem A A) (all mx P)) (); true))
-  val _ = refused "unfold: x is free in A" (fn () => K.unfold [] (bi "AllIn" x [vx, bot ()]))
-  val _ = refused "unfold: the auxiliary variable is free" (fn () => K.unfold [x] (set vx))
+  val _ = refused "unfold_scheme: x is free in A" (fn () => K.unfold_scheme [] (bi "AllIn" x [vx, bot ()]))
+  val _ = refused "unfold: the auxiliary variable is free" (fn () => unfold [x] (set vx))
+  val set_sentence = all x (iff (set vx) (ex y (mem vx vy)))
+  val _ = check "a predicate symbol is defined by a sentence"
+    (let val th = K.definition "Set" [x, y] in K.concl th = set_sentence andalso K.is_theorem th end)
+  val _ = refused "definition: a bound variable twice" (fn () => K.definition "Set" [x, x])
+  val _ = refused "definition: too few bound variables" (fn () => K.definition "Set" [x])
+  val _ = refused "definition: the instance binds the argument" (fn () => K.allE vy (K.definition "Set" [x, y]))
+  val _ = refused "definition: a connective has a scheme" (fn () => K.definition "And" [])
+  val _ = refused "unfold_scheme: a predicate symbol has a sentence" (fn () => K.unfold_scheme [y] (set vx))
+  val _ = refused "fold_scheme: a predicate symbol has a sentence" (fn () => K.fold_scheme [y] (set vx))
+  val _ = check "each function and predicate symbol is defined by a theorem, each other symbol by a scheme"
+    (List.all (fn d => is_scheme d orelse K.is_theorem (K.definition (#name d) (MKTDSPrint.bound_names d))) (K.definitions ())
+     andalso List.all (fn d => is_scheme d = member (#name d)
+       ["Not", "And", "Or", "Iff", "Ex", "ExUnique", "AllSet", "AllIn", "ExIn", "D6"]) (K.definitions ()))
   val _ = refused "allE under a defined binder" (fn () => K.allE vx (K.assume (all z (bi "AllIn" x [vz, mem vx vz]))))
 
   (* theorem schemes: the conditions of an instance stay until they are proved *)

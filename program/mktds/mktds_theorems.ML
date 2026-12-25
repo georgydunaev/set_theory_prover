@@ -28,13 +28,16 @@ struct
     val ex_elim =
       let val (h, e) = (all x (imp P Q), ex x P)
       in impI h (impI e (exE x P (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
-    (* y satisfies the conditions of the auxiliary variable of Set *)
     val class_member =
       let
         val m = mem T (class x P)
         val right = conj (set T) (at T x P)
         val r = assume right
-        val elim = andI (close_def_with [y] (set T) (exI_under [NotFree (y, T)] y (mem T (Var y)) (class x P) (assume m))) (impE (class_elim x P T) (assume m))
+        (* all x. x in {x | P} --> Set x; y is the bound variable in the definition of Set *)
+        val h = mem (Var x) (class x P)
+        val some = exI_under [Distinct (x, y)] y (mem (Var x) (Var y)) (class x P) (assume h)
+        val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "Set" [x, y]))) some))
+        val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
       in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end
 
     val schemes : scheme list = List.map (fn (n, m, th) => {name = n, meaning = m, theorem = th})

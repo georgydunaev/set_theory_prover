@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The median size of a theorem in each system, and the statements above FACTOR times that median.
 
-Theorems are the rows Thm, ThmS and Lem of an outline; theorems, definitions and axioms are compared with their median.
+Theorems are the rows Thm, ThmSch and Lem of an outline; theorems, definitions and axioms are compared with their median.
 The size is that of tools/check_statement_sizes.py (symbols).
 
 usage: python3 tools/theorem_size_median.py [GENERATED_DIR] [--list]     --list: also the large statements, with sizes"""
@@ -12,8 +12,8 @@ import sys
 import check_statement_sizes as sizes
 from site_sections import SECTIONS
 
-THEOREMS = {"Thm", "ThmS", "Lem"}
-STATEMENTS = THEOREMS | {"Def", "DefS", "Axm", "AxmS", "Pst"}
+THEOREMS = {"Thm", "ThmSch", "Lem"}
+STATEMENTS = THEOREMS | {"Def", "DefSch", "Axm", "AxmSch", "Pst"}
 FACTOR = 3
 
 
