@@ -316,9 +316,12 @@ export T RUN SHORT SUBJECT OBELISK_ON_PUBLISHED=publish_system
 # [WHY] Publish first: the exporter refuses to run without a kernel pass for HEAD, which only
 # the gate produces. Without one yet, export with the gate bypassed (no KERNEL_PASS.json is
 # published then) and publish the certificate after the gate passes (below).
+# [WHY] A gate running alongside deletes the previous pass when it starts (kernel_pass.py begin), so
+# a pass that is valid here can be gone when the exporter reads it: then the pass is never used.
 EXPORT_ENV=""
-(cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
-  || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
+if [ -n "${GATE_PID}" ] || ! (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1); then
+  EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
+fi
 EXPORT_LIMIT=3600
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
 # [WHY] One export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
