@@ -7,7 +7,6 @@ Use --only 'repository/path' to limit the files checked.
 """
 import argparse
 import fnmatch
-import functools
 import re
 import subprocess
 import sys
@@ -77,15 +76,6 @@ def table():
     return parse_order((s, (HERE / ORDER.format(s)).read_text()) for s in SECTIONS)
 
 
-@functools.lru_cache(maxsize=None)
-def former_names():
-    """former entry name -> current name (mktd1/library/entries.ML, former_entry_names)."""
-    text = (HERE / "program/mktd1/library/entries.ML").read_text()
-    block = text[text.index("val former_entry_names"):]
-    block = block[:block.index("];")]
-    return dict(re.findall(r'\("([^"]+)",\s*"([^"]+)"\)', block))
-
-
 def ignored():
     pats = []
     for line in IGNORE_FILE.read_text().splitlines():
@@ -133,10 +123,6 @@ class Span:
     def group(self, _=0): return self._t
 
 
-def current_name(name, names):
-    return name if name in names else former_names().get(name)
-
-
 def scan(text, names):
     """Pairs (number, name) in the forms of FORMS, and the other numbers, in the plain text."""
     plain, index = normalise(text)
@@ -145,15 +131,13 @@ def scan(text, names):
         found = []
         for form in forms:
             for m in form.finditer(plain):
-                name = current_name(m.group("name"), names)
-                if name in names:
+                if m.group("name") in names:
                     found.append(m)
         for m in found:
             if m.start("num") not in taken and m.start("name") not in used:
                 taken.add(m.start("num"))
                 used.add(m.start("name"))
-                name = current_name(m.group("name"), names)
-                pairs.append((Span(m.start("num"), m.end("num"), m.group("num")), name))
+                pairs.append((Span(m.start("num"), m.end("num"), m.group("num")), m.group("name")))
     unpaired = [n for n in NUMBER.finditer(plain) if n.start() not in taken]
     pairs.sort(key=lambda p: p[0].start())
     return plain, index, pairs, unpaired

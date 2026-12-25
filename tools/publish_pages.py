@@ -71,8 +71,6 @@ def physical(target):
 
 class Layout:
     def __init__(self, report):
-        self.aliases = {old: row["name"] for row in report.get("entries", [])
-                        for old in row.get("former_names", [])}
         # [WHY] #8217: MKTD1/entries.html is an index of names. The generators write the address
         # MKTD1_entries.html#<entry> for an entry; it leads to the page of the entry.
         self.entries = {row["name"] for row in report.get("entries", [])}
@@ -100,16 +98,15 @@ class Layout:
             owner = {"InMKTD1": ONE, "InMKTD3": TWO}.get(SYMBOLS.get(file), assistant)
             return f"{owner}/symbols/{file}"
         if folder == "proofs":
-            name = self.aliases.get(stem, stem)
-            kind = name.partition("_")[0]
+            kind = stem.partition("_")[0]
             category = KINDS.get(kind, "proofs")
-            if name.endswith("_derivation"):
+            if stem.endswith("_derivation"):
                 category = "proofs"
-            elif name.startswith("Form"):
+            elif stem.startswith("Form"):
                 category = "rules"
-            elif name == "defined_symbols":
+            elif stem == "defined_symbols":
                 category = "definitions"
-            return f"{ONE}/{category}/{name}.html"
+            return f"{ONE}/{category}/{stem}.html"
         for prefix, system in (("mktd3_record_", TWO), ("mktd2_record_", STRICT)):
             if stem.startswith(prefix):
                 name = stem.removeprefix(prefix)
@@ -178,9 +175,7 @@ def publish(owner, stage, root):
             logical = path.relative_to(stage).as_posix()
             systems = [owner]
             if path.suffix == ".html":
-                if (
-                    logical.startswith("proofs/") and path.stem in layout.aliases
-                ) or (logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InBoth"):
+                if logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InBoth":
                     continue
                 if logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InNeither":
                     systems = [ONE, TWO]

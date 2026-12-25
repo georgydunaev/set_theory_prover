@@ -73,7 +73,7 @@ What is proved, and from which axioms, is reported only by generated output:
 - `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
 
 With the website checked out alongside this repository, look up an identifier
-or former name together with the producer revision and local checkout revisions:
+together with the producer revision and local checkout revisions:
 
 ```sh
 python3 tools/theorem_lookup.py --provenance thm_universal_class_is_class_universe

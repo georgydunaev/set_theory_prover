@@ -9,8 +9,8 @@ report obeliskproofassistant.github.io/generated/theory_db.json.  This script re
 and flags text that disagrees with it, so no repository repeats the facts by hand.
 
 Checks, for every file scanned:
-  1. a name that looks like an entry name (def_/axm_/thm_/rul_/stm_ + snake_case, or a former
-     Def/Axm/Thm/Rul + CamelCase name) exists in the report;
+  1. a name that looks like an entry name (def_/axm_/thm_/rul_/stm_ + snake_case, or
+     Def/Axm/Thm/Rul + CamelCase, the form until 2026-12-05) exists in the report;
   2. a cross-reference uses the entry name alone;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
      agrees with the entry's status (Verified or not);
@@ -36,7 +36,7 @@ WS = workspace_dir()
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
 
 # [WHY] Entry names are lowercase snake_case (thm_omega_cardinal); the
-# CamelCase names used until then (ThmOmegaCardinal) stay valid as former names of the report.
+# CamelCase form used until 2026-12-05 (ThmOmegaCardinal) is matched so that an old name is flagged.
 NAME = r"(?:(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+|(?:def|axm|thm|rul|stm)_[a-z0-9]+(?:_[a-z0-9]+)*)"
 NUM = r"[1-5]\.\d{2,}(?!\d)"
 # a number and a name at most a few separator characters apart, either order
@@ -238,9 +238,6 @@ def main():
     d = json.load(open(DB, encoding="utf-8"))
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d
     byname = {e["name"]: e for e in es}
-    for e in es:   # former names resolve to their entry (absent in reports before 2026-12-05)
-        for old in e.get("former_names", []):
-            byname.setdefault(old, e)
     known = code_identifiers()
     groups = [
         ("foundations (book)", book_files()),

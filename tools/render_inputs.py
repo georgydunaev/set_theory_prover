@@ -66,7 +66,7 @@ def inputs(system, gen):
     if system in ("MKTD2", "MKTD3"):
         report = gen / REPORT
         rows = json.loads(report.read_text()).get("entries", []) if report.exists() else []
-        parts += [json.dumps([row["name"], row["num"], row.get("former_names", [])]) for row in rows]
+        parts += [json.dumps([row["name"], row["num"]]) for row in rows]
     return digest(parts)
 
 

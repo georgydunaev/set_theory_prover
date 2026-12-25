@@ -167,11 +167,6 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"name\": \"" ^ json_escape ename ^ "\",\n" ^
     "      \"id\": \"" ^ json_escape ename ^ "\",\n" ^
     "      \"legacy_id\": \"item-" ^ json_escape c_num ^ "\",\n" ^
-    (* [WHY] Names used until a rename (mktd1/library/entries.ML, former_entry_names), so that readers of
-       the report (tools/check_references.py) resolve old references in the book and the site. *)
-    "      \"former_names\": [" ^
-      String.concatWith ", " (List.map (fn (old, _) => "\"" ^ json_escape old ^ "\"")
-                                (List.filter (fn (_, n) => n = ename) former_entry_names)) ^ "],\n" ^
     "      \"num\": \"" ^ json_escape c_num ^ "\",\n" ^
     "      \"title\": \"" ^ json_escape c_title ^ "\",\n" ^
     "      \"kind\": \"" ^ json_escape c_status ^ "\",\n" ^
