@@ -104,9 +104,9 @@ the base theory $\T$:
       For example, with $p{:}\Fm$, $x,y{:}\Class$, and $\rho(p)=(x\in y)$, the bare slot $p$ and
       the quoted slot $\q{x\in y}$ supply the same formula tree; $\q{\neg\aq{p}}$ supplies the tree
       $\neg(x\in y)$ with $x,y$ still literal; and $\mathsf{eval}(p)=1$ iff $\rho(x)$ belongs to
-      $\rho(y)$ in $M$. Assigning trees via $\rho$ rather than rewriting inside quotations matches
-      the syntactic rule that substitution refuses to cross a quotation containing a free target
-      variable (\#8194).
+      $\rho(y)$ in $M$. This matches the syntactic rule: substituting a
+      code for a code variable also acts inside quotations, while a substitution for an object variable that is
+      free in a quotation is refused (\#8194, \#8238).
 \item \textbf{Semantics of $\Holds$.} Given $(T,C\vdash u)$, read the slots of $C$ and $u$ under
       $\rho$ to obtain formula trees $\gamma_1,\dots,\gamma_n$ and $\varphi$.
       \begin{itemize}[nosep]
