@@ -3,7 +3,7 @@
 
   ./obelisk view FILE.obt                    # terminal
   ./obelisk view FILE.obt --html PAGE.html   # one page that needs no other file, unless --style HREF links a stylesheet
-  options: --ascii (no symbols), --no-numbers, --color always|never
+  options: --ascii (no symbols), --word NAME (this name without its symbol), --no-numbers, --color always|never
 
 [WHY] An .obt file is plain text. Line numbers, colours and symbols are not in
 it; they belong to the viewer. On a page every name links to its declaration. The viewer reads words only: it checks nothing (./obelisk compile
@@ -147,11 +147,11 @@ def links_of(path, text, others):
     return links
 
 
-def lines_of(text, symbols):
-    """The lines of the file, each a list of (text, role)."""
+def lines_of(text, symbols, words=()):
+    """The lines of the file, each a list of (text, role). The names in words are shown without their symbol."""
     lines = [[]]
     for kind, word, role in read_tokens(text):
-        shown = SYMBOLS.get(word, word) if symbols and kind in ("word", "mark") and role not in ("name", "bound") else word
+        shown = SYMBOLS.get(word, word) if symbols and word not in words and kind in ("word", "mark") and role not in ("name", "bound") else word
         for i, part in enumerate(shown.split("\n")):
             if i:
                 lines.append([])
@@ -283,6 +283,7 @@ def main(argv=None):
     parser.add_argument("--style", metavar="HREF", help="with --html: link this stylesheet (the pages of the site link css/site.css)")
     parser.add_argument("--fragments", metavar="DIRECTORY", help="write the rules and the proofs as parts of HTML pages")
     parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
+    parser.add_argument("--word", metavar="NAME", action="append", default=[], help="show this name without its symbol: --word And")
     parser.add_argument("--no-numbers", action="store_true", help="no line numbers")
     parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
     args = parser.parse_args(argv)
@@ -295,7 +296,7 @@ def main(argv=None):
         if args.fragments:
             fragments(text, args.fragments)
             return 0
-        lines = lines_of(text, not args.ascii)
+        lines = lines_of(text, not args.ascii, args.word)
         if args.html:
             if os.path.exists(args.html) and os.path.samefile(args.html, args.file):
                 print("obelisk view: the page would overwrite the file", file=sys.stderr)
