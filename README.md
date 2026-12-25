@@ -18,6 +18,7 @@ Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.
 theory, with function extensionality proved from univalence (`program/obt/hott.obt`). **AnTT** is the cubical
 type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`). **HiObTT** is higher observational type theory (`program/obt/hiobtt.obt`), and **CuAgda**
 the cubical type theory of Cubical Agda (`program/obt/cuagda.obt`).
+**Metamath** is the language Metamath with the axioms of its database `set.mm` (`program/obt/metamath.obt`).
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).

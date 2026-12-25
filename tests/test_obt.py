@@ -460,7 +460,8 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda"):
+        for name in ("rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
+                     "metamath"):
             source = re.sub(r"\d$", "", name)      # LEAN3 and LEAN4 have one source, lean_rules.tex
             with open(os.path.join(REPO_DIR, "docs", "reference", "rules", source + "_rules.tex"), encoding="utf-8") as f:
                 article = f.read().replace("\\_", "_")
@@ -859,7 +860,8 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda", "std/pairs"):
+        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
+                     "metamath", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()

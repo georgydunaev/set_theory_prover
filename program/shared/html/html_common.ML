@@ -27,10 +27,11 @@ fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Some pages named only MKTD1 and MKTD3. The systems are listed here
    once, in order (ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE); every page links the
-   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT and CuAgda, which have no kernel. *)
+   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda and Metamath, which have no kernel. *)
 val all_systems = [nameNBGT, nameMKTDS, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
-  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA]));
+  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
+    nameMETAMATH]));
 
 (* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these.
    The page is an index of names (#8217). The logical address entries_page ^ "#" ^ name stands for
@@ -50,12 +51,13 @@ fun formula_display_assets rel_root =
 (* [WHY] (operator, 2026-12-20) Two downloads: SYSTEM.obt is a theory file with its proofs, which
    ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not
    checked. A system has the theory file when one exists (theory_file_systems): ZFCT, ROCQ, LEAN3, LEAN4,
-   HoTT, AnTT, HiObTT and CuAgda are written as theory files (program/obt/), and MKTD3 is written as one from its
+   HoTT, AnTT, HiObTT, CuAgda and Metamath are written as theory files (program/obt/), and MKTD3 is written as one from its
    .mktd3 files (mktd3/theories/library_to_obt.ML). Their outline is the theory file itself, so they
    have no SYSTEM_outline.txt. *)
 fun outline_theory_file system = system ^ ".obt";
 fun outline_text_file system = system_file system "outline.txt";
-val theory_file_systems = [nameZFCT, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA, nameMKTD3];
+val theory_file_systems = [nameZFCT, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
+  nameMETAMATH, nameMKTD3];
 fun has_theory_file system = List.exists (fn s => s = system) theory_file_systems;
 (* the systems whose outline is the theory file: those written as theory files by hand *)
 fun outline_is_theory_file system = has_theory_file system andalso system <> nameMKTD3;
@@ -71,7 +73,7 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    "outline.html"; tools/outline_standalone.py), pdf the outline page typeset (tools/outline_pdfs.py);
    both in the PDF lane, site paths, not under generated/.
    Links are logical names, relative to generated/. The other outlines (MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT,
-   AnTT, HiObTT, CuAgda) have no source link until the operator names their formats. *)
+   AnTT, HiObTT, CuAgda, Metamath) have no source link until the operator names their formats. *)
 val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3];
 fun outline_source_format system = String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;

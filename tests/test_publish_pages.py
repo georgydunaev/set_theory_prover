@@ -65,7 +65,8 @@ class PublishPagesTests(unittest.TestCase):
         self.assertFalse(stale.exists())
 
     def test_a_theory_without_a_kernel_has_a_tree_of_its_own(self):
-        for system in ("ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda"):
+        for system in ("ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+                       "Metamath"):
             with self.subTest(system=system):
                 link = f'<body><a href="{system}_outline.html#union">outline</a><a href="glossary.html">Glossary</a></body>'
                 result = self.publish(system, self.stage({f"{system}_outline.html": "<body>outline</body>",

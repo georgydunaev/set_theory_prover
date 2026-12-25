@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda
+## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, Metamath
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
-none of its own: it is the part of MKTD3 that a strict check accepts. **Eight theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
+none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, Metamath, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -105,6 +105,13 @@ equivalent types are constructed in it.
 **CuAgda** (operator, 2026-12-25) is the cubical type theory of Cubical Agda, after the paper of Vezzosi, Mörtberg and Abel. It is given by its rules
 (`docs/reference/rules/cuagda_rules.tex`) and by the theory file `program/obt/cuagda.obt`, which has no axiom. Its interval has minimum, maximum and
 reversal, which the interval of AnTT does not have. Both files are a part of their theory; the articles list what is left out.
+
+**Metamath** (operator, 2026-12-25) is the language of Norman Megill for proofs of any formal system, with a part of the axioms of its database
+`set.mm`. The language has one rule, simultaneous substitution under conditions on disjoint variables, and knows no logic: logic and ZFC set
+theory are axioms of the database. The system is given by its rules (`docs/reference/rules/metamath_rules.tex`) and by the theory file
+`program/obt/metamath.obt`, whose head names the version of `set.mm`. Its variables stand for expressions, so every theorem is a scheme, and
+nothing binds a variable: that x does not matter in φ is said by the condition that they are disjoint, a premise in the file. The premises on
+disjoint variables are proved by terms, where the verifier of Metamath computes them; the article lists the other differences and what is left out.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
