@@ -180,6 +180,16 @@ def_inclusion_rule
 def_detachment_rule
 def_discharge_rule
 def_propositional_rules
+def_universal_code
+def_existential_code
+def_not_free_in_context
+def_term_instance
+def_fresh_instance
+def_instance_rule
+def_generalization_rule
+def_witness_rule
+def_choice_of_name_rule
+def_quantifier_rules
 
 == Metatheory
 def_reduced_var_subst
@@ -578,6 +588,9 @@ thm_implication_code_is_formula
 thm_derivable_identity
 thm_derivable_cut
 thm_derivable_undischarge
+thm_universal_code_is_formula
+thm_existential_code_is_formula
+thm_derivable_instance_left
 
 = Dependent types
 thm_sigma_model

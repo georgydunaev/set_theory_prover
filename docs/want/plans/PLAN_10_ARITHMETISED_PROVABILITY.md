@@ -16,7 +16,7 @@ has `NotFreeCodes(x)`, `SubstitutionPairs(x, s)`, `ContextCodes` and `SequentCod
 three with their induction. `program/mktd1/library/syntax_encoding.ML`
 proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
 and, for `φ` without code variables, `Fml(Enc(φ))`. Step 3 (#8264): `program/mktd1/library/syntax_derivations.ML` has
-`ContextMemberPairs`, `ContextInclusion` and `PropositionalRules`; the quantifier rules, the axioms and the least class are missing. Not proved: that a substitution in a code has at most one result;
+`ContextMemberPairs`, `ContextInclusion`, `PropositionalRules` and `QuantifierRules`; the axioms and the least class are missing. Not proved: that a substitution in a code has at most one result;
 the diagonal lemma (step 5) needs it. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 

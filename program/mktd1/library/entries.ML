@@ -1670,6 +1670,106 @@ fun propositional_rules_def_entry () : Entry =
 };
 
 
+fun universal_code_def_entry () : Entry =
+{
+  field_title       = "Code of a universally quantified formula",
+  field_yty         = YDef,
+  field_data        = DFm (universal_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_universal_code, PKernelDef_prf): UniversalCode(x, p) is the code of the formula that begins with the universal quantifier for the name with code x, before the formula with code p, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun existential_code_def_entry () : Entry =
+{
+  field_title       = "Code of an existentially quantified formula",
+  field_yty         = YDef,
+  field_data        = DFm (existential_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_existential_code, PKernelDef_prf): ExistentialCode(x, p) is the code of the formula that begins with the existential quantifier for the name with code x, before the formula with code p, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_in_context_def_entry () : Entry =
+{
+  field_title       = "A name that is not free in a context",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_in_context_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_in_context, PKernelDef_prf): NotFreeInContext(y, g) holds iff the name with code y is free in no formula of the context with code g.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_instance_def_entry () : Entry =
+{
+  field_title       = "An instance of a formula at a term",
+  field_yty         = YDef,
+  field_data        = DFm (term_instance_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_instance, PKernelDef_prf): TermInstance(x, s, p, q) holds iff x is the code of a name, s of a term, p and q of formulas, and (p, q) is in SubstitutionPairs(x, s).",
+  field_cmd         = Unit_id
+};
+
+
+fun fresh_instance_def_entry () : Entry =
+{
+  field_title       = "An instance of a formula at a new name",
+  field_yty         = YDef,
+  field_data        = DFm (fresh_instance_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_fresh_instance, PKernelDef_prf): FreshInstance(x, y, p, q) holds iff q is the instance of p at the variable with name y, and y is not free in UniversalCode(x, p). The rules with a new name use it.",
+  field_cmd         = Unit_id
+};
+
+
+fun instance_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: an instance of a universal formula",
+  field_yty         = YDef,
+  field_data        = DFm (instance_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_instance_rule, PKernelDef_prf): InstanceRule(R) holds iff R contains (g, q) whenever it contains (g, UniversalCode(x, p)) and q is the instance of p at a term s.",
+  field_cmd         = Unit_id
+};
+
+
+fun generalization_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: a universal formula",
+  field_yty         = YDef,
+  field_data        = DFm (generalization_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_generalization_rule, PKernelDef_prf): GeneralizationRule(R) holds iff R contains (g, UniversalCode(x, p)) whenever it contains (g, q) for an instance q of p at a new name that is not free in g.",
+  field_cmd         = Unit_id
+};
+
+
+fun witness_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: a witness",
+  field_yty         = YDef,
+  field_data        = DFm (witness_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_witness_rule, PKernelDef_prf): WitnessRule(R) holds iff R contains (g, ExistentialCode(x, p)) whenever it contains (g, q) for the instance q of p at a term s.",
+  field_cmd         = Unit_id
+};
+
+
+fun choice_of_name_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: use of an existential formula",
+  field_yty         = YDef,
+  field_data        = DFm (choice_of_name_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_choice_of_name_rule, PKernelDef_prf): ChoiceOfNameRule(R) holds iff R contains (g, r) whenever it contains (g, ExistentialCode(x, p)) and ((q, g), r) for an instance q of p at a new name that is free neither in g nor in r.",
+  field_cmd         = Unit_id
+};
+
+
+fun quantifier_rules_def_entry () : Entry =
+{
+  field_title       = "Classes of sequents closed under the four quantifier rules",
+  field_yty         = YDef,
+  field_data        = DFm (quantifier_rules_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_quantifier_rules, PKernelDef_prf): QuantifierRules(R) holds iff InstanceRule(R), GeneralizationRule(R), WitnessRule(R) and ChoiceOfNameRule(R).",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2725,6 +2825,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_derivable_identity", checked_class_law "Identity rule on codes" thm_derivable_identity),
   ("thm_derivable_cut", checked_class_law "Cut rule on codes" thm_derivable_cut),
   ("thm_derivable_undischarge", checked_class_law "An implication gives its conclusion from one more assumption, on codes" thm_derivable_undischarge),
+  ("thm_universal_code_is_formula", checked_class_law "The code of a universally quantified formula is the code of a formula" thm_universal_code_is_formula),
+  ("thm_existential_code_is_formula", checked_class_law "The code of an existentially quantified formula is the code of a formula" thm_existential_code_is_formula),
+  ("thm_derivable_instance_left", checked_class_law "Rule for a universal assumption on codes" thm_derivable_instance_left),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2876,6 +2979,16 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_detachment_rule", detachment_rule_def_entry),
   ("def_discharge_rule", discharge_rule_def_entry),
   ("def_propositional_rules", propositional_rules_def_entry),
+  ("def_universal_code", universal_code_def_entry),
+  ("def_existential_code", existential_code_def_entry),
+  ("def_not_free_in_context", not_free_in_context_def_entry),
+  ("def_term_instance", term_instance_def_entry),
+  ("def_fresh_instance", fresh_instance_def_entry),
+  ("def_instance_rule", instance_rule_def_entry),
+  ("def_generalization_rule", generalization_rule_def_entry),
+  ("def_witness_rule", witness_rule_def_entry),
+  ("def_choice_of_name_rule", choice_of_name_rule_def_entry),
+  ("def_quantifier_rules", quantifier_rules_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

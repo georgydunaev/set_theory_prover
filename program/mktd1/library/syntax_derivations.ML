@@ -222,6 +222,148 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_implication_code_is_formula,thm_derivable_identity,thm_derivable_cut,thm_derivable_undischarge];
 
+(* ---- the rules for the quantifiers ----
+   UniversalCode(x,p), ExistentialCode(x,p)   the codes of the quantified formulas; x is the code of a name,
+   NotFreeInContext(y,g)                      the name y is free in no formula of the context g,
+   TermInstance(x,s,p,q)                      p and q are formulas, and q is p with the term s for the name x,
+   FreshInstance(x,y,p,q)                     q is p with the variable y for x, and y is not free in the formula "for all x, p",
+   InstanceRule(R), GeneralizationRule(R), WitnessRule(R), ChoiceOfNameRule(R)
+                                              the kernel rules for "for all" and "there is", with the quantified formula as a conclusion.
+   [WHY] "For all x, p" and "there is x with p" have the same free names, so one FreshInstance serves both rules with a new name. *)
+structure SyntaxQuantifierKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
+  fun isFormula t = Fact (In t formulaCodes)
+  fun isContext t = Fact (In t contextCodes)
+in
+  fun quantified former = Pair (Tag (tagOf former),Pair (Pair (Tag (tagOf "variable"),Part 0),Part 1))
+  fun universalCode (x,p) = EInject (HC (CpSymbol ("UniversalCode",false,[lo x,lo p])))
+  fun existentialCode (x,p) = EInject (HC (CpSymbol ("ExistentialCode",false,[lo x,lo p])))
+  fun notFreeInContext (y,g) = EInject (HP (TpSymbol ("NotFreeInContext",false,[lo y,lo g])))
+  fun freshInstance (x,y,p,q) = EInject (HP (TpSymbol ("FreshInstance",false,[lo x,lo y,lo p,lo q])))
+  fun termInstance (x,s,p,q) = EInject (HP (TpSymbol ("TermInstance",false,[lo x,lo s,lo p,lo q])))
+  val quantifierRules = ruleSymbol "QuantifierRules"
+  val (vx,vy,vs,vr) = (vari "x",vari "y",vari "s",vari "r")
+  fun five f [g,x,s,p,q] = f (g,x,s,p,q) | five _ _ = err "a rule with five letters"
+  fun six f [g,x,y,p,q,r] = f (g,x,y,p,q,r) | six _ _ = err "a rule with six letters"
+  val instanceRule = ("InstanceRule",[vg,vx,vs,vp,vq],
+    {letters = 5,
+     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (kpair (g,universalCode (x,p)))]),
+     result = five (fn (g,_,_,_,q) => kpair (g,q))} : rule)
+  val generalizationRule = ("GeneralizationRule",[vg,vx,vy,vp,vq],
+    {letters = 5,
+     premises = five (fn (g,x,y,p,q) => [isContext g,Fact (freshInstance (x,y,p,q)),Fact (notFreeInContext (y,g)),Member (kpair (g,q))]),
+     result = five (fn (g,x,_,p,_) => kpair (g,universalCode (x,p)))} : rule)
+  val witnessRule = ("WitnessRule",[vg,vx,vs,vp,vq],
+    {letters = 5,
+     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (kpair (g,q))]),
+     result = five (fn (g,x,_,p,_) => kpair (g,existentialCode (x,p)))} : rule)
+  val choiceOfNameRule = ("ChoiceOfNameRule",[vg,vx,vy,vp,vq,vr],
+    {letters = 6,
+     premises = six (fn (g,x,y,p,q,r) => [isContext g,isFormula r,Fact (freshInstance (x,y,p,q)),
+                                          Fact (notFreeInContext (y,g)),Fact (In r (notFreeCodes y)),
+                                          Member (kpair (g,existentialCode (x,p))),Member (kpair (kpair (q,g),r))]),
+     result = six (fn (g,_,_,_,_,r) => kpair (g,r))} : rule)
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+  fun quantifiedCode (name,symbol,former) = KernelDefinitions.new_class_definition {
+    name = name, params = [vx,vp], extra_bound = [],
+    lhs = fn [x,p] => symbol (x,p) | _ => err (former ^ " arity"),
+    rhs = fn [x,p] => (fn _ => fill [x,p] (quantified former)) | _ => err (former ^ " arguments")
+  }
+in
+  val def_universal_code_cert = quantifiedCode ("def_universal_code",universalCode,"forall")
+  val def_existential_code_cert = quantifiedCode ("def_existential_code",existentialCode,"exists")
+  val def_not_free_in_context_cert = KernelDefinitions.new_pred_definition {
+    name = "def_not_free_in_context", params = [vy,vg], extra_bound = [vp],
+    lhs = fn [y,g] => notFreeInContext (y,g) | _ => err "NotFreeInContext arity",
+    rhs = fn [y,g] => (fn [p] => Fa p (Impl (inContext (EVar p) g) (In (EVar p) (notFreeCodes y)))
+                        | _ => err "NotFreeInContext binder") | _ => err "NotFreeInContext arguments"
+  }
+  val def_term_instance_cert = KernelDefinitions.new_pred_definition {
+    name = "def_term_instance", params = [vx,vs,vp,vq], extra_bound = [],
+    lhs = fn [x,s,p,q] => termInstance (x,s,p,q) | _ => err "TermInstance arity",
+    rhs = fn [x,s,p,q] => (fn _ => conjAll [In x nameCodes,In s termCodes,In p formulaCodes,In q formulaCodes,
+                                            In (kpair (p,q)) (substitutionPairs (x,s))])
+      | _ => err "TermInstance arguments"
+  }
+  val def_fresh_instance_cert = KernelDefinitions.new_pred_definition {
+    name = "def_fresh_instance", params = [vx,vy,vp,vq], extra_bound = [],
+    lhs = fn [x,y,p,q] => freshInstance (x,y,p,q) | _ => err "FreshInstance arity",
+    rhs = fn [x,y,p,q] => (fn _ => And (In y nameCodes) (And (termInstance (x,variableCode y,p,q)) (In (universalCode (x,p)) (notFreeCodes y))))
+      | _ => err "FreshInstance arguments"
+  }
+  val def_instance_rule_cert = defineRule "def_instance_rule" instanceRule
+  val def_generalization_rule_cert = defineRule "def_generalization_rule" generalizationRule
+  val def_witness_rule_cert = defineRule "def_witness_rule" witnessRule
+  val def_choice_of_name_rule_cert = defineRule "def_choice_of_name_rule" choiceOfNameRule
+  val def_quantifier_rules_cert = KernelDefinitions.new_pred_definition {
+    name = "def_quantifier_rules", params = [vari "R"], extra_bound = [],
+    lhs = fn [W] => quantifierRules W | _ => err "QuantifierRules arity",
+    rhs = fn [W] => (fn _ => conjAll (map (fn symbol => ruleSymbol symbol W)
+                       [#1 instanceRule,#1 generalizationRule,#1 witnessRule,#1 choiceOfNameRule]))
+      | _ => err "QuantifierRules argument"
+  }
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+  val vR = vari "R"
+  (* the formation step of a quantifier, at the name x and the formula code p *)
+  fun quantifiedIsFormula (name,former,cert,symbol) = law2 name (vx,vp) (fn x => fn p =>
+    suppose [] (And (In x nameCodes) (In p formulaCodes)) (fn a =>
+      let
+        val shape' = Pair (Tag (tagOf former),Pair (Part 0,Part 1))
+        fun place (_,[]) = err ("no formation step for " ^ former)
+          | place (i,(st : SyntaxCodeKit.step) :: rest) = if #shape st = shape' then i else place (i + 1,rest)
+        val th = List.nth (splitAnd (length syntaxSteps)
+                   (fwd (unf def_syntax_closed_cert [termCodes,formulaCodes,argumentCodes]) thm_syntax_codes_closed),place (0,syntaxSteps))
+        val variable = use (freshAll lem_variable_code [x]) (andE1 a)
+      in rw (eqSym (unf cert [x,p])) (In (symbol (x,p)) formulaCodes) (use (allE th [variableCode x,p]) (both variable (andE2 a))) end))
+in
+  val thm_universal_code_is_formula =
+    quantifiedIsFormula ("thm_universal_code_is_formula","forall",def_universal_code_cert,universalCode)
+  val thm_existential_code_is_formula =
+    quantifiedIsFormula ("thm_existential_code_is_formula","exists",def_existential_code_cert,existentialCode)
+
+  (* ForaL: from q, g |- r to (for all x, p), g |- r, where q is p with the term s for x *)
+  val thm_derivable_instance_left = law "thm_derivable_instance_left" [vR,vg,vx,vs,vp,vq,vr]
+    (fn [W,g,x,s,p,q,r] =>
+      suppose [] (conjAll [propositionalRules W,quantifierRules W,In g contextCodes,In r formulaCodes,termInstance (x,s,p,q),
+                           In (kpair (kpair (q,g),r)) W]) (fn a =>
+        case splitAnd 6 a of
+          [h,k,gC,rF,sub,m] =>
+            let
+              fun part i = List.nth (splitAnd 5 (fwd (unf def_term_instance_cert [x,s,p,q]) sub),i)
+              val (xN,pF,qF) = (part 0,part 2,part 3)
+              val u = universalCode (x,p)
+              val uF = use (allE thm_universal_code_is_formula [x,p]) (both xN pF)
+              val g' = kpair (u,g)
+              fun rule cert W th = fwd (unf cert [W]) th
+              fun nth n i th = List.nth (splitAnd n th,i)
+              val propositional = rule def_propositional_rules_cert W h
+              val g'C = apply contextRules (fn W => unf def_context_closed_cert [W]) thm_context_codes_closed contextCodes 1 [u,g] [uF,gC]
+              fun by th ts facts = use (allE th ts) (joinAnd facts)
+              val qr = implicationCode (q,r)
+              val qrF = by thm_implication_code_is_formula [q,r] [qF,rF]
+              val discharged = by (rule def_discharge_rule_cert W (nth 4 3 propositional)) [g,q,r] [gC,qF,rF,m]
+              val longer = by (rule def_inclusion_rule_cert W (nth 4 1 propositional)) [g,g',qr]
+                             [gC,g'C,qrF,by thm_context_inclusion_cons [u,g] [uF,gC],discharged]
+              val general = by thm_derivable_identity [W,g,u] [h,gC,uF]
+              val particular = by (rule def_instance_rule_cert W (nth 4 0 (rule def_quantifier_rules_cert W k))) [g',x,s,p,q]
+                                 [g'C,sub,general]
+            in by (rule def_detachment_rule_cert W (nth 4 2 propositional)) [g',q,r] [g'C,qF,rF,longer,particular] end
+        | _ => err "thm_derivable_instance_left")
+      | _ => err "thm_derivable_instance_left")
+end;
+
+val _ = List.app (ignore o ThmWithPrf.InT)
+  [thm_universal_code_is_formula,thm_existential_code_is_formula,thm_derivable_instance_left];
+
 fun context_member_closed_def_entry_fm () = KernelDefinitions.def_formula def_context_member_closed_cert;
 fun context_member_pairs_def_entry_fm () = KernelDefinitions.def_formula def_context_member_pairs_cert;
 fun context_inclusion_def_entry_fm () = KernelDefinitions.def_formula def_context_inclusion_cert;
@@ -231,3 +373,13 @@ fun inclusion_rule_def_entry_fm () = KernelDefinitions.def_formula def_inclusion
 fun detachment_rule_def_entry_fm () = KernelDefinitions.def_formula def_detachment_rule_cert;
 fun discharge_rule_def_entry_fm () = KernelDefinitions.def_formula def_discharge_rule_cert;
 fun propositional_rules_def_entry_fm () = KernelDefinitions.def_formula def_propositional_rules_cert;
+fun universal_code_def_entry_fm () = KernelDefinitions.def_formula def_universal_code_cert;
+fun existential_code_def_entry_fm () = KernelDefinitions.def_formula def_existential_code_cert;
+fun not_free_in_context_def_entry_fm () = KernelDefinitions.def_formula def_not_free_in_context_cert;
+fun term_instance_def_entry_fm () = KernelDefinitions.def_formula def_term_instance_cert;
+fun fresh_instance_def_entry_fm () = KernelDefinitions.def_formula def_fresh_instance_cert;
+fun instance_rule_def_entry_fm () = KernelDefinitions.def_formula def_instance_rule_cert;
+fun generalization_rule_def_entry_fm () = KernelDefinitions.def_formula def_generalization_rule_cert;
+fun witness_rule_def_entry_fm () = KernelDefinitions.def_formula def_witness_rule_cert;
+fun choice_of_name_rule_def_entry_fm () = KernelDefinitions.def_formula def_choice_of_name_rule_cert;
+fun quantifier_rules_def_entry_fm () = KernelDefinitions.def_formula def_quantifier_rules_cert;

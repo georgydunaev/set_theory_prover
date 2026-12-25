@@ -1287,6 +1287,45 @@ In a class of sequents closed under the propositional rules: if p follows from g
 @ thm_derivable_undischarge
 In a class of sequents closed under the propositional rules: if the implication from p to q follows from g, then q follows from g and p.
 
+@ def_universal_code
+The code of the formula that says: p holds for every x.
+
+@ thm_universal_code_is_formula
+A formula with a universal quantifier in front is a formula, stated for codes.
+
+@ def_existential_code
+The code of the formula that says: p holds for some x.
+
+@ thm_existential_code_is_formula
+A formula with an existential quantifier in front is a formula, stated for codes.
+
+@ def_not_free_in_context
+The name y is not free in any formula of the context g.
+
+@ def_term_instance
+The formula q is the formula p with the term s put for the name x, and nothing is captured.
+
+@ def_fresh_instance
+The formula q is p with the variable y put for x, where y is not free in p, or is x itself.
+
+@ def_instance_rule
+What follows for every x follows for each term.
+
+@ def_generalization_rule
+What follows for a new name, about which the assumptions say nothing, follows for every x.
+
+@ def_witness_rule
+If p follows for some term, then it follows that there is an x with p.
+
+@ def_choice_of_name_rule
+If there is an x with p, one may take a new name for it, as long as the conclusion does not mention the name.
+
+@ def_quantifier_rules
+A class of sequents is closed in this sense if it is closed under the two rules for each quantifier.
+
+@ thm_derivable_instance_left
+In a class of sequents closed under the propositional and the quantifier rules, an assumption that is an instance of a universal formula can be replaced by the universal formula.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
