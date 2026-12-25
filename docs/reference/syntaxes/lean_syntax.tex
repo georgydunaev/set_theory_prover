@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/lean_syntax.tex
-% Syntax of LEAN (rules: docs/reference/rules/lean_rules.tex; theory file: program/obt/lean.obt).
+% Syntax of LEAN3 and LEAN4 (rules: docs/reference/rules/lean_rules.tex; theory file: program/obt/lean3.obt and lean4.obt).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -18,7 +18,11 @@
 \theoremstyle{remark}
 \newtheorem{remark}[definition]{Remark}
 
-\title{Syntax of LEAN}
+% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
+\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
+\newcommand{\LEAN}{LEAN\leanversion}
+
+\title{Syntax of \LEAN{}}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -28,15 +32,15 @@
 \sloppy
 \maketitle
 \begin{abstract}
-LEAN is the type theory of the proof assistant Lean 4: dependent functions, universes $\ab{Sort}\,u$, inductive types, quotients
+\LEAN{} is the type theory of the proof assistant Lean \leanversion: dependent functions, universes $\ab{Sort}\,u$, inductive types, quotients
 and three axioms. This document fixes its terms and says how they are written in the theory file
-\sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}}. The project has no kernel for LEAN and proves no library of
+\sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}}. The project has no kernel for \LEAN{} and proves no library of
 theorems in it.
 \end{abstract}
 
-\noindent\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
-\sitelink{models/lean_model.pdf}{LEAN models (PDF)} \quad
-\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+\noindent\sitelink{rules/lean\leanversion_rules.pdf}{\LEAN{} rules (PDF)} \quad
+\sitelink{models/lean\leanversion_model.pdf}{\LEAN{} models (PDF)} \quad
+\sitelink{catmodels/lean\leanversion_categorical_semantics.pdf}{\LEAN{} categorical semantics (PDF)}
 
 \section{Terms}
 
@@ -53,7 +57,7 @@ with the same value for all numbers are identified.
 Let $x,y,\dots$ range over an infinite set of variables, and $c$ over the declared constants: inductive types, their constructors and
 recursors, the constants of quotients, and the axioms. Types and their elements are terms of one grammar:
 \[
-  t,u,A,B ::= x \mid \ab{Sort}\,\ell \mid \Pi x{:}A.\,B \mid \lambda x{:}A.\,t \mid t\;u \mid c .
+  t,u,A,B ::= x \mid \ab{Sort}\,\ell \mid \Pi x{:}A.\,B \mid \lambda x{:}A.\,t \mid t\;u \mid c \three{}{\mid t.n} .
 \]
 $\ab{Prop}$ is $\ab{Sort}\,0$ and $\ab{Type}\,n$ is $\ab{Sort}\,(n+1)$. $A\to B$ is $\Pi x{:}A.\,B$ with $x$ not free in $B$.
 \end{definition}
@@ -71,7 +75,8 @@ $\Gamma\vdash t:A$ ($t$ is a term of type $A$) and $\Gamma\vdash t\equiv u:A$ ($
 
 A declaration gives the name of an inductive type, its type, and its constructors with their types. Lean adds one constant to them, the
 \emph{recursor}; its kernel has no pattern matching. The theory file does not have the general form of a declaration. It
-has five instances: $\ab{False}$, $\ab{Eq}$, $\ab{Exists}$, $\ab{Nonempty}$ and $\ab{Nat}$.
+has instances: $\ab{False}$, $\ab{And}$, $\ab{Eq}$, $\ab{Exists}$, $\ab{Nonempty}$, $\ab{Unit}$, $\ab{Prod}$, $\ab{Acc}$ and $\ab{Nat}$.
+\three{}{A type with one constructor and no index has also \emph{projections}, $p.1$, $p.2$, \dots, which are terms of their own.}
 
 \section{The theory file}
 
@@ -83,20 +88,21 @@ here & in Lean & in the file \\
 \midrule
 $\ab{Prop}$ & \code{Prop} & \code{(Sort 0)} \\
 $\ab{Sort}\,u$ & \code{Sort u} & \code{(Sort u)} \\
-$\Pi x{:}A.\,B$ & \code{(x : A) -> B} & \code{(Pi (x : A) -> B)} \\
-$\lambda x{:}A.\,t$ & \code{fun x : A => t} & \code{(fn (x : A) => t)} \\
+$\Pi x{:}A.\,B$ & \code{\three{Pi (x : A), B}{(x : A) -> B}} & \code{(Pi (x : A) -> B)} \\
+$\lambda x{:}A.\,t$ & \code{\three{fun x : A, t}{fun x : A => t}} & \code{(fn (x : A) => t)} \\
 $t\;u$ & \code{t u} & \code{(t u)} \\
-$a=_A b$ & \code{@Eq A a b} & \code{(Eq A a b)} \\
-$\exists x{:}A.\,P$ & \code{@Exists A (fun x => P)} & \code{(Exists A (x. P))} \\
-$0$, \ $n+1$ & \code{Nat.zero}, \ \code{Nat.succ n} & \code{Nat\_zero}, \ \code{(Nat\_succ n)} \\
-quotient of $A$ by $R$ & \code{@Quot A R} & \code{(Quot A (x. y. (R x y)))} \\
+$a=_A b$ & \code{\three{@eq A a b}{@Eq A a b}} & \code{(Eq A a b)} \\
+\three{}{$p.1$, \ $p.2$ & \code{p.1}, \ \code{p.2} & \code{(Prod\_fst p)}, \ \code{(Prod\_snd p)} \\
+}$\exists x{:}A.\,P$ & \code{\three{@Exists A (fun x, P)}{@Exists A (fun x => P)}} & \code{(Exists A (x. P))} \\
+$0$, \ $n+1$ & \code{\three{nat.zero}{Nat.zero}}, \ \code{\three{nat.succ n}{Nat.succ n}} & \code{Nat\_zero}, \ \code{(Nat\_succ n)} \\
+quotient of $A$ by $R$ & \code{\three{@quot A R}{@Quot A R}} & \code{(Quot A (x. y. (R x y)))} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-An argument \code{(x. t)} binds $x$ in $t$; Lean has a function in its place. A dot in a name of Lean is an underscore in the file.
+An argument \code{(x. t)} binds $x$ in $t$; Lean has a function in its place. A dot in a name of Lean is an underscore in the file\three{, and the file has the capital letters that Lean 4 uses (\code{Nat}, \code{Quot}) where Lean 3 has small ones}{}.
 Numbers in the file are levels, not elements of $\ab{Nat}$.
-\paragraph{Sources.} Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
 
 \bibliographystyle{plain}
 \bibliography{references}

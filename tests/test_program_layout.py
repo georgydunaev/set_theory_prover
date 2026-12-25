@@ -21,7 +21,8 @@ ALLOWED = {
     "mktd1": {"shared"},
     "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the type checker
     "rocq": {"shared", "obt"},
-    "lean": {"shared", "obt"},
+    "lean3": {"shared", "obt"},
+    "lean4": {"shared", "obt"},
     "hott": {"shared", "obt"},
     "antt": {"shared", "obt"},
     "mktd3": {"shared", "mktd2"},          # mktd3/site labels MKTD2 records (see README)

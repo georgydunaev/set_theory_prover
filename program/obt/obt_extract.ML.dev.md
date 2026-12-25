@@ -55,7 +55,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
 ## Refused, with an error that names the reason
 
 - an argument on the left side that binds names its premise does not use, such as
-  `(Eq_rec (y. e. (C y)) m h)` of `lean.obt`: [WHY] whether a function ignores an argument cannot
+  `(Eq_rec (y. e. (C y)) m h)` of `lean4.obt`: [WHY] whether a function ignores an argument cannot
   be tested on a value;
 - a left side that is not a symbol, a variable in a pattern, a pattern under a binder;
 - a name with two definitions.

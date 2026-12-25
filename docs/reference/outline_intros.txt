@@ -61,8 +61,14 @@ Good for: verified programs and formal mathematics, with proofs that compute.
 Official source: https://rocq-prover.org/about
 Its typing rules in the manual of Rocq: https://rocq-prover.org/doc/V9.0.0/refman/language/cic.html
 
-@ LEAN
-LEAN is the type theory of Lean 4, a proof assistant and programming language: dependent types with proof irrelevance and quotients.
+@ LEAN3
+LEAN3 is the type theory of Lean 3, the version of the proof assistant Lean before 2021: dependent types with proof irrelevance and quotients.
+Name: that of the program.
+Good for: comparison with LEAN4; the theory of Mario Carneiro's thesis The Type Theory of Lean (2019).
+Official source: https://github.com/leanprover-community/lean
+
+@ LEAN4
+LEAN4 is the type theory of Lean 4, a proof assistant and programming language: dependent types with proof irrelevance, quotients and eta for structures.
 Name: that of the program.
 Good for: formal mathematics, above all with the library Mathlib, and verified programs.
 Official source: https://lean-lang.org/
