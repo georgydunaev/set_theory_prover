@@ -1939,6 +1939,8 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/inaccessible_stages.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_codes.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_relations.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_derivations.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_axioms.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_provability.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_encoding.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 

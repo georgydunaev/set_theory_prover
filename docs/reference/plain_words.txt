@@ -1383,6 +1383,141 @@ The formula z is an instance of an axiom about the connectives.
 @ thm_propositional_axiom_is_formula
 Every instance of an axiom about the connectives is the code of a formula.
 
+@ def_sethood_name
+The name of the predicate that says that a class is a set, written as a list of zeros and ones.
+
+@ def_equality_name
+The name of the equality of classes, written as a list of zeros and ones.
+
+@ def_variable_code
+The code of the term that is just the variable x.
+
+@ thm_variable_code_is_term
+A variable is a term, stated for codes.
+
+@ def_membership_code
+The code of the formula that says: s is a member of t.
+
+@ thm_membership_code_is_formula
+A membership between two terms is a formula, stated for codes.
+
+@ def_sethood_code
+The code of the formula that says: s is a set.
+
+@ thm_sethood_code_is_formula
+The statement that a term is a set is a formula, stated for codes.
+
+@ def_equality_code
+The code of the formula that says: s equals t.
+
+@ thm_equality_code_is_formula
+An equality between two terms is a formula, stated for codes.
+
+@ def_comprehension_code
+The code of the term for the class of all sets x that satisfy p.
+
+@ thm_comprehension_code_is_term
+A comprehension is a term, stated for codes.
+
+@ def_epsilon_code
+The code of the term for one chosen set x that satisfies p.
+
+@ thm_epsilon_code_is_term
+A chosen set is a term, stated for codes.
+
+@ def_class_epsilon_code
+The code of the term for one chosen class x that satisfies p.
+
+@ thm_class_epsilon_code_is_term
+A chosen class is a term, stated for codes.
+
+@ def_formula_substitution_code
+The code of the formula that writes down the substitution of s for x in p without carrying it out.
+
+@ thm_formula_substitution_code_is_formula
+An explicit substitution in a formula is a formula, stated for codes.
+
+@ def_term_substitution_code
+The code of the term that writes down the substitution of s for x in t without carrying it out.
+
+@ thm_term_substitution_code_is_term
+An explicit substitution in a term is a term, stated for codes.
+
+@ def_formula_let_code
+The code of the formula: let x be s in p.
+
+@ thm_formula_let_code_is_formula
+A let in a formula is a formula, stated for codes.
+
+@ def_term_let_code
+The code of the term: let x be s in t.
+
+@ thm_term_let_code_is_term
+A let in a term is a term, stated for codes.
+
+@ def_conditional_code
+The code of the term that is s if p holds, and t otherwise.
+
+@ thm_conditional_code_is_term
+A conditional term is a term, stated for codes.
+
+@ def_fresh_for_terms
+The variable y does not occur freely in the terms s and t.
+
+@ def_comprehension_axiom
+The formula z says one direction of: a set x is in the class of all sets with p if and only if p holds.
+
+@ def_choice_axiom
+The formula z says that the chosen object has the property p, if any object has it.
+
+@ def_formula_substitution_axiom
+The formula z says that a written substitution in a formula means its result.
+
+@ def_term_substitution_axiom
+The formula z says that a written substitution in a term means its result.
+
+@ def_formula_let_axiom
+The formula z says what a formula with let means.
+
+@ def_term_let_axiom
+The formula z says what a term with let means.
+
+@ def_conditional_axiom
+The formula z says what a term with if, then and else means.
+
+@ def_logical_axiom
+The formula z is an instance of one of the axioms that are stated for all formulas or terms.
+
+@ thm_logical_axiom_is_formula
+Every instance of an axiom that is stated for all formulas or terms is the code of a formula.
+
+@ def_axiom_rule
+R contains every sequent whose conclusion is an axiom.
+
+@ def_derivation_rules
+R contains the axioms and everything that one step of a proof makes from sequents in R.
+
+@ def_derivable_sequents
+The sequents that have a proof from the axioms in D.
+
+@ def_provable
+The formula with the code p has a proof from the axioms in D.
+
+@ thm_derivable_sequents_closed
+One more step of a proof, made from derivable sequents, gives a derivable sequent.
+
+@ thm_derivable_sequents_induction
+A class that is closed under all rules contains every derivable sequent.
+
+@ thm_derivable_sequents_monotone
+If every axiom in D is in E, then every sequent derivable from D is derivable from E.
+
+@ thm_provable_axiom
+A formula that is an axiom, or a member of D, is provable from D.
+
+@ thm_provable_detachment
+If the implication from p to q is provable, and p is provable, then q is provable.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

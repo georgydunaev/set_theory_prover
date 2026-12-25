@@ -1890,6 +1890,276 @@ fun propositional_axiom_def_entry () : Entry =
 };
 
 
+fun sethood_name_def_entry () : Entry =
+{
+  field_title       = "Code of the name of the predicate 'is a set'",
+  field_yty         = YDef,
+  field_data        = DFm (sethood_name_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_sethood_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun equality_name_def_entry () : Entry =
+{
+  field_title       = "Code of the name of the equality of classes",
+  field_yty         = YDef,
+  field_data        = DFm (equality_name_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_equality_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_code_def_entry () : Entry =
+{
+  field_title       = "Code of the variable with the name x",
+  field_yty         = YDef,
+  field_data        = DFm (variable_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_code, PKernelDef_prf): VariableCode(x) is the code of the variable with the name x, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun membership_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that says that s is a member of t",
+  field_yty         = YDef,
+  field_data        = DFm (membership_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_membership_code, PKernelDef_prf): MembershipCode(s, t) is the code of the formula that says that s is a member of t, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun sethood_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that says that s is a set",
+  field_yty         = YDef,
+  field_data        = DFm (sethood_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_sethood_code, PKernelDef_prf): SethoodCode(s) is the code of the formula that says that s is a set, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun equality_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that says that the classes s and t are equal",
+  field_yty         = YDef,
+  field_data        = DFm (equality_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_equality_code, PKernelDef_prf): EqualityCode(s, t) is the code of the formula that says that the classes s and t are equal, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun comprehension_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class of the sets x with p",
+  field_yty         = YDef,
+  field_data        = DFm (comprehension_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_comprehension_code, PKernelDef_prf): ComprehensionCode(x, p) is the code of the class of the sets x with p, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun epsilon_code_def_entry () : Entry =
+{
+  field_title       = "Code of a chosen set x with p",
+  field_yty         = YDef,
+  field_data        = DFm (epsilon_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_epsilon_code, PKernelDef_prf): EpsilonCode(x, p) is the code of a chosen set x with p, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun class_epsilon_code_def_entry () : Entry =
+{
+  field_title       = "Code of a chosen class x with p",
+  field_yty         = YDef,
+  field_data        = DFm (class_epsilon_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_class_epsilon_code, PKernelDef_prf): ClassEpsilonCode(x, p) is the code of a chosen class x with p, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_substitution_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula p with an explicit substitution of s for x",
+  field_yty         = YDef,
+  field_data        = DFm (formula_substitution_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_substitution_code, PKernelDef_prf): FormulaSubstitutionCode(x, s, p) is the code of the formula p with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_substitution_code_def_entry () : Entry =
+{
+  field_title       = "Code of the term t with an explicit substitution of s for x",
+  field_yty         = YDef,
+  field_data        = DFm (term_substitution_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_substitution_code, PKernelDef_prf): TermSubstitutionCode(x, s, t) is the code of the term t with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_let_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula: let x = s in p",
+  field_yty         = YDef,
+  field_data        = DFm (formula_let_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_let_code, PKernelDef_prf): FormulaLetCode(x, s, p) is the code of the formula: let x = s in p, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_let_code_def_entry () : Entry =
+{
+  field_title       = "Code of the term: let x = s in t",
+  field_yty         = YDef,
+  field_data        = DFm (term_let_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_let_code, PKernelDef_prf): TermLetCode(x, s, t) is the code of the term: let x = s in t, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun conditional_code_def_entry () : Entry =
+{
+  field_title       = "Code of the term: if p then s else t",
+  field_yty         = YDef,
+  field_data        = DFm (conditional_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_conditional_code, PKernelDef_prf): ConditionalCode(p, s, t) is the code of the term: if p then s else t, as in EncAx. A bound variable is given by its name.",
+  field_cmd         = Unit_id
+};
+
+
+fun fresh_for_terms_def_entry () : Entry =
+{
+  field_title       = "A name that is not free in two terms",
+  field_yty         = YDef,
+  field_data        = DFm (fresh_for_terms_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_fresh_for_terms, PKernelDef_prf): FreshForTerms(y, s, t) holds iff y is the code of a name, s and t are codes of terms, and y is not free in s or t.",
+  field_cmd         = Unit_id
+};
+
+
+fun comprehension_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for comprehension",
+  field_yty         = YDef,
+  field_data        = DFm (comprehension_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_comprehension_axiom, PKernelDef_prf): ComprehensionAxiom(z) holds iff z is the code of an instance of ComprElimAx or ComprIntroAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun choice_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for the chosen set and the chosen class",
+  field_yty         = YDef,
+  field_data        = DFm (choice_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_choice_axiom, PKernelDef_prf): ChoiceAxiom(z) holds iff z is the code of an instance of EpsChoiceAx or EpsClassAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_substitution_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for an explicit substitution in a formula",
+  field_yty         = YDef,
+  field_data        = DFm (formula_substitution_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_substitution_axiom, PKernelDef_prf): FormulaSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_substitution_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for an explicit substitution in a term",
+  field_yty         = YDef,
+  field_data        = DFm (term_substitution_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_substitution_axiom, PKernelDef_prf): TermSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaClassAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_let_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for let in a formula",
+  field_yty         = YDef,
+  field_data        = DFm (formula_let_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_let_axiom, PKernelDef_prf): FormulaLetAxiom(z) holds iff z is the code of an instance of ZetaAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_let_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for let in a term",
+  field_yty         = YDef,
+  field_data        = DFm (term_let_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_let_axiom, PKernelDef_prf): TermLetAxiom(z) holds iff z is the code of an instance of ZetaClassAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun conditional_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for the conditional term",
+  field_yty         = YDef,
+  field_data        = DFm (conditional_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_conditional_axiom, PKernelDef_prf): ConditionalAxiom(z) holds iff z is the code of an instance of IfDef.",
+  field_cmd         = Unit_id
+};
+
+
+fun logical_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms with a letter for a formula or a term",
+  field_yty         = YDef,
+  field_data        = DFm (logical_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_logical_axiom, PKernelDef_prf): LogicalAxiom(z) holds iff z satisfies PropositionalAxiom, ComprehensionAxiom, ChoiceAxiom, FormulaSubstitutionAxiom, TermSubstitutionAxiom, FormulaLetAxiom, TermLetAxiom or ConditionalAxiom. An axiom without such a letter is one formula, whose code is given to DerivableSequents as a member of D.",
+  field_cmd         = Unit_id
+};
+
+
+fun axiom_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: an axiom",
+  field_yty         = YDef,
+  field_data        = DFm (axiom_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_axiom_rule, PKernelDef_prf): AxiomRule(D, R) holds iff R contains (g, p) for each context code g and each formula code p with LogicalAxiom(p) or p in D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derivation_rules_def_entry () : Entry =
+{
+  field_title       = "Classes of sequents closed under all rules",
+  field_yty         = YDef,
+  field_data        = DFm (derivation_rules_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derivation_rules, PKernelDef_prf): DerivationRules(D, R) holds iff AxiomRule(D, R), PropositionalRules(R) and QuantifierRules(R).",
+  field_cmd         = Unit_id
+};
+
+
+fun derivable_sequents_def_entry () : Entry =
+{
+  field_title       = "Codes of the derivable sequents",
+  field_yty         = YDef,
+  field_data        = DFm (derivable_sequents_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derivable_sequents, PKernelDef_prf): DerivableSequents(D) is the least class R with DerivationRules(D, R). D holds the codes of the axioms that are single formulas and of the definitions.",
+  field_cmd         = Unit_id
+};
+
+
+fun provable_def_entry () : Entry =
+{
+  field_title       = "Provability on codes",
+  field_yty         = YDef,
+  field_data        = DFm (provable_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_provable, PKernelDef_prf): Provable(D, p) holds iff the sequent with the empty context and the conclusion p is in DerivableSequents(D).",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2955,6 +3225,24 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_falsity_code_is_formula", checked_class_law "FalsityCode is the code of a formula" thm_falsity_code_is_formula),
   ("thm_truth_code_is_formula", checked_class_law "TruthCode is the code of a formula" thm_truth_code_is_formula),
   ("thm_propositional_axiom_is_formula", checked_class_law "The axioms for the connectives are codes of formulas" thm_propositional_axiom_is_formula),
+  ("thm_variable_code_is_term", checked_class_law "The code of a variable is the code of a term" thm_variable_code_is_term),
+  ("thm_membership_code_is_formula", checked_class_law "The code of a membership between two terms is the code of a formula" thm_membership_code_is_formula),
+  ("thm_sethood_code_is_formula", checked_class_law "The code of the statement that a term is a set is the code of a formula" thm_sethood_code_is_formula),
+  ("thm_equality_code_is_formula", checked_class_law "The code of an equality between two terms is the code of a formula" thm_equality_code_is_formula),
+  ("thm_comprehension_code_is_term", checked_class_law "The code of a comprehension is the code of a term" thm_comprehension_code_is_term),
+  ("thm_epsilon_code_is_term", checked_class_law "The code of a chosen set is the code of a term" thm_epsilon_code_is_term),
+  ("thm_class_epsilon_code_is_term", checked_class_law "The code of a chosen class is the code of a term" thm_class_epsilon_code_is_term),
+  ("thm_formula_substitution_code_is_formula", checked_class_law "The code of an explicit substitution in a formula is the code of a formula" thm_formula_substitution_code_is_formula),
+  ("thm_term_substitution_code_is_term", checked_class_law "The code of an explicit substitution in a term is the code of a term" thm_term_substitution_code_is_term),
+  ("thm_formula_let_code_is_formula", checked_class_law "The code of a let in a formula is the code of a formula" thm_formula_let_code_is_formula),
+  ("thm_term_let_code_is_term", checked_class_law "The code of a let in a term is the code of a term" thm_term_let_code_is_term),
+  ("thm_conditional_code_is_term", checked_class_law "The code of a conditional term is the code of a term" thm_conditional_code_is_term),
+  ("thm_logical_axiom_is_formula", checked_class_law "The axioms with a letter for a formula or a term are codes of formulas" thm_logical_axiom_is_formula),
+  ("thm_derivable_sequents_closed", checked_class_law "The derivable sequents are closed under all rules" thm_derivable_sequents_closed),
+  ("thm_derivable_sequents_induction", checked_class_law "Induction on derivable sequents" thm_derivable_sequents_induction),
+  ("thm_derivable_sequents_monotone", checked_class_law "More axioms derive more sequents" thm_derivable_sequents_monotone),
+  ("thm_provable_axiom", checked_class_law "An axiom is provable, on codes" thm_provable_axiom),
+  ("thm_provable_detachment", checked_class_law "Provability is closed under modus ponens, on codes" thm_provable_detachment),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -3128,6 +3416,33 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_negation_axiom", negation_axiom_def_entry),
   ("def_biconditional_axiom", biconditional_axiom_def_entry),
   ("def_propositional_axiom", propositional_axiom_def_entry),
+  ("def_sethood_name", sethood_name_def_entry),
+  ("def_equality_name", equality_name_def_entry),
+  ("def_variable_code", variable_code_def_entry),
+  ("def_membership_code", membership_code_def_entry),
+  ("def_sethood_code", sethood_code_def_entry),
+  ("def_equality_code", equality_code_def_entry),
+  ("def_comprehension_code", comprehension_code_def_entry),
+  ("def_epsilon_code", epsilon_code_def_entry),
+  ("def_class_epsilon_code", class_epsilon_code_def_entry),
+  ("def_formula_substitution_code", formula_substitution_code_def_entry),
+  ("def_term_substitution_code", term_substitution_code_def_entry),
+  ("def_formula_let_code", formula_let_code_def_entry),
+  ("def_term_let_code", term_let_code_def_entry),
+  ("def_conditional_code", conditional_code_def_entry),
+  ("def_fresh_for_terms", fresh_for_terms_def_entry),
+  ("def_comprehension_axiom", comprehension_axiom_def_entry),
+  ("def_choice_axiom", choice_axiom_def_entry),
+  ("def_formula_substitution_axiom", formula_substitution_axiom_def_entry),
+  ("def_term_substitution_axiom", term_substitution_axiom_def_entry),
+  ("def_formula_let_axiom", formula_let_axiom_def_entry),
+  ("def_term_let_axiom", term_let_axiom_def_entry),
+  ("def_conditional_axiom", conditional_axiom_def_entry),
+  ("def_logical_axiom", logical_axiom_def_entry),
+  ("def_axiom_rule", axiom_rule_def_entry),
+  ("def_derivation_rules", derivation_rules_def_entry),
+  ("def_derivable_sequents", derivable_sequents_def_entry),
+  ("def_provable", provable_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

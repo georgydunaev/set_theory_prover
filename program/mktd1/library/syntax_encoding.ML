@@ -20,7 +20,7 @@ val lem_kuratowski_pair_equal =
 structure SyntaxEncodingKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxNameKit
   datatype tree = FormulaTree of Truth.Expression | TermTree of Class.Expression
   fun codeObject (FormulaTree f) = EInject (HLO (VTruth_Expression (mk_quote f)))
     | codeObject (TermTree t) = EInject (HLO (VClass_Expression (mk_quote t)))
@@ -147,18 +147,6 @@ in
            SOME (_,th) => step th | NONE => err ("no formation step for " ^ former) end
     fun argumentsStep domain =
       #2 (valOf (List.find (fn ({domain = d,result,...} : step,_) => result = Arguments andalso d = domain) formationSteps))
-    val zeroInTwo = memberOfNumeral 0 2
-    val oneInTwo = memberOfNumeral 1 2
-    (* |- code of the name s in NameCodes *)
-    fun nameMember s =
-      let
-        val closed = fwd (unf def_name_closed_cert [nameCodes]) thm_name_codes_closed
-        fun bits c = map (fn d => if (ord c div d) mod 2 = 1 then oneInTwo else zeroInTwo) [128,64,32,16,8,4,2,1]
-        fun add (c,rest) =
-          let val inner = use (allE (EqSubst.freshen (andE2 closed)) [#1 (dest_in (concl rest))]) rest
-              val facts = bits c
-          in use (allE (EqSubst.freshen inner) (map (fn b => #1 (dest_in (concl b))) facts)) (allAnd facts) end
-      in List.foldr add (andE1 closed) (String.explode s) end
     fun literal (IVariable_t (EInject (IName_Expre (HS s)))) = s | literal _ = err "membership of a code: a computed name"
     fun nameOfVariable x = nameMember (literal x)
     fun variableMember x = let val m = nameOfVariable x in use (allE (EqSubst.freshen lem_variable_code) [#1 (dest_in (concl m))]) m end
