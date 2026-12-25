@@ -398,6 +398,9 @@ class TestRocqAndLean(unittest.TestCase):
         "lean3_recursion_on_acc": (
             "lean3", "(Pi (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) -> Nat)"
                      " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) Nat_zero h))", True),
+        "lean3_acc_rec_computes": (
+            "lean3", "(Eq Nat (Acc_rec (x. y. False) (x. Nat) (x. k. i. (Nat_succ Nat_zero)) Nat_zero (Acc_intro Nat (x. y. False) Nat_zero (fn (y : Nat) => (fn (r : False) => (False_rec (Acc Nat (x. y. False) y) r))))) (Nat_succ Nat_zero))"
+                     " := (refl (Nat_succ Nat_zero))", True),
         "lean3_and_rec_on_a_variable": (
             "lean3", "(Pi (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) -> (Eq Nat (And_rec Nat (p. q. Nat_zero) h) Nat_zero))"
                      " := (fn (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) => (refl Nat_zero))", False),

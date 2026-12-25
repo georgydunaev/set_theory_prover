@@ -17,7 +17,7 @@ local
       | "And" => "Conjunction"
       | "Unit" => "The type with one element"
       | "Prod" => "Pairs" | "Prod_rec" => "Pairs"
-      | "Acc" => "Accessibility"
+      | "Below" => "Accessibility" | "Acc" => "Accessibility"
       | "propext" => "Axioms" | "Quot_sound" => "Axioms" | "choice" => "Axioms"
       | _ => raise Fail ("LEAN3 and LEAN4 generator: no title of the block " ^ block)
 in

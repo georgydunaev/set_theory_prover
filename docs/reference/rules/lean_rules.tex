@@ -113,7 +113,7 @@ type & constructors & eliminator & $C$ in \\
 \three{\ab{And.rec}\,C\,m\,(\ab{intro}\,p\,q)\equiv m\,p\,q\qquad \ab{Prod.rec}\,C\,m\,(\ab{mk}\,a\,b)\equiv m\,a\,b\\
 \ab{Acc.rec}\,C\,m\,x\,(\ab{intro}\,h)\equiv m\,x\,h\,(\lambda y.\,\lambda r.\,\ab{Acc.rec}\,C\,m\,y\,(h\,y\,r))}{\ab{And.rec}\,C\,m\,h\equiv m\,h.1\,h.2\qquad \ab{Prod.rec}\,C\,m\,p\equiv m\,p.1\,p.2}
 \end{gather*}
-Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$.
+Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$. The file writes $\ab{Below}\,A\,R\,C\,x$ for $\Pi y{:}A.\,R\,y\,x\to C\,y$, which occurs in the rules of $\ab{Acc}$.
 In the equation of $\ab{Eq.rec}$, $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
 every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file\three{}{; the same holds for $\ab{Acc.rec}$}.
 

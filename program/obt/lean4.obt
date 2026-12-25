@@ -165,16 +165,24 @@ Const Prod_rec (u : Level) (v : Level) (A : (Sort (succ u))) (B : (Sort (succ v)
       |- (Prod_rec C m p) =COMP= (m (Prod_fst p) (Prod_snd p)) : (C p) ;
 End ;
 
+# an element of (C y) for every y with (R y x)
+Const Below (u : Level) (v : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (C(y : A) : (Sort v)) (x : A)
+    |- (Below A R C x) : (Sort (imax u (imax 0 v))) ;
+  Computation
+    (u : Level) (v : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (C(y : A) : (Sort v)) (x : A)
+      |- (Below A R C x) =COMP= (Pi (y : A) -> (Pi (r : (R y x)) -> (C y))) : (Sort (imax u (imax 0 v))) ;
+End ;
+
 # x is accessible: every y with (R y x) is. Since 4.38 the proofs are eliminated only into propositions, and nothing
 # computes; before, as in LEAN3. Recursion along R is recovered from choice, with a proved equation.
 Type Acc (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0))
   Formation
     (x : A) |- (Acc A R x) : (Sort 0) ;
   Introduction
-    (x : A) (h : (Pi (y : A) -> (Pi (r : (R y x)) -> (Acc A R y)))) |- (Acc_intro A R x h) : (Acc A R x) ;
+    (x : A) (h : (Below A R (y. (Acc A R y)) x)) |- (Acc_intro A R x h) : (Acc A R x) ;
   Elimination
     (C(x : A) : (Sort 0))
-    (m(x : A) (h : (Pi (y : A) -> (Pi (r : (R y x)) -> (Acc A R y)))) (i : (Pi (y : A) -> (Pi (r : (R y x)) -> (C y)))) : (C x))
+    (m(x : A) (h : (Below A R (y. (Acc A R y)) x)) (i : (Below A R C x)) : (C x))
     (x : A) (a : (Acc A R x))
       |- (Acc_rec R C m x a) : (C x) ;
 End ;
