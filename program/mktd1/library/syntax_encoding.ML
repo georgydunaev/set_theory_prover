@@ -1,7 +1,8 @@
 (* The code of a given formula or class term, proved in F from the Enc equations (rule EncAx), GitLab #8526 and #8263.
 
    evaluate t proves |- t = c for a class term t made of pairs, numerals and terms Enc(<e>), e a tree of Fm_0+ or
-   Class_0+. In c each Enc(<e>) is replaced by its code, down to Enc(v) for the code variables v of e.
+   Class_0+. In c each Enc(<e>) is replaced by its code, down to Enc(v) for the code variables v of e;
+   evaluateBut kept t leaves the terms in kept as they are.
    formulaMember f proves |- Enc(<f>) in FormulaCodes, for f without code variables, by the formation steps of
    syntax_codes.ML; termMember likewise.  [WHY] One proof for each formula: forall (phi : Fm). Enc(phi) in FormulaCodes
    would need an induction over the sort Fm, which the calculus does not have.
@@ -107,9 +108,10 @@ in
     let val vs = map (fn _ => DefGen.fresh_var ()) ts
         val joined = DefGen.close_foralls vs (andI (allE th (map EVar vs)) someEquation)
     in andE1 (allE_raw joined ts) end
-  (* |- t = c *)
-  fun evaluate t =
+  (* |- t = c, where c has the terms in kept, and no other term Enc(<e>) *)
+  fun evaluateBut kept t =
     let
+      fun evaluated s = not (hasCode s) orelse List.exists (fn k => k = s) kept
       fun refl () = if hasCode t then atCodes thm_eq_refl [t] else allE thm_eq_refl [t]
       fun trans first second =
         let val (a,b) = dest_eq (concl first) and (_,c) = dest_eq (concl second)
@@ -117,19 +119,21 @@ in
       fun ofTree tree =
         let val first = equation tree
             val (_,r) = dest_eq (concl first)
-        in if hasCode r then trans first (evaluate r) else first end
-    in case t of
+        in if evaluated r then first else trans first (evaluateBut kept r) end
+    in if evaluated t then refl () else
+       case t of
          EInject (HC (CpEnc (EInject (HLO (VTruth_Expression (EInject (HQuote f))))))) => ofTree (FormulaTree f)
        | EInject (HC (CpEnc (EInject (HLO (VClass_Expression (EInject (HQuote a))))))) => ofTree (TermTree a)
        | EInject h =>
            (case destCH2 "opairK" h of
-              SOME (a,b) => if not (hasCode t) then refl () else
-                let val first = evaluate a and second = evaluate b
+              SOME (a,b) =>
+                let val first = evaluateBut kept a and second = evaluateBut kept b
                     val (a,c) = dest_eq (concl first) and (b,d) = dest_eq (concl second)
                 in use (use (atCodes lem_kuratowski_pair_equal [a,b,c,d]) first) second end
             | NONE => refl ())
        | _ => refl ()
     end
+  val evaluate = evaluateBut []
 
   (* ---- membership: |- Enc(<e>) in FormulaCodes or TermCodes, for e without code variables ---- *)
   local
@@ -200,9 +204,11 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxEncodingKit
 in
-  (* the full code of a formula with a binder: the bound x and its occurrences have the same code of a name *)
+  (* the code of the variable x, down to the bits of its name *)
+  val thm_code_of_variable_x = DefGen.verify "thm_code_of_variable_x" (evaluate (encTerm (EVar vx)))
+  (* the code of a formula with a binder: the bound x and its occurrences have the same code *)
   val thm_code_of_no_self_member = DefGen.verify "thm_code_of_no_self_member"
-    (evaluate (encFormula (Fa vx (Neg (In (EVar vx) (EVar vx))))))
+    (evaluateBut [encTerm (EVar vx)] (encFormula (Fa vx (Neg (In (EVar vx) (EVar vx))))))
 
   val thm_code_of_no_self_member_is_formula_code = DefGen.verify "thm_code_of_no_self_member_is_formula_code"
     (formulaMember (Fa vx (Neg (In (EVar vx) (EVar vx)))))

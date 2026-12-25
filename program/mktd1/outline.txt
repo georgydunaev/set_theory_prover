@@ -148,11 +148,13 @@ def_dependent_product
 def_function_space
 def_w_closed
 def_w_type
+def_w_recursion_law
 def_w_algebra_hom
 def_aleph_sequence
 def_inaccessible
 def_m_paths
 def_m_tail
+def_m_keys_enabled
 def_m_invariant
 def_m_type
 def_m_coalgebra_hom
@@ -361,6 +363,7 @@ axm_enc_class_substitution
 axm_enc_formula_substitution
 axm_enc_class_let
 axm_enc_formula_let
+thm_code_of_variable_x
 thm_code_of_no_self_member
 thm_code_of_no_self_member_is_formula_code
 

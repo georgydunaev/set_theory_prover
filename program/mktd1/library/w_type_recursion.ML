@@ -75,8 +75,7 @@ local
   fun valueAt thP setB single =
     let val (p, f) = dest_in (concl thP)
         val (x, b) = dest_pair p
-        val folded = bwd (unf def_single_valued_cert [f]) single
-    in use (allE evaluation [f, x, b]) (andI thP (andI setB folded)) end
+    in use (allE evaluation [f, x, b]) (andI thP (andI setB single)) end
 
   (* ---- set functions: gl |- f in Arrow(A, X) ---- *)
   fun arrowParts thF =
@@ -84,7 +83,7 @@ local
         val (A, X) = dest_arrow AX
         val m = fwd (elem def_arrow_cert [A, X] f) thF
     in {f = f, A = A, X = X, set = andE1 m, pairs = andE1 (andE2 m),
-        total = andE1 (andE2 (andE2 m)), single = andE2 (andE2 (andE2 m))} end
+        total = fwd (unf def_total_on_cert [f, A]) (andE1 (andE2 (andE2 m))), single = andE2 (andE2 (andE2 m))} end
   (* z in f, k u v : z = (u, v), u in A, v in X, f(u) = v  ==>  the goal of k *)
   fun arrowElim thF thZ k =
     let val {pairs, single, ...} = arrowParts (lift (gl_of thZ) thF)
@@ -146,8 +145,9 @@ local
           in transport (fn t => Eq (term t) y) (andE1 inj) (in_set (andE1 body)) (andE2 inj) end
           | _ => err "valueOf")
       val iff = elem def_arrow_cert [A, X] K
-      val (pairsFm, rest) = dest_and (condition iff)
-      val (totalFm, singleFm) = dest_and rest
+      val (pairsFm, _) = dest_and (condition iff)
+      val totalIff = unf def_total_on_cert [K, A] and singleIff = unf def_single_valued_cert [K]
+      val totalFm = #2 (dest_iff (concl totalIff)) and singleFm = #2 (dest_iff (concl singleIff))
       val (zv, zbody) = dest_fora pairsFm
       val exFm = #2 (dest_impl zbody)
       val hz = In (EVar zv) K
@@ -163,7 +163,7 @@ local
       val (hs, _) = dest_impl b3
       val both = hyp (hs :: gl) hs
       val single = allI v1 (allI v2 (allI v3 (impI (eqTrans (eqSym (valueOf (andE1 both))) (valueOf (andE2 both))))))
-      val thK = bwd iff (andI setK (andI pairs (andI total single)))
+      val thK = bwd iff (andI setK (andI pairs (andI (bwd totalIff total) (bwd singleIff single))))
     in {k = K, arrow = thK, value = fn thB =>
           let val {single, ...} = arrowParts (lift (gl_of thB) thK)
           in valueAt (nodeIn thB) (in_set (inX thB)) single end} end
@@ -357,34 +357,43 @@ local
     let val w = subject thW
     in rw (eqSym ((#value HG) thW)) (In (pr (w, app (H, w))) Rec) (uniqValue (inUniq thW)) end
 
+  fun recursionLawP (B, X, a, h) = EInject (HP (TpSymbol ("WRecursionLaw", false, [lo B, lo X, lo a, lo h])))
   fun homP (B, X, a, h) = EInject (HP (TpSymbol ("WAlgHom", false, [lo B, lo X, lo a, lo h])))
   (* ---- the statements ---- *)
   fun fmWAlgebra (B, X, a) = algebraFm (B, X, a) (vx, vk)
   val fmWAlgHom = homP
+  val def_w_recursion_law_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "def_w_recursion_law",
+      params = [vF, vX, va, vH],
+      extra_bound = [vx, vf, vk, vb],
+      lhs = fn [B, X, a, h] => recursionLawP (B, X, a, h) | _ => err "def_w_recursion_law: arity",
+      rhs = fn [B, X, a, h] => (fn [x, f, k, b] =>
+          let val ex = EVar x and ef = EVar f and ek = EVar k and eb = EVar b
+              val A = app (B, ex)
+          in Fa x (Fa f (Fa k (Impl
+               (And (In ex (dom B)) (And (In ef (arrowT (A, wT B))) (In ek (arrowT (A, X)))))
+               (Impl (Fa b (Impl (In eb A) (Eq (app (ek, eb)) (app (h, app (ef, eb))))))
+                     (Eq (app (h, pr (ex, ef))) (app (a, pr (ex, ek))))))))
+          end
+        | _ => err "def_w_recursion_law: bound")
+        | _ => err "def_w_recursion_law: params"
+    }
   val def_w_algebra_hom_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_w_algebra_hom",
       params = [vF, vX, va, vH],
-      extra_bound = [vx, vf, vk, vb],
+      extra_bound = [],
       lhs = fn [B, X, a, h] => homP (B, X, a, h) | _ => err "def_w_algebra_hom: arity",
-      rhs = fn [B, X, a, h] => (fn [x, f, k, b] =>
-          let val ex = EVar x and ef = EVar f and ek = EVar k and eb = EVar b
-              val A = app (B, ex)
-          in And (fmMapsInto (h, wT B, X))
-               (Fa x (Fa f (Fa k (Impl
-                 (And (In ex (dom B)) (And (In ef (arrowT (A, wT B))) (In ek (arrowT (A, X)))))
-                 (Impl (Fa b (Impl (In eb A) (Eq (app (ek, eb)) (app (h, app (ef, eb))))))
-                       (Eq (app (h, pr (ex, ef))) (app (a, pr (ex, ek)))))))))
-          end
-        | _ => err "def_w_algebra_hom: bound")
-        | _ => err "def_w_algebra_hom: params"
+      rhs = fn [B, X, a, h] => (fn _ => And (fmMapsInto (h, wT B, X)) (recursionLawP (B, X, a, h)))
+             | _ => err "def_w_algebra_hom: params"
     }
   (* gl |- WAlgHom(B, X, a, h)  ==>  its two laws *)
   fun homParts th =
     case concl th of
         EInject (HP (TpSymbol ("WAlgHom", _, [EInject (HLO (VClass b)), EInject (HLO (VClass x)), EInject (HLO (VClass a)), EInject (HLO (VClass h))]))) =>
           let val body = fwd (unf def_w_algebra_hom_cert [b, x, a, h]) th
-          in (fwd (unf def_maps_into_cert [h, wT b, x]) (andE1 body), andE2 body) end
+          in (fwd (unf def_maps_into_cert [h, wT b, x]) (andE1 body), fwd (unf def_w_recursion_law_cert [b, x, a, h]) (andE2 body)) end
       | _ => err "homParts"
   val mapsH =
     let val iff = unf def_maps_into_cert [H, W, X]
@@ -393,7 +402,8 @@ local
   val lawH =
     let
       val iff = unf def_w_algebra_hom_cert [B, X, aF, H]
-      val law = #2 (dest_and (#2 (dest_iff (concl iff))))
+      val lawIff = unf def_w_recursion_law_cert [B, X, aF, H]
+      val law = #2 (dest_iff (concl lawIff))
       val (xv, l1) = dest_fora law
       val (fv, l2) = dest_fora l1
       val (kv, l3) = dest_fora l2
@@ -422,13 +432,14 @@ local
       val res = uniqEq (inUniq thW) (hValue thW) thR
       val all3 = allI x' (allI f' (allI k' (impI (impI res))))
       val law' = allI xv (allI fv (allI kv (allE all3 [EVar xv, EVar fv, EVar kv])))
-    in bwd iff (andI mapsH law') end
+    in bwd iff (andI mapsH (bwd lawIff law')) end
   val uv = fresh ()
   val domH =
     let fun side (A, C, move) = let val h = In (EVar uv) A in subI A C uv (move (hyp (h :: g0) h)) end
     in eqI (side (dom H, W, #fromDomain HG)) (side (W, dom H, #inDomain HG)) end
   fun closeOver fresh' names th = List.foldr (fn (v, t) => allI v t) (allE (List.foldr (fn (v, t) => allI v t) th fresh') (map EVar names)) names
 in
+  val def_w_recursion_law_cert = def_w_recursion_law_cert
   val def_w_algebra_hom_cert = def_w_algebra_hom_cert
   (* forall F X a. (a is an F-algebra on X) --> exists H. (H class-function /\ Dom(H) = WType(F)) /\ WAlgHom(F, X, a, H) *)
   val thm_w_type_recursion =
@@ -485,6 +496,7 @@ in
 end
 end;
 
+fun w_recursion_law_def_entry_fm () = KernelDefinitions.def_formula WTypeRecursion.def_w_recursion_law_cert;
 fun w_algebra_hom_def_entry_fm () = KernelDefinitions.def_formula WTypeRecursion.def_w_algebra_hom_cert;
 val thm_w_type_recursion = DefGen.verify "thm_w_type_recursion" WTypeRecursion.thm_w_type_recursion;
 val thm_w_type_recursion_unique = DefGen.verify "thm_w_type_recursion_unique" WTypeRecursion.thm_w_type_recursion_unique;

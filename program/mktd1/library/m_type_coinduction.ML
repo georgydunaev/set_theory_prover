@@ -65,7 +65,12 @@ local
   val sFunc = conj 2
   val sPure = conj 3
   val sEmp = conj 4
-  val sKeys = last 5
+  fun sKeys step =
+    let val th = last 5 step
+    in case concl th of
+         EInject (HP (TpSymbol ("MKeysEnabled", _, [EInject (HLO (VClass B)), EInject (HLO (VClass t))]))) =>
+           fwd (unf def_m_keys_enabled [B, t]) th
+       | _ => err "sKeys" end
 
   (* gl |- t function,  gl |- isPureGraph(t),  gl |- (x, y) in t  ==>  gl |- t(x) = y *)
   fun evalPair thFunc thPure thPair =
@@ -355,15 +360,39 @@ in
     end
   val thm_m_bisimulation = DefGen.verify "thm_m_bisimulation" thm_m_bisimulation  (* #8221: named where defined, so thm_m_corecursion_unique cites it *)
 
-  (* |- forall B X a s h k.
-          (forall x. x in X -> h(x) in MType(B) /\ k(x) in MType(B) /\ h(x)(emp) = a(x)
-             /\ k(x)(emp) = a(x) /\ forall b. b in B(a(x)) -> s(x)(b) in X
-             /\ MTail(h(x), (a(x), b)) = h(s(x)(b)) /\ MTail(k(x), (a(x), b)) = k(s(x)(b)))
+  fun fmMCoalgHom (B, X, a, s, h) =
+    EInject (HP (TpSymbol ("MCoalgHom", false, [lo B, lo X, lo a, lo s, lo h])))
+
+  val def_m_coalgebra_hom_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "def_m_coalgebra_hom",
+      params = [vF, vX, va, vs, vH],
+      extra_bound = [vx, vb],
+      lhs = fn [B, X, a, s, h] => fmMCoalgHom (B, X, a, s, h)
+             | _ => err "def_m_coalgebra_hom: arity",
+      rhs = fn [B, X, a, s, h] => (fn [x, b] =>
+        let
+          val ex = EVar x and eb = EVar b
+          val ax = app (a, ex)
+          val hx = app (h, ex)
+          val sxb = app (app (s, ex), eb)
+        in
+          Fa x (Impl (In ex X)
+            (And (In hx (mType B))
+              (And (Eq (root hx) ax)
+                (Fa b (Impl (In eb (app (B, ax)))
+                  (And (In sxb X) (Eq (mTail hx (pr (ax, eb))) (app (h, sxb)))))))))
+        end
+       | _ => err "def_m_coalgebra_hom: bound")
+       | _ => err "def_m_coalgebra_hom: params"
+    }
+
+  (* forall B, X, a, s, h, k. MCoalgHom(B, X, a, s, h) /\ MCoalgHom(B, X, a, s, k)
        -> forall x. x in X -> h(x) = k(x)
      Uniqueness of corecursion: two maps from the states X of the coalgebra x |-> (a(x), s(x))
      into MType(B) that both commute with observation agree. R = {(h(x), k(x)) : x in X} is a
      bisimulation. *)
-  val thm_m_corecursion_unique : Thm =
+  val lem_m_corecursion_unique = DefGen.verify "lem_m_corecursion_unique" (
     let
       val B = EVar vF and X = EVar vX and aF = EVar va and sF = EVar vs
       val hF = EVar vh and kF = EVar vk
@@ -372,20 +401,21 @@ in
       fun sAt y b = app (app (sF, y), b)
       fun hAt y = app (hF, y)
       fun kAt y = app (kF, y)
-      fun lawsAt y b =
-        And (In (sAt y b) X)
-          (And (Eq (mTail (hAt y) (pr (aAt y, b))) (hAt (sAt y b)))
-               (Eq (mTail (kAt y) (pr (aAt y, b))) (kAt (sAt y b))))
-      val x0 = EVar vx and b0 = EVar vb
-      val hypFm =
-        Fa vx (Impl (In x0 X)
-          (And (In (hAt x0) M) (And (In (kAt x0) M) (And (Eq (root (hAt x0)) (aAt x0))
-            (And (Eq (root (kAt x0)) (aAt x0))
-              (Fa vb (Impl (In b0 (app (B, aAt x0))) (lawsAt x0 b0))))))))
-      val g0 = [hypFm]
-      val hH = hyp g0 hypFm
-      fun facts thYX = let val (y, _) = dest_in (concl thYX)
-                       in use (allE (lift (gl_of thYX) hH) [y]) thYX end
+      fun homFm map = fmMCoalgHom (B, X, aF, sF, map)
+      val both = And (homFm hF) (homFm kF)
+      val g0 = [both]
+      val homH = fwd (unf def_m_coalgebra_hom_cert [B, X, aF, sF, hF]) (andE1 (hyp g0 both))
+      val homK = fwd (unf def_m_coalgebra_hom_cert [B, X, aF, sF, kF]) (andE2 (hyp g0 both))
+      fun atState hom thYX = use (allE (lift (gl_of thYX) hom) [#1 (dest_in (concl thYX))]) thYX
+      (* y in X  ==>  h(y) in M, k(y) in M, the root of h(y) is a(y), the root of k(y) is a(y) *)
+      fun facts thYX =
+        let val ofH = atState homH thYX and ofK = atState homK thYX
+        in andI (andE1 ofH) (andI (andE1 ofK) (andI (andE1 (andE2 ofH)) (andE1 (andE2 ofK)))) end
+      (* y in X, b in B(a(y))  ==>  s(y)(b) in X, and both maps send it to the branch at b *)
+      fun lawsAt thYX thB =
+        let fun law hom = use (allE (andE2 (andE2 (atState hom thYX))) [#1 (dest_in (concl thB))]) thB
+            val ofH = law homH
+        in andI (andE1 ofH) (andI (andE2 ofH) (andE2 (law homK))) end
       val rv = fresh () and xw = fresh ()
       val R = kap rv (Ex xw (And (In (EVar xw) X) (Eq (EVar rv) (pr (hAt (EVar xw), kAt (EVar xw))))))
       (* g |- y in X  ==>  g |- (h(y), k(y)) in R *)
@@ -422,16 +452,16 @@ in
             val memT = rw tEq (In t M) (conj 0 fs)
             val memU = rw uEq (In u M) (conj 1 fs)
             val rootT = rw tEq (Eq (root t) (aAt w)) (conj 2 fs)
-            val rootU = rw uEq (Eq (root u) (aAt w)) (conj 3 fs)
+            val rootU = rw uEq (Eq (root u) (aAt w)) (last 3 fs)
             val rootTU = eqTrans rootT (eqSym rootU)
-            (* [WHY] fresh b: facts instantiates the hypothesis, which binds b, with s(w)(b) *)
+            (* [WHY] fresh b: lawsAt instantiates the definition of MCoalgHom, which binds b, with s(w)(b) *)
             val bv = fresh ()
             val b1 = EVar bv
             val hb = In b1 (app (B, root t))
             val gb = hb :: g1
             val L = lift gb
             val bIn = rw (L rootT) (In b1 (app (B, aAt w))) (hyp gb hb)
-            val laws = use (allE (L (last 4 fs)) [b1]) bIn
+            val laws = lawsAt (L (andE1 hh)) bIn
             val y = sAt w b1
             val m0 = memR (andE1 laws)
             val m1 = rw (eqSym (andE1 (andE2 laws))) (In (pr (mTail (hAt w) (pr (aAt w, b1)), kAt y)) R) m0
@@ -459,36 +489,7 @@ in
       val concl0 = allI vx (allE (allI xv (impI eqx)) [EVar vx])
     in
       allI vF (allI vX (allI va (allI vs (allI vh (allI vk (impI concl0))))))
-    end
-
-  fun fmMCoalgHom (B, X, a, s, h) =
-    EInject (HP (TpSymbol ("MCoalgHom", false, [lo B, lo X, lo a, lo s, lo h])))
-
-  val def_m_coalgebra_hom_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
-      name = "def_m_coalgebra_hom",
-      params = [vF, vX, va, vs, vH],
-      extra_bound = [vx, vb],
-      lhs = fn [B, X, a, s, h] => fmMCoalgHom (B, X, a, s, h)
-             | _ => err "def_m_coalgebra_hom: arity",
-      rhs = fn [B, X, a, s, h] => (fn [x, b] =>
-        let
-          val ex = EVar x and eb = EVar b
-          val ax = app (a, ex)
-          val hx = app (h, ex)
-          val sxb = app (app (s, ex), eb)
-        in
-          Fa x (Impl (In ex X)
-            (And (In hx (mType B))
-              (And (Eq (root hx) ax)
-                (Fa b (Impl (In eb (app (B, ax)))
-                  (And (In sxb X) (Eq (mTail hx (pr (ax, eb))) (app (h, sxb)))))))))
-        end
-       | _ => err "def_m_coalgebra_hom: bound")
-       | _ => err "def_m_coalgebra_hom: params"
-    }
-
-  val lem_m_corecursion_unique = DefGen.verify "lem_m_corecursion_unique" thm_m_corecursion_unique
+    end)
 
   (* [WHY] Stated with MCoalgHom(B, X, a, s, _) and FamEqOver(h, k, X) *)
   val thm_m_corecursion_unique : Thm =
@@ -497,28 +498,7 @@ in
       val h = EVar vH and k = EVar vG
       val both = And (fmMCoalgHom (B, X, a, s, h)) (fmMCoalgHom (B, X, a, s, k))
       val g0 = [both]
-      val hh = hyp g0 both
-      val homH = fwd (unf def_m_coalgebra_hom_cert [B, X, a, s, h]) (andE1 hh)
-      val homK = fwd (unf def_m_coalgebra_hom_cert [B, X, a, s, k]) (andE2 hh)
-      val xv = fresh () and bv = fresh ()
-      val ex = EVar xv and eb = EVar bv
-      val gx = In ex X :: g0
-      val hInX = hyp gx (In ex X)
-      val fxH = use (allE (lift gx homH) [ex]) hInX
-      val fxK = use (allE (lift gx homK) [ex]) hInX
-      val ax = app (a, ex)
-      val gb = In eb (app (B, ax)) :: gx
-      val hInB = hyp gb (In eb (app (B, ax)))
-      val fbH = use (allE (lift gb (andE2 (andE2 fxH))) [eb]) hInB
-      val fbK = use (allE (lift gb (andE2 (andE2 fxK))) [eb]) hInB
-      val lawsB = allI vb (allE (allI bv (impI (andI (andE1 fbH) (andI (andE2 fbH) (andE2 fbK))))) [EVar vb])
-      val combinedX =
-        andI (andE1 fxH)
-          (andI (andE1 fxK)
-            (andI (andE1 (andE2 fxH))
-              (andI (andE1 (andE2 fxK)) lawsB)))
-      val hypCombined = allI vx (allE (allI xv (impI combinedX)) [EVar vx])
-      val raw = use (allE lem_m_corecursion_unique [B, X, a, s, h, k]) hypCombined
+      val raw = use (allE lem_m_corecursion_unique [B, X, a, s, h, k]) (hyp g0 both)
       val uFam = unf def_family_equality_over_cert [h, k, X]
       val (uv, _) = dest_fora (#2 (dest_iff (concl uFam)))
       val famEq = bwd uFam (allI uv (allE raw [EVar uv]))

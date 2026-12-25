@@ -684,7 +684,7 @@ local
           val rootEq = conj 2 Cw
           val goal = goalAt Tw
           val (rootFm, rest) = dest_and goal
-          val (branchFm, graphFm) = dest_and rest
+          val (branchFm, _) = dest_and rest
           val p1 = rw (eqSym rootEq) rootFm (andE1 (coalgAt thW))
           val p2 =
             let
@@ -696,13 +696,11 @@ local
               val mem = inXt (nextIn (Lb thW) thB)
               val m1 = rw (eqSym (tailEq (Lb thW) thB)) (In (mTail Tw (pr (lab w, EVar bv))) Xt) mem
             in allI bv (impI (rw (eqSym (Lb rootEq)) concl2 m1)) end
-          val (_, g3) = dest_and graphFm
-          val (_, g4) = dest_and g3
-          val (_, keysFm) = dest_and g4
           val funcT = bwd (unf def_function_cert [Tw]) (andI (conj 3 Cw) (setT thW))
           val p4 =
             let
-              val (pv, pbody) = dest_fora keysFm
+              val keysIff = unf def_m_keys_enabled [B, Tw]
+              val (pv, pbody) = dest_fora (#2 (dest_iff (concl keysIff)))
               val (hp, kconcl) = dest_impl pbody
               val gp = hp :: g2
               val Lp = lift gp
@@ -723,7 +721,7 @@ local
                        val e = rw (eqSym (Lq rootEq)) eqFm (andE2 body)
                      in orI2 leftFm (exIn rightFm [b, q] (andI m e)) end
                      | _ => err "invariant keys"))
-            in allI pv (impI (andI (andE1 k7) key)) end
+            in bwd keysIff (allI pv (impI (andI (andE1 k7) key))) end
           val p3 = andI funcT (andI (conj 4 Cw) (andI (conj 5 Cw) p4))
           val atW = andI p1 (andI p2 p3)
         in rw (eqSym eqT) (goalAt (EVar tv)) atW end

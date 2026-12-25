@@ -950,6 +950,9 @@ fun def_m_paths_entry () : Entry = {field_title="Finite address words built from
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_tail_entry () : Entry = {field_title="Restrict a tree to a first letter", field_yty=YDef,
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
+fun def_m_keys_enabled_entry () : Entry = {field_title="Trees whose nonempty keys start with an enabled letter", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_keys_enabled),
+  field_opt_comment=SOME "Conservative definition (def_m_keys_enabled, PKernelDef_prf): MKeysEnabled(F, t) holds iff every key of t is a finite word that is empty or starts with a letter (t(empty), i) with i in F(t(empty)). Used in def_m_invariant.", field_cmd=Unit_id};
 fun def_m_invariant_entry () : Entry = {field_title="Collections of valid polynomial trees closed under branch observation", field_yty=YDef,
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_type_entry () : Entry = {field_title="MType(B): coinductive polynomial trees", field_yty=YDef,
@@ -1410,12 +1413,22 @@ fun m_coalgebra_hom_def_entry () : Entry =
 };
 
 
+fun w_recursion_law_def_entry () : Entry =
+{
+  field_title       = "Law of recursion on a W-type",
+  field_yty         = YDef,
+  field_data        = DFm (w_recursion_law_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PKernelDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
+  field_cmd         = Unit_id
+};
+
+
 fun w_algebra_hom_def_entry () : Entry =
 {
   field_title       = "Algebra homomorphism from a W-type",
   field_yty         = YDef,
   field_data        = DFm (w_algebra_hom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x). Used in thm_w_type_recursion.",
+  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
   field_cmd         = Unit_id
 };
 
@@ -3505,6 +3518,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_w_closed",                     w_closed_def_entry),
   ("def_m_paths", def_m_paths_entry),
   ("def_m_tail", def_m_tail_entry),
+  ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
@@ -3900,7 +3914,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_formula_substitution", enc_axm_entry ("formula_substitution", "class", [GlobVar.vx], "an explicit substitution in a formula")),
   ("axm_enc_class_let", enc_axm_entry ("class_let", "class", [GlobVar.vx], "a let-binding in a class term")),
   ("axm_enc_formula_let", enc_axm_entry ("formula_let", "class", [GlobVar.vx], "a let-binding in a formula")),
-  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, written out" thm_code_of_no_self_member),
+  ("thm_code_of_variable_x", checked_class_law "The code of a variable, written out" thm_code_of_variable_x),
+  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, by the code of its variable" thm_code_of_no_self_member),
   ("thm_code_of_no_self_member_is_formula_code", checked_class_law "The code of a formula with a binder is a member of FormulaCodes" thm_code_of_no_self_member_is_formula_code),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
@@ -3921,6 +3936,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_graph_agreement",            graph_agreement_def_entry),
   ("def_recursion_solution",         recursion_solution_def_entry),
   ("def_m_coalgebra_hom",            m_coalgebra_hom_def_entry),
+  ("def_w_recursion_law",            w_recursion_law_def_entry),
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_inaccessible",               inaccessible_def_entry),
