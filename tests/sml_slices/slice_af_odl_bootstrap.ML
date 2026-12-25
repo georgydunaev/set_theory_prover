@@ -20,7 +20,7 @@ struct
   fun agrees expr n =
     let val extra = "\nval actual : Nat = run (compile (" ^ expr ^ "));\n" ^
           "val expected : Nat = interpret (" ^ expr ^ ");\n" ^
-          "val agreement : Id Nat actual expected = refl " ^ Int.toString n ^ ";\n"
+          "val agreement : Id Nat actual expected = refl " ^ IntInf.toString n ^ ";\n"
         val loaded = ODLModule.loadSource (source ^ extra)
     in ODLModule.run loaded "actual" = NatLit n andalso ODLModule.run loaded "expected" = NatLit n end
   val checks = [

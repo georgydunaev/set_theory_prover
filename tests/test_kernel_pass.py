@@ -87,6 +87,68 @@ class KernelPassTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "during verification"):
             kp.finish(self.repo, self.start, "fast")
 
+    def generated_commit(self, value="changed"):
+        self.write("docs/generated/report.txt", value)
+        self.commit()
+
+    def test_commit_of_generated_reports_keeps_the_pass(self):
+        kp.begin(self.repo, self.start)
+        self.generated_commit("during")
+        kp.finish(self.repo, self.start, "fast")
+        self.generated_commit("after")
+        kp.validate(self.repo)
+
+    def test_other_commits_beside_generated_reports_end_the_pass(self):
+        cases = {"source below the reports": ["program/source", None], "source and report in one commit": ["tools/source"],
+                 "document": ["docs/report"], "folder with a similar name": ["docs/generated_by_hand/x"],
+                 "source changed and changed back": ["program/source", "back"]}
+        for name, paths in cases.items():
+            with self.subTest(name):
+                kp.begin(self.repo, self.start)
+                before = (self.repo / "program/source").read_text()
+                self.write(paths[0], name)
+                if len(paths) == 1:
+                    self.write("docs/generated/report.txt", name)
+                self.commit()
+                if paths[-1] == "back":
+                    self.write("program/source", before)
+                    self.commit()
+                self.generated_commit(name + " on top")
+                with self.assertRaisesRegex(ValueError, "during verification"):
+                    kp.finish(self.repo, self.start, "fast")
+                self.assertFalse(self.stamp.exists())
+
+    def test_uncommitted_source_beside_generated_commit_ends_the_pass(self):
+        kp.begin(self.repo, self.start)
+        self.generated_commit()
+        self.write("program/source", "changed")
+        with self.assertRaisesRegex(ValueError, "source_sha256"):
+            kp.finish(self.repo, self.start, "fast")
+
+    def test_moving_a_source_into_the_generated_folder_ends_the_pass(self):
+        kp.begin(self.repo, self.start)
+        (self.repo / "docs/generated").mkdir(parents=True)
+        self.git("mv", "docs/report", "docs/generated/report")
+        self.commit()
+        with self.assertRaises(ValueError):
+            kp.finish(self.repo, self.start, "fast")
+
+    def test_reports_built_at_a_generated_commit(self):
+        sources = kp.snapshot(self.repo)
+        self.generated_commit()
+        directory = self.repo / "build/site"
+        for name in kp.REPORTS:
+            self.write(f"build/site/{name}", "{}")
+        build = self.git("rev-parse", "--short=7", "HEAD").decode().strip()
+        kp.atomic_json(directory / "BUILD.json", {"commit": build})
+        kp.atomic_json(self.start, sources)
+        kp.record_reports(self.repo, self.start, directory)
+        kp.check_reports(self.repo, directory, certified=False)
+        self.write("program/source", "changed")
+        self.commit()
+        with self.assertRaises(ValueError):
+            kp.check_reports(self.repo, directory, certified=False)
+
     def test_untracked_source_and_staged_source_invalidate_pass(self):
         self.pass_gate()
         self.write("program/new file\nwith newline.ML", "new")

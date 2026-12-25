@@ -147,6 +147,16 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
         self.assertNotEqual(bad.returncode, 0)
         self.assertFalse(bad.stdout)
 
+    def test_numbers_beyond_63_bits(self):
+        """[WHY] #8525: read into the SML type int, such a literal was refused, and the program printed a message on the input range."""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "big.odl"
+            source.write_text("val next : Nat -> Nat = fn (x : Nat) => succ x;\nval big : Nat = succ 9223372036854775807;\n")
+            cli = [sys.executable, COMMANDS]
+            self.assertIn(b"9223372036854775808", subprocess.check_output([*cli, "inspect", source, "big"]))
+            self.assertEqual(subprocess.check_output([*cli, "interpret", source, "next", "--", "9223372036854775808"]).strip(),
+                             b"9223372036854775809")
+
     def test_universe_requires_both_class_closure_and_sethood(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work, "universe.mktd3")

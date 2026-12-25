@@ -22,7 +22,7 @@ in
   (* V_omega, the class of hereditarily finite sets. It is no class-universe (thm_hf_not_class_universe). *)
   val hf = EInject (CHValOf (eVStageGraph, om))
   fun kpair (a,b) = COPairKuratowski (a,b)
-  val num = set_numeral
+  fun num k = set_numeral (IntInf.fromInt k)                                             (* k is a place in numeral_certs *)
   val omegaClosed = fwd (freshAll (Thm.KernelDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
   val successorDef = Thm.KernelDef def_successor_cert [va]
   fun toSuccessor a goal th = rw (eqSym (freshAll successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)

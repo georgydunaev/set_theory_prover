@@ -22,14 +22,13 @@ local
 
   fun decimal label s =
     if s <> "" andalso CharVector.all Char.isDigit s then
-      (case Int.fromString s of SOME n => n | NONE => raise Fail ("Invalid " ^ label))
-      handle Overflow => raise Fail (label ^ " exceeds the input range")
+      (case IntInf.fromString s of SOME n => n | NONE => raise Fail ("Invalid " ^ label))
     else raise Fail ("Expected decimal digits for " ^ label)
 
   fun fuel () =
     case OS.Process.getEnv "OBELISK_ODL_FUEL" of
         NONE => 20000
-      | SOME s => let val n = decimal "fuel" s
+      | SOME s => let val n = IntInf.toInt (decimal "fuel" s) handle Overflow => raise Fail "Fuel is too large"
                   in if n > 0 then n else raise Fail "Fuel must be positive" end
 
   fun printReport entry (report : DependentComputation.Report) =
@@ -42,7 +41,7 @@ local
   fun emitNats (report : DependentComputation.Report) =
     let fun numbers (Nil TNat) = []
           | numbers (Cons (TNat, NatLit n, rest)) =
-              if n >= 0 then Int.toString n :: numbers rest else raise Fail "Negative list member"
+              if n >= 0 then IntInf.toString n :: numbers rest else raise Fail "Negative list member"
           | numbers _ = raise Fail "emit-nats requires a fully computed List Nat with representable literals"
     in if #ty report = TList TNat then
          print ("[" ^ String.concatWith ", " (numbers (#normal report)) ^ "]\n")

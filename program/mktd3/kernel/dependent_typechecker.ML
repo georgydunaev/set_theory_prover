@@ -164,19 +164,17 @@ struct
 
   fun inferIn (signatureCtx: Context) (ctx: Context) (t: Term) : Term =
     case t of
-      (* [WHY] The raw AST stores machine integers, but the model's universe
+      (* [WHY] The raw AST stores integers, but the model's universe
          levels and natural literals range over nonnegative integers only. *)
       Universe i =>
         if i < 0 then raise TypeError "Universe level must be nonnegative"
-        else (Universe (i + 1)
-              handle Overflow => raise TypeError "Universe successor exceeds integer range")
+        else Universe (i + 1)
     (* [WHY] #8228, FACTBOOK 6a: SmallType n is the n-th Tarski universe U_n of M, a set, so it
        lies in U_(n+1). It is never inferred to be large; a small type is accepted where a large
        sort is expected by the one-way subsumption in checkIn (U_n is a subset of V_kappa). *)
     | SmallUniverse i =>
         if i < 0 then raise TypeError "Small universe level must be nonnegative"
-        else (SmallUniverse (i + 1)
-              handle Overflow => raise TypeError "Small universe successor exceeds integer range")
+        else SmallUniverse (i + 1)
     | TProp => Universe 0
     | TSet => Universe 0
     | TClass => Universe 1
@@ -211,7 +209,7 @@ struct
         in
           case sortB of
             TProp => TProp
-          | _ => Universe (Int.max (sortLevel sortA, sortLevel sortB))
+          | _ => Universe (IntInf.max (sortLevel sortA, sortLevel sortB))
         end
 
     | Sigma (x, a, b) =>
@@ -222,7 +220,7 @@ struct
         in
           case (sortA, sortB) of
             (TProp, TProp) => TProp
-          | _ => Universe (Int.max (sortLevel sortA, sortLevel sortB))
+          | _ => Universe (IntInf.max (sortLevel sortA, sortLevel sortB))
         end
 
     | Id (a, u, v) =>
@@ -310,7 +308,7 @@ struct
                 else (case cod of TProp => 0 | Universe n => n | SmallUniverse _ => 0
                                 | _ => raise TypeError "W: the arity family must land in Type or Prop")
             | _ => raise TypeError "W expects an arity family over its labels"
-        in Universe (Int.max (la, lb)) end
+        in Universe (IntInf.max (la, lb)) end
     | Sup (a, b, x, s) =>
         let
           val wTy = TW (a, b)
@@ -341,7 +339,7 @@ struct
         let fun level t = case sortOfIn signatureCtx ctx t of
                   TProp => 0 | Universe n => n | SmallUniverse _ => 0
                 | _ => raise TypeError "Sum carrier is not a type"
-        in Universe (Int.max (level a, level b)) end
+        in Universe (IntInf.max (level a, level b)) end
     | InL (a, b, x) =>
         (ignore (sortOfIn signatureCtx ctx (TSum (a, b)));
          checkIn signatureCtx ctx x a; TSum (a, b))
@@ -499,7 +497,7 @@ struct
         else raise TypeError (name ^ " motive has the wrong " ^ carrier ^ " domain")
     | _ => raise TypeError (name ^ " expects a family over " ^ carrier ^ "s")
 
-  and sortLevel (s: Term) : int =
+  and sortLevel (s: Term) : IntInf.int =
     case s of
       Universe i => i
     | _ => 0
@@ -509,10 +507,10 @@ struct
      a proposition has at most one element; U_m is closed under Pi, Sigma, Sum, List, Tree and W
      (mu_m is inaccessible, so regular). Defined types are unfolded first (delta, as conv does).
      Anything else, in particular Set, Class and variables of a large sort, is not small. *)
-  and smallLevelOf (signatureCtx: Context) (ctx: Context) (a0: Term) : int option =
+  and smallLevelOf (signatureCtx: Context) (ctx: Context) (a0: Term) : IntInf.int option =
     let
       val a = unfoldTypeDefs (eval [] a0)
-      fun both (SOME i, SOME j) = SOME (Int.max (i, j))
+      fun both (SOME i, SOME j) = SOME (IntInf.max (i, j))
         | both _ = NONE
       fun level t = smallLevelOf signatureCtx ctx t
       fun binder (x, dom, body) =
@@ -784,7 +782,7 @@ struct
         | _ => symbolArg ctx f
     in
       case t of
-        Universe i => ["R5: " ^ largeTypeWord ^ " " ^ Int.toString i ^ " occurs in a term"]
+        Universe i => ["R5: " ^ largeTypeWord ^ " " ^ IntInf.toString i ^ " occurs in a term"]
       | Var _ => valueOk ctx t
       | Const _ => valueOk ctx t
       | Pi (x, a, b) =>

@@ -143,7 +143,7 @@ struct
           Var x => [x]
         | Global (g, _) => [g]
         | Unit => ["()"]
-        | Lit n => [Int.toString n]
+        | Lit n => [IntInf.toString n]
         | Plus (a, b) => infixed level room 3 3 4 (a, "+", b)
         | Times (a, b) => infixed level room 4 4 5 (a, "*", b)
         | Pred a => infixed level room 3 3 4 (a, "-", Lit 1)
