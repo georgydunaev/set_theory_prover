@@ -11,6 +11,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_side_conditions.ML` | proves metalemmas | no |
+| `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
+| `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_theorems.ML` | theorem schemes, and theorems that use them | no |
 | `site/` | the pages | no |
 

@@ -153,7 +153,7 @@ local
        text = P.under cs (P.scope p)}
     end) MKTDSKernel.axioms)
   val checked = ("Kernel check", "A value of the abstract type " ^ shown "MKTDSKernel.thm" ^ ", made when this page was generated.")
-  val proof = ("Proof", shown "program/mktds/mktds_theorems.ML")
+  val proof = ("Proof", shown "program/mktds/")
   val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem} : MKTDSTheorems.scheme => fn num =>
     {kind = "ThmSch", folder = "theorem_schemes", badge = ("badge-theorem", "Theorem scheme"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.scope (MKTDSKernel.concl theorem)))] @

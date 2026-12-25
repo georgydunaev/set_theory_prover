@@ -42,6 +42,10 @@ ROLES = {
     "mktds/mktds_base_recorder.ML": ("library", "BaseKernel with a record of each proof, for MKTDS"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that a side condition holds"),
+    "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
+    "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
+    "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
+    "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
     "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems that use them"),
     # BASE (program/base/base_kernel.ML.dev.md)
     "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),

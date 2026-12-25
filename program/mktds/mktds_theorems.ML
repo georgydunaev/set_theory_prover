@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: theorem schemes of MKTDS, and theorems that use them. Load after
-   mktds_side_conditions.ML. Untrusted: every theorem is a value of MKTDSKernel.thm. *)
+   mktds_truth_classes.ML. Untrusted: every theorem is a value of MKTDSKernel.thm. *)
 
 structure MKTDSTheorems =
 struct
@@ -28,6 +28,8 @@ struct
     val ex_elim =
       let val (h, e) = (all x (imp P Q), ex x P)
       in impI h (impI e (exE (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
+    val double_negation_intro =
+      let val n = neg P in impI P (notI n (notE (assume n) (assume P))) end
     val class_member =
       let
         val m = mem T (class x P)
@@ -47,6 +49,7 @@ struct
        ("rename_all", "the bound variable of a universal formula may be renamed", rename_all),
        ("ex_intro", "an instance gives the existential formula", ex_intro),
        ("ex_elim", "what follows from every instance follows from the existential formula", ex_elim),
+       ("double_negation_intro", "a formula implies its double negation; compare the theorem double_negation_selected", double_negation_intro),
        ("class_member", "the elements of {x | P} are the sets that satisfy P", class_member)]
 
     (* ---- the use of schemes ---- *)
@@ -98,7 +101,48 @@ struct
          ("pair_injective", "equal ordered pairs of sets have equal components", given MKTDSSideConditions.pair_injective),
          ("empty_set_exists", "some set has no elements", empty_set),
          ("russell_class_is_proper", "the class of the sets that are not in themselves is no set", russell),
-         ("renamed", "an example: a bound variable renamed by the scheme rename_all", renamed)]
+         ("renamed", "an example: a bound variable renamed by the scheme rename_all", renamed)] @
+        (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
+        List.map (fn (name, meaning, th) => entry (name, meaning, given th))
+        let
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses
+        in
+          [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
+           ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
+           ("proof_is_nonempty", "the empty class is no proof", proof_is_nonempty),
+           ("more_axioms", "a proof stays a proof when axioms are added", more_axioms),
+           ("double_negation_selected", "a selector proof: for each formula a an explicit proof of its double negation introduction",
+            double_negation_selected),
+           ("proof_in_directed_union", "a proof from a directed union of theories is a proof from one of them", proof_in_directed_union),
+           ("selector_gives_instances", "if a series has a selector proof in d, then d proves each of its formulas", selector_gives_instances),
+           ("consistent_selector_is_right", "in a consistent theory the selector of a selector proof gives a proof of each formula",
+            consistent_selector_is_right),
+           ("no_selector_for_falsity", "in a consistent theory falsity is in no series with a selector proof", no_selector_for_falsity),
+           ("unprovable_is_instance_provable", "if d does not prove a, it proves of each named u that u is no proof of a",
+            unprovable_is_instance_provable),
+           ("loeb", "the theorem of Loeb: if d proves that a follows from the provability of a, then d proves a", loeb),
+           ("consistency_unprovable", "the second incompleteness theorem: a consistent d does not prove its consistency formula",
+            consistency_unprovable),
+           ("boxed_only_if", "d proves that f is provable only if d proves f from its consistency, if d proves b(not f) from not f",
+            boxed_only_if),
+           ("boxed_if", "d proves that f is provable if d proves f from its consistency, and b(f) from f", boxed_if),
+           ("consistency_scheme_provable", "d proves that for each x the formula 'x is no proof of Bot' is provable", consistency_scheme_provable),
+           ("consistency_scheme_not_strongly_provable", "a consistent d does not prove 'x is no proof of Bot' for all x at once",
+            consistency_scheme_not_strongly_provable),
+           ("unprovability_of_inconsistency_not_provable",
+            "if d does not prove b(Bot), d does not prove that for each x the formula 'x is no proof of b(Bot)' is provable",
+            unprovability_of_inconsistency_not_provable),
+           ("implication_induction", "induction on implications: no set is built from implications without end", implication_induction),
+           ("truth_class_exists", "for each class w of atoms there is a class of the formulas that are true when w is", truth_class_exists),
+           ("truth_class_is_sound", "what is proved from true formulas is true", truth_class_is_sound),
+           ("propositional_logic_consistent", "propositional logic does not prove falsity", propositional_logic_consistent),
+           ("instance_of_open_variable", "the instance of the open variable at t is t", instance_of_open_variable),
+           ("selector_proof_example", "a consistent theory with a selector proof", selector_proof_example),
+           ("consistency_example", "a consistent theory that satisfies the hypotheses of consistency_scheme_not_strongly_provable",
+            consistency_example),
+           ("inconsistency_example", "a theory that satisfies the hypotheses of unprovability_of_inconsistency_not_provable",
+            inconsistency_example)]
+        end
     end
   end
 end;
