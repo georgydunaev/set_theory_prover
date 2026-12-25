@@ -211,6 +211,14 @@ Schema pair_distrib (d : NatPair) (e : NatPair) (f : NatPair)
   (same_parts (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))
     (cross_distrib (fst d) (snd d) (fst e) (snd e) (fst f) (snd f)) (cross_distrib (fst d) (snd d) (snd e) (fst e) (snd f) (fst f))) ;
 
+# the sum and the product respect equal differences, and x (y + z) = x y + x z
+Thm pair_distributive
+    : (DistributiveUpTo NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e)) (d. e. (pairMul d e))) :=
+  (both (Both (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))))
+    (Forall (d : NatPair) -> (Forall (e : NatPair) -> (Forall (f : NatPair) -> (SameDifference (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))))))
+    (both (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))) pair_add_congruent pair_mul_congruent)
+    (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_distrib d e f))))) ;
+
 Schema pair_mul_one (d : NatPair)
     : (SameDifference (pairMul (natPair 1 0) d) d) :=
   (same_parts (pairMul (natPair 1 0) d) d (cross_one (fst d) (snd d)) (cross_one (snd d) (fst d))) ;
@@ -287,7 +295,7 @@ Schema int_add_comm (x : Int) (y : Int)
 # (x + y) + z = x + (y + z)
 Schema int_add_assoc (x : Int) (y : Int) (z : Int)
     : (Id Int (intAdd (intAdd x y) z) (intAdd x (intAdd y z))) :=
-  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (d. e. f. (pair_add_assoc d e f)) x y z) ;
+  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_add_assoc d e f)))) x y z) ;
 
 # 0 + x = x
 Schema int_zero_left (x : Int)
@@ -311,7 +319,7 @@ Schema int_mul_comm (x : Int) (y : Int)
 # (x y) z = x (y z)
 Schema int_mul_assoc (x : Int) (y : Int) (z : Int)
     : (Id Int (intMul (intMul x y) z) (intMul x (intMul y z))) :=
-  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (d. e. f. (pair_mul_assoc d e f)) x y z) ;
+  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_mul_assoc d e f)))) x y z) ;
 
 # 1 x = x
 Schema int_one_left (x : Int)
@@ -321,7 +329,7 @@ Schema int_one_left (x : Int)
 # x (y + z) = x y + x z
 Schema int_distrib (x : Int) (y : Int) (z : Int)
     : (Id Int (intMul x (intAdd y z)) (intAdd (intMul x y) (intMul x z))) :=
-  (rep_lifted_distrib NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (d. e. (pairMul d e)) pair_mul_congruent (d. e. f. (pair_distrib d e f)) x y z) ;
+  (rep_lifted_distrib NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) (d. e. (pairMul d e)) pair_distributive x y z) ;
 
 Thm int_ring_laws
     : (RingLaws intGroup (x. y. (intMul x y)) intOne) :=

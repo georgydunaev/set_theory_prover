@@ -17,6 +17,14 @@ Thm quotient_mul_congruent
     : (Congruent (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientMul d e))) :=
   (fraction_mul_congruent intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators) ;
 
+# the sum and the product respect equal fractions, and x (y + z) = x y + x z
+Thm quotient_distributive
+    : (DistributiveUpTo (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientAdd d e)) (d. e. (quotientMul d e))) :=
+  (both (Both (Congruent (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientAdd d e))) (Congruent (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientMul d e))))
+    (Forall (d : (Fraction intRing)) -> (Forall (e : (Fraction intRing)) -> (Forall (f : (Fraction intRing)) -> (SameQuotient (quotientMul d (quotientAdd e f)) (quotientAdd (quotientMul d e) (quotientMul d f))))))
+    (both (Congruent (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientAdd d e))) (Congruent (Fraction intRing) (d. e. (SameQuotient d e)) (d. e. (quotientMul d e))) quotient_add_congruent quotient_mul_congruent)
+    (fn (d : (Fraction intRing)) => (fn (e : (Fraction intRing)) => (fn (f : (Fraction intRing)) => (fraction_distrib intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f))))) ;
+
 # ---- the operations ----
 
 abbrevTerm ratAdd (x : Rat) (y : Rat) : Rat := (lifted (Fraction intRing) Rat (q. (ratFraction q)) (d. (ratOf d)) (d. e. (quotientAdd d e)) x y) ;
@@ -33,7 +41,7 @@ Schema rat_add_comm (x : Rat) (y : Rat)
 # (x + y) + z = x + (y + z)
 Schema rat_add_assoc (x : Rat) (y : Rat) (z : Rat)
     : (Id Rat (ratAdd (ratAdd x y) z) (ratAdd x (ratAdd y z))) :=
-  (rep_lifted_assoc (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientAdd d e)) quotient_add_congruent (d. e. f. (fraction_add_assoc intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f)) x y z) ;
+  (rep_lifted_assoc (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientAdd d e)) quotient_add_congruent (fn (d : (Fraction intRing)) => (fn (e : (Fraction intRing)) => (fn (f : (Fraction intRing)) => (fraction_add_assoc intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f)))) x y z) ;
 
 # 0 + x = x
 Schema rat_zero_left (x : Rat)
@@ -57,7 +65,7 @@ Schema rat_mul_comm (x : Rat) (y : Rat)
 # (x y) z = x (y z)
 Schema rat_mul_assoc (x : Rat) (y : Rat) (z : Rat)
     : (Id Rat (ratMul (ratMul x y) z) (ratMul x (ratMul y z))) :=
-  (rep_lifted_assoc (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientMul d e)) quotient_mul_congruent (d. e. f. (fraction_mul_assoc intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f)) x y z) ;
+  (rep_lifted_assoc (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientMul d e)) quotient_mul_congruent (fn (d : (Fraction intRing)) => (fn (e : (Fraction intRing)) => (fn (f : (Fraction intRing)) => (fraction_mul_assoc intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f)))) x y z) ;
 
 # 1 x = x
 Schema rat_one_left (x : Rat)
@@ -67,7 +75,7 @@ Schema rat_one_left (x : Rat)
 # x (y + z) = x y + x z
 Schema rat_distrib (x : Rat) (y : Rat) (z : Rat)
     : (Id Rat (ratMul x (ratAdd y z)) (ratAdd (ratMul x y) (ratMul x z))) :=
-  (rep_lifted_distrib (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientAdd d e)) quotient_add_congruent (d. e. (quotientMul d e)) quotient_mul_congruent (d. e. f. (fraction_distrib intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators d e f)) x y z) ;
+  (rep_lifted_distrib (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d)) rational_representatives (d. e. (quotientAdd d e)) (d. e. (quotientMul d e)) quotient_distributive x y z) ;
 
 Thm rat_ring_laws
     : (RingLaws ratGroup (x. y. (ratMul x y)) ratOne) :=
