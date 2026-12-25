@@ -11,7 +11,8 @@
 # - complete_for_families: SequentiallyComplete gives NestedComplete if CountableChoice and excluded middle are assumed.
 #   Excluded middle gives the Archimedean property, that is, numbers 1/(n + 1) below every d > 0.
 # So with countable choice a Hilbert space of the notes is one of this file (hilbert_from_sequences). The real numbers of the
-# space are a complete ordered field: that is the part SupremumLaw of HilbertSpace. That a Hilbert space exists is not treated.
+# space are a complete ordered field: that is the part SupremumLaw of HilbertSpace. Examples: R^(n+1) and
+# C^(n+1) in coordinate_space.obt.
 # How to read the other parameters: see limits.obt.
 use "limits.obt";
 
