@@ -56,6 +56,10 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 | Q6 | A derivation of T may pass through formulas outside Fm_0: the axioms A1-A12, IffFwd, IffBwd, IffIntro and both comprehension axioms begin with `∀(φ : Fm)`, which has no code (step 1). What does `DerivableSequents` contain? | Sequents of Fm_0 only. Each such axiom is a schema: all its instances at codes. The direction `Holds → Prov_T` of the bridge then rests on a fact that the model article must prove: a T-derivation of a sequent of Fm_0 can be written with formulas of Fm_0 only. |
 | Q7 | New definitions are added after `Prov_T`. Is the bridge still true for a formula that uses them? | Only if `DefinitionLists` describes the form of a definition (a new symbol, its parameters, a right side with symbols defined before) and is no list of the present ones. This belongs to step 6; steps 4 and 5 need one list only. The axioms of T without a letter are members of D too (step 3c), so `DefinitionLists` admits them; with definitions alone the direction `Holds → Prov_T` would fail. |
 
+Decided (operator, 2026-12-25): the answers to Q1 to Q5 hold. Before step 6 adds the bridge axiom, two proofs must be written and read by a second
+reader: that a T-derivation of a sequent of Fm_0 can be written with formulas of Fm_0 only (Q6), and that the bridge stays true for definitions
+that are added later, with `DefinitionLists` as it is then defined (Q7). The bridge axiom is trusted, so it would be false if one of them failed. Steps 4 and 5 do not use it.
+
 ## 3. Steps
 
 1. **Enc equations** (one closed axiom `EncAx` of F; proof constructor `PEncAx_prf`). Equations
