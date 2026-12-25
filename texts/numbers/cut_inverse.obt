@@ -17,7 +17,7 @@ Schema flt_quot (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z 
       (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) x u)) (rmul (ring K) (finv K y) y) (rone (ring K)) (finv_left K y (fpos_ne_zero K y h)))
       (ring_one_right (ring K) x)))
       (rmul_comm (ring K) (finv K y) z)
-      (fmul_lt K (rmul (ring K) x y) z (finv K y) (finv_pos K y h) k)) ;
+      (fmul_lt_left K (rmul (ring K) x y) z (finv K y) (finv_pos K y h) k)) ;
 
 # x < z/y gives x y < z
 Schema flt_mul_of_quot (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z : (rel (ring K))) (h : (flt K (rzero (ring K)) y)) (k : (flt K x (fquot K z y)))
@@ -27,7 +27,7 @@ Schema flt_mul_of_quot (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K
       (eq_trans (rel (ring K)) (rmul (ring K) y (fquot K z y)) (rmul (ring K) (fquot K z y) y) z
     (rmul_comm (ring K) y (fquot K z y))
     (fquot_mul K z y h))
-      (fmul_lt K x (fquot K z y) y h k)) ;
+      (fmul_lt_left K x (fquot K z y) y h k)) ;
 
 Schema fnear_one_part (K : OrderedField) (p : (rel (ring K))) (d : (rel (ring K))) (a : (rel (ring K))) (n : (fle K (rzero (ring K)) p)) (l : (flt K p (rone (ring K)))) (e : (Id (rel (ring K)) (radd (ring K) p d) (rone (ring K)))) (h : (flt K (rzero (ring K)) (rmul (ring K) a d)))
     : (flt K (rmul (ring K) p (radd (ring K) a (rmul (ring K) a d))) a) :=
@@ -44,7 +44,7 @@ Schema fnear_one_part (K : OrderedField) (p : (rel (ring K))) (d : (rel (ring K)
         (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) p d) a) (rmul (ring K) (rone (ring K)) a) a
           (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) u a)) (radd (ring K) p d) (rone (ring K)) e)
           (rone_left (ring K) a)))))
-      (flt_add_left K (rmul (ring K) (rmul (ring K) a d) p) (rmul (ring K) (rmul (ring K) a d) (rone (ring K))) (rmul (ring K) p a) (fmul_lt K p (rone (ring K)) (rmul (ring K) a d) h l))) ;
+      (flt_add_left K (rmul (ring K) (rmul (ring K) a d) p) (rmul (ring K) (rmul (ring K) a d) (rone (ring K))) (rmul (ring K) p a) (fmul_lt_left K p (rone (ring K)) (rmul (ring K) a d) h l))) ;
 
 # 0 <= p < 1 and 0 < c <= a give p (a + c (1 - p)) < a
 Schema fnear_one (K : OrderedField) (p : (rel (ring K))) (c : (rel (ring K))) (a : (rel (ring K))) (n : (fle K (rzero (ring K)) p)) (l : (flt K p (rone (ring K)))) (h : (flt K (rzero (ring K)) c)) (k : (fle K c a))

@@ -27,14 +27,14 @@ Schema flt_add_left (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K)))
       (flt_add K x y z h)) ;
 
 # 0 < z and x < y give z x < z y
-Schema fmul_lt (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z : (rel (ring K))) (h : (flt K (rzero (ring K)) z)) (k : (flt K x y))
+Schema fmul_lt_left (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z : (rel (ring K))) (h : (flt K (rzero (ring K)) z)) (k : (flt K x y))
     : (flt K (rmul (ring K) z x) (rmul (ring K) z y)) :=
   (both (fle K (rmul (ring K) z x) (rmul (ring K) z y)) (Not (Id (rel (ring K)) (rmul (ring K) z x) (rmul (ring K) z y)))
     (fmul_le K x y z (fst h) (fst k))
     (fn (e : (Id (rel (ring K)) (rmul (ring K) z x) (rmul (ring K) z y))) => ((snd k) (fmul_cancel K z x y (fpos_ne_zero K z h) e)))) ;
 
 # x <= y + z gives x - y <= z
-Schema fsub_le (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z : (rel (ring K))) (h : (fle K x (radd (ring K) y z)))
+Schema fsub_le_of_le_add (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (z : (rel (ring K))) (h : (fle K x (radd (ring K) y z)))
     : (fle K (rsub (ring K) x y) z) :=
   (fle_eq K (rsub (ring K) x y) (rsub (ring K) x y) (rsub (ring K) (radd (ring K) y z) y) z
       (refl (rsub (ring K) x y))
@@ -62,7 +62,7 @@ Schema fmid_above (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (
   (flt_eq K (rmul (ring K) (fhalf K) (radd (ring K) x x)) x (rmul (ring K) (fhalf K) (radd (ring K) x y)) (rmul (ring K) (fhalf K) (radd (ring K) x y))
       (fhalf_double K x)
       (refl (rmul (ring K) (fhalf K) (radd (ring K) x y)))
-      (fmul_lt K (radd (ring K) x x) (radd (ring K) x y) (fhalf K) (fhalf_pos K) (flt_add_left K x y x h))) ;
+      (fmul_lt_left K (radd (ring K) x x) (radd (ring K) x y) (fhalf K) (fhalf_pos K) (flt_add_left K x y x h))) ;
 
 # x < y gives (x + y)/2 < y
 Schema fmid_below (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (h : (flt K x y))
@@ -70,7 +70,7 @@ Schema fmid_below (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (
   (flt_eq K (rmul (ring K) (fhalf K) (radd (ring K) x y)) (rmul (ring K) (fhalf K) (radd (ring K) x y)) (rmul (ring K) (fhalf K) (radd (ring K) y y)) y
       (refl (rmul (ring K) (fhalf K) (radd (ring K) x y)))
       (fhalf_double K y)
-      (fmul_lt K (radd (ring K) x y) (radd (ring K) y y) (fhalf K) (fhalf_pos K) (flt_add K x y y h))) ;
+      (fmul_lt_left K (radd (ring K) x y) (radd (ring K) y y) (fhalf K) (fhalf_pos K) (flt_add K x y y h))) ;
 
 # ---- quotients ----
 
@@ -105,4 +105,4 @@ Schema fquot_lt_one (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K)))
   (flt_eq K (rmul (ring K) (finv K y) x) (rmul (ring K) x (finv K y)) (rmul (ring K) (finv K y) y) (rone (ring K))
       (rmul_comm (ring K) (finv K y) x)
       (finv_left K y (fpos_ne_zero K y h))
-      (fmul_lt K x y (finv K y) (finv_pos K y h) k)) ;
+      (fmul_lt_left K x y (finv K y) (finv_pos K y h) k)) ;

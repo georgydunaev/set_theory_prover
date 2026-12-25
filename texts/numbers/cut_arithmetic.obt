@@ -31,7 +31,7 @@ Schema add_splits (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (
     (l. (exists_intro (c. (Exists (d : (rel (ring K))) * (Both (Id (rel (ring K)) p (radd (ring K) c d)) (Both (Between K a c) (Between K b d))))) p (exists_intro (d. (Both (Id (rel (ring K)) p (radd (ring K) p d)) (Both (Between K a p) (Between K b d)))) (rzero (ring K))
       (both (Id (rel (ring K)) p (radd (ring K) p (rzero (ring K)))) (Both (Between K a p) (Between K b (rzero (ring K)))) (eq_sym (rel (ring K)) (radd (ring K) p (rzero (ring K))) p (group_zero_right (additive (ring K)) p)) (both (Between K a p) (Between K b (rzero (ring K))) (both (fle K (rzero (ring K)) p) (fle K p a) i l) (both (fle K (rzero (ring K)) (rzero (ring K))) (fle K (rzero (ring K)) b) (fle_refl K (rzero (ring K))) k))))))
     (l. (exists_intro (c. (Exists (d : (rel (ring K))) * (Both (Id (rel (ring K)) p (radd (ring K) c d)) (Both (Between K a c) (Between K b d))))) a (exists_intro (d. (Both (Id (rel (ring K)) p (radd (ring K) a d)) (Both (Between K a a) (Between K b d)))) (rsub (ring K) p a)
-      (both (Id (rel (ring K)) p (radd (ring K) a (rsub (ring K) p a))) (Both (Between K a a) (Between K b (rsub (ring K) p a))) (eq_sym (rel (ring K)) (radd (ring K) a (rsub (ring K) p a)) p (fadd_sub K p a)) (both (Between K a a) (Between K b (rsub (ring K) p a)) (both (fle K (rzero (ring K)) a) (fle K a a) h (fle_refl K a)) (both (fle K (rzero (ring K)) (rsub (ring K) p a)) (fle K (rsub (ring K) p a) b) (fsub_nonneg K a p (fst l)) (fsub_le K p a b j)))))))
+      (both (Id (rel (ring K)) p (radd (ring K) a (rsub (ring K) p a))) (Both (Between K a a) (Between K b (rsub (ring K) p a))) (eq_sym (rel (ring K)) (radd (ring K) a (rsub (ring K) p a)) p (fadd_sub K p a)) (both (Between K a a) (Between K b (rsub (ring K) p a)) (both (fle K (rzero (ring K)) a) (fle K a a) h (fle_refl K a)) (both (fle K (rzero (ring K)) (rsub (ring K) p a)) (fle K (rsub (ring K) p a) b) (fsub_nonneg K a p (fst l)) (fsub_le_of_le_add K p a b j)))))))
     (fle_or_lt K p a)) ;
 
 Schema add_operation (K : OrderedField)
@@ -51,7 +51,7 @@ Schema mul_grows (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (p
     (fn (c : (rel (ring K))) => (fn (h : (flt K a c)) => (flt_eq K (rmul (ring K) b a) (rmul (ring K) a b) (rmul (ring K) b c) (rmul (ring K) c b)
       (rmul_comm (ring K) b a)
       (rmul_comm (ring K) b c)
-      (fmul_lt K a c b q h))))) ;
+      (fmul_lt_left K a c b q h))))) ;
 
 Schema mul_strict (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (h : (fle K (rzero (ring K)) a)) (k : (fle K (rzero (ring K)) b)) (l : (flt K (rzero (ring K)) (rmul (ring K) a b)))
     : (Or (GrowsLeft K (a. b. (rmul (ring K) a b)) a b) (GrowsLeft K (a. b. (rmul (ring K) a b)) b a)) :=

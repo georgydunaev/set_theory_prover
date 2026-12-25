@@ -47,7 +47,7 @@ Schema not_closed (K : OrderedField) (T : prop) (ar : (Archimedean K)) (x : (Cut
     (rmul_comm (ring K) e (fquot K b e))
     (fquot_mul K b e p))
       (rmul_comm (ring K) e (fnat K n))
-      (fmul_lt K (fquot K b e) (fnat K n) e p l))
+      (fmul_lt_left K (fquot K b e) (fnat K n) e p l))
       ((u (rmul (ring K) (fnat K n) e)) (closed_multiples K T x e c n))))
     (ar (fquot K b e))))
     (mem_bounded K T x)) ;
