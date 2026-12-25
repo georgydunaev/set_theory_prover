@@ -52,7 +52,7 @@ local
   val vR = vari "R" and vg = vari "g" and vh = vari "h" and vk = vari "k" and vq = vari "q"
   val pairSet = EqSubst.freshen lem_kuratowski_pair_set
   fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
-  fun closedIff W = unf def_context_member_closed_cert [W]
+  val closure = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
   val elemIff = elem def_context_member_pairs_cert []
   fun inclusion (g,h) = unf def_context_inclusion_cert [g,h]
   (* the inclusion from: for each p, from "p is a formula code in g", p is in h *)
@@ -66,7 +66,7 @@ local
     let val p = #1 (dest_in (concl (andE1 m))) in use (allE (at i m) [p]) m end
 in
   val thm_context_member_pairs_closed = DefGen.verify "thm_context_member_pairs_closed"
-    (leastClosed (List.take (letterNames,3)) contextMemberRules (contextMemberClosed,closedIff,elemIff,contextMemberPairs,vR)
+    (leastClosed (List.take (letterNames,3)) contextMemberRules (contextMemberClosed,closure,elemIff,contextMemberPairs,vR)
       (fn i => fn _ => fn facts =>
         let fun s k = in_set (List.nth (facts,k))
         in if i = 0 then pairOf (s 0) (pairOf (s 0) (s 1)) else pairOf (s 0) (pairOf (s 1) (s 2)) end))
@@ -86,7 +86,7 @@ in
   val thm_context_inclusion_cons = law2 "thm_context_inclusion_cons" (vq,vg) (fn q => fn g =>
     suppose [] (And (In q formulaCodes) (In g contextCodes)) (fn a =>
       inclusionI (gl_of a) (g,kpair (q,g)) (fn m =>
-        apply contextMemberRules closedIff thm_context_member_pairs_closed contextMemberPairs 1
+        apply closure thm_context_member_pairs_closed contextMemberPairs 1
           [#1 (dest_in (concl (andE1 m))),q,g] [andE1 m,at (andE1 a) m,at (andE2 a) m,andE2 m])))
 end;
 
@@ -173,10 +173,10 @@ local
   val (assume,include',detach,discharge) = (step 0,step 1,step 2,step 3)
   (* p a formula code, g a context code *)
   fun longer pF gC =
-    apply contextRules (fn W => unf def_context_closed_cert [W]) thm_context_codes_closed contextCodes 1
+    apply (conjunction contextRules (fn W => unf def_context_closed_cert [W])) thm_context_codes_closed contextCodes 1
       [#1 (dest_in (concl pF)),#1 (dest_in (concl gC))] [pF,gC]
   fun first pF gC =
-    apply contextMemberRules (fn W => unf def_context_member_closed_cert [W]) thm_context_member_pairs_closed contextMemberPairs 0
+    apply (conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])) thm_context_member_pairs_closed contextMemberPairs 0
       [#1 (dest_in (concl pF)),#1 (dest_in (concl gC))] [pF,gC]
   (* the hypotheses "W is closed under the rules, g is a context code, p and q are formula codes" and one more *)
   fun assumed (W,g,p,q) last = And (propositionalRules W) (And (In g contextCodes) (And (In p formulaCodes) (And (In q formulaCodes) last)))
@@ -344,7 +344,7 @@ in
               fun rule cert W th = fwd (unf cert [W]) th
               fun nth n i th = List.nth (splitAnd n th,i)
               val propositional = rule def_propositional_rules_cert W h
-              val g'C = apply contextRules (fn W => unf def_context_closed_cert [W]) thm_context_codes_closed contextCodes 1 [u,g] [uF,gC]
+              val g'C = apply (conjunction contextRules (fn W => unf def_context_closed_cert [W])) thm_context_codes_closed contextCodes 1 [u,g] [uF,gC]
               fun by th ts facts = use (allE th ts) (joinAnd facts)
               val qr = implicationCode (q,r)
               val qrF = by thm_implication_code_is_formula [q,r] [qF,rF]

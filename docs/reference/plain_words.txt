@@ -1209,6 +1209,24 @@ If three classes are closed under the formation steps, then the first contains e
 @ thm_syntax_codes_in_hf
 Every code of a term, of a formula or of a list of terms belongs to V_ω.
 
+@ def_other_name_closed
+Every code of a variable, with the tag k, whose name is not x belongs to R.
+
+@ def_not_free_binder_closed
+A code that binds y in the formula p belongs to R if y is the name x itself or p belongs to R.
+
+@ def_not_free_named_binder_closed
+The same rule for a defined binder, whose code also holds the name of the binder.
+
+@ def_not_free_binding_closed
+A code that gives y the value v from V in the body p from S belongs to R if y is x itself or p belongs to R.
+
+@ def_not_free_formula_binder_closed
+The rules for a name x that is not free, for each kind of formula that binds a variable.
+
+@ def_not_free_term_binder_closed
+The rules for a name x that is not free, for each kind of class term that binds a variable.
+
 @ def_not_free_closed
 A class is closed under these rules if it contains every code built in one step from parts in which the name x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
 
@@ -1223,6 +1241,48 @@ A class closed under the rules for x contains every code in which x is not free.
 
 @ thm_not_free_codes_are_codes
 If the name x is not free in c, then c is the code of a term, of a formula or of a list of terms.
+
+@ def_related_in
+Both p and q belong to A, and the pair of p and q belongs to R.
+
+@ def_unary_compatible
+If R relates two parts from A, then it relates the two codes built from them with the tag k.
+
+@ def_binary_compatible
+If R relates the first parts, from A, and the second parts, from B, then it relates the two codes built from them with the tag k.
+
+@ def_ternary_compatible
+If R relates three parts to three parts, from A, B and C, then it relates the two codes built from them with the tag k.
+
+@ def_connective_compatible
+The connectives, applied to parts that R relates, give codes that R relates.
+
+@ def_variable_substitution
+For variables with the tag k: the variable x becomes s, if s belongs to S, and a variable with another name stays.
+
+@ def_symbol_compatible
+If R relates two lists of arguments, then it relates the codes of a symbol applied to them.
+
+@ def_list_compatible
+R relates the empty list to itself, and two lists if it relates their first members and their rests.
+
+@ def_scope_substitution
+In the scope of x nothing changes. In the scope of another name y, R relates p to q, and either x is not free in p or y is not free in s.
+
+@ def_binder_compatible
+R relates the code that binds y in p to the code that binds y in q, if q is p with s for x in the scope of y.
+
+@ def_named_binder_compatible
+The same rule for a defined binder, whose code also holds the name of the binder.
+
+@ def_binding_compatible
+R relates two codes that give y a value in a body, if it relates the values and the second body is the first one with s for x in the scope of y.
+
+@ def_formula_binder_compatible
+The rules for putting s for x, for each kind of formula that binds a variable.
+
+@ def_term_binder_compatible
+The rules for putting s for x, for each kind of class term that binds a variable.
 
 @ def_substitution_closed
 A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
