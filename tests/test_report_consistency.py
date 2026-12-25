@@ -89,7 +89,7 @@ class ReportConsistency(unittest.TestCase):
         source = (ROOT / 'program/mktd1/site/mktd1_symbol_index.ML').read_text()
         self.assertNotIn('Formalized and verified the NBG/MK Transfinite Recursion Theorem', source)
         self.assertIn('These results do not construct a global recursion witness.', source)
-        self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain On.', source)
+        self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain ON.', source)
 
     def test_sequent_slot_letters_are_quoted(self):
         # D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
