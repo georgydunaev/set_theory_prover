@@ -1,0 +1,138 @@
+% set_theory_prover/docs/reference/models/isabelle_model.tex
+% A set model of the rules of program/obt/isabelle.obt.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Imp}{\Longrightarrow}
+\newcommand{\All}{\textstyle\bigwedge}
+\newcommand{\imp}{\longrightarrow}
+\newcommand{\fun}{\Rightarrow}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Models of ISABELLE}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+The rules of ISABELLE that the theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states are interpreted in sets: a type by a nonempty set of the
+cumulative hierarchy below $V_{\omega+\omega}$, $\ab{prop}$ and $\ab{bool}$ by $\{0,1\}$. So these rules are consistent if ZFC is; no inaccessible cardinal is needed. The model is that of Pitts for the logic of the HOL system \cite[chapter 1]{HOLLogic}, with Pure added.
+The argument is given on paper; it is not machine-checked. Rules: \sitelink{rules/isabelle_rules.pdf}{\emph{Rules of ISABELLE}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/isabelle_syntax.pdf}{ISABELLE syntax (PDF)} \quad
+\sitelink{rules/isabelle_rules.pdf}{ISABELLE rules (PDF)} \quad
+\sitelink{catmodels/isabelle_categorical_semantics.pdf}{ISABELLE categorical semantics (PDF)}
+
+\section{A universe of nonempty sets}
+
+Work in ZFC. $V_0=\emptyset$, $V_{\beta+1}=\mathcal P(V_\beta)$, and $V_\lambda=\bigcup_{\beta<\lambda}V_\beta$ for a limit ordinal $\lambda$. Put $0=\emptyset$, $1=\{0\}$, $2=\{0,1\}$. $X\to Y$ is the set of the functions from $X$ to $Y$, coded by their graphs.
+
+\begin{lemma}\label{lem:u}
+Let $\mathcal U=V_{\omega+\omega}\setminus\{\emptyset\}$.
+\begin{enumerate}[nosep]
+\item $2\in\mathcal U$ and $\omega\in\mathcal U$.
+\item If $X\in\mathcal U$ and $\emptyset\ne Y\subseteq X$, then $Y\in\mathcal U$.
+\item If $X,Y\in\mathcal U$, then $\mathcal P(X)\in\mathcal U$ and $(X\to Y)\in\mathcal U$.
+\item There is a function $\ab{ch}$ on $\mathcal U$ with $\ab{ch}(X)\in X$ for every $X\in\mathcal U$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Every $V_\beta$ is transitive, and $V_\beta\subseteq V_\gamma$ for $\beta\le\gamma$. (1) $2\subseteq V_2$ and $\omega\subseteq V_\omega$, so $2\in V_3$ and $\omega\in V_{\omega+1}$. (2) If $X\in V_{\beta+1}$, then $X\subseteq V_\beta$, so $Y\subseteq V_\beta$.
+(3) There is $\beta<\omega+\omega$ with $X,Y\subseteq V_\beta$. Then $\mathcal P(X)\subseteq V_{\beta+1}$, so $\mathcal P(X)\in V_{\beta+2}$. For $x\in X$ and $y\in Y$ the pair $\{\{x\},\{x,y\}\}$ is in $V_{\beta+2}$, so a graph is in $V_{\beta+3}$ and
+$X\to Y$ is in $V_{\beta+4}$; and $\beta+4<\omega+\omega$. $\mathcal P(X)$ contains $\emptyset$. $X\to Y$ is not empty because $Y$ is not. (4) is the axiom of choice for the set $\mathcal U$.
+\end{proof}
+
+\section{The interpretation}
+
+\begin{definition}\label{def:int}
+An assignment $\rho$ gives an element of $\mathcal U$ to each type variable, and a set to each other variable. Both sorts of types are interpreted by $\mathcal U$. The value of a type is
+\[
+ \begin{array}{c}
+ \sem{\ab{prop}}=\sem{\ab{bool}}=2,\qquad \sem{\ab{ind}}=\omega,\qquad \sem{\ab{nat}}=\{i\in\omega\mid\sem{\ab{Nat}}(i)=1\},\\[2pt]
+ \sem{\sigma\fun\tau}_\rho=\sem\sigma_\rho\to\sem\tau_\rho,\quad \sem{\sigma\;\ab{set}}_\rho=\mathcal P(\sem\sigma_\rho).
+ \end{array}
+\]
+$\lambda$ and application are abstraction and application of functions. A truth value is $1$ if the condition holds, else $0$:
+\[
+\begin{array}{l@{\;=1\text{ iff }}l@{\quad}l@{\;=1\text{ iff }}l}
+\sem{A\Imp B}_\rho & \sem A_\rho=0\text{ or }\sem B_\rho=1 & \sem{P\imp Q}_\rho & \sem P_\rho=0\text{ or }\sem Q_\rho=1 \\
+\sem{\All B}_\rho & \sem B_\rho(a)=1\text{ for all }a\in\sem\sigma_\rho & \sem{t=u}_\rho & \sem t_\rho=\sem u_\rho \\
+\sem{t\equiv u}_\rho & \sem t_\rho=\sem u_\rho & \sem{\ab{member}\;x\;A}_\rho & \sem x_\rho\in\sem A_\rho
+\end{array}
+\]
+for $B:\sigma\fun\ab{prop}$, and $\sem{\ab{Trueprop}\;P}_\rho=\sem P_\rho$. For $P:\sigma\fun\ab{bool}$ let $S=\{a\in\sem\sigma_\rho\mid\sem P_\rho(a)=1\}$. Then $\sem{\ab{Collect}\;P}_\rho=S$; $\sem{\ab{Eps}\;P}_\rho$ is $\ab{ch}(S)$ if $S\ne\emptyset$ and $\ab{ch}(\sem\sigma_\rho)$ otherwise;
+$\sem{\ab{The}\;P}_\rho$ is the element of $S$ if there is exactly one, and $\ab{ch}(\sem\sigma_\rho)$ otherwise. $\sem{\ab{inhabitant}_\sigma}_\rho=\ab{ch}(\sem\sigma_\rho)$. $\ab{Zero\_Rep}$ is $0$ and $\ab{Suc\_Rep}$ is $n\mapsto n+1$ on $\omega$; $\ab{Rep\_Nat}$ is the inclusion of
+$\sem{\ab{nat}}$ in $\omega$, and $\ab{Abs\_Nat}$ is the identity on $\sem{\ab{nat}}$ and $0$ elsewhere. A defined constant has the value of its definition. A proposition as the type of its proofs has its truth value, $\emptyset$ or $\{\emptyset\}$, as value; so every proof has the value $\emptyset$.
+\end{definition}
+
+$\ab{Nat}$ is defined with $\ab{ind}$ and $\ab{bool}$ only, so its value is known before that of $\ab{nat}$. By induction on $\omega$ it is $1$ at every $i$; so $\sem{\ab{nat}}=\omega$. By Lemma~\ref{lem:u} every type has a value in $\mathcal U$.
+
+The defined connectives have their usual meaning in this model: $\sem{\forall x.\,P\;x}_\rho=1$ iff $\sem P_\rho(a)=1$ for all $a$, because it says that $P$ is the function with the constant value $1$. $\sem{\ab{False}}=0$, because $0\in\sem{\ab{bool}}$. For $\exists$, $\wedge$ and $\vee$ put the
+two truth values for the quantified formula.
+
+An assignment \emph{satisfies} a list of declarations $x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.
+
+\begin{theorem}[Soundness]\label{thm:sound}
+Let $\rho$ satisfy the declarations. If $t:A$ is derived with the rules and axioms of the theory file, then $\sem t_\rho\in\sem A_\rho$. If $t$ computes to $u$, then $\sem t_\rho=\sem u_\rho$.
+\end{theorem}
+\begin{proof}
+By induction on the derivation, with $\sem{t[u/x]}_\rho=\sem t_{\rho[x\mapsto\sem u_\rho]}$, and the same for types.
+\begin{itemize}[nosep]
+\item \emph{Types and functions}: Lemma~\ref{lem:u}. $\beta$ and $\eta$ hold for functions between sets. $\ab{inhabitant}$: $\ab{ch}(X)\in X$.
+\item \emph{Pure}: for a proof the claim is that its proposition has the value $1$. For $\ab{AbsP}$, $\ab{AppP}$, $\ab{Abst}$ and $\ab{Appt}$ this is the definition of the value of $\Imp$ and $\All$. The rules of $\equiv$ hold for equality of sets: $\ab{abstract\_rule}$ says that functions with equal values are equal,
+$\ab{equal\_intr}$ that two elements of $2$ are equal if one is $1$ exactly when the other is.
+\item \emph{Equality and implication of HOL}: $\ab{refl}$, $\ab{subst}$, $\ab{ext}$, $\ab{impI}$, $\ab{mp}$ and $\ab{eq\_reflection}$ hold as in Pure. $\ab{True\_or\_False}$: $2$ has the elements $0=\sem{\ab{False}}$ and $1=\sem{\ab{True}}$ only. $\ab{the\_eq\_trivial}$: for $P=\lambda x.\,x=t$ the set $S$ has exactly the element $\sem t_\rho$.
+\item \emph{Sets}: a subset of $X$ and its characteristic function determine each other.
+\item \emph{Choice}: if $\sem P_\rho(a)=1$ for some $a$, then $S\ne\emptyset$ and $\ab{ch}(S)\in S$.
+\item \emph{Infinity}: $n\mapsto n+1$ is injective on $\omega$ and does not take the value $0$.
+\item $\ab{typedef\_nat}$: the inclusion of $\sem{\ab{nat}}$ in $\omega$ has its values in $\sem{\ab{nat}}$, and $\ab{Abs\_Nat}$ is its inverse there. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Consistency]
+The rules and axioms of the theory file do not derive $\ab{False}$ without hypotheses, if ZFC is consistent.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:sound} a proof would be an element of $\sem{\ab{Trueprop}\;\ab{False}}=\emptyset$. The proof of soundness is a proof in ZFC.
+\end{proof}
+
+\section{More type definitions, and overloading}
+
+\begin{remark}[Type definitions]
+Every type definition without overloading has a value in this model: for a closed term $A:\sigma\;\ab{set}$ with $\exists x.\,x\in A$ take $\sem t_\rho=\sem A_\rho$, a nonempty subset of $\sem\sigma_\rho$, which is in $\mathcal U$ by Lemma~\ref{lem:u}(2). So no type definition leads out of $V_{\omega+\omega}$. An axiom of a user is
+something else: it may ask for a type that $V_{\omega+\omega}$ does not have. The model needs of $\mathcal U$ only the four properties of the lemma, so a larger $\mathcal U$, such as $V_\kappa\setminus\{\emptyset\}$ for an inaccessible $\kappa$, may be taken.
+\end{remark}
+
+\begin{remark}[Overloading]
+In this model a constant $c:\alpha$ has one value for each set in $\mathcal U$. An overloaded constant has a definition for each type constructor, and two types with different definitions may have the same set as value; so the model above does not interpret overloaded definitions. Kun\v{c}ar and Popescu \cite{KuncarPopescu19} give another semantics, in which
+constants have values at types without type variables, and prove with it that definitions of constants and types are consistent if they do not overlap and the relation ``is defined with'', followed through constants and types, terminates. The condition on types is needed. Before Isabelle2016 one could declare $c:\alpha$, then the type $\tau=\{\ab{True},c_{\ab{bool}}\}$, then define
+$c_{\ab{bool}}$ as $\neg\,\forall x{:}\tau.\,\forall y{:}\tau.\,x=y$. If $c_{\ab{bool}}$ is true, $\tau$ has one element, and then $c_{\ab{bool}}$ is false; if it is false, $\tau$ has two, and then it is true. In \cite{KuncarPopescu18} they prove that such definitions are conservative over HOL without definitions. The theory file has no overloading.
+\end{remark}
+
+\begin{remark}[More than the rules say]
+In this model $\ab{prop}$ and $\ab{bool}$ have the same value, and Pure is classical. The rules of Pure alone do not give excluded middle for propositions; no counter-model is given here.
+\end{remark}
+
+\paragraph{Sources.} The set model of HOL, with the universe of the nonempty sets of $V_{\omega+\omega}$ as example, is due to Pitts \cite{HOLLogic}. The semantics with overloading is in \cite{KuncarPopescu19}, and conservativity in \cite{KuncarPopescu18}. The rules are those of the sources of Isabelle2026 \cite{IsabelleSources}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
