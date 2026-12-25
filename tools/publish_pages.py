@@ -25,7 +25,7 @@ import shutil
 import sys
 import tempfile
 
-from site_sections import SECTIONS
+from site_sections import DECISION_SECTIONS, SECTIONS
 
 ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
@@ -47,7 +47,8 @@ DATA = "generated"
 # (mathematics, the proof assistants, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath), glossary/<part>.html and decisions/<part>.html at the site
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
-SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
+SHARED_PAGES = [f"{kind}/{part}.html" for kind, sections in (("glossary", SECTIONS), ("decisions", DECISION_SECTIONS))
+                for part, _ in sections]
 TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
 
 

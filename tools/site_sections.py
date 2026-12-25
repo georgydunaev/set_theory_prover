@@ -12,6 +12,8 @@ SECTIONS = [(MATH, "Mathematics"), ("zfct", "ZFCT"), ("nbgt", "NBGT"),
             ("isabelle", "ISABELLE"),
             ("metamath", "Metamath")]
 TITLE = dict(SECTIONS)
+# The decisions have one part more, decisions/systems.html: what holds for several systems (`decision_parts` there).
+DECISION_SECTIONS = [SECTIONS[0], ("systems", "All systems"), *SECTIONS[1:]]
 
 # The LaTeX macro of each system (docs/explain/papers/common.tex). ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, theories
 # without a kernel, are not among them: a paper of a system may compare the system with them. \MKT is the name of a theory, not of a system.

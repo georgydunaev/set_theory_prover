@@ -5,7 +5,7 @@
   docs/reference/glossary.txt and docs/decided/decisions.txt (format described at the top of glossary.txt).
 
   [WHY] One page for each part (mathematics, the proof assistants, and ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath), no page
-  about all of them. An entry says what a word means in one part; a word with a different meaning
+  about all of them; only the decisions have a page for what holds for several systems. An entry says what a word means in one part; a word with a different meaning
   in two systems has two entries. The pages are plain and white, for readers who are not familiar
   with the project. The generator refuses dangling links: every [[id]] must be an entry and every
   <<Entry|text>> an index entry name, so a page cannot point at something that does not exist.
@@ -92,6 +92,8 @@ struct
                ("base", nameBASE), ("rocq", nameROCQ), ("lean3", nameLEAN3), ("lean4", nameLEAN4), ("hott", nameHOTT), ("antt", nameANTT), ("hiobtt", nameHIOBTT), ("cuagda", nameCUAGDA),
                ("isabelle", nameISABELLE),
                ("metamath", nameMETAMATH)]
+  (* the decisions have one part more: what holds for several systems *)
+  val decision_parts = hd parts :: ("systems", "All systems") :: tl parts
 
   fun member x l = List.exists (fn y => y = x) l
 
@@ -111,7 +113,7 @@ struct
       fun tagged {id, term, paras} =
         case split_part id of
             (SOME p, i) =>
-              if List.exists (fn (q, _) => q = p) parts then (p, {id = i, term = term, paras = paras})
+              if List.exists (fn (q, _) => q = p) decision_parts then (p, {id = i, term = term, paras = paras})
               else err (kind ^ ": unknown part in @ " ^ id)
           | (NONE, _) => err (kind ^ ": no part in @ " ^ id)
       val es = List.map tagged (parse (read_lines path))
@@ -206,7 +208,7 @@ struct
 
   (* [WHY] one parser and one page layout for the glossary and the decisions: only the heading,
      the lead sentence and the source file differ. *)
-  fun render_page {sources, kind, title, lead, source_note} (names : string list) (part, part_title) =
+  fun render_page {sources, kind, parts, title, lead, source_note} (names : string list) (part, part_title) =
     let
       val {entries, ...} = valOf (List.find (fn {kind = k, ...} : source => k = kind) sources)
       val es = List.mapPartial (fn (p, e) => if p = part then SOME e else NONE) entries
@@ -243,16 +245,19 @@ struct
     let
       val sources = [load "glossary" (docs ^ "/reference/glossary.txt"), load "decisions" (docs ^ "/decided/decisions.txt")]
       val glossary =
-        {sources = sources, kind = "glossary", title = "glossary",
+        {sources = sources, kind = "glossary", parts = parts, title = "glossary",
          lead = fn part => "What the words mean. See also the " ^
                            htAA [htAttr "href" ("../decisions/" ^ part ^ ".html")] "design decisions" ^ ".",
          source_note = "set_theory_prover/docs/reference/glossary.txt"}
       val decisions =
-        {sources = sources, kind = "decisions", title = "design decisions",
-         lead = fn part => "Questions, each with the answer that is used. Words are explained in the " ^
-                           htAA [htAttr "href" ("../glossary/" ^ part ^ ".html")] "glossary" ^ ".",
+        {sources = sources, kind = "decisions", parts = decision_parts, title = "design decisions",
+         lead = fn part => "Questions, each with the answer that is used." ^
+                           (if List.exists (fn (p, _) => p = part) parts
+                            then " Words are explained in the " ^
+                                 htAA [htAttr "href" ("../glossary/" ^ part ^ ".html")] "glossary" ^ "."
+                            else ""),
          source_note = "set_theory_prover/docs/decided/decisions.txt"}
     in
-      List.map (render_page glossary names) parts @ List.map (render_page decisions names) parts
+      List.map (render_page glossary names) parts @ List.map (render_page decisions names) decision_parts
     end
 end;
