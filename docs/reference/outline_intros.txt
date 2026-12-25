@@ -103,3 +103,22 @@ Name: short for Cubical Agda.
 Good for: univalence and higher inductive types that compute, in proofs and programs.
 Official source: https://agda.readthedocs.io/en/latest/language/cubical.html
 The paper by Vezzosi, Mörtberg and Abel: https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf
+
+@ ISABELLE
+ISABELLE is the logic of the proof assistant Isabelle: the framework Pure, and in it the object logic HOL, classical higher-order logic.
+This outline describes the release Isabelle2026. It has a part of the logic; the authors of Isabelle did not check it.
+Name: that of the program. Lawrence Paulson, its first author, named it after a daughter of Gérard Huet (Wikipedia).
+Good for: formal mathematics and verified programs, with much automation. In Pure other logics can be declared too, such as ZF.
+Official source: https://isabelle.in.tum.de/
+Pure and its rules, chapter 2 of the implementation manual: https://isabelle.in.tum.de/doc/implementation.pdf
+The axioms of HOL, in its sources: https://isabelle.in.tum.de/repos/isabelle/file/Isabelle2026/src/HOL/HOL.thy
+
+@ Metamath
+Metamath is a language for proofs in any formal system, by Norman Megill, with a part of the axioms of its database set.mm: logic, classes and ZFC set theory.
+It knows no logic. Its one rule puts expressions for variables, under conditions that say which variables are disjoint; no variable is bound.
+Name: chosen by its author to suggest a means to describe mathematics, and not the mathematics itself.
+Good for: proofs that a short program can check, and that a reader can follow down to the axioms.
+This outline was written after set.mm of 25 December 2026; its authors did not check it.
+Official source: https://us.metamath.org/
+The axioms in set.mm: https://us.metamath.org/mpeuni/mmset.html
+The book by Megill and Wheeler: https://us.metamath.org/downloads/metamath.pdf

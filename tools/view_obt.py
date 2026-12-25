@@ -250,7 +250,7 @@ def fragments(text, directory):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")
-    for m in re.finditer(r"^(?:Thm|Schema) +(\S+) .*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)
         first, last = text.count("\n", 0, start), text.count("\n", 0, end)
         # the parts of the line with := that follow it; other lines are whole
