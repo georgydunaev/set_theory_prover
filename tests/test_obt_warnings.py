@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Warnings about the computation rules of a theory file (program/obt/obt_warnings.ML): a missing case,
-and two rules that fit one term and may disagree. They change no verdict and no exit code."""
+"""Warnings about the rules of a theory file (program/obt/obt_warnings.ML): a rule that no proof can use, a
+missing case, and two rules that fit one term and may disagree. They change no verdict and no exit code."""
 
 import json
 import os
@@ -116,6 +116,20 @@ class TestObtWarnings(unittest.TestCase):
                 self.assertEqual(found.pop("g" if name == "mutual" else name, []),
                                  [re.sub(r"\bf\b(?= |\))", name, expected)] if expected else [])
         self.assertEqual(found, {})
+
+    def test_a_rule_that_cannot_be_used(self):
+        head = "Type prop Formation prop : type ; Elimination (P : prop) |- P : type ; End ;\n"
+        either = "Type Or (A : prop) (B : prop) Formation (Or A B) : prop ; Introduction (a : A) |- (inl B a) : (Or A B) ; %s End ;\n"
+        rule = "(middle A) : (Or A A) ;"
+        self.assertEqual(self.warnings(head + either % rule),
+                         ["Introduction 2 can never be used: nothing determines B in (middle A)"])
+        # the checker agrees: the rule is refused where it is cited
+        cited = head + either % rule + "Schema use (A : prop) : (Or A A) := (middle A) ;"
+        proc = obelisk("compile", self.write("cited.obt", cited))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("cannot find B", proc.stdout)
+        # (inl B a) does not mention A, but the type of a does
+        self.assertEqual(self.warnings(head + either % "(both A B) : (Or A B) ;"), [])
 
     def test_types_of_a_used_file(self):
         self.write("types.obt", TYPES + "Const old (n : Nat) |- (old n) : Nat ; Computation (old 0) =COMP= 0 : Nat ; End ;")

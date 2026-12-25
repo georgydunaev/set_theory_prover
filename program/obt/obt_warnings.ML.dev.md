@@ -1,9 +1,20 @@
-# obt_warnings.ML: warnings about computation rules
+# obt_warnings.ML: warnings about the rules of a theory file
 
 `./obelisk compile FILE.obt` prints them after the verdicts (`warning`, in `--json` the list `warnings`);
 `run`, `extract` and `compile -o` print them to stderr. Only a file without a rejected block is
 searched. A used file is searched when it is compiled itself. No verdict and no exit code depends on them: a missing case can
 be intended, and the theorems hold under the equations of the file. Tests: `tests/test_obt_warnings.py`.
+
+## A dead rule: `Introduction 3 can never be used: nothing determines B in (excluded_middle A)`
+
+A parameter of a `Type` block is a premise of each of its rules. When a rule is used, a premise is found from the term,
+for a typing also from the expected type, and from the types of the premises already found. A premise that none of these
+mentions is never found, so every use of the rule fails with "cannot find B". Remedy: put the rule in a block without that
+parameter, or put the parameters on the single rules.
+
+[WHY] The verdict PASS does not show it: a rule that no theorem uses is never tried.
+
+No warning when a premise is mentioned only where the checker cannot solve for it, as `P` in `(P (f x))`.
 
 ## A missing case: `no computation rule fits (f (succ n))`
 

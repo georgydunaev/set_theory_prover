@@ -1,7 +1,8 @@
 (**
   set_theory_prover/program/obt/obt_warnings.ML
-  Warnings about the computation rules of a theory file that the type checker accepts, after obt_type_checker.ML
-  and obt_files.ML: a case that no rule of a constant fits, and two rules that fit one term and may disagree.
+  Warnings about the rules of a theory file that the type checker accepts, after obt_type_checker.ML and
+  obt_files.ML: a rule that no proof can use, a case that no rule of a constant fits, and two rules that fit
+  one term and may disagree.
 
   [WHY] A warning is no verdict: a missing case can be intended, and a theorem holds under the equations
   of the file. What is looked at, and what is not: obt_warnings.ML.dev.md.
@@ -356,6 +357,32 @@ struct
         | go (x :: rest) = List.mapPartial (pair x) rest @ go rest
     in go (#computations d) end
 
+  (* ---- a rule that cannot be used ---- *)
+
+  (* The premises that nothing determines when the rule is used: neither its term nor, for a typing, its type
+     mentions them, and no type of a premise that is found does. The type checker then says "cannot find". *)
+  fun undetermined ({ premises, subject, other, ty } : Rule) : string list =
+    let
+      fun mentioned ({ params, ty, ... } : Premise) = List.concat (List.map (metas o #2) params) @ metas ty
+      fun isIn names n = List.exists (fn m => m = n) names
+      fun close names =
+        let val new = List.filter (not o isIn names)
+                        (List.concat (List.map mentioned (List.filter (isIn names o #name) premises)))
+        in if null new then names else close (new @ names) end
+      val found = close (metas subject @ (if Option.isSome other then [] else metas ty))
+    in List.filter (not o isIn found) (List.map #name premises) end
+
+  fun useless (TypeBlock (name, sections)) : Warning list =
+        List.concat (List.map (fn (section, rules) =>
+          List.mapPartial (fn (i, r) =>
+            case undetermined r of
+                [] => NONE
+              | names => SOME { block = name,
+                                problem = section ^ " " ^ Int.toString (i + 1) ^ " can never be used: nothing determines "
+                                          ^ String.concatWith ", " names ^ " in " ^ hd (shown [#subject r]) })
+            (ListPair.zip (List.tabulate (length rules, fn i => i), rules))) sections)
+    | useless _ = []
+
   (* ---- a file ---- *)
 
   (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.check; the type checker accepts them all. *)
@@ -372,5 +399,5 @@ struct
           | NONE => let val th = #1 (checkFrom empty (List.map ObtFiles.withoutProof (before' @ own))) in made := SOME th; th end
       fun constants (ConstBlock (typings, _)) = typings
         | constants _ = []
-    in List.mapPartial (missingCase d) (List.concat (List.map constants own)) @ overlaps theory d end
+    in List.concat (List.map useless own) @ List.mapPartial (missingCase d) (List.concat (List.map constants own)) @ overlaps theory d end
 end;
