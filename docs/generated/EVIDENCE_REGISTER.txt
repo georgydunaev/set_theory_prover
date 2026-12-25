@@ -1110,7 +1110,7 @@ MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
 Universe  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Constants, registered definitions, and postulates; Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
