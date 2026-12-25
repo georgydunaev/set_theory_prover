@@ -1,0 +1,362 @@
+# texts/numbers/positive_numbers.obt
+# Numbers that are not negative, as a structure: sums, products, 0 and 1, differences and inverses.
+# [WHY] The real numbers are made from cuts as the integers from the natural numbers: as differences (differences.obt). What that needs of the
+# cuts is collected here, so the construction of the differences does not look into cuts. A structure is an element of a nested Sigma type, made of
+# the rules of mktd3_types.obt only: no new rule and no axiom.
+# (nsub G x y) is x - y where that is not negative, and 0 otherwise. (IsDifference D x y) says so without an order. (ninv G 0) is 0.
+use "../common/equality.obt";
+use "../common/logic.obt";
+
+# ---- the operations ----
+
+abbrevType Operations (M : (LargeType 0)) :=
+  (Sigma (add : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (mul : (Pi (x : M) -> (Pi (y : M) -> M))) * (Sigma (sub : (Pi (x : M) -> (Pi (y : M) -> M))) *
+    (Sigma (inv : (Pi (x : M) -> M)) * (Sigma (zero : M) * M))))) ;
+abbrevType NumberData := (Sigma (M : (LargeType 0)) * (Operations M)) ;
+
+abbrevTerm dcar (D : NumberData) : (LargeType 0) := (fst D) ;
+abbrevTerm dadd (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd D)) x) y) ;
+abbrevTerm dmul (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd (snd D))) x) y) ;
+abbrevTerm dsub (D : NumberData) (x : (dcar D)) (y : (dcar D)) : (dcar D) := (((fst (snd (snd (snd D)))) x) y) ;
+abbrevTerm dinv (D : NumberData) (x : (dcar D)) : (dcar D) := ((fst (snd (snd (snd (snd D))))) x) ;
+abbrevTerm dzero (D : NumberData) : (dcar D) := (fst (snd (snd (snd (snd (snd D)))))) ;
+abbrevTerm done (D : NumberData) : (dcar D) := (snd (snd (snd (snd (snd (snd D)))))) ;
+
+# ---- the laws ----
+
+# (x - y) + y = x, and y - x is 0
+abbrevFm IsDifference (D : NumberData) (x : (dcar D)) (y : (dcar D)) := (Both (Id (dcar D) (dadd D (dsub D x y) y) x) (Id (dcar D) (dsub D y x) (dzero D))) ;
+
+abbrevFm NAddComm (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Id (dcar D) (dadd D x y) (dadd D y x)))) ;
+
+abbrevFm NAddAssoc (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dadd D (dadd D x y) z) (dadd D x (dadd D y z)))))) ;
+
+abbrevFm NZeroLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dadd D (dzero D) x) x)) ;
+
+abbrevFm NAddCancel (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Forall (e : (Id (dcar D) (dadd D x z) (dadd D y z))) -> (Id (dcar D) x y))))) ;
+
+# only 0 + 0 is 0
+abbrevFm NSumZero (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (e : (Id (dcar D) (dadd D x y) (dzero D))) -> (Id (dcar D) x (dzero D))))) ;
+
+abbrevFm NMulComm (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Id (dcar D) (dmul D x y) (dmul D y x)))) ;
+
+abbrevFm NMulAssoc (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dmul D (dmul D x y) z) (dmul D x (dmul D y z)))))) ;
+
+abbrevFm NOneLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dmul D (done D) x) x)) ;
+
+abbrevFm NZeroMul (D : NumberData) := (Forall (x : (dcar D)) -> (Id (dcar D) (dmul D (dzero D) x) (dzero D))) ;
+
+abbrevFm NDistrib (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Forall (z : (dcar D)) -> (Id (dcar D) (dmul D x (dadd D y z)) (dadd D (dmul D x y) (dmul D x z)))))) ;
+
+abbrevFm NOneNotZero (D : NumberData) := (Not (Id (dcar D) (done D) (dzero D))) ;
+
+abbrevFm NZeroOrNot (D : NumberData) := (Forall (x : (dcar D)) -> (Or (Id (dcar D) x (dzero D)) (Not (Id (dcar D) x (dzero D))))) ;
+
+abbrevFm NInvLeft (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (n : (Not (Id (dcar D) x (dzero D)))) -> (Id (dcar D) (dmul D (dinv D x) x) (done D)))) ;
+
+abbrevFm NInvZero (D : NumberData) := (Id (dcar D) (dinv D (dzero D)) (dzero D)) ;
+
+# x - y or y - x is a difference
+abbrevFm NDifferences (D : NumberData) := (Forall (x : (dcar D)) -> (Forall (y : (dcar D)) -> (Or (IsDifference D x y) (IsDifference D y x)))) ;
+
+abbrevFm AddLaws (D : NumberData) := (Both (NAddComm D) (Both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D))))) ;
+
+abbrevFm MulLaws (D : NumberData) := (Both (NMulComm D) (Both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D))))) ;
+
+abbrevFm InvLaws (D : NumberData) := (Both (NOneNotZero D) (Both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D))))) ;
+
+abbrevFm NumberLaws (D : NumberData) := (Both (AddLaws D) (Both (MulLaws D) (InvLaws D))) ;
+abbrevType PositiveNumbers := (Sigma (D : NumberData) * (NumberLaws D)) ;
+
+Schema add_laws_intro (D : NumberData) (p0 : (NAddComm D)) (p1 : (NAddAssoc D)) (p2 : (NZeroLeft D)) (p3 : (NAddCancel D)) (p4 : (NSumZero D))
+    : (AddLaws D) :=
+  (both (NAddComm D) (Both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D)))) p0 (both (NAddAssoc D) (Both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D))) p1 (both (NZeroLeft D) (Both (NAddCancel D) (NSumZero D)) p2 (both (NAddCancel D) (NSumZero D) p3 p4)))) ;
+
+Schema mul_laws_intro (D : NumberData) (p0 : (NMulComm D)) (p1 : (NMulAssoc D)) (p2 : (NOneLeft D)) (p3 : (NZeroMul D)) (p4 : (NDistrib D))
+    : (MulLaws D) :=
+  (both (NMulComm D) (Both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D)))) p0 (both (NMulAssoc D) (Both (NOneLeft D) (Both (NZeroMul D) (NDistrib D))) p1 (both (NOneLeft D) (Both (NZeroMul D) (NDistrib D)) p2 (both (NZeroMul D) (NDistrib D) p3 p4)))) ;
+
+Schema inv_laws_intro (D : NumberData) (p0 : (NOneNotZero D)) (p1 : (NZeroOrNot D)) (p2 : (NInvLeft D)) (p3 : (NInvZero D)) (p4 : (NDifferences D))
+    : (InvLaws D) :=
+  (both (NOneNotZero D) (Both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D)))) p0 (both (NZeroOrNot D) (Both (NInvLeft D) (Both (NInvZero D) (NDifferences D))) p1 (both (NInvLeft D) (Both (NInvZero D) (NDifferences D)) p2 (both (NInvZero D) (NDifferences D) p3 p4)))) ;
+
+# ---- the structure as one parameter ----
+
+abbrevTerm ncar (G : PositiveNumbers) : (LargeType 0) := (dcar (fst G)) ;
+abbrevTerm nadd (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dadd (fst G) x y) ;
+abbrevTerm nmul (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dmul (fst G) x y) ;
+abbrevTerm nsub (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) : (ncar G) := (dsub (fst G) x y) ;
+abbrevTerm ninv (G : PositiveNumbers) (x : (ncar G)) : (ncar G) := (dinv (fst G) x) ;
+abbrevTerm nzero (G : PositiveNumbers) : (ncar G) := (dzero (fst G)) ;
+abbrevTerm none (G : PositiveNumbers) : (ncar G) := (done (fst G)) ;
+
+Schema nadd_comm (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
+    : (Id (ncar G) (nadd G x y) (nadd G y x)) :=
+  (((fst (fst (snd G))) x) y) ;
+
+Schema nadd_assoc (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
+    : (Id (ncar G) (nadd G (nadd G x y) z) (nadd G x (nadd G y z))) :=
+  ((((fst (snd (fst (snd G)))) x) y) z) ;
+
+Schema nzero_left (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nadd G (nzero G) x) x) :=
+  ((fst (snd (snd (fst (snd G))))) x) ;
+
+Schema nadd_cancel (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G)) (e : (Id (ncar G) (nadd G x z) (nadd G y z)))
+    : (Id (ncar G) x y) :=
+  (((((fst (snd (snd (snd (fst (snd G)))))) x) y) z) e) ;
+
+Schema nsum_zero (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (e : (Id (ncar G) (nadd G x y) (nzero G)))
+    : (Id (ncar G) x (nzero G)) :=
+  ((((snd (snd (snd (snd (fst (snd G)))))) x) y) e) ;
+
+Schema nmul_comm (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
+    : (Id (ncar G) (nmul G x y) (nmul G y x)) :=
+  (((fst (fst (snd (snd G)))) x) y) ;
+
+Schema nmul_assoc (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
+    : (Id (ncar G) (nmul G (nmul G x y) z) (nmul G x (nmul G y z))) :=
+  ((((fst (snd (fst (snd (snd G))))) x) y) z) ;
+
+Schema none_left (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nmul G (none G) x) x) :=
+  ((fst (snd (snd (fst (snd (snd G)))))) x) ;
+
+Schema nzero_mul (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nmul G (nzero G) x) (nzero G)) :=
+  ((fst (snd (snd (snd (fst (snd (snd G))))))) x) ;
+
+Schema ndistrib (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
+    : (Id (ncar G) (nmul G x (nadd G y z)) (nadd G (nmul G x y) (nmul G x z))) :=
+  ((((snd (snd (snd (snd (fst (snd (snd G))))))) x) y) z) ;
+
+Schema none_ne_zero (G : PositiveNumbers)
+    : (Not (Id (ncar G) (none G) (nzero G))) :=
+  (fst (snd (snd (snd G)))) ;
+
+Schema nzero_or_not (G : PositiveNumbers) (x : (ncar G))
+    : (Or (Id (ncar G) x (nzero G)) (Not (Id (ncar G) x (nzero G)))) :=
+  ((fst (snd (snd (snd (snd G))))) x) ;
+
+Schema ninv_left (G : PositiveNumbers) (x : (ncar G)) (n : (Not (Id (ncar G) x (nzero G))))
+    : (Id (ncar G) (nmul G (ninv G x) x) (none G)) :=
+  (((fst (snd (snd (snd (snd (snd G)))))) x) n) ;
+
+Schema ninv_zero (G : PositiveNumbers)
+    : (Id (ncar G) (ninv G (nzero G)) (nzero G)) :=
+  (fst (snd (snd (snd (snd (snd (snd G))))))) ;
+
+Schema ndifferences (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G))
+    : (Or (IsDifference (fst G) x y) (IsDifference (fst G) y x)) :=
+  (((snd (snd (snd (snd (snd (snd (snd G))))))) x) y) ;
+
+# ---- rearranged sums and products ----
+
+# x + 0 = x
+Schema nzero_right (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nadd G x (nzero G)) x) :=
+  (eq_trans (ncar G) (nadd G x (nzero G)) (nadd G (nzero G) x) x
+    (nadd_comm G x (nzero G))
+    (nzero_left G x)) ;
+
+Schema nadd_cancel_left (G : PositiveNumbers) (z : (ncar G)) (x : (ncar G)) (y : (ncar G)) (e : (Id (ncar G) (nadd G z x) (nadd G z y)))
+    : (Id (ncar G) x y) :=
+  (nadd_cancel G x y z (eq_trans (ncar G) (nadd G x z) (nadd G z x) (nadd G y z)
+    (nadd_comm G x z)
+    (eq_trans (ncar G) (nadd G z x) (nadd G z y) (nadd G y z)
+      e
+      (nadd_comm G z y)))) ;
+
+# x + (y + z) = y + (x + z)
+Schema nadd_left_comm (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
+    : (Id (ncar G) (nadd G x (nadd G y z)) (nadd G y (nadd G x z))) :=
+  (eq_trans (ncar G) (nadd G x (nadd G y z)) (nadd G (nadd G x y) z) (nadd G y (nadd G x z))
+    (eq_sym (ncar G) (nadd G (nadd G x y) z) (nadd G x (nadd G y z)) (nadd_assoc G x y z))
+    (eq_trans (ncar G) (nadd G (nadd G x y) z) (nadd G (nadd G y x) z) (nadd G y (nadd G x z))
+      (eq_map (ncar G) (ncar G) (u. (nadd G u z)) (nadd G x y) (nadd G y x) (nadd_comm G x y))
+      (nadd_assoc G y x z))) ;
+
+# (a + b) + (c + d) = (a + c) + (b + d)
+Schema nadd_medial (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G))
+    : (Id (ncar G) (nadd G (nadd G a b) (nadd G c d)) (nadd G (nadd G a c) (nadd G b d))) :=
+  (eq_trans (ncar G) (nadd G (nadd G a b) (nadd G c d)) (nadd G a (nadd G b (nadd G c d))) (nadd G (nadd G a c) (nadd G b d))
+    (nadd_assoc G a b (nadd G c d))
+    (eq_trans (ncar G) (nadd G a (nadd G b (nadd G c d))) (nadd G a (nadd G c (nadd G b d))) (nadd G (nadd G a c) (nadd G b d))
+      (eq_map (ncar G) (ncar G) (u. (nadd G a u)) (nadd G b (nadd G c d)) (nadd G c (nadd G b d)) (nadd_left_comm G b c d))
+      (eq_sym (ncar G) (nadd G (nadd G a c) (nadd G b d)) (nadd G a (nadd G c (nadd G b d))) (nadd_assoc G a c (nadd G b d))))) ;
+
+# x 1 = x
+Schema none_right (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nmul G x (none G)) x) :=
+  (eq_trans (ncar G) (nmul G x (none G)) (nmul G (none G) x) x
+    (nmul_comm G x (none G))
+    (none_left G x)) ;
+
+# x 0 = 0
+Schema nmul_zero (G : PositiveNumbers) (x : (ncar G))
+    : (Id (ncar G) (nmul G x (nzero G)) (nzero G)) :=
+  (eq_trans (ncar G) (nmul G x (nzero G)) (nmul G (nzero G) x) (nzero G)
+    (nmul_comm G x (nzero G))
+    (nzero_mul G x)) ;
+
+# (x + y) z = x z + y z
+Schema ndistrib_right (G : PositiveNumbers) (x : (ncar G)) (y : (ncar G)) (z : (ncar G))
+    : (Id (ncar G) (nmul G (nadd G x y) z) (nadd G (nmul G x z) (nmul G y z))) :=
+  (eq_trans (ncar G) (nmul G (nadd G x y) z) (nmul G z (nadd G x y)) (nadd G (nmul G x z) (nmul G y z))
+    (nmul_comm G (nadd G x y) z)
+    (eq_trans (ncar G) (nmul G z (nadd G x y)) (nadd G (nmul G z x) (nmul G z y)) (nadd G (nmul G x z) (nmul G y z))
+      (ndistrib G z x y)
+      (eq_trans (ncar G) (nadd G (nmul G z x) (nmul G z y)) (nadd G (nmul G x z) (nmul G z y)) (nadd G (nmul G x z) (nmul G y z))
+        (eq_map (ncar G) (ncar G) (u. (nadd G u (nmul G z y))) (nmul G z x) (nmul G x z) (nmul_comm G z x))
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G x z) u)) (nmul G z y) (nmul G y z) (nmul_comm G z y))))) ;
+
+# ---- the products of differences ----
+
+# (a - b) (c - d) = (a c + b d) - (a d + b c)
+abbrevTerm crossSum (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) : (ncar G) := (nadd G (nmul G a c) (nmul G b d)) ;
+
+Schema cross_is (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G))
+    : (Id (ncar G) (crossSum G a b c d) (nadd G (nmul G a c) (nmul G b d))) :=
+  (refl (crossSum G a b c d)) ;
+
+# a + d = c + b and c + f = e + d give a + f = e + b
+Schema same_difference_trans (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (e : (ncar G)) (f : (ncar G)) (h : (Id (ncar G) (nadd G a d) (nadd G c b))) (k : (Id (ncar G) (nadd G c f) (nadd G e d)))
+    : (Id (ncar G) (nadd G a f) (nadd G e b)) :=
+  (nadd_cancel_left G (nadd G c d) (nadd G a f) (nadd G e b)
+    (eq_trans (ncar G) (nadd G (nadd G c d) (nadd G a f)) (nadd G (nadd G c a) (nadd G d f)) (nadd G (nadd G c d) (nadd G e b))
+      (nadd_medial G c d a f)
+      (eq_trans (ncar G) (nadd G (nadd G c a) (nadd G d f)) (nadd G (nadd G a c) (nadd G d f)) (nadd G (nadd G c d) (nadd G e b))
+        (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G d f))) (nadd G c a) (nadd G a c) (nadd_comm G c a))
+        (eq_trans (ncar G) (nadd G (nadd G a c) (nadd G d f)) (nadd G (nadd G a d) (nadd G c f)) (nadd G (nadd G c d) (nadd G e b))
+          (nadd_medial G a c d f)
+          (eq_trans (ncar G) (nadd G (nadd G a d) (nadd G c f)) (nadd G (nadd G c b) (nadd G c f)) (nadd G (nadd G c d) (nadd G e b))
+            (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G c f))) (nadd G a d) (nadd G c b) h)
+            (eq_trans (ncar G) (nadd G (nadd G c b) (nadd G c f)) (nadd G (nadd G c b) (nadd G e d)) (nadd G (nadd G c d) (nadd G e b))
+              (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G c b) u)) (nadd G c f) (nadd G e d) k)
+              (eq_trans (ncar G) (nadd G (nadd G c b) (nadd G e d)) (nadd G (nadd G c b) (nadd G d e)) (nadd G (nadd G c d) (nadd G e b))
+                (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G c b) u)) (nadd G e d) (nadd G d e) (nadd_comm G e d))
+                (eq_trans (ncar G) (nadd G (nadd G c b) (nadd G d e)) (nadd G (nadd G c d) (nadd G b e)) (nadd G (nadd G c d) (nadd G e b))
+                  (nadd_medial G c b d e)
+                  (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G c d) u)) (nadd G b e) (nadd G e b) (nadd_comm G b e)))))))))) ;
+
+# equal differences stay equal when x - y is added
+Schema add_same_difference (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (x : (ncar G)) (y : (ncar G)) (h : (Id (ncar G) (nadd G a d) (nadd G c b)))
+    : (Id (ncar G) (nadd G (nadd G a x) (nadd G d y)) (nadd G (nadd G c x) (nadd G b y))) :=
+  (eq_trans (ncar G) (nadd G (nadd G a x) (nadd G d y)) (nadd G (nadd G a d) (nadd G x y)) (nadd G (nadd G c x) (nadd G b y))
+    (nadd_medial G a x d y)
+    (eq_trans (ncar G) (nadd G (nadd G a d) (nadd G x y)) (nadd G (nadd G c b) (nadd G x y)) (nadd G (nadd G c x) (nadd G b y))
+      (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G x y))) (nadd G a d) (nadd G c b) h)
+      (nadd_medial G c b x y))) ;
+
+# (a x + b y) + (c y + d x) = (a + d) x + (c + b) y
+Schema cross_collect (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (x : (ncar G)) (y : (ncar G))
+    : (Id (ncar G) (nadd G (crossSum G a b x y) (crossSum G c d y x)) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))) :=
+  (eq_trans (ncar G) (nadd G (crossSum G a b x y) (crossSum G c d y x)) (nadd G (nadd G (nmul G a x) (nmul G b y)) (crossSum G c d y x)) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+    (eq_map (ncar G) (ncar G) (u. (nadd G u (crossSum G c d y x))) (crossSum G a b x y) (nadd G (nmul G a x) (nmul G b y)) (cross_is G a b x y))
+    (eq_trans (ncar G) (nadd G (nadd G (nmul G a x) (nmul G b y)) (crossSum G c d y x)) (nadd G (nadd G (nmul G a x) (nmul G b y)) (nadd G (nmul G c y) (nmul G d x))) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+      (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a x) (nmul G b y)) u)) (crossSum G c d y x) (nadd G (nmul G c y) (nmul G d x)) (cross_is G c d y x))
+      (eq_trans (ncar G) (nadd G (nadd G (nmul G a x) (nmul G b y)) (nadd G (nmul G c y) (nmul G d x))) (nadd G (nadd G (nmul G a x) (nmul G b y)) (nadd G (nmul G d x) (nmul G c y))) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a x) (nmul G b y)) u)) (nadd G (nmul G c y) (nmul G d x)) (nadd G (nmul G d x) (nmul G c y)) (nadd_comm G (nmul G c y) (nmul G d x)))
+        (eq_trans (ncar G) (nadd G (nadd G (nmul G a x) (nmul G b y)) (nadd G (nmul G d x) (nmul G c y))) (nadd G (nadd G (nmul G a x) (nmul G d x)) (nadd G (nmul G b y) (nmul G c y))) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+          (nadd_medial G (nmul G a x) (nmul G b y) (nmul G d x) (nmul G c y))
+          (eq_trans (ncar G) (nadd G (nadd G (nmul G a x) (nmul G d x)) (nadd G (nmul G b y) (nmul G c y))) (nadd G (nmul G (nadd G a d) x) (nadd G (nmul G b y) (nmul G c y))) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+            (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G (nmul G b y) (nmul G c y)))) (nadd G (nmul G a x) (nmul G d x)) (nmul G (nadd G a d) x) (eq_sym (ncar G) (nmul G (nadd G a d) x) (nadd G (nmul G a x) (nmul G d x)) (ndistrib_right G a d x)))
+            (eq_trans (ncar G) (nadd G (nmul G (nadd G a d) x) (nadd G (nmul G b y) (nmul G c y))) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G b c) y)) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y))
+              (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G (nadd G a d) x) u)) (nadd G (nmul G b y) (nmul G c y)) (nmul G (nadd G b c) y) (eq_sym (ncar G) (nmul G (nadd G b c) y) (nadd G (nmul G b y) (nmul G c y)) (ndistrib_right G b c y)))
+              (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G (nadd G a d) x) (nmul G u y))) (nadd G b c) (nadd G c b) (nadd_comm G b c)))))))) ;
+
+# equal differences stay equal when they are multiplied by x - y
+Schema cross_same_difference (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (x : (ncar G)) (y : (ncar G)) (h : (Id (ncar G) (nadd G a d) (nadd G c b)))
+    : (Id (ncar G) (nadd G (crossSum G a b x y) (crossSum G c d y x)) (nadd G (crossSum G c d x y) (crossSum G a b y x))) :=
+  (eq_trans (ncar G) (nadd G (crossSum G a b x y) (crossSum G c d y x)) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y)) (nadd G (crossSum G c d x y) (crossSum G a b y x))
+    (cross_collect G a b c d x y)
+    (eq_trans (ncar G) (nadd G (nmul G (nadd G a d) x) (nmul G (nadd G c b) y)) (nadd G (nmul G (nadd G c b) x) (nmul G (nadd G c b) y)) (nadd G (crossSum G c d x y) (crossSum G a b y x))
+      (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G u x) (nmul G (nadd G c b) y))) (nadd G a d) (nadd G c b) h)
+      (eq_trans (ncar G) (nadd G (nmul G (nadd G c b) x) (nmul G (nadd G c b) y)) (nadd G (nmul G (nadd G c b) x) (nmul G (nadd G a d) y)) (nadd G (crossSum G c d x y) (crossSum G a b y x))
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G (nadd G c b) x) (nmul G u y))) (nadd G c b) (nadd G a d) (eq_sym (ncar G) (nadd G a d) (nadd G c b) h))
+        (eq_sym (ncar G) (nadd G (crossSum G c d x y) (crossSum G a b y x)) (nadd G (nmul G (nadd G c b) x) (nmul G (nadd G a d) y)) (cross_collect G c d a b x y))))) ;
+
+# a c + b d = c a + d b
+Schema cross_comm (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G))
+    : (Id (ncar G) (crossSum G a b c d) (crossSum G c d a b)) :=
+  (eq_trans (ncar G) (crossSum G a b c d) (nadd G (nmul G a c) (nmul G b d)) (crossSum G c d a b)
+    (cross_is G a b c d)
+    (eq_trans (ncar G) (nadd G (nmul G a c) (nmul G b d)) (nadd G (nmul G c a) (nmul G b d)) (crossSum G c d a b)
+      (eq_map (ncar G) (ncar G) (u. (nadd G u (nmul G b d))) (nmul G a c) (nmul G c a) (nmul_comm G a c))
+      (eq_trans (ncar G) (nadd G (nmul G c a) (nmul G b d)) (nadd G (nmul G c a) (nmul G d b)) (crossSum G c d a b)
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G c a) u)) (nmul G b d) (nmul G d b) (nmul_comm G b d))
+        (eq_sym (ncar G) (crossSum G c d a b) (nadd G (nmul G c a) (nmul G d b)) (cross_is G c d a b))))) ;
+
+# a d + b c = c b + d a
+Schema cross_swap (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G))
+    : (Id (ncar G) (crossSum G a b d c) (crossSum G c d b a)) :=
+  (eq_trans (ncar G) (crossSum G a b d c) (nadd G (nmul G a d) (nmul G b c)) (crossSum G c d b a)
+    (cross_is G a b d c)
+    (eq_trans (ncar G) (nadd G (nmul G a d) (nmul G b c)) (nadd G (nmul G b c) (nmul G a d)) (crossSum G c d b a)
+      (nadd_comm G (nmul G a d) (nmul G b c))
+      (eq_trans (ncar G) (nadd G (nmul G b c) (nmul G a d)) (nadd G (nmul G c b) (nmul G a d)) (crossSum G c d b a)
+        (eq_map (ncar G) (ncar G) (u. (nadd G u (nmul G a d))) (nmul G b c) (nmul G c b) (nmul_comm G b c))
+        (eq_trans (ncar G) (nadd G (nmul G c b) (nmul G a d)) (nadd G (nmul G c b) (nmul G d a)) (crossSum G c d b a)
+          (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G c b) u)) (nmul G a d) (nmul G d a) (nmul_comm G a d))
+          (eq_sym (ncar G) (crossSum G c d b a) (nadd G (nmul G c b) (nmul G d a)) (cross_is G c d b a)))))) ;
+
+# (a c + b d) e + (a d + b c) f = a (c e + d f) + b (c f + d e)
+Schema cross_assoc (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (e : (ncar G)) (f : (ncar G))
+    : (Id (ncar G) (crossSum G (crossSum G a b c d) (crossSum G a b d c) e f) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))) :=
+  (eq_trans (ncar G) (crossSum G (crossSum G a b c d) (crossSum G a b d c) e f) (nadd G (nmul G (crossSum G a b c d) e) (nmul G (crossSum G a b d c) f)) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+    (cross_is G (crossSum G a b c d) (crossSum G a b d c) e f)
+    (eq_trans (ncar G) (nadd G (nmul G (crossSum G a b c d) e) (nmul G (crossSum G a b d c) f)) (nadd G (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nmul G (crossSum G a b d c) f)) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+      (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G u e) (nmul G (crossSum G a b d c) f))) (crossSum G a b c d) (nadd G (nmul G a c) (nmul G b d)) (cross_is G a b c d))
+      (eq_trans (ncar G) (nadd G (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nmul G (crossSum G a b d c) f)) (nadd G (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nmul G (nadd G (nmul G a d) (nmul G b c)) f)) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nmul G u f))) (crossSum G a b d c) (nadd G (nmul G a d) (nmul G b c)) (cross_is G a b d c))
+        (eq_trans (ncar G) (nadd G (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nmul G (nadd G (nmul G a d) (nmul G b c)) f)) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) (nmul G (nadd G (nmul G a d) (nmul G b c)) f)) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+          (eq_map (ncar G) (ncar G) (u. (nadd G u (nmul G (nadd G (nmul G a d) (nmul G b c)) f))) (nmul G (nadd G (nmul G a c) (nmul G b d)) e) (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) (ndistrib_right G (nmul G a c) (nmul G b d) e))
+          (eq_trans (ncar G) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) (nmul G (nadd G (nmul G a d) (nmul G b c)) f)) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) (nadd G (nmul G (nmul G a d) f) (nmul G (nmul G b c) f))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+            (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) u)) (nmul G (nadd G (nmul G a d) (nmul G b c)) f) (nadd G (nmul G (nmul G a d) f) (nmul G (nmul G b c) f)) (ndistrib_right G (nmul G a d) (nmul G b c) f))
+            (eq_trans (ncar G) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e)) (nadd G (nmul G (nmul G a d) f) (nmul G (nmul G b c) f))) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b d) e) (nmul G (nmul G b c) f))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+              (nadd_medial G (nmul G (nmul G a c) e) (nmul G (nmul G b d) e) (nmul G (nmul G a d) f) (nmul G (nmul G b c) f))
+              (eq_trans (ncar G) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b d) e) (nmul G (nmul G b c) f))) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G a d) f)) u)) (nadd G (nmul G (nmul G b d) e) (nmul G (nmul G b c) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e)) (nadd_comm G (nmul G (nmul G b d) e) (nmul G (nmul G b c) f)))
+                (eq_trans (ncar G) (nadd G (nadd G (nmul G (nmul G a c) e) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                  (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G u (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e)))) (nmul G (nmul G a c) e) (nmul G a (nmul G c e)) (nmul_assoc G a c e))
+                  (eq_trans (ncar G) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G (nmul G a d) f)) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                    (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a (nmul G c e)) u) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e)))) (nmul G (nmul G a d) f) (nmul G a (nmul G d f)) (nmul_assoc G a d f))
+                    (eq_trans (ncar G) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G (nmul G b c) f) (nmul G (nmul G b d) e))) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G (nmul G b d) e))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                      (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G u (nmul G (nmul G b d) e)))) (nmul G (nmul G b c) f) (nmul G b (nmul G c f)) (nmul_assoc G b c f))
+                      (eq_trans (ncar G) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G (nmul G b d) e))) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e)))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                        (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G b (nmul G c f)) u))) (nmul G (nmul G b d) e) (nmul G b (nmul G d e)) (nmul_assoc G b d e))
+                        (eq_trans (ncar G) (nadd G (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e)))) (nadd G (nmul G a (nadd G (nmul G c e) (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e)))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                          (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e))))) (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (nmul G a (nadd G (nmul G c e) (nmul G d f))) (eq_sym (ncar G) (nmul G a (nadd G (nmul G c e) (nmul G d f))) (nadd G (nmul G a (nmul G c e)) (nmul G a (nmul G d f))) (ndistrib G a (nmul G c e) (nmul G d f))))
+                          (eq_trans (ncar G) (nadd G (nmul G a (nadd G (nmul G c e) (nmul G d f))) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e)))) (nadd G (nmul G a (nadd G (nmul G c e) (nmul G d f))) (nmul G b (nadd G (nmul G c f) (nmul G d e)))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                            (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G a (nadd G (nmul G c e) (nmul G d f))) u)) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e))) (nmul G b (nadd G (nmul G c f) (nmul G d e))) (eq_sym (ncar G) (nmul G b (nadd G (nmul G c f) (nmul G d e))) (nadd G (nmul G b (nmul G c f)) (nmul G b (nmul G d e))) (ndistrib G b (nmul G c f) (nmul G d e))))
+                            (eq_trans (ncar G) (nadd G (nmul G a (nadd G (nmul G c e) (nmul G d f))) (nmul G b (nadd G (nmul G c f) (nmul G d e)))) (nadd G (nmul G a (crossSum G c d e f)) (nmul G b (nadd G (nmul G c f) (nmul G d e)))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                              (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G a u) (nmul G b (nadd G (nmul G c f) (nmul G d e))))) (nadd G (nmul G c e) (nmul G d f)) (crossSum G c d e f) (eq_sym (ncar G) (crossSum G c d e f) (nadd G (nmul G c e) (nmul G d f)) (cross_is G c d e f)))
+                              (eq_trans (ncar G) (nadd G (nmul G a (crossSum G c d e f)) (nmul G b (nadd G (nmul G c f) (nmul G d e)))) (nadd G (nmul G a (crossSum G c d e f)) (nmul G b (crossSum G c d f e))) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e))
+                                (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G a (crossSum G c d e f)) (nmul G b u))) (nadd G (nmul G c f) (nmul G d e)) (crossSum G c d f e) (eq_sym (ncar G) (crossSum G c d f e) (nadd G (nmul G c f) (nmul G d e)) (cross_is G c d f e)))
+                                (eq_sym (ncar G) (crossSum G a b (crossSum G c d e f) (crossSum G c d f e)) (nadd G (nmul G a (crossSum G c d e f)) (nmul G b (crossSum G c d f e))) (cross_is G a b (crossSum G c d e f) (crossSum G c d f e)))))))))))))))))) ;
+
+# a (c + e) + b (d + f) = (a c + b d) + (a e + b f)
+Schema cross_distrib (G : PositiveNumbers) (a : (ncar G)) (b : (ncar G)) (c : (ncar G)) (d : (ncar G)) (e : (ncar G)) (f : (ncar G))
+    : (Id (ncar G) (crossSum G a b (nadd G c e) (nadd G d f)) (nadd G (crossSum G a b c d) (crossSum G a b e f))) :=
+  (eq_trans (ncar G) (crossSum G a b (nadd G c e) (nadd G d f)) (nadd G (nmul G a (nadd G c e)) (nmul G b (nadd G d f))) (nadd G (crossSum G a b c d) (crossSum G a b e f))
+    (cross_is G a b (nadd G c e) (nadd G d f))
+    (eq_trans (ncar G) (nadd G (nmul G a (nadd G c e)) (nmul G b (nadd G d f))) (nadd G (nadd G (nmul G a c) (nmul G a e)) (nmul G b (nadd G d f))) (nadd G (crossSum G a b c d) (crossSum G a b e f))
+      (eq_map (ncar G) (ncar G) (u. (nadd G u (nmul G b (nadd G d f)))) (nmul G a (nadd G c e)) (nadd G (nmul G a c) (nmul G a e)) (ndistrib G a c e))
+      (eq_trans (ncar G) (nadd G (nadd G (nmul G a c) (nmul G a e)) (nmul G b (nadd G d f))) (nadd G (nadd G (nmul G a c) (nmul G a e)) (nadd G (nmul G b d) (nmul G b f))) (nadd G (crossSum G a b c d) (crossSum G a b e f))
+        (eq_map (ncar G) (ncar G) (u. (nadd G (nadd G (nmul G a c) (nmul G a e)) u)) (nmul G b (nadd G d f)) (nadd G (nmul G b d) (nmul G b f)) (ndistrib G b d f))
+        (eq_trans (ncar G) (nadd G (nadd G (nmul G a c) (nmul G a e)) (nadd G (nmul G b d) (nmul G b f))) (nadd G (nadd G (nmul G a c) (nmul G b d)) (nadd G (nmul G a e) (nmul G b f))) (nadd G (crossSum G a b c d) (crossSum G a b e f))
+          (nadd_medial G (nmul G a c) (nmul G a e) (nmul G b d) (nmul G b f))
+          (eq_trans (ncar G) (nadd G (nadd G (nmul G a c) (nmul G b d)) (nadd G (nmul G a e) (nmul G b f))) (nadd G (crossSum G a b c d) (nadd G (nmul G a e) (nmul G b f))) (nadd G (crossSum G a b c d) (crossSum G a b e f))
+            (eq_map (ncar G) (ncar G) (u. (nadd G u (nadd G (nmul G a e) (nmul G b f)))) (nadd G (nmul G a c) (nmul G b d)) (crossSum G a b c d) (eq_sym (ncar G) (crossSum G a b c d) (nadd G (nmul G a c) (nmul G b d)) (cross_is G a b c d)))
+            (eq_map (ncar G) (ncar G) (u. (nadd G (crossSum G a b c d) u)) (nadd G (nmul G a e) (nmul G b f)) (crossSum G a b e f) (eq_sym (ncar G) (crossSum G a b e f) (nadd G (nmul G a e) (nmul G b f)) (cross_is G a b e f)))))))) ;
+
+# 1 c + 0 d = c
+Schema cross_one (G : PositiveNumbers) (c : (ncar G)) (d : (ncar G))
+    : (Id (ncar G) (crossSum G (none G) (nzero G) c d) c) :=
+  (eq_trans (ncar G) (crossSum G (none G) (nzero G) c d) (nadd G (nmul G (none G) c) (nmul G (nzero G) d)) c
+    (cross_is G (none G) (nzero G) c d)
+    (eq_trans (ncar G) (nadd G (nmul G (none G) c) (nmul G (nzero G) d)) (nadd G (nmul G (none G) c) (nzero G)) c
+      (eq_map (ncar G) (ncar G) (u. (nadd G (nmul G (none G) c) u)) (nmul G (nzero G) d) (nzero G) (nzero_mul G d))
+      (eq_trans (ncar G) (nadd G (nmul G (none G) c) (nzero G)) (nmul G (none G) c) c
+        (nzero_right G (nmul G (none G) c))
+        (none_left G c)))) ;
