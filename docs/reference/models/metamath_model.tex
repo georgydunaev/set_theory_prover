@@ -79,8 +79,9 @@ The class $x$ has the value $\ab{ext}(s(x))$, and $\{x\mid\varphi\}$ the value $
 These values are again definable. Since $\ab{ext}$ is injective, $(x=y)(s)=1$ iff $s(x)=s(y)$, and $(x\in y)(s)=1$ iff $s(x)\mathrel Es(y)$. The support of a compound expression is contained in the union of the supports of its parts.
 
 \begin{remark}
-Carneiro takes all functions that depend on finitely many variables, not only the definable ones. Then \code{ax\_rep} needs replacement for every relation on $M$, and this fails when $M$ is countable: a function from the countably many $w$ with
-$w\mathrel E\omega$ onto $M$ would give a set of all sets. With definable functions, replacement in $(M,E)$ is enough, and $M$ may be any model of ZFC.
+Carneiro takes all functions that depend on finitely many variables, not only the definable ones. Then \code{ax\_rep} says replacement for every functional relation on $M$, also for those that are not definable. This fails when $M$ is
+countable: a surjection from the countably many $w$ with $w\mathrel E\omega$ onto $M$ would give a set of all sets. It holds only if $(M,E)$ is isomorphic to some $V_\kappa$ with $\kappa$ inaccessible. With definable functions, replacement in
+$(M,E)$ is enough, and $M$ may be any model of ZFC. So this corrects the construction, not its conclusion: if ZFC has a model, then so do the axioms.
 \end{remark}
 
 \section{The model}
