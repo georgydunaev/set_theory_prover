@@ -279,12 +279,31 @@ abbrevTerm intAdd (x : Int) (y : Int) : Int := (lifted NatPair Int (x. (intPair 
 abbrevTerm intMul (x : Int) (y : Int) : Int := (lifted NatPair Int (x. (intPair x)) (d. (intOf d)) (d. e. (pairMul d e)) x y) ;
 abbrevTerm intNeg (x : Int) : Int := (intOf (pairNeg (intPair x))) ;
 
+# The laws are theorems of their own: the type checker checks an application of a theorem without its proof, and it checks
+# the laws again wherever an operation of intGroup is computed.
+# x + y = y + x
+Schema int_add_comm (x : Int) (y : Int)
+    : (Id Int (intAdd x y) (intAdd y x)) :=
+  (rep_lifted_comm NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent x y) ;
+
+# (x + y) + z = x + (y + z)
+Schema int_add_assoc (x : Int) (y : Int) (z : Int)
+    : (Id Int (intAdd (intAdd x y) z) (intAdd x (intAdd y z))) :=
+  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (d. e. f. (pair_add_assoc d e f)) x y z) ;
+
+# 0 + x = x
+Schema int_zero_left (x : Int)
+    : (Id Int (intAdd intZero x) x) :=
+  (rep_lifted_unit NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (refl (plus (fst d) (snd d)))) x) ;
+
+# -x + x = 0
+Schema int_neg_left (x : Int)
+    : (Id Int (intAdd (intNeg x) x) intZero) :=
+  (rep_lifted_inverse NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (pairNeg d)) (d. (pair_neg_add d)) x) ;
+
 abbrevTerm intGroup : AbelianGroup :=
   (mkAbelianGroup Int (x. y. (intAdd x y)) intZero (x. (intNeg x))
-    (x. y. (rep_lifted_comm NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent x y))
-    (x. y. z. (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (d. e. f. (pair_add_assoc d e f)) x y z))
-    (x. (rep_lifted_unit NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (refl (plus (fst d) (snd d)))) x))
-    (x. (rep_lifted_inverse NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (pairNeg d)) (d. (pair_neg_add d)) x))) ;
+    (x. y. (int_add_comm x y)) (x. y. z. (int_add_assoc x y z)) (x. (int_zero_left x)) (x. (int_neg_left x))) ;
 
 # x y = y x
 Schema int_mul_comm (x : Int) (y : Int)
