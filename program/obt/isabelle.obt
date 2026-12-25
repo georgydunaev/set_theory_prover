@@ -293,7 +293,8 @@ End ;
 
 # ==== theorems of Pure ====
 
-# The theorems have the names that they have in Isabelle, with _ for a dot.
+# The theorems have the names that they have in Isabelle, with _ for a dot, except two: Nat_rule_induct is
+# Nat.induct of Isabelle, and Suc_Abs_Nat is a name of this file.
 Schema asm_rl (A : prop) : (Pure_imp A A) := (AbsP (h : A) => h) ;
 
 # A quantifier over a variable that does not occur can be left out, because a has an element.
