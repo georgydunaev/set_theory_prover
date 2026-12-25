@@ -1580,6 +1580,36 @@ fun sequent_codes_def_entry () : Entry =
 };
 
 
+fun context_member_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for a formula in a context",
+  field_yty         = YDef,
+  field_data        = DFm (context_member_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_member_closed, PKernelDef_prf): ContextMemberClosed(R) holds iff R contains the Kuratowski pair (p, (p, q)) for the code p of a formula and the code q of a context, and with (p, r) also (p, (q, r)) for the code q of a formula. Used in def_context_member_pairs.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_member_pairs_def_entry () : Entry =
+{
+  field_title       = "Class of the pairs of a formula and a context that contains it",
+  field_yty         = YDef,
+  field_data        = DFm (context_member_pairs_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_member_pairs, PKernelDef_prf): ContextMemberPairs is the least class R with ContextMemberClosed(R): the Kuratowski pairs (p, g) with the formula code p in the list g.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_inclusion_def_entry () : Entry =
+{
+  field_title       = "Inclusion of codes of contexts",
+  field_yty         = YDef,
+  field_data        = DFm (context_inclusion_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_inclusion, PKernelDef_prf): ContextInclusion(g, h) holds iff every formula code in the list g is in the list h. By it one rule on codes covers adding, repeating and reordering the formulas of a context.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2626,6 +2656,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_context_codes_closed", checked_class_law "The codes of contexts are closed under adding a formula" thm_context_codes_closed),
   ("thm_context_codes_induction", checked_class_law "Induction on codes of contexts" thm_context_codes_induction),
   ("thm_sequent_codes_in_hf", checked_class_law "The codes of sequents are hereditarily finite" thm_sequent_codes_in_hf),
+  ("thm_context_member_pairs_closed", checked_class_law "Rules for a formula in a context" thm_context_member_pairs_closed),
+  ("thm_context_member_pairs_induction", checked_class_law "Induction on the place of a formula in a context" thm_context_member_pairs_induction),
+  ("thm_context_inclusion_reflexive", checked_class_law "A context is included in itself" thm_context_inclusion_reflexive),
+  ("thm_context_inclusion_transitive", checked_class_law "Inclusion of contexts is transitive" thm_context_inclusion_transitive),
+  ("thm_context_inclusion_cons", checked_class_law "A context is included in the context with one more formula" thm_context_inclusion_cons),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2768,6 +2803,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_context_closed", context_closed_def_entry),
   ("def_context_codes", context_codes_def_entry),
   ("def_sequent_codes", sequent_codes_def_entry),
+  ("def_context_member_closed", context_member_closed_def_entry),
+  ("def_context_member_pairs", context_member_pairs_def_entry),
+  ("def_context_inclusion", context_inclusion_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

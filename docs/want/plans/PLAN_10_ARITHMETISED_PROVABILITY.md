@@ -15,7 +15,8 @@ Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equat
 has `NotFreeCodes(x)`, `SubstitutionPairs(x, s)`, `ContextCodes` and `SequentCodes` (the `Seq(c)` below), the first
 three with their induction. `program/mktd1/library/syntax_encoding.ML`
 proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
-and, for `φ` without code variables, `Fml(Enc(φ))`. Not proved: that a substitution in a code has at most one result;
+and, for `φ` without code variables, `Fml(Enc(φ))`. Step 3 (#8264): `program/mktd1/library/syntax_derivations.ML` has
+`ContextMemberPairs` and `ContextInclusion`; the rules and axioms are missing. Not proved: that a substitution in a code has at most one result;
 the diagonal lemma (step 5) needs it. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 
@@ -27,11 +28,14 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 - **Enc lives in F only.** `Enc` is a reflective node, so it never occurs in a statement of T
   (stratum 0). Inside T a code is the closed *code term* of a formula: a class term built from ∅,
   numerals and `opairK`. The Enc equations say that `Enc(‹φ›)` equals the code term of φ.
-- **Prov_T is object-level.** `Prf_T(p, c)` ("p codes a T-derivation of the sequent coded by c") and
-  `Prov_T(c) = ∃p Prf_T(p, c)` are formulas of Fm_0, defined over codes by recursion on ω. So
+- **Prov_T is object-level.** `Prf_T(D, p, c)` says: p codes a derivation of the sequent coded by c by the rules and
+  axioms of T, with the definitions whose codes are in D. `Prov_T(D, c) = ∃p Prf_T(D, p, ⟨∅, c⟩)`. Both are formulas of
+  Fm_0: the pairs ⟨p, sequent⟩ are the least class closed under the rules, as `ContextCodes` is. So
   comprehension applies to them, and the diagonal lemma is an ordinary theorem of T.
-- **One bridge axiom** in F: `∀(φ : Fm). Holds(T, [] ⊢ φ) ↔ Prov_T(Enc(φ))`, φ ranging over
-  Fm_0 by R. It ends property (ii): `Holds(T, .)` then has its literal derivability meaning on
+- **The definitions are a parameter** (Q5). D is a hereditarily finite set of codes. `Prov_T(c)` below stands for
+  `Prov_T(D, c)` with one D that contains `ProvabilityDefinitions`, the codes of the definitions up to that of `Prov_T`.
+- **One bridge axiom** in F: `∀(φ : Fm). Holds(T, [] ⊢ φ) ↔ ∃D (D ∈ DefinitionLists ∧ Prov_T(D, Enc(φ)))`, φ ranging over
+  Fm_0 by R; `DefinitionLists` says that every member of D is the code of a definition of T (Q7). It ends property (ii): `Holds(T, .)` then has its literal derivability meaning on
   Fm_0 (the admissible structure already gives that meaning), and the model article proves the
   bridge from that clause instead of the replacement argument.
 
@@ -43,6 +47,9 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 | Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The kernel computes the list; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
 | Q3 | How is a defined symbol of Fm_0 coded? | As itself: `⟨k_sym, ⟨bits of its name, list of the codes of its arguments⟩⟩`. The definitions are axioms of T (D7), so `Prf_T` uses the defining axioms; unfolding is not needed. |
 | Q4 | Does the bridge axiom interact with Credo or Omnis (open in #8259)? | No conflict if Enc, the Enc equations and the bridge axiom are statements of F only. φ is an R-variable, so `Enc(φ)` denotes the code of a tree of Fm_0. Credo admits no free code variable for a theory other than F, so it never moves the bridge axiom into T. |
+| Q5 | The definitions are axioms of T (Q3), and `Prov_T` is itself a defined symbol. Which definitions does `Prf_T` use? | Those in a parameter D. A fixed list is impossible: D3 speaks of the code of `Prov_T(c)`, so the definition of `Prov_T` would have to be in the list, and the definition would contain its own code. With a parameter the definition of `Prov_T` contains no code of a definition, and the constant `ProvabilityDefinitions` is defined after it. Unfolding all definitions instead would make every code as large as its unfolded formula. |
+| Q6 | A derivation of T may pass through formulas outside Fm_0: the axioms A1-A12, IffFwd, IffBwd, IffIntro and both comprehension axioms begin with `∀(φ : Fm)`, which has no code (step 1). What does `Prf_T` derive? | Sequents of Fm_0 only. Each such axiom is a schema of `Prf_T`: all its instances at codes. The direction `Holds → Prov_T` of the bridge then rests on a fact that the model article must prove: a T-derivation of a sequent of Fm_0 can be written with formulas of Fm_0 only. |
+| Q7 | New definitions are added after `Prov_T`. Is the bridge still true for a formula that uses them? | Only if `DefinitionLists` describes the form of a definition (a new symbol, its parameters, a right side with symbols defined before) and is no list of the present ones. This belongs to step 6; steps 4 and 5 need `ProvabilityDefinitions` only. |
 
 ## 3. Steps
 
@@ -62,9 +69,16 @@ ticket (batch `plan10`: #8262-#8267, #8526).
    substitution is a relation without a pair where a variable would be captured, as in the kernel: so `Prf_T` has no
    negation except the inequality of names. In F: the Enc equations
    give `Fml(Enc(φ))` for each certified φ.
-3. **Prf_T and Prov_T**: T's axioms and rules as relations on codes; `Prf_T`, `Prov_T` in Fm_0.
-4. **Derivability conditions.** D1: from a T-derivation of φ, a T-derivation of `Prov_T(⌜φ⌝)`
-   (in F, through the bridge). D2: `Prov_T(⌜φ→ψ⌝) → Prov_T(⌜φ⌝) → Prov_T(⌜ψ⌝)` in T. D3:
+3. **Prf_T and Prov_T**: T's axioms and rules as relations on codes; `Prf_T`, `Prov_T` in Fm_0. Each rule and each
+   axiom schema is a definition of its own, at most 160 symbols, and `DerivationClosed(D, W)` is the conjunction of their names:
+   one definition with a clause for each rule would repeat the fault of #8536. `ContextCodes` are lists, so the rules that find a formula
+   in a context need `ContextMember(φ, Γ)`. In this order:
+   a. contexts: membership, inclusion; the structural rules and the connectives;
+   b. the quantifier rules, by `SubstitutionPairs` and `NotFreeCodes`;
+   c. the axioms, those with `∀(φ : Fm)` as schemata (Q6); the definitions in D (Q5);
+   d. the least class, its closure and induction, `Prov_T(D, c)`; more definitions derive more (monotone in D).
+4. **Derivability conditions**, for each D that contains `ProvabilityDefinitions`. D1: from a T-derivation of φ, a T-derivation of
+   `Prov_T(⌜φ⌝)`, by replaying the derivation on codes; [WHY] not through the bridge, which is an axiom of F and gives no theorem of T. D2: `Prov_T(⌜φ→ψ⌝) → Prov_T(⌜φ⌝) → Prov_T(⌜ψ⌝)` in T. D3:
    `Prov_T(⌜φ⌝) → Prov_T(⌜Prov_T(⌜φ⌝)⌝)` in T, by formalised Σ_1-completeness. This is the largest
    step; it may need several tickets.
 5. **Diagonal lemma** in T: representability of `Sub(c, n)` on codes, then the fixed point.

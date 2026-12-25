@@ -171,6 +171,9 @@ def_substitution_pairs
 def_context_closed
 def_context_codes
 def_sequent_codes
+def_context_member_closed
+def_context_member_pairs
+def_context_inclusion
 
 == Metatheory
 def_reduced_var_subst
@@ -560,6 +563,11 @@ thm_substitution_not_free
 thm_context_codes_closed
 thm_context_codes_induction
 thm_sequent_codes_in_hf
+thm_context_member_pairs_closed
+thm_context_member_pairs_induction
+thm_context_inclusion_reflexive
+thm_context_inclusion_transitive
+thm_context_inclusion_cons
 
 = Dependent types
 thm_sigma_model

@@ -1233,6 +1233,30 @@ The code of a sequent is the pair of the code of its context and the code of its
 @ thm_sequent_codes_in_hf
 Every code of a sequent belongs to V_ω.
 
+@ def_context_member_closed
+A class is closed in this sense if it contains each pair of a formula and a context that begins with it, and with a formula and a context also the pair with one more formula in front of the context.
+
+@ def_context_member_pairs
+The pairs of the code of a formula and the code of a context in which the formula stands.
+
+@ thm_context_member_pairs_closed
+A formula stands in each context that begins with it, and a formula in a context stays in it when the code of a formula is put in front.
+
+@ thm_context_member_pairs_induction
+A class closed under the rules for a formula in a context contains every pair of a formula and a context in which it stands.
+
+@ def_context_inclusion
+A context is included in another one if each of its formulas stands in the other, at any place and any number of times.
+
+@ thm_context_inclusion_reflexive
+Every formula of a context is in that context.
+
+@ thm_context_inclusion_transitive
+If every formula of g is in h and every formula of h is in k, then every formula of g is in k.
+
+@ thm_context_inclusion_cons
+Every formula of a context is still there when the code of a formula is put in front.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
