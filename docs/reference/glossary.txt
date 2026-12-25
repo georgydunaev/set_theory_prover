@@ -173,7 +173,7 @@ The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/prop
 # ---- MKTDS ----
 
 @ mktds/mktds | MKTDS
-A formal system for Morse–Kelley class theory with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], with schemes of axioms, definitions and theorems. The S stands for schematic. It has no quotation and no antiquotation.
+A formal system for Morse–Kelley class theory with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], with schemes of axioms and theorems. The S stands for schematic. It has no quotation and no antiquotation.
 
 @ mktds/theorem-scheme | Theorem scheme
 A statement with metavariables for variables, class terms and formulas, and with [[side-condition|side conditions]]. Every instance whose side conditions hold is a [[theorem]].

@@ -42,7 +42,9 @@ Axiom sources and choices: `program/nbgt/nbgt_kernel.ML.dev.md`.
 and Tarski's axiom, with schemes and without quotation, antiquotation and `Holds` (`program/mktds/mktds_kernel.ML`). A statement
 may contain metavariables for variables, class terms and formulas, and substitutions `P[t/x]` that are not yet carried out.
 - A **theorem scheme** consists of side conditions, hypotheses and a conclusion: each instance whose side conditions hold is a
-  theorem. A **theorem** has no metavariables and no open side condition. Axiom schemes and definition schemes likewise.
+  theorem. A **theorem** has no metavariables and no open side condition. Axiom schemes likewise.
+- The languages of terms and formulas contain the defined symbols. One sentence defines a constant, function symbol or predicate
+  symbol (`MKTDSKernel.definition`). Only a connective or quantifier has a **definition scheme**, because its arguments are formulas.
 - There are three side conditions: x and y are different; x is not free in e; t is free for x in e.
 - In a step by a rule, an axiom or a definition of a proof without metavariables the kernel decides the side condition. The use of
   a theorem scheme leaves the side conditions of the instance open. Each is removed by a theorem of MKTDS, its **metalemma**: the

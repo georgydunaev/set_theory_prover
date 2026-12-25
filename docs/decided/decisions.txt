@@ -72,7 +72,7 @@ Separation, pairing, power set and infinity are not axioms. Pairs, subclasses an
 # ---- MKTDS ----
 
 @ mktds/purpose | What is MKTDS for?
-General theorems about all formulas without quotation and antiquotation, which make a system complicated (operator, 2026-12-24). Instead there are schemes of axioms, definitions and theorems. A theorem scheme says that each instance whose side conditions hold is a theorem.
+General theorems about all formulas without quotation and antiquotation, which make a system complicated (operator, 2026-12-24). Instead there are schemes of axioms and theorems. A theorem scheme says that each instance whose side conditions hold is a theorem.
 
 @ mktds/side-conditions | Who says that the side conditions of an instance hold?
 A theorem of MKTDS, the [[glossary:metalemma|metalemma]] (operator, 2026-12-24). The theory and its metatheory are the same class theory, so a side condition is a formula about codes, and it is proved. The kernel leaves the side conditions of an instance of a theorem scheme open, also those that obviously hold, until such a theorem removes them.
@@ -84,7 +84,10 @@ No (operator, 2026-12-24). In a step by a rule, an axiom or a definition the ker
 So that the side conditions are those written on paper (operator, 2026-12-24). In BASE and NBGT, where a bound variable is a number, no term can be captured, and the condition "t is free for x in P" does not exist. Renaming a bound variable is a theorem scheme here.
 
 @ mktds/kinds | What are the two kinds of theorem called?
-Theorem and theorem scheme, as in "axiom scheme" (operator, 2026-12-24). The outline shows them as Thm and ThmS.
+Theorem and theorem scheme, as in "axiom scheme" (operator, 2026-12-24). The outline shows them as Thm and ThmSch. Sch marks every scheme, also AxmSch and DefSch, because a single S is easily overlooked (operator, 2026-12-24).
+
+@ mktds/definitions | Is a definition in MKTDS a scheme?
+Not that of a function or predicate symbol (operator, 2026-12-24). The languages of terms and formulas contain the constants, function symbols, predicate symbols, connectives and quantifiers. One sentence defines a constant, function symbol or predicate symbol, for example ∀A. ∀B. A ⊆ B ⟷ (∀x ∈ A. x ∈ B); it has no metavariables and no side conditions. A connective or quantifier has formulas as arguments, and no variable ranges over formulas, so its definition stays a scheme.
 
 @ mktds/axioms | Which axioms does MKTDS have?
 Those of BASE, written with named variables and with definitions. MKTD1 has another list, with Dunaev pairs and limitation of size; whether MKTDS gets it is open. BASE was taken because its proofs can be replayed: MKTDS needs facts about sets and pairs to prove metalemmas.

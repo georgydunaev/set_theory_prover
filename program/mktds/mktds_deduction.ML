@@ -23,12 +23,6 @@ struct
       | _ => raise MKTDS "no defined symbol"
     fun definiens th = case concl th of Node ("Imp", _, [_, q]) => q | Node ("Eq", _, [_, t]) => t | _ => raise MKTDS "definiens"
 
-    (* H |- p with a defined symbol at its head, and its body; back: from the body to the given formula *)
-    fun open_def_with ys th = impE (unfold ys (concl th)) th
-    fun open_def th = open_def_with (body_variables (concl th)) th
-    fun close_def_with ys p th = impE (fold ys p) th
-    fun close_def p th = close_def_with (body_variables p) p th
-
     fun imps ps q = List.foldr (fn (p, q) => imp p q) q ps
     fun impIs ps th = List.foldr (fn (p, th) => impI p th) th ps
     fun impEs th ths = List.foldl (fn (x, th) => impE th x) th ths
@@ -37,22 +31,42 @@ struct
 
     (* H |- Bot   gives   H - (p --> Bot) |- p *)
     fun raa p th = impE (axiom "double_negation" (put_exprs [("P", p)])) (impI (imp p (bot ())) th)
-    fun notI p th = close_def (neg p) (impI p th)
-    fun notE th x = impE (open_def th) x
-    fun andI a b =
+    fun and_parts th = case concl th of Node ("And", _, [p, q]) => (p, q) | _ => raise MKTDS "not a conjunction"
+
+    (* the definition of a function or predicate symbol for the arguments of e *)
+    fun defining ys e =
+      case e of
+        Node (s, _, es) => alls es (definition s (List.map (fn _ => fresh ()) es @ ys))
+      | _ => raise MKTDS "no defined symbol"
+    fun by_scheme e =
+      case e of Node (s, _, _) => List.exists (fn d => #name d = s andalso is_scheme d) (definitions ()) | _ => false
+    (* |- p --> body, or |- t = body, for a defined symbol of either kind; ys: the auxiliary variables *)
+    fun unfold ys e =
+      if by_scheme e then unfold_scheme ys e
+      else let val th = defining ys e in case concl th of Node ("Eq", _, _) => th | _ => iffE1 th end
+    (* |- body --> p *)
+    and fold ys p = if by_scheme p then fold_scheme ys p else iffE2 (defining ys p)
+    (* H |- p with a defined symbol at its head, and its body; back: from the body to the given formula *)
+    and open_def_with ys th = impE (unfold ys (concl th)) th
+    and open_def th = open_def_with (body_variables (concl th)) th
+    and close_def_with ys p th = impE (fold ys p) th
+    and close_def p th = close_def_with (body_variables p) p th
+
+    and notI p th = close_def (neg p) (impI p th)
+    and notE th x = impE (open_def th) x
+    and andI a b =
       let val (p, q) = (concl a, concl b) val h = imp p (neg q)
       in close_def (conj p q) (notI h (notE (impE (assume h) a) b)) end
-    fun and_parts th = case concl th of Node ("And", _, [p, q]) => (p, q) | _ => raise MKTDS "not a conjunction"
-    fun andE1 th =
+    and andE1 th =
       let val (p, q) = and_parts th val np = imp p (bot ())
       in raa p (notE (open_def th) (impI p (raa (neg q) (impE (assume np) (assume p))))) end
-    fun andE2 th =
+    and andE2 th =
       let val (p, q) = and_parts th val nq = imp q (bot ())
       in raa q (notE (open_def th) (impI p (close_def (neg q) (assume nq)))) end
+    and iffE1 th = andE1 (open_def th)
+    and iffE2 th = andE2 (open_def th)
     fun iffI a b = case concl a of
         Node ("Imp", _, [p, q]) => close_def (iff p q) (andI a b) | _ => raise MKTDS "iffI"
-    fun iffE1 th = andE1 (open_def th)
-    fun iffE2 th = andE2 (open_def th)
     (* p[t/x]  gives  ex x. p;  known: the conditions under which p[t/x] is evaluated, in a scheme *)
     fun exI_under known x p t th =
       let val none = all x (neg p)

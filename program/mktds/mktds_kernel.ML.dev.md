@@ -8,7 +8,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 |---|---|---|
 | `mktds_kernel.ML` | language, side conditions, definitions, axioms, rules, the use of theorem schemes, the formula of a side condition | yes, all of it; it loads nothing |
 | `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
-| `mktds_deduction.ML` | derived rules; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
+| `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions of both kinds; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_side_conditions.ML` | proves metalemmas | no |
 | `mktds_theorems.ML` | theorem schemes, and theorems that use them | no |
@@ -29,9 +29,13 @@ Without metavariables and with C empty this is an ordinary theorem (`is_theorem`
 - `[WHY]` `rest` replaces a condition only by equivalent ones, and refuses a condition without metavariables that is false.
 - `[WHY]` `instantiate` decides nothing. An open condition is removed only by `discharge`, with a theorem without hypotheses,
   metavariables and open conditions.
-- `[WHY]` A definition is an equivalence or equation for all variables and arguments that satisfy its conditions. Every variable of
-  the body is bound, and a variable that the symbol binds is free in no argument that stands outside its scope (`apart`). So the
-  defined symbol can be eliminated, also after a substitution.
+- `[WHY]` The defined symbols belong to the language. A constant, a function symbol or a predicate symbol is defined by one sentence,
+  a theorem without metavariables and side conditions (`definition`); `allE` gives its instances. The arguments of a connective or a
+  quantifier are formulas, over which no variable ranges, so its definition is a scheme (`unfold_scheme`, `fold_scheme`).
+- `[WHY]` The bound variables of a defining sentence may be named freely. Otherwise a proof would first rename them, which is a
+  long proof, whenever a term contains one of the names.
+- `[WHY]` Every variable of the body of a definition is bound, and a variable that the symbol binds is free in no argument that stands
+  outside its scope (`apart`). So the defined symbol can be eliminated, also after a substitution.
 
 ## The formula of a side condition
 
