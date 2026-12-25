@@ -146,7 +146,8 @@ struct
             | (TheoryReader.Assign, 0) => (slice 0 i, ProofTokens (slice (i + 1) n))
             | (TheoryReader.Word "by", 0) =>
                 (case (i + 3 = n, if i + 2 < n then SOME (at (i + 1), at (i + 2)) else NONE) of
-                     (true, SOME (TheoryReader.Word t, TheoryReader.Num d)) => (slice 0 i, ByTactic (t, d))
+                     (true, SOME (TheoryReader.Word t, TheoryReader.Num d)) =>
+                       (slice 0 i, ByTactic (t, IntInf.toInt d handle Overflow => fail file "the depth of a tactic is too large"))
                    | _ => fail file "expected 'by TACTIC DEPTH'")
             | _ => find (i + 1) depth
     in find 0 0 end

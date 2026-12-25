@@ -26,13 +26,13 @@ struct
   datatype Token =
       LPar | RPar | Comma | Colon | Assign | Arrow | DArrow | Star | Equals | Semi
     | Word of string
-    | Num of int
+    | Num of IntInf.int
 
   fun tokenText (t : Token) : string =
     case t of
         LPar => "(" | RPar => ")" | Comma => "," | Colon => ":" | Assign => ":="
       | Arrow => "->" | DArrow => "=>" | Star => "*" | Equals => "=" | Semi => ";"
-      | Word w => w | Num n => Int.toString n
+      | Word w => w | Num n => IntInf.toString n
 
   fun isNameChar (c : char) : bool =
     Char.isAlphaNum c orelse c = #"_" orelse c = #"'" orelse c = #"%"
@@ -71,7 +71,7 @@ struct
               let
                 val j = word i i
                 val s = String.substring (text, i, j - i)
-                val tok = if allDigits s then Num (valOf (Int.fromString s)) else Word s
+                val tok = if allDigits s then Num (valOf (IntInf.fromString s)) else Word s
               in go j false (tok :: acc) end
             else raise TheoryReadError ("unexpected character " ^ String.str c ^
                                         " at offset " ^ Int.toString i)

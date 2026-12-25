@@ -24,8 +24,8 @@ algorithms for enumerating their inhabitants or deciding membership.
   Structural `unfoldDefs` is also bounded. Conversion remains a bounded
   decision procedure: an exhausted search is distinct from inequality.
 - Function eta is included. Sigma eta and arbitrary extensional equality are
-  not newly assumed. Successor literals remain symbolic at the host integer
-  boundary; they do not overflow into negative numbers.
+  not newly assumed. Numerals have no largest value (`IntInf.int`), so a
+  successor of a literal is a literal.
 - `EvalFuelExhausted` is an explicit failure, never an accepted proof, a returned
   partial normal form, or a claim that two terms are unequal. The budget counts
   visits/reductions, not wall-clock time or memory. A valid program may need a
