@@ -128,7 +128,7 @@ semantics of each system, each stated once. The code departs from them only wher
 Where we are. MKTD1 article: open departure D8 (first step done; delayed by the operator, 2026-12-03); intended differences, with reasons, D2, D5 and D7.
 MKTD3 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
 rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D4,
-D6, D9, D10, D11 and D12 are fixed (docs/decided/decisions.txt, "departures"). The article lists are the source;
+D6, D9, D10, D11 and D12 are fixed (docs/decided/decisions.txt, mktd1/model-differences). The article lists are the source;
 this paragraph only summarises them.
 
 Next steps. For MKTD3, the rest of M1. For MKTD1, D8 waits for the operator to lift the delay.
