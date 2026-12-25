@@ -8,7 +8,7 @@ is in `../../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT have no kernel here; a text about all of Obelisk names them too. ROCQ and LEAN are the type theories; Rocq and Lean are the programs.
+Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT have no kernel here; a text about all of Obelisk names them too. ROCQ, LEAN3 and LEAN4 are the type theories; Rocq and Lean are the programs.
 
 ## One document, one part
 
