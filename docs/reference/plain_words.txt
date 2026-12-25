@@ -1257,6 +1257,36 @@ If every formula of g is in h and every formula of h is in k, then every formula
 @ thm_context_inclusion_cons
 Every formula of a context is still there when the code of a formula is put in front.
 
+@ def_implication_code
+The code of the formula that says: if p then q.
+
+@ thm_implication_code_is_formula
+An implication between two formulas is a formula, stated for codes.
+
+@ def_assumption_rule
+R contains every sequent whose conclusion is one of its assumptions.
+
+@ def_inclusion_rule
+A conclusion that follows from some assumptions follows from every context in which these assumptions stand.
+
+@ def_detachment_rule
+If p and the implication from p to q follow from the same assumptions, then q follows from them.
+
+@ def_discharge_rule
+If q follows from g and p, then the implication from p to q follows from g.
+
+@ def_propositional_rules
+A class of sequents is closed in this sense if it is closed under the rules for an assumption, a larger context, modus ponens and the discharge of an assumption.
+
+@ thm_derivable_identity
+In a class of sequents closed under the propositional rules, p follows from every context that begins with p.
+
+@ thm_derivable_cut
+In a class of sequents closed under the propositional rules: if p follows from g, and q follows from g and p, then q follows from g.
+
+@ thm_derivable_undischarge
+In a class of sequents closed under the propositional rules: if the implication from p to q follows from g, then q follows from g and p.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

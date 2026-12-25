@@ -1610,6 +1610,66 @@ fun context_inclusion_def_entry () : Entry =
 };
 
 
+fun implication_code_def_entry () : Entry =
+{
+  field_title       = "Code of an implication",
+  field_yty         = YDef,
+  field_data        = DFm (implication_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_implication_code, PKernelDef_prf): ImplicationCode(p, q) is the code of the implication from the formula with code p to the formula with code q: the pair of the tag of the implication and (p, q), as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun assumption_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: an assumption",
+  field_yty         = YDef,
+  field_data        = DFm (assumption_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_assumption_rule, PKernelDef_prf): AssumptionRule(R) holds iff R contains (g, p) for each formula code p in the context code g.",
+  field_cmd         = Unit_id
+};
+
+
+fun inclusion_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: a larger context",
+  field_yty         = YDef,
+  field_data        = DFm (inclusion_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_inclusion_rule, PKernelDef_prf): InclusionRule(R) holds iff R contains with (g, p) also (h, p) for each context code h with ContextInclusion(g, h). It covers adding, repeating and reordering assumptions.",
+  field_cmd         = Unit_id
+};
+
+
+fun detachment_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: modus ponens",
+  field_yty         = YDef,
+  field_data        = DFm (detachment_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_detachment_rule, PKernelDef_prf): DetachmentRule(R) holds iff R contains (g, q) whenever it contains (g, ImplicationCode(p, q)) and (g, p).",
+  field_cmd         = Unit_id
+};
+
+
+fun discharge_rule_def_entry () : Entry =
+{
+  field_title       = "Rule for sequents: discharge of an assumption",
+  field_yty         = YDef,
+  field_data        = DFm (discharge_rule_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_discharge_rule, PKernelDef_prf): DischargeRule(R) holds iff R contains (g, ImplicationCode(p, q)) whenever it contains ((p, g), q).",
+  field_cmd         = Unit_id
+};
+
+
+fun propositional_rules_def_entry () : Entry =
+{
+  field_title       = "Classes of sequents closed under the four propositional rules",
+  field_yty         = YDef,
+  field_data        = DFm (propositional_rules_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_propositional_rules, PKernelDef_prf): PropositionalRules(R) holds iff AssumptionRule(R), InclusionRule(R), DetachmentRule(R) and DischargeRule(R). With the axioms for the connectives these rules give the kernel rules for each connective.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2661,6 +2721,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_context_inclusion_reflexive", checked_class_law "A context is included in itself" thm_context_inclusion_reflexive),
   ("thm_context_inclusion_transitive", checked_class_law "Inclusion of contexts is transitive" thm_context_inclusion_transitive),
   ("thm_context_inclusion_cons", checked_class_law "A context is included in the context with one more formula" thm_context_inclusion_cons),
+  ("thm_implication_code_is_formula", checked_class_law "The code of an implication is the code of a formula" thm_implication_code_is_formula),
+  ("thm_derivable_identity", checked_class_law "Identity rule on codes" thm_derivable_identity),
+  ("thm_derivable_cut", checked_class_law "Cut rule on codes" thm_derivable_cut),
+  ("thm_derivable_undischarge", checked_class_law "An implication gives its conclusion from one more assumption, on codes" thm_derivable_undischarge),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2806,6 +2870,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_context_member_closed", context_member_closed_def_entry),
   ("def_context_member_pairs", context_member_pairs_def_entry),
   ("def_context_inclusion", context_inclusion_def_entry),
+  ("def_implication_code", implication_code_def_entry),
+  ("def_assumption_rule", assumption_rule_def_entry),
+  ("def_inclusion_rule", inclusion_rule_def_entry),
+  ("def_detachment_rule", detachment_rule_def_entry),
+  ("def_discharge_rule", discharge_rule_def_entry),
+  ("def_propositional_rules", propositional_rules_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

@@ -95,6 +95,139 @@ val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_context_member_pairs_closed,thm_context_member_pairs_induction,thm_context_inclusion_reflexive,
    thm_context_inclusion_transitive,thm_context_inclusion_cons];
 
+(* ---- the rules for sequents ----
+   ImplicationCode(p,q)     the code of the implication from p to q,
+   AssumptionRule(R), InclusionRule(R), DetachmentRule(R), DischargeRule(R)
+                            R, a class of codes <context, formula> of sequents, is closed under one rule,
+   PropositionalRules(R)    under these four.
+   [WHY] The kernel has a rule for each connective. With the axioms A1 to A13 and IffFwd, IffBwd, IffIntro these four give the same sequents,
+   and every rule less is one case less in each induction on derivable sequents (step 4).
+   [WHY] One definition for each rule: one conjunction of all rules would exceed the limit of a statement (#8536). *)
+structure SyntaxRuleKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
+  fun isFormula t = Fact (In t formulaCodes)
+  fun isContext t = Fact (In t contextCodes)
+  fun three f [g,p,q] = f (g,p,q) | three _ _ = err "a rule with three letters"
+in
+  fun implicationCode (p,q) = EInject (HC (CpSymbol ("ImplicationCode",false,[lo p,lo q])))
+  val implicationShape = Pair (Tag (tagOf "impl"),Pair (Part 0,Part 1))
+  fun ruleSymbol name W = EInject (HP (TpSymbol (name,false,[lo W])))
+  val propositionalRules = ruleSymbol "PropositionalRules"
+  val (vg,vh,vp,vq) = (vari "g",vari "h",vari "p",vari "q")
+  (* the symbol of a rule, its letters and the rule *)
+  val assumptionRule = ("AssumptionRule",[vg,vp],
+    {letters = 2,
+     premises = fn [g,p] => [isContext g,isFormula p,Fact (inContext p g)] | _ => err "AssumptionRule",
+     result = fn [g,p] => kpair (g,p) | _ => err "AssumptionRule"} : rule)
+  val inclusionRule = ("InclusionRule",[vg,vh,vp],
+    {letters = 3,
+     premises = three (fn (g,h,p) => [isContext g,isContext h,isFormula p,Fact (contextInclusion (g,h)),Member (kpair (g,p))]),
+     result = three (fn (_,h,p) => kpair (h,p))} : rule)
+  val detachmentRule = ("DetachmentRule",[vg,vp,vq],
+    {letters = 3,
+     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (kpair (g,implicationCode (p,q))),Member (kpair (g,p))]),
+     result = three (fn (g,_,q) => kpair (g,q))} : rule)
+  val dischargeRule = ("DischargeRule",[vg,vp,vq],
+    {letters = 3,
+     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (kpair (kpair (p,g),q))]),
+     result = three (fn (g,p,q) => kpair (g,implicationCode (p,q)))} : rule)
+  fun defineRule name (symbol,names,rule) = KernelDefinitions.new_pred_definition {
+    name = name, params = [vari "R"], extra_bound = names,
+    lhs = fn [W] => ruleSymbol symbol W | _ => err (symbol ^ " arity"),
+    rhs = fn [W] => (fn vs => ruleFormula vs W rule) | _ => err (symbol ^ " argument")
+  }
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRuleKit
+in
+  val def_implication_code_cert = KernelDefinitions.new_class_definition {
+    name = "def_implication_code", params = [vp,vq], extra_bound = [],
+    lhs = fn [p,q] => implicationCode (p,q) | _ => err "ImplicationCode arity",
+    rhs = fn [p,q] => (fn _ => fill [p,q] implicationShape) | _ => err "ImplicationCode arguments"
+  }
+  val def_assumption_rule_cert = defineRule "def_assumption_rule" assumptionRule
+  val def_inclusion_rule_cert = defineRule "def_inclusion_rule" inclusionRule
+  val def_detachment_rule_cert = defineRule "def_detachment_rule" detachmentRule
+  val def_discharge_rule_cert = defineRule "def_discharge_rule" dischargeRule
+  val def_propositional_rules_cert = KernelDefinitions.new_pred_definition {
+    name = "def_propositional_rules", params = [vari "R"], extra_bound = [],
+    lhs = fn [W] => propositionalRules W | _ => err "PropositionalRules arity",
+    rhs = fn [W] => (fn _ => conjAll (map (fn (symbol,_,_) => ruleSymbol symbol W) [assumptionRule,inclusionRule,detachmentRule,dischargeRule]))
+      | _ => err "PropositionalRules argument"
+  }
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
+  val vR = vari "R"
+  val ruleCerts = [def_assumption_rule_cert,def_inclusion_rule_cert,def_detachment_rule_cert,def_discharge_rule_cert]
+  (* h : PropositionalRules(W), the facts are the premises of the rule k at ts ==> the result is in W *)
+  fun step k h W ts facts =
+    let val named = List.nth (splitAnd 4 (fwd (unf def_propositional_rules_cert [W]) h),k)
+        val premises = joinAnd facts
+    in use (at (allE (fwd (unf (List.nth (ruleCerts,k)) [W]) named) ts) premises) premises end
+  val (assume,include',detach,discharge) = (step 0,step 1,step 2,step 3)
+  (* p a formula code, g a context code *)
+  fun longer pF gC =
+    apply contextRules (fn W => unf def_context_closed_cert [W]) thm_context_codes_closed contextCodes 1
+      [#1 (dest_in (concl pF)),#1 (dest_in (concl gC))] [pF,gC]
+  fun first pF gC =
+    apply contextMemberRules (fn W => unf def_context_member_closed_cert [W]) thm_context_member_pairs_closed contextMemberPairs 0
+      [#1 (dest_in (concl pF)),#1 (dest_in (concl gC))] [pF,gC]
+  (* the hypotheses "W is closed under the rules, g is a context code, p and q are formula codes" and one more *)
+  fun assumed (W,g,p,q) last = And (propositionalRules W) (And (In g contextCodes) (And (In p formulaCodes) (And (In q formulaCodes) last)))
+  fun assumptions a =
+    case splitAnd 5 a of [h,gC,pF,qF,last] => (h,gC,pF,qF,last) | _ => err "assumptions"
+  fun law4 name (v,w,x,y) prove = law name [v,w,x,y] (fn [a,b,c,d] => prove (a,b,c,d) | _ => err "law4")
+in
+  val thm_implication_code_is_formula = law2 "thm_implication_code_is_formula" (vp,vq) (fn p => fn q =>
+    suppose [] (And (In p formulaCodes) (In q formulaCodes)) (fn a =>
+      let
+        fun at' (_,[]) = err "no formation step for the implication"
+          | at' (i,(st : SyntaxCodeKit.step) :: rest) = if #shape st = implicationShape then i else at' (i + 1,rest)
+        val th = List.nth (splitAnd (length syntaxSteps)
+                   (fwd (unf def_syntax_closed_cert [termCodes,formulaCodes,argumentCodes]) thm_syntax_codes_closed),at' (0,syntaxSteps))
+      in rw (eqSym (unf def_implication_code_cert [p,q])) (In (implicationCode (p,q)) formulaCodes) (use (allE th [p,q]) a) end))
+
+  (* Ident: p, g |- p *)
+  val thm_derivable_identity = law3 "thm_derivable_identity" (vR,vg,vp) (fn W => fn g => fn p =>
+    suppose [] (And (propositionalRules W) (And (In g contextCodes) (In p formulaCodes))) (fn a =>
+      let val gC = andE1 (andE2 a) and pF = andE2 (andE2 a)
+      in assume (andE1 a) W [kpair (p,g),p] [longer pF gC,pF,first pF gC] end))
+
+  (* Cut: from g |- p and p, g |- q to g |- q *)
+  val thm_derivable_cut = law4 "thm_derivable_cut" (vR,vg,vp,vq) (fn (W,g,p,q) =>
+    suppose [] (assumed (W,g,p,q) (And (In (kpair (g,p)) W) (In (kpair (kpair (p,g),q)) W))) (fn a =>
+      let val (h,gC,pF,qF,m) = assumptions a
+      in detach h W [g,p,q] [gC,pF,qF,discharge h W [g,p,q] [gC,pF,qF,andE2 m],andE1 m] end))
+
+  (* the converse of the discharge rule: from g |- p --> q to p, g |- q *)
+  val thm_derivable_undischarge = law4 "thm_derivable_undischarge" (vR,vg,vp,vq) (fn (W,g,p,q) =>
+    suppose [] (assumed (W,g,p,q) (In (kpair (g,implicationCode (p,q))) W)) (fn a =>
+      let
+        val (h,gC,pF,qF,m) = assumptions a
+        val g' = kpair (p,g)
+        val g'C = longer pF gC
+        val inclusion = use (allE thm_context_inclusion_cons [p,g]) (both pF gC)
+        val code = use (allE thm_implication_code_is_formula [p,q]) (both pF qF)
+        val implication = include' h W [g,g',implicationCode (p,q)] [gC,g'C,code,inclusion,m]
+        val identity = use (allE thm_derivable_identity [W,g,p]) (joinAnd [h,gC,pF])
+      in detach h W [g',p,q] [g'C,pF,qF,implication,identity] end))
+end;
+
+val _ = List.app (ignore o ThmWithPrf.InT)
+  [thm_implication_code_is_formula,thm_derivable_identity,thm_derivable_cut,thm_derivable_undischarge];
+
 fun context_member_closed_def_entry_fm () = KernelDefinitions.def_formula def_context_member_closed_cert;
 fun context_member_pairs_def_entry_fm () = KernelDefinitions.def_formula def_context_member_pairs_cert;
 fun context_inclusion_def_entry_fm () = KernelDefinitions.def_formula def_context_inclusion_cert;
+fun implication_code_def_entry_fm () = KernelDefinitions.def_formula def_implication_code_cert;
+fun assumption_rule_def_entry_fm () = KernelDefinitions.def_formula def_assumption_rule_cert;
+fun inclusion_rule_def_entry_fm () = KernelDefinitions.def_formula def_inclusion_rule_cert;
+fun detachment_rule_def_entry_fm () = KernelDefinitions.def_formula def_detachment_rule_cert;
+fun discharge_rule_def_entry_fm () = KernelDefinitions.def_formula def_discharge_rule_cert;
+fun propositional_rules_def_entry_fm () = KernelDefinitions.def_formula def_propositional_rules_cert;
