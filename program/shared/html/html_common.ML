@@ -541,6 +541,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("WAlgHom", "definitions/def_w_algebra_hom.html", "WAlgHom(B, X, a, h): h is an algebra homomorphism from WType(B) to (X, a)", "\\mathrm{WAlgHom}"),
   ("isAlephSequence", "definitions/def_aleph_sequence.html", "isAlephSequence(A): A(b) is the b-th infinite cardinal for every ordinal b", "\\mathrm{isAlephSequence}"),
   ("isInaccessible", "definitions/def_inaccessible.html", "isInaccessible(k): k is a strongly inaccessible cardinal", "\\mathrm{isInaccessible}"),
+  ("OneBitLonger", "definitions/def_one_bit_longer.html", "OneBitLonger(N): the pairs (b, n) of a bit b and a list n in N", "\\mathrm{OneBitLonger}"),
   ("isNameClosed", "definitions/def_name_closed.html", "isNameClosed(N): N contains the empty name and is closed under adding a character of 8 bits", "\\mathrm{isNameClosed}"),
   ("NameCodes", "definitions/def_name_codes.html", "NameCodes: the lists of bits of names", "\\mathrm{NameCodes}"),
   ("VariableCodes", "definitions/def_variable_codes.html", "VariableCodes: the codes (8, n) of class variables", "\\mathrm{VariableCodes}"),

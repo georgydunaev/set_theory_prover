@@ -1440,12 +1440,22 @@ fun inaccessible_def_entry () : Entry =
 };
 
 
+fun one_bit_longer_def_entry () : Entry =
+{
+  field_title       = "Class of the lists that are longer by one bit",
+  field_yty         = YDef,
+  field_data        = DFm (one_bit_longer_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PKernelDef_prf): OneBitLonger(N) is the class of the Kuratowski pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
+  field_cmd         = Unit_id
+};
+
+
 fun name_closed_def_entry () : Entry =
 {
   field_title       = "Class closed under lengthening names by a character",
   field_yty         = YDef,
   field_data        = DFm (name_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, with a list, N contains each list that is longer by one character, that is by eight bits: OneBitLonger, applied eight times to N, is a subclass of N. Used in def_name_codes.",
   field_cmd         = Unit_id
 };
 
@@ -3624,6 +3634,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_inaccessible",               inaccessible_def_entry),
+  ("def_one_bit_longer", one_bit_longer_def_entry),
   ("def_name_closed", name_closed_def_entry),
   ("def_name_codes", name_codes_def_entry),
   ("def_variable_codes", variable_codes_def_entry),

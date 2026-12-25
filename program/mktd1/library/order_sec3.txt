@@ -351,6 +351,7 @@ thm_omega_sub_hf
 thm_hf_empty_member
 thm_hf_succ_closed
 thm_hf_kuratowski_pair_closed
+def_one_bit_longer
 def_name_closed
 def_name_codes
 thm_name_codes_closed

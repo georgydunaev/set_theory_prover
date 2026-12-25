@@ -1146,6 +1146,9 @@ If a belongs to V_ω, so does its successor.
 @ thm_hf_kuratowski_pair_closed
 If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
 
+@ def_one_bit_longer
+The lists that have one more bit in front than a list in N.
+
 @ def_name_closed
 A class is closed under lengthening names if it contains the empty set and, with each code of a name, the code of the name with one more character in front, that is, with eight more bits.
 

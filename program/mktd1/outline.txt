@@ -157,6 +157,7 @@ def_m_invariant
 def_m_type
 def_m_coalgebra_hom
 == Codes of syntax
+def_one_bit_longer
 def_name_closed
 def_name_codes
 def_variable_codes

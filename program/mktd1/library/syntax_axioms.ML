@@ -14,7 +14,7 @@
 structure SyntaxNameKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit NameClosureKit
   fun bits c = map (fn d => (ord c div d) mod 2) [128,64,32,16,8,4,2,1]
   val zeroInTwo = memberOfNumeral 0 2
   val oneInTwo = memberOfNumeral 1 2
@@ -26,12 +26,11 @@ in
   fun nameTerm s = List.foldr (fn (c,n) => bitsSymbol (ord c div 16) (bitsSymbol (ord c mod 16) n)) emp (String.explode s)
   local fun member shorten s =
     let
-      val closed = fwd (unf def_name_closed_cert [nameCodes]) thm_name_codes_closed
+      val (empty,lengthen) = nameClosedE thm_name_codes_closed
       fun add (c,rest) =
-        let val inner = use (allE (EqSubst.freshen (andE2 closed)) [#1 (dest_in (concl rest))]) rest
-            val facts = map (fn b => if b = 1 then oneInTwo else zeroInTwo) (bits c)
-        in shorten (c,#1 (dest_in (concl rest))) (use (allE (EqSubst.freshen inner) (map (fn b => #1 (dest_in (concl b))) facts)) (joinAnd facts)) end
-    in List.foldr add (andE1 closed) (String.explode s) end
+        let val facts = map (fn b => if b = 1 then oneInTwo else zeroInTwo) (bits c)
+        in shorten (c,#1 (dest_in (concl rest))) (lengthen (rest :: facts)) end
+    in List.foldr add empty (String.explode s) end
   in
     (* |- the list of the bits of s in NameCodes *)
     val nameMember = member (fn _ => fn th => th)

@@ -46,6 +46,8 @@ in
   val termCodes = classConstant "TermCodes"
   val formulaCodes = classConstant "FormulaCodes"
   val argumentCodes = classConstant "ArgumentCodes"
+  (* the codes <b,n> with a bit b and n in N *)
+  fun oneBitLonger n = EInject (HC (CpSymbol ("OneBitLonger",false,[lo n])))
   fun nameClosed n = EInject (HP (TpSymbol ("isNameClosed",false,[lo n])))
   fun syntaxClosed (t,f,l) = EInject (HP (TpSymbol ("SyntaxClosed",false,[lo t,lo f,lo l])))
 
@@ -110,18 +112,20 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
-  val bits = List.tabulate (8,fn i => vari ("b" ^ Int.toString (i + 1)))
-  val two = num 2
+  fun longer 0 N = N | longer k N = oneBitLonger (longer (k - 1) N)
 in
+  val def_one_bit_longer_cert = KernelDefinitions.new_class_definition {
+    name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
+    lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
+    rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
+        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (kpair (EVar b,EVar n)))))))
+      | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
+  }
+  (* a character has 8 bits *)
   val def_name_closed_cert = KernelDefinitions.new_pred_definition {
-    name = "def_name_closed", params = [vN], extra_bound = vn :: bits,
+    name = "def_name_closed", params = [vN], extra_bound = [],
     lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
-    rhs = fn [N] => (fn n :: bs =>
-        And (In emp N)
-          (Fa n (Impl (In (EVar n) N) (List.foldr (fn (b,f) => Fa b f)
-            (Impl (conjAll (map (fn b => In (EVar b) two) bs))
-                  (In (List.foldr (fn (b,r) => kpair (EVar b,r)) (EVar n) bs) N)) bs)))
-      | _ => err "isNameClosed binders") | _ => err "isNameClosed argument"
+    rhs = fn [N] => (fn _ => And (In emp N) (Sub (longer 8 N) N)) | _ => err "isNameClosed argument"
   }
   val def_name_codes_cert = KernelDefinitions.new_class_definition {
     name = "def_name_codes", params = [], extra_bound = [vn,vN],
@@ -238,9 +242,54 @@ in
       in negI (absurdSelf (rw (hyp g h) (In b b) (lift g m))) end))
 end;
 
-(* ---- the classes of codes ---- *)
+(* ---- isNameClosed(N): a name n in N with 8 more bits is in N ---- *)
+structure NameClosureKit =
+struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit
+  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
+  fun subjectOf m = #1 (dest_in (concl m))
+  fun argument closed = case concl closed of
+      EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"
+  (* b in 2, n in M ==> <b,n> in OneBitLonger(M) *)
+  fun longerI (b,n) =
+    let val (vb,vn) = (subjectOf b,subjectOf n) val M = #2 (dest_in (concl n))
+        val z = kpair (vb,vn)
+        val rule = elem def_one_bit_longer_cert [M] z
+        val body = #2 (conj (rhsOf rule))
+        val (v,inner) = dest_ex body
+        val atB = case Truth_Expression_subst (lo vb) Nat.zero v inner of SOME f => f | NONE => err "longerI"
+        val setZ = use (allE pairSet [vb,vn]) (both (in_set b) (in_set n))
+    in bwd rule (andI setZ (exI body vb (exI atB vn (andI (both b n) (eqRefl (gl_of setZ) z))))) end
+in
+  (* isNameClosed(N) from  empty in N  and  k [n in N,b1 in 2,...,b8 in 2] : the longer name in N *)
+  fun nameClosedI gl N zero k =
+    let
+      val rule = unf def_name_closed_cert [N]
+      val (L,_) = dest_sub (#2 (conj (rhsOf rule)))
+      val v = DefGen.fresh_var ()
+      (* m : t in OneBitLonger^i(N), the facts for the bits before it ==> t with these bits in front is in N *)
+      fun peel 0 m bits = k (at' m m :: rev (map (at' m) bits))
+        | peel i m bits =
+            let val M = case #2 (dest_in (concl m)) of
+                    EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass M))]))) => M | _ => err "nameClosedI"
+                fun front t = List.foldl (fn (b,r) => kpair (subjectOf b,r)) t bits
+            in choose (andE2 (fwd (elem def_one_bit_longer_cert [M] (subjectOf m)) m)) (fn _ => fn ex =>
+                 choose ex (fn _ => fn fact =>
+                   rw (eqSym (andE2 fact)) (In (front (subjectOf m)) N)
+                      (peel (i - 1) (andE2 (andE1 fact)) (andE1 (andE1 fact) :: bits)))) end
+      and at' m th = lift (gl_of m) th
+    in bwd rule (andI (lift gl zero) (subI L N v (peel 8 (hyp (In (EVar v) L :: gl) (In (EVar v) L)) []))) end
+  (* closed : isNameClosed(N) gives  empty in N  and  [n in N,b1 in 2,...,b8 in 2] ==> the longer name in N *)
+  fun nameClosedE closed =
+    let val th = fwd (unf def_name_closed_cert [argument closed]) closed
+    in (andE1 th, fn n :: bits => into (andE2 th) (List.foldr longerI n bits) | [] => err "nameClosedE") end
+end
+end;
+
+(* ---- the classes of codes ---- *)
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit
   fun parts th = case concl th of EInject (HP (TpAnd _)) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
   fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
@@ -270,28 +319,12 @@ local
     if null facts then th
     else use (allE (at th (hd facts)) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
 
+  val nameShape = List.foldr (fn (i,r) => Pair (Part i,r)) (Part 0) (List.tabulate (8,fn i => i + 1))
   (* n in NameCodes, isNameClosed(N) ==> n in N *)
   fun leaveNames m closed =
     let val (n,_) = dest_in (concl m) and N = (case concl closed of
                 EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed")
     in use (allE (andE2 (fwd (elem def_name_codes_cert [] n) m)) [N]) (at closed m) end
-  val names9 = vn :: List.tabulate (8,fn i => vari ("b" ^ Int.toString (i + 1)))
-  val nameStep = {domain = [], shape = List.foldr (fn (i,r) => Pair (Part i,r)) (Part 0) (List.tabulate (8,fn i => i + 1)),
-                  result = Name}
-  val two = num 2
-  (* isNameClosed(N) from  empty in N  and  k (n in N) [b1 in 2,...,b8 in 2] : the longer name in N *)
-  fun nameClosedI gl N zero k =
-    bwd (unf def_name_closed_cert [N]) (andI (lift gl zero)
-      (allI vn (suppose gl (In (EVar vn) N) (fn m =>
-        List.foldr (fn (v,t) => allI v t)
-          (suppose (gl_of m) (conjAll (map (fn b => In (EVar b) two) (tl names9))) (fn h => k (at m h :: parts h)))
-          (tl names9)))))
-  fun nameClosedE closed =
-    let val th = fwd (unf def_name_closed_cert [case concl closed of
-                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"]) closed
-    in (andE1 th, fn n :: bs =>
-          use (allE (use (allE (at (andE2 th) n) [#1 (dest_in (concl n))]) n) (map (fn b => #1 (dest_in (concl b))) bs)) (allAnd bs)
-        | [] => err "nameClosedE") end
   fun setsOf facts = map in_set facts
   val names3 = [va,vb,vd]
   (* the bits 0 and 1 are members of 2, a member of omega *)
@@ -307,7 +340,7 @@ in
          in bwd (elem def_name_codes_cert [] x) (andI (lift gl setX) all) end
      in nameClosedI [] nameCodes
           (least [] (in_set thm_hf_empty_member) (fn c => #1 (nameClosedE c)))
-          (fn facts => least (gl_of (hd facts)) (isSet (setsOf facts) (#shape nameStep))
+          (fn facts => least (gl_of (hd facts)) (isSet (setsOf facts) nameShape)
              (fn c => #2 (nameClosedE c) (leaveNames (at (hd facts) c) c :: map (fn f => at f c) (tl facts)))) end)
 
   val thm_name_codes_induction = law1 "thm_name_codes_induction" vN (fn N =>
@@ -318,7 +351,7 @@ in
   val lem_name_codes_in_hf = DefGen.verify "lem_name_codes_in_hf"
     (use (freshAll thm_name_codes_induction [hf])
        (nameClosedI [] hf thm_hf_empty_member (fn facts =>
-          inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) (#shape nameStep))))
+          inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) nameShape)))
 
   (* n in NameCodes ==> the code of the variable named n is in VariableCodes *)
   val lem_variable_code = law1 "lem_variable_code" vn (fn n =>
@@ -393,6 +426,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    thm_name_codes_closed,thm_name_codes_induction,lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
 
+fun one_bit_longer_def_entry_fm () = KernelDefinitions.def_formula def_one_bit_longer_cert;
 fun name_closed_def_entry_fm () = KernelDefinitions.def_formula def_name_closed_cert;
 fun name_codes_def_entry_fm () = KernelDefinitions.def_formula def_name_codes_cert;
 fun variable_codes_def_entry_fm () = KernelDefinitions.def_formula def_variable_codes_cert;
