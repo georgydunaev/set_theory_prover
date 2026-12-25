@@ -95,7 +95,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    MKTD1 (proofs are derivation trees) and MKTD3 (proofs are terms) assume the same axioms and
    differ only in how proofs are written.
    How to tell: one generated table pairs every axiom with its form in MKTD1 and in MKTD3, and
-   MKTD3 uses no assumption outside that table except the laws of classical logic.
+   MKTD3 uses no assumption outside that table except the laws of classical logic, function
+   extensionality and proof irrelevance (decision mktd3/assumptions).
 
 5. Principles beyond the core defined and justified, one at a time (the maximal programme).
    How to tell: a principle counts as justified when a model article defines it precisely and
