@@ -154,14 +154,16 @@ class TestChecker(unittest.TestCase):
         self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem"})
 
     def test_the_standard_library(self):
-        """Each file of the library is accepted, and none has an axiom or a function that may not end."""
+        """Each file of the library is accepted, and none has an axiom or, but for `app`, a function that may not end."""
         for name in sorted(os.listdir(STD)):
             with self.subTest(name):
                 rc, blocks = check(theory_files.Files().whole(os.path.join(STD, name)))
                 self.assertEqual((rc, [b for b in blocks if b["problem"] or b["part"] == "Axiom"]), (0, []))
                 ends = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "termination", os.path.join(STD, name), "--json"],
                                       text=True, capture_output=True, timeout=time_limit.SECONDS)
-                self.assertEqual([f for f in json.loads(ends.stdout)["functions"] if f["answer"] != "terminates" or f["missing_case"]], [])
+                # [WHY] applying a function that is kept in data is what the termination checker never answers: only `app`, of Pi
+                self.assertEqual([f["function"] for f in json.loads(ends.stdout)["functions"] if f["answer"] != "terminates" or f["missing_case"]],
+                                 ["app"] if name == "functions.obt" else [])
 
     def test_cases(self):
         _, basic = check(BASIC)
@@ -705,14 +707,15 @@ class TestViewer(unittest.TestCase):
 
     def test_command(self):
         run = [sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "view"]
+        library_file = os.path.join(STD, "nat.obt")
         with tempfile.TemporaryDirectory() as work:
             target = os.path.join(work, "page.html")
-            for arguments in ([TYPES, "--html", target], ["--html", target, TYPES]):
+            for arguments in ([library_file, "--html", target], ["--html", target, library_file]):
                 written = subprocess.run(run + arguments, text=True, capture_output=True, timeout=100)
                 self.assertEqual(written.returncode, 0, written.stderr)
                 self.assertTrue(os.path.isfile(target))
                 os.remove(target)
-        shown = subprocess.run(run + [TYPES], text=True, capture_output=True, timeout=100)
+        shown = subprocess.run(run + [library_file], text=True, capture_output=True, timeout=100)
         self.assertEqual(shown.returncode, 0, shown.stderr)
         self.assertIn("⊢", shown.stdout)
         self.assertNotIn("\033", shown.stdout)

@@ -1,7 +1,7 @@
 # program/obt/std/nat.obt
 # Natural numbers.
 # [WHY] plus, times, minus, eqNat and lt have the rules that program/obt/obt_extract.ML recognizes, so a program
-# computes them on unbounded integers. tests/test_obt_std.py checks this.
+# computes them on unbounded integers. tests/test_obt_extract.py checks this.
 use "bool.obt";
 use "identity.obt";
 

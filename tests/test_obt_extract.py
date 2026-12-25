@@ -12,6 +12,7 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, REPO_DIR)
 from tools import theory_files  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
 
@@ -43,7 +44,7 @@ class TestObtExtract(unittest.TestCase):
         """Every theorem (Id A t v) that the type checker proves: the program gives t and v the same value."""
         path = os.path.join(REPO_DIR, "examples", "obt", "programs.obt")
         out = run_sml(f"""
-        val text = {sml(theory_files.Files().whole(path))};
+        val text = {sml_string(theory_files.Files().whole(path))};
         val blocks = ObtTypeChecker.read text;
         val failed = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
         val equations = List.mapPartial
@@ -60,6 +61,18 @@ class TestObtExtract(unittest.TestCase):
         self.assertNotIn("EQUATIONS=0", out, out)
         self.assertNotIn("DIFFER", out, out)
         self.assertIn("AGREE", out, out)
+
+    def test_the_functions_of_the_library_are_recognized(self):
+        """program/obt/std/: a program computes these functions on unbounded integers and machine bytes."""
+        text = theory_files.Files().whole(os.path.join(OBT_DIR, "std", "string.obt"))
+        out = run_sml(f"""
+        val known = ObtExtract.recognized (ObtExtract.definitions (ObtTypeChecker.read {sml_string(text)}));
+        val _ = List.app (fn (name, kind) => print ("KNOWN " ^ name ^ " " ^ kind ^ "\\n")) known;
+        """)
+        known = dict(line.split()[1:] for line in out.splitlines() if line.startswith("KNOWN "))
+        expected = {"eqNat": "eq", "lt": "lt", "minus": "minus", "plus": "plus", "times": "times", "ord8": "ord8", "chr8": "chr8",
+                    "eqString": "eqString", "fromCodes": "fromCodes", "charString": "charString"}
+        self.assertEqual({name: known.get(name) for name in expected}, expected, out)
 
     def test_a_repeated_premise_tests_equality(self):
         text = ("Type N Formation N : type ; Introduction z : N ; (n : N) |- (s n) : N ; End ; "
@@ -96,7 +109,7 @@ class TestObtExtract(unittest.TestCase):
     def test_a_rule_that_asks_for_an_unused_name_is_refused(self):
         path = os.path.join(OBT_DIR, "lean.obt")
         out = run_sml(f"""
-        val text = {sml(theory_files.Files().whole(path))};
+        val text = {sml_string(theory_files.Files().whole(path))};
         val _ = (ObtExtract.program "P" (ObtTypeChecker.read text) []; print "EXTRACTED\\n")
                 handle ObtExtract.ExtractError m => print ("REFUSED " ^ m ^ "\\n");
         """)

@@ -1,7 +1,7 @@
 # program/obt/std/string.obt
 # Bytes and strings. A string literal "..." is a String.
 # [WHY] The functions from bitValue to charString have the rules that program/obt/obt_extract.ML recognizes, so a
-# program computes them on machine bytes. tests/test_obt_std.py checks this.
+# program computes them on machine bytes. tests/test_obt_extract.py checks this.
 use "list.obt";
 
 Type Bit
