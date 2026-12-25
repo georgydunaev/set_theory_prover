@@ -1,11 +1,11 @@
 # texts/functional_analysis/riesz.obt
-# S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24),
-# the algebra of the representation theorem of Frechet and Riesz (Theorem 7.3.1) and of Proposition 7.4.2: a linear functional f is
-# x -> <y, x> with y = conj(r f(z)) z, if z is orthogonal to the kernel of f and r <z, z> = 1; and an operator T that represents
-# a form B, B(x, y) = <T x, y>, is linear in x where B is conjugate linear.
+# S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24), the
+# algebra of the representation theorem of Frechet and Riesz (Theorem 7.3.1) and of Proposition 7.4.2: a linear functional f
+# is x -> <y, x> with y = conj(r f(z)) z, if z is orthogonal to the kernel of f and r <z, z> = 1; and an operator T that
+# represents a form B, B(x, y) = <T x, y>, is linear in x where B is conjugate linear.
 #
-# Not proved: that such a z exists, which needs completeness (Theorem 7.2.4) and f not 0; anything about norms or continuity. How to read
-# the parameters:
+# Not proved: that such a z exists, which needs completeness (Theorem 7.2.4) and f not 0; anything about norms or
+# continuity. How to read the parameters:
 #   H, K          the vector space and the scalars, as abelian groups; scale, mul the multiplications of K on H and on K
 #   conj, one     complex conjugation and the number 1
 #   InnerProduct  the laws of Definition 7.1.1 and Exercise 7.1.2 without positivity

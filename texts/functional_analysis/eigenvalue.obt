@@ -1,13 +1,13 @@
 # texts/functional_analysis/eigenvalue.obt
 # S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24),
-# eigenvalues (Remark 6.1.2 (c)) of the operators of Definition 7.4.9: those of a symmetric operator are real,
-# an eigenvector of a normal operator is one of its adjoint, eigenvectors of a normal operator to different eigenvalues are
-# orthogonal, and conj(l) l = 1 for an eigenvalue l of an operator that keeps norms. The notes define
-# these notions and prove none of these consequences; the last two theorems are Proposition 7.4.6 (i) for T - l, the algebra
-# behind Corollary 7.4.8.
+# eigenvalues (Remark 6.1.2 (c)) of the operators of Definition 7.4.9: those of a symmetric operator are real, an
+# eigenvector of a normal operator is one of its adjoint, eigenvectors of a normal operator to different eigenvalues are
+# orthogonal, and conj(l) l = 1 for an eigenvalue l of an operator that keeps norms. The notes define these notions and
+# prove none of these consequences; the last two theorems are Proposition 7.4.6 (i) for T - l, the algebra behind Corollary
+# 7.4.8.
 #
-# Not treated: the rest of the spectrum, and that eigenvalues exist. The operators are defined on all of H and need not be bounded; an
-# adjoint is a premise. |x|^2 is written <x, x>. How to read the parameters:
+# Not treated: the rest of the spectrum, and that eigenvalues exist. The operators are defined on all of H and need not be
+# bounded; an adjoint is a premise. |x|^2 is written <x, x>. How to read the parameters:
 #   H, K          the vector space and the scalars, as abelian groups; scale, mul the multiplications of K on H and on K
 #   conj          complex conjugation
 #   InnerProduct  the laws of Definition 7.1.1 and Exercise 7.1.2 without positivity
@@ -44,6 +44,8 @@ Schema symmetric_eigenvalue_real (H : AbelianGroup) (K : AbelianGroup) (conj : (
     (Ts : (Symmetric H K g T)) (l : (el K)) (x : (el H)) (e : (Eigenvector H K scale T l x))
     : (Id (el K) (conj l) l) :=
   (or_elim (Id (el K) (conj l) l) (Id (el K) ((g x) x) (gzero K)) (Id (el K) (conj l) l)
+    (h. h)
+    (h. (false_elim (Id (el K) (conj l) l) ((snd e) (((snd (snd (snd (snd (snd ip))))) x) h))))
     ((((mc (conj l)) l) ((g x) x))
       (eq_trans (el K) ((mul (conj l)) ((g x) x)) ((g ((scale l) x)) x) ((mul l) ((g x) x))
         (eq_sym (el K) ((g ((scale l) x)) x) ((mul (conj l)) ((g x) x)) ((((fst (snd (snd ip))) l) x) x))
@@ -53,9 +55,7 @@ Schema symmetric_eigenvalue_real (H : AbelianGroup) (K : AbelianGroup) (conj : (
             ((Ts x) x)
             (eq_trans (el K) ((g x) (T x)) ((g x) ((scale l) x)) ((mul l) ((g x) x))
               (eq_map (el H) (el K) (t. ((g x) t)) (T x) ((scale l) x) (fst e))
-              ((((fst (snd (snd (snd ip)))) l) x) x))))))
-    (h. h)
-    (h. (false_elim (Id (el K) (conj l) l) ((snd e) (((snd (snd (snd (snd (snd ip))))) x) h))))) ;
+              ((((fst (snd (snd (snd ip)))) l) x) x))))))) ;
 
 # An eigenspace is closed under sums, differences and multiples, and under every linear operator that commutes with T.
 Schema eigenspace_add (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (vs : (VectorLaws H K scale))
@@ -136,6 +136,8 @@ Schema normal_eigenspaces_orthogonal (H : AbelianGroup) (K : AbelianGroup) (conj
     : (Orthogonal H K g (Eigenspace H K scale T l) (Eigenspace H K scale T m)) :=
   (fn (x : (el H)) => (fn (y : (el H)) => (fn (e : ((Eigenspace H K scale T l) x)) => (fn (d : ((Eigenspace H K scale T m) y)) =>
     (or_elim (Id (el K) l m) (Id (el K) ((g x) y) (gzero K)) (Id (el K) ((g x) y) (gzero K))
+      (h. (false_elim (Id (el K) ((g x) y) (gzero K)) (ne h)))
+      (h. h)
       (((((snd (fst sp)) l) m) ((g x) y))
         (eq_trans (el K) ((mul l) ((g x) y)) ((mul (conj (conj l))) ((g x) y)) ((mul m) ((g x) y))
           (eq_map (el K) (el K) (t. ((mul t) ((g x) y))) l (conj (conj l)) (eq_sym (el K) (conj (conj l)) l ((fst (fst sp)) l)))
@@ -150,9 +152,7 @@ Schema normal_eigenspaces_orthogonal (H : AbelianGroup) (K : AbelianGroup) (conj
                 (((fst n) x) y)
                 (eq_trans (el K) ((g x) (T y)) ((g x) ((scale m) y)) ((mul m) ((g x) y))
                   (eq_map (el H) (el K) (t. ((g x) t)) (T y) ((scale m) y) d)
-                  ((((fst (snd (snd (snd (snd (snd sp)))))) m) x) y)))))))
-      (h. (false_elim (Id (el K) ((g x) y) (gzero K)) (ne h)))
-      (h. h)))))) ;
+                  ((((fst (snd (snd (snd (snd (snd sp)))))) m) x) y)))))))))))) ;
 
 # In particular those of a symmetric operator.
 Schema symmetric_eigenspaces_orthogonal (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H))
@@ -167,6 +167,8 @@ Schema isometry_eigenvalue (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K 
     (T : (Map H H)) (l : (el K)) (x : (el H)) (e : (Eigenvector H K scale T l x)) (k : (KeepsNorms H H K g g T))
     : (Id (el K) ((mul (conj l)) l) one) :=
   (or_elim (Id (el K) ((mul (conj l)) l) one) (Id (el K) ((g x) x) (gzero K)) (Id (el K) ((mul (conj l)) l) one)
+    (h. h)
+    (h. (false_elim (Id (el K) ((mul (conj l)) l) one) ((snd e) (((snd (snd (snd (snd (snd (snd (snd sp))))))) x) h))))
     (((((snd (fst sp)) ((mul (conj l)) l)) one) ((g x) x))
       (eq_trans (el K) ((mul ((mul (conj l)) l)) ((g x) x)) ((mul (conj l)) ((mul l) ((g x) x))) ((mul one) ((g x) x))
         ((((fst u) (conj l)) l) ((g x) x))
@@ -184,9 +186,7 @@ Schema isometry_eigenvalue (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K 
                   (eq_map (el H) (el K) (t. ((g (T x)) t)) (T x) ((scale l) x) (fst e)))
                 (eq_trans (el K) ((g (T x)) (T x)) ((g x) x) ((mul one) ((g x) x))
                   (k x)
-                  (eq_sym (el K) ((mul one) ((g x) x)) ((g x) x) ((snd u) ((g x) x))))))))))
-    (h. h)
-    (h. (false_elim (Id (el K) ((mul (conj l)) l) one) ((snd e) (((snd (snd (snd (snd (snd (snd (snd sp))))))) x) h))))) ;
+                  (eq_sym (el K) ((mul one) ((g x) x)) ((g x) x) ((snd u) ((g x) x))))))))))) ;
 
 # x is in the eigenspace of T to l if and only if it is orthogonal to the range of T* - conj(l).
 Schema eigenvector_orthogonal_to_range (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H))

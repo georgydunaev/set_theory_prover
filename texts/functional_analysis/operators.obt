@@ -1,23 +1,18 @@
 # texts/functional_analysis/operators.obt
-# S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24),
-# the words of the files on operators and inner products: maps, forms, and their properties, each with one name.
+# S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24), the words
+# of the files on operators and inner products: maps, forms, and their properties, each with one name.
 #
 # [WHY] A form or an operator is here one variable of a function type, and a property of it one named proposition, so that
-# the statements of the theorems stay short. inner_product.obt and adjoint.obt write the same properties out as families; a theorem
-# of theirs is used here by giving it (x. y. ((g x) y)).
-# The vector space H and the scalars K are abelian groups; a multiplication by scalars is a map K -> H -> H of its own.
+# the statements of the theorems stay short. inner_product.obt and adjoint.obt write the same properties out as families; a
+# theorem of theirs is used here by giving it (x. y. ((g x) y)). The vector space H and the scalars K are abelian groups; a
+# multiplication by scalars is a map K -> H -> H of its own.
 use "adjoint.obt";
+use "../common/logic.obt";
 
 abbrevType Map (G : AbelianGroup) (H : AbelianGroup) := (Pi (x : (el G)) -> (el H)) ;
 abbrevType Form (H : AbelianGroup) (K : AbelianGroup) := (Pi (x : (el H)) -> (Pi (y : (el H)) -> (el K))) ;
 abbrevType Scaling (K : AbelianGroup) (H : AbelianGroup) := (Pi (c : (el K)) -> (Pi (x : (el H)) -> (el H))) ;
 abbrevType Subset (H : AbelianGroup) := (Pi (x : (el H)) -> prop) ;
-
-abbrevFm Not (A : prop) := (Forall (h : A) -> False) ;
-abbrevFm Or (A : prop) (B : prop) := (Forall (C : prop) -> (Forall (a : (Forall (h : A) -> C)) -> (Forall (b : (Forall (h : B) -> C)) -> C))) ;
-
-Schema or_elim (A : prop) (B : prop) (C : prop) (p : (Or A B)) (a(h : A) : C) (b(h : B) : C) : C :=
-  (((p C) (fn (h : A) => (a h))) (fn (h : B) => (b h))) ;
 
 abbrevFm Additive (G : AbelianGroup) (H : AbelianGroup) (f : (Map G H)) :=
   (Forall (x : (el G)) -> (Forall (y : (el G)) -> (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))) ;
