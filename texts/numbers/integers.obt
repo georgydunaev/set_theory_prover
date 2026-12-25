@@ -1,9 +1,9 @@
 # texts/numbers/integers.obt
-# The integers as a commutative ring with an order.
+# The integers as a commutative ring.
 # [WHY] An integer is a natural number n, or -(n + 1): an element of (Sum Nat Nat). So each integer has one form, and equal integers
 # are equal without a quotient. The operations compute on pairs of natural numbers, (a, b) standing for a - b, where the laws of the ring are
 # laws of the natural numbers; representatives.obt carries them over.
-# The order comes from the integers that are not negative (positive_cone.obt).
+# The order is in integer_order.obt.
 use "../common/positive_cone.obt";
 use "naturals.obt";
 use "representatives.obt";

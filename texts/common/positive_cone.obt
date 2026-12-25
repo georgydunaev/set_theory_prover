@@ -2,7 +2,7 @@
 # An order on a commutative ring R from its elements that are not negative.
 # [WHY] The laws of an order on sums and products (OrderLaws, ordered_field_laws.obt) speak of two or three elements. With
 # x <= y for "y - x is not negative" they follow from four facts on one or two elements, which are easier to show for numbers that are
-# given by a sign and a size: integers.obt and rationals.obt use this.
+# given by a sign and a size: integer_order.obt and rational_field.obt use this.
 use "ordered_field.obt";
 use "ring_abbreviations.obt";
 
