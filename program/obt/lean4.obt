@@ -192,7 +192,7 @@ End ;
 
 Const Acc_rec (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (C(x : A) : (Sort 0))
     (m(x : A) (h : (Acc_below A R x)) (i : (Below A R C x)) : (C x)) (x : A) (a : (Acc A R x))
-    |- (Acc_rec R C m a) : (C x) ;
+    |- (Acc_rec C m a) : (C x) ;
 End ;
 
 Type Nat
