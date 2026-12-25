@@ -42,6 +42,14 @@ struct
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)
 
+  val readOnce = "term theorem read_once : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"
+  val entry = KernelTermReader.Theorem { name = "read_e", statement = Id (TClass, Const "EmptySet", Const "EmptySet"),
+                                         proof = Refl (Const "EmptySet"), file = "none" }
+  fun twice entries =
+    (List.length (KernelTermReader.checkEntries ctx [hd entries]) <= 1 andalso
+     ((ignore (KernelTermReader.checkEntries ctx entries); false)
+      handle KernelTermReader.TermLayerError m => String.isSubstring "already used" m))
+
   val checks = [
     ("name of a kernel definition", refused "already used" (DefClass ("EmptySet", Const "set1"))),
     ("name of a constant", refused "already used" (DefPred ("In", 2, Const "True"))),
@@ -105,6 +113,14 @@ struct
     ("a member definition without a member", fails "last parameter" "member definition ReadH := EmptySet;\n"),
     ("two parameters of one name", fails "same name" "definition ReadD (A A : Class) : Class := A;\n"),
     ("a constant with the name of a definition", fails "already used" "definition ReadK : Class := EmptySet;\nconstant ReadK : Prop;\n"),
+    (* a proof of False, when the second theorem k changed the statement of a theorem about the first (#8563) *)
+    ("two theorems of one name", fails "already used" (readOnce ^ readOnce)),
+    ("a theorem with the name of an axiom", fails "already used" ("axiom read_once : (isSet EmptySet);\n" ^ readOnce)),
+    ("a constant with the name of a theorem", fails "already used" (readOnce ^ "constant read_once : Prop;\n")),
+    ("checkEntries refuses a second theorem of one name", twice [entry, entry]),
+    ("checkEntries refuses a second constant of one name", twice [KernelTermReader.Constant ("read_c", TClass), KernelTermReader.Constant ("read_c", TClass)]),
+    ("assume refuses a name of the context", (ignore (assume ctx ("axm_example", TProp)); false) handle TypeError _ => true),
+    ("a declaration refuses a name of the context", (ignore (checkDecl ctx (ValDecl ("axm_example", TNat, NatLit 0))); false) handle TypeError _ => true),
     ("a theorem with the name of a definition", fails "already used"
       "definition ReadT : Class := EmptySet;\nterm theorem ReadT : (Id Class EmptySet EmptySet) := (refl EmptySet);\n")
   ]

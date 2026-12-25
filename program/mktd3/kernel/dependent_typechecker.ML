@@ -88,12 +88,14 @@ struct
       List.app (only "A definition" o definitionType) (definitionsOf name)
     end
 
-  (* A declaration with a body of its own cannot take the name of a definition: conversion would unfold the name to
-     the body of the definition, not to the declared one. *)
-  fun declaredNew (name, ty) =
+  (* A new declaration takes a name that no definition and no entry of ctx has.
+     [WHY] Conversion would unfold the name of a definition to its body. #8563: with two entries of one name, a term
+     checked before the second one changes its meaning, because the last entry gives the type of a constant (lookupConst);
+     two elements of a type became two proofs of one proposition, and proof irrelevance proves False. *)
+  fun declaredNew ctx (name, ty) =
     (declared (name, ty);
-     if List.null (definitionsOf name) then ()
-     else raise TypeError ("The name of a definition is declared: " ^ name))
+     if List.null (definitionsOf name) andalso not (List.exists (fn (n, _) => n = name) ctx) then ()
+     else raise TypeError (name ^ ": the name is already used"))
   fun projectionSignature ctx = List.app declared ctx
 
   (* Every free variable of a type in ctx and of the terms is the name of an entry of ctx.
@@ -911,7 +913,7 @@ struct
     case d of
       ValDecl (name, ty, expr) =>
         let
-          val _ = declaredNew (name, ty)
+          val _ = declaredNew ctx (name, ty)
           val _ = sortOf ctx ty
           val _ = check ctx expr ty
         in
@@ -923,7 +925,7 @@ struct
           val _ = declarationName name
           (* Construct dependent Pi type from parameters *)
           val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) retTy params
-          val _ = declaredNew (name, fullTy)
+          val _ = declaredNew ctx (name, fullTy)
           val _ = sortOf ctx fullTy
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val _ = check ctx fullBody fullTy
@@ -941,7 +943,7 @@ struct
              ordinary term; building a raw bodyCtx would expose locals as constants. *)
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val fullTy = infer ctx fullBody
-          val _ = declaredNew (name, fullTy)
+          val _ = declaredNew ctx (name, fullTy)
           fun requireSort [] result =
                 (case eval [] result of Universe _ => () | SmallUniverse _ => () | TProp => ()
                  | _ => raise TypeError "TypeDecl body is not a type")
@@ -952,6 +954,10 @@ struct
         in
           (name, fullTy) :: ctx
         end
+
+  (* ctx with one more symbol, a constant, an axiom or a proved theorem: its name is new and its type is a type. *)
+  fun assume (ctx: Context) (name, ty) : Context =
+    (declaredNew ctx (name, ty); ignore (sortOf ctx ty); ctx @ [(name, ty)])
 
   (* One definition in the context ctx: its symbol has a type; with every parameter (and the member) a class,
      or of its listed type, the body has the type of the defined side and no other free variable; and a

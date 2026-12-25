@@ -83,7 +83,7 @@ struct
       check (("Bool", Universe 0) :: base) proofOfFalse (Const "False"))),
     ("a definition with its own type is accepted", (ignore (sortOf (("Bool", Universe 0) :: base) (Const "Bool")); true)),
     ("a declaration cannot take the name of a definition, also with its type",
-      refusedWith "The name of a definition is declared: Bool" (fn () => ignore
+      refusedWith "Bool: the name is already used" (fn () => ignore
         (checkDecl base (ValDecl ("Bool", Universe 0, Const "Unit"))))),
     ("the same for a function", rejects (fn () => ignore
       (checkDecl [] (FunDecl ("isSet", [("x", TClass)], TProp, Const "False"))))),

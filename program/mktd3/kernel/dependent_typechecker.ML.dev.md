@@ -42,7 +42,9 @@ the cross-repo audit of 2026-11-24, P1.
 - `Const c` resolves only in the signature supplied to the public `infer`, `check`, or `sortOf`
   call. Internal recursive calls carry that fixed signature separately from the variable
   context. A local-only name must never become a constant, even when there is no global
-  declaration with that name. Caller-supplied contexts must still be well formed.
+  declaration with that name. Caller-supplied contexts must still be well formed: code that adds a
+  symbol to a signature uses `assume` or `define`, never `ctx @ [...]` with a name it did not check,
+  because a second entry of one name changes the meaning of what was checked before it.
 - Function and type declarations check parameter lambdas through the same internal scope
   boundary. Do not pass an extended parameter context back through a public checking entry
   point: doing so would promote parameters into signature constants.
