@@ -44,3 +44,4 @@ textbooks/functional_analysis_1	mktd3	texts/functional_analysis/projection_order
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/orthonormal.html	Proposition 7.2.2 (c) and Bessel's inequality for finitely many vectors
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/vector_space_laws.html	the laws of a vector space follow from those of an inner product; the parallelogram identity (one direction of Proposition 7.1.11) for real squared norms
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/limits.html	Proposition 7.1.10 (the inner product is continuous), the uniqueness of limits, and that an orthogonal complement is closed, the rest of Proposition 7.2.2 (d)
+textbooks/functional_analysis_1	mktd3	texts/functional_analysis/hilbert_space.html	Definition 7.1.7 (Hilbert space) with completeness for nested sets; it gives limits of Cauchy sequences, and follows from them if countable choice and excluded middle are assumed
