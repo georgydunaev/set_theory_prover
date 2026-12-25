@@ -161,6 +161,14 @@ def_one_bit_longer
 def_name_closed
 def_name_codes
 def_variable_codes
+def_unary_closed
+def_binary_closed
+def_ternary_closed
+def_connective_closed
+def_atom_closed
+def_list_closed
+def_formula_binder_closed
+def_term_binder_closed
 def_syntax_closed
 def_term_codes
 def_formula_codes

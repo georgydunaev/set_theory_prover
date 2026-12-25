@@ -1480,6 +1480,86 @@ fun variable_codes_def_entry () : Entry =
 };
 
 
+fun unary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with one part",
+  field_yty         = YDef,
+  field_data        = DFm (unary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_unary_closed, PKernelDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the Kuratowski pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun binary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with two parts",
+  field_yty         = YDef,
+  field_data        = DFm (binary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binary_closed, PKernelDef_prf): BinaryClosed(k, A, B, R) holds iff for p in A and q in B the code (k, (p, q)) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with three parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_closed, PKernelDef_prf): TernaryClosed(k, A, B, C, R) holds iff for p in A, q in B and r in C the code (k, (p, (q, r))) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun connective_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under the connectives on codes",
+  field_yty         = YDef,
+  field_data        = DFm (connective_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_connective_closed, PKernelDef_prf): ConnectiveClosed(F, R) holds iff R contains the codes of falsity and truth and, for parts in F, the codes of the negation, implication, conjunction, disjunction, equivalence and conditional formula. The tags are those of the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun atom_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under atomic formulas on codes",
+  field_yty         = YDef,
+  field_data        = DFm (atom_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_atom_closed, PKernelDef_prf): AtomClosed(T, L, R) holds iff R contains the code of a membership between two members of T, and the code of each predicate symbol, given by any name, applied to a list in L.",
+  field_cmd         = Unit_id
+};
+
+
+fun list_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under lists of codes",
+  field_yty         = YDef,
+  field_data        = DFm (list_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_list_closed, PKernelDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the Kuratowski pair (p, q) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the binders of formulas on codes",
+  field_yty         = YDef,
+  field_data        = DFm (formula_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_binder_closed, PKernelDef_prf): FormulaBinderClosed(T, F) holds iff F contains the codes of quantified formulas, of defined binders of formulas, and of explicit substitution and let with a body in F and a value in T or in F.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the binders of class terms on codes",
+  field_yty         = YDef,
+  field_data        = DFm (term_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_binder_closed, PKernelDef_prf): TermBinderClosed(T, F) holds iff T contains the codes of comprehensions, of both choice terms, of defined binders of classes, and of explicit substitution and let with a body in T and a value in T or in F.",
+  field_cmd         = Unit_id
+};
+
+
 fun syntax_closed_def_entry () : Entry =
 {
   field_title       = "Classes closed under the formation steps of codes",
@@ -3638,6 +3718,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_name_closed", name_closed_def_entry),
   ("def_name_codes", name_codes_def_entry),
   ("def_variable_codes", variable_codes_def_entry),
+  ("def_unary_closed", unary_closed_def_entry),
+  ("def_binary_closed", binary_closed_def_entry),
+  ("def_ternary_closed", ternary_closed_def_entry),
+  ("def_connective_closed", connective_closed_def_entry),
+  ("def_atom_closed", atom_closed_def_entry),
+  ("def_list_closed", list_closed_def_entry),
+  ("def_formula_binder_closed", formula_binder_closed_def_entry),
+  ("def_term_binder_closed", term_binder_closed_def_entry),
   ("def_syntax_closed", syntax_closed_def_entry),
   ("def_term_codes", term_codes_def_entry),
   ("def_formula_codes", formula_codes_def_entry),

@@ -357,6 +357,14 @@ def_name_codes
 thm_name_codes_closed
 thm_name_codes_induction
 def_variable_codes
+def_unary_closed
+def_binary_closed
+def_ternary_closed
+def_connective_closed
+def_atom_closed
+def_list_closed
+def_formula_binder_closed
+def_term_binder_closed
 def_syntax_closed
 def_term_codes
 def_formula_codes

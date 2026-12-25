@@ -1158,6 +1158,30 @@ The code of a name is the list of its bits, eight for each character. This class
 @ def_variable_codes
 The code of a class variable is the pair of the tag 8 and the code of its name.
 
+@ def_unary_closed
+Every code that has the tag k and one part from A belongs to R.
+
+@ def_binary_closed
+Every code that has the tag k, a first part from A and a second part from B belongs to R.
+
+@ def_ternary_closed
+Every code that has the tag k and three parts, from A, B and C in this order, belongs to R.
+
+@ def_connective_closed
+Every code of a connective whose parts are taken from F belongs to R; so do the codes of falsity and truth.
+
+@ def_atom_closed
+Every code of a membership between terms from T, and of a predicate symbol applied to a list from L, belongs to R.
+
+@ def_list_closed
+The empty list belongs to R, and so does every list whose first member is from T and whose rest is from L.
+
+@ def_formula_binder_closed
+Every code of a formula that binds a variable, with its parts taken from T and F, belongs to F.
+
+@ def_term_binder_closed
+Every code of a class term that binds a variable, with its parts taken from T and F, belongs to T.
+
 @ def_syntax_closed
 Three classes are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
 
