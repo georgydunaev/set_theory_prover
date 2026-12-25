@@ -1383,11 +1383,68 @@ The formula z is an instance of an axiom about the connectives.
 @ thm_propositional_axiom_is_formula
 Every instance of an axiom about the connectives is the code of a formula.
 
+@ def_bits_0000
+The list n of zeros and ones, with 0, 0, 0, 0 written in front of it.
+
+@ def_bits_0001
+The list n of zeros and ones, with 0, 0, 0, 1 written in front of it.
+
+@ def_bits_0010
+The list n of zeros and ones, with 0, 0, 1, 0 written in front of it.
+
+@ def_bits_0011
+The list n of zeros and ones, with 0, 0, 1, 1 written in front of it.
+
+@ def_bits_0100
+The list n of zeros and ones, with 0, 1, 0, 0 written in front of it.
+
+@ def_bits_0101
+The list n of zeros and ones, with 0, 1, 0, 1 written in front of it.
+
+@ def_bits_0110
+The list n of zeros and ones, with 0, 1, 1, 0 written in front of it.
+
+@ def_bits_0111
+The list n of zeros and ones, with 0, 1, 1, 1 written in front of it.
+
+@ def_bits_1000
+The list n of zeros and ones, with 1, 0, 0, 0 written in front of it.
+
+@ def_bits_1001
+The list n of zeros and ones, with 1, 0, 0, 1 written in front of it.
+
+@ def_bits_1010
+The list n of zeros and ones, with 1, 0, 1, 0 written in front of it.
+
+@ def_bits_1011
+The list n of zeros and ones, with 1, 0, 1, 1 written in front of it.
+
+@ def_bits_1100
+The list n of zeros and ones, with 1, 1, 0, 0 written in front of it.
+
+@ def_bits_1101
+The list n of zeros and ones, with 1, 1, 0, 1 written in front of it.
+
+@ def_bits_1110
+The list n of zeros and ones, with 1, 1, 1, 0 written in front of it.
+
+@ def_bits_1111
+The list n of zeros and ones, with 1, 1, 1, 1 written in front of it.
+
 @ def_sethood_name
 The name of the predicate that says that a class is a set, written as a list of zeros and ones.
 
 @ def_equality_name
 The name of the equality of classes, written as a list of zeros and ones.
+
+@ def_at_most_one_name
+The name of the binder 'at most one', written as a list of zeros and ones.
+
+@ def_exists_unique_name
+The name of the binder 'exactly one', written as a list of zeros and ones.
+
+@ def_description_name
+The name of the binder 'the x with p', written as a list of zeros and ones.
 
 @ def_variable_code
 The code of the term that is just the variable x.
@@ -1461,6 +1518,24 @@ The code of the term that is s if p holds, and t otherwise.
 @ thm_conditional_code_is_term
 A conditional term is a term, stated for codes.
 
+@ def_at_most_one_code
+The code of the formula that says: at most one x satisfies p.
+
+@ thm_at_most_one_code_is_formula
+The statement that at most one x satisfies p is a formula, stated for codes.
+
+@ def_exists_unique_code
+The code of the formula that says: exactly one x satisfies p.
+
+@ thm_exists_unique_code_is_formula
+The statement that exactly one x satisfies p is a formula, stated for codes.
+
+@ def_description_code
+The code of the term for the only x that satisfies p.
+
+@ thm_description_code_is_term
+The expression 'the only x with p' is a term, stated for codes.
+
 @ def_fresh_for_terms
 The variable y does not occur freely in the terms s and t.
 
@@ -1484,6 +1559,15 @@ The formula z says what a term with let means.
 
 @ def_conditional_axiom
 The formula z says what a term with if, then and else means.
+
+@ def_at_most_one_axiom
+The formula z says what 'at most one' means.
+
+@ def_exists_unique_axiom
+The formula z says what 'exactly one' means.
+
+@ def_description_axiom
+The formula z says what 'the only x with p' means.
 
 @ def_logical_axiom
 The formula z is an instance of one of the axioms that are stated for all formulas or terms.

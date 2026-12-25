@@ -2115,7 +2115,7 @@ fun logical_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms with a letter for a formula or a term",
   field_yty         = YDef,
   field_data        = DFm (logical_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_logical_axiom, PKernelDef_prf): LogicalAxiom(z) holds iff z satisfies PropositionalAxiom, ComprehensionAxiom, ChoiceAxiom, FormulaSubstitutionAxiom, TermSubstitutionAxiom, FormulaLetAxiom, TermLetAxiom or ConditionalAxiom. An axiom without such a letter is one formula, whose code is given to DerivableSequents as a member of D.",
+  field_opt_comment = SOME "Conservative definition (def_logical_axiom, PKernelDef_prf): LogicalAxiom(z) holds iff z satisfies PropositionalAxiom, ComprehensionAxiom, ChoiceAxiom, FormulaSubstitutionAxiom, TermSubstitutionAxiom, FormulaLetAxiom, TermLetAxiom, ConditionalAxiom, AtMostOneAxiom, ExistsUniqueAxiom or DescriptionAxiom. An axiom without such a letter is one formula, whose code is given to DerivableSequents as a member of D.",
   field_cmd         = Unit_id
 };
 
@@ -2156,6 +2156,256 @@ fun provable_def_entry () : Entry =
   field_yty         = YDef,
   field_data        = DFm (provable_def_entry_fm),
   field_opt_comment = SOME "Conservative definition (def_provable, PKernelDef_prf): Provable(D, p) holds iff the sequent with the empty context and the conclusion p is in DerivableSequents(D).",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0000_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 0, 0, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0000_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0000, PKernelDef_prf): Bits0000(n) is the list n with the bits 0, 0, 0, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0001_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 0, 0, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0001_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0001, PKernelDef_prf): Bits0001(n) is the list n with the bits 0, 0, 0, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0010_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 0, 1, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0010_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0010, PKernelDef_prf): Bits0010(n) is the list n with the bits 0, 0, 1, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0011_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 0, 1, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0011_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0011, PKernelDef_prf): Bits0011(n) is the list n with the bits 0, 0, 1, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0100_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 1, 0, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0100_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0100, PKernelDef_prf): Bits0100(n) is the list n with the bits 0, 1, 0, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0101_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 1, 0, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0101_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0101, PKernelDef_prf): Bits0101(n) is the list n with the bits 0, 1, 0, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0110_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 1, 1, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0110_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0110, PKernelDef_prf): Bits0110(n) is the list n with the bits 0, 1, 1, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_0111_def_entry () : Entry =
+{
+  field_title       = "The bits 0, 1, 1, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_0111_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_0111, PKernelDef_prf): Bits0111(n) is the list n with the bits 0, 1, 1, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1000_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 0, 0, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1000_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1000, PKernelDef_prf): Bits1000(n) is the list n with the bits 1, 0, 0, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1001_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 0, 0, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1001_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1001, PKernelDef_prf): Bits1001(n) is the list n with the bits 1, 0, 0, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1010_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 0, 1, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1010_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1010, PKernelDef_prf): Bits1010(n) is the list n with the bits 1, 0, 1, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1011_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 0, 1, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1011_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1011, PKernelDef_prf): Bits1011(n) is the list n with the bits 1, 0, 1, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1100_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 1, 0, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1100_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1100, PKernelDef_prf): Bits1100(n) is the list n with the bits 1, 1, 0, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1101_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 1, 0, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1101_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1101, PKernelDef_prf): Bits1101(n) is the list n with the bits 1, 1, 0, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1110_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 1, 1, 0 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1110_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1110, PKernelDef_prf): Bits1110(n) is the list n with the bits 1, 1, 1, 0 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun bits_1111_def_entry () : Entry =
+{
+  field_title       = "The bits 1, 1, 1, 1 in front of a list",
+  field_yty         = YDef,
+  field_data        = DFm (bits_1111_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bits_1111, PKernelDef_prf): Bits1111(n) is the list n with the bits 1, 1, 1, 1 in front. Two of these functions write one character of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun at_most_one_name_def_entry () : Entry =
+{
+  field_title       = "Code of the name of the binder AtMostOne",
+  field_yty         = YDef,
+  field_data        = DFm (at_most_one_name_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun exists_unique_name_def_entry () : Entry =
+{
+  field_title       = "Code of the name of the binder ExistsUnique",
+  field_yty         = YDef,
+  field_data        = DFm (exists_unique_name_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun description_name_def_entry () : Entry =
+{
+  field_title       = "Code of the name of the binder Description",
+  field_yty         = YDef,
+  field_data        = DFm (description_name_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_description_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun at_most_one_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that says that at most one x has p",
+  field_yty         = YDef,
+  field_data        = DFm (at_most_one_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_code, PKernelDef_prf): AtMostOneCode(x, p) is the code of the formula that says that at most one x has p, as in EncAx. The bound variable is given by its name x.",
+  field_cmd         = Unit_id
+};
+
+
+fun exists_unique_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that says that exactly one x has p",
+  field_yty         = YDef,
+  field_data        = DFm (exists_unique_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_code, PKernelDef_prf): ExistsUniqueCode(x, p) is the code of the formula that says that exactly one x has p, as in EncAx. The bound variable is given by its name x.",
+  field_cmd         = Unit_id
+};
+
+
+fun description_code_def_entry () : Entry =
+{
+  field_title       = "Code of the term for the only x with p",
+  field_yty         = YDef,
+  field_data        = DFm (description_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_description_code, PKernelDef_prf): DescriptionCode(x, p) is the code of the term for the only x with p, as in EncAx. The bound variable is given by its name x.",
+  field_cmd         = Unit_id
+};
+
+
+fun at_most_one_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the defining axioms of the binder AtMostOne",
+  field_yty         = YDef,
+  field_data        = DFm (at_most_one_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_axiom, PKernelDef_prf): AtMostOneAxiom(z) holds iff z is the code of an instance of BinderDef for AtMostOne.",
+  field_cmd         = Unit_id
+};
+
+
+fun exists_unique_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the defining axioms of the binder ExistsUnique",
+  field_yty         = YDef,
+  field_data        = DFm (exists_unique_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_axiom, PKernelDef_prf): ExistsUniqueAxiom(z) holds iff z is the code of an instance of BinderDef for ExistsUnique.",
+  field_cmd         = Unit_id
+};
+
+
+fun description_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the defining axioms of the binder Description",
+  field_yty         = YDef,
+  field_data        = DFm (description_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_description_axiom, PKernelDef_prf): DescriptionAxiom(z) holds iff z is the code of an instance of BinderDef for Description.",
   field_cmd         = Unit_id
 };
 
@@ -3237,6 +3487,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_formula_let_code_is_formula", checked_class_law "The code of a let in a formula is the code of a formula" thm_formula_let_code_is_formula),
   ("thm_term_let_code_is_term", checked_class_law "The code of a let in a term is the code of a term" thm_term_let_code_is_term),
   ("thm_conditional_code_is_term", checked_class_law "The code of a conditional term is the code of a term" thm_conditional_code_is_term),
+  ("thm_at_most_one_code_is_formula", checked_class_law "The code of a statement 'at most one' is the code of a formula" thm_at_most_one_code_is_formula),
+  ("thm_exists_unique_code_is_formula", checked_class_law "The code of a statement 'exactly one' is the code of a formula" thm_exists_unique_code_is_formula),
+  ("thm_description_code_is_term", checked_class_law "The code of a description is the code of a term" thm_description_code_is_term),
   ("thm_logical_axiom_is_formula", checked_class_law "The axioms with a letter for a formula or a term are codes of formulas" thm_logical_axiom_is_formula),
   ("thm_derivable_sequents_closed", checked_class_law "The derivable sequents are closed under all rules" thm_derivable_sequents_closed),
   ("thm_derivable_sequents_induction", checked_class_law "Induction on derivable sequents" thm_derivable_sequents_induction),
@@ -3416,8 +3669,27 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_negation_axiom", negation_axiom_def_entry),
   ("def_biconditional_axiom", biconditional_axiom_def_entry),
   ("def_propositional_axiom", propositional_axiom_def_entry),
+  ("def_bits_0000", bits_0000_def_entry),
+  ("def_bits_0001", bits_0001_def_entry),
+  ("def_bits_0010", bits_0010_def_entry),
+  ("def_bits_0011", bits_0011_def_entry),
+  ("def_bits_0100", bits_0100_def_entry),
+  ("def_bits_0101", bits_0101_def_entry),
+  ("def_bits_0110", bits_0110_def_entry),
+  ("def_bits_0111", bits_0111_def_entry),
+  ("def_bits_1000", bits_1000_def_entry),
+  ("def_bits_1001", bits_1001_def_entry),
+  ("def_bits_1010", bits_1010_def_entry),
+  ("def_bits_1011", bits_1011_def_entry),
+  ("def_bits_1100", bits_1100_def_entry),
+  ("def_bits_1101", bits_1101_def_entry),
+  ("def_bits_1110", bits_1110_def_entry),
+  ("def_bits_1111", bits_1111_def_entry),
   ("def_sethood_name", sethood_name_def_entry),
   ("def_equality_name", equality_name_def_entry),
+  ("def_at_most_one_name", at_most_one_name_def_entry),
+  ("def_exists_unique_name", exists_unique_name_def_entry),
+  ("def_description_name", description_name_def_entry),
   ("def_variable_code", variable_code_def_entry),
   ("def_membership_code", membership_code_def_entry),
   ("def_sethood_code", sethood_code_def_entry),
@@ -3430,6 +3702,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_formula_let_code", formula_let_code_def_entry),
   ("def_term_let_code", term_let_code_def_entry),
   ("def_conditional_code", conditional_code_def_entry),
+  ("def_at_most_one_code", at_most_one_code_def_entry),
+  ("def_exists_unique_code", exists_unique_code_def_entry),
+  ("def_description_code", description_code_def_entry),
   ("def_fresh_for_terms", fresh_for_terms_def_entry),
   ("def_comprehension_axiom", comprehension_axiom_def_entry),
   ("def_choice_axiom", choice_axiom_def_entry),
@@ -3438,6 +3713,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_formula_let_axiom", formula_let_axiom_def_entry),
   ("def_term_let_axiom", term_let_axiom_def_entry),
   ("def_conditional_axiom", conditional_axiom_def_entry),
+  ("def_at_most_one_axiom", at_most_one_axiom_def_entry),
+  ("def_exists_unique_axiom", exists_unique_axiom_def_entry),
+  ("def_description_axiom", description_axiom_def_entry),
   ("def_logical_axiom", logical_axiom_def_entry),
   ("def_axiom_rule", axiom_rule_def_entry),
   ("def_derivation_rules", derivation_rules_def_entry),
