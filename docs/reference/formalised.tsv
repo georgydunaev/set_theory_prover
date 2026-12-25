@@ -46,3 +46,4 @@ textbooks/functional_analysis_1	mktd3	texts/functional_analysis/vector_space_law
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/limits.html	Proposition 7.1.10 (the inner product is continuous), the uniqueness of limits, and that an orthogonal complement is closed, the rest of Proposition 7.2.2 (d)
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/hilbert_space.html	Definition 7.1.7 (Hilbert space) with completeness for nested sets; it gives limits of Cauchy sequences, and follows from them if countable choice and excluded middle are assumed
 textbooks/functional_analysis_1	mktd3	texts/functional_analysis/orthogonality.html	Proposition 7.2.2 (a) and (i) => (ii) of Lemma 7.2.6
+textbooks/functional_analysis_1	mktd3	texts/functional_analysis/projection_theorem.html	Theorem 7.2.4 (Hilbert's projection theorem), (a) and (b), without choice; excluded middle is a premise, and completeness is that of hilbert_space.obt
