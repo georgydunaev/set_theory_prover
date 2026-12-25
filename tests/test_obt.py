@@ -446,7 +446,7 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean3", "lean4", "hott", "antt"):
+        for name in ("rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda"):
             source = re.sub(r"\d$", "", name)      # LEAN3 and LEAN4 have one source, lean_rules.tex
             with open(os.path.join(REPO_DIR, "docs", "reference", "rules", source + "_rules.tex"), encoding="utf-8") as f:
                 article = f.read().replace("\\_", "_")
@@ -542,6 +542,117 @@ class TestAnTT(unittest.TestCase):
         self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
         kinds = {b["block"]: b["kind"] for b in blocks}
         self.assertEqual([kinds.get("funext"), kinds.get("ua_beta")], ["theorem", "theorem"])
+        self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
+class TestHiObTT(unittest.TestCase):
+    """program/obt/hiobtt.obt: equality computes by the form of the type; path induction and ua are no axioms."""
+
+    CASES = {
+        "universe_in_itself": ("(U 0) := (U 0)", False),
+        "universes_are_not_cumulative": ("(U 1) := Nat", False),
+        "predicative": ("(U 0) := (Pi (A : (U 0)) -> A)", False),
+        "different_numbers": ("(Id Nat zero (suc zero)) := (refl Nat zero)", False),
+        "equality_of_pairs_is_a_pair": (
+            "(Id (Sigma (x : Nat) * Nat) (pair (x. Nat) zero zero) (pair (x. Nat) zero zero))"
+            " := (pair (e. (Id Nat zero zero)) (refl Nat zero) (refl Nat zero))", True),
+        "pairs_with_different_second_parts": (
+            "(Id (Sigma (x : Nat) * Nat) (pair (x. Nat) zero zero) (pair (x. Nat) zero (suc zero)))"
+            " := (pair (e. (Id Nat zero (suc zero))) (refl Nat zero) (refl Nat zero))", False),
+        "equality_of_functions_is_a_function": (
+            "(Id (Pi (x : Nat) -> Nat) (fn (x : Nat) => (suc x)) (fn (x : Nat) => (suc x)))"
+            " := (fn (d : (Eqs Nat)) => (suc_eq (end0 d) (end1 d) (between d)))", True),
+        "different_functions": (
+            "(Id (Pi (x : Nat) -> Nat) (fn (x : Nat) => x) (fn (x : Nat) => (suc x))) := (fn (d : (Eqs Nat)) => (between d))", False),
+        "ap_of_the_successor": (
+            "(Id (Id Nat (suc zero) (suc zero)) (ap Nat (x. Nat) (x. (suc x)) (eq Nat zero zero (refl Nat zero))) (refl Nat (suc zero)))"
+            " := (refl (Id Nat (suc zero) (suc zero)) (refl Nat (suc zero)))", True),
+        # transport along refl computes at the numbers, along a type in general it does not
+        "transport_at_nat": ("(Id Nat (trr (refl_type Nat) (suc zero)) (suc zero)) := (refl Nat (suc zero))", True),
+        "transport_is_not_the_identity": (
+            "(Pi (A : (U 0)) -> (Pi (a : A) -> (Id A (trr (refl_type A) a) a))) := (fn (A : (U 0)) => (fn (a : A) => (refl A a)))", False),
+        "a_lift_goes_from_the_element": (
+            "(Pi (A : (U 0)) -> (Pi (a : A) -> (Id A a (trr (refl_type A) a))))"
+            " := (fn (A : (U 0)) => (fn (a : A) => (liftr (refl_type A) a)))", True),
+        "transport_along_ua": (
+            "(Pi (f : (Pi (x : Nat) -> Nat)) -> (Pi (e : (isEquiv 0 Nat Nat f)) -> (Id Nat (trr (ua 0 Nat Nat f e) zero) (f zero))))"
+            " := (fn (f : (Pi (x : Nat) -> Nat)) => (fn (e : (isEquiv 0 Nat Nat f)) => (refl Nat (f zero))))", True),
+        "ua_needs_an_equivalence": (
+            "(Pi (f : (Pi (x : Nat) -> Nat)) -> (Id (U 0) Nat Nat)) := (fn (f : (Pi (x : Nat) -> Nat)) => (ua 0 Nat Nat f f))", False),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO_DIR, "program", "obt", "hiobtt.obt"), encoding="ascii") as f:
+            cls.text = f.read()
+
+    def test_the_file_is_accepted_and_has_no_axiom(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        kinds = {b["block"]: b["kind"] for b in blocks}
+        self.assertEqual([kinds.get("funext"), kinds.get("J_refl"), kinds.get("ua_beta")], ["theorem"] * 3)
+        self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
+class TestCuAgda(unittest.TestCase):
+    """program/obt/cuagda.obt: paths are lines, transp and hcomp compute, and ua comes from Glue types."""
+
+    CASES = {
+        "universe_in_itself": ("(Set 0) := (Set 0)", False),
+        "universes_are_not_cumulative": ("(Set 1) := Nat", False),
+        "predicative": ("(Set 0) := (Pi (A : (Set 0)) -> A)", False),
+        "the_interval_is_no_small_type": ("(Set 0) := I", False),
+        "a_partial_type_is_no_small_type": ("(Set 0) := (Sub Nat i1 (o. zero))", False),
+        "the_ends_of_a_line_count": ("(Path Nat zero (suc zero)) := (line (i. zero))", False),
+        "zero_is_not_one": ("(IsOne i0) := itIsOne", False),
+        "de_morgan": ("(IsOne (neg (meet i0 i1))) := itIsOne", True),
+        "a_point_and_its_reversal": ("(Path S1 base base) := (line (i. (loop (meet i (neg i)))))", True),
+        "the_loop_is_not_constant": ("(Path (Path S1 base base) (line (i. (loop i))) (line (i. base)))"
+                                     " := (line (j. (line (i. (loop i)))))", False),
+        # transport along a data type computes, along a type in general it does not
+        "transport_at_nat": ("(Path Nat (transport_line (i. Nat) (suc zero)) (suc zero)) := (line (i. (suc zero)))", True),
+        "transport_is_not_the_identity": (
+            "(Pi (A : (Set 0)) -> (Pi (a : A) -> (Path A (transport_line (i. A) a) a)))"
+            " := (fn (A : (Set 0)) => (fn (a : A) => (line (i. a))))", False),
+        "transp_on_i1_is_the_identity": (
+            "(Pi (A : (Set 0)) -> (Pi (a : A) -> (Path A (to_end (i. A) i1 a) a)))"
+            " := (fn (A : (Set 0)) => (fn (a : A) => (line (i. a))))", True),
+        # an open box starts in an element that agrees with its sides
+        "open_box": ("(Path Nat (hcomp Nat i1 (i. o. zero) (inS i1 zero)) zero) := (line (i. zero))", True),
+        "box_that_does_not_close": ("Nat := (hcomp Nat i1 (i. o. zero) (inS i1 (suc zero)))", False),
+        "nothing_to_agree_with": ("Nat := (hcomp Nat i0 (i. o. zero) (in_empty (o. zero) (suc zero)))", True),
+        "a_line_that_is_not_constant": (
+            "(Pi (p : (Path (Set 0) Nat S1)) -> S1)"
+            " := (fn (p : (Path (Set 0) Nat S1)) => (transp (i. (at (i. (Set 0)) Nat S1 p i)) i1 (const_i0 (i. (at (i. (Set 0)) Nat S1 p i))) zero))", False),
+        "transport_along_ua": (
+            "(Pi (e : (Equiv Nat Nat)) -> (Path Nat ((transport 0 Nat Nat (ua 0 Nat Nat e)) zero) ((fun Nat Nat e) zero)))"
+            " := (fn (e : (Equiv Nat Nat)) => (line (i. ((fun Nat Nat e) zero))))", True),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO_DIR, "program", "obt", "cuagda.obt"), encoding="ascii") as f:
+            cls.text = f.read()
+
+    def test_the_file_is_accepted_and_has_no_axiom(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        kinds = {b["block"]: b["kind"] for b in blocks}
+        self.assertEqual([kinds.get("funExt"), kinds.get("J_refl"), kinds.get("ua_beta")], ["theorem"] * 3)
         self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
 
     def test_cases(self):
@@ -734,7 +845,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "std/pairs"):
+        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()

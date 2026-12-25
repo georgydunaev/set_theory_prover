@@ -571,3 +571,65 @@ In AnTT it is a construction, not an axiom: an equivalence of A and B gives the 
 
 @ antt/theory-file | Theory file
 The file program/obt/antt.obt, which states a part of the rules of AnTT. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program AnTT.
+
+# ---- HiObTT ----
+
+@ hiobtt/hiobtt | HiObTT
+Higher observational type theory, by Altenkirch, Kaposi and Shulman. The type of the [[hiobtt/equality|equalities]] of two elements computes by the form of their type, and [[hiobtt/univalence|univalence]] needs no axiom and no interval. The theory is work in progress. See the [site:rules/hiobtt_rules.pdf|Rules of HiObTT].
+
+HiObTT has no kernel in Obelisk. A part of it is written down in a [[hiobtt/theory-file|theory file]].
+
+@ hiobtt/equality | Equality
+The type (Id A a b) of the proofs that a and b are equal. Two pairs are equal if their parts are, two functions if they take equal arguments to equal values, two types if there is a [[hiobtt/correspondence|one-to-one correspondence]] between them.
+
+@ hiobtt/ap | ap
+The operation that takes an equality of x and y to an equality of f(x) and f(y). It computes by the form of f. For a family of types it is called ap_type and gives an equality of types.
+
+@ hiobtt/over | Equality over an equality
+If A2 is an equality of the types A0 and A1, then (Rel A2 a0 a1) says that a0 in A0 and a1 in A1 are equal over A2. The two elements may have different types.
+
+@ hiobtt/transport | Transport
+An equality of the types A0 and A1 takes each element of A0 to one of A1 (trr) and back (trl). The lifts liftr and liftl say that an element and its image are [[hiobtt/over|equal over]] the equality of the types.
+
+@ hiobtt/correspondence | One-to-one correspondence
+A relation R between A and B for which each a has exactly one b with R(a, b), and each b exactly one a. The rule glue makes an equality of A and B from it.
+
+@ hiobtt/square | Square
+An equality of equalities with four corners and four sides. The symmetry sym exchanges the two directions of a square; path induction is proved with it.
+
+@ hiobtt/univalence | Univalence
+In HiObTT it is a construction, not an axiom: an equivalence f gives the [[hiobtt/correspondence|correspondence]] "f(a) is equal to b", and so an equality of types. Transport along it is f, by computing.
+
+@ hiobtt/theory-file | Theory file
+The file program/obt/hiobtt.obt, which states a part of the rules of HiObTT. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Narya.
+
+# ---- CuAgda ----
+
+@ cuagda/cuagda | CuAgda
+The cubical type theory of Cubical Agda, a mode of the proof assistant Agda. Paths are functions on an [[cuagda/interval|interval]], and [[cuagda/univalence|univalence]] needs no axiom. See the [site:rules/cuagda_rules.pdf|Rules of CuAgda].
+
+CuAgda has no kernel in Obelisk. A part of it is written down in a [[cuagda/theory-file|theory file]].
+
+@ cuagda/interval | Interval
+What the variables of a path range over. It has the ends i0 and i1, minimum, maximum and reversal. The interval of [[antt/interval|AnTT]] has only the two ends.
+
+@ cuagda/partial-element | Partial element
+An element of a type that is given only where r = i1, for an r in the [[cuagda/interval|interval]]. The type (IsOne r) has the proofs that r = i1.
+
+@ cuagda/path | Path
+A function on the interval with given values at the two ends. In a line of types the two ends may have different types; this is the type PathP.
+
+@ cuagda/transp | transp
+The operation that moves an element from one end of a line of types to the other. Where r = i1 it does nothing; there the line must be constant.
+
+@ cuagda/hcomp | hcomp
+Homogeneous composition: from the base and the sides of an open box in one type it gives the lid.
+
+@ cuagda/glue | Glue type
+A type made from B by putting a type T, equivalent to B, in its place where r = i1. As a function of r it gives a path between equivalent types.
+
+@ cuagda/univalence | Univalence
+In CuAgda it is a construction, not an axiom: an equivalence of A and B gives the path ua from A to B by a [[cuagda/glue|Glue type]], and transport along ua is the function of the equivalence, up to a path.
+
+@ cuagda/theory-file | Theory file
+The file program/obt/cuagda.obt, which states a part of the rules of Cubical Agda. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Agda.

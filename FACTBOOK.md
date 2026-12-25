@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT
+## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
-none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
+none of its own: it is the part of MKTD3 that a strict check accepts. **Eight theories given as theory
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -95,6 +95,16 @@ theory, after its description in the repository `anthropics/rattle` (`antt/docs/
 (`docs/reference/rules/antt_rules.tex`) and by the theory file `program/obt/antt.obt`, which has no axiom: function extensionality
 and the path `ua` between equivalent types are theorems. The file is a part of that theory; the article lists what is left out.
 The kernel of AnTT is a program of Anthropic and no part of this repository.
+
+**HiObTT** (operator, 2026-12-25) is higher observational type theory, by Altenkirch, Kaposi and Shulman; the theory is work in progress.
+It is given by its rules (`docs/reference/rules/hiobtt_rules.tex`) and by the theory file `program/obt/hiobtt.obt`, written after the
+documentation of the proof assistant Narya and slides of Shulman. It has no interval: the equality of two elements computes by the form of
+their type, and an equality of types is a one-to-one correspondence. The file has no axiom: path induction, function extensionality and the equality `ua` of
+equivalent types are constructed in it.
+
+**CuAgda** (operator, 2026-12-25) is the cubical type theory of Cubical Agda, after the paper of Vezzosi, Mörtberg and Abel. It is given by its rules
+(`docs/reference/rules/cuagda_rules.tex`) and by the theory file `program/obt/cuagda.obt`, which has no axiom. Its interval has minimum, maximum and
+reversal, which the interval of AnTT does not have. Both files are a part of their theory; the articles list what is left out.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until

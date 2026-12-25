@@ -87,3 +87,19 @@ Name: that of the program, pronounced "ant". Its description does not say what t
 Good for: univalence that computes, so it is no axiom. Anthropic made it for large verification projects whose code is written mostly by AI agents.
 Official source: https://github.com/anthropics/rattle/blob/main/antt/README.md
 The theory of its kernel (theory.md): https://github.com/anthropics/rattle/tree/main/antt/docs/kernel
+
+@ HiObTT
+HiObTT is higher observational type theory, by Thorsten Altenkirch, Ambrus Kaposi and Michael Shulman. It is work in progress.
+Name: the equality of two elements is what can be observed of them, given by the form of their type, and equalities of equalities are again of this kind ("higher").
+Good for: univalence that computes, without an interval, which cubical type theories need.
+This outline has a part of it, written after the documentation of Narya and slides of Shulman; the authors did not check it.
+Official source, the proof assistant Narya: https://narya.readthedocs.io/en/latest/hott.html
+Slides of Shulman, 2025: https://math.nmsu.edu/asl-2025/slides/asl-mike-2025.pdf
+
+@ CuAgda
+CuAgda is the cubical type theory of Cubical Agda, the cubical mode of the proof assistant and programming language Agda.
+A path is a function on an interval with minimum, maximum and reversal. This outline has a part of it; its authors did not check it.
+Name: short for Cubical Agda.
+Good for: univalence and higher inductive types that compute, in proofs and programs.
+Official source: https://agda.readthedocs.io/en/latest/language/cubical.html
+The paper by Vezzosi, Mörtberg and Abel: https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf

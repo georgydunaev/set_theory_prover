@@ -1,5 +1,5 @@
 (* shared/libs/system_names.ML: the names of the proof assistants and of the theories
-   ZFCT, ROCQ, LEAN3, LEAN4, HoTT and AnTT, written once.
+   ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT and CuAgda, written once.
 
    [WHY] (by #8229) The dependent-type system called MKTD2 until then became
    MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1)
@@ -19,3 +19,5 @@ val nameLEAN3 = "LEAN3";  (* the type theory of the proof assistant Lean 3; no k
 val nameLEAN4 = "LEAN4";  (* the type theory of the proof assistant Lean 4; no kernel here (program/obt/lean4.obt) *)
 val nameHOTT = "HoTT";  (* homotopy type theory, as in the HoTT book; no kernel here (program/obt/hott.obt) *)
 val nameANTT = "AnTT";  (* the type theory of Anthropic's proof assistant AnTT; no kernel here (program/obt/antt.obt) *)
+val nameHIOBTT = "HiObTT";  (* higher observational type theory; no kernel here (program/obt/hiobtt.obt) *)
+val nameCUAGDA = "CuAgda";  (* the cubical type theory of Cubical Agda; no kernel here (program/obt/cuagda.obt) *)

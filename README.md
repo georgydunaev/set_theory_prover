@@ -16,7 +16,8 @@ MKTD3, have a kernel of their own (`FACTBOOK.md` §1).
 file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
 Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`). **HoTT** is homotopy type
 theory, with function extensionality proved from univalence (`program/obt/hott.obt`). **AnTT** is the cubical
-type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`).
+type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`). **HiObTT** is higher observational type theory (`program/obt/hiobtt.obt`), and **CuAgda**
+the cubical type theory of Cubical Agda (`program/obt/cuagda.obt`).
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
