@@ -216,9 +216,7 @@ Schema symmetric_from_real_form (H : AbelianGroup) (K : AbelianGroup) (iH : (Map
   (fn (x : (el H)) => (fn (y : (el H)) =>
     (form_determined H K iH iK ks (Pulled H H K g T (identity H)) (pulled_sesquilinear H H K iH iH iK g gs T Tl (identity H) (identity_linear H iH)) (Pulled H H K g (identity H) T) (pulled_sesquilinear H H K iH iH iK g gs (identity H) (identity_linear H iH) T Tl) (x. (eq_trans (el K) ((g (T x)) x) (conj ((g x) (T x))) ((g x) (T x)) ((gh (T x)) x) (e x))) x y))) ;
 
-# T keeps norms, |T x| = |x|, and inner products
-abbrevFm KeepsNorms (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (g2 : (Form H2 K)) (T : (Map H H2)) :=
-  (Forall (x : (el H)) -> (Id (el K) ((g2 (T x)) (T x)) ((g x) x))) ;
+# T keeps inner products, and |T x| = |S x|
 abbrevFm KeepsProducts (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (g2 : (Form H2 K)) (T : (Map H H2)) :=
   (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g2 (T x)) (T y)) ((g x) y)))) ;
 abbrevFm SameNorms (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (S : (Map H H)) (T : (Map H H)) :=

@@ -16,6 +16,9 @@ abbrevType Subset (H : AbelianGroup) := (Pi (x : (el H)) -> prop) ;
 abbrevFm Not (A : prop) := (Forall (h : A) -> False) ;
 abbrevFm Or (A : prop) (B : prop) := (Forall (C : prop) -> (Forall (a : (Forall (h : A) -> C)) -> (Forall (b : (Forall (h : B) -> C)) -> C))) ;
 
+Schema or_elim (A : prop) (B : prop) (C : prop) (p : (Or A B)) (a(h : A) : C) (b(h : B) : C) : C :=
+  (((p C) (fn (h : A) => (a h))) (fn (h : B) => (b h))) ;
+
 abbrevFm Additive (G : AbelianGroup) (H : AbelianGroup) (f : (Map G H)) :=
   (Forall (x : (el G)) -> (Forall (y : (el G)) -> (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))) ;
 
@@ -33,6 +36,33 @@ abbrevFm ScalesLeft (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (sc
   (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g ((scale c) x)) y) ((mul (conj c)) ((g x) y)))))) ;
 abbrevFm ScalesRight (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (mul : (Scaling K K)) (g : (Form H K)) :=
   (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g x) ((scale c) y)) ((mul c) ((g x) y)))))) ;
+
+# all of them: g is an inner product. That <x, x> >= 0 is not said, as the scalars have no order here.
+abbrevFm InnerProduct (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H)) (mul : (Scaling K K)) (g : (Form H K)) :=
+  (And (l : (AdditiveLeft H K g)) * (And (r : (AdditiveRight H K g)) * (And (sl : (ScalesLeft H K conj scale mul g)) *
+    (And (sr : (ScalesRight H K scale mul g)) * (And (h : (Hermitian H K conj g)) * (Definite H K g)))))) ;
+
+# T keeps norms: |T x| = |x|
+abbrevFm KeepsNorms (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (g2 : (Form H2 K)) (T : (Map H H2)) :=
+  (Forall (x : (el H)) -> (Id (el K) ((g2 (T x)) (T x)) ((g x) x))) ;
+
+# T is linear, and the laws of the multiplication by scalars in H that the theorems use
+abbrevFm Homogeneous (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (T : (Map H H)) :=
+  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Id (el H) (T ((scale c) x)) ((scale c) (T x))))) ;
+abbrevFm LinearOperator (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (T : (Map H H)) :=
+  (And (a : (Additive H H T)) * (Homogeneous H K scale T)) ;
+abbrevFm ScalesSums (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
+  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el H) ((scale c) (gadd H x y)) (gadd H ((scale c) x) ((scale c) y)))))) ;
+abbrevFm ScalesCommute (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
+  (Forall (a : (el K)) -> (Forall (b : (el K)) -> (Forall (x : (el H)) -> (Id (el H) ((scale a) ((scale b) x)) ((scale b) ((scale a) x)))))) ;
+abbrevFm VectorLaws (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
+  (And (s : (ScalesSums H K scale)) * (ScalesCommute H K scale)) ;
+
+abbrevFm Involution (K : AbelianGroup) (conj : (Map K K)) := (Forall (a : (el K)) -> (Id (el K) (conj (conj a)) a)) ;
+# scalars: (a b) c = a (b c) and 1 a = a
+abbrevFm UnitLaws (K : AbelianGroup) (mul : (Scaling K K)) (one : (el K)) :=
+  (And (a : (Forall (a : (el K)) -> (Forall (b : (el K)) -> (Forall (c : (el K)) -> (Id (el K) ((mul ((mul a) b)) c) ((mul a) ((mul b) c))))))) *
+    (Forall (a : (el K)) -> (Id (el K) ((mul one) a) a))) ;
 
 # A is orthogonal to B, Definition 7.2.1
 abbrevFm Orthogonal (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (A : (Subset H)) (B : (Subset H)) :=
