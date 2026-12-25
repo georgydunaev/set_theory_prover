@@ -364,6 +364,151 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_universal_code_is_formula,thm_existential_code_is_formula,thm_derivable_instance_left];
 
+(* ---- the axioms for the connectives ----
+   NegationCode(p), ConjunctionCode(p,q), DisjunctionCode(p,q), BiconditionalCode(p,q), FalsityCode, TruthCode
+   ImplicationAxiom(z), ConjunctionAxiom(z), DisjunctionAxiom(z), NegationAxiom(z), BiconditionalAxiom(z)
+                            z is the code of an instance of A1 or A2; A3 to A5; A6 to A8; A9 to A13; IffFwd, IffBwd or IffIntro,
+   PropositionalAxiom(z)    of one of them.
+   [WHY] In the kernel these are closed formulas that begin with "for all formulas"; such a quantifier has no code, so here each is a schema. *)
+structure SyntaxAxiomKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxRuleKit SyntaxQuantifierKit
+  fun symbol name ts = EInject (HC (CpSymbol (name,false,map lo ts)))
+in
+  val vz = vari "z"
+  fun negationCode p = symbol "NegationCode" [p]
+  fun conjunctionCode (p,q) = symbol "ConjunctionCode" [p,q]
+  fun disjunctionCode (p,q) = symbol "DisjunctionCode" [p,q]
+  fun biconditionalCode (p,q) = symbol "BiconditionalCode" [p,q]
+  val falsityCode = symbol "FalsityCode" []
+  val truthCode = symbol "TruthCode" []
+  (* a formula built from letters; codeOf gives its code *)
+  datatype form = Letter of int | Falsity | Truth' | Not of form | Implies of form * form
+                | Both' of form * form | Either' of form * form | Equivalent of form * form
+  fun codeOf ts form =
+    let fun two f (a,b) = f (codeOf ts a,codeOf ts b) in
+      case form of
+        Letter i => List.nth (ts,i) | Falsity => falsityCode | Truth' => truthCode | Not a => negationCode (codeOf ts a)
+      | Implies ab => two implicationCode ab | Both' ab => two conjunctionCode ab
+      | Either' ab => two disjunctionCode ab | Equivalent ab => two biconditionalCode ab end
+  infixr 5 ==>
+  val op ==> = Implies
+  val (P,Q,R) = (Letter 0,Letter 1,Letter 2)
+  val implicationAxiom = ("ImplicationAxiom",[P ==> Q ==> P,(P ==> Q ==> R) ==> (P ==> Q) ==> P ==> R])
+  val conjunctionAxiom = ("ConjunctionAxiom",[Both' (P,Q) ==> P,Both' (P,Q) ==> Q,P ==> Q ==> Both' (P,Q)])
+  val disjunctionAxiom = ("DisjunctionAxiom",
+    [P ==> Either' (P,Q),Q ==> Either' (P,Q),(P ==> R) ==> (Q ==> R) ==> Either' (P,Q) ==> R])
+  val negationAxiom = ("NegationAxiom",
+    [Not P ==> P ==> Falsity,(P ==> Q) ==> (P ==> Not Q) ==> Not P,Falsity ==> P,Either' (P,Not P),Truth'])
+  val biconditionalAxiom = ("BiconditionalAxiom",
+    [Equivalent (P,Q) ==> P ==> Q,Equivalent (P,Q) ==> Q ==> P,(P ==> Q) ==> (Q ==> P) ==> Equivalent (P,Q)])
+  fun axiomSymbol name z = EInject (HP (TpSymbol (name,false,[lo z])))
+  fun disjAll [] = err "empty disjunction" | disjAll [f] = f | disjAll (f :: fs) = Or f (disjAll fs)
+  fun instanceOf forms z ts =
+    And (conjAll (map (fn t => In t formulaCodes) ts)) (disjAll (map (fn form => Eq z (codeOf ts form)) forms))
+  fun defineAxiom name (symbol,forms) = KernelDefinitions.new_pred_definition {
+    name = name, params = [vz], extra_bound = [vp,vq,vr],
+    lhs = fn [z] => axiomSymbol symbol z | _ => err (symbol ^ " arity"),
+    rhs = fn [z] => (fn vs => List.foldr (fn (v,f) => Ex v f) (instanceOf forms z (map EVar vs)) vs) | _ => err (symbol ^ " argument")
+  }
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
+  fun code name params symbol shape = KernelDefinitions.new_class_definition {
+    name = name, params = params, extra_bound = [], lhs = symbol, rhs = fn ts => (fn _ => fill ts shape) }
+  fun one f [p] = f p | one _ _ = err "a code with one letter"
+  fun two f [p,q] = f (p,q) | two _ _ = err "a code with two letters"
+  fun binary former = Pair (Tag (tagOf former),Pair (Part 0,Part 1))
+in
+  val def_negation_code_cert = code "def_negation_code" [vp] (one negationCode) (Pair (Tag (tagOf "neg"),Part 0))
+  val def_conjunction_code_cert = code "def_conjunction_code" [vp,vq] (two conjunctionCode) (binary "and")
+  val def_disjunction_code_cert = code "def_disjunction_code" [vp,vq] (two disjunctionCode) (binary "or")
+  val def_biconditional_code_cert = code "def_biconditional_code" [vp,vq] (two biconditionalCode) (binary "iff")
+  val def_falsity_code_cert = code "def_falsity_code" [] (fn _ => falsityCode) (Pair (Tag (tagOf "bot"),Empty))
+  val def_truth_code_cert = code "def_truth_code" [] (fn _ => truthCode) (Pair (Tag (tagOf "top"),Empty))
+  val def_implication_axiom_cert = defineAxiom "def_implication_axiom" implicationAxiom
+  val def_conjunction_axiom_cert = defineAxiom "def_conjunction_axiom" conjunctionAxiom
+  val def_disjunction_axiom_cert = defineAxiom "def_disjunction_axiom" disjunctionAxiom
+  val def_negation_axiom_cert = defineAxiom "def_negation_axiom" negationAxiom
+  val def_biconditional_axiom_cert = defineAxiom "def_biconditional_axiom" biconditionalAxiom
+  val def_propositional_axiom_cert = KernelDefinitions.new_pred_definition {
+    name = "def_propositional_axiom", params = [vz], extra_bound = [],
+    lhs = fn [z] => axiomSymbol "PropositionalAxiom" z | _ => err "PropositionalAxiom arity",
+    rhs = fn [z] => (fn _ => disjAll (map (fn (symbol,_) => axiomSymbol symbol z)
+                       [implicationAxiom,conjunctionAxiom,disjunctionAxiom,negationAxiom,biconditionalAxiom]))
+      | _ => err "PropositionalAxiom argument"
+  }
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
+  val formation = splitAnd (length syntaxSteps) (fwd (unf def_syntax_closed_cert [termCodes,formulaCodes,argumentCodes]) thm_syntax_codes_closed)
+  (* the code symbol(ts) = shape(ts) is the code of a formula, for formula codes ts with the facts m *)
+  fun isFormula cert (domain,shape) ts m =
+    let
+      val th = case List.find (fn ((st : SyntaxCodeKit.step),_) => #shape st = shape andalso #domain st = domain) (ListPair.zip (syntaxSteps,formation)) of
+                 SOME (_,th) => th | NONE => err "no formation step for a connective"
+      val equal = unf cert ts
+      val made = if null ts then th else use (allE th ts) (valOf m)
+    in rw (eqSym equal) (In (#1 (dest_eq (concl equal))) formulaCodes) made end
+  fun binary former = ([Formula,Formula],Pair (Tag (tagOf former),Pair (Part 0,Part 1)))
+  fun binaryLaw name cert former = law2 name (vp,vq) (fn p => fn q =>
+    suppose [] (And (In p formulaCodes) (In q formulaCodes)) (fn a => isFormula cert (binary former) [p,q] (SOME a)))
+in
+  val thm_negation_code_is_formula = law1 "thm_negation_code_is_formula" vp (fn p =>
+    suppose [] (In p formulaCodes) (fn a => isFormula def_negation_code_cert ([Formula],Pair (Tag (tagOf "neg"),Part 0)) [p] (SOME a)))
+  val thm_conjunction_code_is_formula = binaryLaw "thm_conjunction_code_is_formula" def_conjunction_code_cert "and"
+  val thm_disjunction_code_is_formula = binaryLaw "thm_disjunction_code_is_formula" def_disjunction_code_cert "or"
+  val thm_biconditional_code_is_formula = binaryLaw "thm_biconditional_code_is_formula" def_biconditional_code_cert "iff"
+  val thm_falsity_code_is_formula = DefGen.verify "thm_falsity_code_is_formula"
+    (isFormula def_falsity_code_cert ([],Pair (Tag (tagOf "bot"),Empty)) [] NONE)
+  val thm_truth_code_is_formula = DefGen.verify "thm_truth_code_is_formula"
+    (isFormula def_truth_code_cert ([],Pair (Tag (tagOf "top"),Empty)) [] NONE)
+
+  (* every instance of an axiom for the connectives is the code of a formula *)
+  val thm_propositional_axiom_is_formula = law1 "thm_propositional_axiom_is_formula" vz (fn z =>
+    let
+      fun member facts form =
+        let fun two th (a,b) =
+              let val (ma,mb) = (member facts a,member facts b)
+              in use (allE th [#1 (dest_in (concl ma)),#1 (dest_in (concl mb))]) (both ma mb) end
+        in case form of
+             Letter i => List.nth (facts,i)
+           | Falsity => lift (gl_of (hd facts)) thm_falsity_code_is_formula
+           | Truth' => lift (gl_of (hd facts)) thm_truth_code_is_formula
+           | Not a => let val m = member facts a in use (allE thm_negation_code_is_formula [#1 (dest_in (concl m))]) m end
+           | Implies ab => two thm_implication_code_is_formula ab | Both' ab => two thm_conjunction_code_is_formula ab
+           | Either' ab => two thm_disjunction_code_is_formula ab | Equivalent ab => two thm_biconditional_code_is_formula ab end
+      val goal = In z formulaCodes
+      fun fromInstance forms fact =
+        let val letters = splitAnd 3 (andE1 fact)
+            fun prove (e,form) = rw (eqSym e) goal (member (map (fn m => at m e) letters) form)
+            fun go [form] th = prove (th,form)
+              | go (form :: rest) th =
+                  let val (a,b) = dest_or (concl th) and g = gl_of th
+                  in orE th (prove (hyp (a :: g) a,form)) (go rest (hyp (b :: g) b)) end
+              | go [] _ = err "an axiom without a form"
+        in go forms (andE2 fact) end
+      fun group (cert,(_,forms)) h =
+        choose (fwd (unf cert [z]) h) (fn _ => fn ex => choose ex (fn _ => fn ex => choose ex (fn _ => fromInstance forms)))
+      val groups = [(def_implication_axiom_cert,implicationAxiom),(def_conjunction_axiom_cert,conjunctionAxiom),
+                    (def_disjunction_axiom_cert,disjunctionAxiom),(def_negation_axiom_cert,negationAxiom),
+                    (def_biconditional_axiom_cert,biconditionalAxiom)]
+      fun over [g] th = group g th
+        | over (g :: rest) th =
+            let val (a,b) = dest_or (concl th) and c = gl_of th
+            in orE th (group g (hyp (a :: c) a)) (over rest (hyp (b :: c) b)) end
+        | over [] _ = err "no axioms"
+    in suppose [] (axiomSymbol "PropositionalAxiom" z) (fn h => over groups (fwd (unf def_propositional_axiom_cert [z]) h)) end)
+end;
+
+val _ = List.app (ignore o ThmWithPrf.InT)
+  [thm_negation_code_is_formula,thm_conjunction_code_is_formula,thm_disjunction_code_is_formula,thm_biconditional_code_is_formula,
+   thm_falsity_code_is_formula,thm_truth_code_is_formula,thm_propositional_axiom_is_formula];
+
 fun context_member_closed_def_entry_fm () = KernelDefinitions.def_formula def_context_member_closed_cert;
 fun context_member_pairs_def_entry_fm () = KernelDefinitions.def_formula def_context_member_pairs_cert;
 fun context_inclusion_def_entry_fm () = KernelDefinitions.def_formula def_context_inclusion_cert;
@@ -383,3 +528,15 @@ fun generalization_rule_def_entry_fm () = KernelDefinitions.def_formula def_gene
 fun witness_rule_def_entry_fm () = KernelDefinitions.def_formula def_witness_rule_cert;
 fun choice_of_name_rule_def_entry_fm () = KernelDefinitions.def_formula def_choice_of_name_rule_cert;
 fun quantifier_rules_def_entry_fm () = KernelDefinitions.def_formula def_quantifier_rules_cert;
+fun negation_code_def_entry_fm () = KernelDefinitions.def_formula def_negation_code_cert;
+fun conjunction_code_def_entry_fm () = KernelDefinitions.def_formula def_conjunction_code_cert;
+fun disjunction_code_def_entry_fm () = KernelDefinitions.def_formula def_disjunction_code_cert;
+fun biconditional_code_def_entry_fm () = KernelDefinitions.def_formula def_biconditional_code_cert;
+fun falsity_code_def_entry_fm () = KernelDefinitions.def_formula def_falsity_code_cert;
+fun truth_code_def_entry_fm () = KernelDefinitions.def_formula def_truth_code_cert;
+fun implication_axiom_def_entry_fm () = KernelDefinitions.def_formula def_implication_axiom_cert;
+fun conjunction_axiom_def_entry_fm () = KernelDefinitions.def_formula def_conjunction_axiom_cert;
+fun disjunction_axiom_def_entry_fm () = KernelDefinitions.def_formula def_disjunction_axiom_cert;
+fun negation_axiom_def_entry_fm () = KernelDefinitions.def_formula def_negation_axiom_cert;
+fun biconditional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_biconditional_axiom_cert;
+fun propositional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_propositional_axiom_cert;

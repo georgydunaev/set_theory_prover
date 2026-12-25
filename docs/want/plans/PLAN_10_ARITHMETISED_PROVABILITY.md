@@ -16,7 +16,7 @@ has `NotFreeCodes(x)`, `SubstitutionPairs(x, s)`, `ContextCodes` and `SequentCod
 three with their induction. `program/mktd1/library/syntax_encoding.ML`
 proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
 and, for `φ` without code variables, `Fml(Enc(φ))`. Step 3 (#8264): `program/mktd1/library/syntax_derivations.ML` has
-`ContextMemberPairs`, `ContextInclusion`, `PropositionalRules` and `QuantifierRules`; the axioms and the least class are missing. Not proved: that a substitution in a code has at most one result;
+`ContextMemberPairs`, `ContextInclusion`, `PropositionalRules`, `QuantifierRules` and `PropositionalAxiom`; the other axiom schemata (block c) and the least class (block d) are missing. Not proved: that a substitution in a code has at most one result;
 the diagonal lemma (step 5) needs it. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 
@@ -77,8 +77,11 @@ ticket (batch `plan10`: #8262-#8267, #8526).
    a. contexts: membership, inclusion; four rules for the connectives: assumption, larger context, modus ponens, discharge. With the
       axioms A1-A13, IffFwd, IffBwd and IffIntro the kernel's other rules for contexts and connectives are theorems about them, as cut is;
    b. the quantifier rules, by `SubstitutionPairs` and `NotFreeCodes`;
-   c. the axioms, those with `∀(φ : Fm)` as schemata (Q6); the definitions in D (Q5);
+   c. the axioms with a letter for a formula or a term, as schemata (Q6). An axiom of T without such a letter is one closed formula of
+      Fm_0, as a definition is, so its code belongs to D (Q5) and needs no definition here;
    d. the least class, its closure and induction, `Prov_T(D, c)`; more definitions derive more (monotone in D).
+   [WHY] The code of a name has 8 bits for each character, so the code of one axiom with a symbol, written out, is far above 160
+   symbols: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
 4. **Derivability conditions**, for each D that contains `ProvabilityDefinitions`. D1: from a T-derivation of φ, a T-derivation of
    `Prov_T(⌜φ⌝)`, by replaying the derivation on codes; [WHY] not through the bridge, which is an axiom of F and gives no theorem of T. D2: `Prov_T(⌜φ→ψ⌝) → Prov_T(⌜φ⌝) → Prov_T(⌜ψ⌝)` in T. D3:
    `Prov_T(⌜φ⌝) → Prov_T(⌜Prov_T(⌜φ⌝)⌝)` in T, by formalised Σ_1-completeness. This is the largest

@@ -1770,6 +1770,126 @@ fun quantifier_rules_def_entry () : Entry =
 };
 
 
+fun negation_code_def_entry () : Entry =
+{
+  field_title       = "Code of a negation",
+  field_yty         = YDef,
+  field_data        = DFm (negation_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_negation_code, PKernelDef_prf): NegationCode(p) is the code of a negation of the formulas with the given codes, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun conjunction_code_def_entry () : Entry =
+{
+  field_title       = "Code of a conjunction",
+  field_yty         = YDef,
+  field_data        = DFm (conjunction_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_conjunction_code, PKernelDef_prf): ConjunctionCode(p, q) is the code of a conjunction of the formulas with the given codes, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun disjunction_code_def_entry () : Entry =
+{
+  field_title       = "Code of a disjunction",
+  field_yty         = YDef,
+  field_data        = DFm (disjunction_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_disjunction_code, PKernelDef_prf): DisjunctionCode(p, q) is the code of a disjunction of the formulas with the given codes, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun biconditional_code_def_entry () : Entry =
+{
+  field_title       = "Code of a biconditional",
+  field_yty         = YDef,
+  field_data        = DFm (biconditional_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_biconditional_code, PKernelDef_prf): BiconditionalCode(p, q) is the code of a biconditional of the formulas with the given codes, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun falsity_code_def_entry () : Entry =
+{
+  field_title       = "Code of the false formula",
+  field_yty         = YDef,
+  field_data        = DFm (falsity_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_falsity_code, PKernelDef_prf): FalsityCode is the code of the false formula, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun truth_code_def_entry () : Entry =
+{
+  field_title       = "Code of the true formula",
+  field_yty         = YDef,
+  field_data        = DFm (truth_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_truth_code, PKernelDef_prf): TruthCode is the code of the true formula, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun implication_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for implication",
+  field_yty         = YDef,
+  field_data        = DFm (implication_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_implication_axiom, PKernelDef_prf): ImplicationAxiom(z) holds iff z is the code of an instance of A1 or A2.",
+  field_cmd         = Unit_id
+};
+
+
+fun conjunction_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for conjunction",
+  field_yty         = YDef,
+  field_data        = DFm (conjunction_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_conjunction_axiom, PKernelDef_prf): ConjunctionAxiom(z) holds iff z is the code of an instance of A3, A4 or A5.",
+  field_cmd         = Unit_id
+};
+
+
+fun disjunction_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for disjunction",
+  field_yty         = YDef,
+  field_data        = DFm (disjunction_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_disjunction_axiom, PKernelDef_prf): DisjunctionAxiom(z) holds iff z is the code of an instance of A6, A7 or A8.",
+  field_cmd         = Unit_id
+};
+
+
+fun negation_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for negation, falsity and truth",
+  field_yty         = YDef,
+  field_data        = DFm (negation_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_negation_axiom, PKernelDef_prf): NegationAxiom(z) holds iff z is the code of an instance of A9, A10, A11 or A12, or of A13.",
+  field_cmd         = Unit_id
+};
+
+
+fun biconditional_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for the biconditional",
+  field_yty         = YDef,
+  field_data        = DFm (biconditional_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_biconditional_axiom, PKernelDef_prf): BiconditionalAxiom(z) holds iff z is the code of an instance of IffFwd, IffBwd or IffIntro.",
+  field_cmd         = Unit_id
+};
+
+
+fun propositional_axiom_def_entry () : Entry =
+{
+  field_title       = "Codes of the axioms for the connectives",
+  field_yty         = YDef,
+  field_data        = DFm (propositional_axiom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_propositional_axiom, PKernelDef_prf): PropositionalAxiom(z) holds iff z is the code of an instance of one of the axioms A1 to A13, IffFwd, IffBwd and IffIntro. The kernel states them for all formulas in one closed formula; that quantifier has no code, so each axiom is a schema here.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2828,6 +2948,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_universal_code_is_formula", checked_class_law "The code of a universally quantified formula is the code of a formula" thm_universal_code_is_formula),
   ("thm_existential_code_is_formula", checked_class_law "The code of an existentially quantified formula is the code of a formula" thm_existential_code_is_formula),
   ("thm_derivable_instance_left", checked_class_law "Rule for a universal assumption on codes" thm_derivable_instance_left),
+  ("thm_negation_code_is_formula", checked_class_law "The code of the negation of a formula is the code of a formula" thm_negation_code_is_formula),
+  ("thm_conjunction_code_is_formula", checked_class_law "The code of a conjunction of two formulas is the code of a formula" thm_conjunction_code_is_formula),
+  ("thm_disjunction_code_is_formula", checked_class_law "The code of a disjunction of two formulas is the code of a formula" thm_disjunction_code_is_formula),
+  ("thm_biconditional_code_is_formula", checked_class_law "The code of a biconditional between two formulas is the code of a formula" thm_biconditional_code_is_formula),
+  ("thm_falsity_code_is_formula", checked_class_law "FalsityCode is the code of a formula" thm_falsity_code_is_formula),
+  ("thm_truth_code_is_formula", checked_class_law "TruthCode is the code of a formula" thm_truth_code_is_formula),
+  ("thm_propositional_axiom_is_formula", checked_class_law "The axioms for the connectives are codes of formulas" thm_propositional_axiom_is_formula),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2989,6 +3116,18 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_witness_rule", witness_rule_def_entry),
   ("def_choice_of_name_rule", choice_of_name_rule_def_entry),
   ("def_quantifier_rules", quantifier_rules_def_entry),
+  ("def_negation_code", negation_code_def_entry),
+  ("def_conjunction_code", conjunction_code_def_entry),
+  ("def_disjunction_code", disjunction_code_def_entry),
+  ("def_biconditional_code", biconditional_code_def_entry),
+  ("def_falsity_code", falsity_code_def_entry),
+  ("def_truth_code", truth_code_def_entry),
+  ("def_implication_axiom", implication_axiom_def_entry),
+  ("def_conjunction_axiom", conjunction_axiom_def_entry),
+  ("def_disjunction_axiom", disjunction_axiom_def_entry),
+  ("def_negation_axiom", negation_axiom_def_entry),
+  ("def_biconditional_axiom", biconditional_axiom_def_entry),
+  ("def_propositional_axiom", propositional_axiom_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

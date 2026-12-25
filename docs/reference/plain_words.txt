@@ -1326,6 +1326,63 @@ A class of sequents is closed in this sense if it is closed under the two rules 
 @ thm_derivable_instance_left
 In a class of sequents closed under the propositional and the quantifier rules, an assumption that is an instance of a universal formula can be replaced by the universal formula.
 
+@ def_negation_code
+The code of the formula that says: not p.
+
+@ thm_negation_code_is_formula
+The negation of a formula is a formula, stated for codes.
+
+@ def_conjunction_code
+The code of the formula that says: p and q.
+
+@ thm_conjunction_code_is_formula
+A conjunction of two formulas is a formula, stated for codes.
+
+@ def_disjunction_code
+The code of the formula that says: p or q.
+
+@ thm_disjunction_code_is_formula
+A disjunction of two formulas is a formula, stated for codes.
+
+@ def_biconditional_code
+The code of the formula that says: p if and only if q.
+
+@ thm_biconditional_code_is_formula
+A biconditional between two formulas is a formula, stated for codes.
+
+@ def_falsity_code
+The code of the formula that is always false.
+
+@ thm_falsity_code_is_formula
+The false formula is a formula, stated for codes.
+
+@ def_truth_code
+The code of the formula that is always true.
+
+@ thm_truth_code_is_formula
+The true formula is a formula, stated for codes.
+
+@ def_implication_axiom
+The formula z is one of the two axioms about implications alone, for some formulas p, q and r.
+
+@ def_conjunction_axiom
+The formula z says that a conjunction gives one of its parts, or that both parts give the conjunction.
+
+@ def_disjunction_axiom
+The formula z says that a part gives the disjunction, or that what follows from both parts follows from the disjunction.
+
+@ def_negation_axiom
+The formula z is an axiom about negation, the law of the excluded middle, the rule that everything follows from the false formula, or the true formula.
+
+@ def_biconditional_axiom
+The formula z says that a biconditional gives one of its two implications, or that both implications give the biconditional.
+
+@ def_propositional_axiom
+The formula z is an instance of an axiom about the connectives.
+
+@ thm_propositional_axiom_is_formula
+Every instance of an axiom about the connectives is the code of a formula.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

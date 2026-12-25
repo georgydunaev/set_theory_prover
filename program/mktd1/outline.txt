@@ -190,6 +190,18 @@ def_generalization_rule
 def_witness_rule
 def_choice_of_name_rule
 def_quantifier_rules
+def_negation_code
+def_conjunction_code
+def_disjunction_code
+def_biconditional_code
+def_falsity_code
+def_truth_code
+def_implication_axiom
+def_conjunction_axiom
+def_disjunction_axiom
+def_negation_axiom
+def_biconditional_axiom
+def_propositional_axiom
 
 == Metatheory
 def_reduced_var_subst
@@ -591,6 +603,13 @@ thm_derivable_undischarge
 thm_universal_code_is_formula
 thm_existential_code_is_formula
 thm_derivable_instance_left
+thm_negation_code_is_formula
+thm_conjunction_code_is_formula
+thm_disjunction_code_is_formula
+thm_biconditional_code_is_formula
+thm_falsity_code_is_formula
+thm_truth_code_is_formula
+thm_propositional_axiom_is_formula
 
 = Dependent types
 thm_sigma_model
