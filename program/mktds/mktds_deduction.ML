@@ -19,7 +19,7 @@ struct
     fun body_variables e =
       case e of
         Node (s, _, _) => (case List.find (fn d => #name d = s) (definitions ()) of
-                             SOME d => List.map (fn _ => fresh ()) (auxiliary d) | NONE => raise MKTDS ("not defined: " ^ s))
+                             SOME d => List.map (fn _ => fresh ()) (auxiliary d) | NONE => [])
       | _ => raise MKTDS "no defined symbol"
     fun definiens th = case concl th of Node ("Imp", _, [_, q]) => q | Node ("Eq", _, [_, t]) => t | _ => raise MKTDS "definiens"
 
@@ -29,54 +29,21 @@ struct
     fun alls ts th = List.foldl (fn (t, th) => allE t th) th ts
     fun put_exprs es = {vars = [], exprs = es}
 
-    (* H |- Bot   gives   H - (p --> Bot) |- p *)
+    (* H, p --> Bot |- Bot   gives   H |- p *)
     fun raa p th = impE (axiom "double_negation" (put_exprs [("P", p)])) (impI (imp p (bot ())) th)
-    fun and_parts th = case concl th of Node ("And", _, [p, q]) => (p, q) | _ => raise MKTDS "not a conjunction"
 
     (* the definition of a function or predicate symbol for the arguments of e *)
     fun defining ys e =
       case e of
         Node (s, _, es) => alls es (definition s (List.map (fn _ => fresh ()) es @ ys))
       | _ => raise MKTDS "no defined symbol"
-    fun by_scheme e =
-      case e of Node (s, _, _) => List.exists (fn d => #name d = s andalso is_scheme d) (definitions ()) | _ => false
-    (* |- p --> body, or |- t = body, for a defined symbol of either kind; ys: the auxiliary variables *)
-    fun unfold ys e =
-      if by_scheme e then unfold_scheme ys e
-      else let val th = defining ys e in case concl th of Node ("Eq", _, _) => th | _ => iffE1 th end
+    (* |- p --> body, or |- t = body, for a defined symbol; ys: the auxiliary variables *)
+    fun unfold ys e = let val th = defining ys e in case concl th of Node ("Eq", _, _) => th | _ => iffE1 th end
     (* |- body --> p *)
-    and fold ys p = if by_scheme p then fold_scheme ys p else iffE2 (defining ys p)
+    fun fold ys p = iffE2 (defining ys p)
     (* H |- p with a defined symbol at its head, and its body; back: from the body to the given formula *)
-    and open_def_with ys th = impE (unfold ys (concl th)) th
-    and open_def th = open_def_with (body_variables (concl th)) th
-    and close_def_with ys p th = impE (fold ys p) th
-    and close_def p th = close_def_with (body_variables p) p th
-
-    and notI p th = close_def (neg p) (impI p th)
-    and notE th x = impE (open_def th) x
-    and andI a b =
-      let val (p, q) = (concl a, concl b) val h = imp p (neg q)
-      in close_def (conj p q) (notI h (notE (impE (assume h) a) b)) end
-    and andE1 th =
-      let val (p, q) = and_parts th val np = imp p (bot ())
-      in raa p (notE (open_def th) (impI p (raa (neg q) (impE (assume np) (assume p))))) end
-    and andE2 th =
-      let val (p, q) = and_parts th val nq = imp q (bot ())
-      in raa q (notE (open_def th) (impI p (close_def (neg q) (assume nq)))) end
-    and iffE1 th = andE1 (open_def th)
-    and iffE2 th = andE2 (open_def th)
-    fun iffI a b = case concl a of
-        Node ("Imp", _, [p, q]) => close_def (iff p q) (andI a b) | _ => raise MKTDS "iffI"
-    (* p[t/x]  gives  ex x. p;  known: the conditions under which p[t/x] is evaluated, in a scheme *)
-    fun exI_under known x p t th =
-      let val none = all x (neg p)
-      in close_def (ex x p) (notI none (notE (allE t (with_conditions known (assume none))) th)) end
-    fun exI x p t th = exI_under [] x p t th
-    (* ex x. p  and  p |- q  give  q; x is not free in q and the other hypotheses *)
-    fun exE x p th body =
-      let val q = concl body val nq = imp q (bot ())
-          val none = allI x (notI p (impE (assume nq) body))
-      in raa q (notE (open_def th) none) end
+    fun open_def_with ys th = impE (unfold ys (concl th)) th
+    fun close_def_with ys p th = impE (fold ys p) th
 
     (* equality *)
     fun refl t = axiom "refl" (put_exprs [("T", t)])
@@ -110,8 +77,64 @@ struct
         val same = allI x (iffI (allE (Var x) (assume h)) (allE (Var x) (assume k)))
       in allI va (allI vb (impI h (impI k (impE (alls [Var va, Var vb] (axiom "extensionality" none)) same)))) end
 
+    (* ---- connectives and quantifiers by Bot, Imp and All ----
+       reduction p = (|- p --> q, |- q --> p), where q says the same with simpler symbols; p without metavariables. *)
+    fun reduction p =
+      let
+        val h = assume p
+        fun no q = imp q (bot ())
+        fun both q forth back = (impI p forth, impI q (back (assume q)))
+      in
+        case p of
+          Node ("Not", _, [a]) => both (no a) (impI a (notE h (assume a))) (fn k => notI a (impE k (assume a)))
+        | Node ("And", _, [a, b]) =>
+            let val q = imp a (neg b) in
+              both (neg q) (notI q (notE (impE (assume q) (andE1 h)) (andE2 h)))
+                (fn k => andI (raa a (notE k (impI a (raa (neg b) (impE (assume (no a)) (assume a))))))
+                              (raa b (notE k (impI a (notI b (impE (assume (no b)) (assume b)))))))
+            end
+        | Node ("Or", _, [a, b]) =>
+            both (imp (neg a) b)
+              (orE h (impI (neg a) (raa b (notE (assume (neg a)) (assume a)))) (impI (neg a) (assume b)))
+              (fn k => let val n = assume (no p)
+                       in raa p (impE n (orI2 a (impE k (notI a (impE n (orI1 b (assume a))))))) end)
+        | Node ("Iff", _, [a, b]) =>
+            both (conj (imp a b) (imp b a)) (andI (iffE1 h) (iffE2 h)) (fn k => iffI (andE1 k) (andE2 k))
+        | Node ("Ex", [x], [a]) =>
+            let val q = all x (neg a) in
+              both (neg q) (notI q (exE h (notE (allE (Var x) (assume q)) (assume a))))
+                (fn k => raa p (notE k (allI x (notI a (impE (assume (no p)) (exI x a (Var x) (assume a)))))))
+            end
+        | Node ("ExUnique", [x], [a]) =>
+            let
+              val (y, w) = (fresh (), fresh ())
+              fun only y = all x (iff a (eq (Var x) (Var y)))
+              val aw = put [] (Var w) x a
+              val some = exE (exUniqueE1 h) (exI w aw (Var x) (assume a))
+              val same = eq (Var x) (Var w)
+              val this = allI x (iffI (impI a (exUniqueE2 (Var x) (Var w) h (assume a) (assume aw)))
+                                      (impI same (impE (replace x a (sym (assume same))) (assume aw))))
+              val k = assume (only y)
+              val back = exUniqueI x a (Var y) (impE (iffE2 (allE (Var y) k)) (refl (Var y))) (impE (iffE1 (allE (Var x) k)) (assume a))
+            in both (ex y (only y)) (exE some (exI y (only y) (Var w) this)) (fn k => exE k back) end
+        | Node ("AllSet", [x], [a]) =>
+            let val s = set (Var x) in
+              both (all x (imp s a)) (allI x (impI s (allSetE h (assume s)))) (fn k => allSetI x (impE (allE (Var x) k) (assume s)))
+            end
+        | Node ("AllIn", [x], [t, a]) =>
+            let val m = mem (Var x) t in
+              both (all x (imp m a)) (allI x (impI m (allInE h (assume m)))) (fn k => allInI x t (impE (allE (Var x) k) (assume m)))
+            end
+        | Node ("ExIn", [x], [t, a]) =>
+            let val m = mem (Var x) t val c = conj m a in
+              both (ex x c) (exInE h (exI x c (Var x) (andI (assume m) (assume a))))
+                (fn k => exE k (exInI x a (andE1 (assume c)) (andE2 (assume c))))
+            end
+        | _ => raise MKTDS "reduction"
+      end
+
     (* ---- the normal form ----
-       All definitions are unfolded, and a binder binds "#n" where n is its height: the number of nested binders from
+       Only Bot, In, Eq, Imp, All, Class and choice are left, and a binder binds "#n" where n is its height: the number of nested binders from
        it down. So formulas that differ in definitions and names of bound variables have one normal form.
        normal_form p = (q, |- p --> q, |- q --> p);  normal_term t = (u, |- t = u) *)
     fun height e =
@@ -120,7 +143,7 @@ struct
     fun binder n = V ("#" ^ Int.toString n)
     fun same_form p = let val th = impI p (assume p) in (p, th, th) end
     fun chain ab bc = case concl ab of Node (_, _, [a, _]) => impI a (impE bc (impE ab (assume a))) | _ => raise MKTDS "chain"
-    fun primitive s = List.exists (fn p : symbol => #name p = s) primitives
+    fun defined s = List.exists (fn d => #name d = s) (definitions ())
     fun normal_form p =
       case p of
         Node ("Bot", _, _) => same_form p
@@ -151,7 +174,9 @@ struct
     and unfolded p =
       let
         val ys = body_variables p
-        val (f, b) = (unfold ys p, fold ys p)
+        val (f, b) = case p of
+            Node (s, _, _) => if defined s then (unfold ys p, fold ys p) else reduction p
+          | _ => raise MKTDS "unfolded: a metavariable"
         val (q, g, c) = normal_form (definiens f)
       in (q, chain f g, chain c b) end
     and normal_term t =

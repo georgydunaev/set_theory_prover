@@ -84,10 +84,10 @@ No (operator, 2026-12-24). In a step by a rule, an axiom or a definition the ker
 So that the side conditions are those written on paper (operator, 2026-12-24). In BASE and NBGT, where a bound variable is a number, no term can be captured, and the condition "t is free for x in P" does not exist. Renaming a bound variable is a theorem scheme here.
 
 @ mktds/kinds | What are the two kinds of theorem called?
-Theorem and theorem scheme, as in "axiom scheme" (operator, 2026-12-24). The outline shows them as Thm and ThmSch. Sch marks every scheme, also AxmSch and DefSch, because a single S is easily overlooked (operator, 2026-12-24).
+Theorem and theorem scheme, as in "axiom scheme" (operator, 2026-12-24). The outline shows them as Thm and ThmSch. Sch marks every scheme, also AxmSch, because a single S is easily overlooked (operator, 2026-12-24).
 
 @ mktds/definitions | Is a definition in MKTDS a scheme?
-Not that of a function or predicate symbol (operator, 2026-12-24). The languages of terms and formulas contain the constants, function symbols, predicate symbols, connectives and quantifiers. One sentence defines a constant, function symbol or predicate symbol, for example ∀A. ∀B. A ⊆ B ⟷ (∀x ∈ A. x ∈ B); it has no metavariables and no side conditions. A connective or quantifier has formulas as arguments, and no variable ranges over formulas, so its definition stays a scheme.
+No (operator, 2026-12-25). The languages of terms and formulas contain all constants, function symbols, predicate symbols, connectives and quantifiers. One sentence defines a constant, function symbol or predicate symbol, for example ∀A. ∀B. A ⊆ B ⟷ (∀x ∈ A. x ∈ B). A connective or quantifier has formulas as arguments, over which no variable ranges, so no sentence can define it: it is primitive, and introduction and elimination rules give its meaning. Consequence: the kernel has more rules, and no definition schemes with side conditions.
 
 @ mktds/axioms | Which axioms does MKTDS have?
 Those of BASE, written with named variables and with definitions. MKTD1 has another list, with Dunaev pairs and limitation of size; whether MKTDS gets it is open. BASE was taken because its proofs can be replayed: MKTDS needs facts about sets and pairs to prove metalemmas.

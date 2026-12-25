@@ -87,11 +87,8 @@ struct
       let val h = MKTDSKernel.hyps th
       in under (MKTDSKernel.conds th)
            (commas (List.map part h) ^ (if null h then "" else " ") ^ s_derives ^ " " ^ scope (MKTDSKernel.concl th)) end
-    (* the bound variables of the sentence that defines a function or predicate symbol, as the definition names them *)
+    (* the bound variables of the sentence that defines a symbol, as the definition names them *)
     fun bound_names (d as {args, ...} : definition) =
-      List.map (V o #1) args @ List.map (fn MV y => V y | y => y) (auxiliary d)
-    (* the two sides of a definition scheme *)
-    fun scheme_sides ({name, vars, args, body, result, ...} : definition) =
-      (scope (Node (name, List.map MV vars, List.map Meta args)), scope body)
+      List.map V args @ List.map (fn MV y => V y | y => y) (auxiliary d)
   end
 end;

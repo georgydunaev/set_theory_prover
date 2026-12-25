@@ -22,6 +22,23 @@ local
   fun judgement hs p = h ^ (if hs = "" then "" else ", " ^ hs) ^ thus ^ p
   val (p, q) = (P.scope formula_p, P.scope formula_q)
   val all_p = P.scope (all x formula_p)
+  fun derives e = judgement "" (P.scope e)
+  fun rule premises conclusion = "from " ^ String.concatWith " and " premises ^ " infer " ^ conclusion
+  val (falsity, r) = (P.scope (bot ()), "R")
+  val a = Meta ("A", Term)
+  fun sy s es = Node (s, [], es)
+  fun bi s es = Node (s, [x], es)
+  fun neg p = sy "Not" [p]
+  fun conj p q = sy "And" [p, q]
+  fun disj p q = sy "Or" [p, q]
+  fun iff p q = sy "Iff" [p, q]
+  fun ex x p = Node ("Ex", [x], [p])
+  fun set t = sy "Set" [t]
+  val one = bi "ExUnique" [formula_p]
+  val (all_set, all_in, ex_in) = (bi "AllSet" [formula_p], bi "AllIn" [a, formula_p], bi "ExIn" [a, formula_p])
+  val at_t = Sub (formula_p, t, x)
+  val free = ", if T is free for x in P"
+  fun fresh places = ", if x is not free in " ^ places
   val rules =
     [("assume", "a formula follows from itself", p ^ thus ^ p),
      ("impI", "an assumption becomes a premise", "from " ^ judgement p q ^ " infer " ^ judgement "" (P.scope (imp formula_p formula_q))),
@@ -30,12 +47,37 @@ local
      ("allI", "generalisation", "from " ^ judgement "" p ^ " infer " ^ judgement "" all_p ^ ", if x is not free in H"),
      ("allE", "what holds for all classes holds for the class T",
       "from " ^ judgement "" all_p ^ " infer " ^ judgement "" (P.scope (Sub (formula_p, t, x))) ^ ", if T is free for x in P"),
-     ("definition", "the sentence that defines a function or predicate symbol is a theorem; its bound variables may be named freely",
-      s_derives ^ " the definition of a function or predicate symbol"),
-     ("unfold_scheme", "a connective or quantifier implies its definition",
-      "D" ^ thus ^ "the right side of the definition scheme of D, if its side conditions hold"),
-     ("fold_scheme", "the definition of a connective or quantifier implies it",
-      "the right side of the definition scheme of D" ^ thus ^ "D, under the same side conditions"),
+     ("notI", "an assumption that implies falsity is refuted", rule [judgement p falsity] (derives (neg formula_p))),
+     ("notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
+     ("andI", "a conjunction is proved by its parts", rule [derives formula_p, derives formula_q] (derives (conj formula_p formula_q))),
+     ("andE1", "the first part of a conjunction", rule [derives (conj formula_p formula_q)] (derives formula_p)),
+     ("andE2", "the second part of a conjunction", rule [derives (conj formula_p formula_q)] (derives formula_q)),
+     ("orI1", "a disjunction is proved by its first part", rule [derives formula_p] (derives (disj formula_p formula_q))),
+     ("orI2", "a disjunction is proved by its second part", rule [derives formula_q] (derives (disj formula_p formula_q))),
+     ("orE", "proof by cases", rule [derives (disj formula_p formula_q), judgement p r, judgement q r] (judgement "" r)),
+     ("iffI", "an equivalence is proved by two implications",
+      rule [derives (imp formula_p formula_q), derives (imp formula_q formula_p)] (derives (iff formula_p formula_q))),
+     ("iffE1", "the first implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_p formula_q))),
+     ("iffE2", "the second implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_q formula_p))),
+     ("exI", "an instance proves existence", rule [derives at_t] (derives (ex x formula_p)) ^ free),
+     ("exE", "what follows from an arbitrary instance follows from existence",
+      rule [derives (ex x formula_p), judgement p q] (judgement "" q) ^ fresh "H and Q"),
+     ("exUniqueI", "unique existence: an instance, and every instance is equal to it",
+      rule [derives at_t, judgement p (P.scope (eq (Var x) t))] (derives one) ^ free ^ ", and x is not free in H and T"),
+     ("exUniqueE1", "unique existence implies existence", rule [derives one] (derives (ex x formula_p))),
+     ("exUniqueE2", "two instances are equal", rule [derives one, derives (Sub (formula_p, s, x)), derives at_t] (derives (eq s t)) ^
+      ", if S and T are free for x in P"),
+     ("allSetI", "generalisation over sets", rule [judgement (P.scope (set (Var x))) p] (derives all_set) ^ fresh "H"),
+     ("allSetE", "what holds for all sets holds for the set T", rule [derives all_set, derives (set t)] (derives at_t) ^ free),
+     ("allInI", "generalisation over the elements of a class", rule [judgement (P.scope (mem (Var x) a)) p] (derives all_in) ^ fresh "H and A"),
+     ("allInE", "what holds for all elements of A holds for its element T",
+      rule [derives all_in, derives (mem t a)] (derives at_t) ^ free ^ ", and x is not free in A"),
+     ("exInI", "an instance in A proves existence in A",
+      rule [derives (mem t a), derives at_t] (derives ex_in) ^ free ^ ", and x is not free in A"),
+     ("exInE", "what follows from an arbitrary instance in A follows from existence in A",
+      rule [derives ex_in, judgement (P.scope (mem (Var x) a) ^ ", " ^ p) q] (judgement "" q) ^ fresh "H, A and Q"),
+     ("definition", "the sentence that defines a symbol is a theorem; its bound variables may be named freely",
+      s_derives ^ " the definition of a constant, function symbol or predicate symbol"),
      ("instantiate", "an instance of a theorem scheme: variables, class terms and formulas are put for its metavariables",
       "from a theorem scheme infer its instance; the side conditions of the instance stay open, also those that hold"),
      ("discharge", "a side condition that is proved is removed",
@@ -64,8 +106,8 @@ local
           {kind = "Symb", folder = "symbols", badge = ("badge-def", classification), num = num, name = name,
            fields = about @ [("Form", formula_cell form)], text = form}
         end
-      fun defined ({name, vars, args, ...} : definition) =
-        symbol (name, Node (name, List.map MV vars, List.map Meta args), "Defined symbol",
+      fun defined ({name, args, ...} : definition) =
+        symbol (name, Node (name, [], List.map (fn a => Meta (a, Term)) args), "Defined symbol",
                 [("Defined by", htAA [htAttr "href" ("../definitions/" ^ def_name name ^ ".html")] (shown (def_name name)))])
     in
       records_of sec
@@ -76,24 +118,18 @@ local
     [("class_term", class x formula_p, "the class of the sets x that satisfy P"),
      ("choice", choice t, "global choice: an element of T, for every nonempty set T")]
   val formula_records = language 4 Form
-    [("falsity", bot (), "falsity"), ("membership", mem s t, "membership"),
-     ("equality", eq s t, "equality"), ("implication", imp formula_p formula_q, "implication"),
-     ("forall", all x formula_p, "for all classes")]
-  (* a sentence for a function or predicate symbol, a scheme for a connective or quantifier *)
+    [("membership", mem s t, "membership"), ("equality", eq s t, "equality"), ("falsity", bot (), "falsity"),
+     ("negation", neg formula_p, "not P"), ("conjunction", conj formula_p formula_q, "P and Q"),
+     ("disjunction", disj formula_p formula_q, "P or Q"), ("implication", imp formula_p formula_q, "implication"),
+     ("equivalence", iff formula_p formula_q, "P if and only if Q"),
+     ("forall", all x formula_p, "for all classes"), ("exists", ex x formula_p, "for some class"),
+     ("exists_unique", one, "for exactly one class"), ("forall_sets", all_set, "for all sets"),
+     ("forall_in", all_in, "for all elements of A; x is not free in A"),
+     ("exists_in", ex_in, "for some element of A; x is not free in A")]
   val definition_records = records_of 5 (List.map (fn d : definition => fn num =>
-    let
-      val scheme = is_scheme d
-      val (fields, text) =
-        if scheme then
-          let val (left, right) = P.scheme_sides d val cs = MKTDSKernel.scheme_conditions d
-          in ([("Defined symbol", formula_cell left), ("Stands for", formula_cell right)] @ conditions cs,
-              P.under cs (left ^ " := " ^ right)) end
-        else
-          let val sentence = P.scope (MKTDSKernel.concl (MKTDSKernel.definition (#name d) (P.bound_names d)))
-          in ([("Statement", formula_cell sentence)], sentence) end
-    in {kind = scheme_kind "Def" scheme, folder = "definitions",
-        badge = ("badge-def", if scheme then "Definition scheme" else "Definition"), num = num, name = def_name (#name d),
-        fields = fields, text = text} end) (MKTDSKernel.definitions ()))
+    let val sentence = P.scope (MKTDSKernel.concl (MKTDSKernel.definition (#name d) (P.bound_names d)))
+    in {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = def_name (#name d),
+        fields = [("Statement", formula_cell sentence)], text = sentence} end) (MKTDSKernel.definitions ()))
   fun meaning name =
     case name of
       "double_negation" => "classical logic: a formula that is not false is true"
@@ -138,8 +174,8 @@ local
          "and theorems may contain metavariables for variables, class terms and formulas. The S stands for schematic. " ^
          "It has no quotation and no antiquotation.") ^
     htP ("The languages of terms and formulas contain the usual constants, function and predicate symbols, connectives and quantifiers. " ^
-         "One sentence defines each constant, function symbol and predicate symbol. Only the definition of a connective or quantifier is a " ^
-         "scheme, because its arguments are formulas. In the outline Sch marks a scheme: DefSch, AxmSch, ThmSch.") ^
+         "Rules of inference give the meaning of the connectives and quantifiers, and one sentence defines each other symbol that is not " ^
+         "primitive. In the outline Sch marks a scheme: AxmSch, ThmSch.") ^
     htP ("A " ^ htEm "theorem scheme" ^ " says that each of its instances is a theorem, if the side conditions of the instance hold. " ^
          "A " ^ htEm "theorem" ^ " has no metavariables. A proof of a theorem may use a theorem scheme; it counts when each side condition of " ^
          "the instance is proved. The kernel turns a side condition into a formula of the same theory, about codes of variables, terms and formulas, " ^

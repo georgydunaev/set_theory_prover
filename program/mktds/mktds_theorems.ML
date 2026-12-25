@@ -27,7 +27,7 @@ struct
     val ex_intro = let val p = at T x P in impI p (exI x P T (assume p)) end
     val ex_elim =
       let val (h, e) = (all x (imp P Q), ex x P)
-      in impI h (impI e (exE x P (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
+      in impI h (impI e (exE (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
     val class_member =
       let
         val m = mem T (class x P)
@@ -35,7 +35,7 @@ struct
         val r = assume right
         (* all x. x in {x | P} --> Set x; y is the bound variable in the definition of Set *)
         val h = mem (Var x) (class x P)
-        val some = exI_under [Distinct (x, y)] y (mem (Var x) (Var y)) (class x P) (assume h)
+        val some = exI y (mem (Var x) (Var y)) (class x P) (with_conditions [Distinct (x, y)] (assume h))
         val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "Set" [x, y]))) some))
         val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
       in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end

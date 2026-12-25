@@ -13,7 +13,7 @@ import check_statement_sizes as sizes
 from site_sections import SECTIONS
 
 THEOREMS = {"Thm", "ThmSch", "Lem"}
-STATEMENTS = THEOREMS | {"Def", "DefSch", "Axm", "AxmSch", "Pst"}
+STATEMENTS = THEOREMS | {"Def", "Axm", "AxmSch", "Pst"}
 FACTOR = 3
 
 
