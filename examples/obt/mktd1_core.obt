@@ -12,7 +12,7 @@
 #
 # What MKTD1 does not have:
 #   - proofs as terms: MKTD1 has derivations of sequents. So the Computation and Uniqueness rules about
-#     proofs (the first ones, up to Ex, and those of Kappa and omega) have no counterpart in its kernel;
+#     proofs (the first ones, up to Ex, and those of omega) have no counterpart in its kernel;
 #   - definitions by computing: MKTD1 states a definition as a theorem A = B or P <-> Q. Here both
 #     sides are the same by computing.
 # What is left out:
@@ -83,29 +83,13 @@ Type And (A : prop) (B : prop)
     (p : (And A B)) |- (both (left p) (right p)) =COMP= p : (And A B) ;
 End ;
 
-# NegR, NegL
-Type Not (A : prop)
-  Formation
-    (Not A) : prop ;
-  Introduction
-    (b(h : A) : False) |- (neg A b) : (Not A) ;
-  Elimination
-    (n : (Not A)) (a : A) |- (absurd n a) : False ;
-  Computation
-    (b(h : A) : False) (a : A) |- (absurd (neg A b) a) =COMP= (b a) : False ;
-  Uniqueness
-    (n : (Not A)) |- (neg A (h. (absurd n h))) =COMP= n : (Not A) ;
-End ;
-
-# Or1R, Or2R, OrL. The logic is classical by one more Introduction rule, excluded middle (A12):
-# it has no Computation rule, since nothing says which side holds.
+# Or1R, Or2R, OrL
 Type Or (A : prop) (B : prop)
   Formation
     (Or A B) : prop ;
   Introduction
     (a : A) |- (inl B a) : (Or A B) ;
     (b : B) |- (inr A b) : (Or A B) ;
-    (excluded_middle A) : (Or A (Not A)) ;
   Elimination
     (C : prop) (p : (Or A B)) (a(h : A) : C) (b(h : B) : C) |- (cases p a b) : C ;
   Computation
@@ -113,6 +97,23 @@ Type Or (A : prop) (B : prop)
     (C : prop) (y : B) (a(h : A) : C) (b(h : B) : C) |- (cases (inr A y) a b) =COMP= (b y) : C ;
   Uniqueness
     (p : (Or A B)) |- (cases p (a. (inl B a)) (b. (inr A b))) =COMP= p : (Or A B) ;
+End ;
+
+# NegR, NegL. The logic is classical by one more rule, excluded middle (A12). It has no Computation
+# rule, since nothing says which side holds. It stands here and not in the block of Or, because it
+# has no B: a rule that does not mention a parameter of its block cannot be cited.
+Type Not (A : prop)
+  Formation
+    (Not A) : prop ;
+  Introduction
+    (b(h : A) : False) |- (neg A b) : (Not A) ;
+    (excluded_middle A) : (Or A (Not A)) ;
+  Elimination
+    (n : (Not A)) (a : A) |- (absurd n a) : False ;
+  Computation
+    (b(h : A) : False) (a : A) |- (absurd (neg A b) a) =COMP= (b a) : False ;
+  Uniqueness
+    (n : (Not A)) |- (neg A (h. (absurd n h))) =COMP= n : (Not A) ;
 End ;
 
 # A13
@@ -170,29 +171,25 @@ Type In
 End ;
 
 # a set is a class that is an element of some class
-Type Set (x : Class)
+Type isSet (x : Class)
   Formation
-    (Set x) : prop ;
-    (Proper x) : prop ;
+    (isSet x) : prop ;
+    (isProper x) : prop ;
   Computation
-    (Set x) =COMP= (Ex (y. (In x y))) : prop ;
-    (Proper x) =COMP= (Not (Set x)) : prop ;
+    (isSet x) =COMP= (Ex (y. (In x y))) : prop ;
+    (isProper x) =COMP= (Not (isSet x)) : prop ;
 End ;
 
 # {x | P}, the class of all sets x with (P x). ComprIntroAx and ComprElimAx are its Introduction and
-# Elimination rules.
+# Elimination rules. There is no Computation rule for (member_prop P (member P s p)): with it the proof
+# of Russell's paradox from "the Russell class is a set" would compute for ever.
 Type Kappa (P(x : Class) : prop)
   Formation
     (Kappa P) : Class ;
   Introduction
-    (t : Class) (s : (Set t)) (p : (P t)) |- (member P s p) : (In t (Kappa P)) ;
+    (t : Class) (s : (isSet t)) (p : (P t)) |- (member P s p) : (In t (Kappa P)) ;
   Elimination
     (t : Class) (m : (In t (Kappa P))) |- (member_prop P m) : (P t) ;
-  Computation
-    (t : Class) (s : (Set t)) (p : (P t)) |- (member_prop P (member P s p)) =COMP= p : (P t) ;
-  Uniqueness
-    (t : Class) (s : (Set t)) (m : (In t (Kappa P)))
-      |- (member P s (member_prop P m)) =COMP= m : (In t (Kappa P)) ;
 End ;
 
 # quantifiers over the elements of a
@@ -206,13 +203,13 @@ Type Bounded (a : Class) (P(x : Class) : prop)
 End ;
 
 # HeredityAx: a subclass of a set is a set
-Type Sub (a : Class) (b : Class)
+Type Subclass (a : Class) (b : Class)
   Formation
-    (Sub a b) : prop ;
+    (Subclass a b) : prop ;
   Elimination
-    (s : (Sub a b)) (h : (Set b)) |- (heredity b s h) : (Set a) ;
+    (s : (Subclass a b)) (h : (isSet b)) |- (heredity b s h) : (isSet a) ;
   Computation
-    (Sub a b) =COMP= (AllIn a (x. (In x b))) : prop ;
+    (Subclass a b) =COMP= (AllIn a (x. (In x b))) : prop ;
 End ;
 
 # EqElemAx: equal classes are elements of the same classes
@@ -222,7 +219,7 @@ Type Eq (a : Class) (b : Class)
   Elimination
     (w : Class) (e : (Eq a b)) (m : (In a w)) |- (equal_elements a e m) : (In b w) ;
   Computation
-    (Eq a b) =COMP= (And (Sub a b) (Sub b a)) : prop ;
+    (Eq a b) =COMP= (And (Subclass a b) (Subclass b a)) : prop ;
 End ;
 
 # ==== binders and conditionals ====
@@ -244,7 +241,7 @@ Type Choose (P(x : Class) : prop)
   Formation
     (Choose P) : Class ;
   Introduction
-    (e : (Ex (x. (And (Set x) (P x))))) |- (chosen P e) : (In (Choose P) (Kappa P)) ;
+    (e : (Ex (x. (And (isSet x) (P x))))) |- (chosen P e) : (In (Choose P) (Kappa P)) ;
 End ;
 
 # IfDef: if A then a else b
@@ -280,9 +277,9 @@ Type Power (k : Class)
   Formation
     (Power k) : Class ;
   Introduction
-    (h : (Set k)) |- (power_is_set h) : (Set (Power k)) ;
+    (h : (isSet k)) |- (power_is_set h) : (isSet (Power k)) ;
   Computation
-    (Power k) =COMP= (Kappa (x. (Sub x k))) : Class ;
+    (Power k) =COMP= (Kappa (x. (Subclass x k))) : Class ;
 End ;
 
 # EpsIndAx, induction on membership, is the Elimination rule of V
@@ -290,7 +287,7 @@ Type V
   Formation
     V : Class ;
   Elimination
-    (k : Class) (h : (Sub (Power k) k)) |- (set_induction k h) : (Sub V k) ;
+    (k : Class) (h : (Subclass (Power k) k)) |- (set_induction k h) : (Subclass V k) ;
   Computation
     V =COMP= (Kappa (x. True)) : Class ;
 End ;
@@ -335,7 +332,7 @@ Type UPair (a : Class) (b : Class)
   Formation
     (UPair a b) : Class ;
   Introduction
-    (h : (And (Set a) (Set b))) |- (pair_is_set h) : (Set (UPair a b)) ;
+    (h : (And (isSet a) (isSet b))) |- (pair_is_set h) : (isSet (UPair a b)) ;
   Computation
     (UPair a b) =COMP= (Kappa (x. (Or (Eq x a) (Eq x b)))) : Class ;
 End ;
@@ -360,11 +357,11 @@ End ;
 
 # ==== omega ====
 
-Type Ind (q : Class)
+Type isIndClass (q : Class)
   Formation
-    (Ind q) : prop ;
+    (isIndClass q) : prop ;
   Computation
-    (Ind q) =COMP= (And (In EmptySet q) (AllIn q (a. (In (Succ a) q)))) : prop ;
+    (isIndClass q) =COMP= (And (In EmptySet q) (AllIn q (a. (In (Succ a) q)))) : prop ;
 End ;
 
 # omega is the only class here that is given by its elements and not by an equation: def_omega says
@@ -373,12 +370,12 @@ Type omega
   Formation
     omega : Class ;
   Introduction
-    (x : Class) (p(q : Class) (h : (Ind q)) : (In x q)) |- (in_omega p) : (In x omega) ;
-    omega_is_set : (Set omega) ;
+    (x : Class) (p(q : Class) (h : (isIndClass q)) : (In x q)) |- (in_omega p) : (In x omega) ;
+    omega_is_set : (isSet omega) ;
   Elimination
-    (x : Class) (q : Class) (m : (In x omega)) (h : (Ind q)) |- (induction q m h) : (In x q) ;
+    (x : Class) (q : Class) (m : (In x omega)) (h : (isIndClass q)) |- (induction q m h) : (In x q) ;
   Computation
-    (x : Class) (q : Class) (p(q : Class) (h : (Ind q)) : (In x q)) (h : (Ind q))
+    (x : Class) (q : Class) (p(q : Class) (h : (isIndClass q)) : (In x q)) (h : (isIndClass q))
       |- (induction q (in_omega p) h) =COMP= (p q h) : (In x q) ;
   Uniqueness
     (x : Class) (m : (In x omega)) |- (in_omega (q. h. (induction q m h))) =COMP= m : (In x omega) ;
@@ -388,126 +385,126 @@ End ;
 
 # mark marks the elements of a class with a tag n, so that the pair of two classes, also of two
 # proper classes, is their union after marking
-Type OPair (a : Class) (b : Class)
+Type DOPair (a : Class) (b : Class)
   Formation
     (TaggedElement a b) : Class ;
     (mark a b) : Class ;
-    (OPair a b) : Class ;
+    (DOPair a b) : Class ;
   Computation
     (TaggedElement a b) =COMP= (UPair (Singleton (Singleton (Singleton a))) b) : Class ;
     (mark a b)
       =COMP= (BinUnion (Singleton (UPair set0 b)) (Kappa (x. (ExIn a (y. (Eq x (TaggedElement y b))))))) : Class ;
-    (OPair a b) =COMP= (BinUnion (mark a set1) (mark b set2)) : Class ;
+    (DOPair a b) =COMP= (BinUnion (mark a set1) (mark b set2)) : Class ;
 End ;
 
 # ==== functions ====
 
 Type Graph (f : Class)
   Formation
-    (PureGraph f) : prop ;
+    (isPureGraph f) : prop ;
     (Dom f) : Class ;
     (a : Class) |- (ValOf f a) : Class ;
     (a : Class) |- (Image f a) : Class ;
   Computation
-    (PureGraph f)
-      =COMP= (AllIn f (z. (Ex (a. (Ex (b. (And (Set a) (And (Set b) (Eq z (OPair a b)))))))))) : prop ;
-    (Dom f) =COMP= (Kappa (x. (Ex (b. (In (OPair x b) f))))) : Class ;
+    (isPureGraph f)
+      =COMP= (AllIn f (z. (Ex (a. (Ex (b. (And (isSet a) (And (isSet b) (Eq z (DOPair a b)))))))))) : prop ;
+    (Dom f) =COMP= (Kappa (x. (Ex (b. (In (DOPair x b) f))))) : Class ;
     (a : Class)
       |- (ValOf f a)
-         =COMP= (If (Ex (s. (In (OPair a s) f))) (Union (Kappa (s. (In (OPair a s) f)))) V) : Class ;
+         =COMP= (If (Ex (s. (In (DOPair a s) f))) (Union (Kappa (s. (In (DOPair a s) f)))) V) : Class ;
     (a : Class) |- (Image f a) =COMP= (Kappa (b. (ExIn a (x. (Eq (ValOf f x) b))))) : Class ;
 End ;
 
 Type Function (f : Class)
   Formation
-    (IsSingleton f) : prop ;
-    (SetValued f) : prop ;
-    (Concentrated f) : prop ;
-    (Flat f) : prop ;
-    (Family f) : prop ;
-    (ClassFunction f) : prop ;
-    (Injective f) : prop ;
+    (isSingleton f) : prop ;
+    (isSetValued f) : prop ;
+    (isConcentrated f) : prop ;
+    (isFlat f) : prop ;
+    (isFamily f) : prop ;
+    (isClassFunction f) : prop ;
+    (isInjective f) : prop ;
     (a : Class) (b : Class) |- (ClassMap f a b) : prop ;
   Computation
-    (IsSingleton f) =COMP= (ExOne (x. (In x f))) : prop ;
-    (SetValued f) =COMP= (AllIn (Dom f) (x. (Set (ValOf f x)))) : prop ;
-    (Concentrated f)
-      =COMP= (AllIn (Dom f) (x. (Implies (Set (ValOf f x)) (ExOne (y. (In (OPair x y) f)))))) : prop ;
-    (Flat f)
-      =COMP= (AllIn (Dom f) (x. (Implies (Proper (ValOf f x))
-               (All (b. (Implies (In (OPair x b) f) (IsSingleton b))))))) : prop ;
-    (Family f) =COMP= (And (Concentrated f) (And (Flat f) (PureGraph f))) : prop ;
-    (ClassFunction f) =COMP= (And (Family f) (SetValued f)) : prop ;
-    (Injective f)
+    (isSingleton f) =COMP= (ExOne (x. (In x f))) : prop ;
+    (isSetValued f) =COMP= (AllIn (Dom f) (x. (isSet (ValOf f x)))) : prop ;
+    (isConcentrated f)
+      =COMP= (AllIn (Dom f) (x. (Implies (isSet (ValOf f x)) (ExOne (y. (In (DOPair x y) f)))))) : prop ;
+    (isFlat f)
+      =COMP= (AllIn (Dom f) (x. (Implies (isProper (ValOf f x))
+               (All (b. (Implies (In (DOPair x b) f) (isSingleton b))))))) : prop ;
+    (isFamily f) =COMP= (And (isConcentrated f) (And (isFlat f) (isPureGraph f))) : prop ;
+    (isClassFunction f) =COMP= (And (isFamily f) (isSetValued f)) : prop ;
+    (isInjective f)
       =COMP= (All (y. (AtMostOne (x. (And (In x (Dom f)) (Eq (ValOf f x) y)))))) : prop ;
     (a : Class) (b : Class)
       |- (ClassMap f a b)
-         =COMP= (And (And (ClassFunction f) (Eq (Dom f) a)) (Sub (Image f a) b)) : prop ;
+         =COMP= (And (And (isClassFunction f) (Eq (Dom f) a)) (Subclass (Image f a) b)) : prop ;
 End ;
 
 # ==== ordinals and cardinals ====
 
-Type Ord (a : Class)
+Type isOrdClass (a : Class)
   Formation
-    (Trans a) : prop ;
-    (Ord a) : prop ;
+    (isTransClass a) : prop ;
+    (isOrdClass a) : prop ;
   Computation
-    (Trans a) =COMP= (AllIn a (b. (Sub b a))) : prop ;
-    (Ord a) =COMP= (And (Trans a) (AllIn a (b. (Trans b)))) : prop ;
+    (isTransClass a) =COMP= (AllIn a (b. (Subclass b a))) : prop ;
+    (isOrdClass a) =COMP= (And (isTransClass a) (AllIn a (b. (isTransClass b)))) : prop ;
 End ;
 
-Type On
+Type ON
   Formation
-    On : Class ;
+    ON : Class ;
   Computation
-    On =COMP= (Kappa (w. (Ord w))) : Class ;
+    ON =COMP= (Kappa (w. (isOrdClass w))) : Class ;
 End ;
 
 Type Cardinality (a : Class)
   Formation
-    (b : Class) |- (LessEq a b) : prop ;
+    (b : Class) |- (CardLessEq a b) : prop ;
     (Cardinality a) : Class ;
   Computation
-    (b : Class) |- (LessEq a b) =COMP= (Ex (g. (And (ClassMap g a b) (Injective g)))) : prop ;
-    (Cardinality a) =COMP= (BinInter On (Inter (Kappa (c. (And (In c On) (LessEq a c)))))) : Class ;
+    (b : Class) |- (CardLessEq a b) =COMP= (Ex (g. (And (ClassMap g a b) (isInjective g)))) : prop ;
+    (Cardinality a) =COMP= (BinInter ON (Inter (Kappa (c. (And (In c ON) (CardLessEq a c)))))) : Class ;
 End ;
 
 # SizeLimElimAx and SizeLimIntroAx: a class is a set exactly when it is smaller than V
-Type Less (a : Class) (b : Class)
+Type CardLess
   Formation
-    (Less a b) : prop ;
+    (a : Class) (b : Class) |- (CardLess a b) : prop ;
   Introduction
-    (m : (In a V)) |- (set_is_small m) : (Less (Cardinality a) (Cardinality V)) ;
+    (a : Class) (m : (In a V)) |- (set_is_small m) : (CardLess (Cardinality a) (Cardinality V)) ;
   Elimination
-    (l : (Less (Cardinality a) (Cardinality V))) |- (small_is_set l) : (In a V) ;
+    (a : Class) (l : (CardLess (Cardinality a) (Cardinality V))) |- (small_is_set l) : (In a V) ;
   Computation
-    (Less a b) =COMP= (Not (LessEq b a)) : prop ;
+    (a : Class) (b : Class) |- (CardLess a b) =COMP= (Not (CardLessEq b a)) : prop ;
 End ;
 
 # ==== universes ====
 
 # TarskiAx: every set is an element of a universe
-Type Universe (u : Class)
+Type isUniverse
   Formation
-    (Hereditary u) : prop ;
-    (Powerful u) : prop ;
-    (Pairful u) : prop ;
-    (Tight u) : prop ;
-    (ClassPreuniverse u) : prop ;
-    (ClassUniverse u) : prop ;
-    (Universe u) : prop ;
+    (u : Class) |- (isHereditary u) : prop ;
+    (u : Class) |- (isPowerful u) : prop ;
+    (u : Class) |- (isPairful u) : prop ;
+    (u : Class) |- (isTight u) : prop ;
+    (u : Class) |- (isClassPreuniverse u) : prop ;
+    (u : Class) |- (isClassUniverse u) : prop ;
+    (u : Class) |- (isUniverse u) : prop ;
   Introduction
-    (x : Class) (h : (Set x)) |- (universe_of h) : (Ex (v. (And (Universe v) (In x v)))) ;
+    (x : Class) (h : (isSet x)) |- (universe_of h) : (Ex (v. (And (isUniverse v) (In x v)))) ;
   Computation
-    (Hereditary u) =COMP= (AllIn u (b. (All (x. (Implies (Sub x b) (In x u)))))) : prop ;
-    (Powerful u) =COMP= (AllIn u (b. (In (Power b) u))) : prop ;
-    (Pairful u)
+    (u : Class) |- (isHereditary u) =COMP= (AllIn u (b. (All (x. (Implies (Subclass x b) (In x u)))))) : prop ;
+    (u : Class) |- (isPowerful u) =COMP= (AllIn u (b. (In (Power b) u))) : prop ;
+    (u : Class) |- (isPairful u)
       =COMP= (All (a. (All (b. (Implies (And (In a u) (In b u)) (In (UPair a b) u)))))) : prop ;
-    (Tight u) =COMP= (All (b. (Implies (Sub b u) (Iff (Less b u) (In b u))))) : prop ;
-    (ClassPreuniverse u)
-      =COMP= (And (And (And (Trans u) (Hereditary u)) (And (Powerful u) (Tight u))) (Pairful u)) : prop ;
-    (ClassUniverse u) =COMP= (And (In omega u) (ClassPreuniverse u)) : prop ;
-    (Universe u) =COMP= (And (ClassUniverse u) (Set u)) : prop ;
+    (u : Class) |- (isTight u) =COMP= (All (b. (Implies (Subclass b u) (Iff (CardLess b u) (In b u))))) : prop ;
+    (u : Class) |- (isClassPreuniverse u)
+      =COMP= (And (And (And (isTransClass u) (isHereditary u)) (And (isPowerful u) (isTight u))) (isPairful u)) : prop ;
+    (u : Class) |- (isClassUniverse u) =COMP= (And (In omega u) (isClassPreuniverse u)) : prop ;
+    (u : Class) |- (isUniverse u) =COMP= (And (isClassUniverse u) (isSet u)) : prop ;
 End ;
 
 # ==== theorems: proved from the rules above ====
@@ -523,8 +520,8 @@ Thm extensionality :
 # an Introduction rule and the Elimination rule of the unordered pair, proved, not assumed
 # (lem_upair_member_left and lem_upair_member_cases of MKTD1)
 Thm pair_member_left :
-  (All (a. (All (b. (Implies (Set a) (In a (UPair a b)))))))
-  := (all (a. (all (b. (assume (Set a) (s.
+  (All (a. (All (b. (Implies (isSet a) (In a (UPair a b)))))))
+  := (all (a. (all (b. (assume (isSet a) (s.
        (member (x. (Or (Eq x a) (Eq x b))) s (inl (Eq a b) (at equality_is_reflexive a))))))))) ;
 
 Thm pair_member_cases :
@@ -533,8 +530,8 @@ Thm pair_member_cases :
        (member_prop (x. (Or (Eq x a) (Eq x b))) m))))))))) ;
 
 # Russell: the class of the classes that are not in themselves is no set
-Thm russell_class_is_proper : (Proper (Kappa (x. (Not (In x x)))))
-  := (neg (Set (Kappa (x. (Not (In x x))))) (s.
+Thm russell_class_is_proper : (isProper (Kappa (x. (Not (In x x)))))
+  := (neg (isSet (Kappa (x. (Not (In x x))))) (s.
        (absurd (neg (In (Kappa (x. (Not (In x x)))) (Kappa (x. (Not (In x x))))) (i.
                  (absurd (member_prop (x. (Not (In x x))) i) i)))
                (member (x. (Not (In x x))) s
@@ -542,8 +539,8 @@ Thm russell_class_is_proper : (Proper (Kappa (x. (Not (In x x)))))
                    (absurd (member_prop (x. (Not (In x x))) i) i))))))) ;
 
 # with HeredityAx: V is no set
-Thm v_is_proper : (Proper V)
-  := (neg (Set V) (s.
+Thm v_is_proper : (isProper V)
+  := (neg (isSet V) (s.
        (absurd russell_class_is_proper
          (heredity V
            (all (x. (assume (In x (Kappa (x. (Not (In x x))))) (m.
@@ -561,7 +558,7 @@ Thm not_in_self : (All (x. (Not (In x x))))
                          (neg (In y y) (j.
                            (absurd
                              (member_prop (x. (Not (In x x)))
-                               (mp (at (member_prop (x. (Sub x (Kappa (x. (Not (In x x)))))) m) y) j))
+                               (mp (at (member_prop (x. (Subclass x (Kappa (x. (Not (In x x)))))) m) y) j))
                              j)))))))))
                    x)
                (member (x. True) (some (y. (In x y)) x i) trivial)))
@@ -569,3 +566,36 @@ Thm not_in_self : (All (x. (Not (In x x))))
 
 Thm zero_in_omega : (In EmptySet omega)
   := (in_omega (q. h. (left h))) ;
+
+# ==== every axiom is used at least once ====
+
+Schema double_negation (A : prop) (n : (Not (Not A))) : A
+  := (cases (excluded_middle A) (a. a) (b. (ex_falso A (absurd n b)))) ;
+
+Schema choice (P(x : Class) : prop) (e : (Ex (x. (And (isSet x) (P x))))) : (P (Choose P))
+  := (member_prop P (chosen P e)) ;
+
+Thm set_exactly_when_small :
+  (All (a. (Iff (In a V) (CardLess (Cardinality a) (Cardinality V)))))
+  := (all (a. (iff (assume (In a V) (m. (set_is_small m)))
+                   (assume (CardLess (Cardinality a) (Cardinality V)) (l. (small_is_set l)))))) ;
+
+Thm every_set_is_in_a_universe :
+  (All (x. (Implies (isSet x) (Ex (v. (And (isUniverse v) (In x v)))))))
+  := (all (x. (assume (isSet x) (h. (universe_of h))))) ;
+
+Thm power_class_of_a_set : (All (k. (Implies (isSet k) (isSet (Power k)))))
+  := (all (k. (assume (isSet k) (h. (power_is_set h))))) ;
+
+Thm pair_of_sets : (All (a. (All (b. (Implies (And (isSet a) (isSet b)) (isSet (UPair a b)))))))
+  := (all (a. (all (b. (assume (And (isSet a) (isSet b)) (h. (pair_is_set h))))))) ;
+
+Thm equal_to_a_set : (All (a. (All (b. (Implies (Eq a b) (Implies (isSet a) (isSet b)))))))
+  := (all (a. (all (b. (assume (Eq a b) (e. (assume (isSet a) (s.
+       (open s (y. m. (some (y. (In b y)) y (equal_elements a e m)))))))))))) ;
+
+Thm omega_is_least : (All (q. (Implies (isIndClass q) (Subclass omega q))))
+  := (all (q. (assume (isIndClass q) (h. (all (x. (assume (In x omega) (m. (induction q m h))))))))) ;
+
+Thm omega_in_v : (In omega V)
+  := (member (x. True) omega_is_set trivial) ;
