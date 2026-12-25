@@ -42,7 +42,7 @@ $\mathcal U_i$ is \code{(U i)}.
   \mathcal U_i:\mathcal U_{i+1} \qquad \frac{A:\mathcal U_i}{A:\mathcal U_{i+1}}
 \]
 The second rule is \emph{cumulativity}. In the file, \code{Level} has the indices $i$ and their maximum \code{max}, \code{U} the
-universes, and cumulativity is \code{Lift}: \code{(lift A)} is a type of the next universe and computes to $A$. The book forms a
+universes, and cumulativity is the introduction rule of \code{U}. The book forms a
 type from types of one universe $\mathcal U_i$; the file allows $\mathcal U_i$ and $\mathcal U_j$ and puts the result into
 $\mathcal U_{\max(i,j)}$, which cumulativity gives too.
 

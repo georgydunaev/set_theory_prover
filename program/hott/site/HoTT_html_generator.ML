@@ -13,7 +13,6 @@ local
     case block of
         "Level" => "Universe levels"
       | "U" => "Universes"
-      | "Lift" => "Cumulativity"
       | "Pi" => "Functions"
       | "Sigma" => "Pairs"
       | "Sum" => "Sums"

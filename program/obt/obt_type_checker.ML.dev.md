@@ -49,6 +49,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used
   where the types do not agree without it, never to choose between other rules. There a type that computes to an element of `T`
   is an element of `T` too: a name for `(Sum A B)` may be declared large and be small.
+  Limit: inclusions without an end, `(i : Level) (A : (U i)) |- A : (U (succ i))`, are followed until the steps are used up
+  when the type asked for is not reached. The term is refused with its own message, but no other rule is tried: a term is
+  refused wrongly if its symbol has two typing rules and the first one fails in this way.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - An axiom with parameters: a schema without a proof, one axiom for every instance:
   `Axm separation (P(x : Set) : prop) (a : Set) : ... ;`. It is cited with all its parameters,

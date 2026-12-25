@@ -338,9 +338,13 @@ class TestRocqAndLean(unittest.TestCase):
         "rocq_universe_in_itself": ("rocq", "(U (typ 0)) := (U (typ 0))", False),
         "rocq_universe_in_the_next": ("rocq", "(U (typ 1)) := (U (typ 0))", True),
         "rocq_prop_is_not_small": ("rocq", "(U (typ 0)) := (U prop)", False),
-        "rocq_types_need_a_lift": ("rocq", "(U (typ 1)) := nat", False),
-        "rocq_lift": ("rocq", "(U (typ 1)) := (lift nat)", True),
-        "rocq_lift_computes": ("rocq", "(lift (lift nat)) := (S O)", True),
+        "rocq_type_in_the_next_universe": ("rocq", "(U (typ 1)) := nat", True),
+        "rocq_proposition_two_universes_up": ("rocq", "(U (typ 1)) := False", True),
+        "rocq_type_is_no_proposition": ("rocq", "(U prop) := nat", False),
+        "rocq_no_way_down": ("rocq", "(Pi (A : (U (typ 1))) -> (U (typ 0))) := (fn (A : (U (typ 1))) => A)", False),
+        "rocq_family_over_the_next_universe": (
+            "rocq", "(Pi (F : (Pi (A : (U (typ 1))) -> (U prop))) -> (Pi (h : (F nat)) -> (F nat)))"
+                    " := (fn (F : (Pi (A : (U (typ 1))) -> (U prop))) => (fn (h : (F nat)) => h))", True),
         "rocq_predicative_typ": ("rocq", "(U (typ 0)) := (Pi (A : (U (typ 0))) -> A)", False),
         "rocq_impredicative_prop": ("rocq", "(U prop) := (Pi (A : (U (typ 0))) -> (Pi (P : (U prop)) -> P))", True),
         "rocq_no_witness_from_ex": (
@@ -407,8 +411,8 @@ class TestHoTT(unittest.TestCase):
     CASES = {
         "universe_in_itself": ("(U 0) := (U 0)", False),
         "universe_in_the_next": ("(U 1) := (U 0)", True),
-        "types_need_a_lift": ("(U 1) := Nat", False),
-        "lifted_type": ("(U 1) := (lift Nat)", True),
+        "type_in_the_next_universe": ("(U 1) := Nat", True),
+        "no_way_down": ("(Pi (A : (U 1)) -> (U 0)) := (fn (A : (U 1)) => A)", False),
         "predicative": ("(U 0) := (Pi (A : (U 0)) -> A)", False),
         # a loop is not eliminated by path induction: this would contradict univalence
         "loops_are_not_trivial": (PATH + " := (fn (A : (U 0)) => (fn (a : A) => (fn (p : (Id A a a)) =>"

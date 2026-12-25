@@ -443,7 +443,7 @@ Prop, or Typeᵢ for a number i. Set is Type₀. A sort is the type of types: th
 Prop is impredicative: a statement about all propositions is again a proposition. The sorts Typeᵢ are predicative: a type that speaks about all types of Type₀ is in Type₁.
 
 @ rocq/cumulativity | Cumulativity
-A type of one sort is also a type of the next larger sort. Rocq uses this without writing it. The theory file writes (lift A), which computes to A.
+A type of one sort is also a type of the next larger sort. Neither Rocq nor the theory file writes this step in a term.
 
 @ rocq/inductive-type | Inductive type
 A type given by its constructors, such as the natural numbers by O and S. An element is used by cases (match) and by recursion (fix). The theory file has four of them, each with one eliminator in place of match and fix.

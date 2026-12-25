@@ -14,7 +14,6 @@ local
         "Level" => "Universe levels"
       | "Sort" => "Sorts"
       | "U" => "Universes"
-      | "Lift" => "Cumulativity"
       | "Pi" => "Functions"
       | "False" => "The proposition without proofs"
       | "eq" => "Equality"
