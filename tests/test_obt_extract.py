@@ -5,10 +5,13 @@
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, REPO_DIR)
+from tools import theory_files  # noqa: E402
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
 
@@ -40,7 +43,7 @@ class TestObtExtract(unittest.TestCase):
         """Every theorem (Id A t v) that the type checker proves: the program gives t and v the same value."""
         path = os.path.join(REPO_DIR, "examples", "obt", "programs.obt")
         out = run_sml(f"""
-        val text = let val f = TextIO.openIn "{path}" in TextIO.inputAll f before TextIO.closeIn f end;
+        val text = {sml(theory_files.Files().whole(path))};
         val blocks = ObtTypeChecker.read text;
         val failed = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
         val equations = List.mapPartial
@@ -93,7 +96,7 @@ class TestObtExtract(unittest.TestCase):
     def test_a_rule_that_asks_for_an_unused_name_is_refused(self):
         path = os.path.join(OBT_DIR, "lean.obt")
         out = run_sml(f"""
-        val text = let val f = TextIO.openIn "{path}" in TextIO.inputAll f before TextIO.closeIn f end;
+        val text = {sml(theory_files.Files().whole(path))};
         val _ = (ObtExtract.program "P" (ObtTypeChecker.read text) []; print "EXTRACTED\\n")
                 handle ObtExtract.ExtractError m => print ("REFUSED " ^ m ^ "\\n");
         """)

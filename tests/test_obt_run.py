@@ -27,22 +27,21 @@ class TestObtRun(unittest.TestCase):
         self.assertEqual(run("hello.obt", ""), (0, "Hello, World!\n", ""))
 
     def test_hello_characters_have_8_bits(self):
-        # [WHY] the type checker gives up on chr of a code above about 8; the program computes all of them
-        with open(os.path.join(REPO_DIR, "examples", "obt", "hello.obt"), encoding="utf-8") as file:
-            text = file.read()
-        codes = list(range(301))
+        # [WHY] the type checker gives up on chr8 of a code above about 8; the program computes all of them
+        library = os.path.join(REPO_DIR, "program", "obt", "std", "string.obt")
+        codes = list(range(256))
         listed = "(nil Nat)"
         for code in reversed(codes):
             listed = "(cons Nat %d %s)" % (code, listed)
-        self.assertEqual(text.count("(line (explode hello))"), 1)
-        text = text.replace("(line (explode hello))", "(line (explode (implode (chars %s))))" % listed)
+        text = ('use "%s";\nConst main (input : String) |- (main input) : String ;\n  Computation\n'
+                '    (input : String) |- (main input) =COMP= (cat (fromCodes %s) (fromCodes (codes input))) : String ;\nEnd ;\n' % (library, listed))
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "codes.obt")
             with open(path, "w", encoding="utf-8") as file:
                 file.write(text)
-            res = subprocess.run(command(path), input=b"", capture_output=True, timeout=110, check=False)
+            res = subprocess.run(command(path), input=bytes(codes), capture_output=True, timeout=110, check=False)
         self.assertEqual((res.returncode, res.stderr), (0, b""))
-        self.assertEqual(res.stdout, bytes(code % 256 for code in codes) + b"\n")
+        self.assertEqual(res.stdout, bytes(codes) * 2)
 
     def test_calculator_answers(self):
         rng = random.Random(1)

@@ -15,10 +15,11 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 import view_obt  # noqa: E402
 sys.path.insert(0, REPO_DIR)
-from tools import polyml  # noqa: E402
+from tools import polyml, theory_files  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
-TYPES = os.path.join(REPO_DIR, "program", "obt", "types.obt")
+TYPES = os.path.join(REPO_DIR, "examples", "obt", "first_theorems.obt")
+STD = os.path.join(REPO_DIR, "program", "obt", "std")
 
 BASIC = """
 Type T Formation T : type ; Introduction tt : T ; ff : T ; End ;
@@ -147,12 +148,20 @@ def check(text):
 
 class TestChecker(unittest.TestCase):
     def test_types(self):
-        with open(TYPES, encoding="ascii") as f:
-            rc, blocks = check(f.read())
+        rc, blocks = check(theory_files.Files().whole(TYPES))
         self.assertEqual([b for b in blocks if b["problem"]], [])
         self.assertEqual(rc, 0)
-        # [WHY] explode, the bytes of a string, is the one definition (abbrevTerm) of types.obt
-        self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem", "definition"})
+        self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem"})
+
+    def test_the_standard_library(self):
+        """Each file of the library is accepted, and none has an axiom or a function that may not end."""
+        for name in sorted(os.listdir(STD)):
+            with self.subTest(name):
+                rc, blocks = check(theory_files.Files().whole(os.path.join(STD, name)))
+                self.assertEqual((rc, [b for b in blocks if b["problem"] or b["part"] == "Axiom"]), (0, []))
+                ends = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "termination", os.path.join(STD, name), "--json"],
+                                      text=True, capture_output=True, timeout=time_limit.SECONDS)
+                self.assertEqual([f for f in json.loads(ends.stdout)["functions"] if f["answer"] != "terminates" or f["missing_case"]], [])
 
     def test_cases(self):
         _, basic = check(BASIC)
@@ -618,14 +627,14 @@ class TestGenerated(unittest.TestCase):
 
 class TestViewer(unittest.TestCase):
     def setUp(self):
-        with open(TYPES, encoding="ascii") as f:
-            self.text = f.read()
+        files = theory_files.Files()
+        self.text = files.whole(TYPES) + "\n" + files.whole(os.path.join(STD, "string.obt"))
 
     def test_the_text_is_unchanged(self):
         self.assertEqual(view_obt.terminal(view_obt.lines_of(self.text, False), False, False), self.text)
         painted = view_obt.terminal(view_obt.lines_of(self.text, False), True, False)
         self.assertEqual(re.sub(r"\033\[[\d;]*m", "", painted), self.text)
-        page = view_obt.page(view_obt.lines_of(self.text, False), "types.obt", True)
+        page = view_obt.page(view_obt.lines_of(self.text, False), "text.obt", True)
         body = re.search(r"<pre>(.*)</pre>", page, re.S)[1]
         self.assertEqual(html.unescape(re.sub(r"<[^>]*>", "", body)) + "\n", self.text)
 
@@ -640,7 +649,7 @@ class TestViewer(unittest.TestCase):
         self.assertEqual(roles["Id"], {"name", "type"})
         self.assertEqual(roles["k"], {"bound"})
         self.assertEqual(roles["nat_rec"], {None})
-        self.assertEqual({w for w, r in roles.items() if "type" in r}, {"Pi", "Sigma", "Nat", "Sum", "Id", "Bit", "UChar8", "List", "String"})
+        self.assertEqual({w for w, r in roles.items() if "type" in r}, {"Pi", "Sigma", "Nat", "Sum", "Id", "Bool", "Bit", "UChar8", "List", "String"})
 
     def test_links(self):
         """A name links to its declaration, also in a used file whose page stands beside it."""
@@ -669,7 +678,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean", "hott", "antt", "types"):
+        for name in ("zfct", "rocq", "lean", "hott", "antt", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()

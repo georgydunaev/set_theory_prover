@@ -5,10 +5,13 @@ the repository and texts with errors (the tokens and the blocks that read gives,
 
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, REPO_DIR)
+from tools import theory_files  # noqa: E402
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
 PRELUDE = r"""
@@ -142,6 +145,24 @@ fun one () =
 val _ = List.app (fn _ => one ()) (List.tabulate (300, fn i => i));
 val _ = print ("CASES=" ^ Int.toString (!counts) ^ " DIFFERENT=" ^ Int.toString (!bad) ^ "\n");
 """
+
+
+def whole_files():
+    """The theory files of program/obt, its library and examples/obt, each as one text without `use` lines.
+    [WHY] The type checker and the extractor read one text; a text with a `use` line is only a syntax error to them."""
+    out = os.path.join(REPO_DIR, "build", "obt_whole_files")
+    os.makedirs(out, exist_ok=True)
+    found = []
+    for folder in (OBT_DIR, os.path.join(OBT_DIR, "std"), os.path.join(REPO_DIR, "examples", "obt")):
+        for name in sorted(n for n in os.listdir(folder) if n.endswith(".obt")):
+            path, target = os.path.join(folder, name), os.path.join(out, name)
+            assert target not in found, f"two theory files are called {name}"
+            part = f"{target}.{os.getpid()}"
+            with open(part, "w", encoding="utf-8") as f:
+                f.write(theory_files.Files().whole(path))
+            os.replace(part, target)
+            found.append(target)
+    return found
 
 
 TEXTS = r"""
@@ -343,8 +364,7 @@ class TestObtTypeCheckerObt(unittest.TestCase):
         self.assertIn("CASES=300 DIFFERENT=0", out, out)
 
     def test_tokens_and_blocks_agree_with_obt_type_checker_ml(self):
-        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
-                       for f in os.listdir(d) if f.endswith(".obt"))
+        files = whole_files()
         errors = ", ".join('("error %d", "%s")' % (i, e.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n"))
                            for i, e in enumerate(ERRORS))
         out = run(TEXTS.replace("FILES", ", ".join('"%s"' % f for f in files)).replace("ERRORS", errors))

@@ -66,6 +66,10 @@ class Files:
             order += [p for p in self.closure(used, above + (path,)) if p not in order]
         return order + [path]
 
+    def whole(self, path):
+        """One text without `use` lines: the files that `path` uses, then `path`."""
+        return "\n".join(self.texts[p] for p in self.closure(path))
+
     def key(self, path):
         digest = hashlib.sha256()
         parts = []

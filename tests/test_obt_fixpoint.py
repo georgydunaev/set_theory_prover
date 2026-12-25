@@ -9,7 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_obt_type_checker_obt import OBT_DIR, REPO_DIR, run
+from test_obt_type_checker_obt import OBT_DIR, REPO_DIR, run, whole_files
 
 EXTRACT = r"""
 val plain = codeName;
@@ -79,8 +79,7 @@ val _ = print (if mine = "TEXT " ^ code then "FIXPOINT\n" else "NO FIXPOINT\n");
         self.assertIn("\nFIXPOINT", "\n" + out, out[-3000:])
 
     def test_files_and_texts(self):
-        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
-                       for f in os.listdir(d) if f.endswith(".obt") and f != "obt_type_checker.obt")
+        files = [f for f in whole_files() if os.path.basename(f) != "obt_type_checker.obt"]
         terms = ('[("one", T.Sym ("succ", [([], T.Sym ("0", []))])), ("two", T.Sym ("ones", [])), '
                  '("hidden", T.Sym ("f", [(["x", "x", "y"], T.Var "x")]))]')
         body = "".join('val _ = compare ("file", %s, file "%s");\n' % (terms, f) for f in files)
