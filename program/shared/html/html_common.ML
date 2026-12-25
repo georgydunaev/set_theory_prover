@@ -68,8 +68,7 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
    "[mktd3|obt|html|pdf]": first the source in the system's own format, named after the system in
    lower case (operator, 2026-12-20: "[zfct|obt|html|pdf]", "[nbgt|...]", "[mktd1|...]", "[mktd2|...]",
-   linked before its generator exists, decisions zfct/outline-source, nbgt/outline-source,
-   mktd1/outline-source): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
+   linked before its generator exists, decision mktd3/outline-downloads): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
    MKTD2 records (MKTD2_html_generator.ML); then obt the theory file with its proofs where there is one,
    txt the outline without proofs where the outline is not the theory file, html the outline page as one
    file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not

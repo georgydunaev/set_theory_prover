@@ -134,7 +134,7 @@ local
            "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Kernel: " ^
          shown "program/nbgt/nbgt_kernel.ML" ^ ".")
   (* [WHY] Every recorded Hilbert proof DAG in NBGT.nbgt is replayed through NBGTKernel before
-     publication (#8482, decision nbgt/outline-source), so the steps match the checked theorem. *)
+     publication (#8482, decision mktd3/outline-downloads), so the steps match the checked theorem. *)
   val () = List.app (fn (name, pr) =>
     if NBGTKernel.concl (NBGTProof.replay pr) = NBGTProof.concl pr then ()
     else raise Fail ("NBGT.nbgt: proof replay mismatch for " ^ name)) NBGTTheorems.proofs
