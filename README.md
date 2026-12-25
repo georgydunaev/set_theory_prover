@@ -46,7 +46,7 @@ proof, a rejected proof, and the commands.
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with
   `./obelisk compile --strict FILE.mktd3`.
-- `program/obt/types.obt`: a theory file, which declares its types by their rules and proves theorems
+- `program/obt/std/`: the standard library of theory files, which declare their types by their rules and prove theorems
   from them. Check it with `./obelisk compile FILE.obt`; show it with colours with
   `./obelisk view FILE.obt` (`--html PAGE.html` writes a page). `./obelisk obt FILE.mktd3 -o FILE.obt`
   writes the theorems of a `.mktd3` file in this form; `examples/obt/` is generated so. Tutorial:

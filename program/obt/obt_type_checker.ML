@@ -761,7 +761,7 @@ struct
       (* [WHY] (operator, 2026-12-20) A string "ab" is a String: implode of the list of its bytes, each a
          UChar8 of 8 bits, the highest first: (implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) ...
          (nil UChar8))), written as these tokens, so that neither reader needs a term of its own for it;
-         the theory that uses it declares String, List, UChar8 and Bit (program/obt/types.obt).
+         the theory that uses it declares String, List, UChar8 and Bit (program/obt/std/string.obt).
          Escapes: \\, \" and \n. A string ends on its line. *)
       and literal n acc (#"\\" :: c :: cs) =
             if c = #"\\" orelse c = #"\"" then literal n (c :: acc) cs

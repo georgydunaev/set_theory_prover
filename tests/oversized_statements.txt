@@ -18,7 +18,6 @@ MKTD1 def_not_free_closed
 MKTD1 def_substitution_closed
 MKTD1 def_syntax_closed
 MKTD1 def_w_algebra_hom
-MKTD1 lem_code_tags_distinct
 MKTD1 lem_function_space_membership
 MKTD1 lem_m_corecursion_unique
 MKTD1 thm_code_of_no_self_member

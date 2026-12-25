@@ -9,7 +9,7 @@ example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` 
 checker proves, the program gives `t` and `v` the same value.
 
 `./obelisk run FILE.obt` runs `main` of a checked file in the terminal (`obt_console.ML`): `(main input)`
-is the text that is printed, where `input` is the text that is typed, both a `String` (`types.obt`).
+is the text that is printed, where `input` is the text that is typed, both a `String` (`std/string.obt`).
 [WHY] An argument is computed when it is looked at, so the program prints as far as it can before it
 reads a line; the theory file needs no input and output. `examples/obt/hello.obt` and
 `examples/obt/calculator.obt` are examples (`tests/test_obt_run.py`).
@@ -78,7 +78,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   arguments are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
   a step for every `succ`. On every path these rules compute both arguments, the first first, and so
   does the program; only `(times 0 n) = 0` does not look at `n`, and there the program does not either.
-  The rules of multiplication are those of `examples/obt/programs.obt`, `(times (succ m) n) = (plus n (times m n))`,
+  The rules of multiplication are those of `std/nat.obt`, `(times (succ m) n) = (plus n (times m n))`,
   where `plus` is recognized. `tests/test_obt_extract.py` compares the two on numbers and on other terms, with
   the same rules in another order, which are not recognized.
 - Nothing is recognized in a file that gives a symbol of `ObtExtract.forms` (`0`, `succ`, `true`, ...)

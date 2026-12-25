@@ -26,7 +26,7 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 ## Choices
 
 - A name, a message and a program text are a `String` of `UChar8` bytes, as a string literal and as in
-  `types.obt`; `cat` puts two together. Only `tokenize` works on codes: `codes` gives the list of the
+  `std/string.obt`; `cat` puts two together. Only `tokenize` works on codes: `codes` gives the list of the
   codes of the bytes of the text, and `fromCodes` the `String` of the codes of a word.
 - A list has its type as first argument, `(cons String h t)`, as every introduction rule of a theory
   file names its parameters.

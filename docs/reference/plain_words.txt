@@ -687,6 +687,72 @@ set1 is the successor of set0, the set whose only element is set0.
 @ def_set2
 set2 is the successor of set1, the set with exactly the elements set0 and set1.
 
+@ def_set3
+set3 is the successor of set2, the set with exactly the elements set0 to set2.
+
+@ def_set4
+set4 is the successor of set3, the set with exactly the elements set0 to set3.
+
+@ def_set5
+set5 is the successor of set4, the set with exactly the elements set0 to set4.
+
+@ def_set6
+set6 is the successor of set5, the set with exactly the elements set0 to set5.
+
+@ def_set7
+set7 is the successor of set6, the set with exactly the elements set0 to set6.
+
+@ def_set8
+set8 is the successor of set7, the set with exactly the elements set0 to set7.
+
+@ def_set9
+set9 is the successor of set8, the set with exactly the elements set0 to set8.
+
+@ def_set10
+set10 is the successor of set9, the set with exactly the elements set0 to set9.
+
+@ def_set11
+set11 is the successor of set10, the set with exactly the elements set0 to set10.
+
+@ def_set12
+set12 is the successor of set11, the set with exactly the elements set0 to set11.
+
+@ def_set13
+set13 is the successor of set12, the set with exactly the elements set0 to set12.
+
+@ def_set14
+set14 is the successor of set13, the set with exactly the elements set0 to set13.
+
+@ def_set15
+set15 is the successor of set14, the set with exactly the elements set0 to set14.
+
+@ def_set16
+set16 is the successor of set15, the set with exactly the elements set0 to set15.
+
+@ def_set17
+set17 is the successor of set16, the set with exactly the elements set0 to set16.
+
+@ def_set18
+set18 is the successor of set17, the set with exactly the elements set0 to set17.
+
+@ def_set19
+set19 is the successor of set18, the set with exactly the elements set0 to set18.
+
+@ def_set20
+set20 is the successor of set19, the set with exactly the elements set0 to set19.
+
+@ def_set21
+set21 is the successor of set20, the set with exactly the elements set0 to set20.
+
+@ def_set22
+set22 is the successor of set21, the set with exactly the elements set0 to set21.
+
+@ def_set23
+set23 is the successor of set22, the set with exactly the elements set0 to set22.
+
+@ def_set24
+set24 is the successor of set23, the set with exactly the elements set0 to set23.
+
 @ def_family_equality
 F and G take the same value at every index in the domain of G.
 

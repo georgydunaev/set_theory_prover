@@ -2469,9 +2469,9 @@ val def_successor_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_set0, def_set1, def_set2:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1).
-   [WHY] Where only distinctness matters (the tags of the Dunaev pair and
-   of mark), statements say set0, set1, set2 instead of spelling the von Neumann numerals. *)
+(* def_set0, ..., def_set24:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1), ...
+   [WHY] Where only distinctness matters (the tags of the Dunaev pair, of mark and of the codes of EncAx),
+   statements say set0, set1, set2, ... instead of spelling the von Neumann numerals (#8536). *)
 fun set_numeral (k: int) : Class.Expression =
   EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])));
 
@@ -2484,9 +2484,12 @@ fun numeral_definition (k: int) (rhs_term: Class.Expression) : KernelDefinitions
     rhs = fn _ => (fn _ => rhs_term)
   };
 
-val def_set0_cert : KernelDefinitions.def_cert = numeral_definition 0 (EInject CHEmptySet);
-val def_set1_cert : KernelDefinitions.def_cert = numeral_definition 1 (ord_succ_of (set_numeral 0));
-val def_set2_cert : KernelDefinitions.def_cert = numeral_definition 2 (ord_succ_of (set_numeral 1));
+(* the definition of setk is at the place k: one for each tag of EncAx *)
+val numeral_certs : KernelDefinitions.def_cert list =
+  List.tabulate (25, fn k => numeral_definition k (if k = 0 then EInject CHEmptySet else ord_succ_of (set_numeral (k - 1))));
+val def_set0_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 0);
+val def_set1_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 1);
+val def_set2_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 2);
 
 (* def_inductive_class:
    forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
@@ -2781,10 +2784,10 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
          (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
 (** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
-      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>
-      forall (phi : Fm), Enc(<forall x. [[phi]]>) = <10, <Enc(<x>), Enc(phi)>>             (and so on)
+      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <set3, <Enc(alpha), Enc(beta)>>
+      forall (phi : Fm), Enc(<forall x. [[phi]]>) = <set10, <Enc(<x>), Enc(phi)>>             (and so on)
     one closed axiom of F for each former of Fm_0 and Class_0. A code is a Kuratowski pair
-    <tag, arguments> of sets whose tag is the von Neumann numeral of the former. The arguments of the rule:
+    <tag, arguments> of sets whose tag is the named von Neumann numeral setk of the former. The arguments of the rule:
       former   a name of enc_formers;
       name     the definition of the symbol or of the binder symbol ("def_power_class"), the sort of the
                value ("class", "formula") for let and explicit substitution, "" otherwise;
@@ -2802,7 +2805,11 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
     Class (the type is an expression of its own sort, for which there is no code), and a symbol or binder without a
     definition (it has no arity, no style and no meaning). cod gives them other tags. **)
 local
-  fun tag (k: int) : Class.Expression = if k <= 0 then CEmptySet else ord_succ_of (tag (k - 1))
+  (* [WHY] SOUNDNESS: only a numeral that has its definition is a tag; a symbol without one could be defined
+     later as any class, and two tags could become equal. *)
+  fun tag (k: int) : Class.Expression =
+    if 0 <= k andalso k < List.length numeral_certs then set_numeral k
+    else raise (excErr "EncAx: the tag has no definition (#8536)")
   fun pair (a, b) = COPairKuratowski (a, b)
   fun code k arg = pair (tag k, arg)
   fun codes (ts: Class.Expression list) : Class.Expression = List.foldr pair CEmptySet ts

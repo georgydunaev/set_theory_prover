@@ -1,0 +1,41 @@
+# program/obt/std/pairs.obt
+# Pairs (Sigma) and disjoint sums (Sum).
+
+Type Sigma (A : type) (B(x : A) : type)
+  Formation
+    (Sigma (x : A) * (B x)) : type ;
+  Introduction
+    (a : A) (b : (B a))
+      |- (pair B a b) : (Sigma (x : A) * (B x)) ;
+  Elimination
+    (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
+    (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+  Computation
+    (a : A) (b : (B a)) |- (fst (pair B a b)) =COMP= a : A ;
+    (a : A) (b : (B a)) |- (snd (pair B a b)) =COMP= b : (B a) ;
+  Uniqueness
+    (p : (Sigma (x : A) * (B x)))
+      |- (pair B (fst p) (snd p)) =COMP= p : (Sigma (x : A) * (B x)) ;
+End ;
+
+Type Sum (A : type) (B : type)
+  Formation
+    (Sum A B) : type ;
+  Introduction
+    (a : A) |- (inl A B a) : (Sum A B) ;
+    (b : B) |- (inr A B b) : (Sum A B) ;
+  Elimination
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (v : (Sum A B))
+      |- (sum_rec P l r v) : (P v) ;
+  Computation
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (a : A)
+      |- (sum_rec P l r (inl A B a)) =COMP= (l a) : (P (inl A B a)) ;
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (b : B)
+      |- (sum_rec P l r (inr A B b)) =COMP= (r b) : (P (inr A B b)) ;
+  Uniqueness
+    (v : (Sum A B))
+      |- (sum_rec (w. (Sum A B)) (a. (inl A B a)) (b. (inr A B b)) v) =COMP= v : (Sum A B) ;
+End ;

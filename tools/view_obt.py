@@ -176,7 +176,8 @@ def terminal(lines, color, numbers):
     return "\n".join(out) + "\n"
 
 
-def page(lines, title, numbers, stylesheet=None, links=None):
+def page(lines, title, numbers, stylesheet=None, links=None, above=""):
+    """above: HTML between the title and the text."""
     links = links or {}
     words = {symbol: word for word, symbol in SYMBOLS.items()}
 
@@ -222,7 +223,7 @@ pre a:hover {{ text-decoration: underline; }}
 </head>
 <body>
 <h1>{html.escape(title)}</h1>
-<pre>{body}</pre>
+{above}<pre>{body}</pre>
 </body>
 </html>
 """

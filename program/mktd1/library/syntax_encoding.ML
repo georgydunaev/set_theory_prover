@@ -147,8 +147,8 @@ in
            SOME (_,th) => step th | NONE => err ("no formation step for " ^ former) end
     fun argumentsStep domain =
       #2 (valOf (List.find (fn ({domain = d,result,...} : step,_) => result = Arguments andalso d = domain) formationSteps))
-    val zeroInTwo = oldInSuccessor (selfInSuccessor (in_set (numeralInOmega 0)))
-    val oneInTwo = selfInSuccessor (in_set (numeralInOmega 1))
+    val zeroInTwo = memberOfNumeral 0 2
+    val oneInTwo = memberOfNumeral 1 2
     (* |- code of the name s in NameCodes *)
     fun nameMember s =
       let
