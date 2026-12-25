@@ -71,7 +71,8 @@ Theories as part of the language, and Holds
   Every statement names the theory it is derived in (𝒯, ℱ, or a variable 𝒲 of sort Theory), and the formula
   Holds(𝒲, C ⊢ φ) says that a statement is derivable. Kernel: datatype Theory_p, TpHolds.
   Status: experimental. ℱ is the theory of a fixed admissible structure, in which Holds is read
-  literally (FACTBOOK section 2; docs/reference/models/mktd1_model.tex, section "Semantics").
+  literally (FACTBOOK section 2; docs/reference/models/mktd1_model.tex, section
+  "Admissible structures").
 
 Reflection rules Omnis and Credo
   Omnis records a derivation of a statement as a theorem of ℱ about it; Credo infers a statement
@@ -80,7 +81,7 @@ Reflection rules Omnis and Credo
   Theory; it is sound because plain derivations are closed under instances of these variables
   (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation"). Credo on a statement that
   is not in ℱ needs a statement without such variables. What remains is that the literal reading of
-  Holds is well-defined (the two conditions in the article's section "Semantics") and the soundness
+  Holds is well-defined (the article's section "Well-definedness") and the soundness
   proof as a whole (#8334).
 
 Syntactic predicates inside formulas
@@ -109,7 +110,7 @@ Löb's theorem and Gödel's second incompleteness theorem
 Coding of syntax by classes
   Enc and Dec are meant to code expressions as classes, so that the theory can reason about its
   own syntax. Axioms for them would make Holds a truth predicate on codes; they need a stratum
-  restriction, or the reading of Holds becomes circular (model article, "Semantics"). Plan 10
+  restriction, or the reading of Holds becomes circular (model article, "Well-definedness"). Plan 10
   (docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md, #8259) builds Löb and Gödel II on it. Done:
   the Enc equations for the formers of Fm_0 and Class_0 (axm_enc_<former>, rule EncAx, #8262), closed
   axioms of ℱ only, with codes in V_ω (Kuratowski pairs, numeral tags); justified by the coding
