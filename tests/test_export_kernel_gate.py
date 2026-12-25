@@ -240,7 +240,7 @@ val _ = write_file (OS.Path.concat
     def test_named_systems_are_exported_alone(self):
         result, events = self.stand_in(self.PAGE, 20000, "--only", "ROCQ LEAN4")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN3", "LEAN4"})
+        self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN4"})
         self.assertEqual(self.most_at_once(events), 2)
         self.assertTrue((self.generated.parent / "LEAN4/index.html").exists())
 
