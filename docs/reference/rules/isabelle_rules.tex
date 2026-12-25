@@ -1,0 +1,165 @@
+% set_theory_prover/docs/reference/rules/isabelle_rules.tex
+% The rules of ISABELLE, and their names in the theory file program/obt/isabelle.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Imp}{\Longrightarrow}
+\newcommand{\All}{\textstyle\bigwedge}
+\newcommand{\imp}{\longrightarrow}
+\newcommand{\fun}{\Rightarrow}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of ISABELLE}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+The rules of ISABELLE, the logic of the proof assistant Isabelle, release Isabelle2026: the rules of the framework Pure, and the axioms and definitions
+of the object logic HOL. The theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states them with the names given here. It is a part of the logic of Isabelle; the last two
+sections say where it differs and what is left out. The project has no kernel for ISABELLE, and the authors of Isabelle have not checked this article.
+Types, terms and judgements: \sitelink{syntaxes/isabelle_syntax.pdf}{\emph{Syntax of ISABELLE}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/isabelle_syntax.pdf}{ISABELLE syntax (PDF)} \quad
+\sitelink{models/isabelle_model.pdf}{ISABELLE models (PDF)} \quad
+\sitelink{catmodels/isabelle_categorical_semantics.pdf}{ISABELLE categorical semantics (PDF)}
+
+\section{Pure}
+
+Pure is intuitionistic higher-order logic with $\Imp$, $\All$ and $\equiv$ \cite{Paulson89}. In the file \code{Sort} has the two sorts \code{top} and \code{hol}, \code{Typ} the types of a sort, \code{fun} the
+functions and \code{prop} the propositions. The sort \code{(arity r s)} of $\sigma\fun\tau$ is \code{hol} if both types are of the sort \code{hol}, and \code{top} otherwise.
+
+\paragraph{Implication and quantification} (\code{Pure\_imp}, \code{Pure\_all}). These are the primitive inferences of the implementation manual \cite[section 2.3]{WenzelImplementation}:
+\[
+  \frac{A\text{ is an axiom}}{\vdash A}\qquad \frac{}{A\vdash A}\qquad
+  \frac{\Gamma\vdash B}{\Gamma\setminus\{A\}\vdash A\Imp B}\qquad \frac{\Gamma_1\vdash A\Imp B\quad \Gamma_2\vdash A}{\Gamma_1\cup\Gamma_2\vdash B}
+\]
+\[
+  \frac{\Gamma\vdash B}{\Gamma\vdash\All x{:}\sigma.\,B}\;(x\text{ not free in }\Gamma)\qquad
+  \frac{\Gamma\vdash\All x{:}\sigma.\,B}{\Gamma\vdash B[t/x]}\;(t:\sigma)
+\]
+In the file the four rules for $\Imp$ and $\All$ are \code{AbsP}, \code{AppP}, \code{Abst} and \code{Appt}; an axiom and a hypothesis are cited by name.
+
+\paragraph{Equality} (\code{Pure\_eq}). The rules are the axioms of equality in \code{Pure/theory.ML}, with their names:
+\[
+\begin{array}{l@{\quad}l@{\qquad}l@{\quad}l}
+\ab{reflexive} & t\equiv t & \ab{equal\_intr} & (A\Imp B)\Imp(B\Imp A)\Imp A\equiv B \\
+\ab{symmetric} & t\equiv u\Imp u\equiv t & \ab{equal\_elim} & A\equiv B\Imp A\Imp B \\
+\ab{transitive} & t\equiv u\Imp u\equiv v\Imp t\equiv v & \ab{combination} & f\equiv g\Imp t\equiv u\Imp f\;t\equiv g\;u \\
+\multicolumn{4}{l}{\ab{abstract\_rule}\quad (\All x.\,f\;x\equiv g\;x)\Imp(\lambda x.\,f\;x)\equiv(\lambda x.\,g\;x)}
+\end{array}
+\]
+with $\beta$, $(\lambda x{:}\sigma.\,t)\;u\equiv t[u/x]$, and $\eta$, $(\lambda x{:}\sigma.\,f\;x)\equiv f$. The same axioms are the set \code{eq-axs} of the formalised metalogic
+\cite[section 6.2]{NipkowRosskopf21}. By $\ab{equal\_intr}$ equivalent propositions are equal.
+
+\paragraph{Types have elements.} In $\Gamma\vdash A$ the free variables are not listed, so from $\vdash\All x{:}\sigma.\,B$ with $x$ not free in $B$ follows $\vdash B$, for every type $\sigma$; this is the theorem
+$\ab{triv\_forall\_equality}$ of Isabelle. In a theory file the variables are listed. The rule $\ab{inhabitant}$ gives an element of each type in place of the variable:
+\[
+  \frac{\sigma\text{ is a type}}{\ab{inhabitant}_\sigma:\sigma}
+\]
+Nothing else is said of it. So a proof with $\ab{inhabitant}_\sigma$ becomes a proof of Isabelle when a new variable of the type $\sigma$ is put for it.
+
+\section{HOL}
+
+HOL is given in Pure by types, constants and axioms. This is how every object logic of Isabelle is given: a rule of it is a proposition of Pure. The types are \code{bool}, \code{ind} and
+$\sigma\;\ab{set}$ (\code{set}); \code{Trueprop}, \code{implies}, \code{eq}, \code{The}, \code{Eps} are constants.
+
+\paragraph{Definitions.} As in \code{HOL/HOL.thy}:
+\[
+\begin{array}{r@{\;\equiv\;}l@{\qquad}r@{\;\equiv\;}l}
+\ab{True} & (\lambda x{:}\ab{bool}.\,x)=(\lambda x{:}\ab{bool}.\,x) & \neg P & P\imp\ab{False} \\
+\forall x.\,P\;x & P=(\lambda x.\,\ab{True}) & P\wedge Q & \forall R.\,(P\imp Q\imp R)\imp R \\
+\exists x.\,P\;x & \forall Q.\,(\forall x.\,P\;x\imp Q)\imp Q & P\vee Q & \forall R.\,(P\imp R)\imp(Q\imp R)\imp R \\
+\ab{False} & \forall P{:}\ab{bool}.\,P & \multicolumn{2}{l}{}
+\end{array}
+\]
+
+\paragraph{Axioms.} $s,t,u,f,g,P,Q,\dots$ are schematic variables. The names are those of Isabelle.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+axiom & statement & file of Isabelle \\
+\midrule
+$\ab{refl}$ & $t=t$ & \code{HOL/HOL.thy} \\
+$\ab{subst}$ & $s=t\Imp P\;s\Imp P\;t$ & \\
+$\ab{ext}$ & $(\All x.\,f\;x=g\;x)\Imp(\lambda x.\,f\;x)=(\lambda x.\,g\;x)$ & \\
+$\ab{the\_eq\_trivial}$ & $\ab{The}(\lambda x.\,x=t)=t$ & \\
+$\ab{impI}$ & $(P\Imp Q)\Imp P\imp Q$ & \\
+$\ab{mp}$ & $P\imp Q\Imp P\Imp Q$ & \\
+$\ab{True\_or\_False}$ & $(P=\ab{True})\vee(P=\ab{False})$ & \\
+$\ab{eq\_reflection}$ & $t=u\Imp t\equiv u$ & \\
+$\ab{mem\_Collect\_eq}$ & $\ab{member}\;x\;(\ab{Collect}\;P)=P\;x$ & \code{HOL/Set.thy} \\
+$\ab{Collect\_mem\_eq}$ & $\ab{Collect}(\lambda x.\,\ab{member}\;x\;A)=A$ & \\
+$\ab{someI}$ & $P\;x\Imp P\;(\ab{Eps}\;P)$ & \code{HOL/Hilbert\_Choice.thy} \\
+$\ab{Suc\_Rep\_inject}$ & $\ab{Suc\_Rep}\;i=\ab{Suc\_Rep}\;j\Imp i=j$ & \code{HOL/Nat.thy} \\
+$\ab{Suc\_Rep\_not\_Zero\_Rep}$ & $\neg\,\ab{Suc\_Rep}\;i=\ab{Zero\_Rep}$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\ab{True\_or\_False}$ makes HOL classical, $\ab{someI}$ is the axiom of choice, and the axioms of \code{ind} are the axiom of infinity. That equivalent formulas are equal,
+$(P\Imp Q)\Imp(Q\Imp P)\Imp P=Q$, is no axiom: the theorem $\ab{iffI}$ of the file proves it from $\ab{True\_or\_False}$, as Isabelle does.
+
+\section{Type definitions}
+
+Let $A:\sigma\;\ab{set}$ be a term without free variables of which $\exists x.\,x\in A$ is proved. The command \code{typedef t = A} declares a type $t$, constants $\ab{Rep}:t\fun\sigma$ and
+$\ab{Abs}:\sigma\fun t$, and the axiom
+\[
+  (\exists x.\,x\in A)\Imp\ab{type\_definition}\;\ab{Rep}\;\ab{Abs}\;A,
+\]
+where $\ab{type\_definition}\;\ab{Rep}\;\ab{Abs}\;A$ is $(\forall x.\,\ab{Rep}\;x\in A)\wedge(\forall x.\,\ab{Abs}(\ab{Rep}\;x)=x)\wedge(\forall y.\,y\in A\imp\ab{Rep}(\ab{Abs}\;y)=y)$. If type variables occur in $A$, then $t$ is a type constructor
+with them as arguments.
+
+The file has one instance, the type \code{nat}. $\ab{Nat}\;i$ says that $i$ has every property that $\ab{Zero\_Rep}$ has and that passes from $j$ to $\ab{Suc\_Rep}\;j$. The axiom $\ab{typedef\_nat}$ is the one above for the set
+$\{i.\,\ab{Nat}\;i\}$; $0$ is $\ab{Abs\_Nat}\;\ab{Zero\_Rep}$ (\code{Zero\_nat}), and $\ab{Suc}\;n$ is $\ab{Abs\_Nat}(\ab{Suc\_Rep}(\ab{Rep\_Nat}\;n))$. Induction, $\ab{nat\_induct}$, and $\neg\,\ab{Suc}\;n=0$ are theorems of the file.
+
+\section{Where the file differs from Isabelle}
+
+\begin{itemize}[nosep]
+\item \emph{Conversion.} In the file $\beta$, $\eta$ and the unfolding of definitions hold by computing. In Isabelle they are theorems $t\equiv u$, and only terms that differ in the names of bound variables are the same.
+Each such step of the file has a proof in Pure.
+\item \emph{Rules with premises.} The rules of Pure for equality are propositions with $\Imp$ in Isabelle and rules with premises in the file. By $\ab{AbsP}$ and $\ab{AppP}$ one gives the other.
+\item \emph{Elements of types.} The constant $\ab{inhabitant}$ stands for a free variable, as said above.
+\item \emph{Schematic variables} are parameters. Unification and resolution, by which Isabelle finds and combines rules, are no part of the logic: each inference made with them is one that the rules above allow.
+\item \emph{Constants} have their arguments: \code{(implies P Q)}, not $\imp$ alone. $\forall$ and $\exists$ have the type as first argument.
+\item \emph{Sorts.} There are two. In Isabelle a sort is any finite set of classes.
+\item \emph{The predicate} $\ab{Nat}$ is defined by a quantifier over all properties. Isabelle has the command \code{inductive}, which defines it as a least fixed point.
+\item \emph{Names.} The axiom $\ab{typedef\_nat}$ is called \code{type\_definition\_nat} in Isabelle, as is the theorem that follows from it. $\ab{Nat\_rule\_induct}$ is \code{Nat.induct}, and the theorems $\ab{type\_definition\_Rep}$ and so on are
+\code{type\_definition.Rep} and so on. \code{Suc\_Rep\_closed}, \code{Nat\_set} and \code{Suc\_Abs\_Nat} are names of the file only.
+\end{itemize}
+
+\section{What the file leaves out}
+
+\begin{itemize}[nosep]
+\item \emph{Type classes} other than the class of the types of HOL, with the inferences that a type belongs to a class. Wenzel \cite{WenzelClasses97} reads a class as a predicate on types, by the type $\alpha\;\ab{itself}$ and its element $\ab{TYPE}(\alpha)$; both are left out.
+\item \emph{Overloading.} In Isabelle a constant such as $0:\alpha$ may have one definition for each type constructor, $0_{\ab{nat}}\equiv\dots$, $0_{\sigma\fun\tau}\equiv\dots$. Such a definition is by cases on a type, which a theory file does not have. Here $0$ is the
+constant \code{Zero\_nat} of the type \code{nat}. Overloading together with type definitions was inconsistent before Isabelle2016; the condition that excludes this is in \cite{KuncarPopescu19}.
+\item \emph{The scheme of type definitions.} The condition that $A$ has no free variables cannot be stated in a rule of a theory file. So the file has an instance and not the scheme.
+\item \emph{Constants} that HOL adds by definition, such as $\ab{If}$, $\ab{Let}$ and $\exists!$; the constant $\ab{undefined}:\alpha$, of which Isabelle says nothing; the auxiliary connectives of Pure, such as conjunction.
+\item \emph{Oracles}, by which a program may add a theorem without a proof, and the commands that derive datatypes, recursive functions and inductive predicates from the axioms.
+\end{itemize}
+
+\paragraph{Sources.} The rules of Pure are those of \cite[chapter 2]{WenzelImplementation} and of the formalisation \cite{NipkowRosskopf21}; the logic was described first in \cite{Paulson89}. The axioms and definitions of HOL are
+those of the sources of Isabelle2026 \cite{IsabelleSources}. HOL goes back to Church \cite{Church40}; type variables and type definitions were added in the HOL system, whose logic is described in \cite{HOLLogic}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
