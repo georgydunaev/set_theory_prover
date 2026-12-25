@@ -104,7 +104,7 @@ Löb's theorem and Gödel's second incompleteness theorem
   Stated about Holds (thm_loeb, thm_second_incompleteness). They are theorems of arithmetic about
   provability, but here they are unchecked postulates until their kernel proofs exist. Whether
   they express these theorems, or hold for a trivial reason, depends on which axioms about Holds
-  belong to 𝒯 (departure D7 of the model article).
+  belong to 𝒯 (difference D7, decision mktd1/model-differences).
 
 Coding of syntax by classes
   Enc and Dec are meant to code expressions as classes, so that the theory can reason about its
