@@ -231,11 +231,11 @@ Schema same_fraction_trans (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m
   (den_cancel R den mul d n (rmul R a (den k)) (rmul R c (den m)) (cross_trans R a (den m) b (den n) c (den k) h k')) ;
 
 Schema same_fraction_symmetric (R : CommutativeRing) (den(n : Nat) : (rel R))
-    : (Symmetric (Fraction R) (d. e. (SameFraction R den d e))) :=
+    : (SymmetricRelation (Fraction R) (d. e. (SameFraction R den d e))) :=
   (fn (d : (Fraction R)) => (fn (e : (Fraction R)) => (fn (h : (SameFraction R den d e)) => (eq_sym (rel R) (rmul R (fst d) (den (snd e))) (rmul R (fst e) (den (snd d))) h)))) ;
 
 Schema same_fraction_transitive (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat) (d : (Denominators R den mul))
-    : (Transitive (Fraction R) (d. e. (SameFraction R den d e))) :=
+    : (TransitiveRelation (Fraction R) (d. e. (SameFraction R den d e))) :=
   (fn (x : (Fraction R)) => (fn (y : (Fraction R)) => (fn (z : (Fraction R)) => (fn (h : (SameFraction R den x y)) => (fn (k : (SameFraction R den y z)) => (same_fraction_trans R den mul d (fst x) (fst y) (fst z) (snd x) (snd y) (snd z) h k)))))) ;
 
 # a/m = b/n gives a/m + c/k = b/n + c/k

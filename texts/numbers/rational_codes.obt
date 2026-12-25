@@ -373,10 +373,10 @@ abbrevTerm ratOf (d : (Fraction intRing)) : Rat := (fst (rat_exists d)) ;
 
 Thm rational_representatives
     : (Representatives (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d))) :=
-  (both (Both (Symmetric (Fraction intRing) (d. e. (SameQuotient d e))) (Transitive (Fraction intRing) (d. e. (SameQuotient d e))))
+  (both (Both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e))) (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e))))
     (Both (Forall (d : (Fraction intRing)) -> (SameQuotient (ratFraction (ratOf d)) d))
       (Forall (x : Rat) -> (Forall (y : Rat) -> (Forall (h : (SameQuotient (ratFraction x) (ratFraction y))) -> (Id Rat x y)))))
-    (both (Symmetric (Fraction intRing) (d. e. (SameQuotient d e))) (Transitive (Fraction intRing) (d. e. (SameQuotient d e)))
+    (both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e))) (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e)))
       (same_fraction_symmetric intRing (n. (zDen n)))
       (same_fraction_transitive intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators))
     (both (Forall (d : (Fraction intRing)) -> (SameQuotient (ratFraction (ratOf d)) d))

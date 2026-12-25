@@ -9,8 +9,8 @@ use "integers.obt";
 
 # n - 0 = n
 Schema difference_zero (n : Nat)
-    : (Id Int ((difference n) 0) (intNat n)) :=
-  (nat_rec (k. (Id Int ((difference k) 0) (intNat k))) (refl intZero) (k. h. (refl (intNat (succ k)))) n) ;
+    : (Id Int ((intDifference n) 0) (intNat n)) :=
+  (nat_rec (k. (Id Int ((intDifference k) 0) (intNat k))) (refl intZero) (k. h. (refl (intNat (succ k)))) n) ;
 
 # the sum of natural numbers is their sum as integers
 Schema int_nat_add (m : Nat) (n : Nat)
@@ -20,8 +20,8 @@ Schema int_nat_add (m : Nat) (n : Nat)
 # the product of natural numbers is their product as integers
 Schema int_nat_mul (m : Nat) (n : Nat)
     : (Id Int (intMul (intNat m) (intNat n)) (intNat (times m n))) :=
-  (eq_trans Int (intMul (intNat m) (intNat n)) ((difference (times m n)) 0) (intNat (times m n))
-    (eq_map2 Nat Nat Int (u. v. ((difference u) v)) (crossSum m 0 n 0) (times m n) (crossSum m 0 0 n) 0
+  (eq_trans Int (intMul (intNat m) (intNat n)) ((intDifference (times m n)) 0) (intNat (times m n))
+    (eq_map2 Nat Nat Int (u. v. ((intDifference u) v)) (crossSum m 0 n 0) (times m n) (crossSum m 0 0 n) 0
       (plus_zero (times m n))
       (eq_trans Nat (crossSum m 0 0 n) (times m 0) 0 (plus_zero (times m 0)) (times_zero m)))
     (difference_zero (times m n))) ;
