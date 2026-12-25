@@ -122,21 +122,16 @@ Tickets: #8124, #8125, #8116, #8180, #8181, #8182; #8333, #8334, #8335.
 
 Meaning. The papers docs/reference/syntaxes/mktdN_syntax.tex, docs/reference/rules/mktdN_rules.tex and
 docs/reference/models/mktdN_model.tex (N = 1, 2, 3) are the specification: the syntax, the rules and the intended
-semantics of each system, each stated once. The code departs from them only where a numbered departure
-(D1-D9 for MKTD1, M1-M7 for MKTD3) in those papers says so, with a reason.
+semantics of each system, each stated once. The code departs from them only where the decisions
+mktd1/model-differences and mktd3/model-differences (docs/decided/decisions.txt) say so, with a reason.
 
-Where we are. MKTD1 article: open departure D8 (first step done; delayed by the operator, 2026-12-03); intended differences, with reasons, D2, D5 and D7.
-MKTD3 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
-rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D4,
-D6, D9, D10, D11 and D12 are fixed (docs/decided/decisions.txt, mktd1/model-differences). The article lists are the source;
-this paragraph only summarises them.
+Where we are. These two decisions say which differences are intended, fixed or open.
 
 Next steps. For MKTD3, the rest of M1. For MKTD1, D8 waits for the operator to lift the delay.
 
 How to tell it is achieved.
-  - The "Open" lists in both articles are empty; every former item is removed from the code or
-    listed as an intended difference with a reason (bash tools/build_models.sh, then read the
-    section).
+  - The two decisions have no open difference; every former one is removed from the code or
+    listed as an intended difference with a reason.
   - Each removal has a mechanical witness: a gate test, or a grep showing that the old construct
     is gone (for example no PCheat_prf, PS1_prf or PHenkin_prf in Prf_p, no TEMPORARY block in
     mktd1/kernel/typetheory.ML, no Ctx_t2Expre_tmp).

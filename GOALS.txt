@@ -87,9 +87,9 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 3. A clear and small type theory.
    Each formal system is described by a short specification (docs/reference/models/), and the code
    follows the article.
-   How to tell: the list "Where the implementation departs from the model" in each article has
-   no open item, only intended differences with reasons; a logician outside the project can
-   state the rules of each calculus from the article alone.
+   How to tell: the decisions mktd1/model-differences and mktd3/model-differences have no open item,
+   only intended differences with reasons; a logician outside the project can state the rules
+   of each calculus from the article alone.
 
 4. One theory in two formal systems.
    MKTD1 (proofs are derivation trees) and MKTD3 (proofs are terms) assume the same axioms and
