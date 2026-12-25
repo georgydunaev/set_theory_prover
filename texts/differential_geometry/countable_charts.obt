@@ -20,6 +20,10 @@ abbrevFm CoversWith (M : (LargeType 0)) (A : (LargeType 0)) (U(a : A) : (Sets M)
 abbrevFm CountablyCovered (M : (LargeType 0)) (A : (LargeType 0)) (U(a : A) : (Sets M)) :=
   (Exists (S : (Sets A)) * (Both (Countable A S) (CoversWith M A U S))) ;
 
+# f : U -> V is a homeomorphism with the inverse g, for the topology of M
+abbrevFm ChartHomeomorphism (M : TopSpace) (E : TopSpace) (U : (Sets (pt M))) (V : (Sets (pt E)))
+    (f : (ChartMap (pt M) E U V)) (g : (ChartInverse (pt M) E U V)) := (Homeomorphism (subspace M U) (subspace E V) f g) ;
+
 # the inverse image under f : U -> V of a set B of points of E is open in M, if B is open
 Schema chart_part_open (M : (LargeType 0)) (O : (Sets (Sets M))) (laws : (IsTopology M O)) (E : TopSpace) (U : (Sets M)) (V : (Sets (pt E)))
     (f : (ChartMap M E U V)) (oU : (O U)) (c : (Continuous (subspace (mkTopSpace M O laws) U) (subspace E V) f))
@@ -34,7 +38,7 @@ abbrevFm BasicPart (M : (LargeType 0)) (E : TopSpace) (U : (Sets M)) (V : (Sets 
 
 # For W open in M and s in U and in W there is such a basic set.
 Schema chart_part_inside (M : TopSpace) (E : TopSpace) (U : (Sets (pt M))) (V : (Sets (pt E)))
-    (f : (ChartMap (pt M) E U V)) (g : (ChartInverse (pt M) E U V)) (h : (Homeomorphism (subspace M U) (subspace E V) f g))
+    (f : (ChartMap (pt M) E U V)) (g : (ChartInverse (pt M) E U V)) (h : (ChartHomeomorphism M E U V f g))
     (C : (Sets (Sets (pt E)))) (b : (IsBasis E C)) (W : (Sets (pt M))) (o : (Open M W)) (s : (Part (pt M) U)) (w : (W (fst s)))
     : (BasicPart (pt M) E U V f C W s) :=
   (exists_elim (Z. z. (exists_elim (B. i.
@@ -77,7 +81,7 @@ Schema coordinate_space_basis (K : OrderedField) (basis : (CountableBasis (order
 # A homeomorphism f_a between open sets, given with its inverse, is a chart in the sense of Definition 1.1.2. For the topology of
 # Theorem 1.1.10 the domains are open by chart_domain_open and the images by codomain_open.
 Schema homeomorphism_chart (M : TopSpace) (E : TopSpace) (U : (Sets (pt M))) (V : (Sets (pt E))) (f : (ChartMap (pt M) E U V)) (g : (ChartInverse (pt M) E U V))
-    (oU : (Open M U)) (oV : (Open E V)) (h : (Homeomorphism (subspace M U) (subspace E V) f g)) : (ChartOn M E U V) :=
+    (oU : (Open M U)) (oV : (Open E V)) (h : (ChartHomeomorphism M E U V f g)) : (ChartOn M E U V) :=
   (both (Both (Open M U) (Open E V)) (Homeomorphic (subspace M U) (subspace E V)) (both (Open M U) (Open E V) oU oV)
     (homeomorphic (subspace M U) (subspace E V) f g (fst (fst h)) (snd (fst h)) (fst (snd h)) (snd (snd h)))) ;
 
