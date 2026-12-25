@@ -123,15 +123,18 @@ ROLES = {
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
-    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN, HoTT and AnTT"),
+    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT and AnTT"),
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "zfct/site/export_ZFCT.ML": ("generator", "ZFCT site export entry point (tools/export_site.sh)"),
     "zfct/site/ZFCT_html_generator.ML": ("generator", "the ZFCT pages and data files, from obt/zfct.obt"),
-    "obt/site/type_theory_pages.ML": ("generator", "the records of a type theory (ROCQ, LEAN, HoTT, AnTT), from its theory file"),
+    "obt/site/type_theory_pages.ML": ("generator", "the records of a type theory (ROCQ, LEAN3, LEAN4, HoTT, AnTT), from its theory file"),
     "rocq/site/export_ROCQ.ML": ("generator", "ROCQ site export entry point (tools/export_site.sh)"),
     "rocq/site/ROCQ_html_generator.ML": ("generator", "the ROCQ pages and data files, from obt/rocq.obt"),
-    "lean/site/export_LEAN.ML": ("generator", "LEAN site export entry point (tools/export_site.sh)"),
-    "lean/site/LEAN_html_generator.ML": ("generator", "the LEAN pages and data files, from obt/lean.obt"),
+    "lean3/site/export_LEAN3.ML": ("generator", "LEAN3 site export entry point (tools/export_site.sh)"),
+    "lean3/site/LEAN3_html_generator.ML": ("generator", "the LEAN3 pages and data files, from obt/lean3.obt"),
+    "lean4/site/export_LEAN4.ML": ("generator", "LEAN4 site export entry point (tools/export_site.sh)"),
+    "lean4/site/LEAN4_html_generator.ML": ("generator", "the LEAN4 pages and data files, from obt/lean4.obt"),
+    "obt/site/lean_pages.ML": ("generator", "what the pages of LEAN3 and LEAN4 share"),
     "hott/site/export_HoTT.ML": ("generator", "HoTT site export entry point (tools/export_site.sh)"),
     "hott/site/HoTT_html_generator.ML": ("generator", "the HoTT pages and data files, from obt/hott.obt"),
     "antt/site/export_AnTT.ML": ("generator", "AnTT site export entry point (tools/export_site.sh)"),
@@ -269,7 +272,7 @@ def entry_points():
         "gate": gate,
         "full gate": [os.path.join(PROG, "mktd1", "main", "all.ML")],
         "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % (s.lower(), s))
-                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN", "HoTT", "AnTT")],
+                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
         "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
     }
@@ -320,7 +323,7 @@ def main():
             "its output is checked by a kernel), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
-            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN.ML`, `export_HoTT.ML`, `export_AnTT.ML`), the master loader "
+            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")

@@ -333,7 +333,7 @@ class TestZFCT(unittest.TestCase):
 
 
 class TestRocqAndLean(unittest.TestCase):
-    """program/obt/rocq.obt and lean.obt: the two type theories, and what tells them apart."""
+    """program/obt/rocq.obt, lean3.obt and lean4.obt: the type theories of three proof assistants, and what tells them apart."""
 
     # name -> (file, theorem, accepted)
     CASES = {
@@ -358,21 +358,61 @@ class TestRocqAndLean(unittest.TestCase):
         "rocq_cast_needs_refl": (
             "rocq", "(Pi (A : (U (typ 0))) -> (Pi (h : (eq (U (typ 0)) A A)) -> (Pi (a : A) -> (eq A (eq_rect (B. e. B) a h) a))))"
                     " := (fn (A : (U (typ 0))) => (fn (h : (eq (U (typ 0)) A A)) => (fn (a : A) => (eq_refl a))))", False),
-        "lean_universe_in_itself": ("lean", "(Sort 1) := (Sort 1)", False),
-        "lean_universe_in_the_next": ("lean", "(Sort 2) := (Sort 1)", True),
-        "lean_is_not_cumulative": ("lean", "(Sort 2) := Nat", False),
-        "lean_predicative_type": ("lean", "(Sort 1) := (Pi (A : (Sort 1)) -> A)", False),
-        "lean_impredicative_prop": ("lean", "(Sort 0) := (Pi (A : (Sort 1)) -> (Pi (P : (Sort 0)) -> P))", True),
-        "lean_no_witness_from_exists": (
-            "lean", "(Pi (e : (Nonempty Nat)) -> Nat)"
+        "lean3_universe_in_itself": ("lean3", "(Sort 1) := (Sort 1)", False),
+        "lean3_universe_in_the_next": ("lean3", "(Sort 2) := (Sort 1)", True),
+        "lean3_is_not_cumulative": ("lean3", "(Sort 2) := Nat", False),
+        "lean3_predicative_type": ("lean3", "(Sort 1) := (Pi (A : (Sort 1)) -> A)", False),
+        "lean3_impredicative_prop": ("lean3", "(Sort 0) := (Pi (A : (Sort 1)) -> (Pi (P : (Sort 0)) -> P))", True),
+        "lean3_no_witness_from_exists": (
+            "lean3", "(Pi (e : (Nonempty Nat)) -> Nat)"
                     " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
-        "lean_choice": ("lean", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
-        "lean_proofs_are_equal": (
-            "lean", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
+        "lean3_choice": ("lean3", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
+        "lean3_proofs_are_equal": (
+            "lean3", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
                     " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel P h k))))", True),
-        "lean_quotient_computes": (
-            "lean", "(Eq Nat (Quot_lift (n. Nat_zero) (x. y. r. (refl Nat_zero))"
+        "lean3_quotient_computes": (
+            "lean3", "(Eq Nat (Quot_lift (n. Nat_zero) (x. y. r. (refl Nat_zero))"
                     " (Quot_mk (x. y. (Eq Nat x y)) (Nat_succ Nat_zero))) Nat_zero) := (refl Nat_zero)", True),
+        "lean4_universe_in_itself": ("lean4", "(Sort 1) := (Sort 1)", False),
+        "lean4_universe_in_the_next": ("lean4", "(Sort 2) := (Sort 1)", True),
+        "lean4_is_not_cumulative": ("lean4", "(Sort 2) := Nat", False),
+        "lean4_predicative_type": ("lean4", "(Sort 1) := (Pi (A : (Sort 1)) -> A)", False),
+        "lean4_impredicative_prop": ("lean4", "(Sort 0) := (Pi (A : (Sort 1)) -> (Pi (P : (Sort 0)) -> P))", True),
+        "lean4_no_witness_from_exists": (
+            "lean4", "(Pi (e : (Nonempty Nat)) -> Nat)"
+                    " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
+        "lean4_choice": ("lean4", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
+        "lean4_proofs_are_equal": (
+            "lean4", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
+                    " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel P h k))))", True),
+        "lean4_quotient_computes": (
+            "lean4", "(Eq Nat (Quot_lift (n. Nat_zero) (x. y. r. (refl Nat_zero))"
+                    " (Quot_mk (x. y. (Eq Nat x y)) (Nat_succ Nat_zero))) Nat_zero) := (refl Nat_zero)", True),
+        # where LEAN3 and LEAN4 differ
+        "lean3_pair_eta": (
+            "lean3", "(Pi (A : (Sort 1)) -> (Pi (p : (Prod A A)) -> (Eq (Prod A A) (Prod_mk A A (Prod_rec (q. A) (a. b. a) p) (Prod_rec (q. A) (a. b. b) p)) p)))"
+                     " := (fn (A : (Sort 1)) => (fn (p : (Prod A A)) => (refl p)))", False),
+        "lean3_quotient_of_a_proposition": (
+            "lean3", "(Sort 0)"
+                     " := (Quot False (x. y. (Eq False x y)))", True),
+        "lean3_recursion_on_acc": (
+            "lean3", "(Pi (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) -> Nat)"
+                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) Nat_zero h))", True),
+        "lean3_and_rec_on_a_variable": (
+            "lean3", "(Pi (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) -> (Eq Nat (And_rec Nat (p. q. Nat_zero) h) Nat_zero))"
+                     " := (fn (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) => (refl Nat_zero))", False),
+        "lean4_pair_eta": (
+            "lean4", "(Pi (A : (Sort 1)) -> (Pi (p : (Prod A A)) -> (Eq (Prod A A) (Prod_mk A A (Prod_fst p) (Prod_snd p)) p)))"
+                     " := (fn (A : (Sort 1)) => (fn (p : (Prod A A)) => (refl p)))", True),
+        "lean4_quotient_of_a_proposition": (
+            "lean4", "(Sort 0)"
+                     " := (Quot False (x. y. (Eq False x y)))", False),
+        "lean4_recursion_on_acc": (
+            "lean4", "(Pi (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) -> Nat)"
+                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) Nat_zero h))", False),
+        "lean4_and_rec_on_a_variable": (
+            "lean4", "(Pi (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) -> (Eq Nat (And_rec Nat (p. q. Nat_zero) h) Nat_zero))"
+                     " := (fn (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) => (refl Nat_zero))", True),
     }
 
     def text(self, name):
@@ -380,14 +420,14 @@ class TestRocqAndLean(unittest.TestCase):
             return f.read()
 
     def test_files_are_accepted(self):
-        for name in ("rocq", "lean"):
+        for name in ("rocq", "lean3", "lean4"):
             with self.subTest(name):
                 _, blocks = check(self.text(name))
                 self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
                 self.assertIn("one_plus_one", [b["block"] for b in blocks])
 
     def test_cases(self):
-        for name in ("rocq", "lean"):
+        for name in ("rocq", "lean3", "lean4"):
             cases = {k: (text, accepted) for k, (file, text, accepted) in self.CASES.items() if file == name}
             _, blocks = check(self.text(name) + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in cases.items()))
             problems = {b["block"]: b["problem"] for b in blocks}
@@ -395,10 +435,20 @@ class TestRocqAndLean(unittest.TestCase):
                 with self.subTest(k):
                     self.assertEqual(problems[k] is None, accepted, problems[k])
 
+    def test_lean3_and_lean4_differ_only_where_they_say(self):
+        """Each file is complete in itself; a rule that both have is written in the same way in both."""
+        def blocks(name):
+            text = re.sub(r"(?m)^#.*\n", "", self.text(name))
+            return {b.split()[1]: b.strip() for b in re.split(r"\n\s*\n", text) if b.split() and b.split()[0] in ("Type", "Const", "Axm")}
+        three, four = blocks("lean3"), blocks("lean4")
+        differ = {name for name in three.keys() | four.keys() if three.get(name) != four.get(name)}
+        self.assertEqual(differ, {"And", "Prod", "Prod_rec", "Acc", "Quot"})
+
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean", "hott", "antt"):
-            with open(os.path.join(REPO_DIR, "docs", "reference", "rules", name + "_rules.tex"), encoding="utf-8") as f:
+        for name in ("rocq", "lean3", "lean4", "hott", "antt"):
+            source = re.sub(r"\d$", "", name)      # LEAN3 and LEAN4 have one source, lean_rules.tex
+            with open(os.path.join(REPO_DIR, "docs", "reference", "rules", source + "_rules.tex"), encoding="utf-8") as f:
                 article = f.read().replace("\\_", "_")
             declared = re.findall(r"^Type (\w+)", self.text(name), re.M)
             for symbol in declared:
@@ -684,7 +734,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean", "hott", "antt", "std/pairs"):
+        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()

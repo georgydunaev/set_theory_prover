@@ -8,12 +8,13 @@ how to build and test is in `../PROJECT.dev.md`.
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
-               rocq.obt; lean.obt; hott.obt; antt.obt
+               rocq.obt; lean3.obt; lean4.obt; hott.obt; antt.obt
 nbgt/          NBGT: kernel, theorems, site/
 mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/
 base/          BASE: kernel, theorems, site/
 zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
-rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt/lean.obt; no kernel)
+rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no kernel)
+lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no kernel)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt

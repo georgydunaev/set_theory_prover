@@ -33,12 +33,12 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
         for folder in ("shared/html", "shared/libs", "nbgt/site", "mktds/site", "base/site", "mktd1/site",
-                       "mktd2/site", "mktd3/site", "zfct/site", "rocq/site", "lean/site", "hott/site", "antt/site"):
+                       "mktd2/site", "mktd3/site", "zfct/site", "rocq/site", "lean3/site", "lean4/site", "hott/site", "antt/site"):
             (self.program / folder).mkdir(parents=True)
         # The real html_common.ML loads the system names; the stub below does the same.
         for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "mktds/site/export_MKTDS.ML", "base/site/export_BASE.ML",
                      "mktd1/site/export_MKTD1.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
-                     "zfct/site/export_ZFCT.ML", "rocq/site/export_ROCQ.ML", "lean/site/export_LEAN.ML", "hott/site/export_HoTT.ML", "antt/site/export_AnTT.ML",
+                     "zfct/site/export_ZFCT.ML", "rocq/site/export_ROCQ.ML", "lean3/site/export_LEAN3.ML", "lean4/site/export_LEAN4.ML", "hott/site/export_HoTT.ML", "antt/site/export_AnTT.ML",
                      "shared/libs/system_names.ML"):
             shutil.copy(ROOT / "program" / name, self.program / name)
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
@@ -85,7 +85,7 @@ val _ = write_file (OS.Path.concat
         (self.program / "base/site/BASE_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd2/site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
-        for system in ("ZFCT", "MKTDS", "ROCQ", "LEAN", "HoTT", "AnTT"):
+        for system in ("ZFCT", "MKTDS", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT"):
             (self.program / f"{system.lower()}/site/{system}_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
@@ -197,7 +197,7 @@ val _ = write_file (OS.Path.concat
 
     # The systems are independent processes. [WHY] A stand-in for poly: only one
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
-    SYSTEMS = ["ZFCT", "NBGT", "MKTDS", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN", "HoTT", "AnTT"]
+    SYSTEMS = ["ZFCT", "NBGT", "MKTDS", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT"]
 
     def stand_in(self, body, budget, *arguments):
         """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""
@@ -238,17 +238,17 @@ val _ = write_file (OS.Path.concat
             self.assertTrue((self.generated.parent / system / "index.html").exists(), system)
 
     def test_named_systems_are_exported_alone(self):
-        result, events = self.stand_in(self.PAGE, 20000, "--only", "ROCQ LEAN")
+        result, events = self.stand_in(self.PAGE, 20000, "--only", "ROCQ LEAN4")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN"})
+        self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN4"})
         self.assertEqual(self.most_at_once(events), 2)
-        self.assertTrue((self.generated.parent / "LEAN/index.html").exists())
+        self.assertTrue((self.generated.parent / "LEAN4/index.html").exists())
 
     def test_changed_renders_only_what_changed(self):
         """--changed: nothing the second time; one system after a change of its files or of its published pages; a
         system that opens a file of another one is never skipped."""
         page = self.PAGE + ("open(os.environ['OBELISK_READS'], 'a').write(os.path.abspath("
-                            "'mktd3/x.ML' if SYSTEM == 'LEAN' else 'shared/libs/system_names.ML') + '\\n')\n"
+                            "'mktd3/x.ML' if SYSTEM == 'LEAN4' else 'shared/libs/system_names.ML') + '\\n')\n"
                             "if SYSTEM == 'MKTD1': open(f'{STAGE}/BUILD.json', 'w').write("
                             "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
 
@@ -270,14 +270,14 @@ val _ = write_file (OS.Path.concat
         env.pop("OBELISK_GEN_DIR", None)
         rendered()
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "nothing"], check=True)
-        self.assertEqual(rendered(), {"LEAN"})
+        self.assertEqual(rendered(), {"LEAN4"})
         head = subprocess.check_output(["git", "-C", str(self.repo), "rev-parse", "HEAD"], text=True)
         self.assertTrue(head.startswith(json.loads((self.generated / "BUILD.json").read_text())["commit"]))
         (self.program / "base/site/export_BASE.ML").write_text("val changed = ();\n")
         # MKTDS replays the proofs of BASE (tools/render_inputs.py, READS_ALSO).
-        self.assertEqual(rendered(), {"LEAN", "BASE", "MKTDS"})
+        self.assertEqual(rendered(), {"LEAN4", "BASE", "MKTDS"})
         (self.generated.parent / "ROCQ/ROCQ_index.html").write_text("edited by hand")
-        self.assertEqual(rendered(), {"LEAN", "ROCQ"})
+        self.assertEqual(rendered(), {"LEAN4", "ROCQ"})
         (self.program / "shared/libs/system_names.ML").write_text("val changed = ();\n")
         self.assertEqual(rendered(), set(self.SYSTEMS))
 

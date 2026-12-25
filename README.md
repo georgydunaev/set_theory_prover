@@ -13,8 +13,8 @@ metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class t
 theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
 MKTD3, have a kernel of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
-file (`program/obt/zfct.obt`). **ROCQ** and **LEAN** are the type theories of the proof assistants Rocq
-and Lean 4, written down in the same way (`program/obt/rocq.obt`, `program/obt/lean.obt`). **HoTT** is homotopy type
+file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
+Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`). **HoTT** is homotopy type
 theory, with function extensionality proved from univalence (`program/obt/hott.obt`). **AnTT** is the cubical
 type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`).
 

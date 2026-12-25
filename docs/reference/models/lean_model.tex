@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/lean_model.tex
-% A set model of the rules of program/obt/lean.obt.
+% A set model of the rules of program/obt/lean3.obt and lean4.obt.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -18,7 +18,11 @@
 \theoremstyle{remark}
 \newtheorem{remark}[definition]{Remark}
 
-\title{Models of LEAN}
+% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
+\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
+\newcommand{\LEAN}{LEAN\leanversion}
+
+\title{Models of \LEAN{}}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -28,15 +32,15 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of LEAN that the theory file \sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} states, and definitional proof irrelevance, are interpreted in
+The rules of \LEAN{} that the theory file \sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}} states, and definitional proof irrelevance, are interpreted in
 sets: $\ab{Prop}$ by $\{\emptyset,\{\emptyset\}\}$, the universe $\ab{Sort}\,(n+1)$ by $V_{\kappa_n}$ for inaccessible cardinals $\kappa_0<\kappa_1<\cdots$. So these rules are
-consistent if ZFCT is. The argument is standard (Carneiro \cite{Carneiro19}) and is given on paper; it is not machine-checked.
-Rules: \sitelink{rules/lean_rules.pdf}{\emph{Rules of LEAN}}.
+consistent if ZFCT is. The argument is standard (Carneiro \cite{Carneiro19}) and is given on paper; the project has not checked it by machine.\three{}{ What others have checked by machine: \sitelink{rules/lean4_rules.pdf}{\emph{Rules of LEAN4}}, last section.}
+Rules: \sitelink{rules/lean\leanversion_rules.pdf}{\emph{Rules of \LEAN{}}}.
 \end{abstract}
 
-\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
-\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
-\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+\noindent\sitelink{syntaxes/lean\leanversion_syntax.pdf}{\LEAN{} syntax (PDF)} \quad
+\sitelink{rules/lean\leanversion_rules.pdf}{\LEAN{} rules (PDF)} \quad
+\sitelink{catmodels/lean\leanversion_categorical_semantics.pdf}{\LEAN{} categorical semantics (PDF)}
 
 \section{Sets for types}
 
@@ -86,11 +90,15 @@ An assignment $\rho$ gives a number to each level variable and a set to each oth
 \sem{\Pi x{:}A.\,B}_\rho & \ab\Pi(\sem A_\rho,\,a\mapsto\sem B_{\rho[x\mapsto a]}) & \sem{\ab{False}} & 0 \\
 \sem{\lambda x{:}A.\,b}_\rho & \ab{lam}(\sem A_\rho,\,a\mapsto\sem b_{\rho[x\mapsto a]}) & \sem{\ab{Nat}} & \omega \\
 \sem{f\;a}_\rho & \ab{app}(\sem f_\rho,\sem a_\rho) & \sem{\ab{Quot}\,A\,R}_\rho & \sem A_\rho/\sem R_\rho \\
+\sem{\ab{And}\,P\,Q}_\rho & \sem P_\rho\cap\sem Q_\rho & \sem{\ab{Unit}} & 1 \\
+\sem{\ab{Prod}\,A\,B}_\rho & \sem A_\rho\times\sem B_\rho & \sem{\ab{Acc}\,A\,R\,x}_\rho & 1\text{ if }\sem x_\rho\in W\text{, else }0 \\
 \sem{\ab{Eq}\,A\,a\,b}_\rho & 1\text{ if }\sem a_\rho=\sem b_\rho\text{, else }0 & \sem{\ab{Nonempty}\,A}_\rho & 1\text{ if }\sem A_\rho\ne\emptyset\text{, else }0 \\
 \multicolumn{4}{l}{\sem{\ab{Exists}\,A\,P}_\rho\;=\;1\text{ if }\sem{P\,x}_{\rho[x\mapsto a]}=1\text{ for some }a\in\sem A_\rho\text{, else }0}
 \end{array}
 \]
-Every proof is $\emptyset$. $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
+Here $W\subseteq\sem A_\rho$ is the accessible part of $R$: the least set that contains $a$ whenever it contains all $b\in\sem A_\rho$ with $\sem{R\,x\,y}_{\rho[x\mapsto b,y\mapsto a]}=1$.
+Every proof is $\emptyset$. A pair is the pair of the values, $\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,x\,h$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
+the value of $m$ at $a$, at $\emptyset$, and at the function that sends $b$ and a proof of $R\,b\,a$ to $F(b)$.}{} $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
 $\ab{Quot.lift}\,f\,h$ sends $[a]$ to $f(a)$; $\ab{Classical.choice}\,h$ for $h:\ab{Nonempty}\,A$ is $\gamma(\sem A_\rho)$.
 \end{definition}
 
@@ -110,9 +118,12 @@ $V_{\kappa_m}\subseteq V_{\kappa_n}$ for $m\le n$. Introduction, elimination, $\
 \item \emph{Proof irrelevance}: a set in $2$ has at most the element $\emptyset$. For the same reason a rule whose conclusion is a proof of $P$ holds as soon as $P=1$.
 \item $\ab{False}$: the premise $h:\ab{False}$ has no value.
 \item $\ab{Eq}$: if $h\in\sem{\ab{Eq}\,A\,a\,b}$, then $a$ and $b$ have the same value and $h=\emptyset$, so $C\,a\,(\ab{refl}\,a)$ and $C\,b\,h$ are the same set.
+\item $\ab{And}$: $\sem P\cap\sem Q$ is in $2$, and it is $1$ iff both are.
+\item $\ab{Unit}$, $\ab{Prod}$: $1\in V_{\kappa_0}$, and $V_\kappa$ is closed under products. The set $1$ has one element, and a pair is determined by its parts, so the equations hold\three{}{, also $\eta$}.
+\item $\ab{Acc}$: introduction says that $W$ contains $a$ when it contains every $b$ with $R\,b\,a$. \three{Elimination and the equation are the definition of $F$, which has a value in $C$ at every $a\in W$ by induction on $W$.}{Elimination into $\ab{Prop}$ is induction on $W$.}
 \item $\ab{Exists}$, $\ab{Nonempty}$: from $e$ there is an $a\in\sem A$ (with a proof of $P\,a$), and the premise on $c$ shows that $C$ is $1$.
 \item $\ab{Nat}$: $\omega\in V_{\kappa_0}$; the rules of $\ab{Nat.rec}$ are induction and recursion on $\omega$.
-\item $\ab{Quot}$: if $A\in2$, then $A/R=A\in2$. If $A\in V_{\kappa_n}$, then $A/R\in V_{\kappa_n}$. The premise $h$ of $\ab{Quot.lift}$ says that $f$ has the same value
+\item $\ab{Quot}$: if $A\in2$, then $A/R=A\in2$\three{}{${}\subseteq V_{\kappa_0}$}. If $A\in V_{\kappa_n}$, then $A/R\in V_{\kappa_n}$. The premise $h$ of $\ab{Quot.lift}$ says that $f$ has the same value
 on $a$ and $b$ when $R\,a\,b$, hence on each class. Every element of $A/R$ is some $[a]$, which gives $\ab{Quot.ind}$.
 \item \emph{Axioms}: if each of $P,Q\in2$ has an element when the other has one, then $P=Q$. If $R\,a\,b$, then $[a]=[b]$. If $\ab{Nonempty}\,A$ has an element, then
 $\sem A\neq\emptyset$ and $\gamma(\sem A)\in\sem A$. \qedhere
@@ -127,11 +138,11 @@ By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT 
 (\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so also the sequence $\kappa_0<\kappa_1<\cdots$.
 \end{proof}
 
-\begin{remark}[How strong LEAN is]
+\begin{remark}[How strong \LEAN{} is]
 A derivation uses finitely many universes, so finitely many inaccessible cardinals suffice for it. Carneiro interprets all inductive types of Lean, and shows conversely
 that Lean proves the consistency of ZFC with $n$ inaccessible cardinals, for every number $n$.
 \end{remark}
-\paragraph{Sources.} Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
 
 \bibliographystyle{plain}
 \bibliography{references}

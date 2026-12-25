@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/lean_categorical_semantics.tex
-% The category with families of LEAN (definitions: categorical_definitions.tex).
+% The category with families of LEAN3 and LEAN4 (definitions: categorical_definitions.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -18,7 +18,11 @@
 \theoremstyle{remark}
 \newtheorem{remark}[definition]{Remark}
 
-\title{Categorical Semantics of LEAN}
+% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
+\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
+\newcommand{\LEAN}{LEAN\leanversion}
+
+\title{Categorical Semantics of \LEAN{}}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -28,23 +32,23 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The contexts of LEAN form a category with families with dependent products and universes. Propositions are subobjects, because two proofs of a proposition are
+The contexts of \LEAN{} form a category with families with dependent products and universes. Propositions are subobjects, because two proofs of a proposition are
 equal by definition, and the quotient types are coequalisers. The set model is a morphism out of this category. Rules:
-\sitelink{rules/lean_rules.pdf}{\emph{Rules of LEAN}}; set model: \sitelink{models/lean_model.pdf}{\emph{Models of LEAN}}.
+\sitelink{rules/lean\leanversion_rules.pdf}{\emph{Rules of \LEAN{}}}; set model: \sitelink{models/lean\leanversion_model.pdf}{\emph{Models of \LEAN{}}}.
 \end{abstract}
 
-\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
-\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
-\sitelink{models/lean_model.pdf}{LEAN models (PDF)}
+\noindent\sitelink{syntaxes/lean\leanversion_syntax.pdf}{\LEAN{} syntax (PDF)} \quad
+\sitelink{rules/lean\leanversion_rules.pdf}{\LEAN{} rules (PDF)} \quad
+\sitelink{models/lean\leanversion_model.pdf}{\LEAN{} models (PDF)}
 
 \section{The category of contexts}
 
 Categories with families (CwF) are Definition 3 of
-\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. LEAN is taken here with the rules of the theory file
-\sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} and definitional proof irrelevance, without level variables.
+\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. \LEAN{} is taken here with the rules of the theory file
+\sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}} and definitional proof irrelevance, without level variables.
 
 \begin{definition}
-The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of LEAN, up to $\equiv$ in the types. A morphism
+The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of \LEAN{}, up to $\equiv$ in the types. A morphism
 $\Delta\to\Gamma$ is a list of terms $a_k$ with $\Delta\vdash a_k:A_k[a_1/x_1,\dots,a_{k-1}/x_{k-1}]$, up to $\equiv$. $\ab{Ty}(\Gamma)$ is the set of
 the $A$ with $\Gamma\vdash A:\ab{Sort}\,n$ for some $n$, and $\ab{Tm}(\Gamma,A)$ the set of the $a$ with $\Gamma\vdash a:A$, both up to $\equiv$.
 \end{definition}
@@ -96,7 +100,7 @@ $\ab{Quot}\,A\,R$ to the quotient of the set $\sem A$ by the equivalence relatio
 \begin{proof}
 Soundness of the set model: equal terms have equal values, and substitution is composition of assignments.
 \end{proof}
-\paragraph{Sources.} Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}. Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+\paragraph{Sources.} Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}. \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
 
 \bibliographystyle{plain}
 \bibliography{references}

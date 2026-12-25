@@ -107,7 +107,7 @@ class TestObtExtract(unittest.TestCase):
             self.assertIn(line, out, out)
 
     def test_a_rule_that_asks_for_an_unused_name_is_refused(self):
-        path = os.path.join(OBT_DIR, "lean.obt")
+        path = os.path.join(OBT_DIR, "lean4.obt")
         out = run_sml(f"""
         val text = {sml_string(theory_files.Files().whole(path))};
         val _ = (ObtExtract.program "P" (ObtTypeChecker.read text) []; print "EXTRACTED\\n")

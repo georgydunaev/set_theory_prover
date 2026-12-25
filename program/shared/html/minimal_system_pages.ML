@@ -1,4 +1,4 @@
-(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN, HoTT and AnTT,
+(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT and AnTT,
    in the layout of the MKTD systems: index, outline (.html and .obt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
    Loaded by the generators of these systems, after shared/html/html_common.ML. The

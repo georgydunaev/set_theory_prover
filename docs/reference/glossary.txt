@@ -454,33 +454,58 @@ From a proof of a proposition one may in general obtain only proofs, not element
 @ rocq/theory-file | Theory file
 The file program/obt/rocq.obt, which states the rules of ROCQ. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Rocq.
 
-# ---- LEAN ----
+# ---- LEAN3 ----
 
-@ lean/lean | LEAN
-The type theory of the proof assistant Lean 4: dependent functions, universes, inductive types, quotients and three axioms. Types, propositions and proofs are terms of one language. See the [site:syntaxes/lean_syntax.pdf|Syntax of LEAN] and the [site:rules/lean_rules.pdf|Rules of LEAN].
+@ lean3/lean3 | LEAN3
+The type theory of the proof assistant Lean 3, described by Mario Carneiro in The Type Theory of Lean (2019). Its sorts, definitional equality, proof irrelevance and axioms are those of [[lean4/lean4|LEAN4]]; structures, accessibility and quotients differ. See the [site:syntaxes/lean3_syntax.pdf|Syntax of LEAN3] and the [site:rules/lean3_rules.pdf|Rules of LEAN3].
 
-LEAN has no kernel in Obelisk. It is written down in a [[lean/theory-file|theory file]].
+LEAN3 has no kernel in Obelisk. It is written down in a [[lean3/theory-file|theory file]].
 
-@ lean/sort | Sort
+@ lean3/structure | Structure
+A type with one constructor, no index and no recursive argument. Its projections are functions defined with the recursor; that p is made of its projections is a theorem, not a definitional equality.
+
+@ lean3/accessible | Accessible
+An element x is accessible for a relation R if every y with R y x is. The proposition Acc x is eliminated into every universe, and this computes: it is recursion along R. Definitional equality is undecidable because of it.
+
+@ lean3/quotient | Quotient
+For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. It is in the universe of A, so a quotient of a proposition is a proposition.
+
+@ lean3/theory-file | Theory file
+The file program/obt/lean3.obt, which states the rules of LEAN3. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Lean.
+
+# ---- LEAN4 ----
+
+@ lean4/lean4 | LEAN4
+The type theory of the proof assistant Lean 4: dependent functions, universes, inductive types, quotients and three axioms, as version 4.38 has it. Types, propositions and proofs are terms of one language. See the [site:syntaxes/lean4_syntax.pdf|Syntax of LEAN4] and the [site:rules/lean4_rules.pdf|Rules of LEAN4].
+
+LEAN4 has no kernel in Obelisk. It is written down in a [[lean4/theory-file|theory file]].
+
+@ lean4/sort | Sort
 Sort u is the type of the types of level u. Sort 0 is Prop, the type of the propositions; Sort 1 is Type. A type has one level: there is no step from one sort to a larger one, unlike in [[rocq/cumulativity|ROCQ]].
 
-@ lean/imax | imax
+@ lean4/imax | imax
 The level of a function type: imax u v is 0 if v is 0, and else the maximum of u and v. So a function type whose values are proofs is a proposition.
 
-@ lean/definitional-equality | Definitional equality
+@ lean4/definitional-equality | Definitional equality
 Two terms are equal by definition if computing, or [[proof-irrelevance]], shows it. Such an equality needs no proof.
 
-@ lean/proof-irrelevance | Proof irrelevance
-Two proofs of the same proposition are equal by definition. A theory file cannot state this, because its equations rewrite one term to another; program/obt/lean.obt gives a proof of the equality instead.
+@ lean4/proof-irrelevance | Proof irrelevance
+Two proofs of the same proposition are equal by definition. A theory file cannot state this, because its equations rewrite one term to another; program/obt/lean4.obt gives a proof of the equality instead.
 
-@ lean/quotient | Quotient
-For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. A function on Quot R is a function on A that has equal values on related elements.
+@ lean4/structure | Structure
+A type with one constructor, no index and no recursive argument, such as the pairs A × B. Its elements have projections, and p is equal by definition to the element made of the projections of p. In [[lean3/structure|LEAN3]] this needs a proof.
 
-@ lean/axioms | Axioms
-LEAN has three: propositional extensionality (equivalent propositions are equal), the soundness of quotients (related elements are equal in the quotient), and choice (an element of every nonempty type). The law of excluded middle follows from them.
+@ lean4/accessible | Accessible
+An element x is accessible for a relation R if every y with R y x is: there is no infinite descent from x. The proposition Acc x is eliminated only into propositions; recursion along R is defined in the library of Lean from choice, and its equation is a theorem. In [[lean3/accessible|LEAN3]] it is a rule.
 
-@ lean/theory-file | Theory file
-The file program/obt/lean.obt, which states the rules of LEAN. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Lean.
+@ lean4/quotient | Quotient
+For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. It is never a proposition. A function on Quot R is a function on A that has equal values on related elements.
+
+@ lean4/axioms | Axioms
+LEAN4 has three: propositional extensionality (equivalent propositions are equal), the soundness of quotients (related elements are equal in the quotient), and choice (an element of every nonempty type). The law of excluded middle follows from them.
+
+@ lean4/theory-file | Theory file
+The file program/obt/lean4.obt, which states the rules of LEAN4. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Lean.
 
 # ---- HoTT ----
 

@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT
+## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
-files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -75,12 +75,13 @@ ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of t
 `texts/continuum_hypothesis/`). That ZFC + CH is consistent is proved in Lean, by forcing: `consistent_ZFC_CH` in
 `formal/lean/ContinuumHypothesis/Main.lean`.
 
-**ROCQ** and **LEAN** (operator, 2026-12-17) are the type theories of the proof assistants Rocq and
-Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
-file (`program/obt/rocq.obt`, `program/obt/lean.obt`), which has instances of the scheme of inductive types,
-not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN has no
-cumulativity; it has definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
-quotients and three axioms. There is no `.mktd3` theory of these names, and no theorem of the MKTD systems
+**ROCQ**, **LEAN3** and **LEAN4** (operator, 2026-12-17 and 2026-12-25) are the type theories of the proof assistants
+Rocq, Lean 3 and Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
+file (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`), which has instances of the scheme of inductive types,
+not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN3 and LEAN4 have no
+cumulativity; they have definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
+quotients and three axioms. LEAN3 is the theory of Carneiro's thesis; LEAN4 is that of Lean 4.38, which has eta for
+structures, eliminates `Acc` only into propositions, and has no quotient that is a proposition. There is no `.mktd3` theory of these names, and no theorem of the MKTD systems
 is proved again in them. `formal/rocq/`, `formal/lean/` and `program/base/base_rules.v` are something else: text
 for the programs Rocq and Lean.
 

@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/rules/lean_rules.tex
-% The rules of LEAN, and their names in the theory file program/obt/lean.obt (compared by tests/test_obt.py).
+% The rules of LEAN3 and LEAN4, and their names in the theory file program/obt/lean3.obt and lean4.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -18,7 +18,11 @@
 \theoremstyle{remark}
 \newtheorem{remark}[definition]{Remark}
 
-\title{Rules of LEAN}
+% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
+\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
+\newcommand{\LEAN}{LEAN\leanversion}
+
+\title{Rules of \LEAN{}}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -28,16 +32,17 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The typing rules, the definitional equality and the axioms of LEAN, the type theory of the proof assistant Lean 4. The theory file
-\sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} states them with the names given here; where it says less than
-Lean, this is stated. The project has no kernel for LEAN. Terms and judgements:
-\sitelink{syntaxes/lean_syntax.pdf}{\emph{Syntax of LEAN}}. A full description of the theory of Lean 3, which differs little:
-Carneiro \cite{Carneiro19}.
+The typing rules, the definitional equality and the axioms of \LEAN{}, the type theory of the proof assistant Lean \leanversion. The theory file
+\sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}} states them with the names given here; where it says less than
+Lean, this is stated. The project has no kernel for \LEAN{}. Terms and judgements:
+\sitelink{syntaxes/lean\leanversion_syntax.pdf}{\emph{Syntax of \LEAN{}}}. \three{A full
+description of the theory: Carneiro \cite{Carneiro19}. What Lean 4 changed: \sitelink{rules/lean4_rules.pdf}{\emph{Rules of LEAN4}}, section \emph{Comparison}.}{The rules
+are those of Lean 4.38; Section~\ref{sec:compare} compares them with Lean 3, with Lean 4.37 and with Carneiro's thesis \cite{Carneiro19}, and says what is proved about them.}
 \end{abstract}
 
-\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
-\sitelink{models/lean_model.pdf}{LEAN models (PDF)} \quad
-\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+\noindent\sitelink{syntaxes/lean\leanversion_syntax.pdf}{\LEAN{} syntax (PDF)} \quad
+\sitelink{models/lean\leanversion_model.pdf}{\LEAN{} models (PDF)} \quad
+\sitelink{catmodels/lean\leanversion_categorical_semantics.pdf}{\LEAN{} categorical semantics (PDF)}
 
 \section{Universes and functions}
 
@@ -57,57 +62,84 @@ cumulativity: a type in $\ab{Sort}\,1$ is not in $\ab{Sort}\,2$, unlike in \site
 
 \section{Definitional equality}
 
-If $t:A$ and $A\equiv B$, where $B$ is a type, then $t:B$. $\equiv$ is the least congruence with $\beta$, $\eta$, the computation rules below,
-$\eta$ for structures, and \emph{proof irrelevance}:
+If $t:A$ and $A\equiv B$, where $B$ is a type, then $t:B$. $\equiv$ is the least congruence with $\beta$, $\eta$, the computation rules below\three{}{,
+$\eta$ for structures (Section~\ref{sec:ind})}, and \emph{proof irrelevance}:
 \[
   \frac{P:\ab{Prop}\quad h:P\quad k:P}{h\equiv k:P}
 \]
 Lean also unfolds definitions.
 
+The relation $\equiv$ is not what the program decides. \three{It is undecidable, because of $\ab{Acc}$ (Section~\ref{sec:ind}), and the program finds only a part of it
+\cite[3.1]{Carneiro19}.}{For LEAN4 it is decidable (Section~\ref{sec:compare}); that the program finds all of it is not proved.}
+
 An equation of a theory file rewrites a symbol to its value, so it cannot state proof irrelevance. The file has instead, as an axiom with parameters,
 a proof $\ab{proof\_irrel}\,P\,h\,k$ of $h=_P k$; in Lean, $\ab{refl}\,h$ is such a proof. So what the file proves is true in Lean, but a Lean proof may need more steps in the file.
 
-\section{Inductive types}
+\section{Inductive types}\label{sec:ind}
 
 A declaration of an inductive type $I$ in $\ab{Sort}\,u$ is admitted when $I$ occurs only strictly positively in the arguments of its
 constructors and, unless $u=0$, when the universes of these arguments are at most $u$. Its recursor has one case for each constructor, with an induction
 hypothesis for each recursive argument, and computes on the constructors.
 
-\paragraph{Elimination of propositions.} An inductive proposition is eliminated only into propositions, unless it has no constructor, or one
-constructor each of whose arguments (apart from the parameters) is a proof or occurs in the type of the result. So $\ab{False}$ and $\ab{Eq}$ are eliminated into every universe,
-$\ab{Exists}$ and $\ab{Nonempty}$ only into $\ab{Prop}$.
+\paragraph{Elimination of propositions.} \three{An inductive proposition is eliminated only into propositions, unless it has no constructor, or one
+constructor each of whose arguments (apart from the parameters) is a proof or occurs in the type of the result. So $\ab{False}$, $\ab{And}$, $\ab{Eq}$ and $\ab{Acc}$ are eliminated into every universe,
+$\ab{Exists}$ and $\ab{Nonempty}$ only into $\ab{Prop}$.}{An inductive proposition is eliminated only into propositions, unless it has
+no constructor ($\ab{False}$), or one constructor without arguments apart from the parameters ($\ab{Eq}$), or one constructor whose arguments are proofs, no index, and no recursive argument ($\ab{And}$). So
+$\ab{Exists}$, $\ab{Nonempty}$ and $\ab{Acc}$ are eliminated only into $\ab{Prop}$. Recursion along a well-founded relation is defined in the library of Lean from choice, and its equation is a theorem there.}
 
 \paragraph{The instances in the file.} $C$ is the family into which the type is eliminated.
 \begin{center}
+\small
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}llll@{}}
 \toprule
 type & constructors & eliminator & $C$ in \\
 \midrule
 \code{False} $:\ab{Prop}$ & none & $\ab{False.rec}$ & every universe \\
+\code{And} $P\,Q:\ab{Prop}$ & $\ab{intro}:P\to Q\to P\land Q$ & $\ab{And.rec}$ & every universe \\
 \code{Eq} $A\,a\,b:\ab{Prop}$ & $\ab{refl}:a=_A a$ & $\ab{Eq.rec}$ & every universe \\
 \code{Exists} $A\,P:\ab{Prop}$ & $\ab{intro}:\Pi a{:}A.\,P\,a\to\exists x{:}A.\,P\,x$ & $\ab{Exists.elim}$ & $\ab{Prop}$ \\
 \code{Nonempty} $A:\ab{Prop}$ & $\ab{intro}:A\to\ab{Nonempty}\,A$ & $\ab{Nonempty.elim}$ & $\ab{Prop}$ \\
+\code{Unit} $:\ab{Sort}\,1$ & $\ab{unit}:\ab{Unit}$ & $\ab{Unit.rec}$ & every universe \\
+\code{Prod} $A\,B:\ab{Sort}\,(\max(u,v)+1)$ & $\ab{mk}:A\to B\to A\times B$ & $\ab{Prod.rec}$ & every universe \\
+\code{Acc} $A\,R\,x:\ab{Prop}$ & $\ab{intro}:(\Pi y{:}A.\,R\,y\,x\to\ab{Acc}\,y)\to\ab{Acc}\,x$ & $\ab{Acc.rec}$ & \three{every universe}{$\ab{Prop}$} \\
 \code{Nat} $:\ab{Sort}\,1$ & $\ab{zero}:\ab{Nat}$, \ $\ab{succ}:\ab{Nat}\to\ab{Nat}$ & $\ab{Nat.rec}$ & every universe \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{gather*}
 \ab{Nat.rec}\,C\,z\,s\,\ab{zero}\equiv z\qquad \ab{Nat.rec}\,C\,z\,s\,(\ab{succ}\,n)\equiv s\,n\,(\ab{Nat.rec}\,C\,z\,s\,n)\\
-\ab{Eq.rec}\,C\,m\,h\equiv m\quad\text{for every }h:a=_A a
+\ab{Eq.rec}\,C\,m\,h\equiv m\quad\text{for every }h:a=_A a\qquad \ab{Unit.rec}\,C\,m\,\ab{unit}\equiv m\\
+\three{\ab{And.rec}\,C\,m\,(\ab{intro}\,p\,q)\equiv m\,p\,q\qquad \ab{Prod.rec}\,C\,m\,(\ab{mk}\,a\,b)\equiv m\,a\,b\\
+\ab{Acc.rec}\,C\,m\,x\,(\ab{intro}\,h)\equiv m\,x\,h\,(\lambda y.\,\lambda r.\,\ab{Acc.rec}\,C\,m\,y\,(h\,y\,r))}{\ab{And.rec}\,C\,m\,h\equiv m\,h.1\,h.2\qquad \ab{Prod.rec}\,C\,m\,p\equiv m\,p.1\,p.2}
 \end{gather*}
-In the last equation $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
-every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file.
+Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$.
+In the equation of $\ab{Eq.rec}$, $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
+every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file\three{}{; the same holds for $\ab{Acc.rec}$}.
+
+\three{\paragraph{Accessibility.} $\ab{Acc}\,x$ says that there is no infinite descent from $x$ along $R$. For $a:\ab{Acc}\,x$, proof irrelevance gives $a\equiv\ab{intro}\,(\ab{inv}\,a)$, so by the
+last equation $\ab{Acc.rec}\,C\,m\,x\,a$ unfolds without end, also when $a$ is a variable. The program unfolds only when $a$ computes to a term $\ab{intro}\,h$, so its test of equality is not
+transitive \cite[3.1]{Carneiro19}. The equation in the file is the one for $\ab{intro}\,h$.
+
+\paragraph{No $\eta$ for structures.} The parts of a pair are functions, defined with $\ab{Prod.rec}$. $\ab{mk}\,(\ab{fst}\,p)\,(\ab{snd}\,p)=p$ has a proof by cases, the theorem \code{Prod\_unique}
+of the file, but the two sides are not equal by definition; two elements of $\ab{Unit}$ also not (\code{Unit\_unique}).}{\paragraph{Structures.} A type with one constructor, no index and no recursive argument is a
+\emph{structure}. It has projections, with $(\ab{mk}\,a\,b).1\equiv a$ and $(\ab{mk}\,a\,b).2\equiv b$, and the rule $\eta$:
+\[
+  \ab{mk}\,p.1\,p.2\equiv p\quad\text{for }p:A\times B\qquad\qquad x\equiv y\quad\text{for }x,y:\ab{Unit}.
+\]
+The file has the rule for pairs. It cannot state the rule for $\ab{Unit}$, which has no symbol to rewrite; there $\ab{unit}=x$ is the theorem \code{Unit\_unique}.}
 
 \section{Quotients}
 
-\code{Quot} is not an inductive type. For $A:\ab{Sort}\,u$ and $R:A\to A\to\ab{Prop}$ there is $\ab{Quot}\,R:\ab{Sort}\,u$, with
+\code{Quot} is not an inductive type. For $A:\ab{Sort}\,u$ and $R:A\to A\to\ab{Prop}$ there is $\ab{Quot}\,R:\ab{Sort}\,\three{u}{\max(1,u)}$, with
 \begin{align*}
  \ab{Quot.mk} &: A\to\ab{Quot}\,R \\
  \ab{Quot.lift} &: \Pi f{:}A\to B.\,(\Pi x\,y{:}A.\,R\,x\,y\to f\,x=f\,y)\to\ab{Quot}\,R\to B \\
  \ab{Quot.ind} &: (\Pi a{:}A.\,C\,(\ab{Quot.mk}\,a))\to\Pi q{:}\ab{Quot}\,R.\,C\,q \qquad\text{for }C:\ab{Quot}\,R\to\ab{Prop}
 \end{align*}
-and the equation $\ab{Quot.lift}\,f\,h\,(\ab{Quot.mk}\,a)\equiv f\,a$.
+and the equation $\ab{Quot.lift}\,f\,h\,(\ab{Quot.mk}\,a)\equiv f\,a$. \three{A quotient of a proposition is a proposition, so
+$q\equiv\ab{Quot.mk}\,a$ for $a:A$ and $q:\ab{Quot}\,R$, and $\ab{Quot.lift}\,f\,h\,q\equiv f\,a$ also holds for a variable $q$; the program does not find this \cite[3.1]{Carneiro19}.}{A quotient is never a
+proposition, also when $A$ is one, so proof irrelevance does not apply to its elements.}
 
 \section{Axioms}
 
@@ -122,10 +154,51 @@ middle (R.~Diaconescu's argument, which uses all three).
 
 \section{What the file leaves out}
 
-Definitional proof irrelevance, as said above; the general scheme of inductive types; $\eta$ for structures; $\ab{let}$. The file
+Definitional proof irrelevance, as said above; the general scheme of inductive types\three{}{; $\eta$ for $\ab{Unit}$ and for structures other than $\ab{And}$ and $\ab{Prod}$}; $\ab{let}$. The file
 compares levels with variables by the equations of \code{max} and \code{imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
 always compute to a number.
-\paragraph{Sources.} Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+\three{}{\section{Comparison}\label{sec:compare}
+
+The columns are the theory of Carneiro's thesis \cite{Carneiro19}, which is about Lean 3, and three programs: Lean 3.51.1, Lean 4.37.1 and Lean 4.38.0-rc2. The entries about the programs were
+found by giving terms to them: \code{tests/lean3\_rules.lean} and, to the kernel alone, \code{tests/lean4\_kernel\_rules.lean}. ``Theory'' says that an equation follows from the rules but the program does not find it.
+LEAN3 has the rules of the first two columns, LEAN4 those of the last.
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}*{4}{>{\raggedright\arraybackslash}p{2.45cm}}@{}}
+\toprule
+ & thesis & Lean 3.51.1 & Lean 4.37.1 & Lean 4.38.0-rc2 \\
+\midrule
+$p\equiv\ab{mk}\,p.1\,p.2$ for pairs & no & no & yes & yes \\
+$x\equiv y$ for $x,y:\ab{Unit}$ & no & no & yes & yes \\
+$f\equiv g$ for $f,g:\ab{Nat}\to\ab{Unit}$ & no & no & theory & yes \\
+$\ab{And.rec}\,m\,h\equiv m\,h.1\,h.2$, $h$ a variable & yes & theory & yes & yes \\
+$\ab{Eq.rec}\,m\,h\equiv m$, $h:a=a$ a variable & yes & yes & yes & yes \\
+$\ab{Acc}$ eliminated into & every universe & every universe & every universe & $\ab{Prop}$ \\
+a proposition with an argument that occurs in the index, eliminated into & every universe & every universe & every universe & $\ab{Prop}$ \\
+$\ab{Quot}\,R$ for $A:\ab{Sort}\,u$ is in & $\ab{Sort}\,u$ & $\ab{Sort}\,u$ & $\ab{Sort}\,u$ & $\ab{Sort}\,\max(1,u)$ \\
+$\ab{imax}(u,\ab{imax}(u,v))=\ab{imax}(u,v)$ & yes & theory & theory & yes \\
+nested inductive types & no & translated away before the kernel & in the kernel & in the kernel \\
+products of large numbers computed by the kernel & no & no & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Errors in the thesis.} The release of 2019 has two that matter here. (1) A \emph{rule} is wrong: a nonrecursive argument of a constructor in a universe $\ell'$ is admitted only if $\ell'\le\ell$, where $\ell$ is the
+universe of the type; so $\exists$, a proposition with an argument of any universe, would not be admitted. The source of the thesis was corrected in 2022 to $\ab{imax}(\ell',\ell)\le\ell$, which is the condition of
+Section~\ref{sec:ind}. (2) A \emph{proof} is wrong: that a term has only one type up to $\equiv$, and that $\Pi x{:}A.\,B\equiv\Pi x{:}A'.\,B'$ implies $A\equiv A'$ and $B\equiv B'$. A lemma in it fails, and the
+two statements are conjectures in \cite{Carneiro26}. This changes no rule.
+
+\paragraph{What is proved about the theory.} The thesis has a proof on paper of consistency, relative to inaccessible cardinals; the error does not affect it, because it can be done without unique typing \cite[2.5]{Carneiro26}. Lean4Lean \cite{Carneiro26} states the
+typing rules in Lean, without a specification of inductive types, and proves parts of a type checker correct. In \cite{CarneiroEtAl26} the injectivity of $\Pi$ is proved in a new way, for small theories and some
+extensions; the authors say that all of Lean is still a challenge. Metalean \cite{Metalean} states in Lean a theory with the rules of LEAN4, with nested and mutual inductive types, and proves in Lean that types are unique up to
+$\equiv$, that terms have normal forms, that $\equiv$ and typing are decidable, and that no term has the type $\Pi P{:}\ab{Prop}.\,P$. We built these proofs with Lean 4.38.0-rc2: they use the three axioms of Lean, and for consistency one more, that there is an increasing sequence of
+inaccessible cardinals. It is not published in a journal or at a conference, its author says that AI was used, and we did not compare its rules with the source of Lean line by line. con-leche \cite{ConLeche} is another checker, with a proof in Lean that what it accepts
+has a model in sets; we did not build it. None of these is a proof about the kernel of Lean itself, a program in \texttt{C++}.
+}
+
+\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
 
 \bibliographystyle{plain}
 \bibliography{references}
