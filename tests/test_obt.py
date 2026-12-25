@@ -678,6 +678,68 @@ class TestCuAgda(unittest.TestCase):
                 self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
+class TestMetamath(unittest.TestCase):
+    """program/obt/metamath.obt: nothing binds a variable, and $d is a premise that has to be proved."""
+
+    CASES = {
+        "a_variable_is_not_disjoint_from_itself": ("(x : Setvar) : (Disjoint x x)", "(sym x)", False),
+        "two_variables_need_a_condition": ("(x : Setvar) (y : Setvar) : (Disjoint (cv x) y)", "(sym (d_cv y))", False),
+        "two_variables_with_a_condition": ("(x : Setvar) (y : Setvar) (d : (Disjoint y x)) : (Disjoint (cv x) y)",
+                                           "(sym (d_cv d))", True),
+        "a_condition_goes_through_formulas": (
+            "(ph : Wff) (x : Setvar) (d : (Disjoint x ph)) : (Disjoint x (wi ph ph))", "(d_wi d d)", True),
+        # x occurs in A. x ph, so it is not disjoint from it, although it is not free in it
+        "a_quantified_variable_counts": (
+            "(ph : Wff) (x : Setvar) (d : (Disjoint x ph)) : (Disjoint x (wal ph x))", "(d_wal d d)", False),
+        "ax_5_with_its_condition": (
+            "(ph : Wff) (x : Setvar) (d : (Disjoint ph x)) : (Proof (wi ph (wal ph x)))", "(ax_5 ph x d)", True),
+        "ax_5_for_another_formula": (
+            "(ph : Wff) (x : Setvar) (d : (Disjoint ph x)) : (Proof (wi (weq x x) (wal (weq x x) x)))",
+            "(ax_5 (weq x x) x d)", False),
+        "the_name_of_a_quantified_variable_counts": (
+            "(x : Setvar) (y : Setvar) (h : (Proof (wal (weq x x) x))) : (Proof (wal (weq y y) y))", "h", False),
+        "a_formula_is_no_class": ("(ph : Wff) : Class", "ph", False),
+        "a_definition_does_not_unfold": (
+            "(ph : Wff) (ps : Wff) (h : (Proof (wo ph ps))) : (Proof (wi (wn ph) ps))", "h", False),
+        "a_dummy_variable": (
+            "(ph : Wff) (h : (Proof ph)) : (Proof ph)", "(dummy setvar (also ph none) (y. a. h))", True),
+        "a_dummy_variable_stays_inside": (
+            "(x : Setvar) (y : Setvar) : (Disjoint x y)", "(dummy setvar (also x none) (z. a. (apart_first a)))", False),
+        "substitution_under_a_quantifier": (
+            "(x : Setvar) : (Proof (wi (wal (weq x x) x) (wal (weq x x) x)))", "(id (wal (weq x x) x))", True),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO_DIR, "program", "obt", "metamath.obt"), encoding="ascii") as f:
+            cls.text = f.read()
+
+    def test_the_file_is_accepted(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        kinds = {b["block"]: b["kind"] for b in blocks}
+        self.assertEqual([kinds.get("id"), kinds.get("alrimiv"), kinds.get("equid")], ["theorem"] * 3)
+
+    def test_the_axioms_are_those_of_the_article(self):
+        with open(os.path.join(REPO_DIR, "docs", "reference", "rules", "metamath_rules.tex"), encoding="utf-8") as f:
+            section = f.read().split("\\section{The axioms}")[1].split("\\section{Theorems}")[0]
+        article = {n.replace("\\_", "_") for n in re.findall(r"^\\code\{([^}]*)\} & ", section, re.M)}
+        self.assertEqual(set(re.findall(r"^Axm (\w+)", self.text, re.M)), article)
+
+    def test_every_constructor_has_its_rule_of_disjointness(self):
+        constructors = re.findall(r"^Const (c\w+|w\w+) ", self.text, re.M)
+        self.assertIn("wal", constructors)
+        self.assertEqual(set(re.findall(r"^Const d_(\w+) ", self.text, re.M)), set(constructors))
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Schema {k} {statement} := {proof} ;"
+                                                for k, (statement, proof, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, _, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
 class TestForallAndPi(unittest.TestCase):
     """mktd3_types.obt: Forall for a family of propositions, Pi for a family of types."""
 

@@ -1,0 +1,192 @@
+% set_theory_prover/docs/reference/rules/metamath_rules.tex
+% The rules and axioms of Metamath, and their names in the theory file program/obt/metamath.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of Metamath}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+Metamath has one rule: put expressions for the variables of an axiom or theorem, under conditions on disjoint variables. Logic and set theory are axioms of its database \code{set.mm}. This document states the rule as the theory file
+\sitelink{generated/Metamath.obt}{\code{program/obt/metamath.obt}} does, compares the two, and lists the axioms. The rule is taken from Section 4.1.4 and Appendix C of the book of Megill and Wheeler \cite{MegillWheeler19}, the axioms from
+\href{https://github.com/metamath/set.mm}{\code{set.mm}}, commit \code{7a195b1b3183a77926b55740ffce64ece2b15498} of 25 December 2026. The proofs in this article are on paper. The project has no kernel for Metamath, and the
+authors of Metamath have not checked this article.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/metamath_syntax.pdf}{Metamath syntax (PDF)} \quad
+\sitelink{models/metamath_model.pdf}{Metamath models (PDF)} \quad
+\sitelink{catmodels/metamath_categorical_semantics.pdf}{Metamath categorical semantics (PDF)}
+
+Terms, $V(e)$ and statements $(D,H,\varphi)$ are defined in \sitelink{syntaxes/metamath_syntax.pdf}{\emph{Syntax of Metamath}}.
+
+\section{The rule of Metamath}
+
+\begin{definition}[Substitution]\label{def:subst}
+Let $(D,H,\varphi)$ be a statement and $D'$ a relation as in a statement. A \emph{substitution} $\sigma$ gives each variable of $(D,H,\varphi)$ an expression of the same typecode, for all variables at once. It \emph{respects} $D$ into $D'$ if for
+all $x,y$ with $x\mathrel Dy$, every variable of $\sigma(x)$ is related by $D'$ to every variable of $\sigma(y)$.
+\end{definition}
+
+Since $D'$ relates no variable to itself, $\sigma(x)$ and $\sigma(y)$ then have no common variable.
+
+\begin{definition}[Provable statements]\label{def:provable}
+$(D',H',\psi)$ is \emph{provable} if $\psi$ is in the smallest set $C$ of formulas that contains $H'$, and contains $\sigma(\varphi)$ whenever $(D,H,\varphi)$ is an axiom, $\sigma$ respects $D$ into $D'$, and $\sigma(H)\subseteq C$. Here $D'$ may also relate
+variables that do not occur in $H'$ and $\psi$, the \emph{dummy variables}. They are left out of $D'$ in the statement that is proved.
+\end{definition}
+
+A theorem may be used like an axiom, since this does not enlarge the set of provable statements \cite[Appendix C]{MegillWheeler19}. Metamath has expressions as texts, and then also the syntax is part of $C$; Definition \ref{def:provable} is
+the case of a grammar.
+
+\section{The rules of the theory file}
+
+\paragraph{Expressions.} \code{typecode} has the elements \code{setvar}, \code{wff} and \code{class}. \code{(Expr c)} is the type of the expressions of typecode \code{c}; \code{Setvar}, \code{Wff} and \code{Class} are its three cases. The constructors are those
+of the syntax article. No rule gives an expression of typecode \code{setvar}. \code{Exprs} is the type of finite lists of expressions, written with \code{none} and \code{also}.
+
+\paragraph{Disjoint variables.} \code{(Disjoint e f)} says that every variable of $e$ is related by $D$ to every variable of $f$. We write $e\mathrel\# f$:
+\[
+\frac{f\mathrel\# e}{e\mathrel\# f}\;\code{sym}\qquad
+\frac{e\mathrel\#\varphi\quad e\mathrel\#\psi}{e\mathrel\#(\varphi\to\psi)}\;\code{d\_wi}\qquad
+\frac{e\mathrel\#\varphi\quad e\mathrel\# x}{e\mathrel\#\forall x\,\varphi}\;\code{d\_wal}
+\]
+and so for each constructor. There is no rule for two variables: this must be a premise. $x\mathrel\#\forall x\,\varphi$ is not provable, although $x$ is not free in $\forall x\,\varphi$: the condition of Metamath is about occurrence.
+\code{(Apart e es)} says $e\mathrel\# f$ for every $f$ in the list \code{es}, and \code{(Distinct es)} says it for any two places of the list. They are the \code{\$d} with more than two variables, and have
+rules in both directions (\code{apart\_also}, \code{apart\_first}, \code{apart\_rest}, and the same for \code{Distinct}).
+
+\paragraph{Proofs.} \code{(Proof ph)} is \code{|- ph}. Its rules are the axioms, and the rule for a dummy variable:
+\[
+\frac{\begin{array}{c}[\,v:\code{(Expr c)},\ v\mathrel\# e_1,\dots,v\mathrel\# e_n\,]\\ \varphi\end{array}}{\varphi}\;\code{dummy}\qquad(v\text{ not in }\varphi)
+\]
+Substitution has no rule of its own: it is the use of an axiom or a theorem with arguments, which every theory file has.
+
+\section{Comparison}
+
+Let $\Gamma(D,H)$ be the premises that the file has for the variables of a statement, for $H$, and for each pair of $D$. In this section, Metamath means Definition \ref{def:provable} with the axioms of the file.
+
+\begin{lemma}\label{lem:disjoint}
+\code{(Disjoint e f)} has a proof from $\Gamma(D,H)$ if and only if $x\mathrel Dy$ for all $x\in V(e)$, $y\in V(f)$.
+\end{lemma}
+\begin{proof}
+From right to left: by induction on $f$, the rules of the constructors reduce the claim to variables $y$ in the place of $f$; by \code{sym} and the same argument for $e$, to variables $x$ and $y$, where it is a premise. From left to right: read
+\code{(Disjoint e f)} as the right side, \code{(Apart e es)} as the right side for every $f$ in the list, and \code{(Distinct es)} as the right side for any two places of it. Every rule preserves this reading, and the premises have it.
+\end{proof}
+
+\begin{proposition}\label{prop:adequate}
+$(D,H,\varphi)$ is provable in Metamath if and only if \code{(Proof ph)}, for the term \code{ph} of $\varphi$, has a proof from $\Gamma(D,H)$ in the file.
+\end{proposition}
+\begin{proof}[Sketch]
+From left to right: by induction on the proof. A hypothesis is a premise. For an axiom with a substitution $\sigma$, take the axiom of the file with the terms $\sigma(x)$ as arguments; the premises on disjointness have proofs by Lemma
+\ref{lem:disjoint}. The dummy variables are introduced one after the other by \code{dummy}, each disjoint from all variables before it. This gives at least the pairs of $D'$.
+
+From right to left: write out the theorems used in the proof, and use induction. A premise is a hypothesis. An axiom of the file with arguments is an axiom of Metamath with a substitution, which respects $D$ by Lemma \ref{lem:disjoint}. For \code{dummy}, the
+induction hypothesis is a proof for one more variable $v$, which occurs neither in $H$ nor in $\varphi$, and more pairs, each with $v$ in it; so $v$ is a dummy variable.
+\end{proof}
+
+For the texts of \code{set.mm} the proposition also needs that a text comes from one term only; this is cited, not proved here (\sitelink{syntaxes/metamath_syntax.pdf}{\emph{Syntax of Metamath}}).
+
+\section{The axioms}
+
+The names are the labels of \code{set.mm}, with \code{\_} for a hyphen. In the column $D$, variables in one group are pairwise disjoint.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l>{$}l<{$}l@{}}
+\toprule
+name & \text{statement} & $D$ \\
+\midrule
+\code{ax\_mp} & \text{from }\varphi\text{ and }\varphi\to\psi\text{ infer }\psi & \\
+\code{ax\_gen} & \text{from }\varphi\text{ infer }\forall x\,\varphi & \\
+\code{ax\_1} & \varphi\to(\psi\to\varphi) & \\
+\code{ax\_2} & (\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi)) & \\
+\code{ax\_3} & (\neg\varphi\to\neg\psi)\to(\psi\to\varphi) & \\
+\midrule
+\code{ax\_4} & \forall x(\varphi\to\psi)\to(\forall x\,\varphi\to\forall x\,\psi) & \\
+\code{ax\_5} & \varphi\to\forall x\,\varphi & $x\,\varphi$ \\
+\code{ax\_6} & \neg\forall x\,\neg\,x=y & \\
+\code{ax\_7} & x=y\to(x=z\to y=z) & \\
+\code{ax\_8} & x=y\to(x\in z\to y\in z) & \\
+\code{ax\_9} & x=y\to(z\in x\to z\in y) & \\
+\code{ax\_10} & \neg\forall x\,\varphi\to\forall x\,\neg\forall x\,\varphi & \\
+\code{ax\_11} & \forall x\forall y\,\varphi\to\forall y\forall x\,\varphi & \\
+\code{ax\_12} & x=y\to(\forall y\,\varphi\to\forall x(x=y\to\varphi)) & \\
+\code{ax\_13} & \neg\,x=y\to(y=z\to\forall x\,y=z) & \\
+\midrule
+\code{ax\_ext} & \forall z(z\in x\leftrightarrow z\in y)\to x=y & $xyz$ \\
+\code{ax\_rep} & \forall w\exists y\forall z(\forall y\,\varphi\to z=y)\to\exists y\forall z(z\in y\leftrightarrow\exists w(w\in x\wedge\forall y\,\varphi)) & $xyzw$ \\
+\code{ax\_sep} & \exists y\forall x(x\in y\leftrightarrow(x\in z\wedge\varphi)) & $\varphi yz$, $xyz$ \\
+\code{ax\_nul} & \exists x\forall y\,\neg\,y\in x & $xy$ \\
+\code{ax\_pow} & \exists y\forall z(\forall w(w\in z\to w\in x)\to z\in y) & $xyzw$ \\
+\code{ax\_pr} & \exists z\forall w((w=x\vee w=y)\to w\in z) & $xzw$, $yzw$ \\
+\code{ax\_un} & \exists y\forall z(\exists w(z\in w\wedge w\in x)\to z\in y) & $xyzw$ \\
+\code{ax\_reg} & \exists y\,y\in x\to\exists y(y\in x\wedge\forall z(z\in y\to\neg\,z\in x)) & $xyz$ \\
+\code{ax\_inf} & \exists y(x\in y\wedge\forall z(z\in y\to\exists w(z\in w\wedge w\in y))) & $xyzw$ \\
+\code{ax\_ac} & \exists y\forall z\forall w((z\in w\wedge w\in x)\to\exists v\forall u(\exists t((u\in w\wedge w\in t)\wedge(u\in t\wedge t\in y))\leftrightarrow u=v)) & $xyzwvut$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\code{set.mm} derives \code{ax\_sep}, \code{ax\_nul} and \code{ax\_pr} from the others (its theorems \code{axsep}, \code{axnul}, \code{axpr}), and keeps them as axioms to show where they are used.
+
+\paragraph{Definitions.} A definition of Metamath is an axiom: nothing in Metamath unfolds it. The file has
+\[
+\begin{array}{ll}
+\code{df\_bi} & \neg(((\varphi\leftrightarrow\psi)\to\beta)\to\neg(\beta\to(\varphi\leftrightarrow\psi)))\quad\text{with }\beta=\neg((\varphi\to\psi)\to\neg(\psi\to\varphi))\\
+\code{df\_an} & (\varphi\wedge\psi)\leftrightarrow\neg(\varphi\to\neg\psi)\\
+\code{df\_or} & (\varphi\vee\psi)\leftrightarrow(\neg\varphi\to\psi)\\
+\code{df\_ex} & \exists x\,\varphi\leftrightarrow\neg\forall x\,\neg\varphi\\
+\code{df\_sb} & [t/x]\varphi\leftrightarrow\forall y(y=t\to\forall x(x=y\to\varphi))\\
+\code{df\_clab} & x\in\{y\mid\varphi\}\leftrightarrow[x/y]\varphi\\
+\code{df\_cleq} & A=B\leftrightarrow\forall x(x\in A\leftrightarrow x\in B)\\
+\code{df\_clel} & A\in B\leftrightarrow\exists x(x=A\wedge x\in B)
+\end{array}
+\]
+\code{df\_bi} is written with $\to$ and $\neg$ only, since $\leftrightarrow$ is what it defines. \code{df\_sb} needs $\varphi yz$, $xyz$ and $yzt$ disjoint; \code{df\_cleq} and \code{df\_clel} need $x$ and five more variables disjoint from each other and from $A$ and
+$B$. These three also have hypotheses, which are theorems: for \code{df\_sb} that the right side is the same for another variable $z$ in the place of $y$, for the other two that the definition holds for sets.
+
+\section{Theorems}
+
+The file proves some theorems to show the rules, up to \code{alrimiv} with the proofs of \code{set.mm}. The proof of $\varphi\to\varphi$ (\code{id}) is
+\begin{verbatim}
+Schema id (ph : Wff)
+  : (Proof (wi ph ph))
+  := (mpd ph (wi ph ph) ph (ax_1 ph ph) (ax_1 ph (wi ph ph))) ;
+\end{verbatim}
+\code{alrimiv} uses \code{ax\_5} with a premise on disjoint variables. \code{equid}, $x=x$, has a dummy variable; its proof is not the one of \code{set.mm}.
+
+\section{What differs from Metamath}\label{sec:differs}
+
+\begin{itemize}[nosep]
+\item The file has terms, Metamath has texts. Databases without a grammar, and the notation of \code{set.mm}, are not represented.
+\item The verifier of Metamath computes whether a substitution respects $D$. Here this is a term in the proof.
+\item A theory file may have statements that Metamath cannot state, for example a premise that itself has premises. Proposition \ref{prop:adequate} is about the statements of Metamath.
+\item Two formulas that differ in the names of quantified variables are two terms, as in Metamath. That they are equivalent is a theorem.
+\item Some names of the file shorten statements: \code{sb\_all}, \code{same\_members}, \code{equals\_member}, \code{linked} and those made from them. \code{set.mm} writes the formulas in full.
+\end{itemize}
+
+\paragraph{Left out.} Of the main part of \code{set.mm}, the file does not have: \code{ax-inf2}, \code{ax-cc}, \code{ax-dc} and \code{ax-ac2}, forms of infinity and choice; \code{ax-groth}, Tarski's axiom, which does not follow from ZFC if ZFC is
+consistent; the axioms for real and complex numbers, from \code{ax-cnex} to \code{ax-mulf}, which \code{set.mm} proves as theorems before it states them; \code{ax-flt}, Fermat's Last Theorem, in a part with guides and entertainment; the axioms of Hilbert space (\code{ax-hilex} and the following); and all definitions except the eight above.
+The axioms in the parts of single contributors (\emph{mathboxes}) are left out too.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
