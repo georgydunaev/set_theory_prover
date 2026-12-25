@@ -100,9 +100,7 @@ To supply uniform arguments to reflective syntax constructors ($\mathsf{Enc}$, $
 $\mathsf{FFI}$, $\mathsf{IFV}$) and to explicit substitution and let bindings, the grammar collects
 tagged expressions of sort $\Class$, $\mathsf{Bool}$, $\Ty$, $\STy$, $\Ctx$, $\Stmt$ and $\Th$ into
 an auxiliary tagged sum $E_{\Obj}$ (together with a shifted syntax-term counterpart for reflective
-inspection). The raw grammar of $E_{\Obj}$ also includes the decode constructor $\mathsf{Dec}_A(t)$
-for $t\in E_{\Class}$ and $A\in E_{\Ty}$ (or $A\in E_{\STy}$), recording a syntactic request to
-treat $t$ at annotation $A$ (decision~\#8182).
+inspection).
 
 \section{Signature and raw expression grammar}
 
