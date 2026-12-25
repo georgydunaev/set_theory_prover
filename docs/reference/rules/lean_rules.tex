@@ -111,14 +111,14 @@ type & constructors & eliminator & $C$ in \\
 \ab{Nat.rec}\,C\,z\,s\,\ab{zero}\equiv z\qquad \ab{Nat.rec}\,C\,z\,s\,(\ab{succ}\,n)\equiv s\,n\,(\ab{Nat.rec}\,C\,z\,s\,n)\\
 \ab{Eq.rec}\,C\,m\,h\equiv m\quad\text{for every }h:a=_A a\qquad \ab{Unit.rec}\,C\,m\,\ab{unit}\equiv m\\
 \three{\ab{And.rec}\,C\,m\,(\ab{intro}\,p\,q)\equiv m\,p\,q\qquad \ab{Prod.rec}\,C\,m\,(\ab{mk}\,a\,b)\equiv m\,a\,b\\
-\ab{Acc.rec}\,C\,m\,x\,(\ab{intro}\,h)\equiv m\,x\,h\,(\lambda y.\,\lambda r.\,\ab{Acc.rec}\,C\,m\,y\,(h\,y\,r))}{\ab{And.rec}\,C\,m\,h\equiv m\,h.1\,h.2\qquad \ab{Prod.rec}\,C\,m\,p\equiv m\,p.1\,p.2}
+\ab{Acc.rec}\,C\,m\,(\ab{intro}\,h)\equiv m\,x\,h\,(\lambda y.\,\lambda r.\,\ab{Acc.rec}\,C\,m\,(h\,y\,r))}{\ab{And.rec}\,C\,m\,h\equiv m\,h.1\,h.2\qquad \ab{Prod.rec}\,C\,m\,p\equiv m\,p.1\,p.2}
 \end{gather*}
-Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$. The file writes $\ab{Below}\,A\,R\,C\,x$ for $\Pi y{:}A.\,R\,y\,x\to C\,y$, which occurs in the rules of $\ab{Acc}$.
+Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$. The file writes $\ab{Below}\,A\,R\,C\,x$ for $\Pi y{:}A.\,R\,y\,x\to C\,y$, and $\ab{Acc\_below}\,A\,R\,x$ for the case $C\,y=\ab{Acc}\,y$.
 In the equation of $\ab{Eq.rec}$, $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
 every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file\three{}{; the same holds for $\ab{Acc.rec}$}.
 
 \three{\paragraph{Accessibility.} $\ab{Acc}\,x$ says that there is no infinite descent from $x$ along $R$. For $a:\ab{Acc}\,x$, proof irrelevance gives $a\equiv\ab{intro}\,(\ab{inv}\,a)$, so by the
-last equation $\ab{Acc.rec}\,C\,m\,x\,a$ unfolds without end, also when $a$ is a variable. The program unfolds only when $a$ computes to a term $\ab{intro}\,h$, so its test of equality is not
+last equation $\ab{Acc.rec}\,C\,m\,a$ unfolds without end, also when $a$ is a variable. The program unfolds only when $a$ computes to a term $\ab{intro}\,h$, so its test of equality is not
 transitive \cite[3.1]{Carneiro19}. The equation in the file is the one for $\ab{intro}\,h$.
 
 \paragraph{No $\eta$ for structures.} The parts of a pair are functions, defined with $\ab{Prod.rec}$. $\ab{mk}\,(\ab{fst}\,p)\,(\ab{snd}\,p)=p$ has a proof by cases, the theorem \code{Prod\_unique}

@@ -6,7 +6,7 @@
 # scheme for all inductive types; this file has its instances False, And, Eq, Exists, Nonempty, Unit, Prod, Acc and Nat.
 # In Lean two proofs of a proposition are equal by computing. An equation of a theory file rewrites
 # a symbol, so it cannot say that; here the rule proof_irrel gives a proof of their equality.
-# LEAN3 (lean3.obt) differs in And, Prod, Acc and Quot; the other blocks are the same in both files.
+# LEAN3 (lean3.obt) differs in And, Prod, Prod_rec, Acc_rec and Quot; the other blocks are the same in both files.
 
 
 # ==== universes ====
@@ -180,11 +180,19 @@ Type Acc (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0))
     (x : A) |- (Acc A R x) : (Sort 0) ;
   Introduction
     (x : A) (h : (Below A R (y. (Acc A R y)) x)) |- (Acc_intro A R x h) : (Acc A R x) ;
-  Elimination
-    (C(x : A) : (Sort 0))
-    (m(x : A) (h : (Below A R (y. (Acc A R y)) x)) (i : (Below A R C x)) : (C x))
-    (x : A) (a : (Acc A R x))
-      |- (Acc_rec R C m x a) : (C x) ;
+End ;
+
+# every y with (R y x) is accessible
+Const Acc_below (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (x : A)
+    |- (Acc_below A R x) : (Sort 0) ;
+  Computation
+    (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (x : A)
+      |- (Acc_below A R x) =COMP= (Below A R (y. (Acc A R y)) x) : (Sort 0) ;
+End ;
+
+Const Acc_rec (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (C(x : A) : (Sort 0))
+    (m(x : A) (h : (Acc_below A R x)) (i : (Below A R C x)) : (C x)) (x : A) (a : (Acc A R x))
+    |- (Acc_rec R C m a) : (C x) ;
 End ;
 
 Type Nat

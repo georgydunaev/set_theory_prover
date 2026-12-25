@@ -397,9 +397,9 @@ class TestRocqAndLean(unittest.TestCase):
                      " := (Quot False (x. y. (Eq False x y)))", True),
         "lean3_recursion_on_acc": (
             "lean3", "(Pi (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) -> Nat)"
-                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) Nat_zero h))", True),
+                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) h))", True),
         "lean3_acc_rec_computes": (
-            "lean3", "(Eq Nat (Acc_rec (x. y. False) (x. Nat) (x. k. i. (Nat_succ Nat_zero)) Nat_zero (Acc_intro Nat (x. y. False) Nat_zero (fn (y : Nat) => (fn (r : False) => (False_rec (Acc Nat (x. y. False) y) r))))) (Nat_succ Nat_zero))"
+            "lean3", "(Eq Nat (Acc_rec (x. y. False) (x. Nat) (x. k. i. (Nat_succ Nat_zero)) (Acc_intro Nat (x. y. False) Nat_zero (fn (y : Nat) => (fn (r : False) => (False_rec (Acc Nat (x. y. False) y) r))))) (Nat_succ Nat_zero))"
                      " := (refl (Nat_succ Nat_zero))", True),
         "lean3_and_rec_on_a_variable": (
             "lean3", "(Pi (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) -> (Eq Nat (And_rec Nat (p. q. Nat_zero) h) Nat_zero))"
@@ -412,7 +412,7 @@ class TestRocqAndLean(unittest.TestCase):
                      " := (Quot False (x. y. (Eq False x y)))", False),
         "lean4_recursion_on_acc": (
             "lean4", "(Pi (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) -> Nat)"
-                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) Nat_zero h))", False),
+                     " := (fn (h : (Acc Nat (x. y. (Eq Nat (Nat_succ x) y)) Nat_zero)) => (Acc_rec (x. y. (Eq Nat (Nat_succ x) y)) (x. Nat) (x. k. i. Nat_zero) h))", False),
         "lean4_and_rec_on_a_variable": (
             "lean4", "(Pi (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) -> (Eq Nat (And_rec Nat (p. q. Nat_zero) h) Nat_zero))"
                      " := (fn (h : (And (Eq Nat Nat_zero Nat_zero) (Eq Nat Nat_zero Nat_zero))) => (refl Nat_zero))", True),
@@ -445,7 +445,7 @@ class TestRocqAndLean(unittest.TestCase):
             return {b.split()[1]: b.strip() for b in re.split(r"\n\s*\n", text) if b.split() and b.split()[0] in ("Type", "Const", "Axm")}
         three, four = blocks("lean3"), blocks("lean4")
         differ = {name for name in three.keys() | four.keys() if three.get(name) != four.get(name)}
-        self.assertEqual(differ, {"And", "Prod", "Prod_rec", "Acc", "Quot"})
+        self.assertEqual(differ, {"And", "Prod", "Prod_rec", "Acc_rec", "Quot"})
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""

@@ -97,7 +97,7 @@ An assignment $\rho$ gives a number to each level variable and a set to each oth
 \end{array}
 \]
 Here $W\subseteq\sem A_\rho$ is the accessible part of $R$: the least set that contains $a$ whenever it contains all $b\in\sem A_\rho$ with $\sem{R\,x\,y}_{\rho[x\mapsto b,y\mapsto a]}=1$.
-Every proof is $\emptyset$. A pair is the pair of the values, $\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,x\,h$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
+Every proof is $\emptyset$. A pair is the pair of the values, $\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,h$ for $h:\ab{Acc}\,x$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
 the value of $m$ at $a$, at $\emptyset$, and at the function that sends $b$ and a proof of $R\,b\,a$ to $F(b)$.}{} $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
 $\ab{Quot.lift}\,f\,h$ sends $[a]$ to $f(a)$; $\ab{Classical.choice}\,h$ for $h:\ab{Nonempty}\,A$ is $\gamma(\sem A_\rho)$.
 \end{definition}
