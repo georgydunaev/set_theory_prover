@@ -36,6 +36,8 @@ struct
   fun declarationName name =
     if projectionName name then
       raise TypeError ("Reserved projection constant: " ^ name)
+    else if Char.contains name #"%" then
+      raise TypeError ("Reserved for the parameters of definitions: " ^ name)
     else ()
 
   (* The type False: its formation, its one constructor and its eliminator. The computation rule is in
@@ -953,7 +955,10 @@ struct
 
   (* One definition in the context ctx: its symbol has a type; with every parameter (and the member) a class,
      or of its listed type, the body has the type of the defined side and no other free variable; and a
-     membership definition is false for a proper-class member (#8193). *)
+     membership definition is false for a proper-class member (#8193).
+     [WHY] #8563: the body is checked as a closed function of its parameters, so they are local variables. As entries of the
+     context they were constants too: Const "%1" had the type of the parameter, unfolding did not replace it, and a
+     later symbol %1 of another type made a proposition equal to Nat, which with proof irrelevance proves False. *)
   fun checkDefinition (ctx: Context) (d: Definition) : unit =
     let
       fun fail m = raise TypeError ("definition " ^ definitionName d ^ ": " ^ m)
@@ -962,17 +967,14 @@ struct
       val params = definitionParams d
       val listed = case d of DefMemberTyped (_, tys, _) => TClass :: tys | DefType (_, tys, _) => tys
                            | _ => List.map (fn _ => TClass) params
-      val inner = ListPair.zip (params, listed) @ ctx
+      val result = case d of DefTerm _ => ty | DefClass _ => TClass | DefOperator _ => TClass | _ => TProp
+      fun over former t = List.foldr (fn ((p, pty), acc) => former (p, pty, acc)) t (ListPair.zip (params, listed))
       val _ = if List.null (freeVars ty) then () else fail "a parameter's type depends on another parameter"
       val _ = case List.filter (fn x => not (List.exists (fn p => p = x) params)) (freeVars body) of
                 [] => ()
               | x :: _ => fail ("free variable " ^ x)
       val _ = (ignore (sortOf ctx ty);
-               case d of
-                 DefClass _ => check ctx body TClass
-               | DefTerm _ => check ctx body ty
-               | DefOperator _ => check inner body TClass
-               | _ => (case sortOf inner body of TProp => () | _ => raise TypeError "the body is not a proposition"))
+               check ctx (over Lam body) (over Pi result))
               handle TypeError m => fail m
     in
       case membershipGuardViolation d of NONE => () | SOME reason => raise TypeError reason

@@ -57,6 +57,16 @@ struct
     ("a body of another type (DefTerm)", refused "definition New" (DefTerm ("New", TNat, Const "EmptySet"))),
     ("a listed type that is no type", refused "definition New" (DefType ("New", [Const "EmptySet"], Const "True"))),
     ("a listed type with a free variable", refused "depends on" (DefType ("New", [TClass, Id (TClass, a, a)], Const "True"))),
+    (* a parameter is a variable of the body and no constant *)
+    ("a parameter as a constant (DefType)", refused "Unknown constant: %1" (DefType ("New", [TProp], Const "%1"))),
+    ("a parameter as a constant (DefPred)", refused "Unknown constant: %1" (DefPred ("New", 1, App (Const "isSet", Const "%1")))),
+    ("a parameter as a constant (DefOperator)", refused "Unknown constant: %1" (DefOperator ("New", 1, Const "%1"))),
+    ("a parameter as a constant (DefMember)", refused "Unknown constant: %0" (DefMember ("New", 1, member (Const "%0") a))),
+    ("a parameter as a constant (DefMemberTyped)", refused "Unknown constant: %1" (DefMemberTyped ("New", [TProp], both (set z) (Const "%1")))),
+    ("a parameter as a constant (DefPairMember)", refused "Unknown constant: %x"
+      (DefPairMember ("New", 1, both (member (Const "%x") a) (member (Var "%y") a)))),
+    ("the name of a parameter is defined", refused "Reserved" (DefTerm ("%1", Universe 0, TNat))),
+    ("the name of a parameter is declared", ((check (ctx @ [("%1", TNat)]) (NatLit 0) TNat; false) handle TypeError _ => true)),
     ("a member that may be a proper class", refused "proper-class" (DefMember ("New", 1, Id (TClass, z, a)))),
     ("a correct definition is accepted", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
     ("the same definition again adds nothing", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
@@ -86,6 +96,9 @@ struct
     ("a pair definition without a pair", fails "last two parameters" "pair definition ReadPairsNone (x : Class) := (In x EmptySet);\n"),
     ("a disjunction of guarded conditions", reads "member definition ReadEither (A B : Class) (z : Class) := (Or (In z A) (In z B));\n"),
     ("a disjunction with one unguarded side", fails "proper-class" "member definition ReadHalf (A : Class) (z : Class) := (Or (In z A) (Id Class A A));\n"),
+    (* a proof of False, when the parameter was a constant: Trick (True, _) unfolded to the first component of %1 *)
+    ("a file names a parameter as a constant", fails "%1" "definition ReadTrick (p : (Sigma (A : Prop) * A)) : Prop := (fst %1);\n"),
+    ("a file declares the name of a parameter", fails "%1" "constant %1 : Class;\nterm theorem read_percent : (Id Class %1 %1) := (refl %1);\n"),
     ("no type", fails "Prop or Class" "definition ReadNone (A : Class) := A;\n"),
     ("a class with a parameter that is no class", fails "member definition" "definition ReadF (P : Prop) : Class := EmptySet;\n"),
     ("a member definition with a type", fails "states no type" "member definition ReadG (z : Class) : Class := EmptySet;\n"),
