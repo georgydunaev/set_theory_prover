@@ -34,7 +34,7 @@ struct
       Var of string
     | Global of string * Ty list             (* a global and the values of its type parameters *)
     | Unit
-    | Lit of int
+    | Lit of IntInf.int
     | Plus of Exp * Exp
     | Times of Exp * Exp
     | Pred of Exp                            (* n - 1; only below a test that n is not zero *)

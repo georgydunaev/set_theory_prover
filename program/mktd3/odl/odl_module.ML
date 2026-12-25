@@ -12,7 +12,7 @@ sig
   val inspect : int -> module -> string -> DependentComputation.Report
   val declarations : module -> (string * DependentSyntax.Term) list
   val numericEntry : int -> module -> string -> DependentSyntax.Term * DependentSyntax.Term * string list
-  val interpretNats : int -> module -> string -> int list -> IntInf.int
+  val interpretNats : int -> module -> string -> IntInf.int list -> IntInf.int
   val names : module -> string list
   (* Name, closed checked type, and the body as written: earlier names still occur in it.
      The compiler (program/mktd3/compiler/) reads these, so it sees only checked definitions. *)
@@ -67,7 +67,7 @@ struct
       val _ = if length args = length inputs then () else raise Fail "Wrong number of Nat arguments"
       val applied = List.foldl (fn (n, f) => App (f, NatLit n)) term args
       val report = DependentComputation.inspectAs fuel [] applied TNat
-      fun number (NatLit n) acc = IntInf.fromInt n + acc
+      fun number (NatLit n) acc = n + acc
         | number (Succ n) acc = number n (acc + 1)
         | number _ _ = raise Fail "Interpreted entry did not produce a numeral"
     in number (#normal report) 0 end

@@ -231,7 +231,7 @@ struct
         | TClass => (need st "Class"; Text "Class")
         | TSet => (need st "SetSort"; Text "SetSort")
         | TNat => (need st "Nat"; Text "Nat")
-        | NatLit n => (need st "Nat"; Text (Int.toString n))
+        | NatLit n => (need st "Nat"; Text (IntInf.toString n))
         | Succ n => (need st "Nat"; List [Text "succ", at n TNat])
         | NatRec (p, z, s, n) =>
             (need st "Nat";
@@ -338,7 +338,7 @@ struct
     end
 
   (* [WHY] The rules of one universe use those of the others, so a file gets all of them. *)
-  and universe (st : State) word i = (List.app (need st) ["Level", "SmallType", "LargeType"]; List [Text word, Text (Int.toString i)])
+  and universe (st : State) word i = (List.app (need st) ["Level", "SmallType", "LargeType"]; List [Text word, Text (IntInf.toString i)])
 
   (* c with the arguments of its rule; a missing argument becomes a function *)
   and symbol st ctx (f as Const c) xs =

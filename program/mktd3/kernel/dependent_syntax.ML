@@ -27,9 +27,11 @@ struct
   val smallTypeWord = "SmallType"
   val setSortWord = "SetSort"
 
+  (* [WHY] Levels and literals are mathematical numbers, so IntInf.int, which has no largest value; an SML int may have
+     63 bits (decision mktd3/number-types). Positions, arities and step limits are int. *)
   datatype Term =
-      Universe of int                        (* large types LargeType 0, LargeType 1, ...; checker rejects negative indices *)
-    | SmallUniverse of int                   (* small types SmallType 0, 1, ...: model U_n, a set (#8228) *)
+      Universe of IntInf.int                 (* large types LargeType 0, LargeType 1, ...; checker rejects negative indices *)
+    | SmallUniverse of IntInf.int            (* small types SmallType 0, 1, ...: model U_n, a set (#8228) *)
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
@@ -55,7 +57,7 @@ struct
     | TNat                                   (* Primitive natural numbers type *)
     | Var of string                          (* Variable reference: x, y, z *)
     | Const of string                        (* Constant / Axiom witness *)
-    | NatLit of int                          (* 0, 1, 2, ...; checker rejects negative integers *)
+    | NatLit of IntInf.int                   (* 0, 1, 2, ...; checker rejects negative integers *)
     | Succ of Term                           (* Successor value: succ n *)
     | Pi of string * Term * Term             (* Pi (x : A) -> B(x) *)
     | Sigma of string * Term * Term          (* Sigma (x : A) * B(x) *)
@@ -120,8 +122,8 @@ struct
   (* Pretty printer *)
   fun termToString (t: Term) : string =
     case t of
-      Universe i => largeTypeWord ^ " " ^ Int.toString i
-    | SmallUniverse i => smallTypeWord ^ " " ^ Int.toString i
+      Universe i => largeTypeWord ^ " " ^ IntInf.toString i
+    | SmallUniverse i => smallTypeWord ^ " " ^ IntInf.toString i
     | TProp => "Prop"
     | TSet => setSortWord
     | TClass => "Class"
@@ -143,7 +145,7 @@ struct
     | ListRec (a, p, b, s, t) => "(list_rec " ^ String.concatWith " " (List.map termToString [a, p, b, s, t]) ^ ")"
     | Var x => x
     | Const c => c
-    | NatLit n => Int.toString n
+    | NatLit n => IntInf.toString n
     | Succ n => "(succ " ^ termToString n ^ ")"
     | Pi (x, a, b) =>
         "(Pi (" ^ x ^ " : " ^ termToString a ^ ") -> " ^ termToString b ^ ")"
