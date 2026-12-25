@@ -13,7 +13,6 @@ local
   val terms =
     [("plus", plus),
      ("two", App (App (plus, NatLit 1), NatLit 1)),
-     ("beyond_63_bits", TheoryReader.readTerm "(succ 9223372036854775807)"),
      ("reflexive", lam "n" N (NatRec (prop N, Refl (NatLit 0), lam "k" N (lam "h" (Id (N, v "k", v "k")) (Refl (Succ (v "k")))), v "n"))),
      ("swap", lam "s" Ntwo (SumRec (N, N, lam "s" Ntwo Ntwo, lam "a" N (InR (N, N, v "a")), lam "b" N (InL (N, N, v "b")), v "s"))),
      ("sum_cases", lam "s" Ntwo (SumRec (N, N, prop Ntwo, lam "a" N (Refl (InL (N, N, v "a"))), lam "b" N (Refl (InR (N, N, v "b"))), v "s"))),

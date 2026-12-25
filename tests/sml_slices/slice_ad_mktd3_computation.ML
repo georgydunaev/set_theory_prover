@@ -7,6 +7,7 @@ use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
+use "program/mktd3/theories/theory_reader.ML";
 
 structure SliceAD =
 struct
@@ -42,6 +43,7 @@ struct
        andalso eval [] (Succ (NatLit 9223372036854775807)) = NatLit 9223372036854775808
        andalso (case iotaStep (NatRec (Var "P", Var "b", Var "s", NatLit 9223372036854775808)) of
                   SOME (App (App (_, k), _)) => k = NatLit 9223372036854775807 | _ => false)),
+    ("a theory file may hold a literal beyond 63 bits", eval [] (TheoryReader.readTerm "(succ 9223372036854775807)") = NatLit 9223372036854775808),
     ("the level of a universe is not bounded", DependentTypeChecker.infer [] (Universe 9223372036854775807) = Universe 9223372036854775808)
   ]
   val passed = List.length (List.filter #2 checks)
