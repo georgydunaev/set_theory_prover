@@ -1,4 +1,4 @@
-"""List the kernel gate tier for every Python regression module, and detect drift.
+"""List the tier (kernel gate or site run) of every Python regression module, and detect drift.
 
 Refuses also a time limit below tests/time_limit.py (#8521).
 """
@@ -17,6 +17,9 @@ def main():
     tiers = {
         "standard": re.findall(r"unittest discover[^\n]*? -p (test_\w+)\.py\b", gate),
     }
+    # what reads the output of the export runs in the site run, after the export
+    site_run = (ROOT / "tools/regen_site_detached.sh").read_text()
+    tiers["site run"] = re.findall(r"unittest discover[^\n]*? -p (test_\w+)\.py\b", site_run)
     for variable, tier in (("FAST_TESTS", "standard"), ("SLOW_TESTS", "full")):
         group, = re.findall(rf'^{variable}="([^"]*)"', gate, re.MULTILINE)
         tiers.setdefault(tier, []).extend(group.split())

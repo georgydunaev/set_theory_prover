@@ -62,7 +62,7 @@ struct
         in case t of
             Var x => (case List.find (fn (key, _) => key = x) scope of
                         SOME (_, v) => v | NONE => raise Fail "Unbound extraction variable")
-          | NatLit n => "(" ^ Int.toString n ^ " : IntInf.int)"
+          | NatLit n => "(" ^ IntInf.toString n ^ " : IntInf.int)"
           | Succ n => "(" ^ expr n ^ " + (1 : IntInf.int))"
           | Lam (x, a, body) =>
               if simple a then
@@ -113,15 +113,14 @@ struct
       "  val compiledEntry : ", entryTy, " = ", code, "\nin\n", publicEntry, "\nend\n",
       "fun runObelisk args =\n",
       "  let fun nat s = if s <> \"\" andalso List.all Char.isDigit (String.explode s)\n",
-      "                  then Int.fromString s else NONE\n",
+      "                  then IntInf.fromString s else NONE\n",
       "      fun invalid () = (TextIO.output (TextIO.stdErr, \"Expected ",
       Int.toString (length inputs), " natural-number arguments\\n\"); OS.Process.exit OS.Process.failure)\n",
       "  in case List.map nat args of\n",
       "       [", String.concatWith ", " (List.map (fn x => "SOME " ^ x) args),
       "] => print (IntInf.toString (obeliskEntry",
-      String.concat (List.map (fn x => " (IntInf.fromInt " ^ x ^ ")") args),
-      ") ^ \"\\n\")\n     | _ => invalid ()\n  end handle Overflow => ",
-      "(TextIO.output (TextIO.stdErr, \"Nat argument exceeds the input range\\n\"); OS.Process.exit OS.Process.failure)\n",
+      String.concat (List.map (fn x => " " ^ x) args),
+      ") ^ \"\\n\")\n     | _ => invalid ()\n  end\n",
       "fun main () = runObelisk (CommandLine.arguments ())\n"]
     end
 

@@ -1,0 +1,141 @@
+% set_theory_prover/docs/reference/syntaxes/metamath_syntax.tex
+% Syntax of Metamath (rules: docs/reference/rules/metamath_rules.tex; theory file: program/obt/metamath.obt).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Syntax of Metamath}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+Metamath is a language for proofs in any formal system, by Norman Megill; \code{set.mm} is its database of logic and ZFC set theory. This document says how Metamath writes expressions, which
+expressions of \code{set.mm} the theory file \sitelink{generated/Metamath.obt}{\code{program/obt/metamath.obt}} has, and how it writes them. The language is specified in Section 4.1 of the book of Megill and
+Wheeler \cite{MegillWheeler19}. The project has no kernel for Metamath.
+\end{abstract}
+
+\noindent\sitelink{rules/metamath_rules.pdf}{Metamath rules (PDF)} \quad
+\sitelink{models/metamath_model.pdf}{Metamath models (PDF)} \quad
+\sitelink{catmodels/metamath_categorical_semantics.pdf}{Metamath categorical semantics (PDF)}
+
+\section{The language}
+
+A \emph{database} is a text of tokens separated by white space. Its statements begin with these keywords:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+\toprule
+statement & meaning \\
+\midrule
+\code{\$c} & declares constants, such as \code{(}, \code{->}, \code{wff}, \code{|-} \\
+\code{\$v} & declares variables, such as \code{ph}, \code{x}, \code{A} \\
+\code{\$f} & gives a variable its typecode: \code{wff ph} \\
+\code{\$e} & a hypothesis \\
+\code{\$d} & two or more variables are disjoint \\
+\code{\$a} & an axiom, also one about syntax, and a definition \\
+\code{\$p} & a theorem with its proof \\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{\$\{} and \code{\$\}} bound the scope of variables, hypotheses and disjointness.
+
+\begin{definition}[Expressions of Metamath]
+An expression is a finite sequence of constants and variables that begins with a constant, its \emph{typecode}.
+\end{definition}
+
+So \code{wff ( ph -> ps )} and \code{|- ( ph -> ps )} are two expressions; the first says that the text is a formula, the second that it is proved. Metamath itself does not know what a formula is. In \code{set.mm} the
+axioms with the typecodes \code{setvar}, \code{wff} and \code{class} are the rules of a grammar, and a proof contains the derivations of the formulas in it. The typecode of the statements of logic is \code{|-}; no variable
+has it.
+
+\section{Expressions as terms}
+
+The theory file has terms in the place of texts.
+
+\begin{definition}[Terms]\label{def:terms}
+Let $x,y,\dots$ be variables of typecode \code{setvar}, $\varphi,\psi,\dots$ of typecode \code{wff} and $A,B,\dots$ of typecode \code{class}. The terms of these typecodes are
+\[
+\begin{array}{ll}
+\text{setvar:} & x\\
+\text{wff:} & \varphi \mid \neg\varphi \mid (\varphi\to\psi) \mid (\varphi\leftrightarrow\psi) \mid (\varphi\wedge\psi) \mid (\varphi\vee\psi) \mid \forall x\,\varphi \mid \exists x\,\varphi \mid A=B \mid A\in B \mid [y/x]\varphi\\
+\text{class:} & A \mid x \mid \{x\mid\varphi\}
+\end{array}
+\]
+where in $\neg\varphi$ and the other compound terms any term of the typecode may stand in the place of the variable. $V(e)$ is the set of the variables that occur in $e$.
+\end{definition}
+
+Nothing is bound: $V(\forall x\,\varphi)=\{x\}\cup V(\varphi)$. A term of typecode \code{setvar} is a variable.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+here & in \code{set.mm} & in the file \\
+\midrule
+$\neg\varphi$ & \code{-. ph} & \code{(wn ph)} \\
+$\varphi\to\psi$ & \code{( ph -> ps )} & \code{(wi ph ps)} \\
+$\varphi\leftrightarrow\psi$ & \code{( ph <-> ps )} & \code{(wb ph ps)} \\
+$\varphi\wedge\psi$ & \code{( ph /\char`\\{} ps )} & \code{(wa ph ps)} \\
+$\varphi\vee\psi$ & \code{( ph \char`\\/ ps )} & \code{(wo ph ps)} \\
+$\forall x\,\varphi$ & \code{A. x ph} & \code{(wal ph x)} \\
+$\exists x\,\varphi$ & \code{E. x ph} & \code{(wex ph x)} \\
+the class $x$ & \code{x} & \code{(cv x)} \\
+$\{x\mid\varphi\}$ & \code{\{ x | ph \}} & \code{(cab ph x)} \\
+$A=B$ & \code{A = B} & \code{(wceq A B)} \\
+$A\in B$ & \code{A e. B} & \code{(wcel A B)} \\
+$[y/x]\varphi$ & \code{[ y / x ] ph} & \code{(wsb ph x y)} \\
+$x=y$, \ $x\in y$ & \code{x = y}, \ \code{x e. y} & \code{(weq x y)}, \ \code{(wel x y)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The names are the labels of the syntax axioms of \code{set.mm}. The arguments stand in the order in which a proof of Metamath gives them, which is the order of the \code{\$f} statements; so $x$ comes after $\varphi$ in
+\code{(wal ph x)}. \code{weq} and \code{wel} are abbreviations: $x=y$ is $A=B$ for the classes $x$ and $y$. In \code{set.mm} they are theorems about syntax.
+
+\begin{remark}
+That a text of \code{set.mm} is the text of at most one term means that the grammar is unambiguous. Carneiro \cite[Section 3.3]{Carneiro16} states this for \code{set.mm} and does not give the proof. The file does not depend on it, because it has no
+texts; the comparison of the file with Metamath does (\sitelink{rules/metamath_rules.pdf}{\emph{Rules of Metamath}}).
+\end{remark}
+
+\section{Statements}
+
+\begin{definition}[Statements]\label{def:statement}
+A \emph{statement} $(D,H,\varphi)$ has a symmetric relation $D$ on variables that relates no variable to itself, a finite list $H$ of formulas, the hypotheses, and a formula $\varphi$.
+\end{definition}
+
+$(D,H,\varphi)$ is read: for all expressions in the place of the variables, such that two variables related by $D$ get expressions without a common variable, $\varphi$ is provable if all of $H$ are. So a statement of Metamath is a scheme. In the
+file it is an axiom (\code{Axm}) or a theorem with parameters (\code{Schema}): its parameters are the variables, a premise \code{(h : (Proof ph))} for each hypothesis, and premises
+\code{(d : (Disjoint x ph))} or \code{(d : (Distinct (also x (also y none))))} for $D$. For example, \code{ax-5}, with \code{\$d x ph}:
+\begin{verbatim}
+Axm ax_5 (ph : Wff) (x : Setvar) (d : (Disjoint ph x))
+  : (Proof (wi ph (wal ph x))) ;
+\end{verbatim}
+
+\section{What the file does not have}
+
+The file has no constants, tokens, white space, scopes, comments or compressed proofs. A hyphen or a dot in a label is written as \code{\_}. A database whose statements do not follow a grammar cannot be written with terms; the
+MIU system, an example in the book, is of this kind \cite[Section 3.2]{Carneiro16}. The format of theory files is described in
+\sitelink{syntaxes/obt_file_syntax.pdf}{\emph{The syntax of .obt files}}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

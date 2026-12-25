@@ -4,8 +4,9 @@
     python3 tools/run_progress.py RUN_DIR          # render RUN_DIR/progress.{html,txt,json}
     python3 tools/run_progress.py --latest         # the run named in testing/runs/LATEST
     python3 tools/run_progress.py --index          # only testing/runs.html (list of all runs)
+    python3 tools/run_progress.py --gate-failure RUN_DIR   # print the failed steps of the gate, or why it failed without one
 
-Reads RUN_DIR/status.txt and log.txt (written by tools/regen_site_detached.sh) and writes
+Reads RUN_DIR/status.txt, log.txt and gate.log (written by tools/regen_site_detached.sh) and writes
   RUN_DIR/progress.html  (refreshes itself every 5 s; bars, steps, last log lines)
   RUN_DIR/progress.txt   (one line: percent, phase, ETA; shown by --status)
   RUN_DIR/progress.json  (first time each step was seen, for durations)
@@ -29,7 +30,7 @@ WS = os.environ.get("OBELISK_WS", "/botworkspace")
 RUNS = os.path.join(WS, "testing", "runs")
 PHASES = ["sync", "export", "checks", "commit", "gate"]   # site run (publish first)
 PDF_PHASES = ["sync", "build", "commit"]                   # PDF lane (*-pdf runs)
-STEP_RE = re.compile(r"^(\d+[a-z]*)\. (.*?)\s*(?:\b\d+s\s+)?(PASS|FAIL)\s*$")   # "  23s PASS" since 2026-12-05
+STEP_RE = re.compile(r"^(\d+[a-z0-9]*)\. (.*?)\s*(?:\b\d+s\s+)?(PASS|FAIL)\s*$")   # "  23s PASS" since 2026-12-05
 
 
 def read(path, default=""):
@@ -47,10 +48,28 @@ def steps_of(log):
         m = STEP_RE.match(line.rstrip("\n"))
         if m:
             out.append((m.group(1), m.group(2).strip(), m.group(3)))
-        elif re.match(r"^\d+[a-z]*\. \S", line) and not line.startswith(" "):
+        elif re.match(r"^\d+[a-z0-9]*\. \S", line) and not line.startswith(" "):
             sid = line.split(".", 1)[0]
             out.append((sid, line.split(". ", 1)[1].strip(), None))
     return out
+
+
+def gate_log(run):
+    """What the gate printed. [WHY] It has a file of its own: a step prints its name first and its result later, and in
+    one file with the export, which runs beside it, other lines came between them and the name was lost (#8529)."""
+    path = os.path.join(run, "gate.log")
+    return read(path if os.path.exists(path) else os.path.join(run, "log.txt"))   # runs before gate.log
+
+
+def gate_failure(run):
+    """The failed steps ("5j 7"), or the reason when no step failed."""
+    log = gate_log(run)
+    failed = [sid for sid, _, result in steps_of(log) if result == "FAIL"]
+    if failed:
+        return " ".join(failed)
+    lines = [line.strip() for line in log.splitlines() if line.strip()]
+    reasons = [line for line in lines if line.startswith("Kernel gate: ")]
+    return "no step failed; " + (reasons or lines or ["the gate printed nothing"])[-1]
 
 
 def phase_of(status, phases):
@@ -172,7 +191,8 @@ def render(run):
     mode = mode_of(run)
     phases = PDF_PHASES if mode == "pdf" else PHASES
     phase = phase_of(status, phases)
-    steps = steps_of(log)
+    gate = gate_log(run)
+    steps = steps_of(gate)
     pj = os.path.join(run, "progress.json")
     state = json.loads(read(pj, "{}") or "{}")
     if "start" not in state:
@@ -212,7 +232,7 @@ def render(run):
     if ref:
         # [WHY] Parse the reference log once: it can be tens of MB, and parsing it again for
         # every step not yet reached made one render take ~30 s and hung --status (2026-12-16).
-        ref_steps = steps_of(read(os.path.join(ref, "log.txt")))
+        ref_steps = steps_of(gate_log(ref))
         ref_ids = [s[0] for s in ref_steps]
         ref_title = {i: t for i, t, _ in reversed(ref_steps)}
         rst = json.loads(read(os.path.join(ref, "progress.json"), "{}") or "{}")
@@ -282,6 +302,8 @@ def render(run):
             cls, html.escape(sid), html.escape(title), txt,
             ("%d s" % d) if d is not None else "", bar(pct, "small")))
     tail = log.splitlines()[-150:]
+    if gate != log:
+        tail += ["", "== gate.log"] + gate.splitlines()[-150:]
     tail_html = "\n".join(('<span class="f">%s</span>' if "FAIL" in l else "%s") % html.escape(l) for l in tail)
     refresh = '' if phase == "done" else '<meta http-equiv="refresh" content="5">'
     page = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">%s
@@ -306,7 +328,7 @@ pre .f{color:#f87171;font-weight:700}
 <h1>Detached run %s (%s)</h1>
 <div class="meta">%s &middot; elapsed %d min%s &middot; reference: %s &middot; rendered %s</div>
 %s<div class="phases">%s</div><h2 style="font-size:1rem">Gate steps</h2>%s
-<table>%s</table><h2 style="font-size:1rem">Log (last 150 lines)</h2><pre>%s</pre></body></html>
+<table>%s</table><h2 style="font-size:1rem">Log and gate log (last 150 lines of each)</h2><pre>%s</pre></body></html>
 """ % (refresh, overall, html.escape(status), html.escape(os.path.basename(run)), mode,
        html.escape(status) + ("" if mode == "pdf" else (" &middot; <b>published</b>" if ("published" in status.lower() or status.startswith("PASS")) else "")), elapsed // 60, html.escape(eta), html.escape(os.path.basename(ref) if ref else "none"),
        time.strftime("%H:%M:%S"), bar(overall),
@@ -334,6 +356,9 @@ pre .f{color:#f87171;font-weight:700}
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--gate-failure":
+        print(gate_failure(sys.argv[2]))
+        return 0
     if len(sys.argv) != 2:
         print(__doc__.strip().splitlines()[2])
         return 2

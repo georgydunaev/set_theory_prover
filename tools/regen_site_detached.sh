@@ -22,7 +22,7 @@
 #   3. runs tools/export_site.sh for the systems whose inputs changed (all with --full; tools/render_inputs.py;
 #      program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
 #      of each system as soon as they are rendered (publish_system), and program/site/export_certificates_and_bundles.ML;
-#   4. runs tools/check_references.py, tools/check_statement_sizes.py and the site's link checker (a failure is reported);
+#   4. runs tools/check_references.py, tools/check_statement_sizes.py, tests/test_generated_latex_identifiers.py and the site's link checker (a failure is reported);
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
@@ -34,7 +34,7 @@
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
 # book, published within minutes; page testing/progress_pdf.html), and so does step 5, for the PDFs of the outlines.
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
-# Results: testing/runs/<run>/{status.txt,log.txt}, testing/runs/LATEST, testing/runs/history.log.
+# Results: testing/runs/<run>/{status.txt,log.txt,gate.log}, testing/runs/LATEST, testing/runs/history.log.
 # Check them at the start of the next step and report failures to the operator then.
 
 set -u
@@ -94,7 +94,7 @@ if [ "${1:-}" = "--wait" ]; then
   done
   sweep_dead
   echo "run: ${run}"; cat "${run}/status.txt"
-  grep -E "FAIL$" "${run}/log.txt" 2>/dev/null | head -20
+  grep -hE "FAIL$" "${run}/log.txt" "${run}/gate.log" 2>/dev/null | head -20
   grep -qE "^(PASS|SKIP)" "${run}/status.txt"
   exit $?   # "PUBLISHED ..., gate FAIL" exits 1: the gate failure is to be fixed at once
 fi
@@ -247,16 +247,17 @@ MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
   echo "[$(date +%H:%M:%S)] memory ${MEM_MAX}: gate runs alongside the export"
-  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" &
+  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
   GATE_PID=$!
 fi
-run_gate() {   # sets GATE_OK, and GATE_NOTE when the time limit stopped the gate (exit 124)
+run_gate() {   # sets GATE_OK, or GATE_NOTE: the failed steps or the reason, and whether the time limit stopped it
   local rc=0
   if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}" || rc=$?; else
-    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" || rc=$?; fi
+    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
   GATE_OK=""; GATE_NOTE=""
   [ "${rc}" -eq 0 ] && GATE_OK=1
-  [ "${rc}" -eq 124 ] && { echo; GATE_NOTE="stopped at the limit of ${GATE_LIMIT} s"; }
+  [ "${rc}" -eq 0 ] || GATE_NOTE="$(python3 "${RUN}/run_progress.py" --gate-failure "${RUN}")"
+  [ "${rc}" -eq 124 ] && GATE_NOTE="stopped at the limit of ${GATE_LIMIT} s; ${GATE_NOTE}"
   return 0
 }
 fail_publish() {   # a failure before publishing: still report the gate when it runs alongside
@@ -283,8 +284,8 @@ committed() {   # what this run has pushed so far
   [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
 }
 # [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1/,
-# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/; tools/publish_pages.py), the data files stay in generated/.
-ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda"
+# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/, ISABELLE/, Metamath/; tools/publish_pages.py), the data files stay in generated/.
+ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda ISABELLE Metamath"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t
@@ -349,6 +350,9 @@ check() {  # check <name> <command...>
 }
 check references python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported}
 check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obeliskproofassistant.github.io/generated"
+# [WHY] It reads the statements that the export has just written to foundations; in the gate, which runs beside the
+# export, it read those of the previous commit (#8529).
+check latex-identifiers python3 -B -m unittest discover -s "${S}/tests" -p test_generated_latex_identifiers.py
 check links python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
@@ -390,6 +394,6 @@ if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
     EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
   fi
 fi
-[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')${GATE_NOTE}" 1
+[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: ${GATE_NOTE}" 1
 [ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate PASS${EXTRA}" 1
 finish "PASS ${SHORT}:$(committed)${EXTRA}" 0

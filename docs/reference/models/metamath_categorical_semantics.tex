@@ -1,0 +1,141 @@
+% set_theory_prover/docs/reference/models/metamath_categorical_semantics.tex
+% The category of variables and substitutions of Metamath, with disjoint variables.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Categorical Semantics of Metamath}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+Lists of variables with conditions on disjoint variables are the objects of a category, and the substitutions that Metamath allows are its morphisms. It has finite products and a second product, of disjoint lists. The provable formulas give a Boolean algebra over each
+object. Quantifiers are operations inside these algebras, since Metamath binds no variable. The model of \sitelink{models/metamath_model.pdf}{\emph{Models of Metamath}} is a functor on this category. The definitions and proofs are of this project, on paper.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/metamath_syntax.pdf}{Metamath syntax (PDF)} \quad
+\sitelink{rules/metamath_rules.pdf}{Metamath rules (PDF)} \quad
+\sitelink{models/metamath_model.pdf}{Metamath models (PDF)}
+
+Terms and $V(e)$ are as in \sitelink{syntaxes/metamath_syntax.pdf}{\emph{Syntax of Metamath}}, the rules as in \sitelink{rules/metamath_rules.pdf}{\emph{Rules of Metamath}}, with the axioms of the theory file.
+
+\section{The category of substitutions}
+
+\begin{definition}
+An object of $\mathcal E$ is a pair $(X,D)$: a finite set $X$ of variables with typecodes, and a symmetric relation $D$ on $X$ that relates no variable to itself. A morphism $\sigma:(Y,D')\to(X,D)$ gives each $x\in X$ an expression $\sigma(x)$ of the
+typecode of $x$ with variables from $Y$, such that $x\mathrel Dx'$ implies $V(\sigma(x))\times V(\sigma(x'))\subseteq D'$. For an expression $e$ over $X$, $e[\sigma]$ is the result of putting $\sigma(x)$ for each $x$, at once.
+\end{definition}
+
+\begin{proposition}
+$\mathcal E$ is a category, with $(\sigma\tau)(x)=\sigma(x)[\tau]$ for $\tau:(Z,D'')\to(Y,D')$.
+\end{proposition}
+\begin{proof}
+Composition is associative since simultaneous substitution is. Let $x\mathrel Dx'$. A variable of $\sigma(x)[\tau]$ is in $V(\tau(y))$ for some $y\in V(\sigma(x))$, and one of $\sigma(x')[\tau]$ is in $V(\tau(y'))$ for some $y'\in V(\sigma(x'))$. Then $y\mathrel{D'}y'$, so the two are related by $D''$.
+\end{proof}
+
+A morphism into $(X,D)$ is what Metamath asks of a substitution into a statement with the variables $X$ and the conditions $D$.
+
+\begin{proposition}\label{prop:products}
+Let $X$ and $Y$ have no common variable.
+\begin{enumerate}[nosep]
+\item $(X\cup Y,\,D_X\cup D_Y)$ is the product $X\times Y$ in $\mathcal E$, and $(\emptyset,\emptyset)$ is the terminal object.
+\item $X\otimes Y=(X\cup Y,\,D_X\cup D_Y\cup X{\times}Y\cup Y{\times}X)$ is a symmetric monoidal product with the unit $(\emptyset,\emptyset)$. The variables themselves give a monomorphism $X\otimes Y\to X\times Y$.
+\item There is no morphism $\delta:X\to X\otimes X'$ for $X=(\{x\},\emptyset)$, $x$ of typecode \code{setvar}, and a copy $X'$ of $X$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) A morphism to $X\cup Y$ with these conditions is a pair of morphisms, one to $X$ and one to $Y$. (2) For $\sigma:X_1\to X$ and $\tau:Y_1\to Y$, the variables of $\sigma(x)$ are in $X_1$ and those of $\tau(y)$ in $Y_1$, so $\sigma$ and $\tau$ together are a morphism
+$X_1\otimes Y_1\to X\otimes Y$. The laws are clear. A morphism to $X\otimes Y$ is a morphism to $X\times Y$ with one more condition, so the map is a monomorphism. (3) Both variables would go to $x$, which is not related to itself.
+\end{proof}
+
+The full subcategory of the objects with $D=\emptyset$ is the category with finite products that the constructors generate freely from three objects, one for each typecode. The conditions on disjoint variables are what Metamath adds.
+
+\section{Formulas}
+
+\begin{definition}
+For $X\neq\emptyset$ let $P(X,D)$ be the set of the formulas with variables from $X$, where $\varphi$ and $\psi$ are identified if $(D,\emptyset,\varphi\leftrightarrow\psi)$ is provable. Let $\varphi\le\psi$ if $(D,\emptyset,\varphi\to\psi)$ is provable.
+\end{definition}
+
+For $X=\emptyset$ there is no formula, because every expression of the file has a variable. Let $\mathcal E_+$ be the full subcategory of the objects with $X\neq\emptyset$.
+
+\begin{proposition}
+$P$ is a functor from $\mathcal E_+^{\mathrm{op}}$ to Boolean algebras, with $P(\sigma)(\varphi)=\varphi[\sigma]$.
+\end{proposition}
+\begin{proof}
+\code{ax\_1}, \code{ax\_2}, \code{ax\_3} and \code{ax\_mp} prove all tautologies in $\neg$ and $\to$, and the definitions of the other connectives extend this to them. So $P(X,D)$ is a Boolean algebra. Substitution commutes with the connectives, and it keeps provability: this is the rule of
+Metamath.
+\end{proof}
+
+\begin{proposition}[Dummy variables]
+For $X\neq\emptyset$ and the projection $\pi:X\otimes Y\to X$, the map $P(\pi)$ is injective.
+\end{proposition}
+\begin{proof}
+Let $\varphi\leftrightarrow\psi$, with variables from $X$, be provable over $X\otimes Y$. The variables of $Y$ do not occur in it. The rule \code{dummy}, used for each of them, gives a proof over $X$.
+\end{proof}
+
+\section{Quantifiers}
+
+Let $x\in X$ have the typecode \code{setvar}. $\varphi\mapsto\forall x\,\varphi$ is an operation $\forall_x$ on $P(X,D)$, by \code{ax\_gen} and \code{ax\_4}. The variable $x$ stays in the formula.
+
+\begin{proposition}\label{prop:forall}
+\begin{enumerate}[nosep]
+\item $\forall_x$ preserves $\top$ and $\wedge$, and $\forall_x\varphi\le\varphi$.
+\item If $x$ is related by $D$ to every variable of $\varphi$, then $\varphi\le\forall_x\varphi$.
+\item For $\sigma:(Y,D')\to(X,D)$, $\sigma(x)$ is a variable $y$, and $P(\sigma)(\forall_x\varphi)=\forall_y\,P(\sigma)(\varphi)$.
+\item Let $\pi:X\otimes(\{x\},\emptyset)\to X$, $\varphi\in P(X)$ and $\psi\in P(X\otimes\{x\})$. Then $P(\pi)(\varphi)\le\psi$ if and only if $P(\pi)(\varphi)\le\forall_x\psi$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) $\top$ is preserved by \code{ax\_gen}, and $\wedge$ by \code{ax\_gen}, \code{ax\_4} and tautologies. $\forall x\,\varphi\to\varphi$ is the theorem \code{sp} of \code{set.mm}; it is not proved in the file. (2) is \code{ax\_5}. (3) Only a variable has the typecode \code{setvar}, and substitution goes through $\forall$ as through
+any constructor. (4) From right to left by (1). From left to right: by \code{ax\_gen} and \code{ax\_4}, $\forall_x\varphi\le\forall_x\psi$, and $\varphi\le\forall_x\varphi$ by (2).
+\end{proof}
+
+\begin{remark}
+In a Boolean hyperdoctrine (Definition 2 of \sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}) $\forall$ is a map $P(X\times\{x\})\to P(X)$, right adjoint to $P(\pi)$. Part (4) is the same equivalence, but $\forall_x\psi$ stays in
+$P(X\otimes\{x\})$: the file has no operation that removes $x$. In (3) a variable of $\sigma$ may come under the quantifier. This is no error, because the conditions $D$ forbid it where it would be one. An algebra with operations $\forall_x$ and elements $x=y$ is
+the approach of cylindric algebras \cite{HenkinMonkTarski71}.
+\end{remark}
+
+\section{The model as a functor}
+
+Let $U_c$, $\ab{supp}$ and $\#$ be as in \sitelink{models/metamath_model.pdf}{\emph{Models of Metamath}}, for a model $(M,E)$ of ZFC.
+
+\begin{proposition}\label{prop:functor}
+\begin{enumerate}[nosep]
+\item $F(X,D)=\{a\in\prod_{x\in X}U_{c(x)}\mid a(x)\mathrel\# a(x')\text{ if }x\mathrel Dx'\}$, where $c(x)$ is the typecode of $x$, is a functor $\mathcal E\to\ab{Set}$: $F(\sigma)(a)(x)$ is the value of $\sigma(x)$ at $a$.
+\item $F$ preserves finite products, and $F(X\otimes Y)$ is the set of the pairs $(a,b)\in F(X)\times F(Y)$ with $a(x)\mathrel\# b(y)$ for all $x\in X$, $y\in Y$.
+\item The value of $\varphi$ at each $a\in F(X,D)$ gives a homomorphism of Boolean algebras from $P(X,D)$ to the functions $F(X,D)\to U_{\ab{wff}}$, natural in $(X,D)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Let $x\mathrel Dx'$. The support of the value of $\sigma(x)$ is contained in the union of the supports of the $a(y)$ with $y\in V(\sigma(x))$. For $y\in V(\sigma(x))$ and $y'\in V(\sigma(x'))$ we have $y\mathrel{D'}y'$, so $a(y)\mathrel\# a(y')$. (2) follows from the definition of the
+two products. (3) The connectives of $U_{\ab{wff}}$ are truth tables for each assignment. By soundness, a provable $\varphi\leftrightarrow\psi$ is true at each $a$ and each assignment, so $\varphi$ and $\psi$ have the same value.
+\end{proof}
+
+\begin{remark}
+The permutations of the set $V$ of the model act on each $U_c$, and $\ab{supp}$ is the support in the sense of nominal sets \cite{Pitts13}. So $F$ takes its values in nominal sets, $\#$ is freshness there, and $\otimes$ goes to the separated product.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

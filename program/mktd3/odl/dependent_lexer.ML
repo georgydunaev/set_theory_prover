@@ -15,7 +15,7 @@ struct
     | KW_Type | KW_SmallType | KW_SetSort | KW_Class | KW_Prop | KW_Nat | KW_succ | KW_fst | KW_snd | KW_pair
     | COLON | EQUALS | DARROW | ARROW | STAR | LPAREN | RPAREN | LBRACE | RBRACE | BAR | COMMA | SEMICOLON
     | IDENT of string
-    | INT_LIT of int
+    | NAT_LIT of IntInf.int
     | EOF
 
   exception LexError of string
@@ -33,12 +33,12 @@ struct
       take [] chars
     end
 
-  fun lexNumber (chars: char list) : int * char list =
+  fun lexNumber (chars: char list) : IntInf.int * char list =
     let
       fun number acc =
-        case (Int.fromString (implode (rev acc)) handle Overflow => NONE) of
+        case IntInf.fromString (implode (rev acc)) of
           SOME n => n
-        | NONE => raise LexError "Natural-number literal exceeds the host integer range"
+        | NONE => raise LexError "Not a natural-number literal"
       fun take (acc: char list) (rest: char list) =
         case rest of
           c :: cs => if Char.isDigit c then take (c :: acc) cs else (number acc, rest)
@@ -88,7 +88,7 @@ struct
           | c :: cs =>
               if Char.isDigit c then
                 let val (n, rest) = lexNumber (c :: cs) in
-                  loop rest (INT_LIT n :: acc)
+                  loop rest (NAT_LIT n :: acc)
                 end
               else if isAlpha c then
                 let val (id, rest) = lexIdent (c :: cs) in
