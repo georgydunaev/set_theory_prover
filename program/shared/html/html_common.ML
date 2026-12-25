@@ -525,9 +525,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("SetRankLaws",    "symbols/set-rank-laws-pred.html", "Mirimanoff-von Neumann set rank recursion laws binary predicate symbol", "\\mathrm{SetRankLaws}"),
   ("SetRankGraph",   "symbols/set-rank-graph-const.html", "Canonical Mirimanoff-von Neumann set rank graph constant", "\\mathrm{SetRankGraph}"),
   ("Restrict",       "symbols/restrict-op.html", "Domain restriction binary functional symbol Restrict(F, A)", "\\mathrm{Restrict}"),
-  ("set0", "definitions/def_set0.html", "The numeral set0", "\\mathrm{set}_0"),
-  ("set1", "definitions/def_set1.html", "The numeral set1", "\\mathrm{set}_1"),
-  ("set2", "definitions/def_set2.html", "The numeral set2", "\\mathrm{set}_2"),
   ("Succ", "definitions/def_successor.html", "Successor Succ(a) = a u {a}", "\\mathrm{Succ}"),
   ("TotalOn", "definitions/def_total_on.html", "TotalOn(f, A): f has a pair (x, y) for every x in A", "\\mathrm{TotalOn}"),
   ("SingleValued", "definitions/def_single_valued.html", "SingleValued(f): f has at most one pair (x, y) for each x", "\\mathrm{SingleValued}"),
@@ -643,7 +640,10 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("x",              "symbols/variables.html", "Class variable x (or variable-name variable x : Name)", "x"),
   ("y",              "symbols/variables.html", "Class variable y", "y"),
   ("z",              "symbols/variables.html", "Class variable z", "z")
-];
+]
+(* the numerals set0, ..., set24 (numeral_certs, mktd1/kernel/06_definitions.ML) *)
+@ List.tabulate (25, fn k => let val n = Int.toString k in
+    ("set" ^ n, "definitions/def_set" ^ n ^ ".html", "The numeral set" ^ n, "\\mathrm{set}_{" ^ n ^ "}") end);
 
 val shared_utf8_operators : (string * string * string * string) list = [
   (s_code,               "symbols/enc.html", "Goedel-Dunaev syntactic class code superscript", "{}^{\\mathsf{code}}"),

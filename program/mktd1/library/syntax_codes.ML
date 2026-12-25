@@ -1,7 +1,7 @@
 (* Codes of syntax in V_omega, GitLab #8263 (plan 10, step 2).
 
    The codes are those of the Enc equations (rule EncAx, mktd1/kernel/06_definitions.ML): a code is the
-   Kuratowski pair <tag, arguments>, the tag is a numeral, a list is a nested pair ending in the empty set, and a
+   Kuratowski pair <tag, arguments>, the tag is a numeral set0, set1, ..., a list is a nested pair ending in the empty set, and a
    name is the list of its bits, 8 for each character.
 
    V_omega contains the empty set and every numeral and is closed under successor and Kuratowski pairs.
@@ -11,7 +11,9 @@
    definition itself, and closure needs no bound on the depth of a code.
    [WHY] A symbol step takes any name and any list of terms.  Which symbols have a definition, with which number of
    arguments, belongs to the axioms of T and so to Prf_T (step 3).
-   Unique reading is lem_kuratowski_pair_injective with lem_code_tags_distinct and lem_kuratowski_pair_not_empty. *)
+   Unique reading is lem_kuratowski_pair_injective with lem_kuratowski_pair_not_empty and, for two tags,
+   lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
+   conjunction over all pairs of tags (#8536). *)
 structure SyntaxCodeKit =
 struct
 local
@@ -20,8 +22,7 @@ in
   (* V_omega, the class of hereditarily finite sets. It is no class-universe (thm_hf_not_class_universe). *)
   val hf = EInject (CHValOf (eVStageGraph, om))
   fun kpair (a,b) = COPairKuratowski (a,b)
-  fun num k = if k <= 0 then emp else ord_succ_of (num (k - 1))
-  (* [WHY] Succ(a), not SeqKit's a u {a}: that term repeats a, so the numeral k would have 2^k symbols. *)
+  val num = set_numeral
   val omegaClosed = fwd (freshAll (Thm.KernelDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
   val successorDef = Thm.KernelDef def_successor_cert [va]
   fun toSuccessor a goal th = rw (eqSym (freshAll successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)
@@ -33,7 +34,12 @@ in
   fun selfInSuccessor s = use (freshAll lem_member_of_successor [valOf (setPart (concl s))]) s         (* a set ==> a in Succ(a) *)
   fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (freshAll lem_member_in_successor [x,a]) m end
   fun succIn m = use (allE (andE2 omegaClosed) [#1 (dest_in (concl m))]) m               (* n in omega ==> succ n in omega *)
-  fun numeralInOmega k = if k <= 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1))
+  (* th says goal with the right side of the definition of setk instead of setk *)
+  fun toNumeral k goal th = rw (eqSym (Thm.KernelDef (List.nth (numeral_certs,k)) [])) goal th
+  fun numeralInOmega k = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+  (* |- seti in setk, for i < k *)
+  fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
+    (if i = k - 1 then selfInSuccessor (in_set (numeralInOmega i)) else oldInSuccessor (memberOfNumeral i (k - 1)))
   fun classConstant name = EInject (HC (CpSymbol (name,false,[])))
   val nameCodes = classConstant "NameCodes"
   val variableCodes = classConstant "VariableCodes"
@@ -230,18 +236,6 @@ in
     suppose [] (In a b) (fn m =>
       let val h = Eq a b val g = h :: gl_of m
       in negI (absurdSelf (rw (hyp g h) (In b b) (lift g m))) end))
-
-  (* the tags 0, 1, 2, ... of EncAx are pairwise distinct *)
-  val lem_code_tags_distinct =
-    let
-      val count = length enc_formers
-      (* the proofs of 0 in l, ..., l - 1 in l, from those for l - 1 *)
-      fun members (l,lIn,below) = if l >= count then [] else
-        below :: members (l + 1,succIn lIn,map oldInSuccessor below @ [selfInSuccessor (in_set lIn)])
-      val differ = List.concat (map (map (fn m =>
-        let val (k,l) = dest_in (concl m) in use (allE lem_member_not_equal [k,l]) m end)) (members (0,numeralInOmega 0,[])))
-      val n = length differ
-    in DefGen.verify "lem_code_tags_distinct" (List.foldr (fn (d,r) => andI d r) (List.last differ) (List.take (differ,n - 1))) end
 end;
 
 (* ---- the classes of codes ---- *)
@@ -249,8 +243,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit
   fun parts th = case concl th of EInject (HP (TpAnd _)) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
-  fun numeralInHf k = if k <= 0 then thm_hf_empty_member
-    else use (freshAll thm_hf_succ_closed [num (k - 1)]) (numeralInHf (k - 1))
+  fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
   (* the shape at the given parts is in V_omega, or is a set, when the parts are *)
   fun build pairLaw base facts shape =
     let fun go (Part i) = List.nth (facts,i)
@@ -396,7 +389,7 @@ end;
    Omnis, Credo or an axiom of F only. *)
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_kuratowski_pair_closed,
-   lem_kuratowski_pair_not_empty,lem_code_tags_distinct,Mktd1Reader.theorem "lem_kuratowski_pair_injective",
+   lem_kuratowski_pair_not_empty,Mktd1Reader.theorem "lem_kuratowski_pair_injective",
    thm_name_codes_closed,thm_name_codes_induction,lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
 

@@ -1302,7 +1302,7 @@ fun set0_def_entry () : Entry =
   field_title       = "The numeral set0",
   field_yty         = YDef,
   field_data        = DFm (set0_def_entry_fm),
-  field_opt_comment = SOME ("set0 = " ^ g_empty_set ^ ". With set1 and set2 it is used where only the distinctness of three sets matters: the tags of mark (def_mark) and of the Dunaev pair."),
+  field_opt_comment = SOME ("set0 = " ^ g_empty_set ^ ". The numerals set0, set1, set2, ... are used where only the distinctness of sets matters: the tags of mark (def_mark), of the Dunaev pair and of the codes of syntax (axm_enc_bot and the other Enc equations)."),
   field_cmd         = Unit_id
 };
 
@@ -1325,6 +1325,19 @@ fun set2_def_entry () : Entry =
   field_opt_comment = SOME "set2 = Succ(set1); it equals {set0, set1} (thm_set2_pair in mktd1/library/numerals.ML).",
   field_cmd         = Unit_id
 };
+
+
+fun numeral_def_entry (k: int) : string * (unit -> Entry) =
+  let val name = "set" ^ Int.toString k
+      val former = List.nth (enc_formers, k)
+  in
+    ("def_" ^ name, fn () =>
+      {field_title       = "The numeral " ^ name,
+       field_yty         = YDef,
+       field_data        = DFm (fn () => KernelDefinitions.def_formula (List.nth (numeral_certs, k))),
+       field_opt_comment = SOME (name ^ " = Succ(set" ^ Int.toString (k - 1) ^ "). It is the tag of the codes in axm_enc_" ^ former ^ "."),
+       field_cmd         = Unit_id})
+  end;
 
 
 fun family_equality_over_def_entry () : Entry =
@@ -2774,7 +2787,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   (* Section 5: Incompleteness-Related Statements *)
   ("thm_loeb",                      loeb_thm_entry),
   ("thm_second_incompleteness",      second_incompleteness_thm_entry)
-];
+]
+(* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
+@ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3));
 
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
    def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a kernel rule

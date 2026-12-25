@@ -211,7 +211,7 @@ val _ = if List.all (fn f => List.exists (fn (g, _, _) => f = g) instances) enc_
 (* the statements, written out *)
 val eF = fn f => CEnc (EInject (HLO (VTruth_Expression (mk_quote f))))
 val eC = fn t => CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
-fun num 0 = CEmptySet | num k = ord_succ_of (num (k - 1))
+fun num k = EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])))
 val pairK = COPairKuratowski
 fun bits s = List.foldr (fn (b, r) => pairK (num b, r)) CEmptySet s
 val (va, vb) = (GlobVar.valpha, GlobVar.vbeta)
@@ -231,7 +231,12 @@ fun rhs (former, name, vars) =
 (* condition 4: distinct tags, names and arguments *)
 fun tag_of i = case rhs i of EInject h => #1 (valOf (destCH2 "opairK" h)) | _ => raise Fail "code"
 val tags = List.map (fn f => tag_of (valOf (List.find (fn (g, _, _) => f = g) instances))) enc_formers
-val _ = if tags = List.tabulate (List.length enc_formers, num) then ok "the tags are 0, 1, 2, ..." else fail "the tags"
+val _ = if tags = List.tabulate (List.length enc_formers, num) then ok "the tags are set0, set1, set2, ..." else fail "the tags"
+(* a tag without a definition could be defined later as any class *)
+fun numeral_value 0 = CEmptySet | numeral_value k = ord_succ_of (num (k - 1))
+val _ = List.app (fn k =>
+  check ("def_set" ^ Int.toString k) (fn () => Thm.KernelDef (KernelDefinitions.lookup_cert ("def_set" ^ Int.toString k)) [])
+        (Eq (num k) (numeral_value k))) (List.tabulate (List.length enc_formers, fn k => k))
 fun apart name i j = if rhs i <> rhs j then ok name else fail (name ^ ": the same code")
 val _ = apart "x and y" ("variable", "", [vx]) ("variable", "", [vy])
 val _ = apart "x as a class variable and as a formula variable" ("variable", "", [vx]) ("formula_variable", "", [vx])
