@@ -283,6 +283,10 @@ CHECK_ERRORS = [
     'Type G Formation G : type ; Introduction (g (x. (h x foo))) : G ; End ; abbrevTerm foo : Nat := 0 ;',
     'Thm a : Nat := 0 ; abbrevPrf a : Bool := true ;',
     'Type T Introduction t : T ; End ;',
+    # a second Type block for a declared type, a constructor of two types, and an equation of a Type block about an earlier symbol
+    'Type Nat Formation Nat : type ; Introduction other : Nat ; End ; Thm x : Nat := other ;',
+    'Type T Formation T : type ; Introduction true : T ; t : T ; End ; Thm x : T := t ;',
+    'Const k k : Nat ; End ; Type T Formation T : type ; Introduction t : T ; Computation k =COMP= 0 : Nat ; End ; Thm x : (Id Nat k 0) := (refl 0) ;',
     'Thm a : Nat := true ;',
     'Thm a : Nat := x ;',
     'Thm a : true := 0 ;',

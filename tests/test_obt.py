@@ -116,6 +116,17 @@ CASES = {
         "Type S Formation S : type ; (n : Nat) |- (R n) : type ; Introduction (n : Nat) (x : S) |- x : (R n) ; End ;",
         ["", "", "does not determine"]),
     "type_without_formation_rule": ("Type B Introduction b : Nat ; End ; Thm t : Nat := b ;", ["no Formation rule", "no rule"]),
+    "type_declared_twice": (
+        "Type Nat Formation Nat : type ; Introduction 0 : Nat ; other : Nat ; End ; Thm x : Nat := other ;",
+        ["Nat is already declared", "no rule"]),
+    "type_with_the_constructor_of_another_type": (
+        "Type S Formation S : type ; Introduction s : S ; tt : S ; End ; Thm x : S := tt ; Thm y : T := tt ; Thm z : T := s ;",
+        ["", "", "", "", "", "expected"]),
+    "type_with_the_name_of_a_constant": (
+        "Const k k : Nat ; End ; Type k Formation k : type ; End ;", ["", "k is already declared"]),
+    "type_with_an_equation_about_an_earlier_symbol": (
+        "Const k k : Nat ; End ; Type S Formation S : type ; Computation k =COMP= 0 : Nat ; End ; Thm x : (Id Nat k 0) := (refl 0) ;",
+        ["", "", "", ""]),
     "constant": (
         "Const two two : Nat ; Computation two =COMP= 2 : Nat ; End ; Thm t : (Id Nat two 2) := (refl 2) ;", ["", "", ""]),
     "constant_without_computation": ("Const k k : Nat ; End ; Thm t : Nat := k ;", ["", ""]),

@@ -53,6 +53,9 @@ FILES = {
     "left_const.obt": 'use "nat.obt";\nConst k k : Nat ; End ;\n',
     "right_const.obt": 'use "nat.obt";\nConst k k : (Id Nat 0 0) ; End ;\n',
     "const_clash.obt": 'use "left_const.obt";\nuse "right_const.obt";\nThm a : Nat := k ;\n',
+    "left_type.obt": 'use "nat.obt";\nType S Formation S : type ; Introduction s : S ; End ;\n',
+    "right_type.obt": 'use "nat.obt";\nType S Formation S : type ; Introduction r : S ; End ;\n',
+    "type_clash.obt": 'use "left_type.obt";\nuse "right_type.obt";\nThm a : S := r ;\n',
     "axiom.obt": 'use "nat.obt";\nAxm wrong : (Id Nat 0 1) ;\n',
     "uses_axiom.obt": 'use "axiom.obt";\nThm bad : (Id Nat 0 1) := wrong ;\n',
     "program.obt": 'use "nat.obt";\nConst answer answer : Nat ; Computation answer =COMP= (double 3) : Nat ; End ;\n',
@@ -98,7 +101,8 @@ class TestTheoryFiles(unittest.TestCase):
                 "cycle_a.obt": "files use each other", "missing.obt": "No such file",
                 "late.obt": "before the first block", "twice.obt": "declared twice",
                 "clash.obt": "declared twice",
-                "const_clash.obt": "do not fit together"}.items():
+                "const_clash.obt": "do not fit together",
+                "type_clash.obt": "S is already declared"}.items():
             with self.subTest(name):
                 problems = self.problems(name)
                 self.assertEqual(len(problems), 1, problems)

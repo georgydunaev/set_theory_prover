@@ -35,6 +35,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
 ## What is checked
 
 - A `Type` block declares a type: it has a Formation rule, or the block is refused and none of its rules is added.
+  It is refused in the same way when one of its Formation rules is about a symbol that a block above declares, in this file or in a
+  used one: a second block for `Nat` would add elements that the elimination rule of the first does not cover. A constructor may
+  belong to an earlier type too, as `fn` does to `Forall` and to `Pi`, and an equation may be about an earlier symbol.
 - A constant (`Const`): one typing rule `premises |- (NAME ...) : A`, where `A` is not `type`, and computation
   rules whose left side mentions `NAME`; the name has no other rules and is no theorem. Its arguments are
   those of its typing rule, as in a Type block: `(A : type) (x : A) |- (f x) : A` leaves `A` implicit.

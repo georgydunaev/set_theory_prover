@@ -523,6 +523,10 @@ struct
   fun about ({ subject = Sym (f, _), ... } : Rule) = f
     | about _ = raise ObtError "a rule must be about a symbol: its left side begins with one"
 
+  (* The symbols that typing rules are about. *)
+  fun typedSymbols (rs : Rule list) : string list =
+    List.mapPartial (fn { subject = Sym (f, _), other = NONE, ... } : Rule => SOME f | _ => NONE) rs
+
   (* Does one of the names occur as a symbol in t? *)
   fun mentions (names : string list) (t : Tm) : bool =
     case t of
@@ -611,13 +615,20 @@ struct
               (theory, { block = name, part = "Type", kind = "rule",
                          problem = SOME ("the Type block " ^ name ^ " has no Formation rule: a constant is declared by Const, an axiom by Axm") } :: out)
             else
+            (* [WHY] A second block for a declared type would add elements that the elimination rule of the
+               first block does not cover, also when the two blocks stand in two used files. Only the Formation
+               rules count: a constructor may be one of an earlier type too, as fn of Forall and of Pi. *)
+            (case List.find (fn n => List.exists (fn m => m = n) (typedSymbols (#typings theory)))
+                            (typedSymbols (List.concat (List.map #2 (List.filter (fn (s, _) => s = "Formation") sections)))) of
+                SOME n => (theory, { block = name, part = "Type", kind = "rule", problem = SOME (n ^ " is already declared") } :: out)
+              | NONE =>
             let
               fun rule section (r, (i, th, vs)) =
                 let val (th', problem) = attempt (declareRule section r) th
                 in (i + 1, th', { block = name, part = section ^ " " ^ Int.toString i, kind = "rule", problem = problem } :: vs) end
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
-            in List.foldl sectionRules (theory, out) sections end
+            in List.foldl sectionRules (theory, out) sections end)
         | block (ConstBlock (typings, computations), (theory, out)) =
             let
               val names = List.map #1 typings
