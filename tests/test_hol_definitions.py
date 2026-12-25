@@ -116,11 +116,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadUnboundRHS",
                params = [vA],
                extra_bound = [],
-               lhs = fn [A] => EInject (HPTrans A) | _ => Top,
+               lhs = fn [A] => EInject (HP (TpSymbol ("BadUnbound", false, [EInject (HLO (VClass A))]))) | _ => Top,
                rhs = fn [A] => (fn _ => EInject (HP (TpIn (EVar vB, A)))) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "RHS contains free variable" m;
 
         val rejects_circular =
           (let
@@ -140,11 +140,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadMissingLHSParam",
                params = [vA, vB],
                extra_bound = [],
-               lhs = fn [A, _] => EInject (HPTrans A) | _ => Top,
+               lhs = fn [A, _] => EInject (HP (TpSymbol ("BadMissing", false, [EInject (HLO (VClass A))]))) | _ => Top,
                rhs = fn [A, _] => (fn _ => Set A) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "not occurring free on LHS" m;
 
         val rejects_russell_comprehension =
           (let

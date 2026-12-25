@@ -46,12 +46,12 @@ fun main () : unit =
              name = "TestSliceC_DupParam",
              params = [lvx, lvx],
              extra_bound = [],
-             lhs = (fn [x, _] => EInject (HPSet x) | _ => FBot),
+             lhs = (fn [x, _] => EInject (HP (TpSymbol ("testSliceCDup", false, [EInject (HLO (VClass x))]))) | _ => FBot),
              rhs = (fn [x, _] => (fn _ => EInject (HPSet x)) | _ => fn _ => FBot)
            }
        in
          false
-       end) handle KernelDefinitions.KernelDefinitionError _ => true
+       end) handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "duplicate parameter" m
     val _ = assertSliceC "KernelDefinitions rejects duplicate parameter variables"
               dupRejected
 
@@ -63,12 +63,13 @@ fun main () : unit =
              name = "TestSliceC_UnboundRHS",
              params = [lvx],
              extra_bound = [],
-             lhs = (fn [x] => EInject (HPSet x) | _ => FBot),
+             (* [WHY] a new head: a defined one is refused for its name, before the variables are looked at *)
+             lhs = (fn [x] => EInject (HP (TpSymbol ("testSliceCUnbound", false, [EInject (HLO (VClass x))]))) | _ => FBot),
              rhs = (fn [x] => (fn _ => EInject (HP (TpIn (x, EVar GlobVar.vz)))) | _ => fn _ => FBot)
            }
        in
          false
-       end) handle KernelDefinitions.KernelDefinitionError _ => true
+       end) handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "RHS contains free variable" m
     val _ = assertSliceC "KernelDefinitions rejects unbound variable z on RHS"
               unboundRejected
 
