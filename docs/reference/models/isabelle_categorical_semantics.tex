@@ -1,0 +1,124 @@
+% set_theory_prover/docs/reference/models/isabelle_categorical_semantics.tex
+% The Boolean hyperdoctrine of ISABELLE over a cartesian closed category (definitions: categorical_definitions.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Imp}{\Longrightarrow}
+\newcommand{\All}{\textstyle\bigwedge}
+\newcommand{\imp}{\longrightarrow}
+\newcommand{\fun}{\Rightarrow}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Categorical Semantics of ISABELLE}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+The terms of HOL between types without type variables form a cartesian closed category, and the formulas a Boolean hyperdoctrine with equality over it, in which the type
+$\ab{bool}$ represents the predicates. Every type variable makes this structure depend on a type. The set model is a morphism out of it. The proofs are sketches on paper. Rules:
+\sitelink{rules/isabelle_rules.pdf}{\emph{Rules of ISABELLE}}; set model: \sitelink{models/isabelle_model.pdf}{\emph{Models of ISABELLE}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/isabelle_syntax.pdf}{ISABELLE syntax (PDF)} \quad
+\sitelink{rules/isabelle_rules.pdf}{ISABELLE rules (PDF)} \quad
+\sitelink{models/isabelle_model.pdf}{ISABELLE models (PDF)}
+
+\section{The category of terms}
+
+ISABELLE is taken here with the rules and axioms of the theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}}. In sections 1 to 3 types are types of HOL without type variables.
+Terms $t,u$ of a type of HOL are \emph{equal} if ISABELLE proves $t=u$; by $\ab{eq\_reflection}$ and $\ab{refl}$ this is the same as $t\equiv u$.
+
+\begin{definition}
+The objects of $\mathcal C$ are the finite lists $\Gamma=(x_1{:}\sigma_1,\dots,x_n{:}\sigma_n)$ of variables with types of HOL. A morphism $\Delta\to\Gamma$ is a list of terms $t_k:\sigma_k$ with free variables in $\Delta$, up to equality. Composition is substitution.
+\end{definition}
+
+A category with finite products is \emph{cartesian closed} if for all objects $X,Y$ there are an object $X\fun Y$ and a bijection $\mathcal C(\Gamma\times X,Y)\cong\mathcal C(\Gamma,X\fun Y)$ that commutes with the maps given by every $\sigma:\Delta\to\Gamma$.
+
+\begin{proposition}
+$\mathcal C$ is cartesian closed.
+\end{proposition}
+\begin{proof}[Sketch]
+Substitution preserves equality, by $\ab{subst}$ and $\ab{ext}$. The product of two lists is their concatenation, with variables renamed apart; the empty list is the terminal object. For single types $\sigma,\tau$ the object is the type $\sigma\fun\tau$ and the bijection $t\mapsto\lambda x{:}\sigma.\,t$, with the inverse
+$f\mapsto f\;x$, by $\beta$ and $\eta$. For lists, $(\sigma_1,\dots,\sigma_m)\fun(\tau_1,\dots,\tau_n)$ is the list of the types $\sigma_1\fun\cdots\fun\sigma_m\fun\tau_k$.
+\end{proof}
+
+Every object has a morphism from the empty list, because $\ab{Eps}(\lambda x{:}\sigma.\,\ab{True})$ is a term of the type $\sigma$ without free variables.
+
+\section{Formulas}
+
+Boolean hyperdoctrines with equality are Definition 2 of \sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+
+\begin{definition}
+$P(\Gamma)$ is the set of the formulas with free variables in $\Gamma$, up to equality, with $\varphi\le\psi$ if ISABELLE proves $\varphi\imp\psi$. For $\sigma:\Delta\to\Gamma$ the map $\sigma^*:P(\Gamma)\to P(\Delta)$ is substitution.
+\end{definition}
+
+By the theorem $\ab{iffI}$ formulas are equal iff each implies the other, so $\le$ is a partial order.
+
+\begin{proposition}\label{prop:hyp}
+\begin{enumerate}[nosep]
+\item $P$ is a Boolean hyperdoctrine with equality over $\mathcal C$.
+\item $P(\Gamma)=\mathcal C(\Gamma,\ab{bool})$, and $\sigma^*$ is composition with $\sigma$. So $P(\Gamma\times X)\cong\mathcal C(\Gamma,X\fun\ab{bool})$.
+\item For $\varphi\in P(\Gamma\times X)$, where $X$ is a single type, there is $s:\Gamma\to X$ with $\exists_\pi\varphi=\langle\ab{id},s\rangle^*\varphi$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Sketch]
+(1) The rules of the defined connectives are theorems of HOL, and $\ab{True\_or\_False}$ gives excluded middle. The adjoints of $\pi^*$ are $\exists x$ and $\forall x$. Beck--Chevalley says that substitution for the other variables commutes with the quantifier.
+Equality satisfies its two conditions by $\ab{refl}$ and $\ab{subst}$. (2) A formula is a term of the type $\ab{bool}$, and both sides have the same equality. The second statement follows because $\mathcal C$ is cartesian closed. (3) Take $s=\ab{Eps}(\lambda x.\,\varphi)$. Then $\exists x.\,\varphi\le\varphi[s/x]$ is the theorem $\ab{someI\_ex}$, and the converse is $\ab{exI}$.
+\end{proof}
+
+(2) says that $\ab{bool}$ represents the predicates; this distinguishes HOL from first-order systems such as \sitelink{catmodels/zfct_categorical_semantics.pdf}{ZFCT}, where predicates are not elements of an object. (3) is the axiom of choice.
+
+\begin{remark}[Type definitions]
+Let $A$ be a term of the type $\sigma\;\ab{set}$ without free variables, with $\exists x.\,x\in A$ proved. In the extension by the type definition $t=A$ the morphism $\ab{Rep}:t\to\sigma$ is a monomorphism, and a morphism $f:\Gamma\to\sigma$ is $\ab{Rep}\circ g$ for a morphism $g$, which is then unique, iff
+$f\in A$ is $\top$ in $P(\Gamma)$: take $g=\ab{Abs}\circ f$. For $A=\{i.\,\ab{Nat}\;i\}$ this is the type $\ab{nat}$ of the theory file.
+\end{remark}
+
+\section{The set model}
+
+Let $\mathcal S$ be the category of the finite lists of sets of $\mathcal U=V_{\omega+\omega}\setminus\{\emptyset\}$, where a morphism from $(X_1,\dots,X_m)$ to $(Y_1,\dots,Y_n)$ is a function $X_1\times\dots\times X_m\to Y_1\times\dots\times Y_n$, and $\ab{Sub}(X_1,\dots,X_m)$ the Boolean algebra of the subsets of $X_1\times\dots\times X_m$.
+
+\begin{proposition}
+The values of \sitelink{models/isabelle_model.pdf}{\emph{Models of ISABELLE}} give a functor $F:\mathcal C\to\mathcal S$ that preserves finite products and the objects $X\fun Y$ up to isomorphism, and Boolean homomorphisms $P(\Gamma)\to\ab{Sub}(F\Gamma)$, $\varphi\mapsto\{\rho\mid\sem\varphi_\rho=1\}$, that commute with substitution, quantifiers and equality.
+\end{proposition}
+\begin{proof}
+Soundness of the set model: equal terms have equal values. The value of $\sigma\fun\tau$ is the set of all functions, and the values of the connectives and quantifiers are computed there.
+\end{proof}
+
+\section{Type variables}
+
+\begin{definition}
+Let $\mathcal T$ be the category whose objects are the numbers $n=0,1,2,\dots$ and whose morphisms $m\to n$ are the lists of $n$ types of HOL with type variables among $\alpha_1,\dots,\alpha_m$; composition is substitution. $\mathcal C_n$ and $P_n$ are defined as $\mathcal C$ and $P$, with types and terms in which $\alpha_1,\dots,\alpha_n$ may occur.
+\end{definition}
+
+\begin{proposition}
+Substitution along $\theta:m\to n$ is a functor $\theta^*:\mathcal C_n\to\mathcal C_m$ that preserves finite products and the objects $X\fun Y$, with Boolean homomorphisms $P_n(\Gamma)\to P_m(\theta^*\Gamma)$ that commute with quantifiers and equality. $(\theta\circ\eta)^*=\eta^*\theta^*$.
+\end{proposition}
+\begin{proof}
+The axioms are closed under substitution for type variables, so a proof becomes a proof.
+\end{proof}
+
+There is no quantifier over type variables, so no adjoint of $\theta^*$ is claimed. For Pure the same construction with all types and the propositions up to $\equiv$ gives a cartesian closed category in which $\ab{prop}$ represents the propositions; $\ab{Trueprop}$ is a morphism $\ab{bool}\to\ab{prop}$ in it.
+
+\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}. The simple theory of types is due to Church \cite{Church40}; its set model with type variables is in \cite{HOLLogic}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,142 @@
+% set_theory_prover/docs/reference/models/metamath_model.tex
+% A model of the theory file program/obt/metamath.obt, after Carneiro.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Models of Metamath}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy\frenchspacing
+\maketitle
+\begin{abstract}
+Carneiro \cite{Carneiro16} defined models of Metamath and gave one of \code{set.mm}, built from a model of ZFC. This document gives a model of this kind for the theory file \sitelink{generated/Metamath.obt}{\code{program/obt/metamath.obt}}, with formulas
+that are definable, and checks each rule and axiom. So the file is consistent if ZFC is. The arguments are on paper; no program has checked them.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/metamath_syntax.pdf}{Metamath syntax (PDF)} \quad
+\sitelink{rules/metamath_rules.pdf}{Metamath rules (PDF)} \quad
+\sitelink{catmodels/metamath_categorical_semantics.pdf}{Metamath categorical semantics (PDF)}
+
+The rules and axioms are in \sitelink{rules/metamath_rules.pdf}{\emph{Rules of Metamath}}.
+
+\section{Values of expressions}
+
+Let $(M,E)$ be a model of ZFC, and $V$ the infinite set of the variables of first-order formulas. The elements of $V$ are what variables of typecode \code{setvar} stand for; they are not variables of Metamath. An \emph{assignment} is a function
+$s:V\to M$. $s[x\mapsto m]$ has the value $m$ at $x$ and agrees with $s$ elsewhere. For $m\in M$ let $\ab{ext}(m)=\{n\in M\mid n\mathrel Em\}$. By extensionality $\ab{ext}$ is injective.
+
+\begin{definition}[Values]\label{def:values}
+\begin{itemize}[nosep]
+\item $U_{\ab{setvar}}=V$.
+\item $U_{\ab{wff}}$ is the set of the functions $\varphi:M^V\to\{0,1\}$ that a first-order formula over $(M,E)$ with parameters from $M$ defines.
+\item $U_{\ab{class}}$ is the set of the functions $A:M^V\to\mathcal P(M)$ for which $m\in A(s)$ is defined by a first-order formula over $(M,E)$ with parameters from $M$, in $m$ and the values of $s$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}\label{lem:support}
+For each $\varphi\in U_{\ab{wff}}$ there is a smallest set $\ab{supp}(\varphi)\subseteq V$ such that $\varphi(s)$ depends only on the values of $s$ on it. It is finite. The same holds for $U_{\ab{class}}$.
+\end{lemma}
+\begin{proof}
+A formula has finitely many free variables, so a finite set with the property exists. If $F$ and $G$ have it, then so has $F\cap G$: let $s$ and $s'$ agree on $F\cap G$, and let $s''$ agree with $s$ on $F$ and with $s'$ on $G$. Then
+$\varphi(s)=\varphi(s'')=\varphi(s')$. So the intersection of all finite sets with the property is the smallest one.
+\end{proof}
+
+For $x\in V$ let $\ab{supp}(x)=\{x\}$. Define $a\mathrel\# b$ as $\ab{supp}(a)\cap\ab{supp}(b)=\emptyset$. So $x\mathrel\#\varphi$ says that $\varphi(s)$ does not depend on $s(x)$.
+
+\begin{definition}[Values of the constructors]\label{def:cons}
+$\neg,\to,\leftrightarrow,\wedge,\vee$ are computed by truth tables for each $s$. Further
+\[
+\begin{array}{l@{\quad\text{iff}\quad}l}
+(\forall x\,\varphi)(s)=1 & \varphi(s[x\mapsto m])=1\text{ for all }m\in M\\
+(\exists x\,\varphi)(s)=1 & \varphi(s[x\mapsto m])=1\text{ for some }m\in M\\
+([y/x]\varphi)(s)=1 & \varphi(s[x\mapsto s(y)])=1\\
+(A=B)(s)=1 & A(s)=B(s)\\
+(A\in B)(s)=1 & A(s)=\ab{ext}(m)\text{ for some }m\in B(s)
+\end{array}
+\]
+The class $x$ has the value $\ab{ext}(s(x))$, and $\{x\mid\varphi\}$ the value $\{m\in M\mid\varphi(s[x\mapsto m])=1\}$.
+\end{definition}
+
+These values are again definable. Since $\ab{ext}$ is injective, $(x=y)(s)=1$ iff $s(x)=s(y)$, and $(x\in y)(s)=1$ iff $s(x)\mathrel Es(y)$. The support of a compound expression is contained in the union of the supports of its parts.
+
+\begin{remark}
+Carneiro takes all functions that depend on finitely many variables, not only the definable ones. Then \code{ax\_rep} says replacement for every functional relation on $M$, also for those that are not definable. This fails when $M$ is
+countable: a surjection from the countably many $w$ with $w\mathrel E\omega$ onto $M$ would give a set of all sets. It holds only if $(M,E)$ is isomorphic to some $V_\kappa$ with $\kappa$ inaccessible. With definable functions, replacement in
+$(M,E)$ is enough, and $M$ may be any model of ZFC. So this corrects the construction, not its conclusion: if ZFC has a model, then so do the axioms.
+\end{remark}
+
+\section{The model}
+
+\begin{definition}[Interpretation of the file]
+\code{(Expr c)} is $U_c$, and \code{Exprs} is the set of finite lists of elements of the $U_c$ with their typecodes. \code{(Disjoint e f)} is $\{\emptyset\}$ if $e\mathrel\# f$, and $\emptyset$ otherwise. \code{(Apart e es)} is $\{\emptyset\}$ if $e\mathrel\# f$ for each $f$ in the
+list, and \code{(Distinct es)} if this holds for any two places of the list; otherwise they are $\emptyset$. \code{(Proof ph)} is $\{\emptyset\}$ if $\varphi(s)=1$ for all $s$, and $\emptyset$ otherwise.
+\end{definition}
+
+\begin{theorem}\label{thm:model}
+Every rule and every axiom of the file holds: if the premises have elements, for some values of the parameters, then so has the conclusion.
+\end{theorem}
+\begin{proof}
+\emph{Disjoint variables.} $\#$ is symmetric. If $e$ is disjoint from each part of a compound expression, it is disjoint from the whole, by the remark on supports. The rules of \code{Apart} and \code{Distinct} repeat their definitions.
+
+\emph{\code{dummy}.} Let a finite list be given. Its elements have finite supports and $V$ is infinite, so there is an $x\in V$ disjoint from all. For the typecodes \code{wff} and \code{class} take a constant function, whose support is empty. With this value for $v$ the premise says that
+$\varphi$ is true for all $s$; and $\varphi$ does not mention $v$.
+
+\emph{Logic.} \code{ax\_mp}, \code{ax\_1}, \code{ax\_2}, \code{ax\_3}, \code{df\_bi}, \code{df\_an} and \code{df\_or} are truth tables; \code{ax\_gen}, \code{ax\_4}, \code{ax\_11} and \code{df\_ex} are clear from the values of the quantifiers. \code{ax\_5}: if
+$x\mathrel\#\varphi$, then $\varphi(s[x\mapsto m])=\varphi(s)$. \code{ax\_10}: $\forall x\,\varphi$ does not depend on $s(x)$. \code{ax\_6}: take $m=s(y)$. \code{ax\_7}, \code{ax\_8}, \code{ax\_9}: equal elements of $M$ can replace each other. \code{ax\_12}: let $s(x)=s(y)$ and
+$(\forall y\,\varphi)(s)=1$, so $\varphi(s)=1$. If $x$ and $y$ are the same element of $V$, the conclusion follows from $\forall x\,\varphi$. If not, let $s(y)=m$; the only case to check is $s[x\mapsto m]=s$, where $\varphi$ is true. \code{ax\_13}: let $s(x)\neq s(y)$ and
+$s(y)=s(z)$. Then $x$ is neither $y$ nor $z$, so $y=z$ does not depend on $s(x)$.
+
+\emph{Substitution and classes.} \code{df\_sb}: $y$ is disjoint from $\varphi$, $x$ and $t$. The right side at $s$ is $\varphi(s[y\mapsto s(t)][x\mapsto s(t)])$, and this is $\varphi(s[x\mapsto s(t)])$. \code{df\_clab}: both sides are $\varphi(s[y\mapsto s(x)])$. \code{df\_cleq}: since $x$ is
+disjoint from $A$ and $B$, the right side says that $A(s)$ and $B(s)$ have the same elements. \code{df\_clel}: the right side says that some $m\in B(s)$ has $\ab{ext}(m)=A(s)$. The hypotheses of the three are not needed.
+
+\emph{Set theory.} Since the variables are different elements of $V$, the axioms without $\varphi$ say about $(M,E)$ what they say as sentences of set theory. All but \code{ax\_inf} and \code{ax\_ac} are the axioms of ZFC, some of them weaker. For \code{ax\_inf}, let $y$ be the closure of
+$\{x\}$ under $z\mapsto z\cup\{z\}$. \code{ax\_ac}: let $f$ be a choice function on the nonempty elements of $x$, and $y=\{\{w,f(w)\}\mid w\in x,\ w\ne\emptyset\}$. Let $w\in x$ be nonempty, and suppose $u\in w$ and $u,w\in t$ for some
+$t=\{w',f(w')\}$ in $y$. If $w=w'$, then $u=f(w)$, because $w\notin w$. If $w=f(w')\in w'$, then $u=w'$, because $w\notin w$, and so $w'\in w\in w'$, against regularity. So $u=f(w)$ is the only solution, and it is one. \code{ax\_sep}: $\varphi$ is definable and does
+not depend on $y$ and $z$, so this is separation in $(M,E)$. \code{ax\_rep}: $\forall y\,\varphi$ is definable and does not depend on $y$, so this is replacement in $(M,E)$ for the relation of $w$ and $z$ that it defines.
+\end{proof}
+
+\begin{corollary}
+If ZFC is consistent, then the file has no proof of \code{(Proof ph)} with \code{ph} as its only parameter.
+\end{corollary}
+\begin{proof}
+Such a proof would give every element of $U_{\ab{wff}}$ the value 1 everywhere. The function with the value 0 is in $U_{\ab{wff}}$.
+\end{proof}
+
+\section{Conditions on disjoint variables are needed}
+
+\begin{proposition}
+Let ZFC be consistent. The file has no proof of \code{(Disjoint x x)} with \code{x} as its only parameter, and none of $\varphi\to\forall x\,\varphi$ with \code{ph} and \code{x} as its only parameters.
+\end{proposition}
+\begin{proof}
+$x\mathrel\# x$ is false in the model. For the second, let $\varphi$ be $x=y$ with $x\neq y$ in $V$, and let $s(x)=s(y)$. Then $\varphi(s)=1$, but $(\forall x\,\varphi)(s)=0$, since $M$ has two elements.
+\end{proof}
+
+In the model $x\mathrel\#\varphi$ means that $\varphi$ does not depend on $x$, so $x\mathrel\#\forall x\,\varphi$ is true in it. The file does not prove this: there the condition is about occurrence.
+
+\section{The expressions as a model}
+
+Carneiro also takes the expressions themselves as values \cite[Section 4.2]{Carneiro16}: over an infinite supply of variables of each typecode, all of them disjoint, a formula is true if it is provable without hypotheses. In this model $a\mathrel\# b$ says
+that $a$ and $b$ have no common variable, and a statement without hypotheses, whose variables are all disjoint, is true if and only if it is provable (cited).
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

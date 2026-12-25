@@ -2472,12 +2472,12 @@ val def_successor_cert : KernelDefinitions.def_cert =
 (* def_set0, ..., def_set24:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1), ...
    [WHY] Where only distinctness matters (the tags of the Dunaev pair, of mark and of the codes of EncAx),
    statements say set0, set1, set2, ... instead of spelling the von Neumann numerals (#8536). *)
-fun set_numeral (k: int) : Class.Expression =
-  EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])));
+fun set_numeral (k: IntInf.int) : Class.Expression =
+  EInject (HC (CpSymbol ("set" ^ IntInf.toString k, false, [])));
 
-fun numeral_definition (k: int) (rhs_term: Class.Expression) : KernelDefinitions.def_cert =
+fun numeral_definition (k: IntInf.int) (rhs_term: Class.Expression) : KernelDefinitions.def_cert =
   KernelDefinitions.new_class_definition {
-    name = "def_set" ^ Int.toString k,
+    name = "def_set" ^ IntInf.toString k,
     params = [],
     extra_bound = [],
     lhs = fn _ => set_numeral k,
@@ -2486,7 +2486,9 @@ fun numeral_definition (k: int) (rhs_term: Class.Expression) : KernelDefinitions
 
 (* the definition of setk is at the place k: one for each tag of EncAx *)
 val numeral_certs : KernelDefinitions.def_cert list =
-  List.tabulate (25, fn k => numeral_definition k (if k = 0 then EInject CHEmptySet else ord_succ_of (set_numeral (k - 1))));
+  List.tabulate (25, fn place =>
+    let val k = IntInf.fromInt place
+    in numeral_definition k (if k = 0 then EInject CHEmptySet else ord_succ_of (set_numeral (k - 1))) end);
 val def_set0_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 0);
 val def_set1_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 1);
 val def_set2_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 2);
@@ -2807,14 +2809,14 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
 local
   (* [WHY] SOUNDNESS: only a numeral that has its definition is a tag; a symbol without one could be defined
      later as any class, and two tags could become equal. *)
-  fun tag (k: int) : Class.Expression =
-    if 0 <= k andalso k < List.length numeral_certs then set_numeral k
+  fun tag (k: IntInf.int) : Class.Expression =
+    if 0 <= k andalso k < IntInf.fromInt (List.length numeral_certs) then set_numeral k
     else raise (excErr "EncAx: the tag has no definition (#8536)")
   fun pair (a, b) = COPairKuratowski (a, b)
   fun code k arg = pair (tag k, arg)
   fun codes (ts: Class.Expression list) : Class.Expression = List.foldr pair CEmptySet ts
   fun name_code (s: string) : Class.Expression =
-    let fun bits c = List.map (fn p => tag ((ord c div p) mod 2)) [128, 64, 32, 16, 8, 4, 2, 1]
+    let fun bits c = List.map (fn p => tag (IntInf.fromInt ((ord c div p) mod 2))) [128, 64, 32, 16, 8, 4, 2, 1]
     in codes (List.concat (List.map bits (String.explode s))) end
   fun enc_quote (f: Truth.Expression) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (Fm_EQuote f))))
   fun enc_quote_cl (t: Class.Expression) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (mk_quote t))))

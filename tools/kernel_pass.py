@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -21,11 +22,31 @@ REPO = Path(__file__).resolve().parent.parent
 SOURCE_DIRS = ("program", "tests", "tools", "examples")
 SOURCE_FILES = ("obelisk",)
 SOURCE_PATHS = SOURCE_DIRS + SOURCE_FILES
+# Written only by generators, from the sources (AGENTS.md, section 1); no source is in it.
+GENERATED = "docs/generated/"
 SCHEMA = 1
 
 
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args])
+
+
+def source_commit(repo, revision="HEAD"):
+    """The newest commit, from revision back, that changes something outside GENERATED.
+
+    [WHY] The site run commits the regenerated reports while the gate runs beside it (#8529). Such a commit has the
+    same files outside docs/generated as its parent, so it does not end the pass. Every other commit does, also one
+    that a rebase puts below the reports, and so does a merge or a commit without a change."""
+    commit = git(repo, "rev-parse", "--verify", f"{revision}^{{commit}}").decode().strip()
+    while True:
+        parents = git(repo, "rev-list", "--parents", "-n", "1", commit).decode().split()[1:]
+        if len(parents) != 1:
+            return commit
+        changed = [os.fsdecode(p) for p in git(repo, "diff-tree", "-r", "--no-commit-id", "--name-only", "--no-renames",
+                                               "-z", commit).split(b"\0") if p]
+        if not changed or not all(p.startswith(GENERATED) for p in changed):
+            return commit
+        commit = parents[0]
 
 
 def snapshot(repo):
@@ -48,7 +69,7 @@ def snapshot(repo):
             digest.update(len(part).to_bytes(8, "big"))
             digest.update(part)
     return {
-        "commit": git(repo, "rev-parse", "HEAD").decode().strip(),
+        "commit": source_commit(repo),
         "dirty": bool(git(repo, "status", "--porcelain", "--untracked-files=all",
                           "--", *SOURCE_PATHS)),
         "source_sha256": digest.hexdigest(),
@@ -84,8 +105,10 @@ def begin(repo, start):
 
 def finish(repo, start, mode):
     current = snapshot(repo)
-    if read_json(start) != current:
-        raise ValueError("sources or HEAD changed during verification; rerun the gate")
+    before = read_json(start)
+    if before != current:
+        what = ", ".join(f"{key} {before.get(key)} -> {value}" for key, value in current.items() if before.get(key) != value)
+        raise ValueError(f"sources or HEAD changed during verification ({what}); rerun the gate")
     stamp = dict(current, schema=SCHEMA, mode=mode,
                  date=datetime.now(timezone.utc).isoformat())
     atomic_json(repo / "build/KERNEL_PASS.json", stamp)
@@ -108,9 +131,20 @@ def validate(repo):
 REPORTS = ("theory_db.json", "MKTD3_library.json", "MKTD2_library.json")
 
 
-def report_snapshot(directory, sources):
-    build = read_json(directory / "BUILD.json").get("commit")
-    if not isinstance(build, str) or len(build) < 7 or not sources["commit"].startswith(build):
+def names_sources(repo, build, commit):
+    """build, a hash of 7 digits or more, is commit or a commit of generated reports on top of it."""
+    if not isinstance(build, str) or not re.fullmatch("[0-9a-f]{7,40}", build):
+        return False
+    if commit.startswith(build):
+        return True
+    try:
+        return source_commit(repo, build) == commit
+    except subprocess.CalledProcessError:
+        return False
+
+
+def report_snapshot(directory, sources, repo=REPO):
+    if not names_sources(repo, read_json(directory / "BUILD.json").get("commit"), sources["commit"]):
         raise ValueError("BUILD.json commit differs from the report sources")
     digests = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
                for name in REPORTS}
@@ -121,14 +155,14 @@ def record_reports(repo, start, directory):
     sources = snapshot(repo)
     if sources != read_json(start):
         raise ValueError("sources changed during report generation")
-    atomic_json(directory / "REPORT_FINGERPRINT.json", report_snapshot(directory, sources))
+    atomic_json(directory / "REPORT_FINGERPRINT.json", report_snapshot(directory, sources, repo))
 
 
 def check_reports(repo, directory, certified=True):
     sources = snapshot(repo)
     if sources["dirty"]:
         raise ValueError("verification sources have uncommitted changes")
-    if read_json(directory / "REPORT_FINGERPRINT.json") != report_snapshot(directory, sources):
+    if read_json(directory / "REPORT_FINGERPRINT.json") != report_snapshot(directory, sources, repo):
         raise ValueError("report bytes or their source fingerprint changed")
     if certified:
         stamp = read_json(directory / "KERNEL_PASS.json")

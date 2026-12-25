@@ -73,7 +73,7 @@ struct
             let val (arg, rest2) = parseAtom rest in
               collectArgs (App (curr, arg)) rest2
             end
-        | INT_LIT _ =>
+        | NAT_LIT _ =>
             let val (arg, rest2) = parseAtom rest in
               collectArgs (App (curr, arg)) rest2
             end
@@ -93,16 +93,16 @@ struct
   (* Atoms, Parenthesized expressions, and Language constructs *)
   and parseAtom tokens =
     case tokens of
-      INT_LIT n :: ts => (NatLit n, ts)
+      NAT_LIT n :: ts => (NatLit n, ts)
     | IDENT s :: ts => (Var s, ts)
     | KW_Type :: ts =>
         (case peek ts of
-          INT_LIT i =>
+          NAT_LIT i =>
             let val (_, rest) = advance ts in (Universe i, rest) end
         | _ => (Universe 0, ts))
     | KW_SmallType :: ts =>
         (case peek ts of
-          INT_LIT i =>
+          NAT_LIT i =>
             let val (_, rest) = advance ts in (SmallUniverse i, rest) end
         | _ => (SmallUniverse 0, ts))
     | KW_SetSort :: ts => (TSet, ts)
