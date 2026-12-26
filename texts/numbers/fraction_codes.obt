@@ -10,9 +10,9 @@
 use "division.obt";
 
 # the value (p, r), for p/(p + r + 1)
-abbrevTerm codeStep (a : Nat) (d : NatPair) : NatPair :=
-  (natPair (succ (plus (snd d) (fst d))) (plus (snd d) (times a (succ (plus (snd d) (fst d)))))) ;
-abbrevTerm codeValue (t : (List Nat)) : NatPair := (list_rec (w. NatPair) (natPair 0 0) (a. t. d. (codeStep a d)) t) ;
+abbrevTerm codeStep (a : Nat) (d : NaturalPair) : NaturalPair :=
+  (naturalPair (succ (plus (snd d) (fst d))) (plus (snd d) (times a (succ (plus (snd d) (fst d)))))) ;
+abbrevTerm codeValue (t : (List Nat)) : NaturalPair := (list_rec (w. NaturalPair) (naturalPair 0 0) (a. t. d. (codeStep a d)) t) ;
 
 # p/(p + r + 1) = q/(q + s + 1): p (s + 1) = q (r + 1)
 abbrevFm SameRatio (p : Nat) (r : Nat) (q : Nat) (s : Nat) := (Id Nat (times p (succ s)) (times q (succ r))) ;

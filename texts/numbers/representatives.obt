@@ -7,13 +7,13 @@
 use "../common/equality.obt";
 use "../common/logic.obt";
 
-abbrevFm Symmetric (D : type) (E(d : D) (e : D) : prop) := (Forall (d : D) -> (Forall (e : D) -> (Forall (h : (E d e)) -> (E e d)))) ;
-abbrevFm Transitive (D : type) (E(d : D) (e : D) : prop) :=
+abbrevFm SymmetricRelation (D : type) (E(d : D) (e : D) : prop) := (Forall (d : D) -> (Forall (e : D) -> (Forall (h : (E d e)) -> (E e d)))) ;
+abbrevFm TransitiveRelation (D : type) (E(d : D) (e : D) : prop) :=
   (Forall (d : D) -> (Forall (e : D) -> (Forall (f : D) -> (Forall (h : (E d e)) -> (Forall (k : (E e f)) -> (E d f)))))) ;
 
 # E is an equivalence, (mk d) is an element with a representative equivalent to d, and only one element has such a representative
 abbrevFm Representatives (D : type) (E(d : D) (e : D) : prop) (C : type) (val(x : C) : D) (mk(d : D) : C) :=
-  (Both (Both (Symmetric D E) (Transitive D E))
+  (Both (Both (SymmetricRelation D E) (TransitiveRelation D E))
     (Both (Forall (d : D) -> (E (val (mk d)) d)) (Forall (x : C) -> (Forall (y : C) -> (Forall (h : (E (val x) (val y))) -> (Id C x y)))))) ;
 
 # the operation of D is commutative, and equivalent arguments give equivalent values

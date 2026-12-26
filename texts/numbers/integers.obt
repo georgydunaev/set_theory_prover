@@ -18,14 +18,14 @@ abbrevTerm intOne : Int := (intNat 1) ;
 # ---- pairs of natural numbers ----
 
 # a - b = a' - b', without a difference: a + b' = a' + b
-abbrevFm SameDifference (d : NatPair) (e : NatPair) := (Id Nat (plus (fst d) (snd e)) (plus (fst e) (snd d))) ;
+abbrevFm SameDifference (d : NaturalPair) (e : NaturalPair) := (Id Nat (plus (fst d) (snd e)) (plus (fst e) (snd d))) ;
 
-abbrevTerm pairAdd (d : NatPair) (e : NatPair) : NatPair := (natPair (plus (fst d) (fst e)) (plus (snd d) (snd e))) ;
-abbrevTerm pairNeg (d : NatPair) : NatPair := (natPair (snd d) (fst d)) ;
+abbrevTerm pairAdd (d : NaturalPair) (e : NaturalPair) : NaturalPair := (naturalPair (plus (fst d) (fst e)) (plus (snd d) (snd e))) ;
+abbrevTerm pairNeg (d : NaturalPair) : NaturalPair := (naturalPair (snd d) (fst d)) ;
 # (a - b) (c - d) = (a c + b d) - (a d + b c)
 abbrevTerm crossSum (a : Nat) (b : Nat) (c : Nat) (d : Nat) : Nat := (plus (times a c) (times b d)) ;
-abbrevTerm pairMul (d : NatPair) (e : NatPair) : NatPair :=
-  (natPair (crossSum (fst d) (snd d) (fst e) (snd e)) (crossSum (fst d) (snd d) (snd e) (fst e))) ;
+abbrevTerm pairMul (d : NaturalPair) (e : NaturalPair) : NaturalPair :=
+  (naturalPair (crossSum (fst d) (snd d) (fst e) (snd e)) (crossSum (fst d) (snd d) (snd e) (fst e))) ;
 
 # ---- laws of the pairs, on natural numbers ----
 
@@ -178,77 +178,77 @@ Schema cross_one (c : Nat) (d : Nat)
 # ---- laws of the pairs ----
 
 # pairs with equal parts have the same difference
-Schema same_parts (d : NatPair) (e : NatPair) (h : (Id Nat (fst d) (fst e))) (k : (Id Nat (snd d) (snd e)))
+Schema same_parts (d : NaturalPair) (e : NaturalPair) (h : (Id Nat (fst d) (fst e))) (k : (Id Nat (snd d) (snd e)))
     : (SameDifference d e) :=
   (eq_map2 Nat Nat Nat (u. v. (plus u v)) (fst d) (fst e) (snd e) (snd d) h (eq_sym Nat (snd d) (snd e) k)) ;
 
 Thm pair_add_congruent
-    : (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) :=
-  (both (Forall (d : NatPair) -> (Forall (e : NatPair) -> (SameDifference (pairAdd d e) (pairAdd e d))))
-    (Forall (d : NatPair) -> (Forall (d' : NatPair) -> (Forall (e : NatPair) -> (Forall (h : (SameDifference d d')) -> (SameDifference (pairAdd d e) (pairAdd d' e))))))
-    (fn (d : NatPair) => (fn (e : NatPair) => (same_parts (pairAdd d e) (pairAdd e d) (plus_comm (fst d) (fst e)) (plus_comm (snd d) (snd e)))))
-    (fn (d : NatPair) => (fn (d' : NatPair) => (fn (e : NatPair) => (fn (h : (SameDifference d d')) => (add_same_difference (fst d) (snd d) (fst d') (snd d') (fst e) (snd e) h)))))) ;
+    : (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) :=
+  (both (Forall (d : NaturalPair) -> (Forall (e : NaturalPair) -> (SameDifference (pairAdd d e) (pairAdd e d))))
+    (Forall (d : NaturalPair) -> (Forall (d' : NaturalPair) -> (Forall (e : NaturalPair) -> (Forall (h : (SameDifference d d')) -> (SameDifference (pairAdd d e) (pairAdd d' e))))))
+    (fn (d : NaturalPair) => (fn (e : NaturalPair) => (same_parts (pairAdd d e) (pairAdd e d) (plus_comm (fst d) (fst e)) (plus_comm (snd d) (snd e)))))
+    (fn (d : NaturalPair) => (fn (d' : NaturalPair) => (fn (e : NaturalPair) => (fn (h : (SameDifference d d')) => (add_same_difference (fst d) (snd d) (fst d') (snd d') (fst e) (snd e) h)))))) ;
 
 Thm pair_mul_congruent
-    : (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))) :=
-  (both (Forall (d : NatPair) -> (Forall (e : NatPair) -> (SameDifference (pairMul d e) (pairMul e d))))
-    (Forall (d : NatPair) -> (Forall (d' : NatPair) -> (Forall (e : NatPair) -> (Forall (h : (SameDifference d d')) -> (SameDifference (pairMul d e) (pairMul d' e))))))
-    (fn (d : NatPair) => (fn (e : NatPair) => (same_parts (pairMul d e) (pairMul e d) (cross_comm (fst d) (snd d) (fst e) (snd e)) (cross_swap (fst d) (snd d) (fst e) (snd e)))))
-    (fn (d : NatPair) => (fn (d' : NatPair) => (fn (e : NatPair) => (fn (h : (SameDifference d d')) => (cross_same_difference (fst d) (snd d) (fst d') (snd d') (fst e) (snd e) h)))))) ;
+    : (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))) :=
+  (both (Forall (d : NaturalPair) -> (Forall (e : NaturalPair) -> (SameDifference (pairMul d e) (pairMul e d))))
+    (Forall (d : NaturalPair) -> (Forall (d' : NaturalPair) -> (Forall (e : NaturalPair) -> (Forall (h : (SameDifference d d')) -> (SameDifference (pairMul d e) (pairMul d' e))))))
+    (fn (d : NaturalPair) => (fn (e : NaturalPair) => (same_parts (pairMul d e) (pairMul e d) (cross_comm (fst d) (snd d) (fst e) (snd e)) (cross_swap (fst d) (snd d) (fst e) (snd e)))))
+    (fn (d : NaturalPair) => (fn (d' : NaturalPair) => (fn (e : NaturalPair) => (fn (h : (SameDifference d d')) => (cross_same_difference (fst d) (snd d) (fst d') (snd d') (fst e) (snd e) h)))))) ;
 
-Schema pair_add_assoc (d : NatPair) (e : NatPair) (f : NatPair)
+Schema pair_add_assoc (d : NaturalPair) (e : NaturalPair) (f : NaturalPair)
     : (SameDifference (pairAdd (pairAdd d e) f) (pairAdd d (pairAdd e f))) :=
   (same_parts (pairAdd (pairAdd d e) f) (pairAdd d (pairAdd e f))
     (plus_assoc (fst d) (fst e) (fst f)) (plus_assoc (snd d) (snd e) (snd f))) ;
 
-Schema pair_mul_assoc (d : NatPair) (e : NatPair) (f : NatPair)
+Schema pair_mul_assoc (d : NaturalPair) (e : NaturalPair) (f : NaturalPair)
     : (SameDifference (pairMul (pairMul d e) f) (pairMul d (pairMul e f))) :=
   (same_parts (pairMul (pairMul d e) f) (pairMul d (pairMul e f))
     (cross_assoc (fst d) (snd d) (fst e) (snd e) (fst f) (snd f)) (cross_assoc (fst d) (snd d) (fst e) (snd e) (snd f) (fst f))) ;
 
-Schema pair_distrib (d : NatPair) (e : NatPair) (f : NatPair)
+Schema pair_distrib (d : NaturalPair) (e : NaturalPair) (f : NaturalPair)
     : (SameDifference (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))) :=
   (same_parts (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))
     (cross_distrib (fst d) (snd d) (fst e) (snd e) (fst f) (snd f)) (cross_distrib (fst d) (snd d) (snd e) (fst e) (snd f) (fst f))) ;
 
 # the sum and the product respect equal differences, and x (y + z) = x y + x z
 Thm pair_distributive
-    : (DistributiveUpTo NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e)) (d. e. (pairMul d e))) :=
-  (both (Both (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))))
-    (Forall (d : NatPair) -> (Forall (e : NatPair) -> (Forall (f : NatPair) -> (SameDifference (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))))))
-    (both (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NatPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))) pair_add_congruent pair_mul_congruent)
-    (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_distrib d e f))))) ;
+    : (DistributiveUpTo NaturalPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e)) (d. e. (pairMul d e))) :=
+  (both (Both (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))))
+    (Forall (d : NaturalPair) -> (Forall (e : NaturalPair) -> (Forall (f : NaturalPair) -> (SameDifference (pairMul d (pairAdd e f)) (pairAdd (pairMul d e) (pairMul d f))))))
+    (both (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairAdd d e))) (Congruent NaturalPair (d. e. (SameDifference d e)) (d. e. (pairMul d e))) pair_add_congruent pair_mul_congruent)
+    (fn (d : NaturalPair) => (fn (e : NaturalPair) => (fn (f : NaturalPair) => (pair_distrib d e f))))) ;
 
-Schema pair_mul_one (d : NatPair)
-    : (SameDifference (pairMul (natPair 1 0) d) d) :=
-  (same_parts (pairMul (natPair 1 0) d) d (cross_one (fst d) (snd d)) (cross_one (snd d) (fst d))) ;
+Schema pair_mul_one (d : NaturalPair)
+    : (SameDifference (pairMul (naturalPair 1 0) d) d) :=
+  (same_parts (pairMul (naturalPair 1 0) d) d (cross_one (fst d) (snd d)) (cross_one (snd d) (fst d))) ;
 
-Schema pair_neg_add (d : NatPair)
-    : (SameDifference (pairAdd (pairNeg d) d) (natPair 0 0)) :=
+Schema pair_neg_add (d : NaturalPair)
+    : (SameDifference (pairAdd (pairNeg d) d) (naturalPair 0 0)) :=
   (eq_trans Nat (plus (plus (snd d) (fst d)) 0) (plus (snd d) (fst d)) (plus (fst d) (snd d))
     (plus_zero (plus (snd d) (fst d))) (plus_comm (snd d) (fst d))) ;
 
 # ---- the integer of a pair, and the pair of an integer ----
 
-abbrevTerm intPair (z : Int) : NatPair := (sum_rec (s. NatPair) (n. (natPair n 0)) (n. (natPair 0 (succ n))) z) ;
+abbrevTerm intPair (z : Int) : NaturalPair := (sum_rec (s. NaturalPair) (n. (naturalPair n 0)) (n. (naturalPair 0 (succ n))) z) ;
 
 # a - b: 0 - b is 0 or -(k + 1) for b = k + 1; (a + 1) - 0 = a + 1; (a + 1) - (b + 1) = a - b
-abbrevTerm difference (a : Nat) : (Pi (b : Nat) -> Int) :=
+abbrevTerm intDifference (a : Nat) : (Pi (b : Nat) -> Int) :=
   (nat_rec (k. (Pi (b : Nat) -> Int))
     (fn (b : Nat) => (nat_rec (k. Int) intZero (k. h. (intMinus k)) b))
     (k. h. (fn (b : Nat) => (nat_rec (j. Int) (intNat (succ k)) (j. i. (h j)) b)))
     a) ;
-abbrevTerm intOf (d : NatPair) : Int := ((difference (fst d)) (snd d)) ;
+abbrevTerm intOf (d : NaturalPair) : Int := ((intDifference (fst d)) (snd d)) ;
 
 # the pair of a - b has the difference a - b
 Schema difference_pair (a : Nat)
-    : (Forall (b : Nat) -> (SameDifference (intPair ((difference a) b)) (natPair a b))) :=
-  (nat_rec (k. (Forall (b : Nat) -> (SameDifference (intPair ((difference k) b)) (natPair k b))))
-    (fn (b : Nat) => (nat_rec (k. (SameDifference (intPair ((difference 0) k)) (natPair 0 k))) (refl 0) (k. h. (refl (succ k))) b))
-    (k. h. (fn (b : Nat) => (nat_rec (j. (SameDifference (intPair ((difference (succ k)) j)) (natPair (succ k) j))) (refl (plus (succ k) 0))
-      (j. i. (eq_trans Nat (plus (fst (intPair ((difference k) j))) (succ j)) (succ (plus (fst (intPair ((difference k) j))) j)) (succ (plus k (snd (intPair ((difference k) j)))))
-        (plus_succ (fst (intPair ((difference k) j))) j)
-        (eq_map Nat Nat (u. (succ u)) (plus (fst (intPair ((difference k) j))) j) (plus k (snd (intPair ((difference k) j)))) (h j))))
+    : (Forall (b : Nat) -> (SameDifference (intPair ((intDifference a) b)) (naturalPair a b))) :=
+  (nat_rec (k. (Forall (b : Nat) -> (SameDifference (intPair ((intDifference k) b)) (naturalPair k b))))
+    (fn (b : Nat) => (nat_rec (k. (SameDifference (intPair ((intDifference 0) k)) (naturalPair 0 k))) (refl 0) (k. h. (refl (succ k))) b))
+    (k. h. (fn (b : Nat) => (nat_rec (j. (SameDifference (intPair ((intDifference (succ k)) j)) (naturalPair (succ k) j))) (refl (plus (succ k) 0))
+      (j. i. (eq_trans Nat (plus (fst (intPair ((intDifference k) j))) (succ j)) (succ (plus (fst (intPair ((intDifference k) j))) j)) (succ (plus k (snd (intPair ((intDifference k) j)))))
+        (plus_succ (fst (intPair ((intDifference k) j))) j)
+        (eq_map Nat Nat (u. (succ u)) (plus (fst (intPair ((intDifference k) j))) j) (plus k (snd (intPair ((intDifference k) j)))) (h j))))
       b)))
     a) ;
 
@@ -269,20 +269,20 @@ Schema int_pair_injective (x : Int) (y : Int) (h : (SameDifference (intPair x) (
 
 # (intPair x) is a representative of x
 Thm int_representatives
-    : (Representatives NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d))) :=
-  (both (Both (Symmetric NatPair (d. e. (SameDifference d e))) (Transitive NatPair (d. e. (SameDifference d e))))
-    (Both (Forall (d : NatPair) -> (SameDifference (intPair (intOf d)) d)) (Forall (x : Int) -> (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y)))))
-    (both (Symmetric NatPair (d. e. (SameDifference d e))) (Transitive NatPair (d. e. (SameDifference d e)))
-      (fn (d : NatPair) => (fn (e : NatPair) => (fn (h : (SameDifference d e)) => (eq_sym Nat (plus (fst d) (snd e)) (plus (fst e) (snd d)) h))))
-      (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (fn (h : (SameDifference d e)) => (fn (k : (SameDifference e f)) => (same_difference_trans (fst d) (snd d) (fst e) (snd e) (fst f) (snd f) h k)))))))
-    (both (Forall (d : NatPair) -> (SameDifference (intPair (intOf d)) d)) (Forall (x : Int) -> (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y))))
-      (fn (d : NatPair) => ((difference_pair (fst d)) (snd d)))
+    : (Representatives NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d))) :=
+  (both (Both (SymmetricRelation NaturalPair (d. e. (SameDifference d e))) (TransitiveRelation NaturalPair (d. e. (SameDifference d e))))
+    (Both (Forall (d : NaturalPair) -> (SameDifference (intPair (intOf d)) d)) (Forall (x : Int) -> (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y)))))
+    (both (SymmetricRelation NaturalPair (d. e. (SameDifference d e))) (TransitiveRelation NaturalPair (d. e. (SameDifference d e)))
+      (fn (d : NaturalPair) => (fn (e : NaturalPair) => (fn (h : (SameDifference d e)) => (eq_sym Nat (plus (fst d) (snd e)) (plus (fst e) (snd d)) h))))
+      (fn (d : NaturalPair) => (fn (e : NaturalPair) => (fn (f : NaturalPair) => (fn (h : (SameDifference d e)) => (fn (k : (SameDifference e f)) => (same_difference_trans (fst d) (snd d) (fst e) (snd e) (fst f) (snd f) h k)))))))
+    (both (Forall (d : NaturalPair) -> (SameDifference (intPair (intOf d)) d)) (Forall (x : Int) -> (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y))))
+      (fn (d : NaturalPair) => ((difference_pair (fst d)) (snd d)))
       (fn (x : Int) => (fn (y : Int) => (fn (h : (SameDifference (intPair x) (intPair y))) => (int_pair_injective x y h)))))) ;
 
 # ---- the ring of the integers ----
 
-abbrevTerm intAdd (x : Int) (y : Int) : Int := (lifted NatPair Int (x. (intPair x)) (d. (intOf d)) (d. e. (pairAdd d e)) x y) ;
-abbrevTerm intMul (x : Int) (y : Int) : Int := (lifted NatPair Int (x. (intPair x)) (d. (intOf d)) (d. e. (pairMul d e)) x y) ;
+abbrevTerm intAdd (x : Int) (y : Int) : Int := (lifted NaturalPair Int (x. (intPair x)) (d. (intOf d)) (d. e. (pairAdd d e)) x y) ;
+abbrevTerm intMul (x : Int) (y : Int) : Int := (lifted NaturalPair Int (x. (intPair x)) (d. (intOf d)) (d. e. (pairMul d e)) x y) ;
 abbrevTerm intNeg (x : Int) : Int := (intOf (pairNeg (intPair x))) ;
 
 # The laws are theorems of their own: the type checker checks an application of a theorem without its proof, and it checks
@@ -290,22 +290,22 @@ abbrevTerm intNeg (x : Int) : Int := (intOf (pairNeg (intPair x))) ;
 # x + y = y + x
 Schema int_add_comm (x : Int) (y : Int)
     : (Id Int (intAdd x y) (intAdd y x)) :=
-  (rep_lifted_comm NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent x y) ;
+  (rep_lifted_comm NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent x y) ;
 
 # (x + y) + z = x + (y + z)
 Schema int_add_assoc (x : Int) (y : Int) (z : Int)
     : (Id Int (intAdd (intAdd x y) z) (intAdd x (intAdd y z))) :=
-  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_add_assoc d e f)))) x y z) ;
+  (rep_lifted_assoc NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (fn (d : NaturalPair) => (fn (e : NaturalPair) => (fn (f : NaturalPair) => (pair_add_assoc d e f)))) x y z) ;
 
 # 0 + x = x
 Schema int_zero_left (x : Int)
     : (Id Int (intAdd intZero x) x) :=
-  (rep_lifted_unit NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (refl (plus (fst d) (snd d)))) x) ;
+  (rep_lifted_unit NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (naturalPair 0 0) (d. (refl (plus (fst d) (snd d)))) x) ;
 
 # -x + x = 0
 Schema int_neg_left (x : Int)
     : (Id Int (intAdd (intNeg x) x) intZero) :=
-  (rep_lifted_inverse NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (natPair 0 0) (d. (pairNeg d)) (d. (pair_neg_add d)) x) ;
+  (rep_lifted_inverse NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) pair_add_congruent (naturalPair 0 0) (d. (pairNeg d)) (d. (pair_neg_add d)) x) ;
 
 abbrevTerm intGroup : AbelianGroup :=
   (mkAbelianGroup Int (x. y. (intAdd x y)) intZero (x. (intNeg x))
@@ -314,22 +314,22 @@ abbrevTerm intGroup : AbelianGroup :=
 # x y = y x
 Schema int_mul_comm (x : Int) (y : Int)
     : (Id Int (intMul x y) (intMul y x)) :=
-  (rep_lifted_comm NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent x y) ;
+  (rep_lifted_comm NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent x y) ;
 
 # (x y) z = x (y z)
 Schema int_mul_assoc (x : Int) (y : Int) (z : Int)
     : (Id Int (intMul (intMul x y) z) (intMul x (intMul y z))) :=
-  (rep_lifted_assoc NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (fn (d : NatPair) => (fn (e : NatPair) => (fn (f : NatPair) => (pair_mul_assoc d e f)))) x y z) ;
+  (rep_lifted_assoc NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (fn (d : NaturalPair) => (fn (e : NaturalPair) => (fn (f : NaturalPair) => (pair_mul_assoc d e f)))) x y z) ;
 
 # 1 x = x
 Schema int_one_left (x : Int)
     : (Id Int (intMul intOne x) x) :=
-  (rep_lifted_unit NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (natPair 1 0) (d. (pair_mul_one d)) x) ;
+  (rep_lifted_unit NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairMul d e)) pair_mul_congruent (naturalPair 1 0) (d. (pair_mul_one d)) x) ;
 
 # x (y + z) = x y + x z
 Schema int_distrib (x : Int) (y : Int) (z : Int)
     : (Id Int (intMul x (intAdd y z)) (intAdd (intMul x y) (intMul x z))) :=
-  (rep_lifted_distrib NatPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) (d. e. (pairMul d e)) pair_distributive x y z) ;
+  (rep_lifted_distrib NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d)) int_representatives (d. e. (pairAdd d e)) (d. e. (pairMul d e)) pair_distributive x y z) ;
 
 Thm int_ring_laws
     : (RingLaws intGroup (x. y. (intMul x y)) intOne) :=

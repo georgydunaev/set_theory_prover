@@ -181,5 +181,5 @@ Schema plus_zero_left_part (m : Nat) (n : Nat) (e : (Id Nat (plus m n) 0))
 
 # ---- pairs ----
 
-abbrevType NatPair := (Sigma (a : Nat) * Nat) ;
-abbrevTerm natPair (a : Nat) (b : Nat) : NatPair := (pair (x. Nat) a b) ;
+abbrevType NaturalPair := (Sigma (a : Nat) * Nat) ;
+abbrevTerm naturalPair (a : Nat) (b : Nat) : NaturalPair := (pair (x. Nat) a b) ;
