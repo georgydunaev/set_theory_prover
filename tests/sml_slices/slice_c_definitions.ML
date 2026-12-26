@@ -90,10 +90,10 @@ fun main () : unit =
       {name = "def_" ^ s, params = [], extra_bound = [lvx], lhs = fn _ => cls s, rhs = fn _ => fn _ => rhs}
     fun newMembers s rhs = PedestalDefinitions.new_membership_class_definition
       {name = "def_" ^ s, params = [], elem_var = lvx, extra_bound = [], lhs_class = fn _ => cls s,
-       rhs = fn _ => fn x => fn _ => EInject (HP (TpAnd (EInject (HPSet x), rhs)))}
+       rhs = fn _ => fn x => fn _ => EInject (HP (TpConj [EInject (HPSet x), rhs]))}
     fun newBinder s rhs = PedestalDefinitions.new_formula_binder_definition
       {name = "def_" ^ s, symbol = s, var = lvx, body_var = GlobVar.vP, aux_bound = [],
-       rhs = EInject (HP (TpAnd (Exis (TyVariable_id (lvx, TClass)) (EVar GlobVar.vP), rhs)))}
+       rhs = EInject (HP (TpConj [Exis (TyVariable_id (lvx, TClass)) (EVar GlobVar.vP), rhs]))}
     fun newClassBinder s rhs = PedestalDefinitions.new_class_binder_definition
       {name = "def_" ^ s, symbol = s, var = lvx, body_var = GlobVar.vP, aux_bound = [], rhs = rhs}
     val letTerm = ELet (inX, EInject (HLO (VClass (cls "SliceQ"))), lvx) : Truth.Expression
@@ -110,7 +110,7 @@ fun main () : unit =
       ("a membership definition with an undefined predicate", undefined "SliceQ" (fn () => newMembers "SliceC" (neg (pred "SliceQ")))),
       ("a binder with an undefined predicate", undefined "SliceQ" (fn () => newBinder "SliceB" (neg (pred "SliceQ")))),
       ("a class binder with an undefined predicate", undefined "SliceQ" (fn () => newClassBinder "SliceB"
-        (inside (EInject (HP (TpAnd (EVar GlobVar.vP, pred "SliceQ"))))))),
+        (inside (EInject (HP (TpConj [EVar GlobVar.vP, pred "SliceQ"])))))),
       ("nothing was registered", List.all (not o PedestalDefinitions.is_registered) ["def_SliceP", "def_SliceC", "def_SliceB"]),
       ("the same definitions in order are accepted",
         (ignore (newPred "SliceQ" (neg FBot)); ignore (newPred "SliceP" (neg (pred "SliceQ"))); ignore (newBinder "SliceB" (neg (pred "SliceQ"))); true)
@@ -143,7 +143,7 @@ fun main () : unit =
       ("a binder with a second formula variable", refused "no free variable other than the body variable"
         (fn () => newBinder "SortB" (open_ lvx))),
       ("a class binder with a second formula variable", refused "no free variable other than the body variable"
-        (fn () => newClassBinder "SortB" (inside (EInject (HP (TpAnd (EVar GlobVar.vP, EVar lvx))))))),
+        (fn () => newClassBinder "SortB" (inside (EInject (HP (TpConj [EVar GlobVar.vP, EVar lvx])))))),
       ("definitions in which every variable is bound at its sort are accepted", accepted (fn () =>
         (newPred "SortP" (all lvx TTruth (EVar lvx)); newPred1 "SortQ" inX; newClass "SortC" (inside inX); newMembers "SortD" inX;
          newBinder "SortB" (all lvx TClass inX);

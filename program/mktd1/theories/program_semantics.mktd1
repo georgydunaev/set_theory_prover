@@ -33,7 +33,7 @@ proof
   qed;
   have n13 : set1 = set3 --> Bot proof
     assume e : set1 = set3;
-    show Bot by negE (andE1 (andE2 u)) (eqSym e);
+    show Bot by negE (andE2 u) (eqSym e);
   qed;
   have n20 : set2 = set0 --> Bot proof
     assume e : set2 = set0;
@@ -41,13 +41,13 @@ proof
   qed;
   have n23 : set2 = set3 --> Bot proof
     assume e : set2 = set3;
-    show Bot by negE (andE2 (andE2 u)) (eqSym e);
+    show Bot by negE (andE3 u) (eqSym e);
   qed;
   have a1 : LabelBranches((set1, x)) = set2 by use (use (inst two [set1]) (negI n10)) (negI n13);
   have a2 : LabelBranches((set2, x)) = set2 by use (use (inst two [set2]) (negI n20)) (negI n23);
   have b3 : ~(pr1((set3, x)) = set0) by rewrite [eqSym (thm_dunaev_first_projection [set3, x])] (andE1 u);
   have a3 : LabelBranches((set3, x)) = set1 by eqTrans (unfold def_label_branches [(set3, x)]) (eqTrans (use (if_false {pr1((set3, x)) = set0} [set0, (Cif pr1((set3, x)) = set3 THEN set1 ELSE set2 FI)]) b3) (use (if_true {pr1((set3, x)) = set3} [set1, set2]) (thm_dunaev_first_projection [set3, x])));
-  show LabelBranches((set0, x)) = set0 /\ LabelBranches((set1, x)) = set2 /\ LabelBranches((set2, x)) = set2 /\ LabelBranches((set3, x)) = set1 by andI a0 (andI a1 (andI a2 a3));
+  show LabelBranches((set0, x)) = set0 /\ LabelBranches((set1, x)) = set2 /\ LabelBranches((set2, x)) = set2 /\ LabelBranches((set3, x)) = set1 by andI a0 a1 a2 a3;
 qed;
 
 # What holds for the four kinds of labels holds for every label.
@@ -99,21 +99,21 @@ lemma lem_sequence_label : forall S. (set1, set0) in ProgramLabels(S)
 proof
   take S;
   note n = lem_numerals_in_omega;
-  have s : (set1, set0) set by use (lem_dunaev_pair_set [set1, set0]) (andI (in_set (andE1 (andE2 n))) (in_set (andE1 n)));
+  have s : (set1, set0) set by use (lem_dunaev_pair_set [set1, set0]) (andI (in_set (andE2 n)) (in_set (andE1 n)));
   show (set1, set0) in ProgramLabels(S) by bwd (elem def_program_labels [S] [(set1, set0)]) (andI s (orI2 {exists x. x in StateRelations(S) /\ (set1, set0) = (set0, x)} (orI1 {(exists x. x in Power(S) /\ (set1, set0) = (set2, x)) \/ (exists x. x in Power(S) /\ (set1, set0) = (set3, x))} (refl [(set1, set0)]))));
 qed;
 
 lemma lem_if_label : forall S b. b in Power(S) --> (set2, b) in ProgramLabels(S)
 proof
   take S b; assume h : b in Power(S);
-  have s : (set2, b) set by use (lem_dunaev_pair_set [set2, b]) (andI (in_set (andE1 (andE2 (andE2 lem_numerals_in_omega)))) (in_set h));
+  have s : (set2, b) set by use (lem_dunaev_pair_set [set2, b]) (andI (in_set (andE3 lem_numerals_in_omega)) (in_set h));
   show (set2, b) in ProgramLabels(S) by bwd (elem def_program_labels [S] [(set2, b)]) (andI s (orI2 {exists x. x in StateRelations(S) /\ (set2, b) = (set0, x)} (orI2 {(set2, b) = (set1, set0)} (orI1 {exists x. x in Power(S) /\ (set2, b) = (set3, x)} (exI {exists x. x in Power(S) /\ (set2, b) = (set2, x)} [b] (andI h (refl [(set2, b)])))))));
 qed;
 
 lemma lem_while_label : forall S b. b in Power(S) --> (set3, b) in ProgramLabels(S)
 proof
   take S b; assume h : b in Power(S);
-  have s : (set3, b) set by use (lem_dunaev_pair_set [set3, b]) (andI (in_set (andE2 (andE2 (andE2 lem_numerals_in_omega)))) (in_set h));
+  have s : (set3, b) set by use (lem_dunaev_pair_set [set3, b]) (andI (in_set (andE4 lem_numerals_in_omega)) (in_set h));
   show (set3, b) in ProgramLabels(S) by bwd (elem def_program_labels [S] [(set3, b)]) (andI s (orI2 {exists x. x in StateRelations(S) /\ (set3, b) = (set0, x)} (orI2 {(set3, b) = (set1, set0)} (orI2 {exists x. x in Power(S) /\ (set3, b) = (set2, x)} (exI {exists x. x in Power(S) /\ (set3, b) = (set3, x)} [b] (andI h (refl [(set3, b)])))))));
 qed;
 
@@ -130,11 +130,11 @@ proof
     note g = eqTrans (unfold def_label_branches [l]) (use (if_false {pr1(l) = set0} [set0, (Cif pr1(l) = set3 THEN set1 ELSE set2 FI)]) e);
     have c : pr1(l) = set3 --> LabelBranches(l) set proof
       assume q : pr1(l) = set3;
-      show LabelBranches(l) set by rewrite [eqSym (eqTrans g (use (if_true {pr1(l) = set3} [set1, set2]) q))] (in_set (andE1 (andE2 n)));
+      show LabelBranches(l) set by rewrite [eqSym (eqTrans g (use (if_true {pr1(l) = set3} [set1, set2]) q))] (in_set (andE2 n));
     qed;
     have d : ~(pr1(l) = set3) --> LabelBranches(l) set proof
       assume q : ~(pr1(l) = set3);
-      show LabelBranches(l) set by rewrite [eqSym (eqTrans g (use (if_false {pr1(l) = set3} [set1, set2]) q))] (in_set (andE1 (andE2 (andE2 n))));
+      show LabelBranches(l) set by rewrite [eqSym (eqTrans g (use (if_false {pr1(l) = set3} [set1, set2]) q))] (in_set (andE3 n));
     qed;
     show LabelBranches(l) set by cases c d;
   qed;
@@ -185,21 +185,21 @@ qed;
 lemma thm_sequence_program : forall S c d. c in Programs(S) --> d in Programs(S) --> SequenceProgram(c, d) in Programs(S)
 proof
   take S c d; assume h : c in Programs(S); assume k : d in Programs(S);
-  have f : TwoBranches(c, d) in Arrow(LabelBranches((set1, set0)), Programs(S)) by rewrite [eqSym (andE1 (andE2 (lem_label_branches_values [set0])))] (andE1 (use (use (lem_two_branches [Programs(S), c, d]) (h)) (k)));
+  have f : TwoBranches(c, d) in Arrow(LabelBranches((set1, set0)), Programs(S)) by rewrite [eqSym (andE2 (lem_label_branches_values [set0]))] (andE1 (use (use (lem_two_branches [Programs(S), c, d]) (h)) (k)));
   show SequenceProgram(c, d) in Programs(S) by rewrite [eqSym (unfold def_sequence_program [c, d])] (use (use (lem_program_tree [S, (set1, set0), TwoBranches(c, d)]) (lem_sequence_label [S])) (f));
 qed;
 
 lemma thm_if_program : forall S b c d. b in Power(S) --> c in Programs(S) --> d in Programs(S) --> IfProgram(b, c, d) in Programs(S)
 proof
   take S b c d; assume g : b in Power(S); assume h : c in Programs(S); assume k : d in Programs(S);
-  have f : TwoBranches(c, d) in Arrow(LabelBranches((set2, b)), Programs(S)) by rewrite [eqSym (andE1 (andE2 (andE2 (lem_label_branches_values [b]))))] (andE1 (use (use (lem_two_branches [Programs(S), c, d]) (h)) (k)));
+  have f : TwoBranches(c, d) in Arrow(LabelBranches((set2, b)), Programs(S)) by rewrite [eqSym (andE3 (lem_label_branches_values [b]))] (andE1 (use (use (lem_two_branches [Programs(S), c, d]) (h)) (k)));
   show IfProgram(b, c, d) in Programs(S) by rewrite [eqSym (unfold def_if_program [b, c, d])] (use (use (lem_program_tree [S, (set2, b), TwoBranches(c, d)]) (use (lem_if_label [S, b]) g)) (f));
 qed;
 
 lemma thm_while_program : forall S b c. b in Power(S) --> c in Programs(S) --> WhileProgram(b, c) in Programs(S)
 proof
   take S b c; assume g : b in Power(S); assume h : c in Programs(S);
-  have f : OneBranch(c) in Arrow(LabelBranches((set3, b)), Programs(S)) by rewrite [eqSym (andE2 (andE2 (andE2 (lem_label_branches_values [b]))))] (andE1 (use (lem_one_branch [Programs(S), c]) h));
+  have f : OneBranch(c) in Arrow(LabelBranches((set3, b)), Programs(S)) by rewrite [eqSym (andE4 (lem_label_branches_values [b]))] (andE1 (use (lem_one_branch [Programs(S), c]) h));
   show WhileProgram(b, c) in Programs(S) by rewrite [eqSym (unfold def_while_program [b, c])] (use (use (lem_program_tree [S, (set3, b), OneBranch(c)]) (use (lem_while_label [S, b]) g)) (f));
 qed;
 
@@ -209,7 +209,8 @@ proof
   take b c d p q r; assume h : c set; assume k : d set; assume e : IfProgram(b, c, d) = IfProgram(p, q, r);
   have g : ((set2, b), TwoBranches(c, d)) = ((set2, p), TwoBranches(q, r)) by eqTrans (eqSym (unfold def_if_program [b, c, d])) (eqTrans e (unfold def_if_program [p, q, r]));
   note i = use (thm_dunaev_opair_injective [(set2, b), TwoBranches(c, d), (set2, p), TwoBranches(q, r)]) g;
-  show b = p /\ c = q /\ d = r by andI (andE2 (use (thm_dunaev_opair_injective [set2, b, set2, p]) (andE1 i))) (use (use (use (lem_two_branches_injective [c, d, q, r]) (h)) (k)) (andE2 i));
+  note j = use (use (use (lem_two_branches_injective [c, d, q, r]) (h)) (k)) (andE2 i);
+  show b = p /\ c = q /\ d = r by andI (andE2 (use (thm_dunaev_opair_injective [set2, b, set2, p]) (andE1 i))) (andE1 j) (andE2 j);
 qed;
 
 lemma lem_labels_distinct : forall m n x y f g. ~(m = n) --> ~(((m, x), f) = ((n, y), g))
@@ -230,8 +231,8 @@ proof
   note t = thm_numeral_tags_distinct;
   have e0 : ~(StepProgram(r) = IfProgram(b, p, q)) by rewrite [eqSym (unfold def_step_program [r]), eqSym (unfold def_if_program [b, p, q])] (use (lem_labels_distinct [set0, set2, r, b, EmptySet, TwoBranches(p, q)]) (andE1 (andE2 t)));
   have e1 : ~(SequenceProgram(c, d) = IfProgram(b, p, q)) by rewrite [eqSym (unfold def_sequence_program [c, d]), eqSym (unfold def_if_program [b, p, q])] (use (lem_labels_distinct [set1, set2, set0, b, TwoBranches(c, d), TwoBranches(p, q)]) (andE2 (andE2 t)));
-  have e2 : ~(WhileProgram(b, c) = IfProgram(b, p, q)) by rewrite [eqSym (unfold def_while_program [b, c]), eqSym (unfold def_if_program [b, p, q])] (use (lem_labels_distinct [set3, set2, b, b, OneBranch(c), TwoBranches(p, q)]) (andE2 (andE2 lem_set3_distinct)));
-  show ~(StepProgram(r) = IfProgram(b, p, q)) /\ ~(SequenceProgram(c, d) = IfProgram(b, p, q)) /\ ~(WhileProgram(b, c) = IfProgram(b, p, q)) by andI e0 (andI e1 e2);
+  have e2 : ~(WhileProgram(b, c) = IfProgram(b, p, q)) by rewrite [eqSym (unfold def_while_program [b, c]), eqSym (unfold def_if_program [b, p, q])] (use (lem_labels_distinct [set3, set2, b, b, OneBranch(c), TwoBranches(p, q)]) (andE3 lem_set3_distinct));
+  show ~(StepProgram(r) = IfProgram(b, p, q)) /\ ~(SequenceProgram(c, d) = IfProgram(b, p, q)) /\ ~(WhileProgram(b, c) = IfProgram(b, p, q)) by andI e0 e1 e2;
 qed;
 
 section "Relations on states";
@@ -464,11 +465,11 @@ proof
   qed;
   have n1 : set1 = set3 --> Bot proof
     assume e : set1 = set3;
-    show Bot by negE (andE1 (andE2 u)) (eqSym e);
+    show Bot by negE (andE2 u) (eqSym e);
   qed;
   have n2 : set2 = set3 --> Bot proof
     assume e : set2 = set3;
-    show Bot by negE (andE2 (andE2 u)) (eqSym e);
+    show Bot by negE (andE3 u) (eqSym e);
   qed;
   note a = use (lem_tag_distinct [set3, set0, b]) (negI n0);
   note c = use (lem_tag_distinct [set3, set1, b]) (negI n1);
@@ -503,7 +504,7 @@ proof
   take S l k; assume h : S set; assume i : l in ProgramLabels(S); assume j : k in Arrow(LabelBranches(l), StateRelations(S));
   note n = lem_numerals_in_omega;
   note z0 = in_set (andE1 n);
-  note z1 = in_set (andE1 (andE2 n));
+  note z1 = in_set (andE2 n);
   have i1 : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI z0 (refl [set0])));
   have i2 : set0 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_left [set0, set1]) z0);
   have i3 : set1 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_right [set0, set1]) z1);
@@ -517,7 +518,7 @@ proof
   qed;
   have g1 : StepGood(S, (set1, set0)) proof
     take f; assume b : f in Arrow(LabelBranches((set1, set0)), StateRelations(S));
-    have b2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE1 (andE2 (lem_label_branches_values [set0]))] b;
+    have b2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE2 (lem_label_branches_values [set0])] b;
     show ProgramStep(S, (set1, set0), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_sequence [S, f])] (use (use (use (lem_relation_composition_on_states [S, f(set0), f(set1)]) (h)) (use (use (lem_function_space_value [set2, StateRelations(S), f, set0]) (b2)) (i2))) (use (use (lem_function_space_value [set2, StateRelations(S), f, set1]) (b2)) (i3)));
   qed;
   have c1 : (set1, set0) in {m | StepGood(S, m)} by bwd (compr [{m | StepGood(S, m)}] [(set1, set0)]) (andI (in_set (lem_sequence_label [S])) g1);
@@ -525,7 +526,7 @@ proof
     take b; assume a : b in Power(S);
     have g : StepGood(S, (set2, b)) proof
       take f; assume e : f in Arrow(LabelBranches((set2, b)), StateRelations(S));
-      have e2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE1 (andE2 (andE2 (lem_label_branches_values [b])))] e;
+      have e2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE3 (lem_label_branches_values [b])] e;
       show ProgramStep(S, (set2, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_if [S, b, f])] (use (use (use (lem_relation_choice_on_states [S, b, f(set0), f(set1)]) (h)) (use (use (lem_function_space_value [set2, StateRelations(S), f, set0]) (e2)) (i2))) (use (use (lem_function_space_value [set2, StateRelations(S), f, set1]) (e2)) (i3)));
     qed;
     show (set2, b) in {m | StepGood(S, m)} by bwd (compr [{m | StepGood(S, m)}] [(set2, b)]) (andI (in_set (use (lem_if_label [S, b]) a)) g);
@@ -534,7 +535,7 @@ proof
     take b; assume a : b in Power(S);
     have g : StepGood(S, (set3, b)) proof
       take f; assume e : f in Arrow(LabelBranches((set3, b)), StateRelations(S));
-      have e2 : f in Arrow(set1, StateRelations(S)) by rewrite [andE2 (andE2 (andE2 (lem_label_branches_values [b])))] e;
+      have e2 : f in Arrow(set1, StateRelations(S)) by rewrite [andE4 (lem_label_branches_values [b])] e;
       show ProgramStep(S, (set3, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_while [S, b, f])] (use (use (lem_loop_relation_on_states [S, b, f(set0)]) (h)) (use (use (lem_function_space_value [set1, StateRelations(S), f, set0]) (e2)) (i1)));
     qed;
     show (set3, b) in {m | StepGood(S, m)} by bwd (compr [{m | StepGood(S, m)}] [(set3, b)]) (andI (in_set (use (lem_while_label [S, b]) a)) g);
@@ -629,18 +630,18 @@ qed;
 lemma thm_meaning_of_sequence : forall S c d. S set --> c in Programs(S) --> d in Programs(S) --> (Sem(S))(SequenceProgram(c, d)) = RelationComposition((Sem(S))(c), (Sem(S))(d))
 proof
   take S c d; assume h : S set; assume m : c in Programs(S); assume n : d in Programs(S);
-  note t = andE2 (use (use (lem_two_branches [StateRelations(S), (Sem(S))(c), (Sem(S))(d)]) (use (use (thm_meaning_is_relation [S, c]) (h)) (m))) (use (use (thm_meaning_is_relation [S, d]) (h)) (n)));
-  note e = use (use (use (use (use (lem_meaning_two_branches [S, (set1, set0), c, d]) (h)) (lem_sequence_label [S])) (andE1 (andE2 (lem_label_branches_values [set0])))) (m)) (n);
-  have p : ProgramStep(S, (set1, set0), TwoBranches((Sem(S))(c), (Sem(S))(d))) = RelationComposition((Sem(S))(c), (Sem(S))(d)) by rewrite [andE1 t, andE2 t] (lem_program_step_sequence [S, TwoBranches((Sem(S))(c), (Sem(S))(d))]);
+  note t = use (use (lem_two_branches [StateRelations(S), (Sem(S))(c), (Sem(S))(d)]) (use (use (thm_meaning_is_relation [S, c]) (h)) (m))) (use (use (thm_meaning_is_relation [S, d]) (h)) (n));
+  note e = use (use (use (use (use (lem_meaning_two_branches [S, (set1, set0), c, d]) (h)) (lem_sequence_label [S])) (andE2 (lem_label_branches_values [set0]))) (m)) (n);
+  have p : ProgramStep(S, (set1, set0), TwoBranches((Sem(S))(c), (Sem(S))(d))) = RelationComposition((Sem(S))(c), (Sem(S))(d)) by rewrite [andE2 t, andE3 t] (lem_program_step_sequence [S, TwoBranches((Sem(S))(c), (Sem(S))(d))]);
   show (Sem(S))(SequenceProgram(c, d)) = RelationComposition((Sem(S))(c), (Sem(S))(d)) by rewrite [eqSym (unfold def_sequence_program [c, d])] (eqTrans e p);
 qed;
 
 lemma thm_meaning_of_if : forall S b c d. S set --> b in Power(S) --> c in Programs(S) --> d in Programs(S) --> (Sem(S))(IfProgram(b, c, d)) = RelationChoice(b, (Sem(S))(c), (Sem(S))(d))
 proof
   take S b c d; assume h : S set; assume i : b in Power(S); assume m : c in Programs(S); assume n : d in Programs(S);
-  note t = andE2 (use (use (lem_two_branches [StateRelations(S), (Sem(S))(c), (Sem(S))(d)]) (use (use (thm_meaning_is_relation [S, c]) (h)) (m))) (use (use (thm_meaning_is_relation [S, d]) (h)) (n)));
-  note e = use (use (use (use (use (lem_meaning_two_branches [S, (set2, b), c, d]) (h)) (use (lem_if_label [S, b]) i)) (andE1 (andE2 (andE2 (lem_label_branches_values [b]))))) (m)) (n);
-  have p : ProgramStep(S, (set2, b), TwoBranches((Sem(S))(c), (Sem(S))(d))) = RelationChoice(b, (Sem(S))(c), (Sem(S))(d)) by rewrite [andE1 t, andE2 t] (lem_program_step_if [S, b, TwoBranches((Sem(S))(c), (Sem(S))(d))]);
+  note t = use (use (lem_two_branches [StateRelations(S), (Sem(S))(c), (Sem(S))(d)]) (use (use (thm_meaning_is_relation [S, c]) (h)) (m))) (use (use (thm_meaning_is_relation [S, d]) (h)) (n));
+  note e = use (use (use (use (use (lem_meaning_two_branches [S, (set2, b), c, d]) (h)) (use (lem_if_label [S, b]) i)) (andE3 (lem_label_branches_values [b]))) (m)) (n);
+  have p : ProgramStep(S, (set2, b), TwoBranches((Sem(S))(c), (Sem(S))(d))) = RelationChoice(b, (Sem(S))(c), (Sem(S))(d)) by rewrite [andE2 t, andE3 t] (lem_program_step_if [S, b, TwoBranches((Sem(S))(c), (Sem(S))(d))]);
   show (Sem(S))(IfProgram(b, c, d)) = RelationChoice(b, (Sem(S))(c), (Sem(S))(d)) by rewrite [eqSym (unfold def_if_program [b, c, d])] (eqTrans e p);
 qed;
 
@@ -648,7 +649,7 @@ lemma thm_meaning_of_while : forall S b c. S set --> b in Power(S) --> c in Prog
 proof
   take S b c; assume h : S set; assume i : b in Power(S); assume m : c in Programs(S);
   note l = use (lem_while_label [S, b]) i;
-  note j = andE2 (andE2 (andE2 (lem_label_branches_values [b])));
+  note j = andE4 (lem_label_branches_values [b]);
   note v = use (lem_program_signature_value [S, (set3, b)]) l;
   note hom = andE2 (andE2 (use (lem_program_semantics [S]) h));
   have m2 : c in WType(ProgramSignature(S)) by rewrite [unfold def_programs [S]] m;

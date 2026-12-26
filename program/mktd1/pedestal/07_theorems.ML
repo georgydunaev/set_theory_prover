@@ -79,6 +79,12 @@ sig
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
   val MP : Thm -> Thm -> Thm
+  (* the members before and after the one that the premise is about, then the premise *)
+  val DisjR : Truth.Expression.Expression list -> Truth.Expression.Expression list -> Thm -> Thm
+  val DisjL : Thm list -> Thm
+  val ConjL : Truth.Expression.Expression list -> Truth.Expression.Expression list -> Thm -> Thm
+  val ConjR : Thm list -> Thm
+  (* the instances for two members *)
   val Or1R : Truth.Expression.Expression -> Thm -> Thm
   val Or2R : Truth.Expression.Expression -> Thm -> Thm
   val OrL : Thm -> Thm -> Thm
@@ -226,10 +232,8 @@ struct
      | PWeak_prf (l, _) => PedestalDefinitions.lr_ctx l
      | PInCtx_prf (l, _) => PedestalDefinitions.lr_ctx l
      | PIdent_prf (_, a) => PedestalDefinitions.lr_fm a
-     | PAnd1L_prf (f, _) => PedestalDefinitions.lr_fcode f
-     | PAnd2L_prf (f, _) => PedestalDefinitions.lr_fcode f
-     | POr1R_prf (f, _) => PedestalDefinitions.lr_fcode f
-     | POr2R_prf (f, _) => PedestalDefinitions.lr_fcode f
+     | PConjL_prf (fs, gs, _) => List.app PedestalDefinitions.lr_fcode (fs @ gs)
+     | PDisjR_prf (fs, gs, _) => List.app PedestalDefinitions.lr_fcode (fs @ gs)
      | PNegL_prf (f, _) => PedestalDefinitions.lr_fcode f
      | PForaL_prf (A, va, _, _) => (PedestalDefinitions.lr_fcode A; PedestalDefinitions.lr_lo va)
      | PExisR_prf (A, va, _, _) => (PedestalDefinitions.lr_fcode A; PedestalDefinitions.lr_lo va)
@@ -283,12 +287,19 @@ struct
   val Cut = app o app (Cut_Stmt_Expression,Cut_prf);
   val ImplL = app o app (ImplL_Stmt_Expression,ImplL_prf);
   val ImplR : Thm->Thm = app (ImplR_Stmt_Expression,ImplR_prf);
-  val Or1R = lr1 (app o par (Or1R_Stmt_Expression,Or1R_prf));
-  val Or2R = lr1 (app o par (Or2R_Stmt_Expression,Or2R_prf));
-  val OrL = app o app (OrL_Stmt_Expression,OrL_prf);
-  val And1L = lr1 (app o par (And1L_Stmt_Expression,And1L_prf));
-  val And2L = lr1 (app o par (And2L_Stmt_Expression,And2L_prf));
-  val AndR = app o app (AndR_Stmt_Expression,AndR_prf);
+  fun lr2 rule a b = lr_thm o rule a b
+  (* for a list of premises *)
+  fun apps (fs,fp) (ths:Thm list) : Thm = (fs (List.map #1 ths), fp (List.map #2 ths))
+  val DisjR = lr2 (fn a => fn b => app (DisjR_Stmt_Expression a b, DisjR_prf a b))
+  val DisjL = apps (DisjL_Stmt_Expression, DisjL_prf)
+  val ConjL = lr2 (fn a => fn b => app (ConjL_Stmt_Expression a b, ConjL_prf a b))
+  val ConjR = apps (ConjR_Stmt_Expression, ConjR_prf)
+  fun Or1R b = DisjR [] [b]
+  fun Or2R a = DisjR [a] []
+  fun OrL th1 th2 = DisjL [th1, th2]
+  fun And1L b = ConjL [] [b]
+  fun And2L a = ConjL [a] []
+  fun AndR th1 th2 = ConjR [th1, th2]
   val NegL = lr1 (app o par (NegL_Stmt_Expression,NegL_prf));
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
   (* [WHY] Stratification of quantifier instances (audit 2026-11-26): an object-level body (Fm_0)
@@ -563,12 +574,10 @@ struct
      | PMP_prf _ => ()
      | PIdent_prf _ => ()
      | PCut_prf _ => ()
-     | PAnd1L_prf _ => ()
-     | PAnd2L_prf _ => ()
-     | PAndR_prf _ => ()
-     | POr1R_prf _ => ()
-     | POr2R_prf _ => ()
-     | POrL_prf _ => ()
+     | PConjL_prf _ => ()
+     | PConjR_prf _ => ()
+     | PDisjR_prf _ => ()
+     | PDisjL_prf _ => ()
      | PImplL_prf _ => ()
      | PImplR_prf _ => ()
      | PNegL_prf _ => ()
@@ -648,12 +657,10 @@ struct
      | PMP_prf _ => NONE
      | PIdent_prf _ => NONE
      | PCut_prf _ => NONE
-     | PAnd1L_prf _ => NONE
-     | PAnd2L_prf _ => NONE
-     | PAndR_prf _ => NONE
-     | POr1R_prf _ => NONE
-     | POr2R_prf _ => NONE
-     | POrL_prf _ => NONE
+     | PConjL_prf _ => NONE
+     | PConjR_prf _ => NONE
+     | PDisjR_prf _ => NONE
+     | PDisjL_prf _ => NONE
      | PImplL_prf _ => NONE
      | PImplR_prf _ => NONE
      | PNegL_prf _ => NONE
@@ -746,13 +753,10 @@ struct
     | PImplL_prf (p1, p2) => ImplL_Stmt_Expression (premise p1) (premise p2)
     | PImplR_prf p => ImplR_Stmt_Expression (premise p)
 
-    | PAnd1L_prf (f,p) => And1L_Stmt_Expression f (premise p)
-    | PAnd2L_prf (f,p) => And2L_Stmt_Expression f (premise p)
-    | PAndR_prf (p1,p2) => AndR_Stmt_Expression (premise p1) (premise p2)
-
-    | POr1R_prf (f,p)   => Or1R_Stmt_Expression f (premise p)
-    | POr2R_prf (f,p)   => Or2R_Stmt_Expression f (premise p)
-    | POrL_prf  (p1,p2) => OrL_Stmt_Expression  (premise p1) (premise p2)
+    | PConjL_prf (fs,gs,p) => ConjL_Stmt_Expression fs gs (premise p)
+    | PConjR_prf ps => ConjR_Stmt_Expression (List.map premise ps)
+    | PDisjR_prf (fs,gs,p) => DisjR_Stmt_Expression fs gs (premise p)
+    | PDisjL_prf ps => DisjL_Stmt_Expression (List.map premise ps)
 
     | _ => case p of PNegR_prf  p    => NegR_Stmt_Expression (premise p)
     | PNegL_prf (f,p) => NegL_Stmt_Expression f (premise p)
@@ -860,13 +864,10 @@ struct
     | PImplL_prf (p1, p2) => ImplL (check p1) (check p2)
     | PImplR_prf p => ImplR (check p)
 
-    | PAnd1L_prf (f,p) => And1L f (check p)
-    | PAnd2L_prf (f,p) => And2L f (check p)
-    | PAndR_prf (p1,p2) => AndR (check p1) (check p2)
-
-    | POr1R_prf (f,p)   => Or1R f (check p)
-    | POr2R_prf (f,p)   => Or2R f (check p)
-    | POrL_prf  (p1,p2) => OrL  (check p1) (check p2)
+    | PConjL_prf (fs,gs,p) => ConjL fs gs (check p)
+    | PConjR_prf ps => ConjR (List.map check ps)
+    | PDisjR_prf (fs,gs,p) => DisjR fs gs (check p)
+    | PDisjL_prf ps => DisjL (List.map check ps)
 
     | PNegR_prf  p    => NegR (check p)
     | PNegL_prf (f,p) => NegL f (check p)
@@ -938,12 +939,10 @@ struct
       | PA13_prf => true
       | PIdent_prf _ => true
       | PImplR_prf _ => true
-      | PAnd1L_prf _ => true
-      | PAnd2L_prf _ => true
-      | PAndR_prf _ => true
-      | POr1R_prf _ => true
-      | POr2R_prf _ => true
-      | POrL_prf _ => true
+      | PConjL_prf _ => true
+      | PConjR_prf _ => true
+      | PDisjR_prf _ => true
+      | PDisjL_prf _ => true
       | PNegR_prf _ => true
       | PNegL_prf _ => true
       | PForaL_prf _ => true

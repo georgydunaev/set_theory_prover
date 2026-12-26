@@ -2,7 +2,7 @@
    law identifies this value with g(x), so the new graph extends g. *)
 local
   open GlobVar ThmWithPrf SeqKit
-  fun conj (EInject (HP (TpAnd ab))) = ab | conj _ = err "conjunction"
+  fun conj (EInject (HP (TpConj [a,b]))) = (a,b) | conj _ = err "conjunction"
   fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
   fun dom t = EInject (CHDom t)
   fun value f x = EInject (CHValOf (f,x))

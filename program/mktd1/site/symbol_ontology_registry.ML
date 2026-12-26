@@ -419,15 +419,15 @@ fun raw_pedestal_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
          ["axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro", "thm_iff_conjunction"])
     | "and-conn.html" =>
-        ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Left conjunct " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right conjunct " ^ g_math_bold_small_beta ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Binary Logical Connective (Conjunction, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_conj_left", "axm_prop_conj_right", "axm_prop_conj_intro"])
+        ("HP (TpConj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
+         ("1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta),
+         ("No " ^ g_em_dash ^ " Logical Connective (Conjunction of a finite list of formulas, Syntactic Signature: List(Fm) " ^ g_rightwards_arrow ^ " Fm)"),
+         ["axm_prop_conj_left", "axm_prop_conj_right", "axm_prop_conj_intro", "thm_empty_conjunction"])
     | "or-conn.html" =>
-        ("HP (TpOr of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Left disjunct " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right disjunct " ^ g_math_bold_small_beta ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Binary Logical Connective (Disjunction, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim"])
+        ("HP (TpDisj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
+         ("1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta),
+         ("No " ^ g_em_dash ^ " Logical Connective (Disjunction of a finite list of formulas, Syntactic Signature: List(Fm) " ^ g_rightwards_arrow ^ " Fm)"),
+         ["axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim", "thm_empty_disjunction"])
     | "neg-conn.html" =>
         ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML]",
          ("1. Negated formula " ^ g_math_bold_small_alpha ^ " : Fm"),

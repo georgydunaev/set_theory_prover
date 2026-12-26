@@ -33,7 +33,7 @@ local
     let val v = DefGen.fresh_var ()
     in exE_as v thEx (fn h => callback (EVar v) (hyp (h :: gl_of thEx) h)) end
   fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-  fun second fm = case fm of EInject (HP (TpAnd (_,b))) => b | _ => err "conjunction"
+  fun second fm = case fm of EInject (HP (TpConj [_,b])) => b | _ => err "conjunction"
   (* t in {v | body}: from (t set) and the body at t, and back *)
   fun into K t setT body = bwd (kappa_iff K t) (andI setT body)
   fun outof K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)
@@ -121,7 +121,7 @@ local
   fun setKpair setA setB =
     let val a = setOf setA and b = setOf setB
         val code = setUp (setOf (setUp a a)) (setOf (setUp a b))
-    in rw (eqSym (unf def_kuratowski_pair_cert [#1 a,#1 b])) (Set (kpair (#1 a) (#1 b))) code end
+    in rw (eqSym (unf (PedestalDefinitions.lookup_cert "def_kuratowski_pair") [#1 a,#1 b])) (Set (kpair (#1 a) (#1 b))) code end
   val pairInj = EqSubst.freshen (Mktd1Reader.theorem "lem_kuratowski_pair_injective")
 
   val x = EVar vx

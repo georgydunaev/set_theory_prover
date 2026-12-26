@@ -10,7 +10,7 @@ proof
   have f : x in Dom(F) /\ y in F(x) --> (x, y) in Sum(F) proof
     assume m : x in Dom(F) /\ y in F(x);
     have s : (x, y) set by use (lem_dunaev_pair_set [x, y]) (andI (in_set (andE1 m)) (in_set (andE2 m)));
-    have e : exists b. (x, y) = (x, b) /\ x in Dom(F) /\ b in F(x) by exI {exists b. (x, y) = (x, b) /\ x in Dom(F) /\ b in F(x)} [y] (andI (refl [(x, y)]) m);
+    have e : exists b. (x, y) = (x, b) /\ x in Dom(F) /\ b in F(x) by exI {exists b. (x, y) = (x, b) /\ x in Dom(F) /\ b in F(x)} [y] (andI (refl [(x, y)]) (andE1 m) (andE2 m));
     show (x, y) in Sum(F) by bwd (compr [Sum(F)] [(x, y)]) (andI s (exI {exists a b. (x, y) = (a, b) /\ a in Dom(F) /\ b in F(a)} [x] e));
   qed;
   have g : (x, y) in Sum(F) --> x in Dom(F) /\ y in F(x) proof
@@ -18,7 +18,7 @@ proof
     obtain a where p : exists b. (x, y) = (a, b) /\ a in Dom(F) /\ b in F(a) by andE2 (fwd (compr [Sum(F)] [(x, y)]) m);
     obtain b where q : (x, y) = (a, b) /\ a in Dom(F) /\ b in F(a) by p;
     note e = use (thm_dunaev_opair_injective [x, y, a, b]) (andE1 q);
-    show x in Dom(F) /\ y in F(x) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
+    show x in Dom(F) /\ y in F(x) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andI (andE2 q) (andE3 q));
   qed;
   show x in Dom(F) /\ y in F(x) <--> (x, y) in Sum(F) by iff f g;
 qed;

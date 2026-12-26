@@ -16,3 +16,5 @@ axm_prop_iff_backward
 axm_prop_iff_intro
 rul_modus_ponens
 thm_iff_conjunction
+thm_empty_conjunction
+thm_empty_disjunction

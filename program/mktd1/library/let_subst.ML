@@ -64,13 +64,13 @@ struct
     (* ---------- implicit let-binder: e where x = t, built at once ---------- *)
     fun where_fm (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Truth.Expression =
       if free_in_class x t then raise LetSubstError "where_fm: x occurs free in t"
-      else Exis (TyVariable_id (x, TClass)) (hp (TpAnd (EInject (HPEq (EVar x, t)), phi)))
+      else Exis (TyVariable_id (x, TClass)) (hp (TpConj [EInject (HPEq (EVar x, t)), phi]))
 
     fun where_class (a: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Class.Expression =
       if free_in_class x t then raise LetSubstError "where_class: x occurs free in t"
       else
         EInject (HC (CpKappa (ClassBound z (Exis (TyVariable_id (x, TClass))
-            (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, a)))))))))
+            (hp (TpConj [EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, a))]))))))
 
     (* ---------- where they meet ----------
        |- (exists x, ((x = t) /\ phi)) <-> phi[t/x]     (x not free in t; phi object-level)
@@ -79,7 +79,7 @@ struct
       let
         val phi' = subst_fm phi t x
         val fm_eq = EInject (HPEq (EVar x, t))
-        val fm_body = hp (TpAnd (fm_eq, phi))
+        val fm_body = hp (TpConj [fm_eq, phi])
         val fm_ex = where_fm phi t x
         (* -> : [x = t /\ phi] |- phi[t/x], then ExisL *)
         val h = Ident Fau fm_body

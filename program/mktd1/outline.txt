@@ -52,6 +52,8 @@ def_set21
 def_set22
 def_set23
 def_set24
+def_set25
+def_set26
 def_tagged_element
 def_mark
 == Ordered pairs
@@ -242,7 +244,9 @@ def_choice_of_name_rule
 def_quantifier_rules
 def_negation_code
 def_conjunction_code
+def_empty_conjunction_code
 def_disjunction_code
+def_empty_disjunction_code
 def_biconditional_code
 def_falsity_code
 def_truth_code
@@ -252,6 +256,12 @@ def_disjunction_axiom
 def_negation_axiom
 def_biconditional_axiom
 def_propositional_axiom
+def_bit_0
+def_bit_1
+def_bits_00
+def_bits_01
+def_bits_10
+def_bits_11
 def_bits_0000
 def_bits_0001
 def_bits_0010
@@ -360,7 +370,9 @@ axm_enc_top
 axm_enc_neg
 axm_enc_impl
 axm_enc_and
+axm_enc_and_empty
 axm_enc_or
+axm_enc_or_empty
 axm_enc_iff
 axm_enc_in
 axm_enc_variable
@@ -396,6 +408,8 @@ rul_soundness_of_full_theory
 
 = Logical notation
 thm_iff_conjunction
+thm_empty_conjunction
+thm_empty_disjunction
 
 = Classes and sets
 == Basic notions
@@ -617,7 +631,7 @@ thm_omega_closed_under_product
 lem_omega_finite_sub
 lem_on_omega_compare
 lem_omega_pigeonhole
-lem_dunaev_pair_diag_set
+lem_dunaev_pair_in_powers
 lem_omega_lesseq_self
 lem_omega_card_eq
 thm_union_injects_into_sum
@@ -720,7 +734,7 @@ thm_hf_not_class_universe
 thm_omega_sub_hf
 thm_hf_empty_member
 thm_hf_succ_closed
-thm_hf_kuratowski_pair_closed
+thm_hf_pair_closed
 thm_closed_class_is_tight
 thm_class_universe_iff_grothendieck
 thm_class_universe_cardinality
@@ -761,7 +775,9 @@ thm_existential_code_is_formula
 thm_derivable_instance_left
 thm_negation_code_is_formula
 thm_conjunction_code_is_formula
+thm_empty_conjunction_code_is_formula
 thm_disjunction_code_is_formula
+thm_empty_disjunction_code_is_formula
 thm_biconditional_code_is_formula
 thm_falsity_code_is_formula
 thm_truth_code_is_formula

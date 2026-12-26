@@ -7,7 +7,8 @@ the heap of tools/heap_debug.sh (saved first when it is stale, which takes minut
 
 [WHY] The statements of the SML file are the specification: RECORDED holds them as
 tools/mktd1_statements.ML printed them while the library still loaded the SML file. A file is not read a second
-time on top of the library, where its definitions are registered already. The size budget of a
+time on top of the library, where its definitions are registered already. Two statements were nested conjunctions in SML and
+are one conjunction of three here (decision mktd1/list-connectives). The size budget of a
 deleted SML file is in tools/mktd1_source_sizes.py (DELETED_SML)."""
 
 import os
@@ -39,7 +40,7 @@ RECORDED = {
         ("thm_omega_not_class_preuniverse",
          '(~(omega class-preuniverse))'),
         ("thm_identity_class_function",
-         '((IdentityClassFunction class-function) /\\ ((Dom(IdentityClassFunction)=V) /\\ forall (a in V)(IdentityClassFunction(a)=a)))'),
+         '((IdentityClassFunction class-function) /\\ (Dom(IdentityClassFunction)=V) /\\ forall (a in V)(IdentityClassFunction(a)=a))'),
         ("thm_universe_union_closed_from_indexed_union",
          '(forall (U:Class)((isTransClass(U) /\\ isIndexedUnionClosed(U)) --> forall (x in U)(Unionx in U)))'),
     ],
@@ -49,7 +50,7 @@ RECORDED = {
     ],
     "family_models.mktd1": [
         ("lem_sigma_model",
-         '(forall (F:Class)forall (x:Class)forall (y:Class)((F family) --> (((x in Dom(F)) /\\ (y in F(x))) <--> ((x,y) in {s|exists (a:Class)exists (b:Class)((s=(a,b)) /\\ ((a in Dom(F)) /\\ (b in F(a))))}))))'),
+         '(forall (F:Class)forall (x:Class)forall (y:Class)((F family) --> (((x in Dom(F)) /\\ (y in F(x))) <--> ((x,y) in {s|exists (a:Class)exists (b:Class)((s=(a,b)) /\\ (a in Dom(F)) /\\ (b in F(a)))}))))'),
     ],
     "kuratowski_injectivity.mktd1": [
         ("lem_kuratowski_pair_injective",
@@ -154,7 +155,7 @@ proof
   have sw : X c= X /\\ X c= X by rul_test_and_comm [X, X] (andI sub sub);
   have p2 : X in TestMemSub(X) by bwd (unfold def_test_mem_sub [X, X]) (andI sx (andE1 sw));
   have p3 : testPairSelf(X) = {X, X} by unfold def_test_pair_self [X];
-  show TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X}) by andI p1 (andI p2 p3);
+  show TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X}) by andI p1 p2 p3;
 qed;
 """
 

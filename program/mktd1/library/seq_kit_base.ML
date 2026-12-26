@@ -58,7 +58,7 @@ struct
       if null pre then t1 else Weak (cx pre) t1
     end
 
-  fun dest_or f = case f of EInject (HP (TpOr (a, b))) => (a, b) | _ => err "dest_or"
+  fun dest_or f = case f of EInject (HP (TpDisj [a, b])) => (a, b) | _ => err "dest_or"
   fun dest_neg f = case f of EInject (HP (TpNeg a)) => a | _ => err "dest_neg"
   fun dest_eq f = case eqParts f of SOME (a, b) => (a, b) | NONE => err "dest_eq"
   fun dest_in f = case f of EInject (HP (TpIn (a, b))) => (a, b) | _ => err "dest_in"
@@ -89,11 +89,21 @@ struct
     bwd_alias (fn [i, b] => mp (lift (gl_of b) (iff_elim_left_I i)) b | _ => bad "bwd") [thIff, thB]
   val use_alias = alias_rule "use" "l |- A --> B,  gl |- A  ==>  gl |- B   (l a suffix of gl)"
   fun use thImp thA = use_alias (fn [i, a] => mp (lift (gl_of a) i) a | _ => bad "use") [thImp, thA]
-  fun andI a b = AndR a b
-  val andE1_alias = alias_rule "and_elim1" "gl |- A /\\ B  ==>  gl |- A"
-  fun andE1 th = andE1_alias (fn [a] => and_elim1_I a | _ => bad "and_elim1") [th]
-  val andE2_alias = alias_rule "and_elim2" "gl |- A /\\ B  ==>  gl |- B"
-  fun andE2 th = andE2_alias (fn [a] => and_elim2_I a | _ => bad "and_elim2") [th]
+  (* conjunctions and disjunctions of a list; members are counted from 1 *)
+  fun conjI ths = ConjR ths
+  fun andI a b = conjI [a, b]
+  val conjE_alias = alias_rule "and_elim" "gl |- A1 /\\ ... /\\ An  ==>  gl |- Ak"
+  fun conjE k th = conjE_alias (fn [a] => and_elim_I k a | _ => bad "and_elim") [th]
+  fun andE1 th = conjE 1 th
+  fun andE2 th = conjE 2 th
+  (* the members before and after the one that th proves *)
+  fun disjI before_A after_A th = DisjR (List.map Fm_EQuote before_A) (List.map Fm_EQuote after_A) th
+  (* gl |- A for a member A of fs  ==>  gl |- \/ fs *)
+  fun disjIn fs th =
+    let fun split (_, []) = err "disjIn: the formula is no member of the disjunction"
+          | split (pre, f :: post) = if f = concl th then (rev pre, post) else split (f :: pre, post)
+        val (pre, post) = split ([], fs)
+    in disjI pre post th end
   fun orI1 b th = Or1R (Fm_EQuote b) th
   fun orI2 a th = Or2R (Fm_EQuote a) th
   (* gl |- A \/ B,  A :: gl |- C,  B :: gl |- C  ==>  gl |- C *)
@@ -108,6 +118,10 @@ struct
                    mp (mp (mp (A8 (cx gl) a b c) (impI ta)) (impI tb)) o'
                  end
                | _ => bad "or_elim") [thOr, thA, thB]
+  (* gl |- A1 \/ ... \/ An,  Ai :: gl |- C for each i  ==>  gl |- C;  with no cases C is Bot *)
+  val disjE_alias = alias_rule "or_elim_list" "gl |- A1 \\/ ... \\/ An,  Ai :: gl |- C  ==>  gl |- C"
+  fun disjE thOr cases =
+    disjE_alias (fn d :: ths => mp (lift (gl_of d) (impI (DisjL ths))) d | _ => bad "or_elim_list") (thOr :: cases)
   (* gl |- exists v. phi,  phi :: gl |- C  (v not free in gl, C)  ==>  gl |- C *)
   fun exE thEx thC =
     let val (v, phi) = dest_ex (concl thEx)

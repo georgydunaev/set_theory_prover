@@ -49,11 +49,11 @@ proof
     note r = use (thm_dunaev_opair_injective [a, b, w, w]) (andE2 q);
     show a = b by eqTrans (andE1 r) (eqSym (andE2 r));
   qed;
-  have p : forall z. z in J --> exists a b. a set /\ b set /\ z = (a, b) proof
+  have p : forall z. z in J --> exists a b. a set /\ (b set /\ z = (a, b)) proof
     take z; assume h : z in J;
     obtain w where q : w in V /\ z = (w, w) by andE2 (fwd (compr [J] [z]) h);
     note s = in_set (andE1 q);
-    show exists a b. a set /\ b set /\ z = (a, b) by exI {exists a b. a set /\ b set /\ z = (a, b)} [w] (exI {exists b. w set /\ b set /\ z = (w, b)} [w] (andI s (andI s (andE2 q))));
+    show exists a b. a set /\ (b set /\ z = (a, b)) by exI {exists a b. a set /\ (b set /\ z = (a, b))} [w] (exI {exists b. w set /\ (b set /\ z = (w, b))} [w] (andI s (andI s (andE2 q))));
   qed;
   have u : forall x y z. (x, y) in J /\ (x, z) in J --> y = z proof
     take x y z; assume h : (x, y) in J /\ (x, z) in J;
@@ -73,12 +73,12 @@ proof
     take a; assume h : a in V;
     show (J)(a) = a by use (use (lem_single_valued_graph_value [J, a, a]) sv) (use (inst m [a]) h);
   qed;
-  show I class-function /\ Dom(I) = V /\ (forall a. a in V --> (I)(a) = a) by rewrite [eqSym d] (andI cf (andI (eqI (subI i) (subI o)) v));
+  show I class-function /\ Dom(I) = V /\ (forall a. a in V --> (I)(a) = a) by rewrite [eqSym d] (andI cf (eqI (subI i) (subI o)) v);
 qed;
 
 lemma thm_universe_union_closed_from_indexed_union : forall U. isTransClass(U) /\ isIndexedUnionClosed(U) --> forall x. x in U --> Union(x) in U
 proof
   take U; assume h : isTransClass(U) /\ isIndexedUnionClosed(U);
   note i = thm_identity_class_function;
-  show forall x. x in U --> Union(x) in U by use (lem_union_closed_from_identity_witness [U, I]) (andI h (andI (andE1 i) (andI (eqSub2 (andE1 (andE2 i))) (andE2 (andE2 i)))));
+  show forall x. x in U --> Union(x) in U by use (lem_union_closed_from_identity_witness [U, I]) (andI h (andI (andE1 i) (andI (eqSub2 (andE2 i)) (andE3 i))));
 qed;

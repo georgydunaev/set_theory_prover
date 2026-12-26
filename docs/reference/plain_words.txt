@@ -57,6 +57,12 @@ For all formulas 𝛂 and 𝛃: if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if (i
 @ thm_iff_conjunction
 For all formulas 𝛂 and 𝛃: (⟦𝛂⟧ if and only if ⟦𝛃⟧) if and only if ((if ⟦𝛂⟧, then ⟦𝛃⟧) and (if ⟦𝛃⟧, then ⟦𝛂⟧)).
 
+@ thm_empty_conjunction
+The conjunction ⋀[] of no formulas holds.
+
+@ thm_empty_disjunction
+The disjunction ⋁[] of no formulas does not hold.
+
 @ axm_discourse_non_empty
 There is at least one class.
 
@@ -765,6 +771,12 @@ set23 is the successor of set22, the set with exactly the elements set0 to set22
 @ def_set24
 set24 is the successor of set23, the set with exactly the elements set0 to set23.
 
+@ def_set25
+set25 is the successor of set24, the set with exactly the elements set0 to set24.
+
+@ def_set26
+set26 is the successor of set25, the set with exactly the elements set0 to set25.
+
 @ thm_inter_of_equals_left
 If A and B are equal, then their intersection is A.
 
@@ -1272,8 +1284,8 @@ The empty set belongs to V_ω.
 @ thm_hf_succ_closed
 If a belongs to V_ω, so does its successor.
 
-@ thm_hf_kuratowski_pair_closed
-If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
+@ thm_hf_pair_closed
+If a and b belong to V_ω, so does their ordered pair. So codes built from numerals by pairs stay in V_ω.
 
 @ def_one_bit_longer
 The lists that have one more bit in front than a list in N.
@@ -1483,16 +1495,16 @@ If p and q are the codes of formulas 𝛗 and 𝛙, then ImplicationCode(p, q) i
 If p and q are codes of formulas, then ImplicationCode(p, q) is the code of a formula.
 
 @ def_assumption_rule
-R contains opairK(g, p), the code of a sequent, whenever the formula code p is in the context code g.
+R contains (g, p), the code of a sequent, whenever the formula code p is in the context code g.
 
 @ def_inclusion_rule
-If R contains opairK(g, p), and every formula code in g is in the context code h, then R contains opairK(h, p).
+If R contains (g, p), and every formula code in g is in the context code h, then R contains (h, p).
 
 @ def_detachment_rule
-If R contains opairK(g, ImplicationCode(p, q)) and opairK(g, p), then R contains opairK(g, q). Here g is the code of a context, and p and q are codes of formulas.
+If R contains (g, ImplicationCode(p, q)) and (g, p), then R contains (g, q). Here g is the code of a context, and p and q are codes of formulas.
 
 @ def_discharge_rule
-If R contains the code of a sequent with p in front of the context g and with the conclusion q, then R contains opairK(g, ImplicationCode(p, q)). Here g is the code of a context, and p and q are codes of formulas.
+If R contains the code of a sequent with p in front of the context g and with the conclusion q, then R contains (g, ImplicationCode(p, q)). Here g is the code of a context, and p and q are codes of formulas.
 
 @ def_propositional_rules
 A class of codes of sequents is closed in this sense if it is closed under four rules: a formula of the context, a larger context, modus ponens, and the discharge of a formula of the context.
@@ -1504,7 +1516,7 @@ In a class of sequents closed under the propositional rules, p follows from ever
 In a class of sequents closed under the propositional rules: if p follows from g, and q follows from g and p, then q follows from g.
 
 @ thm_derivable_undischarge
-If R is closed under the propositional rules and contains opairK(g, ImplicationCode(p, q)), then R contains the code of the sequent with p in front of the context g and with the conclusion q.
+If R is closed under the propositional rules and contains (g, ImplicationCode(p, q)), then R contains the code of the sequent with p in front of the context g and with the conclusion q.
 
 @ def_universal_code
 If x is the code of the name of a variable v and p is the code of a formula 𝛗, then UniversalCode(x, p) is the code of the formula ‹∀⦃v⦄ ⟦𝛗⟧›.
@@ -1531,13 +1543,13 @@ The formula code q is the result of putting the code of the variable with the na
 What follows for every x follows for each term.
 
 @ def_generalization_rule
-If R contains opairK(g, q), where q is p with the name y put for x, and y is not free in g, then R contains opairK(g, UniversalCode(x, p)).
+If R contains (g, q), where q is p with the name y put for x, and y is not free in g, then R contains (g, UniversalCode(x, p)).
 
 @ def_witness_rule
 If p follows for some term, then it follows that there is an x with p.
 
 @ def_choice_of_name_rule
-Suppose that R contains opairK(g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, and y is free neither in g nor in r. Then R contains opairK(g, r).
+Suppose that R contains (g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, and y is free neither in g nor in r. Then R contains (g, r).
 
 @ def_quantifier_rules
 A class of sequents is closed in this sense if it is closed under the two rules for each quantifier.
@@ -1552,16 +1564,28 @@ If p is the code of a formula 𝛗, then NegationCode(p) is the code of the form
 If p is the code of a formula, then NegationCode(p) is the code of a formula.
 
 @ def_conjunction_code
-If p and q are the codes of formulas 𝛗 and 𝛙, then ConjunctionCode(p, q) is the code of the formula ‹⟦𝛗⟧ ∧ ⟦𝛙⟧›.
+If p is the code of a formula 𝛗 and q is the code of the conjunction of a list L of formulas, then ConjunctionCode(p, q) is the code of the conjunction of the list [𝛗] ++ L.
+
+@ def_empty_conjunction_code
+EmptyConjunctionCode is the code of the formula ‹⋀[]›, the conjunction of no formulas. It ends the code of every conjunction.
 
 @ thm_conjunction_code_is_formula
 If p and q are codes of formulas, then ConjunctionCode(p, q) is the code of a formula.
 
+@ thm_empty_conjunction_code_is_formula
+EmptyConjunctionCode is the code of a formula.
+
 @ def_disjunction_code
-If p and q are the codes of formulas 𝛗 and 𝛙, then DisjunctionCode(p, q) is the code of the formula ‹⟦𝛗⟧ ∨ ⟦𝛙⟧›.
+If p is the code of a formula 𝛗 and q is the code of the disjunction of a list L of formulas, then DisjunctionCode(p, q) is the code of the disjunction of the list [𝛗] ++ L.
+
+@ def_empty_disjunction_code
+EmptyDisjunctionCode is the code of the formula ‹⋁[]›, the disjunction of no formulas. It ends the code of every disjunction.
 
 @ thm_disjunction_code_is_formula
 If p and q are codes of formulas, then DisjunctionCode(p, q) is the code of a formula.
+
+@ thm_empty_disjunction_code_is_formula
+EmptyDisjunctionCode is the code of a formula.
 
 @ def_biconditional_code
 If p and q are the codes of formulas 𝛗 and 𝛙, then BiconditionalCode(p, q) is the code of the formula ‹⟦𝛗⟧ ⟷ ⟦𝛙⟧›.
@@ -1585,10 +1609,10 @@ TruthCode is the code of a formula.
 z is the code of one of the two axioms about implications alone, ‹⟦𝛗⟧ ⟶ (⟦𝛙⟧ ⟶ ⟦𝛗⟧)› or ‹(⟦𝛗⟧ ⟶ (⟦𝛙⟧ ⟶ ⟦𝛘⟧)) ⟶ ((⟦𝛗⟧ ⟶ ⟦𝛙⟧) ⟶ (⟦𝛗⟧ ⟶ ⟦𝛘⟧))›, for some formulas 𝛗, 𝛙 and 𝛘.
 
 @ def_conjunction_axiom
-z is the code of an instance of one of the three axioms about conjunctions.
+z is the code of an instance of one of the three axioms about the conjunction of two formulas, or of the axiom ‹⋀[]›.
 
 @ def_disjunction_axiom
-z is the code of an instance of one of the three axioms about disjunctions.
+z is the code of an instance of one of the three axioms about the disjunction of two formulas, or of the axiom that ⋁[] gives every formula.
 
 @ def_negation_axiom
 z is the code of an instance of an axiom about negation, of the law of the excluded middle, of the axiom that ⊥ gives every formula, or of the axiom ‹⊤›.
@@ -1601,6 +1625,24 @@ z is the code of an instance of an axiom about the connectives.
 
 @ thm_propositional_axiom_is_formula
 The code of every instance of an axiom about the connectives is the code of a formula.
+
+@ def_bit_0
+The list n of zeros and ones, with 0 written in front of it: the pair of 0 and n.
+
+@ def_bit_1
+The list n of zeros and ones, with 1 written in front of it: the pair of 1 and n.
+
+@ def_bits_00
+The list n of zeros and ones, with 0, 0 written in front of it.
+
+@ def_bits_01
+The list n of zeros and ones, with 0, 1 written in front of it.
+
+@ def_bits_10
+The list n of zeros and ones, with 1, 0 written in front of it.
+
+@ def_bits_11
+The list n of zeros and ones, with 1, 1 written in front of it.
 
 @ def_bits_0000
 The list n of zeros and ones, with 0, 0, 0, 0 written in front of it.
@@ -1795,7 +1837,7 @@ z is the code of an instance of a logical axiom.
 The code of every instance of a logical axiom is the code of a formula.
 
 @ def_axiom_rule
-R contains opairK(g, p) for every context code g and every formula code p that is the code of a logical axiom or an element of D.
+R contains (g, p) for every context code g and every formula code p that is the code of a logical axiom or an element of D.
 
 @ def_derivation_rules
 R is closed under the axiom rule for D, the propositional rules and the quantifier rules.
@@ -2062,10 +2104,16 @@ The code of a negation is a set: a pair of a number tag and the codes of its par
 The code of an implication is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
 
 @ axm_enc_and
-The code of a conjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of a conjunction of at least one formula is a set: a number tag, the code of the first formula and the code of the conjunction of the others. A statement of ℱ only.
+
+@ axm_enc_and_empty
+The code of the conjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_or
-The code of a disjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of a disjunction of at least one formula is a set: a number tag, the code of the first formula and the code of the disjunction of the others. A statement of ℱ only.
+
+@ axm_enc_or_empty
+The code of the disjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_iff
 The code of an equivalence is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.

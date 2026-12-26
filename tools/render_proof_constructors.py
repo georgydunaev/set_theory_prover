@@ -30,7 +30,9 @@ def declarations():
     for branch in re.finditer(r"(P\w+_prf)\b([^|]*)", body):
         name, args = branch.groups()
         line = 1 + source.count("\n", 0, block.start(1) + branch.start())
-        result[name] = (line, args.count("'Prf_EXPRESSION"), " ".join(args.split()))
+        # a rule with a list of proofs has any number of premises
+        arity = None if re.search(r"'Prf_EXPRESSION\s+list", args) else args.count("'Prf_EXPRESSION")
+        result[name] = (line, arity, " ".join(args.split()))
     return result
 
 
@@ -182,12 +184,14 @@ def render(directory):
         body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]
-            if len(example.premises) != arity:
+            if arity is not None and len(example.premises) != arity:
                 raise ValueError(f"{name}: published example disagrees with pedestal premise count")
             body += library_html(example, statements)
-        elif sample:
+        # the shortest example of a rule with a list of premises has none: show the worked instance too
+        if sample and (name not in examples or arity is None):
             body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
-        count = "1 proof premise" if arity == 1 else f"{arity} proof premises"
+        count = ("any number of proof premises" if arity is None else
+                 "1 proof premise" if arity == 1 else f"{arity} proof premises")
         body += (f'<h2>Pedestal declaration</h2><p>{count} · '
                  f'<code>Prf_p</code> in <code>program/mktd1/pedestal/typetheory.ML:{line}</code></p>'
                  f'<pre>{escape((name + " " + args).rstrip())}</pre>')

@@ -154,9 +154,9 @@ in
   fun substitutionRules (x,s) : rule list = List.concat (map (fn (st as {domain,shape,result} : step) =>
     if isVariable st then
       [{letters = 0, premises = fn _ => [Fact (In x nameCodes),Fact (In s (sortOf result))],
-        result = fn _ => kpair (fill [x] shape,s)},
+        result = fn _ => pr (fill [x] shape,s)},
        {letters = 1, premises = fn ts => [Fact (In (hd ts) nameCodes),Fact (Neg (Eq (hd ts) x))],
-        result = fn ts => kpair (fill ts shape,fill ts shape)}]
+        result = fn ts => pr (fill ts shape,fill ts shape)}]
     else
       [{letters = length domain + length (trees domain),
         premises = fn ts =>
@@ -168,16 +168,16 @@ in
                     let val y = List.nth (ts,valOf (boundLetter domain)) in
                       Either (Both (Fact (Eq y x),Fact (Eq q p)),
                               Both (Fact (Neg (Eq y x)),
-                                    Both (Member (kpair (p,q)),Fact (Or (In p (notFreeCodes x)) (In s (notFreeCodes y))))))
+                                    Both (Member (pr (p,q)),Fact (Or (In p (notFreeCodes x)) (In s (notFreeCodes y))))))
                     end
-                  else Member (kpair (p,q)) end) (trees domain)
+                  else Member (pr (p,q)) end) (trees domain)
           end,
-        result = fn ts => kpair (fill ts (byName st),fill (images domain ts) (byName st))}]) syntaxSteps)
+        result = fn ts => pr (fill ts (byName st),fill (images domain ts) (byName st))}]) syntaxSteps)
 
   val contextRules : rule list =
     [{letters = 0, premises = fn _ => [], result = fn _ => emp},
      {letters = 2, premises = fn ts => [Fact (In (hd ts) formulaCodes),Member (List.nth (ts,1))],
-      result = fn ts => kpair (hd ts,List.nth (ts,1))}]
+      result = fn ts => pr (hd ts,List.nth (ts,1))}]
   val letterNames = map vari ["p","q","r","u","v","w"]
 end
 end;
@@ -193,8 +193,8 @@ local
   fun letters n = List.take (letterNames,n)
   fun meet A R = EInject (CHBinInter (A,R))
   fun forAll vs premises conclusion = List.foldr (fn (v,f) => Fa v f) (Impl (conjAll premises) conclusion) vs
-  fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = kpair (t,pairs ts)
-  fun code k ts = kpair (k,pairs ts)
+  fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = pr (t,pairs ts)
+  fun code k ts = pr (k,pairs ts)
   fun tag former = num (tagOf former)
   fun define name symbol params n body = predicate {name = name,symbol = symbol,params = params,bound = letters n,body = body}
   fun group name symbol params clauses = define name symbol params 0 (fn args => fn _ => clausesFormula (clauses args))
@@ -252,15 +252,15 @@ in
      RelatedIn(R,A,p,q): p and q are in A, and R relates them;  TaggedRelated(R,k,c,d): R relates the codes <k,c> and <k,d>;
      a former is compatible with R if related parts give related codes *)
   val relatedIn = define "def_related_in" "RelatedIn" [vR,vA,vari "p",vari "q"] 0
-    (fn [R,A,p,q] => (fn _ => conjAll [In p A,In q A,In (kpair (p,q)) R]) | _ => err "RelatedIn")
+    (fn [R,A,p,q] => (fn _ => conjAll [In p A,In q A,In (pr (p,q)) R]) | _ => err "RelatedIn")
   fun related R A p q = #at relatedIn [R,A,p,q]
   val taggedRelated = define "def_tagged_related" "TaggedRelated" [vR,vk,vari "c",vari "d"] 0
-    (fn [R,k,c,d] => (fn _ => In (kpair (kpair (k,c),kpair (k,d))) R) | _ => err "TaggedRelated")
+    (fn [R,k,c,d] => (fn _ => In (pr (pr (k,c),pr (k,d))) R) | _ => err "TaggedRelated")
   fun two k ts us R = #at taggedRelated [R,k,pairs ts,pairs us]
   (* what putting s for x makes of the part p in A in the scope of the name y; a capture has no result *)
   val scopeSubstitution = define "def_scope_substitution" "ScopeSubstitution" [vx,vs,vy,vA,vari "p",vari "q",vR] 0
     (fn [x,s,y,A,p,q,R] => (fn _ => conjAll [In y nameCodes,In p A,In q A,Or (And (Eq y x) (Eq q p))
-        (And (Neg (Eq y x)) (And (In (kpair (p,q)) R) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y)))))])
+        (And (Neg (Eq y x)) (And (In (pr (p,q)) R) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y)))))])
       | _ => err "ScopeSubstitution")
   fun inScope x s y A p q R = #at scopeSubstitution [x,s,y,A,p,q,R]
   fun compatible name symbol params n = define name symbol (vk :: params @ [vR]) (2 * n)
@@ -295,7 +295,7 @@ in
     let val earlier = List.take (syntaxSteps,stepNumber former sorts)
     in length earlier + length (List.filter isVariable earlier) end
   val lastRules = length syntaxSteps + length (List.filter isVariable syntaxSteps) - 2
-  fun nullary k R i = Rule (In (kpair (kpair (k,emp),kpair (k,emp))) R,i)
+  fun nullary k R i = Rule (In (pr (pr (k,emp),pr (k,emp))) R,i)
   fun compatibleClause former sorts R =
     let val i = ruleNumber former sorts val k = tag former
     in case map sortOf sorts of
@@ -304,8 +304,8 @@ in
        | [A,B] => Named (binaryCompatible,[k,A,B,R],i)
        | classes => Named (ternaryCompatible,k :: classes @ [R],i) end
   fun connectivesCompatible [R] =
-        compatibleClause "bot" [] R :: compatibleClause "top" [] R :: compatibleClause "neg" [Formula] R
-        :: map (fn former => compatibleClause former [Formula,Formula] R) ["impl","and","or","iff"]
+        map (fn former => compatibleClause former [] R) ["bot","top","and_empty","or_empty"] @ [compatibleClause "neg" [Formula] R]
+        @ map (fn former => compatibleClause former [Formula,Formula] R) ["impl","and","or","iff"]
         @ [compatibleClause "formula_conditional" [Formula,Formula,Formula] R]
     | connectivesCompatible _ = err "isConnectiveCompatible"
   val connectiveCompatible = group "def_connective_compatible" "isConnectiveCompatible" [vR] connectivesCompatible
@@ -327,8 +327,8 @@ in
   (* the two rules of a variable with the tag k: x itself becomes s, another name stays *)
   fun variableRules names former [k,x,s,S,R] =
         let val i = ruleNumber former [Name] val vs = List.take (names,1) val p = EVar (hd names)
-        in [Rule (Impl (And (In x nameCodes) (In s S)) (In (kpair (kpair (k,x),s)) R),i),
-            Rule (forAll vs [In p nameCodes,Neg (Eq p x)] (In (kpair (kpair (k,p),kpair (k,p))) R),i + 1)] end
+        in [Rule (Impl (And (In x nameCodes) (In s S)) (In (pr (pr (k,x),s)) R),i),
+            Rule (forAll vs [In p nameCodes,Neg (Eq p x)] (In (pr (pr (k,p),pr (k,p))) R),i + 1)] end
     | variableRules _ _ _ = err "VariableSubstitution"
   val variableSubstitution = define "def_variable_substitution" "VariableSubstitution" [vk,vx,vs,vS,vR] 1
     (fn args => fn names => clausesFormula (variableRules names "variable" args))
@@ -337,8 +337,8 @@ in
   fun listRules names [R] =
         let val vs = List.take (names,4)
         in case map EVar vs of
-             ts as [p,q,p',q'] => [Rule (In (kpair (emp,emp)) R,lastRules),
-               Rule (forAll vs [related R T p p',related R L q q'] (In (kpair (kpair (p,q),kpair (p',q'))) R),lastRules + 1)]
+             ts as [p,q,p',q'] => [Rule (In (pr (emp,emp)) R,lastRules),
+               Rule (forAll vs [related R T p p',related R L q q'] (In (pr (pr (p,q),pr (p',q'))) R),lastRules + 1)]
            | _ => err "isListCompatible" end
     | listRules _ _ = err "isListCompatible"
   val listCompatible = define "def_list_compatible" "isListCompatible" [vR] 4 (fn args => fn names => clausesFormula (listRules names args))
@@ -413,7 +413,7 @@ in
     name = "def_sequent_codes", params = [], extra_bound = [vz,vari "p",vari "q"],
     lhs = fn [] => sequentCodes | _ => err "SequentCodes arity",
     rhs = fn [] => (fn [z,p,q] => CKappa (ClassBound z (Ex p (Ex q
-        (And (And (In (EVar p) contextCodes) (In (EVar q) formulaCodes)) (Eq (EVar z) (kpair (EVar p,EVar q)))))))
+        (And (And (In (EVar p) contextCodes) (In (EVar q) formulaCodes)) (Eq (EVar z) (pr (EVar p,EVar q)))))))
       | _ => err "SequentCodes binders") | _ => err "SequentCodes argument"
   }
 end;
@@ -421,8 +421,8 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
   val vR = vari "R" and vs = vari "s"
-  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
-  val pairInHf = EqSubst.freshen thm_hf_kuratowski_pair_closed
+  val pairSet = EqSubst.freshen thm_dunaev_pair_set
+  val pairInHf = EqSubst.freshen thm_hf_pair_closed
   fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   (* the shape at ts is a set, when the ts are *)
   fun shapeSet sets shape =
@@ -499,7 +499,7 @@ in
       val (v,c,d) = (DefGen.fresh_var (),vari "c",vari "d")        (* c and d stay in the statement *)
       fun same (a,b) S = And (In a S) (In b S)
       fun sameSort ab = Or (same ab termCodes) (Or (same ab formulaCodes) (same ab argumentCodes))
-      fun body t = Ex c (Ex d (And (Eq t (kpair (EVar c,EVar d))) (sameSort (EVar c,EVar d))))
+      fun body t = Ex c (Ex d (And (Eq t (pr (EVar c,EVar d))) (sameSort (EVar c,EVar d))))
       val W = CKappa (ClassBound v (body (EVar v)))
       fun chosen m n =
         let val (a,S) = dest_in (concl m) val (b,_) = dest_in (concl n)
@@ -508,9 +508,9 @@ in
       fun member m n =
         let
           val (a,b) = (#1 (dest_in (concl m)),#1 (dest_in (concl n)))
-          val p = kpair (a,b)
+          val p = pr (a,b)
           val fact = andI (eqRefl (gl_of m) p) (chosen m n)
-          val inner = Ex d (And (Eq p (kpair (a,EVar d))) (sameSort (a,EVar d)))
+          val inner = Ex d (And (Eq p (pr (a,EVar d))) (sameSort (a,EVar d)))
         in bwd (kappa_iff W p) (andI (pairOf (in_set m) (in_set n)) (exI (body p) a (exI inner b fact))) end
       val closed = closedI letterNames (substitutionRules (x,s)) (closedOf (substitution (x,s))) [] W (fn i => fn _ => fn facts =>
         let val (st as {domain,...},kind) = List.nth (substitutionSteps,i)
@@ -527,7 +527,7 @@ in
   val thm_substitution_not_free = law3 "thm_substitution_not_free" (vx,vs,vari "c") (fn x => fn s => fn c =>
     let
       val v = DefGen.fresh_var ()
-      fun diagonal t = In (kpair (t,t)) (substitutionPairs (x,s))
+      fun diagonal t = In (pr (t,t)) (substitutionPairs (x,s))
       val W = CKappa (ClassBound v (And (In (EVar v) (notFreeCodes x)) (diagonal (EVar v))))
       val notFreeHere = freshAll thm_not_free_codes_closed [x]
       val pairsClosed = freshAll thm_substitution_pairs_closed [x,s]
@@ -580,7 +580,7 @@ in
   val lem_sequent_code = law2 "lem_sequent_code" (vari "g",vari "c") (fn g => fn c =>
     suppose [] (And (In g contextCodes) (In c formulaCodes)) (fn h =>
       let
-        val z = kpair (g,c)
+        val z = pr (g,c)
         val rule = elem def_sequent_codes_cert [] z
         val ex = #2 (conj (rhsOf rule))
         val (p,inner) = dest_ex ex

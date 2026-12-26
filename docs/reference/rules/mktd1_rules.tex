@@ -106,22 +106,22 @@ The left and right propositional sequent rules are:
 \and
 \inferrule{(T, \varphi::C \vdash \psi)}{(T, C \vdash \varphi\to\psi)}\ \proofctor{ImplR}
 \and
-\inferrule{(T, \varphi::C \vdash u)}{(T, (\varphi\wedge\psi)::C \vdash u)}\ \proofctor{And1L}
+\inferrule{(T, \varphi_k::C \vdash u)}{(T, \bigwedge[\varphi_1,\dots,\varphi_n]::C \vdash u)}\ \proofctor{ConjL}
 \and
-\inferrule{(T, \psi::C \vdash u)}{(T, (\varphi\wedge\psi)::C \vdash u)}\ \proofctor{And2L}
+\inferrule{(T, C_1 \vdash \varphi_1) \\ \cdots \\ (T, C_n \vdash \varphi_n) \\ C_1 =_{\mathsf{set}} C_i}{(T, C_1 \vdash \bigwedge[\varphi_1,\dots,\varphi_n])}\ \proofctor{ConjR}
 \and
-\inferrule{(T, C_1 \vdash \varphi) \\ (T, C_2 \vdash \psi) \\ C_1 =_{\mathsf{set}} C_2}{(T, C_1 \vdash \varphi\wedge\psi)}\ \proofctor{AndR}
+\inferrule{(T, C \vdash \varphi_k)}{(T, C \vdash \bigvee[\varphi_1,\dots,\varphi_n])}\ \proofctor{DisjR}
 \and
-\inferrule{(T, C \vdash \varphi)}{(T, C \vdash \varphi\vee\psi)}\ \proofctor{Or1R}
-\and
-\inferrule{(T, C \vdash \psi)}{(T, C \vdash \varphi\vee\psi)}\ \proofctor{Or2R}
-\and
-\inferrule{(T, \varphi::C_1 \vdash u) \\ (T, \psi::C_2 \vdash u) \\ C_1 =_{\mathsf{set}} C_2}{(T, (\varphi\vee\psi)::C_1 \vdash u)}\ \proofctor{OrL}
+\inferrule{(T, \varphi_1::C_1 \vdash u) \\ \cdots \\ (T, \varphi_n::C_n \vdash u) \\ C_1 =_{\mathsf{set}} C_i}{(T, \bigvee[\varphi_1,\dots,\varphi_n]::C_1 \vdash u)}\ \proofctor{DisjL}
 \and
 \inferrule{(T, C \vdash \varphi)}{(T, (\neg\varphi)::C \vdash u)}\ \proofctor{NegL}
 \and
 \inferrule{(T, \varphi::C \vdash \bot)}{(T, C \vdash \neg\varphi)}\ \proofctor{NegR}
 \end{mathpar}
+Conjunction and disjunction take a finite list of formulas, and $\varphi\wedge\psi$ is $\bigwedge[\varphi,\psi]$. In $\proofctor{ConjL}$ and
+$\proofctor{DisjR}$, $1\le k\le n$. With no premises $\proofctor{ConjR}$ concludes $(\F,[\,]\vdash\bigwedge[\,])$ and $\proofctor{DisjL}$ concludes
+$(\F,[\bigvee[\,]]\vdash\bot)$.
+
 
 \section{Logical and domain axioms}
 
@@ -286,7 +286,7 @@ $\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\s
 \multicolumn{2}{@{}l}{\emph{Further rules. \code{Thm.rule\_principle} assigns $\proofctor{EpsClassAx}$, $\proofctor{EncAx}$, $\proofctor{ReflDec}$ to principles beyond the core}}\\
 \multicolumn{2}{@{}l}{\emph{(\code{docs/reference/extensions.txt}); the other four belong to the core.}}\\
 $\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
-$\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=\mathrm{opairK}(\mathrm{set}_{2},\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=\mathrm{opairK}(\mathrm{set}_{3},\mathrm{opairK}(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=\mathrm{opairK}(\mathrm{set}_{10},\mathrm{opairK}(\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)))$, \dots: one closed axiom of $\F$ for each former of $\Fm_0$ and $\Class_0$, with Kuratowski pairs and the numerals $\mathrm{set}_{0},\dots,\mathrm{set}_{24}$ as tags; parameters: the literal name $x$ (not a letter of the axiom), the definition of the symbol. The table of codes is in \emph{Semantic Models of MKTD1} (\indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings; plan 10, \#8262) \\
+$\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=(\mathrm{set}_{2},\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=(\mathrm{set}_{3},(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=(\mathrm{set}_{10},(\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)))$, \dots: one closed axiom of $\F$ for each former of $\Fm_0$ and $\Class_0$, with Dunaev pairs and the numerals $\mathrm{set}_{0},\dots,\mathrm{set}_{26}$ as tags; for $\bigwedge$ and $\bigvee$ one axiom for each number $n\ge1$ of members, $\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_1},\dots,\aq{\alpha_n}]})=(\mathrm{set}_{4},(\mathsf{Enc}(\alpha_1),\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_2},\dots,\aq{\alpha_n}]})))$, and one for the empty list; parameters: the literal name $x$ (not a letter of the axiom), the definition of the symbol. The table of codes is in \emph{Semantic Models of MKTD1} (\indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings; plan 10, \#8262) \\
 $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
 $\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
 $\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ \\

@@ -11,6 +11,10 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
+(* f at every member, NONE if it is NONE at one of them *)
+fun all_or_none (f : 'a -> 'b option) (l : 'a list) : 'b list option =
+  List.foldr (fn (x, SOME ys) => Option.map (fn y => y :: ys) (f x) | (_, NONE) => NONE) (SOME []) l ;
+
 (*********************************)
 (******** isFree function ********)
 (*********************************)
@@ -390,8 +394,8 @@ local
          | TpTop => []
          | TpNeg p => fm p
          | TpImpl (p, q) => fm p @ fm q
-         | TpAnd (p, q) => fm p @ fm q
-         | TpOr (p, q) => fm p @ fm q
+         | TpConj ps => List.concat (List.map fm ps)
+         | TpDisj ps => List.concat (List.map fm ps)
          | TpIff (p, q) => fm p @ fm q
          | TpIn (a, b) => cl a @ cl b
          | TpFora b => binder b
@@ -508,8 +512,8 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpNeg f => Truth.Expression.isFree (ifz:isFree.state) f
   | TpImpl (f1, f2) => ((Truth.Expression.isFree (ifz:isFree.state) f1) orelse (Truth.Expression.isFree (ifz:isFree.state) f2))
   | TpIff  (f1, f2) => ((Truth.Expression.isFree (ifz:isFree.state) f1) orelse (Truth.Expression.isFree (ifz:isFree.state) f2))
-  | TpAnd  (f1, f2) => ((Truth.Expression.isFree (ifz:isFree.state) f1) orelse (Truth.Expression.isFree (ifz:isFree.state) f2))
-  | TpOr   (f1, f2) => ((Truth.Expression.isFree (ifz:isFree.state) f1) orelse (Truth.Expression.isFree (ifz:isFree.state) f2))
+  | TpConj fs => List.exists (Truth.Expression.isFree (ifz:isFree.state)) fs
+  | TpDisj fs => List.exists (Truth.Expression.isFree (ifz:isFree.state)) fs
   | TpFora b_vty_B =>
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | TpExis b_vty_B =>
@@ -1386,8 +1390,8 @@ fun
   | TpNeg         f => va1 TpNeg  (ssz:simSubst.state) f
   | TpImpl (f1, f2) => va2 (curry TpImpl) (ssz:simSubst.state) f1 f2
   | TpIff  (f1, f2) => va2 (curry TpIff ) (ssz:simSubst.state) f1 f2
-  | TpAnd  (f1, f2) => va2 (curry TpAnd ) (ssz:simSubst.state) f1 f2
-  | TpOr   (f1, f2) => va2 (curry TpOr  ) (ssz:simSubst.state) f1 f2
+  | TpConj fs => Option.map TpConj (all_or_none (Truth.Expression.simSubst ssz) fs)
+  | TpDisj fs => Option.map TpDisj (all_or_none (Truth.Expression.simSubst ssz) fs)
   | TpFora b_vty_B =>
       (Option.map TpFora (Fm_TyBound_simSubst ssz b_vty_B))
   | TpExis b_vty_B =>
@@ -1411,15 +1415,7 @@ fun
       Option.map_pair TpCtxIFV
         (Variable.Expression.simSubst ssz ve, Large.Obj.Expression.simSubst ssz loe)
   | TpSymbol (s, b, vals) =>
-      let
-        fun mapOpt [] = SOME []
-          | mapOpt (v :: vs) =
-              case (Large.Obj.Expression.simSubst ssz v, mapOpt vs) of
-                  (SOME v', SOME vs') => SOME (v' :: vs')
-                | _ => NONE
-      in
-        Option.map (fn vals' => TpSymbol (s, b, vals')) (mapOpt vals)
-      end
+      Option.map (fn vals' => TpSymbol (s, b, vals')) (all_or_none (Large.Obj.Expression.simSubst ssz) vals)
   | TpBinder (s, B) => Option.map (fn B' => TpBinder (s, B')) (Fm_TyBound_simSubst ssz B)
   )
 ;

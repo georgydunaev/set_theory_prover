@@ -110,12 +110,12 @@ fun iff_def_fm () = (
       )))
     );
     val rhs = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
         AtoB
       ,
         BtoA
-      )
+      ]
       )))
     );
     val lhs = (
@@ -691,12 +691,12 @@ fun intensionality_axm_fm () = (
     );
 
 val f1 = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
           (EInject (HPSet (EVar vX)))
       ,
           (EInject (HPSet (EVar vY)))
-      )
+      ]
       )))
 );
 
@@ -730,8 +730,8 @@ fun heredity_axm_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
       (EInject (HPSub (
         (EVar vA)
       ,
@@ -739,7 +739,7 @@ fun heredity_axm_fm () = (
       )))
       ,
       (EInject (HPSet (EVar vB)))
-      )
+      ]
       )))
     );
     
@@ -1238,12 +1238,12 @@ fun transitive_class_induction_thm_entry_fm () = (
     );    
 
     val ant = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
         (EInject (HPTrans (EVar vK)))
       ,
         ant0
-      )
+      ]
       )))
     );
     
@@ -1859,7 +1859,6 @@ fun example_SecondIncompleteness () = (
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/unordered_conj.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/thm_store.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/union_from_tarski.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/conditional_from_comprehension.ML";
@@ -1878,6 +1877,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
    their lemmas with Mktd1Reader.theorem. No file before this point cites type_conditionals. *)
 val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/formula_lists.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/class_maps.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_size.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_cardinality.mktd1";

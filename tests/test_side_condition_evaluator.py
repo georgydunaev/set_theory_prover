@@ -59,10 +59,10 @@ val t_top = eval_formula_side_condition (EInject (HP TpTop));
 val t_bot = eval_formula_side_condition (EInject (HP TpBot));
 val t_neg_bot = eval_formula_side_condition (EInject (HP (TpNeg (EInject (HP TpBot)))));
 val t_neg_top = eval_formula_side_condition (EInject (HP (TpNeg (EInject (HP TpTop)))));
-val t_and_tt = eval_formula_side_condition (EInject (HP (TpAnd (EInject (HP TpTop), EInject (HP TpTop)))));
-val t_and_tf = eval_formula_side_condition (EInject (HP (TpAnd (EInject (HP TpTop), EInject (HP TpBot)))));
-val t_or_ft  = eval_formula_side_condition (EInject (HP (TpOr (EInject (HP TpBot), EInject (HP TpTop)))));
-val t_or_ff  = eval_formula_side_condition (EInject (HP (TpOr (EInject (HP TpBot), EInject (HP TpBot)))));
+val t_and_tt = eval_formula_side_condition (EInject (HP (TpConj [EInject (HP TpTop), EInject (HP TpTop)])));
+val t_and_tf = eval_formula_side_condition (EInject (HP (TpConj [EInject (HP TpTop), EInject (HP TpBot)])));
+val t_or_ft  = eval_formula_side_condition (EInject (HP (TpDisj [EInject (HP TpBot), EInject (HP TpTop)])));
+val t_or_ff  = eval_formula_side_condition (EInject (HP (TpDisj [EInject (HP TpBot), EInject (HP TpBot)])));
 val t_imp_ft = eval_formula_side_condition (EInject (HP (TpImpl (EInject (HP TpBot), EInject (HP TpTop)))));
 val t_iff_tt = eval_formula_side_condition (EInject (HP (TpIff (EInject (HP TpTop), EInject (HP TpTop)))));
 

@@ -53,7 +53,7 @@ local
                 val index = use (allE pairs [a,a]) (andI mA mA)
                 val body = use (allE pairs [a,b]) (andI mA mB)
                 val raw = use (allE pairs [up (a,a),up (a,b)]) (andI index body)
-            in rw (eqSym (unf def_kuratowski_pair_cert [a,b])) (In (code a b) u) raw end
+            in rw (eqSym (unf (PedestalDefinitions.lookup_cert "def_kuratowski_pair") [a,b])) (In (code a b) u) raw end
 
           val Y = cup (img f d)
           val zv = DefGen.fresh_var ()

@@ -25,9 +25,10 @@ reason      <- '(' reason ')' / 'rewrite' '[' reason (',' reason)* ']' evidence 
 evidence    <- '(' reason ')' / '[' (class (',' class)*)? ']' / '{' formula '}' / NAME
 formula     <- implication (('<-->' / '<->') formula)?
 implication <- disjunct (('-->' / '->') implication)?
-disjunct    <- conjunct ('\/' disjunct)?
-conjunct    <- atomic ('/\' conjunct)?
+disjunct    <- conjunct ('\/' conjunct)*
+conjunct    <- atomic ('/\' atomic)*
 atomic      <- '~' atomic
+             / ('/\' / '\/') '[' (formula (',' formula)*)? ']'
              / ('forall' / 'exists' / 'exists!' / '!') bound formula
              / ('isTransClass' / 'isHereditary' / 'isPowerful' / 'isPairful' / 'isTight' / 'isIndClass' / 'isOrdClass' / 'isCard' / 'isSet'
                 / 'isProper' / 'isClassPreuniverse' / 'isClassUniverse' / 'isUniverse') '(' class ')'
@@ -50,7 +51,7 @@ primary     <- '(' conditional ')' / conditional / '|' class '|' / '{' '}'
              / '{' (NAME (':' type)? / '(' NAME ':' type ')') '|' formula '}' / '{' class (',' class)? '}'
              / '(' class ',' class ')' / '(' class (':' type)? ')'
              / ('Dom' / 'Power' / 'Pow' / 'pr1' / 'pr2') '(' class ')' / ('Union' / 'Inter') applied
-             / 'pr' '(' class ')' '(' class ')' / ('TaggedElement' / 'opairK') '(' class ',' class ')'
+             / 'pr' '(' class ')' '(' class ')' / 'TaggedElement' '(' class ',' class ')'
              / ('eps' / 'iota') bound formula
              / variable '(' class (',' class)+ ')' / variable
 conditional <- 'Cif' formula 'THEN' class 'ELSE' class 'FI'

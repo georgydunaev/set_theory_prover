@@ -32,10 +32,6 @@
 **Change.** After a datatype change in `typetheory.ML`, run `python3 tools/gen_codec.py`;
 `tests/test_codec.py` runs `--check` and `tests/test_codec.ML`.
 
-**Users.** `mktd1/library/unordered_conj.ML`: the conjunction of an unordered list of formulas
-(right-nested binary conjunction of the sorted conjuncts, so the pedestal has no new
-connective), with introduction from theorems in any order and elimination of a conjunct.
-
 **Not yet.** No pedestal datatype contains an UnorderedList, so substitution never meets
 one; code that rewrites the elements of an Expre-level list must call
 `UnorderedList.normExpre` afterwards.

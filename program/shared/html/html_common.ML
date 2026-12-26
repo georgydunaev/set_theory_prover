@@ -466,6 +466,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol", "\\mathrm{Dom}"),
   ("dom",            "symbols/set-valued-domain-op.html", "Set-valued domain unary functional symbol", "\\mathrm{dom}"),
   ("ran",            "symbols/set-valued-range-op.html", "Set-valued range unary functional symbol", "\\mathrm{ran}"),
+  ("IF",             "symbols/class-if-then-else.html", "Conditional between formulas IF-THEN-ELSE-FI", "\\mathbf{IF}"),
   ("Cif",             "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{Cif}"),
   ("THEN",           "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{THEN}"),
   ("ELSE",           "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{ELSE}"),
@@ -640,6 +641,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("QuantifierRules", "definitions/def_quantifier_rules.html", "QuantifierRules(R): classes of sequents closed under the four quantifier rules", "\\mathrm{QuantifierRules}"),
   ("NegationCode", "definitions/def_negation_code.html", "NegationCode(p): code of a negation", "\\mathrm{NegationCode}"),
   ("ConjunctionCode", "definitions/def_conjunction_code.html", "ConjunctionCode(p, q): code of a conjunction", "\\mathrm{ConjunctionCode}"),
+  ("EmptyConjunctionCode", "definitions/def_empty_conjunction_code.html", "EmptyConjunctionCode: code of the conjunction of no formulas", "\\mathrm{EmptyConjunctionCode}"),
+  ("EmptyDisjunctionCode", "definitions/def_empty_disjunction_code.html", "EmptyDisjunctionCode: code of the disjunction of no formulas", "\\mathrm{EmptyDisjunctionCode}"),
   ("DisjunctionCode", "definitions/def_disjunction_code.html", "DisjunctionCode(p, q): code of a disjunction", "\\mathrm{DisjunctionCode}"),
   ("BiconditionalCode", "definitions/def_biconditional_code.html", "BiconditionalCode(p, q): code of a biconditional", "\\mathrm{BiconditionalCode}"),
   ("FalsityCode", "definitions/def_falsity_code.html", "FalsityCode: code of the false formula", "\\mathrm{FalsityCode}"),
@@ -672,6 +675,12 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("FormulaLetAxiom", "definitions/def_formula_let_axiom.html", "FormulaLetAxiom(z): codes of the axioms for let in a formula", "\\mathrm{FormulaLetAxiom}"),
   ("TermLetAxiom", "definitions/def_term_let_axiom.html", "TermLetAxiom(z): codes of the axioms for let in a term", "\\mathrm{TermLetAxiom}"),
   ("ConditionalAxiom", "definitions/def_conditional_axiom.html", "ConditionalAxiom(z): codes of the axioms for the conditional term", "\\mathrm{ConditionalAxiom}"),
+  ("Bit0", "definitions/def_bit_0.html", "Bit0(n): the bit 0 in front of a list", "\\mathrm{Bit0}"),
+  ("Bit1", "definitions/def_bit_1.html", "Bit1(n): the bit 1 in front of a list", "\\mathrm{Bit1}"),
+  ("Bits00", "definitions/def_bits_00.html", "Bits00(n): the bits 0, 0 in front of a list", "\\mathrm{Bits00}"),
+  ("Bits01", "definitions/def_bits_01.html", "Bits01(n): the bits 0, 1 in front of a list", "\\mathrm{Bits01}"),
+  ("Bits10", "definitions/def_bits_10.html", "Bits10(n): the bits 1, 0 in front of a list", "\\mathrm{Bits10}"),
+  ("Bits11", "definitions/def_bits_11.html", "Bits11(n): the bits 1, 1 in front of a list", "\\mathrm{Bits11}"),
   ("Bits0000", "definitions/def_bits_0000.html", "Bits0000(n): the bits 0, 0, 0, 0 in front of a list", "\\mathrm{Bits0000}"),
   ("Bits0001", "definitions/def_bits_0001.html", "Bits0001(n): the bits 0, 0, 0, 1 in front of a list", "\\mathrm{Bits0001}"),
   ("Bits0010", "definitions/def_bits_0010.html", "Bits0010(n): the bits 0, 0, 1, 0 in front of a list", "\\mathrm{Bits0010}"),
@@ -787,8 +796,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("y",              "symbols/variables.html", "Class variable y", "y"),
   ("z",              "symbols/variables.html", "Class variable z", "z")
 ]
-(* the numerals set0, ..., set24 (numeral_certs, mktd1/pedestal/06_definitions.ML) *)
-@ List.tabulate (25, fn k => let val n = Int.toString k in
+(* the numerals set0, ..., set26 (numeral_certs, mktd1/pedestal/06_definitions.ML) *)
+@ List.tabulate (27, fn k => let val n = Int.toString k in
     ("set" ^ n, "definitions/def_set" ^ n ^ ".html", "The numeral set" ^ n, "\\mathrm{set}_{" ^ n ^ "}") end);
 
 val shared_utf8_operators : (string * string * string * string) list = [
@@ -841,6 +850,8 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_multiplication_sign,          "symbols/prod-type.html", ("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (ASCII: *)"), "\\times"),
   (g_logical_and,      "symbols/and-conn.html", "Logical conjunction connective", "\\land"),
   (g_logical_or,      "symbols/or-conn.html", "Logical disjunction connective", "\\lor"),
+  (g_n_ary_logical_and, "symbols/and-conn.html", "Conjunction of a finite list of formulas", "\\bigwedge"),
+  (g_n_ary_logical_or, "symbols/or-conn.html", "Disjunction of a finite list of formulas", "\\bigvee"),
   (g_up_tack,      "symbols/bot-const.html", "Falsum / logical falsity constant", "\\bot"),
   (g_down_tack,      "symbols/top-const.html", "Verum / logical truth constant", "\\top"),
   (g_for_all,      "symbols/forall-binder.html", "Universal quantifier binder", "\\forall"),

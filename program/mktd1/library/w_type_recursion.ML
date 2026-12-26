@@ -26,7 +26,7 @@ local
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dom t = EInject (CHDom t)
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun dest_pair t =
     case t of EInject h => (case destCHOPair h of SOME pq => pq | NONE => err "dest_pair") | _ => err "dest_pair"
   fun dest_arrow (EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), EInject (HLO (VClass x))])))) = (a, x)

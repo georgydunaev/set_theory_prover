@@ -32,7 +32,8 @@ The texts on the left stand for what is on the right.
 \toprule
 \code{Top}, \code{T}; \ \code{Bot}, \code{F} & $\top$; \ $\bot$\\
 \code{\textasciitilde phi} & $\neg\varphi$ \\
-\code{phi /\textbackslash\ psi}, \ \code{phi \textbackslash/ psi} & $\varphi\wedge\psi$, \ $\varphi\vee\psi$\\
+\code{phi /\textbackslash\ psi}, \ \code{phi \textbackslash/ psi} & $\varphi\wedge\psi$, \ $\varphi\vee\psi$; a chain is one list\\
+\code{/\textbackslash[$\varphi_1$, \dots, $\varphi_n$]}, \ \code{\textbackslash/[$\varphi_1$, \dots, $\varphi_n$]} & $\bigwedge[\varphi_1,\dots,\varphi_n]$, \ $\bigvee[\varphi_1,\dots,\varphi_n]$, $n\ge0$\\
 \code{phi --> psi}, \ \code{phi <--> psi} & $\varphi\to\psi$, \ $\varphi\leftrightarrow\psi$ \\
 \code{forall x. phi}, \ \code{exists x. phi} & $\forall x.\,\varphi$, \ $\exists x.\,\varphi$\\
 \code{exists!\ x. phi}, \ \code{!\ x. phi} & exactly one $x$, \ at most one $x$ \\
@@ -49,7 +50,7 @@ The texts on the left stand for what is on the right.
 \code{ON}; \ \code{omega} & the ordinals; \ $\omega$ \\
 \code{\{x | phi\}} & $\{x\mid\varphi\}$\\
 \code{\{A\}}, \ \code{\{A, B\}} & $\{A\}$, \ $\{A,B\}$ \\
-\code{(A, B)}, \ \code{opairK(A, B)} & Dunaev pair, \ Kuratowski pair\\
+\code{(A, B)} & Dunaev pair\\
 \code{pr1(A)}, \ \code{pr2(A)}, \ \code{pr(s)(A)} & projections; \ to the tag $s$ \\
 \code{A u+ B}, \ \code{A n+ B} & $A\cup B$, \ $A\cap B$\\
 \code{Union(A)}, \ \code{Inter(A)} & $\bigcup A$, \ $\bigcap A$ \\
@@ -64,7 +65,7 @@ The texts on the left stand for what is on the right.
 \end{center}
 
 \noindent The other postfix words and the words before \code{(} name the predicates and operators of the library with these names, and \code{phi --> psi} is also written \code{phi -> psi}, \code{phi <--> psi} also \code{phi <-> psi}, \code{A u+ B} also \code{A cup B}, \code{A n+ B} also \code{A cap B}.
-$\wedge$, $\vee$, $\to$, $\leftrightarrow$ associate to the right and bind in this order, $\wedge$ closest; a quantifier reaches as far to the right as possible. \code{u+} and \code{n+} associate to the left, with the same strength.
+$\wedge$, $\vee$, $\to$, $\leftrightarrow$ bind in this order, $\wedge$ closest; $\to$ and $\leftrightarrow$ associate to the right, and a chain of $\wedge$ or of $\vee$ is one conjunction or disjunction of a list; a quantifier reaches as far to the right as possible. \code{u+} and \code{n+} associate to the left, with the same strength.
 A name with arguments is the declared operator or predicate of this name. If there is none, \code{f(A)} is the value of the class variable $f$ in a class, and the predicate symbol $f$ applied to $A$ in a formula. A name alone is a variable or a declared constant.
 \end{definition}
 
@@ -123,9 +124,10 @@ one argument \code{[$t_1$, \dots, $t_k$]}, which puts $t_i$ for the $i$-th outer
 \code{top}; \ \code{not\_bot} & $\top$; \ $\neg\bot$ \\
 \code{use r s} & $\beta$ from $r:\alpha\to\beta$ and $s:\alpha$ \\
 \code{fwd r s}; \ \code{bwd r s} & $\beta$ from $r:\alpha\leftrightarrow\beta$ and $s:\alpha$; \ $\alpha$ from $r:\alpha\leftrightarrow\beta$ and $s:\beta$ \\
-\code{andI r s}; \ \code{andE1 r}, \code{andE2 r} & $\alpha\wedge\beta$; \ its first, second part \\
+\code{andI $r_1$ \dots\ $r_n$}; \ \code{andE$k$ r} & $\alpha_1\wedge\dots\wedge\alpha_n$ from $r_i:\alpha_i$; \ its member number $k$, from $1$ on \\
 \code{orI1 \{b\} r}; \ \code{orI2 \{a\} r} & $\alpha\vee\beta$ from $r:\alpha$; \ from $r:\beta$ \\
-\code{orE d r s} & $\gamma$ from $d:\alpha\vee\beta$, $r:\alpha\to\gamma$, $s:\beta\to\gamma$ \\
+\code{orI \{$\alpha_1$ \char`\\/ \dots\ \char`\\/ $\alpha_n$\} r} & the formula in braces, from $r:\alpha_k$ for one $k$ \\
+\code{orE d $r_1$ \dots\ $r_n$} & $\gamma$ from $d:\alpha_1\vee\dots\vee\alpha_n$ and $r_i:\alpha_i\to\gamma$; \ $\bot$ if $n=0$ \\
 \code{cases r s}; \ \code{classical r} & $\gamma$ from $r:\alpha\to\gamma$, $s:\neg\alpha\to\gamma$; \ $\gamma$ from $r:\neg\gamma\to\gamma$ \\
 \code{id \{a\}} & $\alpha\to\alpha$ \\
 \code{negI r}; \ \code{negE r s} & $\neg\alpha$ from $r:\alpha\to\bot$; \ $\bot$ from $r:\neg\alpha$ and $s:\alpha$ \\

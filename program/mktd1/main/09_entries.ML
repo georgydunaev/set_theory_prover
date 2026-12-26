@@ -413,21 +413,20 @@ l |- A
 QED
 *)
 
-(* number in a rule means the place in conjugation where the original formula stays *)
-fun and_elim1_I (th:Thm) : Thm =
-  case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theo, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ( A)))) ) th
-  | _ => raise (excErr "alert")
+(* l |- /\ [A1, ..., An]  ==>  l |- Ak:  the member number k, from 1 on *)
+fun and_elim_I (k:int) (th:Thm) : Thm =
+  case Thm.Stmt_Expression th of
+    EInject (HA (ApStmt (theory, l, EInject (HQuote (EInject (HP (TpConj members))))))) =>
+      if k < 1 orelse k > length members then raise (excErr "and_elim: the conjunction has no such member")
+      else
+        let
+          val before_k = List.map Fm_EQuote (List.take (members, k - 1))
+          val after_k = List.map Fm_EQuote (List.drop (members, k))
+        in impl_to_infer (InCtx l (ImplR (ConjL before_k after_k (Ident theory (List.nth (members, k - 1)))))) th end
+  | _ => raise (excErr "and_elim: the formula is not a conjunction")
 ;
-
-(*  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B) ); *)
-fun and_elim2_I (th:Thm) : Thm =
-  case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
-      impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ( B))))) th
-  | _ => raise (excErr "alert")
-;
+val and_elim1_I = and_elim_I 1;
+val and_elim2_I = and_elim_I 2;
 
 (**
 |- ((phi --> psi)/\(psi --> phi)) --> (phi <-> psi)

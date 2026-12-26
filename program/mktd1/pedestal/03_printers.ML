@@ -1264,7 +1264,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
         val bounded = if ty <> TClass then NONE
           else case (universal, body) of
               (true, EInject (HP (TpImpl pair))) => guard pair
-            | (false, EInject (HP (TpAnd pair))) => guard pair
+            | (false, EInject (HP (TpConj [a, b]))) => guard (a, b)
             | _ => NONE
       in PrintOccurrence.binding v (fn declare =>
            parenf (flag andalso innerflag) (glyph ^
@@ -1276,6 +1276,18 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
               | NONE => declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz) vty)
                         ^ quacomma ^ Truth.Expression.dStr bodyState body)))
       end
+    (* [WHY] The chain A /\ B /\ C is one list of three members, so a member that is itself a chain keeps its
+       parentheses; a list with less than two members has no infix sign and is written with the prefix sign. *)
+    fun connective (prefix, infix_sign) fs =
+      case fs of
+        [] => prefix ^ "[]"
+      | [f] => prefix ^ "[" ^ Truth.Expression.dStr (innerflagoff (flagoff dsz)) f ^ "]"
+      | _ =>
+        let
+          fun members [f] = [Truth.Expression.dStr (flagoff dsz) f]
+            | members (f :: rest) = Truth.Expression.dStr (flagon dsz) f :: members rest
+            | members [] = []
+        in parenf innerflag (String.concatWith infix_sign (members fs)) end
   in
     case x of
       TpBot => Colorise_Pred_Const s_bot
@@ -1308,18 +1320,8 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
         ^ s_iff
         ^ (Truth.Expression.dStr (flagon dsz) f2)
       )
-    | TpAnd  (f1, f2) =>
-      parenf (innerflag) (
-          (Truth.Expression.dStr (flagon  dsz) f1)
-        ^ s_and
-        ^ (Truth.Expression.dStr (flagoff dsz) f2)
-      )
-    | TpOr   (f1, f2) =>
-      parenf (innerflag) (
-          (Truth.Expression.dStr (flagon  dsz) f1)
-        ^ s_or
-        ^ (Truth.Expression.dStr (flagoff dsz) f2)
-      )
+    | TpConj fs => connective (s_conj, s_and) fs
+    | TpDisj fs => connective (s_disj, s_or) fs
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
     | TpFora (Fm_TyBound_id (TyBound_id (vty, body))) => quantifier s_fora true vty body

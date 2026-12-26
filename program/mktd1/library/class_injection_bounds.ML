@@ -24,7 +24,7 @@ local
                val u = #1 (dest_in (concl m))
                val result = app f u
                val ims = elem def_relational_image_cert [f,source] result
-               val ex = case concl ims of EInject (HP (TpIff (_,EInject (HP (TpAnd (_,e)))))) => e
+               val ex = case concl ims of EInject (HP (TpIff (_,EInject (HP (TpConj [_,e]))))) => e
                                         | _ => err "image membership"
                val valueSet = use (allE setValue [u]) (inDomain m)
                val member = bwd ims (andI valueSet (exI ex u (andI m (eqRefl (gl_of m) result))))
@@ -122,7 +122,7 @@ local
   val gl = [In z on,noTarget]
   val intersection = elem def_unary_intersection_cert [eligible] z
   val binder = case concl intersection of
-      EInject (HP (TpIff (_,EInject (HP (TpAnd (_,quantified)))))) => #1 (dest_fora quantified)
+      EInject (HP (TpIff (_,EInject (HP (TpConj [_,quantified]))))) => #1 (dest_fora quantified)
     | _ => err "intersection membership"
   val y = EVar binder
   val gy = In y eligible :: gl

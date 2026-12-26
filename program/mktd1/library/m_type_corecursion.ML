@@ -41,13 +41,10 @@ local
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dom t = EInject (CHDom t)
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun dest_pair t =
     case t of EInject h__ => (case destCHOPair h__ of SOME pq => pq | NONE => err "dest_pair")
             | _ => err "dest_pair"
-  fun dest_bunion t =
-    case t of EInject h__ => (case destCHBinUnion h__ of SOME ab => ab | NONE => err "dest_bunion")
-            | _ => err "dest_bunion"
   fun root t = app (t, emp)
   fun mType Bc = mSymbol "MType" [Bc]
   fun dest_set f = case setPart f of SOME t => t | NONE => err "dest_set"
@@ -83,32 +80,10 @@ local
   val setEmp0 = in_set (andE1 omegaInductive)
   fun setEmp gl = lift gl setEmp0
 
-  (* gl |- emp = (c, q)  ==>  gl |- Bot.  The header {0, 1} of mark(c, 1) lies in (c, q). *)
+  (* gl |- emp = (c, q)  ==>  gl |- Bot *)
   fun pairNotEmpty thEq =
-    let
-      val gl = gl_of thEq
-      val (_, p) = dest_eq (concl thEq)
-      val (c, q) = dest_pair p
-      val thDef = lift gl (unf def_dunaev_opair_cert [c, q])
-      val (_, rhs) = dest_eq (concl thDef)
-      val (m1, m2) = dest_bunion rhs
-      val (hdr, k1) = dest_bunion m1
-      val e = case hdr of EInject h__ => (case destCHSingleton h__ of SOME t => t | NONE => err "hdr")
-                        | _ => err "hdr"
-      val (c0, c1) = case e of EInject h__ => (case destCHUPair h__ of SOME ab => ab | NONE => err "tag")
-                             | _ => err "tag"
-      val pairAx = EqSubst.freshen (PairSetAx (vA) (vB))
-      val s0 = setEmp gl
-      val s1 = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [c0]) s0
-      val sE = use (allE pairAx [c0, c1]) (andI s0 s1)
-      val inHdr = bwd (elem def_singleton_cert [e] e) (andI sE (eqRefl gl e))
-      val inM1 = bwd (elem def_binunion_cert [hdr, k1] e) (andI sE (orI1 (In e k1) inHdr))
-      val inRhs = bwd (elem def_binunion_cert [m1, m2] e) (andI sE (orI1 (In e m2) inM1))
-      val inP = rw (eqSym thDef) (In e p) inRhs
-      val inEmp = rw (eqSym thEq) (In e emp) inP
-    in
-      negE (lift gl (allE thm_not_in_emptyset [e])) inEmp
-    end
+    let val (c, q) = dest_pair (#2 (dest_eq (concl thEq)))
+    in negE (lift (gl_of thEq) (allE (EqSubst.freshen lem_dunaev_pair_not_empty) [c, q])) (eqSym thEq) end
 
   val mpaths = mSymbol "MPaths" []
   (* gl |- emp in MPaths *)

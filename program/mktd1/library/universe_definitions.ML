@@ -98,9 +98,9 @@ val def_class_conditional_cert : PedestalDefinitions.def_cert =
         let
           val varused = IVariable_t (EVar gv)
           val ant = EIf (EAnti (EVar gpsi), EVar gA, EVar gB)
-          val fir = EInject (HP (TpAnd (EAnti (EVar gpsi), EInject (HP (TpIn (EVar varused, EVar gA))))))
-          val sec = EInject (HP (TpAnd (EInject (HP (TpNeg (EAnti (EVar gpsi)))), EInject (HP (TpIn (EVar varused, EVar gB))))))
-          val kon = EInject (HC (CpKappa (ClassBound varused (EInject (HP (TpOr (fir, sec)))))))
+          val fir = EInject (HP (TpConj [EAnti (EVar gpsi), EInject (HP (TpIn (EVar varused, EVar gA)))]))
+          val sec = EInject (HP (TpConj [EInject (HP (TpNeg (EAnti (EVar gpsi)))), EInject (HP (TpIn (EVar varused, EVar gB)))]))
+          val kon = EInject (HC (CpKappa (ClassBound varused (EInject (HP (TpDisj [fir, sec]))))))
           val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT (VFm (EVar gpsi)))))))))
           val eq_stmt = EInject (HPEq (ant, kon))
           val localctx = EVar gGamma
@@ -194,10 +194,10 @@ val def_function_cert : PedestalDefinitions.def_cert =
       lhs = fn [f] => EInject (HPFunc f)
              | _ => raise (excErr "def_set_function: arity mismatch"),
       rhs = fn [f] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPClassFunc f),
           EInject (HPSet f)
-        )))
+        ]))
        | _ => raise (excErr "def_set_function: extra_bound mismatch"))
        | _ => raise (excErr "def_set_function: params mismatch")
     }
@@ -226,10 +226,10 @@ val def_semi_singleton_cert : PedestalDefinitions.def_cert =
         Fora (TyVariable_id (x, TClass))
           (Fora (TyVariable_id (y, TClass))
             (EInject (HP (TpImpl (
-              EInject (HP (TpAnd (
+              EInject (HP (TpConj [
                 EInject (HP (TpIn (EVar x, s))),
                 EInject (HP (TpIn (EVar y, s)))
-              ))),
+              ])),
               EInject (HPEq (EVar x, EVar y))
             )))))
        | _ => raise (excErr "def_semi_singleton: extra_bound mismatch"))
@@ -253,73 +253,16 @@ val def_sss_cert : PedestalDefinitions.def_cert =
       lhs = fn [s, A] => EInject (HP (TpSymbol ("sss", true, [EInject (HLO (VClass s)), EInject (HLO (VClass A))])))
              | _ => raise (excErr "def_semi_singleton_subclass: arity mismatch"),
       rhs = fn [s, A] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HP (TpSymbol ("isSemiSingleton", true, [EInject (HLO (VClass s))]))),
           EInject (HPSub (s, A))
-        ))))
+        ])))
        | _ => raise (excErr "def_semi_singleton_subclass: params mismatch")
     }
   end;
 
 fun sss_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_sss_cert;
-
-(* thm_sigma_model: [WHY] an object-level statement, proved in mktd1/theories/family_models.mktd1
-   (lem_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
-   Dependent Sum (Sigma-Type) Model over a family (Foundations ch. 130) *)
-fun sigma_model_def_entry_fm () : Truth.Expression =
-  let
-    open GlobVar
-  in
-    (fn {name = _ : string, bound_vars, body} => body bound_vars) {
-      name = "thm_sigma_model",
-      bound_vars = [vF, vx, vy, vs, va, vb],
-      body = fn [gB, gx, gy, gs, ga, gb] =>
-        Fora (TyVariable_id (gB, TClass))
-        (
-        Fora (TyVariable_id (gx, TClass))
-        (
-        Fora (TyVariable_id (gy, TClass))
-        (
-        EInject (HP (TpImpl
-        (
-          EInject (HPFamily (EVar gB))
-        ,
-          EInject (HP (TpIff
-          (
-            EInject (HP (TpAnd
-            (
-              EInject (HP (TpIn (EVar gx, EInject (CHDom (EVar gB)))))
-            ,
-              EInject (HP (TpIn (EVar gy, EInject (CHValOf (EVar gB, EVar gx)))))
-            )))
-          ,
-            EInject (HP (TpIn
-            (
-              EInject (CHOPair (EVar gx, EVar gy))
-            ,
-              EInject (HC (CpKappa
-              (ClassBound gs (Exis (TyVariable_id (ga, TClass))
-                (Exis (TyVariable_id (gb, TClass))
-                (EInject (HP (TpAnd
-                (
-                  EInject (HPEq (EVar gs, EInject (CHOPair (EVar ga, EVar gb))))
-                ,
-                  EInject (HP (TpAnd
-                  (
-                    EInject (HP (TpIn (EVar ga, EInject (CHDom (EVar gB)))))
-                  ,
-                    EInject (HP (TpIn (EVar gb, EInject (CHValOf (EVar gB, EVar ga)))))
-                  )))
-                )))))))))
-            )))
-          )))
-        )))
-        )))
-       | _ => raise (excErr "thm_sigma_model: bound_vars mismatch")
-    }
-  end;
-
 
 (* thm_pi_predicate_model removed 2026-12-10: superseded by thm_dependent_product_characterization
    (f in Pi(B) <-> f function /\ FamIn(f, B)), proved in set_images.ML. *)
@@ -377,14 +320,14 @@ val def_natural_number_models_cert : PedestalDefinitions.def_cert =
       lhs = fn [M] => EInject (HP (TpSymbol ("isNatModel", false, [EInject (HLO (VClass M))])))
              | _ => raise (excErr "def_natural_number_models: arity mismatch"),
       rhs = fn [M] => (fn [n] =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HP (TpIn (eEmptySet, M))),
           Fora (TyVariable_id (n, TClass))
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar n, M))),
               EInject (HP (TpIn (ord_succ_of (EVar n), M)))
             ))))
-        )))
+        ]))
        | _ => raise (excErr "def_natural_number_models: extra_bound mismatch"))
        | _ => raise (excErr "def_natural_number_models: params mismatch")
     }
@@ -395,9 +338,6 @@ fun natural_number_models_def_fm () : Truth.Expression =
 
 fun mark_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_mark_cert;
-
-fun kuratowsky_opair_def_entry_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_kuratowski_pair_cert;
 
 
 fun binunion_def_fm () : Truth.Expression =
@@ -1195,13 +1135,13 @@ val def_normal_ord_func_cert : PedestalDefinitions.def_cert =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (
+                  EInject (HP (TpConj [
                     EInject (HPOrd (EVar A)),
-                    EInject (HP (TpAnd (
+                    EInject (HP (TpConj [
                       EInject (HPOrd (EVar B)),
                       EInject (HP (TpIn (EVar A, EVar B)))
-                    )))
-                  ))),
+                    ]))
+                  ])),
                   EInject (HP (TpIn (val_F (EVar A), val_F (EVar B))))
                 )))))
           val fm_limit_X =
@@ -1215,7 +1155,7 @@ val def_normal_ord_func_cert : PedestalDefinitions.def_cert =
                 EInject (HPEq (val_F (EVar X), sup_F_X))
               ))))
         in
-          EInject (HP (TpAnd (fm_closure, EInject (HP (TpAnd (fm_mono, fm_cont))))))
+          EInject (HP (TpConj [fm_closure, EInject (HP (TpConj [fm_mono, fm_cont]))]))
         end
        | _ => raise (excErr "def_normal_ord_func: extra_bound mismatch"))
        | _ => raise (excErr "def_normal_ord_func: params mismatch")
@@ -1243,10 +1183,10 @@ val def_ord_fixed_point_cert : PedestalDefinitions.def_cert =
               )))
              | _ => raise (excErr "def_ord_fixed_point: arity mismatch"),
       rhs = fn [F, A] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPOrd A),
           EInject (HPEq (EInject (CHValOf (F, A)), A))
-        ))))
+        ])))
        | _ => raise (excErr "def_ord_fixed_point: params mismatch")
     }
   end;
@@ -1278,17 +1218,17 @@ val def_veblen_fixed_point_prop_cert : PedestalDefinitions.def_cert =
           (EInject (HP (TpImpl (
             EInject (HPOrd (EVar B)),
             Exis (TyVariable_id (A, TClass))
-              (EInject (HP (TpAnd (
+              (EInject (HP (TpConj [
                 EInject (HP (TpSymbol (
                   "OrdFixedPoint",
                   false,
                   [EInject (HLO (VClass F)), EInject (HLO (VClass (EVar A)))]
                 ))),
-                EInject (HP (TpOr (
+                EInject (HP (TpDisj [
                   EInject (HP (TpIn (EVar B, EVar A))),
                   EInject (HPEq (EVar B, EVar A))
-                )))
-              ))))
+                ]))
+              ])))
           ))))
        | _ => raise (excErr "def_veblen_fixed_point_property: extra_bound mismatch"))
        | _ => raise (excErr "def_veblen_fixed_point_property: params mismatch")
@@ -1391,7 +1331,7 @@ val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpConj [fm_ord_A, fm_ord_B])),
                   EInject (HPEq (
                     bin_op P (eA, succ_term eB),
                     succ_term (bin_op P (eA, eB))
@@ -1401,22 +1341,22 @@ val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
           val sup_add_A_X =
             EInject (CHUnion (
               EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
-                  (EInject (HP (TpAnd (
+                  (EInject (HP (TpConj [
                     EInject (HP (TpIn (eB, eX))),
                     EInject (HPEq (eY, bin_op P (eA, eB)))
-                  ))))))))
+                  ])))))))
             ))
 
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (X, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_ord_A, fm_lim_X))),
+                  EInject (HP (TpConj [fm_ord_A, fm_lim_X])),
                   EInject (HPEq (bin_op P (eA, eX), sup_add_A_X))
                 )))))
 
           val fm_ord_ABX =
-            EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_ord_B, fm_ord_X))))))
+            EInject (HP (TpConj [fm_ord_A, EInject (HP (TpConj [fm_ord_B, fm_ord_X]))]))
 
           val law4_cancel =
             Fora (TyVariable_id (A, TClass))
@@ -1442,16 +1382,16 @@ val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
                     )))
                   ))))))
         in
-          EInject (HP (TpAnd (
+          EInject (HP (TpConj [
             law1_base,
-            EInject (HP (TpAnd (
+            EInject (HP (TpConj [
               law2_succ,
-              EInject (HP (TpAnd (
+              EInject (HP (TpConj [
                 law3_limit,
-                EInject (HP (TpAnd (law4_cancel, law5_mono)))
-              )))
-            )))
-          )))
+                EInject (HP (TpConj [law4_cancel, law5_mono]))
+              ]))
+            ]))
+          ]))
         end
        | _ => raise (excErr "def_ord_add_laws: extra_bound mismatch"))
        | _ => raise (excErr "def_ord_add_laws: params mismatch")
@@ -1502,7 +1442,7 @@ val def_ord_mul_laws_cert : PedestalDefinitions.def_cert =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpConj [fm_ord_A, fm_ord_B])),
                   EInject (HPEq (
                     bin_op M (eA, succ_term eB),
                     bin_op P (bin_op M (eA, eB), eA)
@@ -1512,22 +1452,22 @@ val def_ord_mul_laws_cert : PedestalDefinitions.def_cert =
           val sup_mul_A_X =
             EInject (CHUnion (
               EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
-                  (EInject (HP (TpAnd (
+                  (EInject (HP (TpConj [
                     EInject (HP (TpIn (eB, eX))),
                     EInject (HPEq (eY, bin_op M (eA, eB)))
-                  ))))))))
+                  ])))))))
             ))
 
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (X, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_ord_A, fm_lim_X))),
+                  EInject (HP (TpConj [fm_ord_A, fm_lim_X])),
                   EInject (HPEq (bin_op M (eA, eX), sup_mul_A_X))
                 )))))
 
           val fm_ord_ABX =
-            EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_ord_B, fm_ord_X))))))
+            EInject (HP (TpConj [fm_ord_A, EInject (HP (TpConj [fm_ord_B, fm_ord_X]))]))
 
           val law4_distrib =
             Fora (TyVariable_id (A, TClass))
@@ -1541,13 +1481,13 @@ val def_ord_mul_laws_cert : PedestalDefinitions.def_cert =
                     ))
                   ))))))
         in
-          EInject (HP (TpAnd (
+          EInject (HP (TpConj [
             law1_base,
-            EInject (HP (TpAnd (
+            EInject (HP (TpConj [
               law2_succ,
-              EInject (HP (TpAnd (law3_limit, law4_distrib)))
-            )))
-          )))
+              EInject (HP (TpConj [law3_limit, law4_distrib]))
+            ]))
+          ]))
         end
        | _ => raise (excErr "def_ord_mul_laws: extra_bound mismatch"))
        | _ => raise (excErr "def_ord_mul_laws: params mismatch")
@@ -1598,7 +1538,7 @@ val def_ord_exp_laws_cert : PedestalDefinitions.def_cert =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpConj [fm_ord_A, fm_ord_B])),
                   EInject (HPEq (
                     bin_op F (eA, succ_term eB),
                     bin_op M (bin_op F (eA, eB), eA)
@@ -1608,30 +1548,30 @@ val def_ord_exp_laws_cert : PedestalDefinitions.def_cert =
           val sup_exp_A_X =
             EInject (CHUnion (
               EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
-                  (EInject (HP (TpAnd (
+                  (EInject (HP (TpConj [
                     EInject (HP (TpIn (eB, eX))),
                     EInject (HPEq (eY, bin_op F (eA, eB)))
-                  ))))))))
+                  ])))))))
             ))
 
           val fm_pos_ord_A =
-            EInject (HP (TpAnd (
+            EInject (HP (TpConj [
               fm_ord_A,
               EInject (HP (TpNeg (EInject (HPEq (eA, eEmptySet)))))
-            )))
+            ]))
 
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (X, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (fm_pos_ord_A, fm_lim_X))),
+                  EInject (HP (TpConj [fm_pos_ord_A, fm_lim_X])),
                   EInject (HPEq (bin_op F (eA, eX), sup_exp_A_X))
                 )))))
         in
-          EInject (HP (TpAnd (
+          EInject (HP (TpConj [
             law1_base,
-            EInject (HP (TpAnd (law2_succ, law3_limit)))
-          )))
+            EInject (HP (TpConj [law2_succ, law3_limit]))
+          ]))
         end
        | _ => raise (excErr "def_ord_exp_laws: extra_bound mismatch"))
        | _ => raise (excErr "def_ord_exp_laws: params mismatch")
@@ -1928,10 +1868,10 @@ val def_at_most_one_member_cert : PedestalDefinitions.def_cert =
         Fora (TyVariable_id (x, TClass))
           (Fora (TyVariable_id (y, TClass))
             (EInject (HP (TpImpl (
-              EInject (HP (TpAnd (
+              EInject (HP (TpConj [
                 EInject (HP (TpIn (EVar x, A))),
                 EInject (HP (TpIn (EVar y, A)))
-              ))),
+              ])),
               EInject (HPEq (EVar x, EVar y))
             )))))
        | _ => raise (excErr "def_at_most_one_member: extra_bound mismatch"))
@@ -1968,14 +1908,14 @@ val def_exists_unique_member_cert : PedestalDefinitions.def_cert =
             Fora (TyVariable_id (x, TClass))
               (Fora (TyVariable_id (y, TClass))
                 (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (
+                  EInject (HP (TpConj [
                     EInject (HP (TpIn (EVar x, A))),
                     EInject (HP (TpIn (EVar y, A)))
-                  ))),
+                  ])),
                   EInject (HPEq (EVar x, EVar y))
                 )))))
         in
-          EInject (HP (TpAnd (fm_ex, fm_uniq)))
+          EInject (HP (TpConj [fm_ex, fm_uniq]))
         end
        | _ => raise (excErr "def_exists_unique_member: extra_bound mismatch"))
        | _ => raise (excErr "def_exists_unique_member: params mismatch")
@@ -3441,7 +3381,7 @@ local
   fun succ t = EInject (CHBinUnion (t, sng t))
   val emp = eEmptySet
   fun iffRight th = case concl th of EInject (HP (TpIff (_, q))) => q | _ => err "stage: iff"
-  fun conj fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "stage: conjunction"
+  fun conj fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "stage: conjunction"
   fun choose th k = let val i = DefGen.fresh_var ()
     in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
   fun freshUse lemma args th = use (allE (lift (gl_of th) (EqSubst.freshen lemma)) args) th
@@ -6622,7 +6562,7 @@ val thm_transfinite_recursion_uniqueness =
     open GlobVar
     open ThmWithPrf
     open SeqKitBase
-    fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+    fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
     val G = EVar vG and F = EVar vF and H = EVar vH and A = EVar vA
     val on = EInject CHOn
     val old = allE thm_transfinite_recursion_uniqueness [G, F, H, A]

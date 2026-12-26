@@ -1444,10 +1444,6 @@ val CHPi : Class.Expression -> Class.Expre =
 val CPi : Class.Expression -> Class.Expression = CEInject o CHPi;
 val CPi_Class_Class_Expression : Class.Expression -> Class.Expression = CPi;
 
-val CHOPairKuratowski : Class.Expression * Class.Expression -> Class.Expre =
-  fn (a, b) => HC (CpSymbol ("opairK", false, [class_expr_to_large_obj a, class_expr_to_large_obj b]));
-val COPairKuratowski : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHOPairKuratowski;
-val COPairKuratowski_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = COPairKuratowski;
 
 val CHMark : Class.Expression * Class.Expression -> Class.Expre =
   fn (A, n) => HC (CpSymbol ("mark", false, [class_expr_to_large_obj A, class_expr_to_large_obj n]));

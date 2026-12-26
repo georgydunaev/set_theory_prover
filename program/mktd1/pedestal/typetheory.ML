@@ -260,13 +260,11 @@ datatype
   |     PIdent_prf  of 'Theory_Expression_EXPRESSION * 'Truth_EXPRESSION
   |       PCut_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
 
-  |     PAnd1L_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |     PAnd2L_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |      PAndR_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
-
-  |      POr1R_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |      POr2R_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |       POrL_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
+  (* ConjL and DisjR: the members before and after the one that the premise is about *)
+  |     PConjL_prf  of  'Truth_Expression_EXPRESSION list * 'Truth_Expression_EXPRESSION list * 'Prf_EXPRESSION
+  |     PConjR_prf  of        'Prf_EXPRESSION list
+  |     PDisjR_prf  of  'Truth_Expression_EXPRESSION list * 'Truth_Expression_EXPRESSION list * 'Prf_EXPRESSION
+  |     PDisjL_prf  of        'Prf_EXPRESSION list
 
   |     PImplL_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
   |     PImplR_prf  of        'Prf_EXPRESSION
@@ -600,8 +598,11 @@ datatype
   | TpNeg   of 'Truth_EXPRESSION
   | TpImpl  of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   | TpIff   of 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  | TpAnd   of 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  (* The conjunction and the disjunction of a finite list of formulas, in the written order. A /\ B is TpConj [A, B].
+     [WHY] One connective for every length: a chain A /\ B /\ C has no tree of pairs in it. The members are formulas,
+     not codes (a list of codes is a Ctx), so a substitution and a quantifier outside reach them. *)
+  | TpConj  of 'Truth_EXPRESSION list
+  | TpDisj  of 'Truth_EXPRESSION list
   | TpFora  of 'K_Truth_FUNEX
   | TpExis     of 'K_Truth_FUNEX
 (* ----- *)

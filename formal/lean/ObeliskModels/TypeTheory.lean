@@ -15,7 +15,7 @@ Here:
 - small and large types share the type constructors through ColKind;
 - there are no pattern functors (_p): every constructor is a constructor of Tm.
 Difference from SML: the sion constructors exist at every sort, also where SML has an unwrapped
-type (the level-0 Prf, Fm_TyBound_t); the checker, not the syntax, would exclude them there.
+type (the level-0 Prf, Fm_TyBound_t); the proof checker, not the syntax, would exclude them there.
 -/
 namespace ObeliskModels.TypeTheory
 
@@ -91,8 +91,8 @@ inductive Tm : Srt → Type where
   | TNeg (a : Tm .SFm) : Tm .SFm
   | TImpl (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
   | TIff (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
-  | TAnd (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
-  | TOr (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
+  | TConj (fs : Tm (.SList .SFm)) : Tm .SFm
+  | TDisj (fs : Tm (.SList .SFm)) : Tm .SFm
   | TFora (bnd : Tm .SBnd) : Tm .SFm
   | TExis (bnd : Tm .SBnd) : Tm .SFm
   | TIn (a : Tm .SCls) (b : Tm .SCls) : Tm .SFm
@@ -192,12 +192,10 @@ inductive Tm : Srt → Type where
   | PMP {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PIdent {n : Nat} (th : Tm (up n .STheory)) (a : Tm (up n .SFm)) : Tm (up n .SPrf)
   | PCut {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAnd1L {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAnd2L {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAndR {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POr1R {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POr2R {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POrL {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PConjL {n : Nat} (before : Tm (.SList (up (n + 1) .SFm))) (after : Tm (.SList (up (n + 1) .SFm))) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PConjR {n : Nat} (ps : Tm (.SList (up n .SPrf))) : Tm (up n .SPrf)
+  | PDisjR {n : Nat} (before : Tm (.SList (up (n + 1) .SFm))) (after : Tm (.SList (up (n + 1) .SFm))) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PDisjL {n : Nat} (ps : Tm (.SList (up n .SPrf))) : Tm (up n .SPrf)
   | PImplL {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PImplR {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PNegL {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
@@ -206,17 +204,18 @@ inductive Tm : Srt → Type where
   | PExisR {n : Nat} (a : Tm (up (n + 1) .SFm)) (t : Tm .SLO) (x : Tm (up n .SVar)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PForaR {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PExisL {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PComprAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
+  | PComprElimAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
+  | PComprIntroAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PEpsIndAx {n : Nat} : Tm (up n .SPrf)
   | PPowSetAx {n : Nat} : Tm (up n .SPrf)
   | PIffFwd {n : Nat} : Tm (up n .SPrf)
   | PIffBwd {n : Nat} : Tm (up n .SPrf)
   | PIffIntro {n : Nat} : Tm (up n .SPrf)
   | PPedestalDef {n : Nat} (f : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)
-  | PLeftInSoundAx {n : Nat} : Tm (up n .SPrf)
-  | PRightInSoundAx {n : Nat} : Tm (up n .SPrf)
+  | PEqElemAx {n : Nat} : Tm (up n .SPrf)
   | PHeredityAx {n : Nat} : Tm (up n .SPrf)
-  | PSizeLimAx {n : Nat} : Tm (up n .SPrf)
+  | PSizeLimElimAx {n : Nat} : Tm (up n .SPrf)
+  | PSizeLimIntroAx {n : Nat} : Tm (up n .SPrf)
   | PPairSetAx {n : Nat} : Tm (up n .SPrf)
   | POmegaSetAx {n : Nat} : Tm (up n .SPrf)
   | PIfDef {n : Nat} (a : Tm (up n .SFm)) (c : Tm (up n .SCls)) (d : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)
@@ -229,7 +228,10 @@ inductive Tm : Srt → Type where
   | PEpsChoiceAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PEpsClassAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PThm {n : Nat} (thm : String) : Tm (up n .SPrf)
+  | PAlias {n : Nat} (rule : String) (premises : Tm (.SList (up n .SPrf))) (body : Tm (up n .SPrf)) : Tm (up n .SPrf)  -- one use of a derived rule
+  | PSlot {n : Nat} (i : Nat) : Tm (up n .SPrf)  -- premise i of the nearest enclosing alias
   | PReflDec {n : Nat} (a : Tm (up n .SFm)) : Tm (up n .SPrf)  -- IFV, CtxIFV or FFI on literal codes, or its negation
+  | PEncAx {n : Nat} (former : String) (detail : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)  -- Enc of a former = its code
 
 /-- Does the name needle occur in t (as a variable or a variable name)? -/
 def occurs (needle : Name) : {s : Srt} → Tm s → Bool
@@ -257,8 +259,8 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .TNeg a => (occurs needle a)
   | _, .TImpl a b => (occurs needle a) || (occurs needle b)
   | _, .TIff a b => (occurs needle a) || (occurs needle b)
-  | _, .TAnd a b => (occurs needle a) || (occurs needle b)
-  | _, .TOr a b => (occurs needle a) || (occurs needle b)
+  | _, .TConj fs => (occurs needle fs)
+  | _, .TDisj fs => (occurs needle fs)
   | _, .TFora bnd => (occurs needle bnd)
   | _, .TExis bnd => (occurs needle bnd)
   | _, .TIn a b => (occurs needle a) || (occurs needle b)
@@ -350,12 +352,10 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PMP p q => (occurs needle p) || (occurs needle q)
   | _, .PIdent th a => (occurs needle th) || (occurs needle a)
   | _, .PCut p q => (occurs needle p) || (occurs needle q)
-  | _, .PAnd1L a p => (occurs needle a) || (occurs needle p)
-  | _, .PAnd2L a p => (occurs needle a) || (occurs needle p)
-  | _, .PAndR p q => (occurs needle p) || (occurs needle q)
-  | _, .POr1R a p => (occurs needle a) || (occurs needle p)
-  | _, .POr2R a p => (occurs needle a) || (occurs needle p)
-  | _, .POrL p q => (occurs needle p) || (occurs needle q)
+  | _, .PConjL before after p => (occurs needle before) || (occurs needle after) || (occurs needle p)
+  | _, .PConjR ps => (occurs needle ps)
+  | _, .PDisjR before after p => (occurs needle before) || (occurs needle after) || (occurs needle p)
+  | _, .PDisjL ps => (occurs needle ps)
   | _, .PImplL p q => (occurs needle p) || (occurs needle q)
   | _, .PImplR p => (occurs needle p)
   | _, .PNegL a p => (occurs needle a) || (occurs needle p)
@@ -364,17 +364,18 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PExisR a t x p => (occurs needle a) || (occurs needle t) || (occurs needle x) || (occurs needle p)
   | _, .PForaR a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
   | _, .PExisL a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
-  | _, .PComprAx x => (occurs needle x)
+  | _, .PComprElimAx x => (occurs needle x)
+  | _, .PComprIntroAx x => (occurs needle x)
   | _, .PEpsIndAx => false
   | _, .PPowSetAx => false
   | _, .PIffFwd => false
   | _, .PIffBwd => false
   | _, .PIffIntro => false
   | _, .PPedestalDef _ xs => (occurs needle xs)
-  | _, .PLeftInSoundAx => false
-  | _, .PRightInSoundAx => false
+  | _, .PEqElemAx => false
   | _, .PHeredityAx => false
-  | _, .PSizeLimAx => false
+  | _, .PSizeLimElimAx => false
+  | _, .PSizeLimIntroAx => false
   | _, .PPairSetAx => false
   | _, .POmegaSetAx => false
   | _, .PIfDef a c d x => (occurs needle a) || (occurs needle c) || (occurs needle d) || (occurs needle x)
@@ -387,7 +388,10 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PEpsChoiceAx x => (occurs needle x)
   | _, .PEpsClassAx x => (occurs needle x)
   | _, .PThm _ => false
+  | _, .PAlias _ premises body => (occurs needle premises) || (occurs needle body)
+  | _, .PSlot _ => false
   | _, .PReflDec a => (occurs needle a)
+  | _, .PEncAx _ _ xs => (occurs needle xs)
 
 -- The SML names, as abbreviations.
 abbrev Fm := Tm (.SExpr .SFm)        -- Truth_Expre sion expre sion

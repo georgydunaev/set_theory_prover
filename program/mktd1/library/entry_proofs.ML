@@ -37,7 +37,7 @@ struct
     val top = EInject (HP TpTop)
     fun lv v = v
     fun fimp (a, b) = EInject (HP (TpImpl (a, b)))
-    fun fand (a, b) = EInject (HP (TpAnd (a, b)))
+    fun fand (a, b) = EInject (HP (TpConj [a, b]))
     fun fiff (a, b) = EInject (HP (TpIff (a, b)))
     fun fin (a, b) = EInject (HP (TpIn (a, b)))
     val vz_lower = zero_name "z"
@@ -174,8 +174,10 @@ struct
         | "axm_enc_top" => SOME (Thm.EncAx "top" "" [])
         | "axm_enc_neg" => SOME (Thm.EncAx "neg" "" [])
         | "axm_enc_impl" => SOME (Thm.EncAx "impl" "" [])
-        | "axm_enc_and" => SOME (Thm.EncAx "and" "" [])
-        | "axm_enc_or" => SOME (Thm.EncAx "or" "" [])
+        | "axm_enc_and" => SOME (Thm.EncAx "and" "2" [])
+        | "axm_enc_and_empty" => SOME (Thm.EncAx "and_empty" "" [])
+        | "axm_enc_or" => SOME (Thm.EncAx "or" "2" [])
+        | "axm_enc_or_empty" => SOME (Thm.EncAx "or_empty" "" [])
         | "axm_enc_iff" => SOME (Thm.EncAx "iff" "" [])
         | "axm_enc_in" => SOME (Thm.EncAx "in" "" [])
         | "axm_enc_variable" => SOME (Thm.EncAx "variable" "" [vx])

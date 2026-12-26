@@ -10,7 +10,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_statement_sizes as sizes
 import theorem_size_median
 
-GENERATED = ROOT.parent / "obeliskproofassistant.github.io/generated"
+# [WHY] The published statements are checked by the site run after its export (tools/regen_site_detached.sh); a test in the
+# gate, which runs beside the export, reads those of the previous run (#8529).
 
 
 class StatementSizes(unittest.TestCase):
@@ -33,12 +34,6 @@ class StatementSizes(unittest.TestCase):
     def test_median_is_that_of_the_theorems(self):
         rows = [(1, "Thm", "a"), (2, "Lem", "b"), (7, "Thm", "c"), (6, "Def", "d"), (9, "Axm", "e")]
         self.assertEqual(theorem_size_median.summary(rows), (3, 2, [(9, "Axm", "e"), (7, "Thm", "c")]))
-
-    def test_published_outlines(self):
-        if not GENERATED.is_dir():
-            self.skipTest("the site repository is not beside this one")
-        new, _ = sizes.findings(sizes.statements(GENERATED), sizes.known())
-        self.assertEqual(new, {}, f"more than {sizes.LIMIT} symbols")
 
 
 if __name__ == "__main__":

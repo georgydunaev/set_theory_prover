@@ -278,7 +278,7 @@ local
       val (s, A) = dest_in (concl thSA)
       val e = elem def_relational_image_cert [g, A] (vof g s)
       val exf = case concl e of
-                    EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r
+                    EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r
                   | _ => err "img_intro"
     in
       bwd e (andI thSet (exI exf s (andI thSA (eqRefl (gl_of thSA) (vof g s)))))
@@ -490,11 +490,10 @@ local
       allI vn (impI (negI th_bot))
     end
   val th_l3 = DefGen.verify "lem_omega_pigeonhole" th_l3  (* #8221: named where defined, so later uses cite it *)
-  (* ---------------- L4a: (k, k) is a set when k is a set ---------------- *)
-  (* [WHY] (k, k) = mark(k, 1) u mark(k, 2) (def_dunaev_ordered_pair), and every member of mark(k, n) is
-     {0, n} or {{{{a}}}, n} with a in k; all of them lie in P(P(P(P(k)))) =: S4, so
-     (k, k) c= S4 and heredity applies. *)
-  val k = EVar vk
+  (* ---------------- L4a: (d, e) lies in four powers of a class that contains d and e ---------------- *)
+  (* [WHY] (d, e) = mark(d, 1) u mark(e, 2) (def_dunaev_ordered_pair), and every member of mark(d, n) is
+     {0, n} or {{{{a}}}, n} with a in d; all of them lie in P(P(P(P(w)))).  With heredity this gives that (d, e) is
+     a set; at a finite stage it gives that V_omega is closed under pairs (thm_hf_pair_closed). *)
   val power_iff_l = EqSubst.freshen thm_in_power_iff
   val emp_sub_l = EqSubst.freshen thm_emptyset_subclass_all
   val th_emp_set = in_set th_emp_in_omega
@@ -555,27 +554,27 @@ local
   val c1 = sng c0
   val c2 = up (c0, c1)
 
-  val th_pair_set =
+  val th_pair_in_powers =
     let
-      val gl = [Set k]
-      val th_opair = unf def_dunaev_opair_cert [k, k]
+      val d = EVar vd
+      val e = EVar ve
+      val w = EVar vk
+      val parts = And (Sub d w) (Sub e w)
+      val gl = [parts]
+      val th_opair = unf def_dunaev_opair_cert [d, e]
       val (_, rhs) = dest_eq (concl th_opair)
-      val S1 = Power k
+      val S1 = Power w
       val S2 = Power S1
       val S3 = Power S2
       val S4 = Power S3
-      val th_S4_set =
-        List.foldl (fn (S, th) => use (PowSetAx S) th) (hyp gl (Set k)) [k, S1, S2, S3]
-      val e1 = emp_in_pow gl k
       val e2 = emp_in_pow gl S1
       val e3 = emp_in_pow gl S2
-      val c1_2 = in_pow_sng e1
+      val c1_2 = in_pow_sng (emp_in_pow gl w)
       val c1_3 = in_pow_sng e2
       val c2_3 = in_pow_pair e2 c1_2
-      fun mark_sub (M, thN3) =
+      fun mark_sub (M, thN3, thCw) =
         let
-          val (hdr, K) = case M of EInject h__ => (case destCHBinUnion h__ of SOME (h, K) => (h, K) | NONE => err "mark_sub") | _ => err "mark_sub"
-          val th_hdr = sng_sub (in_pow_pair e3 thN3)
+          val K = case M of EInject h => (case destCHBinUnion h of SOME (_, K) => K | NONE => err "mark_sub") | _ => err "mark_sub"
           val v = DefGen.fresh_var ()
           val zv = EVar v
           val g = In zv K :: gl
@@ -584,30 +583,41 @@ local
             exE_as (DefGen.fresh_var ()) th_ex (fn h =>
               let
                 val g2 = h :: g
-                val th_aK = andE1 (hyp g2 h)
-                val th_z_eq = andE2 (hyp g2 h)
-                val s1 = in_pow_sng th_aK
-                val s2 = in_pow_sng s1
-                val s3 = in_pow_sng s2
-                val th_tag = in_pow_pair s3 (lift g2 thN3)
+                val th_a = subE (lift g2 thCw) (andE1 (hyp g2 h))
+                val th_tag = in_pow_pair (in_pow_sng (in_pow_sng (in_pow_sng th_a))) (lift g2 thN3)
               in
-                rw (eqSym th_z_eq) (In zv S4) th_tag
+                rw (eqSym (andE2 (hyp g2 h))) (In zv S4) th_tag
               end)
         in
-          union_sub th_hdr (subI K S4 v th_K)
+          union_sub (sng_sub (in_pow_pair e3 thN3)) (subI K S4 v th_K)
         end
-      val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs") | _ => err "opair rhs"
-      val th_rhs_sub = union_sub (mark_sub (M1, c1_3)) (mark_sub (M2, c2_3))
-      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val (M1, M2) = case rhs of EInject h => (case destCHBinUnion h of SOME ms => ms | NONE => err "opair rhs") | _ => err "opair rhs"
+      val both_marks = union_sub (mark_sub (M1, c1_3, andE1 (hyp gl parts))) (mark_sub (M2, c2_3, andE2 (hyp gl parts)))
     in
-      allI vk (impI (rw (eqSym (lift gl th_opair)) (Set (pr (k, k))) th_rhs_set))
+      DefGen.verify "lem_dunaev_pair_in_powers"
+        (allI vd (allI ve (allI vk (impI (rw (eqSym (lift gl th_opair)) (Sub (pr (d, e)) S4) both_marks)))))
     end
-
-  val th_pair_set = DefGen.verify "lem_dunaev_pair_diag_set" th_pair_set  (* #8221: named where defined, so later uses cite it *)
+  (* |- forall d e. ~((d, e) = EmptySet):  {set0, set1} is a member of (d, e) *)
+  val th_pair_not_empty =
+    let
+      val d = EVar vd
+      val e = EVar ve
+      val th_opair = unf def_dunaev_opair_cert [d, e]
+      fun parts u = case u of EInject h => (case destCHBinUnion h of SOME ms => ms | NONE => err "opair rhs") | _ => err "opair rhs"
+      val (M1, M2) = parts (#2 (dest_eq (concl th_opair)))
+      val (header, tagged) = parts M1
+      val x = c2
+      val th_x = pair_set th_emp_set (sng_set th_emp_set)
+      fun left (A, B) th = bwd (elem def_binunion_cert [A, B] x) (andI th_x (orI1 (In x B) th))
+      val th_in = left (M1, M2) (left (header, tagged) (bwd (elem def_singleton_cert [x] x) (andI th_x (eqRefl [] x))))
+      val th_in = rw (eqSym th_opair) (In x (pr (d, e))) th_in
+      val h = Eq (pr (d, e)) emp
+    in
+      DefGen.verify "lem_dunaev_pair_not_empty" (allI vd (allI ve
+        (negI (negE (lift [h] (allE thm_not_in_emptyset [x])) (rw (hyp [h] h) (In x emp) (lift [h] th_in))))))
+    end
   (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
-  (* [WHY] The argument of L4a with k replaced by W = U{d, e} (a set by PairSetAx and
-     thm_union, thm_union_set_from_tarski): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
-     P(P(P(P(W)))).  The components are d and e, never x or a (the binders inside (A, B)). *)
+  (* [WHY] L4a with w = U{d, e}, a set by PairSetAx and thm_union_set_from_tarski. *)
   val th_pair_set_gen =
     let
       val d = EVar vd
@@ -626,7 +636,7 @@ local
           val zz = EVar zv
           val g1 = In zz C :: gl
           val e_uu = elem def_unary_union_cert [P] zz
-          val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "comp_sub exf"
+          val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "comp_sub exf"
           val th_CP = bwd (elem def_upair_cert [d, e] C) (andI (lift g1 thC) (orC (eqRefl g1 C)))
           val th_z = hyp g1 (In zz C)
         in
@@ -634,52 +644,16 @@ local
         end
       val th_dW = comp_sub d th_d (orI1 (Eq d e))
       val th_eW = comp_sub e th_e (orI2 (Eq e d))
-      val th_opair = unf def_dunaev_opair_cert [d, e]
-      val (_, rhs) = dest_eq (concl th_opair)
-      val S1 = Power W
-      val S2 = Power S1
-      val S3 = Power S2
-      val S4 = Power S3
-      val th_S4_set = List.foldl (fn (S, th) => use (PowSetAx S) th) th_W_set [W, S1, S2, S3]
-      val e1 = emp_in_pow gl W
-      val e2 = emp_in_pow gl S1
-      val e3 = emp_in_pow gl S2
-      val c1_2 = in_pow_sng e1
-      val c1_3 = in_pow_sng e2
-      val c2_3 = in_pow_pair e2 c1_2
-      fun mark_sub (M, thN3, thCW) =
-        let
-          val (_, K) = case M of EInject h__ => (case destCHBinUnion h__ of SOME (h, K) => (h, K) | NONE => err "mark_sub'") | _ => err "mark_sub'"
-          val th_hdr = sng_sub (in_pow_pair e3 thN3)
-          val v = DefGen.fresh_var ()
-          val zv = EVar v
-          val g = In zv K :: gl
-          val th_ex = andE2 (fwd (kappa_iff K zv) (hyp g (In zv K)))
-          val th_K =
-            exE_as (DefGen.fresh_var ()) th_ex (fn h =>
-              let
-                val g2 = h :: g
-                val th_aW = subE (lift g2 thCW) (andE1 (hyp g2 h))
-                val th_z_eq = andE2 (hyp g2 h)
-                val s1 = in_pow_sng th_aW
-                val s2 = in_pow_sng s1
-                val s3 = in_pow_sng s2
-                val th_tag = in_pow_pair s3 (lift g2 thN3)
-              in
-                rw (eqSym th_z_eq) (In zv S4) th_tag
-              end)
-        in
-          union_sub th_hdr (subI K S4 v th_K)
-        end
-      val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs'") | _ => err "opair rhs'"
-      val th_rhs_sub = union_sub (mark_sub (M1, c1_3, th_dW)) (mark_sub (M2, c2_3, th_eW))
-      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val powers = List.foldl (fn (_, S) => Power S) W [1, 2, 3, 4]
+      val th_powers_set = #1 (List.foldl (fn (_, (th, S)) => (use (PowSetAx S) th, Power S)) (th_W_set, W) [1, 2, 3, 4])
+      val th_sub = use (allE (EqSubst.freshen th_pair_in_powers) [d, e, W]) (andI th_dW th_eW)
     in
-      allI vd (allI ve (impI (rw (eqSym (lift gl th_opair)) (Set (pr (d, e))) th_rhs_set)))
+      allI vd (allI ve (impI (use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [pr (d, e), powers]) (andI th_sub th_powers_set))))
     end
 
   val th_pair_set_gen = DefGen.verify "lem_dunaev_pair_set" th_pair_set_gen  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4b: the identity on omega ---------------- *)
+  val k = EVar vk
   val bI = (ClassBound vp (Ex vk (And (In k om) (Eq p (pr (k, k))))))
   val eI = CKappa (bI)
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
@@ -688,9 +662,9 @@ local
     let
       val (c, _) = dest_in (concl thC)
       val gl = gl_of thC
-      val th_set = use (allE th_pair_set [c]) (in_set thC)
+      val th_set = use (allE th_pair_set_gen [c, c]) (andI (in_set thC) (in_set thC))
       val e = kappa_iff eI (pr (c, c))
-      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "pair_in_I"
+      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "pair_in_I"
     in
       bwd e (andI th_set (exI exf c (andI thC (eqRefl gl (pr (c, c))))))
     end
@@ -719,7 +693,7 @@ local
     let
       val (c, _) = dest_in (concl thC)
       val e = elem def_big_domain_cert [eI] c
-      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "dom_I_intro"
+      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "dom_I_intro"
     in
       bwd e (andI (in_set thC) (exI exf c (pair_in_I thC)))
     end
@@ -762,7 +736,7 @@ local
       (* c c= U Ks *)
       val g3 = In zz c :: gl
       val th_cK = bwd (kappa_iff Ks c) (andI (lift g3 (in_set thC)) (lift g3 (pair_in_I thC)))
-      val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "val_I exf"
+      val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "val_I exf"
       val th_2 = bwd e_uu (andI (in_set (hyp g3 (In zz c))) (exI exf c (andI th_cK (hyp g3 (In zz c)))))
       val th_sub2 = subI c tt zv th_2
     in
@@ -959,7 +933,8 @@ local
     end
   val th_3_65 = DefGen.verify "lem_omega_cardinal" th_3_65  (* #8221: named where defined, so later uses cite it *)
 in
-  val thm_dunaev_pair_diag_set : Thm = th_pair_set
+  val lem_dunaev_pair_in_powers : Thm = th_pair_in_powers
+  val lem_dunaev_pair_not_empty : Thm = th_pair_not_empty
   val thm_dunaev_pair_set : Thm = th_pair_set_gen
   val thm_omega_lesseq_self : Thm = th_l4
   val thm_omega_card_eq : Thm = th_l5
@@ -975,7 +950,8 @@ end;
 val thm_omega_finite_sub = OmegaCardinal.thm_omega_finite_sub;  (* named in the structure (lem_omega_finite_sub) *)
 val thm_on_omega_compare = OmegaCardinal.thm_on_omega_compare;  (* named in the structure (lem_on_omega_compare) *)
 val thm_omega_pigeonhole = OmegaCardinal.thm_omega_pigeonhole;  (* named in the structure (lem_omega_pigeonhole) *)
-val thm_dunaev_pair_diag_set = OmegaCardinal.thm_dunaev_pair_diag_set;  (* named in the structure (lem_dunaev_pair_diag_set) *)
+val lem_dunaev_pair_in_powers = OmegaCardinal.lem_dunaev_pair_in_powers;
+val lem_dunaev_pair_not_empty = OmegaCardinal.lem_dunaev_pair_not_empty;
 val thm_dunaev_pair_set = OmegaCardinal.thm_dunaev_pair_set;  (* named in the structure (lem_dunaev_pair_set) *)
 val thm_omega_lesseq_self = OmegaCardinal.thm_omega_lesseq_self;  (* named in the structure (lem_omega_lesseq_self) *)
 val thm_omega_card_eq = OmegaCardinal.thm_omega_card_eq;  (* named in the structure (lem_omega_card_eq) *)

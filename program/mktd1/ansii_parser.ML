@@ -650,14 +650,6 @@ struct
                     (tag, TOK_RPAREN :: tail) => (EInject (CHSymClass "TaggedElement" [x, tag]), tail)
                   | _ => raise AnsiiParseError "Expected ')' after TaggedElement arguments")
            | _ => raise AnsiiParseError "Expected two TaggedElement arguments")
-    (* the Kuratowski pair, as printAnsiiClass writes it (def_kuratowski_pair) *)
-    | TOK_IDENT "opairK" :: TOK_LPAREN :: rest =>
-        (case parseClassExpr rest of
-             (a, TOK_COMMA :: more) =>
-               (case parseClassExpr more of
-                    (b, TOK_RPAREN :: tail) => (COPairKuratowski (a, b), tail)
-                  | _ => raise AnsiiParseError "Expected ')' after opairK arguments")
-           | _ => raise AnsiiParseError "Expected two opairK arguments")
     | TOK_IDENT "Power" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
@@ -902,7 +894,7 @@ struct
            BinderTyped (v, ty) => maker v ty acc
          | BinderIn (v, cls) =>
              if isExistential then
-               mkExis v TClass (EInject (HP (TpAnd (EInject (HP (TpIn (EVar v, cls))), acc))))
+               mkExis v TClass (EInject (HP (TpConj [EInject (HP (TpIn (EVar v, cls))), acc])))
              else
                mkFora v TClass (EInject (HP (TpImpl (EInject (HP (TpIn (EVar v, cls))), acc)))))
       body
@@ -910,7 +902,9 @@ struct
 
   and parsePrefixOrAtomTruth (toks: token list) : (Truth.Expression * token list) =
     case toks of
-      TOK_NEG :: rest =>
+      TOK_AND :: TOK_LBRACK :: rest => parseFormulaList TpConj rest
+    | TOK_OR :: TOK_LBRACK :: rest => parseFormulaList TpDisj rest
+    | TOK_NEG :: rest =>
         let
           val (sub, rest1) = parsePrefixOrAtomTruth rest
         in
@@ -1019,26 +1013,41 @@ struct
                else (mkTruthVar s, rest)
            | _ => raise AnsiiParseError "Expected atomic formula")
 
+  (* the members of a list after its "[", separated by commas *)
+  and parseFormulaList connective (toks: token list) : (Truth.Expression * token list) =
+    let
+      fun members ts =
+        case parseTruthExpr ts of
+          (f, TOK_COMMA :: tail) => let val (fs, rest) = members tail in (f :: fs, rest) end
+        | (f, TOK_RBRACK :: rest) => ([f], rest)
+        | _ => raise AnsiiParseError "Expected ',' or ']' in a list of formulas"
+      val (fs, rest) = case toks of TOK_RBRACK :: rest => ([], rest) | _ => members toks
+    in (EInject (HP (connective fs)), rest) end
+
   and parseAndTruth (toks: token list) : (Truth.Expression * token list) =
     let
-      val (lhs, rest) = parsePrefixOrAtomTruth toks
+      (* a chain is one list, not a tree of pairs *)
+      fun members ts =
+        case parsePrefixOrAtomTruth ts of
+          (f, TOK_AND :: tail) => let val (fs, rest) = members tail in (f :: fs, rest) end
+        | (f, rest) => ([f], rest)
     in
-      case rest of
-        TOK_AND :: tail =>
-          let val (rhs, tail1) = parseAndTruth tail
-          in (EInject (HP (TpAnd (lhs, rhs))), tail1) end
-      | _ => (lhs, rest)
+      case members toks of
+        ([f], rest) => (f, rest)
+      | (fs, rest) => (EInject (HP (TpConj fs)), rest)
     end
 
   and parseOrTruth (toks: token list) : (Truth.Expression * token list) =
     let
-      val (lhs, rest) = parseAndTruth toks
+      (* a chain is one list, not a tree of pairs *)
+      fun members ts =
+        case parseAndTruth ts of
+          (f, TOK_OR :: tail) => let val (fs, rest) = members tail in (f :: fs, rest) end
+        | (f, rest) => ([f], rest)
     in
-      case rest of
-        TOK_OR :: tail =>
-          let val (rhs, tail1) = parseOrTruth tail
-          in (EInject (HP (TpOr (lhs, rhs))), tail1) end
-      | _ => (lhs, rest)
+      case members toks of
+        ([f], rest) => (f, rest)
+      | (fs, rest) => (EInject (HP (TpDisj fs)), rest)
     end
 
   and parseImplTruth (toks: token list) : (Truth.Expression * token list) =
@@ -1186,6 +1195,8 @@ struct
     (g_math_left_angle_bracket, "<"),
     (g_math_right_angle_bracket, ">"),
     (g_multiplication_sign, " * "),
+    (g_n_ary_logical_and, "/\\"),
+    (g_n_ary_logical_or, "\\/"),
     (g_logical_and, " /\\ "),
     (g_logical_or, " \\/ "),
     (g_up_tack, "F"),
@@ -1322,10 +1333,10 @@ struct
              alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
          | (TpIff (a1, b1), TpIff (a2, b2)) =>
              alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
-         | (TpAnd (a1, b1), TpAnd (a2, b2)) =>
-             alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
-         | (TpOr (a1, b1), TpOr (a2, b2)) =>
-             alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
+         | (TpConj ps, TpConj qs) =>
+             length ps = length qs andalso ListPair.all (alphaEqTruthEnv env) (ps, qs)
+         | (TpDisj ps, TpDisj qs) =>
+             length ps = length qs andalso ListPair.all (alphaEqTruthEnv env) (ps, qs)
          | (TpIn (a1, b1), TpIn (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          (* [WHY] D3: defined predicates are TpSymbol heads; class arguments are compared under

@@ -151,7 +151,7 @@ local
         val intoM = subI inter m vz (use (allE inMembers [m]) (lift gz mInS))
         val gm = In z m :: g
         val (v,_) = case concl interAtZ of
-            EInject (HP (TpIff (_,EInject (HP (TpAnd (_,quantified)))))) => dest_fora quantified
+            EInject (HP (TpIff (_,EInject (HP (TpConj [_,quantified]))))) => dest_fora quantified
           | _ => err "intersection guard"
         val a = EVar v
         val ga = In a s :: gm

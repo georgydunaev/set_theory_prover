@@ -114,7 +114,7 @@ Coding of syntax by classes
   restriction, or the reading of Holds becomes circular (model article, "Well-definedness"). Plan 10
   (docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md, #8259) builds Löb and Gödel II on it. Done:
   the Enc equations for the formers of Fm_0 and Class_0 (axm_enc_<former>, rule EncAx, #8262), closed
-  axioms of ℱ only, with codes in V_ω (Kuratowski pairs, numeral tags); justified by the coding
+  axioms of ℱ only, with codes in V_ω (Dunaev pairs, numeral tags); justified by the coding
   function of the model. A substitution enters the argument of Enc only at a code variable
   [[α]] (#8526), so ForaL gives the instances of an Enc equation, and the names in a coded tree stay. Also the operator SubstVar(t, x, v) on codes
   of variables (def_reduced_var_subst, thm_reduced_var_subst_laws; a definition). There is no Dec

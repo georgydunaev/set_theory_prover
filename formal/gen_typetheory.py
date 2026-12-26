@@ -61,8 +61,8 @@ TTop : Fm
 TNeg a:Tm[Fm] : Fm
 TImpl a:Tm[Fm] b:Tm[Fm] : Fm
 TIff a:Tm[Fm] b:Tm[Fm] : Fm
-TAnd a:Tm[Fm] b:Tm[Fm] : Fm
-TOr a:Tm[Fm] b:Tm[Fm] : Fm
+TConj fs:Tm[*Fm] : Fm
+TDisj fs:Tm[*Fm] : Fm
 TFora bnd:Tm[Bnd] : Fm
 TExis bnd:Tm[Bnd] : Fm
 TIn a:Tm[Cls] b:Tm[Cls] : Fm
@@ -162,12 +162,10 @@ PInT {n} p:Tm[n:Prf] : n:Prf
 PMP {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
 PIdent {n} th:Tm[n:Theory] a:Tm[n:Fm] : n:Prf
 PCut {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
-PAnd1L {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-PAnd2L {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-PAndR {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
-POr1R {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-POr2R {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-POrL {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
+PConjL {n} before:Tm[*n+1:Fm] after:Tm[*n+1:Fm] p:Tm[n:Prf] : n:Prf
+PConjR {n} ps:Tm[*n:Prf] : n:Prf
+PDisjR {n} before:Tm[*n+1:Fm] after:Tm[*n+1:Fm] p:Tm[n:Prf] : n:Prf
+PDisjL {n} ps:Tm[*n:Prf] : n:Prf
 PImplL {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
 PImplR {n} p:Tm[n:Prf] : n:Prf
 PNegL {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
@@ -176,17 +174,18 @@ PForaL {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PExisR {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PForaR {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PExisL {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
-PComprAx {n} x:Tm[n:Var] : n:Prf
+PComprElimAx {n} x:Tm[n:Var] : n:Prf
+PComprIntroAx {n} x:Tm[n:Var] : n:Prf
 PEpsIndAx {n} : n:Prf
 PPowSetAx {n} : n:Prf
 PIffFwd {n} : n:Prf
 PIffBwd {n} : n:Prf
 PIffIntro {n} : n:Prf
 PPedestalDef {n} f:String xs:Tm[*n:Var] : n:Prf
-PLeftInSoundAx {n} : n:Prf
-PRightInSoundAx {n} : n:Prf
+PEqElemAx {n} : n:Prf
 PHeredityAx {n} : n:Prf
-PSizeLimAx {n} : n:Prf
+PSizeLimElimAx {n} : n:Prf
+PSizeLimIntroAx {n} : n:Prf
 PPairSetAx {n} : n:Prf
 POmegaSetAx {n} : n:Prf
 PIfDef {n} a:Tm[n:Fm] c:Tm[n:Cls] d:Tm[n:Cls] x:Tm[n:Var] : n:Prf
@@ -199,7 +198,10 @@ PBinderDef {n} f:String x:Tm[n:Var] a:Tm[n:Fm] xs:Tm[*n:Var] : n:Prf
 PEpsChoiceAx {n} x:Tm[n:Var] : n:Prf
 PEpsClassAx {n} x:Tm[n:Var] : n:Prf
 PThm {n} thm:String : n:Prf
+PAlias {n} rule:String premises:Tm[*n:Prf] body:Tm[n:Prf] : n:Prf  -- one use of a derived rule
+PSlot {n} i:Nat : n:Prf  -- premise i of the nearest enclosing alias
 PReflDec {n} a:Tm[n:Fm] : n:Prf  -- IFV, CtxIFV or FFI on literal codes, or its negation
+PEncAx {n} former:String detail:String xs:Tm[*n:Var] : n:Prf  -- Enc of a former = its code
 """
 
 SORT_RE = re.compile(r"^(\*?)(?:(n|n\+1):)?(\^*)(\w+)$")
