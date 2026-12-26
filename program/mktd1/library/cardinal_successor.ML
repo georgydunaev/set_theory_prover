@@ -4,7 +4,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
   fun eSuccCard X = EInject (HC (CpSymbol ("SuccCard", false, [lo X])))
-  val def_successor_cardinal_cert = KernelDefinitions.new_class_definition {
+  val def_successor_cardinal_cert = PedestalDefinitions.new_class_definition {
     name = "def_successor_cardinal", params = [vX], extra_bound = [va],
     lhs = fn [X] => eSuccCard X | _ => err "SuccCard arity",
     rhs = fn [X] => (fn [a] =>

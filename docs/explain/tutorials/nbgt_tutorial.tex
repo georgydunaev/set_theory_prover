@@ -13,9 +13,9 @@
 \section*{What you get}
 \textbf{NBGT} checks proofs in von Neumann--Bernays--G\"odel class theory (finitely many axioms,
 global choice) with Tarski's axiom of universes. It is one of the two minimal Obelisk systems
-and shares no code with the kernels of the others:
+and shares no code with the pedestals of the others:
 \begin{itemize}[nosep]
-\item the trusted kernel is one file, \texttt{program/nbgt/nbgt\_kernel.ML}, in Hilbert style:
+\item the trusted pedestal is one file, \texttt{program/nbgt/nbgt\_pedestal.ML}, in Hilbert style:
 seven axiom schemas of logic (\texttt{weakening}, \texttt{frege}, \texttt{double\_negation},
 \texttt{instantiation}, \texttt{quantified\_implication}, \texttt{refl}, \texttt{leibniz}), the
 twenty-four axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (modus ponens) and
@@ -24,7 +24,7 @@ twenty-four axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (mo
 hypotheses; the only way to make one is to call these functions (the ``LCF'' design);
 \item proofs are usually written in natural deduction (\texttt{assume}, \texttt{impI},
 \texttt{impE}, \texttt{raa}, \texttt{allI}, \texttt{allE}, \texttt{subst}), which
-\texttt{NBGTDeduction} in \texttt{program/nbgt/nbgt\_theorems.ML} derives from the kernel;
+\texttt{NBGTDeduction} in \texttt{program/nbgt/nbgt\_theorems.ML} derives from the pedestal;
 \item terms are variables and applications of function symbols such as $\{a,b\}$, $a\cap b$,
 $\omega$, $\varepsilon(a)$ (a chosen member) and $U(a)$ (a universe); each axiom is about such a
 term, so no axiom says that some class exists;
@@ -46,8 +46,8 @@ cd set_theory_prover/program
 \end{lstlisting}
 
 \section{A first session}
-\texttt{examples/tutorial/nbgt\_first\_steps.ML} loads the kernel, the theorem library and the
-printer. First a proof in the kernel itself, $\vdash p \to p$ for $p$ the formula $a \in b$:
+\texttt{examples/tutorial/nbgt\_first\_steps.ML} loads the pedestal, the theorem library and the
+printer. First a proof in the pedestal itself, $\vdash p \to p$ for $p$ the formula $a \in b$:
 \begin{lstlisting}[style=sml]
 val (a, b, c) = (v "a", v "b", v "c")   (* variables are terms *)
 val p = mem a b
@@ -74,10 +74,10 @@ library. Run it:
 poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
 \end{lstlisting}
 \input{out_nbgt_session}
-The first line is the kernel proof of $p\to p$. The second line still has its two hypotheses;
+The first line is the pedestal proof of $p\to p$. The second line still has its two hypotheses;
 the third has none, so it is a theorem of NBGT.
 The refusal is the side condition of \texttt{allI}: without it, $a = b \vdash
-\forall a.\, a = b$ would follow. In the kernel the same condition belongs to
+\forall a.\, a = b$ would follow. In the pedestal the same condition belongs to
 \texttt{quantified\_implication}, which \texttt{allI} needs to move $\forall a$ past the
 hypothesis $a = b$.
 

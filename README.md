@@ -11,8 +11,8 @@ NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/
 checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
 metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms, definitions and
 theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
-MKTD3, have a kernel of their own (`FACTBOOK.md` §1).
-**ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
+MKTD3, have a pedestal of their own (`FACTBOOK.md` §1).
+**ZFCT** is the set theory ZFC with Tarski's axiom; it has no pedestal and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
 Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`). **HoTT** is homotopy type
 theory, with function extensionality proved from univalence (`program/obt/hott.obt`). **AnTT** is the cubical
@@ -27,26 +27,26 @@ Proposed release acceptance
 requirements are in `docs/want/REQUIREMENTS.txt`.
 
 The systems use different judgments (see `FACTBOOK.md` §1):
-- **NBGT**: classical first-order logic with an abstract type of theorems. Kernel:
-  `program/nbgt/nbgt_kernel.ML`.
-- **BASE**: the same kind of logic with metavariables and class terms. Kernel:
-  `program/base/base_kernel.ML`.
-- **MKTDS**: natural deduction with metavariables, schemes and definitions. Kernel:
-  `program/mktds/mktds_kernel.ML`.
-- **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
-  `program/mktd1/kernel/`.
+- **NBGT**: classical first-order logic with an abstract type of theorems. Pedestal:
+  `program/nbgt/nbgt_pedestal.ML`.
+- **BASE**: the same kind of logic with metavariables and class terms. Pedestal:
+  `program/base/base_pedestal.ML`.
+- **MKTDS**: natural deduction with metavariables, schemes and definitions. Pedestal:
+  `program/mktds/mktds_pedestal.ML`.
+- **MKTD1**: a classical sequent calculus with explicit derivation trees. Pedestal:
+  `program/mktd1/pedestal/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
-  Kernel: `program/mktd3/kernel/`.
+  Pedestal: `program/mktd3/pedestal/`.
 - **MKTD2**: the part of MKTD3 in which every type is a predicate on classes. It uses the MKTD3
-  kernel and a strict check (`program/mktd2/mktd2_classification.ML`).
+  pedestal and a strict check (`program/mktd2/mktd2_classification.ML`).
 
 ## Tutorials
 
 A short tutorial for each system, for readers with a programming background: install, a first
 proof, a rejected proof, and the commands.
 - `docs/explain/tutorials/nbgt_tutorial.pdf`, `docs/explain/tutorials/base_tutorial.pdf`: proofs as Standard ML
-  programs that call a minimal kernel, run with `poly`.
-- `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
+  programs that call a minimal pedestal, run with `poly`.
+- `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as pedestal-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with
   `./obelisk compile --strict FILE.mktd3`.
@@ -65,8 +65,8 @@ typesets the PDFs with the outputs the tools print.
 
 ```bash
 # From the root of the set_theory_prover checkout
-bash tools/verify_kernels.sh          # several minutes: kernels, MKTD3 library and bootstrap regression slices
-bash tools/verify_kernels.sh --full   # adds the full MKTD1 library and the slow regression suites
+bash tools/verify_pedestals.sh          # several minutes: pedestals, MKTD3 library and bootstrap regression slices
+bash tools/verify_pedestals.sh --full   # adds the full MKTD1 library and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:
@@ -82,8 +82,8 @@ python3 tools/theorem_lookup.py --provenance thm_universal_class_is_class_univer
 ```
 
 The lookup checks the report digests when the export includes a fingerprint.
-To validate the reports against this checkout and its kernel pass receipt, run
-`python3 tools/kernel_pass.py check-reports ../obeliskproofassistant.github.io/generated`.
+To validate the reports against this checkout and its pedestal pass receipt, run
+`python3 tools/pedestal_pass.py check-reports ../obeliskproofassistant.github.io/generated`.
 
 ### Run an extracted program
 
@@ -106,8 +106,8 @@ also shows how to export the standalone Standard ML source.
 ./obelisk check program/mktd3/examples/verified_proofs_of.mktd3 --json
 ```
 
-A proof in kernel-term notation is checked by the MKTD3 kernel (`DependentTypeChecker`) as written; a proof
-expression is first translated to a kernel term (`ProofExpressionToKernel`), and the kernel checks that term against its declared
+A proof in pedestal-term notation is checked by the MKTD3 pedestal (`DependentTypeChecker`) as written; a proof
+expression is first translated to a pedestal term (`ProofExpressionToPedestal`), and the pedestal checks that term against its declared
 statement (names: FACTBOOK, "The parts of MKTD3"). A `.mktd3` file is of the theory MKTD3 (`theory MKTD3;`).
 A `.obt` file is checked by the rules it declares or uses. A `.ML` file is only run: that establishes no
 theorem by itself.
@@ -121,9 +121,9 @@ python3 tools/run_ml_safe.py --check-all --timeout 120
 The runner reports missing compilers, timeouts and incomplete loads as failures.
 It prefers the Poly/ML executable selected by `PATH`, falling back to known
 workspace and system locations when necessary.
-The combined file embeds its surface example and checks it through the kernel;
+The combined file embeds its surface example and checks it through the pedestal;
 it also rejects failed selected arithmetic checks. These checks do not
-establish the soundness of the kernel itself.
+establish the soundness of the pedestal itself.
 
 ## Conditional and partial definitions (MKTD1)
 
@@ -140,7 +140,7 @@ bound-variable list in your callbacks, as with ordinary definitions.
 - `unfold_true` proves `condition → f(args) = true_branch`;
   `unfold_false` proves `¬condition → f(args) = false_branch`.
 - `unfold_partial` proves `domain → f(args) = value`.
-- `apply_true`, `apply_false` and `apply_partial` consume a kernel theorem of the
+- `apply_true`, `apply_false` and `apply_partial` consume a pedestal theorem of the
   required guard and return the equality in that theorem's context.
 - `condition` and `domain` return the instantiated guard; `certificate` and
   `partial_certificate` expose the ordinary checked definition certificate.
@@ -165,7 +165,7 @@ use "../examples/guarded_definitions.ML";
 |---|---|
 | `program/` | the SML sources, one folder per system (`nbgt/`, `mktds/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
-| `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
+| `tools/` | `verify_pedestals.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
 | `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 

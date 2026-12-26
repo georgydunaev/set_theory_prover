@@ -166,6 +166,6 @@ OBELISK_ODL_FUEL=2000000 ./obelisk inspect examples/bootstrap/propositional_chec
 ```
 
 Inspection fuel covers normalization of the entry and its type. Module checking
-and the final type check use the kernel's own bounded conversion; the environment
+and the final type check use the pedestal's own bounded conversion; the environment
 variable is not a switch to bypass checking. `--emit-nats` accepts only a fully
 computed List Nat of representable nonnegative literals and emits a JSON array.

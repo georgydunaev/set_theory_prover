@@ -93,7 +93,7 @@ End ;
 
 # there is: A is a type, B a family of propositions. From a proof of Exists follow only propositions (C : prop):
 # with a first projection into A the rules would be inconsistent. The last computation rule is the definition
-# that the kernel uses.
+# that the pedestal uses.
 Type Exists (A : type) (B(x : A) : prop)
   Formation
     (Exists (x : A) * (B x)) : prop ;

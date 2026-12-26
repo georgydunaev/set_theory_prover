@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Progress page of the kernel gate: open build/gate_progress.html in a browser.
+"""Progress page of the pedestal gate: open build/gate_progress.html in a browser.
 
-  python3 tools/gate_progress.py LOG PID    # started by tools/verify_kernels.sh; ends with process PID
+  python3 tools/gate_progress.py LOG PID    # started by tools/verify_pedestals.sh; ends with process PID
 
 LOG has the lines of the gate: "TITLE" when a step begins, "TITLE<tab>SECONDS<tab>PASS|FAIL" when it ends.
 
@@ -24,7 +24,7 @@ PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kernel gate</title>
+<title>Pedestal gate</title>
 <style>
 body { background: #0b0f19; color: #e5e7eb; font-family: system-ui, sans-serif; margin: 1.5rem 2rem; }
 #frame { background: #1e293b; border-radius: 6px; height: 1.4rem; max-width: 50rem; overflow: hidden; }
@@ -37,7 +37,7 @@ td:nth-child(2) { text-align: right; }
 </style>
 </head>
 <body>
-<h1 id="head">Kernel gate</h1>
+<h1 id="head">Pedestal gate</h1>
 <div id="frame"><div id="bar"></div></div>
 <p id="note"></p>
 <table><tbody id="rows"></tbody></table>
@@ -49,8 +49,8 @@ let ended = false;
 function show(d) {
   ended = d.state !== "running";
   const now = ended ? d.written : Date.now() / 1000;
-  put($("head"), "Kernel gate: " + (ended ? d.state : d.percent + "%"));
-  put(document.querySelector("title"), (ended ? d.state : d.percent + "%") + " kernel gate");
+  put($("head"), "Pedestal gate: " + (ended ? d.state : d.percent + "%"));
+  put(document.querySelector("title"), (ended ? d.state : d.percent + "%") + " pedestal gate");
   $("bar").style.width = d.percent + "%";
   $("bar").className = d.failed ? "bad" : "";
   put($("note"), d.done + " of " + d.total + " steps done, " + d.failed + " failed, " + clock(now - d.start) + " elapsed" +
@@ -98,7 +98,7 @@ def alive(pid):
 
 def main(log, pid):
     start = time.time()
-    with open(os.path.join(REPO, "tools", "verify_kernels.sh"), encoding="utf-8") as f:
+    with open(os.path.join(REPO, "tools", "verify_pedestals.sh"), encoding="utf-8") as f:
         script = f.read()
     # the steps after this line run only with --full
     fast = script.split('if [ "${MODE}" = "--full" ]')[0]

@@ -26,9 +26,9 @@
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
-#   6. runs tools/verify_kernels.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5);
-#      after a PASS it publishes generated/KERNEL_PASS.json in a second commit (step 3 ran with
-#      the kernel gate bypassed when no pass for HEAD existed yet)
+#   6. runs tools/verify_pedestals.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5);
+#      after a PASS it publishes generated/PEDESTAL_PASS.json in a second commit (step 3 ran with
+#      the pedestal gate bypassed when no pass for HEAD existed yet)
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
 # The first run of a day leaves a sleeper that starts one --full run at 02:00 (tonight, below).
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
@@ -120,7 +120,7 @@ if [ "${1:-}" = "--cancel" ]; then
     [ "${p}" = "$$" ] && continue
     args="$(tr '\0' ' ' < "/proc/${p}/cmdline" 2>/dev/null)" || continue
     case "${args}" in
-      *"verify_kernels.sh"*|"poly -q"*|*"/poly -q"*|*"check_references.py"*|*"check_html_links.py"*) ;;
+      *"verify_pedestals.sh"*|"poly -q"*|*"/poly -q"*|*"check_references.py"*|*"check_html_links.py"*) ;;
       *) continue ;;
     esac
     case "$(readlink "/proc/${p}/cwd" 2>/dev/null) ${args}" in
@@ -191,7 +191,7 @@ git_() { git -c commit.gpgsign=false "$@"; }
 exec 7>"${T}/run.lock"
 status "WAITING for the previous run"
 flock 7
-# [WHY] 4 GiB container: large Poly/ML jobs must not overlap. verify_kernels.sh takes the
+# [WHY] 4 GiB container: large Poly/ML jobs must not overlap. verify_pedestals.sh takes the
 # same lock (non-blocking) unless this worker already holds it; both skip it at >= 8 GiB.
 exec 8>"${T}/poly.lock"
 status "WAITING for testing/poly.lock (a foreground Poly/ML job)"
@@ -247,13 +247,13 @@ MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
   echo "[$(date +%H:%M:%S)] memory ${MEM_MAX}: gate runs alongside the export"
-  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
+  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
   GATE_PID=$!
 fi
 run_gate() {   # sets GATE_OK, or GATE_NOTE: the failed steps or the reason, and whether the time limit stopped it
   local rc=0
   if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}" || rc=$?; else
-    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
+    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
   GATE_OK=""; GATE_NOTE=""
   [ "${rc}" -eq 0 ] && GATE_OK=1
   [ "${rc}" -eq 0 ] || GATE_NOTE="$(python3 "${RUN}/run_progress.py" --gate-failure "${RUN}")"
@@ -314,17 +314,17 @@ publish_system() {   # SYSTEM
 export -f publish_system site_trees commit_push git_
 export T RUN SHORT SUBJECT OBELISK_ON_PUBLISHED=publish_system
 
-# [WHY] Publish first: the exporter refuses to run without a kernel pass for HEAD, which only
-# the gate produces. Without one yet, export with the gate bypassed (no KERNEL_PASS.json is
+# [WHY] Publish first: the exporter refuses to run without a pedestal pass for HEAD, which only
+# the gate produces. Without one yet, export with the gate bypassed (no PEDESTAL_PASS.json is
 # published then) and publish the certificate after the gate passes (below).
-# [WHY] A gate running alongside deletes the previous pass when it starts (kernel_pass.py begin), so
+# [WHY] A gate running alongside deletes the previous pass when it starts (pedestal_pass.py begin), so
 # a pass that is valid here can be gone when the exporter reads it: then the pass is never used.
 EXPORT_ENV=""
-if [ -n "${GATE_PID}" ] || ! (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1); then
-  EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
+if [ -n "${GATE_PID}" ] || ! (cd "${S}/program" && python3 ../tools/pedestal_pass.py validate >/dev/null 2>&1); then
+  EXPORT_ENV="OBELISK_SKIP_PEDESTAL_GATE=1"
 fi
 EXPORT_LIMIT=3600
-status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
+status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (pedestal pass after the gate)}"
 # [WHY] One export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
 # when the memory allows; the certificate steps around them are in tools/export_site.sh.
 # Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
@@ -385,13 +385,13 @@ exec 8>&-
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
 # pages were published before the gate.
 if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
-  KP="${T}/obeliskproofassistant.github.io/generated/KERNEL_PASS.json"
-  MSG="Kernel pass certificate for set_theory_prover ${SHORT}"
-  if (cd "${S}/program" && python3 ../tools/kernel_pass.py publish-reports "${KP}"); then
-    commit_push obeliskproofassistant.github.io generated/KERNEL_PASS.json \
-      || EXTRA="${EXTRA} (KERNEL_PASS.json not pushed)"
+  KP="${T}/obeliskproofassistant.github.io/generated/PEDESTAL_PASS.json"
+  MSG="Pedestal pass certificate for set_theory_prover ${SHORT}"
+  if (cd "${S}/program" && python3 ../tools/pedestal_pass.py publish-reports "${KP}"); then
+    commit_push obeliskproofassistant.github.io generated/PEDESTAL_PASS.json \
+      || EXTRA="${EXTRA} (PEDESTAL_PASS.json not pushed)"
   else
-    EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
+    EXTRA="${EXTRA} (pedestal pass not valid after the gate; PEDESTAL_PASS.json not published)"
   fi
 fi
 [ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: ${GATE_NOTE}" 1

@@ -1,5 +1,5 @@
 (* program/base/base_relations.ML: set existence, products, relations and functions in BASE.
-   Load after base_sets.ML. Proofs: ClassProver, replayed in the kernel. *)
+   Load after base_sets.ML. Proofs: ClassProver, replayed in the pedestal. *)
 
 structure BaseRelations =
 struct

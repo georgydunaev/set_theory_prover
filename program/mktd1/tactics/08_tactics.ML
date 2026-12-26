@@ -92,7 +92,7 @@ val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
 fun ZetaAx f t x =
   let
     (* [WHY] a reserved name: a code [[phi]] in f may contain every other object variable *)
-    val free = x :: KernelDefinitions.free_vars_fm f
+    val free = x :: PedestalDefinitions.free_vars_fm f
     val names = List.tabulate (List.length free + 1, fn k => letter (k + 1))
     val v = valOf (List.find (fn v => not (List.exists (fn w => w = v) free)) names)
   in case at_terms [formula f, class t] (ZetaAx_closed x v) of
@@ -845,7 +845,7 @@ datatype SideCond =
    outlines, JSON), not only in a comment.
    CondFm: a schematic side condition written as a formula of the metalanguage over the
    metavariables of the entry (e.g. not Ctx.IFV(x, Gamma)); it is decided only for an instance.
-   TransferableProof: InT requires a transferable derivation of its premise; the kernel checks
+   TransferableProof: InT requires a transferable derivation of its premise; the pedestal checks
    it on the proof itself (07_theorems.ML, InT_guard), not on the displayed schema. *)
 | CondFm   of Truth.Expression
 | TransferableProof
@@ -1058,7 +1058,7 @@ fun SideCond_eval (sc : SideCond) : bool =
   | varIsOf tupl2 => varIsOf_eval tupl2
   | termIsOf tupl2 => termIsOf_eval tupl2
   (* [WHY] Neither is decidable on the schema: CondFm only for an instance, TransferableProof only
-     on a proof (by the kernel). Undecided counts as not satisfied. *)
+     on a proof (by the pedestal). Undecided counts as not satisfied. *)
   | CondFm _ => false
   | TransferableProof => false;
 

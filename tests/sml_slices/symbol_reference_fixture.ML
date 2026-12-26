@@ -1,5 +1,5 @@
 (* Register these symbols only in a disposable generator process. *)
-local open KernelDefinitions GlobVar
+local open PedestalDefinitions GlobVar
   fun arg t = EInject (HLO (VClass t))
 in
 val symbol_fixture_constant = new_class_definition {

@@ -28,7 +28,7 @@
   for "forall x. forall y. phi". Comments: # to the end of the line. Invariants: mktd1_reader.ML.dev.md.
 
   [WHY] Not trusted: it reads text and calls the forward kit (mktd1/library/seq_kit_base.ML); every
-  theorem it returns is built by the kernel (Thm), and its statement is compared with the stated one.
+  theorem it returns is built by the pedestal (Thm), and its statement is compared with the stated one.
   [WHY] Loaded in the library chain (mktd1/library/foundations.ML) after mktd1/library/seq_kit.ML
   and mktd1/ansii_parser.ML, whose procedures it names; the later library files cite the lemmas it
   reads with Mktd1Reader.theorem.
@@ -41,7 +41,7 @@ struct
 
   datatype Entry =
       Section of int * string
-    | Definition of { name : string, cert : KernelDefinitions.def_cert, file : string }
+    | Definition of { name : string, cert : PedestalDefinitions.def_cert, file : string }
     | Rule of { name : string, note : string, file : string }
     | Lemma of { name : string, statement : Truth.Expression, theorem : Thm, file : string }
 
@@ -51,12 +51,12 @@ struct
       concl : string, pieces : string list, abbrevs : Abbrev list, file : string }
   val rules : RuleDef list ref = ref []
 
-  (* Sync already-registered TpSymbol and CpSymbol heads from KernelDefinitions into AnsiiParser. *)
+  (* Sync already-registered TpSymbol and CpSymbol heads from PedestalDefinitions into AnsiiParser. *)
   fun syncDefinedHead (n : string) : unit =
     let
       fun ok s = String.size s > 0 andalso (Char.isAlpha (String.sub (s, 0)) orelse String.sub (s, 0) = #"_")
       fun shownByWord s = case symbol_notation_of s of SOME (After _) => true | _ => false
-      val (_, body) = DefGen.strip_fora (KernelDefinitions.lookup_formula n)
+      val (_, body) = DefGen.strip_fora (PedestalDefinitions.lookup_formula n)
     in
       case body of
           EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, args))), _))) =>
@@ -69,7 +69,7 @@ struct
                    if ok s then AnsiiParser.declareOperator (s, inf, length args) else ()
                | _ => ())
     end handle _ => ()
-  val _ = List.app syncDefinedHead (KernelDefinitions.list_registered_names ())
+  val _ = List.app syncDefinedHead (PedestalDefinitions.list_registered_names ())
 
   (* ---- text ---- *)
 
@@ -261,7 +261,7 @@ struct
   val lift = SeqKitBase.lift
   val concl = SeqKitBase.concl
 
-  (* [WHY] Library theorems that are SML values, not named in the kernel: cited by their proof
+  (* [WHY] Library theorems that are SML values, not named in the pedestal: cited by their proof
      until the .mktd1 file of universe_definitions.ML names them. *)
   fun valueTheorems () : (string * Thm) list =
     all_universe_v_kappa_theorems @
@@ -270,7 +270,7 @@ struct
      ("thm_not_in_emptyset", thm_not_in_emptyset), ("thm_emptyset_is_ordinal", thm_emptyset_is_ordinal),
      ("thm_elem_of_ordinal_is_ordinal", thm_elem_of_ordinal_is_ordinal)]
 
-  (* kernel axioms with class-variable parameters, at fresh variables *)
+  (* pedestal axioms with class-variable parameters, at fresh variables *)
   fun axiom (w : string) : Thm option =
     let open GlobVar
         val f = DefGen.fresh_lvar
@@ -283,7 +283,7 @@ struct
     end
 
   fun defCert where_ (n : string) =
-    if KernelDefinitions.is_registered n then KernelDefinitions.lookup_cert n else fail where_ ("no definition " ^ n)
+    if PedestalDefinitions.is_registered n then PedestalDefinitions.lookup_cert n else fail where_ ("no definition " ^ n)
 
   (* from f : A --> C, the proof of C under A :: gl *)
   fun under (gl : Truth.Expression list) (f : Thm) : Thm =
@@ -430,7 +430,7 @@ struct
       fun checked what fm th =
         if sameFormula (concl th, fm) then th
         else fail where_ (what ^ ": the justification proves another formula, " ^ AnsiiParser.printAnsiiTruth (concl th))
-      (* the proof by J; an error of the kernel or of a procedure is reported with the step and J *)
+      (* the proof by J; an error of the pedestal or of a procedure is reported with the step and J *)
       fun justified gl facts goal what j =
         lift gl (proof where_ (env gl facts goal) j)
         handle Mktd1Error m => raise Mktd1Error m
@@ -560,7 +560,7 @@ struct
   (* the lemmas read so far, each as DefGen.verify returned it: its citation by name *)
   val read : (string * Thm) list ref = ref []
 
-  (* a lemma is checked, then named in the kernel (DefGen.verify), so later proofs cite it *)
+  (* a lemma is checked, then named in the pedestal (DefGen.verify), so later proofs cite it *)
   fun lemma (file : string) (abbrevs : Abbrev list) (name : string) (head : string) (pieces : string list) : Entry * string list =
     let
       val where_ = file ^ ": " ^ name
@@ -575,7 +575,7 @@ struct
     case List.find (fn (n, _) => n = name) (!read) of
         SOME (_, th) => th
       | NONE => raise Mktd1Error ("no .mktd1 file has proved " ^ name)
-  (* ---- conservative definitions (KernelDefinitions) and derived rules (Thm.alias) ---- *)
+  (* ---- conservative definitions (PedestalDefinitions) and derived rules (Thm.alias) ---- *)
 
   fun addBoundVar (seen : Variable list ref) (v : Variable) =
     if List.exists (fn u => Variable_eq u v) (!seen) then () else seen := !seen @ [v]
@@ -712,7 +712,7 @@ struct
                         val elemVar = zero_name z
                         val extra = extraBoundFor where_ (paramVars @ [elemVar]) collectBoundTruth rhsAst
                       in
-                        KernelDefinitions.new_membership_class_definition
+                        PedestalDefinitions.new_membership_class_definition
                           { name = name, params = paramVars, elem_var = elemVar, extra_bound = extra,
                             lhs_class = fn _ => lhsAst, rhs = fn _ => fn _ => fn _ => rhsAst }
                       end
@@ -726,7 +726,7 @@ struct
                         val rhsAst = formula abbrevs where_ rhsText
                         val extra = extraBoundFor where_ paramVars collectBoundTruth rhsAst
                       in
-                        KernelDefinitions.new_pred_definition
+                        PedestalDefinitions.new_pred_definition
                           { name = name, params = paramVars, extra_bound = extra,
                             lhs = fn _ => lhsAst, rhs = fn _ => fn _ => rhsAst }
                       end
@@ -739,12 +739,12 @@ struct
                                val rhsAst = class abbrevs where_ rhsText
                                val extra = extraBoundFor where_ paramVars collectBoundClass rhsAst
                              in
-                               KernelDefinitions.new_class_definition
+                               PedestalDefinitions.new_class_definition
                                  { name = name, params = paramVars, extra_bound = extra,
                                    lhs = fn _ => lhsAst, rhs = fn _ => fn _ => rhsAst }
                              end
                          | NONE => fail where_ "definition expects '<-->' (predicate) or '=' (class operator)")))
-        handle KernelDefinitions.KernelDefinitionError m => fail where_ m
+        handle PedestalDefinitions.PedestalDefinitionError m => fail where_ m
     in
       Definition { name = name, cert = cert, file = file }
     end
@@ -755,8 +755,8 @@ struct
       val where_ = file ^ ": " ^ aliasName
       val target = if String.isPrefix ":=" more then trim (String.extract (more, 2, NONE))
                    else fail where_ "defAlias ALIAS := TARGET"
-      val _ = KernelDefinitions.register_alias aliasName (defCert where_ target)
-              handle KernelDefinitions.KernelDefinitionError m => fail where_ m
+      val _ = PedestalDefinitions.register_alias aliasName (defCert where_ target)
+              handle PedestalDefinitions.PedestalDefinitionError m => fail where_ m
     in () end
 
   (* Collect pieces of a proof ... qed block up to its matching qed (handling nested blocks). *)

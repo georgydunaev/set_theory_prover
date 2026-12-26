@@ -23,9 +23,9 @@ class GateFailure(unittest.TestCase):
         self.assertEqual(self.failure(gate=gate, log="the export\n"), "5j 4ab2")
 
     def test_gives_the_reason_without_a_failed_step(self):
-        gate = "Kernel gate logs: /x\n" + PASSED + "Kernel gate: sources or HEAD changed during verification\n"
+        gate = "Pedestal gate logs: /x\n" + PASSED + "Pedestal gate: sources or HEAD changed during verification\n"
         self.assertEqual(self.failure(gate=gate),
-                         "no step failed; Kernel gate: sources or HEAD changed during verification")
+                         "no step failed; Pedestal gate: sources or HEAD changed during verification")
 
     def test_names_the_step_where_the_gate_stopped(self):
         self.assertEqual(self.failure(gate=PASSED + "5j. quick tests"), "no step failed; 5j. quick tests")

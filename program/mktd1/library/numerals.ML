@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/numerals.ML
 
-  set0 = emptyset, set1 = Succ(set0), set2 = Succ(set1) (mktd1/kernel/06_definitions.ML) and
+  set0 = emptyset, set1 = Succ(set0), set2 = Succ(set1) (mktd1/pedestal/06_definitions.ML) and
   their singleton and unordered-pair forms:
     thm_set1_singleton   set1 = {set0}
     thm_set2_pair        set2 = {set0, set1}

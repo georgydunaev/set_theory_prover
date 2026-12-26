@@ -8,7 +8,7 @@ structure BaseHilbert =
 struct
   local
     open BaseLanguage
-    structure K = BaseKernel
+    structure K = BasePedestal
     structure D = BaseDeduction
   in
     type term = term
@@ -173,9 +173,9 @@ end;
 
 structure BaseLibrary =
 struct
-  datatype outcome = Found of BaseKernel.thm option | Open of string
+  datatype outcome = Found of BasePedestal.thm option | Open of string
   local open BaseNotation in
-    (* the abbreviations added to those of the kernel, for display *)
+    (* the abbreviations added to those of the pedestal, for display *)
     val new_terms : BaseLanguage.term_abbreviation list ref = ref []
     val new_preds : BaseLanguage.abbreviation list ref = ref []
     (* [WHY] The last definition of a name is the one that is read, so a second one would change what the statements before it say (#8570). *)
@@ -191,7 +191,7 @@ struct
       (known_pred g ps b;
        new_preds := !new_preds @ [BaseLanguage.abbreviate g (words ps) (BaseHilbert.form_of b)])
 
-    (* the kernel's abbreviations in surface syntax *)
+    (* the pedestal's abbreviations in surface syntax *)
     val (a, b, f, g, q, u, x, y, z) = (n "a", n "b", n "f", n "g", n "q", n "u", n "x", n "y", n "z")
     fun all_in x a p = all x (n x IN a ==> p)
     fun ex_in x a p = ex x (n x IN a AND p)
@@ -220,7 +220,7 @@ struct
        known_pred "isClassUniverse" "u"
          (omega IN u AND pr "isTransClass" [u] AND pr "isHereditary" [u] AND pr "isPowerful" [u] AND
           pr "isTight" [u] AND pr "isPairful" [u]))
-    (* they are the kernel's: the same formulas after expansion *)
+    (* they are the pedestal's: the same formulas after expansion *)
     val _ = List.app (fn {name, params, body} =>
               if BaseHilbert.term_of (if name = "singleton" then sing a else tm name (List.map n params)) = body then ()
               else raise BaseHilbert.HILBERT ("surface definition of " ^ name)) BaseLanguage.term_abbreviations
@@ -228,8 +228,8 @@ struct
               if BaseHilbert.form_of (pr name (List.map n params)) = body then ()
               else raise BaseHilbert.HILBERT ("surface definition of " ^ name)) BaseLanguage.abbreviations
 
-    (* proved theorems: name, statement, kernel theorem *)
-    val table : (string * (fm * BaseKernel.thm option)) list ref = ref []
+    (* proved theorems: name, statement, pedestal theorem *)
+    val table : (string * (fm * BasePedestal.thm option)) list ref = ref []
     val failures : string list ref = ref []
     (* while a library file is being written, a failed proof is reported and its users go on *)
     val developing = ref false
@@ -237,9 +237,9 @@ struct
     fun get name = case List.find (fn (m, _) => m = name) (!table) of
                      SOME (_, x) => x | NONE => raise BaseHilbert.HILBERT ("no theorem " ^ name)
     fun add name statement th =
-      if BaseKernel.concl th = BaseHilbert.form_of statement then table := (name, (statement, SOME th)) :: !table
+      if BasePedestal.concl th = BaseHilbert.form_of statement then table := (name, (statement, SOME th)) :: !table
       else raise BaseHilbert.HILBERT ("another statement: " ^ name)
-    fun axiom name statement = add name statement (BaseKernel.axiom name)
+    fun axiom name statement = add name statement (BasePedestal.axiom name)
 
     (* prove a statement from named lemmas. tries: searches tried in turn, each with the predicates
        it unfolds, the terms whose members it does not unfold ("*": all), the number of lemma

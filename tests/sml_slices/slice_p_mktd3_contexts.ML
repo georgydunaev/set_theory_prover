@@ -1,10 +1,10 @@
 (* Signature/local separation and alpha-invariant context extension. *)
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 
 structure SliceP =
 struct
@@ -95,7 +95,7 @@ struct
     ("membership gets no definition, also without an entry", refusedWith "definition In: the name is already used"
       (fn () => ignore (define [] (DependentEval.DefPred ("In", 2, Const "True"))))),
     (* a new constant of this kind needs its type in DependentTypeChecker.declared *)
-    ("the kernel's definitions use no other constant without a definition", List.all (fn c =>
+    ("the pedestal's definitions use no other constant without a definition", List.all (fn c =>
       c = "In" orelse c = "False" orelse not (List.null (definitionsOf c)))
       (List.concat (List.map (DependentEval.constsOf o DependentEval.definitionBody) (DependentEval.definitionTable ()))))
   ]
@@ -126,7 +126,7 @@ struct
       check [] (Lam ("x", TClass, Lam ("a", TClass, Refl (Var "a"))))
         (Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "y", Var "a")))))),
     ("an entry may speak of a later one of the list", (check ctx (Var "p") (Id (TClass, Var "a", Var "b")); true)),
-    ("the kernel's definitions are closed", List.all (fn d =>
+    ("the pedestal's definitions are closed", List.all (fn d =>
       List.all (fn x => List.exists (fn y => y = x) (DependentEval.definitionParams d))
         (DependentEval.freeVars (DependentEval.definitionBody d)) andalso
       List.null (DependentEval.freeVars (definitionType d))) (DependentEval.definitionTable ())),

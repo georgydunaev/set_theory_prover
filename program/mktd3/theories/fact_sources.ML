@@ -49,8 +49,8 @@ struct
   (* (name, file) of the library theorems, and their keys *)
   fun libraryKeys (path : string) =
     let
-      val files = List.mapPartial (fn (p, KernelTermReader.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
-                    (KernelTermReader.sourceEntries path)
+      val files = List.mapPartial (fn (p, PedestalTermReader.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
+                    (PedestalTermReader.sourceEntries path)
       fun fileOf n = getOpt (Option.map #2 (List.find (fn (m, _) => m = n) files), "?")
     in List.map (fn (r : LibraryBase.TheoremRecord) => (#name r ^ " (" ^ fileOf (#name r) ^ ")", keys (#statement r)))
          VerifiedTheorems.allTheorems
@@ -70,10 +70,10 @@ struct
       fun nbgRow (file, name, proof) =
         let
           val formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] (proof ())
-          val fvs = ProofExpressionToKernel.freeClassVarsOfType formula
+          val fvs = ProofExpressionToPedestal.freeClassVarsOfType formula
           fun dedup [] = [] | dedup (x :: xs) = x :: dedup (List.filter (fn y => y <> x) xs)
           val fvs = dedup fvs
-          val t = ProofExpressionToKernel.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
+          val t = ProofExpressionToPedestal.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
           val closed = List.foldr (fn (v, b) => Pi (v, TClass, b)) t fvs
         in SOME (file, name, counterparts lib closed) end
         handle e => (TextIO.print ("FACT_SOURCES_SKIPPED=" ^ file ^ " " ^ name ^ ": " ^ exnMessage e ^ "\n"); NONE)

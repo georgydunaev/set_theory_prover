@@ -8,7 +8,7 @@ in
   val tag1 = sng emp
   fun bu (a,b) = EInject (CHBinUnion (a,b))
   fun csum (A,B) = EInject (HC (CpSymbol ("ClassSum", false, [lo A, lo B])))
-  val def_class_sum_cert = KernelDefinitions.new_class_definition {
+  val def_class_sum_cert = PedestalDefinitions.new_class_definition {
     name = "def_class_sum", params = [vA,vB], extra_bound = [],
     lhs = fn [A,B] => csum (A,B) | _ => err "ClassSum arity",
     rhs = fn [A,B] => (fn [] => bu (prod (A,sng emp),prod (B,sng (sng emp)))

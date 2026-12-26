@@ -3,7 +3,7 @@ import ObeliskModels.MKTD3.Typing
 /-!
 # A verified bidirectional checker for the MKTD3 reference calculus
 
-The same architecture as the SML kernel (`dependent_typechecker.ML`: `infer` / `check`,
+The same architecture as the SML pedestal (`dependent_typechecker.ML`: `infer` / `check`,
 conversion by fuel-bounded evaluation as in `dependent_eval.ML`), for the reference calculus of
 `Typing.lean`, with a proof that it is **sound**: whatever it accepts is derivable
 (`infer_sound`, `check_sound`).

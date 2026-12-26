@@ -14,7 +14,7 @@ class TestCommentedBlocksAudit(unittest.TestCase):
     def test_hilbert_vs_gentzen_calculus_distinction_in_polyml(self):
         """
         Isolated evaluation: Verifies that Hilbert combinators (K=A1, S=A2) can be
-        expressed in Poly/ML as terms without polluting the active sequent kernel.
+        expressed in Poly/ML as terms without polluting the active sequent pedestal.
         """
         import sys
         sys.path.insert(0, TOOLS_DIR)

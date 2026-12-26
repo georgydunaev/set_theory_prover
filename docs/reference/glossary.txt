@@ -31,8 +31,8 @@ An inference rule specifies which conclusion may be drawn from given premises. F
 @ math/derivation | Derivation
 A tree of applications of [[inference-rule|inference rules]] whose root is the statement proved and whose leaves are axioms or hypotheses.
 
-@ math/kernel | Kernel
-The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them.
+@ math/pedestal | Pedestal
+The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the pedestal checks them. Other proof assistants call this part the kernel. The name is from the stone on which an obelisk stands.
 
 @ math/lcf | LCF approach
 A design for proof checkers, named after the LCF system of Robin Milner (1972). Theorems are values of an abstract type, and the only functions that create such values are the inference rules. A program can therefore obtain a theorem only by applying rules.
@@ -40,7 +40,7 @@ A design for proof checkers, named after the LCF system of Robin Milner (1972). 
 Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
 
 @ math/trusted-base | Trusted computing base
-The parts of a proof checker that must be correct for an accepted proof to be correct: the [[kernel]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of the file FACTBOOK.md of the prover.
+The parts of a proof checker that must be correct for an accepted proof to be correct: the [[pedestal]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of the file FACTBOOK.md of the prover.
 
 @ math/propositions-as-types | Propositions as types
 The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
@@ -107,13 +107,13 @@ An axiom that says which classes are [[set|sets]] by comparing their size with t
 @ nbgt/nbgt | NBGT
 A formal system for [[math/nbg|NBG]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], stated as a finite list of axioms in classical first-order logic with equality. [[function-symbol|Function symbols]] name the classes the axioms provide. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and its other systems.
 
-Its proof checker is minimalistic. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .mktd3 language in program/mktd3/nbg/.
+Its proof checker is minimalistic. Program: program/nbgt/nbgt_pedestal.ML. It is not the compiler of the .mktd3 language in program/mktd3/nbg/.
 
 @ nbgt/theorem | Theorem
-A formula without hypotheses, ⊢ φ, that the [[kernel]] has built from the axioms by its two rules. Its free names stand for arbitrary classes.
+A formula without hypotheses, ⊢ φ, that the [[pedestal]] has built from the axioms by its two rules. Its free names stand for arbitrary classes.
 
-@ nbgt/kernel | Kernel
-The file program/nbgt/nbgt_kernel.ML, which loads nothing: the language, the axioms, the axiom schemas of logic and the rules modus ponens (mp) and generalisation (gen). Natural deduction is derived from them outside the kernel: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
+@ nbgt/pedestal | Pedestal
+The file program/nbgt/nbgt_pedestal.ML, which loads nothing: the language, the axioms, the axiom schemas of logic and the rules modus ponens (mp) and generalisation (gen). Natural deduction is derived from them outside the pedestal: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
 
 @ nbgt/function-symbol | Function symbol
 A symbol that takes classes to a class, such as {a, b}, the complement of a, dom(a), ω, ε(a) and U(a). Each is specified by axioms about the term it forms, so no axiom only says that some class exists. The list is in the [site:syntaxes/nbgt_syntax.pdf|Syntax of NBGT].
@@ -141,13 +141,13 @@ The way bound variables are stored: as a number that counts the quantifiers betw
 @ base/base | BASE
 A formal system for [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], with as few principles as possible. Its terms are variables, [[class-term|class terms]] {x | φ(x)} and a [[choice-term]]. It has no axiom schema: each axiom is a single formula, and class comprehension for all formulas is two axioms with a [[metavariable]].
 
-Program: program/base/base_kernel.ML.
+Program: program/base/base_pedestal.ML.
 
 @ base/theorem | Theorem
-A formula without hypotheses, ⊢ φ, that the [[kernel]] has built from the axioms by its rules. Its free names stand for arbitrary classes, and its [[metavariable|metavariables]] for arbitrary formulas.
+A formula without hypotheses, ⊢ φ, that the [[pedestal]] has built from the axioms by its rules. Its free names stand for arbitrary classes, and its [[metavariable|metavariables]] for arbitrary formulas.
 
-@ base/kernel | Kernel
-The file program/base/base_kernel.ML, which loads nothing: the language, the axioms and four rules, which are modus ponens (mp), generalisation (gen), [[substitution]] of a term (inst_term) and of a formula (inst_meta). Natural deduction is derived from them outside the kernel: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
+@ base/pedestal | Pedestal
+The file program/base/base_pedestal.ML, which loads nothing: the language, the axioms and four rules, which are modus ponens (mp), generalisation (gen), [[substitution]] of a term (inst_term) and of a formula (inst_meta). Natural deduction is derived from them outside the pedestal: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
 
 @ base/metavariable | Metavariable
 A letter that stands for a formula. F(t₁, …, tₙ) stands for a formula about the terms t₁, …, tₙ. One axiom with a metavariable takes the place of an axiom schema. "x is not free in P" needs no check: P has no argument, so a formula put for it cannot refer to x.
@@ -162,7 +162,7 @@ The rule inst_term puts a term for a free name, and the rule inst_meta puts a fo
 ε(a) is an element of a if a is a nonempty set. The axioms say nothing about ε(a) for other classes a.
 
 @ base/abbreviation | Abbreviation
-A definition in BASE is notation: pairs, unions, power classes, ω and universes are written out as [[class-term|class terms]] and formulas. The kernel has no symbol and no rule for them, so a definition adds no principle.
+A definition in BASE is notation: pairs, unions, power classes, ω and universes are written out as [[class-term|class terms]] and formulas. The pedestal has no symbol and no rule for them, so a definition adds no principle.
 
 @ base/set | Set
 isSet(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_exists says that there is a set. See [[math/set]].
@@ -185,7 +185,7 @@ A statement without metavariables whose proof is complete. If the proof uses a [
 A condition on the syntax of what is put for the metavariables. There are three: two variables are different, a variable is not free in an expression, and a term is free for a variable in an expression, that is, none of its variables gets bound when it is put there.
 
 @ mktds/metalemma | Metalemma
-A [[theorem]] of MKTDS that says that a side condition holds. It speaks about codes, sets that stand for variables, terms and formulas. The kernel writes the formula; the proof is an ordinary proof.
+A [[theorem]] of MKTDS that says that a side condition holds. It speaks about codes, sets that stand for variables, terms and formulas. The pedestal writes the formula; the proof is an ordinary proof.
 
 @ mktds/coded-theory | Coded theory
 A class of sets, called axioms, together with the rule modus ponens for codes of formulas. A proof of a coded theory is a set, so [[theorem|theorems]] of MKTDS speak about it.
@@ -207,7 +207,7 @@ MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
 MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD1 axioms.
 
-MKTD1-system: the program that checks such derivations: the [[kernel]] in program/mktd1/kernel/ and the theorem library in program/mktd1/library/, written in Standard ML. Synonym: MKTD1-prover.
+MKTD1-system: the program that checks such derivations: the [[pedestal]] in program/mktd1/pedestal/ and the theorem library in program/mktd1/library/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd1/core | Core and principles beyond it
 The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], together with its definition mechanisms: definitions (a new symbol defined by a formula, which proves nothing new), and let and substitution, which can be translated away. The [site:models/mktd1_model.pdf|model article] lists its axioms. A principle beyond the core is new syntax or a new rule that cannot be translated away, for example [[quotation|quotation]] and reflection on formulas, or choice among all classes. A principle is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other principles. The list is set_theory_prover/docs/reference/extensions.txt.
@@ -227,11 +227,11 @@ The notions of class theory are explained in the part Mathematics. Their stateme
 @ mktd1/application | Application
 F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In isVStageSequence(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
 
-@ mktd1/kernel | Kernel
-The program in program/mktd1/kernel/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
+@ mktd1/pedestal | Pedestal
+The program in program/mktd1/pedestal/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
 
 @ mktd1/axiom | Axiom
-A statement that is built into the [[kernel]] and accepted without proof. Its entry has a status that begins with "Postulated" ([[status]]).
+A statement that is built into the [[pedestal]] and accepted without proof. Its entry has a status that begins with "Postulated" ([[status]]).
 
 @ mktd1/inference-rule | Inference rule
 An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (ℱ, C ⊢ φ) and the conclusion is (𝒯, C ⊢ φ). Both have the same [[context|hypotheses]] C and formula φ.
@@ -240,7 +240,7 @@ An inference rule specifies which conclusion may be drawn from given premises. I
 An additional requirement for applying a rule. It can concern an expression or the [[derivation|proof]] of a premise. <<rul_in_t|InT>> checks how the premise was proved. Two proofs of the same statement can therefore give different results when submitted to InT.
 
 @ mktd1/derivation | Derivation
-A tree of inference-rule applications whose root is the statement proved. The [[kernel]] keeps the tree of every theorem and can check it again from the start.
+A tree of inference-rule applications whose root is the statement proved. The [[pedestal]] keeps the tree of every theorem and can check it again from the start.
 
 @ mktd1/theory-symbols | 𝒯, ℱ, 𝒲
 Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
@@ -257,7 +257,7 @@ The assumption, stated and not proved, that a structure of the kind required for
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
 
 @ mktd1/metalevel | Metalevel
-How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, antiquotation lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
+How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the pedestal calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, antiquotation lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
 A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
 
@@ -273,14 +273,14 @@ Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) 
 An object-level formula speaks only about classes: it contains no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
 
 @ mktd1/stratification | Stratification
-The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
+The pedestal rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
 Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in ℱ", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in ℱ", while G says the opposite. If ℱ proves not-G, then "G is provable in ℱ" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
 
-This is an argument about ℱ, not a derivation inside the kernel: the kernel has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, was not adopted (decision mktd1/strata).
+This is an argument about ℱ, not a derivation inside the pedestal: the pedestal has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, was not adopted (decision mktd1/strata).
 
 @ mktd1/postulate | Unchecked postulate
-A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
+A statement the MKTD1 [[pedestal]] accepts as an [[axiom]] through its general definition mechanism. The pedestal checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
 @ mktd1/entry | Entry
 One numbered item of the MKTD1 index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
@@ -299,21 +299,21 @@ Notation includes the punctuation in ∀(x : A). A pair of parentheses can group
 Printer annotation: [x @ T], shown only in displayed schemata of types.
 
 @ mktd1/status | Status of an entry
-What the [[kernel]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
+What the [[pedestal]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
 
-Verified: the kernel checked a proof of exactly the stated formula.
+Verified: the pedestal checked a proof of exactly the stated formula.
 
-Postulated (Kernel Axiom): the statement is an [[axiom]] of the kernel.
+Postulated (Pedestal Axiom): the statement is an [[axiom]] of the pedestal.
 
-Postulated (Unchecked Kernel Schema, Not Derived): an [[postulate|unchecked postulate]].
+Postulated (Unchecked Pedestal Schema, Not Derived): an [[postulate|unchecked postulate]].
 
-Definitional (Kernel AST): a definition registered in the kernel's definition store, which checks that the definition is well formed.
+Definitional (Pedestal AST): a definition registered in the pedestal's definition store, which checks that the definition is well formed.
 
-Primitive / Derived Rule (Kernel): an inference rule of the kernel.
+Primitive / Derived Rule (Pedestal): an inference rule of the pedestal.
 
-Metatheorem (Holds by the Definition of F, Not a Kernel Rule): true because of how ℱ is defined ([[theory-symbols]]); not used by the kernel.
+Metatheorem (Holds by the Definition of F, Not a Pedestal Rule): true because of how ℱ is defined ([[theory-symbols]]); not used by the pedestal.
 
-Stated (No Kernel Proof Linked): the statement is written down, and no kernel proof exists yet.
+Stated (No Pedestal Proof Linked): the statement is written down, and no pedestal proof exists yet.
 
 (Depends on Unchecked: …): added to any status when the proof uses an [[postulate|unchecked postulate]], directly or through other theorems; the names are listed.
 
@@ -332,13 +332,13 @@ Judgements and Side Condition: what the letters of the formula stand for, for ex
 
 The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its schema, 2 for judgements, which speak about expressions.
 
-Axioms Used, Definitions Used: the axioms and definitions on which the kernel proof depends, counted over the whole proof.
+Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof.
 
-Kernel Prf Nodes: the number of steps in the kernel's [[derivation]], counted without sharing repeated parts.
+Pedestal Prf Nodes: the number of steps in the pedestal's [[derivation]], counted without sharing repeated parts.
 
 Proof Term: the first levels of the derivation tree; deeper levels are shown as "...". For an inference rule, the proof node that the rule builds.
 
-Kernel Note: a short explanation of the proof and where it is in the code.
+Pedestal Note: a short explanation of the proof and where it is in the code.
 
 Source Line: where the entry is defined in the source code.
 
@@ -349,7 +349,7 @@ Verification: the [[status]].
 @ mktd2/mktd2 | MKTD2
 A formal system for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside MKTD1 ([site:models/mktd2_model.pdf|Models of MKTD2]). Its core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]. A data function is a [[family]] on a class of sets, and there is no type of large types.
 
-It has no kernel of its own. A record is in MKTD2 when the [[mktd3/kernel|MKTD3 kernel]] accepts it and the [[strict|strict check]] finds no violation of the [site:rules/mktd2_rules.pdf|rules R1–R7]. Every MKTD2 record is also an MKTD3 record.
+It has no pedestal of its own. A record is in MKTD2 when the [[mktd3/pedestal|MKTD3 pedestal]] accepts it and the [[strict|strict check]] finds no violation of the [site:rules/mktd2_rules.pdf|rules R1–R7]. Every MKTD2 record is also an MKTD3 record.
 
 @ mktd2/type | Type
 "A is a type" is a judgement, not membership in a type of types. Each type is read in MKTD1 as a formula with one free class variable, that is, as a predicate on classes.
@@ -381,15 +381,15 @@ MKTD3-framework: the rules of logic of MKTD3 (see [[framework]]).
 
 MKTD3-theory: all propositions that have a [[proof-term]] in the MKTD3-framework from the MKTD3 axioms.
 
-MKTD3-system: the program that checks such proof terms: the [[kernel]] with the library program/mktd3/library/verified_theorems.ML. Synonym: MKTD3-prover.
+MKTD3-system: the program that checks such proof terms: the [[pedestal]] with the library program/mktd3/library/verified_theorems.ML. Synonym: MKTD3-prover.
 
 MKTD3 is never merged with MKTD1. A translation program compares their statements; it does not transfer proofs.
 
 @ mktd3/framework | Framework
 The logical part of MKTD3: a dependent type theory. Its judgements have the form p : A, read "p is a proof of the proposition A" or "p is an element of the type A" ([[math/propositions-as-types]]).
 
-@ mktd3/kernel | Kernel
-The type checker in program/mktd3/kernel/dependent_typechecker.ML with definitional equality in program/mktd3/kernel/dependent_eval.ML; the other files of that folder are the terms, substitution, reduction and the registered definitions. The strict check of MKTD2 runs after it.
+@ mktd3/pedestal | Pedestal
+The type checker in program/mktd3/pedestal/dependent_typechecker.ML with definitional equality in program/mktd3/pedestal/dependent_eval.ML; the other files of that folder are the terms, substitution, reduction and the registered definitions. The strict check of MKTD2 runs after it.
 
 @ mktd3/context | Context
 An ordered list of typed declarations. In (x : A, h : P(x)), the type of h refers to the earlier variable x. When P(x) is a proposition, h is an assumed proof of it.
@@ -429,7 +429,7 @@ Notation includes punctuation, such as the parentheses in ∀(x : A).
 @ zfct/zfct | ZFCT
 A set theory: Zermelo–Fraenkel set theory with the axiom of choice (ZFC) and [[math/tarski-axiom|Tarski's axiom]], in classical first-order logic with equality. Every variable stands for a [[math/set|set]], and membership is the only other symbol. See the [site:syntaxes/zfct_syntax.pdf|Syntax of ZFCT] and the [site:rules/zfct_axioms.pdf|Axioms of ZFCT].
 
-ZFCT has no kernel in Obelisk. It is written down in a [[theory-file]].
+ZFCT has no pedestal in Obelisk. It is written down in a [[theory-file]].
 
 @ zfct/axiom-schema | Axiom schema
 One axiom for every formula of a given kind. ZFCT has two: separation and replacement. A schema is needed because the language cannot quantify over classes.
@@ -445,7 +445,7 @@ The file program/obt/zfct.obt, which states the rules of logic and the axioms of
 @ rocq/rocq | ROCQ
 The type theory of the proof assistant Rocq, which was called Coq until 2025: the predicative calculus of cumulative inductive constructions. Types, propositions and proofs are terms of one language. See the [site:syntaxes/rocq_syntax.pdf|Syntax of ROCQ] and the [site:rules/rocq_rules.pdf|Rules of ROCQ].
 
-ROCQ has no kernel in Obelisk. It is written down in a [[rocq/theory-file|theory file]].
+ROCQ has no pedestal in Obelisk. It is written down in a [[rocq/theory-file|theory file]].
 
 @ rocq/sort | Sort
 Prop, or Typeᵢ for a number i. Set is Type₀. A sort is the type of types: the elements of Prop are the propositions. In the theory file, (U s) is the type of the types of the sort s.
@@ -470,7 +470,7 @@ The file program/obt/rocq.obt, which states the rules of ROCQ. The rules of such
 @ lean3/lean3 | LEAN3
 The type theory of the proof assistant Lean 3, described by Mario Carneiro in The Type Theory of Lean (2019). Its sorts, definitional equality, proof irrelevance and axioms are those of [[lean4/lean4|LEAN4]]; structures, accessibility and quotients differ. See the [site:syntaxes/lean3_syntax.pdf|Syntax of LEAN3] and the [site:rules/lean3_rules.pdf|Rules of LEAN3].
 
-LEAN3 has no kernel in Obelisk. It is written down in a [[lean3/theory-file|theory file]].
+LEAN3 has no pedestal in Obelisk. It is written down in a [[lean3/theory-file|theory file]].
 
 @ lean3/structure | Structure
 A type with one constructor, no index and no recursive argument. Its projections are functions defined with the recursor; that p is made of its projections is a theorem, not a definitional equality.
@@ -489,7 +489,7 @@ The file program/obt/lean3.obt, which states the rules of LEAN3. The rules of su
 @ lean4/lean4 | LEAN4
 The type theory of the proof assistant Lean 4: dependent functions, universes, inductive types, quotients and three axioms, as version 4.38 has it. Types, propositions and proofs are terms of one language. See the [site:syntaxes/lean4_syntax.pdf|Syntax of LEAN4] and the [site:rules/lean4_rules.pdf|Rules of LEAN4].
 
-LEAN4 has no kernel in Obelisk. It is written down in a [[lean4/theory-file|theory file]].
+LEAN4 has no pedestal in Obelisk. It is written down in a [[lean4/theory-file|theory file]].
 
 @ lean4/sort | Sort
 Sort u is the type of the types of level u. Sort 0 is Prop, the type of the propositions; Sort 1 is Type. A type has one level: there is no step from one sort to a larger one, unlike in [[rocq/cumulativity|ROCQ]].
@@ -523,7 +523,7 @@ The file program/obt/lean4.obt, which states the rules of LEAN4. The rules of su
 @ hott/hott | HoTT
 Homotopy type theory, as in the book Homotopy Type Theory: Univalent Foundations of Mathematics (2013): dependent functions and pairs, universes, paths, and the univalence axiom. Types are thought of as spaces and proofs of equality as paths in them. See the [site:rules/hott_rules.pdf|Rules of HoTT].
 
-HoTT has no kernel in Obelisk. It is written down in a [[hott/theory-file|theory file]].
+HoTT has no pedestal in Obelisk. It is written down in a [[hott/theory-file|theory file]].
 
 @ hott/path | Path
 An element of the type a = b: a proof that a and b are equal. There may be several different paths from a to b.
@@ -557,7 +557,7 @@ The file program/obt/hott.obt, which states the rules of HoTT and the univalence
 @ antt/antt | AnTT
 The type theory of the proof assistant AnTT by Anthropic: a predicative Cartesian cubical type theory. Paths are functions on an [[antt/interval|interval]], and [[antt/univalence|univalence]] needs no axiom. See the [site:rules/antt_rules.pdf|Rules of AnTT].
 
-AnTT has no kernel in Obelisk. A part of it is written down in a [[antt/theory-file|theory file]].
+AnTT has no pedestal in Obelisk. A part of it is written down in a [[antt/theory-file|theory file]].
 
 @ antt/interval | Interval
 What the dimension variables range over: it has the ends 0 and 1, and no other closed element. It is not a type, so nothing maps into it.
@@ -591,7 +591,7 @@ The file program/obt/antt.obt, which states a part of the rules of AnTT. The rul
 @ hiobtt/hiobtt | HiObTT
 Higher observational type theory, by Altenkirch, Kaposi and Shulman. The type of the [[hiobtt/equality|equalities]] of two elements computes by the form of their type, and [[hiobtt/univalence|univalence]] needs no axiom and no interval. The theory is work in progress. See the [site:rules/hiobtt_rules.pdf|Rules of HiObTT].
 
-HiObTT has no kernel in Obelisk. A part of it is written down in a [[hiobtt/theory-file|theory file]].
+HiObTT has no pedestal in Obelisk. A part of it is written down in a [[hiobtt/theory-file|theory file]].
 
 @ hiobtt/equality | Equality
 The type (Id A a b) of the proofs that a and b are equal. Two pairs are equal if their parts are, two functions if they take equal arguments to equal values, two types if there is a [[hiobtt/correspondence|one-to-one correspondence]] between them.
@@ -622,7 +622,7 @@ The file program/obt/hiobtt.obt, which states a part of the rules of HiObTT. The
 @ cuagda/cuagda | CuAgda
 The cubical type theory of Cubical Agda, a mode of the proof assistant Agda. Paths are functions on an [[cuagda/interval|interval]], and [[cuagda/univalence|univalence]] needs no axiom. See the [site:rules/cuagda_rules.pdf|Rules of CuAgda].
 
-CuAgda has no kernel in Obelisk. A part of it is written down in a [[cuagda/theory-file|theory file]].
+CuAgda has no pedestal in Obelisk. A part of it is written down in a [[cuagda/theory-file|theory file]].
 
 @ cuagda/interval | Interval
 What the variables of a path range over. It has the ends i0 and i1, minimum, maximum and reversal. The interval of [[antt/interval|AnTT]] has only the two ends.
@@ -653,7 +653,7 @@ The file program/obt/cuagda.obt, which states a part of the rules of Cubical Agd
 @ isabelle/isabelle | ISABELLE
 The logic of the proof assistant Isabelle: the framework [[isabelle/pure|Pure]] with the [[isabelle/object-logic|object logic]] [[isabelle/hol|HOL]]. See the [site:syntaxes/isabelle_syntax.pdf|Syntax of ISABELLE] and the [site:rules/isabelle_rules.pdf|Rules of ISABELLE].
 
-ISABELLE has no kernel in Obelisk. It is written down in a [[isabelle/theory-file|theory file]].
+ISABELLE has no pedestal in Obelisk. It is written down in a [[isabelle/theory-file|theory file]].
 
 @ isabelle/pure | Pure
 The logic in which Isabelle states all rules: intuitionistic higher-order logic with implication ⟹, universal quantification ⋀ and equality ≡. Its propositions are the terms of the type prop.
@@ -684,7 +684,7 @@ The file program/obt/isabelle.obt, which states rules of Pure and axioms of HOL.
 @ metamath/metamath | Metamath
 A language for proofs in any formal system, by Norman Megill, and here also the system that it gives with a part of the axioms of its database [[metamath/set-mm|set.mm]]. Its one rule is [[metamath/substitution|substitution]]. See the [site:rules/metamath_rules.pdf|Rules of Metamath].
 
-Metamath has no kernel in Obelisk. A part of it is written down in a [[metamath/theory-file|theory file]].
+Metamath has no pedestal in Obelisk. A part of it is written down in a [[metamath/theory-file|theory file]].
 
 @ metamath/set-mm | set.mm
 The largest database of Metamath: classical logic and ZFC set theory with the mathematics built on them. Its axioms and proofs are on [https://us.metamath.org/mpeuni/mmset.html|us.metamath.org].

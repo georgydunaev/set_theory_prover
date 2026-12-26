@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import check_references as checker
 import evidence_register
-import kernel_pass
+import pedestal_pass
 
 
 class ReportConsistency(unittest.TestCase):
@@ -23,17 +23,17 @@ class ReportConsistency(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
         self.sources = dict(dirty=False, commit="a" * 40, source_sha256="original")
-        kernel_pass.atomic_json(self.directory / "BUILD.json", {"commit": self.sources["commit"][:7]})
-        for name in kernel_pass.REPORTS:
+        pedestal_pass.atomic_json(self.directory / "BUILD.json", {"commit": self.sources["commit"][:7]})
+        for name in pedestal_pass.REPORTS:
             (self.directory / name).write_text("{}")
-        kernel_pass.atomic_json(self.directory / "REPORT_FINGERPRINT.json",
-                                kernel_pass.report_snapshot(self.directory, self.sources))
-        kernel_pass.atomic_json(self.directory / "KERNEL_PASS.json",
-                                dict(self.sources, schema=kernel_pass.SCHEMA, mode="full"))
+        pedestal_pass.atomic_json(self.directory / "REPORT_FINGERPRINT.json",
+                                pedestal_pass.report_snapshot(self.directory, self.sources))
+        pedestal_pass.atomic_json(self.directory / "PEDESTAL_PASS.json",
+                                dict(self.sources, schema=pedestal_pass.SCHEMA, mode="full"))
 
     def check_rejected(self, sources, reason):
         with patch.object(checker, "DB", str(self.directory / "theory_db.json")), \
-             patch.object(kernel_pass, "snapshot", return_value=sources), \
+             patch.object(pedestal_pass, "snapshot", return_value=sources), \
              contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(checker.main(), 1)
         self.assertIn(reason, output.getvalue())
@@ -65,12 +65,12 @@ class ReportConsistency(unittest.TestCase):
     def test_build_revision_must_identify_the_report_sources(self):
         for short_hash in ("HEAD", "a", "bbbbbbb"):
             with self.subTest(build=short_hash):
-                kernel_pass.atomic_json(self.directory / "BUILD.json", {"commit": short_hash})
+                pedestal_pass.atomic_json(self.directory / "BUILD.json", {"commit": short_hash})
                 self.check_rejected(self.sources, "BUILD.json commit differs")
 
     def test_missing_certificate_rejected(self):
-        (self.directory / "KERNEL_PASS.json").unlink()
-        self.check_rejected(self.sources, "KERNEL_PASS.json")
+        (self.directory / "PEDESTAL_PASS.json").unlink()
+        self.check_rejected(self.sources, "PEDESTAL_PASS.json")
 
     def test_mktd3_evidence_respects_local_opens(self):
         source = self.directory / "mixed.ML"

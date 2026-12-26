@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/nbgt_categorical_semantics.tex
-% Categorical semantics of NBGT: the Lindenbaum-Tarski hyperdoctrine of the kernel.
+% Categorical semantics of NBGT: the Lindenbaum-Tarski hyperdoctrine of the pedestal.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -32,9 +32,9 @@
 NBGT is single-sorted classical first-order logic with equality, so its categorical semantics is
 the classical one: a Boolean hyperdoctrine over the category of finite contexts of names and
 substitutions of terms. The
-kernel rules are exactly what makes the Lindenbaum--Tarski algebras of NBGT such a hyperdoctrine,
+pedestal rules are exactly what makes the Lindenbaum--Tarski algebras of NBGT such a hyperdoctrine,
 and the models of \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}} are the hyperdoctrine
-morphisms into the powerset hyperdoctrine of a set. The proofs are sketches on paper; no kernel
+morphisms into the powerset hyperdoctrine of a set. The proofs are sketches on paper; no pedestal
 checks them.
 \end{abstract}
 
@@ -62,7 +62,7 @@ Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of
 
 \begin{definition}
 For a context $\Gamma$ let $\LT(\Gamma)$ be the set of well-formed formulas whose free names are
-in $\Gamma$, preordered by $\varphi\le\psi$ iff the kernel builds a theorem
+in $\Gamma$, preordered by $\varphi\le\psi$ iff the pedestal builds a theorem
 $\vdash\alpha_1\to(\dots\to(\alpha_n\to(\varphi\to\psi)))$ with $\alpha_1,\dots,\alpha_n$ axioms,
 quotiented by $\le\cap\ge$. For $\sigma:\Delta\to\Gamma$,
 $\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the substitution $\varphi\mapsto\varphi[\sigma]$

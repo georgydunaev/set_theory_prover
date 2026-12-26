@@ -11,11 +11,11 @@
 
   (In the .ML sources (| |) stands for the white parentheses U+2987/U+2988.)
 
-  [WHY] "Explicit" constructs stay in the term until a kernel rule (SigmaAx, ZetaAx and their
+  [WHY] "Explicit" constructs stay in the term until a pedestal rule (SigmaAx, ZetaAx and their
   class versions) removes them; "implicit" ones are carried out when the term is built, so no
   rule is needed. Substitution puts t into the syntax; let binds x to the value of t. The two
   agree on object-level formulas (let_iff_subst below); inside quotations implicit
-  substitution is refused by the kernel, while the let form remains meaningful.
+  substitution is refused by the pedestal, while the let form remains meaningful.
 
   Trust: no new rules here. Everything is built with ThmWithPrf rules; the examples and the
   derived theorem are checked when this file is loaded.

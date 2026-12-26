@@ -363,8 +363,8 @@ in
   fun fmMCoalgHom (B, X, a, s, h) =
     EInject (HP (TpSymbol ("MCoalgHom", false, [lo B, lo X, lo a, lo s, lo h])))
 
-  val def_m_coalgebra_hom_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_m_coalgebra_hom_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_m_coalgebra_hom",
       params = [vF, vX, va, vs, vH],
       extra_bound = [vx, vb],
@@ -508,6 +508,6 @@ in
 end
 end;
 
-fun m_coalgebra_hom_def_entry_fm () = KernelDefinitions.def_formula MTypeCoinduction.def_m_coalgebra_hom_cert;
+fun m_coalgebra_hom_def_entry_fm () = PedestalDefinitions.def_formula MTypeCoinduction.def_m_coalgebra_hom_cert;
 val thm_m_bisimulation = MTypeCoinduction.thm_m_bisimulation;  (* named in the structure *)
 val thm_m_corecursion_unique = DefGen.verify "thm_m_corecursion_unique" MTypeCoinduction.thm_m_corecursion_unique;

@@ -1,4 +1,4 @@
-"""List the tier (kernel gate or site run) of every Python regression module, and detect drift.
+"""List the tier (pedestal gate or site run) of every Python regression module, and detect drift.
 
 Refuses also a time limit below tests/time_limit.py (#8521).
 """
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    gate = (ROOT / "tools/verify_kernels.sh").read_text()
+    gate = (ROOT / "tools/verify_pedestals.sh").read_text()
     tiers = {
         "standard": re.findall(r"unittest discover[^\n]*? -p (test_\w+)\.py\b", gate),
     }

@@ -5,7 +5,7 @@
 
   [WHY] isCard(omega) <-> exists K. |K| = omega (def_is_cardinal), so it suffices to prove
   |omega| = omega, where |K| = ON n Inter{a | a in ON /\ K <= a} (def_cardinality).
-  The proof uses only kernel rules and earlier library lemmas:
+  The proof uses only pedestal rules and earlier library lemmas:
 
     L1  thm_omega_finite_sub      forall n in omega, forall y in ON, y c= n --> (y = n \/ y in n)
     L2  thm_on_omega_compare      forall a in ON, forall n in omega, n in a \/ a c= n
@@ -23,7 +23,7 @@
   (x in x u {x}), so omega <= n would contradict P(n).
 
   Contexts are hypothesis lists with the newest hypothesis first (ImplR discharges the head).
-  Bound-variable names matter: the kernel compares formulas syntactically, not up to renaming.
+  Bound-variable names matter: the pedestal compares formulas syntactically, not up to renaming.
 **)
 
 structure OmegaCardinal =
@@ -89,7 +89,7 @@ local
      phi : Class.Expression -> Truth.Expression;  base : |- phi(0);
      step : [phi(m), m in omega] |- phi(m u {m})  with m = EVar sv;
      result : |- forall v. (v in omega --> phi(v))                                   *)
-  val th_omega_def = Thm.KernelDef def_omega_cert [vx, vQ]
+  val th_omega_def = Thm.PedestalDef def_omega_cert [vx, vQ]
   fun omega_ind v phi th_base sv th_step =
     let
       val a = EVar va

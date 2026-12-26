@@ -1,6 +1,6 @@
 (**
   program/mktd1/site/latex_statements.ML
-  The statement of every MKTD1 entry as plain LaTeX, for the book (foundations, \kernelstmt; #8088).
+  The statement of every MKTD1 entry as plain LaTeX, for the book (foundations, \pedestalstmt; #8088).
   The pages of the site show no LaTeX.
 **)
 
@@ -140,7 +140,7 @@ struct
             "\\dfrac{" ^ prem_ltx ^ "}{" ^ concl_ltx ^ "}"
           end
 
-  (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \kernelstmt.
+  (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \pedestalstmt.
      [WHY] Only the book reads them (the site keeps no copy), so they go to
      foundations/generated/latex; with an overridden output directory (heap debugging, tests)
      they go to <override>/latex instead and the book is left alone. *)

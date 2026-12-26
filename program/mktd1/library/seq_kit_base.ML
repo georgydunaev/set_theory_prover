@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/seq_kit_base.ML
 
-  SeqKitBase: the part of SeqKit (mktd1/library/seq_kit.ML) that uses only the kernel rules, the
+  SeqKitBase: the part of SeqKit (mktd1/library/seq_kit.ML) that uses only the pedestal rules, the
   helpers of mktd1/main/09_entries.ML and DefGen.  [WHY] It is loaded before
   mktd1/library/universe_definitions.ML, so that early library proofs (mktd1/library/union_from_tarski.ML) can
   use the same helpers; SeqKit opens it, so SeqKit.f keeps working for every f defined here.

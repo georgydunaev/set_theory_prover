@@ -1,5 +1,5 @@
 (* program/lean3/site/LEAN3_html_generator.ML: the pages and data files of LEAN3, read from the theory file
-   program/obt/lean3.obt by obt/site/type_theory_pages.ML. LEAN3 has no kernel.
+   program/obt/lean3.obt by obt/site/type_theory_pages.ML. LEAN3 has no pedestal.
    Run through lean3/site/export_LEAN3.ML: bash tools/export_site.sh --only LEAN3 *)
 
 use "shared/libs/000_use_all_libs.ML";

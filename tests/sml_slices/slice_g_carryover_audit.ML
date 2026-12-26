@@ -12,24 +12,24 @@
     4. MKTD1 adversarial variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
     5. TPTPTranslator.runSelfTest () and closed comprehension FOF instance export.
-    6. LCFKernel (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
+    6. LCFPedestal (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
-val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/kernel/dependent_syntax.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_substitution.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_reduction.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_definitions.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_eval.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/pedestal/dependent_syntax.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_substitution.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_reduction.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_definitions.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_typechecker.ML";
 val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = PolyML.use "experiments/unification.ML";
 val _ = PolyML.use "experiments/subsumption.ML";
@@ -179,10 +179,10 @@ struct
   (* 5. TPTPTranslator self-test and closed comprehension FOF instance *)
   val ok5 = TPTPTranslator.runSelfTest ()
 
-  (* 6. LCFKernel capture-avoiding substitution and eigenvariable condition *)
+  (* 6. LCFPedestal capture-avoiding substitution and eigenvariable condition *)
   val ok6 =
     let
-      open LCFKernel
+      open LCFPedestal
       val vx = mk_var "x"
       val vy = mk_var "y"
       val fm = mk_fora "y" (mk_in vx vy)
@@ -204,7 +204,7 @@ struct
     ((nameMKTD1 ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
     ((nameMKTD1 ^ " adversarial variable-capture rejection in subst/simSubst/ForaL"), ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
-    ("LCFKernel capture-avoiding spec & gen eigenvariable check", ok6)
+    ("LCFPedestal capture-avoiding spec & gen eigenvariable check", ok6)
   ]
 
   fun run () : bool =

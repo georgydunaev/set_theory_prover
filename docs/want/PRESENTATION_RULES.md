@@ -8,14 +8,14 @@ is in `../../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath have no kernel here; a text about all of Obelisk names them too. ROCQ, LEAN3, LEAN4 and ISABELLE are the theories; Rocq, Lean and Isabelle are the programs. Metamath is the name of the language and of the system; its program is called metamath-exe.
+Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath have no pedestal here; a text about all of Obelisk names them too. ROCQ, LEAN3, LEAN4 and ISABELLE are the theories; Rocq, Lean and Isabelle are the programs. Metamath is the name of the language and of the system; its program is called metamath-exe.
 
 ## One document, one part
 
 Every section of the site has at most these parts: Mathematics, ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
 
 - Mathematics names theories, such as MK or NBG, and no system of Obelisk.
-- What a kernel has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
+- What a pedestal has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
 - A word that means different things in two systems has an entry in the glossary of each.
 - The outline, the entries and the JSON file of Mathematics (site `mathematics/`) are generated from `docs/explain/papers/math/*.tex` by `tools/math_entries.py`; the PDF lane publishes them. Every definition and theorem environment there is one entry.
 - Mathematics has a part only where there is mathematical content: not in Syntaxes, Rules and Tutorials.
@@ -39,7 +39,7 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
    says how they are related (fragment, extension, interpretation). No theory is left implicit;
    one that is not covered is named with "not" or "open".
 6. **Status is part of the statement:** proved here on paper, proved elsewhere (cited), checked
-   by a named kernel, or open (an obligation). Not "standard", "clearly" or "it can be shown".
+   by a named pedestal, or open (an obligation). Not "standard", "clearly" or "it can be shown".
 
 ## Publication URLs
 
@@ -101,8 +101,8 @@ Give each published resource one URL. When moving or replacing it, update caller
   (`MKTD1/symbols/variables.html`, `MKTD1/symbols/formula-metavariables.html`).
 - Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
 - Place each definition or declaration before its first use in the outline. Number rows consecutively in reading order. An outline formula links each declared symbol to its defining or declaring row. The theorem name links to its standalone page.
-- Status words such as "Verified" are printed only when they come from a kernel check during
-  generation, never from hand-written strings. A theorem is "Verified" only when its linked kernel
+- Status words such as "Verified" are printed only when they come from a pedestal check during
+  generation, never from hand-written strings. A theorem is "Verified" only when its linked pedestal
   witness proves exactly `(ℱ, [] ⊢ formula)` of the entry (`check_witness` in `mktd1_entry_data.ML`);
   only such a witness is displayed as the entry's proof (proof term, axioms and definitions used).
 
@@ -118,7 +118,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 ## Report freshness
 
 Run `python3 tools/check_references.py` from set_theory_prover after export.
-It first compares the generated `KERNEL_PASS.json` source revision and source
+It first compares the generated `PEDESTAL_PASS.json` source revision and source
 fingerprint with the current checkout, then checks index references. A stale
 or absent certificate is a failure even if names and statuses match. The SML
 exporter publishes that certificate only after revalidating its source snapshot.

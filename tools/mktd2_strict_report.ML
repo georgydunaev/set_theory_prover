@@ -1,7 +1,7 @@
 (**
   set_theory_prover/tools/mktd2_strict_report.ML
   Generates docs/generated/MKTD2_STRICT_REPORT.txt: which records and signature constants of the shared
-  kernel belong to MKTD2 (docs/reference/rules/mktd2_rules.tex, GitLab #8231). The classification is
+  pedestal belong to MKTD2 (docs/reference/rules/mktd2_rules.tex, GitLab #8231). The classification is
   program/mktd2/mktd2_classification.ML; the site places the MKTD2 records under MKTD2/.
 
   Regenerate (from the repository root):
@@ -9,12 +9,12 @@
 **)
 
 val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_substitution.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_reduction.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_definitions.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_eval.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_substitution.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_reduction.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_definitions.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_typechecker.ML";
 val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 val _ = PolyML.use "program/mktd2/mktd2_classification.ML";
 

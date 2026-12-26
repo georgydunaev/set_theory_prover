@@ -78,7 +78,7 @@ struct
     ("partial totalization uses V off-domain",
       DefGen.concl (DefGen.unfold (GuardedDefinitions.partial_certificate partial) [y]) =
       Eq (head "TestPartial" [y]) (EIf (set y, y, universe))),
-    ("all derived proofs replay in the kernel", List.all checked [true_thm, false_thm, partial_thm, applied, false_applied]),
+    ("all derived proofs replay in the pedestal", List.all checked [true_thm, false_thm, partial_thm, applied, false_applied]),
     ("no unchecked postulate dependencies",
       List.all (fn th => List.null (Thm.unchecked_assumptions (Thm.prf th))) [true_thm, false_thm, partial_thm]),
     ("free variable in domain rejected", rejected (fn () => ignore (GuardedDefinitions.define_partial {

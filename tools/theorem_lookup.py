@@ -1,4 +1,4 @@
-"""Look up theorem exports, kernel evidence, and program inventory in sibling checkouts."""
+"""Look up theorem exports, pedestal evidence, and program inventory in sibling checkouts."""
 import argparse
 import hashlib
 import json
@@ -46,7 +46,7 @@ def export_metadata(directory):
 
 
 def exported_records(directory, metadata, digests):
-    for kernel, file, key in (("MKTD1", "theory_db.json", "entries"),
+    for pedestal, file, key in (("MKTD1", "theory_db.json", "entries"),
                               ("MKTD3", "MKTD3_library.json", "theorems")):
         path = directory / file
         raw = path.read_bytes()
@@ -57,23 +57,23 @@ def exported_records(directory, metadata, digests):
             fields = ("name", "num", "id", "legacy_id", "title", "kind",
                       "status", "statement_unicode", "formula_unicode", "side_condition_unicode",
                       "axioms_used", "defs_used", "principles_used", "verification", "checker")
-            yield {**{k: row[k] for k in fields if k in row}, "kernel": kernel,
+            yield {**{k: row[k] for k in fields if k in row}, "pedestal": pedestal,
                    "source": f"{path}#{row['id']}", "generator_input": data.get("source"),
                    **metadata}
 
 
 def register_records():
     path = PROVER / "docs/generated/EVIDENCE_REGISTER.txt"
-    kernel = None
+    pedestal = None
     record = None
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
-        if line.startswith(("MKTD1 kernel rules", "MKTD3 term formers")):
-            kernel = line.split()[0]
-        elif kernel and re.match(r'^\w+  \[', line):
+        if line.startswith(("MKTD1 pedestal rules", "MKTD3 term formers")):
+            pedestal = line.split()[0]
+        elif pedestal and re.match(r'^\w+  \[', line):
             if record:
                 yield record
             record = {"name": line.split()[0], "kind": line.partition("[")[2].rstrip("]"),
-                      "kernel": kernel, "source": f"{path}:{line_no}"}
+                      "pedestal": pedestal, "source": f"{path}:{line_no}"}
         elif record and line.startswith("  ") and ":" in line:
             label, value = line.strip().split(":", 1)
             record[label] = value.strip()

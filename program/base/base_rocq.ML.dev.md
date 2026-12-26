@@ -2,7 +2,7 @@
 
 `python3 tools/check_base_in_rocq.py [DIR]` writes the theorems of `base_theorems.ML` as text in the
 language of Rocq (formerly Coq), an independent proof checker, and lets `coqc` check them. It is a
-second opinion on the proofs: it does not use Poly/ML or `BaseKernel`. Nothing is computed by
+second opinion on the proofs: it does not use Poly/ML or `BasePedestal`. Nothing is computed by
 "running" the files; Rocq accepts or refuses them. Test: `tests/test_base_rocq.py` (broken copies
 must be refused).
 
@@ -12,10 +12,10 @@ must be refused).
 | `base_rules.v` | the derived rules (`impI`, `allE`, `conjI`, ...) as functions, each proved once from the axioms | hand, in this directory |
 | `base_proofs.v` | the theorems | `base_rocq.ML`, from the record made by `base_recorder.ML` |
 
-- `[WHY]` Functions, not kernel steps. `BaseKernel` has no hypotheses, so
-  each derived rule expands into many kernel steps. A first version exported these steps: 11 MB for
+- `[WHY]` Functions, not pedestal steps. `BasePedestal` has no hypotheses, so
+  each derived rule expands into many pedestal steps. A first version exported these steps: 11 MB for
   four theorems. Now a proof has one call for each rule that the source calls.
-- What Rocq checks: that the theorems follow from `base_axioms.v`. It does not check the kernel's own
+- What Rocq checks: that the theorems follow from `base_axioms.v`. It does not check the pedestal's own
   steps, nor that `base_axioms.v` and the statements say the same as BASE. A reader compares these
   two; `Print Assumptions` after each theorem lists the axioms that it rests on, and the tool refuses
   any that `base_axioms.v` does not declare.

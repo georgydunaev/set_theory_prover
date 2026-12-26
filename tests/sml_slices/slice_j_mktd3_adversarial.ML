@@ -1,18 +1,18 @@
 (**
   set_theory_prover/tests/sml_slices/slice_j_mktd3_adversarial.ML
-  MKTD3 kernel audit (2026-11-26, also TKT-024): DependentTypeChecker must reject these
+  MKTD3 pedestal audit (2026-11-26, also TKT-024): DependentTypeChecker must reject these
   terms against these types, and accept the correct ones.
   Run from the repository root:
     poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_adversarial.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/kernel/dependent_syntax.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_substitution.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_reduction.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_definitions.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_eval.ML";
-val _ = PolyML.use "mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/pedestal/dependent_syntax.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_substitution.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_reduction.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_definitions.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "mktd3/pedestal/dependent_typechecker.ML";
 val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 

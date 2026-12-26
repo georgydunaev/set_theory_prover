@@ -1,5 +1,5 @@
 (* program/isabelle/site/ISABELLE_html_generator.ML: the pages and data files of ISABELLE, read from the theory file
-   program/obt/isabelle.obt by obt/site/type_theory_pages.ML. ISABELLE has no kernel.
+   program/obt/isabelle.obt by obt/site/type_theory_pages.ML. ISABELLE has no pedestal.
    Run through isabelle/site/export_ISABELLE.ML: bash tools/export_site.sh --only ISABELLE *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -43,5 +43,5 @@ in
     {system = nameISABELLE, file = "isabelle.obt", generator = "set_theory_prover/program/isabelle/site/ISABELLE_html_generator.ML",
      subtitle = "the logic of the proof assistant Isabelle", articles = ["syntax", "rules", "model"], title = title,
      axioms = List.concat (List.map #2 axioms), operations = [],
-     about = htP (nameISABELLE ^ " is the logic of the proof assistant Isabelle: the framework Pure, which is intuitionistic higher-order logic with implication, universal quantification and equality, and in it the object logic HOL, classical higher-order logic, given by types, constants and axioms. It has no kernel here: it is given by its rules. Of the type classes the file has only the class of the types of HOL, and of the type definitions only that of the natural numbers.")}
+     about = htP (nameISABELLE ^ " is the logic of the proof assistant Isabelle: the framework Pure, which is intuitionistic higher-order logic with implication, universal quantification and equality, and in it the object logic HOL, classical higher-order logic, given by types, constants and axioms. It has no pedestal here: it is given by its rules. Of the type classes the file has only the class of the types of HOL, and of the type definitions only that of the natural numbers.")}
 end;

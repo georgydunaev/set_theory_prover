@@ -1,7 +1,7 @@
 """A name has at most one kind marker.
 
 Checked: kind-prefixed names in SML strings and SML value identifiers under program/ (MKTD1
-entries, lemmas, kernel definitions, MKTD3 records). The same rule is enforced on the generated
+entries, lemmas, pedestal definitions, MKTD3 records). The same rule is enforced on the generated
 index by one_kind_marker in program/mktd1/site/mktd1_entry_data.ML. Full words such as "axiom" or "rule"
 are content, not markers.
 """

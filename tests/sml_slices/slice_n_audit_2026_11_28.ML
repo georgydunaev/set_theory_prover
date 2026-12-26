@@ -1,7 +1,7 @@
 (**
   set_theory_prover/tests/sml_slices/slice_n_audit_2026_11_28.ML
   Second soundness audit (2026-11-28, after the external report #8108): attacks of the same
-  kinds as the reported bugs, each of which the MKTD1 kernel must reject.
+  kinds as the reported bugs, each of which the MKTD1 pedestal must reject.
     - eigenvariable occurring in the context, for every kind of type (the #8109 bug was a
       freeness check that depended on the type);
     - eigenvariable of ExisL free in the conclusion;
@@ -15,14 +15,14 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
@@ -51,9 +51,9 @@ struct
        ("Credo with a non-empty context",
         fn () => Thm.Credo (Thm.Weakening (eqf (emp, emp)) (Thm.Omnis (A13 c0)))),
        ("def_subclass instantiated with colliding names [X, Y, X]",
-        fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv vX]),
+        fn () => Thm.PedestalDefByName "def_subclass" [lv vX, lv vY, lv vX]),
        ("def_subclass instantiated with equal parameters [X, X, a]",
-        fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vX, lv va])]
+        fn () => Thm.PedestalDefByName "def_subclass" [lv vX, lv vX, lv va])]
 
   (* capture: substituting y for z in (exists y (y in z)) must be refused, not capture y *)
   val capture_refused =
@@ -63,7 +63,7 @@ struct
 
   val accept = [
     ("Credo (Omnis s) gives s", fn () => Thm.Credo (Thm.Omnis (A13 c0))),
-    ("def_subclass with distinct names [X, Y, a]", fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv va])
+    ("def_subclass with distinct names [X, Y, a]", fn () => Thm.PedestalDefByName "def_subclass" [lv vX, lv vY, lv va])
   ]
 
   fun run () =

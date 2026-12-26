@@ -4,7 +4,7 @@
    VariableCode(x), MembershipCode(s,t), ...   the codes of the formers and symbols that the axioms use (codeTable),
    SethoodName, EqualityName, AtMostOneName, ...   the codes of the names of the symbols and binders,
    FreshForTerms(y,s,t)                        y is a name that is not free in the terms s and t,
-   ComprehensionAxiom(z), ..., DescriptionAxiom(z)   z is the code of an instance of one kernel axiom (axiomTable),
+   ComprehensionAxiom(z), ..., DescriptionAxiom(z)   z is the code of an instance of one pedestal axiom (axiomTable),
    LogicalAxiom(z)                             of one of these or of an axiom for the connectives.
    [WHY] An axiom of T without such a letter is one closed formula, and so is a definition: their codes are members of the parameter D of
    Prov_T. ReflDec is a statement about quoted syntax, which is not in Fm_0, so it has no code. *)
@@ -40,7 +40,7 @@ structure SyntaxSchemaKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit
-  fun symbolName definition arguments = #1 (KernelDefinitions.def_symbol_at (KernelDefinitions.lookup_cert definition) arguments)
+  fun symbolName definition arguments = #1 (PedestalDefinitions.def_symbol_at (PedestalDefinitions.lookup_cert definition) arguments)
   val variable = Pair (Tag (tagOf "variable"),Part 0)
   fun node former parts = Pair (Tag (tagOf former),List.foldr Pair (List.last parts) (List.take (parts,length parts - 1)))
 in
@@ -56,7 +56,7 @@ in
   val descriptionName = codeSymbol "DescriptionName" []
   val binderNames = [("def_at_most_one",atMostOneName),("def_exists_unique",existsUniqueName),("def_description",descriptionName)]
   (* [WHY] BinderDef is a schema for each registered binder; a binder without a schema below would be missing in Provable. *)
-  val _ = if KernelDefinitions.list_binder_names () = map #1 binderNames then ()
+  val _ = if PedestalDefinitions.list_binder_names () = map #1 binderNames then ()
           else err "syntax_axioms.ML: a registered binder has no axiom schema on codes"
   (* A code: its symbol, its letters with their sorts, the part of codes after the letters are put in, the sort of the code.
      [WHY] A bound variable is given by its name, as in UniversalCode. *)
@@ -160,16 +160,16 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxRelationKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit
-  fun constant name symbol string = KernelDefinitions.new_class_definition {
+  fun constant name symbol string = PedestalDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [], lhs = fn _ => symbol, rhs = fn _ => fn _ => nameTerm string }
-  fun binderConstant name symbol binder = constant name symbol (KernelDefinitions.binder_symbol binder)
+  fun binderConstant name symbol binder = constant name symbol (PedestalDefinitions.binder_symbol binder)
   fun defineCode symbol definition =
     let val {letters,body,...} = case List.find (fn c => #symbol c = symbol) codeTable of SOME c => c | NONE => err ("no code " ^ symbol)
-    in KernelDefinitions.new_class_definition {
+    in PedestalDefinitions.new_class_definition {
          name = definition, params = map #1 letters, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => bodyAt body ts } end
   fun defineSchema symbol definition =
     let val axiom = case List.find (fn a => #symbol a = symbol) axiomTable of SOME a => a | NONE => err ("no axiom " ^ symbol)
-    in KernelDefinitions.new_pred_definition {
+    in PedestalDefinitions.new_pred_definition {
          name = definition, params = [vz], extra_bound = map #1 (#letters axiom),
          lhs = fn [z] => axiomSymbol symbol z | _ => err (symbol ^ " arity"),
          rhs = fn [z] => (fn vs => List.foldr (fn (v,f) => Ex v f) (conditionsAt axiom z (map EVar vs)) vs) | _ => err (symbol ^ " argument") } end
@@ -194,7 +194,7 @@ in
   val def_at_most_one_code_cert = defineCode "AtMostOneCode" "def_at_most_one_code"
   val def_exists_unique_code_cert = defineCode "ExistsUniqueCode" "def_exists_unique_code"
   val def_description_code_cert = defineCode "DescriptionCode" "def_description_code"
-  val def_fresh_for_terms_cert = KernelDefinitions.new_pred_definition {
+  val def_fresh_for_terms_cert = PedestalDefinitions.new_pred_definition {
     name = "def_fresh_for_terms", params = [vy,vs,vt], extra_bound = [],
     lhs = fn [y,s,t] => freshForTerms (y,s,t) | _ => err "FreshForTerms arity",
     rhs = fn [y,s,t] => (fn _ => conjAll [In y nameCodes,In s termCodes,In t termCodes,In s (notFreeCodes y),In t (notFreeCodes y)])
@@ -210,7 +210,7 @@ in
   val def_at_most_one_axiom_cert = defineSchema "AtMostOneAxiom" "def_at_most_one_axiom"
   val def_exists_unique_axiom_cert = defineSchema "ExistsUniqueAxiom" "def_exists_unique_axiom"
   val def_description_axiom_cert = defineSchema "DescriptionAxiom" "def_description_axiom"
-  val def_logical_axiom_cert = KernelDefinitions.new_pred_definition {
+  val def_logical_axiom_cert = PedestalDefinitions.new_pred_definition {
     name = "def_logical_axiom", params = [vz], extra_bound = [],
     lhs = fn [z] => axiomSymbol "LogicalAxiom" z | _ => err "LogicalAxiom arity",
     rhs = fn [z] => (fn _ => disjAll (map (fn symbol => axiomSymbol symbol z) ("PropositionalAxiom" :: map #symbol axiomTable)))
@@ -238,7 +238,7 @@ local
     (rw (eqSym (unf cert [])) (In symbol nameCodes) (nameMember string))
   val thm_sethood_name = constantName "lem_sethood_name_is_name" def_sethood_name_cert sethoodName sethoodString
   val thm_equality_name = constantName "lem_equality_name_is_name" def_equality_name_cert equalityName equalityString
-  fun binderName name cert symbol binder = constantName name cert symbol (KernelDefinitions.binder_symbol binder)
+  fun binderName name cert symbol binder = constantName name cert symbol (PedestalDefinitions.binder_symbol binder)
   val thm_at_most_one_name = binderName "lem_at_most_one_name_is_name" def_at_most_one_name_cert atMostOneName "def_at_most_one"
   val thm_exists_unique_name = binderName "lem_exists_unique_name_is_name" def_exists_unique_name_cert existsUniqueName "def_exists_unique"
   val thm_description_name = binderName "lem_description_name_is_name" def_description_name_cert descriptionName "def_description"
@@ -351,35 +351,35 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    lem_at_most_one_name_is_name,lem_exists_unique_name_is_name,lem_description_name_is_name,thm_at_most_one_code_is_formula,
    thm_exists_unique_code_is_formula,thm_description_code_is_term,thm_logical_axiom_is_formula];
 
-fun sethood_name_def_entry_fm () = KernelDefinitions.def_formula def_sethood_name_cert;
-fun equality_name_def_entry_fm () = KernelDefinitions.def_formula def_equality_name_cert;
-fun variable_code_def_entry_fm () = KernelDefinitions.def_formula def_variable_code_cert;
-fun membership_code_def_entry_fm () = KernelDefinitions.def_formula def_membership_code_cert;
-fun sethood_code_def_entry_fm () = KernelDefinitions.def_formula def_sethood_code_cert;
-fun equality_code_def_entry_fm () = KernelDefinitions.def_formula def_equality_code_cert;
-fun comprehension_code_def_entry_fm () = KernelDefinitions.def_formula def_comprehension_code_cert;
-fun epsilon_code_def_entry_fm () = KernelDefinitions.def_formula def_epsilon_code_cert;
-fun class_epsilon_code_def_entry_fm () = KernelDefinitions.def_formula def_class_epsilon_code_cert;
-fun formula_substitution_code_def_entry_fm () = KernelDefinitions.def_formula def_formula_substitution_code_cert;
-fun term_substitution_code_def_entry_fm () = KernelDefinitions.def_formula def_term_substitution_code_cert;
-fun formula_let_code_def_entry_fm () = KernelDefinitions.def_formula def_formula_let_code_cert;
-fun term_let_code_def_entry_fm () = KernelDefinitions.def_formula def_term_let_code_cert;
-fun conditional_code_def_entry_fm () = KernelDefinitions.def_formula def_conditional_code_cert;
-fun fresh_for_terms_def_entry_fm () = KernelDefinitions.def_formula def_fresh_for_terms_cert;
-fun comprehension_axiom_def_entry_fm () = KernelDefinitions.def_formula def_comprehension_axiom_cert;
-fun choice_axiom_def_entry_fm () = KernelDefinitions.def_formula def_choice_axiom_cert;
-fun formula_substitution_axiom_def_entry_fm () = KernelDefinitions.def_formula def_formula_substitution_axiom_cert;
-fun term_substitution_axiom_def_entry_fm () = KernelDefinitions.def_formula def_term_substitution_axiom_cert;
-fun formula_let_axiom_def_entry_fm () = KernelDefinitions.def_formula def_formula_let_axiom_cert;
-fun term_let_axiom_def_entry_fm () = KernelDefinitions.def_formula def_term_let_axiom_cert;
-fun conditional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_conditional_axiom_cert;
-fun logical_axiom_def_entry_fm () = KernelDefinitions.def_formula def_logical_axiom_cert;
-fun at_most_one_name_def_entry_fm () = KernelDefinitions.def_formula def_at_most_one_name_cert;
-fun exists_unique_name_def_entry_fm () = KernelDefinitions.def_formula def_exists_unique_name_cert;
-fun description_name_def_entry_fm () = KernelDefinitions.def_formula def_description_name_cert;
-fun at_most_one_code_def_entry_fm () = KernelDefinitions.def_formula def_at_most_one_code_cert;
-fun exists_unique_code_def_entry_fm () = KernelDefinitions.def_formula def_exists_unique_code_cert;
-fun description_code_def_entry_fm () = KernelDefinitions.def_formula def_description_code_cert;
-fun at_most_one_axiom_def_entry_fm () = KernelDefinitions.def_formula def_at_most_one_axiom_cert;
-fun exists_unique_axiom_def_entry_fm () = KernelDefinitions.def_formula def_exists_unique_axiom_cert;
-fun description_axiom_def_entry_fm () = KernelDefinitions.def_formula def_description_axiom_cert;
+fun sethood_name_def_entry_fm () = PedestalDefinitions.def_formula def_sethood_name_cert;
+fun equality_name_def_entry_fm () = PedestalDefinitions.def_formula def_equality_name_cert;
+fun variable_code_def_entry_fm () = PedestalDefinitions.def_formula def_variable_code_cert;
+fun membership_code_def_entry_fm () = PedestalDefinitions.def_formula def_membership_code_cert;
+fun sethood_code_def_entry_fm () = PedestalDefinitions.def_formula def_sethood_code_cert;
+fun equality_code_def_entry_fm () = PedestalDefinitions.def_formula def_equality_code_cert;
+fun comprehension_code_def_entry_fm () = PedestalDefinitions.def_formula def_comprehension_code_cert;
+fun epsilon_code_def_entry_fm () = PedestalDefinitions.def_formula def_epsilon_code_cert;
+fun class_epsilon_code_def_entry_fm () = PedestalDefinitions.def_formula def_class_epsilon_code_cert;
+fun formula_substitution_code_def_entry_fm () = PedestalDefinitions.def_formula def_formula_substitution_code_cert;
+fun term_substitution_code_def_entry_fm () = PedestalDefinitions.def_formula def_term_substitution_code_cert;
+fun formula_let_code_def_entry_fm () = PedestalDefinitions.def_formula def_formula_let_code_cert;
+fun term_let_code_def_entry_fm () = PedestalDefinitions.def_formula def_term_let_code_cert;
+fun conditional_code_def_entry_fm () = PedestalDefinitions.def_formula def_conditional_code_cert;
+fun fresh_for_terms_def_entry_fm () = PedestalDefinitions.def_formula def_fresh_for_terms_cert;
+fun comprehension_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_comprehension_axiom_cert;
+fun choice_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_choice_axiom_cert;
+fun formula_substitution_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_formula_substitution_axiom_cert;
+fun term_substitution_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_term_substitution_axiom_cert;
+fun formula_let_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_formula_let_axiom_cert;
+fun term_let_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_term_let_axiom_cert;
+fun conditional_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_conditional_axiom_cert;
+fun logical_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_logical_axiom_cert;
+fun at_most_one_name_def_entry_fm () = PedestalDefinitions.def_formula def_at_most_one_name_cert;
+fun exists_unique_name_def_entry_fm () = PedestalDefinitions.def_formula def_exists_unique_name_cert;
+fun description_name_def_entry_fm () = PedestalDefinitions.def_formula def_description_name_cert;
+fun at_most_one_code_def_entry_fm () = PedestalDefinitions.def_formula def_at_most_one_code_cert;
+fun exists_unique_code_def_entry_fm () = PedestalDefinitions.def_formula def_exists_unique_code_cert;
+fun description_code_def_entry_fm () = PedestalDefinitions.def_formula def_description_code_cert;
+fun at_most_one_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_at_most_one_axiom_cert;
+fun exists_unique_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_exists_unique_axiom_cert;
+fun description_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_description_axiom_cert;

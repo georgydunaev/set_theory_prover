@@ -324,7 +324,7 @@ returns the first component $m$ of $\den t(n)$. The pair $\den t(n)$ is an eleme
 $\Sigma(v:\Nat).P$ at $x=n$ by Lemma~\ref{lem:sound}, so $P$ is true for $v=m$.
 \end{proof}
 
-Part (c) is the purpose of the compiler: one writes a function together with the proof of its specification, the kernel
+Part (c) is the purpose of the compiler: one writes a function together with the proof of its specification, the pedestal
 checks both, and the program that runs contains only the function. Termination was not assumed
 anywhere. It follows because every recursion in the source is structural.
 
@@ -333,7 +333,7 @@ anywhere. It follows because every recursion in the source is structural.
 \begin{center}\small
 \begin{tabular}{@{}p{0.5\textwidth}p{0.44\textwidth}@{}}
 \textbf{statement} & \textbf{status} \\[2pt]
-the source definitions have their types & checked by the kernel of \MKTDthree{} at every compilation \\
+the source definitions have their types & checked by the pedestal of \MKTDthree{} at every compilation \\
 erasure and lifting preserve values, for the core & proved in this paper, on paper \\
 sums and binary trees & the clauses are analogous; not written out \\
 type parameters and the reduction of types by definitions & described; not proved \\

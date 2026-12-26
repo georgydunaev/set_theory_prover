@@ -8,15 +8,15 @@
 #   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
 #            selection hook set: only the selected records, the definitions they use (closed
 #            under definition bodies) are checked.
-#   --mktd1  loads the kernel and the library chain of mktd1/library/foundations.ML up to the last file
+#   --mktd1  loads the pedestal and the library chain of mktd1/library/foundations.ML up to the last file
 #            that holds a selected name (OBELISK_CHECK_UPTO); the generators of
 #            def_generators_apply.ML run only for selected definitions; index entries
 #            (entries.ML, entry_proofs.ML) load only when an entry is selected, and then only
-#            the selected entries are checked. Library theorems are checked by the kernel when
+#            the selected entries are checked. Library theorems are checked by the pedestal when
 #            their file is loaded, so a clean load up to their file is their PASS.
 # Output: one line per name, PASS / FAIL / UNKNOWN; exit 0 only if every name passed.
 # A selected check is a development aid: it never writes reports, and the gate
-# (tools/verify_kernels.sh) and the detached site run refuse to start with OBELISK_CHECK_ONLY set.
+# (tools/verify_pedestals.sh) and the detached site run refuse to start with OBELISK_CHECK_ONLY set.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:-}"; shift || true
@@ -26,10 +26,10 @@ NAMES="$(IFS=,; echo "$*")"
 TIMEOUT="${CHECK_TIMEOUT:-110}"
 [ "${MODE}" = --mktd1 ] && TIMEOUT="${CHECK_TIMEOUT:-900}"
 
-# One Poly/ML at a time (same locks as tools/verify_kernels.sh).
+# One Poly/ML at a time (same locks as tools/verify_pedestals.sh).
 mkdir -p "${REPO}/build" || exit 1
-exec 9>"${REPO}/build/kernel-gate.lock"
-flock -n 9 || { echo "A kernel verification is running" >&2; exit 1; }
+exec 9>"${REPO}/build/pedestal-gate.lock"
+flock -n 9 || { echo "A pedestal verification is running" >&2; exit 1; }
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 if [ -d /botworkspace/testing ] && [ "${MEM_MAX}" != max ] && [ "${MEM_MAX}" -lt 8589934592 ]; then
   exec 8>/botworkspace/testing/poly.lock
@@ -43,12 +43,12 @@ if [ "${MODE}" = --mktd3 ]; then
   (cd "${REPO}" && OBELISK_CHECK_ONLY="${NAMES}" timeout "${TIMEOUT}" poly -q --maxheap 1500 > "${LOG}" 2>&1 <<'EOF'
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
 use "program/shared/libs/check_selection.ML";
-use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 mktd3CheckSelection := SOME CheckSelection.wants;
 use "program/mktd3/library/verified_theorems.ML";
 EOF
@@ -76,10 +76,10 @@ for n in names:
         if os.path.exists(p) and pat.search(open(p).read()):
             hit = i; break
     if hit is None:
-        # kernel-level definitions (mktd1/kernel/) are registered before the chain; their
+        # pedestal-level definitions (mktd1/pedestal/) are registered before the chain; their
         # generators run in the last file of the chain
-        for f in sorted(os.listdir(os.path.join(prog, "mktd1", "kernel"))):
-            if f.endswith(".ML") and pat.search(open(os.path.join(prog, "mktd1", "kernel", f)).read()):
+        for f in sorted(os.listdir(os.path.join(prog, "mktd1", "pedestal"))):
+            if f.endswith(".ML") and pat.search(open(os.path.join(prog, "mktd1", "pedestal", f)).read()):
                 hit = len(chain) - 1; break
     if hit is None:
         print("UNKNOWN:" + n); continue
@@ -115,7 +115,7 @@ for n in "$@"; do
   if grep -q "^\[check-selection\] \(PASS\|FAIL\) [a-z]* ${n}\b" "${LOG}"; then
     grep -q "^\[check-selection\] FAIL [a-z]* ${n}\b" "${LOG}" && FAILED=1
   elif [ "${MODE}" = --mktd1 ] && [ "${FAILED}" = 0 ] && [ -n "${UPTO}" ]; then
-    echo "[check-selection] PASS library ${n} (built by the kernel while loading up to ${UPTO})"
+    echo "[check-selection] PASS library ${n} (built by the pedestal while loading up to ${UPTO})"
   else
     echo "[check-selection] UNKNOWN ${n}"; FAILED=1
   fi

@@ -1,6 +1,6 @@
 (* program/base/base_print.ML: terms and formulas of BASE as text, with the abbreviations folded back.
-   Load after base_kernel.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
-   Design and axiom choices: base_kernel.ML.dev.md. *)
+   Load after base_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
+   Design and axiom choices: base_pedestal.ML.dev.md. *)
 
 structure BasePrint =
 struct
@@ -143,7 +143,7 @@ struct
       (fn (a : abbreviation) => #name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")")
       (fn earlier => fn a => #2 (printer tabbrs earlier (#body a)) (#body a)) abbrs
     fun theorem_with tabbrs abbrs th =
-      let val p = BaseKernel.concl th in s_derives ^ " " ^ #2 (printer tabbrs abbrs p) p end
+      let val p = BasePedestal.concl th in s_derives ^ " " ^ #2 (printer tabbrs abbrs p) p end
     val theorem = theorem_with term_abbreviations abbreviations
     (* a derived sequent H |- p *)
     fun sequent s =

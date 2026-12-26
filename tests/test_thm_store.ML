@@ -10,7 +10,7 @@ val _ = ThmStore.saveTheory path names;
 val loaded = ThmStore.loadTheory path;
 val ok_load = List.all (fn nm => List.exists (fn m => m = nm) loaded) names
               andalso List.map stmtText names = orig;
-(* replace the second "isInjective" symbol name by "isSurjective": the kernel must refuse it.
+(* replace the second "isInjective" symbol name by "isSurjective": the pedestal must refuse it.
    [WHY] A name that does not occur is an error: the unchanged file would load, and nothing would be tested. *)
 val text = let val i = TextIO.openIn path in let val t = TextIO.inputAll i in TextIO.closeIn i; t end end;
 fun replaceSecond (s, old, new) =

@@ -362,8 +362,8 @@ local
   (* ---- the statements ---- *)
   fun fmWAlgebra (B, X, a) = algebraFm (B, X, a) (vx, vk)
   val fmWAlgHom = homP
-  val def_w_recursion_law_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_w_recursion_law_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_w_recursion_law",
       params = [vF, vX, va, vH],
       extra_bound = [vx, vf, vk, vb],
@@ -379,8 +379,8 @@ local
         | _ => err "def_w_recursion_law: bound")
         | _ => err "def_w_recursion_law: params"
     }
-  val def_w_algebra_hom_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_w_algebra_hom_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_w_algebra_hom",
       params = [vF, vX, va, vH],
       extra_bound = [],
@@ -496,7 +496,7 @@ in
 end
 end;
 
-fun w_recursion_law_def_entry_fm () = KernelDefinitions.def_formula WTypeRecursion.def_w_recursion_law_cert;
-fun w_algebra_hom_def_entry_fm () = KernelDefinitions.def_formula WTypeRecursion.def_w_algebra_hom_cert;
+fun w_recursion_law_def_entry_fm () = PedestalDefinitions.def_formula WTypeRecursion.def_w_recursion_law_cert;
+fun w_algebra_hom_def_entry_fm () = PedestalDefinitions.def_formula WTypeRecursion.def_w_algebra_hom_cert;
 val thm_w_type_recursion = DefGen.verify "thm_w_type_recursion" WTypeRecursion.thm_w_type_recursion;
 val thm_w_type_recursion_unique = DefGen.verify "thm_w_type_recursion_unique" WTypeRecursion.thm_w_type_recursion_unique;

@@ -1,13 +1,13 @@
 (* program/base/site/BASE_html_generator.ML: the pages and data files of BASE, in the layout of
    shared/html/minimal_system_pages.ML (shared with NBGT). Everything is printed from program/base/; each
-   rule is shown by running it, each theorem is a value of the kernel's abstract type.
-   Design of BASE: program/base/base_kernel.ML.dev.md.
+   rule is shown by running it, each theorem is a value of the pedestal's abstract type.
+   Design of BASE: program/base/base_pedestal.ML.dev.md.
    Run through base/site/export_BASE.ML: bash tools/export_site.sh --only BASE *)
 
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
-use "base/base_kernel.ML";
+use "base/base_pedestal.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
@@ -55,7 +55,7 @@ local
 
   val inference_rules =
     let
-      open BaseKernel
+      open BasePedestal
       val refl = axiom "refl"
       val premise = inst_meta "P" [] (eq x x) (axiom "weakening")
     in
@@ -69,7 +69,7 @@ local
        ("inst_meta", "a theorem holds for every formula in place of a metavariable",
         "from p infer p with q[t1/x1, ..., tn/xn] in place of each F(t1, ..., tn), q a well-formed formula, " ^
         "x1, ..., xn distinct, F with n arguments wherever it occurs in p",
-        [axiom "comprehension_elim"], BaseKernel.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension_elim"))]
+        [axiom "comprehension_elim"], BasePedestal.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension_elim"))]
     end
 
   val primitives =
@@ -84,7 +84,7 @@ local
   val symbol_records = records_of 2 (List.map (fn (name, form, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell form)], text = form}) primitives)
-  (* the library and the model of inference add their own abbreviations to those of the kernel;
+  (* the library and the model of inference add their own abbreviations to those of the pedestal;
      the names of single axiom schemes are used in definitions only *)
   fun terms_with new = term_abbreviations @ new
   fun preds_with new = abbreviations @ new
@@ -117,7 +117,7 @@ local
      fields = [("Meaning", html_escape meaning), ("Rule", formula_cell schema),
                ("Example premises", String.concatWith htBr (List.map (formula_cell o BasePrint.theorem) premises)),
                ("Example result", formula_cell (BasePrint.theorem result)),
-               ("Checked", "The example was computed by the kernel function " ^ shown ("BaseKernel." ^ name) ^
+               ("Checked", "The example was computed by the pedestal function " ^ shown ("BasePedestal." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
   (* a theorem that the library takes over from an earlier file is shown once, in the earlier file *)
@@ -127,8 +127,8 @@ local
   val theorem_records = records_of 6 (List.concat (List.map (fn (file, show, theorems) => List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (show th)),
-               ("Kernel check", "A value of the abstract type " ^ shown "BaseKernel.thm" ^
-                                ", built only by the kernel's axioms and rules when this page was generated."),
+               ("Pedestal check", "A value of the abstract type " ^ shown "BasePedestal.thm" ^
+                                ", built only by the pedestal's axioms and rules when this page was generated."),
                ("Proof", shown ("program/base/" ^ file))],
      text = show th}) theorems)
     ([("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
@@ -146,10 +146,10 @@ local
          "of the axioms, not symbols of the language. So class comprehension, over all formulas, is two axioms.") ^
     htP ("The terms are variables, class terms, and the global choice term. All other notions are abbreviations " ^
          "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
-         "with the kernels of the other systems.") ^
+         "with the pedestals of the other systems.") ^
     htP ("No axiom is a conjunction: several short axioms are stated in place of a long one. The axiom set_exists " ^
          "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
-    htP ("Kernel: " ^ shown "program/base/base_kernel.ML" ^ ".")
+    htP ("Pedestal: " ^ shown "program/base/base_pedestal.ML" ^ ".")
 in
   val _ = publish
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",

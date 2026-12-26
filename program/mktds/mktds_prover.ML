@@ -1,5 +1,5 @@
 (* program/mktds/mktds_prover.ML: proof steps that search or rewrite. Load after mktds_deduction.ML. Untrusted: every
-   result is a value of MKTDSKernel.thm.
+   result is a value of MKTDSPedestal.thm.
 
    by facts p           p by propositional logic from the theorems facts, whose hypotheses stay
    at ts th             the instance of a theorem all x1 ... xn. p, or all sets x1 ... xn. p, at the terms ts
@@ -8,7 +8,7 @@
                         by their definitions; below a binder nothing is replaced *)
 structure MKTDSProver =
 struct
-  local open MKTDSLanguage MKTDSKernel MKTDSDeduction in
+  local open MKTDSLanguage MKTDSPedestal MKTDSDeduction in
     fun disj p q = sy "Or" [p, q]
     fun all_set x p = bi "AllSet" x [p]
     fun all_in x a p = bi "AllIn" x [a, p]

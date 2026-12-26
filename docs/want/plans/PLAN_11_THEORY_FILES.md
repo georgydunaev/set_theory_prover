@@ -7,16 +7,16 @@ Design note; the GitLab issues with label `theory-files` track its steps. Relate
 ## The idea
 
 Two stages (decision `mktd3/two-stages`). A text file is the single source of the
-theory: for MKTD3 a `.mktd3` file. Stage 1, the kernel, checks it against the MKTD3 kernel and writes a
+theory: for MKTD3 a `.mktd3` file. Stage 1, the pedestal, checks it against the MKTD3 pedestal and writes a
 **theory file** (`.obt`). Stage 2, the type checker and printer, checks the `.obt` file by its own rules
-and prints the pages from what was checked. Theories without a kernel (ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath) are written
-in `.obt` directly and use stage 2 alone. The SML program becomes the prover (kernel, parser,
+and prints the pages from what was checked. Theories without a pedestal (ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath) are written
+in `.obt` directly and use stage 2 alone. The SML program becomes the prover (pedestal, parser,
 printer, tactics, generators); the mathematics lives in text files.
 
 This is the Isabelle architecture: Isabelle is itself a generic LCF-style prover. Its
-kernel (Pure, a logical framework) is written in ML; object logics (HOL, ZF, FOL) and their
+pedestal (Pure, a logical framework) is written in ML; object logics (HOL, ZF, FOL) and their
 libraries are written in `.thy` theory files (language Isar). Obelisk would do the same with the
-SML kernels as Pure and MKTD1/MKTD3 as object theories.
+SML pedestals as Pure and MKTD1/MKTD3 as object theories.
 
 ## Name and place
 
@@ -31,10 +31,10 @@ SML kernels as Pure and MKTD1/MKTD3 as object theories.
 ## The theory language and `.mktd3`
 
 MKTD3 already has a text format, `.mktd3` (`program/mktd3/surface/proof_expression_reader.ML`). Both formats are
-kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a kernel, and `.obt` files may be generated
+kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a pedestal, and `.obt` files may be generated
 from it.
 
-A `.obt` file is independent of every kernel. It declares its types by their rules, and its theorems are
+A `.obt` file is independent of every pedestal. It declares its types by their rules, and its theorems are
 checked by these rules (`program/obt/obt_type_checker.ML`, example `program/obt/std/`). `./obelisk obt` writes a `.mktd3` file in
 this form, with the rules from `program/mktd3/theories/mktd3_types.obt` that it uses. The MKTD3 export of
 step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types.
@@ -55,7 +55,7 @@ as `.obt` files and reports what their own rules prove.
    encode, quote and reason about inside MKTD3; the bootstrap's self-hosting plan could later read
    the same files.
 4. **LCF soundness is unchanged.** The parser is untrusted: it only produces ASTs, which the
-   kernel checks exactly as now. A wrong parse can only state a different theorem, which the
+   pedestal checks exactly as now. A wrong parse can only state a different theorem, which the
    round-trip check and the printed outline show.
 
 ## Costs and risks
@@ -77,20 +77,20 @@ as `.obt` files and reports what their own rules prove.
 
 ## Open questions
 
-- How a theory file names the kernel's declared postulates and axioms (generated, or a declared
-  block checked against the kernel's table).
+- How a theory file names the pedestal's declared postulates and axioms (generated, or a declared
+  block checked against the pedestal's table).
 
 ## Steps (each one block, one commit)
 
 Steps 1 to 4 are done (#8419 to #8422): the MKTD3 library is written in `.mktd3` files, checked by the
-kernel and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_type_checker.ML.dev.md`, the
-term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
+pedestal and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_type_checker.ML.dev.md`, the
+term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md`.
 
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_type_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
-   through `ProofExpressionToKernel` into theory files, or ticket what does not translate. Deleting the SML
+   through `ProofExpressionToPedestal` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
 6. **MKTD1:** its library as source text is `PLAN_12_MKTD1_SOURCE.md`.
 7. **NBGT and BASE** in the same way.
@@ -100,6 +100,6 @@ term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
 ## Checks of success
 
 - One entry is edited in exactly one place.
-- The kernel's verdicts and axiom footprints are identical before and after each switch
-  (`tools/verify_kernels.sh`, `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`).
+- The pedestal's verdicts and axiom footprints are identical before and after each switch
+  (`tools/verify_pedestals.sh`, `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`).
 - No MKTD3 library entry in SML.

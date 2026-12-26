@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/nbgt_model.tex
-% Models of NBGT: first-order semantics, soundness of the kernel rules, the intended model.
+% Models of NBGT: first-order semantics, soundness of the pedestal rules, the intended model.
 % Syntax: docs/reference/syntaxes/nbgt_syntax.tex; rules and axioms: docs/reference/rules/nbgt_rules.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -31,7 +31,7 @@
 \begin{abstract}
 NBGT is interpreted in the usual first-order structures $(M,E,(f^M)_f)$, with a function
 $f^M$ for each function symbol and equality as identity. We
-show that every theorem the kernel can build holds in every model of its axioms, and that, in ZFC
+show that every theorem the pedestal can build holds in every model of its axioms, and that, in ZFC
 with an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded,
 $(V_{\kappa+1},\in)$ is such a model. So NBGT cannot derive $\bot$ unless that extension of ZFC is
 inconsistent. The arguments are standard and are given on paper; they are not machine-checked.
@@ -76,15 +76,15 @@ variable and bound variables are not names, so no binder can capture it, and its
 same at every depth.
 \end{proof}
 
-\section{Soundness of the kernel}
+\section{Soundness of the pedestal}
 
 \begin{theorem}[Soundness]
-Let $\vdash\varphi$ be a value of type \code{NBGTKernel.thm}. In every model $(M,E)$ of NBGT and
+Let $\vdash\varphi$ be a value of type \code{NBGTPedestal.thm}. In every model $(M,E)$ of NBGT and
 for every assignment $s$, $s\models\varphi$.
 \end{theorem}
 \begin{proof}
 The type is abstract, so every value is the result of finitely many applications of the axiom
-schemas and the two rules of \sourcefile{program/nbgt/nbgt_kernel.ML}{nbgt\_kernel.ML}. Induction
+schemas and the two rules of \sourcefile{program/nbgt/nbgt_pedestal.ML}{nbgt\_pedestal.ML}. Induction
 on that construction; every formula from the user is checked to be well formed.
 \begin{itemize}[nosep]
 \item \rulename{axiom}: the axiom holds in the model. \rulename{refl}: $[\![t]\!]_s=[\![t]\!]_s$.
@@ -105,7 +105,7 @@ $s\models\forall x.\,\varphi$.\qedhere
 \end{proof}
 
 The natural deduction of \code{NBGTDeduction} (\emph{Derivation Rules of NBGT}) is not part of
-this proof: it is untrusted code that only calls the kernel.
+this proof: it is untrusted code that only calls the pedestal.
 
 \begin{remark}
 The theorem is about the SML code as written. It assumes that the compiler (Poly/ML) runs that
@@ -182,7 +182,7 @@ then $\lambda\le\mu$ for the least $\lambda$ of $U^M(x)$, so $U^M(x)=V_\lambda\s
 \end{proof}
 
 \begin{theorem}[Consistency]
-If ZFC with the cardinal $\kappa$ above is consistent, the kernel cannot build a theorem
+If ZFC with the cardinal $\kappa$ above is consistent, the pedestal cannot build a theorem
 $\vdash\bot$.
 \end{theorem}
 \begin{proof}

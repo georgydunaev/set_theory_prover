@@ -1,5 +1,5 @@
 (* Build an injection graph by comprehension from a set-valued expression on a
-   class domain. The callbacks supply kernel theorems for the range and injectivity. *)
+   class domain. The callbacks supply pedestal theorems for the range and injectivity. *)
 local
 open GlobVar ThmWithPrf SeqKit
 fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"

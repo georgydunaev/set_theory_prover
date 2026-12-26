@@ -4,16 +4,16 @@
 (* Pure Projection Algorithms                                                *)
 (*                                                                           *)
 (* [WHY] To replace the parallel lookup tables in symbol_pages.ML (#8530)    *)
-(* (symbol_page_kernel_metadata and symbol_formation_rule_info) with a       *)
+(* (symbol_page_pedestal_metadata and symbol_formation_rule_info) with a       *)
 (* single algebraic SymbolSpec record per symbol and 5 pure projection       *)
 (* functions:                                                                *)
-(*   1. project_kernel_ctor    : SymbolSpec -> string                   *)
+(*   1. project_pedestal_ctor    : SymbolSpec -> string                   *)
 (*   2. project_signature           : SymbolSpec -> string                   *)
 (*   3. project_ctor_args           : SymbolSpec -> string                   *)
 (*   4. project_binder_status       : SymbolSpec -> string                   *)
 (*   5. project_hott_formation_rule : SymbolSpec -> string * string          *)
 (* And, derived from a definition:                                           *)
-(*   6. derive_def_symbol_spec      : KernelDefinitions.def_cert -> SymbolSpec*)
+(*   6. derive_def_symbol_spec      : PedestalDefinitions.def_cert -> SymbolSpec*)
 (* ========================================================================= *)
 
 datatype SortFamily =
@@ -136,7 +136,7 @@ struct
 
   exception UndocumentedProjection of string;
 
-  fun project_kernel_ctor (spec: SymbolSpec) : string =
+  fun project_pedestal_ctor (spec: SymbolSpec) : string =
     case #raw_ctor_override spec of
         SOME raw => raw
       | NONE => raise UndocumentedProjection (#slug spec)
@@ -311,17 +311,17 @@ struct
       (form_id, rule_str)
     end
 
-  (* 6. Derive SymbolSpec from KernelDefinitions.def_cert *)
-  fun derive_def_symbol_spec (cert: KernelDefinitions.def_cert) : SymbolSpec =
+  (* 6. Derive SymbolSpec from PedestalDefinitions.def_cert *)
+  fun derive_def_symbol_spec (cert: PedestalDefinitions.def_cert) : SymbolSpec =
     let
-      val def_nm = KernelDefinitions.def_name cert
-      val arity = KernelDefinitions.def_arity cert
-      val is_pred = KernelDefinitions.def_is_predicate cert
-      val raw_vars = List.take (KernelDefinitions.def_vars cert, arity)
+      val def_nm = PedestalDefinitions.def_name cert
+      val arity = PedestalDefinitions.def_arity cert
+      val is_pred = PedestalDefinitions.def_is_predicate cert
+      val raw_vars = List.take (PedestalDefinitions.def_vars cert, arity)
       fun var_str ((IVariable_t (EInject (IName_Expre (HS s))))) = s
         | var_str _ = "X"
       val params = List.map (fn lv => ParamSubterm (var_str lv, "Class")) raw_vars
-      val (_, body_fm) = DefGen.strip_fora (KernelDefinitions.def_formula cert)
+      val (_, body_fm) = DefGen.strip_fora (PedestalDefinitions.def_formula cert)
       val (sym_name, is_infix) =
         case body_fm of
             EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, _))), _))) => (s, inf)
@@ -343,9 +343,9 @@ struct
       val inf_str = if is_infix then "true" else "false"
       val raw_ctor =
         if is_pred then
-          "HP (TpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in KernelDefinitions]"
+          "HP (TpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in PedestalDefinitions]"
         else
-          "HC (CpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in KernelDefinitions]"
+          "HC (CpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in PedestalDefinitions]"
     in
       {
         slug = sym_name ^ (if is_pred then "-pred.html" else "-op.html"),
@@ -364,14 +364,14 @@ struct
       }
     end
 
-  (* Verify the derivation on all TpSymbol/CpSymbol KernelDefinitions certificates *)
-  val derived_kernel_def_specs : SymbolSpec list =
+  (* Verify the derivation on all TpSymbol/CpSymbol PedestalDefinitions certificates *)
+  val derived_pedestal_def_specs : SymbolSpec list =
     List.map derive_def_symbol_spec [
       def_natural_number_models_cert,
       def_limit_ord_cert,
       def_nonempty_limit_ord_cert,
       def_class_preuniverse_cert,
-      KernelDefinitions.lookup_cert "def_identity_class_function",
+      PedestalDefinitions.lookup_cert "def_identity_class_function",
       def_class_sum_cert,
       def_class_product_cert,
       def_ordinal_iteration_step_cert,
@@ -401,7 +401,7 @@ struct
 
   (* Raw metadata and formation rule projections unified into SymbolSpec *)
 
-fun raw_kernel_metadata slug =
+fun raw_pedestal_metadata slug =
   case slug of
       "class-comprehension.html" =>
         ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
@@ -514,97 +514,97 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_subclass"])
     | "set-pred.html" =>
-        ("HP (TpSymbol (\"isSet\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSet]",
+        ("HP (TpSymbol (\"isSet\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSet]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_set"])
     | "proper-pred.html" =>
-        ("HP (TpSymbol (\"isProper\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPProper]",
+        ("HP (TpSymbol (\"isProper\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPProper]",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_proper_class"])
     | "emptyset-const.html" =>
-        ("CHEmptySet in mktd1/kernel/01_core_ast.ML builds the CpSymbol head EmptySet",
+        ("CHEmptySet in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head EmptySet",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_empty_set"])
     | "universal-class-const.html" =>
-        ("CHSets in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Sets",
+        ("CHSets in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Sets",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_universal_class"])
     | "power-op.html" =>
-        ("CHPower in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Power",
+        ("CHPower in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Power",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_power_class"])
     | "trans-pred.html" =>
-        ("HP (TpSymbol (\"isTransClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPTrans]",
+        ("HP (TpSymbol (\"isTransClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPTrans]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_transitive_class"])
     | "ord-pred.html" =>
-        ("HP (TpSymbol (\"isOrdClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPOrd]",
+        ("HP (TpSymbol (\"isOrdClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPOrd]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_ordinal_class"])
     | "on-const.html" =>
-        ("CHOn in mktd1/kernel/01_core_ast.ML builds the CpSymbol head ON",
+        ("CHOn in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ON",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_class_of_ordinals"])
     | "bigunion-op.html" =>
-        ("CHUnion in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Union",
+        ("CHUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Union",
          "1. Class family term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unary_union"])
     | "biginter-op.html" =>
-        ("CHInter in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Inter",
+        ("CHInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Inter",
          "1. Class family term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unary_intersection"])
     | "binunion-op.html" =>
-        ("CHBinUnion in mktd1/kernel/01_core_ast.ML builds the CpSymbol head BinUnion",
+        ("CHBinUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinUnion",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_binary_union"])
     | "bininter-op.html" =>
-        ("CHBinInter in mktd1/kernel/01_core_ast.ML builds the CpSymbol head BinInter",
+        ("CHBinInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinInter",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_binary_intersection"])
     | "dom-op.html" =>
-        ("CHDom in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Dom",
+        ("CHDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Dom",
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_big_domain"])
     | "valof-op.html" =>
-        ("CHValOf in mktd1/kernel/01_core_ast.ML builds the CpSymbol head ValOf",
+        ("CHValOf in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ValOf",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_value_at_arg"])
     | "image-op.html" =>
-        ("CHImage in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Image",
+        ("CHImage in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Image",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_relational_image"])
     | "singleton-op.html" =>
-        ("CHSingleton in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Singleton",
+        ("CHSingleton in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Singleton",
          "1. Element class term a : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_singleton_set"])
     | "singleton-pred.html" =>
-        ("HP (TpSymbol (\"isSingleton\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSingleton]",
+        ("HP (TpSymbol (\"isSingleton\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSingleton]",
          "1. Class term s : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_singleton"])
     | "upair-op.html" =>
-        ("CHUPair in mktd1/kernel/01_core_ast.ML builds the CpSymbol head UPair",
+        ("CHUPair in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head UPair",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unordered_pair"])
     | "opair-op.html" =>
-        ("CHOPair in mktd1/kernel/01_core_ast.ML builds the CpSymbol head OPair",
+        ("CHOPair in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head OPair",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
@@ -614,42 +614,42 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
     | "set-valued-pred.html" =>
-        ("HP (TpSymbol (\"isSetValued\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSetValued]",
+        ("HP (TpSymbol (\"isSetValued\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSetValued]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_set_valued"])
     | "concentrated-pred.html" =>
-        ("HP (TpSymbol (\"isConcentrated\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPConcentrated]",
+        ("HP (TpSymbol (\"isConcentrated\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPConcentrated]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_has_concentrated_values"])
     | "flat-pred.html" =>
-        ("HP (TpSymbol (\"isFlat\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFlat]",
+        ("HP (TpSymbol (\"isFlat\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFlat]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_flat_values"])
     | "family-pred.html" =>
-        ("HP (TpSymbol (\"isFamily\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFamily]",
+        ("HP (TpSymbol (\"isFamily\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFamily]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_family"])
     | "class-func-pred.html" =>
-        ("HP (TpSymbol (\"isClassFunction\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassFunc]",
+        ("HP (TpSymbol (\"isClassFunction\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassFunc]",
          "1. Family class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_function"])
     | "injective-pred.html" =>
-        ("HP (TpSymbol (\"isInjective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
+        ("HP (TpSymbol (\"isInjective\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInjective]",
          "1. Class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_injective"])
     | "class-injection-pred.html" =>
-        ("HP (TpSymbol (\"isClassInjection\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassInjection]",
+        ("HP (TpSymbol (\"isClassInjection\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassInjection]",
          "1. Class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Injective Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_injection"])
     | "func-pred.html" =>
-        ("HP (TpSymbol (\"isFunc\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
+        ("HP (TpSymbol (\"isFunc\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFunc]",
          "1. Class-function term f : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_set_function"])
@@ -674,27 +674,27 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_card_less"])
     | "card-op.html" =>
-        ("CHCard in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Cardinality",
+        ("CHCard in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Cardinality",
          "1. Class term C : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_cardinality"])
     | "card-pred.html" =>
-        ("HP (TpSymbol (\"isCard\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPCard]",
+        ("HP (TpSymbol (\"isCard\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPCard]",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_cardinal"])
     | "hereditary-pred.html" =>
-        ("HP (TpSymbol (\"isHereditary\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPHereditary]",
+        ("HP (TpSymbol (\"isHereditary\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPHereditary]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_hereditary_class"])
     | "powerful-pred.html" =>
-        ("HP (TpSymbol (\"isPowerful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPowerful]",
+        ("HP (TpSymbol (\"isPowerful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPowerful]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_powerful_class"])
     | "pairful-pred.html" =>
-        ("HP (TpSymbol (\"isPairful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPairful]",
+        ("HP (TpSymbol (\"isPairful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPairful]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_pairful_class"])
@@ -704,17 +704,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_tight_class"])
     | "class-preuniverse-pred.html" =>
-        ("HP (TpSymbol (\"isClassPreuniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassPreuniverse]",
+        ("HP (TpSymbol (\"isClassPreuniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassPreuniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Class-Preuniverse Closure Conditions, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_preuniverse"])
     | "class-universe-pred.html" =>
-        ("HP (TpSymbol (\"isClassUniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassUniverse]",
+        ("HP (TpSymbol (\"isClassUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_class_universe"])
     | "universe-pred.html" =>
-        ("HP (TpSymbol (\"isUniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
+        ("HP (TpSymbol (\"isUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
@@ -734,17 +734,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_second_projection"])
     | "nat-model-pred.html" =>
-        ("HP (TpSymbol (\"isNatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
+        ("HP (TpSymbol (\"isNatModel\", false, [EInject (HLO (VClass M))]))  [registered via PedestalDefinitions in universe_definitions.ML]",
          "1. Class term M : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_natural_number_models"])
     | "ind-pred.html" =>
-        ("HP (TpSymbol (\"isIndClass\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInd]",
+        ("HP (TpSymbol (\"isIndClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInd]",
          "1. Class term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_inductive_class"])
     | "omega-const.html" =>
-        ("CHOmega in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Omega",
+        ("CHOmega in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Omega",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ g_greek_small_omega ^ ", Syntactic Signature: Class.Expression)"),
          ["def_omega"])
@@ -934,8 +934,8 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Syntactic Formal Theory Sort (Theory)"),
          ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
     | "prf-sort.html" =>
-        ("datatype Prf_p  [Explicit Kernel Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
-         "Explicit kernel derivation tree / proof certificate p : Prf",
+        ("datatype Prf_p  [Explicit Pedestal Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
+         "Explicit pedestal derivation tree / proof certificate p : Prf",
          ("No " ^ g_em_dash ^ " Syntactic Proof Certificate Sort (Prf)"),
          ["rul_modus_ponens"])
     | "variable-sort.html" =>
@@ -974,7 +974,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Computed at once (implicit let, " ^ g_there_exists ^ "(x:Class)((x = t) " ^ g_logical_and ^ " " ^ g_math_bold_small_phi ^ "))"),
          [])
     | "binders.html" =>
-        ("TyBound_id (TyVariable_id (v, A), body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
+        ("TyBound_id (TyVariable_id (v, A), body)  [Unified Pedestal Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable with its type A (Class for comprehension, eps and the defined binders); 2. Body expression or formula",
          ("YES " ^ g_em_dash ^ " Unified Variable-Binding Operator Family (" ^ g_for_all ^ ", " ^ g_there_exists ^ ", " ^ g_there_exists ^ "!, !, " ^ g_greek_small_kappa ^ "/{x|" ^ g_math_bold_small_phi ^ "}, " ^ g_greek_small_iota ^ ", " ^ g_greek_small_epsilon ^ ", " ^ g_greek_small_lamda ^ ", " ^ g_greek_cap_pi ^ ", " ^ g_greek_cap_sigma ^ ", let..in)"),
          ["thm_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
@@ -990,7 +990,7 @@ fun raw_kernel_metadata slug =
          ["def_is_set"])
     | "stored-type-brackets.html" =>
         ("TyVariable (name, sort)  [Schema of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
-         "1. Variable or subterm v; 2. Stored kernel sort Type",
+         "1. Variable or subterm v; 2. Stored pedestal sort Type",
          ("No " ^ g_em_dash ^ " Schema of Types AST Sort-Annotation Delimiter ([v @ Type])"),
          ["axm_prop_weakening"])
     | "empty-list-const.html" =>
@@ -1301,7 +1301,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
 
   fun lookup_symbol_spec (slug: string) : SymbolSpec =
     let
-      val (raw_ctor, c_args, b_status, laws) = raw_kernel_metadata slug
+      val (raw_ctor, c_args, b_status, laws) = raw_pedestal_metadata slug
       val (f_id, _, _, f_rule, _) = raw_formation_rule_info (fn id => (id, "", "", "", "")) slug
       val is_b = String.isPrefix "YES" b_status
       val fam =
@@ -1352,11 +1352,11 @@ fun raw_formation_rule_info lookup_formation_index slug =
   fun has_documented_projection slug =
     (ignore (lookup_symbol_spec slug); true) handle UndocumentedProjection _ => false
 
-  fun project_kernel_metadata (slug: string) : string * string * string * string list =
+  fun project_pedestal_metadata (slug: string) : string * string * string * string list =
     let
       val spec = lookup_symbol_spec slug
     in
-      (project_kernel_ctor spec,
+      (project_pedestal_ctor spec,
        project_ctor_args spec,
        project_binder_status spec,
        #defining_laws spec)
@@ -1376,7 +1376,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
       fun check_slug slug =
         let
           val spec = lookup_symbol_spec slug
-          val ctor_s = project_kernel_ctor spec
+          val ctor_s = project_pedestal_ctor spec
           val args_s = project_ctor_args spec
           val bind_s = project_binder_status spec
           val (fid, frule) = project_hott_formation_rule spec
@@ -1391,8 +1391,8 @@ fun raw_formation_rule_info lookup_formation_index slug =
         end
       val _ = List.app check_slug slugs
       val _ =
-        if List.length derived_kernel_def_specs < 12 then
-          raise Fail "SymbolOntologyRegistry: expected at least 12 derived KernelDefinitions specs"
+        if List.length derived_pedestal_def_specs < 12 then
+          raise Fail "SymbolOntologyRegistry: expected at least 12 derived PedestalDefinitions specs"
         else ()
     in
       (List.length slugs, true)

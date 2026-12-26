@@ -122,7 +122,7 @@ def main(src, dst):
 <main>
   <nav><a href="../index.html">Obelisk home</a> · <a href="../syntaxes/index.html">Syntaxes</a> · <a href="../rules/index.html">Rules</a> · <a href="../models/index.html">Models</a></nav>
   <h1>Papers</h1>
-  <p class="lead">The papers under Mathematics are about theories of classes and need no knowledge of Obelisk. Every other paper is about one system; where it names a kernel theorem, it also says whether the kernel has accepted it. The proofs are written for a human reader. A label such as [.mktd3] after a title links to the place where this system has formalised a part of the document. The textbooks are by other authors.</p>
+  <p class="lead">The papers under Mathematics are about theories of classes and need no knowledge of Obelisk. Every other paper is about one system; where it names a pedestal theorem, it also says whether the pedestal has accepted it. The proofs are written for a human reader. A label such as [.mktd3] after a title links to the place where this system has formalised a part of the document. The textbooks are by other authors.</p>
   <p>{jump}</p>
 
 {body}</main>

@@ -13,7 +13,7 @@ struct
   local
     open BaseLanguage
     structure R = BaseRecorder
-    structure K = BaseKernel
+    structure K = BasePedestal
   in
     fun words ws = "(" ^ String.concatWith " " ws ^ ")"
     (* a name of BASE as an identifier: one letter stays, other names get a prefix, and characters
@@ -77,7 +77,7 @@ struct
       let val ps = parameters p
       in (if ps = [] then "" else "forall " ^ String.concatWith " " (List.map declare ps) ^ ", ") ^ "Prf " ^ form 0 p end
 
-    (* base_axioms.v: the language, the two rules and the axioms, from the kernel's own lists *)
+    (* base_axioms.v: the language, the two rules and the axioms, from the pedestal's own lists *)
     val axioms_file =
       String.concat
         (["(* Generated from BASE by program/base/base_rocq.ML. *)\n\n",

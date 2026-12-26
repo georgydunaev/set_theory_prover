@@ -1,5 +1,5 @@
 (* program/metamath/site/Metamath_html_generator.ML: the pages and data files of Metamath, read from the theory file
-   program/obt/metamath.obt by obt/site/type_theory_pages.ML. Metamath has no kernel here.
+   program/obt/metamath.obt by obt/site/type_theory_pages.ML. Metamath has no pedestal here.
    Run through metamath/site/export_Metamath.ML: bash tools/export_site.sh --only Metamath *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -40,5 +40,5 @@ in
      axioms = propositional @ connectives @ predicate @ classes @ sets, operations = "dummy" :: constructor_rules,
      about = htP (nameMETAMATH ^ " is the language of N. Megill for proofs of any formal system. It has one rule, substitution under conditions on disjoint variables, and knows no logic. Logic and set theory are the axioms of its database " ^
                   htAA [htAttr "href" "https://us.metamath.org/mpeuni/mmset.html"] "set.mm" ^
-                  "; a part of them is given here, under the names they have there. Nothing binds a variable. The article on the rules compares the two and says what is left out. The authors of Metamath did not check it. It has no kernel here: it is given by its rules.")}
+                  "; a part of them is given here, under the names they have there. Nothing binds a variable. The article on the rules compares the two and says what is left out. The authors of Metamath did not check it. It has no pedestal here: it is given by its rules.")}
 end;

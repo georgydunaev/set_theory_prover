@@ -10,7 +10,7 @@
   mktd1/library/foundations.ML after that file: the chain is linear, each file may use only earlier ones.
 
   [WHY] OS.Process.getEnv is read here only, so the rest of the program sees plain values
-  (precedent: OBELISK_SKIP_KERNEL_GATE, OBELISK_GEN_DIR).
+  (precedent: OBELISK_SKIP_PEDESTAL_GATE, OBELISK_GEN_DIR).
 **)
 structure CheckSelection =
 struct

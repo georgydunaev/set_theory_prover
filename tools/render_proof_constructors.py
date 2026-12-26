@@ -12,7 +12,7 @@ import re
 import constructor_notation as notation
 
 ROOT = Path(__file__).resolve().parents[1]
-DATATYPE = Path("program/mktd1/kernel/typetheory.ML")
+DATATYPE = Path("program/mktd1/pedestal/typetheory.ML")
 TOKEN = re.compile(r"\bP[A-Za-z0-9]+_prf\b")
 INDEX = "constructors.html"
 
@@ -121,7 +121,7 @@ def step_link(page, step):
 
 
 def library_html(example, statements):
-    body = "<h2>Example from a kernel derivation</h2>"
+    body = "<h2>Example from a pedestal derivation</h2>"
     for page, step in example.premises:
         premise = notation.formula(statements[page, step], printed=True)
         body += "<p>Premise · " + step_link(page, step) + "</p><pre>" + premise + "</pre>"
@@ -178,18 +178,18 @@ def render(directory):
             continue  # Its two worked examples come directly from write_outline.
         stem = name[1:-4]
         body = f'<p><code>{name}</code> · <a href="{INDEX}">All proof constructors</a></p>'
-        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef", "Thm", "Alias", "Slot", "ReflDec"} else notation.formula(schema, stem)
+        schema_html = escape(schema) if stem in {"PedestalDef", "BinderDef", "Thm", "Alias", "Slot", "ReflDec"} else notation.formula(schema, stem)
         body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]
             if len(example.premises) != arity:
-                raise ValueError(f"{name}: published example disagrees with kernel premise count")
+                raise ValueError(f"{name}: published example disagrees with pedestal premise count")
             body += library_html(example, statements)
         elif sample:
             body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
         count = "1 proof premise" if arity == 1 else f"{arity} proof premises"
-        body += (f'<h2>Kernel declaration</h2><p>{count} · '
-                 f'<code>Prf_p</code> in <code>program/mktd1/kernel/typetheory.ML:{line}</code></p>'
+        body += (f'<h2>Pedestal declaration</h2><p>{count} · '
+                 f'<code>Prf_p</code> in <code>program/mktd1/pedestal/typetheory.ML:{line}</code></p>'
                  f'<pre>{escape((name + " " + args).rstrip())}</pre>')
         (proofs / page).write_text(document(title, body))
     head = ('<nav><a href="../MKTD1_outline.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>'

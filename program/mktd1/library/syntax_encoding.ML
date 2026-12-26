@@ -33,13 +33,13 @@ local
   fun definitionOf head vals =
     let
       val args = map (fn EInject (HLO (VClass t)) => t | _ => err "code of a symbol: an argument is no class term") vals
-      fun fits name = #2 (KernelDefinitions.def_symbol_at (KernelDefinitions.lookup_cert name) args) = head
-                      handle KernelDefinitions.KernelDefinitionError _ => false
-    in case List.find fits (KernelDefinitions.list_registered_names ()) of
+      fun fits name = #2 (PedestalDefinitions.def_symbol_at (PedestalDefinitions.lookup_cert name) args) = head
+                      handle PedestalDefinitions.PedestalDefinitionError _ => false
+    in case List.find fits (PedestalDefinitions.list_registered_names ()) of
          SOME name => (name,map TermTree args)
        | NONE => err "code of a symbol: it has no definition" end
   fun binderDefinition symbol =
-    case List.find (fn d => KernelDefinitions.binder_symbol d = symbol) (KernelDefinitions.list_binder_names ()) of
+    case List.find (fn d => PedestalDefinitions.binder_symbol d = symbol) (PedestalDefinitions.list_binder_names ()) of
       SOME name => name | NONE => err ("code of a binder: no definition of " ^ symbol)
   fun scope former name (Fm_TyBound_id (TyBound_id (TyVariable_id (x,_),f))) = (former,name,[x],[FormulaTree f])
   fun plain former parts = (former,"",[],parts)
@@ -95,7 +95,7 @@ local
   fun equation tree =
     let val (former,name,vars,parts) = equationOf tree in List.foldl atCode (Thm.EncAx former name vars) parts end
 
-  fun hasCode t = not (KernelDefinitions.is_object_level_class0 t)
+  fun hasCode t = not (PedestalDefinitions.is_object_level_class0 t)
   val someEquation = Thm.EncAx "bot" "" []
 in
   fun encFormula f = CEnc (codeObject (FormulaTree f))
@@ -219,7 +219,7 @@ in
       val x = EVar vx and y = EVar vy
       val inXY = In x y
       fun value t = EInject (HLO (VClass t))
-      fun binderOf name = KernelDefinitions.binder_symbol name
+      fun binderOf name = PedestalDefinitions.binder_symbol name
       val term = EIf (inXY,CKappa (ClassBound vx (Sub x (Power y))),ELet (CEps (ClassBound vx inXY),value emp,vy))
       val described = ESubst (EInject (HC (CpBinder (binderOf "def_description",ClassBound vx inXY))),value x,vy)
       val unique = EInject (HP (TpBinder (binderOf "def_exists_unique",ClassBound vx inXY)))
@@ -230,7 +230,7 @@ in
       val (_,code) = dest_eq (concl (evaluate (encFormula formula)))
       val used = formersOf formula
     in
-      if KernelDefinitions.is_object_level_class0 code andalso null (gl_of schematic)
+      if PedestalDefinitions.is_object_level_class0 code andalso null (gl_of schematic)
          andalso concl (formulaMember formula) = In (encFormula formula) formulaCodes
          andalso List.all (fn former => List.exists (fn g => g = former) used) enc_formers then ()
       else err "SyntaxEncodingKit: a wrong statement, or a former is not tested"

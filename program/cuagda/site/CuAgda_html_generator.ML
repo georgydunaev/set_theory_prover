@@ -1,5 +1,5 @@
 (* program/cuagda/site/CuAgda_html_generator.ML: the pages and data files of CuAgda, read from the theory file
-   program/obt/cuagda.obt by obt/site/type_theory_pages.ML. CuAgda has no kernel here.
+   program/obt/cuagda.obt by obt/site/type_theory_pages.ML. CuAgda has no pedestal here.
    Run through cuagda/site/export_CuAgda.ML: bash tools/export_site.sh --only CuAgda *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -44,5 +44,5 @@ in
      operations = ["Sub_map", "split", "ends", "sides", "end_types", "in_ends", "transport_line", "transp", "hcomp", "ua_line", "ind_S1"],
      about = htP (nameCUAGDA ^ " is the cubical type theory of Cubical Agda, the cubical mode of the proof assistant Agda. The rules are written after the paper " ^
                   htAA [htAttr "href" "https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf"] "Cubical Agda: A Dependently Typed Programming Language with Univalence and Higher Inductive Types" ^
-                  " by A. Vezzosi, A. M&ouml;rtberg and A. Abel. A path is a function on an interval with minimum, maximum and reversal. Function extensionality is a theorem, and a path between equivalent types comes from Glue types, so there is no axiom. This is a part of the theory, not the program Agda, and its authors did not check it; the article on the rules says what is left out. It has no kernel here: it is given by its rules.")}
+                  " by A. Vezzosi, A. M&ouml;rtberg and A. Abel. A path is a function on an interval with minimum, maximum and reversal. Function extensionality is a theorem, and a path between equivalent types comes from Glue types, so there is no axiom. This is a part of the theory, not the program Agda, and its authors did not check it; the article on the rules says what is left out. It has no pedestal here: it is given by its rules.")}
 end;

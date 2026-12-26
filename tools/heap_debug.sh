@@ -12,13 +12,13 @@
 # OBELISK_GEN_DIR=build/heap/gen unless OBELISK_GEN_DIR is set) and is not a check.
 # Since 2026-12-08 the detached site run (tools/regen_site_detached.sh) also exports from a state
 # saved here in its own clone, once per fingerprint: saving runs the full checked load, so every
-# library proof was checked for exactly these sources. The gate (tools/verify_kernels.sh) still
+# library proof was checked for exactly these sources. The gate (tools/verify_pedestals.sh) still
 # loads everything from source.
 #
 # [WHY] The fingerprint covers every .ML file under program/ except the generator files that are
 # loaded after mktd1/main/all.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt,
 # the .mktd1 files, and
-# the environment variables that change the load: mktd1/main/all.ML loads the kernel and library with
+# the environment variables that change the load: mktd1/main/all.ML loads the pedestal and library with
 # PolyML.use, so the exact file list is not observable; any change outside the generators makes
 # the state stale, and `gen` refuses a stale state.
 set -euo pipefail
@@ -43,14 +43,14 @@ fingerprint() {
 }
 state_file() { echo "${H}/mktd1.$(fingerprint).state"; }
 
-# [WHY] 4 GiB container: one Poly/ML at a time, the same locks as verify_kernels.sh and
+# [WHY] 4 GiB container: one Poly/ML at a time, the same locks as verify_pedestals.sh and
 # check_selected.sh (wait for them instead of failing).
 take_locks() {
   # [WHY] The detached site worker (regen_site_detached.sh) already holds testing/poly.lock and
   # runs its gate only after this; taking the locks again from its child would deadlock.
   [ -n "${OBELISK_POLY_LOCK_HELD:-}" ] && return 0
-  exec 9>"${REPO}/build/kernel-gate.lock"
-  flock -w 1800 9 || { echo "kernel-gate.lock busy" >&2; exit 1; }
+  exec 9>"${REPO}/build/pedestal-gate.lock"
+  flock -w 1800 9 || { echo "pedestal-gate.lock busy" >&2; exit 1; }
   if [ -d /botworkspace/testing ]; then
     exec 8>/botworkspace/testing/poly.lock
     flock -w 1800 8 || { echo "testing/poly.lock busy (detached run)" >&2; exit 1; }
@@ -85,7 +85,7 @@ case "${1:-}" in
     uses=""
     for x in "$@"; do uses="${uses} use \"${x}\";"; done
     # [WHY] The shadowing `use` makes the generators' own `use "mktd1/main/all.ML"` a no-op; the
-    # kernel and library come from the saved state.
+    # pedestal and library come from the saved state.
     (cd "${P}" && poly -q --maxheap 3300 </dev/null --eval '
       val () = PolyML.SaveState.loadState "'"${f}"'";' --eval '
       fun use f = if f = "mktd1/main/all.ML" then () else PolyML.use f;' --eval '

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The abbreviations of the .mktd3 language: formula and class definitions with parameters, theorem
 binders, h[a, b], let val, elim_in and intro_in, use. Every accepted program is also checked by the
-MKTD3 kernel (ProofExpressionToKernel), and its statement is compared with the one written out in full."""
+MKTD3 pedestal (ProofExpressionToPedestal), and its statement is compared with the one written out in full."""
 
 import os
 import subprocess
@@ -27,7 +27,7 @@ def same(definitions, short, full, proof=None):
             f"theorem b (h : {full}) : {short} := h;")
 
 
-# name -> program that the front end and the kernel accept
+# name -> program that the front end and the pedestal accept
 ACCEPTED = {
     "formula_in_braces": same("formula R = isSet(V) -> Bot;",
                               "isSet({ x | R })", "isSet({ x | isSet(V) -> Bot })"),
@@ -168,9 +168,9 @@ def run(snippets):
     script = build_nbg_load_preamble() + "\nopen ProofExpressions; open ProofExpressionReader;\n" + r"""
 fun verdict f =
   let val ds = f ()
-      val bad = List.mapPartial (fn (n, SOME m) => SOME (n ^ ": " ^ m) | _ => NONE) (ProofExpressionToKernel.elaborateDeclarations ds)
+      val bad = List.mapPartial (fn (n, SOME m) => SOME (n ^ ": " ^ m) | _ => NONE) (ProofExpressionToPedestal.elaborateDeclarations ds)
   in if List.null bad then "ACCEPTED " ^ String.concatWith "," (List.map #name (ds : CheckedTheorem list))
-     else "KERNEL " ^ String.concatWith "; " bad end
+     else "PEDESTAL " ^ String.concatWith "; " bad end
   handle TypeError m => "REJECTED " ^ m;
 fun out s = print ("RESULT " ^ String.toString s ^ "\n");
 """ + "\n".join(f"val _ = out (verdict (fn () => {e}));" for e in snippets) + "\n"

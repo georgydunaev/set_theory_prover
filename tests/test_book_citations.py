@@ -1,6 +1,6 @@
-"""Every kernel statement the book cites exists (foundations, macro \\kernelstmt{NAME}).
+"""Every pedestal statement the book cites exists (foundations, macro \\pedestalstmt{NAME}).
 
-\\kernelstmt{NAME} inputs foundations/generated/latex/NAME.tex, which the MKTD1 export writes for
+\\pedestalstmt{NAME} inputs foundations/generated/latex/NAME.tex, which the MKTD1 export writes for
 each index entry. A renamed entry left the book citing a name that no longer exists, and the
 book's PDF build stopped (2026-12-16, axm_right_in_sound and axm_size_limitation). This test
 fails at once instead: NAME must be an entry of program/mktd1/library/entries.ML and its
@@ -14,7 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(os.path.dirname(ROOT), "foundations")
 ENTRIES = os.path.join(ROOT, "program", "mktd1", "library", "entries.ML")
-CITE = re.compile(r"\\kernelstmt\{([A-Za-z0-9_]+)\}")
+CITE = re.compile(r"\\pedestalstmt\{([A-Za-z0-9_]+)\}")
 
 
 def book_sources():

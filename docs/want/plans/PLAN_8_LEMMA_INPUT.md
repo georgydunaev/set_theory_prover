@@ -22,12 +22,12 @@ words. Points 3 and 4 and the experiment are open.
 
 3. **Failure reports.** A failed step reports, in words, the goal it was asked to show, the
    facts available, and which condition failed, with the formulas printed in the site's
-   notation. Each kernel `ERROR` string gets a reader-facing sentence kept next to it
+   notation. Each pedestal `ERROR` string gets a reader-facing sentence kept next to it
    (one table, in the spirit of principle 7), e.g. "the variable z is free in phi, so z cannot
    name the members of the conditional; choose another letter". Exceptions such as `dest_iff`
    become "this step expects an equivalence, but the fact is <formula>".
 
-4. **Interactive session.** A session runs the real kernel: Poly/ML with the MKTD1 library
+4. **Interactive session.** A session runs the real pedestal: Poly/ML with the MKTD1 library
    loaded once (a saved state, about 6 minutes to build, then seconds to start), reading lemma
    blocks from standard input and answering with the echo, the result of each step, and
    `checked` or the failure report. The site may later call such a session on a server; the

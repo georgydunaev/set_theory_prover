@@ -4,31 +4,31 @@
 
   The site once showed "TpProper (X)", the formula constructor of def_is_proper_class, as the proof term of the
   definition "Is a proper class". A formula is not a proof. This slice
-    1. binds kernel proof terms with an explicit type annotation (val _ : Prf = ...), so a
+    1. binds pedestal proof terms with an explicit type annotation (val _ : Prf = ...), so a
        formula, class or other non-proof value in their place does not compile;
-    2. checks that the kernel accepts each one: derive p is exactly the expected statement;
-    3. checks def_is_proper_class in particular: its proof is PKernelDef_prf ("def_is_proper_class", [K]) and it
+    2. checks that the pedestal accepts each one: derive p is exactly the expected statement;
+    3. checks def_is_proper_class in particular: its proof is PPedestalDef_prf ("def_is_proper_class", [K]) and it
        proves (F, [] |- forall K ((K proper) <-> ~(K set)));
-    4. checks every definition registered in the kernel: KernelDefByName name (lookup_vars name)
+    4. checks every definition registered in the pedestal: PedestalDefByName name (lookup_vars name)
        proves exactly lookup_formula name (this is how the generator obtains definition proofs);
-    5. checks the kernel flag Thm.unchecked_assumptions: it marks every theorem that depends on an
+    5. checks the pedestal flag Thm.unchecked_assumptions: it marks every theorem that depends on an
        unchecked statement, directly or through other theorems.
   The full index (every entry) is checked by mktd1/library/entry_proofs.ML when the library loads;
-  tools/verify_kernels.sh also checks that "val _ : Prf = <formula>" is a compile error.
+  tools/verify_pedestals.sh also checks that "val _ : Prf = <formula>" is a compile error.
 
   Run from the repository root:
     poly -q --maxheap 2000 --use tests/sml_slices/slice_k_proof_terms.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
@@ -56,7 +56,7 @@ struct
   val p_tarski : Prf = Thm.prf (Thm.TarskiAx ())
   val p_omnis : Prf = Thm.prf (Thm.Omnis (A13 c0))
 
-  (* 2. The kernel accepts each one and states what the theorem function says. *)
+  (* 2. The pedestal accepts each one and states what the theorem function says. *)
   val typed_cases : (string * Prf * Stmt.Expression) list = [
     ("def_is_proper_class ProperClassDef", p_3_03, Thm.Stmt_Expression (Thm.ProperClassDef (lv vK))),
     ("SetDef", p_set_def, Thm.Stmt_Expression (Thm.SetDef (lv vB) (lv vx))),
@@ -76,14 +76,14 @@ struct
     Fora (TyVariable_id (vK, TClass))
       (EInject (HP (TpIff (EInject (HPProper (EVar vK)),
                            EInject (HP (TpNeg (EInject (HPSet (EVar vK)))))))))
-  fun is_proper_def_node (Prf_id (PKernelDef_prf ("def_is_proper_class", [_]))) = true
+  fun is_proper_def_node (Prf_id (PPedestalDef_prf ("def_is_proper_class", [_]))) = true
     | is_proper_def_node _ = false
 
   (* 5. The unchecked flag: a theorem derived from an unchecked (allowlisted) statement carries it,
-        and nothing outside the kernel can remove it; a fully checked proof has none. *)
-  val _ = KernelDefinitions.new_general_definition
+        and nothing outside the pedestal can remove it; a fully checked proof has none. *)
+  val _ = PedestalDefinitions.new_general_definition
             {name = "thm_loeb", bound_vars = [], body = fn _ => top}
-  val th_unchecked = Thm.KernelDefByName "thm_loeb" []
+  val th_unchecked = Thm.PedestalDefByName "thm_loeb" []
   val th_derived = Thm.MP th_unchecked (A1 c0 top top)
   val flag_cases = [
     ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["thm_loeb"]),
@@ -92,10 +92,10 @@ struct
     ("a conservative definition is not flagged", Thm.unchecked_assumptions p_3_03 = [])
   ]
 
-  (* 4. Every registered kernel definition *)
+  (* 4. Every registered pedestal definition *)
   fun registered_ok n =
-    let val th = Thm.KernelDefByName n (KernelDefinitions.lookup_vars n)
-    in Thm.Stmt_Expression th = fm_stmt (KernelDefinitions.lookup_formula n)
+    let val th = Thm.PedestalDefByName n (PedestalDefinitions.lookup_vars n)
+    in Thm.Stmt_Expression th = fm_stmt (PedestalDefinitions.lookup_formula n)
        andalso derives (Thm.prf th, Thm.Stmt_Expression th)
     end handle _ => false
 
@@ -105,12 +105,12 @@ struct
         (if ok then () else print ("[FAIL] " ^ name ^ "\n"); ok)
       val rs =
         List.map (fn (n, p, st) => check (n ^ ": derive gives the stated statement", derives (p, st))) typed_cases
-        @ [check ("def_is_proper_class: proof term is PKernelDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
+        @ [check ("def_is_proper_class: proof term is PPedestalDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
            check ("def_is_proper_class: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
                   derives (p_3_03, fm_stmt proper_def_formula))]
         @ List.map (fn (n, ok) => check ("unchecked flag: " ^ n, ok)) flag_cases
         @ List.map (fn n => check ("registered definition " ^ n, registered_ok n))
-            (KernelDefinitions.list_registered_names ())
+            (PedestalDefinitions.list_registered_names ())
       val passed = List.length (List.filter (fn b => b) rs)
       val _ = print ("slice_k: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length rs) ^ " passed\n")
     in

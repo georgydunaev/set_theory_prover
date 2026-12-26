@@ -227,7 +227,7 @@ def check(root, inventory):
         page = Page(source)
         description = page.summary
         if not description and path.parent.parent == mktd3:
-            declaration = re.search(r'<h2>Kernel declaration</h2><div class="formula-unicode">(.*?)</div>', source, re.S)
+            declaration = re.search(r'<h2>Pedestal declaration</h2><div class="formula-unicode">(.*?)</div>', source, re.S)
             if declaration:
                 text = "".join(part for part, _ in Page(declaration[1]).parts)
                 if re.fullmatch(r"\w+ : .+", text):

@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/mktd3_file_syntax.tex
-% Source of truth: program/mktd3/theories/kernel_term_reader.ML, theory_reader.ML and
+% Source of truth: program/mktd3/theories/pedestal_term_reader.ML, theory_reader.ML and
 % program/mktd3/surface/proof_expression_reader.ML.
 \input{file_syntax_common}
 \title{Syntax of \code{.mktd3} files}
@@ -8,7 +8,7 @@
 \maketitle
 \begin{abstract}
 A \code{.mktd3} file belongs to the theory MKTD3. Two languages share the extension. In the \emph{term language} the library is written: its statements and proofs are terms
-of the kernel. In the \emph{language of proof expressions} the examples are written: formulas in the notation of set theory, proofs as expressions that are translated into kernel terms.
+of the pedestal. In the \emph{language of proof expressions} the examples are written: formulas in the notation of set theory, proofs as expressions that are translated into pedestal terms.
 After \code{theory} and \code{use} no declaration belongs to both, so the first other declaration tells the language of a file. This article defines both.
 \end{abstract}
 \grammarnotation
@@ -102,7 +102,7 @@ These are abbreviations:
 \end{tabular}
 \end{center}
 
-\noindent Which $p$ prove which $\varphi$ is decided by the kernel, not by the grammar: the rules are in \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
+\noindent Which $p$ prove which $\varphi$ is decided by the pedestal, not by the grammar: the rules are in \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
 \begin{remark}
 The reader also accepts an empty declaration, \code{;} after \code{;}, and \code{Set} as the name of a variable. These are not part of the format.
 \end{remark}

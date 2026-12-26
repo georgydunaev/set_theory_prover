@@ -2,9 +2,9 @@
   set_theory_prover/program/mktd3/theories/mktd3_to_obt.ML
   Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
-  .mktd3 text -> ProofExpressionReader -> ProofExpressionToKernel, which gives kernel terms that the MKTD3 kernel has
+  .mktd3 text -> ProofExpressionReader -> ProofExpressionToPedestal, which gives pedestal terms that the MKTD3 pedestal has
   checked -> this file, which writes them in the notation of program/obt/obt_type_checker.ML, after the rules
-  of the types and constants they use. obt_type_checker.ML then checks the result without the MKTD3 kernel.
+  of the types and constants they use. obt_type_checker.ML then checks the result without the MKTD3 pedestal.
 
   [WHY] Not trusted: a mistake here gives a file that obt_type_checker.ML rejects, or a theorem whose
   statement is there to read. Needs term_to_obt.ML, which writes the terms.
@@ -87,7 +87,7 @@ struct
   (* [WHY] A file that cites a theorem of the library does not contain its proof. The type checker needs an Axm for
      it, and the comment tells the reader which of these the library proves. *)
   val citedTheoremNote = "# A theorem of the MKTD3 library, assumed in this file:\n"
-  fun provedByLibrary c = List.exists (fn (n, _) => n = c) ProofExpressionToKernel.citedTheorems
+  fun provedByLibrary c = List.exists (fn (n, _) => n = c) ProofExpressionToPedestal.citedTheorems
 
   fun declaration (st : State) c : string =
       if isAxiom st c then (if provedByLibrary c then citedTheoremNote else "") ^ "Axm " ^ c ^ " :\n  " ^ pretty 2 (term st (#constants st) (constantType st c) NONE) ^ " ;\n"
@@ -131,11 +131,11 @@ struct
   fun theorems (st : State) (decls : ProofExpressionReader.CheckedTheorem list) =
     let
       fun one ({ name, theory, formula, proofTerm, ... } : ProofExpressionReader.CheckedTheorem, (prev, names, out, problems)) =
-        case ProofExpressionToKernel.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
+        case ProofExpressionToPedestal.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
             (NONE, problem) => (prev, names, out, problems @ [(name, getOpt (problem, "rejected"))])
           | (SOME proof, _) =>
               let
-                val statement = ProofExpressionToKernel.translateNBGTypeToDependent [] formula
+                val statement = ProofExpressionToPedestal.translateNBGTypeToDependent [] formula
                 (* the bridge puts a cited theorem around the proof as a let; here it is cited by its name *)
                 val ctx = List.map (fn (_, n, ty) => (n, ty)) names @ #constants st
                 val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (ProofExpressions.freeExprVars proofTerm)))
@@ -180,7 +180,7 @@ struct
      Writes target; the theorems left out, with the reason, are returned. *)
   fun write { decls : ProofExpressionReader.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
     let
-      val constants = ProofExpressionToKernel.crossCheckContext
+      val constants = ProofExpressionToPedestal.crossCheckContext
       val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t }
       val (out, problems) = theorems st decls
       val types = blocks (readFile typesFile)

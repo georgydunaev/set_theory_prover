@@ -40,7 +40,7 @@ fun main () : unit =
               (Thm.Stmt_Expression checkedAndThm = Thm.Stmt_Expression andThm)
 
     (* 4. (D9, 2026-12-03) PCheat_prf no longer exists, so a cheat proof cannot even be written;
-       tools/verify_kernels.sh step 2d checks that it, PS1_prf and PHenkin_prf fail to compile.
+       tools/verify_pedestals.sh step 2d checks that it, PS1_prf and PHenkin_prf fail to compile.
        This replaces the former runtime check that Thm.checkPipeline rejected PCheat_prf. *)
 
     (* 5. Backward tactic Ident_tac solves [phi, psi] |- phi and validates via checkPipeline *)
@@ -49,7 +49,7 @@ fun main () : unit =
     val (subgoals, validateFn) = Ident_tac goalStmt
     val tacThm = validateFn []
     val (checkedTacThm, _) = Thm.checkPipeline (Thm.prf tacThm)
-    val _ = assertSliceD "Ident_tac produces 0 subgoals and kernel-verified theorem"
+    val _ = assertSliceD "Ident_tac produces 0 subgoals and pedestal-verified theorem"
               (List.null subgoals andalso
                Thm.Stmt_Expression checkedTacThm = goalStmt)
   in

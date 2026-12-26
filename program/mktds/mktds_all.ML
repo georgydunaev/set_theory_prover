@@ -1,9 +1,9 @@
-(* program/mktds/mktds_all.ML: loads MKTDS in order. Only mktds_kernel.ML is trusted; BASE serves as a source of proofs, which
-   the kernel of MKTDS checks again. Load after shared/libs/000_use_all_libs.ML, from program/. *)
-use "mktds/mktds_kernel.ML";
+(* program/mktds/mktds_all.ML: loads MKTDS in order. Only mktds_pedestal.ML is trusted; BASE serves as a source of proofs, which
+   the pedestal of MKTDS checks again. Load after shared/libs/000_use_all_libs.ML, from program/. *)
+use "mktds/mktds_pedestal.ML";
 use "mktds/mktds_print.ML";
 use "mktds/mktds_deduction.ML";
-use "base/base_kernel.ML";
+use "base/base_pedestal.ML";
 use "mktds/mktds_base_recorder.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";

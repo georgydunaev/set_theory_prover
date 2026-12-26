@@ -1,10 +1,10 @@
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
-use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 (* The strict rules of MKTD2 (#8231, docs/reference/rules/mktd2_rules.tex, approved 2026-12-09): every type
    is a predicate on classes. Each term is first accepted by the liberal (MKTD3) checker; the strict
    pass then must find no violation (accept) or at least one (reject). *)

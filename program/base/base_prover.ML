@@ -1,6 +1,6 @@
 (* program/base/base_prover.ML: proof search for BASE. Load after base_trees.ML.
    Untrusted: the search finds a closed tableau, then every step is replayed with BaseTrees, so
-   the kernel checks the result. A failed search raises BASE.
+   the pedestal checks the result. A failed search raises BASE.
 
    by keep facts goal:  from the sequents facts, whose hypotheses stay, derive goal.
    The tableau is the usual one with free variables ("?n") and Skolem terms. In addition
@@ -13,7 +13,7 @@ struct
   local
     open BaseLanguage
     structure D = BaseTrees
-    structure K = BaseKernel
+    structure K = BasePedestal
   in
     fun fact (name : string) list : D.sequent =
       case List.find (fn (n, _) => n = name) list of

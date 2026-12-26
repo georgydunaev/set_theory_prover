@@ -8,7 +8,7 @@
   theory_reader.ML.dev.md. Checked against the printer for every record by
   check_theory_roundtrip.ML (tools/mktd3_theory_export.sh --check).
 
-  [WHY] The reader is untrusted: it only builds terms, and the kernel checks them as it checks the
+  [WHY] The reader is untrusted: it only builds terms, and the pedestal checks them as it checks the
   SML records. It inverts termToString exactly, so it has no notation of its own.
   [WHY] termToString prints a variable and a constant the same way; a name bound by an enclosing
   Pi, Sigma, fn or let is read as Var, any other name as Const.

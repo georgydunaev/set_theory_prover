@@ -48,7 +48,7 @@ class PeanoExportTests(unittest.TestCase):
         self.assertTrue(declared["pst_nat_congruence_succ_right"].startswith("(Pi (m : Nat)"))
 
     def test_no_fabricated_seal_or_general_zf_claim(self):
-        self.assertEqual(self.report["certificate_kind"], "kernel_check_report")
+        self.assertEqual(self.report["certificate_kind"], "pedestal_check_report")
         self.assertFalse(self.report["general_zf_recursion_theorem_verified"])
         for field in ("sha256_seal", "steps_hash", "inference_steps_count", "conclusion"):
             self.assertNotIn(field, self.report)

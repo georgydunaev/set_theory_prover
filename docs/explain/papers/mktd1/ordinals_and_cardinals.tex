@@ -7,7 +7,7 @@
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
 \title{Ordinals and Cardinals in the MKTD1 Library}
-\papersummary{Which statements of the papers on ordinal and cardinal arithmetic the MKTD1 kernel has checked, with the names of the theorems; also Cantor, Burali-Forti and transfinite recursion.}
+\papersummary{Which statements of the papers on ordinal and cardinal arithmetic the MKTD1 pedestal has checked, with the names of the theorems; also Cantor, Burali-Forti and transfinite recursion.}
 \begin{document}
 \sloppy
 \maketitle
@@ -20,7 +20,7 @@ The papers \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmeti
 
 The two papers give the sources of each theorem. The main ones are Cantor \cite{Cantor97} for the ordinals, and Hessenberg \cite{Hessenberg06}, K\"onig \cite{Konig05} and Hausdorff \cite{Hausdorff04} for the cardinals; a textbook is \cite{Jech}.
 
-The library contains versions of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}}. Cantor's theorem is \kernelthm{thm_cantor}. $\On$ is an ordinal class, \libthm{MKTD1}{thm_ordinals_is_ordinal}, and it is proper. That $\emptyset\subseteq A$ is \libthm{MKTD1}{thm_empty_set_is_subclass}.
+The library contains versions of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}}. Cantor's theorem is \pedestalthm{thm_cantor}. $\On$ is an ordinal class, \libthm{MKTD1}{thm_ordinals_is_ordinal}, and it is proper. That $\emptyset\subseteq A$ is \libthm{MKTD1}{thm_empty_set_is_subclass}.
 Regularity is here the axiom of $\in$-induction, $\Pow(K)\subseteq K\to V\subseteq K$; pairs are those of Dunaev, of which only injectivity and that a pair of sets is a set are used.
 
 \section{Ordinals}
@@ -30,30 +30,30 @@ The definitions are \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
 $\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1}{thm_transfinite_recursion}. The operations are in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}. The letters refer to the parts of the theorem on the operation in the paper.
 
 \paragraph{Sum.} The sum is constructed by a general iteration along the ordinals, which
-takes (f) as the basic law: \kernelthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
-\kernelthm{thm_ordinal_sum_zero}, \kernelthm{thm_ordinal_sum_successor}, \kernelthm{thm_ordinal_sum_limit}; (a):
-\kernelthm{thm_ordinal_sum_right_monotone}, \kernelthm{thm_ordinal_sum_reflects_order}, \kernelthm{thm_ordinal_sum_left_cancellation}; (b):
-\kernelthm{thm_ordinal_sum_left_monotone}; (c):
-\kernelthm{thm_ordinal_zero_sum}, \kernelthm{thm_ordinal_sum_contains_left}, \kernelthm{thm_ordinal_sum_contains_right}; (d):
-\kernelthm{thm_ordinal_sum_associative}; and the existence in (e):
-\kernelthm{thm_ordinal_subtraction}.
+takes (f) as the basic law: \pedestalthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
+\pedestalthm{thm_ordinal_sum_zero}, \pedestalthm{thm_ordinal_sum_successor}, \pedestalthm{thm_ordinal_sum_limit}; (a):
+\pedestalthm{thm_ordinal_sum_right_monotone}, \pedestalthm{thm_ordinal_sum_reflects_order}, \pedestalthm{thm_ordinal_sum_left_cancellation}; (b):
+\pedestalthm{thm_ordinal_sum_left_monotone}; (c):
+\pedestalthm{thm_ordinal_zero_sum}, \pedestalthm{thm_ordinal_sum_contains_left}, \pedestalthm{thm_ordinal_sum_contains_right}; (d):
+\pedestalthm{thm_ordinal_sum_associative}; and the existence in (e):
+\pedestalthm{thm_ordinal_subtraction}.
 
 \paragraph{Product.} The product is the iteration of adding $\alpha$ from $0$. The clauses of the
-recursion: \kernelthm{thm_ordinal_product_zero}, \kernelthm{thm_ordinal_product_successor}, \kernelthm{thm_ordinal_product_limit}; (a):
-\kernelthm{thm_ordinal_product_right_monotone}, \kernelthm{thm_ordinal_product_left_monotone}; (b), the first part:
-\kernelthm{thm_ordinal_one_product}; (c): \kernelthm{thm_ordinal_product_distributive}; (d):
-\kernelthm{thm_ordinal_product_associative}; (e):
-\kernelthm{thm_ordinal_division}, \kernelthm{thm_ordinal_division_unique}; (f): \kernelthm{thm_ordinal_product_members}.
+recursion: \pedestalthm{thm_ordinal_product_zero}, \pedestalthm{thm_ordinal_product_successor}, \pedestalthm{thm_ordinal_product_limit}; (a):
+\pedestalthm{thm_ordinal_product_right_monotone}, \pedestalthm{thm_ordinal_product_left_monotone}; (b), the first part:
+\pedestalthm{thm_ordinal_one_product}; (c): \pedestalthm{thm_ordinal_product_distributive}; (d):
+\pedestalthm{thm_ordinal_product_associative}; (e):
+\pedestalthm{thm_ordinal_division}, \pedestalthm{thm_ordinal_division_unique}; (f): \pedestalthm{thm_ordinal_product_members}.
 
 \paragraph{Power.} The power is the iteration of multiplying by $\alpha$ from $1$. The clauses of
-the recursion, for $\alpha\ge1$ where the limit clause requires it: \kernelthm{thm_ordinal_power_zero}, \kernelthm{thm_ordinal_power_successor}, \kernelthm{thm_ordinal_power_limit}; (a):
-\kernelthm{thm_ordinal_one_power}, \kernelthm{thm_ordinal_power_right_monotone}; (b):
-\kernelthm{thm_ordinal_power_left_monotone}; (c): \kernelthm{thm_ordinal_power_of_sum}; (d):
-\kernelthm{thm_ordinal_power_of_product}. The library defines $\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$, so $0^\beta=1$ for every $\beta$. With this convention (c) and (d) hold there
+the recursion, for $\alpha\ge1$ where the limit clause requires it: \pedestalthm{thm_ordinal_power_zero}, \pedestalthm{thm_ordinal_power_successor}, \pedestalthm{thm_ordinal_power_limit}; (a):
+\pedestalthm{thm_ordinal_one_power}, \pedestalthm{thm_ordinal_power_right_monotone}; (b):
+\pedestalthm{thm_ordinal_power_left_monotone}; (c): \pedestalthm{thm_ordinal_power_of_sum}; (d):
+\pedestalthm{thm_ordinal_power_of_product}. The library defines $\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$, so $0^\beta=1$ for every $\beta$. With this convention (c) and (d) hold there
 for every base. Part (e) is proved on paper only, like the Cantor normal form and the order types.
 
 \paragraph{Universes.} A class universe is \raw{def_class_universe}. Its ordinals form a limit: \libthm{MKTD1}{thm_universe_inter_on_is_limit_ordinal}. It is closed under unions indexed by an element: \libthm{MKTD1}{thm_class_universe_indexed_union_closed}, and so under unions
-(\kernelthm{thm_universe_union_closed_from_indexed_union} with \kernelthm{thm_class_universe_iff_grothendieck}). The regularity of its cardinal is derived from this, without powers.
+(\pedestalthm{thm_universe_union_closed_from_indexed_union} with \pedestalthm{thm_class_universe_iff_grothendieck}). The regularity of its cardinal is derived from this, without powers.
 
 \section{Cardinals}
 
@@ -62,58 +62,58 @@ An induction for all formulas $\varphi$ can be stated as one sentence of \MKTDon
 
 The definitions of size and cardinality are \raw{def_card_less_eq}, \raw{def_card_less}, \raw{def_cardinality} and \raw{def_is_cardinal}. The following theorems belong to the statements of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}:
 \begin{itemize}[nosep]
-\item Strong induction on cardinals: \kernelthm{thm_cardinal_induction}.
-\item Induction by zero, successor and limit: \kernelthm{thm_cardinal_induction_by_cases}, where limit cardinals are
+\item Strong induction on cardinals: \pedestalthm{thm_cardinal_induction}.
+\item Induction by zero, successor and limit: \pedestalthm{thm_cardinal_induction_by_cases}, where limit cardinals are
 those of the definition \raw{def_limit_cardinal}. If $\lambda$ is a limit cardinal, then
-$\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \kernelthm{thm_limit_cardinal_closed}.
-\item Induction on the size of sets, for a class of sets instead of a formula: \kernelthm{thm_induction_on_set_size}.
-\item The order of sizes: \kernelthm{thm_cantor_bernstein}, \kernelthm{thm_class_size_comparable}, \kernelthm{thm_class_less_iff_cardinality_member}.
-\item Cantor's theorem: \kernelthm{thm_cantor}; the class $\Cn$ is proper: \kernelthm{thm_set_cardinals_proper}.
-\item The least cardinal above a given one: \kernelthm{thm_successor_cardinal_least}.
+$\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \pedestalthm{thm_limit_cardinal_closed}.
+\item Induction on the size of sets, for a class of sets instead of a formula: \pedestalthm{thm_induction_on_set_size}.
+\item The order of sizes: \pedestalthm{thm_cantor_bernstein}, \pedestalthm{thm_class_size_comparable}, \pedestalthm{thm_class_less_iff_cardinality_member}.
+\item Cantor's theorem: \pedestalthm{thm_cantor}; the class $\Cn$ is proper: \pedestalthm{thm_set_cardinals_proper}.
+\item The least cardinal above a given one: \pedestalthm{thm_successor_cardinal_least}.
 \item The laws of $\oplus$ and $\otimes$ for arbitrary classes
-(\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \kernelthm{thm_class_sum_associative}, \kernelthm{thm_class_product_associative}, \kernelthm{thm_class_product_distributive}.
-\item The cardinal of a universe, for class universes: $|U|=U\cap\On$ is \kernelthm{thm_class_universe_cardinality},
-strong limit \kernelthm{thm_class_universe_strong_limit}, regular \kernelthm{thm_class_universe_regular}.
+(\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \pedestalthm{thm_class_sum_associative}, \pedestalthm{thm_class_product_associative}, \pedestalthm{thm_class_product_distributive}.
+\item The cardinal of a universe, for class universes: $|U|=U\cap\On$ is \pedestalthm{thm_class_universe_cardinality},
+strong limit \pedestalthm{thm_class_universe_strong_limit}, regular \pedestalthm{thm_class_universe_regular}.
 One direction of the equivalence of Tarski's axiom with inaccessible cardinals above every ordinal, with $|u|$ for a universe $u$ as the inaccessible cardinal:
-\kernelthm{thm_inaccessible_above_ordinal}.
+\pedestalthm{thm_inaccessible_above_ordinal}.
 \item Strongly inaccessible cardinals and universes: if $\kappa$ is strongly inaccessible, then $V_\kappa$ is a class
-universe, \kernelthm{thm_inaccessible_stage_is_class_universe}; if a class universe $U$ is a set, then $|U|$ is strongly
-inaccessible, \kernelthm{thm_class_universe_cardinality_inaccessible}. Every class universe is a stage:
+universe, \pedestalthm{thm_inaccessible_stage_is_class_universe}; if a class universe $U$ is a set, then $|U|$ is strongly
+inaccessible, \pedestalthm{thm_class_universe_cardinality_inaccessible}. Every class universe is a stage:
 \libthm{MKTD1}{thm_class_universe_eq_von_neumann_stage}.
 \item The square of an infinite cardinal: $a\times a\inj a$ for every ordinal $a\supseteq\omega$ is
-\kernelthm{thm_infinite_ordinal_square}, and $|X\times X|=|X|$ for every class $X$ with $\omega\inj X$, proper
-classes included, is \kernelthm{thm_infinite_class_square}. The machine proof ranks a pair by the maximum of its
+\pedestalthm{thm_infinite_ordinal_square}, and $|X\times X|=|X|$ for every class $X$ with $\omega\inj X$, proper
+classes included, is \pedestalthm{thm_infinite_class_square}. The machine proof ranks a pair by the maximum of its
 components as in the paper, but replaces the well-order $\lhd$ by a general theorem on ranked classes,
-\kernelthm{thm_exhaustion_by_rank}.
-\item Sums and products are maxima, for classes: \kernelthm{thm_infinite_class_sum},
-\kernelthm{thm_infinite_class_product}, and for unions \kernelthm{thm_infinite_class_union}.
+\pedestalthm{thm_exhaustion_by_rank}.
+\item Sums and products are maxima, for classes: \pedestalthm{thm_infinite_class_sum},
+\pedestalthm{thm_infinite_class_product}, and for unions \pedestalthm{thm_infinite_class_union}.
 \item The bound for a union, for a class $I$ of sets and an infinite class in place of $\kappa$:
-\kernelthm{thm_infinite_union_bound}; for $\omega$: \kernelthm{thm_countable_union}.
+\pedestalthm{thm_infinite_union_bound}; for $\omega$: \pedestalthm{thm_countable_union}.
 \item $\kappa^+$ is regular for infinite $\kappa$, in the form that a subclass of $\kappa^+$ smaller than
-$\kappa^+$ has its union in $\kappa^+$: \kernelthm{thm_successor_cardinal_regular}.
+$\kappa^+$ has its union in $\kappa^+$: \pedestalthm{thm_successor_cardinal_regular}.
 \item The laws of $\kappa^\mu$, for the classes of functions from a set to a class:
-\kernelthm{thm_functions_on_sum}, \kernelthm{thm_functions_into_product}, \kernelthm{thm_functions_on_product} and
-$|\Pow(X)|=2^{|X|}$ in the form \kernelthm{thm_two_valued_functions}. The power is monotone,
-\kernelthm{thm_functions_monotone_values} and \kernelthm{thm_functions_monotone_domain} (for a nonempty class of values), and
-depends only on the two cardinalities, \kernelthm{thm_functions_size_cong}.
+\pedestalthm{thm_functions_on_sum}, \pedestalthm{thm_functions_into_product}, \pedestalthm{thm_functions_on_product} and
+$|\Pow(X)|=2^{|X|}$ in the form \pedestalthm{thm_two_valued_functions}. The power is monotone,
+\pedestalthm{thm_functions_monotone_values} and \pedestalthm{thm_functions_monotone_domain} (for a nonempty class of values), and
+depends only on the two cardinalities, \pedestalthm{thm_functions_size_cong}.
 \item Functions with few values, for an infinite set $X$ and a class $A$ with two different members and
 $A\inj\Pow(X)$: there are as many functions from $X$ to $A$ as subsets of $X$,
-\kernelthm{thm_infinite_functions_cardinality}.
-\item K\"onig's inequality, for class families over a set: \kernelthm{thm_koenig}. The
+\pedestalthm{thm_infinite_functions_cardinality}.
+\item K\"onig's inequality, for class families over a set: \pedestalthm{thm_koenig}. The
 theorem on cofinality, in the form that $A$ is smaller than the class of functions from $S$ to $A$ when
-$A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \kernelthm{thm_koenig_cofinality}.
-\item Hausdorff's formula: \kernelthm{thm_hausdorff_formula}. The
+$A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \pedestalthm{thm_koenig_cofinality}.
+\item Hausdorff's formula: \pedestalthm{thm_hausdorff_formula}. The
 machine proof of the case $\mu\le\kappa$ does not count the functions for each bound $\delta$. It chooses for every
 $f:\mu\to\kappa^+$ a bound $\delta$ and for every $\delta<\kappa^+$ an injection $j_\delta:\delta\to\kappa$, and sends $f$ to
-$\pair{j_\delta\circ f}{\delta}$: \kernelthm{thm_functions_into_successor_bounded}.
-\item The powers of $\aleph_0,\aleph_1,\aleph_2,\dots$: \kernelthm{thm_aleph_power}. For an infinite set $Y$,
+$\pair{j_\delta\circ f}{\delta}$: \pedestalthm{thm_functions_into_successor_bounded}.
+\item The powers of $\aleph_0,\aleph_1,\aleph_2,\dots$: \pedestalthm{thm_aleph_power}. For an infinite set $Y$,
  the class of functions from $Y$ to $\aleph_n$ has the size of $\Pow(Y)\times\aleph_n$.
 \item The sequence of the alephs, by the single clause $\aleph_b=\omega\cup\bigcup_{c<b}\aleph_c^+$ for every ordinal
- $b$. It exists: \kernelthm{thm_aleph_sequence_exists}. Every $\aleph_b$ is a cardinal that includes $\omega$, and
- $c<b$ implies $\aleph_c<\aleph_b$: \kernelthm{thm_aleph_is_cardinal}, \kernelthm{thm_aleph_strictly_increasing}. Every
- set that is a cardinal and includes $\omega$ is some $\aleph_b$: \kernelthm{thm_infinite_cardinal_is_aleph}.
-\item $\omega$ is closed under the ordinal operations: \kernelthm{thm_omega_closed_under_sum},
-\kernelthm{thm_omega_closed_under_product}.
+ $b$. It exists: \pedestalthm{thm_aleph_sequence_exists}. Every $\aleph_b$ is a cardinal that includes $\omega$, and
+ $c<b$ implies $\aleph_c<\aleph_b$: \pedestalthm{thm_aleph_is_cardinal}, \pedestalthm{thm_aleph_strictly_increasing}. Every
+ set that is a cardinal and includes $\omega$ is some $\aleph_b$: \pedestalthm{thm_infinite_cardinal_is_aleph}.
+\item $\omega$ is closed under the ordinal operations: \pedestalthm{thm_omega_closed_under_sum},
+\pedestalthm{thm_omega_closed_under_product}.
 \end{itemize}
 The induction for formulas that reaches $\On$ is proved on paper only, because its statement quantifies over a formula
 whose bound names are not restricted.

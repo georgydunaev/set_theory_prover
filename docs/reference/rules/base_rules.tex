@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/rules/base_rules.tex
-% Source of truth: program/base/base_kernel.ML. Build and publish: bash tools/build_models.sh --publish
+% Source of truth: program/base/base_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -35,8 +35,8 @@ soundness: \sitelink{models/base_model.pdf}{\emph{Models of BASE}}.
 
 \section{Theorems and rules}
 
-A theorem is a value of the abstract type \code{BaseKernel.thm} of
-\sourcefile{program/base/base_kernel.ML}{program/base/base\_kernel.ML}: a formula without
+A theorem is a value of the abstract type \code{BasePedestal.thm} of
+\sourcefile{program/base/base_pedestal.ML}{program/base/base\_pedestal.ML}: a formula without
 hypotheses, $\vdash\varphi$. The only ways to obtain one are to take an axiom by name
 (\code{axiom}) and the four rules
 \[
@@ -111,7 +111,7 @@ remaining axioms are independent of each other.
 \section{Derived rules and theorems}
 
 \sourcefile{program/base/base_deduction.ML}{program/base/base\_deduction.ML} derives natural deduction
-from the kernel, and \sourcefile{program/base/base_theorems.ML}{program/base/base\_theorems.ML} proves
+from the pedestal, and \sourcefile{program/base/base_theorems.ML}{program/base/base\_theorems.ML} proves
 a few theorems; both are outside the trusted base. The theorems are listed on the
 \sitelink{BASE/outline.html}{BASE outline}. One of them, \code{class\_term\_unique}, says
 \[

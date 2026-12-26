@@ -2,10 +2,10 @@
   program/mktd1/library/seq_kit.ML
 
   SeqKit: small derived-rule toolkit for MKTD1 sequent proofs in the library (natural-deduction
-  style wrappers around the kernel rules of mktd1/kernel/05_rules.ML).  Untrusted convenience code:
-  every function returns a Thm built only through ThmWithPrf, so the kernel checks each step.
+  style wrappers around the pedestal rules of mktd1/pedestal/05_rules.ML).  Untrusted convenience code:
+  every function returns a Thm built only through ThmWithPrf, so the pedestal checks each step.
 
-  Conventions (kernel facts the helpers rely on):
+  Conventions (pedestal facts the helpers rely on):
   - contexts are hypothesis lists with the newest hypothesis first; ImplR (impI), NegR (negI)
     and ExisL (exE) discharge the head;
   - MP needs identical contexts, so binary helpers lift the shorter context with Weak/InCtx;

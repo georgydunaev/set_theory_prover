@@ -11,7 +11,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nbg_kernel_check import kernel_verdicts  # noqa: E402
+from nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 from tools.polyml import build_nbg_load_preamble, run_polyml  # noqa: E402
 
@@ -178,10 +178,10 @@ class TestProofExpressions(unittest.TestCase):
         rc, out, err = run_polyml(sml_script)
         self.assertEqual(rc, 0, f"Poly/ML failed: {out}\n{err}")
 
-    def test_the_kernel_checks_proofs_of_the_front_end(self):
+    def test_the_pedestal_checks_proofs_of_the_front_end(self):
         proofs = ["ProofExpressions.proofEqSym", "ProofExpressions.proofRussellClassNotSet", "ProofExpressions.proofCantorDiagonal",
                   "ProofExpressions.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
-        self.assertEqual(kernel_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
+        self.assertEqual(pedestal_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,6 @@
 (* ========================================================================= *)
 
 use "shared/html/export_common.ML";
-val _ = exportBanner ("Exporting " ^ nameMKTD3 ^ " (dependent-type kernel, pages)");
+val _ = exportBanner ("Exporting " ^ nameMKTD3 ^ " (dependent-type pedestal, pages)");
 use "mktd3/site/MKTD3_html_generator.ML";
 val _ = exportMark (nameMKTD3 ^ " pages done");

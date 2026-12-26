@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/base_model.tex
-% Source of truth: program/base/base_kernel.ML. Build and publish: bash tools/build_models.sh --publish
+% Source of truth: program/base/base_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -27,7 +27,7 @@
 
 \begin{abstract}
 We interpret BASE with a metavariable standing for an arbitrary relation, and show that every
-theorem the kernel can build holds in $V_{\kappa+1}$, for an inaccessible $\kappa$ below which the
+theorem the pedestal can build holds in $V_{\kappa+1}$, for an inaccessible $\kappa$ below which the
 inaccessible cardinals are unbounded. The arguments are standard and are given on paper; they are not
 machine-checked and not formalised in BASE. Language:
 \sitelink{syntaxes/base_syntax.pdf}{\emph{Syntax of BASE}}; axioms and rules:
@@ -71,7 +71,7 @@ $\psi[\vec t/\vec x]$ holds at $\vec d$ iff $\psi$ holds for $x_i\mapsto[\![t_i]
 \section{Soundness}
 
 \begin{theorem}
-If $\vdash\varphi$ is a value of type \code{BaseKernel.thm}, then $s\models\varphi$ for every
+If $\vdash\varphi$ is a value of type \code{BasePedestal.thm}, then $s\models\varphi$ for every
 assignment $s$.
 \end{theorem}
 \begin{proof}
@@ -103,11 +103,11 @@ such injection.\qedhere
 \end{itemize}
 \end{proof}
 
-So the kernel cannot build $\vdash\bot$, unless ZFC with the cardinal $\kappa$ is inconsistent.
+So the pedestal cannot build $\vdash\bot$, unless ZFC with the cardinal $\kappa$ is inconsistent.
 
 \section{Definitions are conservative}
 
-An abbreviation is expanded before the kernel sees a formula, so adding one changes neither the
+An abbreviation is expanded before the pedestal sees a formula, so adding one changes neither the
 language nor the theorems: there is nothing to prove. Two primitive terms could be seen as additions
 to a language whose terms are variables only. The class term is eliminable in the standard way, because
 the two axioms of comprehension and the theorem \code{class\_term\_unique} say that exactly one class has its

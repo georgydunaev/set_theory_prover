@@ -20,13 +20,13 @@ Layout:
 - every section is expanded by default except "Congruence rules" and "Other lemmas";
 - the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
   ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
-  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `kernel_rules` in `mktd1_outline.ML`);
+  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `pedestal_rules` in `mktd1_outline.ML`);
 - after the rules come type declarations and constants. In MKTD1 the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec
-  does not place (MKTD3: the kernel type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
-  List, Tree, W come first, from `kernelFormers` in `mktd3_symbol_references.ML`;
-  kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
+  does not place (MKTD3: the pedestal type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
+  List, Tree, W come first, from `pedestalFormers` in `mktd3_symbol_references.ML`;
+  pedestal declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is
   Sort Schema), membership, class comprehension, and the primitive logical and syntactic notation,
   `mktd1_outline.ML`, `write_outline`);
@@ -74,7 +74,7 @@ The schema can be presented by a single formula quantifying over formula syntax.
 
 An outline and the proofs in it are lines of a formal language (decision `mktd1/derivation-lines`). Text for the reader
 is a comment, a line or the end of a line that starts with `#`; what a form means is explained here, not on the pages.
-A derivation of the MKTD1 kernel (`write_derivation` in `mktd1_outline.ML`) has these lines, in this order:
+A derivation of the MKTD1 pedestal (`write_derivation` in `mktd1_outline.ML`) has these lines, in this order:
 
 ```
 # unchecked postulates: NAME, ...        only if the proof uses some
@@ -83,7 +83,7 @@ C1 = [FORMULA, ...]                      a context; it has a name if two or more
 §1 = FORMULA                             a formula that occurs again, only on long pages
 ```
 
-- A step has a number, the rule, its premises and its sequent. RULE is a rule of the kernel, without the `P` and `_prf`
+- A step has a number, the rule, its premises and its sequent. RULE is a rule of the pedestal, without the `P` and `_prf`
   of its constructor, with the name of the definition for a definition rule; or a proof alias.
 - A premise is an earlier step of the same derivation or a named result, never a step of another derivation.
 - A sequent has one step. Every step is used by the last one, which is the conclusion (`#conclusion`).

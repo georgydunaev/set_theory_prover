@@ -6,7 +6,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
 in
   fun prod (A,B) = EInject (HC (CpSymbol ("ClassProduct", false, [lo A, lo B])))
-  val def_class_product_cert = KernelDefinitions.new_class_definition {
+  val def_class_product_cert = PedestalDefinitions.new_class_definition {
     name = "def_class_product", params = [vA,vB], extra_bound = [vz,va,vb],
     lhs = fn [A,B] => prod (A,B) | _ => err "ClassProduct arity",
     rhs = fn [A,B] => (fn [z,a,b] =>

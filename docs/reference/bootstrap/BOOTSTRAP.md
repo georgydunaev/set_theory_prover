@@ -65,7 +65,7 @@ discipline; its general correctness argument is documented separately.
 
 `program/mktd3/odl/odl_module.ML` is the SML stage-zero module loader. It expands earlier
 closed definitions into later declarations with capture-avoiding substitution,
-checks each declaration with the MKTD3 kernel in an empty signature, and stores
+checks each declaration with the MKTD3 pedestal in an empty signature, and stores
 checked bodies in an opaque module. It provides transparent type aliases and
 nonrecursive functions. It rejects duplicate declarations, forward/recursive
 references and invalid types/proofs. `ObeliskCompiler.compileString` delegates
@@ -102,7 +102,7 @@ inductive-declaration system or native code generator is claimed.
 `examples/bootstrap/propositional_checker.odl` implements K, S and modus ponens
 in ODL, validates prefix-encoded formulas, and compares the derived and requested
 conclusions. It uses a Church proof-tree interface and is a pilot, not the full
-MKTD1 kernel or a sealed theorem API. The larger example uses an explicit budget:
+MKTD1 pedestal or a sealed theorem API. The larger example uses an explicit budget:
 
 ```sh
 OBELISK_ODL_FUEL=2000000 ./obelisk inspect examples/bootstrap/propositional_checker.odl accepted
@@ -132,7 +132,7 @@ The bytecode adapter bounds input before building ODL source: at most 1 MiB,
 1024 instructions, and integer values from 0 through 1024. This range is a
 serialization limit, not the opcode set: values other than 0/1/2 still fail in
 the ODL VM. An empty program succeeds with an empty stack. A 60-second process
-timeout complements the kernel's computation budget. Oversized or malformed
+timeout complements the pedestal's computation budget. Oversized or malformed
 JSON, timeout, and fuel exhaustion all fail without an accepted stack. These
 limits can reject otherwise valid programs; they are not a termination or
 normalization theorem.
@@ -176,7 +176,7 @@ resources. Exhaustion is a failure, never an accepted proof.
 Slices ai/aj/ak cover the trusted data rules, 60 comparisons with MKTD1 and the
 generic proof-producing definitions. Python tests cover the serialized boundary.
 This hosts the implicational fragment under SML; it neither replaces MKTD1's
-full kernel nor compiles/checks the entire MKTD3 implementation itself.
+full pedestal nor compiles/checks the entire MKTD3 implementation itself.
 
 ## A compiler with a general checked correctness theorem
 

@@ -1,15 +1,15 @@
 # Companion Sidecar (`program/mktd1/library/universe_definitions.ML.dev.md`)
 
 ## 1. Purpose & Invariants
-`program/mktd1/library/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_preuniverse`, `def_class_universe`, live in `mktd1/kernel/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+`program/mktd1/library/universe_definitions.ML` registers the conservative definitions that no pedestal axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_preuniverse`, `def_class_universe`, live in `mktd1/pedestal/06_definitions.ML`, TKT-8105) (`PedestalDefinitions.def_cert` / `PPedestalDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Section index (search for the names; line numbers drift)
 - `thm_omega_cardinal` (isCard(ω), with the finite pigeonhole principle and the identity on ω) is
   proved in the separate file `program/mktd1/library/omega_cardinal.ML` (header comment there), loaded
   by `mktd1/library/foundations.ML` after `mktd1/library/let_subst.ML`.
-- Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel
+- Entry-formula accessors (`*_def_fm`) for the definitions predefined by the pedestal
   (`def_is_set` … `def_class_universe`, `def_dunaev_ordered_pair`; certificates such as
-  `def_omega_cert` are defined in `mktd1/kernel/06_definitions.ML`).
+  `def_omega_cert` are defined in `mktd1/pedestal/06_definitions.ML`).
 - Library definitions: the class conditional `def_class_conditional` (its type-level laws
   `thm_simple_conditional_true`/`_false`, `thm_dependent_conditional_true`/`_false` are theorems in `mktd1/theories/type_conditionals.mktd1`, #8183), `def_semi_singleton`, `thm_sigma_model`,
   natural-number models, lists, `def_kuratowski_pair`, `def_is_cardinal`, ordinal arithmetic graphs.
@@ -31,10 +31,10 @@
 - **Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas**:
   - Certificate: `def_reduced_var_subst_cert` (`def_reduced_var_subst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
   - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_unary_inter_subclass_bininter`.
-- **Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, and Transitive Class Induction Theorems**:
+- **Section 14 — Genuine Pedestal Proofs for Section 3 Ordinal, Induction, and Transitive Class Induction Theorems**:
   - Theorems: `thm_3_59_omega_inductive` (`thm_omega_inductive`), `thm_3_61_omega_transitive` (`thm_omega_transitive`), `thm_3_62_omega_ordinal` (`thm_omega_ordinal`), `thm_3_63_omega_in_on` (`thm_omega_in_ordinals`), `thm_3_71_transitive_class_induction` (`thm_transitive_class_induction` via `EpsIndAx`).
 
-## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
+## 3. Critical Pedestal Proof-Engineering Rules (Avoid `excErr`)
 1. **`ComprIff` Bound Variable Rule**:
    - For `b = ClassBound v fm_body` and `eK = CKappa b`, `ComprIff b` proves `(v in eK) <-> ((v set) /\ fm_body)` with the SAME variable `v` on the LHS of `in` as the binder `v`.
    - To obtain `(C in eK) <-> ((C set) /\ fm_body[v := C])` for another variable `C`, close `ComprIff b` first and instantiate:

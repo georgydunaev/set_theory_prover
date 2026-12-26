@@ -1443,7 +1443,7 @@ struct
   fun checkDefinable (name: string) : unit =
     if member name builtinNames then raise ParseError ("'" ^ name ^ "' is built in and cannot be defined") else ()
 
-  (* [WHY] A .mktd3 file is of the theory MKTD3 (decision mktd3/one-theory): only the MKTD3 kernel
+  (* [WHY] A .mktd3 file is of the theory MKTD3 (decision mktd3/one-theory): only the MKTD3 pedestal
      checks its proofs, so it can claim no other theory. *)
   fun theoryLevelNamed (thName: string) : TheoryLevel =
     if thName = nameMKTD3 then StageIII_MetaQuotation
@@ -1926,7 +1926,7 @@ struct
     proofSize: int, normalizedSize: int
   }
 
-  (* [WHY] Consumers that invoke the dependent kernel need the resolved statement
+  (* [WHY] Consumers that invoke the dependent pedestal need the resolved statement
      and proof from the same parse, and the theory at this declaration, not the
      final theory directive of the file. The callback is internal to compilation;
      extractCheckedTheorems returns its results only after the whole file passes. *)
@@ -1999,7 +1999,7 @@ struct
                 "Cannot use formula definition '" ^ name ^ " = " ^ typeToString (formulaOf body) ^
                 "' as a proof term! Defining a formula only defines a TYPE; to prove it, " ^
                 "you must construct a proof term inhabiting '" ^ typeToString (formulaOf body) ^
-                "' using kernel primitives."
+                "' using pedestal primitives."
               else "Cannot use the class '" ^ name ^ "' as a proof term")
         | NONE => ()
 

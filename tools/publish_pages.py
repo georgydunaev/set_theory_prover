@@ -28,7 +28,7 @@ import tempfile
 from site_sections import DECISION_SECTIONS, SECTIONS
 
 ONE, TWO = "MKTD1", "MKTD3"
-# [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
+# [WHY] #8231: the strict MKTD2 shares MKTD3's pedestal and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
 # ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
@@ -113,7 +113,7 @@ class Layout:
                 return f"{system}/{KINDS[name.partition('_')[0]]}/{name}.html"
         if stem.startswith("mktd2_proof_"):
             return f"{STRICT}/proofs/{file.removeprefix('mktd2_proof_')}"
-        # [WHY] #8233: MKTD2 has its own pages for the kernel postulates it contains.
+        # [WHY] #8233: MKTD2 has its own pages for the pedestal postulates it contains.
         if stem.startswith("mktd2_postulate_"):
             return f"{STRICT}/postulates/{file.removeprefix('mktd2_postulate_')}"
         for prefix, group in (("mktd3_proof_", "proofs"), ("mktd3_symbol_", "symbols"),

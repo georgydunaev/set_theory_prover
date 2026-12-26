@@ -1,6 +1,6 @@
 (* program/base/base_inference.ML: a model of inference inside BASE: formulas, axioms, rules and
    derivability of Morse-Kelley-style class theory are classes of BASE, and theorems about them are
-   theorems of BASE. Load after base_pairs.ML. Untrusted: every theorem is a BaseKernel.thm.
+   theorems of BASE. Load after base_pairs.ML. Untrusted: every theorem is a BasePedestal.thm.
 
    The object theory. Classical first-order logic with equality and one binary predicate, "in",
    without function symbols, class terms or metavariables. A variable is an element of omega.
@@ -32,7 +32,7 @@
    A least class is an intersection of all closed classes: the quantifier over classes of MK makes
    an inductive definition a single class term, and gives induction without numbers.
 
-   Theorems (the list "theorems" at the end; the kernel computes each one when the file is loaded):
+   Theorems (the list "theorems" at the end; the pedestal computes each one when the file is loaded):
      code_is_set, code_injective, code_is_not_falsum   codes of sets are sets, determine their
                        parts, and are not falsum
      formula_NAME      Form(w) is closed under each of the 5 clauses
@@ -58,7 +58,7 @@
    coded: t is any class. There is no definition of truth and no consistency statement.
    The object language has no class terms and no choice term, unlike the language of BASE. That the
    axioms of logic above are complete is a theorem of the literature, not proved here. The codes are
-   not linked by a kernel rule to the formulas of BASE. *)
+   not linked by a pedestal rule to the formulas of BASE. *)
 
 structure BaseInference =
 struct
@@ -77,7 +77,7 @@ struct
     fun conjs_intro [] = by [] [] (neg Bot) | conjs_intro [p] = p | conjs_intro (p :: ps) = D.conjI p (conjs_intro ps)
     fun mps th ths = List.foldl (fn (p, th) => D.impE th p) th ths
     fun generalise xs hs th = List.foldr (fn (x, th) => D.allI x th) (List.foldr (fn (h, th) => D.impI h th) th hs) xs
-    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseTheorems.comprehension))
+    fun comp_of t b = D.allE t (D.of_thm (BasePedestal.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseTheorems.comprehension))
     fun set_by th = case D.concl th of In (t, s) => D.exI "m!" (mem t (Free "m!")) s th | _ => raise BASE "set_by"
     fun mem_elim th =
       case D.concl th of In (t, Abs b) => D.conjE2 (D.impE (D.conjE1 (comp_of t b)) th) | _ => raise BASE "mem_elim"
@@ -155,7 +155,7 @@ struct
           | find_in th (part :: parts) =
               case find (D.conjE1 th) part of NONE => find_in (D.conjE2 th) parts | found => found
         val th = D.theorem (D.allI "q" (D.impI all_ (Option.valOf (find (D.assume all_) rules))))
-      in D.of_thm (List.foldl (fn (cl, th) => BaseKernel.inst_meta (#name cl) ["q"] (clause_form q cl) th) th (clauses_of rules)) end
+      in D.of_thm (List.foldl (fn (cl, th) => BasePedestal.inst_meta (#name cl) ["q"] (clause_form q cl) th) th (clauses_of rules)) end
     (* the clause name for the least class itself *)
     fun closure rules name =
       let
@@ -176,13 +176,13 @@ struct
           | _ => code_set sets_of result
         val th = generalise vars hs (mem_intro set_r l (code result) (D.allI "q" (D.impI C th)))
         val th = D.theorem (D.impI h_clause th)
-      in D.impE (D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed rules q) th)) (projection rules name) end
+      in D.impE (D.of_thm (BasePedestal.inst_meta "C" ["q"] (closed rules q) th)) (projection rules name) end
     fun ind_theorem rules =
       let
         val C = Meta ("C", [q])
         val l = class "x" (all "q" (Imp (C, mem x q)))
         val th = D.theorem (D.allI "x" (D.impI (mem x l) (mem_elim (D.assume (mem x l)))))
-      in D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed rules q) th) end
+      in D.of_thm (BasePedestal.inst_meta "C" ["q"] (closed rules q) th) end
     (* Induction over the class l: phi x a formula about the term x. step is called for each clause
        with the premises for l and the induction hypotheses, and proves phi (result). *)
     fun induction l_name rules phi step =
@@ -253,8 +253,8 @@ struct
            [Clause {name = "mp", vars = ["p", "r"], premises = [Self pp, Self (To (pp, pr)), fr], result = pr},
             Clause {name = "gen", vars = ["i", "p"], premises = [vi, Self pp], result = Forall (i, pp)}])])
     fun put_formulas th =     (* Form for f and its meaning for N, in a theorem without hypotheses *)
-      BaseKernel.inst_term "f" formulas (BaseKernel.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th)
-    fun put_formulas_in p = case BaseKernel.concl (put_formulas (D.theorem (D.impI p (D.assume p)))) of
+      BasePedestal.inst_term "f" formulas (BasePedestal.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th)
+    fun put_formulas_in p = case BasePedestal.concl (put_formulas (D.theorem (D.impI p (D.assume p)))) of
         Imp (p, _) => p | _ => raise BASE "put_formulas_in"
     val prov_def = abbreviate_term "Prov" ["t"] (case put_formulas_in (eq (least (provable_rules t)) t) of
         Eq (l, _) => l | _ => raise BASE "Prov")
@@ -275,7 +275,7 @@ struct
     (* The theorem ALL outer xs. (hs --> th) about the defined classes; outer: the free names of ls.
        lemmas: pairs of a hypothesis that uses the names, and the theorem that proves it in the end. ls: pairs of a name l and the
        class t of axioms with l = Prov(t). Everything is discharged while the classes are names;
-       then they are put in, and the kernel theorems about them are used by modus ponens. *)
+       then they are put in, and the pedestal theorems about them are used by modus ponens. *)
     fun conclude_with lemmas ls outer xs hs th =
       let
         fun one l rules =
@@ -294,16 +294,16 @@ struct
         val th = generalise xs hs th
         val all_hyps = List.concat (List.map (fn (_, fs) => List.map #1 fs) needed)
         val th = D.theorem (List.foldr (fn (h, th) => D.impI h th) th all_hyps)
-        fun put ("", facts) th = List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts
+        fun put ("", facts) th = List.foldl (fn ((_, fact), th) => BasePedestal.mp th (D.theorem fact)) th facts
           | put (l, facts) th =
           let
             val rules = if l = "f" then formula_rules omega
                         else provable_rules (case List.find (fn (m, _) => m = l) ls of SOME (_, t) => t | NONE => empty)
-            val th = if l = "f" then BaseKernel.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th else th
-            val th = BaseKernel.inst_term l (least rules) th
-          in List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts end
+            val th = if l = "f" then BasePedestal.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th else th
+            val th = BasePedestal.inst_term l (least rules) th
+          in List.foldl (fn ((_, fact), th) => BasePedestal.mp th (D.theorem fact)) th facts end
         val th = List.foldl (fn (stage, th) => put stage th) th needed
-      in D.of_thm (List.foldr (fn (x, th) => BaseKernel.gen x th) th outer) end
+      in D.of_thm (List.foldr (fn (x, th) => BasePedestal.gen x th) th outer) end
     val conclude = conclude_with []
     (* names that are assumed to be formulas, variables or provable *)
     fun known_from assumptions t =
@@ -455,8 +455,8 @@ struct
     fun formula_rule_at t name = D.allE t (formula_rule name)
     val formula_induction = D.allI "w" (ind_theorem (formula_rules w))
     fun provable_rule name =
-      D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (closure (provable_rules t) name))))
-    val provable_induction = D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (ind_theorem (provable_rules t)))))
+      D.of_thm (BasePedestal.gen "t" (put_formulas (D.theorem (closure (provable_rules t) name))))
+    val provable_induction = D.of_thm (BasePedestal.gen "t" (put_formulas (D.theorem (ind_theorem (provable_rules t)))))
 
     (* i ~ i is provable: some j has j ~ i, and then euclid gives i ~ i. *)
     val equality_reflexive =
@@ -565,7 +565,7 @@ struct
       val definitions = predicates (not o scheme) ["w"] (formula_rules w) @
                         predicates (not o scheme) ["t"] (provable_rules t) @ [sentence_def]
     end
-    val theorems : (string * BaseKernel.thm) list = List.map (fn (n, s) => (n, D.theorem s))
+    val theorems : (string * BasePedestal.thm) list = List.map (fn (n, s) => (n, D.theorem s))
       ([("code_is_set", code_is_set), ("code_injective", code_injective), ("code_is_not_falsum", code_is_not_falsum)] @
        List.map (fn c : clause => ("formula_" ^ #name c, formula_rule (#name c))) (clauses_of (formula_rules w)) @
        [("formula_induction", formula_induction), ("formula_monotone", formula_monotone)] @

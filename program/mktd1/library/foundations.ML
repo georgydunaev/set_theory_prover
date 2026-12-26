@@ -20,7 +20,7 @@ val strquote = string_textquote NONE;
 
 val empctx = Ctx_EQuote (XCtx []);
 
-(* mkka (comprehension binder) is defined in the kernel, 06_definitions.ML. *)
+(* mkka (comprehension binder) is defined in the pedestal, 06_definitions.ML. *)
 
 (**
 
@@ -60,7 +60,7 @@ val empctx = Ctx_EQuote (XCtx []);
 
 
    
-(* [WHY] define once (#8239): the entry of a propositional axiom shows the closed statement of the kernel axiom *)
+(* [WHY] define once (#8239): the entry of a propositional axiom shows the closed statement of the pedestal axiom *)
 fun closed_axiom_fm (ax : Thm) : Truth.Expression =
   case Thm.Stmt_Expression ax of
     EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
@@ -92,7 +92,7 @@ fun MP_rul () : Rule = (
 );
 
 (* [WHY] The biconditional is governed by three axioms that use implication
-   only (kernel IffFwd, IffBwd, IffIntro); iff_def_fm is the theorem thm_iff_conjunction. *)
+   only (pedestal IffFwd, IffBwd, IffIntro); iff_def_fm is the theorem thm_iff_conjunction. *)
 fun iff_fwd_fm () = closed_axiom_fm Thm.IffFwd_closed;
 fun iff_bwd_fm () = closed_axiom_fm Thm.IffBwd_closed;
 fun iff_intro_fm () = closed_axiom_fm Thm.IffIntro_closed;
@@ -338,7 +338,7 @@ end
 val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
-(* [WHY] rul_forall_abstraction/2.05 are shown for theorems (empty context); the kernel rule with a context Gamma
+(* [WHY] rul_forall_abstraction/2.05 are shown for theorems (empty context); the pedestal rule with a context Gamma
    also needs x not free in Gamma (same formula as in axm_meta_generalisation). *)
 val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
   EInject (HP (TpCtxIFV (
@@ -369,7 +369,7 @@ fun FI_rul () : Rule = (
   let
     open GlobVar;
      
-    (* [WHY] A rule without premises is an axiom schema; the kernel rule ForaL
+    (* [WHY] A rule without premises is an axiom schema; the pedestal rule ForaL
        has a premise (sequent left rule), shown for theorems like rul_forall_abstraction/2.05:
        from phi[t/x] --> beta derive (forall x phi) --> beta. *)
     fun impl (a, b) = EInject (HP (TpImpl (a, b)))
@@ -383,7 +383,7 @@ fun EI_rul () : Rule = (
   let
     open GlobVar;
 
-    (* [WHY] The kernel rule ExisR (sequent right rule) has a premise:
+    (* [WHY] The pedestal rule ExisR (sequent right rule) has a premise:
        from phi[t/x] derive exists x phi. *)
     val ur = ("EI", [sidconFFI], [phitx], Exphi);
   in
@@ -396,7 +396,7 @@ fun EI_rul () : Rule = (
 (* ========================================================================= *)
 (* Quantifier Inference Rules (Section 2: rul_forall_abstraction FA, rul_exists_abstraction EA, rul_generalisation Gen)        *)
 (* Context Freshness Formalization in MKTD1-system (MKTD1-theory):           *)
-(*   - In the MKTD1-system sequent kernel (program/mktd1/kernel/05_rules.ML),  *)
+(*   - In the MKTD1-system sequent pedestal (program/mktd1/pedestal/05_rules.ML),  *)
 (*     the primitive quantifier rules PForaR_prf (ForaR_Stmt_Expression) and *)
 (*     PExisL_prf (ExisL_Stmt_Expression) explicitly enforce the context     *)
 (*     freshness side condition not Ctx.IFV(v, Gamma) over the undischarged  *)
@@ -984,7 +984,7 @@ fun classlist_entry_show () = (
   end
 );
 
-(* eOmega/eOn/eSets/eEmptySet are defined in the kernel (06_definitions.ML, TKT-8105). *)
+(* eOmega/eOn/eSets/eEmptySet are defined in the pedestal (06_definitions.ML, TKT-8105). *)
 
 
 fun dunaev_pr1_expanded_fm () : Truth.Expression = (
@@ -1209,13 +1209,13 @@ fun tarski_axm_entry_fm () =
         (Exis (TyVariable_id (vu, TClass)) (And (EInject (HPUniverse u)) (In x u))))
   end;
 
-(* [WHY] axm_tarski_universes is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
-   above must be exactly the kernel statement; loading fails otherwise. *)
+(* [WHY] axm_tarski_universes is a primitive pedestal axiom (TarskiAx, 06_definitions.ML). The index formula
+   above must be exactly the pedestal statement; loading fails otherwise. *)
 val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
-  else raise Fail "axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
+  else raise Fail "axm_tarski_universes: index formula differs from the pedestal axiom TarskiAx";
 
 fun transitive_class_induction_thm_entry_fm () = (
   let
@@ -1369,9 +1369,9 @@ fun soundness_of_F_axm_entry_fm () = (
   end
 );
 
-(* Omnis (kernel rule POmnis_prf, Thm.Omnis): from a derivation of (T, G |- phi) in any theory T,
+(* Omnis (pedestal rule POmnis_prf, Thm.Omnis): from a derivation of (T, G |- phi) in any theory T,
    derive (F, [] |- Holds(T, G |- phi)). The premise has no free variable of sort Variable or Type
-   (KernelDefinitions.free_codes_stmt, #8239). Displayed for T = F and G = []:
+   (PedestalDefinitions.free_codes_stmt, #8239). Displayed for T = F and G = []:
    premise <<alpha>>, conclusion Holds(F, [] |- alpha). *)
 fun omnis_rul () : Rule = (
   let
@@ -1394,9 +1394,9 @@ fun omnis_rul () : Rule = (
   end
 );
 
-(* Credo (kernel rule PCredo_prf, Thm.Credo), entry rul_soundness_of_full_theory: from (F, [] |- Holds(S)) derive S, the
+(* Credo (pedestal rule PCredo_prf, Thm.Credo), entry rul_soundness_of_full_theory: from (F, [] |- Holds(S)) derive S, the
    converse of Omnis. [WHY] Until then shown as the formula
-   forall phi ((F, [] |- phi) --> eval(phi)), which reads as an axiom; the kernel rule has a premise.
+   forall phi ((F, [] |- phi) --> eval(phi)), which reads as an axiom; the pedestal rule has a premise.
    Displayed like Omnis: premise Holds(F, [] |- alpha), conclusion <<alpha>>. *)
 fun credo_rul () : Rule = (
   let
@@ -1422,13 +1422,13 @@ fun credo_rul () : Rule = (
    the conclusion is the registered definition, shown with its body variable P. *)
 fun description_binder_rul () : Rule = (
   let
-    val concl = KernelDefinitions.binder_canonical_formula "def_description"
+    val concl = PedestalDefinitions.binder_canonical_formula "def_description"
   in
     ("DescriptionBinder", [], [], concl)
   end
 );
 
-(* InT (kernel rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
+(* InT (pedestal rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
    unchecked postulates, derive (T, G |- phi). *)
 fun in_t_rul () : Rule = (
   let
@@ -1456,14 +1456,14 @@ fun soundness_def_entry_show () = (
 (*   syntactic negation-completeness on the semantic completeness formula    *)
 (*   by completely decoupling the two principles into separate entries:      *)
 (*   1. Semantic Completeness / Omniscience (Entry stm_semantic_completeness_of_full_theory                      *)
-(*      stm_semantic_completeness_of_full_theory, kernel constructor              *)
+(*      stm_semantic_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
 (*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry stm_negation_completeness_of_full_theory                          *)
-(*      stm_negation_completeness_of_full_theory, kernel constructor              *)
+(*      stm_negation_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisNeg_prf):                                                      *)
 (*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
 (*      Asserts syntactic negation-completeness of the full theory F: if     *)
@@ -1945,7 +1945,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_encoding.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered
-    in program/mktd1/kernel/06_definitions.ML and program/mktd1/library/universe_definitions.ML
-    via KernelDefinitions :> KERNEL_DEFINITIONS. **)
+    in program/mktd1/pedestal/06_definitions.ML and program/mktd1/library/universe_definitions.ML
+    via PedestalDefinitions :> PEDESTAL_DEFINITIONS. **)
 
 

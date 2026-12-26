@@ -16,7 +16,7 @@ MKTD1 now has **four** mechanisms that do the work of metavariables:
 
 | # | Mechanism | Where | Instantiated by |
 |---|---|---|---|
-| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PKernelDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `mktd1/kernel/typetheory.ML` (`Prf_p`), `mktd1/kernel/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
+| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PPedestalDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `mktd1/pedestal/typetheory.ML` (`Prf_p`), `mktd1/pedestal/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
 | M2 | SML library functions that take formulas and return a `Thm` (32 functions with a `: Truth.Expression)` parameter) | `mktd1/library/eq_subst.ML`, `let_subst.ML`, `def_generators.ML`, `universe_definitions.ML`, `entry_proofs.ML` | the SML caller; the proof is re-run for each instance (the cause of #8220: 13.9 million nodes) |
 | M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `mktd1/library/foundations.ML` (15 sites), `universe_definitions.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
 | M4 | The theory constant `𝒲` (`IpWau`), "an arbitrary theory (a parameter)", and the unused `ℰ` (`IpEau`) | `05_rules.ML:674`, FACTBOOK §2 | nothing: a constant cannot be instantiated |
@@ -101,12 +101,12 @@ Every R-instance of an `Fm₀⁺` formula lies in `Fm₀`; for `∀(𝛙 : Fm). 
   `is_schematic_level_fm0` (`Fm₀⁺`) goes in `06_definitions.ML` next to them, with a `[WHY]`
   comment.
 
-## 2. Kernel work (`program/mktd1/kernel/`)
+## 2. Pedestal work (`program/mktd1/pedestal/`)
 
-Every step keeps the kernel loadable. Each one is committed and pushed on its own
+Every step keeps the pedestal loadable. Each one is committed and pushed on its own
 (AGENTS §2.6), checked with `tools/check_selected.sh --mktd1` on the names it touches.
 
-### 2.1 AST (`mktd1/kernel/typetheory.ML`, `01_core_ast.ML`)
+### 2.1 AST (`mktd1/pedestal/typetheory.ML`, `01_core_ast.ML`)
 1. Add `VTruth_Expression of 'Truth_Expression_EXPRESSION` to `Large_Obj_p`, the formula-code
    object that `ForaL`/`ExisR` take. It is the counterpart of `VClass_Expression`.
    (`VTruth` carries a formula as a `Bool` value and is not the same thing.)
@@ -114,7 +114,7 @@ Every step keeps the kernel loadable. Each one is committed and pushed on its ow
 3. Delete `EEval` and every match on it (`03_printers.ML`, `04_subst.ML`, `06_definitions.ML`,
    site generators). Delete `VDec`: no guard accepts it (#8109).
 4. Smart constructors `mk_anti` and `mk_quote` that normalise (§1.3). Grep for every raw
-   `EAnti`/`HQuote` construction outside them; the 33 `EAnti` sites in `program/mktd1/kernel/` are the
+   `EAnti`/`HQuote` construction outside them; the 33 `EAnti` sites in `program/mktd1/pedestal/` are the
    list. Record the invariant "expressions are in quote/antiquote normal form" in
    `01_core_ast.ML.dev.md`.
 
@@ -154,7 +154,7 @@ For each axiom constructor with formula, class or variable arguments:
 1. Restate its statement closed, with `∀` over syntax sorts (`foundations.ML`,
    `05_rules.ML` `…_Stmt_Expression`).
 2. Make the constructor nullary (`PA1_prf`, `PEpsIndAx_prf`, …; `PComprAx_prf`, `PEpsChoiceAx_prf`
-   and `PEpsClassAx_prf` keep the bound name, section 8 step 7). `PKernelDef_prf`
+   and `PEpsClassAx_prf` keep the bound name, section 8 step 7). `PPedestalDef_prf`
    keeps the definition's name and the names of its bound variables: its statement is closed.
    `PLeftInSoundAx_prf of Variable * …` and similar ones lose their variable arguments in the
    same way.
@@ -169,7 +169,7 @@ For each axiom constructor with formula, class or variable arguments:
    2026-12-13). `PSigma*_prf` and `PZetaClassAx_prf` are open: section 8 step 7.
 
 ### 2.6 Decision rules for side conditions
-`FV`, `IFV`, `FFI`, `CtxFV`, `CtxIFV` have no kernel rule today: they occur only in side
+`FV`, `IFV`, `FFI`, `CtxFV`, `CtxIFV` have no pedestal rule today: they occur only in side
 conditions. Add one rule:
 
     ───────────────────────────────── ReflDec(p)      p ∈ {IFV, FFI, FV, CtxIFV, CtxFV}, arguments literal
@@ -189,7 +189,7 @@ discharges.
 2. Order: start with `eq_subst.ML` and `let_subst.ML`, which are used the most. Measure proof size
    before and after with the existing `size` field of `named_entry`.
 3. A function that combines a few rules stays a function. It has no schema of its own: its result
-   is a proof by kernel rules. A citation costs one `ForaL` and one `Cut` for each letter, so it is
+   is a proof by pedestal rules. A citation costs one `ForaL` and one `Cut` for each letter, so it is
    shorter only for long proofs. Measured 2026-12-13 in rule applications beyond the premises:
    `DefGen.impl_trans` 7, the same step by citation of a closed theorem 13.
 4. `EqSubst.fcong` and `tcong` recurse over the formula, so they remain tactics.
@@ -312,7 +312,7 @@ display changes (steps 7, 10, 11).
    `⟦α⟧[‹ψ›/α] = ψ` (capturing, ψ ∈ Fm₀) and `⟦α⟧[β/α] = ⟦β⟧` in `Truth_Expression_simSubst`
    instead of a separate `subst_code`; `sion_isFree` at rank 0 counts only α among code
    variables of `⟦α⟧`; Fm/ClassTerm eigenvariables in `mk_tyvar_large_obj`; the guard for
-   formula variables; `tests/kernel_fm_code_splice.ML`. Smart constructors `mk_anti`/`mk_quote`
+   formula variables; `tests/pedestal_fm_code_splice.ML`. Smart constructors `mk_anti`/`mk_quote`
    (`01_core_ast.ML`) done 2026-12-12: `Fm_EQuote`/`Fm_Unquote` are these two, so a statement slot
    holding `⟦φ⟧` is the variable `φ`, and the rules (`ForaL`, `ExisR`, `ForaR`, `ExisL`, `And1L`,
    `And2L`, the `lift*Term` helpers) unquote through `Fm_Unquote`; patterns that look for a
@@ -323,38 +323,38 @@ display changes (steps 7, 10, 11).
    Eigenvariable name space done 2026-12-12: prefix `s_eigen_prefix = "_"` (`shared/libs/notation.ML`),
    `eigen_name`/`is_eigen_name` (`01_core_ast.ML`); `sion_isFree` says an eigen-named object
    variable is not free in `⟦v⟧` at rank 0; `quant_inst_guard` refuses formula, class-term and
-   context codes with a free eigen name (`KernelDefinitions.free_vars_fm/_cl`). Rules paper
+   context codes with a free eigen name (`PedestalDefinitions.free_vars_fm/_cl`). Rules paper
    updated. Model obligation: `Fm` and `ClassTerm` range over codes with no free reserved name
    (§4). Not done: `¬IFV(x, 𝛗)` hypotheses read from the context for user names. Only `IfDef` and
    `BinderDef` would use them, and these stay rules (step 7).
 5. `ReflDec` (§2.6). Written 2026-12-12 (#8238): `PReflDec_prf p` (`ReflDec_Stmt_Expression`,
-   `06_definitions.ML`) for `IFV`, `CtxIFV`, `FFI`; `tests/kernel_refl_dec.ML`. `FV` and `CtxFV` are
+   `06_definitions.ML`) for `IFV`, `CtxIFV`, `FFI`; `tests/pedestal_refl_dec.ML`. `FV` and `CtxFV` are
    class terms, not formulas, so the rule does not apply to them: "v ∈ FV(𝛗)" is written
    `IFV(v, 𝛗)` (FACTBOOK §6). The arguments of these judgements now take part in `isFree` and
    `simSubst` (`04_subst.ML`); before, both ignored them. Open: `CondFm` is still in `08_tactics.ML`;
    a variable of sort `Variable` cannot yet be instantiated by a literal name.
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
-   Written 2026-12-12 (#8239): the kernel theorems are `Thm.A0_closed` … `Thm.IffIntro_closed`; the
+   Written 2026-12-12 (#8239): the pedestal theorems are `Thm.A0_closed` … `Thm.IffIntro_closed`; the
    tactics `A1 c f g`, … (`08_tactics.ML`) make the instances with `ForaL` and `Cut`, and first
    rename the bound letters when an argument contains one of them. The guard of §1.2 accepts `‹φ›`
    with `φ ∈ Fm₀⁺` (§1.4; S1 is `lem:splice` in `docs/reference/models/mktd1_model.tex`). `PA0` has the one
-   bound name `K`. The entry formulas are read from the kernel theorems. Tests:
-   `tests/kernel_closed_axioms.ML`, `tests/kernel_fm_code_splice.ML`.
+   bound name `K`. The entry formulas are read from the pedestal theorems. Tests:
+   `tests/pedestal_closed_axioms.ML`, `tests/pedestal_fm_code_splice.ML`.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
-   `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
+   `BinderDef`, `PedestalDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).
    Batch A written 2026-12-13 (#8239): the axioms whose only parameters are classes
    (`EpsIndAx`, `PowSetAx`, `LeftInSoundAx`, `RightInSoundAx`, `HeredityAx`, `SizeLimAx`,
-   `PairSetAx`) are the kernel theorems `Thm.EpsIndAx_closed`, …, with nullary constructors. The
+   `PairSetAx`) are the pedestal theorems `Thm.EpsIndAx_closed`, …, with nullary constructors. The
    tactics with the old names and arguments (`08_tactics.ML`) make the instances and rename the
    bound variables.
    Batch B done 2026-12-13 (#8239): `Thm.ComprAx_closed x`, `Thm.EpsChoiceAx_closed x` and
    `Thm.EpsClassAx_closed x` are closed over the formula, `∀(𝛗 : Fm)`. The constructors keep one
-   argument, the bound name `x`: the kernel has no rule that renames bound variables, so a
+   argument, the bound name `x`: the pedestal has no rule that renames bound variables, so a
    statement about `{x | ⟦𝛗⟧}` does not give one about `{y | ⟦𝛗⟧}`. `∀(v : Variable)` would not
    remove it, because a binder has a literal name; an α-rule would. A bound name is data of the
    proof term (§2.5.3), not a metavariable, so it may stay. `Fm₀⁺` is sound here (S6, model paper).
-   `KernelDef` needs no change: the statement of every registered definition is closed
+   `PedestalDef` needs no change: the statement of every registered definition is closed
    (registration refuses a free variable), and the arguments are only names of bound variables.
    Batch C done 2026-12-13 (#8239): `Thm.ZetaAx_closed x t` is closed over `𝛗` and the value `t`.
    `IfDef` and `BinderDef` stay rules with a formula argument, as definition schemata (operator,
@@ -372,7 +372,7 @@ display changes (steps 7, 10, 11).
      closed form over `𝛗`.
 8. Library functions to closed theorems (§2.7). Several commits: first the direct rules for `⟷`
    (`iff_elim_right_I`, `iff_elim_left_I`, `DefGen.iff_intro`) and the removal of their copies;
-   then the class instances of Class₀⁺ and the two epsilon laws. Done 2026-12-13. Two kernel
+   then the class instances of Class₀⁺ and the two epsilon laws. Done 2026-12-13. Two pedestal
    changes were needed: the eigenvariable condition looks at the formulas of the sequent, not at
    their codes (a repair), and `⟦𝛗⟧[x/x]` is `⟦𝛗⟧`. Open: the laws that wait for step 7 (§2.7.5).
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
@@ -397,7 +397,7 @@ Full MKTD1 loads (about 9 minutes) run only detached: `nohup timeout 900 …`, o
   `theory_db.json`.
 - Size: the total size of proofs (`named_entry.size`) before and after step 8, recorded in the
   ticket for #8220.
-- Footprints: `docs/MKTD1_*`/`verify_kernels.sh` reports. Every entry whose footprint loses an
+- Footprints: `docs/MKTD1_*`/`verify_pedestals.sh` reports. Every entry whose footprint loses an
   unchecked postulate is listed in the commit message.
 
 ## 10. Open questions (each with a recommendation)

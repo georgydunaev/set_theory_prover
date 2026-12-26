@@ -91,7 +91,7 @@ fi
 # ------------------------------------------------------------------------------
 # 4. PolyML Compiler & Runtime Verification
 # ------------------------------------------------------------------------------
-# PolyML is the execution engine for the Obelisk LCF kernel and foundations.
+# PolyML is the execution engine for the Obelisk LCF pedestal and foundations.
 echo -e "\n${BOLD}[4/6] Verifying PolyML Theorem Prover Engine...${RESET}"
 POLY_BIN="/botworkspace/installed/poly"
 
@@ -130,6 +130,6 @@ echo -e "${BOLD}${GREEN}========================================================
 echo -e "${BOLD}${GREEN}✓ All Obelisk dependencies and runtime engines are ready.${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Next steps:"
-echo -e "  - Check the kernels, the libraries and the tests:        ${CYAN}bash tools/verify_kernels.sh${RESET}"
+echo -e "  - Check the pedestals, the libraries and the tests:        ${CYAN}bash tools/verify_pedestals.sh${RESET}"
 echo -e "  - Read the workflow and layout:                          ${CYAN}cat PROJECT.dev.md${RESET}"
 echo -e ""

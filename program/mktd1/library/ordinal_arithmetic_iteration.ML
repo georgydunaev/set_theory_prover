@@ -48,14 +48,14 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
-  val def_ordinal_iteration_step_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_iteration_step_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_iteration_step", params = [vS,va,vf],
     extra_bound = [vy,vc],
     lhs = fn [S,a,f] => iterationStep (S,a,f) | _ => raise (excErr "OrdIterationStep arity"),
     rhs = fn [S,a,f] => (fn [y,c] => stepValueWith (y,c) (S,a,f,dom f)
       | _ => raise (excErr "OrdIterationStep binders"))
       | _ => raise (excErr "OrdIterationStep arguments") }
-  val def_ordinal_iteration_solution_cert = KernelDefinitions.new_pred_definition {
+  val def_ordinal_iteration_solution_cert = PedestalDefinitions.new_pred_definition {
     name = "def_ordinal_iteration_solution", params = [vS,va,vF],
     extra_bound = [vb,vy,vc],
     lhs = fn [S,a,F] => isSolution (S,a,F) | _ => raise (excErr "OrdIterationSolution arity"),
@@ -63,7 +63,7 @@ in
         And (And (classFn F) (Eq (dom F) on)) (lawWith (b,y,c) (S,a,F))
       | _ => raise (excErr "OrdIterationSolution binders"))
       | _ => raise (excErr "OrdIterationSolution arguments") }
-  val def_ordinal_iteration_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_iteration_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_iteration", params = [vS,va], extra_bound = [vF,vz],
     lhs = fn [S,a] => iteration (S,a) | _ => raise (excErr "OrdIteration arity"),
     rhs = fn [S,a] => (fn [F,z] =>

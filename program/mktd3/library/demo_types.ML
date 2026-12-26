@@ -13,7 +13,7 @@
   whose type is the mathematical statement.
 **)
 
-(* [WHY] Requires the files of mktd3/kernel/ to be
+(* [WHY] Requires the files of mktd3/pedestal/ to be
    loaded first (all loaders do).  Loading them again here created a second, incompatible
    DependentSyntax.Term, so demo statements could not be checked in the library context. *)
 
@@ -302,7 +302,7 @@ struct
 
   (* Every demonstration statement must be a proposition in the given base context
      (VerifiedTheorems.globalTheoremContext) extended by demoContext.  Returns the names of
-     statements that are not; checked by tools/verify_kernels.sh step 3. *)
+     statements that are not; checked by tools/verify_pedestals.sh step 3. *)
   fun illTypedStatements (base : (string * Term) list) : string list =
     let val ctx = base @ demoContext
     in List.mapPartial

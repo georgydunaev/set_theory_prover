@@ -1,9 +1,9 @@
 (* program/mktds/mktds_deduction.ML: derived rules of MKTDS, and the full unfolding of formulas. Load after
-   mktds_kernel.ML. Untrusted: every theorem is a value of MKTDSKernel.thm. *)
+   mktds_pedestal.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSDeduction =
 struct
-  local open MKTDSLanguage MKTDSKernel in
+  local open MKTDSLanguage MKTDSPedestal in
     val none : assignment = {vars = [], exprs = []}
     fun sy s es = Node (s, [], es)
     fun bi s x es = Node (s, [x], es)

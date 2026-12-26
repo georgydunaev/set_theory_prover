@@ -1,6 +1,6 @@
 (* program/nbgt/nbgt_print.ML: terms and formulas of NBGT as text, with the abbreviations folded back.
-   Load after nbgt_kernel.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
-   Design and axiom choices: nbgt_kernel.ML.dev.md. *)
+   Load after nbgt_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
+   Design and axiom choices: nbgt_pedestal.ML.dev.md. *)
 
 structure NBGTPrint =
 struct
@@ -190,7 +190,7 @@ struct
     val ascii_term_definitions = term_definitions_with ascii_signs
     val ascii_definitions = definitions_with ascii_signs
 
-    fun theorem th = s_derives ^ " " ^ formula (NBGTKernel.concl th)
+    fun theorem th = s_derives ^ " " ^ formula (NBGTPedestal.concl th)
     (* a derived sequent H |- p *)
     fun sequent s =
       let val h = NBGTDeduction.hyps s
@@ -198,7 +198,7 @@ struct
          s_derives ^ " " ^ formula (NBGTDeduction.concl s) end
 
     (* [WHY] A Hilbert proof DAG as numbered, deduplicated steps s1, s2, ..., qed sn (#8482):
-       each line names one NBGTKernel constructor and its formula/term arguments in ASCII. *)
+       each line names one NBGTPedestal constructor and its formula/term arguments in ASCII. *)
     fun proof_lines (root : NBGTProof.proof) : string list =
       let
         open NBGTProof
@@ -257,7 +257,7 @@ struct
           (["theory NBGT;",
             "# NBGT: NBG class theory with Tarski's axiom (generated from program/nbgt/).",
             "# Abbreviations, axioms and theorems in the ASCII notation of NOTATION.txt;",
-            "# each proof is a sequence of named Hilbert steps of NBGTKernel.",
+            "# each proof is a sequence of named Hilbert steps of NBGTPedestal.",
             "",
             "section \"Abbreviations\";"] @ tdefs @ fdefs @
            ["",

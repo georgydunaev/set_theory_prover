@@ -1,14 +1,14 @@
 (* program/nbgt/nbgt_theorems.ML: derived rules and the few theorems of NBGT.
-   Load after nbgt_kernel.ML. Untrusted: every thm comes from the axioms and rules of NBGTKernel.
-   Design and axiom choices: nbgt_kernel.ML.dev.md. *)
+   Load after nbgt_pedestal.ML. Untrusted: every thm comes from the axioms and rules of NBGTPedestal.
+   Design and axiom choices: nbgt_pedestal.ML.dev.md. *)
 
-(* [WHY] Named Hilbert steps (#8482, decision mktd3/outline-downloads): each step calls NBGTKernel
-   and keeps the step that built the theorem, so nbgt_kernel.ML stays unchanged while NBGT.nbgt
-   prints every proof as a DAG of explicit Hilbert inferences that replay to the kernel theorem. *)
+(* [WHY] Named Hilbert steps (#8482, decision mktd3/outline-downloads): each step calls NBGTPedestal
+   and keeps the step that built the theorem, so nbgt_pedestal.ML stays unchanged while NBGT.nbgt
+   prints every proof as a DAG of explicit Hilbert inferences that replay to the pedestal theorem. *)
 structure NBGTProof =
 struct
   open NBGTLanguage
-  structure K = NBGTKernel
+  structure K = NBGTPedestal
 
   datatype step =
     Axiom of string
@@ -65,8 +65,8 @@ struct
     in eval root end
 end;
 
-(* Natural deduction, derived from the Hilbert-style kernel. A sequent H |- p is kept together with
-   the kernel theorem |- h1 --> (h2 --> ... --> p); its rules (assume, impI, impE, raa, allI, allE,
+(* Natural deduction, derived from the Hilbert-style pedestal. A sequent H |- p is kept together with
+   the pedestal theorem |- h1 --> (h2 --> ... --> p); its rules (assume, impI, impE, raa, allI, allE,
    refl, subst, axiom) build that theorem with modus ponens, generalisation and the axioms of
    logic: this is the deduction theorem, run on each step. *)
 structure NBGTDeduction =
@@ -278,7 +278,7 @@ struct
        ("no_self_member", no_self_member),
        ("universal_class_is_proper", universal_class_is_proper),
        ("in_transitive_set", in_transitive_set)]
-    val theorems : (string * NBGTKernel.thm) list =
+    val theorems : (string * NBGTPedestal.thm) list =
       List.map (fn (n, pr) => (n, NBGTProof.thm_of pr)) proofs
   end
 end;

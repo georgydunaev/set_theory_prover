@@ -2,7 +2,7 @@
 
 Design note; GitLab #8480 tracks it. The operator chose a source-level format (2026-12-20): the
 outline of MKTD1 links `MKTD1.mktd1` as MKTD3's links `MKTD3.mktd3`, and that file is the source
-of the library, written as proofs are written, not printed from the kernel's proof objects.
+of the library, written as proofs are written, not printed from the pedestal's proof objects.
 Builds on `PLAN_8_LEMMA_INPUT.md` (notation and proof steps) and `PLAN_11_THEORY_FILES.md`
 (a text file is the source of a theory; SML is the prover).
 
@@ -13,13 +13,13 @@ Printed as proof terms with shared formulas it would still be about 14 MB, becau
 SML helpers (`rw`, `suppose`, `freshAll`, the `law` functions) rebuild a derivation at every call,
 and because formulas are built with definitions unfolded and with fresh names. `MKTD3.mktd3` is
 small (about 0.6 MB for its library) because it is the source as written: lemmas are cited by
-name, repeated patterns are abbreviations (decision `mktd3/no-repetition`), and the kernel
+name, repeated patterns are abbreviations (decision `mktd3/no-repetition`), and the pedestal
 expands nothing the author did not write.
 
 ## The language
 
-A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKTD1 kernel
-(`program/mktd1/kernel/`), as `.mktd3` files are checked by `DependentTypeChecker`.
+A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKTD1 pedestal
+(`program/mktd1/pedestal/`), as `.mktd3` files are checked by `DependentTypeChecker`.
 
     theory MKTD1;
     use "logic.mktd1";
@@ -39,10 +39,10 @@ A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKT
   a fact without restating its formula, and `obtain v1 ... vn where h : phi by J` opens an
   existential for the rest of the block (no `take` or `assume` after it). Where the SML file has a helper function, the
   `.mktd1` file has a general fact (`have F : forall x y. ...`), instantiated where it is used. A justification is a word with arguments: a fact, a theorem named in the
-  kernel with its instance (`thm_x [A, B]`), or a procedure, an SML function of the library that
+  pedestal with its instance (`thm_x [A, B]`), or a procedure, an SML function of the library that
   proves a schema (`use`, `bwd`, `rewrite`, `compr`, `eqSub1`, `eqSub2`, `if_true {phi} [A, B]`, ...), named and never expanded.
 - A derived rule (`rule NAME [x y] (h : phi) ... : psi proof ... qed;`) is a proof alias (`Thm.alias`): cited by name, shown as one step.
-- Conservative definitions (`definition NAME (x y) : LHS <--> RHS;`, `LHS = RHS;`, or `elem z : z in LHS <--> RHS;`, plus `defAlias`) go through `KernelDefinitions` and stay folded in statements and in steps; the kernel unfolds a
+- Conservative definitions (`definition NAME (x y) : LHS <--> RHS;`, `LHS = RHS;`, or `elem z : z in LHS <--> RHS;`, plus `defAlias`) go through `PedestalDefinitions` and stay folded in statements and in steps; the pedestal unfolds a
   definition only where a step says `unfold`.
 
 The reader is `program/mktd1/theories/mktd1_reader.ML` (invariants in its `.dev.md`); the first file is

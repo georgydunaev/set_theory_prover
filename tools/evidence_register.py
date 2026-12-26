@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate docs/generated/EVIDENCE_REGISTER.txt: for every kernel rule, the evidence that it is checked
+"""Generate docs/generated/EVIDENCE_REGISTER.txt: for every pedestal rule, the evidence that it is checked
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
-Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
-  MKTD1: every constructor of Thm.rule_principle (program/mktd1/kernel/07_theorems.ML);
-  MKTD3: every constructor of the Term datatype (program/mktd3/kernel/dependent_syntax.ML).
+Rows are taken from the pedestals themselves, so a new rule gets a row without editing this file:
+  MKTD1: every constructor of Thm.rule_principle (program/mktd1/pedestal/07_theorems.ML);
+  MKTD3: every constructor of the Term datatype (program/mktd3/pedestal/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
@@ -12,7 +12,7 @@ Kinds of evidence (issue #8125):
   3 Self   - a statement about the rule proved inside Obelisk;
   4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
              library files whose checked proofs call it (MKTD1: program/mktd1/library/*.ML, checked by
-             verify_kernels.sh --full; MKTD3: verified_theorems.ML, checked at load, step 3).
+             verify_pedestals.sh --full; MKTD3: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
 a kind says "none yet". The tables may name only existing rules (checked).
 
@@ -29,13 +29,13 @@ else:
     from sml_escapes import tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-THEOREMS = ROOT / "program" / "mktd1" / "kernel" / "07_theorems.ML"
-SYNTAX = ROOT / "program" / "mktd3/kernel/dependent_syntax.ML"
+THEOREMS = ROOT / "program" / "mktd1" / "pedestal" / "07_theorems.ML"
+SYNTAX = ROOT / "program" / "mktd3/pedestal/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "mktd1" / "library"
 LIB2 = sorted((ROOT / "program" / "mktd3" / "library").glob("*.ML"))
-NBGT_KERNEL = ROOT / "program" / "nbgt" / "nbgt_kernel.ML"
-BASE_KERNEL = ROOT / "program" / "base" / "base_kernel.ML"
+NBGT_PEDESTAL = ROOT / "program" / "nbgt" / "nbgt_pedestal.ML"
+BASE_PEDESTAL = ROOT / "program" / "base" / "base_pedestal.ML"
 PAPERS = ROOT / "docs" / "reference"
 # [WHY] #8410: a rule is located in the papers only where a naming macro writes it, so that short
 # names (MKTD3 "In", "Pi") are not found in ordinary words.
@@ -47,7 +47,7 @@ OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
 LEAN2 = "formal/lean/ObeliskModels/MKTD3/"
 
-# Kind 1, MKTD1: kernel rule -> rule of the Lean model (Sequent.lean `Derives`, MK.lean `MKAx`).
+# Kind 1, MKTD1: pedestal rule -> rule of the Lean model (Sequent.lean `Derives`, MK.lean `MKAx`).
 LEAN_MKTD1 = {
     "Ident": "Sequent.lean Derives.ident", "InCtx": "Sequent.lean Derives.ident",
     "Weak": "Sequent.lean Derives.weak", "Weakening": "Sequent.lean Derives.weak",
@@ -133,7 +133,7 @@ def list_names(src, start_marker):
 
 
 def signature_rules(src):
-    sig = re.search(r"^signature [A-Z_]+_KERNEL\b.*?^end", src, re.S | re.M).group(0)
+    sig = re.search(r"^signature [A-Z_]+_PEDESTAL\b.*?^end", src, re.S | re.M).group(0)
     return [n for n in re.findall(r"\bval ([a-z_]+)", sig) if n not in ("concl", "axiom")]
 
 
@@ -259,7 +259,7 @@ def render():
         "GENERATED FILE - do not edit by hand.",
         "Generator: tools/evidence_register.py (GitLab #8125). Regenerate: python3 tools/evidence_register.py",
         "",
-        "EVIDENCE THAT THE KERNELS CHECK CORRECTLY",
+        "EVIDENCE THAT THE PEDESTALS CHECK CORRECTLY",
         "",
         "Absolute correctness cannot be shown; this register lists independent pieces of evidence, each",
         "with its limits. Kinds: Lean = a rule of the hand-written Lean 4 model (formal/lean/), whose",
@@ -267,7 +267,7 @@ def render():
         "Recheck = an independent checker re-checks the same proofs; Self = a statement about the rule",
         "proved in Obelisk. Tests lists source mentions in tests/sml_slices/slice_<x>.ML.",
         "For MKTD3 the search counts DependentSyntax-qualified names and bare names in scopes",
-        "that explicitly open DependentSyntax. See tools/verify_kernels.sh for the gate selection.",
+        "that explicitly open DependentSyntax. See tools/verify_pedestals.sh for the gate selection.",
         "By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.",
         "",
         "MKTD1 Lean results: " + LEAN_MKTD1_RESULT + ".",
@@ -304,7 +304,7 @@ def render():
         summary.append("%-6s %5d %9d %10d %13d %6d %6d" % (system_of[title], len(rows), nspec, nmod, nsound,
                                                         counts["Lean"], counts["Tests"]))
 
-    summary = ["GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models",
+    summary = ["GAP SUMMARY (generated): rows = pedestal rules; Spec/Model = named in the reference rules/models",
                "paper; Soundness = named in a section of the models paper about soundness or validity (for an",
                "axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models",
                "paper, since it must hold in the model). A lower bound: an argument covering a group of",
@@ -315,8 +315,8 @@ def render():
     system_of = {}
     summary_at = len(lines)
 
-    for system, path in (("NBGT", NBGT_KERNEL), ("BASE", BASE_KERNEL)):
-        title = "%s kernel axioms and rules (%s)" % (system, path.relative_to(ROOT))
+    for system, path in (("NBGT", NBGT_PEDESTAL), ("BASE", BASE_PEDESTAL)):
+        title = "%s pedestal axioms and rules (%s)" % (system, path.relative_to(ROOT))
         system_of[title] = system
         block(title, [(n, kind, "", "", "", slices_naming(call_patterns(n), texts), [],
                        paper_columns(n, system, kind.startswith("axiom"))) for n, kind in hilbert_rows(system, path)])
@@ -328,8 +328,8 @@ def render():
         rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
                       SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
                       files_naming(pats[:1], lib1), paper_columns(name, "MKTD1", name.endswith("Ax"))))
-    system_of["MKTD1 kernel rules (Thm.rule_principle)"] = "MKTD1"
-    block("MKTD1 kernel rules (Thm.rule_principle)", rows1)
+    system_of["MKTD1 pedestal rules (Thm.rule_principle)"] = "MKTD1"
+    block("MKTD1 pedestal rules (Thm.rule_principle)", rows1)
 
     slice_names = {stem.split("_")[1]: dependent_syntax_names(src) for stem, src in texts.items()}
     library_names = {file: dependent_syntax_names(src) for file, src in lib2.items()}

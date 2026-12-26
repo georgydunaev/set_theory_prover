@@ -283,7 +283,7 @@ struct
         | (name, reason) :: _ => raise TypeError ("Peano signature " ^ name ^ ": " ^ reason)
       val _ = List.app (fn (_, statement, proof) => check verificationContext proof statement) theorems
     in
-      print "[PASS] All 11 Dedekind-Peano Arithmetic & Inductive Recursion Theorems Verified in Kernel!\n"
+      print "[PASS] All 11 Dedekind-Peano Arithmetic & Inductive Recursion Theorems Verified in Pedestal!\n"
     end
 
 end;

@@ -2,10 +2,10 @@ THE CORE OF MKTD1 AND MKTD3 AND THE PRINCIPLES BEYOND IT
 
 This file says what the core is and lists the principles that Obelisk adds beyond it, with how
 far each is justified. FACTBOOK.md defines the notions. It is not about NBGT, which is
-predicative NBG with Tarski's axiom (program/nbgt/nbgt_kernel.ML.dev.md), nor about BASE, which
+predicative NBG with Tarski's axiom (program/nbgt/nbgt_pedestal.ML.dev.md), nor about BASE, which
 states the core theory in single axioms without a definition mechanism
-(program/base/base_kernel.ML.dev.md), nor about MKTDS, which states it with schemes of axioms and
-has definitions (program/mktds/mktds_kernel.ML).
+(program/base/base_pedestal.ML.dev.md), nor about MKTDS, which states it with schemes of axioms and
+has definitions (program/mktds/mktds_pedestal.ML).
 
 
 1. THE CORE
@@ -19,7 +19,7 @@ with the MKTD3 postulates in docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (#8114). T
 
 The core also contains its definition mechanisms (by docs/decided/decisions.txt, mktd1/core). They add
 abbreviations, not statements:
-  - checked definitions: KernelDef with a checked definition, defined binders (BinderDef: ι,
+  - checked definitions: PedestalDef with a checked definition, defined binders (BinderDef: ι,
     "at most one", "exactly one") and the class conditional IF φ THEN A ELSE B FI (IfDef, D12),
     together with every definition of the library built with them (the Dunaev pair,
     class-functions and families, the class models of dependent types, lists of classes, ...);
@@ -31,8 +31,8 @@ conservative, and the notation translates away with derivability preserved in bo
 (#8335). Until it is written, that argument is an open obligation of the core.
 Implementing the core correctly is the minimal programme of Obelisk.
 
-The kernel decides in one place which rules are core: Thm.rule_principle
-(program/mktd1/kernel/07_theorems.ML), one row per rule and no default. Every other rule names the
+The pedestal decides in one place which rules are core: Thm.rule_principle
+(program/mktd1/pedestal/07_theorems.ML), one row per rule and no default. Every other rule names the
 principle of section 3 it belongs to; an unchecked general definition is reported as "Unchecked
 postulate <name>". Thm.principles_used collects them over a whole proof. An entry page shows the
 row "Principles Beyond MK Used" only when the list is not empty; generated/theory_db.json has the
@@ -53,10 +53,10 @@ Status of a principle:
   experimental     implemented, but its justification is not yet written and reviewed;
   justified        defined precisely in a model article, and its justification written and
                    reviewed by a second reader;
-  syntax only      the syntax exists in the kernel, but no axiom or rule gives it meaning;
+  syntax only      the syntax exists in the pedestal, but no axiom or rule gives it meaning;
   book only        described in the book, not implemented.
 No principle is "justified" yet. Entry names refer to the index (generated/theory_db.json);
-kernel names refer to program/.
+pedestal names refer to program/.
 
 
 3. THE LIST
@@ -65,12 +65,12 @@ kernel names refer to program/.
 
 Quotation, antiquotation and evaluation
   A quoted formula or term ‹e› is an expression one metalevel up; antiquotation ⟦u⟧ is the
-  expression that u stands for; eval(u) evaluates u under the current assignment. Kernel:
+  expression that u stands for; eval(u) evaluates u under the current assignment. Pedestal:
   HQuote, EAnti, EEval. Status: experimental.
 
 Theories as part of the language, and Holds
   Every statement names the theory it is derived in (𝒯, ℱ, or a variable 𝒲 of sort Theory), and the formula
-  Holds(𝒲, C ⊢ φ) says that a statement is derivable. Kernel: datatype Theory_p, TpHolds.
+  Holds(𝒲, C ⊢ φ) says that a statement is derivable. Pedestal: datatype Theory_p, TpHolds.
   Status: experimental. ℱ is the theory of a fixed admissible structure, in which Holds is read
   literally (FACTBOOK section 2; docs/reference/models/mktd1_model.tex, section
   "Admissible structures").
@@ -104,7 +104,7 @@ Reflective principles
 
 Löb's theorem and Gödel's second incompleteness theorem
   Stated about Holds (thm_loeb, thm_second_incompleteness). They are theorems of arithmetic about
-  provability, but here they are unchecked postulates until their kernel proofs exist. Whether
+  provability, but here they are unchecked postulates until their pedestal proofs exist. Whether
   they express these theorems, or hold for a trivial reason, depends on which axioms about Holds
   belong to 𝒯 (difference D7, decision mktd1/model-differences).
 
@@ -123,7 +123,7 @@ Coding of syntax by classes
 3.2 Choice among all classes.
 
 Class epsilon
-  ϵx.φ (lunate epsilon, kernel CpEpsClass, operator 2026-12-10) chooses among all classes:
+  ϵx.φ (lunate epsilon, pedestal CpEpsClass, operator 2026-12-10) chooses among all classes:
   EpsClassAx (axm_class_epsilon) says (∃x φ) → φ⦇ϵx.φ/x⦈ for object-level φ, with no sethood
   condition. It is a symbol of the language, not an operation of class theory: its range is
   the conglomerate of all classes. With it the quantifiers over classes satisfy Hilbert's
@@ -143,7 +143,7 @@ Class epsilon
 
 4. HOW THIS LIST IS KEPT TRUE
 
-- A new principle enters this list in the same commit that adds it to the kernel, with its
+- A new principle enters this list in the same commit that adds it to the pedestal, with its
   status; its heading is the string that Thm.rule_principle reports.
 - A principle becomes "justified" only with a link to its argument in a model article and the
   name of the reviewer.

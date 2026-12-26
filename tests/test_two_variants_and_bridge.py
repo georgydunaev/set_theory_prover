@@ -67,15 +67,15 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         err = proc.stderr.decode("utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, f"MKTD3 failed:\n{out}\n{err}")
         self.assertRegex(out, r"\[PASS\] Loaded \d+ MKTD3 theorem records")
-        self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.", out)
-        self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
+        self.assertIn("[PASS] Compiled & Pedestal-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.", out)
+        self.assertIn("[Round-Trip V1 -> V2 Pedestal Re-Verification]: PASS", out)
         m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) / (\d+) MKTD3 proof programs", out)
         self.assertIsNotNone(m, out[-2000:])
         self.assertEqual(m.group(1), "PASS")
         self.assertEqual(m.group(2), m.group(3))
 
-    def test_opaque_pkerneldef_and_grothendieck_universe_bridge(self):
-        """Issue #62: Verify PKernelDef_prf unfolding and Grothendieck Universe bidirectional bridge."""
+    def test_opaque_ppedestaldef_and_grothendieck_universe_bridge(self):
+        """Issue #62: Verify PPedestalDef_prf unfolding and Grothendieck Universe bidirectional bridge."""
         v1_ml = os.path.join(REPO_DIR, "program", "bridge", "bridge_demo.ML")
         proc = subprocess.run(
             ["poly", "-q", "--error-exit", "--use", v1_ml],
@@ -87,7 +87,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         )
         out = proc.stdout.decode("utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0)
-        self.assertIn("[PASS] H6_UniverseAndPKernelDefBridge", out)
+        self.assertIn("[PASS] H6_UniverseAndPPedestalDefBridge", out)
         with open(BRIDGE_ML, "r", encoding="utf-8") as f:
             bridge_src = f.read()
         for pred_def in (

@@ -1,7 +1,7 @@
 (**
   Master loader for the selected Obelisk ML modules below.
   Run from program/. Successful loading checks compilation and any checks
-  executed by these modules; it is not a proof of kernel soundness.
+  executed by these modules; it is not a proof of pedestal soundness.
 **)
 
 local
@@ -10,14 +10,14 @@ local
   val modules = [
     "shared/libs/unicodedefs.ML",
     "shared/libs/system_names.ML",
-    "mktd3/kernel/dependent_syntax.ML",
+    "mktd3/pedestal/dependent_syntax.ML",
     "mktd3/odl/dependent_lexer.ML",
     "mktd3/odl/dependent_parser.ML",
-    "mktd3/kernel/dependent_substitution.ML",
-    "mktd3/kernel/dependent_reduction.ML",
-    "mktd3/kernel/dependent_definitions.ML",
-    "mktd3/kernel/dependent_eval.ML",
-    "mktd3/kernel/dependent_typechecker.ML",
+    "mktd3/pedestal/dependent_substitution.ML",
+    "mktd3/pedestal/dependent_reduction.ML",
+    "mktd3/pedestal/dependent_definitions.ML",
+    "mktd3/pedestal/dependent_eval.ML",
+    "mktd3/pedestal/dependent_typechecker.ML",
     "mktd3/odl/dependent_computation.ML",
     "mktd3/odl/odl_module.ML",
     "mktd3/odl/obelisk_compiler.ML",
@@ -51,7 +51,7 @@ local
     "mktd3/nbg/nbg_quat_stage3.ML",
     "mktd3/nbg/nbg_quat_ext.ML",
     "mktd3/surface/proof_expression_reader.ML",
-    "mktd3/surface/proof_expression_to_kernel.ML"
+    "mktd3/surface/proof_expression_to_pedestal.ML"
   ]
   val total = List.length modules
   fun load [] _ = ()

@@ -1,11 +1,11 @@
 (** Codec and UnorderedList: order independence, save and load, rejection of
 non-canonical or malformed input. Run by tests/test_codec.py from program/. Prints
 CODEC_OK when every check holds. **)
-PolyML.use "mktd1/kernel/00_preamble.ML";
-PolyML.use "mktd1/kernel/typetheory.ML";
-PolyML.use "mktd1/kernel/sexp.ML";
-PolyML.use "mktd1/kernel/unordered_list.ML";
-PolyML.use "mktd1/kernel/codec.ML";
+PolyML.use "mktd1/pedestal/00_preamble.ML";
+PolyML.use "mktd1/pedestal/typetheory.ML";
+PolyML.use "mktd1/pedestal/sexp.ML";
+PolyML.use "mktd1/pedestal/unordered_list.ML";
+PolyML.use "mktd1/pedestal/codec.ML";
 fun var s = IVariable_t (EInject (IName_Expre (HS s)));
 fun fv s : Truth_Expre sion = EVar (var s);
 val top : Truth_Expre sion = EInject (HP TpTop);

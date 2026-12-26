@@ -45,11 +45,11 @@ The 5.01 row is the shape it had before D1. Inside a quotation, a formula letter
 (`⟦𝛗⟧`); in a slot it stands bare. A02 and the other axioms are SML-level schemata instantiated
 with concrete formulas, so they show `‹…›` on every slot and change in nothing else.
 
-## Kernel changes
+## Pedestal changes
 
-1. `mktd1/kernel/typetheory.ML`: `HA` holds `Truth_Expre sion expre sion` as its conclusion again, and
+1. `mktd1/pedestal/typetheory.ML`: `HA` holds `Truth_Expre sion expre sion` as its conclusion again, and
    `XCtx` becomes `Truth_Expre sion expre sion list`. The `[WHY]` notes say why (this plan).
-2. Rules (`mktd1/kernel/05_rules.ML`, `06_definitions.ML`): a rule reads a slot by unquoting it
+2. Rules (`mktd1/pedestal/05_rules.ML`, `06_definitions.ML`): a rule reads a slot by unquoting it
    (`EInject (HQuote f)`) and builds one by quoting. A slot that is a variable (`EVar`) is
    refused by every rule that must see the formula's shape, as before D1. Proof-term formula
    arguments are already quotations, so `Fm_Unquote` at the rule boundary goes: the argument
@@ -70,9 +70,9 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
 
 ## Checks
 
-- After each step: `tools/verify_kernels.sh` fast. At the end: `--full`, run detached.
+- After each step: `tools/verify_pedestals.sh` fast. At the end: `--full`, run detached.
 - No entry may lose its proof (`theory_db.json`: `status`, `prf_constructor`).
 - No `⊢`-slot letter may be stored `@Fm` afterwards: the five entries above show
   `@Fm.Expression`. `tools/check_references.py` (check 5) asserts this on the generated report;
-  it runs after the export in `tools/regen_site_detached.sh`, since `verify_kernels.sh` runs
+  it runs after the export in `tools/regen_site_detached.sh`, since `verify_pedestals.sh` runs
   before the report exists. Its unit test is in `tests/test_report_consistency.py`.

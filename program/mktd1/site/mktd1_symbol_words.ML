@@ -7,7 +7,7 @@
 (* [WHY] one table for all generators (#8097): html_common.ML shared_word_symbols *)
 val word_symbols = shared_word_symbols;
 
-(* Kernel AST Constructor & Sort Identifier Lookup (for Stratified Formation Rules & Constructor Signatures) *)
+(* Pedestal AST Constructor & Sort Identifier Lookup (for Stratified Formation Rules & Constructor Signatures) *)
 val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("EInject",        "symbols/expression-sort.html", "Transparent expression injection constructor EInject : A.Expre ==> A.Expression (typetheory.ML:1419)", "\\mathtt{EInject}"),
   ("CEInject",       "symbols/expression-sort.html", "Class expression injection alias CEInject = EInject (01_core_ast.ML:2092)", "\\mathtt{CEInject}"),

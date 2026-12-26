@@ -7,7 +7,7 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
 ## Invariants
 
 - The reader is not trusted. Every theorem it returns is built by the forward kit
-  (`mktd1/library/seq_kit_base.ML`) and the kernel (`Thm`); a `have` or `show` whose justification
+  (`mktd1/library/seq_kit_base.ML`) and the pedestal (`Thm`); a `have` or `show` whose justification
   proves another formula, and a lemma whose steps prove another statement, are refused.
 - A lemma is checked as written, and so is a `have` or `show` with its own `proof ... qed` (a
   block): `take` closes with `allI`, `assume` is discharged with `impI` in reverse order, the last
@@ -16,7 +16,7 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   context; the facts of a block are local to it. `note h = J` keeps the formula that J proves.
   `obtain v1 ... vn where h : FORMULA by J` opens an existential (`exE_as`) at `v1 ... vn` and runs
   the rest of the block with `h` as a hypothesis; no `take` or `assume` may follow it.
-- A checked lemma is named in the kernel (`DefGen.verify`), so a later lemma cites it by name.
+- A checked lemma is named in the pedestal (`DefGen.verify`), so a later lemma cites it by name.
 - The reader is part of the library chain (`mktd1/library/foundations.ML`): it is loaded after
   `mktd1/library/seq_kit.ML` and `mktd1/ansii_parser.ML`, and `CheckSelection.readTheoryIfNeeded` reads a
   translated file at the place of its SML file, skipped like `CheckSelection.useIfNeeded` after the
@@ -28,14 +28,14 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   `Mktd1Reader.theorem NAME`, the citation that `DefGen.verify` returned, never a copy of its
   proof. The `.mktd1` files are in the fingerprint of the heap of `tools/heap_debug.sh`.
 - A name in a justification is, in this order: a procedure of the table in `word`, a fact or
-  hypothesis of the block, a theorem named in the kernel (`Thm.named_theorems`, cited by
+  hypothesis of the block, a theorem named in the pedestal (`Thm.named_theorems`, cited by
   `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the
-  file that proves it is translated), or a kernel axiom with class parameters (`axiom`). A theorem
+  file that proves it is translated), or a pedestal axiom with class parameters (`axiom`). A theorem
   is instantiated with `[t1, ..., tn]` after its bound variables are made fresh; a fact as it is.
-  `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a kernel definition;
+  `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a pedestal definition;
   `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `eqSub1` and `eqSub2` turn
   an equality into its two inclusions (`eq_sub1`, `eq_sub2`); `uniqueI {exists! y. phi} J1 J2` introduces
-  `exists!` through the kernel's binder definitions (`Thm.BinderDef`), from existence and
+  `exists!` through the pedestal's binder definitions (`Thm.BinderDef`), from existence and
   `forall y w. phi /\ phi[w/y] --> y = w`. A procedure
   is an SML function of the library that proves a schema; it is named, never expanded in the text.
   The procedures that take hypothetical proofs (`orE`, `cases`, `negI`, `classical`) take them as
@@ -46,7 +46,7 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   parentheses around it.
 - A refused step is reported with the file, the lemma, the step and its justification (PLAN 8, item 3).
   `use`, `fwd` and `bwd` show the rule and the formula it does not apply to: they usually differ in the name
-  of a bound variable, which the kernel compares as written, or in a definition that `unfold` has expanded
+  of a bound variable, which the pedestal compares as written, or in a definition that `unfold` has expanded
   (`Succ(B)` is `B u+ {B}` there).
 - An abbreviation is applied to a class in parentheses: `(I)(a)`, since `I(a)` would give `I` a parameter.
 - Budget (PLAN 12): a `.mktd1` file is not longer than the SML file it replaces; once that file is
@@ -57,13 +57,13 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
 ## Conservative definitions and derived rules
 
 - `definition NAME (x y) : LHS <--> RHS;` registers an object-level predicate definition
-  (`KernelDefinitions.new_pred_definition`); `definition NAME (x y) : LHS = RHS;` registers a class
-  operator (`KernelDefinitions.new_class_definition`); `definition NAME (x y) elem z : z in LHS <--> RHS;`
-  registers a membership class definition (`KernelDefinitions.new_membership_class_definition`);
-  `defAlias ALIAS := NAME;` registers an alias (`KernelDefinitions.register_alias`). Bound variables
+  (`PedestalDefinitions.new_pred_definition`); `definition NAME (x y) : LHS = RHS;` registers a class
+  operator (`PedestalDefinitions.new_class_definition`); `definition NAME (x y) elem z : z in LHS <--> RHS;`
+  registers a membership class definition (`PedestalDefinitions.new_membership_class_definition`);
+  `defAlias ALIAS := NAME;` registers an alias (`PedestalDefinitions.register_alias`). Bound variables
   of the right-hand side are extracted automatically (`extraBoundFor`) and checked not to clash with
   parameters; new symbol heads (`TpSymbol`, `CpSymbol`) are declared in `AnsiiParser`, and already
-  registered `KernelDefinitions` heads are synced into `AnsiiParser` when the reader loads.
+  registered `PedestalDefinitions` heads are synced into `AnsiiParser` when the reader loads.
 - `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).

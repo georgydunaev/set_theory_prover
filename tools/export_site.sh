@@ -3,7 +3,7 @@
 # system renders its pages, then the pages are published, the links validated and the reports
 # certified together.
 #
-#   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source
+#   bash tools/export_site.sh                 # MKTD1 loads the pedestal and library from source
 #   bash tools/export_site.sh --saved-heap    # MKTD1 starts from the heap of tools/heap_debug.sh, saved first when stale
 #   bash tools/export_site.sh --only "ROCQ LEAN4"   # the named systems, no certificate
 #   bash tools/export_site.sh --changed       # without the systems whose inputs and published pages are as after
@@ -14,8 +14,8 @@
 # Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
-# so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type kernel,
-# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath only the type checker of theory files.
+# so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type pedestal,
+# MKTD1 the full library, NBGT only its own small pedestal, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath only the type checker of theory files.
 # [WHY] The systems are decoupled and may run in parallel. Each process
 # writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
 # publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,
@@ -54,14 +54,14 @@ for system in "${ONLY[@]}"; do
 done
 GEN="${OBELISK_GEN_DIR:-$(cd "${REPO}/.." && pwd)/obeliskproofassistant.github.io/generated}"
 mkdir -p "${GEN}"
-CERT="${GEN}/KERNEL_PASS.json"
+CERT="${GEN}/PEDESTAL_PASS.json"
 STAGES="$(mktemp -d)"   # <SYSTEM>/ the pages it renders, <SYSTEM>.exit its exit status
 START="$(mktemp)"
 trap 'rm -rf "${START}" "${STAGES}"' EXIT
 
 # parallel_budget: the MiB of --maxheap that may run at once; 0 = one system at a time.
 # [WHY] In a container below 8 GiB only one Poly/ML may run (AGENTS.md section 2; the threshold is
-# that of verify_kernels.sh and regen_site_detached.sh). OBELISK_MEMORY_RESERVE_MB is the memory of
+# that of verify_pedestals.sh and regen_site_detached.sh). OBELISK_MEMORY_RESERVE_MB is the memory of
 # another job the caller has just started (the gate); OBELISK_EXPORT_BUDGET_MB replaces the result.
 parallel_budget() {
   local root=/sys/fs/cgroup limit current file free
@@ -166,14 +166,14 @@ if [ ${#ONLY[@]} -gt 0 ]; then
   exit "${#FAILED[@]}"
 fi
 
-BYPASS="${OBELISK_SKIP_KERNEL_GATE:-}"
+BYPASS="${OBELISK_SKIP_PEDESTAL_GATE:-}"
 if [ "${BYPASS}" != 1 ]; then
-  (cd "${P}" && python3 ../tools/kernel_pass.py validate) \
-    || { echo "export_site: kernel pass is missing or stale; run bash tools/verify_kernels.sh" >&2; exit 1; }
+  (cd "${P}" && python3 ../tools/pedestal_pass.py validate) \
+    || { echo "export_site: pedestal pass is missing or stale; run bash tools/verify_pedestals.sh" >&2; exit 1; }
 fi
 # [WHY] An interrupted export must not retain a certificate for older outputs.
 rm -f "${CERT}"
-(cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
+(cd "${P}" && python3 ../tools/pedestal_pass.py export-start "${START}")
 
 # [WHY] MKTD2 and MKTD3 count the entry addresses of MKTD1's published report among their inputs, so when MKTD1
 # moves an entry in this run, they are rendered in the next one.
@@ -196,11 +196,11 @@ fi
 # Inspect the actual links after all outlines and their targets exist.
 (cd "${P}" && python3 ../tools/check_notation_links.py "${GEN}") \
   || { echo "export_site: generated notation links failed validation" >&2; exit 1; }
-(cd "${P}" && python3 ../tools/kernel_pass.py record-reports "${START}" "${GEN}")
+(cd "${P}" && python3 ../tools/pedestal_pass.py record-reports "${START}" "${GEN}")
 # [WHY] Recheck after generation: a source edit during export invalidates its certificate. A
 # debugging bypass never copies an earlier success stamp.
 if [ "${BYPASS}" != 1 ]; then
-  (cd "${P}" && python3 ../tools/kernel_pass.py publish-reports "${CERT}") \
+  (cd "${P}" && python3 ../tools/pedestal_pass.py publish-reports "${CERT}") \
     || { rm -f "${CERT}"; echo "export_site: sources changed during export; no certificate" >&2; exit 1; }
 fi
 echo "[STP EXPORT] Site export completed (${GEN}: ${SYSTEMS[*]})."

@@ -1,9 +1,9 @@
 # Scope and mathematical arguments for the bootstrap pilots
 
 The original arithmetic compiler and Church checker sections give mathematical
-arguments, not kernel-checked general implementation theorems. The finite-tree
+arguments, not pedestal-checked general implementation theorems. The finite-tree
 compiler section below supplies a checked general stack invariant. The new certified
-finite-data checker has a stronger, kernel-checked return type, described below.
+finite-data checker has a stronger, pedestal-checked return type, described below.
 None of these results proves the SML runtime or MKTD3 globally sound.
 
 ## Instruction compiler
@@ -86,7 +86,7 @@ The Church proof interface has not been proved to characterize all inhabitants
 by a parametricity theorem. Result pairs are public data, not a sealed theorem
 type; only the checker call on a proof and requested conclusion is the pilot
 acceptance path. The file is an experimental ODL checker, not a replacement for
-MKTD1's sealed kernel, and no global MKTD1/MKTD3 soundness claim follows from it.
+MKTD1's sealed pedestal, and no global MKTD1/MKTD3 soundness claim follows from it.
 
 ## Finite-data and certified checker
 
@@ -136,7 +136,7 @@ The boolean checker remains a comparison/reference implementation.
 This is soundness by a proof-carrying return type for an implicational fragment.
 It is not a completeness theorem, a machine-checked proof of the SML evaluator,
 a general proof of normalization, a proof of MKTD1's reflection, or a full
-self-hosted kernel. Public result constructors cannot forge validity without a
+self-hosted pedestal. Public result constructors cannot forge validity without a
 term of the required proposition, but the external boundary still accepts only
 finite K/S/MP proof syntax. Resource failure never counts as success.
 
@@ -172,5 +172,5 @@ entire original stack below it. The sample `(2 + (3 + 4))` on `[17,23]` gives
 explicit code order, underflow, absorbing failure and the append proof on errors.
 
 This is a theorem checked in MKTD3 about the actual ODL functions, relative to
-that kernel. It is not a theorem about SML's execution implementation, arbitrary
+that pedestal. It is not a theorem about SML's execution implementation, arbitrary
 ODL programs, the older opcode target, optimization, or self-compilation.

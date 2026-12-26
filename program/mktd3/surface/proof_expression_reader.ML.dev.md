@@ -1,7 +1,7 @@
 # proof_expression_reader.ML
 
 Reads `.mktd3` files into `ProofExpressions.Type` and `ProofExpressions.Expr`. It is not trusted: a theorem counts
-only after `ProofExpressionToKernel` and the MKTD3 kernel accept its statement and proof.
+only after `ProofExpressionToPedestal` and the MKTD3 pedestal accept its statement and proof.
 
 ## Abbreviations
 
@@ -32,7 +32,7 @@ All of them are expanded before any check, so the type checkers see only the lon
   text can write them.
 - A bound variable hides a definition of the same name; two definitions never share a name.
 - A file begins with `theory MKTD3;` and names its theory once: a `.mktd3` file is of the theory
-  MKTD3 (decision `mktd3/one-theory`), since only the MKTD3 kernel checks its proofs. Another name,
+  MKTD3 (decision `mktd3/one-theory`), since only the MKTD3 pedestal checks its proofs. Another name,
   or a second `theory` line, is refused (`theoryLevelNamed`). The levels of `ProofExpressions.TheoryLevel`
   below MKTD3 remain for the SML libraries of `program/mktd3/nbg/`; no file names them.
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.

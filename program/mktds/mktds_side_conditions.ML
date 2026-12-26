@@ -1,13 +1,13 @@
 (* program/mktds/mktds_side_conditions.ML: proofs in MKTDS that side conditions hold. Load after mktds_from_base.ML and
-   base/base_pairs.ML. Untrusted: a result is a theorem of the kernel of MKTDS.
+   base/base_pairs.ML. Untrusted: a result is a theorem of the pedestal of MKTDS.
 
-   The formula of a condition speaks about codes (MKTDSKernel.statement): NotFreeIn and FreeForIn are least classes,
+   The formula of a condition speaks about codes (MKTDSPedestal.statement): NotFreeIn and FreeForIn are least classes,
    so a proof follows the expression and uses one closure property at each node. That two names differ is found at the
    first bit where they differ. *)
 structure MKTDSSideConditions =
 struct
   local
-    open MKTDSLanguage MKTDSKernel MKTDSDeduction
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction
     val (a, b, c, d) = (V "a", V "b", V "c", V "d")
     val (va, vb, vc, vd) = (Var a, Var b, Var c, Var d)
     val zero = sy "empty_class" []

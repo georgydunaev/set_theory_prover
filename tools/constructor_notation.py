@@ -1,4 +1,4 @@
-"""Notation in MKTD1 constructor schemata and in kernel-printed example sequents."""
+"""Notation in MKTD1 constructor schemata and in pedestal-printed example sequents."""
 
 from html import escape
 import re
@@ -73,7 +73,7 @@ def href(role):
 
 
 def formula(text, stem="", *, printed=False):
-    """Render plain text. Kernel examples and authored schemata use different alphabets."""
+    """Render plain text. Pedestal examples and authored schemata use different alphabets."""
     roles = {}
     def mark(match, group, role):
         roles[match.start(group)] = role

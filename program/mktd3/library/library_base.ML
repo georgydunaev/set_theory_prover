@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/library/library_base.ML
-  The SML part of the MKTD3 library: term constructors, the types of the kernel's symbols, the record type,
+  The SML part of the MKTD3 library: term constructors, the types of the pedestal's symbols, the record type,
   and the searches that build proof terms (by classEquation N, by routine N in the .mktd3 files). The
   axioms, the definitions and the records are in program/mktd3/theories/*.mktd3.
 **)
@@ -123,7 +123,7 @@ struct
     | NONE => raise Fail ("Unknown derived equality lemma: " ^ name)
 
   (* Typing context establishing foundational constants and axiomatic witnesses *)
-  (* [WHY] (operator, 2026-12-20) Every symbol is defined before it is used, in the kernel's
+  (* [WHY] (operator, 2026-12-20) Every symbol is defined before it is used, in the pedestal's
      definitionTable, by a definition of a .mktd3 file or by a definitional record of the library, except the symbols listed here,
      each with the reason it has no definition. The outline shows the reason beside the symbol and
      refuses a symbol that is neither defined nor listed (dependent_html_common.ML,
@@ -159,7 +159,7 @@ struct
   ] @
   (* the defined data constants (DefTerm, #8226) are declared with their types; their bodies are
      checked against these types at load time *)
-  List.mapPartial (fn DependentEval.DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) DependentEval.kernelDefinitions
+  List.mapPartial (fn DependentEval.DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) DependentEval.pedestalDefinitions
 
   (* Structure of a Theorem with Statement and Proof Program *)
   type TheoremRecord = {

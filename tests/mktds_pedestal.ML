@@ -1,0 +1,206 @@
+(* tests/mktds_pedestal.ML: accepted and refused inferences of program/mktds/mktds_pedestal.ML, and the side conditions
+   proved in the theory compared with their computation. Run by tests/test_mktds_pedestal.py. *)
+local
+  structure K = MKTDSPedestal
+  structure S = MKTDSSideConditions
+  open MKTDSLanguage MKTDSDeduction
+  fun check name ok = print ((if ok then "@@ok " else "@@FAIL ") ^ name ^ "\n")
+  fun refused name f = check name ((ignore (f ()); false) handle MKTDS _ => true)
+  val (x, y, z) = (V "x", V "y", V "z")
+  val (vx, vy, vz) = (Var x, Var y, Var z)
+  val (P, Q, T) = (Meta ("P", Form), Meta ("Q", Form), Meta ("T", Term))
+  val mx = MV "x"
+  val empty = sy "empty_class" []
+  fun not_equal s t = neg (eq s t)
+  fun mk vars exprs = {vars = vars, exprs = exprs}
+
+  (* the rules of a concrete proof decide their side conditions *)
+  val other = all x (ex y (not_equal vx vy))
+  val _ = refused "allE: a bound variable catches the term" (fn () => K.allE vy (K.assume other))
+  val _ = check "allE: another term" (K.concl (K.allE vz (K.assume other)) = ex y (not_equal vz vy))
+  val _ = refused "allE of a formula" (fn () => K.allE (bot ()) (K.assume other))
+  val _ = refused "allI: free in a hypothesis" (fn () => K.allI x (K.assume (mem vx vy)))
+  val _ = check "allI: not free" (K.concl (K.allI z (K.assume (mem vx vy))) = all z (mem vx vy))
+  val _ = refused "leibniz: capture" (fn () => K.axiom "leibniz" (mk [("x", x)] [("P", ex y (mem vx vy)), ("S", vy), ("T", vz)]))
+  val _ = refused "comprehension: capture" (fn () => K.axiom "comprehension_elim" (mk [("x", x)] [("P", ex y (mem vx vy)), ("T", vy)]))
+  val _ = refused "comprehension: no sethood" (fn () =>
+    K.impE (K.axiom "comprehension_intro" (mk [("x", x)] [("P", eq vx vx), ("T", vz)])) (refl vz))
+  val _ = refused "impE: another premise" (fn () => K.impE (K.assume (imp P Q)) (K.assume Q))
+  val _ = refused "an axiom with the wrong sort" (fn () => K.axiom "refl" (mk [] [("T", bot ())]))
+  val _ = refused "unknown axiom" (fn () => K.axiom "falsity" none)
+  val _ = refused "ill-formed" (fn () => K.assume (Node ("In", [], [vx])))
+  val _ = refused "a metavariable with two sorts" (fn () => K.assume (mem (Meta ("P", Term)) (class x P)))
+
+  (* definitions *)
+  fun define name args body = fn () => K.define {name = name, args = args, body = body, result = Form}
+  val A = Meta ("A", Term)
+  val _ = refused "definition: a free variable" (define "D1" ["A"] (mem A (Var mx)))
+  val _ = refused "definition: a name for a variable" (define "D2" ["A"] (all x (mem A vx)))
+  val _ = refused "definition: another metavariable" (define "D3" ["A"] (eq (Meta ("B", Term)) A))
+  val _ = refused "definition: a formula as argument" (define "D4" ["P"] (neg P))
+  val _ = refused "definition: a primitive symbol" (define "And" ["A"] (mem A A))
+  val _ = refused "definition: through itself" (define "D5" ["A"] (neg (sy "D5" [A])))
+  val _ = check "definition" ((define "D6" ["A"] (conj (mem A A) (all mx (mem (Var mx) A))) (); true))
+  val _ = refused "unfold: the auxiliary variable is free" (fn () => unfold [x] (set vx))
+  val set_sentence = all x (iff (set vx) (ex y (mem vx vy)))
+  val _ = check "a predicate symbol is defined by a sentence"
+    (let val th = K.definition "isSet" [x, y] in K.concl th = set_sentence andalso K.is_theorem th end)
+  val _ = refused "definition: a bound variable twice" (fn () => K.definition "isSet" [x, x])
+  val _ = refused "definition: too few bound variables" (fn () => K.definition "isSet" [x])
+  val _ = refused "definition: the instance binds the argument" (fn () => K.allE vy (K.definition "isSet" [x, y]))
+  val _ = refused "definition: a connective has rules" (fn () => K.definition "And" [])
+  val _ = check "each defined symbol is defined by a theorem"
+    (List.all (fn d => K.is_theorem (K.definition (#name d) (MKTDSPrint.bound_names d))) (K.definitions ()))
+
+  (* ---- the rules of the connectives and quantifiers ---- *)
+  (* They are enough: each symbol is equivalent to its reading by simpler symbols. *)
+  val (p, q) = (mem vx vz, mem vz vx)
+  fun disj p q = sy "Or" [p, q]
+  fun all_set x p = bi "AllSet" x [p]
+  fun all_in x a p = bi "AllIn" x [a, p]
+  fun ex_in x a p = bi "ExIn" x [a, p]
+  fun one x p = bi "ExUnique" x [p]
+  fun reads name form reading =
+    let val (f, b) = reduction form
+    in check ("the rules determine " ^ name)
+         (K.is_theorem f andalso K.is_theorem b andalso null (K.hyps f @ K.hyps b) andalso
+          (case reading of SOME r => K.concl f = imp form r andalso K.concl b = imp r form
+                         | NONE => (case (K.concl f, K.concl b) of
+                              (Node ("Imp", _, [g, Node ("Ex", [y], [r])]), Node ("Imp", _, [Node ("Ex", [y'], [r']), g'])) =>
+                                g = form andalso g' = form andalso y = y' andalso r = r' andalso y <> x andalso
+                                r = all x (iff p (eq vx (Var y)))
+                            | _ => false)))
+    end
+  val _ = reads "Not" (neg p) (SOME (imp p (bot ())))
+  val _ = reads "And" (conj p q) (SOME (neg (imp p (neg q))))
+  val _ = reads "Or" (disj p q) (SOME (imp (neg p) q))
+  val _ = reads "Iff" (iff p q) (SOME (conj (imp p q) (imp q p)))
+  val _ = reads "Ex" (ex x p) (SOME (neg (all x (neg p))))
+  val _ = reads "ExUnique" (one x p) NONE
+  val _ = reads "AllSet" (all_set x p) (SOME (all x (imp (set vx) p)))
+  val _ = reads "AllIn" (all_in x vy p) (SOME (all x (imp (mem vx vy) p)))
+  val _ = reads "ExIn" (ex_in x vy p) (SOME (ex x (conj (mem vx vy) p)))
+  (* They are not too strong: each demand of a rule is refused when it is not met. *)
+  val a = K.assume
+  val _ = refused "notI: not falsity" (fn () => K.notI p (a p))
+  val _ = refused "notE: another formula" (fn () => K.notE (a (neg p)) (a q))
+  val _ = refused "andE1 of a disjunction" (fn () => K.andE1 (a (disj p q)))
+  val _ = refused "andE2 of a disjunction" (fn () => K.andE2 (a (disj p q)))
+  val _ = refused "orI1: no formula" (fn () => K.orI1 vx (a p))
+  val _ = refused "orI2: no formula" (fn () => K.orI2 vx (a p))
+  val _ = refused "orE: two conclusions" (fn () => K.orE (a (disj p q)) (a p) (a q))
+  val _ = check "orE: only its own cases are discharged" (K.hyps (K.orE (a (disj p q)) (a (eq vx vx)) (a (eq vx vx))) = [disj p q, eq vx vx])
+  val _ = refused "iffI: not the converse" (fn () => K.iffI (a (imp p q)) (a (imp p q)))
+  val _ = refused "iffE1 of an implication" (fn () => K.iffE1 (a (imp p q)))
+  val _ = refused "exI: another instance" (fn () => K.exI x p vy (a p))
+  val _ = refused "exI: capture" (fn () => K.exI x (all y (mem vx vy)) vy (a (all y (mem vy vy))))
+  val _ = refused "exE: x is free in the conclusion" (fn () => K.exE (a (ex x p)) (a p))
+  val _ = refused "exE: x is free in a hypothesis" (fn () =>
+    K.exE (a (ex x p)) (K.andE1 (K.andI (a (set vy)) (K.andI (a p) (a q)))))
+  val _ = refused "exUniqueI: another equation" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vz)))
+  val _ = refused "exUniqueI: another instance" (fn () => K.exUniqueI x p vy (a p) (a (eq vx vy)))
+  val _ = refused "exUniqueI: x is free in a hypothesis" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vy)))
+  val _ = refused "exUniqueI: x is free in the term" (fn () => K.exUniqueI x p vx (a p) (refl vx))
+  val _ = refused "exUniqueE1 of an existential formula" (fn () => K.exUniqueE1 (a (ex x p)))
+  val _ = refused "exUniqueE2: another instance" (fn () => K.exUniqueE2 vx vy (a (one x p)) (a p) (a p))
+  val _ = refused "exUniqueE2: capture" (fn () =>
+    K.exUniqueE2 vy vy (a (one x (all y (mem vx vy)))) (a (all y (mem vy vy))) (a (all y (mem vy vy))))
+  val _ = refused "allSetI: x is free in a hypothesis" (fn () => K.allSetI x (a p))
+  val _ = check "allSetI: only isSet x is discharged" (K.concl (K.allSetI x (a (set vx))) = all_set x (set vx) andalso null (K.hyps (K.allSetI x (a (set vx)))))
+  val _ = refused "allSetE: no set" (fn () => K.allSetE (a (all_set x p)) (a p))
+  val _ = refused "allSetE: capture" (fn () => K.allSetE (a (all_set x (ex y (mem vx vy)))) (a (set vy)))
+  val _ = refused "allInI: x is free in a hypothesis" (fn () => K.allInI x vy (a p))
+  val _ = refused "allInI: x is free in the class" (fn () => K.allInI x vx (a (mem vx vx)))
+  val _ = refused "allInE: another class" (fn () => K.allInE (a (all_in x vy p)) (a (mem vx vz)))
+  val _ = refused "allInE: capture" (fn () => K.allInE (a (all_in x vz (ex y (mem vx vy)))) (a (mem vy vz)))
+  val _ = refused "allInE: x is free in the class" (fn () => K.allInE (a (all_in x vx p)) (a (mem vz vx)))
+  val _ = refused "exInI: another instance" (fn () => K.exInI x q (a (mem vy vz)) (a (mem vy vz)))
+  val _ = refused "exInI: x is free in the class" (fn () => K.exInI x p (a (mem vx vx)) (a p))
+  val _ = refused "exInE: x is free in the conclusion" (fn () => K.exInE (a (ex_in x vy p)) (a p))
+  val _ = refused "exInE: x is free in the class" (fn () => K.exInE (a (ex_in x vx p)) (a (set vy)))
+
+  (* theorem schemes: the conditions of an instance stay until they are proved *)
+  fun scheme name = #theorem (valOf (List.find (fn s => #name s = name) MKTDSTheorems.schemes))
+  val rename = scheme "rename_all"
+  val good = K.instantiate (mk [("x", x), ("y", z)] [("P", ex y (not_equal vx vy))]) rename
+  val bad = K.instantiate (mk [("x", x), ("y", y)] [("P", ex y (not_equal vx vy))]) rename
+  val _ = check "a scheme is no theorem" (not (K.is_theorem rename))
+  val _ = check "an instance is no theorem before its conditions are proved"
+    (not (K.is_theorem good) andalso List.all (holds []) (K.conds good) andalso K.is_theorem (S.discharge_all good))
+  val _ = check "a false instance" (K.concl bad = imp other (all y (ex y (not_equal vy vy))) andalso not (List.all (holds []) (K.conds bad)))
+  val _ = refused "a false condition is not proved" (fn () => S.discharge_all bad)
+  val _ = refused "discharge: another statement" (fn () => K.discharge (S.metalemma (Distinct (x, y))) bad)
+  val _ = refused "discharge: a hypothesis is left" (fn () => K.discharge (K.assume (K.statement (hd (K.conds good)))) good)
+  val _ = refused "discharge: by a conditional theorem" (fn () =>
+    let val c = hd (K.conds good) val s = K.statement c
+    in K.discharge (K.with_conditions [Distinct (x, x)] (S.metalemma c)) good end)
+  val _ = refused "a statement with a metavariable" (fn () => K.statement (NotFree (x, P)))
+  val _ = refused "an instance of the wrong sort" (fn () => K.instantiate (mk [] [("P", vx)]) rename)
+  val _ = check "all_and has no condition, but metavariables"
+    (null (K.conds (scheme "all_and")) andalso not (K.is_theorem (scheme "all_and")))
+
+  (* the prover succeeds exactly for the conditions that hold *)
+  val seed = ref 0w12345 : Word.word ref
+  fun random n =
+    (seed := Word.andb (!seed * 0w1103515245 + 0w12345, 0wx7fffffff); Word.toInt (Word.mod (Word.>> (!seed, 0w8), Word.fromInt n)))
+  fun name () = List.nth ([x, y, z], random 3)
+  fun term 0 = Var (name ())
+    | term n = case random 4 of 0 => class (name ()) (form (n - 1)) | 1 => choice (term (n - 1)) | _ => Var (name ())
+  and form 0 = mem (term 0) (term 0)
+    | form n = case random 6 of
+        0 => imp (form (n - 1)) (form (n - 1)) | 1 => all (name ()) (form (n - 1)) | 2 => ex (name ()) (form (n - 1))
+      | 3 => eq (term (n - 1)) (term (n - 1)) | 4 => set (term (n - 1)) | _ => mem (term (n - 1)) (term (n - 1))
+  fun random_condition () = case random 5 of
+      0 => Distinct (name (), name ()) | 1 => NotFree (name (), form 3) | _ => FreeFor (term 2, name (), form 3)
+  fun proved c = K.concl (S.metalemma c) = K.statement c handle MKTDS _ => false
+  val conditions = List.tabulate (300, fn _ => random_condition ())
+  val wrong = List.filter (fn c => proved c <> holds [] c) conditions
+  val _ = check "a condition is proved exactly when it holds" (null wrong)
+  val _ = check "conditions of both kinds were tried"
+    (List.exists (holds []) conditions andalso List.exists (not o holds []) conditions)
+
+  (* ---- coded theories ---- *)
+  structure C = MKTDSProofCodes
+  structure SP = MKTDSSelectorProofs
+  (* the codes of the connectives are those of the pedestal; both sides have the same codes when the definitions are opened *)
+  fun same_code name s t = check name
+    (let val (n, _, _) = MKTDSProver.opened ["code_bot", "code_imp", "code_all", "implication_sign", "universal_sign"] (eq s t)
+     in case n of Node (_, _, [l, r]) => l = r | _ => false end)
+  val _ = same_code "the code of falsity" C.code_bot (C.pedestal_code (bot ()))
+  val _ = same_code "the code of an implication" (C.oimp (C.pedestal_code p) (C.pedestal_code q)) (C.pedestal_code (imp p q))
+  val open_x = V ""
+  val _ = same_code "the code of a universal formula" (C.code_all (C.pedestal_code (mem (Var open_x) vx))) (C.pedestal_code (all open_x (mem (Var open_x) vx)))
+  (* isInstance is the substitution of the pedestal, and fails exactly where the pedestal refuses it *)
+  fun code_of_term t = case K.statement (NotFree (x, t)) of Node (_, _, [_, c]) => c | _ => raise MKTDS "code_of_term"
+  fun instance_agrees t e =
+    let val possible = holds [] (FreeFor (t, open_x, e))
+    in case SOME (K.concl (SP.instance_theorem (code_of_term t) (C.pedestal_code e))) handle MKTDS _ => NONE of
+         SOME (Node ("isInstance", _, [r, _, _])) => possible andalso r = C.pedestal_code (put [] t open_x e)
+       | _ => not possible end
+  val names = [open_x, x, y]
+  fun a_name () = List.nth (names, random 3)
+  fun open_form 0 = mem (Var (a_name ())) (Var (a_name ()))
+    | open_form n = case random 4 of
+        0 => imp (open_form (n - 1)) (open_form (n - 1)) | 1 => all (List.nth ([x, y], random 2)) (open_form (n - 1))
+      | 2 => all open_x (open_form (n - 1)) | _ => neg (open_form (n - 1))
+  val instances = List.tabulate (60, fn _ => (Var (List.nth ([x, y, z], random 3)), open_form 3))
+  val _ = check "isInstance is the substitution of the pedestal" (List.all (fn (t, e) => instance_agrees t e) instances)
+  val _ = check "instances of both kinds were tried"
+    (List.exists (fn (t, e) => holds [] (FreeFor (t, open_x, e))) instances andalso
+     List.exists (fn (t, e) => not (holds [] (FreeFor (t, open_x, e)))) instances)
+  (* derivations inside a coded theory: wrong ones give no theorem *)
+  val (fa, fb) = (Var (V "a"), Var (V "b"))
+  val d = Var (V "d")
+  val _ = refused "derive: another premise" (fn () => C.derive_proof [] d (C.App (C.Known (K.assume (C.proof vx (C.oimp fa fb) d)), C.Known (K.assume (C.proof vy fb d)))))
+  val _ = refused "derive: an open assumption" (fn () => C.derive_proof [] d (C.Hyp fa))
+  val _ = refused "derive: another formula" (fn () => C.derive [] d (C.oimp fa fb) (C.Lam (fa, C.Hyp fa)))
+  val _ = refused "by: no tautology" (fn () => MKTDSProver.by [K.assume (disj p q)] p)
+  val _ = check "by: a tautology" (null (K.hyps (MKTDSProver.by [] (disj (imp p q) (imp q p)))))
+
+  (* the axioms are those of BASE, all definitions unfolded *)
+  val _ = List.app (fn (n, _) =>
+      if String.isPrefix "comprehension" n then ()
+      else check ("axiom of BASE " ^ n) (K.is_theorem (MKTDSFromBase.leaf [] (BasePedestal.axiom n))))
+    BaseLanguage.axioms
+  val _ = check "every theorem is one" (List.all (fn e => K.is_theorem (#theorem e) andalso null (K.hyps (#theorem e))) MKTDSTheorems.entries)
+in end;

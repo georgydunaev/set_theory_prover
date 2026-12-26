@@ -79,12 +79,12 @@ fun model_proof ename =
           htAA [htAttr "href" "../../models/mktd1_model.pdf"] (nameMKTD1 ^ " model and its admissibility conditions")))
   end;
 
-(* Explanatory copy is authored here; the examples below use actual kernel values. *)
+(* Explanatory copy is authored here; the examples below use actual pedestal values. *)
 val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html",
   title = "Using a proof under additional assumptions",
   description = "A proof obtained under one list of assumptions can be reused after more assumptions become available. InCtx appends the new assumptions in order. The theory and the conclusion stay the same."};
 
-(* the page of a constructor of the kernel's proof type; the name of its rule: Cut for PCut_prf *)
+(* the page of a constructor of the pedestal's proof type; the name of its rule: Cut for PCut_prf *)
 fun rule_page constructor =
   if constructor = #constructor in_context_rule then #page in_context_rule else "rule_" ^ constructor ^ ".html";
 fun rule_constructor stem = "P" ^ stem ^ "_prf";
@@ -100,26 +100,26 @@ fun render_proof_term_row base_href ename =
   let
     val prf_code =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
-         witness (two hand-typed trees for thm_empty_set_is_subclass and thm_universal_class_is_class_universe differed from the kernel proofs). *)
+         witness (two hand-typed trees for thm_empty_set_is_subclass and thm_universal_class_is_class_universe differed from the pedestal proofs). *)
       (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. Their informal
          toy outline was retired on 2026-12-04:
-         no kernel checks it, so it is not shown as part of a proof. *)
+         no pedestal checks it, so it is not shown as part of a proof. *)
       let
         val premise_note =
           if ename = "thm_loeb" then
-            ("(* " ^ nameMKTD1 ^ " kernel proof: Incompleteness" ^ nameMKTD1 ^ "Kernel.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1 ^ " pedestal proof: Incompleteness" ^ nameMKTD1 ^ "Pedestal.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
           else if ename = "thm_second_incompleteness" then
-            ("(* " ^ nameMKTD1 ^ " kernel proof: Incompleteness" ^ nameMKTD1 ^ "Kernel.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1 ^ " pedestal proof: Incompleteness" ^ nameMKTD1 ^ "Pedestal.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
           else ""
       in
-        case lookup_thm_kernel_witness ename of
+        case lookup_thm_pedestal_witness ename of
             SOME th => premise_note ^ Thm.prf_tree_summary 4 (Thm.prf th)
           | NONE => lookup_prf_constructor ename
       end
-    (* [WHY] the node count is its own row (Kernel Prf Nodes); not repeated in the proof term *)
+    (* [WHY] the node count is its own row (Pedestal Prf Nodes); not repeated in the proof term *)
     val prf_code =
       String.concatWith "\n"
-        (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
+        (List.filter (fn l => not (String.isPrefix "(* Total pedestal Prf nodes" l))
           (String.fields (fn c => c = #"\n") prf_code))
     (* [WHY] the link to the step-by-step derivation is its own row, named like the row of a
        library lemma page, not a paragraph inside the proof term cell *)
@@ -127,7 +127,7 @@ fun render_proof_term_row base_href ename =
       if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename) then
         "            " ^ htTr (htThA [htAttr "class" "field-name"] "Derivation" ^
           htTdA [htAttr "class" "field-value proof-cell"]
-            (htAA [htAttr "href" (derivation_page ename)] "Every kernel inference step")) ^ "\n"
+            (htAA [htAttr "href" (derivation_page ename)] "Every pedestal inference step")) ^ "\n"
       else ""
   in
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code))) ^ "\n            ") ^ "\n" ^
@@ -205,10 +205,10 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
       (* rows on proofs/ get base_href ("../" ^ entries_page) *)
       val glossary = (if String.isPrefix "../" base_href then "../" else "") ^ "glossary.html#status"
     in
-      ("Kernel-checked in " ^ nameMKTD1 ^ ": the proof term is a kernel ") ^ htCode "Thm" ^ " (" ^
-      htCode "program/mktd1/kernel/07_theorems.ML" ^ "), and " ^ htCode "EntryProofs.check_all" ^
+      ("Pedestal-checked in " ^ nameMKTD1 ^ ": the proof term is a pedestal ") ^ htCode "Thm" ^ " (" ^
+      htCode "program/mktd1/pedestal/07_theorems.ML" ^ "), and " ^ htCode "EntryProofs.check_all" ^
       " re-derives exactly this statement from it with " ^ htCode "Thm.derive" ^ " when " ^
-      htCode "program/mktd1/library/entry_proofs.ML" ^ " loads (gate " ^ htCode "tools/verify_kernels.sh" ^
+      htCode "program/mktd1/library/entry_proofs.ML" ^ " loads (gate " ^ htCode "tools/verify_pedestals.sh" ^
       "). Axioms, definitions and extensions used: rows above" ^
       (if rest = "" then "" else "; " ^ ansi_to_html rest) ^ ". " ^
       htAA [htAttr "href" glossary] "What the statuses mean" ^ "."
@@ -237,7 +237,7 @@ fun symbol_category (PrintOccurrence.Operator,_,0) = "Constant"
   | symbol_category (kind,_,_) = symbol_kind_name kind;
 
 val symbol_definitions = let
-  open KernelDefinitions
+  open PedestalDefinitions
   fun ordinary name =
     if is_alias name then NONE
     else Option.map (fn key => (key,name)) (def_named_head (lookup_cert name))
@@ -376,9 +376,9 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val comment_row =
       if clean_comment = "" then ""
       else
-        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Pedestal Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
     (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, schema of
-       types), then the proof (proof term, derivation, proof in the model, kernel note), then what
+       types), then the proof (proof term, derivation, proof in the model, pedestal note), then what
        the proof uses, then where it is and how it was checked. *)
     val proof_term_row = render_proof_term_row base_href ename
     val axioms_used_row = render_axioms_used_html_row base_href ename

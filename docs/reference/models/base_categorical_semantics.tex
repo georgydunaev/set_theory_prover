@@ -45,9 +45,9 @@ on sets. The arguments are given on paper and are not machine-checked.
 A \emph{context} $(\Gamma;\Theta)$ is a finite set $\Gamma$ of names and a finite set $\Theta$ of
 metavariables, each with a number of arguments. Terms and formulas \emph{over} $(\Gamma;\Theta)$ are the
 well-formed ones whose free names are in $\Gamma$ and whose metavariables are in $\Theta$, with their numbers
-of arguments. For formulas $\varphi,\psi$ over $(\Gamma;\Theta)$ write $\varphi\le\psi$ if the kernel can build
+of arguments. For formulas $\varphi,\psi$ over $(\Gamma;\Theta)$ write $\varphi\le\psi$ if the pedestal can build
 $\vdash\varphi\to\psi$, and $\varphi\sim\psi$ if $\varphi\le\psi$ and $\psi\le\varphi$. For terms write
-$s\doteq t$ if the kernel can build $\vdash s=t$.
+$s\doteq t$ if the pedestal can build $\vdash s=t$.
 
 \begin{definition}
 A morphism $\sigma:(\Delta;\Xi)\to(\Gamma;\Theta)$ assigns to every name of $\Gamma$ a term over $(\Delta;\Xi)$,

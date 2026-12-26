@@ -16,6 +16,6 @@ TITLE = dict(SECTIONS)
 DECISION_SECTIONS = [SECTIONS[0], ("systems", "All systems"), *SECTIONS[1:]]
 
 # The LaTeX macro of each system (docs/explain/papers/common.tex). ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, theories
-# without a kernel, are not among them: a paper of a system may compare the system with them. \MKT is the name of a theory, not of a system.
+# without a pedestal, are not among them: a paper of a system may compare the system with them. \MKT is the name of a theory, not of a system.
 MACRO = {"nbgt": r"\NBGT", "base": r"\BASE", "mktds": r"\MKTDS", "mktd1": r"\MKTDone", "mktd2": r"\MKTDtwo",
          "mktd3": r"\MKTDthree"}

@@ -8,7 +8,7 @@ Verifies:
      (`formula F = ...;`) only defines a well-formed type (even if the formula is
      not valid or unprovable) — it NEVER proves the formula.
   2. Proofs are TERMS (`ProofExpressions.Expr`) constructed strictly from the closed
-     set of kernel primitives (`fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
+     set of pedestal primitives (`fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `dne`, `lem`, `refl`, `sym`,
      `trans`, `rewrite`, `compr`, `ext`, `heredity`, `dunaev_proj`).
   3. Theorems have valid proof terms that compile deterministically.
@@ -73,7 +73,7 @@ val _ = case res of
 
 class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_01_true_mk_nbg_statements_compile_successfully(self):
-        """Provable MK/NBG theorems written using kernel primitives compile cleanly."""
+        """Provable MK/NBG theorems written using pedestal primitives compile cleanly."""
         src = """
         theory MKTD3;
 
@@ -184,7 +184,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         """Refutable proposition: a Dunaev tagged pair of arbitrary class variables packed
         into a SetSort existential must be rejected by the SetSort guard. This is
         the Kuratowski-flavored move that Ticket 694's guide distinguishes
-        from the SetSort-free `dunaev_proj` kernel axiom
+        from the SetSort-free `dunaev_proj` pedestal axiom
         (`examples/true_and_false_mk_guide.mktd3`, Part III, REJECTED #5)."""
         src = """
         theory MKTD3;
@@ -234,7 +234,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         \\/ (z in B /\\ z in C)) and its converse. Membership in A u B is by
         definition the disjunction, so `unfold` and `fold` pass between them, as
         in `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8 and 9
-        (a proof through `compr` passes this compiler but not the MKTD3 kernel, #8508)."""
+        (a proof through `compr` passes this compiler but not the MKTD3 pedestal, #8508)."""
         src = """
         theory MKTD3;
         theorem thm_inter_distrib_union : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
@@ -340,7 +340,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
 
     def test_15_ticket_684_boolean_class_identities_and_demorgan(self):
         """Ticket 684: NBG proof terms for binary union commutativity
-        and De Morgan class laws compile cleanly using kernel primitives."""
+        and De Morgan class laws compile cleanly using pedestal primitives."""
         src = """
         theory MKTD3;
         theorem thm_union_comm : forall (z:Class). forall (A:Class). forall (B:Class).

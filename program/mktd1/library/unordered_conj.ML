@@ -2,8 +2,8 @@
 
 The conjuncts are given as a collection, in any order: conj (ofList [B, A, C]) and
 conj (ofList [C, A, B]) are the same formula, because an UnorderedList is sorted by the
-global syntactic order (mktd1/kernel/codec.ML.dev.md). The formula itself is the right-nested
-binary conjunction of the sorted conjuncts, so the kernel needs no new connective.
+global syntactic order (mktd1/pedestal/codec.ML.dev.md). The formula itself is the right-nested
+binary conjunction of the sorted conjuncts, so the pedestal needs no new connective.
 
   ofList fs        the unordered list of the formulas fs (duplicates kept)
   conj u           A1 /\ (A2 /\ (... /\ An)) for u = {A1, ..., An}, n >= 1
@@ -11,7 +11,7 @@ binary conjunction of the sorted conjuncts, so the kernel needs no new connectiv
   conjE u th f     from a theorem th of conj u and a conjunct f of u: the theorem of f
   conjuncts u th   every conjunct of u, from a theorem th of conj u, in u's order
 
-[WHY no empty conjunction] It would be Top, and the kernel has no rule introducing Top.
+[WHY no empty conjunction] It would be Top, and the pedestal has no rule introducing Top.
 **)
 local
   open GlobVar ThmWithPrf SeqKitBase

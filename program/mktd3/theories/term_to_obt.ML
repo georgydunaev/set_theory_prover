@@ -1,7 +1,7 @@
 (* program/mktd3/theories/term_to_obt.ML
-   Kernel terms in the notation of theory files (program/obt/obt_type_checker.ML). Used by mktd3_to_obt.ML, which writes
+   Pedestal terms in the notation of theory files (program/obt/obt_type_checker.ML). Used by mktd3_to_obt.ML, which writes
    whole files, and by the generator of the proof pages (mktd3/site/dependent_html_common.ML). Not trusted: it
-   only writes text. Needs the MKTD3 kernel files. *)
+   only writes text. Needs the MKTD3 pedestal files. *)
 
 structure TermToObt =
 struct
@@ -71,9 +71,9 @@ struct
 
   (* ---- terms ---- *)
 
-  (* Constants of the kernel whose type is a proposition are axioms; the others are symbols with rules. *)
+  (* Constants of the pedestal whose type is a proposition are axioms; the others are symbols with rules. *)
   (* abbrevs: the abbreviations of the term layer that are written as such, with their parameters and the
-     types as the file writes them; expand: the term as the kernel sees it, every abbreviation replaced
+     types as the file writes them; expand: the term as the pedestal sees it, every abbreviation replaced
      (decision mktd3/no-repetition). Without abbreviations: [] and fn t => t. *)
   type State = { constants : K.Context, used : string list ref, needed : string list ref,
                  abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
@@ -91,7 +91,7 @@ struct
     | ruleOf _ = NONE
 
   (* The premises of the rule of a symbol, the Pis written in its type, and the type of the result. The
-     premises are named %1, %2, ... as the parameters of the kernel's definitions are. *)
+     premises are named %1, %2, ... as the parameters of the pedestal's definitions are. *)
   fun signatureOf (st : State) c : (string * Term) list * Term =
     let
       fun go (i, Pi (x, a, b)) =
@@ -107,7 +107,7 @@ struct
   fun atTerm (Lam (x, _, b)) u = E.subst x u b
     | atTerm f u = App (f, u)
 
-  (* The kernel does not see through a defined proposition where a proof is applied, so the bridge puts
+  (* The pedestal does not see through a defined proposition where a proof is applied, so the bridge puts
      ((fn (v : T) => v) t) there, and (fst (pair f g)) for the first half of an equivalence. obt_type_checker.ML
      sees through definitions, so these are left out. identity f: the T, if f is fn (v : T) => v. *)
   fun strip t =
@@ -128,7 +128,7 @@ struct
     let
       fun name x = nameFor (!(#used st) @ List.map #1 ctx) x
       fun plain u = term st ctx u NONE
-      (* the kernel has one Pi and one Sigma; a theory file has Forall and And for propositions *)
+      (* the pedestal has one Pi and one Sigma; a theory file has Forall and And for propositions *)
       val X = #expand st
       fun isPropositionIn ctx ty = E.conv [] (K.sortOf ctx (X ty)) TProp
       val isProposition = isPropositionIn ctx
@@ -154,7 +154,7 @@ struct
                      | body => List [Text (y ^ "."), body] end
         in go (ctx, [], binders) end
       fun applied' s vs = List.foldl (fn (v, g) => atTerm g v) s vs
-      (* an eliminator: its word, the type of its argument, the family, the cases (binders, kernel term, type) and the argument *)
+      (* an eliminator: its word, the type of its argument, the family, the cases (binders, pedestal term, type) and the argument *)
       fun eliminator word carrier p cases target =
         List (Text word :: family "w" carrier (atTerm p) ::
               List.map (fn (binders, s, result) =>
@@ -166,7 +166,7 @@ struct
             Pi p => p
           | u => (case Option.map (E.eval []) (E.lookupDefinition u) of
                       SOME (Pi p) => p | _ => raise NotTranslated ("not a function: " ^ termToString f))
-      (* u, or the proposition it is defined as, is (Exists (x : a) * b); the kernel has no name for it and writes
+      (* u, or the proposition it is defined as, is (Exists (x : a) * b); the pedestal has no name for it and writes
          for all C : Prop, (for all x : a, b -> C) -> C *)
       fun existsParts u =
         case u of
@@ -195,7 +195,7 @@ struct
           | _ => NONE
       fun eliminated ((y, a, b), e, goal, x, h, p) =
         let
-          (* the binders are the kernel's; only their types are written with the parts of the Exists *)
+          (* the binders are the pedestal's; only their types are written with the parts of the Exists *)
           val case' = Lam (x, a, Lam (h, E.subst y (Var x) b, p))
         in
           need st "Exists";
@@ -315,7 +315,7 @@ struct
         | Fst p => (need st (pairType (K.infer ctx (X p))); List [Text "fst", plain p])
         | Snd p => (need st (pairType (K.infer ctx (X p))); List [Text "snd", plain p])
         | Let (x, ty, a, b) =>
-            (* as the kernel: the value keeps its stated type *)
+            (* as the pedestal: the value keeps its stated type *)
             let val v = App (Lam ("v", ty, Var "v"), a)
             in if b = Var x then at a ty else term st ctx (E.subst x v b) expected end
         | Const c => (case abbreviation c of SOME ps => abbreviationUse c ps [] | NONE => symbol st ctx t [])

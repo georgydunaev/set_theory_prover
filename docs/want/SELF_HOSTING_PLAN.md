@@ -48,7 +48,7 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
 - MKTD3 has syntax, inference/checking, evaluation and an ODL parser in SML.
   Its .mktd3 mathematical front end is a separate elaboration route. ODL is the
   intended implementation language; .mktd3 index declarations are not already
-  an executable implementation of the kernel.
+  an executable implementation of the pedestal.
 - The 2026-12-03 computation change makes literal NatRec work, exposes nat_rec
   in ODL, rejects malformed lexical input, and checks/runs the natural-number
   example. Primitive Nat is not yet identified with set-theoretic omega.
@@ -58,14 +58,14 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
   and postulate declarations are rejected.
 
 - Computational normalization beneath binders and fixed List, Sum and Tree types are now
-  implemented. General inductive declarations and semantic/model obligations remain. A kernel gate tests implementation behavior; it does not
+  implemented. General inductive declarations and semantic/model obligations remain. A pedestal gate tests implementation behavior; it does not
   prove these obligations or consistency of the whole system.
 
 ## Stage 1: a dependable executable MKTD3 core
 
 Keep Pi, Sigma, universes, Id, Nat, lambda/application, let and structural
 recursion. Do not start with native code generation, optimization, general
-recursion, reflection, filesystem effects or concurrency inside the kernel.
+recursion, reflection, filesystem effects or concurrency inside the pedestal.
 
 1. Implemented: equality transport into Prop, with the reflexivity
    computation rule, before considering unrestricted J. Audit substitution,
@@ -82,7 +82,7 @@ recursion, reflection, filesystem effects or concurrency inside the kernel.
 3. Add finite algebraic data: Bool, Option/Result, lists, and AST constructors
    with structural recursion. Prefer an explicit checked inductive interface
    with strict positivity and universe rules; initially a fixed small signature
-   is easier to audit. Avoid encoding the whole kernel as opaque natural numbers
+   is easier to audit. Avoid encoding the whole pedestal as opaque natural numbers
    merely to claim self-hosting. Strong data belongs in Type, not encoded Prop
    existentials from which witnesses cannot be extracted.
 4. Add sequential, nonrecursive transparent definitions/modules. Separate the

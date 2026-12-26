@@ -2,7 +2,7 @@
   set_theory_prover/tests/sml_slices/slice_l_soundness_report.ML
   Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8109), MKTD1.
 
-  The report derived (F, [] |- Bot) in the sealed kernel with no unchecked assumption. Its two wrong steps:
+  The report derived (F, [] |- Bot) in the sealed pedestal with no unchecked assumption. Its two wrong steps:
     step 2  ForaR (x : Set) over a context [y = 0] that mentions the eigenvariable y;
     step 4  ForaL with an object of another sort, whose substitution was silently skipped.
   (Its objects VDec (t, A) are no longer in the language, #8242.) Each must be rejected; the
@@ -18,14 +18,14 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 

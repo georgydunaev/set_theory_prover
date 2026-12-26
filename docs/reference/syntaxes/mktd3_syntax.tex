@@ -54,7 +54,7 @@ presented in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
 \section{Lexical namespaces and identifiers}
 
 The abstract syntax of MKTD3 is defined once in
-\sourcefile{program/mktd3/kernel/dependent_syntax.ML}{program/mktd3/kernel/dependent\_syntax.ML}
+\sourcefile{program/mktd3/pedestal/dependent_syntax.ML}{program/mktd3/pedestal/dependent\_syntax.ML}
 (\code{structure DependentSyntax}).
 \begin{itemize}[nosep]
 \item \emph{Variables versus constants.} A countable set $\mathcal V$ of variable identifiers and a
@@ -162,7 +162,7 @@ so that extending $C$ with $(x'{:}A)$ never shadows earlier context variables.
 
 \paragraph{Propositions-as-types encodings.}
 Formulas are terms of sort $\Prop$. Connectives and quantifiers are syntactic encodings in
-\sourcefile{program/mktd3/kernel/dependent_definitions.ML}{program/mktd3/kernel/dependent\_definitions.ML}:
+\sourcefile{program/mktd3/pedestal/dependent_definitions.ML}{program/mktd3/pedestal/dependent\_definitions.ML}:
 \begin{gather*}
 \top := \modellink{MKTD3/symbols/True.html}{\code{True}},\qquad
 \bot := \modellink{MKTD3/symbols/False.html}{\code{False}},\qquad
@@ -207,14 +207,14 @@ Two untrusted front-end surface syntaxes compile into \code{DependentSyntax.Term
 \begin{enumerate}[nosep]
 \item \emph{The \code{.mktd3} surface language}
       (\sourcefile{program/mktd3/surface/proof_expressions.ML}{program/mktd3/surface/proof\_expressions.ML},
-      \sourcefile{program/mktd3/surface/proof_expression_to_kernel.ML}{proof\_expression\_to\_kernel.ML}): surface binders written
+      \sourcefile{program/mktd3/surface/proof_expression_to_pedestal.ML}{proof\_expression\_to\_pedestal.ML}): surface binders written
       over sets elaborate into $\Class$-binders accompanied by explicit
       $\modellink{MKTD3/symbols/set-pred.html}{\code{Set}}\,x$ hypotheses and sethood proof terms.
 \item \emph{ODL modules} (\sourcefile{program/mktd3/odl/}{program/mktd3/odl/},
       \code{docs/reference/bootstrap/BOOTSTRAP.md}): executable Standard-ML-like module files parsed into pure
       \code{Decl list} programs over the computational fragment.
 \end{enumerate}
-Neither surface grammar belongs to the trusted kernel syntax; only elaborated
+Neither surface grammar belongs to the trusted pedestal syntax; only elaborated
 \code{DependentSyntax.Term} trees are accepted by the checker.
 
 \paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.

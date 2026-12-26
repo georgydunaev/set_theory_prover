@@ -1,16 +1,16 @@
 (* program/nbgt/site/NBGT_html_generator.ML: the pages and data files of NBGT, in the layout of the MKTD
    systems (MKTD2_html_generator.ML): index, outline (.html and .txt), entries, one page per
    primitive, abbreviation, rule, axiom and theorem, and NBGT_library.json. Everything is printed
-   from program/nbgt/; each axiom schema and rule is shown by running it, each theorem is a value of the kernel's
-   abstract type. Needs no MKTD kernel. Published by tools/publish_pages.py (owner NBGT): the
+   from program/nbgt/; each axiom schema and rule is shown by running it, each theorem is a value of the pedestal's
+   abstract type. Needs no MKTD pedestal. Published by tools/publish_pages.py (owner NBGT): the
    record pages are written at their published addresses NBGT/<kind>/<name>.html.
-   Design of NBGT: program/nbgt/nbgt_kernel.ML.dev.md.
+   Design of NBGT: program/nbgt/nbgt_pedestal.ML.dev.md.
    Run through nbgt/site/export_NBGT.ML: bash tools/export_site.sh --only NBGT *)
 
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
-use "nbgt/nbgt_kernel.ML";
+use "nbgt/nbgt_pedestal.ML";
 use "nbgt/nbgt_theorems.ML";
 use "nbgt/nbgt_print.ML";
 
@@ -19,13 +19,13 @@ local
   val generator = "set_theory_prover/program/nbgt/site/NBGT_html_generator.ML"
 
   (* the axioms of logic and the two rules: a schema in letters, and an instance computed by the
-     kernel. p, q, r stand for formulas; x for a variable; s, t for terms. *)
+     pedestal. p, q, r stand for formulas; x for a variable; s, t for terms. *)
   val (a, b, c, x) = (v "a", v "b", v "c", v "x")
   val (p, q, r) = (mem a b, mem b c, mem a c)
   fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
   fun forall x a = g_for_all ^ x ^ ". " ^ a
   val logic_axioms =
-    let open NBGTKernel in
+    let open NBGTPedestal in
       [("weakening", "a true formula follows from any formula", imp "p" (imp "q" "p"), weakening p q),
        ("frege", "an implication distributes over a common premise",
         imp (imp "p" (imp "q" "r")) (imp (imp "p" "q") (imp "p" "r")), frege p q r),
@@ -42,7 +42,7 @@ local
     end
   val inference_rules =
     let
-      open NBGTKernel
+      open NBGTPedestal
       val ab_c = refl a
       val premise = weakening (concl ab_c) q
     in
@@ -88,8 +88,8 @@ local
   val definition_records = records_of 3
     (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, NBGTPrint.term_definitions)) @
      List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, NBGTPrint.definitions)))
-  fun checked_by name = ("Checked", "The example was computed by the kernel function " ^
-                                    shown ("NBGTKernel." ^ name) ^ " when this page was generated.")
+  fun checked_by name = ("Checked", "The example was computed by the pedestal function " ^
+                                    shown ("NBGTPedestal." ^ name) ^ " when this page was generated.")
   val logic_records = records_of 4 (List.map (fn (name, meaning, schema, instance) => fn num =>
     {kind = "Axm", folder = "logic", badge = ("badge-axiom", "Axiom schema of logic"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Schema", formula_cell schema),
@@ -108,7 +108,7 @@ local
   val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (NBGTPrint.theorem th)),
-               ("Kernel check", "A value of the abstract type " ^ shown "NBGTKernel.thm" ^
+               ("Pedestal check", "A value of the abstract type " ^ shown "NBGTPedestal.thm" ^
                                 ", built only by modus ponens and generalisation from the axioms when this page was generated."),
                ("Proof", shown "program/nbgt/nbgt_theorems.ML")],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
@@ -131,12 +131,12 @@ local
          "other systems is claimed.") ^
     htP ("Axioms: the finite axiomatisation of G&ouml;del and Bernays as presented in " ^
          htAA [htAttr "href" "https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory"]
-           "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Kernel: " ^
-         shown "program/nbgt/nbgt_kernel.ML" ^ ".")
-  (* [WHY] Every recorded Hilbert proof DAG in NBGT.nbgt is replayed through NBGTKernel before
+           "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Pedestal: " ^
+         shown "program/nbgt/nbgt_pedestal.ML" ^ ".")
+  (* [WHY] Every recorded Hilbert proof DAG in NBGT.nbgt is replayed through NBGTPedestal before
      publication (#8482, decision mktd3/outline-downloads), so the steps match the checked theorem. *)
   val () = List.app (fn (name, pr) =>
-    if NBGTKernel.concl (NBGTProof.replay pr) = NBGTProof.concl pr then ()
+    if NBGTPedestal.concl (NBGTProof.replay pr) = NBGTProof.concl pr then ()
     else raise Fail ("NBGT.nbgt: proof replay mismatch for " ^ name)) NBGTTheorems.proofs
   val nbgt_source = NBGTPrint.source_file NBGTTheorems.proofs
 in

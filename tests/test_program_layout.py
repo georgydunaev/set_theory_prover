@@ -1,7 +1,7 @@
 """program/ layout: which folder may load which (program/README.md, "Layers").
 
-A file under program/ names the files it loads as string literals ("mktd3/kernel/x.ML" or
-"program/mktd3/kernel/x.ML"); every such name that is a tracked file is a load. Comments are
+A file under program/ names the files it loads as string literals ("mktd3/pedestal/x.ML" or
+"program/mktd3/pedestal/x.ML"); every such name that is a tracked file is a load. Comments are
 skipped. The rule keeps each system separate: a system loads only itself and shared/.
 """
 import os
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [WHY] One table: the folder of the loading file -> folders it may load (itself always).
 ALLOWED = {
     "shared": set(),
-    "obt": set(),                          # independent of every kernel
+    "obt": set(),                          # independent of every pedestal
     "nbgt": {"shared"},
     "base": {"shared"},
     "mktds": {"shared", "base"},           # replays the proofs of BASE and checks each step again

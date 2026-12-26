@@ -30,7 +30,7 @@ NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", 
           "FACTBOOK.md", "AGENTS.md", "PROJECT.dev.md", "README.md", "GOALS", "program/experiments/")
 # The MKTD1 generator writes the pages of the decisions and the glossary of all systems.
 ONLY_MKTD1 = ("docs/decided/", "docs/reference/glossary")
-# MKTD2 is MKTD3's kernel and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
+# MKTD2 is MKTD3's pedestal and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
 # MKTDS proves theorems of BASE again from their recorded proofs.
 READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/"),
               "MKTDS": ("program/base/",)}

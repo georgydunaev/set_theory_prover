@@ -1,7 +1,7 @@
 # program/: the SML sources, one folder per system
 
 Every Poly/ML load runs with `program/` as the current directory, so `use` paths are relative to
-it (`use "mktd3/kernel/dependent_syntax.ML"`). What each system *is* is defined in `../FACTBOOK.md`;
+it (`use "mktd3/pedestal/dependent_syntax.ML"`). What each system *is* is defined in `../FACTBOOK.md`;
 how to build and test is in `../PROJECT.dev.md`.
 
 ```
@@ -10,25 +10,25 @@ shared/html/   HTML tags, page frame, export frame, outline reader  (no system c
 obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
                rocq.obt; lean3.obt; lean4.obt; hott.obt; antt.obt; hiobtt.obt; cuagda.obt;
                isabelle.obt; metamath.obt
-nbgt/          NBGT: kernel, theorems, site/
-mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/
-base/          BASE: kernel, theorems, site/
-zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
-rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no kernel)
-lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no kernel)
-hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
-antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
-hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no kernel)
-cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no kernel)
-isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no kernel)
-metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no kernel)
-mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
-mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
+nbgt/          NBGT: pedestal, theorems, site/
+mktds/         MKTDS: pedestal, theorem schemes, proofs of side conditions, site/; loads proofs of base/
+base/          BASE: pedestal, theorems, site/
+zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no pedestal)
+rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no pedestal)
+lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no pedestal)
+hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no pedestal)
+antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no pedestal)
+hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no pedestal)
+cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no pedestal)
+isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no pedestal)
+metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no pedestal)
+mktd1/         MKTD1: pedestal/ (trusted base) tactics/ library/ main/ site/ outline.txt
+mktd3/         MKTD3: pedestal/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
                compiler/ site/ examples/
-mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
+mktd2/         MKTD2: the classification of MKTD3 records (no pedestal of its own), site/
 bridge/        the MKTD1-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
 site/          exports that span systems: certificates, the SML bundle
-experiments/   kept experiments, not part of the kernels or the site
+experiments/   kept experiments, not part of the pedestals or the site
 all_obelisk_modules.ML   loads every module (smoke test)
 ```
 
@@ -51,7 +51,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 
 ## Where new code goes
 
-- A rule, axiom or judgement of a system: its `kernel/`. A theorem: its `library/` (MKTD3: `theories/`).
+- A rule, axiom or judgement of a system: its `pedestal/`. A theorem: its `library/` (MKTD3: `theories/`).
 - Code that two systems need: `shared/` if it knows no system, otherwise `bridge/`.
 - A page of one system: its `site/`; a page across systems: `site/`.
-- A trusted base is exactly the `kernel/` folder (NBGT and BASE: `*_kernel.ML`).
+- A trusted base is exactly the `pedestal/` folder (NBGT and BASE: `*_pedestal.ML`).

@@ -1,19 +1,19 @@
 # Side conditions of the reflection rules `Omnis` and `Credo`
 
-What the MKTD1 kernel (`program/mktd1/kernel/`) checks when it applies the reflection rules, and why
+What the MKTD1 pedestal (`program/mktd1/pedestal/`) checks when it applies the reflection rules, and why
 each check is there. The rules themselves, and what they mean, are in
 `docs/reference/rules/mktd1_rules.tex` (section "Reflection, theory transfer, and unchecked postulates"); the stratification is in FACTBOOK section 3.
 A soundness argument on paper, not machine-checked, is in `docs/reference/models/mktd1_model.tex` (lemma
 "Instances of a plain derivation" and the induction after it); this note records only the
 implementation.
 
-## 1. The rules (`05_rules.ML`, exposed by `ThmWithPrf :> THM_KERNEL` in `07_theorems.ML`)
+## 1. The rules (`05_rules.ML`, exposed by `ThmWithPrf :> THM_PEDESTAL` in `07_theorems.ML`)
 
 ### `Omnis` (`Omnis_Stmt_Expression`, proof constructor `POmnis_prf`)
 
 From a derived statement `(W, C ⊢ φ)`, for any theory `W`, it derives `(ℱ, [] ⊢ Holds(W, C ⊢ φ))`.
-`Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be applied to a statement that the kernel
-has derived. `Omnis_guard` (`07_theorems.ML`) also requires that `KernelDefinitions.free_codes_stmt`
+`Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be applied to a statement that the pedestal
+has derived. `Omnis_guard` (`07_theorems.ML`) also requires that `PedestalDefinitions.free_codes_stmt`
 (`06_definitions.ML`) accepts the statement: it refuses a free variable of sort Variable or Type, one
 name used at two sorts, and every node whose variables it cannot see (#8239). Such a statement may be
 derivable while one of its instances is not.
@@ -38,11 +38,11 @@ kept as it is.
 
 ## 2. Stratification: object-level and reflective formulas
 
-`KernelDefinitions.is_object_level_fm0` and `is_object_level_class0` (`06_definitions.ML`) decide
+`PedestalDefinitions.is_object_level_fm0` and `is_object_level_class0` (`06_definitions.ML`) decide
 whether a formula or class term is object-level. They reject `TpHolds`, `TpFFI`, `TpIFV`,
 `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, at any depth. The check is applied by
 
-- every object-level definition (`KernelDefinitions.new_pred_definition`, `new_class_definition`,
+- every object-level definition (`PedestalDefinitions.new_pred_definition`, `new_class_definition`,
   `new_membership_class_definition`);
 - the quantifier rules `ForaL` and `ExisR`, which instantiate an object-level body only with an
   object-level class term.
@@ -71,4 +71,4 @@ Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot 
 
 `tests/sml_slices/slice_f_reflection_rules.ML` (positive and negative cases for `Omnis`, `Credo`,
 comprehension over `Holds`, and quantifier rules over `Holds`) and
-`tests/sml_slices/slice_h_adversarial.ML`, both run by `bash tools/verify_kernels.sh`.
+`tests/sml_slices/slice_h_adversarial.ML`, both run by `bash tools/verify_pedestals.sh`.

@@ -3,7 +3,7 @@
 tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
 (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 
-Static analyzer inspecting Obelisk kernel .ML files (`dependent_syntax.ML`,
+Static analyzer inspecting Obelisk pedestal .ML files (`dependent_syntax.ML`,
 `dependent_eval.ML`, `verified_theorems.ML`, `proof_expressions.ML`,
 `nbg_set_algebra.ML`) for CakeML compatibility:
 1. Detects non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`,
@@ -24,12 +24,12 @@ from typing import Any, Dict, List, Optional
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
-DEFAULT_KERNEL_FILES = [
-    "mktd3/kernel/dependent_syntax.ML",
-    "mktd3/kernel/dependent_substitution.ML",
-    "mktd3/kernel/dependent_reduction.ML",
-    "mktd3/kernel/dependent_definitions.ML",
-    "mktd3/kernel/dependent_eval.ML",
+DEFAULT_PEDESTAL_FILES = [
+    "mktd3/pedestal/dependent_syntax.ML",
+    "mktd3/pedestal/dependent_substitution.ML",
+    "mktd3/pedestal/dependent_reduction.ML",
+    "mktd3/pedestal/dependent_definitions.ML",
+    "mktd3/pedestal/dependent_eval.ML",
     *sorted(os.path.relpath(f, PROGRAM_DIR) for f in glob.glob(os.path.join(PROGRAM_DIR, "mktd3/library_*.ML"))),
     "mktd3/library/verified_theorems.ML",
     "mktd3/surface/proof_expressions.ML",
@@ -62,7 +62,7 @@ FORBIDDEN_CONSTRUCTS = [
     ("CInterface.", "Non-CakeML CInterface FFI call"),
     ("ML90.", "Legacy ML90 structure access"),
     ("Signals.", "Non-CakeML OS signal handling"),
-    ("PolyML.", "Compiler-specific PolyML pragma inside portable kernel module"),
+    ("PolyML.", "Compiler-specific PolyML pragma inside portable pedestal module"),
     ("SMLofNJ.", "Compiler-specific SML/NJ structure access"),
 ]
 
@@ -170,7 +170,7 @@ def analyze_ml_file(filepath: str) -> Dict[str, Any]:
 
 
 def run_cakeml_linter(files: Optional[List[str]] = None) -> Dict[str, Any]:
-    target_files = files or [os.path.join(PROGRAM_DIR, f) for f in DEFAULT_KERNEL_FILES]
+    target_files = files or [os.path.join(PROGRAM_DIR, f) for f in DEFAULT_PEDESTAL_FILES]
     results = []
     all_compatible = True
     total_violations = 0

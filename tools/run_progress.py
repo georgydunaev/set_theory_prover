@@ -68,7 +68,7 @@ def gate_failure(run):
     if failed:
         return " ".join(failed)
     lines = [line.strip() for line in log.splitlines() if line.strip()]
-    reasons = [line for line in lines if line.startswith("Kernel gate: ")]
+    reasons = [line for line in lines if line.startswith("Pedestal gate: ")]
     return "no step failed; " + (reasons or lines or ["the gate printed nothing"])[-1]
 
 

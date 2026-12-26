@@ -27,7 +27,7 @@
 \newcommand{\snd}{\mathsf{snd}}
 \newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\code}[1]{\texttt{#1}}
-% A constructor of DependentSyntax.Term (program/mktd3/kernel/dependent_syntax.ML); the evidence
+% A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML); the evidence
 % register (tools/evidence_register.py) links each rule to the code through these names.
 \newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
@@ -61,9 +61,9 @@ signature, and remaining syntactic implementation differences. Raw term syntax i
 
 Terms, declarations and definition forms are those of
 \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}}; checking and evaluation are
-implemented in \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
+implemented in \sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{dependent\_typechecker.ML} and
 the files it loads, with definitional equality in
-\sourcefile{program/mktd3/kernel/dependent_eval.ML}{dependent\_eval.ML}.
+\sourcefile{program/mktd3/pedestal/dependent_eval.ML}{dependent\_eval.ML}.
 
 \paragraph{Large sorts and PTS product rules.}
 The large and propositional sorts are $\mathcal S_{\mathrm{lg}} = \{\Prop\}\cup\{\LargeType i : i\in\mathbb N\}$,
@@ -73,7 +73,7 @@ Inference on sorts and primitive base types assigns:
 \Prop : \LargeType 0,\quad \LargeType i : \LargeType{i+1},\quad \Small n : \Small{n+1},\\
 \Nat : \LargeType 0,\quad \Set : \LargeType 0,\quad \Class : \LargeType 1.
 \end{gather*}
-The kernel constructors of \sourcefile{program/mktd3/kernel/dependent_syntax.ML}{DependentSyntax.Term}
+The pedestal constructors of \sourcefile{program/mktd3/pedestal/dependent_syntax.ML}{DependentSyntax.Term}
 for these sorts and base types are \termctor{TProp} ($\Prop$), \termctor{Universe} ($\LargeType i$),
 \termctor{SmallUniverse} ($\Small n$), \termctor{TNat} ($\Nat$), \termctor{TSet} ($\Set$) and
 \termctor{TClass} ($\Class$); each rule below is labelled with the constructor it types.
@@ -336,7 +336,7 @@ and membership rewrites remains open (\#8156).
 \section{Postulated global signature and implementation boundaries}
 
 The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremContext}$
-(the kernel's symbols from \sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}, then the definitions and
+(the pedestal's symbols from \sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}, then the definitions and
 axioms of the files \code{program/mktd3/theories/*.mktd3} in their order), which postulates:
 \begin{itemize}[nosep]
 \item \emph{Classical logic and type-theoretic principles:}
@@ -359,7 +359,7 @@ axioms of the files \code{program/mktd3/theories/*.mktd3} in their order), which
 
 \paragraph{Syntactic implementation boundaries.}
 Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
-inference for pairs are intentional simplifications (M6). The definitions of \code{kernelDefinitions} that the guard and the
+inference for pairs are intentional simplifications (M6). The definitions of \code{pedestalDefinitions} that the guard and the
 pair definitions know by name (\code{Set}, \code{Or}, \code{DOPair} and the symbols of its body) stay in the trusted source.
 One rule-level boundary remains open: \textbf{M7}, proving source-to-target statement fidelity for the untrusted
 \code{.mktd3} elaborator (\code{ProofExpressions}, \#8141), whose output proof terms must always pass

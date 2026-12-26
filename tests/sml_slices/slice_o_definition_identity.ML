@@ -1,7 +1,7 @@
 (* Definition-head identity and unchecked-postulate provenance regressions.
    Run from the repository root with Poly/ML. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/pedestal/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems"]);
 val _ = OS.FileSys.chDir "..";
@@ -10,28 +10,28 @@ structure SliceO =
 struct
   open GlobVar
   fun lv v = v
-  fun rejected f = (f (); false) handle KernelDefinitions.KernelDefinitionError _ => true
+  fun rejected f = (f (); false) handle PedestalDefinitions.PedestalDefinitionError _ => true
   val eq_redefinition_rejected = rejected (fn () => ignore (
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "AttackEqRenamed", params = [lv vx, lv vy], extra_bound = [],
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Bot}))
   (* The same attack with swapped original parameters must also be refused. *)
   val eq_swapped_rejected = rejected (fn () => ignore (
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "AttackEqSwapped", params = [lv vB, lv vA], extra_bound = [],
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Top}))
   (* A harmless body isolates provenance from the mathematical postulate itself.
      thm_loeb is allowlisted but not yet registered by the core-only loader. *)
-  val postulate = KernelDefinitions.new_general_definition {
+  val postulate = PedestalDefinitions.new_general_definition {
     name = "thm_loeb", bound_vars = [], body = fn _ => Top}
-  val alias1 = KernelDefinitions.register_alias "UncheckedAlias" postulate
-  val alias2 = KernelDefinitions.register_alias "UncheckedAliasTwice" alias1
-  val checked_alias = KernelDefinitions.register_alias "CheckedAlias" def_set_cert
-  fun proof name vars = Thm.prf (Thm.KernelDefByName name vars)
-  val p1 = Thm.KernelDefByName "UncheckedAlias" []
-  val p2 = Thm.KernelDefByName "UncheckedAliasTwice" []
+  val alias1 = PedestalDefinitions.register_alias "UncheckedAlias" postulate
+  val alias2 = PedestalDefinitions.register_alias "UncheckedAliasTwice" alias1
+  val checked_alias = PedestalDefinitions.register_alias "CheckedAlias" def_set_cert
+  fun proof name vars = Thm.prf (Thm.PedestalDefByName name vars)
+  val p1 = Thm.PedestalDefByName "UncheckedAlias" []
+  val p2 = Thm.PedestalDefByName "UncheckedAliasTwice" []
   fun refused f = (f (); false) handle excErr msg =>
     msg = "InT: this proof cites unchecked postulate thm_loeb"
   fun refusesTransfer th =
@@ -41,15 +41,15 @@ struct
     ("renamed equality redefinition", eq_redefinition_rejected),
     ("swapped equality redefinition", eq_swapped_rejected),
     ("InT rejects direct, aliased and nested uses by canonical name",
-      List.all refusesTransfer [Thm.KernelDefByName "thm_loeb" [], p2, Thm.AndR p1 p2]),
+      List.all refusesTransfer [Thm.PedestalDefByName "thm_loeb" [], p2, Thm.AndR p1 p2]),
     ("direct postulate provenance", Thm.unchecked_assumptions (proof "thm_loeb" []) = ["thm_loeb"]),
     ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["thm_loeb"]),
     ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["thm_loeb"]),
     ("composed provenance is canonical and deduplicated",
       Thm.unchecked_assumptions (Thm.prf (Thm.AndR p1 p2)) = ["thm_loeb"]),
     ("checked alias is not a postulate",
-      List.null (Thm.unchecked_assumptions (proof "CheckedAlias" (KernelDefinitions.def_vars checked_alias)))),
-    ("alias preserves formula", KernelDefinitions.def_formula alias2 = KernelDefinitions.def_formula postulate),
+      List.null (Thm.unchecked_assumptions (proof "CheckedAlias" (PedestalDefinitions.def_vars checked_alias)))),
+    ("alias preserves formula", PedestalDefinitions.def_formula alias2 = PedestalDefinitions.def_formula postulate),
     ("alias remains visible in definitions", Thm.defs_used (Thm.prf p2) = ["UncheckedAliasTwice"])
   ]
   val _ = List.app (fn (label, ok) => if ok then () else print ("[FAIL] " ^ label ^ "\n")) results

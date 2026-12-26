@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The slow steps of tools/verify_kernels.sh run again only when a file they read has changed.
+"""The slow steps of tools/verify_pedestals.sh run again only when a file they read has changed.
 
     step_memory.py current STEP                  exit 0 when every file of the last PASS is as it was
     step_memory.py record  STEP READS [PATH...]  after a PASS: the files of the list READS that lie in the repository
@@ -7,7 +7,7 @@
                                                  each PATH, with their content; the gate script itself is always one
     step_memory.py forget  STEP                  before a run, so a FAIL is never remembered as a PASS
 
-The memory is build/gate-steps/<STEP>.json; without it the step runs. `verify_kernels.sh --full` runs every step.
+The memory is build/gate-steps/<STEP>.json; without it the step runs. `verify_pedestals.sh --full` runs every step.
 """
 import hashlib
 import json
@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
-ALWAYS = ("tools/verify_kernels.sh", "tools/step_memory.py")
+ALWAYS = ("tools/verify_pedestals.sh", "tools/step_memory.py")
 
 
 def content(name):

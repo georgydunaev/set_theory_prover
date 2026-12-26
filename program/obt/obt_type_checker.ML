@@ -3,7 +3,7 @@
   Reads and checks theory files (.obt). It knows no type: a file declares its types and their rules,
   and the type checker applies these rules to the theorems of the file.
 
-  [WHY] The .obt format is independent of the MKTD3 kernel, general and simple. So this file
+  [WHY] The .obt format is independent of the MKTD3 pedestal, general and simple. So this file
   loads nothing. The rules of a file are assumptions: the type checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
   [WHY] Simplicity before speed: nothing is remembered between comparisons.

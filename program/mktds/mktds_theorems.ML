@@ -1,14 +1,14 @@
 (* program/mktds/mktds_theorems.ML: theorem schemes of MKTDS, and theorems that use them. Load after
-   mktds_truth_classes.ML. Untrusted: every theorem is a value of MKTDSKernel.thm. *)
+   mktds_truth_classes.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
 struct
   local
-    open MKTDSLanguage MKTDSKernel MKTDSDeduction
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction
     val (P, Q) = (Meta ("P", Form), Meta ("Q", Form))
     val T = Meta ("T", Term)
     val (x, y) = (MV "x", MV "y")
-    (* p[t/x] as the kernel writes it *)
+    (* p[t/x] as the pedestal writes it *)
     fun at t x p = put [] t x p
   in
     type scheme = {name : string, meaning : string, theorem : thm}

@@ -17,10 +17,10 @@
 % because the index of the site's papers/ directory is generated from them.
 %
 % Macros:
-%   \thmstatus{NAME}   prints "kernel-checked" if accepted_names.tex holds \acceptedname{NAME}, and
+%   \thmstatus{NAME}   prints "pedestal-checked" if accepted_names.tex holds \acceptedname{NAME}, and
 %                      "written, not yet checked" otherwise. Underscores in NAME need no escape.
 %                      Never type that status by hand.
-%   \kernelthm{NAME}   prints NAME in typewriter followed by its status in parentheses.
+%   \pedestalthm{NAME}   prints NAME in typewriter followed by its status in parentheses.
 %   \acceptedname{NAME}  used only in accepted_names.tex, which only the coordinator writes.
 %   \code{..}          typewriter (escape underscores)   \raw{..}  typewriter, underscores as they are
 %   \ab{isSet}           upright name of an abbreviation, predicate or function (text and math)
@@ -83,8 +83,8 @@
 \makeatletter
 \newcommand{\acceptedname}[1]{\expandafter\gdef\csname obelisk@ok@\detokenize{#1}\endcsname{}}
 \newcommand{\thmstatus}[1]{\ifcsname obelisk@ok@\detokenize{#1}\endcsname
-  kernel-checked\else written, not yet checked\fi}
-\newcommand{\kernelthm}[1]{\raw{#1} (\thmstatus{#1})}
+  pedestal-checked\else written, not yet checked\fi}
+\newcommand{\pedestalthm}[1]{\raw{#1} (\thmstatus{#1})}
 \makeatother
 \input{accepted_names.tex}
 

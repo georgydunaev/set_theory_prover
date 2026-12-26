@@ -210,8 +210,8 @@ Implicit where & $\varphi\ \mathsf{where}\ x=t$ & Syntactic macro for $\exists(x
 \end{center}
 The partial operation $e[o/x]$ traverses $e$ without renaming binders: if $x$ occurs free under a
 binder whose variable belongs to $\mathrm{FV}(o)$, or if $x$ occurs free inside a quotation
-$\q{\cdot}$, $e[o/x]$ is undefined (returns \code{NONE} in the kernel). In the internal reflective
-hygiene predicates, argument order follows ``what, instead of what, where'' or the kernel's
+$\q{\cdot}$, $e[o/x]$ is undefined (returns \code{NONE} in the pedestal). In the internal reflective
+hygiene predicates, argument order follows ``what, instead of what, where'' or the pedestal's
 constructor signature (\code{TpFFI} stores target, replacement, variable; surface notation writes
 $\mathsf{FFI}(t,x,\varphi)$, FACTBOOK~\S6).
 
@@ -240,10 +240,10 @@ inside quotations).
 
 \section{Standard ML AST correspondence}
 
-The MKTD1 syntax is implemented in \sourcefile{program/mktd1/kernel/typetheory.ML}{program/mktd1/kernel/typetheory.ML}
-and \sourcefile{program/mktd1/kernel/01_core_ast.ML}{program/mktd1/kernel/01\_core\_ast.ML}, with free
+The MKTD1 syntax is implemented in \sourcefile{program/mktd1/pedestal/typetheory.ML}{program/mktd1/pedestal/typetheory.ML}
+and \sourcefile{program/mktd1/pedestal/01_core_ast.ML}{program/mktd1/pedestal/01\_core\_ast.ML}, with free
 variables, structural context set-comparison and partial substitution in
-\sourcefile{program/mktd1/kernel/04_subst.ML}{program/mktd1/kernel/04\_subst.ML}.
+\sourcefile{program/mktd1/pedestal/04_subst.ML}{program/mktd1/pedestal/04\_subst.ML}.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}@{}}
 \toprule
@@ -256,7 +256,7 @@ Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \c
 Uniform binder $((x{:}A),\varphi)$ & \code{Fm\_TyBound\_t} wrapping \code{TyVariable\_id (x, A)} and body $\varphi$ \\
 Contexts, statements, theories & \code{Ctx = XCtx of Truth.Expression.Expression list}; \code{Stmt\_p = ApStmt}; \code{Theory\_p} (\code{IpTau}, \code{IpFau}); a theory as a value of a variable: \code{VTheory} \\
 Type annotations and objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj}, \code{Small\_Obj}, \code{Large\_Term} \\
-Object-level predicates $\Fm_0,\Class_0$ & \code{KernelDefinitions.is\_object\_level\_fm0}, \code{is\_object\_level\_class0} \\
+Object-level predicates $\Fm_0,\Class_0$ & \code{PedestalDefinitions.is\_object\_level\_fm0}, \code{is\_object\_level\_class0} \\
 \bottomrule
 \end{tabular}
 \end{center}

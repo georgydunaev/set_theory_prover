@@ -11,7 +11,7 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, REPO_DIR)
-from tests.nbg_kernel_check import kernel_verdicts  # noqa: E402
+from tests.nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
 
@@ -61,8 +61,8 @@ class TestNBGFunctions(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_FUNCTIONS_VERIFIED_OK", res.stdout)
 
-    def test_the_kernel_accepts_each_proof(self):
-        verdicts = kernel_verdicts("MK_Impredicative", [
+    def test_the_pedestal_accepts_each_proof(self):
+        verdicts = pedestal_verdicts("MK_Impredicative", [
             "NBGFunctions.proofCartesianProdIntro",
             "NBGFunctions.proofInverseInvolutive",
             "NBGFunctions.proofBijectiveInverse",

@@ -27,23 +27,23 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxProvabilityKit
 in
-  val def_axiom_rule_cert = KernelDefinitions.new_pred_definition {
+  val def_axiom_rule_cert = PedestalDefinitions.new_pred_definition {
     name = "def_axiom_rule", params = [vD,vR], extra_bound = [vg,vp],
     lhs = fn [D,W] => axiomRule (D,W) | _ => err "AxiomRule arity",
     rhs = fn [D,W] => (fn vs => ruleFormula vs W (axiomRuleAt D)) | _ => err "AxiomRule arguments"
   }
-  val def_derivation_rules_cert = KernelDefinitions.new_pred_definition {
+  val def_derivation_rules_cert = PedestalDefinitions.new_pred_definition {
     name = "def_derivation_rules", params = [vD,vR], extra_bound = [],
     lhs = fn [D,W] => derivationRules (D,W) | _ => err "DerivationRules arity",
     rhs = fn [D,W] => (fn _ => conjAll [axiomRule (D,W),propositionalRules W,quantifierRules W]) | _ => err "DerivationRules arguments"
   }
-  val def_derivable_sequents_cert = KernelDefinitions.new_class_definition {
+  val def_derivable_sequents_cert = PedestalDefinitions.new_class_definition {
     name = "def_derivable_sequents", params = [vD], extra_bound = [vz,vR],
     lhs = fn [D] => derivableSequents D | _ => err "DerivableSequents arity",
     rhs = fn [D] => (fn [z,W] => CKappa (ClassBound z (Fa W (Impl (derivationRules (D,EVar W)) (In (EVar z) (EVar W)))))
                       | _ => err "DerivableSequents binders") | _ => err "DerivableSequents argument"
   }
-  val def_provable_cert = KernelDefinitions.new_pred_definition {
+  val def_provable_cert = PedestalDefinitions.new_pred_definition {
     name = "def_provable", params = [vD,vp], extra_bound = [],
     lhs = fn [D,p] => provable (D,p) | _ => err "Provable arity",
     rhs = fn [D,p] => (fn _ => In (kpair (emp,p)) (derivableSequents D)) | _ => err "Provable arguments"
@@ -172,7 +172,7 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_derivable_sequents_closed,thm_derivable_sequents_induction,thm_derivable_sequents_monotone,thm_provable_axiom,thm_provable_detachment];
 
-fun axiom_rule_def_entry_fm () = KernelDefinitions.def_formula def_axiom_rule_cert;
-fun derivation_rules_def_entry_fm () = KernelDefinitions.def_formula def_derivation_rules_cert;
-fun derivable_sequents_def_entry_fm () = KernelDefinitions.def_formula def_derivable_sequents_cert;
-fun provable_def_entry_fm () = KernelDefinitions.def_formula def_provable_cert;
+fun axiom_rule_def_entry_fm () = PedestalDefinitions.def_formula def_axiom_rule_cert;
+fun derivation_rules_def_entry_fm () = PedestalDefinitions.def_formula def_derivation_rules_cert;
+fun derivable_sequents_def_entry_fm () = PedestalDefinitions.def_formula def_derivable_sequents_cert;
+fun provable_def_entry_fm () = PedestalDefinitions.def_formula def_provable_cert;

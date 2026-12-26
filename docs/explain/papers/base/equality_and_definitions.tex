@@ -13,7 +13,7 @@ that equality can be eliminated, and what \code{leibniz} really assumes: besides
 
 \section{What BASE takes as primitive}
 
-\BASE{} has no rule of definition: an abbreviation belongs to the meta-language, and the kernel sees only the expanded formula, so there is nothing to prove about abbreviations. Equality is primitive, with the axioms \code{refl} and
+\BASE{} has no rule of definition: an abbreviation belongs to the meta-language, and the pedestal sees only the expanded formula, so there is nothing to prove about abbreviations. Equality is primitive, with the axioms \code{refl} and
 \code{leibniz}: $x=y\to(F(x)\to F(y))$, with a metavariable $F$. Comprehension is given by \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$.
 We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}. The general theorems are in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} and \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}. They do not cover terms that bind variables; here we do.
 
@@ -241,7 +241,7 @@ So \BASE{} with its terms that bind variables is not stronger than an ordinary f
 Theorems about extensions by a constant are proved in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}} for theories whose axioms are closed under renaming of names. They apply to $\BASE^s$: an instance of an axiom of comprehension with a new constant $c$ is an instance with a parameter, at $c$. By Lemma~\ref{lem:schematic} the results hold for the formulas of \BASE{} without metavariables.
 
 \paragraph{Choice.} The term $\varepsilon(t)$ with the axiom \code{global\_choice} is a function symbol, and it may occur in comprehension. Nevertheless, by the theorem ``Choice operator and choice class'' of that paper, \BASE{} proves the same formulas without $\varepsilon$ and without metavariables as \BASE{} with one class $g$ that chooses an element of each nonempty set.
-The facts about pairs that the proof uses are checked by the kernel, in \sourcefile{program/base/base_pairs.ML}{program/base/base\_pairs.ML}: \kernelthm{pair_of_sets_is_set} and \kernelthm{pair_injective}.
+The facts about pairs that the proof uses are checked by the pedestal, in \sourcefile{program/base/base_pairs.ML}{program/base/base\_pairs.ML}: \pedestalthm{pair_of_sets_is_set} and \pedestalthm{pair_injective}.
 
 \paragraph{Some set exists.} The axiom \code{set\_exists}, $\exists x.\,\ab{isSet}(x)$, is not a consequence of the other axioms of \BASE: they hold in the structure with one class $e$ and $e\notin e$, also with metavariables, which range there over all relations on $\{e\}$. With \code{set\_exists}, \code{tarski} gives a universe, $\omega$ is an element of it, and so $\omega$ is a set.
 This is \raw{omega_is_set} in the same file.

@@ -1,7 +1,7 @@
-"""Codec (program/mktd1/kernel/codec.ML) is up to date with typetheory.ML, and tests/test_codec.ML
+"""Codec (program/mktd1/pedestal/codec.ML) is up to date with typetheory.ML, and tests/test_codec.ML
 passes: unordered lists do not depend on input order, save and load round-trips, and
 non-canonical or malformed text is rejected; tests/test_unordered_conj.ML checks the
-conjunction of an unordered list in the kernel."""
+conjunction of an unordered list in the pedestal."""
 import os
 import subprocess
 import unittest

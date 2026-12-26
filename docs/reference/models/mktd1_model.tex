@@ -142,7 +142,7 @@ An \emph{R-assignment} $\rho$ assigns to every formula variable $p{:}\Fm$ an obj
 tree $\rho(p)\in\Fm_0$, to every class-expression variable an object-level class term in
 $\Class_0$, and to every context variable a finite list of object-level formula codes. None of these
 trees has a free variable whose name starts with the reserved eigenvariable prefix
-(\code{is\_eigen\_name}); the kernel refuses such a code as an instance, and the freeness test for
+(\code{is\_eigen\_name}); the pedestal refuses such a code as an instance, and the freeness test for
 $\aq{p}$ relies on it. Theory variables receive $\T$ or $\F$, and class and
 Boolean variables receive ordinary semantic values. Note that R constrains assignments to syntax
 \emph{variables} of the language; literal quotations in $\mathcal L_R$ may still contain $\Holds$.
@@ -282,12 +282,12 @@ $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=\langle 10,\langle\mathsf{Enc}(\q{x}),\
 quotation denotes the tree $\forall x.\rho(\alpha)$. The splice captures the free $x$ of $\rho(\alpha)$ on purpose:
 the code of $\forall x.t$ is built from the code of $t$, whether $x$ is free in $t$ or not. So the equation is
 the row of $\mathrm{cod}$ at $t=\rho(\alpha)$, for every $t\in\Fm_0$. The name $x$ must differ from the letter
-$\alpha$, since a binder of that name would stand around $\aq{\alpha}$; the kernel refuses it. The other rows are the same.
+$\alpha$, since a binder of that name would stand around $\aq{\alpha}$; the pedestal refuses it. The other rows are the same.
 
 \emph{No rule contradicts them.} $\mathrm{cod}$ distinguishes trees that the calculus proves equivalent, so no rule may
 exchange such trees inside a quotation.
 \begin{enumerate}[nosep]
-\item \emph{Renaming.} $\q{\forall x.\varphi}$ and $\q{\forall y.\varphi[y/x]}$ have different codes. The kernel compares formulas and
+\item \emph{Renaming.} $\q{\forall x.\varphi}$ and $\q{\forall y.\varphi[y/x]}$ have different codes. The pedestal compares formulas and
       contexts structurally and has no rule that renames a bound variable. The names of a definition or of an axiom are
       chosen when it is stated, and no such body contains $\mathsf{Enc}$ (\code{rename\_class}, \code{rename\_truth} refuse it).
 \item \emph{Rewriting.} From $A=B$ or from a definition, $\mathsf{Enc}(\q{\dots A\dots})=\mathsf{Enc}(\q{\dots B\dots})$ is false in general.
@@ -303,13 +303,13 @@ exchange such trees inside a quotation.
 
 \begin{lemma}[Instances of the coding function]\label{lem:enc-instance}
 Let $e$ be a tree of $\Fmp$ or $\Classp$, $v$ a code variable, and $o$ a code variable or a code $\q{f}$, $f\in\Fmp$, or $\q{t}$, $t\in\Class_0$. If the
-kernel gives $\mathsf{Enc}(\q{e})[o/v]=\mathsf{Enc}(\q{e'})$, then for every R-assignment $\rho$ both sides have the value
+pedestal gives $\mathsf{Enc}(\q{e})[o/v]=\mathsf{Enc}(\q{e'})$, then for every R-assignment $\rho$ both sides have the value
 $\mathrm{cod}(e_\rho)$, where $e_\rho$ is $e$ with $\aq{v}$ replaced by the value of $o$ at $\rho$ and each other $\aq{w}$ by $\rho(w)$. In particular each instance
 of an Enc equation that $\proofctor{ForaL}$ gives is a row of the table of $\mathrm{cod}$.
 \end{lemma}
 \begin{proof}
 $e'$ is $e$ with $f$, $t$ or the new variable in the place of each $\aq{v}$; its object variables are captured by the
-binders of $e$. The tree denoted by $\q{e'}$ at $\rho$ is $e'$ with each $\aq{w}$ replaced by $\rho(w)$, again with capture. The kernel refuses the splice
+binders of $e$. The tree denoted by $\q{e'}$ at $\rho$ is $e'$ with each $\aq{w}$ replaced by $\rho(w)$, again with capture. The pedestal refuses the splice
 when a binder around $\aq{v}$, in $e$ or around $\mathsf{Enc}$, has the name of a code variable of $o$, so each code variable of $o$ denotes its outer value.
 Hence the two replacements compose to one: the denoted tree is $e_\rho$, and it is object-level by
 Lemma~\ref{lem:splice}. The left side read with $\rho(v)$ equal to the value of $o$ denotes the same tree. Here it does not matter whether a name in the spliced tree is also
@@ -320,26 +320,26 @@ each R-assignment, in particular at $\rho$ with the value of $o$ for $v$.
 A class term with $\mathsf{Enc}$ is reflective, so the instance guard lets it replace a class variable only in a body outside $\Fmp$; this is
 the case $A\notin\Fmp$ in the proof of Lemma~\ref{lem:instances}.
 
-\paragraph{Scope of kernel guards versus $\mathcal L_R$.}
-In \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
+\paragraph{Scope of pedestal guards versus $\mathcal L_R$.}
+In \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
 enforces restriction~R on quantifier instances of formula, class-term and context variables. An instance of a formula variable is a variable or $\q{f}$ with $f\in\Fmp$
 (Section~\ref{sec:soundness}) without a reserved eigenvariable name as an object variable; the
-substitution in \sourcefile{program/mktd1/kernel/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
+substitution in \sourcefile{program/mktd1/pedestal/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
 binder of one of its code variables, which is the hypothesis of Lemma~\ref{lem:splice}(b).
 An instance of a class-term variable is a variable or $\q{t}$ with $t\in\Class_0$. A class
 variable of a formula of $\Fm_0$ takes a term $t\in\Classp$ none of whose code variables has a
 reserved eigenvariable name. By Lemma~\ref{lem:splice}(a), $t$ has the value of a term of
-$\Class_0$, and the substitution lemma applies: the kernel refuses the instance when an object
+$\Class_0$, and the substitution lemma applies: the pedestal refuses the instance when an object
 variable that may occur in the value of a code of $t$, or a code variable of $t$, would be captured.
 Every let, explicit substitution and evaluation that a rule receives as a parameter is
 checked against the three conditions defining $\mathcal L_R$ (\code{lr\_node} in
-\sourcefile{program/mktd1/kernel/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
+\sourcefile{program/mktd1/pedestal/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
 of proof terms; \#8260); outside $\mathcal L_R$ the rule raises an exception. Each rule keeps
 $\mathcal L_R$: the structural and propositional rules recombine subexpressions of their premises
 and parameters (a subexpression of an expression of $\mathcal L_R$ lies in $\mathcal L_R$); the
 quantifier rules substitute an instance admitted by \code{quant\_inst\_guard}, and substitution
 acts inside a quotation only on syntax variables, which receive certified codes; for
-\proofctor{SigmaAx}, \proofctor{SigmaClassAx} and \proofctor{ZetaClassAx} the kernel checks the
+\proofctor{SigmaAx}, \proofctor{SigmaClassAx} and \proofctor{ZetaClassAx} the pedestal checks the
 substitution or let that the axiom builds. By induction on derivations, every derived statement
 lies in $\mathcal L_R$, except for the statements of the unchecked general definitions, which are
 assumptions of their own.
@@ -416,7 +416,7 @@ Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
       are applied to the collection that $\rho(\varphi)\in\Fm_0$ defines, so the argument given for
       comprehension covers them and their instances at $\q{f}$ with $f\in\Fmp$.
 \item \emph{Explicit substitution, let, definitions, and logical axioms}
-      ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{KernelDef}$,
+      ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{PedestalDef}$,
       $\proofctor{BinderDef}$, $\proofctor{IfDef}$, the logical axioms): $\sigma$ and $\zeta$
       hold by the semantic substitution lemma ($\proofctor{ZetaAx}$ is closed by
       $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)$: with $a=\rho(t)$, both sides have the value
@@ -508,8 +508,8 @@ different sorts are different even when they have the same name; an object varia
 quotation is a literal name, so it is no occurrence, and a substitution for an object variable
 leaves the quotation unchanged; a code replaces every free occurrence of its code variable, also
 inside a quotation. The instance guards of $\proofctor{ForaL}$ and $\proofctor{ExisR}$ belong to the
-rules. The kernel works with names and refuses a substitution when it cannot decide one of these
-questions. So a plain kernel derivation in $\mathcal L_R$ is a derivation of this calculus; the
+rules. The pedestal works with names and refuses a substitution when it cannot decide one of these
+questions. So a plain pedestal derivation in $\mathcal L_R$ is a derivation of this calculus; the
 converse is not claimed.
 
 Two facts about contexts are used below. In a plain derivation the theory can be any of $\T$, $\F$
@@ -553,11 +553,11 @@ change restores the context of $S\sigma$.
 of $\sigma$. We need two facts.
 \begin{itemize}[nosep]
 \item \emph{$A[o/x]\sigma=(A\sigma)[o\sigma/x]$.} Let first $x$ be an object variable. If some
-      $\aq{v}$ with $v$ in $\sigma$ stands free in $A$ in the scope of $x$, the kernel allows the
+      $\aq{v}$ with $v$ in $\sigma$ stands free in $A$ in the scope of $x$, the pedestal allows the
       substitution only when $o=x$ or $x$ has a reserved name. For $o=x$ the equation is trivial. In
       the other case $x$ is not free in $\sigma(v)$, so $[o\sigma/x]$ does not change the spliced tree.
       An object variable of $o\sigma$ that is not one of $o$ comes from some $\aq{v}$ in $o$. For
-      every binder of $A$ around $x$ with a user name the kernel refuses such an $o$, because
+      every binder of $A$ around $x$ with a user name the pedestal refuses such an $o$, because
       $\aq{v}$ counts as containing every user name; a reserved name does not occur in $\sigma(v)$. So
       nothing is captured on the right side. Let now $x$ be a code variable. Both sides replace
       each free $\aq{x}$ by the same tree, with object variables captured on both sides, and the code
@@ -584,7 +584,7 @@ from $\sigma$, and the values of $\sigma$ have no free variables of these sorts.
 The lemma does not hold for free variables of the sorts $\mathsf{Variable}$ and $\mathsf{Type}$. A
 derivation may use that a generic name $v$ is different from a name $x$, for instance to derive
 $\exists(x{:}\Class)\,\neg(x=v)$ for the object variable named by $v$; at $v:=x$ this is
-$\exists(x{:}\Class)\,\neg(x=x)$. The kernel therefore refuses $\proofctor{Omnis}$ for them.
+$\exists(x{:}\Class)\,\neg(x=x)$. The pedestal therefore refuses $\proofctor{Omnis}$ for them.
 
 \begin{theorem}[Soundness on the admissible fragment $\mathcal L_R$]
 Every statement $(W,C\vdash u)$ ($W$ is $\T$, $\F$ or a theory variable) with a derivation whose
@@ -598,10 +598,10 @@ expansion of the derivation. For a map $\theta$ from slot indices to proofs, let
 $\mathsf{Slot}(i)$ by $\theta(i)$, replace $\mathsf{Alias}(\mathit{nm},[\mathcal D_1,\dots,\mathcal D_n],\beta)$
 by $e_{\theta'}(\beta)$ with $\theta'(i)=e_\theta(\mathcal D_{i+1})$, and commute with every other
 constructor; the expansion of a derivation $\mathcal D$ with no unbound slot is $e_\emptyset(\mathcal D)$.
-By induction on $\mathcal D$: if the kernel derives $S$ from $\mathcal D$ in the slot environment
+By induction on $\mathcal D$: if the pedestal derives $S$ from $\mathcal D$ in the slot environment
 $S_1,\dots,S_n$ and each $\theta(i)$ derives $S_{i+1}$, then $e_\theta(\mathcal D)$ derives $S$, and
 every node of $e_\theta(\mathcal D)$ outside the $\theta(i)$ has the rule and the conclusion of a node
-the kernel derived from $\mathcal D$. For $\mathsf{Slot}(i)$ this is the assumption on $\theta(i)$;
+the pedestal derived from $\mathcal D$. For $\mathsf{Slot}(i)$ this is the assumption on $\theta(i)$;
 for $\mathsf{Alias}$ the hypothesis for the premises $\mathcal D_j$ (environment $S_1,\dots,S_n$)
 gives the hypothesis on $\theta'$, and the hypothesis for the body $\beta$ (environment the
 conclusions of the $\mathcal D_j$) gives the claim. Every other rule computes its conclusion from the
@@ -635,7 +635,7 @@ $\proofctor{NegL}$, $\proofctor{NegR}$, $\proofctor{ImplL}$, $\proofctor{ImplR}$
 $\proofctor{And1L}$, $\proofctor{And2L}$, $\proofctor{AndR}$, $\proofctor{OrL}$,
 $\proofctor{Or1R}$ and $\proofctor{Or2R}$ hold by two-valued truth tables. The logical axioms hold
 by the case \emph{Logical axioms} above. $\proofctor{ReflDec}$ concludes $p$ or $\neg p$ for a
-syntactic predicate $p$ with literal arguments: the kernel computes the relation between finite trees
+syntactic predicate $p$ with literal arguments: the pedestal computes the relation between finite trees
 by which $V$ evaluates $p$, and refuses when it cannot decide it.
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ preserve R-assignments by the quantifier instance
 guards, the substitution lemma (for a formula code, Lemma~\ref{lem:splice}), and the typing lemma; $\proofctor{ForaR}$ and $\proofctor{ExisL}$
@@ -686,7 +686,7 @@ contains $\Holds$ itself. Each way to do so is refused.
 \item By comprehension over codes: $\proofctor{ComprElimAx}$ and $\proofctor{ComprIntroAx}$ quantify over
       $\varphi{:}\Fm$ and are instantiated by $\proofctor{ForaL}$, so no instance for a formula with $\Holds$ is
       derived, and the class of the codes of true sentences is not obtained.
-\item By a definition: $\proofctor{KernelDef}$ and $\proofctor{BinderDef}$ accept object-level formulas only.
+\item By a definition: $\proofctor{PedestalDef}$ and $\proofctor{BinderDef}$ accept object-level formulas only.
 \end{itemize}
 The fixed point of L\"ob's argument, a sentence equivalent to $\Holds(\T,[\,]\vdash\q{L})\to\varphi$, is refused for
 the same reasons. This shows that these constructions are not available; that no other one
@@ -707,8 +707,8 @@ sufficiently strong, consistent, effectively axiomatized theory equipped with a 
 predicate satisfying the Hilbert--Bernays--L\"ob conditions; it does not preclude relative
 consistency proofs in a stronger external metatheory such as ZFC with inaccessible cardinals. This
 paper does not claim a machine-checked verification of the Standard ML implementation; the closure
-of derived statements under $\mathcal L_R$ rests on the kernel check described in the
-paragraph ``Scope of kernel guards versus $\mathcal L_R$'' (\#8260).
+of derived statements under $\mathcal L_R$ rests on the pedestal check described in the
+paragraph ``Scope of pedestal guards versus $\mathcal L_R$'' (\#8260).
 
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
 

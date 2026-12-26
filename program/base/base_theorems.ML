@@ -1,12 +1,12 @@
 (* program/base/base_theorems.ML: the few theorems of BASE. Load after base_deduction.ML. Untrusted: every thm comes from
-   the axioms and rules of BaseKernel.
-   Design and axiom choices: base_kernel.ML.dev.md. *)
+   the axioms and rules of BasePedestal.
+   Design and axiom choices: base_pedestal.ML.dev.md. *)
 
 structure BaseTheorems =
 struct
   local
     open BaseLanguage BaseDeduction
-    structure K = BaseKernel
+    structure K = BasePedestal
   in
     (* |- all x. x in {y | F(y)} <-> isSet x and F(x):  the two axioms of comprehension in one *)
     val comprehension : K.thm =
@@ -19,7 +19,7 @@ struct
   end
   local
     open BaseLanguage BaseDeduction
-    structure K = BaseKernel
+    structure K = BasePedestal
     val (c, x) = (v "c", v "x")
     (* |- all x. x in {x | p} <-> isSet x and p:  comprehension for the formula p *)
     fun members x p = of_thm (K.inst_meta "F" [x] p comprehension)

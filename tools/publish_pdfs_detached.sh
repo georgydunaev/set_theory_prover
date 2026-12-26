@@ -209,11 +209,11 @@ fi
 # change to commit, so it is built on every run, after mathematics/outline.html above.
 status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
 timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
-CORE=program/mktd1/kernel/01_core_ast.ML
+CORE=program/mktd1/pedestal/01_core_ast.ML
 C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
 if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then
   # [WHY] 010_logic.tex lists ../set_theory_prover/program/CONTENT.ML (ignored, generated):
-  # the kernel datatypes between the "TO PDF PART" markers, the rule of
+  # the pedestal datatypes between the "TO PDF PART" markers, the rule of
   # program/mktd1/site/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
   # stale CONTENT.ML extracted from an archived experiment.
   sed -n '/^(\*\*\* TO PDF PART BEGIN \*\*\*)/,/^(\*\*\* TO PDF PART END \*\*\*)/p' \

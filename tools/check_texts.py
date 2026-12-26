@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The formalised texts (texts/<TEXT>/*.obt): checked here, by neither the kernel gate nor the site generation.
+"""The formalised texts (texts/<TEXT>/*.obt): checked here, by neither the pedestal gate nor the site generation.
 
   python3 tools/check_texts.py [TEXT ...]        # the files that changed, or that use a changed file
   python3 tools/check_texts.py --all             # every file, whatever was checked before

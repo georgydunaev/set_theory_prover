@@ -8,14 +8,14 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 

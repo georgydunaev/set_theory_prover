@@ -2,7 +2,7 @@
   program/mktd1/library/eq_subst.ML
 
   Equality substitution (Leibniz congruence) as a derived tactic, and definitional
-  congruence generated from KernelDefinitions.def_cert.
+  congruence generated from PedestalDefinitions.def_cert.
 
   [WHY] Congruence  A1 = B1, ..., An = Bn |- F(A) = F(B)  (resp. P(A) <-> P(B))  holds for
   every defined symbol, but proving it per symbol by hand (thm_power_cong, ...) does not
@@ -170,11 +170,11 @@ struct
         ImplR (ForaR (Fm_EQuote psi') y y ty th_psi')
       end
 
-    (* [WHY] The kernel compares formulas syntactically (seq_kit.ML). Folding a definition
+    (* [WHY] The pedestal compares formulas syntactically (seq_kit.ML). Folding a definition
        whose bound variable is x into a statement that binds B (MapsInto)
        needs renaming: from (forall y'. b) this gives b2 = b[y/y'] and
          gl |- (forall y'. b) --> (forall y. b2),   gl |- (forall y. b2) --> (forall y'. b).
-       The kernel's ForaR refuses it when y is free in forall y'. b or in gl. *)
+       The pedestal's ForaR refuses it when y is free in forall y'. b or in gl. *)
     fun alpha_fora (env: env) (y', ty) (b: Truth.Expression) (y: Variable) : Truth.Expression * Thm * Thm =
       let
         val gl = #gl env
@@ -227,42 +227,42 @@ struct
 
     (* A cert is a plain class-operator (resp. predicate) definition when its
        unfolding quantifies exactly over its parameters. *)
-    fun is_plain (cert: KernelDefinitions.def_cert) : bool =
-      KernelDefinitions.def_arity cert = DefGen.unfold_arity cert
+    fun is_plain (cert: PedestalDefinitions.def_cert) : bool =
+      PedestalDefinitions.def_arity cert = DefGen.unfold_arity cert
       handle _ => false
 
-    fun def_lhs_tag (cert: KernelDefinitions.def_cert) : string option =
-      case #2 (DefGen.strip_fora (KernelDefinitions.def_formula cert)) of
+    fun def_lhs_tag (cert: PedestalDefinitions.def_cert) : string option =
+      case #2 (DefGen.strip_fora (PedestalDefinitions.def_formula cert)) of
           f as EInject (HP (TpSymbol _)) =>
             (case eqParts f of
                  SOME (l, _) =>
-                   if KernelDefinitions.def_is_predicate cert then NONE
+                   if PedestalDefinitions.def_is_predicate cert then NONE
                    else Option.map #1 (class_head l)
                | NONE => NONE)
         | EInject (HP (TpIff (l, _))) =>
-            if KernelDefinitions.def_is_predicate cert then Option.map #1 (pred_head l) else NONE
+            if PedestalDefinitions.def_is_predicate cert then Option.map #1 (pred_head l) else NONE
         | _ => NONE
 
     (* [WHY] #8082: Precompute the (tag, cert) table once rather than scanning all registered
        definitions and reconstructing their formula ASTs on every recursive unfold_pair call.
        Library files loaded after this one (mktd1/library/type_former_models.ML) register further
-       definitions, so a tag with no entry triggers one rebuild from the kernel registry.
-       Only certificates already admitted by KernelDefinitions enter the table. *)
-    fun compute_plain_certs_table () : (string * KernelDefinitions.def_cert) list =
+       definitions, so a tag with no entry triggers one rebuild from the pedestal registry.
+       Only certificates already admitted by PedestalDefinitions enter the table. *)
+    fun compute_plain_certs_table () : (string * PedestalDefinitions.def_cert) list =
       List.mapPartial
         (fn nm =>
-           let val c = KernelDefinitions.lookup_cert nm in
+           let val c = PedestalDefinitions.lookup_cert nm in
              if is_plain c then
                case def_lhs_tag c of
                    SOME t => SOME (t, c)
                  | NONE => NONE
              else NONE
            end handle _ => NONE)
-        (KernelDefinitions.list_registered_names ())
-    val plain_certs_table : (string * KernelDefinitions.def_cert) list ref =
+        (PedestalDefinitions.list_registered_names ())
+    val plain_certs_table : (string * PedestalDefinitions.def_cert) list ref =
       ref (compute_plain_certs_table ())
 
-    fun certs_for (tag: string) : KernelDefinitions.def_cert list =
+    fun certs_for (tag: string) : PedestalDefinitions.def_cert list =
       let
         fun pick () =
           List.mapPartial (fn (t, c) => if t = tag then SOME c else NONE) (!plain_certs_table)
@@ -275,11 +275,11 @@ struct
     (* [WHY] Internal unfoldings use one shared list of fresh variables for both sides:
        their binders never reach the final statement, and sharing keeps the two definientia
        binder-for-binder parallel (canonical names could be captured on one side only). *)
-    fun fresh_vars_for (cert: KernelDefinitions.def_cert) : Variable list =
-      List.map (fn _ => DefGen.fresh_lvar ()) (KernelDefinitions.def_vars cert)
+    fun fresh_vars_for (cert: PedestalDefinitions.def_cert) : Variable list =
+      List.map (fn _ => DefGen.fresh_lvar ()) (PedestalDefinitions.def_vars cert)
 
-    fun unfold_with (cert: KernelDefinitions.def_cert) (vars: Variable list) (args: Class.Expression list) : Thm =
-      DefGen.inst_all (Thm.KernelDef cert vars) args
+    fun unfold_with (cert: PedestalDefinitions.def_cert) (vars: Variable list) (args: Class.Expression list) : Thm =
+      DefGen.inst_all (Thm.PedestalDef cert vars) args
 
     val show_term_ref : (Class.Expression -> unit) ref = ref (fn _ => ())
 
@@ -325,7 +325,7 @@ struct
        side is unfolded alone: |- x = Dx  (resp.  |- x <-> Dx). *)
     fun unfold_single_vars (canonical: bool) (tag: string) (args: Class.Expression list) (lhs_of: Thm -> ''a) (x: ''a) : Thm =
       let
-        fun vars_for c = if canonical then KernelDefinitions.def_vars c else fresh_vars_for c
+        fun vars_for c = if canonical then PedestalDefinitions.def_vars c else fresh_vars_for c
         fun try_certs [] = raise EqSubstError ("no registered definition unfolds head " ^ tag)
           | try_certs (c :: cs) =
               (let val u = unfold_with c (vars_for c) args
@@ -395,11 +395,11 @@ struct
        as NONE and the old unfolding route is used. *)
     val lemma_cache : (string * Thm option) list ref = ref []
     val lemma_in_progress : string list ref = ref []
-    val lemma_builder : (KernelDefinitions.def_cert -> Thm) ref =
+    val lemma_builder : (PedestalDefinitions.def_cert -> Thm) ref =
       ref (fn _ => raise EqSubstError "lemma_builder not initialised")
 
-    fun cong_lemma (cert: KernelDefinitions.def_cert) : Thm option =
-      let val nm = KernelDefinitions.def_name cert in
+    fun cong_lemma (cert: PedestalDefinitions.def_cert) : Thm option =
+      let val nm = PedestalDefinitions.def_name cert in
         case List.find (fn (n, _) => n = nm) (!lemma_cache) of
             SOME (_, r) => r
           | NONE =>
@@ -441,7 +441,7 @@ struct
         val n = List.length a1
         fun try [] = NONE
           | try (c :: cs) =
-              if KernelDefinitions.def_arity c <> n orelse List.length a2 <> n then try cs
+              if PedestalDefinitions.def_arity c <> n orelse List.length a2 <> n then try cs
               else
                 case cong_lemma c of
                     NONE => try cs
@@ -561,11 +561,11 @@ struct
                     definition (rule BinderDef), with fresh auxiliary variables *)
                  | (TpBinder (n, Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
                     TpBinder (n', Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
-                     (case KernelDefinitions.binder_definition_of_symbol n of
+                     (case PedestalDefinitions.binder_definition_of_symbol n of
                           SOME d =>
                             if n = n' andalso ty = ty' andalso ty = TClass then
                               let
-                                val ws = List.map (fn _ => DefGen.fresh_var ()) (#2 (KernelDefinitions.binder_vars d))
+                                val ws = List.map (fn _ => DefGen.fresh_var ()) (#2 (PedestalDefinitions.binder_vars d))
                               in
                                 def_pair_cong env (Thm.BinderDef d y a ws) (Thm.BinderDef d y' b ws)
                               end
@@ -810,10 +810,10 @@ struct
     (* Closed congruence of a plain class-operator or predicate definition:
          |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))
          |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (P(X) <-> P(Y))  *)
-    fun congruence_closed (cert: KernelDefinitions.def_cert) (xs: Variable list) (ys: Variable list) : Thm =
+    fun congruence_closed (cert: PedestalDefinitions.def_cert) (xs: Variable list) (ys: Variable list) : Thm =
       let
-        val name = KernelDefinitions.def_name cert
-        val n = KernelDefinitions.def_arity cert
+        val name = PedestalDefinitions.def_name cert
+        val n = PedestalDefinitions.def_arity cert
         val _ = congruence_fuel := 0
         val _ =
           if not (is_plain cert) orelse def_lhs_tag cert = NONE then raise EqSubstError ("congruence " ^ name ^ ": not a plain definition")
@@ -833,7 +833,7 @@ struct
         val uy = DefGen.unfold cert (List.map EVar ys)
         fun pop () = lemma_in_progress := List.filter (fn m => m <> name) (!lemma_in_progress)
         val body =
-          (if KernelDefinitions.def_is_predicate cert
+          (if PedestalDefinitions.def_is_predicate cert
           then let val (f, r) = fcong env (#1 (lhs_rhs_iff ux)) (#1 (lhs_rhs_iff uy))
                in DefGen.iff_intro f r end
           else tcong env (#1 (lhs_rhs_eq ux)) (#1 (lhs_rhs_eq uy)))
@@ -846,13 +846,13 @@ struct
 
     (* Default spelling: the certificate's own parameters, primed copies taken from a
        pool of capitals not used by the parameters, falling back to fresh names. *)
-    fun is_congruence_candidate (cert: KernelDefinitions.def_cert) : bool =
-      is_plain cert andalso KernelDefinitions.def_arity cert > 0 andalso def_lhs_tag cert <> NONE
+    fun is_congruence_candidate (cert: PedestalDefinitions.def_cert) : bool =
+      is_plain cert andalso PedestalDefinitions.def_arity cert > 0 andalso def_lhs_tag cert <> NONE
 
-    fun congruence_thm (cert: KernelDefinitions.def_cert) : Thm =
+    fun congruence_thm (cert: PedestalDefinitions.def_cert) : Thm =
       let
-        val n = KernelDefinitions.def_arity cert
-        val xs = List.map (fn v => v) (List.take (KernelDefinitions.def_vars cert, n))
+        val n = PedestalDefinitions.def_arity cert
+        val xs = List.map (fn v => v) (List.take (PedestalDefinitions.def_vars cert, n))
         val pool = List.map zero_name ["P", "Q", "R", "S", "T", "U", "W", "Y", "Z", "M", "N"]
         val avail = List.filter (fn v => not (List.exists (fn x => x = v) xs)) pool
       in
@@ -864,7 +864,7 @@ struct
     val _ = lemma_builder := congruence_thm
 
     (* Rewrite class subterms of a definiens: hook t = SOME t' replaces t by t' (then t' is
-       traversed); NONE descends. The syntax of KernelDefinitions.rename_class / rename_truth. *)
+       traversed); NONE descends. The syntax of PedestalDefinitions.rename_class / rename_truth. *)
     fun map_terms_class (hooks as (hook: Class.Expression -> Class.Expression option, _)) (t: Class.Expression) : Class.Expression =
       case hook t of
           SOME t' => map_terms_class hooks t'
@@ -923,18 +923,18 @@ struct
     (* ---------- abbreviations inside definitions ---------- *)
 
     (* definitions whose left side is expanded by expand_fm / expand_tm (Succ, TotalOn, ...) *)
-    val abbreviations : KernelDefinitions.def_cert list ref = ref []
+    val abbreviations : PedestalDefinitions.def_cert list ref = ref []
     (* definitions whose unfolding (DefGen.unfold) is given with abbreviations expanded *)
     val expanded_on_unfold : string list ref = ref []
     val expanded_cache : ((string * Variable list) * Thm) list ref = ref []
 
     (* the definiens of an abbreviation at args: with its own bound names when they are not
        free in args (so that the expanded body reads as written by hand), else fresh ones *)
-    fun abbreviation_body (c: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
-      unfold_with c (KernelDefinitions.def_vars c) args
+    fun abbreviation_body (c: PedestalDefinitions.def_cert) (args: Class.Expression list) : Thm =
+      unfold_with c (PedestalDefinitions.def_vars c) args
       handle _ => unfold_with c (fresh_vars_for c) args
 
-    fun find_abbreviation (tag: string) : KernelDefinitions.def_cert option =
+    fun find_abbreviation (tag: string) : PedestalDefinitions.def_cert option =
       List.find (fn c => def_lhs_tag c = SOME tag) (!abbreviations)
 
     (* closed equations |- c = d: an expansion writes d for c, and the congruences behind
@@ -962,17 +962,17 @@ struct
     fun expand_tm (t: Class.Expression) : Class.Expression = map_terms_class (expand_hook, expand_phook) t
 
     (* |- forall X. lhs(X) <-> expand(rhs(X))   (resp. = for a class definition),
-       for the variables vars of Thm.KernelDef cert vars *)
-    fun def_expanded (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
+       for the variables vars of Thm.PedestalDef cert vars *)
+    fun def_expanded (cert: PedestalDefinitions.def_cert) (vars: Variable list) : Thm =
       let
-        val th = Thm.KernelDef cert vars
+        val th = Thm.PedestalDef cert vars
         val (xs, _) = DefGen.strip_fora (DefGen.concl th)
         val xs = List.take (xs, DefGen.unfold_arity cert)
         val th0 = DefGen.inst_all th (List.map EVar xs)
         val _ = congruence_fuel := 0
         val env = proof_env ()
         val body =
-          if KernelDefinitions.def_is_predicate cert then
+          if PedestalDefinitions.def_is_predicate cert then
             let
               val (l, r) = lhs_rhs_iff th0
               val r' = expand_fm r
@@ -997,9 +997,9 @@ struct
     val expanded_pool : (string * Variable list list) list ref = ref []
     val expanded_counter : int ref = ref 0
 
-    fun expanded_cached (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
+    fun expanded_cached (cert: PedestalDefinitions.def_cert) (vars: Variable list) : Thm =
       let
-        val nm = KernelDefinitions.def_name cert
+        val nm = PedestalDefinitions.def_name cert
         val key = (nm, vars)
       in
         case List.find (fn (k, _) => k = key) (!expanded_cache) of
@@ -1008,7 +1008,7 @@ struct
               let
                 val base_label = DefGen.lemma_name nm "expanded"
                 val label =
-                  if vars = KernelDefinitions.def_vars cert
+                  if vars = PedestalDefinitions.def_vars cert
                      andalso not (List.exists (fn (l, _) => l = base_label) (DefGen.lemmas ()))
                   then base_label
                   else (expanded_counter := !expanded_counter + 1;
@@ -1021,10 +1021,10 @@ struct
               end
       end
 
-    fun expanded_inst (cert: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
+    fun expanded_inst (cert: PedestalDefinitions.def_cert) (args: Class.Expression list) : Thm =
       let
-        val nm = KernelDefinitions.def_name cert
-        val canon = KernelDefinitions.def_vars cert
+        val nm = PedestalDefinitions.def_name cert
+        val canon = PedestalDefinitions.def_vars cert
         val variants =
           case List.find (fn (n, _) => n = nm) (!expanded_pool) of
               SOME (_, vs) => vs
@@ -1044,11 +1044,11 @@ struct
         try_list variants
       end
 
-    fun register_abbreviation (cert: KernelDefinitions.def_cert) : unit =
+    fun register_abbreviation (cert: PedestalDefinitions.def_cert) : unit =
       abbreviations := !abbreviations @ [cert]
 
-    fun expand_on_unfold (cert: KernelDefinitions.def_cert) : unit =
-      expanded_on_unfold := KernelDefinitions.def_name cert :: !expanded_on_unfold
+    fun expand_on_unfold (cert: PedestalDefinitions.def_cert) : unit =
+      expanded_on_unfold := PedestalDefinitions.def_name cert :: !expanded_on_unfold
 
     (* |- new  from  |- old, when new is old with some subformulas folded into defined symbols
        (FamEq, RecursionLaw, ...) or unfolded: |- new <-> old by congruence. *)
@@ -1096,7 +1096,7 @@ struct
       restate (replace_fm (from, to) (DefGen.concl old)) old
 
     val _ = DefGen.unfold_hook := (fn cert => fn args =>
-      if List.exists (fn n => n = KernelDefinitions.def_name cert) (!expanded_on_unfold)
+      if List.exists (fn n => n = PedestalDefinitions.def_name cert) (!expanded_on_unfold)
       then SOME (expanded_inst cert args) else NONE)
   end
 end;

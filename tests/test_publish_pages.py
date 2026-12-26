@@ -64,7 +64,7 @@ class PublishPagesTests(unittest.TestCase):
         self.assertTrue(other.is_file())
         self.assertFalse(stale.exists())
 
-    def test_a_theory_without_a_kernel_has_a_tree_of_its_own(self):
+    def test_a_theory_without_a_pedestal_has_a_tree_of_its_own(self):
         for system in ("ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
                        "ISABELLE",
                        "Metamath"):

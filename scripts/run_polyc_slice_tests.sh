@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # set_theory_prover/scripts/run_polyc_slice_tests.sh
-# Standalone polyc Test Runner for the slices of the MKTD1 kernel (Issue #61)
+# Standalone polyc Test Runner for the slices of the MKTD1 pedestal (Issue #61)
 #
 # Compiles ephemeral test binaries into a temporary directory under /tmp
 # (never committing compiled binaries to git per Fact 11), executes them
@@ -37,19 +37,19 @@ run_slice() {
   local compile_log="${TMP_DIR}/compile_${slice_id}.log"
 
   {
-    echo 'PolyML.use "mktd1/kernel/00_preamble.ML";'
-    echo 'PolyML.use "mktd1/kernel/01_core_ast.ML";'
-    echo 'PolyML.use "mktd1/kernel/02_globvars.ML";'
+    echo 'PolyML.use "mktd1/pedestal/00_preamble.ML";'
+    echo 'PolyML.use "mktd1/pedestal/01_core_ast.ML";'
+    echo 'PolyML.use "mktd1/pedestal/02_globvars.ML";'
     if [[ "${max_layer}" -ge 4 ]]; then
-      echo 'PolyML.use "mktd1/kernel/03_printers.ML";'
-      echo 'PolyML.use "mktd1/kernel/04_subst.ML";'
+      echo 'PolyML.use "mktd1/pedestal/03_printers.ML";'
+      echo 'PolyML.use "mktd1/pedestal/04_subst.ML";'
     fi
     if [[ "${max_layer}" -ge 6 ]]; then
-      echo 'PolyML.use "mktd1/kernel/05_rules.ML";'
-      echo 'PolyML.use "mktd1/kernel/06_definitions.ML";'
+      echo 'PolyML.use "mktd1/pedestal/05_rules.ML";'
+      echo 'PolyML.use "mktd1/pedestal/06_definitions.ML";'
     fi
     if [[ "${max_layer}" -ge 8 ]]; then
-      echo 'PolyML.use "mktd1/kernel/07_theorems.ML";'
+      echo 'PolyML.use "mktd1/pedestal/07_theorems.ML";'
       echo 'PolyML.use "mktd1/tactics/08_tactics.ML";'
     fi
     echo "PolyML.use \"${SLICES_DIR}/${slice_file}\";"

@@ -18,8 +18,8 @@ import check_cakeml_subset as linter
 
 
 class TestCakeMLSubsetLinter(unittest.TestCase):
-    def test_kernel_ml_files_are_cakeml_compatible(self):
-        """All default Obelisk kernel .ML files must pass CakeML subset checks."""
+    def test_pedestal_ml_files_are_cakeml_compatible(self):
+        """All default Obelisk pedestal .ML files must pass CakeML subset checks."""
         report = linter.run_cakeml_linter()
         self.assertTrue(report["compatible"], f"Unexpected CakeML violations: {report}")
         self.assertEqual(report["total_violations"], 0)

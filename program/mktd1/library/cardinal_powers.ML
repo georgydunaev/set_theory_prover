@@ -20,7 +20,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
   fun eFunctions (X,A) = EInject (HC (CpSymbol ("Functions", false, [lo X,lo A])))
-  val def_functions_class_cert = KernelDefinitions.new_class_definition {
+  val def_functions_class_cert = PedestalDefinitions.new_class_definition {
     name = "def_functions_class", params = [vX,vA], extra_bound = [vf],
     lhs = fn [X,A] => eFunctions (X,A) | _ => err "Functions arity",
     rhs = fn [X,A] => (fn [f] =>

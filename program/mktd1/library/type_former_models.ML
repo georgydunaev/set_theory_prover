@@ -8,11 +8,11 @@
   [WHY] Before this file the library had only thm_sigma_model (the membership law of an unnamed comprehension
   class). It did not name the carrier class of a type former,
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
-  kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
+  pedestal definition and every rule is a theorem whose proof term the MKTD1 pedestal checks
   (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
   index entry formula at load time.
 
-  Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
+  Definitions (all conservative, PedestalDefinitions; no axiom, no allowlist entry):
     pr1(L) and pr2(L) select the payloads with the corresponding coordinate tag in L
     (def_tagged_projection, def_first_projection, def_second_projection).
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
@@ -109,8 +109,8 @@ in
   fun purePartBody G z a b =
     And (In z G) (Ex a (Ex b (And (EInject (HPSet (EVar a)))
                                   (And (EInject (HPSet (EVar b))) (Eq z (pr (EVar a, EVar b)))))))
-  val def_pure_part_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
+  val def_pure_part_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_class_definition {
       name = "def_pure_part",
       params = [vG],
       extra_bound = [vz, va, vb],
@@ -252,8 +252,8 @@ in
   fun sigma_body B s a b =
     Ex a (Ex b (And (Eq (EVar s) (pr (EVar a, EVar b)))
                     (And (In (EVar a) (dom B)) (In (EVar b) (app (B, EVar a))))))
-  val def_sigma_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
+  val def_sigma_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_class_definition {
       name = "def_dependent_sum",
       params = [vF],
       extra_bound = [vs, va, vb],
@@ -440,8 +440,8 @@ in
      Pi(B) read the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
   fun totalOnP (f, A) = EInject (HP (TpSymbol ("TotalOn", false, [lo f, lo A])))
   fun singleValuedP f = EInject (HP (TpSymbol ("isSingleValued", false, [lo f])))
-  val def_total_on_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_total_on_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_total_on",
       params = [vf, vA],
       extra_bound = [vx, vy],
@@ -450,8 +450,8 @@ in
                            | _ => err "def_total_on: bound")
              | _ => err "def_total_on: params"
     }
-  val def_single_valued_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_single_valued_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_single_valued",
       params = [vf],
       extra_bound = [vx, vy, vz],
@@ -462,8 +462,8 @@ in
     }
   val _ = List.app EqSubst.register_abbreviation [def_total_on_cert, def_single_valued_cert]
 
-  val def_pi_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
+  val def_pi_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_class_definition {
       name = "def_dependent_product",
       params = [vF],
       extra_bound = [vf],
@@ -1143,8 +1143,8 @@ in
 
   (* ================= Arrow (set functions A -> X) ================= *)
   fun arrowT (A, X) = EInject (HC (CpSymbol ("Arrow", false, [lo A, lo X])))
-  val def_arrow_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
+  val def_arrow_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_class_definition {
       name = "def_function_space",
       params = [vA, vX],
       extra_bound = [vf, vz, vu, vv],
@@ -1205,8 +1205,8 @@ in
   (* ================= W ================= *)
   fun wT B = EInject (HC (CpSymbol ("WType", false, [lo B])))
   fun wclosedP (B, X) = EInject (HP (TpSymbol ("WClosed", false, [lo B, lo X])))
-  val def_wclosed_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
+  val def_wclosed_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_pred_definition {
       name = "def_w_closed",
       params = [vF, vX],
       extra_bound = [vr, vs],
@@ -1217,8 +1217,8 @@ in
               | _ => err "def_w_closed: bound")
              | _ => err "def_w_closed: params"
     }
-  val def_w_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
+  val def_w_cert : PedestalDefinitions.def_cert =
+    PedestalDefinitions.new_class_definition {
       name = "def_w_type",
       params = [vF],
       extra_bound = [vw, vX],
@@ -1341,7 +1341,7 @@ in
   (* A word is nil (the empty set) or a Dunaev pair (letter, suffix).
      Quantification over closed classes excludes infinite or malformed keys. *)
   fun mSymbol name args = EInject (HC (CpSymbol (name, false, map lo args)))
-  val def_m_paths = KernelDefinitions.new_class_definition {
+  val def_m_paths = PedestalDefinitions.new_class_definition {
     name="def_m_paths", params=[], extra_bound=[vp,vX,vc,vq],
     lhs=fn [] => mSymbol "MPaths" [] | _ => err "MPaths arity",
     rhs=fn [] => (fn [p,X,c,q] =>
@@ -1351,7 +1351,7 @@ in
       | _ => err "MPaths binders") | _ => err "MPaths parameters"}
 
   fun mTail t c = mSymbol "MTail" [t,c]
-  val def_m_tail = KernelDefinitions.new_class_definition {
+  val def_m_tail = PedestalDefinitions.new_class_definition {
     name="def_m_tail", params=[vt,vc], extra_bound=[vz,vq,va],
     lhs=fn [t,c] => mTail t c | _ => err "MTail arity",
     rhs=fn [t,c] => (fn [z,q,a] =>
@@ -1362,7 +1362,7 @@ in
   (* Every key of the tree t is a word that is empty or starts with an enabled letter <t(emp), i>, i in B(t(emp)):
      this rules out disabled children. *)
   fun keysEnabled B t = EInject (HP (TpSymbol ("MKeysEnabled",false,[lo B,lo t])))
-  val def_m_keys_enabled = KernelDefinitions.new_pred_definition {
+  val def_m_keys_enabled = PedestalDefinitions.new_pred_definition {
     name="def_m_keys_enabled", params=[vF,vt], extra_bound=[vp,vi,vq],
     lhs=fn [B,t] => keysEnabled B t | _ => err "MKeysEnabled arity",
     rhs=fn [B,t] => (fn [p,i,q] =>
@@ -1377,7 +1377,7 @@ in
   (* An invariant is a collection of observation graphs closed under every
      enabled child. *)
   fun invariant B X = EInject (HP (TpSymbol ("MInvariant",false,[lo B,lo X])))
-  val def_m_invariant = KernelDefinitions.new_pred_definition {
+  val def_m_invariant = PedestalDefinitions.new_pred_definition {
     name="def_m_invariant", params=[vF,vX],
     extra_bound=[vt,vb],
     lhs=fn [B,X] => invariant B X | _ => err "MInvariant arity",
@@ -1392,7 +1392,7 @@ in
       in Fa t (Impl (In tree X) (And (In root (dom B)) (And branches graph))) end
       | _ => err "MInvariant binders") | _ => err "MInvariant parameters"}
 
-  val def_m_type = KernelDefinitions.new_class_definition {
+  val def_m_type = PedestalDefinitions.new_class_definition {
     name="def_m_type", params=[vF], extra_bound=[vt,vX],
     lhs=fn [B] => mSymbol "MType" [B] | _ => err "MType arity",
     rhs=fn [B] => (fn [t,X] =>
@@ -1452,21 +1452,21 @@ val thm_w_inversion = TypeFormerModels.thm_w_inversion;  (* named in the structu
 val _ = print "TypeFormerModels: all blocks checked.\n";
 
 (* Entry formulas (mktd1/library/entries.ML).  Definitions: the certificate's own formula.  Theorems: the
-   statement read off the kernel theorem, so the index shows exactly what was proved. *)
+   statement read off the pedestal theorem, so the index shows exactly what was proved. *)
 val projections_of_pair_thm_entry_fm = thm_to_entry_fm thm_projections_of_pair;
-fun dependent_sum_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_sigma_cert;
+fun dependent_sum_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_sigma_cert;
 val dependent_sum_pairs_thm_entry_fm = thm_to_entry_fm thm_sigma_pair;
 val dependent_sum_projections_thm_entry_fm = thm_to_entry_fm thm_sigma_proj;
 val evaluation_at_unique_pair_thm_entry_fm = thm_to_entry_fm thm_eval_unique_pair;
-fun total_on_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_total_on_cert;
-fun single_valued_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_single_valued_cert;
-fun dependent_product_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pi_cert;
+fun total_on_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_total_on_cert;
+fun single_valued_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_single_valued_cert;
+fun dependent_product_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_pi_cert;
 val dependent_product_application_thm_entry_fm = thm_to_entry_fm thm_pi_app;
 val dependent_product_lambda_thm_entry_fm = thm_to_entry_fm thm_pi_lambda;
 val dependent_product_extensionality_thm_entry_fm = thm_to_entry_fm thm_pi_ext;
-fun function_space_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_arrow_cert;
-fun w_closed_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_wclosed_cert;
-fun w_type_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_w_cert;
+fun function_space_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_arrow_cert;
+fun w_closed_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_wclosed_cert;
+fun w_type_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_w_cert;
 val w_type_introduction_thm_entry_fm = thm_to_entry_fm thm_w_intro;
 val w_type_induction_thm_entry_fm = thm_to_entry_fm thm_w_induction;
 val w_type_inversion_thm_entry_fm = thm_to_entry_fm thm_w_inversion;

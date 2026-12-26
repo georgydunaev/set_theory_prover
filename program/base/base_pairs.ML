@@ -1,11 +1,11 @@
 (* program/base/base_pairs.ML: equality, subsets, unordered and ordered pairs in BASE.
-   Load after base_prover.ML. Untrusted: every theorem is a value of BaseKernel.thm.
+   Load after base_prover.ML. Untrusted: every theorem is a value of BasePedestal.thm.
 
    BASE has no axiom of separation or pairing. Both are theorems here: a subclass of a set x is in a
    universe that contains x (tarski), and {a, b} is the image of {0, {0}} under a class of two
    pairs (replacement); {0, a} and {{0}, b} are sets because a universe of a contains 0 and {0}.
 
-   A theorem is a sequent without hypotheses; BasePairs.theorems holds the kernel theorems. *)
+   A theorem is a sequent without hypotheses; BasePairs.theorems holds the pedestal theorems. *)
 structure BasePairs =
 struct
   local
@@ -232,7 +232,7 @@ struct
         val r = D.impE (at [singleton x] (D.axiom "regularity")) (D.exI "u" (mem u (singleton x)) x (by [] [s] (mem x (singleton x))))
       in D.allI "x" (by [] [by [] [r, s] (Imp (mem x x, Bot)) |> (fn t => D.impI (mem x x) (D.impE t h))] (neg (mem x x))) end
 
-    val theorems : (string * BaseKernel.thm) list = List.map (fn (n, s) => (n, D.theorem s))
+    val theorems : (string * BasePedestal.thm) list = List.map (fn (n, s) => (n, D.theorem s))
       [("equal_classes_same_elements", eq_mem), ("element_is_set", mem_set),
        ("universe_for_set", universe_for_set), ("subclass_of_set_is_set", subclass_set),
        ("empty_is_set", empty_is_set), ("omega_is_set", omega_is_set), ("power_of_set_is_set", power_set),

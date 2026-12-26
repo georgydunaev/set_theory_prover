@@ -19,7 +19,7 @@ EXTENSIONS = "ML|md|txt|py|sh|tex|html|json|obt|mktd1|mktd3|v|thy|lean|css|js|ts
 PATH = re.compile(r"`((?:[\w.\-]+/)+[\w.\-]+\.(?:" + EXTENSIONS + r"))(?::\d+(?:-\d+)?)?`")
 SKIPPED = re.compile(r"(^|/)(REMOVED_|CHANGELOG)|^(archive|generated|docs/generated|docs/decided)/")
 # Written by a build or a program, so absent in a fresh checkout; or not a path of ours.
-NOT_IN_GIT = {"build/KERNEL_PASS.json"}
+NOT_IN_GIT = {"build/PEDESTAL_PASS.json"}
 FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/order_secN.txt"}
 
 

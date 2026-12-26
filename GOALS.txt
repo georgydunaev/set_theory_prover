@@ -18,7 +18,7 @@ its own GOALS.txt; this file also holds the aim they share. The author's long-te
   C. a reworked, but still classical, class-theoretic foundation of mathematics.
 
 The main aim of the proof assistant is self-metatheory: that its theory proves statements about its
-own metatheory. The systems must first be separate, their rules simple and the kernels reliable;
+own metatheory. The systems must first be separate, their rules simple and the pedestals reliable;
 goals 1 to 4 below serve this.
 
 Behind all three: mathematical knowledge written so that both people and programs can use it.
@@ -40,7 +40,7 @@ The other systems (defined in FACTBOOK.md section 1): NBGT and BASE are minimal 
 finite axiomatization of NBG with Tarski's axiom and of the core; MKTDS is the core with schemes
 of axioms and theorems; MKTD2 is the part of MKTD3 that can
 be modelled inside MKTD1; ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath are theories given as theory files, without
-a kernel, and are not part of the minimal programme.
+a pedestal, and are not part of the minimal programme.
 
 The minimal programme comes first. No result of the core may depend on an extension, and every
 theorem shows whether its proof uses only the core.
@@ -57,7 +57,7 @@ The specification, metatheory, proof checker and execution assumptions remain ex
   - mathematical arguments: soundness of each calculus with respect to a precisely defined class
     of structures; the existence of such structures, relative to a set theory with large
     cardinals; conservativity or relative consistency of each extension over the core;
-  - evidence about the program: a small, listed trusted base; models of parts of the kernels in
+  - evidence about the program: a small, listed trusted base; models of parts of the pedestals in
     Lean 4, with the gap between model and code stated; facts about Obelisk's own syntax proved
     in Obelisk; tests, including attacks that try to derive a contradiction; an independent
     re-checker of derivations.
@@ -71,16 +71,16 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 1. The core, implemented correctly (the minimal programme).
    How to tell: the model article and FACTBOOK list the axioms of the core exactly, global
    choice among them; the core includes its definition mechanisms (checked definitions,
-   let and substitution), with one argument that they are conservative; every kernel axiom and
+   let and substitution), with one argument that they are conservative; every pedestal axiom and
    rule is marked as core or as a principle beyond it; the generated report lists, for every
    theorem, the principles beyond the core that its proof uses; and the basic theorems of the
    book's class-theory chapters use none.
 
-2. Evidence that the kernels check correctly, with its limits stated.
-   How to tell: a register lists, for every kernel rule and every extension, the evidence that
+2. Evidence that the pedestals check correctly, with its limits stated.
+   How to tell: a register lists, for every pedestal rule and every extension, the evidence that
    exists (paper argument, Lean 4 check, test, independent re-check) or says "none yet"; every
-   paper argument has been read by a second reader; a commit that changes a kernel or a theorem
-   reaches main only after the check of the changed theorems; the kernel gate passes on main and
+   paper argument has been read by a second reader; a commit that changes a pedestal or a theorem
+   reaches main only after the check of the changed theorems; the pedestal gate passes on main and
    contains a test for every known way of deriving a contradiction; no text claims more than the
    register shows.
 
@@ -104,8 +104,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    comprehension, read by a second reader. Until then it is marked "experimental" wherever it
    is shown.
 
-6. Honest reports, generated from the kernels.
-   How to tell: the website, the book and the JSON reports are regenerated from the kernels and
+6. Honest reports, generated from the pedestals.
+   How to tell: the website, the book and the JSON reports are regenerated from the pedestals and
    tools/check_references.py finds 0 issues; no hand-written text gives counts; every unchecked
    postulate is marked, and so is every entry that depends on it.
 
@@ -127,7 +127,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    workarounds that Standard ML forces.
 
 10. A simple code base.
-   How to tell: a table in PROJECT.dev.md classifies every file in program/ as kernel, library,
+   How to tell: a table in PROJECT.dev.md classifies every file in program/ as pedestal, library,
    generator, tool or experiment; unused obsolete files are removed; the quick gate runs in about a
    minute within the memory limit.
 
@@ -146,9 +146,9 @@ WHAT IS NOT A GOAL
 
 ORDER OF WORK NOW
 
-Before a kernel or theorem change reaches main, the changed theorems are checked; the whole gate runs
+Before a pedestal or theorem change reaches main, the changed theorems are checked; the whole gate runs
 with the regeneration of the site, and what fails there is the next task or a ticket. Goals 1, 3 and 4 come next: they fix the core and
-change the kernels, so they come before more library work and before new extensions. Goal 6 is
+change the pedestals, so they come before more library work and before new extensions. Goal 6 is
 kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 9.
 
 REQUIREMENTS

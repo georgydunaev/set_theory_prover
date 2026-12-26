@@ -1,11 +1,11 @@
 (**
   set_theory_prover/program/mktd3/theories/library_to_obt.ML
-  Writes the MKTD3 library as one theory file, which obt_type_checker.ML then checks without the MKTD3 kernel:
+  Writes the MKTD3 library as one theory file, which obt_type_checker.ML then checks without the MKTD3 pedestal:
   the records of VerifiedTheorems.allTheorems (translate), or the .mktd3 files of the term layer, checked
-  by the kernel first (translateNbg). Run by tools/mktd3_library_to_obt.py.
+  by the pedestal first (translateNbg). Run by tools/mktd3_library_to_obt.py.
   translateNbg writes the abbreviations of the term layer as abbreviations of the theory file, in their
   places, and the terms as the files write them: an abbreviation is used by its name, each parameter is a
-  premise without parameters, and the kernel is asked about the expanded term only for types (decision
+  premise without parameters, and the pedestal is asked about the expanded term only for types (decision
   mktd3/no-repetition). The notations that a theory file writes in its own way (Impl, And, Not, Exists,
   ex_intro) are expanded.
 
@@ -36,7 +36,7 @@ struct
   fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string }
         : { written : int, leftOut : (string * string) list } =
     let
-      val own = ProofExpressionToKernel.constantsContext
+      val own = ProofExpressionToPedestal.constantsContext
       fun isOwn n = List.exists (fn (m, _) => m = n) own
       val records = List.mapPartial (fn ThmItem r => SOME r | _ => NONE) items
       (* a theorem may cite another one by its name *)
@@ -101,35 +101,35 @@ struct
         origin = "program/mktd3/library/verified_theorems.ML", typesFile = typesFile, target = target }
 
   (* The theorems and abbreviations of a .mktd3 file of the term layer and the files it uses, each checked by
-     the MKTD3 kernel first (stage 1, decision mktd3/two-stages). [WHY] The terms are written as the files
+     the MKTD3 pedestal first (stage 1, decision mktd3/two-stages). [WHY] The terms are written as the files
      write them, each abbreviation used by its name (decision mktd3/no-repetition); only the notations that
      a theory file writes in its own way are expanded. *)
   fun translateNbg { source : string, shown : string, typesFile : string, target : string } =
     let
-      val checked = KernelTermReader.checkEntries LibraryBase.globalTheoremContext (KernelTermReader.readEntries source)
-      val all = KernelTermReader.abbreviationsOf source
-      fun isNotation n = List.exists (fn m => m = n) KernelTermReader.notations
-      fun N t = KernelTermReader.expand source (List.filter (isNotation o #1) all) t
-      fun X t = KernelTermReader.expand source all t
+      val checked = PedestalTermReader.checkEntries LibraryBase.globalTheoremContext (PedestalTermReader.readEntries source)
+      val all = PedestalTermReader.abbreviationsOf source
+      fun isNotation n = List.exists (fn m => m = n) PedestalTermReader.notations
+      fun N t = PedestalTermReader.expand source (List.filter (isNotation o #1) all) t
+      fun X t = PedestalTermReader.expand source all t
       fun peel 0 t acc = (List.rev acc, t)
         | peel k (Lam (x, a, b)) acc = peel (k - 1) b ((x, a) :: acc)
         | peel _ t acc = (List.rev acc, t)
-      fun item (_, KernelTermReader.SourceAbbrev { kind, name, params, ty, term }) =
+      fun item (_, PedestalTermReader.SourceAbbrev { kind, name, params, ty, term }) =
             if isNotation name then NONE
             else
               let
                 val k = List.length params
                 val (ps, body) = peel k (N term) []
-              in SOME (AbbrevItem { word = KernelTermReader.kindWord kind, name = name, params = ps,
+              in SOME (AbbrevItem { word = PedestalTermReader.kindWord kind, name = name, params = ps,
                                     ty = Option.map (fn t => #2 (peel k (N t) [])) ty, body = body }) end
-        | item (_, KernelTermReader.SourceTheorem { name, statement, proof }) =
+        | item (_, PedestalTermReader.SourceTheorem { name, statement, proof }) =
             let
               val proof' = case proof of
                                SOME p => N p
                              | NONE => #proof (valOf (List.find (fn th => #name th = name) checked))
             in SOME (ThmItem { name = name, statement = N statement, proof = proof' }) end
         | item _ = NONE
-      val items = List.mapPartial item (KernelTermReader.sourceEntries source)
+      val items = List.mapPartial item (PedestalTermReader.sourceEntries source)
       val abbrevs = List.mapPartial (fn AbbrevItem { name, params, ... } => SOME (name, params) | _ => NONE) items
     in
       translateItems { items = items, folding = { abbrevs = abbrevs, expand = X },

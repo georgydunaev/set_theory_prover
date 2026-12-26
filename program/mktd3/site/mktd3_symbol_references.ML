@@ -1,7 +1,7 @@
-(* Resolve the kernel and notation registries before any reference page is rendered. *)
+(* Resolve the pedestal and notation registries before any reference page is rendered. *)
 structure MKTD3References =
 struct
-  structure Kernel = VerifiedTheorems
+  structure Pedestal = VerifiedTheorems
   datatype role = Primary of {name: string, definition: string option}
                 | NotationFor of string
                 | Standalone
@@ -308,14 +308,14 @@ struct
                  | NONE => raise Fail ("mktd3_symbol_references.ML: no explanation for the constant " ^ name))
     end
 
-  (* Former: a type former built into the kernel (dependent_syntax.ML), not a context constant *)
+  (* Former: a type former built into the pedestal (dependent_syntax.ML), not a context constant *)
   datatype kind = Constant | Postulate | Axiom | RecordedAxiom | Former
   type declaration = {name: string, number: string, statement: DependentSyntax.Term,
                       kind: kind, note: string, href: string, title: string, explanation: string,
-                      definition: Kernel.TheoremRecord option, related: (string * string) list}
+                      definition: Pedestal.TheoremRecord option, related: (string * string) list}
 
   (* [WHY] The type formers of the
-     kernel are not declared in the context, so they are listed here once: name, signature (shown
+     pedestal are not declared in the context, so they are listed here once: name, signature (shown
      at universe level 0; each former exists at every level), and what introduces and eliminates
      its elements. The outline, the symbol index and the pages are generated from this list. *)
   local
@@ -324,7 +324,7 @@ struct
     fun arrow (a, b) = Pi ("_", a, b)
     val family = Pi ("A", T0, arrow (arrow (Var "A", T0), T0))
   in
-    val kernelFormers : (string * Term * string) list = [
+    val pedestalFormers : (string * Term * string) list = [
       (largeTypeWord, Universe 1,
        "The large types LargeType_0 : LargeType_1 : ...; modelled by external universes V_lambda_i above the classes; Prop is impredicative and lies in LargeType_0. \"Type\" alone is the sort of all types, not a type."),
       (smallTypeWord, SmallUniverse 1,
@@ -333,9 +333,9 @@ struct
       ("Prop", T0, ""),
       ("Class", Universe 1, ""),
       ("Nat", T0,
-       "The natural numbers, a kernel base type; introduced by the numerals and succ, eliminated by nat_rec."),
+       "The natural numbers, a pedestal base type; introduced by the numerals and succ, eliminated by nat_rec."),
       (setSortWord, T0,
-       "The sort of sets, a kernel base type; modelled by V_kappa. It is not small, and it differs from the predicate Set on classes (def_is_set)."),
+       "The sort of sets, a pedestal base type; modelled by V_kappa. It is not small, and it differs from the predicate Set on classes (def_is_set)."),
       ("Pi", family,
        "Dependent functions Pi (x : A) B; introduced by lambda, eliminated by application."),
       ("Sigma", family,
@@ -375,13 +375,13 @@ struct
 
   fun build (references: reference list) =
     let
-      val records = Kernel.allTheorems
-      val context = Kernel.globalTheoremContext
+      val records = Pedestal.allTheorems
+      val context = Pedestal.globalTheoremContext
       fun record name = List.find (fn th => #name th = name) records
       fun requireConstant slug name =
-        if List.exists (fn (n, _, _) => n = name) kernelFormers orelse
-           (List.exists (fn (n, _) => n = name) context andalso Kernel.postulateClass name = NONE)
-        then () else raise Fail (slug ^ ": unknown kernel constant " ^ name)
+        if List.exists (fn (n, _, _) => n = name) pedestalFormers orelse
+           (List.exists (fn (n, _) => n = name) context andalso Pedestal.postulateClass name = NONE)
+        then () else raise Fail (slug ^ ": unknown pedestal constant " ^ name)
       fun validate ({slug, role, related, ...}: reference) =
         (case role of Primary {name, ...} => requireConstant slug name
                     | NotationFor name => requireConstant slug name
@@ -395,19 +395,19 @@ struct
 
       fun checkedDefinition name id =
         case record id of
-          SOME th => if Kernel.proofKind th = Kernel.Definitional andalso
-                        (case Kernel.verifyTheorem th of Kernel.Verified _ => true | _ => false)
+          SOME th => if Pedestal.proofKind th = Pedestal.Definitional andalso
+                        (case Pedestal.verifyTheorem th of Pedestal.Verified _ => true | _ => false)
                      then th else raise Fail (name ^ ": expected checked definition " ^ id)
         | NONE => raise Fail (name ^ ": unknown definition " ^ id)
 
       fun resolve (index, (name, ty)) : declaration =
         let
-          val (kind, note) = case Kernel.postulateClass name of
+          val (kind, note) = case Pedestal.postulateClass name of
               NONE => (Constant, "")
             | SOME "class-theory axiom" =>
                 (case record name of
                      NONE => (Axiom, "class-theory axiom")
-                   | SOME th => if Kernel.proofKind th = Kernel.Axiomatic
+                   | SOME th => if Pedestal.proofKind th = Pedestal.Axiomatic
                        then (RecordedAxiom, "class-theory axiom") else raise Fail ("Conflicting axiom record " ^ name))
             | SOME cls => (Postulate, if cls = "theorem" then ("theorem assumed in " ^ nameMKTD3) else cls)
           val (stem, title, explanation, definition, related) =
@@ -426,9 +426,9 @@ struct
                       SOME (_, (r, _)) => (#slug r, #title r, #explanation r, #related r)
                     | NONE => (name, name, expl, [])
             in {name = name, number = "K." ^ Int.toString (i + 1), statement = ty, kind = Former,
-                note = "kernel type former, shown at level 0", href = symbolPage stem, title = title,
+                note = "pedestal type former, shown at level 0", href = symbolPage stem, title = title,
                 explanation = explanation, definition = NONE, related = related} : declaration end)
-          (List.tabulate (length kernelFormers, fn i => i), kernelFormers)
+          (List.tabulate (length pedestalFormers, fn i => i), pedestalFormers)
       val declarations = formers @ ListPair.map resolve (List.tabulate (length context, fn i => i), context)
       val declarationPages = List.filter (fn d => #kind d <> RecordedAxiom) declarations
       val symbols = List.filter (fn d => #kind d = Constant orelse #kind d = Former) declarations

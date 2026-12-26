@@ -1,4 +1,4 @@
-"""Every .mktd3 example compiles: the MKTD3 kernel accepts all its theorems (#8508).
+"""Every .mktd3 example compiles: the MKTD3 pedestal accepts all its theorems (#8508).
 
 An example whose file name contains `wrong` shows an error and must be refused.
 The examples are found, not listed, so a new example is checked without a change here.

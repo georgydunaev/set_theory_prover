@@ -28,7 +28,7 @@ struct
       val normalizer = DependentEval.makeNormalizer tick []
       val value = normalizer term
       val ty' = normalizer ty
-      (* A second kernel check is a useful implementation guard, not a general
+      (* A second pedestal check is a useful implementation guard, not a general
          subject-reduction theorem. Verification has its own conversion budget. *)
       val _ = DependentTypeChecker.check ctx value ty
       fun numeral (NatLit n) = n >= 0

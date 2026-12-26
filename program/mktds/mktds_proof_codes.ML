@@ -1,12 +1,12 @@
 (* program/mktds/mktds_proof_codes.ML: proofs of a coded theory as sets. Load after mktds_side_conditions.ML and mktds_prover.ML.
-   Untrusted: every theorem is a value of MKTDSKernel.thm. Choices: mktds_selector_proofs.ML.dev.md.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    A coded theory is a class D of sets, its axioms. Any set may be a formula; code_bot and code_imp are the codes that the
-   kernel gives to falsity and implication (MKTDSKernel.statement). The one rule is modus ponens. A proof is a set that
+   pedestal gives to falsity and implication (MKTDSPedestal.statement). The one rule is modus ponens. A proof is a set that
    says how its formula was reached: by_axiom(a), or by_mp(u, v). *)
 structure MKTDSProofCodes =
 struct
-  local open MKTDSLanguage MKTDSKernel MKTDSDeduction MKTDSProver in
+  local open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver in
     (* ---- definitions ---- *)
     fun define_symbol result (name, args, body) =
       let
@@ -38,13 +38,13 @@ struct
     val [a, b, c, d, r, s, u, v, x, y, z] = List.map V ["a", "b", "c", "d", "r", "s", "u", "v", "x", "y", "z"]
     val [va, vb, vc, vd, vr, vs, vu, vv, vx, vy, vz] = List.map Var [a, b, c, d, r, s, u, v, x, y, z]
 
-    (* the code that the kernel gives to a formula *)
-    fun kernel_code p = case statement (NotFree (V "x", p)) of Node (_, _, [_, c]) => c | _ => raise MKTDS "kernel_code"
+    (* the code that the pedestal gives to a formula *)
+    fun pedestal_code p = case statement (NotFree (V "x", p)) of Node (_, _, [_, c]) => c | _ => raise MKTDS "pedestal_code"
     val implication_sign =
-      case kernel_code (imp (bot ()) (bot ())) of
+      case pedestal_code (imp (bot ()) (bot ())) of
         Node ("code_app", _, [Node ("code_app", _, [sign, _]), _]) => sign | _ => raise MKTDS "implication_sign"
-    (* the constant that the kernel writes in the code of "all x. p" *)
-    val universal_sign = case kernel_code (all (V "") (bot ())) of
+    (* the constant that the pedestal writes in the code of "all x. p" *)
+    val universal_sign = case pedestal_code (all (V "") (bot ())) of
         Node ("code_bind", _, [_, Node ("code_app", _, [sign, _])]) => sign | _ => raise MKTDS "universal_sign"
     fun code_app a b = sy "code_app" [a, b]
     fun code_bind y a = sy "code_bind" [y, a]
@@ -55,7 +55,7 @@ struct
     fun axiom_s a b c = sy "axiom_s" [a, b, c]
     fun axiom_dn a = sy "axiom_dn" [a]
     val () = List.app define_term
-      [("code_bot", [], kernel_code (bot ())),
+      [("code_bot", [], pedestal_code (bot ())),
        ("implication_sign", [], implication_sign),
        ("code_imp", ["a", "b"], sy "code_app" [sy "code_app" [sy "implication_sign" [], va], vb]),
        ("code_neg", ["a"], oimp va code_bot),

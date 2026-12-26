@@ -2,7 +2,7 @@
 
    ContextMemberPairs       the pairs <p,g> with the formula code p in the list g,
    ContextInclusion(g,h)    every formula code in the list g is in the list h.
-   [WHY] Contexts are lists, and the structural rules of the kernel may add, repeat and reorder their formulas. One rule of
+   [WHY] Contexts are lists, and the structural rules of the pedestal may add, repeat and reorder their formulas. One rule of
    Prf_T by ContextInclusion covers them all, so no rule speaks of the place of a formula in its context. *)
 structure SyntaxDerivationKit =
 struct
@@ -28,18 +28,18 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
   val vR = vari "R" and vz = vari "z" and vp = vari "p" and vg = vari "g" and vh = vari "h"
 in
-  val def_context_member_closed_cert = KernelDefinitions.new_pred_definition {
+  val def_context_member_closed_cert = PedestalDefinitions.new_pred_definition {
     name = "def_context_member_closed", params = [vR], extra_bound = List.take (letterNames,3),
     lhs = fn [W] => contextMemberClosed W | _ => err "ContextMemberClosed arity",
     rhs = fn [W] => (fn names => closedFormula names contextMemberRules W) | _ => err "ContextMemberClosed argument"
   }
-  val def_context_member_pairs_cert = KernelDefinitions.new_class_definition {
+  val def_context_member_pairs_cert = PedestalDefinitions.new_class_definition {
     name = "def_context_member_pairs", params = [], extra_bound = [vz,vR],
     lhs = fn [] => contextMemberPairs | _ => err "ContextMemberPairs arity",
     rhs = fn [] => (fn [z,W] => CKappa (ClassBound z (Fa W (Impl (contextMemberClosed (EVar W)) (In (EVar z) (EVar W)))))
                      | _ => err "ContextMemberPairs binders") | _ => err "ContextMemberPairs argument"
   }
-  val def_context_inclusion_cert = KernelDefinitions.new_pred_definition {
+  val def_context_inclusion_cert = PedestalDefinitions.new_pred_definition {
     name = "def_context_inclusion", params = [vg,vh], extra_bound = [vp],
     lhs = fn [g,h] => contextInclusion (g,h) | _ => err "ContextInclusion arity",
     rhs = fn [g,h] => (fn [p] => Fa p (Impl (And (In (EVar p) formulaCodes) (inContext (EVar p) g)) (inContext (EVar p) h))
@@ -100,7 +100,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    AssumptionRule(R), InclusionRule(R), DetachmentRule(R), DischargeRule(R)
                             R, a class of codes <context, formula> of sequents, is closed under one rule,
    PropositionalRules(R)    under these four.
-   [WHY] The kernel has a rule for each connective. With the axioms A1 to A13 and IffFwd, IffBwd, IffIntro these four give the same sequents,
+   [WHY] The pedestal has a rule for each connective. With the axioms A1 to A13 and IffFwd, IffBwd, IffIntro these four give the same sequents,
    and every rule less is one case less in each induction on derivable sequents (step 4).
    [WHY] One definition for each rule: one conjunction of all rules would exceed the limit of a statement (#8536). *)
 structure SyntaxRuleKit =
@@ -133,7 +133,7 @@ in
     {letters = 3,
      premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (kpair (kpair (p,g),q))]),
      result = three (fn (g,p,q) => kpair (g,implicationCode (p,q)))} : rule)
-  fun defineRule name (symbol,names,rule) = KernelDefinitions.new_pred_definition {
+  fun defineRule name (symbol,names,rule) = PedestalDefinitions.new_pred_definition {
     name = name, params = [vari "R"], extra_bound = names,
     lhs = fn [W] => ruleSymbol symbol W | _ => err (symbol ^ " arity"),
     rhs = fn [W] => (fn vs => ruleFormula vs W rule) | _ => err (symbol ^ " argument")
@@ -144,7 +144,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRuleKit
 in
-  val def_implication_code_cert = KernelDefinitions.new_class_definition {
+  val def_implication_code_cert = PedestalDefinitions.new_class_definition {
     name = "def_implication_code", params = [vp,vq], extra_bound = [],
     lhs = fn [p,q] => implicationCode (p,q) | _ => err "ImplicationCode arity",
     rhs = fn [p,q] => (fn _ => fill [p,q] implicationShape) | _ => err "ImplicationCode arguments"
@@ -153,7 +153,7 @@ in
   val def_inclusion_rule_cert = defineRule "def_inclusion_rule" inclusionRule
   val def_detachment_rule_cert = defineRule "def_detachment_rule" detachmentRule
   val def_discharge_rule_cert = defineRule "def_discharge_rule" dischargeRule
-  val def_propositional_rules_cert = KernelDefinitions.new_pred_definition {
+  val def_propositional_rules_cert = PedestalDefinitions.new_pred_definition {
     name = "def_propositional_rules", params = [vari "R"], extra_bound = [],
     lhs = fn [W] => propositionalRules W | _ => err "PropositionalRules arity",
     rhs = fn [W] => (fn _ => conjAll (map (fn (symbol,_,_) => ruleSymbol symbol W) [assumptionRule,inclusionRule,detachmentRule,dischargeRule]))
@@ -227,7 +227,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    TermInstance(x,s,p,q)                      p and q are formulas, and q is p with the term s for the name x,
    FreshInstance(x,y,p,q)                     q is p with the variable y for x, and y is not free in the formula "for all x, p",
    InstanceRule(R), GeneralizationRule(R), WitnessRule(R), ChoiceOfNameRule(R)
-                                              the kernel rules for "for all" and "there is", with the quantified formula as a conclusion.
+                                              the pedestal rules for "for all" and "there is", with the quantified formula as a conclusion.
    [WHY] "For all x, p" and "there is x with p" have the same free names, so one FreshInstance serves both rules with a new name. *)
 structure SyntaxQuantifierKit =
 struct
@@ -269,7 +269,7 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
-  fun quantifiedCode (name,symbol,former) = KernelDefinitions.new_class_definition {
+  fun quantifiedCode (name,symbol,former) = PedestalDefinitions.new_class_definition {
     name = name, params = [vx,vp], extra_bound = [],
     lhs = fn [x,p] => symbol (x,p) | _ => err (former ^ " arity"),
     rhs = fn [x,p] => (fn _ => fill [x,p] (quantified former)) | _ => err (former ^ " arguments")
@@ -277,20 +277,20 @@ local
 in
   val def_universal_code_cert = quantifiedCode ("def_universal_code",universalCode,"forall")
   val def_existential_code_cert = quantifiedCode ("def_existential_code",existentialCode,"exists")
-  val def_not_free_in_context_cert = KernelDefinitions.new_pred_definition {
+  val def_not_free_in_context_cert = PedestalDefinitions.new_pred_definition {
     name = "def_not_free_in_context", params = [vy,vg], extra_bound = [vp],
     lhs = fn [y,g] => notFreeInContext (y,g) | _ => err "NotFreeInContext arity",
     rhs = fn [y,g] => (fn [p] => Fa p (Impl (inContext (EVar p) g) (In (EVar p) (notFreeCodes y)))
                         | _ => err "NotFreeInContext binder") | _ => err "NotFreeInContext arguments"
   }
-  val def_term_instance_cert = KernelDefinitions.new_pred_definition {
+  val def_term_instance_cert = PedestalDefinitions.new_pred_definition {
     name = "def_term_instance", params = [vx,vs,vp,vq], extra_bound = [],
     lhs = fn [x,s,p,q] => termInstance (x,s,p,q) | _ => err "TermInstance arity",
     rhs = fn [x,s,p,q] => (fn _ => conjAll [In x nameCodes,In s termCodes,In p formulaCodes,In q formulaCodes,
                                             In (kpair (p,q)) (substitutionPairs (x,s))])
       | _ => err "TermInstance arguments"
   }
-  val def_fresh_instance_cert = KernelDefinitions.new_pred_definition {
+  val def_fresh_instance_cert = PedestalDefinitions.new_pred_definition {
     name = "def_fresh_instance", params = [vx,vy,vp,vq], extra_bound = [],
     lhs = fn [x,y,p,q] => freshInstance (x,y,p,q) | _ => err "FreshInstance arity",
     rhs = fn [x,y,p,q] => (fn _ => And (In y nameCodes) (And (termInstance (x,variableCode y,p,q)) (In (universalCode (x,p)) (notFreeCodes y))))
@@ -300,7 +300,7 @@ in
   val def_generalization_rule_cert = defineRule "def_generalization_rule" generalizationRule
   val def_witness_rule_cert = defineRule "def_witness_rule" witnessRule
   val def_choice_of_name_rule_cert = defineRule "def_choice_of_name_rule" choiceOfNameRule
-  val def_quantifier_rules_cert = KernelDefinitions.new_pred_definition {
+  val def_quantifier_rules_cert = PedestalDefinitions.new_pred_definition {
     name = "def_quantifier_rules", params = [vari "R"], extra_bound = [],
     lhs = fn [W] => quantifierRules W | _ => err "QuantifierRules arity",
     rhs = fn [W] => (fn _ => conjAll (map (fn symbol => ruleSymbol symbol W)
@@ -367,7 +367,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    ImplicationAxiom(z), ConjunctionAxiom(z), DisjunctionAxiom(z), NegationAxiom(z), BiconditionalAxiom(z)
                             z is the code of an instance of A1 or A2; A3 to A5; A6 to A8; A9 to A13; IffFwd, IffBwd or IffIntro,
    PropositionalAxiom(z)    of one of them.
-   [WHY] In the kernel these are closed formulas that begin with "for all formulas"; such a quantifier has no code, so here each is a schema. *)
+   [WHY] In the pedestal these are closed formulas that begin with "for all formulas"; such a quantifier has no code, so here each is a schema. *)
 structure SyntaxAxiomKit =
 struct
 local
@@ -405,7 +405,7 @@ in
   fun disjAll [] = err "empty disjunction" | disjAll [f] = f | disjAll (f :: fs) = Or f (disjAll fs)
   fun instanceOf forms z ts =
     And (conjAll (map (fn t => In t formulaCodes) ts)) (disjAll (map (fn form => Eq z (codeOf ts form)) forms))
-  fun defineAxiom name (symbol,forms) = KernelDefinitions.new_pred_definition {
+  fun defineAxiom name (symbol,forms) = PedestalDefinitions.new_pred_definition {
     name = name, params = [vz], extra_bound = [vp,vq,vr],
     lhs = fn [z] => axiomSymbol symbol z | _ => err (symbol ^ " arity"),
     rhs = fn [z] => (fn vs => List.foldr (fn (v,f) => Ex v f) (instanceOf forms z (map EVar vs)) vs) | _ => err (symbol ^ " argument")
@@ -415,7 +415,7 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
-  fun code name params symbol shape = KernelDefinitions.new_class_definition {
+  fun code name params symbol shape = PedestalDefinitions.new_class_definition {
     name = name, params = params, extra_bound = [], lhs = symbol, rhs = fn ts => (fn _ => fill ts shape) }
   fun one f [p] = f p | one _ _ = err "a code with one letter"
   fun two f [p,q] = f (p,q) | two _ _ = err "a code with two letters"
@@ -432,7 +432,7 @@ in
   val def_disjunction_axiom_cert = defineAxiom "def_disjunction_axiom" disjunctionAxiom
   val def_negation_axiom_cert = defineAxiom "def_negation_axiom" negationAxiom
   val def_biconditional_axiom_cert = defineAxiom "def_biconditional_axiom" biconditionalAxiom
-  val def_propositional_axiom_cert = KernelDefinitions.new_pred_definition {
+  val def_propositional_axiom_cert = PedestalDefinitions.new_pred_definition {
     name = "def_propositional_axiom", params = [vz], extra_bound = [],
     lhs = fn [z] => axiomSymbol "PropositionalAxiom" z | _ => err "PropositionalAxiom arity",
     rhs = fn [z] => (fn _ => disjAll (map (fn (symbol,_) => axiomSymbol symbol z)
@@ -507,34 +507,34 @@ val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_negation_code_is_formula,thm_conjunction_code_is_formula,thm_disjunction_code_is_formula,thm_biconditional_code_is_formula,
    thm_falsity_code_is_formula,thm_truth_code_is_formula,thm_propositional_axiom_is_formula];
 
-fun context_member_closed_def_entry_fm () = KernelDefinitions.def_formula def_context_member_closed_cert;
-fun context_member_pairs_def_entry_fm () = KernelDefinitions.def_formula def_context_member_pairs_cert;
-fun context_inclusion_def_entry_fm () = KernelDefinitions.def_formula def_context_inclusion_cert;
-fun implication_code_def_entry_fm () = KernelDefinitions.def_formula def_implication_code_cert;
-fun assumption_rule_def_entry_fm () = KernelDefinitions.def_formula def_assumption_rule_cert;
-fun inclusion_rule_def_entry_fm () = KernelDefinitions.def_formula def_inclusion_rule_cert;
-fun detachment_rule_def_entry_fm () = KernelDefinitions.def_formula def_detachment_rule_cert;
-fun discharge_rule_def_entry_fm () = KernelDefinitions.def_formula def_discharge_rule_cert;
-fun propositional_rules_def_entry_fm () = KernelDefinitions.def_formula def_propositional_rules_cert;
-fun universal_code_def_entry_fm () = KernelDefinitions.def_formula def_universal_code_cert;
-fun existential_code_def_entry_fm () = KernelDefinitions.def_formula def_existential_code_cert;
-fun not_free_in_context_def_entry_fm () = KernelDefinitions.def_formula def_not_free_in_context_cert;
-fun term_instance_def_entry_fm () = KernelDefinitions.def_formula def_term_instance_cert;
-fun fresh_instance_def_entry_fm () = KernelDefinitions.def_formula def_fresh_instance_cert;
-fun instance_rule_def_entry_fm () = KernelDefinitions.def_formula def_instance_rule_cert;
-fun generalization_rule_def_entry_fm () = KernelDefinitions.def_formula def_generalization_rule_cert;
-fun witness_rule_def_entry_fm () = KernelDefinitions.def_formula def_witness_rule_cert;
-fun choice_of_name_rule_def_entry_fm () = KernelDefinitions.def_formula def_choice_of_name_rule_cert;
-fun quantifier_rules_def_entry_fm () = KernelDefinitions.def_formula def_quantifier_rules_cert;
-fun negation_code_def_entry_fm () = KernelDefinitions.def_formula def_negation_code_cert;
-fun conjunction_code_def_entry_fm () = KernelDefinitions.def_formula def_conjunction_code_cert;
-fun disjunction_code_def_entry_fm () = KernelDefinitions.def_formula def_disjunction_code_cert;
-fun biconditional_code_def_entry_fm () = KernelDefinitions.def_formula def_biconditional_code_cert;
-fun falsity_code_def_entry_fm () = KernelDefinitions.def_formula def_falsity_code_cert;
-fun truth_code_def_entry_fm () = KernelDefinitions.def_formula def_truth_code_cert;
-fun implication_axiom_def_entry_fm () = KernelDefinitions.def_formula def_implication_axiom_cert;
-fun conjunction_axiom_def_entry_fm () = KernelDefinitions.def_formula def_conjunction_axiom_cert;
-fun disjunction_axiom_def_entry_fm () = KernelDefinitions.def_formula def_disjunction_axiom_cert;
-fun negation_axiom_def_entry_fm () = KernelDefinitions.def_formula def_negation_axiom_cert;
-fun biconditional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_biconditional_axiom_cert;
-fun propositional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_propositional_axiom_cert;
+fun context_member_closed_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_closed_cert;
+fun context_member_pairs_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_pairs_cert;
+fun context_inclusion_def_entry_fm () = PedestalDefinitions.def_formula def_context_inclusion_cert;
+fun implication_code_def_entry_fm () = PedestalDefinitions.def_formula def_implication_code_cert;
+fun assumption_rule_def_entry_fm () = PedestalDefinitions.def_formula def_assumption_rule_cert;
+fun inclusion_rule_def_entry_fm () = PedestalDefinitions.def_formula def_inclusion_rule_cert;
+fun detachment_rule_def_entry_fm () = PedestalDefinitions.def_formula def_detachment_rule_cert;
+fun discharge_rule_def_entry_fm () = PedestalDefinitions.def_formula def_discharge_rule_cert;
+fun propositional_rules_def_entry_fm () = PedestalDefinitions.def_formula def_propositional_rules_cert;
+fun universal_code_def_entry_fm () = PedestalDefinitions.def_formula def_universal_code_cert;
+fun existential_code_def_entry_fm () = PedestalDefinitions.def_formula def_existential_code_cert;
+fun not_free_in_context_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_in_context_cert;
+fun term_instance_def_entry_fm () = PedestalDefinitions.def_formula def_term_instance_cert;
+fun fresh_instance_def_entry_fm () = PedestalDefinitions.def_formula def_fresh_instance_cert;
+fun instance_rule_def_entry_fm () = PedestalDefinitions.def_formula def_instance_rule_cert;
+fun generalization_rule_def_entry_fm () = PedestalDefinitions.def_formula def_generalization_rule_cert;
+fun witness_rule_def_entry_fm () = PedestalDefinitions.def_formula def_witness_rule_cert;
+fun choice_of_name_rule_def_entry_fm () = PedestalDefinitions.def_formula def_choice_of_name_rule_cert;
+fun quantifier_rules_def_entry_fm () = PedestalDefinitions.def_formula def_quantifier_rules_cert;
+fun negation_code_def_entry_fm () = PedestalDefinitions.def_formula def_negation_code_cert;
+fun conjunction_code_def_entry_fm () = PedestalDefinitions.def_formula def_conjunction_code_cert;
+fun disjunction_code_def_entry_fm () = PedestalDefinitions.def_formula def_disjunction_code_cert;
+fun biconditional_code_def_entry_fm () = PedestalDefinitions.def_formula def_biconditional_code_cert;
+fun falsity_code_def_entry_fm () = PedestalDefinitions.def_formula def_falsity_code_cert;
+fun truth_code_def_entry_fm () = PedestalDefinitions.def_formula def_truth_code_cert;
+fun implication_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_implication_axiom_cert;
+fun conjunction_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_conjunction_axiom_cert;
+fun disjunction_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_disjunction_axiom_cert;
+fun negation_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_negation_axiom_cert;
+fun biconditional_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_biconditional_axiom_cert;
+fun propositional_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_propositional_axiom_cert;

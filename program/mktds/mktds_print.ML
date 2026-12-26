@@ -1,5 +1,5 @@
 (* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Load after
-   mktds_kernel.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only. *)
+   mktds_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only. *)
 
 structure MKTDSPrint =
 struct
@@ -84,9 +84,9 @@ struct
       | phrases (c :: cs) = condition c :: phrases cs
     fun under cs text = text ^ (if null cs then "" else ", if " ^ String.concatWith ", and " (phrases cs))
     fun theorem th =
-      let val h = MKTDSKernel.hyps th
-      in under (MKTDSKernel.conds th)
-           (commas (List.map part h) ^ (if null h then "" else " ") ^ s_derives ^ " " ^ scope (MKTDSKernel.concl th)) end
+      let val h = MKTDSPedestal.hyps th
+      in under (MKTDSPedestal.conds th)
+           (commas (List.map part h) ^ (if null h then "" else " ") ^ s_derives ^ " " ^ scope (MKTDSPedestal.concl th)) end
     (* the bound variables of the sentence that defines a symbol, as the definition names them *)
     fun bound_names (d as {args, ...} : definition) =
       List.map V args @ List.map (fn MV y => V y | y => y) (auxiliary d)

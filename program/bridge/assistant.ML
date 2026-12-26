@@ -10,17 +10,17 @@
 (* Run from the repository root, so that it reads the sources of this checkout. *)
 use "program/shared/libs/unicodedefs.ML";
 use "program/shared/libs/system_names.ML";
-use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
 use "program/bridge/variant_bridge.ML";
-use "program/mktd3/surface/proof_expression_to_kernel.ML";
+use "program/mktd3/surface/proof_expression_to_pedestal.ML";
 
 structure HigherOrderAssistantMain =
 struct
@@ -28,14 +28,14 @@ struct
   open ProofExpressions
   open VariantBridge
 
-  open ProofExpressionToKernel
+  open ProofExpressionToPedestal
 
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
       val _ = print ("[" ^ nameMKTD3 ^ "-system SESSION]\n")
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
-      val _ = print "  Primary Kernel: DependentTypeChecker.check (program/mktd3/library/verified_theorems.ML)\n"
+      val _ = print "  Primary Pedestal: DependentTypeChecker.check (program/mktd3/library/verified_theorems.ML)\n"
       val _ = print "  Surface & Bridge Checker: ProofExpressions.typeCheck (.mktd3 + VariantBridge)\n"
       val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
@@ -52,8 +52,8 @@ struct
           ProofExpressionReader.SurfaceCompileSuccess { verifiedTheorems, ... } =>
             let
               val n = List.length verifiedTheorems
-              val crossOk = List.all (fn r => checkNBGTypeInDependentKernel (#formula r)) verifiedTheorems
-              val _ = print ("[PASS] Compiled & Kernel-Verified " ^ Int.toString n ^
+              val crossOk = List.all (fn r => checkNBGTypeInDependentPedestal (#formula r)) verifiedTheorems
+              val _ = print ("[PASS] Compiled & Pedestal-Verified " ^ Int.toString n ^
                              " ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.\n")
               val _ = print ("       (ProofExpressions.typeCheck + DependentTypeChecker cross-check: " ^
                              (if crossOk then "PASS" else "FAIL") ^ ")\n")
@@ -73,14 +73,14 @@ struct
       val _ = print (("  [" ^ nameMKTD3 ^ " Proof] ") ^ exprToString proofRussellProper ^ "\n")
       val _ = print (("  [Translated " ^ nameMKTD1 ^ " 7-Part Anatomy]:\n"))
       val _ = List.app (fn l => print ("    " ^ l ^ "\n")) (renderV1Anatomy defaultDisplayConfig russellV1)
-      val _ = print ("  [Round-Trip V1 -> V2 Kernel Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
+      val _ = print ("  [Round-Trip V1 -> V2 Pedestal Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
 
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val bridgedAnatomies = buildAllBridgedTheorems ()
       val bridgedCrossCount =
         List.foldl (fn (a, acc) =>
           let val (_, ty, _, _) = translateAnatomyV1ToV2 a in
-            if checkNBGTypeInDependentKernel ty then acc + 1 else acc
+            if checkNBGTypeInDependentPedestal ty then acc + 1 else acc
           end) 0 bridgedAnatomies
       val bridgedCrossOk = (bridgedCrossCount = List.length bridgedAnatomies)
       val _ = print "----------------------------------------------------------------------\n"

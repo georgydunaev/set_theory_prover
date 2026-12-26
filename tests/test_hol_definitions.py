@@ -62,12 +62,12 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML";
-        use "mktd3/kernel/dependent_substitution.ML";
-        use "mktd3/kernel/dependent_reduction.ML";
-        use "mktd3/kernel/dependent_definitions.ML";
-        use "mktd3/kernel/dependent_eval.ML";
-        use "mktd3/kernel/dependent_typechecker.ML";
+        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML";
+        use "mktd3/pedestal/dependent_substitution.ML";
+        use "mktd3/pedestal/dependent_reduction.ML";
+        use "mktd3/pedestal/dependent_definitions.ML";
+        use "mktd3/pedestal/dependent_eval.ML";
+        use "mktd3/pedestal/dependent_typechecker.ML";
         use "mktd3/library/verified_theorems.ML";
         open VerifiedTheorems;
         val expanded = Lam ("A", TProp, Lam ("B", TProp, Lam ("p", And (Var "A") (Var "B"), Fst (Var "p"))));
@@ -93,8 +93,8 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("THM_A03_ETA_OK", proc.stdout)
 
-    def test_hol_universe_definitions_and_kernel_definitions_opaque_store(self):
-        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and KernelDefinitions (mktd1/main/all.ML + mktd1/library/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
+    def test_hol_universe_definitions_and_pedestal_definitions_opaque_store(self):
+        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and PedestalDefinitions (mktd1/main/all.ML + mktd1/library/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
         poly_bin = get_poly_bin()
         if not poly_bin:
             self.skipTest("Poly/ML binary not available")
@@ -104,15 +104,15 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         val _ = if HOLUniverseDefinitions.runUniverseSelfTests () then print "HOL_UNIV_OK\\n" else print "HOL_UNIV_FAIL\\n";
         val _ = print ("UNIV_STORE_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLUniverseDefinitions.universe_store) ^ "\\n");
         PolyML.use "mktd1/main/all.ML";
-        val reg_names = KernelDefinitions.list_registered_names ();
-        val _ = print ("KERNEL_DEF_COUNT=" ^ Int.toString (List.length reg_names) ^ "\\n");
+        val reg_names = PedestalDefinitions.list_registered_names ();
+        val _ = print ("PEDESTAL_DEF_COUNT=" ^ Int.toString (List.length reg_names) ^ "\\n");
         val _ = List.app (fn nm => print ("KDEF:" ^ nm ^ "\\n")) reg_names;
 
-        (* Verify rejection of non-conservative definitions in KernelDefinitions *)
+        (* Verify rejection of non-conservative definitions in PedestalDefinitions *)
         open GlobVar;
         val rejects_unbound =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadUnboundRHS",
                params = [vA],
                extra_bound = [],
@@ -120,11 +120,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn [A] => (fn _ => EInject (HP (TpIn (EVar vB, A)))) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "RHS contains free variable" m;
+          handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring "RHS contains free variable" m;
 
         val rejects_circular =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadCircularRHS",
                params = [vA],
                extra_bound = [],
@@ -132,11 +132,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn [A] => (fn _ => EInject (HP (TpSymbol ("BadCircular", false, [EInject (HLO (VClass A))])))) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "BadCircular', which has no definition yet" m;
+          handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring "BadCircular', which has no definition yet" m;
 
         val rejects_missing_lhs_param =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadMissingLHSParam",
                params = [vA, vB],
                extra_bound = [],
@@ -144,11 +144,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn [A, _] => (fn _ => Set A) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "not occurring free on LHS" m;
+          handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring "not occurring free on LHS" m;
 
         val rejects_russell_comprehension =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadRussellPred",
                params = [vx],
                extra_bound = [vy],
@@ -163,12 +163,12 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                  ))))))) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle PedestalDefinitions.PedestalDefinitionError _ => true;
 
         val rejects_circular_class_in_tpsymbol =
           (let
              val bad_c = EInject (HC (CpSymbol ("BadCircClass", false, [])))
-             val _ = KernelDefinitions.new_class_definition {
+             val _ = PedestalDefinitions.new_class_definition {
                name = "BadCircClassDef",
                params = [],
                extra_bound = [vx],
@@ -180,11 +180,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                  ))))))
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle PedestalDefinitions.PedestalDefinitionError _ => true;
 
         val rejects_bare_var_class_lhs =
           (let
-             val _ = KernelDefinitions.new_class_definition {
+             val _ = PedestalDefinitions.new_class_definition {
                name = "BadBareVarLHS",
                params = [vx],
                extra_bound = [],
@@ -192,11 +192,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn _ => (fn _ => eEmptySet)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle PedestalDefinitions.PedestalDefinitionError _ => true;
 
         val rejects_connective_pred_lhs =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadConnectiveLHS",
                params = [vx],
                extra_bound = [],
@@ -204,11 +204,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn _ => (fn _ => Bot)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle PedestalDefinitions.PedestalDefinitionError _ => true;
 
         val rejects_duplicate_symbol =
           (let
-             val _ = KernelDefinitions.new_pred_definition {
+             val _ = PedestalDefinitions.new_pred_definition {
                name = "BadDuplicateLimitOrd",
                params = [vA],
                extra_bound = [],
@@ -216,14 +216,14 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                rhs = fn [A] => (fn _ => Set A) | _ => (fn _ => Top)
              }
            in false end)
-          handle KernelDefinitions.KernelDefinitionError _ => true;
+          handle PedestalDefinitions.PedestalDefinitionError _ => true;
 
         val _ = if rejects_unbound andalso rejects_circular andalso rejects_missing_lhs_param
                    andalso rejects_russell_comprehension andalso rejects_circular_class_in_tpsymbol
                    andalso rejects_bare_var_class_lhs andalso rejects_connective_pred_lhs
                    andalso rejects_duplicate_symbol
-                then print "KERNEL_REJECTIONS_OK\\n"
-                else print "KERNEL_REJECTIONS_FAIL\\n";
+                then print "PEDESTAL_REJECTIONS_OK\\n"
+                else print "PEDESTAL_REJECTIONS_FAIL\\n";
         val _ = print ("STEP0_STEP1_THM_COUNT=" ^ Int.toString (List.length all_universe_v_kappa_step0_step1_theorems) ^ "\\n");
         val _ = print ("ALL_UNIVERSE_V_KAPPA_THM_COUNT=" ^ Int.toString (List.length all_universe_v_kappa_theorems) ^ "\\n");
         OS.Process.exit(OS.Process.success);
@@ -240,10 +240,10 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
         self.assertIn("UNIV_STORE_COUNT=21", proc.stdout)
-        # [WHY] No fixed count: the kernel-predefined symbols (TKT-8105) changed it; counts live in
+        # [WHY] No fixed count: the pedestal-predefined symbols (TKT-8105) changed it; counts live in
         # the generated reports (AGENTS.md section 1).
-        self.assertRegex(proc.stdout, r"KERNEL_DEF_COUNT=[1-9][0-9]*")
-        self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
+        self.assertRegex(proc.stdout, r"PEDESTAL_DEF_COUNT=[1-9][0-9]*")
+        self.assertIn("PEDESTAL_REJECTIONS_OK", proc.stdout)
         # [WHY] #8189: no fixed count (theorems were added; counts live in the generated reports).
         # Theorems are never deleted, so 45 is a floor, and the two lists must stay equal.
         m01 = re.search(r"STEP0_STEP1_THM_COUNT=(\d+)", proc.stdout)
@@ -322,7 +322,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # These are derived theorems, not axioms introduced as definitions.
         self.assertNotIn("KDEF:thm_sigma_model", proc.stdout)
         self.assertNotIn("KDEF:thm_pi_predicate_model", proc.stdout)
-        # #8183: the conditionals over types (thm_simple_conditional_*, thm_dependent_conditional_*) are theorems derived from IfDef, not kernel definitions
+        # #8183: the conditionals over types (thm_simple_conditional_*, thm_dependent_conditional_*) are theorems derived from IfDef, not pedestal definitions
         for name in ("thm_simple_conditional_true", "thm_simple_conditional_false",
                      "thm_dependent_conditional_true", "thm_dependent_conditional_false"):
             self.assertNotIn("KDEF:" + name, proc.stdout)

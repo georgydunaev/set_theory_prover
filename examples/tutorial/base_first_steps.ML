@@ -2,18 +2,18 @@
    Run: cd program && poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
 use "shared/libs/000_use_all_libs.ML";
-use "base/base_kernel.ML";
+use "base/base_pedestal.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
-structure K = BaseKernel;
+structure K = BasePedestal;
 open BaseLanguage BaseDeduction;
 val show = fn s => print (BasePrint.sequent s ^ "\n");
 val show_thm = fn th => show (of_thm th);
 val (a, b, x) = (v "a", v "b", v "x");
 val _ = print "=====BEGIN\n";
 
-(* a proof in the kernel: |- P --> P, for every formula P *)
+(* a proof in the pedestal: |- P --> P, for every formula P *)
 val _ =
   let
     val PP = Imp (mP, mP)

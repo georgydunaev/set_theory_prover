@@ -1,5 +1,5 @@
 (* program/hiobtt/site/HiObTT_html_generator.ML: the pages and data files of HiObTT, read from the theory file
-   program/obt/hiobtt.obt by obt/site/type_theory_pages.ML. HiObTT has no kernel here.
+   program/obt/hiobtt.obt by obt/site/type_theory_pages.ML. HiObTT has no pedestal here.
    Run through hiobtt/site/export_HiObTT.ML: bash tools/export_site.sh --only HiObTT *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -44,5 +44,5 @@ in
      about = htP (nameHIOBTT ^ " is higher observational type theory, by T. Altenkirch, A. Kaposi and M. Shulman: the type of the equalities of a and b computes by the form of their type, without an interval. The theory is work in progress; the rules are written after the " ^
                   htAA [htAttr "href" "https://narya.readthedocs.io/en/latest/hott.html"] "documentation of Narya" ^ " and " ^
                   htAA [htAttr "href" "https://math.nmsu.edu/asl-2025/slides/asl-mike-2025.pdf"] "slides of Shulman" ^
-                  ". An equality of types is a one-to-one correspondence, so univalence is no axiom; path induction is a theorem. This is a part of the theory, and its authors did not check it; the article on the rules says what is left out. It has no kernel here: it is given by its rules.")}
+                  ". An equality of types is a one-to-one correspondence, so univalence is no axiom; path induction is a theorem. This is a part of the theory, and its authors did not check it; the article on the rules says what is left out. It has no pedestal here: it is given by its rules.")}
 end;

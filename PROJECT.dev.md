@@ -11,12 +11,12 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Task | Command |
 |---|---|
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
-| Debug the site generators without reloading the MKTD1 kernel and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per kernel/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
-| Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` |
-| Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
+| Debug the site generators without reloading the MKTD1 pedestal and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per pedestal/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
+| Quick gate before committing pedestal or library changes | `bash tools/verify_pedestals.sh` |
+| Full MKTD1 load (every entry and proof) | `bash tools/verify_pedestals.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
-| Test NBGT | `python3 tests/test_nbgt_kernel.py` |
-| Test BASE | `python3 tests/test_base_kernel.py` |
+| Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
+| Test BASE | `python3 tests/test_base_pedestal.py` |
 | Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
 | Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTDS\|MKTD1\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN3\|LEAN4\|HoTT\|AnTT\|HiObTT\|CuAgda\|ISABELLE\|Metamath` (several: `--only "ROCQ LEAN4"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: the light systems (ZFCT, NBGT, ROCQ, LEAN3, LEAN4) exported and published, then the export of all systems, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) |
@@ -28,9 +28,9 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [--all] [--detach]` |
 | Typeset the outlines of the site as PDFs (`<SYSTEM>/<SYSTEM>_outline.html` -> `outlines/<SYSTEM>.pdf`, coloured, with links inside the PDF, except to the sources named at its beginning; the comment at the beginning of an outline is written in `docs/reference/outline_intros.txt`; the PDF lane runs it when an outline or the css changed) | `python3 tools/outline_pdfs.py SITE [SYSTEM...]` |
 | Say whether a source file has the syntax of its format: grammars `docs/reference/syntaxes/grammars/*.peg`, defined and printed in `docs/reference/syntaxes/*_file_syntax.tex` | `python3 tools/peg.py docs/reference/syntaxes/grammars/obt.peg FILE...` |
-| Build the syntax, rule, model and categorical-semantics articles `docs/reference/{syntaxes,rules,models}/*.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/`; `--lean` / `--rocq` also build the Lean aid `formal/lean/` / the Rocq aid `formal/rocq/` (their `TypeTheory` files are generated by `python3 formal/gen_typetheory.py`, whose `--check` compares them with `program/mktd1/kernel/typetheory.ML`) | `bash tools/build_models.sh [--publish] [--lean] [--rocq]` |
-| Regenerate the canonical serialiser and global syntactic order `program/mktd1/kernel/codec.ML` after changing a datatype in `program/mktd1/kernel/typetheory.ML` (`program/mktd1/kernel/codec.ML.dev.md`); `--check` only compares | `python3 tools/gen_codec.py [--check]` |
-| Regenerate the passes over proof terms that follow the shape of the constructors (subproofs, constructor names, occurrence of variables, builders `X_prf`), `program/mktd1/kernel/proof_passes.ML`, after changing `Prf_p` in `program/mktd1/kernel/typetheory.ML` | `python3 tools/gen_proof_passes.py [--check]` |
+| Build the syntax, rule, model and categorical-semantics articles `docs/reference/{syntaxes,rules,models}/*.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/`; `--lean` / `--rocq` also build the Lean aid `formal/lean/` / the Rocq aid `formal/rocq/` (their `TypeTheory` files are generated by `python3 formal/gen_typetheory.py`, whose `--check` compares them with `program/mktd1/pedestal/typetheory.ML`) | `bash tools/build_models.sh [--publish] [--lean] [--rocq]` |
+| Regenerate the canonical serialiser and global syntactic order `program/mktd1/pedestal/codec.ML` after changing a datatype in `program/mktd1/pedestal/typetheory.ML` (`program/mktd1/pedestal/codec.ML.dev.md`); `--check` only compares | `python3 tools/gen_codec.py [--check]` |
+| Regenerate the passes over proof terms that follow the shape of the constructors (subproofs, constructor names, occurrence of variables, builders `X_prf`), `program/mktd1/pedestal/proof_passes.ML`, after changing `Prf_p` in `program/mktd1/pedestal/typetheory.ML` | `python3 tools/gen_proof_passes.py [--check]` |
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate | `python3 -m unittest tests/test_<name>.py` |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` |
 | Check that no new statement has more than 160 symbols (runs in every site run; `--all` prints the sizes) | `python3 tools/check_statement_sizes.py [GENERATED_DIR]` |
@@ -41,7 +41,7 @@ After regenerating, commit the website repository separately.
 
 Use stable theorem and definition names in prose, links, tests and model articles. Section catalogs derive their positions from `program/mktd1/library/order_secN.txt`. Outline rows are numbered in reading order. A header in `docs/reference/plain_words.txt` takes the form `@ thm_union`. In TeX, `\indexentry{thm_union}` links the name to its proof page.
 
-**Tests and the gate** (#8189). Every `tests/test_*.py` runs in `tools/verify_kernels.sh` (its own
+**Tests and the gate** (#8189). Every `tests/test_*.py` runs in `tools/verify_pedestals.sh` (its own
 step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
 where the memory limit is at least 8 GiB, so a test writes to temporary directories only. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
@@ -54,7 +54,7 @@ no measure of speed: at least 100 s, or other work on the machine makes the test
   them is excluded, the system is rendered every time and the run says so: correct the exclusion then.
   A Python helper of the generators is not recorded: a new file it reads must not be an excluded one.
 - *Gate.* The steps on the bytecode compiler, the ODL checker and the exporter are not repeated while the files of
-  their last PASS are unchanged (`tools/step_memory.py`). The kernels, the theorems, the assumption
+  their last PASS are unchanged (`tools/step_memory.py`). The pedestals, the theorems, the assumption
   tables and all other steps run every time.
 - *Everything.* `--full` skips nothing. The first run of a day leaves a sleeper that starts one at 02:00.
 The memory is in `build/render/` and `build/gate-steps/` of each clone; deleting it is always safe.
@@ -63,19 +63,19 @@ The memory is in `build/render/` and `build/gate-steps/` of each clone; deleting
 (`--full` when a library file under `program/mktd1/library/` changed) works only in
 `/botworkspace/testing/`, in its own clones of this repository, `foundations` and the site, so
 editing and committing here go on meanwhile; pull to receive its generated-file commits. The only
-shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses
+shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_pedestals.sh` refuses
 to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local gate in the
 working checkout is optional; do not edit sources while one runs there. The export refuses to run unless
-`build/KERNEL_PASS.json` names the newest commit that changes more than `docs/generated/` and matches the source fingerprint,
+`build/PEDESTAL_PASS.json` names the newest commit that changes more than `docs/generated/` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`,
 `examples/`, or the script `obelisk`.
 Commit the relevant changes first and then re-run the quick gate.
 The gate removes an earlier stamp before starting and refuses to issue one if sources or that commit
 change during the run; a commit of the generated reports alone does not count, because the site run
 makes one while the gate runs. A passing dirty run is useful for development but cannot authorize an
-export. `python3 tools/kernel_pass.py validate` checks the
+export. `python3 tools/pedestal_pass.py validate` checks the
 stamp without loading the libraries. The exporter rechecks it after generation; a debugging
-bypass (`OBELISK_SKIP_KERNEL_GATE=1`) removes the published certificate and publishes none.
+bypass (`OBELISK_SKIP_PEDESTAL_GATE=1`) removes the published certificate and publishes none.
 With `OBELISK_GEN_DIR`, the certificate follows that output directory; unrelated default-site
 certificates are left intact.
 Do not edit sources during verification or export; the endpoint fingerprints do not provide
@@ -113,39 +113,39 @@ Link to those sources rather than copy their content into other documents.
 ## Module boundaries
 
 Every Poly/ML load runs with `program/` as the current directory, so `use` paths are relative to
-it (`use "mktd3/kernel/dependent_syntax.ML"`). `program/` has one folder per system; the layout and
+it (`use "mktd3/pedestal/dependent_syntax.ML"`). `program/` has one folder per system; the layout and
 the rule of which folder may load which are in `program/README.md` (checked by
-`tests/test_program_layout.py`; `tests/test_kernels_decoupled.py`
-checks that each kernel stands alone).
+`tests/test_program_layout.py`; `tests/test_pedestals_decoupled.py`
+checks that each pedestal stands alone).
 An experiment that only reports, outside every gate: `tests/experiments/monad_laws.ML` (is substitution a monad?).
 
 | Folder | Contents |
 |---|---|
-| `nbgt/`, `base/` | NBGT and BASE: kernel, theorems, `site/` |
-| `mktd1/kernel/` | MKTD1 trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
+| `nbgt/`, `base/` | NBGT and BASE: pedestal, theorems, `site/` |
+| `mktd1/pedestal/` | MKTD1 trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
 | `mktd1/tactics/`, `mktd1/library/` | MKTD1 tactics; MKTD1 definitions, theorems, index entries (`foundations.ML` is the load chain) |
 | `mktd1/main/`, `mktd1/site/` | the MKTD1 loader (`all.ML`), entries, main and page generators |
-| `mktd3/kernel/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
+| `mktd3/pedestal/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
-| `obt/` | the type checker of theory files, and the theory files without a kernel |
+| `obt/` | the type checker of theory files, and the theory files without a pedestal |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
 | `mktd3/surface/`, `mktd3/nbg/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the library written with them in SML, the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
-| `mktd2/` | the MKTD2 classification of MKTD3 records (no kernel of its own) and its pages |
+| `mktd2/` | the MKTD2 classification of MKTD3 records (no pedestal of its own) and its pages |
 | `bridge/` | the MKTD1-MKTD3 bridge and its demonstrations |
 | `shared/libs/`, `shared/html/` | system-free code: glyph names, notation roles, helpers; HTML tags, page frame, outline reader |
 | `site/` | pages that span systems: symbol pages, certificates and the SML bundle |
-| `experiments/` | kept experiments, not part of the kernels or the site |
+| `experiments/` | kept experiments, not part of the pedestals or the site |
 
-- **MKTD1 trusted base:** everything in `program/mktd1/kernel/`. `Thm` is abstract
-  (`structure ThmWithPrf :> THM_KERNEL`). A new inference rule means a new `Prf_p` constructor, a
-  case in `derive`/`check`, and an entry in `signature THM_KERNEL`.
-- **MKTD1 library:** `program/mktd1/library/`. Theorems are built only through kernel rules. An index
+- **MKTD1 trusted base:** everything in `program/mktd1/pedestal/`. `Thm` is abstract
+  (`structure ThmWithPrf :> THM_PEDESTAL`). A new inference rule means a new `Prf_p` constructor, a
+  case in `derive`/`check`, and an entry in `signature THM_PEDESTAL`.
+- **MKTD1 library:** `program/mktd1/library/`. Theorems are built only through pedestal rules. An index
   entry (`mktd1/library/entries.ML`) holds a formula; the proof that backs it is linked in
-  `mktd1/site/mktd1_entry_data.ML` (`lookup_thm_kernel_witness`).
-- **MKTD3 trusted base:** the files of `program/mktd3/kernel/` (listed in `FACTBOOK.md`, section 13;
+  `mktd1/site/mktd1_entry_data.ML` (`lookup_thm_pedestal_witness`).
+- **MKTD3 trusted base:** the files of `program/mktd3/pedestal/` (listed in `FACTBOOK.md`, section 13;
   invariants in `dependent_typechecker.ML.dev.md`). The library is written in `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them);
-  `program/mktd3/library/verified_theorems.ML` reads it, and `tools/verify_kernels.sh` checks every record.
-- **MKTD3 front end:** `program/mktd3/surface/proof_expression_to_kernel.ML` shares proof elaboration
+  `program/mktd3/library/verified_theorems.ML` reads it, and `tools/verify_pedestals.sh` checks every record.
+- **MKTD3 front end:** `program/mktd3/surface/proof_expression_to_pedestal.ML` shares proof elaboration
   between the CLI and `program/bridge/assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
@@ -163,17 +163,17 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
   prefixed names are built in `program/shared/html/html_common.ML` (`system_file`). On the site a top page
   is stored under its full name (`MKTD1/MKTD1_outline.html`) and published under a short name
   that is a relative symlink next to it (`MKTD1/outline.html`); links use the short names.
-- **Every file in `program/`**: role (kernel, library, front end, generator, tool, experiment) and
+- **Every file in `program/`**: role (pedestal, library, front end, generator, tool, experiment) and
   what loads it are in `docs/generated/PROGRAM_FILES.md`, generated by `python3 tools/program_inventory.py`
   (roles in its `ROLES` table; `--check` fails if a file has no role or nothing loads it).
-  Experiments (kept, not part of the kernels or the site) live in `program/experiments/`; paths
+  Experiments (kept, not part of the pedestals or the site) live in `program/experiments/`; paths
   stay relative to `program/` (`use "experiments/lcf.ML"`).
-- Sidecars: `program/mktd1/kernel/06_definitions.ML.dev.md`, `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
-  `program/mktd1/kernel/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
+- Sidecars: `program/mktd1/pedestal/06_definitions.ML.dev.md`, `program/mktd3/pedestal/dependent_typechecker.ML.dev.md`,
+  `program/mktd1/pedestal/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
   `program/mktd1/library/universe_definitions.ML.dev.md`.
 
 ## SML conventions
 
 - Portable SML; characters by name, HTML through `htmltags.ML` (AGENTS.md, principle 7).
-- Explain every non-obvious choice in a `[WHY]` comment. Delete commented-out code, kernel files
+- Explain every non-obvious choice in a `[WHY]` comment. Delete commented-out code, pedestal files
   included; git keeps the history (`/botworkspace/AGENTS.md`, principle 5).

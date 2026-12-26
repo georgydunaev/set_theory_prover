@@ -7,7 +7,7 @@
 \maketitle
 
 \begin{abstract}
-\MKTDone{} derives the principle of Leibniz by recursion on the formula and introduces new symbols by definitions that its kernel checks. We prove that both are harmless for formulas without quotations, say why quotations are excluded, and give for each check an example that goes wrong without it. The proofs are on paper.
+\MKTDone{} derives the principle of Leibniz by recursion on the formula and introduces new symbols by definitions that its pedestal checks. We prove that both are harmless for formulas without quotations, say why quotations are excluded, and give for each check an example that goes wrong without it. The proofs are on paper.
 \end{abstract}
 
 \section{Leibniz as a theorem}\label{sec:eq}
@@ -39,7 +39,7 @@ $e'$ of $e$ have a smaller $e'^*$, and for $s\in t$ use the two theorems above: 
 \end{proof}
 
 This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/mktd1/library/eq_subst.ML}{program/mktd1/library/eq\_subst.ML} carries it out: it walks through the
-formula and builds a derivation from kernel rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument ``Leibniz for sets'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} needs no recursion and covers $\varepsilon$ too:
+formula and builds a derivation from pedestal rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument ``Leibniz for sets'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} needs no recursion and covers $\varepsilon$ too:
 
 \begin{proposition}
 Let $\varphi$ be an object-level formula without quotations, and let the class terms $X$, $Y$ be free for $z$ in it. The core of \MKTDone{} proves
@@ -59,11 +59,11 @@ $x=y\to\bot$ for variables $x$ and $y$, and, with $x$ and $y$ both instantiated 
 
 \section{The five checked forms of definition}
 
-A definition is a new symbol with a defining theorem, admitted by \code{KernelDefinitions} after checks. There are five forms: predicate, class operation, class operation by its members, binder, class conditional.
+A definition is a new symbol with a defining theorem, admitted by \code{PedestalDefinitions} after checks. There are five forms: predicate, class operation, class operation by its members, binder, class conditional.
 Consider the part of the core of \MKTDone{} without quotations, $\varepsilon$ and explicit substitution, i.e.\ with the formulas called plain in Section~\ref{sec:eq}.
 
 \begin{theorem}
-The definitions that \code{KernelDefinitions} admits are conservative for plain formulas and plain derivations, and can be eliminated from plain formulas: each plain formula $\varphi$ is provably equivalent to its unfolding $\varphi^*$.
+The definitions that \code{PedestalDefinitions} admits are conservative for plain formulas and plain derivations, and can be eliminated from plain formulas: each plain formula $\varphi$ is provably equivalent to its unfolding $\varphi^*$.
 \end{theorem}
 \begin{proof}
 Forms 1 (predicate), 2 (class operation), 4 (binder) and 5 (class conditional) are direct definitions: the checks say that the head is new, the parameters are distinct, the right side is an object-level expression whose free variables are parameters, and the head is not in it. These are the conditions of a direct definition in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} (cited as [ED]). In form~4 the body placeholder occurs under a binder of $x$ or with

@@ -1,10 +1,10 @@
 (* program/base/class_prover.ML: a proof search for the two minimal class theories, BASE and NBGT.
-   Untrusted: every result is a value of the kernel's abstract type thm, built by its axioms and rules.
+   Untrusted: every result is a value of the pedestal's abstract type thm, built by its axioms and rules.
 
-   ClassSequents: sequents H |- p over a Hilbert-style kernel, with H sorted, so that joining two
-   contexts costs a number of kernel steps linear in their length.
+   ClassSequents: sequents H |- p over a Hilbert-style pedestal, with H sorted, so that joining two
+   contexts costs a number of pedestal steps linear in their length.
    ClassProver: a connection tableau with iterative deepening over a surface syntax in which defined
-   notions stay folded (Def, Pred). A closed tableau is replayed as a derivation of the kernel. *)
+   notions stay folded (Def, Pred). A closed tableau is replayed as a derivation of the pedestal. *)
 
 (* surface syntax. B: bound variable (de Bruijn), N: name, V: unknown of the search (stamp, level, value),
    Def: function symbol or term abbreviation, Cls: class term; Pred: abbreviation of a formula *)
@@ -67,7 +67,7 @@ sig
   val quantified_implication : string -> form -> form -> thm
   val refl : term -> thm
   val leibniz : string -> form -> term -> term -> thm
-  (* surface syntax to the kernel's language, all abbreviations expanded *)
+  (* surface syntax to the pedestal's language, all abbreviations expanded *)
   val term_of : tm -> term
   val form_of : fm -> form
   (* what the search unfolds: body of an abbreviation, params as names *)

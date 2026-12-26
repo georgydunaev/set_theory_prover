@@ -1,7 +1,7 @@
 (** ThmStore: save and load theorems as the canonical text of their proof terms.
 
   toText th          Sexp text of Codec.enc_Prf (ThmWithPrf.prf th), one line
-  fromText s         ThmWithPrf.check of the decoded proof: the kernel derives the
+  fromText s         ThmWithPrf.check of the decoded proof: the pedestal derives the
                      statement again, so text can never introduce an unchecked theorem
   save path th       write toText th and a newline to the file path
   load path          fromText of the file's contents
@@ -19,10 +19,10 @@ each named theorem once, with its own proof, and loading rebuilds the table by c
 
 [WHY the proof, not the statement] A stored statement would have to be trusted; a stored
 proof is checked on load. Comparing the reloaded statement with an expected one is
-sameStmt, under the global syntactic order (mktd1/kernel/codec.ML.dev.md).
+sameStmt, under the global syntactic order (mktd1/pedestal/codec.ML.dev.md).
 
 Malformed text, an unknown constructor, a non-canonical UnorderedList or a proof the
-kernel rejects all raise (Sexp.Codec or the kernel's exception).
+pedestal rejects all raise (Sexp.Codec or the pedestal's exception).
 **)
 structure ThmStore =
 struct

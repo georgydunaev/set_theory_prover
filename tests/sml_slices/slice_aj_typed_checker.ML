@@ -1,15 +1,15 @@
 (* Same finite proof trees are independently checked by ODL and MKTD1. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/pedestal/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
-use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 use "program/mktd3/odl/dependent_computation.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
@@ -27,11 +27,11 @@ struct
     MP (K (a,b), MP (K (b,a), K (a,b)))] @
     List.concat (List.map (fn x => List.map (fn y => MP (x,y)) axioms) axioms)
   val empty = Ctx_EQuote (XCtx [])
-  fun kernelFormula (Atom 0) = Top | kernelFormula (Atom _) = Bot
-    | kernelFormula (Imp (x,y)) = kernelFormula x --> kernelFormula y
-  fun kernel (K (x,y)) = A1 empty (kernelFormula x) (kernelFormula y)
-    | kernel (S (x,y,z)) = A2 empty (kernelFormula x) (kernelFormula y) (kernelFormula z)
-    | kernel (MP (x,y)) = Thm.MP (kernel x) (kernel y)
+  fun pedestalFormula (Atom 0) = Top | pedestalFormula (Atom _) = Bot
+    | pedestalFormula (Imp (x,y)) = pedestalFormula x --> pedestalFormula y
+  fun pedestal (K (x,y)) = A1 empty (pedestalFormula x) (pedestalFormula y)
+    | pedestal (S (x,y,z)) = A2 empty (pedestalFormula x) (pedestalFormula y) (pedestalFormula z)
+    | pedestal (MP (x,y)) = Thm.MP (pedestal x) (pedestal y)
   fun sourceFormula (Atom n) = "(atom " ^ IntInf.toString n ^ ")"
     | sourceFormula (Imp (x,y)) = "(implies " ^ sourceFormula x ^ " " ^ sourceFormula y ^ ")"
   fun source (K (x,y)) = "(pK " ^ sourceFormula x ^ " " ^ sourceFormula y ^ ")"
@@ -46,13 +46,13 @@ struct
     | fromTerm _ = raise Fail "Malformed result formula"
   fun agrees (i,p) =
     let val result = #normal (ODLModule.inspect 2000000 m ("result" ^ Int.toString i))
-        val expected = SOME (kernel p) handle _ => NONE
+        val expected = SOME (pedestal p) handle _ => NONE
     in case (result, expected) of
       (DependentSyntax.InL _, NONE) => true
     | (DependentSyntax.InR (_,_,f), SOME theorem) =>
         (case Thm.Stmt_Expression theorem of
           EInject (HA (ApStmt (_, _, conclusion))) =>
-            Truth_Expression_eq (Fm_Unquote conclusion) (kernelFormula (fromTerm f))
+            Truth_Expression_eq (Fm_Unquote conclusion) (pedestalFormula (fromTerm f))
         | _ => false)
     | _ => false end
   val outcomes = mapi agrees proofs

@@ -68,7 +68,7 @@ sequent derivability of a statement
 \]
 In rule schemata below, writing a formula $\varphi$ in a slot abbreviates its quoted slot
 $\q{\varphi}\in E_{\Fm}$ whenever a rule inspects or constructs its connective head
-(\code{Fm\_Unquote} in \sourcefile{program/mktd1/kernel/05_rules.ML}{program/mktd1/kernel/05\_rules.ML}),
+(\code{Fm\_Unquote} in \sourcefile{program/mktd1/pedestal/05_rules.ML}{program/mktd1/pedestal/05\_rules.ML}),
 while rules that merely pass slots through ($\proofctor{Ident}$ on quoted formulas,
 $\proofctor{Weakening}$, $\proofctor{Weak}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$,
 $\proofctor{Cut}$, $\proofctor{MP}$, $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{InT}$)
@@ -78,8 +78,8 @@ preserve arbitrary slots $u\in E_{\Fm}$, including bare formula variables $p{:}\
 Contexts $C_1,C_2$ are lists of formula slots compared as finite \emph{sets} up to order and
 multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All formula and slot
 comparisons in rule side conditions use immutable structural AST equality. A derivation is a finite
-tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_KERNEL} in
-\sourcefile{program/mktd1/kernel/07_theorems.ML}{program/mktd1/kernel/07\_theorems.ML}).
+tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_PEDESTAL} in
+\sourcefile{program/mktd1/pedestal/07_theorems.ML}{program/mktd1/pedestal/07\_theorems.ML}).
 
 \section{Structural and propositional sequent rules}
 
@@ -125,12 +125,12 @@ The left and right propositional sequent rules are:
 
 \section{Logical and domain axioms}
 
-The kernel states its axioms in $\F$ (and transfers plain derivations to $\T$ via
+The pedestal states its axioms in $\F$ (and transfers plain derivations to $\T$ via
 $\proofctor{InT}$, Section~\ref{sec:reflection}). Classical propositional logic and non-emptiness of
 the class domain are given by the premise-free proof constructors of the table below
 (\code{PA0\_prf}, \dots, \code{PA13\_prf}, \code{PIffFwd\_prf}, \code{PIffBwd\_prf},
 \code{PIffIntro\_prf}; statements \code{A0\_Stmt\_Expression}, \dots{} in
-\sourcefile{program/mktd1/kernel/05_rules.ML}{05\_rules.ML}). Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
+\sourcefile{program/mktd1/pedestal/05_rules.ML}{05\_rules.ML}). Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
 whose letters are bound variables of sort $\mathrm{Fm}$; the table omits the empty context and the
 quantifiers over $\varphi$, $\psi$, $\chi$: a letter stands for the antiquotation $\aq{\alpha}$ of
 its bound variable, and $\proofctor{A0}$ and $\proofctor{A13}$ have no such quantifier. An instance is obtained with $\proofctor{ForaL}$ and
@@ -239,10 +239,10 @@ on their codes (\code{sequent\_formula\_isFree}): as a code, $\alpha$ depends on
 variable, but the hypothesis $\aq{\alpha}$ may contain each of them.
 The identity instance is exact there: $\aq{\alpha}[x/x]=\aq{\alpha}$ for a variable $x\neq\alpha$
 of type $\Class$. A different class term for $x$ is refused, because $x$ may occur in
-$\aq{\alpha}$. Kernel test: \code{tests/kernel\_closed\_axioms.ML}.
+$\aq{\alpha}$. Pedestal test: \code{tests/pedestal\_closed\_axioms.ML}.
 An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
-\code{VClass\_Expression}), one of sort $\mathsf{Theory}$ as \code{VTheory}. Kernel tests:
-\code{tests/kernel\_fm\_code\_splice.ML}, \code{tests/kernel\_theory\_variable.ML}.
+\code{VClass\_Expression}), one of sort $\mathsf{Theory}$ as \code{VTheory}. Pedestal tests:
+\code{tests/pedestal\_fm\_code\_splice.ML}, \code{tests/pedestal\_theory\_variable.ML}.
 
 \paragraph{Theory variables (\code{Theory\_Expression\_simSubst}, \#8239).}
 A variable $W{:}\mathsf{Theory}$ stands only in the theory place of a statement. There
@@ -260,14 +260,14 @@ $\proofctor{ForaR}$ cannot bind $\alpha$ there yet.
 Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct formal variable
 parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
 $\mathcal P$, $V$, $\emptyset$, $\omega$, $\{a,b\}$, $\bigcup$, $|A|$, $\prec$,
-$\mathsf{class\text{-}preuniverse}$, $\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at kernel load time in
-\sourcefile{program/mktd1/kernel/06_definitions.ML}{program/mktd1/kernel/06\_definitions.ML} and cannot
+$\mathsf{class\text{-}preuniverse}$, $\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at pedestal load time in
+\sourcefile{program/mktd1/pedestal/06_definitions.ML}{program/mktd1/pedestal/06\_definitions.ML} and cannot
 be redefined.
 
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
 \toprule
-Kernel rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
+Pedestal rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Core axioms (Morse--Kelley class theory with global choice and Tarski universes)}}\\
 $\proofctor{ComprElimAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{(x{:}\Class)\mid\aq{\varphi}\} \to \aq{\varphi})$, for each bound name $x$ (\indexentry{axm_comprehension_elim}) \\
@@ -303,7 +303,7 @@ adding stepwise explicit-substitution propagation rules through connectives is a
 design choice (D5).
 
 \paragraph{Syntactic judgements ($\proofctor{ReflDec}$, \#8238).}
-The proof term carries only $p$; the kernel computes its truth value with \code{isFree} and
+The proof term carries only $p$; the pedestal computes its truth value with \code{isFree} and
 \code{simSubst} (\code{ReflDec\_Stmt\_Expression}) and concludes $p$ or $\neg p$. Here
 $\mathsf{IFV}(v,\q{e})$ says that $v$ occurs free in the formula or class term $e$,
 $\mathsf{CtxIFV}(v,C)$ that it occurs free in some hypothesis of $C$, and
@@ -312,18 +312,18 @@ literal: a concrete variable name, a quotation of an object-level expression, a 
 quotations. A variable, a splice, a reflective code and a code with a binder whose type is not
 $\Class$ are refused. $\mathsf{FV}$ and $\mathsf{CtxFV}$ are class terms, so they have no truth value;
 occurrence is stated with $\mathsf{IFV}$. The rule may be used in plain derivations ($\T$).
-Kernel test: \code{tests/kernel\_refl\_dec.ML}.
+Pedestal test: \code{tests/pedestal\_refl\_dec.ML}.
 
 \section{Definitions, conditionals, citations, and conservativity}\label{sec:conservativity}
 
-\paragraph{Registered definitions ($\proofctor{KernelDef}$, $\proofctor{BinderDef}$, $\proofctor{IfDef}$).}
-The opaque store \code{KernelDefinitions :> KERNEL\_DEFINITIONS}
-(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) validates five definition
+\paragraph{Registered definitions ($\proofctor{PedestalDef}$, $\proofctor{BinderDef}$, $\proofctor{IfDef}$).}
+The opaque store \code{PedestalDefinitions :> PEDESTAL\_DEFINITIONS}
+(\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) validates five definition
 forms, all counted as core rules:
 \begin{enumerate}[nosep]
-\item \emph{Predicate definitions} ($\proofctor{KernelDef}$): $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P(\vec v))$.
-\item \emph{Direct class definitions} ($\proofctor{KernelDef}$): $\forall\vec v\,(f(\vec v)=t_f(\vec v))$.
-\item \emph{Membership class definitions} ($\proofctor{KernelDef}$):
+\item \emph{Predicate definitions} ($\proofctor{PedestalDef}$): $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P(\vec v))$.
+\item \emph{Direct class definitions} ($\proofctor{PedestalDef}$): $\forall\vec v\,(f(\vec v)=t_f(\vec v))$.
+\item \emph{Membership class definitions} ($\proofctor{PedestalDef}$):
       $\forall\vec v\,\forall z\,(z\in f(\vec v)\leftrightarrow (z\set\wedge\varphi_f(z,\vec v)))$,
       with $z\set$ required as an explicit top-level conjunct (except the built-in
       \indexentry{def_omega}, where $\forall q\,(\mathsf{isIndClass}(q)\to z\in q)$ entails $z\set$ via $q=V$).
@@ -345,7 +345,7 @@ forms, all counted as core rules:
       = \{z\mid (\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}).
       \]
 \end{enumerate}
-For forms 1--4, \code{KernelDefinitions} verifies at registration that the head identifier is
+For forms 1--4, \code{PedestalDefinitions} verifies at registration that the head identifier is
 fresh, formal parameters (and listed internal bound variables) are pairwise distinct, the definiens
 is object-level ($\Fm_0$ or $\Class_0$), $\mathrm{FV}(\text{RHS})\subseteq\text{params}$, and the
 new head does not occur in the RHS (acyclicity). Instantiations rename formal and internal bound
@@ -368,7 +368,7 @@ see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_condit
 
 \begin{theorem}[Syntactic conservativity of checked definitions]
 Let $\T_0$ be the base calculus without defined symbols and $\T_1$ its extension by definitions of
-forms 1--5 accepted by \code{KernelDefinitions}. Consider only formulas without quotations, variables
+forms 1--5 accepted by \code{PedestalDefinitions}. Consider only formulas without quotations, variables
 for codes, $\varepsilon$ and explicit substitution, and derivations in which all formulas are of this
 kind; they do not use $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates. For these, $\T_1$
 is a conservative extension of $\T_0$, and every formula $e$ of $\T_1$ has a $\T_0$-translation $e^*$
@@ -405,9 +405,9 @@ the stored proof (\#8220).
 \paragraph{Proof aliases ($\proofctor{Alias}$, $\proofctor{Slot}$).}
 A derived rule (an SML function from theorems to a theorem) is recorded as one node
 $\mathsf{Alias}(\mathit{nm},[\mathcal D_1,\dots,\mathcal D_n],\beta)$ instead of being inlined
-(\code{Thm.alias}, \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}). The body
+(\code{Thm.alias}, \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}). The body
 $\beta$ is the derived rule applied to slot leaves: $\mathsf{Slot}(i)$ stands for premise $i$
-(counted from $0$) of the nearest enclosing alias, and has no conclusion of its own. The kernel
+(counted from $0$) of the nearest enclosing alias, and has no conclusion of its own. The pedestal
 derives the conclusion as follows:
 \begin{mathpar}
 \inferrule{\mathcal D_1 : S_1 \\ \cdots \\ \mathcal D_n : S_n \\
@@ -437,7 +437,7 @@ Three rules relate theories and internalize derivability via $\Holds$:
 \end{mathpar}
 Here $\mathcal D$ is the derivation of the premise of $\proofctor{InT}$ (\indexentry{rul_in_t}), and
 $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
-\sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
+\sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
 occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),
 and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
 
@@ -450,12 +450,12 @@ $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV
 $\proofctor{Omnis}$ accepts a premise with free code variables, and the conclusion has the same free
 variables. The models paper proves this sound (lemma ``Instances of a plain derivation''). For a
 statement that is not in $\F$, $\proofctor{Credo}$ needs $\mathsf{codes}(S)=\emptyset$: a derivation of
-each instance of $S$ is not a derivation of $S$. Kernel test:
-\code{tests/kernel\_omnis\_open.ML}.
+each instance of $S$ is not a derivation of $S$. Pedestal test:
+\code{tests/pedestal\_omnis\_open.ML}.
 
 \paragraph{Equivalence of $\proofctor{InT}$ and base-to-full extension (D7).}
 An abstract presentation states the axioms of Section~\ref{sec:axioms} in $\T$ and includes the
-extension rule $\mathsf{Ext}$ from $(\T,C\vdash u)$ to $(\F,C\vdash u)$. The kernel instead states
+extension rule $\mathsf{Ext}$ from $(\T,C\vdash u)$ to $(\F,C\vdash u)$. The pedestal instead states
 every axiom in $\F$ and checks $\proofctor{InT}$ via $\mathsf{plain}(\mathcal D)$. Because every
 logical, structural, quantifier, axiom and checked-definition rule preserves the outer theory symbol
 and belongs to $\T$, relabelling $\F$ to $\T$ throughout a plain derivation in $\F$ yields a
@@ -463,9 +463,9 @@ derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is alre
 $\F$. No non-logical axiom is stated in a theory variable.
 
 \paragraph{Allow-listed unchecked postulates.}
-\code{KernelDefinitions.new\_general\_definition} emits a closed statement without a conservativity
+\code{PedestalDefinitions.new\_general\_definition} emits a closed statement without a conservativity
 check and is restricted by \code{general\_definition\_allowlist}
-(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
+(\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
 the reflective conditional schema \indexentry{def_class_conditional}, the reflective metatheoretic
 schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
 \indexentry{axm_meta_conecessitation}, and the

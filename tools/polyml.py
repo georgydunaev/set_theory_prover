@@ -48,12 +48,12 @@ def run_polyml(sml_code: str, timeout: int = 100, heap: int = 1500) -> Tuple[int
 PROOF_EXPRESSION_MODULES = [
     "shared/libs/unicodedefs.ML",
     "shared/libs/system_names.ML",
-    "mktd3/kernel/dependent_syntax.ML",
-    "mktd3/kernel/dependent_substitution.ML",
-    "mktd3/kernel/dependent_reduction.ML",
-    "mktd3/kernel/dependent_definitions.ML",
-    "mktd3/kernel/dependent_eval.ML",
-    "mktd3/kernel/dependent_typechecker.ML",
+    "mktd3/pedestal/dependent_syntax.ML",
+    "mktd3/pedestal/dependent_substitution.ML",
+    "mktd3/pedestal/dependent_reduction.ML",
+    "mktd3/pedestal/dependent_definitions.ML",
+    "mktd3/pedestal/dependent_eval.ML",
+    "mktd3/pedestal/dependent_typechecker.ML",
     "mktd3/library/verified_theorems.ML",
     "mktd2/mktd2_classification.ML",
     "mktd3/surface/proof_expressions.ML",
@@ -73,7 +73,7 @@ PROOF_EXPRESSION_MODULES = [
     "mktd3/nbg/nbg_ordinal_properties.ML",
     "mktd3/nbg/nbg_ordinals.ML",
     "mktd3/nbg/nbg_quat_ext.ML",
-    "mktd3/surface/proof_expression_to_kernel.ML",
+    "mktd3/surface/proof_expression_to_pedestal.ML",
 ]
 
 

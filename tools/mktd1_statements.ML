@@ -13,7 +13,7 @@ val _ =
   in
     List.app (fn n => line n (fn () => AnsiiParser.printAnsiiTruth (SeqKitBase.concl (Thm.named_theorem n)))) (Thm.named_theorems ());
     List.app (fn n => line ("DEFINITION " ^ n) (fn () =>
-        AnsiiParser.printAnsiiTruth (KernelDefinitions.def_formula (KernelDefinitions.lookup_cert n))))
-      (KernelDefinitions.list_registered_names ());
+        AnsiiParser.printAnsiiTruth (PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert n))))
+      (PedestalDefinitions.list_registered_names ());
     TextIO.closeOut out
   end;

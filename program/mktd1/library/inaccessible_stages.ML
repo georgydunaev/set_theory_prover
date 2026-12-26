@@ -14,7 +14,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
   fun eInaccessible k = EInject (HP (TpSymbol ("isInaccessible",false,[lo k])))
-  val def_inaccessible_cert = KernelDefinitions.new_pred_definition {
+  val def_inaccessible_cert = PedestalDefinitions.new_pred_definition {
     name = "def_inaccessible", params = [vK], extra_bound = [va,vB],
     lhs = fn [k] => eInaccessible k | _ => err "isInaccessible arity",
     rhs = fn [k] => (fn [a,B] =>
@@ -342,4 +342,4 @@ in
       in bwd rule (andI (andI (andI onK cardK) omIn) (andI strongLimit regular)) end))
 end;
 
-fun inaccessible_def_entry_fm () = KernelDefinitions.def_formula def_inaccessible_cert;
+fun inaccessible_def_entry_fm () = PedestalDefinitions.def_formula def_inaccessible_cert;

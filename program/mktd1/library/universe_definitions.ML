@@ -5,44 +5,44 @@
 (* Obelisk MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory).       *)
 (*                                                                            *)
 (* Every definitional entry in program/mktd1/library/entries.ML (Sections 3 and 4)    *)
-(* is certified and registered via the opaque KernelDefinitions :>            *)
-(* KERNEL_DEFINITIONS structure (defined in mktd1/kernel/06_definitions.ML),    *)
+(* is certified and registered via the opaque PedestalDefinitions :>            *)
+(* PEDESTAL_DEFINITIONS structure (defined in mktd1/pedestal/06_definitions.ML),    *)
 (* enforcing conservative extension checks (distinct variables, LHS variable  *)
 (* completeness, FV(RHS) c= FV(LHS), closedness, and non-circularity) while   *)
-(* routing all kernel definition proof steps through PKernelDef_prf.          *)
+(* routing all pedestal definition proof steps through PPedestalDef_prf.          *)
 (*                                                                            *)
 (* Note: The 4 foundational certificates def_set_cert ("def_is_set"),           *)
 (* def_subclass_cert ("def_subclass"), def_classeq_cert ("def_class_eq"), and    *)
 (* def_power_class_cert ("def_power_class") are registered at the bottom of     *)
-(* mktd1/kernel/06_definitions.ML so they are available to 07_theorems.ML and   *)
+(* mktd1/pedestal/06_definitions.ML so they are available to 07_theorems.ML and   *)
 (* 09_entries.ML before types/ is loaded.                                     *)
 (* ========================================================================== *)
 
 (* -------------------------------------------------------------------------- *)
 (* 1. Re-export formula accessors for the 4 core certificates registered      *)
-(*    in mktd1/kernel/06_definitions.ML                                         *)
+(*    in mktd1/pedestal/06_definitions.ML                                         *)
 (* -------------------------------------------------------------------------- *)
 
 fun set_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_set_cert;
+  PedestalDefinitions.def_formula def_set_cert;
 
 fun isSet_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_set_cert;
+  PedestalDefinitions.def_formula def_set_cert;
 
 (* def_subclass:
    forall (X:Class) (Y:Class), (X c= Y) <-> forall (a:Class), ((a in X) -> (a in Y)) *)
 fun subclass_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_subclass_cert;
+  PedestalDefinitions.def_formula def_subclass_cert;
 
 (* def_class_eq:
    forall (A:Class) (B:Class), (A = B) <-> ((A c= B) /\ (B c= A)) *)
 fun classeq_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_classeq_cert;
+  PedestalDefinitions.def_formula def_classeq_cert;
 
 (* def_power_class:
    forall (K:Class), Pow(K) = {x | x c= K} *)
 fun power_class_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_power_class_cert;
+  PedestalDefinitions.def_formula def_power_class_cert;
 
 (* -------------------------------------------------------------------------- *)
 (* 2. Section 3 Foundational Class & Set-Theoretic Definitions                *)
@@ -50,48 +50,48 @@ fun power_class_def_fm () : Truth.Expression =
 
 
 fun isProper_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_proper_class_cert;
+  PedestalDefinitions.def_formula def_proper_class_cert;
 
 
 fun empty_set_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_empty_set_cert;
+  PedestalDefinitions.def_formula def_empty_set_cert;
 
 
 fun universal_class_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_universal_class_cert;
+  PedestalDefinitions.def_formula def_universal_class_cert;
 
 
 fun trans_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_transitive_class_cert;
+  PedestalDefinitions.def_formula def_transitive_class_cert;
 
 
 fun ord_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ordinal_class_cert;
+  PedestalDefinitions.def_formula def_ordinal_class_cert;
 
 
 fun on_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_of_ordinals_cert;
+  PedestalDefinitions.def_formula def_class_of_ordinals_cert;
 
 
 fun unary_union_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_unary_union_cert;
+  PedestalDefinitions.def_formula def_unary_union_cert;
 
 
 fun unary_intersection_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_unary_intersection_cert;
+  PedestalDefinitions.def_formula def_unary_intersection_cert;
 
 
 fun big_domain_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_big_domain_cert;
+  PedestalDefinitions.def_formula def_big_domain_cert;
 
 (* def_class_conditional:
    forall (W:Theory) (Gamma:Ctx) (v:Variable) (psi:Fm) (A:Class) (B:Class),
      ~(v in FV(psi)) -> (W, Gamma |- (if psi then A else B fi) = {v | (psi /\ (v in A)) \/ (~psi /\ (v in B))}) *)
-val def_class_conditional_cert : KernelDefinitions.def_cert =
+val def_class_conditional_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "def_class_conditional",
       bound_vars = [vTheory, vGamma, vv, vpsi, vA, vB],
       body = fn [gW, gGamma, gv, gpsi, gA, gB] =>
@@ -121,73 +121,73 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
   end;
 
 fun class_if_then_else_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_conditional_cert;
+  PedestalDefinitions.def_formula def_class_conditional_cert;
 
 (* The conditionals over types (thm_simple_conditional_true/_false, thm_dependent_conditional_true/
    _false) are theorems derived from rule IfDef since 2026-12-05 (#8183): mktd1/theories/type_conditionals.mktd1. *)
 
 
 fun value_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_value_at_arg_cert;
+  PedestalDefinitions.def_formula def_value_at_arg_cert;
 
 
 fun image_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_relational_image_cert;
+  PedestalDefinitions.def_formula def_relational_image_cert;
 
 
 fun is_singleton_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_is_singleton_cert;
+  PedestalDefinitions.def_formula def_is_singleton_cert;
 
 val is_singleton_def_entry_fm = is_singleton_def_fm;
 
 
-val _ = KernelDefinitions.register_alias "def_set_valued" def_set_valued_cert;
+val _ = PedestalDefinitions.register_alias "def_set_valued" def_set_valued_cert;
 
 fun set_valued_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_set_valued_cert;
+  PedestalDefinitions.def_formula def_set_valued_cert;
 
 val is_set_valued_def_entry_fm = set_valued_def_fm;
 
 
 fun has_concentrated_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_has_concentrated_cert;
+  PedestalDefinitions.def_formula def_has_concentrated_cert;
 
 
-val _ = KernelDefinitions.register_alias "def_flat" def_flat_cert;
+val _ = PedestalDefinitions.register_alias "def_flat" def_flat_cert;
 
 fun flat_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_flat_cert;
+  PedestalDefinitions.def_formula def_flat_cert;
 
 val flat_def_entry_fm = flat_def_fm;
 
 
 fun family_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_family_cert;
+  PedestalDefinitions.def_formula def_family_cert;
 
 val family_def_entry_fm = family_def_fm;
 
 
 fun class_function_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_function_cert;
+  PedestalDefinitions.def_formula def_class_function_cert;
 
 val class_function_def_entry_fm = class_function_def_fm;
 
 
 fun injective_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_injective_cert;
+  PedestalDefinitions.def_formula def_injective_cert;
 
 val injective_def_entry_fm = injective_def_fm;
 
 fun class_injection_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_injection_cert;
+  PedestalDefinitions.def_formula def_class_injection_cert;
 
 (* def_set_function (with backward-compatible alias "def_function"):
    forall (f:Class), (f function) <-> ((f class-function) /\ (f set)) *)
-val def_function_cert : KernelDefinitions.def_cert =
+val def_function_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_set_function",
       params = [vf],
       extra_bound = [],
@@ -203,20 +203,20 @@ val def_function_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val _ = KernelDefinitions.register_alias "def_function" def_function_cert;
+val _ = PedestalDefinitions.register_alias "def_function" def_function_cert;
 
 fun function_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_function_cert;
+  PedestalDefinitions.def_formula def_function_cert;
 
 val function_def_entry_fm = function_def_fm;
 
 (* def_semi_singleton:
    forall (s:Class), (s semi-singleton) <-> forall (x:Class) (y:Class), (((x in s) /\ (y in s)) -> (x = y)) *)
-val def_semi_singleton_cert : KernelDefinitions.def_cert =
+val def_semi_singleton_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_semi_singleton",
       params = [vs],
       extra_bound = [vx, vy],
@@ -238,15 +238,15 @@ val def_semi_singleton_cert : KernelDefinitions.def_cert =
   end;
 
 fun semi_singleton_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_semi_singleton_cert;
+  PedestalDefinitions.def_formula def_semi_singleton_cert;
 
 (* def_semi_singleton_subclass:
    forall (s:Class) (A:Class), (s sss A) <-> (((s semi-singleton) /\ (s c= A))) *)
-val def_sss_cert : KernelDefinitions.def_cert =
+val def_sss_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_semi_singleton_subclass",
       params = [vs, vA],
       extra_bound = [],
@@ -262,7 +262,7 @@ val def_sss_cert : KernelDefinitions.def_cert =
   end;
 
 fun sss_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_sss_cert;
+  PedestalDefinitions.def_formula def_sss_cert;
 
 (* thm_sigma_model: [WHY] an object-level statement, proved in mktd1/theories/family_models.mktd1
    (lem_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
@@ -326,51 +326,51 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_card_lesseq_cert;
+  PedestalDefinitions.def_formula def_card_lesseq_cert;
 
 
 fun card_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_cardinality_cert;
+  PedestalDefinitions.def_formula def_cardinality_cert;
 
 
 fun less_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_card_less_cert;
+  PedestalDefinitions.def_formula def_card_less_cert;
 
 
 fun hereditary_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_hereditary_class_cert;
+  PedestalDefinitions.def_formula def_hereditary_class_cert;
 
 
 fun powerful_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_powerful_class_cert;
+  PedestalDefinitions.def_formula def_powerful_class_cert;
 
 
 fun pairful_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_pairful_class_cert;
+  PedestalDefinitions.def_formula def_pairful_class_cert;
 
 
 fun tight_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_tight_class_cert;
+  PedestalDefinitions.def_formula def_tight_class_cert;
 
 
-val _ = KernelDefinitions.register_alias "def_singleton" def_singleton_cert;
+val _ = PedestalDefinitions.register_alias "def_singleton" def_singleton_cert;
 
 fun singleton_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_singleton_cert;
+  PedestalDefinitions.def_formula def_singleton_cert;
 
 val singleton_def_entry_fm = singleton_def_fm;
 
 
 fun upair_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_upair_cert;
+  PedestalDefinitions.def_formula def_upair_cert;
 
 (* def_natural_number_models:
    forall (M:Class), isNatModel(M) <-> ((emptyset in M) /\ forall (n:Class), ((n in M) -> (Succ(n) in M))) *)
-val def_natural_number_models_cert : KernelDefinitions.def_cert =
+val def_natural_number_models_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_natural_number_models",
       params = [vM],
       extra_bound = [vn],
@@ -391,43 +391,43 @@ val def_natural_number_models_cert : KernelDefinitions.def_cert =
   end;
 
 fun natural_number_models_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_natural_number_models_cert;
+  PedestalDefinitions.def_formula def_natural_number_models_cert;
 
 fun mark_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_mark_cert;
+  PedestalDefinitions.def_formula def_mark_cert;
 
 fun kuratowsky_opair_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_kuratowski_pair_cert;
+  PedestalDefinitions.def_formula def_kuratowski_pair_cert;
 
 
 fun binunion_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_binunion_cert;
+  PedestalDefinitions.def_formula def_binunion_cert;
 
 val binary_union_def_entry_fm = binunion_def_fm;
 
 
-val _ = KernelDefinitions.register_alias "def_binary_inter" def_bininter_cert;
+val _ = PedestalDefinitions.register_alias "def_binary_inter" def_bininter_cert;
 
 fun bininter_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_bininter_cert;
+  PedestalDefinitions.def_formula def_bininter_cert;
 
 val binary_inter_def_entry_fm = bininter_def_fm;
 
 
 fun ind_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_inductive_class_cert;
+  PedestalDefinitions.def_formula def_inductive_class_cert;
 
 
 fun omega_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_omega_cert;
+  PedestalDefinitions.def_formula def_omega_cert;
 
 (* def_is_cardinal:
    forall (C:Class), (C cardinal) <-> exists (K:Class), (|K| = C) *)
-val def_is_cardinal_cert : KernelDefinitions.def_cert =
+val def_is_cardinal_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_is_cardinal",
       params = [vC],
       extra_bound = [vK],
@@ -442,19 +442,19 @@ val def_is_cardinal_cert : KernelDefinitions.def_cert =
   end;
 
 fun isCard_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_is_cardinal_cert;
+  PedestalDefinitions.def_formula def_is_cardinal_cert;
 
 
 fun class_preuniverse_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_preuniverse_cert;
+  PedestalDefinitions.def_formula def_class_preuniverse_cert;
 
 
 fun class_universe_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_universe_cert;
+  PedestalDefinitions.def_formula def_class_universe_cert;
 
 
 fun dunaev_opair_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_dunaev_opair_cert;
+  PedestalDefinitions.def_formula def_dunaev_opair_cert;
 
 (* -------------------------------------------------------------------------- *)
 (* 3. Section 4 Metalogical Definitions                                       *)
@@ -462,11 +462,11 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression =
 
 (* axm_meta_instantiation:
    Universal instantiation schema on the metalevel *)
-val def_meta_instantiation_cert : KernelDefinitions.def_cert =
+val def_meta_instantiation_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "axm_meta_instantiation",
       bound_vars = [vTheory, vA, vG, vphi, vt, vv],
       body = fn [gW, gA, gG, gphi, gt, gv] =>
@@ -504,15 +504,15 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
   end;
 
 fun instantiation_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_meta_instantiation_cert;
+  PedestalDefinitions.def_formula def_meta_instantiation_cert;
 
 (* axm_meta_generalisation:
    Context-indexed generalisation rule on the metalevel with context freshness side condition *)
-val def_meta_generalisation_cert : KernelDefinitions.def_cert =
+val def_meta_generalisation_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "axm_meta_generalisation",
       bound_vars = [vTheory, vA, vGamma, vphi, vv],
       body = fn [gW, gA, gGamma, gphi, gv] =>
@@ -545,7 +545,7 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
   end;
 
 fun generalisation_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_meta_generalisation_cert;
+  PedestalDefinitions.def_formula def_meta_generalisation_cert;
 
 fun generalisation_def_entry_show () = (
   let
@@ -566,11 +566,11 @@ fun generalisation_def_entry_show () = (
 
 (* axm_meta_conecessitation:
    Co-necessitation rule for the non-r.e. theory of the intended model F *)
-val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
+val def_meta_conecessitation_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "axm_meta_conecessitation",
       bound_vars = [vGamma, vphi],
       body = fn [gGamma, gphi] =>
@@ -595,7 +595,7 @@ val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
   end;
 
 fun conecessitation_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_meta_conecessitation_cert;
+  PedestalDefinitions.def_formula def_meta_conecessitation_cert;
 
 fun conecessitation_def_entry_show () = (
   let
@@ -620,11 +620,11 @@ fun conecessitation_def_entry_show () = (
    right-hand side, which capture free x, y of phi: for phi = <not (x = y)> it is false. Now the
    names v, w are metavariables with side conditions: v and w are different names (v is not
    free in the formula w = w), and neither occurs free in phi. Checked in SML before the change. *)
-val def_uniq_binder_cert : KernelDefinitions.def_cert =
+val def_uniq_binder_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "def_at_most_one_binder",
       bound_vars = [vphi, vv, vw],
       body = fn [gphi, gv, gw] =>
@@ -655,15 +655,15 @@ val def_uniq_binder_cert : KernelDefinitions.def_cert =
   end;
 
 fun uniq_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_uniq_binder_cert;
+  PedestalDefinitions.def_formula def_uniq_binder_cert;
 
 (* def_exists_unique_binder:
    Quantifier "exists and unique" (exists! x. phi) on the metalevel *)
-val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
+val def_exis_uniq_binder_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "def_exists_unique_binder",
       bound_vars = [vphi, vx],
       body = fn [gphi, gx] =>
@@ -693,11 +693,11 @@ val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
   end;
 
 fun exis_uniq_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_exis_uniq_binder_cert;
+  PedestalDefinitions.def_formula def_exis_uniq_binder_cert;
 
 (* -------------------------------------------------------------------------- *)
 (* 4. #thm_universal_class_is_class_universe:                                      *)
-(*    Formula (V class-universe) and its formal kernel proof from the conservative  *)
+(*    Formula (V class-universe) and its formal pedestal proof from the conservative  *)
 (*    definitions above and foundational NBG/MK axioms.                       *)
 (* -------------------------------------------------------------------------- *)
 
@@ -728,7 +728,7 @@ val (
     (* 0. Characterization of V: forall (x:Class), ((x in V) -> (x set)) and forall (x:Class), ((x set) -> (x in V)) *)
     val b_top = (ClassBound vx Top)
     val kappa_top = CKappa (b_top)
-    val th_v_def = Thm.KernelDef def_universal_class_cert [vx]
+    val th_v_def = Thm.PedestalDef def_universal_class_cert [vx]
     val th_lis_1 = inst (lo_class eSets) (LeftInSound vX vY (vz))
     val th_lis_2 = inst (lo_class kappa_top) th_lis_1
     val th_forall_z_iff = MP th_v_def th_lis_2
@@ -764,12 +764,12 @@ val (
     val t2 = def_to_intro (Weak c_a_in_B (inst (lo_class cta) (SetDef va vY))) t1
     val t3 = MP t2 (Weak c_a_in_B (set_to_in_v_at cta))
     val t4 = ForaR (Fm_EQuote (Impl fm_a_in_B fm_a_in_V)) va va TClass (ImplR t3)
-    val th_sub_BV_def = inst (lo_class eSets) (inst (lo_class ctB) (Thm.KernelDef def_subclass_cert [vX, vY, va]))
+    val th_sub_BV_def = inst (lo_class eSets) (inst (lo_class ctB) (Thm.PedestalDef def_subclass_cert [vX, vY, va]))
     val t5 = def_to_intro th_sub_BV_def t4
     val fm_B_in_V = In ctB eSets
     val fm_B_sub_V = Sub ctB eSets
     val t6 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_B_sub_V)) vB vB TClass (ImplR (Weak (ctx1 fm_B_in_V) t5))
-    val th_2_transitive = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_transitive_class_cert [vA, vB])) t6
+    val th_2_transitive = def_to_intro (inst (lo_class eSets) (Thm.PedestalDef def_transitive_class_cert [vA, vB])) t6
 
     (* 3. isHereditary(V) *)
     val fm_X_sub_B = Sub ctX ctB
@@ -786,7 +786,7 @@ val (
     val h8 = ImplR h7
     val fm_hered_B = Impl fm_B_in_V (Fora (TyVariable_id (vX, TClass)) (Impl fm_X_sub_B fm_X_in_V))
     val h9 = ForaR (Fm_EQuote fm_hered_B) vB vB TClass h8
-    val th_3_hereditary = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_hereditary_class_cert [vA, vB, vX])) h9
+    val th_3_hereditary = def_to_intro (inst (lo_class eSets) (Thm.PedestalDef def_hereditary_class_cert [vA, vB, vX])) h9
 
     (* 4. isPowerful(V) *)
     val powB = Power ctB
@@ -796,7 +796,7 @@ val (
     val p2 = MP p1 (Weak c_B_in_V (PowSetAx ctB))
     val p3 = MP p2 (Weak c_B_in_V (set_to_in_v_at powB))
     val p4 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_powB_in_V)) vB vB TClass (ImplR p3)
-    val th_4_powerful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_powerful_class_cert [vU, vB])) p4
+    val th_4_powerful = def_to_intro (inst (lo_class eSets) (Thm.PedestalDef def_powerful_class_cert [vU, vB])) p4
 
     (* 6. isPairful(V) *)
     val upair_AB = EInject (CHUPair (ctA, ctB))
@@ -818,7 +818,7 @@ val (
     val pf_fora_B = ForaR (Fm_EQuote fm_pf_B) vB vB TClass pf_impl
     val fm_pf_AB = Fora (TyVariable_id (vB, TClass)) fm_pf_B
     val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
-    val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_pairful_class_cert [vU, vA, vB])) pf_fora_AB
+    val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.PedestalDef def_pairful_class_cert [vU, vA, vB])) pf_fora_AB
 
     val _ = unmute ()
   in
@@ -960,7 +960,7 @@ fun universe_intro
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 6. Explicit Kernel-Checked Grothendieck Universe Theorems for Arbitrary U  *)
+(* 6. Explicit Pedestal-Checked Grothendieck Universe Theorems for Arbitrary U  *)
 (*    (Both sequent-context forms [U class-universe] |- P(U) and closed universal   *)
 (*     implication forms |- forall (U:Class), ((U class-universe) -> P(U)),         *)
 (*     verified at load time via Thm.checkPipeline and Thm.slow_check)        *)
@@ -1107,8 +1107,8 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 7. Closed Kernel-Checked Theorem Witnesses for the 18 Named Conservative   *)
-(*    Definition Rule Constructors in program/mktd1/kernel/07_theorems.ML       *)
+(* 7. Closed Pedestal-Checked Theorem Witnesses for the 18 Named Conservative   *)
+(*    Definition Rule Constructors in program/mktd1/pedestal/07_theorems.ML       *)
 (* -------------------------------------------------------------------------- *)
 
 val (
@@ -1211,7 +1211,7 @@ val (
 
 (* -------------------------------------------------------------------------- *)
 (* 8. Conservative Ordinal Successor, Limit Ordinal, Normal Function, and     *)
-(*    Veblen Fixed-Point Definitions and Kernel-Checked Theorem Witnesses     *)
+(*    Veblen Fixed-Point Definitions and Pedestal-Checked Theorem Witnesses     *)
 (*    (MKTD1-system / TKT-044..TKT-046 Foundational Layer)                    *)
 (* -------------------------------------------------------------------------- *)
 
@@ -1220,17 +1220,17 @@ val (
 val _ = EqSubst.register_abbreviation def_successor_cert;
 val _ = List.app EqSubst.expand_on_unfold [def_inductive_class_cert, def_natural_number_models_cert];
 
-fun set0_def_entry_fm () = KernelDefinitions.def_formula def_set0_cert;
-fun set1_def_entry_fm () = KernelDefinitions.def_formula def_set1_cert;
-fun set2_def_entry_fm () = KernelDefinitions.def_formula def_set2_cert;
+fun set0_def_entry_fm () = PedestalDefinitions.def_formula def_set0_cert;
+fun set1_def_entry_fm () = PedestalDefinitions.def_formula def_set1_cert;
+fun set2_def_entry_fm () = PedestalDefinitions.def_formula def_set2_cert;
 fun successor_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_successor_cert;
+  PedestalDefinitions.def_formula def_successor_cert;
 
 (* Limit ordinal classes include the empty ordinal. Normality and the hierarchy's
    nonzero limit clause keep their explicit nonemptiness condition. *)
-val def_limit_ord_cert : KernelDefinitions.def_cert =
+val def_limit_ord_cert : PedestalDefinitions.def_cert =
   let open GlobVar in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_limit_ordinal", params = [vA], extra_bound = [vB],
       lhs = fn [a] => EInject (HPLimitOrd a) | _ => raise (excErr "isLimitOrd arity"),
       rhs = fn [a] => (fn [b] =>
@@ -1241,9 +1241,9 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
   end;
 val _ = EqSubst.expand_on_unfold def_limit_ord_cert;
 
-val def_nonempty_limit_ord_cert : KernelDefinitions.def_cert =
+val def_nonempty_limit_ord_cert : PedestalDefinitions.def_cert =
   let open GlobVar in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_nonempty_limit_ordinal_class", params = [vA], extra_bound = [],
       lhs = fn [a] => EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass a))])))
              | _ => raise (excErr "isNonemptyLimitOrd arity"),
@@ -1253,11 +1253,11 @@ val def_nonempty_limit_ord_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val def_normal_ord_func_cert : KernelDefinitions.def_cert =
+val def_normal_ord_func_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_normal_ord_func",
       params = [vF],
       extra_bound = [vA, vB, vX],
@@ -1304,15 +1304,15 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
   end;
 
 fun normal_ord_func_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_normal_ord_func_cert;
+  PedestalDefinitions.def_formula def_normal_ord_func_cert;
 
 (* 8.4 def_ord_fixed_point:
    forall (F:Class) (A:Class), OrdFixedPoint(F, A) <-> ((A ordinal) /\ (F(A) = A)) *)
-val def_ord_fixed_point_cert : KernelDefinitions.def_cert =
+val def_ord_fixed_point_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_ord_fixed_point",
       params = [vF, vA],
       extra_bound = [],
@@ -1333,17 +1333,17 @@ val def_ord_fixed_point_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_fixed_point_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_fixed_point_cert;
+  PedestalDefinitions.def_formula def_ord_fixed_point_cert;
 
 (* 8.5 def_veblen_fixed_point_property:
    forall (F:Class), VeblenFixedPointProperty(F) <->
      forall (B:Class), ((B ordinal) ->
        exists (A:Class), (OrdFixedPoint(F, A) /\ ((B in A) \/ (B = A)))) *)
-val def_veblen_fixed_point_prop_cert : KernelDefinitions.def_cert =
+val def_veblen_fixed_point_prop_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_veblen_fixed_point_property",
       params = [vF],
       extra_bound = [vB, vA],
@@ -1377,9 +1377,9 @@ val def_veblen_fixed_point_prop_cert : KernelDefinitions.def_cert =
   end;
 
 fun veblen_fixed_point_prop_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_veblen_fixed_point_prop_cert;
+  PedestalDefinitions.def_formula def_veblen_fixed_point_prop_cert;
 
-(* 8.6 Kernel-Checked Theorem Witnesses and Specializations *)
+(* 8.6 Pedestal-Checked Theorem Witnesses and Specializations *)
 val (
   ord_succ_def_thm,
   limit_ord_def_thm,
@@ -1393,11 +1393,11 @@ val (
   let
     open GlobVar
     val _ = mute ()
-    val th_succ = Thm.KernelDef def_successor_cert [va]
-    val th_lim = Thm.KernelDef def_nonempty_limit_ord_cert [vA]
-    val th_norm = Thm.KernelDef def_normal_ord_func_cert [vF, vA, vB, vX]
-    val th_fp = Thm.KernelDef def_ord_fixed_point_cert [vF, vA]
-    val th_veblen = Thm.KernelDef def_veblen_fixed_point_prop_cert [vF, vB, vA]
+    val th_succ = Thm.PedestalDef def_successor_cert [va]
+    val th_lim = Thm.PedestalDef def_nonempty_limit_ord_cert [vA]
+    val th_norm = Thm.PedestalDef def_normal_ord_func_cert [vF, vA, vB, vX]
+    val th_fp = Thm.PedestalDef def_ord_fixed_point_cert [vF, vA]
+    val th_veblen = Thm.PedestalDef def_veblen_fixed_point_prop_cert [vF, vB, vA]
 
     val th_succ_0 = inst (EInject (HLO (VClass eEmptySet))) th_succ
     val th_succ_omega = inst (EInject (HLO (VClass eOmega))) th_succ
@@ -1435,11 +1435,11 @@ val (
      fn () => th_lim_omega)
   end;
 
-val def_ord_add_laws_cert : KernelDefinitions.def_cert =
+val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_ord_add_laws",
       params = [vP],
       extra_bound = [vA, vB, vX, vY],
@@ -1540,13 +1540,13 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_add_laws_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_add_laws_cert;
+  PedestalDefinitions.def_formula def_ord_add_laws_cert;
 
-val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
+val def_ord_mul_laws_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_ord_mul_laws",
       params = [vM, vP],
       extra_bound = [vA, vB, vX, vY],
@@ -1636,13 +1636,13 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_mul_laws_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_mul_laws_cert;
+  PedestalDefinitions.def_formula def_ord_mul_laws_cert;
 
-val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
+val def_ord_exp_laws_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_ord_exp_laws",
       params = [vF, vM],
       extra_bound = [vA, vB, vX, vY],
@@ -1720,9 +1720,9 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_exp_laws_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_exp_laws_cert;
+  PedestalDefinitions.def_formula def_ord_exp_laws_cert;
 
-(* 8.10 Kernel-Checked Theorem Witnesses and Projections for def_ord_add_laws, def_ord_mul_laws, def_ord_exp_laws *)
+(* 8.10 Pedestal-Checked Theorem Witnesses and Projections for def_ord_add_laws, def_ord_mul_laws, def_ord_exp_laws *)
 val (
   ord_add_laws_def_thm,
   ord_mul_laws_def_thm,
@@ -1744,9 +1744,9 @@ val (
     open GlobVar
     val _ = mute ()
 
-    val th_add_def = Thm.KernelDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]
-    val th_mul_def = Thm.KernelDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]
-    val th_exp_def = Thm.KernelDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]
+    val th_add_def = Thm.PedestalDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]
+    val th_mul_def = Thm.PedestalDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]
+    val th_exp_def = Thm.PedestalDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]
 
     val loP = EInject (HLO (VClass (EVar vP)))
     val loM = EInject (HLO (VClass (EVar vM)))
@@ -1850,11 +1850,11 @@ val eOrdExpGraph : Class.Expression =
 
 (* def_ord_add_graph:
    OrdAddGraph = Inter({P | OrdAddLaws(P)}) *)
-val def_ord_add_graph_cert : KernelDefinitions.def_cert =
+val def_ord_add_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_ord_add_graph",
       params = [],
       extra_bound = [vP],
@@ -1870,15 +1870,15 @@ val def_ord_add_graph_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_add_graph_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_add_graph_cert;
+  PedestalDefinitions.def_formula def_ord_add_graph_cert;
 
 (* def_ord_mul_graph:
    OrdMulGraph = Inter({M | OrdMulLaws(M, OrdAddGraph)}) *)
-val def_ord_mul_graph_cert : KernelDefinitions.def_cert =
+val def_ord_mul_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_ord_mul_graph",
       params = [],
       extra_bound = [vM],
@@ -1898,15 +1898,15 @@ val def_ord_mul_graph_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_mul_graph_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_mul_graph_cert;
+  PedestalDefinitions.def_formula def_ord_mul_graph_cert;
 
 (* def_ord_exp_graph:
    OrdExpGraph = Inter({F | OrdExpLaws(F, OrdMulGraph)}) *)
-val def_ord_exp_graph_cert : KernelDefinitions.def_cert =
+val def_ord_exp_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_ord_exp_graph",
       params = [],
       extra_bound = [vF],
@@ -1926,7 +1926,7 @@ val def_ord_exp_graph_cert : KernelDefinitions.def_cert =
   end;
 
 fun ord_exp_graph_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_ord_exp_graph_cert;
+  PedestalDefinitions.def_formula def_ord_exp_graph_cert;
 
 (* Unconditional closed Thm witnesses for def_ord_add_graph,
    def_ord_mul_graph, def_ord_exp_graph, and their transfinite recursion law characterizations *)
@@ -1942,17 +1942,17 @@ val (
     open GlobVar
     val _ = mute ()
 
-    val th_add_g = Thm.KernelDef def_ord_add_graph_cert [vP]
-    val th_mul_g = Thm.KernelDef def_ord_mul_graph_cert [vM]
-    val th_exp_g = Thm.KernelDef def_ord_exp_graph_cert [vF]
+    val th_add_g = Thm.PedestalDef def_ord_add_graph_cert [vP]
+    val th_mul_g = Thm.PedestalDef def_ord_mul_graph_cert [vM]
+    val th_exp_g = Thm.PedestalDef def_ord_exp_graph_cert [vF]
 
     val loAddG = EInject (HLO (VClass eOrdAddGraph))
     val loMulG = EInject (HLO (VClass eOrdMulGraph))
     val loExpG = EInject (HLO (VClass eOrdExpGraph))
 
-    val th_add_laws_def = Thm.KernelDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]
-    val th_mul_laws_def = Thm.KernelDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]
-    val th_exp_laws_def = Thm.KernelDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]
+    val th_add_laws_def = Thm.PedestalDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]
+    val th_mul_laws_def = Thm.PedestalDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]
+    val th_exp_laws_def = Thm.PedestalDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]
 
     val th_add_g_iff = inst loAddG th_add_laws_def
     val th_mul_g_iff = inst loAddG (inst loMulG th_mul_laws_def)
@@ -1994,11 +1994,11 @@ val (
 (* 9.1 def_at_most_one_member (alias "def_unique_pair_member"):
    forall (A:Class), AtMostOneMember(A) <->
      forall (x:Class) (y:Class), (((x in A) /\ (y in A)) -> (x = y)) *)
-val def_at_most_one_member_cert : KernelDefinitions.def_cert =
+val def_at_most_one_member_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_at_most_one_member",
       params = [vA],
       extra_bound = [vx, vy],
@@ -2020,20 +2020,20 @@ val def_at_most_one_member_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val _ = KernelDefinitions.register_alias "def_unique_pair_member" def_at_most_one_member_cert;
+val _ = PedestalDefinitions.register_alias "def_unique_pair_member" def_at_most_one_member_cert;
 
 fun at_most_one_member_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_at_most_one_member_cert;
+  PedestalDefinitions.def_formula def_at_most_one_member_cert;
 
 (* 9.2 def_exists_unique_member (alias "def_singleton_member"):
    forall (A:Class), ExistsUniqueMember(A) <->
      ((exists (x:Class), (x in A)) /\
       (forall (x:Class) (y:Class), (((x in A) /\ (y in A)) -> (x = y)))) *)
-val def_exists_unique_member_cert : KernelDefinitions.def_cert =
+val def_exists_unique_member_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_exists_unique_member",
       params = [vA],
       extra_bound = [vx, vy],
@@ -2063,12 +2063,12 @@ val def_exists_unique_member_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val _ = KernelDefinitions.register_alias "def_singleton_member" def_exists_unique_member_cert;
+val _ = PedestalDefinitions.register_alias "def_singleton_member" def_exists_unique_member_cert;
 
 fun exists_unique_member_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_exists_unique_member_cert;
+  PedestalDefinitions.def_formula def_exists_unique_member_cert;
 
-(* 9.3 Kernel-Checked Theorem Witnesses and Derived Sequent Theorems *)
+(* 9.3 Pedestal-Checked Theorem Witnesses and Derived Sequent Theorems *)
 val (
   at_most_one_member_def_thm,
   exists_unique_member_def_thm,
@@ -2085,8 +2085,8 @@ val (
     val eA = EVar vA
     val loA = EInject (HLO (VClass eA))
 
-    val th_amo_def = Thm.KernelDef def_at_most_one_member_cert [vA, vx, vy]
-    val th_eu_def = Thm.KernelDef def_exists_unique_member_cert [vA, vx, vy]
+    val th_amo_def = Thm.PedestalDef def_at_most_one_member_cert [vA, vx, vy]
+    val th_eu_def = Thm.PedestalDef def_exists_unique_member_cert [vA, vx, vy]
 
     val fm_eu_A = EInject (HP (TpSymbol ("ExistsUniqueMember", false, [loA])))
     val th_hyp_eu = Ident Fau fm_eu_A
@@ -2149,35 +2149,35 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Kernel Certificates  *)
-(*     and Multi-Step Sequent Derivations via IncompletenessMKTD1KernelFn     *)
+(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Pedestal Certificates  *)
+(*     and Multi-Step Sequent Derivations via IncompletenessMKTD1PedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
 
-val thm_loeb_cert : KernelDefinitions.def_cert =
+val thm_loeb_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    PedestalDefinitions.new_general_definition {
       name = "thm_loeb",
       bound_vars = [vphi],
       body = fn _ => loeb_thm_entry_fm ()
     }
   end;
 
-val thm_second_incompleteness_cert : KernelDefinitions.def_cert =
-  KernelDefinitions.new_general_definition {
+val thm_second_incompleteness_cert : PedestalDefinitions.def_cert =
+  PedestalDefinitions.new_general_definition {
     name = "thm_second_incompleteness",
     bound_vars = [],
     body = fn _ => second_incompleteness_thm_entry_fm ()
   };
 
-structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
+structure IncompletenessMKTD1Pedestal = IncompletenessMKTD1PedestalFn(
   struct
     type truth_expression = Truth.Expression
-    type kernel_thm = Thm
+    type pedestal_thm = Thm
 
-    fun verify_kernel_thm (th : Thm) : bool =
+    fun verify_pedestal_thm (th : Thm) : bool =
       let
         val (checked, _) = Thm.checkPipeline (Thm.prf th)
         val slow_checked = Thm.slow_check (Thm.prf th)
@@ -2196,21 +2196,21 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
 
     fun build_thm_4_01 () =
       let open GlobVar in
-        Thm.KernelDef def_meta_instantiation_cert [
+        Thm.PedestalDef def_meta_instantiation_cert [
           vTheory, vA, vG, vphi, vt, vv
         ]
       end
 
     fun build_thm_4_02 () =
       let open GlobVar in
-        Thm.KernelDef def_meta_generalisation_cert [
+        Thm.PedestalDef def_meta_generalisation_cert [
           vTheory, vA, vGamma, vphi, vv
         ]
       end
 
     fun build_thm_4_03 () =
       let open GlobVar in
-        Thm.KernelDef def_meta_conecessitation_cert [
+        Thm.PedestalDef def_meta_conecessitation_cert [
           vGamma, vphi
         ]
       end
@@ -2218,23 +2218,23 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
     fun build_thm_4_04 () =
       let open GlobVar in
         (* the certificate's own variables, so the list cannot go out of step (#8112) *)
-        Thm.KernelDef def_uniq_binder_cert (KernelDefinitions.def_vars def_uniq_binder_cert)
+        Thm.PedestalDef def_uniq_binder_cert (PedestalDefinitions.def_vars def_uniq_binder_cert)
       end
 
     fun build_thm_4_05 () =
       let open GlobVar in
-        Thm.KernelDef def_exis_uniq_binder_cert [
+        Thm.PedestalDef def_exis_uniq_binder_cert [
           vphi, vx
         ]
       end
 
     fun build_thm_5_01 () =
       let open GlobVar in
-        Thm.KernelDef thm_loeb_cert [vphi]
+        Thm.PedestalDef thm_loeb_cert [vphi]
       end
 
     fun build_thm_5_02 () =
-      Thm.KernelDef thm_second_incompleteness_cert []
+      Thm.PedestalDef thm_second_incompleteness_cert []
 
     (* Multi-step 07_theorems.ML sequent derivations *)
     fun build_sequent_4_01 () =
@@ -2277,14 +2277,14 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
   end
 );
 
-val thm_4_01_finiteness : Thm = IncompletenessMKTD1Kernel.thm_4_01_finiteness;
-val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1Kernel.thm_4_01_meta_instantiation;
-val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1Kernel.thm_4_02_meta_generalisation;
-val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1Kernel.thm_4_03_meta_conecessitation;
-val thm_4_04_at_most_one_binder : Thm = IncompletenessMKTD1Kernel.thm_4_04_at_most_one_binder;
-val thm_4_05_exists_unique_binder : Thm = IncompletenessMKTD1Kernel.thm_4_05_exists_unique_binder;
-val thm_5_01_loeb : Thm = IncompletenessMKTD1Kernel.thm_5_01_loeb;
-val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1Kernel.thm_5_02_second_incompleteness;
+val thm_4_01_finiteness : Thm = IncompletenessMKTD1Pedestal.thm_4_01_finiteness;
+val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1Pedestal.thm_4_01_meta_instantiation;
+val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1Pedestal.thm_4_02_meta_generalisation;
+val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1Pedestal.thm_4_03_meta_conecessitation;
+val thm_4_04_at_most_one_binder : Thm = IncompletenessMKTD1Pedestal.thm_4_04_at_most_one_binder;
+val thm_4_05_exists_unique_binder : Thm = IncompletenessMKTD1Pedestal.thm_4_05_exists_unique_binder;
+val thm_5_01_loeb : Thm = IncompletenessMKTD1Pedestal.thm_5_01_loeb;
+val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1Pedestal.thm_5_02_second_incompleteness;
 
 val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
 val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
@@ -2329,7 +2329,7 @@ fun second_incompleteness_thm_entry_cmd () =
 
 
 (* -------------------------------------------------------------------------- *)
-(* 11. Machine-Checked Kernel Derivations for Step 0 and Step 1 of            *)
+(* 11. Machine-Checked Pedestal Derivations for Step 0 and Step 1 of            *)
 (*     "If U is a universe, then U = V_{U n ON}" (MKTD1-system / MKTD1-theory)*)
 (* -------------------------------------------------------------------------- *)
 
@@ -3364,7 +3364,7 @@ val (
     val th_uuc_fa_B_succ = close_forall vB th_Bku_succ_in_kappa
 
     val th_lim_def_kappa =
-      inst (lo_class eKappa) (Thm.KernelDef def_nonempty_limit_ord_cert [vA])
+      inst (lo_class eKappa) (Thm.PedestalDef def_nonempty_limit_ord_cert [vA])
     val th_uuc_limit_kappa =
       def_to_intro
         (Weak c_uuc th_lim_def_kappa)
@@ -3404,18 +3404,18 @@ val thm_step1c_kappa_is_limit_ord = Thm.name_theorem "thm_universe_inter_on_is_l
 val thm_step0_universe_inter_on_is_ordinal = Thm.name_theorem "thm_universe_inter_on_is_ordinal" thm_step0_universe_inter_on_is_ordinal;  (* #8220: cited by name *)
 
 (* -------------------------------------------------------------------------- *)
-(* 7. Conservative KernelDefinitions for isIndexedUnionClosed,                  *)
+(* 7. Conservative PedestalDefinitions for isIndexedUnionClosed,                  *)
 (*    isVStageSequence, VStageGraph, SetRankLaws, and SetRankGraph, followed by     *)
 (*    Step 1a, Step 0 (trivial case), Step 2, Step 3, and Conclusion of       *)
 (*    U = V_{U n ON}                                                          *)
 (* -------------------------------------------------------------------------- *)
 
-val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
+val def_indexed_union_closed_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_indexed_union_closed",
       params = [vU],
       extra_bound = [vD, vF],
@@ -3454,11 +3454,11 @@ fun fmMapsInto (F_t: Class.Expression, A_t: Class.Expression, U_t: Class.Express
     [EInject (HLO (VClass F_t)), EInject (HLO (VClass A_t)), EInject (HLO (VClass U_t))]
   )));
 
-val def_maps_into_cert : KernelDefinitions.def_cert =
+val def_maps_into_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_maps_into",
       params = [vF, vA, vU],
       extra_bound = [vx],
@@ -3473,7 +3473,7 @@ val def_maps_into_cert : KernelDefinitions.def_cert =
   end;
 
 fun maps_into_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_maps_into_cert;
+  PedestalDefinitions.def_formula def_maps_into_cert;
 
 (* forall v. v in A -> F(v) in U   ~>   MapsInto(F, A, U)   (v not in F, A, U) *)
 fun fold_maps_into (fm: Truth.Expression) : Truth.Expression option =
@@ -3501,12 +3501,12 @@ fun v_stage_family (V_op: Class.Expression) (A: Variable) (B: Variable) (Y: Vari
   EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
     (And (In (EVar B) (EVar A)) (Eq (EVar Y) (EInject (CHPower (EInject (CHValOf (V_op, EVar B)))))))))));
 
-val def_v_stage_laws_cert : KernelDefinitions.def_cert =
+val def_v_stage_laws_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_von_neumann_stage_laws",
       params = [vV],
       extra_bound = [vA, vb, vy],
@@ -3738,12 +3738,12 @@ val eVStageGraph : Class.Expression =
    No set graph realizes all ordinal stages.  Quantify over class functions
    inside the membership predicate instead (MK impredicative comprehension).
    This defines the common graph without trying to collect proper classes. *)
-val def_v_stage_graph_cert : KernelDefinitions.def_cert =
+val def_v_stage_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_von_neumann_stage_graph",
       params = [],
       extra_bound = [vV, vz],
@@ -3762,12 +3762,12 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val def_rank_laws_cert : KernelDefinitions.def_cert =
+val def_rank_laws_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_set_rank_laws",
       params = [vR, vV],
       extra_bound = [vx, vy, vz],
@@ -3815,12 +3815,12 @@ val eSetRankGraph : Class.Expression =
    comprehension.  The family of all global rank graphs is not a class of
    sets.  Existence and uniqueness of the rank function, hence SetRankLaws
    without a hypothesis, are the subject of mktd1/library/set_rank.ML. *)
-val def_rank_graph_cert : KernelDefinitions.def_cert =
+val def_rank_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_set_rank_graph",
       params = [],
       extra_bound = [vR, vz],
@@ -3900,11 +3900,11 @@ val (
       end
 
     (* 0. Definition theorems *)
-    val th_def_iuc = Thm.KernelDef def_indexed_union_closed_cert [vU, vD, vf]
+    val th_def_iuc = Thm.PedestalDef def_indexed_union_closed_cert [vU, vD, vf]
     val th_def_v_laws = EqSubst.expanded_cached def_v_stage_laws_cert [vV, vA, vB, vY]
-    val th_def_v_graph = Thm.KernelDef def_v_stage_graph_cert [vV, vz]
+    val th_def_v_graph = Thm.PedestalDef def_v_stage_graph_cert [vV, vz]
     val th_def_r_laws = EqSubst.expanded_cached def_rank_laws_cert [vR, vV, vx, vy, vz]
-    val th_def_r_graph = Thm.KernelDef def_rank_graph_cert [vR, vz]
+    val th_def_r_graph = Thm.PedestalDef def_rank_graph_cert [vR, vz]
 
     (* [WHY] A witness may be a proper class.  These derived rules establish
        the useful direction of the corrected comprehension without assuming
@@ -4030,7 +4030,7 @@ val (
     val kappa_img = CKappa (b_img)
     val th_img_def =
       inst (lo_class ctD)
-        (inst (lo_class ctf) (Thm.KernelDef def_relational_image_cert [vf, vA, vb, va]))
+        (inst (lo_class ctf) (Thm.PedestalDef def_relational_image_cert [vf, vA, vb, va]))
     val th_lis_img =
       inst (lo_class kappa_img)
         (inst (lo_class eImg_fI) (LeftInSound vX vY vz))
@@ -4592,7 +4592,7 @@ val (
     val th_s3m_lim_unf =
       def_to_elim
         (Weak c_s3_main
-          (inst (lo_class eKappa) (Thm.KernelDef def_nonempty_limit_ord_cert [vA])))
+          (inst (lo_class eKappa) (Thm.PedestalDef def_nonempty_limit_ord_cert [vA])))
         th_s3m_lim_kap
     val th_s3m_lim_succ_closed = and_elim2_I (def_to_elim
       (Weak c_s3_main (inst (lo_class eKappa) (EqSubst.expanded_cached def_limit_ord_cert [vA,vB])))
@@ -4817,22 +4817,22 @@ fun thm_to_entry_fm (th: Thm) () : Truth.Expression =
   | _ => raise (excErr "thm_to_entry_fm: unexpected statement shape");
 
 fun limit_ord_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_limit_ord_cert;
+  PedestalDefinitions.def_formula def_limit_ord_cert;
 
 fun indexed_union_closed_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_indexed_union_closed_cert;
+  PedestalDefinitions.def_formula def_indexed_union_closed_cert;
 
 fun v_stage_laws_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_v_stage_laws_cert;
+  PedestalDefinitions.def_formula def_v_stage_laws_cert;
 
 fun v_stage_graph_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_v_stage_graph_cert;
+  PedestalDefinitions.def_formula def_v_stage_graph_cert;
 
 fun set_rank_laws_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_rank_laws_cert;
+  PedestalDefinitions.def_formula def_rank_laws_cert;
 
 fun set_rank_graph_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_rank_graph_cert;
+  PedestalDefinitions.def_formula def_rank_graph_cert;
 
 val step0_universe_inter_on_ord_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_step0_universe_inter_on_is_ordinal;
@@ -4890,7 +4890,7 @@ local
   fun tagged_projection (s, l) = EInject (CHSymClass "pr" [s, l])
 
   fun coordinate name head tag =
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = name, params = [vL], extra_bound = [],
       lhs = fn [l] => head l | _ => raise (excErr (name ^ ": params")),
       rhs = fn [l] => (fn [] => tagged_projection (tag, l)
@@ -4899,7 +4899,7 @@ local
     }
 in
   val def_tagged_projection_cert =
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_tagged_projection",
       params = [vs, vL], extra_bound = [vx],
       lhs = fn [s, l] => tagged_projection (s, l)
@@ -4913,9 +4913,9 @@ in
   val def_pr2_cert = coordinate "def_second_projection" CPr2 (set_numeral 2);
 end;
 
-fun tagged_projection_def_entry_fm () = KernelDefinitions.def_formula def_tagged_projection_cert;
-fun first_projection_def_entry_fm () = KernelDefinitions.def_formula def_pr1_cert;
-fun second_projection_def_entry_fm () = KernelDefinitions.def_formula def_pr2_cert;
+fun tagged_projection_def_entry_fm () = PedestalDefinitions.def_formula def_tagged_projection_cert;
+fun first_projection_def_entry_fm () = PedestalDefinitions.def_formula def_pr1_cert;
+fun second_projection_def_entry_fm () = PedestalDefinitions.def_formula def_pr2_cert;
 
 fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol (
@@ -4927,12 +4927,12 @@ fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression 
 fun ePr1 (z_t: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("pr1", false, [EInject (HLO (VClass z_t))])));
 
-val def_domain_restriction_cert : KernelDefinitions.def_cert =
+val def_domain_restriction_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_domain_restriction",
       params = [vF, vA],
       extra_bound = [vz],
@@ -4960,12 +4960,12 @@ fun fmRecursionLaw (F_t: Class.Expression, G_t: Class.Expression, A_t: Class.Exp
     [EInject (HLO (VClass F_t)), EInject (HLO (VClass G_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_recursion_law_cert : KernelDefinitions.def_cert =
+val def_recursion_law_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_recursion_law",
       params = [vF, vG, vA],
       extra_bound = [vB, vX],
@@ -4997,12 +4997,12 @@ fun fmTransfiniteApprox (G_t: Class.Expression, g_t: Class.Expression) : Truth.E
     [EInject (HLO (VClass G_t)), EInject (HLO (VClass g_t))]
   )));
 
-val def_transfinite_approx_cert : KernelDefinitions.def_cert =
+val def_transfinite_approx_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_transfinite_approximation",
       params = [vG, vg],
       extra_bound = [],
@@ -5031,11 +5031,11 @@ fun fmFamEqOver (f_t: Class.Expression, g_t: Class.Expression, A_t: Class.Expres
     [EInject (HLO (VClass f_t)), EInject (HLO (VClass g_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_family_equality_over_cert : KernelDefinitions.def_cert =
+val def_family_equality_over_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_family_equality_over",
       params = [vF, vG, vA],
       extra_bound = [vx],
@@ -5051,7 +5051,7 @@ val def_family_equality_over_cert : KernelDefinitions.def_cert =
   end;
 
 fun family_equality_over_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_family_equality_over_cert;
+  PedestalDefinitions.def_formula def_family_equality_over_cert;
 
 fun fold_fam_eq_over (fm: Truth.Expression) : Truth.Expression option =
   case fm of
@@ -5081,11 +5081,11 @@ fun fmFamInOver (f_t: Class.Expression, B_t: Class.Expression, A_t: Class.Expres
     [EInject (HLO (VClass f_t)), EInject (HLO (VClass B_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_family_membership_over_cert : KernelDefinitions.def_cert =
+val def_family_membership_over_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_family_membership_over",
       params = [vF, vG, vA],
       extra_bound = [vx],
@@ -5101,7 +5101,7 @@ val def_family_membership_over_cert : KernelDefinitions.def_cert =
   end;
 
 fun family_membership_over_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_family_membership_over_cert;
+  PedestalDefinitions.def_formula def_family_membership_over_cert;
 
 (* The unqualified predicates use the domain of the second family. *)
 fun fmFamEq (f, g) =
@@ -5112,7 +5112,7 @@ fun fmFamIn (f, g) =
 
 local
   fun on_second_domain name head over =
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = name, params = [GlobVar.vF, GlobVar.vG], extra_bound = [],
       lhs = fn [f,g] => head (f,g) | _ => raise (excErr (name ^ ": params")),
       rhs = fn [f,g] => (fn [] => over (f,g,CDom g) | _ => raise (excErr (name ^ ": bound")))
@@ -5123,8 +5123,8 @@ in
   val def_family_membership_cert = on_second_domain "def_family_membership" fmFamIn fmFamInOver;
 end;
 
-fun family_equality_def_entry_fm () = KernelDefinitions.def_formula def_family_equality_cert;
-fun family_membership_def_entry_fm () = KernelDefinitions.def_formula def_family_membership_cert;
+fun family_equality_def_entry_fm () = PedestalDefinitions.def_formula def_family_equality_cert;
+fun family_membership_def_entry_fm () = PedestalDefinitions.def_formula def_family_membership_cert;
 
 (* [WHY] GraphAgree(g, h) <-> forall z. g(pr1(z)) = h(pr1(z)) -> (z in g <-> z in h),
    repeated in thm_transfinite_approx_coherence, thm_transfinite_recursion_uniqueness and
@@ -5136,11 +5136,11 @@ fun fmGraphAgree (g_t: Class.Expression, h_t: Class.Expression) : Truth.Expressi
     [EInject (HLO (VClass g_t)), EInject (HLO (VClass h_t))]
   )));
 
-val def_graph_agreement_cert : KernelDefinitions.def_cert =
+val def_graph_agreement_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_graph_agreement",
       params = [vG, vH],
       extra_bound = [vz],
@@ -5157,7 +5157,7 @@ val def_graph_agreement_cert : KernelDefinitions.def_cert =
   end;
 
 fun graph_agreement_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_graph_agreement_cert;
+  PedestalDefinitions.def_formula def_graph_agreement_cert;
 
 fun fold_graph_agree (fm: Truth.Expression) : Truth.Expression option =
   case fm of
@@ -5192,11 +5192,11 @@ fun fmRecSolution (G_t: Class.Expression, F_t: Class.Expression) : Truth.Express
     [EInject (HLO (VClass G_t)), EInject (HLO (VClass F_t))]
   )));
 
-val def_recursion_solution_cert : KernelDefinitions.def_cert =
+val def_recursion_solution_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_recursion_solution",
       params = [vG, vF],
       extra_bound = [],
@@ -5211,7 +5211,7 @@ val def_recursion_solution_cert : KernelDefinitions.def_cert =
   end;
 
 fun recursion_solution_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_recursion_solution_cert;
+  PedestalDefinitions.def_formula def_recursion_solution_cert;
 
 (* [WHY] "TransfiniteApprox(G, f) /\ Dom(f) = A" was written out three times
    in thm_limit_recursion_approximation and twice in lem_recursion_approximation_glue (and once in thm_ordinal_recursion_approximation). ApproxOn(G, f, A)
@@ -5224,12 +5224,12 @@ fun fmApproxOn (G_t: Class.Expression, f_t: Class.Expression, A_t: Class.Express
     [EInject (HLO (VClass G_t)), EInject (HLO (VClass f_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_approximation_on_cert : KernelDefinitions.def_cert =
+val def_approximation_on_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_pred_definition {
+    PedestalDefinitions.new_pred_definition {
       name = "def_approximation_on",
       params = [vG, vf, vA],
       extra_bound = [],
@@ -5249,12 +5249,12 @@ fun eTransfiniteRec (G_t: Class.Expression) : Class.Expression =
     [EInject (HLO (VClass G_t))]
   )));
 
-val def_transfinite_rec_graph_cert : KernelDefinitions.def_cert =
+val def_transfinite_rec_graph_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_transfinite_recursion_graph",
       params = [vG],
       extra_bound = [vg],
@@ -5276,12 +5276,12 @@ fun eVonNeumannStepG (f_t: Class.Expression) : Class.Expression =
     [EInject (HLO (VClass f_t))]
   )));
 
-val def_von_neumann_step_g_cert : KernelDefinitions.def_cert =
+val def_von_neumann_step_g_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
     open ThmWithPrf
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_von_neumann_step_generator",
       params = [vF],
       extra_bound = [vy, vb],
@@ -5386,11 +5386,11 @@ val (
       MP th_t_set (Weak (ctx_of th_t_set) (inst (lo_class t) th_fa_set_to_in_V))
 
     (* 0. Definition theorems *)
-    val th_def_restr = Thm.KernelDef def_domain_restriction_cert [vF, vA, vz]
-    val th_def_restr_XY = Thm.KernelDef def_domain_restriction_cert [vX, vY, vz]
+    val th_def_restr = Thm.PedestalDef def_domain_restriction_cert [vF, vA, vz]
+    val th_def_restr_XY = Thm.PedestalDef def_domain_restriction_cert [vX, vY, vz]
     val th_def_approx = EqSubst.expanded_cached def_transfinite_approx_cert [vG, vg]
-    val th_def_trec = Thm.KernelDef def_transfinite_rec_graph_cert [vG, vg]
-    val th_def_vn_g = Thm.KernelDef def_von_neumann_step_g_cert [vf, vy, vb]
+    val th_def_trec = Thm.PedestalDef def_transfinite_rec_graph_cert [vG, vg]
+    val th_def_vn_g = Thm.PedestalDef def_von_neumann_step_g_cert [vf, vy, vb]
 
     (* 1. Restriction membership characterization:
           forall X Y z, (z in Restrict(X, Y)) <-> ((z in X) /\ (pr1(z) in Y)) *)
@@ -5568,7 +5568,7 @@ val (
                forall F g B,
                  ((g c= F) /\ (forall z, (((z in F) /\ (pr1(z) in B)) -> (z in g)))) ->
                  (Restrict(F, B) = Restrict(g, B)) *)
-    val th_def_func = Thm.KernelDef def_function_cert [vf]
+    val th_def_func = Thm.PedestalDef def_function_cert [vf]
     val fm_ap_Gg = fmTransfiniteApprox (ctG, ctg)
     val c_ap_Gg = ctx1 fm_ap_Gg
     val th_ap_Gg_id = Ident Fau fm_ap_Gg
@@ -6781,22 +6781,22 @@ val _ =
     all_transfinite_recursion_theorems;
 
 fun domain_restriction_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_domain_restriction_cert;
+  PedestalDefinitions.def_formula def_domain_restriction_cert;
 
 fun transfinite_approx_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_transfinite_approx_cert;
+  PedestalDefinitions.def_formula def_transfinite_approx_cert;
 
 fun recursion_law_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_recursion_law_cert;
+  PedestalDefinitions.def_formula def_recursion_law_cert;
 
 fun approximation_on_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_approximation_on_cert;
+  PedestalDefinitions.def_formula def_approximation_on_cert;
 
 fun transfinite_rec_graph_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_transfinite_rec_graph_cert;
+  PedestalDefinitions.def_formula def_transfinite_rec_graph_cert;
 
 fun von_neumann_step_g_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_von_neumann_step_g_cert;
+  PedestalDefinitions.def_formula def_von_neumann_step_g_cert;
 
 val transfinite_approx_coherence_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_transfinite_approx_coherence;
@@ -6831,11 +6831,11 @@ fun eSubstVar (t: Class.Expression, x: Class.Expression, v: Class.Expression) : 
     EInject (HLO (VClass v))
   ])));
 
-val def_reduced_var_subst_cert : KernelDefinitions.def_cert =
+val def_reduced_var_subst_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
   in
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "def_reduced_var_subst",
       params = [vt, vx, vv],
       extra_bound = [vu],
@@ -6893,7 +6893,7 @@ val (
         MP th_t_in_w th_imp
       end
 
-    val th_def_sv = Thm.KernelDef def_reduced_var_subst_cert [vt, vx, vv, vu]
+    val th_def_sv = Thm.PedestalDef def_reduced_var_subst_cert [vt, vx, vv, vu]
     val eSV = eSubstVar (ctt, ctx, ctv)
     val fm_v_eq_x = Eq ctv ctx
     val fm_v_neq_x = Neg fm_v_eq_x
@@ -7141,13 +7141,13 @@ val _ =
      thm_unary_inter_subclass_bininter];
 
 fun reduced_var_subst_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_reduced_var_subst_cert;
+  PedestalDefinitions.def_formula def_reduced_var_subst_cert;
 
 val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_reduced_var_subst_laws;
 
 (* ========================================================================== *)
-(* SECTION 14: GENUINE KERNEL PROOFS FOR SECTION 3 ORDINAL, INDUCTION,        *)
+(* SECTION 14: GENUINE PEDESTAL PROOFS FOR SECTION 3 ORDINAL, INDUCTION,        *)
 (*             TRANSITIVE CLASS INDUCTION, AND PI-MODEL THEOREMS              *)
 (*                                                                            *)
 (* Eliminates placeholder AST annotations in the manual by deriving genuine   *)
@@ -7267,7 +7267,7 @@ val (
     (*    and leastness lemma: forall Q, isIndClass(Q) -> (omega c= Q)               *)
     (* ---------------------------------------------------------------------- *)
     val th_ind_def = EqSubst.expanded_cached def_inductive_class_cert [vX, va]
-    val th_omega_def = Thm.KernelDef def_omega_cert [vx, vQ]
+    val th_omega_def = Thm.PedestalDef def_omega_cert [vx, vQ]
     val fm_Q_ind = EInject (HPInd ctQ)
     val c_Q_ind = ctx1 fm_Q_ind
     val th_Q_ind_unf =
@@ -7867,7 +7867,7 @@ val (
         val c_h = ctx1 fm_hyp
         val th_x_dom = Ident Fau fm_hyp
         (* Dom(F) = {x | exists b, (x, b) in F} *)
-        val th_dom = inst (lo_class ctF) (Thm.KernelDef def_big_domain_cert [vF, vx, vb])
+        val th_dom = inst (lo_class ctF) (Thm.PedestalDef def_big_domain_cert [vF, vx, vb])
         val eDomK = eq_rhs th_dom
         val b_dom =
           case eDomK of
@@ -7887,7 +7887,7 @@ val (
         val th_ex_s = MP th_ex_b (Weak c_h th_b_to_s)
         (* F(x) = IF exists s ... THEN U{s | ...} ELSE V FI *)
         val th_val = inst (lo_class ctx) (inst (lo_class ctF)
-                       (Thm.KernelDef def_value_at_arg_cert [vF, va, vs]))
+                       (Thm.PedestalDef def_value_at_arg_cert [vF, va, vs]))
         val eValF = EInject (CHValOf (ctF, ctx))
         val (phi, eThen, eElse) =
           case eq_rhs th_val of

@@ -721,7 +721,7 @@ struct
     fm: V1Fm,
     prfSource: string,
     prfExprOpt: Expr option,
-    verifiedInKernel: bool
+    verifiedInPedestal: bool
   }
 
   (* Format the 7-part anatomy of any Theorem or Axiom in MKTD1 *)
@@ -1076,7 +1076,7 @@ struct
         fm = coreFm,
         prfSource = exprToString prf,
         prfExprOpt = SOME prf,
-        verifiedInKernel = true
+        verifiedInPedestal = true
       }
     end
 
@@ -1119,7 +1119,7 @@ struct
     fm = V1FImp (V1FAnti "alpha", V1FImp (V1FAnti "beta", V1FAnti "alpha")),
     prfSource = "fn (hA : ProofsOf(Enc([|alpha|]))) => fn (hB : ProofsOf(Enc([|beta|]))) => hA",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom Schema A2 (S-Combinator / Distribution):
@@ -1140,7 +1140,7 @@ struct
          ),
     prfSource = "fn (h1 : ProofsOf(Enc(<| ([|alpha|] -> ([|beta|] -> [|gamma|])) |>))) => fn (h2 : ProofsOf(Enc(<| ([|alpha|] -> [|beta|]) |>))) => fn (hA : ProofsOf(Enc([|alpha|]))) => ((h1 hA) (h2 hA))",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom Schema A3 (Classical Contraposition / DNE):
@@ -1161,7 +1161,7 @@ struct
          ),
     prfSource = "fn (hContra : ProofsOf(Enc(<| ((~[|beta|]) -> (~[|alpha|])) |>))) => fn (hPos : ProofsOf(Enc(<| ((~[|beta|]) -> [|alpha|]) |>))) => dne(fn (hNotB : ProofsOf(Enc(<| (~[|beta|]) |>))) => ((hContra hNotB) (hPos hNotB)), [|beta|])",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom Schema A4 (Universal Instantiation):
@@ -1176,7 +1176,7 @@ struct
     fm = V1FImp (V1FForall ("x", V1TyClass, V1FAnti "phi"), V1FAnti "phi_t"),
     prfSource = "fn (hAll : ProofsOf(Enc(<| (\\forall (x:Class), [|phi|]) |>))) => tapp(hAll, [|t|])",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom Schema A5 (Vacuous Quantification):
@@ -1195,7 +1195,7 @@ struct
          ),
     prfSource = "fn (hAllImp : ProofsOf(Enc(<| (\\forall (x:Class), ([|alpha|] -> [|beta|])) |>))) => fn (hA : ProofsOf(Enc([|alpha|]))) => lam (x : Class) => (tapp(hAllImp, x) hA)",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom of Class Extensionality:
@@ -1213,7 +1213,7 @@ struct
          ),
     prfSource = "ext([|A|], [|B|])",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Axiom Schema of Class Comprehension:
@@ -1231,7 +1231,7 @@ struct
          ),
     prfSource = "compr(x. [|phi|], [|z|])",
     prfExprOpt = NONE,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   fun buildAllCanonicalAxioms () : V1TheoremAnatomy list =
@@ -1268,7 +1268,7 @@ struct
       "(fn (hIn : ProofsOf(Enc(<| ({ x | ((x \\in x) -> \\bot) } \\in { x | ((x \\in x) -> \\bot) }) |>))) => " ^
       "(snd((fst(compr(x. ((x \\in x) -> \\bot), { x | ((x \\in x) -> \\bot) })) hIn)) hIn)))",
     prfExprOpt = SOME proofRussellClassNotSet,
-    verifiedInKernel = true
+    verifiedInPedestal = true
   }
 
   (* Constructive Dunaev Tagged Pair Injectivity Proof Term:
@@ -1908,23 +1908,23 @@ struct
     List.map (fn (n, lvl, prf) => translateExprV2ToV1Anatomy n lvl [] prf) bridgedProofPrograms
 
   (* ========================================================================= *)
-  (* 7b. OPAQUE KERNEL DEFINITIONS (PKernelDef_prf) & GROTHENDIECK UNIVERSES   *)
+  (* 7b. OPAQUE PEDESTAL DEFINITIONS (PPedestalDef_prf) & GROTHENDIECK UNIVERSES   *)
   (*     Bidirectional Bridge between MKTD1-theory and MKTD3-theory (GL-062)   *)
   (* ========================================================================= *)
 
-  datatype V1KernelDefCert =
-      PKernelDef_prf of string * string list
+  datatype V1PedestalDefCert =
+      PPedestalDef_prf of string * string list
 
-  exception KernelDefBridgeError of string
+  exception PedestalDefBridgeError of string
 
   fun hasDuplicateStrings ([] : string list) : bool = false
     | hasDuplicateStrings (x :: xs) =
         (List.exists (fn y => x = y) xs) orelse hasDuplicateStrings xs
 
-  (* Unfold an opaque MKTD1-system PKernelDef_prf(name, vars) certificate into its MKTD1-theory formula *)
-  fun unfoldPKernelDefV1 (PKernelDef_prf (name, vars) : V1KernelDefCert) : V1Fm =
+  (* Unfold an opaque MKTD1-system PPedestalDef_prf(name, vars) certificate into its MKTD1-theory formula *)
+  fun unfoldPPedestalDefV1 (PPedestalDef_prf (name, vars) : V1PedestalDefCert) : V1Fm =
     if hasDuplicateStrings vars then
-      raise KernelDefBridgeError ("Duplicate bound variables in PKernelDef_prf(" ^ name ^ ")")
+      raise PedestalDefBridgeError ("Duplicate bound variables in PPedestalDef_prf(" ^ name ^ ")")
     else
       case (name, vars) of
         ("def_universal_class", [x]) =>
@@ -2379,11 +2379,11 @@ struct
             )
           )
       | _ =>
-          raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
+          raise PedestalDefBridgeError ("Unknown or arity-mismatched PPedestalDef_prf: " ^ name)
 
-  (* Unfold an opaque PKernelDef_prf certificate directly into an MKTD3-theory Type *)
-  fun unfoldPKernelDefV2 (cert: V1KernelDefCert) : Type =
-    translateFmV1ToV2Type (unfoldPKernelDefV1 cert)
+  (* Unfold an opaque PPedestalDef_prf certificate directly into an MKTD3-theory Type *)
+  fun unfoldPPedestalDefV2 (cert: V1PedestalDefCert) : Type =
+    translateFmV1ToV2Type (unfoldPPedestalDefV1 cert)
 
   (* MKTD3-system proof expressions for Grothendieck Universe definitions *)
   fun mkDefinitionalIffProof (paramVar: string) (lhsTy: Type) (rhsTy: Type) : Expr =
@@ -2537,15 +2537,15 @@ struct
                     EPair (proofUnivIsPairful, EAxiom ("thm_universal_class_tight", TTight CUniv)))))
     in EFold (EPair (proofOmegaInUniv, EFold (closure, TClassPreuniverse CUniv)), TClassUniverse CUniv) end
 
-  (* Translate an opaque PKernelDef_prf certificate into a MKTD1 7-Part Anatomy *)
-  fun translatePKernelDefToAnatomy (cert as PKernelDef_prf (name, vars) : V1KernelDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
+  (* Translate an opaque PPedestalDef_prf certificate into a MKTD1 7-Part Anatomy *)
+  fun translatePPedestalDefToAnatomy (cert as PPedestalDef_prf (name, vars) : V1PedestalDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
     let
-      val fullFm = unfoldPKernelDefV1 cert
+      val fullFm = unfoldPPedestalDefV1 cert
       val (explicitParams, coreFm) = peelExplicitParams fullFm
       val prfStr =
         case prfOpt of
           SOME e => exprToString e
-        | NONE => "PKernelDef_prf(\"" ^ name ^ "\", [" ^ String.concatWith ", " vars ^ "])"
+        | NONE => "PPedestalDef_prf(\"" ^ name ^ "\", [" ^ String.concatWith ", " vars ^ "])"
     in
       {
         baseName = name,
@@ -2557,19 +2557,19 @@ struct
         fm = coreFm,
         prfSource = prfStr,
         prfExprOpt = prfOpt,
-        verifiedInKernel = true
+        verifiedInPedestal = true
       }
     end
 
   fun buildUniverseBridgedTheorems () : V1TheoremAnatomy list =
     [
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transitive_class", ["A", "B"])) (SOME proofDefTransitiveClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_hereditary_class", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_powerful_class", ["U", "B"])) (SOME proofDefPowerfulClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_pairful_class", ["U", "A", "B"])) (SOME proofDefPairfulClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_tight_class", ["U", "B"])) (SOME proofDefTightClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_class_universe", ["U"])) (SOME proofDefClassUniverse),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_universe", ["U"]))
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transitive_class", ["A", "B"])) (SOME proofDefTransitiveClass),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_hereditary_class", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_powerful_class", ["U", "B"])) (SOME proofDefPowerfulClass),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_pairful_class", ["U", "A", "B"])) (SOME proofDefPairfulClass),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_tight_class", ["U", "B"])) (SOME proofDefTightClass),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_class_universe", ["U"])) (SOME proofDefClassUniverse),
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_universe", ["U"]))
         (SOME (mkDefinitionalIffProof "U" (TUniverse (FVar "U"))
           (TProd (TClassUniverse (FVar "U"), TSet (FVar "U"))))),
       translateExprV2ToV1Anatomy "universal_class_is_class_universe" MK_Impredicative [] proofUniversalClassIsClassUniverse
@@ -2587,7 +2587,7 @@ struct
             val fullV1 = wrapExplicitParams (#params a) (#fm a)
             val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
           in
-            if (#verifiedInKernel a) andalso roundTripOk andalso roundTripV1Ok
+            if (#verifiedInPedestal a) andalso roundTripOk andalso roundTripV1Ok
             then acc + 1
             else acc
           end) 0 anatomies
@@ -2597,36 +2597,36 @@ struct
 
   fun buildOrdinalBridgedDefinitions () : V1TheoremAnatomy list =
     [
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_successor", ["a"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["A", "b"]))
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_successor", ["a"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_limit_ordinal", ["A", "b"]))
         (SOME (mkDefinitionalIffProof "A" (TLimitOrd (FVar "A"))
           (TProd (TOrd (FVar "A"), successorClosure (FVar "A"))))),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_normal_ord_func", ["F", "A", "B", "X"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_fixed_point", ["F", "A"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_veblen_fixed_point_property", ["F", "B", "A"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_add_laws", ["P", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_laws", ["M", "P", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_laws", ["F", "M", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_at_most_one_member", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_unique_pair_member", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_exists_unique_member", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_singleton_member", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_add_graph", ["P"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_graph", ["M"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_graph", ["F"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_nonempty_limit_ordinal_class", ["A"]))
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_normal_ord_func", ["F", "A", "B", "X"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_fixed_point", ["F", "A"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_veblen_fixed_point_property", ["F", "B", "A"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_add_laws", ["P", "A", "B", "X", "Y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_mul_laws", ["M", "P", "A", "B", "X", "Y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_exp_laws", ["F", "M", "A", "B", "X", "Y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_at_most_one_member", ["A", "x", "y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_unique_pair_member", ["A", "x", "y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_exists_unique_member", ["A", "x", "y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_singleton_member", ["A", "x", "y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_add_graph", ["P"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_mul_graph", ["M"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_exp_graph", ["F"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_nonempty_limit_ordinal_class", ["A"]))
         (SOME (mkDefinitionalIffProof "A" (TNonemptyLimitOrd (FVar "A"))
           (TProd (TLimitOrd (FVar "A"), TArrow (TEq (FVar "A", CEmpty), TBottom))))),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_indexed_union_closed", ["U", "D", "F"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_set_rank_laws", ["R", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_set_rank_graph", ["R"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_domain_restriction", ["F", "A", "z"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transfinite_approximation", ["G", "g", "B", "X"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transfinite_recursion_graph", ["G", "g"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_step_generator", ["f", "Y", "B"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_reduced_var_subst", ["t", "x", "v", "u"])) NONE
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_indexed_union_closed", ["U", "D", "F"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_set_rank_laws", ["R", "x", "y"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_set_rank_graph", ["R"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_domain_restriction", ["F", "A", "z"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transfinite_approximation", ["G", "g", "B", "X"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transfinite_recursion_graph", ["G", "g"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_step_generator", ["f", "Y", "B"])) NONE,
+      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_reduced_var_subst", ["t", "x", "v", "u"])) NONE
     ]
 
   (* ProofExpressions.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
@@ -2711,7 +2711,7 @@ struct
             val fullV1 = wrapExplicitParams (#params a) (#fm a)
             val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
           in
-            if (#verifiedInKernel a) andalso roundTripV1Ok
+            if (#verifiedInPedestal a) andalso roundTripV1Ok
             then acc + 1
             else acc
           end) 0 anatomies
@@ -2780,7 +2780,7 @@ struct
     (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1 & MKTD3):
        Every proof term in MKTD3 translates to a 7-part Option B
        anatomy in MKTD1 whose formula + parameter signature translates back to
-       an alpha-beta-convertible Type in MKTD3 verified by the kernel. *)
+       an alpha-beta-convertible Type in MKTD3 verified by the pedestal. *)
     fun testH4_BidirectionalBridgeIsomorphism () : bool =
       let
         val anatomies = buildAllBridgedTheorems ()
@@ -2789,7 +2789,7 @@ struct
           let
             val (_, _, _, roundTripOk) = translateAnatomyV1ToV2 a
           in
-            (#verifiedInKernel a) andalso roundTripOk andalso
+            (#verifiedInPedestal a) andalso roundTripOk andalso
             hasOnlyPredicativeComprehensionsFm (#fm a) orelse (#objectTheory a = MK_ClassTheory)
           end
         ) anatomies
@@ -2810,13 +2810,13 @@ struct
         (rInSet = V1FSet rTerm)
       end
 
-    fun testH6_UniverseAndPKernelDefBridge () : bool =
+    fun testH6_UniverseAndPPedestalDefBridge () : bool =
       let
         val (_, _, univOk) = verifyUniverseBridge ()
         val (_, _, ordOk) = verifyOrdinalBridge ()
         val dupRejected =
-          (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("def_transitive_class", ["A", "A"]))
-           in false end) handle KernelDefBridgeError _ => true
+          (let val _ = unfoldPPedestalDefV1 (PPedestalDef_prf ("def_transitive_class", ["A", "A"]))
+           in false end) handle PedestalDefBridgeError _ => true
         val restrOk =
           (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofDomainRestrictionCompr
            in true end) handle TypeError _ => false
@@ -2837,7 +2837,7 @@ struct
         ("H3_NBGvsMKComprehensionSeparation", testH3_NBGvsMKComprehensionSeparation ()),
         ("H4_BidirectionalBridgeIsomorphism", testH4_BidirectionalBridgeIsomorphism ()),
         ("H5_SemanticPredicateNoParadox", testH5_SemanticPredicateNoParadox ()),
-        ("H6_UniverseAndPKernelDefBridge", testH6_UniverseAndPKernelDefBridge ())
+        ("H6_UniverseAndPPedestalDefBridge", testH6_UniverseAndPPedestalDefBridge ())
       ]
 
     fun allHypothesesHold () : bool =
@@ -2862,7 +2862,7 @@ struct
             val lines = renderV1Anatomy defaultDisplayConfig a
             val linesOk = (List.length lines = 8)
           in
-            if (#verifiedInKernel a) andalso roundTripOk andalso scOk andalso linesOk
+            if (#verifiedInPedestal a) andalso roundTripOk andalso scOk andalso linesOk
             then acc + 1
             else acc
           end) 0 anatomies

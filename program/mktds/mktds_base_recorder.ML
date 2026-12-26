@@ -1,10 +1,10 @@
-(* program/mktds/mktds_base_recorder.ML: BaseKernel with a record of how each theorem was made. Load after
-   base/base_kernel.ML and before base/base_deduction.ML, which needs no change. Untrusted: MKTDSFromBase
-   (mktds_from_base.ML) reads the record, and the kernel of MKTDS checks each step again. *)
+(* program/mktds/mktds_base_recorder.ML: BasePedestal with a record of how each theorem was made. Load after
+   base/base_pedestal.ML and before base/base_deduction.ML, which needs no change. Untrusted: MKTDSFromBase
+   (mktds_from_base.ML) reads the record, and the pedestal of MKTDS checks each step again. *)
 
 structure MKTDSBaseRecorder =
 struct
-  structure K = BaseKernel
+  structure K = BasePedestal
   datatype theorem = Theorem of origin * K.thm
   and origin =
       Axiom of string
@@ -14,7 +14,7 @@ struct
     | Meta of string * string list * BaseLanguage.form * theorem
 end;
 
-structure BaseKernel =
+structure BasePedestal =
 struct
   local open MKTDSBaseRecorder in
     type thm = theorem

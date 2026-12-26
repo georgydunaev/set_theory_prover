@@ -30,8 +30,8 @@ fun outline_rows () =
                   let val n = clean_plain_text num
                       val hide = is_trivial_side_condition side_cond
                   in (n, outline_kind status, lookup_entry_name n, formula, if hide then "" else side_cond) end)
-               all_kernel_entries
-    (* [WHY] A lemma that is the kernel witness of an index entry is that entry; it is listed
+               all_pedestal_entries
+    (* [WHY] A lemma that is the pedestal witness of an index entry is that entry; it is listed
        once, as the entry. (Until 2026-12-05 the filter compared labels with entry names, which
        hid the generated lemmas of every definition and showed only those of its aliases.) *)
     val entry_stmts =
@@ -78,8 +78,8 @@ fun outline_rows () =
 fun outline_evidence (num, kind) =
   if kind = "Lem" then "checked library proof"
   else if kind = "Thm" then
-    (case List.find (fn ((n, _, _, _, _, _), _) => clean_plain_text n = num) all_kernel_entries of
-       SOME (_, status) => if status = "Verified" then "kernel proof"
+    (case List.find (fn ((n, _, _, _, _, _), _) => clean_plain_text n = num) all_pedestal_entries of
+       SOME (_, status) => if status = "Verified" then "pedestal proof"
                            else clean_plain_text status
      | NONE => raise Fail ("Missing entry status for " ^ num))
   else "";
@@ -97,7 +97,7 @@ fun outline_html_rows (rows) : string =
     let
       val numHtml = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
       (* an entry with another evidence (unchecked postulates) shows it and no proof *)
-      val proved = List.exists (fn s => s = outline_evidence (num, kind)) ["kernel proof", "checked library proof"]
+      val proved = List.exists (fn s => s = outline_evidence (num, kind)) ["pedestal proof", "checked library proof"]
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
@@ -113,14 +113,14 @@ fun theorem_page (number, title, row) =
   page_start ("Theorem " ^ number ^ " &mdash; " ^ title, "../") ^
   render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub;
 
-(* The first section of the outline: the kernel's rules, in the groups of docs/reference/proof_constructors.tsv.
+(* The first section of the outline: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
    [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
    file when its constructors are not those of Prf_p. The group Axioms is left out: each of its rows is an
    entry in the section Axioms of the outline. *)
-val kernel_rules_file = "docs/reference/proof_constructors.tsv";
-fun kernel_rules () : outline_node list =
+val pedestal_rules_file = "docs/reference/proof_constructors.tsv";
+fun pedestal_rules () : outline_node list =
   let
-    val input = TextIO.openIn ("../" ^ kernel_rules_file)
+    val input = TextIO.openIn ("../" ^ pedestal_rules_file)
     val lines = String.tokens (fn c => c = #"\n") (TextIO.inputAll input) before TextIO.closeIn input
     val heading = "# = "
     (* a backtick marks mathematics for the pages of the constructors *)
@@ -138,7 +138,7 @@ fun kernel_rules () : outline_node list =
                 text = number ^ kind ^ stem ^ "\n" ^ indent ^ plain schema ^ "\n" ^
                        indent ^ outline_comment_text (plain reading) ^ "\n"}
             end
-        | _ => raise Fail (kernel_rules_file ^ ": not a row: " ^ line)
+        | _ => raise Fail (pedestal_rules_file ^ ": not a row: " ^ line)
     (* from the last line to the first: the rows below the heading, the groups below them *)
     fun add (line, (rows, groups)) =
       if String.isPrefix heading line then
@@ -148,18 +148,18 @@ fun kernel_rules () : outline_node list =
       else (row line :: rows, groups)
     val (_, groups) = List.foldr add ([], []) lines
   in List.filter (fn OlSection {title, ...} => title <> "Axioms" | OlItem _ => true) groups end;
-val kernel_rules_title = "Rules of the kernel";
-val kernel_rules_notes =
+val pedestal_rules_title = "Rules of the pedestal";
+val pedestal_rules_notes =
   ["In a rule the premises stand before the double arrow and the conclusion after it. C and D are lists of assumptions.",
-   "The axioms of the kernel are in the section Axioms.",
+   "The axioms of the pedestal are in the section Axioms.",
    "Every formula, term and context given to a rule must satisfy restriction R (docs/reference/models/mktd1_model.tex)."];
-fun kernel_rules_html rules =
+fun pedestal_rules_html rules =
   htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-    (htSummaryA [htAttr "class" "ol-head"] kernel_rules_title ^
-     String.concat (List.map (fn n => outline_comment_html n ^ "\n") kernel_rules_notes) ^ outline_tree_html rules);
-fun kernel_rules_text rules =
-  "\n# = " ^ kernel_rules_title ^ "\n\n" ^
-  String.concat (List.map (fn n => outline_comment_text n ^ "\n") kernel_rules_notes) ^
+    (htSummaryA [htAttr "class" "ol-head"] pedestal_rules_title ^
+     String.concat (List.map (fn n => outline_comment_html n ^ "\n") pedestal_rules_notes) ^ outline_tree_html rules);
+fun pedestal_rules_text rules =
+  "\n# = " ^ pedestal_rules_title ^ "\n\n" ^
+  String.concat (List.map (fn n => outline_comment_text n ^ "\n") pedestal_rules_notes) ^
   outline_tree_text_below 1 rules;
 
 (* [WHY] MKTD1.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
@@ -327,7 +327,7 @@ fun write_outline () : int =
               htP ("Used at " ^ htAA [htAttr "href" (#page step ^ "#" ^ step_anchor step)]
                      (html_escape (String.substring (#page step, 0, String.size (#page step) - String.size "_derivation.html")) ^
                       " / " ^ Int.toString (#line step)) ^
-                   ". Each premise of that use fills a slot; the kernel checks this body at every use.") ^
+                   ". Each premise of that use fills a slot; the pedestal checks this body at every use.") ^
               alias_body_html (premises, body)
       in write_both ("proofs/" ^ alias_page nm)
            (header ^ htH2 "Rule" ^ htPre (html_escape note) ^ example ^ html_footer_sub) end
@@ -359,7 +359,7 @@ fun write_outline () : int =
         fun visit is_root (p : Prf) : premise =
           let
             val key = key_of (node_of p)
-            (* [WHY] #8220: a kernel citation PThm_prf nm is a link to the derivation of nm, like a sequent that
+            (* [WHY] #8220: a pedestal citation PThm_prf nm is a link to the derivation of nm, like a sequent that
                states a named result; a lemma label that names an index entry has the page of the entry *)
             val cited = if is_root then NONE else
                           case (HashArray.sub (named, key), p) of
@@ -439,7 +439,7 @@ fun write_outline () : int =
               PAlias_prf (nm, _, _) => htAA [htAttr "href" (alias_page nm)] (html_escape nm)
             | _ => let val constructor = rule_name p
                    in htAA [htAttr "href" (rule_page constructor)] (rule_stem constructor) ^
-                      (case raw of PKernelDef_prf (id, _) => " " ^ html_escape id
+                      (case raw of PPedestalDef_prf (id, _) => " " ^ html_escape id
                                  | PBinderDef_prf (id, _, _, _) => " " ^ html_escape id
                                  | _ => "") end
         fun record i =
@@ -502,8 +502,8 @@ fun write_outline () : int =
           htP "Here ++ concatenates the two lists of assumptions." ^
           htH2 "Starting from identity" ^ example (Thm.Stmt_Expression initial) added (Thm.Stmt_Expression extended) ^
           (case !library_example of NONE => "" | SOME ex => htH2 "In the library" ^ ex) ^
-          htH2 "Defined in the kernel" ^ htP (htCode "InCtx_Stmt_Expression" ^ " in " ^ htCode "program/mktd1/kernel/05_rules.ML" ^
-            " computes the extended sequent. " ^ htCode "Thm.InCtx" ^ " and the proof replay in " ^ htCode "program/mktd1/kernel/07_theorems.ML" ^
+          htH2 "Defined in the pedestal" ^ htP (htCode "InCtx_Stmt_Expression" ^ " in " ^ htCode "program/mktd1/pedestal/05_rules.ML" ^
+            " computes the extended sequent. " ^ htCode "Thm.InCtx" ^ " and the proof replay in " ^ htCode "program/mktd1/pedestal/07_theorems.ML" ^
             " record the constructor and reconstruct its conclusion from its single premise.")
       in write_both ("proofs/" ^ #page in_context_rule)
            (header ^ body ^ html_footer_sub) end
@@ -518,7 +518,7 @@ fun write_outline () : int =
                        Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)), ""))
         val _ = entry_occurrences := (key,marked) :: !entry_occurrences
         val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement) ^
-                   htH2 "Proof" ^ htP (htAA [htAttr "href" (derivation_page name)] "All kernel inference steps") ^
+                   htH2 "Proof" ^ htP (htAA [htAttr "href" (derivation_page name)] "All pedestal inference steps") ^
                    htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
         val statement_key = case Thm.Stmt_Expression th of
             EInject (HA (ApStmt (_, ctx, EInject (HQuote _)))) =>
@@ -536,7 +536,7 @@ fun write_outline () : int =
           formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
-          field "Derivation" (htAA [htAttr "href" ("../proofs/" ^ derivation_page name)] "Every kernel inference step") ^
+          field "Derivation" (htAA [htAttr "href" ("../proofs/" ^ derivation_page name)] "Every pedestal inference step") ^
           field "Verification" "Checked library proof"
         val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
           (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))
@@ -594,7 +594,7 @@ fun write_outline () : int =
                                  then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #3 p))
             | NONE => NONE
         else NONE) symbol_roles
-    (* the metalevel signatures are those of the kernel constructors (TpIn, CpKappa:
+    (* the metalevel signatures are those of the pedestal constructors (TpIn, CpKappa:
        symbol_ontology_registry.ML, "Syntactic Signature") *)
     val constants =
       [declaration symbolWord ("In", "in-pred.html", "Class " ^ g_multiplication_sign ^ " Class " ^ g_rightwards_arrow ^ " Fm",
@@ -605,9 +605,9 @@ fun write_outline () : int =
     (* A registered definition may be cited by an index entry before it has an
        index entry of its own. Its outline row displays the same checked formula. *)
     fun registeredRow (OlsEntry name) =
-          if not (KernelDefinitions.is_registered name) orelse
+          if not (PedestalDefinitions.is_registered name) orelse
              List.exists (fn (_,_,entry,_,_) => entry = name) entryRows then NONE
-          else let val fm = KernelDefinitions.def_formula (KernelDefinitions.lookup_cert name)
+          else let val fm = PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert name)
                    fun printFm () = with_show_types false (fn () => Truth.Expression.dStr dStr_init fm)
                    val _ = entry_occurrences := (name, capture_occurrences (fn () => (printFm (), ""))) :: !entry_occurrences
                in SOME (one ("", "Def", name, printFm (), "")) end
@@ -615,10 +615,10 @@ fun write_outline () : int =
     val definitions = List.mapPartial registeredRow spec
     val statements = definitions @ List.map one entryRows
     val lemmaItems = List.map one lemRows
-    (* The occurrence printer gives each defined head its kernel registration key.
+    (* The occurrence printer gives each defined head its pedestal registration key.
        Map the notation-page spelling of the same head back to that definition. *)
     fun definingRow (key,name) =
-      let val entry = if KernelDefinitions.is_binder_definition name then name ^ "_binder" else name
+      let val entry = if PedestalDefinitions.is_binder_definition name then name ^ "_binder" else name
       in if List.exists (fn r => #name r = entry) statements then SOME (reference_page key, entry)
          else NONE end
     val aliases = List.mapPartial definingRow symbol_definitions @
@@ -683,8 +683,8 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    (* the rules of the kernel stand first and are numbered with the other rows *)
-    val rules = kernel_rules ()
+    (* the rules of the pedestal stand first and are numbered with the other rows *)
+    val rules = pedestal_rules ()
     val numbered = outline_prepare {aliases = aliases, definitions = [], tree = rules @ outline_tree
       {spec = spec, items = entryItems, lemmas = lemmaItems, follows = follows, extra = extra}}
     val (rules, tree) = (List.take (numbered, length rules), List.drop (numbered, length rules))
@@ -700,9 +700,9 @@ fun write_outline () : int =
        generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
-       rules = kernel_rules_text rules, tree = tree}
+       rules = pedestal_rules_text rules, tree = tree}
     val page =
-      outline_document (nameMKTD1, kernel_rules_html rules ^ outline_tree_html tree)
+      outline_document (nameMKTD1, pedestal_rules_html rules ^ outline_tree_html tree)
     val _ = write_both (outline_text_file nameMKTD1) plain
     val _ = write_both (outline_source_file nameMKTD1) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page

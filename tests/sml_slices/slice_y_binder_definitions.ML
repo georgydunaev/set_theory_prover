@@ -1,7 +1,7 @@
 (* Defined binders (D11 option 2): registration checks of
-   KernelDefinitions.new_*_binder_definition and the kernel rule Thm.BinderDef. *)
+   PedestalDefinitions.new_*_binder_definition and the pedestal rule Thm.BinderDef. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/pedestal/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems"]);
 val _ = OS.FileSys.chDir "..";
@@ -22,10 +22,10 @@ struct
   (* at most one:  B x.P <-> forall x y ((P /\ P[y/x]) --> x = y) *)
   val amo_rhs = Fora (tv vx) (Fora (tv vy)
                   (hp (TpImpl (hp (TpAnd (P, Pat (EVar vy))), eq (EVar vx) (EVar vy)))))
-  val _ = KernelDefinitions.new_formula_binder_definition
+  val _ = PedestalDefinitions.new_formula_binder_definition
             {name = "SliceAtMostOne", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs}
   (* a class binder:  C x.P = {x | P} *)
-  val _ = KernelDefinitions.new_class_binder_definition
+  val _ = PedestalDefinitions.new_class_binder_definition
             {name = "SliceCollect", symbol = "SliceCollect", var = vx, body_var = vP, aux_bound = [],
              rhs = EInject (HC (CpKappa (bnd vx P)))}
 
@@ -42,7 +42,7 @@ struct
   val want3 = stmt (eq (EInject (HC (CpBinder ("SliceCollect", bnd vx (mem vx va)))))
                        (EInject (HC (CpKappa (bnd vx (mem vx va))))))
 
-  fun reg name rhs = KernelDefinitions.new_formula_binder_definition
+  fun reg name rhs = PedestalDefinitions.new_formula_binder_definition
                        {name = name, symbol = name, var = vx, body_var = vP, aux_bound = [vy], rhs = rhs}
   val results = [
     ("instance at x, body x in a", Thm.Stmt_Expression th1 = want1),
@@ -64,7 +64,7 @@ struct
        rejected (fn () => ignore (Thm.derive (BinderDef_prf "Nope" vx (mem vx va) [vy])))),
     ("refuse a second definition of a name", rejected (fn () => reg "SliceAtMostOne" amo_rhs)),
     ("refuse a second definition of a symbol",
-       rejected (fn () => KernelDefinitions.new_formula_binder_definition
+       rejected (fn () => PedestalDefinitions.new_formula_binder_definition
          {name = "SliceOther", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs})),
     ("refuse a free variable in the right-hand side",
        rejected (fn () => reg "SliceBadFree" (Fora (tv vx) (hp (TpAnd (P, mem vx va)))))),

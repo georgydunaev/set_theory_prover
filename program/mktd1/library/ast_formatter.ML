@@ -9,7 +9,7 @@
 
 signature AST_FORMATTER =
 sig
-  (* Algebraic Datatypes for Kernel / Surface AST *)
+  (* Algebraic Datatypes for Pedestal / Surface AST *)
   datatype ast_type =
       TyBase of string
     | TyArrow of ast_type * ast_type

@@ -2,7 +2,7 @@ theory MKTD3;
 use "class_predicates.mktd3";
 # The algebra of classes: union, intersection, complement, difference, power, big union and big
 # intersection. Equations are proved by extensionality; the searches classEquation and routine
-# return a proof term, which the kernel checks like any other.
+# return a proof term, which the pedestal checks like any other.
 
 section "The algebra of classes";
 

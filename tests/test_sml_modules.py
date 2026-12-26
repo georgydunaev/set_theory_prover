@@ -72,8 +72,8 @@ class TestSMLModules(unittest.TestCase):
             self.assertNotEqual(invalid.returncode, 0)
             self.assertFalse(invalid.stdout)
 
-    def test_polyc_kernel_slices(self):
-        """Issue #61: Verify standalone polyc test harness for the slices of the MKTD1 kernel A..D."""
+    def test_polyc_pedestal_slices(self):
+        """Issue #61: Verify standalone polyc test harness for the slices of the MKTD1 pedestal A..D."""
         runner = os.path.join(REPO_DIR, "scripts", "run_polyc_slice_tests.sh")
         self.assertTrue(os.path.isfile(runner), f"Missing runner script: {runner}")
         slices_dir = os.path.join(REPO_DIR, "tests", "sml_slices")

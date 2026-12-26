@@ -21,14 +21,14 @@ val elem_iff_theorems : (string * Thm) list =
   List.mapPartial
     (fn nm =>
        let
-         val c = KernelDefinitions.lookup_cert nm
+         val c = PedestalDefinitions.lookup_cert nm
        in
          if DefGen.is_comprehension_def c
          then SOME (nm, DefGen.verify (DefGen.lemma_name nm "membership") (DefGen.elem_iff_thm c))
          else NONE
        end)
-    (List.filter (fn nm => CheckSelection.wants nm andalso not (KernelDefinitions.is_alias nm))
-                 (KernelDefinitions.list_registered_names ()));
+    (List.filter (fn nm => CheckSelection.wants nm andalso not (PedestalDefinitions.is_alias nm))
+                 (PedestalDefinitions.list_registered_names ()));
 
 (* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
    for every plain class-operator and predicate definition, via EqSubst (mktd1/library/eq_subst.ML).
@@ -38,12 +38,12 @@ val elem_iff_theorems : (string * Thm) list =
    their binder definitions (rule BinderDef). *)
 (* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
    proofs, e.g. def_ord_mul_laws) are large, and retaining all of them pushed the export
-   (export_MKTD1.ML = kernel + MKTD1 HTML generator) over the 4 GiB container limit:
+   (export_MKTD1.ML = pedestal + MKTD1 HTML generator) over the 4 GiB container limit:
    OOM-kill, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
 (* [WHY] Congruence lemmas are produced only when a proof needs them
    (EqSubst.cong_lemma registers them on first use). This exhaustive pass, which shows that
    every plain definition has a derivable congruence, is a check, not library content: it runs
-   when OBELISK_ALL_CONGRUENCE=1 (set by tools/verify_kernels.sh). *)
+   when OBELISK_ALL_CONGRUENCE=1 (set by tools/verify_pedestals.sh). *)
 val all_congruence_wanted = OS.Process.getEnv "OBELISK_ALL_CONGRUENCE" = SOME "1"
 fun already_registered label = List.exists (fn (l, _) => l = label) (DefGen.lemmas ())
 val (congruence_theorems, congruence_blocked) =
@@ -51,7 +51,7 @@ val (congruence_theorems, congruence_blocked) =
   List.foldr
     (fn (nm, (ok, blocked)) =>
        let
-         val c = KernelDefinitions.lookup_cert nm
+         val c = PedestalDefinitions.lookup_cert nm
        in
          if EqSubst.is_congruence_candidate c then
            (let val label = DefGen.lemma_name nm "congruence"
@@ -61,8 +61,8 @@ val (congruence_theorems, congruence_blocked) =
          else (ok, blocked)
        end)
     ([], [])
-    (List.filter (fn nm => CheckSelection.wants nm andalso not (KernelDefinitions.is_alias nm))
-                 (KernelDefinitions.list_registered_names ()));
+    (List.filter (fn nm => CheckSelection.wants nm andalso not (PedestalDefinitions.is_alias nm))
+                 (PedestalDefinitions.list_registered_names ()));
 end;
 
 val _ =
@@ -75,7 +75,7 @@ val _ =
     same_as "def_power_class" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
     same_as "def_unary_union" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
     same_as "def_class_of_ordinals"
-      (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "def_class_of_ordinals") [vx]) thm_in_on_iff;
+      (DefGen.elem_iff_closed (PedestalDefinitions.lookup_cert "def_class_of_ordinals") [vx]) thm_in_on_iff;
     same_as "def_power_class congruence"
       (EqSubst.congruence_closed def_power_class_cert [vP] [vQ]) thm_power_cong;
     if not DefGenApplied.all_congruence_wanted then
@@ -88,7 +88,7 @@ val _ =
            ^ " blocked (no unfolding for a head, or congruence step budget exhausted): "
            ^ String.concatWith ", " (List.map #1 DefGenApplied.congruence_blocked) ^ ".\n");
     print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
-           ^ " membership theorems generated from KernelDefinitions certificates and verified"
+           ^ " membership theorems generated from PedestalDefinitions certificates and verified"
            ^ " (checkPipeline + slow_check); 3 hand-written lemmas reproduced exactly.\n")
 end;
 
@@ -99,5 +99,5 @@ val _ =
   if CheckSelection.active then
     List.app (fn nm => if CheckSelection.wants nm
                        then CheckSelection.report "definition" nm true "" else ())
-      (KernelDefinitions.list_registered_names ())
+      (PedestalDefinitions.list_registered_names ())
   else ()

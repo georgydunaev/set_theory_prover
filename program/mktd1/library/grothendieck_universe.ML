@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/grothendieck_universe.ML
 
-  The class-universes of the kernel are the textbook Grothendieck universes with omega as a member.
+  The class-universes of the pedestal are the textbook Grothendieck universes with omega as a member.
 
     lem_closed_class_contains_small_subclasses, lem_closed_class_injects_into_its_ordinals,
     thm_closed_class_is_tight:  steps of the proof, for a class U that is transitive and closed

@@ -46,7 +46,7 @@ This document specifies the judgements and derivation rules of MKTD2: the type-f
 set-elementedness, typing, conversion and schema judgements, the strict rules R1--R7 distinguishing
 MKTD2 from MKTD3, the inherited term introduction, elimination and computation rules, the strict
 postulated signature (with small-domain function extensionality), and the dependency-closed
-strictness classification implemented in the shared Standard ML kernel. The raw term and schema
+strictness classification implemented in the shared Standard ML pedestal. The raw term and schema
 grammar is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}}, and the
 semantic interpretation inside MKTD1 in \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}}.
 \end{abstract}
@@ -55,7 +55,7 @@ semantic interpretation inside MKTD1 in \sitelink{models/mktd2_model.pdf}{\emph{
 \sitelink{syntaxes/mktd2_syntax.pdf}{MKTD2 syntax (PDF)} \quad
 \sitelink{models/mktd2_model.pdf}{MKTD2 models (PDF)}
 
-\section{Judgements and shared-kernel discipline}
+\section{Judgements and shared-pedestal discipline}
 
 Terms, small sorts, application spines and schema prefixes are those of
 \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}}. Relative to the MKTD2 signature
@@ -74,9 +74,9 @@ an outer prefix $\Theta$ of schematic type parameters ($X\type$, or type familie
 $F(x_1{:}D_1)\dots\type$ over strict domains) and symbol parameters ($P : S_{\mathrm{sym}}$) above
 the local context $C$.
 
-\paragraph{Two-pass kernel enforcement.}
+\paragraph{Two-pass pedestal enforcement.}
 MKTD2 and MKTD3 share one trusted checker
-(\sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{program/mktd3/kernel/dependent\_typechecker.ML}). A
+(\sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{program/mktd3/pedestal/dependent\_typechecker.ML}). A
 term or record is accepted in MKTD2 iff:
 \begin{enumerate}[nosep]
 \item the bidirectional checker (\code{DependentTypeChecker.check} / \code{infer}) accepts it;

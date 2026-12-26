@@ -49,10 +49,10 @@ Without NAME, one rejected definition rejects the module. With NAME, only what N
 
 **Nothing is proved about the translation.** No theorem says that the generated program computes
 the value of the ODL term. The compiler, the ML compiler and its run-time system are trusted. The
-evidence is: the input is accepted by the kernel; the intermediate program is typed after every
+evidence is: the input is accepted by the pedestal; the intermediate program is typed after every
 pass; and the examples listed in `docs/reference/bootstrap/BOOTSTRAP.md` gave the same results as the ODL
 evaluator. The argument for erasure is that a proof never determines a value: a recursor on data
-takes data, and the kernel admits `transport` only into propositions, so its result is a proof.
+takes data, and the pedestal admits `transport` only into propositions, so its result is a proof.
 
 The generated functions expect arguments that are not negative: ML's integers have more values
 than `Nat`. `main` checks its input; a caller of the source file has to do this. Recursion on a

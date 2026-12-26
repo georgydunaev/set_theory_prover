@@ -7,14 +7,14 @@ local
 in
   fun ordPowerMap a = classSymbol ("OrdPowerMap",[a])
   fun ordPow (a,b) = classSymbol ("OrdPow",[a,b])
-  val def_ordinal_power_map_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_power_map_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_power_map", params = [va], extra_bound = [vx,vp],
     lhs = fn [a] => ordPowerMap a | _ => raise (excErr "OrdPowerMap arity"),
     rhs = fn [a] => (fn [x,p] => CKappa (ClassBound p (Ex x (And (In (EVar x) on)
         (Eq (EVar p) (pr (EVar x,ordProd (EVar x,a)))))))
       | _ => raise (excErr "OrdPowerMap binders"))
       | _ => raise (excErr "OrdPowerMap arguments") }
-  val def_ordinal_power_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_power_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_power", params = [va,vb], extra_bound = [],
     lhs = fn [a,b] => ordPow (a,b) | _ => raise (excErr "OrdPow arity"),
     rhs = fn [a,b] => (fn [] => app (iteration (ordPowerMap a,ord_succ_of emp)) b

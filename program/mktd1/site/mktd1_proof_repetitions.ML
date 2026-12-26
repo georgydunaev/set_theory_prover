@@ -5,7 +5,7 @@
   tools/repetitions.py --mktd1.
 
   A node is a rule of a proof certificate (Prf); its key is the rule's constructor, with the name for
-  a citation (PThm_prf), a definition (PKernelDef_prf), a derived rule (PAlias_prf) and an encoded
+  a citation (PThm_prf), a definition (PPedestalDef_prf), a derived rule (PAlias_prf) and an encoded
   axiom (PEncAx_prf); its children are its subproofs. The formulas, terms and variables a rule takes
   are left out, so a fragment is a derivation up to its instance: a derived-rule helper that rebuilds
   the same derivation at every call shows as one fragment with many places.
@@ -21,7 +21,7 @@ struct
     ProofPasses.ctor_name q ^
     (case q of
          PThm_prf nm => " " ^ nm
-       | PKernelDef_prf (nm, _) => " " ^ nm
+       | PPedestalDef_prf (nm, _) => " " ^ nm
        | PAlias_prf (nm, _, _) => " " ^ nm
        | PEncAx_prf (former, _, _) => " " ^ former
        | PSlot_prf i => " " ^ Int.toString i

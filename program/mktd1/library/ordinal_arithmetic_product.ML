@@ -41,14 +41,14 @@ local
 in
   fun ordProductMap a = classSymbol ("OrdProductMap",[a])
   fun ordProd (a,b) = classSymbol ("OrdProd",[a,b])
-  val def_ordinal_product_map_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_product_map_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_product_map", params = [va], extra_bound = [vx,vp],
     lhs = fn [a] => ordProductMap a | _ => raise (excErr "OrdProductMap arity"),
     rhs = fn [a] => (fn [x,p] => CKappa (ClassBound p (Ex x (And (In (EVar x) on)
         (Eq (EVar p) (pr (EVar x,ordSum (EVar x,a)))))))
       | _ => raise (excErr "OrdProductMap binders"))
       | _ => raise (excErr "OrdProductMap arguments") }
-  val def_ordinal_product_cert = KernelDefinitions.new_class_definition {
+  val def_ordinal_product_cert = PedestalDefinitions.new_class_definition {
     name = "def_ordinal_product", params = [va,vb], extra_bound = [],
     lhs = fn [a,b] => ordProd (a,b) | _ => raise (excErr "OrdProd arity"),
     rhs = fn [a,b] => (fn [] => app (iteration (ordProductMap a,emp)) b

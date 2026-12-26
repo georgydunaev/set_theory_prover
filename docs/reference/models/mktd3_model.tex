@@ -28,7 +28,7 @@
 \newcommand{\snd}{\mathsf{snd}}
 \newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\code}[1]{\texttt{#1}}
-% A constructor of DependentSyntax.Term (program/mktd3/kernel/dependent_syntax.ML), as in mktd3_rules.tex.
+% A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML), as in mktd3_rules.tex.
 \newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
 
@@ -91,7 +91,7 @@ $\ast=\emptyset$ for the unique proof witness of a true proposition ($1=\{\ast\}
 \llbracket\Small n\rrbracket = U_n = V_{\mu_n},\quad
 \llbracket\LargeType i\rrbracket = V_{\lambda_i}.
 \]
-(kernel constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
+(pedestal constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
 \termctor{SmallUniverse} and \termctor{Universe}, in this order).
 Here $U_0 = V_{\mu_0}$ is the least Tarski universe of $M_\kappa$ (\indexentry{axm_tarski_universes},
 \indexentry{def_class_universe}) and $U_{n+1} = V_{\mu_{n+1}}$ is the least Tarski universe
@@ -286,7 +286,7 @@ $\lambda_0<\lambda_1<\cdots$ above $\kappa$ (a stronger cardinal hypothesis than
 assumption sufficient for MKTD1 and MKTD2). It does not prove full syntactic subject reduction or
 strong normalization (which fails for unrestricted membership rewrites and remains open for the
 acyclic core via CIC translation, \#8156), nor does it provide a machine-checked proof that the SML
-implementation \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
+implementation \sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{dependent\_typechecker.ML} and
 the \code{.mktd3} elaborator implement the mathematical specification without discrepancy
 (\code{docs/generated/EVIDENCE\_REGISTER.txt}).
 

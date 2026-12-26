@@ -8,12 +8,12 @@
     poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 **)
 
-val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_substitution.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_reduction.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_definitions.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_eval.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/pedestal/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_substitution.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_reduction.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_definitions.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_typechecker.ML";
 val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 
 local
@@ -47,7 +47,7 @@ in
   val _ = w ("Class-theory axioms postulated in " ^ nameMKTD3 ^ " (mktdAxiomTable; all in the core, docs/reference/extensions.txt):")
   val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ (" = " ^ nameMKTD1 ^ " ") ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
-  val _ = w (nameMKTD1 ^ " kernel axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
+  val _ = w (nameMKTD1 ^ " pedestal axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
   val _ = List.app (fn (r, c) => w ("  " ^ r ^ " -> " ^ c)) mktd1AxiomRules
   val _ = w ""
   val _ = w ("Other postulates of " ^ nameMKTD3 ^ " (mktd3PostulateTable; kind, then note):")

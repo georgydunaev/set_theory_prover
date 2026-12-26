@@ -23,8 +23,8 @@ esac
 
 # One Poly/ML at a time (same locks as tools/check_selected.sh).
 mkdir -p "${REPO}/build" || exit 1
-exec 9>"${REPO}/build/kernel-gate.lock"
-flock -n 9 || { echo "A kernel verification is running" >&2; exit 1; }
+exec 9>"${REPO}/build/pedestal-gate.lock"
+flock -n 9 || { echo "A pedestal verification is running" >&2; exit 1; }
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 if [ -d /botworkspace/testing ] && [ "${MEM_MAX}" != max ] && [ "${MEM_MAX}" -lt 8589934592 ]; then
   exec 8>/botworkspace/testing/poly.lock

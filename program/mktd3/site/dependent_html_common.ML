@@ -11,18 +11,18 @@
       MKTD1/, MKTD2/, MKTD3/ is produced exclusively by running `.ML` scripts in
       `set_theory_prover`.
     - All symbols and types inside formulas are made clickable
-      ALGORITHMICALLY here, linking to their kernel declarations and symbol pages.
+      ALGORITHMICALLY here, linking to their pedestal declarations and symbol pages.
 **)
 
 (* [WHY] ticket local-2026-12-09-standalone-mktd2-generator: the renderers use v2TypeSymbols
    (shared/libs/notation.ML); loading the libraries here makes every generator run in a fresh Poly/ML. *)
 use "shared/libs/000_use_all_libs.ML";
-use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML";
-use "mktd3/kernel/dependent_substitution.ML";
-use "mktd3/kernel/dependent_reduction.ML";
-use "mktd3/kernel/dependent_definitions.ML";
-use "mktd3/kernel/dependent_eval.ML";
-use "mktd3/kernel/dependent_typechecker.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML";
+use "mktd3/pedestal/dependent_substitution.ML";
+use "mktd3/pedestal/dependent_reduction.ML";
+use "mktd3/pedestal/dependent_definitions.ML";
+use "mktd3/pedestal/dependent_eval.ML";
+use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
 use "mktd3/theories/term_to_obt.ML";
@@ -674,7 +674,7 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
-    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Pedestal AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun render_nbg_sections grouped =
@@ -694,7 +694,7 @@ fun render_axiom_table_section () =
     fun table hd rows =
       htDivA [htAttr "class" "table-container"]
         (htTableA [htAttr "class" "section-external-table"] (head hd ^ htTbody ("\n" ^ String.concat rows)))
-    val t1 = table [(nameMKTD1 ^ " kernel axiom rule"), (nameMKTD3 ^ " counterpart")]
+    val t1 = table [(nameMKTD1 ^ " pedestal axiom rule"), (nameMKTD3 ^ " counterpart")]
       (List.map (fn (r, c) => row [htCode r, html_escape c]) VerifiedTheorems.mktd1AxiomRules)
     val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1 ^ " entry"), "Relation"]
       (List.map (fn (n, m1, note) => row [htCode n, html_escape m1, html_escape note]) VerifiedTheorems.mktdAxiomTable)
@@ -705,7 +705,7 @@ fun render_axiom_table_section () =
       ("\n    " ^ htDivA [htAttr "class" "section-header"]
          (htH2 ("One axiom list for " ^ nameMKTD1 ^ " and " ^ nameMKTD3) ^
           htPA [htAttr "class" "section-desc"]
-            (("Every primitive axiom rule of the " ^ nameMKTD1 ^ " kernel with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1 ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1 ^ " kernel axiom without a row."))) ^
+            (("Every primitive axiom rule of the " ^ nameMKTD1 ^ " pedestal with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1 ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1 ^ " pedestal axiom without a row."))) ^
        "\n    " ^ t1 ^ "\n    " ^ t2 ^ "\n    " ^ t3 ^ "\n  ") ^ "\n"
   end
 
@@ -843,7 +843,7 @@ fun outline2_rows () =
     map recRow (#records index) @ map postRow (#declarations index)
   end;
 
-(* [WHY] (operator, 2026-12-20) A symbol the kernel defines (DependentEval.definitionTable) is
+(* [WHY] (operator, 2026-12-20) A symbol the pedestal defines (DependentEval.definitionTable) is
    defined in the outline and its PDF, not only on its symbol page: the outline prints the defining
    equation "Aleph(A) := ..." under the symbol's row, so that no symbol is used without a definition
    in sight. registered_equation gives (left side, right side) of that equation; the symbol page
@@ -878,19 +878,19 @@ fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) opt
    the names of its parameters and of the abbreviations are kept, and each abbreviation used is defined under it
    ("where aleph_step := ..."), so that the equation is short and still nothing is used without a definition in
    sight. written_equations gives the equation of the symbol, then those of the abbreviations; NONE for a symbol
-   defined in the kernel. *)
+   defined in the pedestal. *)
 local
   open DependentSyntax
-  val entries = List.map #2 (KernelTermReader.sourceEntries TheorySource.library)
-  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) KernelTermReader.notations)
-                    (KernelTermReader.abbreviationsOf TheorySource.library)
+  val entries = List.map #2 (PedestalTermReader.sourceEntries TheorySource.library)
+  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) PedestalTermReader.notations)
+                    (PedestalTermReader.abbreviationsOf TheorySource.library)
   val abbreviations = List.mapPartial
-    (fn KernelTermReader.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
+    (fn PedestalTermReader.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
   fun body params term =
     let fun peel [] t = t
           | peel (_ :: ps) (Lam (_, _, b)) = peel ps b
           | peel _ _ = raise Fail "written_equations: malformed parameters"
-    in peel params (KernelTermReader.expand TheorySource.library notations term) end
+    in peel params (PedestalTermReader.expand TheorySource.library notations term) end
   fun applied name params = List.foldl (fn (x, f) => App (f, Var x)) (Const name) params
   (* the abbreviations used by the terms todo, each once, an abbreviation before those it uses *)
   fun used found [] = List.rev found
@@ -904,7 +904,7 @@ local
         in used (List.rev new @ found) (todo @ List.map (#2 o #2) new) end
 in
   fun written_equations name : (Term * Term) list option =
-    case List.mapPartial (fn KernelTermReader.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
+    case List.mapPartial (fn PedestalTermReader.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
       [] => NONE
     | { form, params, term, ... } :: _ =>
         let
@@ -912,9 +912,9 @@ in
           fun member z k = App (App (Const "In", z), applied name (List.take (params, List.length params - k)))
           fun param k = Var (List.nth (params, List.length params - k))
           val left = case form of
-              KernelTermReader.Equation => applied name params
-            | KernelTermReader.ByMembers => member (param 1) 1
-            | KernelTermReader.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
+              PedestalTermReader.Equation => applied name params
+            | PedestalTermReader.ByMembers => member (param 1) 1
+            | PedestalTermReader.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
         in SOME ((left, right) :: List.map #2 (used [] [right])) end
 end;
 
@@ -998,7 +998,7 @@ fun outline2_definitions () =
         in outline2_definitions_cache := SOME ds; ds end;
 
 (* [WHY] (operator, 2026-12-20) No symbol is used without a definition: a symbol row needs a
-   defining equation in the kernel's table (registered_equation), a definitional record
+   defining equation in the pedestal's table (registered_equation), a definitional record
    (outline2_definitions) or an entry with its reason in LibraryBase.primitiveSymbols; an entry
    there that has a definition after all is stale. The outline is not written otherwise. *)
 fun outline2_check_defined rows =
@@ -1040,7 +1040,7 @@ fun outline2_html rows : string =
           (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else ""))) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
-   MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one kernel signature). *)
+   MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one pedestal signature). *)
 fun page_nav () =
   [("../index.html", "Obelisk Portal")] @
   (if !page_system = nameMKTD2 then
@@ -1053,7 +1053,7 @@ fun page_nav () =
   [(References.symbolPage "index", "Symbol &amp; Type Index")];
 
 fun page_frame (title_str, header, body_html) =
-  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBody ("\n  " ^ header ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
+  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/pedestal/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBody ("\n  " ^ header ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
 fun make_page (title_str, sub_str, body_html) =
   page_frame (title_str,
     htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "mktd3/library/verified_theorems.ML", rel_root = "", changelog = false} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n    ") ^ "\n  ") ^ "\n  ",
@@ -1062,7 +1062,7 @@ fun make_page (title_str, sub_str, body_html) =
    index page is more text than the entity itself. Its title is only the title of the browser tab. *)
 fun entity_page (title_str, body_html) = page_frame (title_str, "", body_html);
 
-(* [WHY] symbol_systems.ML marks every page of the shared kernel as MKTD3 (theory_html); a page
+(* [WHY] symbol_systems.ML marks every page of the shared pedestal as MKTD3 (theory_html); a page
    of MKTD2 is marked as MKTD2 so that it gets its own colours. *)
 fun write_both rel_path content =
   write_file (!stage_dir ^ "/" ^ rel_path)
@@ -1101,13 +1101,13 @@ fun nbg_bundle (path : string) : string =
     fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
   in String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file path))) end;
 
-(* [WHY] #8233: the page of a kernel declaration (postulate or axiom), written by the generator of
+(* [WHY] #8233: the page of a pedestal declaration (postulate or axiom), written by the generator of
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
    References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
 fun formula prefix t =
   htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term (fn () => term_to_unicode t)) ^
   htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term (fn () => term_to_ansii t)))
-fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
+fun declaration name ty = htH2 "Pedestal declaration" ^ formula (name ^ " : ") ty
 fun definition NONE = ""
   | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
       htH2 "Definition" ^ formula "" (#statement th) ^
@@ -1129,7 +1129,7 @@ fun registered_definition name =
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
   in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
-(* The field "In Systems" (shared_theorems.ML) of a record or kernel declaration under the current
+(* The field "In Systems" (shared_theorems.ML) of a record or pedestal declaration under the current
    system. A theorem or axiom that the table does not list is still shared when it is a record of
    MKTD2: MKTD3 has every record of MKTD2. *)
 fun in_systems_cell name =
@@ -1137,12 +1137,12 @@ fun in_systems_cell name =
     (case same_statement (!page_system) name of
          [] => if MKTD2Classification.inMKTD2 name then [(nameMKTD2, name), (nameMKTD3, name)] else []
        | present => present);
-(* A kernel axiom is listed under its declaration (kernel__x) or under its record (x). *)
+(* A pedestal axiom is listed under its declaration (pedestal__x) or under its record (x). *)
 fun declaration_systems (d: References.declaration) =
   if #kind d <> References.Axiom then ""
   else
     let val name = #name d
-        val declared = "kernel__" ^ name
+        val declared = "pedestal__" ^ name
     in case in_systems_cell (if null (same_statement (!page_system) declared) then name else declared) of
            NONE => ""
          | SOME cell => htP (in_systems_label ^ ": " ^ cell) end
@@ -1196,7 +1196,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
                                     htTdA [htAttr "class" "field-value"] cell) ^ "\n            "
       val body = render_nbg_sections [("record", "Details", "", [render_nbg_row_with in_systems_row th])] ^
         (case References.lookup name of
-             SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
+             SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Pedestal declaration" ^ htPre
                (html_escape name ^ " : " ^ linked_term (fn () => term_to_unicode ty))
            | _ => "")
       val kind = VerifiedTheorems.proofKind th
@@ -1220,7 +1220,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
        (entity_page (label ^ html_escape name, body ^
          (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end;
 
-(* The outline rows of the records and of the kernel declarations (outline2_rows); both
+(* The outline rows of the records and of the pedestal declarations (outline2_rows); both
    outlines are built from these. *)
 fun outline_parts () =
   let val o2rows = outline2_rows ()
@@ -1237,16 +1237,16 @@ fun rules_text system = outline_rules_text types_file (rules_notes system);
 fun outline_row (r as (_, kind, name, _, _, _)) =
   {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
-(* [WHY] The axioms as declared in the kernel and the postulates are the last two sections, whatever
+(* [WHY] The axioms as declared in the pedestal and the postulates are the last two sections, whatever
    the sections of the .mktd3 files are called: the pages link to the rows of the declared axioms.
    Shared by the MKTD3 and MKTD2 outlines (#8233). The declared axioms share their names with the
-   records: the namespace "kernel" keeps their anchors distinct (kernel__axm_...). *)
+   records: the namespace "pedestal" keeps their anchors distinct (pedestal__axm_...). *)
 fun outline_with_declarations tree0 declsOf =
   let
     fun collapsed (title, st, rs) =
       OlSection {title = title, expanded = true, namespace = st,
                  children = List.map (fn r => OlItem (outline_row r)) rs}
-    val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
+    val declaredAxioms = collapsed ("Axioms as declared in the pedestal", SOME "pedestal", declsOf "Axm")
   in
     tree0 @ [declaredAxioms, collapsed ("Postulates", NONE, declsOf "Pst")]
   end;

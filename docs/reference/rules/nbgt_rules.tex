@@ -1,6 +1,6 @@
 % set_theory_prover/docs/reference/rules/nbgt_rules.tex
 % Derivation rules and axioms of NBGT (syntax: docs/reference/syntaxes/nbgt_syntax.tex; models:
-% docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_kernel.ML.
+% docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_pedestal.ML.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -44,8 +44,8 @@ says that some class exists. The language is specified in
 
 \section{Theorems}
 
-A theorem is a value of the abstract type \code{NBGTKernel.thm} in
-\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}: a formula $\varphi$, read
+A theorem is a value of the abstract type \code{NBGTPedestal.thm} in
+\sourcefile{program/nbgt/nbgt_pedestal.ML}{program/nbgt/nbgt\_pedestal.ML}: a formula $\varphi$, read
 $\vdash\varphi$; a theorem has no hypotheses. The signature exports no constructor, so the only
 way to obtain a theorem is to call the functions below (the LCF design). The whole file is the
 trusted base; it loads nothing. The calculus follows the logic of the MKTD1 outline (its
@@ -53,7 +53,7 @@ propositional axioms, \rulename{rul\_modus\_ponens} and \rulename{rul\_generalis
 
 \section{Axioms of logic}
 
-Each schema is a kernel function that takes the formulas $\varphi,\psi,\chi$, a name $x$ and
+Each schema is a pedestal function that takes the formulas $\varphi,\psi,\chi$, a name $x$ and
 the terms $s,t$ and returns one instance. Formulas given by the user are checked to be well formed.
 
 \begin{center}
@@ -93,8 +93,8 @@ it never returns a theorem it has not checked.
 \section{Derived rules}
 
 \sourcefile{program/nbgt/nbgt_theorems.ML}{program/nbgt/nbgt\_theorems.ML} is outside the trusted
-base. Its structure \code{NBGTDeduction} gives natural deduction on top of the kernel: a sequent
-$H\vdash\varphi$ with hypotheses $h_1,\dots,h_n$ is kept together with the kernel theorem
+base. Its structure \code{NBGTDeduction} gives natural deduction on top of the pedestal: a sequent
+$H\vdash\varphi$ with hypotheses $h_1,\dots,h_n$ is kept together with the pedestal theorem
 $\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
 \[
 \begin{array}{c@{\qquad\qquad}c}
@@ -107,7 +107,7 @@ $\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
 \multicolumn{2}{c}{\infer{H\vdash s=t\qquad K\vdash\varphi[s/x]}{H,K\vdash\varphi[t/x]}{subst}}
 \end{array}
 \]
-builds the new kernel theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
+builds the new pedestal theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
 of logic (the deduction theorem, run on each step). Here $H-\psi$ is $H$ with every occurrence of
 $\psi$ removed, and $H,K$ is $H$ followed by the members of $K$ that are not in $H$. On top of
 them the file defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$, and

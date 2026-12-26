@@ -15,4 +15,4 @@ inductive indexed : ℕ → Prop | mk (n : ℕ) (h : n = n) : indexed n
 inductive tree | node : list tree → tree
 #check @acc.rec        -- into every universe
 #check @indexed.rec    -- into every universe
-#check @tree.rec       -- made by the program, not a recursor of the kernel
+#check @tree.rec       -- made by the program, not a recursor of the pedestal

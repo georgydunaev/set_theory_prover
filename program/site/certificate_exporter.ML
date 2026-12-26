@@ -79,7 +79,7 @@ struct
       "  \"source\": \"set_theory_prover/program/mktd3/library/peano_inductive_recursion.ML\",\n" ^
       "  \"generator\": \"set_theory_prover/program/site/certificate_exporter.ML\",\n" ^
       "  \"version\": \"2.0\",\n" ^
-      "  \"certificate_kind\": \"kernel_check_report\",\n" ^
+      "  \"certificate_kind\": \"pedestal_check_report\",\n" ^
       ("  \"theory\": \"" ^ nameMKTD3 ^ " arithmetic and induction under explicit helper assumptions\",\n") ^
       "  \"general_zf_recursion_theorem_verified\": false,\n" ^
       "  \"verified_peano_theorems_count\": " ^ Int.toString (List.length records) ^ ",\n" ^

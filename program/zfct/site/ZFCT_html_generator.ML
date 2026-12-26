@@ -1,5 +1,5 @@
 (* program/zfct/site/ZFCT_html_generator.ML: the pages and data files of ZFCT, in the layout of
-   shared/html/minimal_system_pages.ML (shared with NBGT and BASE). ZFCT has no kernel: every record is
+   shared/html/minimal_system_pages.ML (shared with NBGT and BASE). ZFCT has no pedestal: every record is
    read from the theory file program/obt/zfct.obt, after program/obt/obt_type_checker.ML has accepted it.
    Run through zfct/site/export_ZFCT.ML: bash tools/export_site.sh --only ZFCT *)
 
@@ -166,7 +166,7 @@ local
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (shown_term st)),
                ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
-                         ", accepted the proof when this page was generated. ZFCT has no kernel."),
+                         ", accepted the proof when this page was generated. ZFCT has no pedestal."),
                in_file],
      text = shown_term st}
   val theorem_records = List.mapPartial
@@ -174,7 +174,7 @@ local
 
   (* [WHY] ZFCT.zfct (#8481, decision mktd3/outline-downloads): the abbreviations, axioms and theorem
      statements of program/obt/zfct.obt in the ASCII notation of NOTATION.txt, headed "theory ZFCT;"
-     (statements only, no proofs; ZFCT has no kernel). *)
+     (statements only, no proofs; ZFCT has no pedestal). *)
   val zfct_source =
     let
       val defs = List.map
@@ -196,7 +196,7 @@ local
       val text = String.concatWith "\n"
         (["theory ZFCT;",
           "# ZFCT: ZFC set theory with Tarski's axiom of universes (generated from " ^ source ^ ").",
-          "# Statements only, in the ASCII notation of NOTATION.txt; ZFCT has no kernel.",
+          "# Statements only, in the ASCII notation of NOTATION.txt; ZFCT has no pedestal.",
           "",
           "section \"Abbreviations\";"] @ defs @
          ["",
@@ -210,7 +210,7 @@ local
   val about =
     htP (nameZFCT ^ " is the set theory ZFC with the axiom of Tarski, in classical first-order logic with equality. " ^
          "Every variable stands for a set; there are no classes, constants or function symbols. Unlike " ^
-         commas all_systems ^ " it has no kernel: it is given by its axioms.") ^
+         commas all_systems ^ " it has no pedestal: it is given by its axioms.") ^
     htP ("The entries are read from the theory file " ^ theory_file_link from_index nameZFCT source ^ ", which states the logic in natural deduction. " ^
          "A rule is written with its premises before " ^ s_derives ^ "; p : A says that p is a proof of the formula A.")
 in

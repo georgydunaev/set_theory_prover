@@ -1,11 +1,11 @@
 (* program/base/base_recorder.ML: BaseDeduction with a record of every rule that a proof calls.
    Load between base_deduction.ML and the theorems to be recorded (base_theorems.ML), which need no
-   change. Untrusted: BaseKernel still checks every proof, and the record is checked by the program
+   change. Untrusted: BasePedestal still checks every proof, and the record is checked by the program
    that reads the export (base_rocq.ML). Nothing else in BASE uses this file. *)
 
 structure BaseRecorder =
 struct
-  structure K = BaseKernel
+  structure K = BasePedestal
   structure D = BaseDeduction
   type form = BaseLanguage.form
   type term = BaseLanguage.term
@@ -32,7 +32,7 @@ struct
     | ExE of string * form * sequent * sequent
 end;
 
-structure BaseKernel =
+structure BasePedestal =
 struct
   local open BaseRecorder in
     type thm = theorem
@@ -51,7 +51,7 @@ struct
     fun hyps s = D.hyps (checked s)
     fun concl s = D.concl (checked s)
     fun of_thm (t as Theorem (_, th)) = Sequent (Of_thm t, D.of_thm th)
-    fun axiom a = of_thm (BaseKernel.axiom a)
+    fun axiom a = of_thm (BasePedestal.axiom a)
     fun refl t = Sequent (Refl t, D.refl t)
     fun assume p = Sequent (Assume p, D.assume p)
     fun impI p s = Sequent (ImpI (p, s), D.impI p (checked s))

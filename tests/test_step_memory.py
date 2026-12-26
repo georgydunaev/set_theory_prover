@@ -18,7 +18,7 @@ class StepMemory(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.repo = Path(folder.name).resolve()
-        for name in ("read.ML", "other.ML", "lib/a.ML", "tools/verify_kernels.sh"):
+        for name in ("read.ML", "other.ML", "lib/a.ML", "tools/verify_pedestals.sh"):
             (self.repo / name).parent.mkdir(exist_ok=True)
             (self.repo / name).write_text(name)
         (self.repo / ".gitignore").write_text("build/\n")
@@ -39,7 +39,7 @@ class StepMemory(unittest.TestCase):
         self.assertEqual(self.run_tool("current", "s"), 0)
         (self.repo / "other.ML").write_text("changed")
         self.assertEqual(self.run_tool("current", "s"), 0)
-        for name in ("read.ML", "tools/verify_kernels.sh"):
+        for name in ("read.ML", "tools/verify_pedestals.sh"):
             before = (self.repo / name).read_text()
             (self.repo / name).write_text("changed")
             self.assertEqual(self.run_tool("current", "s"), 1, name)

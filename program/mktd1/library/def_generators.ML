@@ -1,9 +1,9 @@
 (**
   program/mktd1/library/def_generators.ML
 
-  Derived-proof generators over KernelDefinitions.def_cert.
+  Derived-proof generators over PedestalDefinitions.def_cert.
 
-  [WHY] Every conservative definition registered in mktd1/kernel/06_definitions.ML has a
+  [WHY] Every conservative definition registered in mktd1/pedestal/06_definitions.ML has a
   uniform certificate, so its unfolding equivalence and (for comprehension-shaped class
   operators F(X) = { w : Class | phi(w, X) }) its membership characterisation
   (z in F(X)) <-> ((z set) /\ phi(z, X)) follow one deterministic derivation.
@@ -12,7 +12,7 @@
   close_forall_direct and three of iff_intro_ctx.
 
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing
-  ThmWithPrf rules (KernelDef / PKernelDef_prf, LeftInSound, ComprIff, ForaR, MP, Weak,
+  ThmWithPrf rules (PedestalDef / PPedestalDef_prf, LeftInSound, ComprIff, ForaR, MP, Weak,
   InCtx, Ident, ImplR, AndR) and the shared helpers of mktd1/main/09_entries.ML
   (inst, iff_elim_right_I, iff_elim_left_I, impl_to_infer).  Results are
   re-verified by Thm.checkPipeline and Thm.slow_check in mktd1/library/def_generators_apply.ML.
@@ -43,7 +43,7 @@ struct
       | strip_fora f = ([], f)
 
     (* Fresh-variable supply.  [WHY] Only used as a fallback when the certificate's own
-       canonical variables would be captured; the kernel's substitution returns NONE on
+       canonical variables would be captured; the pedestal's substitution returns NONE on
        capture, so a wrong choice can only fail, never produce an unsound theorem. *)
     val fresh_counter = ref 0
     fun fresh_var () : Variable =
@@ -89,8 +89,8 @@ struct
 
     (* Number of leading quantifiers of the definitional formula (params, plus the
        element variable for membership-style definitions). *)
-    fun unfold_arity (cert: KernelDefinitions.def_cert) : int =
-      List.length (#1 (strip_fora (KernelDefinitions.def_formula cert)))
+    fun unfold_arity (cert: PedestalDefinitions.def_cert) : int =
+      List.length (#1 (strip_fora (PedestalDefinitions.def_formula cert)))
 
     (* |- lhs(args) <-> rhs(args)   (predicates, membership definitions)
        |- lhs(args) =  rhs(args)    (class operators)                          *)
@@ -98,12 +98,12 @@ struct
        EqSubst.expand_on_unfold sets this hook so that unfold returns the closed theorem with
        the abbreviation expanded, proved from the definition by equality substitution; the
        proofs written against the expanded body stay unchanged. NONE: the definition itself. *)
-    val unfold_hook : (KernelDefinitions.def_cert -> Class.Expression list -> Thm option) ref =
+    val unfold_hook : (PedestalDefinitions.def_cert -> Class.Expression list -> Thm option) ref =
       ref (fn _ => fn _ => NONE)
 
-    fun unfold (cert: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
+    fun unfold (cert: PedestalDefinitions.def_cert) (args: Class.Expression list) : Thm =
       let
-        val name = KernelDefinitions.def_name cert
+        val name = PedestalDefinitions.def_name cert
         val _ =
           if List.length args <> unfold_arity cert then
             raise DefGenError ("unfold " ^ name ^ ": wrong number of arguments")
@@ -113,8 +113,8 @@ struct
             SOME th => th
           | NONE =>
               let
-                val canon = KernelDefinitions.def_vars cert
-                fun attempt vars = inst_all (Thm.KernelDef cert vars) args
+                val canon = PedestalDefinitions.def_vars cert
+                fun attempt vars = inst_all (Thm.PedestalDef cert vars) args
               in
                 attempt canon
                 handle _ => attempt (List.map (fn _ => fresh_lvar ()) canon)
@@ -126,9 +126,9 @@ struct
 
     (* For F with definiens { w : Class | phi(w, X) }:
          |- (z in F(args)) <-> ((z set) /\ phi(z, args))                       *)
-    fun elem_iff (cert: KernelDefinitions.def_cert) (args: Class.Expression list) (z: Class.Expression) : Thm =
+    fun elem_iff (cert: PedestalDefinitions.def_cert) (args: Class.Expression list) (z: Class.Expression) : Thm =
       let
-        val name = KernelDefinitions.def_name cert
+        val name = PedestalDefinitions.def_name cert
         val th_eq = unfold cert args
         val (lhs, rhs, bphi) =
           case eqParts (concl th_eq) of
@@ -145,27 +145,27 @@ struct
 
     (* Closed form:  |- forall X1..Xn. forall w. (w in F(X)) <-> ((w set) /\ phi(w, X)),
        using the certificate's own parameter names and the comprehension binder w. *)
-    fun elem_iff_thm (cert: KernelDefinitions.def_cert) : Thm =
+    fun elem_iff_thm (cert: PedestalDefinitions.def_cert) : Thm =
       let
         val n = unfold_arity cert
-        val params = List.map (fn v => v) (List.take (KernelDefinitions.def_vars cert, n))
+        val params = List.map (fn v => v) (List.take (PedestalDefinitions.def_vars cert, n))
         val th_eq = unfold cert (List.map EVar params)
         val w =
           case eqParts (concl th_eq) of
               SOME (_, EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _)))))) => w
-            | _ => raise DefGenError ("elem_iff_thm " ^ KernelDefinitions.def_name cert ^ ": not a comprehension")
+            | _ => raise DefGenError ("elem_iff_thm " ^ PedestalDefinitions.def_name cert ^ ": not a comprehension")
       in
         close_foralls (params @ [w]) (elem_iff cert (List.map EVar params) (EVar w))
       end
 
     (* Same theorem closed over caller-chosen names  vars = X1..Xn @ [z]
        (e.g. to reproduce an existing lemma's bound-variable spelling). *)
-    fun elem_iff_closed (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
+    fun elem_iff_closed (cert: PedestalDefinitions.def_cert) (vars: Variable list) : Thm =
       let
         val n = unfold_arity cert
         val _ =
           if List.length vars <> n + 1 then
-            raise DefGenError ("elem_iff_closed " ^ KernelDefinitions.def_name cert ^ ": expected params @ [z]")
+            raise DefGenError ("elem_iff_closed " ^ PedestalDefinitions.def_name cert ^ ": expected params @ [z]")
           else ()
         val params = List.take (vars, n)
         val z = List.nth (vars, n)
@@ -173,8 +173,8 @@ struct
         close_foralls vars (elem_iff cert (List.map EVar params) (EVar z))
       end
 
-    fun is_comprehension_def (cert: KernelDefinitions.def_cert) : bool =
-      case eqParts (#2 (strip_fora (KernelDefinitions.def_formula cert))) of
+    fun is_comprehension_def (cert: PedestalDefinitions.def_cert) : bool =
+      case eqParts (#2 (strip_fora (PedestalDefinitions.def_formula cert))) of
           SOME (_, EInject (HC (CpKappa _))) => true
         | _ => false
 

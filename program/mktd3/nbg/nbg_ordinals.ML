@@ -462,8 +462,8 @@ struct
             end))))
 
   (* [WHY] The MKTD3 library proves these theorems about its predicate Ord (theories/ordinals.mktd3).
-     A proof expression cites a theorem by its name and statement; the translator to kernel terms
-     puts the library theorem there, and the MKTD3 kernel compares the statements. *)
+     A proof expression cites a theorem by its name and statement; the translator to pedestal terms
+     puts the library theorem there, and the MKTD3 pedestal compares the statements. *)
   fun libraryTheorem (name: string, statement: Type) : Expr =
     (registerAxiom (name, statement); EAxiom (name, statement))
 

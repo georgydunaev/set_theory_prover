@@ -1,8 +1,8 @@
 (* program/base/base_trees.ML: natural deduction for BASE with proof terms. Load after
-   base_deduction.ML. Untrusted: theorem compiles a proof term to kernel steps.
+   base_deduction.ML. Untrusted: theorem compiles a proof term to pedestal steps.
 
-   The same functions as BaseDeduction. There a sequent carries a kernel theorem with all its
-   hypotheses, and joining two lists of n hypotheses costs n * n kernel steps. Here a sequent is a
+   The same functions as BaseDeduction. There a sequent carries a pedestal theorem with all its
+   hypotheses, and joining two lists of n hypotheses costs n * n pedestal steps. Here a sequent is a
    typed lambda term, and only a sequent without hypotheses is compiled. A hypothesis list
    h1, ..., hn becomes one premise ((h1 and h2) and ...), so a modus ponens costs one use of frege.
    compile ctx n gives |- p if n has no hypotheses, and |- premise --> p otherwise. *)
@@ -11,7 +11,7 @@ struct
   local
     open BaseLanguage
     structure I = BaseInstances
-    structure K = BaseKernel
+    structure K = BasePedestal
     structure B = BaseDeduction
   in
     datatype tree = Hyp | Th of K.thm | Ap of sequent * sequent | Lam of form * sequent | Gen of string * sequent
@@ -70,7 +70,7 @@ struct
                 | _ => ap f x)
       | _ => raise BASE "impE: not an implication"
 
-    (* kernel steps under one premise g *)
+    (* pedestal steps under one premise g *)
     local
       val (G, P, Q) = (Meta ("G_", []), Meta ("P_", []), Meta ("Q_", []))
       val gp = B.assume (conj G P)

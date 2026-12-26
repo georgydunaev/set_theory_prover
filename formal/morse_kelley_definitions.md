@@ -55,7 +55,7 @@ Equivalently, there exists a well-ordering class $W \subseteq V \times V$ that w
 
 ## 3. Sequent Calculus Encoding in Obelisk
 
-In the Obelisk kernel, MK judgments are expressed via two-sided Gentzen sequents:
+In the Obelisk pedestal, MK judgments are expressed via two-sided Gentzen sequents:
 $$\Gamma \vdash \Delta$$
 Where $\Gamma$ represents assumptions (including class axioms) and $\Delta$ represents conclusions.
 

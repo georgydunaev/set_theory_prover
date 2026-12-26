@@ -19,7 +19,7 @@ Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/r
   axm_global_choice = MKTD1 axm_global_choice: MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
   axm_size_limitation = MKTD1 SizeLimIntroAx: axiom in both
 
-MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
+MKTD1 pedestal axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ComprElimAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
   ComprIntroAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
   EpsIndAx -> axm_regularity

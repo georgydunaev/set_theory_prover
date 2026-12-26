@@ -1,21 +1,21 @@
 (* Definitions of the .mktd3 files (#8485, decision mktd3/definitions): DependentTypeChecker.define refuses each kind
    of wrong definition, and the reader builds both forms. *)
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
-use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^ "/" ^ file;
 use (mktd3Path "library" "library_base.ML");
 use (mktd3Path "theories" "theory_reader.ML");
 use (mktd3Path "theories" "theory_source.ML");
-use (mktd3Path "theories" "kernel_term_reader.ML");
+use (mktd3Path "theories" "pedestal_term_reader.ML");
 structure SliceAQ =
 struct
   open DependentSyntax DependentEval DependentTypeChecker
-  (* the kernel's symbols and one postulate; the library is not loaded, so the texts below use no symbol of it *)
+  (* the pedestal's symbols and one postulate; the library is not loaded, so the texts below use no symbol of it *)
   val ctx = LibraryBase.globalTheoremContext @ [("axm_example", Id (TClass, Const "EmptySet", Const "EmptySet"))]
   val z = Var "%0" and a = Var "%1"
   fun set x = App (Const "isSet", x)
@@ -36,22 +36,22 @@ struct
       val tmp = base ^ ".mktd3"   (* the extension names the theory (decision mktd3/one-theory) *)
       val os = TextIO.openOut tmp
       val () = (TextIO.output (os, "theory MKTD3;\n" ^ text); TextIO.closeOut os)
-      val r = (KernelTermReader.checkEntries ctx (KernelTermReader.readEntries tmp); "")
-              handle KernelTermReader.TermLayerError m => m
+      val r = (PedestalTermReader.checkEntries ctx (PedestalTermReader.readEntries tmp); "")
+              handle PedestalTermReader.TermLayerError m => m
     in OS.FileSys.remove tmp; OS.FileSys.remove base handle OS.SysErr _ => (); r end
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)
 
   val readOnce = "term theorem read_once : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"
-  val entry = KernelTermReader.Theorem { name = "read_e", statement = Id (TClass, Const "EmptySet", Const "EmptySet"),
+  val entry = PedestalTermReader.Theorem { name = "read_e", statement = Id (TClass, Const "EmptySet", Const "EmptySet"),
                                          proof = Refl (Const "EmptySet"), file = "none" }
   fun twice entries =
-    (List.length (KernelTermReader.checkEntries ctx [hd entries]) <= 1 andalso
-     ((ignore (KernelTermReader.checkEntries ctx entries); false)
-      handle KernelTermReader.TermLayerError m => String.isSubstring "already used" m))
+    (List.length (PedestalTermReader.checkEntries ctx [hd entries]) <= 1 andalso
+     ((ignore (PedestalTermReader.checkEntries ctx entries); false)
+      handle PedestalTermReader.TermLayerError m => String.isSubstring "already used" m))
 
   val checks = [
-    ("name of a kernel definition", refused "already used" (DefClass ("EmptySet", Const "set1"))),
+    ("name of a pedestal definition", refused "already used" (DefClass ("EmptySet", Const "set1"))),
     ("name of a constant", refused "already used" (DefPred ("In", 2, Const "True"))),
     ("name of a postulate", refused "already used" (DefPred ("axm_example", 0, Const "True"))),
     ("name of a rule of False", refused "already used" (DefPred ("False", 0, Const "True"))),
@@ -118,7 +118,7 @@ struct
     ("a theorem with the name of an axiom", fails "already used" ("axiom read_once : (isSet EmptySet);\n" ^ readOnce)),
     ("a constant with the name of a theorem", fails "already used" (readOnce ^ "constant read_once : Prop;\n")),
     ("checkEntries refuses a second theorem of one name", twice [entry, entry]),
-    ("checkEntries refuses a second constant of one name", twice [KernelTermReader.Constant ("read_c", TClass), KernelTermReader.Constant ("read_c", TClass)]),
+    ("checkEntries refuses a second constant of one name", twice [PedestalTermReader.Constant ("read_c", TClass), PedestalTermReader.Constant ("read_c", TClass)]),
     ("assume refuses a name of the context", (ignore (assume ctx ("axm_example", TProp)); false) handle TypeError _ => true),
     ("a declaration refuses a name of the context", (ignore (checkDecl ctx (ValDecl ("axm_example", TNat, NatLit 0))); false) handle TypeError _ => true),
     ("a theorem with the name of a definition", fails "already used"

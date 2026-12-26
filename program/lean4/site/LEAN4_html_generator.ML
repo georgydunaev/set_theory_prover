@@ -1,5 +1,5 @@
 (* program/lean4/site/LEAN4_html_generator.ML: the pages and data files of LEAN4, read from the theory file
-   program/obt/lean4.obt by obt/site/type_theory_pages.ML. LEAN4 has no kernel.
+   program/obt/lean4.obt by obt/site/type_theory_pages.ML. LEAN4 has no pedestal.
    Run through lean4/site/export_LEAN4.ML: bash tools/export_site.sh --only LEAN4 *)
 
 use "shared/libs/000_use_all_libs.ML";

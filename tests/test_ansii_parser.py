@@ -44,11 +44,11 @@ class TestAnsiiParser(unittest.TestCase):
 
     def test_polyml_ansii_lexer_parser_and_alpha_roundtrip(self):
         sml_script = r"""
-PolyML.use "mktd1/kernel/00_preamble.ML";
-PolyML.use "mktd1/kernel/01_core_ast.ML";
-PolyML.use "mktd1/kernel/02_globvars.ML";
-PolyML.use "mktd1/kernel/03_printers.ML";
-PolyML.use "mktd1/kernel/04_subst.ML";
+PolyML.use "mktd1/pedestal/00_preamble.ML";
+PolyML.use "mktd1/pedestal/01_core_ast.ML";
+PolyML.use "mktd1/pedestal/02_globvars.ML";
+PolyML.use "mktd1/pedestal/03_printers.ML";
+PolyML.use "mktd1/pedestal/04_subst.ML";
 PolyML.use "mktd1/ansii_parser.ML";
 
 fun assertTrue (name: string) (cond: bool) : unit =

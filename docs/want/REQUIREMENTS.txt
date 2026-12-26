@@ -8,7 +8,7 @@ not a replacement for recorded operator decisions.
 1. A REASONABLE END STATE
 
 A mathematician can state and prove a new lemma in a documented language,
-inspect the exact statement the kernel checked and every assumption it used,
+inspect the exact statement the pedestal checked and every assumption it used,
 save a portable proof artifact, and have it checked again without trusting the
 original tactics, interface or HTML report. The assistant has a fixed, documented
 core calculus; its implementation and mathematical justification have explicit
@@ -38,7 +38,7 @@ without new features.
   them. A proof checker implements acceptance. A front end determines the formal
   statement corresponding to source text. A printer displays that statement.
 - Well-formedness of an axiom is not truth or consistency of that axiom.
-- Kernel acceptance is derivability relative to a context, provided the proof checker
+- Pedestal acceptance is derivability relative to a context, provided the proof checker
   implements the calculus. Soundness connects derivability to a specified model.
   Consistency excludes a contradiction; it is weaker than intended soundness.
 - Truth-completeness of Th(M), completeness of a calculus for a specified semantic
@@ -77,15 +77,15 @@ side conditions. Enumerate supported constructors and intentional departures.
 Acceptance: every accepting code branch maps to a specified rule or an explicit
 implementation lemma; every specification rule is implemented or rejected as
 unsupported. No open safety-relevant departure is hidden in an E1 profile.
-Owner: kernel maintainers and mathematical specification reviewer.
+Owner: pedestal maintainers and mathematical specification reviewer.
 
 R02 — Acceptance is fail-closed. MUST check the requested conclusion, complete
-signature and assumptions through the designated kernel. Invalid, unsupported,
+signature and assumptions through the designated pedestal. Invalid, unsupported,
 resource-exhausted and internal-error outcomes are distinct from checked.
 Acceptance: regressions include malformed contexts, binder capture, reserved
 names, negative literals, altered conclusions, omitted premises and exhausted
 conversion. No exception handler or front-end success can produce a checked result.
-Owner: kernel/interface maintainers. Existing defenses count as partial evidence.
+Owner: pedestal/interface maintainers. Existing defenses count as partial evidence.
 
 R03 — Mathematical assurance. MUST state and review separate model-existence,
 calculus-soundness and implementation-correspondence obligations for the release
@@ -103,7 +103,7 @@ Acceptance: limitation of size has an MKTD3 derivation/encoding with justified
 translation, or the project explicitly narrows its parity claim; cardinality
 postulates and native Nat receive a derivation/interpretation or remain visible
 extra assumptions. The mandatory parity profile rejects unresolved rows.
-No automatic bidirectional proof transfer is required. Owner: both kernel teams.
+No automatic bidirectional proof transfer is required. Owner: both pedestal teams.
 
 R05 — Controlled extensions. MUST classify a definition, eliminable notation
 or new principle before adoption. Keep unchecked schemata distinct from derived
@@ -119,13 +119,13 @@ context and assumptions. Elaboration preserves source binding and guards; all
 printers preserve distinctions of sorts, theory and quotation.
 Acceptance: an AST-level corpus and malicious mutations check the whole target
 statement; unsupported forms fail. Round trips supplement a preservation argument.
-A JavaScript preview is labelled preview and cannot emit kernel acceptance.
+A JavaScript preview is labelled preview and cannot emit pedestal acceptance.
 Owner: front-end and presentation maintainers; existing obligation #8141.
 
 R07 — Portable independently checked artifacts. MUST export a versioned proof,
 conclusion, definitions and assumptions, with source/profile identifiers. An
 independent implementation replays every rule used in the release corpus.
-Acceptance: replay in a fresh process without calling the original kernel;
+Acceptance: replay in a fresh process without calling the original pedestal;
 mutations to conclusions, rule arguments, dependencies and unknown versions fail.
 Publish coverage and shared trusted dependencies. The K/S/MP pilot counts only
 for that fragment. Serialization hashes establish identity, not proof validity.
@@ -141,7 +141,7 @@ normalization or completeness claim is needed for E1.
 Owner: MKTD3 maintainers; existing obligation #8156.
 
 R09 — Mathematician workflow. MUST supply a small documented input/proof language,
-real-kernel execution, statement echo and useful step-local diagnostics.
+real-pedestal execution, statement echo and useful step-local diagnostics.
 Acceptance: an outside mathematician, unfamiliar with SML, states and checks a
 new lemma from the manual; corrects a deliberate error; inspects assumptions;
 saves and replays the proof. Record the session, difficulties and exact revision.

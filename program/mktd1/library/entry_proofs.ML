@@ -4,7 +4,7 @@
   [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
   string per entry (prf_constructor_table in MKTD1_html_generator.ML). A string is not type-checked:
   about forty rows named the formula or class constructor being defined instead of a proof
-  (def_is_proper_class showed "TpProper (X)", the predicate itself) or proof constructors the kernel had
+  (def_is_proper_class showed "TpProper (X)", the predicate itself) or proof constructors the pedestal had
   retired (PTransDef_prf, PUniverseDef_prf, ...). Here every proof is a value of type Thm, so a
   formula constructor in its place is a compile-time type error, and check_all (run when this
   file is loaded) compares every statement with the entry formula. The generators only print
@@ -18,12 +18,12 @@ struct
   (* Why an entry has no proof term. A fixed list, so that no free text can stand in for a
      proof. *)
   datatype no_proof_reason =
-      Metatheorem        (* a statement (prefix Stm): holds by the definition of F, not a kernel rule *)
-    | NotLinked          (* no kernel proof is linked; check_all refuses it, except for a quarantined entry *)
-    | WitnessDiffers     (* the linked kernel proof states something else (GitLab #8101) *)
+      Metatheorem        (* a statement (prefix Stm): holds by the definition of F, not a pedestal rule *)
+    | NotLinked          (* no pedestal proof is linked; check_all refuses it, except for a quarantined entry *)
+    | WitnessDiffers     (* the linked pedestal proof states something else (GitLab #8101) *)
 
   datatype entry_proof =
-      Proved of Thm      (* a kernel proof whose statement is exactly (F, [] |- entry formula) *)
+      Proved of Thm      (* a pedestal proof whose statement is exactly (F, [] |- entry formula) *)
     | Rule of Thm        (* an inference rule: a checked instance; its root is the rule's node *)
     | NoProof of no_proof_reason
 
@@ -53,7 +53,7 @@ struct
         SeqKit.mp (SeqKit.mp (IffIntro I R) (iff_elim2 A B)) (iff_elim1 A B)
       end
 
-    (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the kernel has no
+    (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the pedestal has no
        extensionality axiom; it follows from def_class_eq and def_subclass. *)
     fun extensionality_derived () : Thm =
       let
@@ -113,12 +113,12 @@ struct
     | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
     (* [WHY] these two rest on the unchecked postulates thm_loeb and thm_second_incompleteness
-       (kernel allowlist). *)
-    | "thm_loeb"                      => SOME IncompletenessMKTD1Kernel.thm_5_01_loeb
-    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1Kernel.thm_5_02_second_incompleteness
+       (pedestal allowlist). *)
+    | "thm_loeb"                      => SOME IncompletenessMKTD1Pedestal.thm_5_01_loeb
+    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1Pedestal.thm_5_02_second_incompleteness
       | _ => NONE
 
-    (* Axioms: the kernel axiom constructor, closed by generalisation where the entry states the
+    (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the
        closed formula; and the derivations above. *)
     fun axiom_witness (ename: string) : Thm option =
       case ename of
@@ -157,7 +157,7 @@ struct
         | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
         | _ => NONE
 
-    (* Inference rules: a small checked application of the kernel rule. Only its root node is
+    (* Inference rules: a small checked application of the pedestal rule. Only its root node is
        shown; the premises are an arbitrary example. *)
     fun rule_instance (ename: string) : Thm option =
       case ename of
@@ -215,13 +215,13 @@ struct
         SOME e => (case #field_yty e of YEmp => Metatheorem | _ => NotLinked)
       | NONE => NotLinked
 
-  (* Definitions: every definition registered in the kernel under the entry's own name. *)
+  (* Definitions: every definition registered in the pedestal under the entry's own name. *)
   fun definition_witness (ename: string) : Thm option =
-    if KernelDefinitions.is_registered ename
-    then SOME (Thm.KernelDefByName ename (KernelDefinitions.lookup_vars ename))
+    if PedestalDefinitions.is_registered ename
+    then SOME (Thm.PedestalDefByName ename (PedestalDefinitions.lookup_vars ename))
     else NONE
 
-  (* The library theorem of the entry's own name, from the kernel's table of named theorems. *)
+  (* The library theorem of the entry's own name, from the pedestal's table of named theorems. *)
   fun named_witness (ename: string) : Thm option =
     if List.exists (fn n => n = ename) (Thm.named_theorems ())
     then SOME (Thm.named_theorem ename)
@@ -256,13 +256,13 @@ struct
   datatype witness_check = WitnessProves | WitnessStatesOther | NoWitness
 
   (* [WHY] An entry without a formula (it is shown by other means) can only be matched by the
-     kernel definition registered under its own name. *)
+     pedestal definition registered under its own name. *)
   fun check_witness (ename: string) : witness_check =
     case (raw_witness ename, entry_formula ename) of
         (SOME th, SOME f) =>
           if Thm.Stmt_Expression th = entry_stmt f then WitnessProves else WitnessStatesOther
       | (SOME _, NONE) =>
-          if KernelDefinitions.is_registered ename then WitnessProves else WitnessStatesOther
+          if PedestalDefinitions.is_registered ename then WitnessProves else WitnessStatesOther
       | (NONE, _) => NoWitness
 
   fun witness (ename: string) : Thm option =
@@ -280,17 +280,17 @@ struct
              | NONE => NoProof (no_proof_reason ename))
 
   (* [WHY] A rule without premises is an axiom schema. The witness of a
-     rule-like entry is an instance of a kernel rule; it has premises exactly when its root node
+     rule-like entry is an instance of a pedestal rule; it has premises exactly when its root node
      has subproofs. *)
   fun premise_free (th: Thm) : bool = List.null (Thm.prev_proofs (Thm.prf th))
 
   fun reason_text (r: no_proof_reason) : string =
     case r of
-        Metatheorem => "(no proof term: a metatheorem that holds by the definition of F, not a kernel rule)"
-      | NotLinked => "(no kernel proof term linked yet)"
-      | WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
+        Metatheorem => "(no proof term: a metatheorem that holds by the definition of F, not a pedestal rule)"
+      | NotLinked => "(no pedestal proof term linked yet)"
+      | WitnessDiffers => "(the linked pedestal proof has a different statement; see GitLab #8101)"
 
-  (* The root of a proof term, e.g. "PMP_prf (..., ...)" or "PKernelDef_prf (\"def_is_proper_class\")". *)
+  (* The root of a proof term, e.g. "PMP_prf (..., ...)" or "PPedestalDef_prf (\"def_is_proper_class\")". *)
   fun root_text (th: Thm) : string =
     let
       val s = Thm.prf_tree_summary 0 (Thm.prf th)
@@ -307,17 +307,17 @@ struct
     case proof_of ename of
         Proved th =>
           let val n = Thm.prf_node_count (Thm.prf th)
-          in root_text th ^ "  (" ^ Int.toString n ^ (if n = 1 then " kernel proof node)" else " kernel proof nodes)") end
+          in root_text th ^ "  (" ^ Int.toString n ^ (if n = 1 then " pedestal proof node)" else " pedestal proof nodes)") end
       | Rule th =>
-          (if premise_free th then "schema (kernel rule without premises); kernel proof node: "
-           else "inference rule; kernel proof node: ") ^ root_text th
+          (if premise_free th then "schema (pedestal rule without premises); pedestal proof node: "
+           else "inference rule; pedestal proof node: ") ^ root_text th
       | NoProof r => reason_text r
   fun summary (ename: string) : string =
     case List.find (fn (n, _) => n = ename) (!summary_cache) of
         SOME (_, r) => r
       | NONE => let val r = summary_uncached ename in summary_cache := (ename, r) :: !summary_cache; r end
 
-  (* The unchecked statements an entry depends on: the kernel's flag Thm.unchecked_assumptions of
+  (* The unchecked statements an entry depends on: the pedestal's flag Thm.unchecked_assumptions of
      its proof, so a dependency is visible on every entry that uses one, however indirectly. *)
   fun unchecked (ename: string) : string list =
     case proof_of ename of
@@ -325,7 +325,7 @@ struct
       | Rule th => Thm.unchecked_assumptions (Thm.prf th)
       | NoProof _ => []
 
-  (* [WHY] (by #8195) A quarantined entry is kept in the index, but the kernel
+  (* [WHY] (by #8195) A quarantined entry is kept in the index, but the pedestal
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
   val quarantined_entries : string list = []   (* rul_in_t released 2026-12-05, #8195 *)
@@ -338,37 +338,37 @@ struct
      proof term. No entry has a status of its own (until 2026-11-28 the generator special-cased
      entry names and searched titles for "admissible"). *)
   fun status (ename: string) : string =
-    if is_quarantined ename then "Quarantined (WIP, #8195: the kernel refuses this rule)" else
+    if is_quarantined ename then "Quarantined (WIP, #8195: the pedestal refuses this rule)" else
     case proof_of ename of
-        NoProof Metatheorem => "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
-      | NoProof NotLinked => "Stated (No Kernel Proof Linked)"
-      | NoProof WitnessDiffers => "Stated (Linked Kernel Proof Has a Different Statement)"
+        NoProof Metatheorem => "Metatheorem (Holds by the Definition of F, Not a Pedestal Rule)"
+      | NoProof NotLinked => "Stated (No Pedestal Proof Linked)"
+      | NoProof WitnessDiffers => "Stated (Linked Pedestal Proof Has a Different Statement)"
       | Rule th =>
-          if not (premise_free th) then "Primitive / Derived Rule (Kernel)"
+          if not (premise_free th) then "Primitive / Derived Rule (Pedestal)"
           else (case Option.map #field_yty (entry_of ename) of
-                    SOME YDef => "Definition Schema (Kernel Rule Without Premises)"
-                  | _ => "Axiom Schema (Kernel Rule Without Premises)")
+                    SOME YDef => "Definition Schema (Pedestal Rule Without Premises)"
+                  | _ => "Axiom Schema (Pedestal Rule Without Premises)")
       | Proved th =>
           let
             val u = Thm.unchecked_assumptions (Thm.prf th)
             val others = List.filter (fn n => n <> ename) u
             val base =
               if List.exists (fn n => n = ename) u
-              then "Postulated (Unchecked Kernel Schema, Not Derived)"
+              then "Postulated (Unchecked Pedestal Schema, Not Derived)"
               else
                 case Option.map #field_yty (entry_of ename) of
-                    SOME YAxm => "Postulated (Kernel Axiom)"
-                  | SOME YDef => "Definitional (Kernel AST)"
+                    SOME YAxm => "Postulated (Pedestal Axiom)"
+                  | SOME YDef => "Definitional (Pedestal AST)"
                   | SOME YThm => "Verified"
-                  | SOME YRul => "Primitive / Derived Rule (Kernel)"
-                  | _ => "Formalized Statement (Kernel AST)"
+                  | SOME YRul => "Primitive / Derived Rule (Pedestal)"
+                  | _ => "Formalized Statement (Pedestal AST)"
           in
             if null others then base
             else base ^ " (Depends on Unchecked: " ^ String.concatWith ", " others ^ ")"
           end
 
   (* Load-time check of every entry:
-     1. every proof term (Proved or Rule) is accepted by the kernel: derive (prf th) is its
+     1. every proof term (Proved or Rule) is accepted by the pedestal: derive (prf th) is its
         statement;
      2. a Proved statement is exactly the entry formula (by construction of proof_of);
      3. every axiom, definition and inference rule has a proof term;
@@ -378,7 +378,7 @@ struct
      7. the kind agrees with the proof: a rule entry has a rule proof with at least one premise;
         an axiom or definition entry has either a proof that uses that entry alone or a rule proof
         without premises (an axiom or definition schema); a theorem has no
-        rule proof; a statement (stm) has no kernel proof;
+        rule proof; a statement (stm) has no pedestal proof;
      8. every former name points to a current entry and is not itself a current name.
      Entries in quarantined_entries are exempt from 3 and 7 (and only from them). *)
   fun check_all () : unit =
@@ -388,10 +388,10 @@ struct
         (case proof_of n of
              Proved th => if derives th then NONE else SOME (n ^ ": proof term not accepted by derive")
            | Rule th => if derives th then NONE else SOME (n ^ ": rule instance not accepted by derive")
-           | NoProof WitnessDiffers => SOME (n ^ ": linked kernel proof states something else")
+           | NoProof WitnessDiffers => SOME (n ^ ": linked pedestal proof states something else")
            | NoProof NotLinked =>
                if is_quarantined n then NONE
-               else SOME (n ^ ": no kernel proof is linked (named_witness finds one only under the entry's own name)")
+               else SOME (n ^ ": no pedestal proof is linked (named_witness finds one only under the entry's own name)")
            | NoProof _ => NONE)
         handle ex => SOME (n ^ ": " ^ exnMessage ex)
       val entries = List.map (fn (n, mk) => (n, mk ())) entry_registry
@@ -451,7 +451,7 @@ struct
       fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false
     in
       if null all_problems then
-        print ("[EntryProofs] " ^ Int.toString (count is_proved) ^ " entries with a kernel proof term, "
+        print ("[EntryProofs] " ^ Int.toString (count is_proved) ^ " entries with a pedestal proof term, "
                ^ Int.toString (count is_rule) ^ " inference rules, "
                ^ Int.toString (List.length entries - count is_proved - count is_rule)
                ^ " without a proof term (reason stated); all checked.\n")
@@ -470,8 +470,8 @@ struct
             (case proof_of n of
                  Proved th => if derives th then NONE else SOME "proof term not accepted by derive"
                | Rule th => if derives th then NONE else SOME "rule instance not accepted by derive"
-               | NoProof WitnessDiffers => SOME "linked kernel proof states something else"
-               | NoProof NotLinked => if is_quarantined n then NONE else SOME "no kernel proof is linked"
+               | NoProof WitnessDiffers => SOME "linked pedestal proof states something else"
+               | NoProof NotLinked => if is_quarantined n then NONE else SOME "no pedestal proof is linked"
                | NoProof Metatheorem => NONE)
             handle ex => SOME (exnMessage ex)
         in

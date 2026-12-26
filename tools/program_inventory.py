@@ -2,7 +2,7 @@
 """Inventory of program/**.ML (except the MKTD1 theory library): the role of each file and what actually loads it (#8119).
 
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
-statements (comments skipped) from the real entry points: the gate (tools/verify_kernels.sh),
+statements (comments skipped) from the real entry points: the gate (tools/verify_pedestals.sh),
 the site exports (program/<system>/site/export_<SYSTEM>.ML), the master loader all_obelisk_modules.ML, and
 the Python tests that load a file directly.
 
@@ -30,16 +30,16 @@ ROLES = {
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
     "obt/obt_termination.ML": ("tool", "termination checker: which functions of a theory file certainly end"),
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
-    # NBGT (program/nbgt/nbgt_kernel.ML.dev.md)
-    "nbgt/nbgt_kernel.ML": ("kernel", "NBGT kernel: language, axioms and rules of NBG + Tarski"),
+    # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
+    "nbgt/nbgt_pedestal.ML": ("pedestal", "NBGT pedestal: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
-    # MKTDS (program/mktds/mktds_kernel.ML.dev.md)
-    "mktds/mktds_kernel.ML": ("kernel", "MKTDS kernel: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
+    # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
+    "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
     "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
-    "mktds/mktds_base_recorder.ML": ("library", "BaseKernel with a record of each proof, for MKTDS"),
+    "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that a side condition holds"),
     "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
@@ -47,29 +47,29 @@ ROLES = {
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
     "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems that use them"),
-    # BASE (program/base/base_kernel.ML.dev.md)
-    "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),
+    # BASE (program/base/base_pedestal.ML.dev.md)
+    "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
     "base/base_theorems.ML": ("library", "BASE: the few theorems"),
     "base/base_recorder.ML": ("tool", "BASE derived rules with a record of each call, for base_rocq.ML"),
     "base/base_rocq.ML": ("tool", "BASE theorems exported to the proof checker Rocq"),
-    "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to kernel steps"),
+    "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to pedestal steps"),
     "base/base_inference.ML": ("library", "BASE model of inference: formulas, derivability and theorems about them"),
-    "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the kernel"),
+    "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the pedestal"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
     "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
-    "bridge/assistant.ML": ("tool", "MKTD3 entry point: kernel, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
-    # MKTD3 kernel (trusted base, FACTBOOK section 13)
-    "mktd3/kernel/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
-    "mktd3/kernel/dependent_substitution.ML": ("kernel", "MKTD3 kernel: free variables, substitution, alpha-equivalence"),
-    "mktd3/kernel/dependent_reduction.ML": ("kernel", "MKTD3 kernel: evaluation and normalization"),
-    "mktd3/kernel/dependent_definitions.ML": ("kernel", "MKTD3 kernel: the registered definitions and their unfolding"),
-    "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: definitional equality"),
-    "mktd3/kernel/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
-    "mktd1/main/all.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
+    "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
+    # MKTD3 pedestal (trusted base, FACTBOOK section 13)
+    "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
+    "mktd3/pedestal/dependent_substitution.ML": ("pedestal", "MKTD3 pedestal: free variables, substitution, alpha-equivalence"),
+    "mktd3/pedestal/dependent_reduction.ML": ("pedestal", "MKTD3 pedestal: evaluation and normalization"),
+    "mktd3/pedestal/dependent_definitions.ML": ("pedestal", "MKTD3 pedestal: the registered definitions and their unfolding"),
+    "mktd3/pedestal/dependent_eval.ML": ("pedestal", "MKTD3 pedestal: definitional equality"),
+    "mktd3/pedestal/dependent_typechecker.ML": ("pedestal", "MKTD3 pedestal: the type checker"),
+    "mktd1/main/all.ML": ("pedestal", "loads the MKTD1 pedestal (mktd1/pedestal/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded
-    "mktd3/library/library_base.ML": ("library", "types of the kernel symbols, proof combinators and proof search"),
+    "mktd3/library/library_base.ML": ("library", "types of the pedestal symbols, proof combinators and proof search"),
     "mktd3/library/verified_theorems.ML": ("library", "reads the MKTD3 records from mktd3/theories/library.mktd3"),
     "mktd3/library/demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
     "mktd3/nbg/nbg_set_algebra.ML": ("library", "proof expressions: set and class algebra"),
@@ -87,25 +87,25 @@ ROLES = {
     "mktd3/nbg/nbg_quat_ext.ML": ("library", "proof expressions: quotation schemas"),
     "mktd3/nbg/nbg_quat_stage3.ML": ("library", "proof expressions: quotation and antiquotation stage III"),
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
-    # untrusted front ends: their output is checked by a kernel
-    "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1 kernel (PLAN 12)"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1PedestalFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
+    # untrusted front ends: their output is checked by a pedestal
+    "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1 pedestal (PLAN 12)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),
     "mktd3/surface/proof_expression_reader.ML": ("front end", "reader of the proof-expression notation of .mktd3 files"),
-    "mktd3/surface/proof_expression_to_kernel.ML": ("front end", "translator from proof expressions to kernel terms"),
+    "mktd3/surface/proof_expression_to_pedestal.ML": ("front end", "translator from proof expressions to pedestal terms"),
     "mktd3/surface/proof_expression_tactics.ML": ("front end", "tactic combinators on ProofExpressions"),
     "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .mktd3 term layer"),
     "mktd3/theories/theory_source.ML": ("front end", "gives the texts of the .mktd3 files; the SML bundle has the texts in it instead"),
-    "mktd3/theories/kernel_term_reader.ML": ("front end", "reads the .mktd3 files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
+    "mktd3/theories/pedestal_term_reader.ML": ("front end", "reads the .mktd3 files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
     "shared/libs/repetitions.ML": ("generator", "the repeated patterns of a theory, for a view of its terms (tools/repetitions.py)"),
     "mktd3/theories/nbg_repetitions.ML": ("generator", "the repeated patterns and proof fragments of the MKTD3 .mktd3 library (tools/repetitions.py)"),
     "obt/obt_repetitions.ML": ("generator", "the repeated patterns of a theory file (tools/repetitions.py)"),
     "mktd3/theories/fact_sources.ML": ("generator", "the facts MKTD3 proves outside its .mktd3 library, with their counterparts (tools/repetitions.py --sources)"),
     "mktd1/site/mktd1_proof_repetitions.ML": ("generator", "the repeated proof fragments of the MKTD1 named theorems (tools/repetitions.py --mktd1)"),
     "mktd3/theories/library_to_obt.ML": ("generator", "writes the MKTD3 library as a theory file (.obt)"),
-    "mktd3/theories/term_to_obt.ML": ("generator", "writes kernel terms in the notation of theory files (.obt)"),
+    "mktd3/theories/term_to_obt.ML": ("generator", "writes pedestal terms in the notation of theory files (.obt)"),
     "mktd3/theories/mktd3_to_obt.ML": ("generator", "writes a .mktd3 file as a theory file (.obt) with the rules it uses"),
     "mktd3/theories/export_theory_file.ML": ("generator", "prints the MKTD3 records as theory-file text"),
     "mktd3/theories/check_theory_roundtrip.ML": ("tool", "checks that the exported theory file reads back to the same records"),
@@ -119,7 +119,7 @@ ROLES = {
     "mktd3/compiler/compiler_printer.ML": ("compiler", "prints Standard ML or CakeML"),
     "mktd3/compiler/compiler_driver.ML": ("compiler", "runs the passes of the ODL compiler"),
     # generators: read the libraries, write HTML / JSON / text
-    "shared/html/export_common.ML": ("generator", "kernel-pass gate and timer of the site exports"),
+    "shared/html/export_common.ML": ("generator", "pedestal-pass gate and timer of the site exports"),
     "nbgt/site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
     "mktds/site/export_MKTDS.ML": ("generator", "MKTDS site export entry point (tools/export_site.sh)"),
     "mktds/site/MKTDS_html_generator.ML": ("generator", "the MKTDS pages and data files"),
@@ -165,7 +165,7 @@ ROLES = {
     "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
     "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
-    "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
+    "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared pedestal)"),
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
     "shared/html/formula_names.ML": ("generator", "names for the subformulas that occur again on a derivation page"),
@@ -179,8 +179,8 @@ ROLES = {
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
-    # experiments: kept, not part of the kernels or the site
-    "experiments/lcf.ML": ("experiment", "a separate LCF-style kernel"),
+    # experiments: kept, not part of the pedestals or the site
+    "experiments/lcf.ML": ("experiment", "a separate LCF-style pedestal"),
     "experiments/nat_prover.ML": ("experiment", "automated prover for natural numbers"),
     "experiments/resolution_prover.ML": ("experiment", "resolution prover"),
     "experiments/tableaux_prover.ML": ("experiment", "tableaux prover"),
@@ -196,7 +196,7 @@ USE = re.compile(r'(?:CheckSelection\.useIfNeeded|PolyML\.use|\buse)\s*\(?\s*"([
 
 # [WHY] The folder says the role (program/README.md); ROLES only adds a description or
 # overrides the role of a file in a flat folder (nbgt/, base/).
-FOLDER_ROLES = (("/kernel/", "kernel"), ("/library/", "library"), ("/tactics/", "library"),
+FOLDER_ROLES = (("/pedestal/", "pedestal"), ("/library/", "library"), ("/tactics/", "library"),
                 ("/main/", "tool"), ("/site/", "generator"), ("site/", "generator"),
                 ("shared/html/", "generator"), ("shared/libs/", "tool"), ("bridge/", "front end"),
                 ("/nbg/", "library"), ("/surface/", "front end"), ("/odl/", "front end"), ("/compiler/", "tool"),
@@ -273,8 +273,8 @@ def closure(roots):
 
 
 def entry_points():
-    gate_text = open(os.path.join(REPO, "tools", "verify_kernels.sh")).read()
-    gate = sorted(glob.glob(os.path.join(PROG, "mktd1", "kernel", "0[0-7]_*.ML")))
+    gate_text = open(os.path.join(REPO, "tools", "verify_pedestals.sh")).read()
+    gate = sorted(glob.glob(os.path.join(PROG, "mktd1", "pedestal", "0[0-7]_*.ML")))
     gate += [os.path.join(PROG, n) for n in re.findall(r'use "([a-z_/]+\.ML)"', gate_text)
              if os.path.exists(os.path.join(PROG, n))]
     gate += [os.path.join(REPO, p) for p in
@@ -332,11 +332,11 @@ def main():
         return 1 if problems else 0
     head = ("# Files in program/: role and what loads them\n\n"
             "Generated by `python3 tools/program_inventory.py` (roles in its `ROLES` table; "
-            "do not edit by hand). Roles: **kernel** (trusted base, FACTBOOK section 13), "
+            "do not edit by hand). Roles: **pedestal** (trusted base, FACTBOOK section 13), "
             "**library** (statements and proofs checked when loaded), **front end** (untrusted; "
-            "its output is checked by a kernel), **generator** (writes the site), **tool**, "
-            "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
-            "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
+            "its output is checked by a pedestal), **generator** (writes the site), **tool**, "
+            "**experiment** (kept, not part of the pedestals or the site). \"Loaded by\" follows "
+            "`use` statements from the gate (`tools/verify_pedestals.sh`), the full gate "
             "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"

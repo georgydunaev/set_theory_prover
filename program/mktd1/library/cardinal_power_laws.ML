@@ -11,7 +11,7 @@
 
    thm_two_valued_functions:       X set, p /= q sets       -->  |Functions(X,{p,q})| = |P(X)|
 
-   Every map below sends p to the function x |-> term p x.  The kernel chooses that function with
+   Every map below sends p to the function x |-> term p x.  The pedestal chooses that function with
    eps instead of writing its graph, so that the same p always gives the same term. *)
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass

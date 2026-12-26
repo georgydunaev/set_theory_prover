@@ -371,11 +371,11 @@ def cmd_compile(
 
     if abs_path.endswith(".mktd3"):
         preamble = build_nbg_load_preamble()
-        # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
-        # accepted (ProofExpressionToKernel.strictDeclarations).
+        # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 pedestal
+        # accepted (ProofExpressionToPedestal.strictDeclarations).
         strict_snippet = """
         val _ = List.app (fn (name, verdict) => print ("STRICT_ENTRY=" ^ name ^ "|" ^ verdict ^ "\\n"))
-                         (ProofExpressionToKernel.strictDeclarations declarations);
+                         (ProofExpressionToPedestal.strictDeclarations declarations);
         """ if strict else ""
         sml_code = f"""
         {preamble}
@@ -388,8 +388,8 @@ def cmd_compile(
         ) declarations;
         val _ = List.app (fn (name, result) =>
           case result of NONE => ()
-            | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
-        ) (ProofExpressionToKernel.elaborateDeclarations declarations);
+            | SOME msg => raise Fail ("MKTD3 pedestal rejected " ^ name ^ ": " ^ msg)
+        ) (ProofExpressionToPedestal.elaborateDeclarations declarations);
         val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
         val _ = List.app (fn ({{ name, theoryName, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
           print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryName ^ "|" ^ Int.toString proofSize ^ "|" ^
@@ -442,7 +442,7 @@ def cmd_compile(
             for e in entries:
                 print(f"  {'ok' if e['mktd2'].startswith('MKTD2') else 'x '} {e['name']:<28} : {e['mktd2']}")
             return 1 if not_strict else 0
-        print(f"[PASS] '{file_path}': the MKTD3 kernel accepts {count(len(entries), 'theorem')}")
+        print(f"[PASS] '{file_path}': the MKTD3 pedestal accepts {count(len(entries), 'theorem')}")
         for e in entries:
             print(f"  {e['name']:<28} in {e['theory']}: {e['formula']}")
         return 0

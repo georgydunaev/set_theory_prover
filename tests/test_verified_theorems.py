@@ -525,14 +525,14 @@ class TestVerifiedTheorems(unittest.TestCase):
         script = f"""
         use "{os.path.join(REPO_DIR, 'program', 'shared', 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_syntax.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_syntax.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'mktd3/odl/dependent_lexer.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'mktd3/odl/dependent_parser.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_substitution.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_reduction.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_definitions.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_eval.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_typechecker.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_substitution.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_reduction.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_definitions.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_eval.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/dependent_typechecker.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'mktd3/library/verified_theorems.ML')}";
         open VerifiedTheorems;
         val c = countProofKinds ();

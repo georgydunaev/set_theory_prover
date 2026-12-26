@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/nbgt_file_syntax.tex
-% Source of truth: program/nbgt/nbgt_print.ML (source_file), program/nbgt/nbgt_kernel.ML.
+% Source of truth: program/nbgt/nbgt_print.ML (source_file), program/nbgt/nbgt_pedestal.ML.
 \input{file_syntax_common}
 \title{Syntax of \code{.nbgt} files}
 \begin{document}
@@ -8,7 +8,7 @@
 \begin{abstract}
 A \code{.nbgt} file writes the theory NBGT with its proofs: abbreviations, axioms, and theorems with every step of a Hilbert proof. The project has one,
 \sitelink{generated/NBGT.nbgt}{\code{NBGT.nbgt}}, generated from \code{program/nbgt/}. No program of the project reads the format back; the proofs are checked in the
-kernel before the file is written. This article defines the texts, the formulas they stand for, and when a proof in such a file is correct, so that a checker can be written from it.
+pedestal before the file is written. This article defines the texts, the formulas they stand for, and when a proof in such a file is correct, so that a checker can be written from it.
 \end{abstract}
 \grammarnotation
 

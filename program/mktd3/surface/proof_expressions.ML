@@ -924,12 +924,12 @@ struct
     let val b = freshVar "b" (freeVarsTerm a)
     in TPi (b, ClassSort, TArrow (TIn (FVar b, a), TIn (CSucc (FVar b), a))) end
 
-  (* [WHY] #8509: the conversion of proof expressions is the one of the MKTD3 kernel, or weaker.
-     The kernel (dependent_definitions.ML and the theory files) defines some classes as terms, which
+  (* [WHY] #8509: the conversion of proof expressions is the one of the MKTD3 pedestal, or weaker.
+     The pedestal (dependent_definitions.ML and the theory files) defines some classes as terms, which
      unfoldTerm unfolds, and the others by their members, which memberFormula lists: such a class
      is no comprehension, and only a membership in it unfolds. The members of {x | phi} are
      reached by EAxCompr alone, because unfolding them does not terminate for Russell's class.
-     tests/sml_slices/slice_ar_mktd3_unfolding.ML compares each unfolding with the kernel. *)
+     tests/sml_slices/slice_ar_mktd3_unfolding.ML compares each unfolding with the pedestal. *)
   fun unfoldTerm (t: Term) : Term =
     case t of
       Const "set1" => unfoldTerm (CSingleton CEmpty)
@@ -1314,7 +1314,7 @@ struct
     )
 
   (* The postulates a proof expression may cite. Each stands for a theorem of the MKTD3 library:
-     proof_expression_to_kernel.ML gives its proof and checks it when it is loaded. *)
+     proof_expression_to_pedestal.ML gives its proof and checks it when it is loaded. *)
   val initialNBGContext : Context = [
     ("axm_extensionality", axExtensionality),
     ("pst_foundation", axFoundation),
@@ -1673,7 +1673,7 @@ struct
                                 typeToString actualTy ^ "\n  To:   " ^ typeToString targetTy)
         end
 
-    (* Kernel-Checked NBG Comprehension Axiom Schema:                          *)
+    (* Pedestal-Checked NBG Comprehension Axiom Schema:                          *)
     (*   z in { x | phi(x) } <-> (isSet(z) /\ phi[x := z])                       *)
     | EAxCompr (x, phi, z) =>
         let

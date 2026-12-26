@@ -15,8 +15,8 @@ to `DependentTypeChecker`; it does not add axioms or establish normalization.
   neutral payloads; a proof is not an extracted data witness. `Neutral` is a
   normal-form classification, not a successful value extraction.
 - Free variables and constants are reported separately and deduplicated.
-  Namespace separation and substitution belong to the kernel modules.
+  Namespace separation and substitution belong to the pedestal modules.
 
 Regression coverage: normalization/inspection slice ag, list slice ah and
-sum/tree slice ai, all included in `tools/verify_kernels.sh`. The observable
+sum/tree slice ai, all included in `tools/verify_pedestals.sh`. The observable
 contract is in `docs/reference/bootstrap/COMPUTATION_CONTRACT.md`.

@@ -15,10 +15,10 @@ Checks, for every file scanned:
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
      agrees with the entry's status (Verified or not);
   4. (book chapters only, foundations #8123) every index entry named in a chapter shows its
-     exported statement there with \\kernelstmt{Name}, unless the chapter says why not in a
-     comment line "% no-kernelstmt: Name -- reason".
+     exported statement there with \\pedestalstmt{Name}, unless the chapter says why not in a
+     comment line "% no-pedestalstmt: Name -- reason".
   5. (the report itself, D1, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
-     conclusion, holds a letter stored @Fm in an entry's kernel_ast_unicode: every slot holds an
+     conclusion, holds a letter stored @Fm in an entry's pedestal_ast_unicode: every slot holds an
      object of type Fm, so a letter there is stored @Fm.Expression.
 
 Usage:  python3 tools/check_references.py [--quiet] [--just-exported]   exit 1 if anything is flagged
@@ -28,7 +28,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from kernel_pass import check_reports
+from pedestal_pass import check_reports
 from workspace_paths import REPO_DIR, workspace_dir
 
 # [WHY] This checkout is read where it is (also a worktree); the other clones beside the main checkout.
@@ -44,8 +44,8 @@ SEP = r"(?:[\s~,:()]|\\,|\\texttt\{|\\allowbreak\s*|\}|\{|\\_|-){0,6}"
 NUM_NAME = re.compile(r"(?<![\d.])(" + NUM + r")" + SEP + r"(" + NAME + r")")
 NAME_NUM = re.compile(r"(" + NAME + r")\}?\s*\(\s*(?:entry\s*)?(" + NUM + r")\s*[),;]")
 BARE = re.compile(r"\b(" + NAME + r")\b")
-POSITIVE = re.compile(r"machine[- ]checked|mechanically verified|statement[- ]exact|kernel[- ]checked|is verified|proved in (?:the )?kernel", re.I)
-NEGATIVE = re.compile(r"not (?:yet )?proved|unproved|not machine[- ]checked|no kernel proof", re.I)
+POSITIVE = re.compile(r"machine[- ]checked|mechanically verified|statement[- ]exact|pedestal[- ]checked|is verified|proved in (?:the )?pedestal", re.I)
+NEGATIVE = re.compile(r"not (?:yet )?proved|unproved|not machine[- ]checked|no pedestal proof", re.I)
 
 # names that look like entry names but are not entries (LaTeX labels)
 NOT_ENTRIES = {"DefEq"}
@@ -152,17 +152,17 @@ def check_file(path, byname, known, book_chapter=False):
         window = text[max(0, m.start() - 160): m.end() + 160]
         verified = e.get("status") == "Verified"
         if POSITIVE.search(window) and not verified and not NEGATIVE.search(window):
-            issues.append((line_of(m.start()), "%s is '%s', but the text near it claims a kernel proof" % (m.group(1), e.get("status"))))
+            issues.append((line_of(m.start()), "%s is '%s', but the text near it claims a pedestal proof" % (m.group(1), e.get("status"))))
         if NEGATIVE.search(window) and verified and not POSITIVE.search(window):
             issues.append((line_of(m.start()), "%s is Verified, but the text near it says it is not proved" % m.group(1)))
     if book_chapter:
-        shown = set(re.findall(r"\\kernelstmt\{(" + NAME + r")\}", text))
-        exempt = set(re.findall(r"%\s*no-kernelstmt:\s*(" + NAME + r")", raw))
+        shown = set(re.findall(r"\\pedestalstmt\{(" + NAME + r")\}", text))
+        exempt = set(re.findall(r"%\s*no-pedestalstmt:\s*(" + NAME + r")", raw))
         for m in BARE.finditer(text):
             n = m.group(1)
             if n in byname and n not in shown and n not in exempt:
                 issues.append((line_of(m.start()), "%s is named but its statement is not shown "
-                               "(add \\kernelstmt{%s} or a '%% no-kernelstmt: %s -- reason' line)" % (n, n, n)))
+                               "(add \\pedestalstmt{%s} or a '%% no-pedestalstmt: %s -- reason' line)" % (n, n, n)))
                 shown.add(n)  # one report per name and file
     return sorted(set(issues))
 
@@ -200,7 +200,7 @@ LETTER_AT_FM = re.compile(r"^\[[^\[\]@]+@Fm\]$")
 
 
 def plain_slot_letters(ast):
-    """Slots of the sequents in a kernel_ast_unicode string that hold a letter stored @Fm (check 5)."""
+    """Slots of the sequents in a pedestal_ast_unicode string that hold a letter stored @Fm (check 5)."""
     bad = []
     for m in re.finditer("\u22a2", ast):
         k = m.start()
@@ -218,7 +218,7 @@ def plain_slot_letters(ast):
 def check_report_slots(es):
     issues = []
     for e in es:
-        for slot in plain_slot_letters(e.get("kernel_ast_unicode") or ""):
+        for slot in plain_slot_letters(e.get("pedestal_ast_unicode") or ""):
             issues.append("%s (%s): sequent slot %s is stored @Fm, not @Fm.Expression"
                           % (e.get("num"), e.get("name"), slot))
     return sorted(set(issues))
@@ -227,13 +227,13 @@ def check_report_slots(es):
 def main():
     quiet = "--quiet" in sys.argv
     # [WHY] --just-exported: tools/regen_site_detached.sh has exported the report from this clean
-    # checkout moments ago, before the gate (publish first), so no KERNEL_PASS.json exists yet.
+    # checkout moments ago, before the gate (publish first), so no PEDESTAL_PASS.json exists yet.
     just_exported = "--just-exported" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
     try:
         check_reports(Path(REPO_DIR), Path(DB).parent, certified=not just_exported)
     except (OSError, ValueError) as exc:
-        print("Report freshness: %s; run the kernel gate and SML exporter." % exc)
+        print("Report freshness: %s; run the pedestal gate and SML exporter." % exc)
         return 1
     d = json.load(open(DB, encoding="utf-8"))
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d

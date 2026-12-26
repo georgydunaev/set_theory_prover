@@ -7,17 +7,17 @@
 (* ========================================================================= *)
 
 use "shared/html/export_common.ML";
-val _ = exportBanner ("Exporting " ^ nameMKTD1 ^ " (kernel, library, pages)");
+val _ = exportBanner ("Exporting " ^ nameMKTD1 ^ " (pedestal, library, pages)");
 use "mktd1/site/MKTD1_html_generator.ML";
 val _ = exportMark (nameMKTD1 ^ " pages done");
 
-(* Report every entry whose linked kernel witness does not prove exactly the entry formula. *)
+(* Report every entry whose linked pedestal witness does not prove exactly the entry formula. *)
 val _ =
   List.app (fn (n, _) =>
       case check_witness n of
           WitnessDiffers =>
             (print ("[STP EXPORT] WITNESS-MISMATCH " ^ n ^ "\n");
-             (case (raw_kernel_witness n, entry_formula n) of
+             (case (raw_pedestal_witness n, entry_formula n) of
                   (SOME th, SOME f) =>
                     (print ("    witness: " ^ Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th) ^ "\n");
                      print ("    entry:   " ^ Truth.Expression.dStr dStr_init f ^ "\n"))
@@ -26,6 +26,6 @@ val _ =
 
 (* [WHY] stm_semantic_completeness_of_full_theory (semantic completeness) and stm_negation_completeness_of_full_theory (negation completeness) of F are metatheorems
    that hold by the definition of F as the theory of the intended model (FACTBOOK section 2);
-   they are not kernel rules, and this export prints no "verified" claim about them. *)
+   they are not pedestal rules, and this export prints no "verified" claim about them. *)
 
 val _ = exportMark (nameMKTD1 ^ " witness check done");

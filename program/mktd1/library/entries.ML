@@ -157,7 +157,7 @@ fun iff_fwd_axm_entry () : Entry =
   field_title       = "Biconditional elimination, forward",
   field_yty         = YAxm,
   field_data        = DFm (iff_fwd_fm),
-  field_opt_comment = SOME ("With axm_prop_iff_backward and axm_prop_iff_intro it governs the biconditional using implication only (kernel axiom IffFwd)."),
+  field_opt_comment = SOME ("With axm_prop_iff_backward and axm_prop_iff_intro it governs the biconditional using implication only (pedestal axiom IffFwd)."),
   field_cmd         = Unit_id
 };
 
@@ -166,7 +166,7 @@ fun iff_bwd_axm_entry () : Entry =
   field_title       = "Biconditional elimination, backward",
   field_yty         = YAxm,
   field_data        = DFm (iff_bwd_fm),
-  field_opt_comment = SOME ("Kernel axiom IffBwd: from a biconditional, its right side implies its left side."),
+  field_opt_comment = SOME ("Pedestal axiom IffBwd: from a biconditional, its right side implies its left side."),
   field_cmd         = Unit_id
 };
 
@@ -175,7 +175,7 @@ fun iff_intro_axm_entry () : Entry =
   field_title       = "Biconditional introduction",
   field_yty         = YAxm,
   field_data        = DFm (iff_intro_fm),
-  field_opt_comment = SOME ("Kernel axiom IffIntro: two implications in opposite directions give the biconditional."),
+  field_opt_comment = SOME ("Pedestal axiom IffIntro: two implications in opposite directions give the biconditional."),
   field_cmd         = Unit_id
 };
 
@@ -195,7 +195,7 @@ fun D1_axm_entry () : Entry =
   field_title       = "Discourse domain is non-empty (admissible)",
   field_yty         = YAxm,
   field_data        = DFm (D1_axm_fm),
-  field_opt_comment = SOME ("Admissible axiom: retained as an axiom for structural clarity, though derivable in the kernel from axm_prop_verum (" ^ g_down_tack ^ ") and rul_exists_instantiation (Exists Introduction) using a free class variable K : Class (or constant " ^ g_empty_set ^ " : Class) as witness."),
+  field_opt_comment = SOME ("Admissible axiom: retained as an axiom for structural clarity, though derivable in the pedestal from axm_prop_verum (" ^ g_down_tack ^ ") and rul_exists_instantiation (Exists Introduction) using a free class variable K : Class (or constant " ^ g_empty_set ^ " : Class) as witness."),
   field_cmd         = Unit_id
 };
 
@@ -205,7 +205,7 @@ fun FI_rul_entry () : Entry =
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
   field_data        = DRul (FI_rul),
-  field_opt_comment = SOME ("Kernel rule ForaL (the sequent left rule), shown for theorems: from a derivation of " ^ g_math_bold_small_phi ^ "[t/x] " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ " derive (" ^ g_for_all ^ "(x:X)" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Universal Instantiation ((" ^ g_for_all ^ "(x:X)" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_phi ^ "[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ ")."),
+  field_opt_comment = SOME ("Pedestal rule ForaL (the sequent left rule), shown for theorems: from a derivation of " ^ g_math_bold_small_phi ^ "[t/x] " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ " derive (" ^ g_for_all ^ "(x:X)" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Universal Instantiation ((" ^ g_for_all ^ "(x:X)" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_phi ^ "[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ ")."),
   field_cmd         = Unit_id
 };
 
@@ -215,7 +215,7 @@ fun EI_rul_entry () : Entry =
   field_title       = "Exists Introduction",
   field_yty         = YRul,
   field_data        = DRul (EI_rul),
-  field_opt_comment = SOME ("Kernel rule ExisR (the sequent right rule): from a derivation of " ^ g_math_bold_small_phi ^ "[t/x] derive " ^ g_there_exists ^ "(x:X)" ^ g_math_bold_small_phi ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Existential Introduction (" ^ g_math_bold_small_phi ^ "[t/x] " ^ g_long_rightwards_arrow ^ " (" ^ g_there_exists ^ "(x:X)" ^ g_math_bold_small_phi ^ "), i.e., (phi[t/x] -> (exists (x:X) phi))) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ "). Dual to Universal Instantiation."),
+  field_opt_comment = SOME ("Pedestal rule ExisR (the sequent right rule): from a derivation of " ^ g_math_bold_small_phi ^ "[t/x] derive " ^ g_there_exists ^ "(x:X)" ^ g_math_bold_small_phi ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Existential Introduction (" ^ g_math_bold_small_phi ^ "[t/x] " ^ g_long_rightwards_arrow ^ " (" ^ g_there_exists ^ "(x:X)" ^ g_math_bold_small_phi ^ "), i.e., (phi[t/x] -> (exists (x:X) phi))) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ "). Dual to Universal Instantiation."),
   field_cmd         = Unit_id
 };
 
@@ -225,7 +225,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the kernel rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -235,7 +235,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the kernel rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -541,7 +541,7 @@ fun on_ord_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ord_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_on_is_ordinal and thm_on_is_transitive : Thm); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(ON)).",
+  field_opt_comment = SOME "Pedestal proof term (thm_on_is_ordinal and thm_on_is_transitive : Thm); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(ON)).",
   field_cmd         = Unit_id
 };
 
@@ -861,7 +861,7 @@ fun dependent_sum_pairs_thm_entry () : Entry =
   field_title       = "Pairs in Sigma(B): introduction of the Sigma-type and its converse",
   field_yty         = YThm,
   field_data        = DFm (dependent_sum_pairs_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
+  field_opt_comment = SOME ("Pedestal proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
   field_cmd         = Unit_id
 };
 
@@ -871,7 +871,7 @@ fun dependent_sum_projections_thm_entry () : Entry =
   field_title       = "Projections out of Sigma(B): elimination and eta of the Sigma-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_sum_projections_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
+  field_opt_comment = SOME ("Pedestal proof thm_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
   field_cmd         = Unit_id
 };
 
@@ -881,7 +881,7 @@ fun evaluation_at_unique_pair_thm_entry () : Entry =
   field_title       = "Value f(x) when (x, y) is the only pair in f with first coordinate x",
   field_yty         = YThm,
   field_data        = DFm (evaluation_at_unique_pair_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_eval_unique_pair. The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
+  field_opt_comment = SOME ("Pedestal proof thm_eval_unique_pair. The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
   field_cmd         = Unit_id
 };
 
@@ -901,7 +901,7 @@ fun dependent_product_application_thm_entry () : Entry =
   field_title       = "Application of an element of Pi(B): elimination of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_application_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
+  field_opt_comment = SOME ("Pedestal proof thm_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
   field_cmd         = Unit_id
 };
 
@@ -921,7 +921,7 @@ fun dependent_product_extensionality_thm_entry () : Entry =
   field_title       = "Extensionality of Pi(B): eta of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_extensionality_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_ext. Every element of f in Pi(F) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (thm_dependent_product_application), so f " ^ g_subset_of_or_equal_to ^ " g; symmetrically g " ^ g_subset_of_or_equal_to ^ " f. With thm_dependent_product_lambda this gives eta: f equals the abstraction of its own values."),
+  field_opt_comment = SOME ("Pedestal proof thm_pi_ext. Every element of f in Pi(F) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (thm_dependent_product_application), so f " ^ g_subset_of_or_equal_to ^ " g; symmetrically g " ^ g_subset_of_or_equal_to ^ " f. With thm_dependent_product_lambda this gives eta: f equals the abstraction of its own values."),
   field_cmd         = Unit_id
 };
 
@@ -947,16 +947,16 @@ fun w_closed_def_entry () : Entry =
 
 
 fun def_m_paths_entry () : Entry = {field_title="Finite address words built from nil and cons", field_yty=YDef,
-  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_tail_entry () : Entry = {field_title="Restrict a tree to a first letter", field_yty=YDef,
-  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_keys_enabled_entry () : Entry = {field_title="Trees whose nonempty keys start with an enabled letter", field_yty=YDef,
-  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_keys_enabled),
-  field_opt_comment=SOME "Conservative definition (def_m_keys_enabled, PKernelDef_prf): MKeysEnabled(F, t) holds iff every key of t is a finite word that is empty or starts with a letter (t(empty), i) with i in F(t(empty)). Used in def_m_invariant.", field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_keys_enabled),
+  field_opt_comment=SOME "Conservative definition (def_m_keys_enabled, PPedestalDef_prf): MKeysEnabled(F, t) holds iff every key of t is a finite word that is empty or starts with a letter (t(empty), i) with i in F(t(empty)). Used in def_m_invariant.", field_cmd=Unit_id};
 fun def_m_invariant_entry () : Entry = {field_title="Collections of valid polynomial trees closed under branch observation", field_yty=YDef,
-  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_type_entry () : Entry = {field_title="MType(B): coinductive polynomial trees", field_yty=YDef,
-  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_type), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_type), field_opt_comment=NONE, field_cmd=Unit_id};
 fun thm_m_root_entry () : Entry = {field_title="The root of an M-tree has an admissible label", field_yty=YThm,
   field_data=DFm (thm_to_entry_fm thm_m_root), field_opt_comment=NONE, field_cmd=Unit_id};
 fun thm_m_branch_entry () : Entry = {field_title="Every enabled branch of an M-tree is an M-tree", field_yty=YThm,
@@ -976,7 +976,7 @@ fun w_type_introduction_thm_entry () : Entry =
   field_title       = "Trees (a, f) are in WType(B): introduction of the W-type (sup)",
   field_yty         = YThm,
   field_data        = DFm (w_type_introduction_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
   field_cmd         = Unit_id
 };
 
@@ -986,7 +986,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
   field_cmd         = Unit_id
 };
 
@@ -996,7 +996,7 @@ fun w_type_inversion_thm_entry () : Entry =
   field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
   field_yty         = YThm,
   field_data        = DFm (w_type_inversion_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
   field_cmd         = Unit_id
 };
 
@@ -1086,7 +1086,7 @@ fun mark_entry () : Entry =
 {
   field_title       = "Coordinate marker of a class",
   field_yty         = YDef,
-  (* [WHY] the formula comes from the kernel definition def_mark_cert
+  (* [WHY] the formula comes from the pedestal definition def_mark_cert
      (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
   field_data        = DFm (mark_def_entry_fm),
   field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A as TaggedElement(a,n) and also contains {set0, n}. The Dunaev pair is (A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_dunaev_ordered_pair). Unlike the Kuratowski pair of sets (def_kuratowski_pair, a different symbol), it works for proper classes.")),
@@ -1126,7 +1126,7 @@ fun dunaev_pr2_thm_entry () : Entry =
 
 fun named_definition title cert () : Entry = {
   field_title = title, field_yty = YDef,
-  field_data = DFm (fn () => KernelDefinitions.def_formula cert),
+  field_data = DFm (fn () => PedestalDefinitions.def_formula cert),
   field_opt_comment = NONE, field_cmd = Unit_id
 };
 
@@ -1165,7 +1165,7 @@ fun set_rank_laws_def_entry () : Entry =
   field_title       = "Mirimanoff-von Neumann set rank recursion laws",
   field_yty         = YDef,
   field_data        = DFm (set_rank_laws_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_set_rank_laws, PKernelDef_prf): SetRankLaws(R, V) characterizes the set rank operator valOf(R, x) and its cumulative-stage bounding law x in valOf(V, valOf(R, x) u {valOf(R, x)}) for every set x.",
+  field_opt_comment = SOME "Conservative definition (def_set_rank_laws, PPedestalDef_prf): SetRankLaws(R, V) characterizes the set rank operator valOf(R, x) and its cumulative-stage bounding law x in valOf(V, valOf(R, x) u {valOf(R, x)}) for every set x.",
   field_cmd         = Unit_id
 };
 
@@ -1245,7 +1245,7 @@ fun domain_restriction_def_entry () : Entry =
   field_title       = "Restriction of a class relation or function to a domain class",
   field_yty         = YDef,
   field_data        = DFm (domain_restriction_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_domain_restriction, PKernelDef_prf): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) } restricts a class relation or function F to arguments whose first Dunaev projection belongs to A.",
+  field_opt_comment = SOME "Conservative definition (def_domain_restriction, PPedestalDef_prf): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) } restricts a class relation or function F to arguments whose first Dunaev projection belongs to A.",
   field_cmd         = Unit_id
 };
 
@@ -1255,7 +1255,7 @@ fun transfinite_approx_def_entry () : Entry =
   field_title       = "Transfinite recursion approximation predicate on ordinal domains",
   field_yty         = YDef,
   field_data        = DFm (transfinite_approx_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_transfinite_approximation, PKernelDef_prf): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to ON and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
+  field_opt_comment = SOME "Conservative definition (def_transfinite_approximation, PPedestalDef_prf): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to ON and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
   field_cmd         = Unit_id
 };
 
@@ -1265,7 +1265,7 @@ fun successor_def_entry () : Entry =
   field_title       = "Successor Succ(a) = a " ^ g_union ^ " {a}",
   field_yty         = YDef,
   field_data        = DFm (successor_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_successor, PKernelDef_prf) of the von Neumann successor. Used in def_natural_number_models, def_inductive_class, def_limit_ordinal, def_von_neumann_stage_laws and def_set_rank_laws instead of writing a twice; proofs unfold it by equality substitution.",
+  field_opt_comment = SOME "Conservative definition (def_successor, PPedestalDef_prf) of the von Neumann successor. Used in def_natural_number_models, def_inductive_class, def_limit_ordinal, def_von_neumann_stage_laws and def_set_rank_laws instead of writing a twice; proofs unfold it by equality substitution.",
   field_cmd         = Unit_id
 };
 
@@ -1275,7 +1275,7 @@ fun total_on_def_entry () : Entry =
   field_title       = "A class of pairs has a value at every point of a class",
   field_yty         = YDef,
   field_data        = DFm (total_on_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_total_on, PKernelDef_prf): TotalOn(f, A) holds iff for every x in A some pair (x, y) is in f. Used in def_dependent_product and def_function_space.",
+  field_opt_comment = SOME "Conservative definition (def_total_on, PPedestalDef_prf): TotalOn(f, A) holds iff for every x in A some pair (x, y) is in f. Used in def_dependent_product and def_function_space.",
   field_cmd         = Unit_id
 };
 
@@ -1285,7 +1285,7 @@ fun single_valued_def_entry () : Entry =
   field_title       = "A class of pairs has at most one value at each point",
   field_yty         = YDef,
   field_data        = DFm (single_valued_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_single_valued, PKernelDef_prf): isSingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
+  field_opt_comment = SOME "Conservative definition (def_single_valued, PPedestalDef_prf): isSingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
   field_cmd         = Unit_id
 };
 
@@ -1295,7 +1295,7 @@ fun maps_into_def_entry () : Entry =
   field_title       = "A class function maps a class into a class",
   field_yty         = YDef,
   field_data        = DFm (maps_into_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_maps_into, PKernelDef_prf): MapsInto(F, A, U) holds iff F(x) is in U for every x in A. Used in thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on instead of writing the condition out.",
+  field_opt_comment = SOME "Conservative definition (def_maps_into, PPedestalDef_prf): MapsInto(F, A, U) holds iff F(x) is in U for every x in A. Used in thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on instead of writing the condition out.",
   field_cmd         = Unit_id
 };
 
@@ -1337,7 +1337,7 @@ fun numeral_def_entry (k: int) : string * (unit -> Entry) =
     ("def_" ^ name, fn () =>
       {field_title       = "The numeral " ^ name,
        field_yty         = YDef,
-       field_data        = DFm (fn () => KernelDefinitions.def_formula (List.nth (numeral_certs, k))),
+       field_data        = DFm (fn () => PedestalDefinitions.def_formula (List.nth (numeral_certs, k))),
        field_opt_comment = SOME (name ^ " = Succ(set" ^ Int.toString (k - 1) ^ "). It is the tag of the codes in axm_enc_" ^ former ^ "."),
        field_cmd         = Unit_id})
   end;
@@ -1350,8 +1350,8 @@ fun bits_def_entry (k: int) : string * (unit -> Entry) =
     ("def_bits_" ^ digits, fn () =>
       {field_title       = "The bits " ^ listed ^ " in front of a list",
        field_yty         = YDef,
-       field_data        = DFm (fn () => KernelDefinitions.def_formula (List.nth (bits_certs, k))),
-       field_opt_comment = SOME ("Conservative definition (def_bits_" ^ digits ^ ", PKernelDef_prf): Bits" ^ digits ^ "(n) is the list n with the bits " ^ listed ^ " in front. Two of these functions write one character of a name in the axm_enc_ equations."),
+       field_data        = DFm (fn () => PedestalDefinitions.def_formula (List.nth (bits_certs, k))),
+       field_opt_comment = SOME ("Conservative definition (def_bits_" ^ digits ^ ", PPedestalDef_prf): Bits" ^ digits ^ "(n) is the list n with the bits " ^ listed ^ " in front. Two of these functions write one character of a name in the axm_enc_ equations."),
        field_cmd         = Unit_id})
   end;
 
@@ -1401,7 +1401,7 @@ fun graph_agreement_def_entry () : Entry =
   field_title       = "Graph membership equivalence under value agreement",
   field_yty         = YDef,
   field_data        = DFm (graph_agreement_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_graph_agreement, PKernelDef_prf): GraphAgree(G, H) holds iff G(pr1(z)) = H(pr1(z)) implies (z in G <-> z in H) for every z. Used in thm_class_function_agreement, thm_transfinite_approx_coherence and thm_transfinite_recursion_uniqueness.",
+  field_opt_comment = SOME "Conservative definition (def_graph_agreement, PPedestalDef_prf): GraphAgree(G, H) holds iff G(pr1(z)) = H(pr1(z)) implies (z in G <-> z in H) for every z. Used in thm_class_function_agreement, thm_transfinite_approx_coherence and thm_transfinite_recursion_uniqueness.",
   field_cmd         = Unit_id
 };
 
@@ -1411,7 +1411,7 @@ fun recursion_solution_def_entry () : Entry =
   field_title       = "Global ordinal recursion solution on ON",
   field_yty         = YDef,
   field_data        = DFm (recursion_solution_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_recursion_solution, PKernelDef_prf): RecSolution(G, F) holds iff F is a class-function with Dom(F) = ON satisfying RecursionLaw(F, G, ON). Used with at-most-one in thm_recursion_graph_unique and with exists-unique in thm_transfinite_recursion.",
+  field_opt_comment = SOME "Conservative definition (def_recursion_solution, PPedestalDef_prf): RecSolution(G, F) holds iff F is a class-function with Dom(F) = ON satisfying RecursionLaw(F, G, ON). Used with at-most-one in thm_recursion_graph_unique and with exists-unique in thm_transfinite_recursion.",
   field_cmd         = Unit_id
 };
 
@@ -1421,7 +1421,7 @@ fun m_coalgebra_hom_def_entry () : Entry =
   field_title       = "Coalgebra homomorphism into an M-type",
   field_yty         = YDef,
   field_data        = DFm (m_coalgebra_hom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PKernelDef_prf): MCoalgHom(F, X, a, s, H) holds iff H maps every state x in X to an M-tree in MType(F) with root label a(x) and branch subtrees H(s(x)(b)). Used in thm_m_corecursion_unique.",
+  field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PPedestalDef_prf): MCoalgHom(F, X, a, s, H) holds iff H maps every state x in X to an M-tree in MType(F) with root label a(x) and branch subtrees H(s(x)(b)). Used in thm_m_corecursion_unique.",
   field_cmd         = Unit_id
 };
 
@@ -1431,7 +1431,7 @@ fun w_recursion_law_def_entry () : Entry =
   field_title       = "Law of recursion on a W-type",
   field_yty         = YDef,
   field_data        = DFm (w_recursion_law_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PKernelDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
+  field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PPedestalDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
   field_cmd         = Unit_id
 };
 
@@ -1441,7 +1441,7 @@ fun w_algebra_hom_def_entry () : Entry =
   field_title       = "Algebra homomorphism from a W-type",
   field_yty         = YDef,
   field_data        = DFm (w_algebra_hom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
+  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PPedestalDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
   field_cmd         = Unit_id
 };
 
@@ -1451,7 +1451,7 @@ fun aleph_sequence_def_entry () : Entry =
   field_title       = "Sequence of the alephs",
   field_yty         = YDef,
   field_data        = DFm (aleph_sequence_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_aleph_sequence, PKernelDef_prf): isAlephSequence(A) holds iff for every ordinal b the members of A(b) are the members of omega and the members of SuccCard(A(c)) for c in b. Used in thm_infinite_cardinal_is_aleph.",
+  field_opt_comment = SOME "Conservative definition (def_aleph_sequence, PPedestalDef_prf): isAlephSequence(A) holds iff for every ordinal b the members of A(b) are the members of omega and the members of SuccCard(A(c)) for c in b. Used in thm_infinite_cardinal_is_aleph.",
   field_cmd         = Unit_id
 };
 
@@ -1461,7 +1461,7 @@ fun inaccessible_def_entry () : Entry =
   field_title       = "Strongly inaccessible cardinal",
   field_yty         = YDef,
   field_data        = DFm (inaccessible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_inaccessible, PKernelDef_prf): isInaccessible(k) holds iff k is a cardinal in ON with omega in k, P(a) is smaller than k for every a in k, and the union of every subclass of k that is smaller than k is in k. Used in thm_inaccessible_stage_is_class_universe.",
+  field_opt_comment = SOME "Conservative definition (def_inaccessible, PPedestalDef_prf): isInaccessible(k) holds iff k is a cardinal in ON with omega in k, P(a) is smaller than k for every a in k, and the union of every subclass of k that is smaller than k is in k. Used in thm_inaccessible_stage_is_class_universe.",
   field_cmd         = Unit_id
 };
 
@@ -1471,7 +1471,7 @@ fun one_bit_longer_def_entry () : Entry =
   field_title       = "Class of the lists that are longer by one bit",
   field_yty         = YDef,
   field_data        = DFm (one_bit_longer_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PKernelDef_prf): OneBitLonger(N) is the class of the Kuratowski pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PPedestalDef_prf): OneBitLonger(N) is the class of the Kuratowski pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1481,7 +1481,7 @@ fun name_closed_def_entry () : Entry =
   field_title       = "Class closed under lengthening names by a character",
   field_yty         = YDef,
   field_data        = DFm (name_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, with a list, N contains each list that is longer by one character, that is by eight bits: OneBitLonger, applied eight times to N, is a subclass of N. Used in def_name_codes.",
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PPedestalDef_prf): isNameClosed(N) holds iff the empty set is in N and, with a list, N contains each list that is longer by one character, that is by eight bits: OneBitLonger, applied eight times to N, is a subclass of N. Used in def_name_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1491,7 +1491,7 @@ fun name_codes_def_entry () : Entry =
   field_title       = "Class of the codes of names",
   field_yty         = YDef,
   field_data        = DFm (name_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_codes, PKernelDef_prf): NameCodes is the least class N with isNameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the kernel rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_name_codes, PPedestalDef_prf): NameCodes is the least class N with isNameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the pedestal rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1501,7 +1501,7 @@ fun variable_codes_def_entry () : Entry =
   field_title       = "Class of the codes of variables",
   field_yty         = YDef,
   field_data        = DFm (variable_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_variable_codes, PKernelDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the kernel rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_variable_codes, PPedestalDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the pedestal rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1511,7 +1511,7 @@ fun unary_closed_def_entry () : Entry =
   field_title       = "Class closed under a former with one part",
   field_yty         = YDef,
   field_data        = DFm (unary_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_unary_closed, PKernelDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the Kuratowski pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_unary_closed, PPedestalDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the Kuratowski pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1521,7 +1521,7 @@ fun binary_closed_def_entry () : Entry =
   field_title       = "Class closed under a former with two parts",
   field_yty         = YDef,
   field_data        = DFm (binary_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binary_closed, PKernelDef_prf): BinaryClosed(k, A, B, R) holds iff for p in A and q in B the code (k, (p, q)) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_binary_closed, PPedestalDef_prf): BinaryClosed(k, A, B, R) holds iff for p in A and q in B the code (k, (p, q)) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1531,7 +1531,7 @@ fun ternary_closed_def_entry () : Entry =
   field_title       = "Class closed under a former with three parts",
   field_yty         = YDef,
   field_data        = DFm (ternary_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_ternary_closed, PKernelDef_prf): TernaryClosed(k, A, B, C, R) holds iff for p in A, q in B and r in C the code (k, (p, (q, r))) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_ternary_closed, PPedestalDef_prf): TernaryClosed(k, A, B, C, R) holds iff for p in A, q in B and r in C the code (k, (p, (q, r))) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1541,7 +1541,7 @@ fun connective_closed_def_entry () : Entry =
   field_title       = "Class closed under the connectives on codes",
   field_yty         = YDef,
   field_data        = DFm (connective_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_connective_closed, PKernelDef_prf): ConnectiveClosed(F, R) holds iff R contains the codes of falsity and truth and, for parts in F, the codes of the negation, implication, conjunction, disjunction, equivalence and conditional formula. The tags are those of the kernel rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_connective_closed, PPedestalDef_prf): ConnectiveClosed(F, R) holds iff R contains the codes of falsity and truth and, for parts in F, the codes of the negation, implication, conjunction, disjunction, equivalence and conditional formula. The tags are those of the pedestal rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1551,7 +1551,7 @@ fun atom_closed_def_entry () : Entry =
   field_title       = "Class closed under atomic formulas on codes",
   field_yty         = YDef,
   field_data        = DFm (atom_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_atom_closed, PKernelDef_prf): AtomClosed(T, L, R) holds iff R contains the code of a membership between two members of T, and the code of each predicate symbol, given by any name, applied to a list in L.",
+  field_opt_comment = SOME "Conservative definition (def_atom_closed, PPedestalDef_prf): AtomClosed(T, L, R) holds iff R contains the code of a membership between two members of T, and the code of each predicate symbol, given by any name, applied to a list in L.",
   field_cmd         = Unit_id
 };
 
@@ -1561,7 +1561,7 @@ fun list_closed_def_entry () : Entry =
   field_title       = "Class closed under lists of codes",
   field_yty         = YDef,
   field_data        = DFm (list_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_list_closed, PKernelDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the Kuratowski pair (p, q) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_list_closed, PPedestalDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the Kuratowski pair (p, q) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1571,7 +1571,7 @@ fun formula_binder_closed_def_entry () : Entry =
   field_title       = "Classes closed under the binders of formulas on codes",
   field_yty         = YDef,
   field_data        = DFm (formula_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_binder_closed, PKernelDef_prf): FormulaBinderClosed(T, F) holds iff F contains the codes of quantified formulas, of defined binders of formulas, and of explicit substitution and let with a body in F and a value in T or in F.",
+  field_opt_comment = SOME "Conservative definition (def_formula_binder_closed, PPedestalDef_prf): FormulaBinderClosed(T, F) holds iff F contains the codes of quantified formulas, of defined binders of formulas, and of explicit substitution and let with a body in F and a value in T or in F.",
   field_cmd         = Unit_id
 };
 
@@ -1581,7 +1581,7 @@ fun term_binder_closed_def_entry () : Entry =
   field_title       = "Classes closed under the binders of class terms on codes",
   field_yty         = YDef,
   field_data        = DFm (term_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_binder_closed, PKernelDef_prf): TermBinderClosed(T, F) holds iff T contains the codes of comprehensions, of both choice terms, of defined binders of classes, and of explicit substitution and let with a body in T and a value in T or in F.",
+  field_opt_comment = SOME "Conservative definition (def_term_binder_closed, PPedestalDef_prf): TermBinderClosed(T, F) holds iff T contains the codes of comprehensions, of both choice terms, of defined binders of classes, and of explicit substitution and let with a body in T and a value in T or in F.",
   field_cmd         = Unit_id
 };
 
@@ -1591,7 +1591,7 @@ fun syntax_closed_def_entry () : Entry =
   field_title       = "Classes closed under the formation steps of codes",
   field_yty         = YDef,
   field_data        = DFm (syntax_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_syntax_closed, PKernelDef_prf): SyntaxClosed(T, F, L) holds iff T, F and L are closed under the formation steps of class terms, of formulas and of lists of class terms, on codes. The steps and tags are those of the kernel rule EncAx; let and explicit substitution take a class or a formula as value. A symbol step takes any name and any list of terms: which symbols have a definition is no condition here. Used in def_term_codes, def_formula_codes and def_argument_codes.",
+  field_opt_comment = SOME "Conservative definition (def_syntax_closed, PPedestalDef_prf): SyntaxClosed(T, F, L) holds iff T, F and L are closed under the formation steps of class terms, of formulas and of lists of class terms, on codes. The steps and tags are those of the pedestal rule EncAx; let and explicit substitution take a class or a formula as value. A symbol step takes any name and any list of terms: which symbols have a definition is no condition here. Used in def_term_codes, def_formula_codes and def_argument_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1601,7 +1601,7 @@ fun term_codes_def_entry () : Entry =
   field_title       = "Class of the codes of class terms",
   field_yty         = YDef,
   field_data        = DFm (term_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_codes, PKernelDef_prf): TermCodes is the class of the sets that are in T for all T, F, L with SyntaxClosed(T, F, L). It is defined together with FormulaCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_opt_comment = SOME "Conservative definition (def_term_codes, PPedestalDef_prf): TermCodes is the class of the sets that are in T for all T, F, L with SyntaxClosed(T, F, L). It is defined together with FormulaCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
   field_cmd         = Unit_id
 };
 
@@ -1611,7 +1611,7 @@ fun formula_codes_def_entry () : Entry =
   field_title       = "Class of the codes of formulas",
   field_yty         = YDef,
   field_data        = DFm (formula_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_codes, PKernelDef_prf): FormulaCodes is the class of the sets that are in F for all T, F, L with SyntaxClosed(T, F, L). It is defined together with TermCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_opt_comment = SOME "Conservative definition (def_formula_codes, PPedestalDef_prf): FormulaCodes is the class of the sets that are in F for all T, F, L with SyntaxClosed(T, F, L). It is defined together with TermCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
   field_cmd         = Unit_id
 };
 
@@ -1621,7 +1621,7 @@ fun argument_codes_def_entry () : Entry =
   field_title       = "Class of the codes of lists of class terms",
   field_yty         = YDef,
   field_data        = DFm (argument_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_argument_codes, PKernelDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested Kuratowski pairs ending in the empty set. They are the argument lists of defined symbols.",
+  field_opt_comment = SOME "Conservative definition (def_argument_codes, PPedestalDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested Kuratowski pairs ending in the empty set. They are the argument lists of defined symbols.",
   field_cmd         = Unit_id
 };
 
@@ -1631,7 +1631,7 @@ fun other_name_closed_def_entry () : Entry =
   field_title       = "Class closed under variables with another name",
   field_yty         = YDef,
   field_data        = DFm (other_name_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_other_name_closed, PKernelDef_prf): OtherNameClosed(k, x, R) holds iff for every code of a name p that is not x the code (k, p) is in R. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_other_name_closed, PPedestalDef_prf): OtherNameClosed(k, x, R) holds iff for every code of a name p that is not x the code (k, p) is in R. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1641,7 +1641,7 @@ fun not_free_binder_closed_def_entry () : Entry =
   field_title       = "Rule for a name that is not free: a binder",
   field_yty         = YDef,
   field_data        = DFm (not_free_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_binder_closed, PKernelDef_prf): NotFreeBinderClosed(k, x, R) holds iff R contains the code (k, (y, p)), with the code of the variable y, for every name y and formula code p such that y is x or p is in R. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_binder_closed, PPedestalDef_prf): NotFreeBinderClosed(k, x, R) holds iff R contains the code (k, (y, p)), with the code of the variable y, for every name y and formula code p such that y is x or p is in R. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1651,7 +1651,7 @@ fun not_free_named_binder_closed_def_entry () : Entry =
   field_title       = "Rule for a name that is not free: a defined binder",
   field_yty         = YDef,
   field_data        = DFm (not_free_named_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_named_binder_closed, PKernelDef_prf): NotFreeNamedBinderClosed(k, x, R) is NotFreeBinderClosed(k, x, R) for binders that a definition introduces: the code has the name of the binder as its first part. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_named_binder_closed, PPedestalDef_prf): NotFreeNamedBinderClosed(k, x, R) is NotFreeBinderClosed(k, x, R) for binders that a definition introduces: the code has the name of the binder as its first part. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1661,7 +1661,7 @@ fun not_free_binding_closed_def_entry () : Entry =
   field_title       = "Rule for a name that is not free: let and explicit substitution",
   field_yty         = YDef,
   field_data        = DFm (not_free_binding_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_binding_closed, PKernelDef_prf): NotFreeBindingClosed(k, x, V, S, R) holds iff R contains the code (k, (y, (v, p))), with the code of the variable y, for every name y, value v in V and body p in S such that y is x or p is in R. Only the body is in the scope of y. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_binding_closed, PPedestalDef_prf): NotFreeBindingClosed(k, x, V, S, R) holds iff R contains the code (k, (y, (v, p))), with the code of the variable y, for every name y, value v in V and body p in S such that y is x or p is in R. Only the body is in the scope of y. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1671,7 +1671,7 @@ fun not_free_formula_binder_closed_def_entry () : Entry =
   field_title       = "Rules for a name that is not free: formulas that bind a variable",
   field_yty         = YDef,
   field_data        = DFm (not_free_formula_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_formula_binder_closed, PKernelDef_prf): NotFreeFormulaBinderClosed(x, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_formula_binder_closed, PPedestalDef_prf): NotFreeFormulaBinderClosed(x, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1681,7 +1681,7 @@ fun not_free_term_binder_closed_def_entry () : Entry =
   field_title       = "Rules for a name that is not free: class terms that bind a variable",
   field_yty         = YDef,
   field_data        = DFm (not_free_term_binder_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_term_binder_closed, PKernelDef_prf): NotFreeTermBinderClosed(x, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_term_binder_closed, PPedestalDef_prf): NotFreeTermBinderClosed(x, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1691,7 +1691,7 @@ fun not_free_closed_def_entry () : Entry =
   field_title       = "Classes closed under the rules for a name that is not free",
   field_yty         = YDef,
   field_data        = DFm (not_free_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_closed, PKernelDef_prf): NotFreeClosed(x, R) holds iff the class R is closed under the rules for codes in which the name with code x is not free: one rule for each formation step of codes. The code of a variable needs another name; under a binder of x nothing is required of the part in its scope. Used in def_not_free_codes.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_closed, PPedestalDef_prf): NotFreeClosed(x, R) holds iff the class R is closed under the rules for codes in which the name with code x is not free: one rule for each formation step of codes. The code of a variable needs another name; under a binder of x nothing is required of the part in its scope. Used in def_not_free_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1701,7 +1701,7 @@ fun not_free_codes_def_entry () : Entry =
   field_title       = "Class of the codes in which a name is not free",
   field_yty         = YDef,
   field_data        = DFm (not_free_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_codes, PKernelDef_prf): NotFreeCodes(x) is the least class R with NotFreeClosed(x, R): the codes of terms, formulas and lists of terms in which the name with code x is not free. Being not free is defined, so the rules need no negation except the inequality of names.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_codes, PPedestalDef_prf): NotFreeCodes(x) is the least class R with NotFreeClosed(x, R): the codes of terms, formulas and lists of terms in which the name with code x is not free. Being not free is defined, so the rules need no negation except the inequality of names.",
   field_cmd         = Unit_id
 };
 
@@ -1711,7 +1711,7 @@ fun related_in_def_entry () : Entry =
   field_title       = "Two members of a class that a relation relates",
   field_yty         = YDef,
   field_data        = DFm (related_in_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_related_in, PKernelDef_prf): RelatedIn(R, A, p, q) holds iff p and q are in A and the Kuratowski pair (p, q) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_related_in, PPedestalDef_prf): RelatedIn(R, A, p, q) holds iff p and q are in A and the Kuratowski pair (p, q) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1721,7 +1721,7 @@ fun tagged_related_def_entry () : Entry =
   field_title       = "Two codes with the same tag are related",
   field_yty         = YDef,
   field_data        = DFm (tagged_related_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_tagged_related, PKernelDef_prf): TaggedRelated(R, k, c, d) holds iff the pair of the codes (k, c) and (k, d) is in R. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_tagged_related, PPedestalDef_prf): TaggedRelated(R, k, c, d) holds iff the pair of the codes (k, c) and (k, d) is in R. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1731,7 +1731,7 @@ fun unary_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with a former with one part",
   field_yty         = YDef,
   field_data        = DFm (unary_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_unary_compatible, PKernelDef_prf): UnaryCompatible(k, A, R) holds iff R relates (k, p) to (k, q) whenever RelatedIn(R, A, p, q). Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_unary_compatible, PPedestalDef_prf): UnaryCompatible(k, A, R) holds iff R relates (k, p) to (k, q) whenever RelatedIn(R, A, p, q). Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1741,7 +1741,7 @@ fun binary_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with a former with two parts",
   field_yty         = YDef,
   field_data        = DFm (binary_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binary_compatible, PKernelDef_prf): BinaryCompatible(k, A, B, R) holds iff R relates two codes with the tag k whenever it relates their first parts in A and their second parts in B. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_binary_compatible, PPedestalDef_prf): BinaryCompatible(k, A, B, R) holds iff R relates two codes with the tag k whenever it relates their first parts in A and their second parts in B. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1751,7 +1751,7 @@ fun ternary_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with a former with three parts",
   field_yty         = YDef,
   field_data        = DFm (ternary_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_ternary_compatible, PKernelDef_prf): TernaryCompatible(k, A, B, C, R) holds iff R relates two codes with the tag k whenever it relates their parts in A, in B and in C. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_ternary_compatible, PPedestalDef_prf): TernaryCompatible(k, A, B, C, R) holds iff R relates two codes with the tag k whenever it relates their parts in A, in B and in C. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1761,7 +1761,7 @@ fun connective_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with the connectives on codes",
   field_yty         = YDef,
   field_data        = DFm (connective_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_connective_compatible, PKernelDef_prf): isConnectiveCompatible(R) holds iff R relates the codes of falsity and of truth to themselves and is compatible with the connectives of formulas. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_connective_compatible, PPedestalDef_prf): isConnectiveCompatible(R) holds iff R relates the codes of falsity and of truth to themselves and is compatible with the connectives of formulas. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1771,7 +1771,7 @@ fun variable_substitution_def_entry () : Entry =
   field_title       = "Substitution in the code of a variable",
   field_yty         = YDef,
   field_data        = DFm (variable_substitution_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_variable_substitution, PKernelDef_prf): VariableSubstitution(k, x, s, S, R) holds iff R relates (k, x) to s, if x is a name and s is in S, and (k, p) to itself for every name p other than x. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_variable_substitution, PPedestalDef_prf): VariableSubstitution(k, x, s, S, R) holds iff R relates (k, x) to s, if x is a name and s is in S, and (k, p) to itself for every name p other than x. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1781,7 +1781,7 @@ fun symbol_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with defined symbols on codes",
   field_yty         = YDef,
   field_data        = DFm (symbol_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_symbol_compatible, PKernelDef_prf): SymbolCompatible(k, R) holds iff R relates (k, (n, p)) to (k, (n, q)) for every name n whenever it relates the argument lists p and q. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_symbol_compatible, PPedestalDef_prf): SymbolCompatible(k, R) holds iff R relates (k, (n, p)) to (k, (n, q)) for every name n whenever it relates the argument lists p and q. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1791,7 +1791,7 @@ fun list_compatible_def_entry () : Entry =
   field_title       = "Relation compatible with lists of codes",
   field_yty         = YDef,
   field_data        = DFm (list_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_list_compatible, PKernelDef_prf): isListCompatible(R) holds iff R relates the empty list to itself, and two nonempty lists whenever it relates their first members and their rests. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_list_compatible, PPedestalDef_prf): isListCompatible(R) holds iff R relates the empty list to itself, and two nonempty lists whenever it relates their first members and their rests. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1801,7 +1801,7 @@ fun scope_substitution_def_entry () : Entry =
   field_title       = "Substitution in the scope of a bound variable",
   field_yty         = YDef,
   field_data        = DFm (scope_substitution_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_scope_substitution, PKernelDef_prf): ScopeSubstitution(x, s, y, A, p, q, R) holds iff y is a name, p and q are in A, and either y is x and q is p, or y is not x, R relates p to q, and x is not free in p or y is not free in s. So nothing is captured. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_scope_substitution, PPedestalDef_prf): ScopeSubstitution(x, s, y, A, p, q, R) holds iff y is a name, p and q are in A, and either y is x and q is p, or y is not x, R relates p to q, and x is not free in p or y is not free in s. So nothing is captured. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1811,7 +1811,7 @@ fun binder_compatible_def_entry () : Entry =
   field_title       = "Rule for substitution: a binder",
   field_yty         = YDef,
   field_data        = DFm (binder_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binder_compatible, PKernelDef_prf): BinderCompatible(k, x, s, R) holds iff R relates (k, (y, p)) to (k, (y, q)), with the code of the variable y, for formula codes p and q with ScopeSubstitution(x, s, y, FormulaCodes, p, q, R). Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_binder_compatible, PPedestalDef_prf): BinderCompatible(k, x, s, R) holds iff R relates (k, (y, p)) to (k, (y, q)), with the code of the variable y, for formula codes p and q with ScopeSubstitution(x, s, y, FormulaCodes, p, q, R). Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1821,7 +1821,7 @@ fun named_binder_compatible_def_entry () : Entry =
   field_title       = "Rule for substitution: a defined binder",
   field_yty         = YDef,
   field_data        = DFm (named_binder_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_named_binder_compatible, PKernelDef_prf): NamedBinderCompatible(k, x, s, R) is BinderCompatible(k, x, s, R) for binders that a definition introduces: both codes have the name of the binder as first part. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_named_binder_compatible, PPedestalDef_prf): NamedBinderCompatible(k, x, s, R) is BinderCompatible(k, x, s, R) for binders that a definition introduces: both codes have the name of the binder as first part. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1831,7 +1831,7 @@ fun binding_compatible_def_entry () : Entry =
   field_title       = "Rule for substitution: let and explicit substitution",
   field_yty         = YDef,
   field_data        = DFm (binding_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_binding_compatible, PKernelDef_prf): BindingCompatible(k, x, s, V, S, R) holds iff R relates (k, (y, (v, p))) to (k, (y, (w, q))), with the code of the variable y, for values v and w in V that R relates and bodies p and q with ScopeSubstitution(x, s, y, S, p, q, R). Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_binding_compatible, PPedestalDef_prf): BindingCompatible(k, x, s, V, S, R) holds iff R relates (k, (y, (v, p))) to (k, (y, (w, q))), with the code of the variable y, for values v and w in V that R relates and bodies p and q with ScopeSubstitution(x, s, y, S, p, q, R). Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1841,7 +1841,7 @@ fun formula_binder_compatible_def_entry () : Entry =
   field_title       = "Rules for substitution: formulas that bind a variable",
   field_yty         = YDef,
   field_data        = DFm (formula_binder_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_binder_compatible, PKernelDef_prf): FormulaBinderCompatible(x, s, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_formula_binder_compatible, PPedestalDef_prf): FormulaBinderCompatible(x, s, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1851,7 +1851,7 @@ fun term_binder_compatible_def_entry () : Entry =
   field_title       = "Rules for substitution: class terms that bind a variable",
   field_yty         = YDef,
   field_data        = DFm (term_binder_compatible_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_binder_compatible, PKernelDef_prf): TermBinderCompatible(x, s, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_substitution_closed.",
+  field_opt_comment = SOME "Conservative definition (def_term_binder_compatible, PPedestalDef_prf): TermBinderCompatible(x, s, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1861,7 +1861,7 @@ fun substitution_closed_def_entry () : Entry =
   field_title       = "Classes closed under the rules for substitution in codes",
   field_yty         = YDef,
   field_data        = DFm (substitution_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_substitution_closed, PKernelDef_prf): SubstitutionClosed(x, s, R) holds iff the class R contains, for each formation step of codes, the pair of a code and the result of putting the code s for the name x in it. Under a binder of x nothing changes; under a binder of another name y, x is not free in the body or y is not free in s, so nothing is captured. Used in def_substitution_pairs.",
+  field_opt_comment = SOME "Conservative definition (def_substitution_closed, PPedestalDef_prf): SubstitutionClosed(x, s, R) holds iff the class R contains, for each formation step of codes, the pair of a code and the result of putting the code s for the name x in it. Under a binder of x nothing changes; under a binder of another name y, x is not free in the body or y is not free in s, so nothing is captured. Used in def_substitution_pairs.",
   field_cmd         = Unit_id
 };
 
@@ -1871,7 +1871,7 @@ fun substitution_pairs_def_entry () : Entry =
   field_title       = "Class of the substitution pairs of codes",
   field_yty         = YDef,
   field_data        = DFm (substitution_pairs_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PKernelDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the Kuratowski pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the kernel, a substitution that would capture has no result; nothing is renamed.",
+  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PPedestalDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the Kuratowski pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the pedestal, a substitution that would capture has no result; nothing is renamed.",
   field_cmd         = Unit_id
 };
 
@@ -1881,7 +1881,7 @@ fun context_closed_def_entry () : Entry =
   field_title       = "Classes closed under adding a formula code to a list",
   field_yty         = YDef,
   field_data        = DFm (context_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_closed, PKernelDef_prf): isContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
+  field_opt_comment = SOME "Conservative definition (def_context_closed, PPedestalDef_prf): isContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1891,7 +1891,7 @@ fun context_codes_def_entry () : Entry =
   field_title       = "Class of the codes of contexts",
   field_yty         = YDef,
   field_data        = DFm (context_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_codes, PKernelDef_prf): ContextCodes is the least class R with isContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
+  field_opt_comment = SOME "Conservative definition (def_context_codes, PPedestalDef_prf): ContextCodes is the least class R with isContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
   field_cmd         = Unit_id
 };
 
@@ -1901,7 +1901,7 @@ fun sequent_codes_def_entry () : Entry =
   field_title       = "Class of the codes of sequents",
   field_yty         = YDef,
   field_data        = DFm (sequent_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PKernelDef_prf): SequentCodes is the class of the Kuratowski pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
+  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PPedestalDef_prf): SequentCodes is the class of the Kuratowski pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
   field_cmd         = Unit_id
 };
 
@@ -1911,7 +1911,7 @@ fun context_member_closed_def_entry () : Entry =
   field_title       = "Classes closed under the rules for a formula in a context",
   field_yty         = YDef,
   field_data        = DFm (context_member_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_member_closed, PKernelDef_prf): ContextMemberClosed(R) holds iff R contains the Kuratowski pair (p, (p, q)) for the code p of a formula and the code q of a context, and with (p, r) also (p, (q, r)) for the code q of a formula. Used in def_context_member_pairs.",
+  field_opt_comment = SOME "Conservative definition (def_context_member_closed, PPedestalDef_prf): ContextMemberClosed(R) holds iff R contains the Kuratowski pair (p, (p, q)) for the code p of a formula and the code q of a context, and with (p, r) also (p, (q, r)) for the code q of a formula. Used in def_context_member_pairs.",
   field_cmd         = Unit_id
 };
 
@@ -1921,7 +1921,7 @@ fun context_member_pairs_def_entry () : Entry =
   field_title       = "Class of the pairs of a formula and a context that contains it",
   field_yty         = YDef,
   field_data        = DFm (context_member_pairs_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_member_pairs, PKernelDef_prf): ContextMemberPairs is the least class R with ContextMemberClosed(R): the Kuratowski pairs (p, g) with the formula code p in the list g.",
+  field_opt_comment = SOME "Conservative definition (def_context_member_pairs, PPedestalDef_prf): ContextMemberPairs is the least class R with ContextMemberClosed(R): the Kuratowski pairs (p, g) with the formula code p in the list g.",
   field_cmd         = Unit_id
 };
 
@@ -1931,7 +1931,7 @@ fun context_inclusion_def_entry () : Entry =
   field_title       = "Inclusion of codes of contexts",
   field_yty         = YDef,
   field_data        = DFm (context_inclusion_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_inclusion, PKernelDef_prf): ContextInclusion(g, h) holds iff every formula code in the list g is in the list h. By it one rule on codes covers adding, repeating and reordering the formulas of a context.",
+  field_opt_comment = SOME "Conservative definition (def_context_inclusion, PPedestalDef_prf): ContextInclusion(g, h) holds iff every formula code in the list g is in the list h. By it one rule on codes covers adding, repeating and reordering the formulas of a context.",
   field_cmd         = Unit_id
 };
 
@@ -1941,7 +1941,7 @@ fun implication_code_def_entry () : Entry =
   field_title       = "Code of an implication",
   field_yty         = YDef,
   field_data        = DFm (implication_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_implication_code, PKernelDef_prf): ImplicationCode(p, q) is the code of the implication from the formula with code p to the formula with code q: the pair of the tag of the implication and (p, q), as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_implication_code, PPedestalDef_prf): ImplicationCode(p, q) is the code of the implication from the formula with code p to the formula with code q: the pair of the tag of the implication and (p, q), as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1951,7 +1951,7 @@ fun assumption_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: an assumption",
   field_yty         = YDef,
   field_data        = DFm (assumption_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_assumption_rule, PKernelDef_prf): AssumptionRule(R) holds iff R contains (g, p) for each formula code p in the context code g.",
+  field_opt_comment = SOME "Conservative definition (def_assumption_rule, PPedestalDef_prf): AssumptionRule(R) holds iff R contains (g, p) for each formula code p in the context code g.",
   field_cmd         = Unit_id
 };
 
@@ -1961,7 +1961,7 @@ fun inclusion_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: a larger context",
   field_yty         = YDef,
   field_data        = DFm (inclusion_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_inclusion_rule, PKernelDef_prf): InclusionRule(R) holds iff R contains with (g, p) also (h, p) for each context code h with ContextInclusion(g, h). It covers adding, repeating and reordering assumptions.",
+  field_opt_comment = SOME "Conservative definition (def_inclusion_rule, PPedestalDef_prf): InclusionRule(R) holds iff R contains with (g, p) also (h, p) for each context code h with ContextInclusion(g, h). It covers adding, repeating and reordering assumptions.",
   field_cmd         = Unit_id
 };
 
@@ -1971,7 +1971,7 @@ fun detachment_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: modus ponens",
   field_yty         = YDef,
   field_data        = DFm (detachment_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_detachment_rule, PKernelDef_prf): DetachmentRule(R) holds iff R contains (g, q) whenever it contains (g, ImplicationCode(p, q)) and (g, p).",
+  field_opt_comment = SOME "Conservative definition (def_detachment_rule, PPedestalDef_prf): DetachmentRule(R) holds iff R contains (g, q) whenever it contains (g, ImplicationCode(p, q)) and (g, p).",
   field_cmd         = Unit_id
 };
 
@@ -1981,7 +1981,7 @@ fun discharge_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: discharge of an assumption",
   field_yty         = YDef,
   field_data        = DFm (discharge_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_discharge_rule, PKernelDef_prf): DischargeRule(R) holds iff R contains (g, ImplicationCode(p, q)) whenever it contains ((p, g), q).",
+  field_opt_comment = SOME "Conservative definition (def_discharge_rule, PPedestalDef_prf): DischargeRule(R) holds iff R contains (g, ImplicationCode(p, q)) whenever it contains ((p, g), q).",
   field_cmd         = Unit_id
 };
 
@@ -1991,7 +1991,7 @@ fun propositional_rules_def_entry () : Entry =
   field_title       = "Classes of sequents closed under the four propositional rules",
   field_yty         = YDef,
   field_data        = DFm (propositional_rules_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_propositional_rules, PKernelDef_prf): PropositionalRules(R) holds iff AssumptionRule(R), InclusionRule(R), DetachmentRule(R) and DischargeRule(R). With the axioms for the connectives these rules give the kernel rules for each connective.",
+  field_opt_comment = SOME "Conservative definition (def_propositional_rules, PPedestalDef_prf): PropositionalRules(R) holds iff AssumptionRule(R), InclusionRule(R), DetachmentRule(R) and DischargeRule(R). With the axioms for the connectives these rules give the pedestal rules for each connective.",
   field_cmd         = Unit_id
 };
 
@@ -2001,7 +2001,7 @@ fun universal_code_def_entry () : Entry =
   field_title       = "Code of a universally quantified formula",
   field_yty         = YDef,
   field_data        = DFm (universal_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_universal_code, PKernelDef_prf): UniversalCode(x, p) is the code of the formula that begins with the universal quantifier for the name with code x, before the formula with code p, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_universal_code, PPedestalDef_prf): UniversalCode(x, p) is the code of the formula that begins with the universal quantifier for the name with code x, before the formula with code p, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2011,7 +2011,7 @@ fun existential_code_def_entry () : Entry =
   field_title       = "Code of an existentially quantified formula",
   field_yty         = YDef,
   field_data        = DFm (existential_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_existential_code, PKernelDef_prf): ExistentialCode(x, p) is the code of the formula that begins with the existential quantifier for the name with code x, before the formula with code p, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_existential_code, PPedestalDef_prf): ExistentialCode(x, p) is the code of the formula that begins with the existential quantifier for the name with code x, before the formula with code p, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2021,7 +2021,7 @@ fun not_free_in_context_def_entry () : Entry =
   field_title       = "A name that is not free in a context",
   field_yty         = YDef,
   field_data        = DFm (not_free_in_context_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_not_free_in_context, PKernelDef_prf): NotFreeInContext(y, g) holds iff the name with code y is free in no formula of the context with code g.",
+  field_opt_comment = SOME "Conservative definition (def_not_free_in_context, PPedestalDef_prf): NotFreeInContext(y, g) holds iff the name with code y is free in no formula of the context with code g.",
   field_cmd         = Unit_id
 };
 
@@ -2031,7 +2031,7 @@ fun term_instance_def_entry () : Entry =
   field_title       = "An instance of a formula at a term",
   field_yty         = YDef,
   field_data        = DFm (term_instance_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_instance, PKernelDef_prf): TermInstance(x, s, p, q) holds iff x is the code of a name, s of a term, p and q of formulas, and (p, q) is in SubstitutionPairs(x, s).",
+  field_opt_comment = SOME "Conservative definition (def_term_instance, PPedestalDef_prf): TermInstance(x, s, p, q) holds iff x is the code of a name, s of a term, p and q of formulas, and (p, q) is in SubstitutionPairs(x, s).",
   field_cmd         = Unit_id
 };
 
@@ -2041,7 +2041,7 @@ fun fresh_instance_def_entry () : Entry =
   field_title       = "An instance of a formula at a new name",
   field_yty         = YDef,
   field_data        = DFm (fresh_instance_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_fresh_instance, PKernelDef_prf): FreshInstance(x, y, p, q) holds iff q is the instance of p at the variable with name y, and y is not free in UniversalCode(x, p). The rules with a new name use it.",
+  field_opt_comment = SOME "Conservative definition (def_fresh_instance, PPedestalDef_prf): FreshInstance(x, y, p, q) holds iff q is the instance of p at the variable with name y, and y is not free in UniversalCode(x, p). The rules with a new name use it.",
   field_cmd         = Unit_id
 };
 
@@ -2051,7 +2051,7 @@ fun instance_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: an instance of a universal formula",
   field_yty         = YDef,
   field_data        = DFm (instance_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_instance_rule, PKernelDef_prf): InstanceRule(R) holds iff R contains (g, q) whenever it contains (g, UniversalCode(x, p)) and q is the instance of p at a term s.",
+  field_opt_comment = SOME "Conservative definition (def_instance_rule, PPedestalDef_prf): InstanceRule(R) holds iff R contains (g, q) whenever it contains (g, UniversalCode(x, p)) and q is the instance of p at a term s.",
   field_cmd         = Unit_id
 };
 
@@ -2061,7 +2061,7 @@ fun generalization_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: a universal formula",
   field_yty         = YDef,
   field_data        = DFm (generalization_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_generalization_rule, PKernelDef_prf): GeneralizationRule(R) holds iff R contains (g, UniversalCode(x, p)) whenever it contains (g, q) for an instance q of p at a new name that is not free in g.",
+  field_opt_comment = SOME "Conservative definition (def_generalization_rule, PPedestalDef_prf): GeneralizationRule(R) holds iff R contains (g, UniversalCode(x, p)) whenever it contains (g, q) for an instance q of p at a new name that is not free in g.",
   field_cmd         = Unit_id
 };
 
@@ -2071,7 +2071,7 @@ fun witness_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: a witness",
   field_yty         = YDef,
   field_data        = DFm (witness_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_witness_rule, PKernelDef_prf): WitnessRule(R) holds iff R contains (g, ExistentialCode(x, p)) whenever it contains (g, q) for the instance q of p at a term s.",
+  field_opt_comment = SOME "Conservative definition (def_witness_rule, PPedestalDef_prf): WitnessRule(R) holds iff R contains (g, ExistentialCode(x, p)) whenever it contains (g, q) for the instance q of p at a term s.",
   field_cmd         = Unit_id
 };
 
@@ -2081,7 +2081,7 @@ fun choice_of_name_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: use of an existential formula",
   field_yty         = YDef,
   field_data        = DFm (choice_of_name_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_choice_of_name_rule, PKernelDef_prf): ChoiceOfNameRule(R) holds iff R contains (g, r) whenever it contains (g, ExistentialCode(x, p)) and ((q, g), r) for an instance q of p at a new name that is free neither in g nor in r.",
+  field_opt_comment = SOME "Conservative definition (def_choice_of_name_rule, PPedestalDef_prf): ChoiceOfNameRule(R) holds iff R contains (g, r) whenever it contains (g, ExistentialCode(x, p)) and ((q, g), r) for an instance q of p at a new name that is free neither in g nor in r.",
   field_cmd         = Unit_id
 };
 
@@ -2091,7 +2091,7 @@ fun quantifier_rules_def_entry () : Entry =
   field_title       = "Classes of sequents closed under the four quantifier rules",
   field_yty         = YDef,
   field_data        = DFm (quantifier_rules_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_quantifier_rules, PKernelDef_prf): QuantifierRules(R) holds iff InstanceRule(R), GeneralizationRule(R), WitnessRule(R) and ChoiceOfNameRule(R).",
+  field_opt_comment = SOME "Conservative definition (def_quantifier_rules, PPedestalDef_prf): QuantifierRules(R) holds iff InstanceRule(R), GeneralizationRule(R), WitnessRule(R) and ChoiceOfNameRule(R).",
   field_cmd         = Unit_id
 };
 
@@ -2101,7 +2101,7 @@ fun negation_code_def_entry () : Entry =
   field_title       = "Code of a negation",
   field_yty         = YDef,
   field_data        = DFm (negation_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_negation_code, PKernelDef_prf): NegationCode(p) is the code of a negation of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_negation_code, PPedestalDef_prf): NegationCode(p) is the code of a negation of the formulas with the given codes, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2111,7 +2111,7 @@ fun conjunction_code_def_entry () : Entry =
   field_title       = "Code of a conjunction",
   field_yty         = YDef,
   field_data        = DFm (conjunction_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_conjunction_code, PKernelDef_prf): ConjunctionCode(p, q) is the code of a conjunction of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_conjunction_code, PPedestalDef_prf): ConjunctionCode(p, q) is the code of a conjunction of the formulas with the given codes, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2121,7 +2121,7 @@ fun disjunction_code_def_entry () : Entry =
   field_title       = "Code of a disjunction",
   field_yty         = YDef,
   field_data        = DFm (disjunction_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_disjunction_code, PKernelDef_prf): DisjunctionCode(p, q) is the code of a disjunction of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_disjunction_code, PPedestalDef_prf): DisjunctionCode(p, q) is the code of a disjunction of the formulas with the given codes, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2131,7 +2131,7 @@ fun biconditional_code_def_entry () : Entry =
   field_title       = "Code of a biconditional",
   field_yty         = YDef,
   field_data        = DFm (biconditional_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_biconditional_code, PKernelDef_prf): BiconditionalCode(p, q) is the code of a biconditional of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_biconditional_code, PPedestalDef_prf): BiconditionalCode(p, q) is the code of a biconditional of the formulas with the given codes, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2141,7 +2141,7 @@ fun falsity_code_def_entry () : Entry =
   field_title       = "Code of the false formula",
   field_yty         = YDef,
   field_data        = DFm (falsity_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_falsity_code, PKernelDef_prf): FalsityCode is the code of the false formula, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_falsity_code, PPedestalDef_prf): FalsityCode is the code of the false formula, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2151,7 +2151,7 @@ fun truth_code_def_entry () : Entry =
   field_title       = "Code of the true formula",
   field_yty         = YDef,
   field_data        = DFm (truth_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_truth_code, PKernelDef_prf): TruthCode is the code of the true formula, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_truth_code, PPedestalDef_prf): TruthCode is the code of the true formula, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2161,7 +2161,7 @@ fun implication_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for implication",
   field_yty         = YDef,
   field_data        = DFm (implication_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_implication_axiom, PKernelDef_prf): ImplicationAxiom(z) holds iff z is the code of an instance of A1 or A2.",
+  field_opt_comment = SOME "Conservative definition (def_implication_axiom, PPedestalDef_prf): ImplicationAxiom(z) holds iff z is the code of an instance of A1 or A2.",
   field_cmd         = Unit_id
 };
 
@@ -2171,7 +2171,7 @@ fun conjunction_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for conjunction",
   field_yty         = YDef,
   field_data        = DFm (conjunction_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_conjunction_axiom, PKernelDef_prf): ConjunctionAxiom(z) holds iff z is the code of an instance of A3, A4 or A5.",
+  field_opt_comment = SOME "Conservative definition (def_conjunction_axiom, PPedestalDef_prf): ConjunctionAxiom(z) holds iff z is the code of an instance of A3, A4 or A5.",
   field_cmd         = Unit_id
 };
 
@@ -2181,7 +2181,7 @@ fun disjunction_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for disjunction",
   field_yty         = YDef,
   field_data        = DFm (disjunction_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_disjunction_axiom, PKernelDef_prf): DisjunctionAxiom(z) holds iff z is the code of an instance of A6, A7 or A8.",
+  field_opt_comment = SOME "Conservative definition (def_disjunction_axiom, PPedestalDef_prf): DisjunctionAxiom(z) holds iff z is the code of an instance of A6, A7 or A8.",
   field_cmd         = Unit_id
 };
 
@@ -2191,7 +2191,7 @@ fun negation_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for negation, falsity and truth",
   field_yty         = YDef,
   field_data        = DFm (negation_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_negation_axiom, PKernelDef_prf): NegationAxiom(z) holds iff z is the code of an instance of A9, A10, A11 or A12, or of A13.",
+  field_opt_comment = SOME "Conservative definition (def_negation_axiom, PPedestalDef_prf): NegationAxiom(z) holds iff z is the code of an instance of A9, A10, A11 or A12, or of A13.",
   field_cmd         = Unit_id
 };
 
@@ -2201,7 +2201,7 @@ fun biconditional_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for the biconditional",
   field_yty         = YDef,
   field_data        = DFm (biconditional_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_biconditional_axiom, PKernelDef_prf): BiconditionalAxiom(z) holds iff z is the code of an instance of IffFwd, IffBwd or IffIntro.",
+  field_opt_comment = SOME "Conservative definition (def_biconditional_axiom, PPedestalDef_prf): BiconditionalAxiom(z) holds iff z is the code of an instance of IffFwd, IffBwd or IffIntro.",
   field_cmd         = Unit_id
 };
 
@@ -2211,7 +2211,7 @@ fun propositional_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for the connectives",
   field_yty         = YDef,
   field_data        = DFm (propositional_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_propositional_axiom, PKernelDef_prf): PropositionalAxiom(z) holds iff z is the code of an instance of one of the axioms A1 to A13, IffFwd, IffBwd and IffIntro. The kernel states them for all formulas in one closed formula; that quantifier has no code, so each axiom is a schema here.",
+  field_opt_comment = SOME "Conservative definition (def_propositional_axiom, PPedestalDef_prf): PropositionalAxiom(z) holds iff z is the code of an instance of one of the axioms A1 to A13, IffFwd, IffBwd and IffIntro. The pedestal states them for all formulas in one closed formula; that quantifier has no code, so each axiom is a schema here.",
   field_cmd         = Unit_id
 };
 
@@ -2221,7 +2221,7 @@ fun sethood_name_def_entry () : Entry =
   field_title       = "Code of the name of the predicate 'is a set'",
   field_yty         = YDef,
   field_data        = DFm (sethood_name_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_sethood_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_sethood_name, PPedestalDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2231,7 +2231,7 @@ fun equality_name_def_entry () : Entry =
   field_title       = "Code of the name of the equality of classes",
   field_yty         = YDef,
   field_data        = DFm (equality_name_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_equality_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_equality_name, PPedestalDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2241,7 +2241,7 @@ fun variable_code_def_entry () : Entry =
   field_title       = "Code of the variable with the name x",
   field_yty         = YDef,
   field_data        = DFm (variable_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_variable_code, PKernelDef_prf): VariableCode(x) is the code of the variable with the name x, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_variable_code, PPedestalDef_prf): VariableCode(x) is the code of the variable with the name x, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2251,7 +2251,7 @@ fun membership_code_def_entry () : Entry =
   field_title       = "Code of the formula that says that s is a member of t",
   field_yty         = YDef,
   field_data        = DFm (membership_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_membership_code, PKernelDef_prf): MembershipCode(s, t) is the code of the formula that says that s is a member of t, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_membership_code, PPedestalDef_prf): MembershipCode(s, t) is the code of the formula that says that s is a member of t, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2261,7 +2261,7 @@ fun sethood_code_def_entry () : Entry =
   field_title       = "Code of the formula that says that s is a set",
   field_yty         = YDef,
   field_data        = DFm (sethood_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_sethood_code, PKernelDef_prf): SethoodCode(s) is the code of the formula that says that s is a set, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_sethood_code, PPedestalDef_prf): SethoodCode(s) is the code of the formula that says that s is a set, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2271,7 +2271,7 @@ fun equality_code_def_entry () : Entry =
   field_title       = "Code of the formula that says that the classes s and t are equal",
   field_yty         = YDef,
   field_data        = DFm (equality_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_equality_code, PKernelDef_prf): EqualityCode(s, t) is the code of the formula that says that the classes s and t are equal, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_equality_code, PPedestalDef_prf): EqualityCode(s, t) is the code of the formula that says that the classes s and t are equal, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2281,7 +2281,7 @@ fun comprehension_code_def_entry () : Entry =
   field_title       = "Code of the class of the sets x with p",
   field_yty         = YDef,
   field_data        = DFm (comprehension_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_comprehension_code, PKernelDef_prf): ComprehensionCode(x, p) is the code of the class of the sets x with p, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_comprehension_code, PPedestalDef_prf): ComprehensionCode(x, p) is the code of the class of the sets x with p, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2291,7 +2291,7 @@ fun epsilon_code_def_entry () : Entry =
   field_title       = "Code of a chosen set x with p",
   field_yty         = YDef,
   field_data        = DFm (epsilon_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_epsilon_code, PKernelDef_prf): EpsilonCode(x, p) is the code of a chosen set x with p, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_epsilon_code, PPedestalDef_prf): EpsilonCode(x, p) is the code of a chosen set x with p, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2301,7 +2301,7 @@ fun class_epsilon_code_def_entry () : Entry =
   field_title       = "Code of a chosen class x with p",
   field_yty         = YDef,
   field_data        = DFm (class_epsilon_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_class_epsilon_code, PKernelDef_prf): ClassEpsilonCode(x, p) is the code of a chosen class x with p, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_class_epsilon_code, PPedestalDef_prf): ClassEpsilonCode(x, p) is the code of a chosen class x with p, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2311,7 +2311,7 @@ fun formula_substitution_code_def_entry () : Entry =
   field_title       = "Code of the formula p with an explicit substitution of s for x",
   field_yty         = YDef,
   field_data        = DFm (formula_substitution_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_substitution_code, PKernelDef_prf): FormulaSubstitutionCode(x, s, p) is the code of the formula p with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_formula_substitution_code, PPedestalDef_prf): FormulaSubstitutionCode(x, s, p) is the code of the formula p with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2321,7 +2321,7 @@ fun term_substitution_code_def_entry () : Entry =
   field_title       = "Code of the term t with an explicit substitution of s for x",
   field_yty         = YDef,
   field_data        = DFm (term_substitution_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_substitution_code, PKernelDef_prf): TermSubstitutionCode(x, s, t) is the code of the term t with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_term_substitution_code, PPedestalDef_prf): TermSubstitutionCode(x, s, t) is the code of the term t with an explicit substitution of s for x, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2331,7 +2331,7 @@ fun formula_let_code_def_entry () : Entry =
   field_title       = "Code of the formula: let x = s in p",
   field_yty         = YDef,
   field_data        = DFm (formula_let_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_let_code, PKernelDef_prf): FormulaLetCode(x, s, p) is the code of the formula: let x = s in p, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_formula_let_code, PPedestalDef_prf): FormulaLetCode(x, s, p) is the code of the formula: let x = s in p, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2341,7 +2341,7 @@ fun term_let_code_def_entry () : Entry =
   field_title       = "Code of the term: let x = s in t",
   field_yty         = YDef,
   field_data        = DFm (term_let_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_let_code, PKernelDef_prf): TermLetCode(x, s, t) is the code of the term: let x = s in t, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_term_let_code, PPedestalDef_prf): TermLetCode(x, s, t) is the code of the term: let x = s in t, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2351,7 +2351,7 @@ fun conditional_code_def_entry () : Entry =
   field_title       = "Code of the term: if p then s else t",
   field_yty         = YDef,
   field_data        = DFm (conditional_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_conditional_code, PKernelDef_prf): ConditionalCode(p, s, t) is the code of the term: if p then s else t, as in EncAx. A bound variable is given by its name.",
+  field_opt_comment = SOME "Conservative definition (def_conditional_code, PPedestalDef_prf): ConditionalCode(p, s, t) is the code of the term: if p then s else t, as in EncAx. A bound variable is given by its name.",
   field_cmd         = Unit_id
 };
 
@@ -2361,7 +2361,7 @@ fun fresh_for_terms_def_entry () : Entry =
   field_title       = "A name that is not free in two terms",
   field_yty         = YDef,
   field_data        = DFm (fresh_for_terms_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_fresh_for_terms, PKernelDef_prf): FreshForTerms(y, s, t) holds iff y is the code of a name, s and t are codes of terms, and y is not free in s or t.",
+  field_opt_comment = SOME "Conservative definition (def_fresh_for_terms, PPedestalDef_prf): FreshForTerms(y, s, t) holds iff y is the code of a name, s and t are codes of terms, and y is not free in s or t.",
   field_cmd         = Unit_id
 };
 
@@ -2371,7 +2371,7 @@ fun comprehension_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for comprehension",
   field_yty         = YDef,
   field_data        = DFm (comprehension_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_comprehension_axiom, PKernelDef_prf): ComprehensionAxiom(z) holds iff z is the code of an instance of ComprElimAx or ComprIntroAx.",
+  field_opt_comment = SOME "Conservative definition (def_comprehension_axiom, PPedestalDef_prf): ComprehensionAxiom(z) holds iff z is the code of an instance of ComprElimAx or ComprIntroAx.",
   field_cmd         = Unit_id
 };
 
@@ -2381,7 +2381,7 @@ fun choice_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for the chosen set and the chosen class",
   field_yty         = YDef,
   field_data        = DFm (choice_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_choice_axiom, PKernelDef_prf): ChoiceAxiom(z) holds iff z is the code of an instance of EpsChoiceAx or EpsClassAx.",
+  field_opt_comment = SOME "Conservative definition (def_choice_axiom, PPedestalDef_prf): ChoiceAxiom(z) holds iff z is the code of an instance of EpsChoiceAx or EpsClassAx.",
   field_cmd         = Unit_id
 };
 
@@ -2391,7 +2391,7 @@ fun formula_substitution_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for an explicit substitution in a formula",
   field_yty         = YDef,
   field_data        = DFm (formula_substitution_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_substitution_axiom, PKernelDef_prf): FormulaSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaAx.",
+  field_opt_comment = SOME "Conservative definition (def_formula_substitution_axiom, PPedestalDef_prf): FormulaSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaAx.",
   field_cmd         = Unit_id
 };
 
@@ -2401,7 +2401,7 @@ fun term_substitution_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for an explicit substitution in a term",
   field_yty         = YDef,
   field_data        = DFm (term_substitution_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_substitution_axiom, PKernelDef_prf): TermSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaClassAx.",
+  field_opt_comment = SOME "Conservative definition (def_term_substitution_axiom, PPedestalDef_prf): TermSubstitutionAxiom(z) holds iff z is the code of an instance of SigmaClassAx.",
   field_cmd         = Unit_id
 };
 
@@ -2411,7 +2411,7 @@ fun formula_let_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for let in a formula",
   field_yty         = YDef,
   field_data        = DFm (formula_let_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_formula_let_axiom, PKernelDef_prf): FormulaLetAxiom(z) holds iff z is the code of an instance of ZetaAx.",
+  field_opt_comment = SOME "Conservative definition (def_formula_let_axiom, PPedestalDef_prf): FormulaLetAxiom(z) holds iff z is the code of an instance of ZetaAx.",
   field_cmd         = Unit_id
 };
 
@@ -2421,7 +2421,7 @@ fun term_let_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for let in a term",
   field_yty         = YDef,
   field_data        = DFm (term_let_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_term_let_axiom, PKernelDef_prf): TermLetAxiom(z) holds iff z is the code of an instance of ZetaClassAx.",
+  field_opt_comment = SOME "Conservative definition (def_term_let_axiom, PPedestalDef_prf): TermLetAxiom(z) holds iff z is the code of an instance of ZetaClassAx.",
   field_cmd         = Unit_id
 };
 
@@ -2431,7 +2431,7 @@ fun conditional_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms for the conditional term",
   field_yty         = YDef,
   field_data        = DFm (conditional_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_conditional_axiom, PKernelDef_prf): ConditionalAxiom(z) holds iff z is the code of an instance of IfDef.",
+  field_opt_comment = SOME "Conservative definition (def_conditional_axiom, PPedestalDef_prf): ConditionalAxiom(z) holds iff z is the code of an instance of IfDef.",
   field_cmd         = Unit_id
 };
 
@@ -2441,7 +2441,7 @@ fun logical_axiom_def_entry () : Entry =
   field_title       = "Codes of the axioms with a letter for a formula or a term",
   field_yty         = YDef,
   field_data        = DFm (logical_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_logical_axiom, PKernelDef_prf): LogicalAxiom(z) holds iff z satisfies PropositionalAxiom, ComprehensionAxiom, ChoiceAxiom, FormulaSubstitutionAxiom, TermSubstitutionAxiom, FormulaLetAxiom, TermLetAxiom, ConditionalAxiom, AtMostOneAxiom, ExistsUniqueAxiom or DescriptionAxiom. An axiom without such a letter is one formula, whose code is given to DerivableSequents as a member of D.",
+  field_opt_comment = SOME "Conservative definition (def_logical_axiom, PPedestalDef_prf): LogicalAxiom(z) holds iff z satisfies PropositionalAxiom, ComprehensionAxiom, ChoiceAxiom, FormulaSubstitutionAxiom, TermSubstitutionAxiom, FormulaLetAxiom, TermLetAxiom, ConditionalAxiom, AtMostOneAxiom, ExistsUniqueAxiom or DescriptionAxiom. An axiom without such a letter is one formula, whose code is given to DerivableSequents as a member of D.",
   field_cmd         = Unit_id
 };
 
@@ -2451,7 +2451,7 @@ fun axiom_rule_def_entry () : Entry =
   field_title       = "Rule for sequents: an axiom",
   field_yty         = YDef,
   field_data        = DFm (axiom_rule_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_axiom_rule, PKernelDef_prf): AxiomRule(D, R) holds iff R contains (g, p) for each context code g and each formula code p with LogicalAxiom(p) or p in D.",
+  field_opt_comment = SOME "Conservative definition (def_axiom_rule, PPedestalDef_prf): AxiomRule(D, R) holds iff R contains (g, p) for each context code g and each formula code p with LogicalAxiom(p) or p in D.",
   field_cmd         = Unit_id
 };
 
@@ -2461,7 +2461,7 @@ fun derivation_rules_def_entry () : Entry =
   field_title       = "Classes of sequents closed under all rules",
   field_yty         = YDef,
   field_data        = DFm (derivation_rules_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_derivation_rules, PKernelDef_prf): DerivationRules(D, R) holds iff AxiomRule(D, R), PropositionalRules(R) and QuantifierRules(R).",
+  field_opt_comment = SOME "Conservative definition (def_derivation_rules, PPedestalDef_prf): DerivationRules(D, R) holds iff AxiomRule(D, R), PropositionalRules(R) and QuantifierRules(R).",
   field_cmd         = Unit_id
 };
 
@@ -2471,7 +2471,7 @@ fun derivable_sequents_def_entry () : Entry =
   field_title       = "Codes of the derivable sequents",
   field_yty         = YDef,
   field_data        = DFm (derivable_sequents_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_derivable_sequents, PKernelDef_prf): DerivableSequents(D) is the least class R with DerivationRules(D, R). D holds the codes of the axioms that are single formulas and of the definitions.",
+  field_opt_comment = SOME "Conservative definition (def_derivable_sequents, PPedestalDef_prf): DerivableSequents(D) is the least class R with DerivationRules(D, R). D holds the codes of the axioms that are single formulas and of the definitions.",
   field_cmd         = Unit_id
 };
 
@@ -2481,7 +2481,7 @@ fun provable_def_entry () : Entry =
   field_title       = "Provability on codes",
   field_yty         = YDef,
   field_data        = DFm (provable_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_provable, PKernelDef_prf): Provable(D, p) holds iff the sequent with the empty context and the conclusion p is in DerivableSequents(D).",
+  field_opt_comment = SOME "Conservative definition (def_provable, PPedestalDef_prf): Provable(D, p) holds iff the sequent with the empty context and the conclusion p is in DerivableSequents(D).",
   field_cmd         = Unit_id
 };
 
@@ -2491,7 +2491,7 @@ fun at_most_one_name_def_entry () : Entry =
   field_title       = "Code of the name of the binder AtMostOne",
   field_yty         = YDef,
   field_data        = DFm (at_most_one_name_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_at_most_one_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_name, PPedestalDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2501,7 +2501,7 @@ fun exists_unique_name_def_entry () : Entry =
   field_title       = "Code of the name of the binder ExistsUnique",
   field_yty         = YDef,
   field_data        = DFm (exists_unique_name_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_exists_unique_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_name, PPedestalDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2511,7 +2511,7 @@ fun description_name_def_entry () : Entry =
   field_title       = "Code of the name of the binder Description",
   field_yty         = YDef,
   field_data        = DFm (description_name_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_description_name, PKernelDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_description_name, PPedestalDef_prf): The list of the bits of the name, 8 for each character, highest first, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2521,7 +2521,7 @@ fun at_most_one_code_def_entry () : Entry =
   field_title       = "Code of the formula that says that at most one x has p",
   field_yty         = YDef,
   field_data        = DFm (at_most_one_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_at_most_one_code, PKernelDef_prf): AtMostOneCode(x, p) is the code of the formula that says that at most one x has p, as in EncAx. The bound variable is given by its name x.",
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_code, PPedestalDef_prf): AtMostOneCode(x, p) is the code of the formula that says that at most one x has p, as in EncAx. The bound variable is given by its name x.",
   field_cmd         = Unit_id
 };
 
@@ -2531,7 +2531,7 @@ fun exists_unique_code_def_entry () : Entry =
   field_title       = "Code of the formula that says that exactly one x has p",
   field_yty         = YDef,
   field_data        = DFm (exists_unique_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_exists_unique_code, PKernelDef_prf): ExistsUniqueCode(x, p) is the code of the formula that says that exactly one x has p, as in EncAx. The bound variable is given by its name x.",
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_code, PPedestalDef_prf): ExistsUniqueCode(x, p) is the code of the formula that says that exactly one x has p, as in EncAx. The bound variable is given by its name x.",
   field_cmd         = Unit_id
 };
 
@@ -2541,7 +2541,7 @@ fun description_code_def_entry () : Entry =
   field_title       = "Code of the term for the only x with p",
   field_yty         = YDef,
   field_data        = DFm (description_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_description_code, PKernelDef_prf): DescriptionCode(x, p) is the code of the term for the only x with p, as in EncAx. The bound variable is given by its name x.",
+  field_opt_comment = SOME "Conservative definition (def_description_code, PPedestalDef_prf): DescriptionCode(x, p) is the code of the term for the only x with p, as in EncAx. The bound variable is given by its name x.",
   field_cmd         = Unit_id
 };
 
@@ -2551,7 +2551,7 @@ fun at_most_one_axiom_def_entry () : Entry =
   field_title       = "Codes of the defining axioms of the binder AtMostOne",
   field_yty         = YDef,
   field_data        = DFm (at_most_one_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_at_most_one_axiom, PKernelDef_prf): AtMostOneAxiom(z) holds iff z is the code of an instance of BinderDef for AtMostOne.",
+  field_opt_comment = SOME "Conservative definition (def_at_most_one_axiom, PPedestalDef_prf): AtMostOneAxiom(z) holds iff z is the code of an instance of BinderDef for AtMostOne.",
   field_cmd         = Unit_id
 };
 
@@ -2561,7 +2561,7 @@ fun exists_unique_axiom_def_entry () : Entry =
   field_title       = "Codes of the defining axioms of the binder ExistsUnique",
   field_yty         = YDef,
   field_data        = DFm (exists_unique_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_exists_unique_axiom, PKernelDef_prf): ExistsUniqueAxiom(z) holds iff z is the code of an instance of BinderDef for ExistsUnique.",
+  field_opt_comment = SOME "Conservative definition (def_exists_unique_axiom, PPedestalDef_prf): ExistsUniqueAxiom(z) holds iff z is the code of an instance of BinderDef for ExistsUnique.",
   field_cmd         = Unit_id
 };
 
@@ -2571,7 +2571,7 @@ fun description_axiom_def_entry () : Entry =
   field_title       = "Codes of the defining axioms of the binder Description",
   field_yty         = YDef,
   field_data        = DFm (description_axiom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_description_axiom, PKernelDef_prf): DescriptionAxiom(z) holds iff z is the code of an instance of BinderDef for Description.",
+  field_opt_comment = SOME "Conservative definition (def_description_axiom, PPedestalDef_prf): DescriptionAxiom(z) holds iff z is the code of an instance of BinderDef for Description.",
   field_cmd         = Unit_id
 };
 
@@ -2581,7 +2581,7 @@ fun recursion_law_def_entry () : Entry =
   field_title       = "Recursion law of a class function on a class of ordinals",
   field_yty         = YDef,
   field_data        = DFm (recursion_law_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_recursion_law, PKernelDef_prf): RecursionLaw(F, G, A) holds iff F(B) = G(X) for every B in A and X = Restrict(F, B), that is, F is computed by G from its values below B. Used in thm_transfinite_recursion_uniqueness and thm_recursion_graph_unique instead of writing the law out.",
+  field_opt_comment = SOME "Conservative definition (def_recursion_law, PPedestalDef_prf): RecursionLaw(F, G, A) holds iff F(B) = G(X) for every B in A and X = Restrict(F, B), that is, F is computed by G from its values below B. Used in thm_transfinite_recursion_uniqueness and thm_recursion_graph_unique instead of writing the law out.",
   field_cmd         = Unit_id
 };
 
@@ -2591,7 +2591,7 @@ fun approximation_on_def_entry () : Entry =
   field_title       = "Recursion approximation with a given domain",
   field_yty         = YDef,
   field_data        = DFm (approximation_on_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_approximation_on, PKernelDef_prf): ApproxOn(G, f, A) holds iff TransfiniteApprox(G, f) and Dom(f) = A, that is, f is a G-approximation with domain A. Used in thm_limit_recursion_approximation, thm_ordinal_recursion_approximation and the gluing lemma instead of writing the conjunction out.",
+  field_opt_comment = SOME "Conservative definition (def_approximation_on, PPedestalDef_prf): ApproxOn(G, f, A) holds iff TransfiniteApprox(G, f) and Dom(f) = A, that is, f is a G-approximation with domain A. Used in thm_limit_recursion_approximation, thm_ordinal_recursion_approximation and the gluing lemma instead of writing the conjunction out.",
   field_cmd         = Unit_id
 };
 
@@ -2601,7 +2601,7 @@ fun transfinite_rec_graph_def_entry () : Entry =
   field_title       = "Canonical transfinite recursion class-function graph on ON",
   field_yty         = YDef,
   field_data        = DFm (transfinite_rec_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_transfinite_recursion_graph, PKernelDef_prf): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
+  field_opt_comment = SOME "Conservative definition (def_transfinite_recursion_graph, PPedestalDef_prf): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
   field_cmd         = Unit_id
 };
 
@@ -2687,7 +2687,7 @@ fun upair_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (upair_def_entry_fm),
-  field_opt_comment = SOME ("Defines the unordered pair class {a, b} = { x : Class | (x = a) " ^ g_logical_or ^ " (x = b) }. Paired in the kernel with the unordered-pair sethood axiom rule PairSetAx (PPairSetAx_prf in 06_definitions.ML: " ^ g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)(((A set) " ^ g_logical_and ^ " (B set)) " ^ g_long_rightwards_arrow ^ " ({A, B} set)))."),
+  field_opt_comment = SOME ("Defines the unordered pair class {a, b} = { x : Class | (x = a) " ^ g_logical_or ^ " (x = b) }. Paired in the pedestal with the unordered-pair sethood axiom rule PairSetAx (PPairSetAx_prf in 06_definitions.ML: " ^ g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)(((A set) " ^ g_logical_and ^ " (B set)) " ^ g_long_rightwards_arrow ^ " ({A, B} set)))."),
   field_cmd         = Unit_id
 };
 
@@ -2764,7 +2764,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_3_58_v_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (axm_omega_is_set, axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with def_inductive_class."),
+  field_opt_comment = SOME ("Pedestal proof thm_3_58_v_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (axm_omega_is_set, axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with def_inductive_class."),
   field_cmd         = Unit_id
 };
 
@@ -2799,7 +2799,7 @@ fun tr_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (tr_omega_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof term (thm_3_61_omega_transitive : Thm): proved by Peano induction on the inductive class { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } via def_omega."),
+  field_opt_comment = SOME ("Pedestal proof term (thm_3_61_omega_transitive : Thm): proved by Peano induction on the inductive class { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } via def_omega."),
   field_cmd         = Unit_id
 };
 
@@ -2811,7 +2811,7 @@ fun ord_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (ord_omega_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof term (thm_3_62_omega_ordinal : Thm): proved by Peano induction on { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } showing both isTransClass(" ^ g_greek_small_omega ^ ") and that every element of " ^ g_greek_small_omega ^ " is a transitive ordinal."),
+  field_opt_comment = SOME ("Pedestal proof term (thm_3_62_omega_ordinal : Thm): proved by Peano induction on { a : Class | (a in " ^ g_greek_small_omega ^ ") /\\ ((a c= " ^ g_greek_small_omega ^ ") /\\ (a ordinal)) } showing both isTransClass(" ^ g_greek_small_omega ^ ") and that every element of " ^ g_greek_small_omega ^ " is a transitive ordinal."),
   field_cmd         = Unit_id
 };
 
@@ -2823,7 +2823,7 @@ fun omega_in_on_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set (POmegaSetAx_prf) with isOrdClass(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
+  field_opt_comment = SOME ("Pedestal proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set (POmegaSetAx_prf) with isOrdClass(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
   field_cmd         = Unit_id
 };
 
@@ -2837,7 +2837,7 @@ fun isCard_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (isCard_def_entry_fm),
-  field_opt_comment = SOME "Conservative predicate definition (def_is_cardinal, def_is_cardinal_cert, PKernelDef_prf): a class C is a cardinal class iff C = |K| for some class K.",
+  field_opt_comment = SOME "Conservative predicate definition (def_is_cardinal, def_is_cardinal_cert, PPedestalDef_prf): a class C is a cardinal class iff C = |K| for some class K.",
   field_cmd         = Unit_id
 };
 
@@ -2873,7 +2873,7 @@ fun v_not_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_not_card_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in ON, whereas |K| c= ON for every class K.",
+  field_opt_comment = SOME "Pedestal proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in ON, whereas |K| c= ON for every class K.",
   field_cmd         = Unit_id
 };
 
@@ -2894,7 +2894,7 @@ fun class_universe_def_entry () : Entry =
 fun universe_def_entry () : Entry = {
   field_title = "Universe predicate",
   field_yty = YDef,
-  field_data = DFm (fn () => KernelDefinitions.def_formula def_universe_cert),
+  field_data = DFm (fn () => PedestalDefinitions.def_formula def_universe_cert),
   field_opt_comment = SOME "A universe is a class-universe that is a set.",
   field_cmd = Unit_id
 };
@@ -2928,14 +2928,14 @@ fun checked_class_law title witness () : Entry =
   field_cmd = Unit_id
 };
 
-(* [WHY] #8219: every kernel axiom has an index entry; the statement is read from the kernel rule
+(* [WHY] #8219: every pedestal axiom has an index entry; the statement is read from the pedestal rule
    itself, so the entry and PairSetAx cannot disagree. *)
 fun pair_set_axm_entry () : Entry =
 {
   field_title       = (strquote "Pairing") ^ "(the unordered pair of two sets is a set)",
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm Thm.PairSetAx_closed),
-  field_opt_comment = SOME "The kernel rule PairSetAx. The members of {A, B} are given by the definition of the unordered pair; this axiom gives its sethood.",
+  field_opt_comment = SOME "The pedestal rule PairSetAx. The members of {A, B} are given by the definition of the unordered pair; this axiom gives its sethood.",
   field_cmd         = Unit_id
 };
 
@@ -2996,7 +2996,7 @@ fun omnis_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (omnis_rul),
-  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (" ^ s_wau ^ ", " ^ s_context_variable ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in that theory, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(" ^ s_wau ^ ", " ^ s_context_variable ^ ", " ^ g_greek_small_phi ^ ")). Shown for " ^ s_wau ^ " = ") ^ s_fau ^ (" and " ^ s_context_variable ^ " = []. It is the converse of Credo (rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
+  field_opt_comment = SOME (("Pedestal rule Omnis (POmnis_prf): from a derivation of (" ^ s_wau ^ ", " ^ s_context_variable ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in that theory, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(" ^ s_wau ^ ", " ^ s_context_variable ^ ", " ^ g_greek_small_phi ^ ")). Shown for " ^ s_wau ^ " = ") ^ s_fau ^ (" and " ^ s_context_variable ^ " = []. It is the converse of Credo (rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -3006,7 +3006,7 @@ fun global_choice_axm_entry () : Entry =
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsChoiceAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by thm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_opt_comment = SOME ("Pedestal rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by thm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
 };
 
@@ -3016,7 +3016,7 @@ fun class_epsilon_axm_entry () : Entry =
   field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsClassAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/reference/extensions.txt)."),
+  field_opt_comment = SOME ("Pedestal rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/reference/extensions.txt)."),
   field_cmd         = Unit_id
 };
 
@@ -3028,7 +3028,7 @@ fun enc_axm_entry (former : string, name : string, vars : Variable list, word : 
   field_title       = ("Code of " ^ word),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EncAx former name vars)),
-  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_opt_comment = SOME ("Pedestal rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
   field_cmd         = Unit_id
 };
 
@@ -3037,7 +3037,7 @@ fun description_binder_rul_entry () : Entry =
   field_title       = ("Definite description: " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is the unique class satisfying " ^ g_greek_small_phi),
   field_yty         = YDef,
   field_data        = DRul (description_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the kernel rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
+  field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
   field_cmd         = Unit_id
 };
 
@@ -3046,7 +3046,7 @@ fun in_t_rul_entry () : Entry =
   field_title       = ("InT: transfer of a derivation from " ^ s_fau ^ " to " ^ s_tau),
   field_yty         = YRul,
   field_data        = DRul (in_t_rul),
-  field_opt_comment = SOME "The kernel checks every branch of the supplied proof, including earlier results it uses. The transfer preserves the context and conclusion.",
+  field_opt_comment = SOME "The pedestal checks every branch of the supplied proof, including earlier results it uses. The transfer preserves the context and conclusion.",
   field_cmd         = Unit_id
 };
 
@@ -3057,7 +3057,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the kernel. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3174,7 +3174,7 @@ fun instantiation_def_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = SOME (("Unchecked postulate (side condition: t is free for v in " ^ g_greek_small_phi ^ "). One object-level instance is checked by the kernel (sequent_4_01_instantiation).")),
+  field_opt_comment = SOME (("Unchecked postulate (side condition: t is free for v in " ^ g_greek_small_phi ^ "). One object-level instance is checked by the pedestal (sequent_4_01_instantiation).")),
   field_cmd         = instantiation_def_entry_cmd
 };
 
@@ -3188,7 +3188,7 @@ fun generalisation_def_entry () : Entry =
   (** field_data    = DShow (generalisation_def_entry_show), **)
   field_data        = DFm (generalisation_def_entry_fm),
   field_opt_comment = SOME (
-      ("Unchecked postulate. v must not be free in " ^ s_context_variable ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
+      ("Unchecked postulate. v must not be free in " ^ s_context_variable ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the pedestal (sequent_4_02_generalisation)."
     ),
   field_cmd         = generalisation_def_entry_cmd
 };
@@ -3223,7 +3223,7 @@ fun reduced_var_subst_laws_thm_entry () : Entry =
   field_title       = "Hit, miss, self and diagonal laws of SubstVar(t, x, v)",
   field_yty         = YThm,
   field_data        = DFm (reduced_var_subst_laws_thm_entry_fm),
-  field_opt_comment = SOME "Kernel theorem thm_reduced_var_subst_laws, for arbitrary classes: the hit law (v = x) -> (SubstVar(t, x, v) = t), the miss law (~(v = x)) -> (SubstVar(t, x, v) = v), SubstVar(x, x, v) = v and SubstVar(a, x, x) = a.",
+  field_opt_comment = SOME "Pedestal theorem thm_reduced_var_subst_laws, for arbitrary classes: the hit law (v = x) -> (SubstVar(t, x, v) = t), the miss law (~(v = x)) -> (SubstVar(t, x, v) = v), SubstVar(x, x, v) = v and SubstVar(a, x, x) = a.",
   field_cmd         = Unit_id
 };
 
@@ -3236,7 +3236,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -3250,7 +3250,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };
@@ -3264,7 +3264,7 @@ fun exis_uniq_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (exis_uniq_def_entry_fm),
-  field_opt_comment = SOME "Kernel-verified exists-unique binder definition (thm_4_05_exists_unique_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_opt_comment = SOME "Pedestal-verified exists-unique binder definition (thm_4_05_exists_unique_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
   field_cmd         = exis_uniq_def_entry_cmd
 };
 
@@ -3431,7 +3431,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
   ("def_class_preuniverse", named_definition "Class-preuniverse closure conditions" def_class_preuniverse_cert),
   ("thm_omega_not_class_preuniverse", checked_class_law "Omega fails pair closure" (Mktd1Reader.theorem "thm_omega_not_class_preuniverse")),
-  ("def_identity_class_function", named_definition "The identity graph on all sets" (KernelDefinitions.lookup_cert "def_identity_class_function")),
+  ("def_identity_class_function", named_definition "The identity graph on all sets" (PedestalDefinitions.lookup_cert "def_identity_class_function")),
   ("thm_identity_class_function", checked_class_law "The identity is a class function with domain V fixing every set" (Mktd1Reader.theorem "thm_identity_class_function")),
   ("def_class_universe",             class_universe_def_entry),
   ("def_universe",                   universe_def_entry),
@@ -3930,12 +3930,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
 @ List.tabulate (List.length bits_certs, bits_def_entry);
 
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
-   def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a kernel rule
+   def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a pedestal rule
    (EntryProofs.check_all enforces it). *)
 
 fun lookup_entry_by_name (target: string) : (unit -> Entry) =
   let
-    fun find [] = raise Fail ("Unknown kernel entry name in order txt file: " ^ target)
+    fun find [] = raise Fail ("Unknown pedestal entry name in order txt file: " ^ target)
       | find ((nm, ef) :: rest) =
           if nm = target then ef else find rest
   in

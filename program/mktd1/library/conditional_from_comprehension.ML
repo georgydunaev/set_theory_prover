@@ -6,7 +6,7 @@
       if_true  phi A B  :  |- phi  --> ((IF phi THEN A ELSE B FI) = A)
       if_false phi A B  :  |- ~phi --> ((IF phi THEN A ELSE B FI) = B)
 
-  [WHY] The kernel rule IfDef (mktd1/kernel/06_definitions.ML) defines the conditional as the class
+  [WHY] The pedestal rule IfDef (mktd1/pedestal/06_definitions.ML) defines the conditional as the class
   c = {z | (phi /\ z in A) \/ (~phi /\ z in B)}.  The proof is the lemma of
   docs/reference/rules/mktd1_rules.tex, "Definitions, conditionals, citations, and conservativity":
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),

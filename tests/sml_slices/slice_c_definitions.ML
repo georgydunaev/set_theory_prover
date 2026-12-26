@@ -2,7 +2,7 @@
   tests/sml_slices/slice_c_definitions.ML
   Standalone polyc Test Entrypoint -- Slice C (00_preamble .. 06_definitions)
   Verifies Fact 10:
-    - Opaque `KernelDefinitions :> KERNEL_DEFINITIONS` conservative definition store
+    - Opaque `PedestalDefinitions :> PEDESTAL_DEFINITIONS` conservative definition store
     - Registration of well-formed predicate and class definitions
     - Deterministic rejection of ill-formed definitions (duplicate bound variables,
       unbound RHS variables, a symbol without a definition, itself included,
@@ -24,7 +24,7 @@ fun main () : unit =
 
     (* 1. Valid conservative predicate definition *)
     val certOk =
-      KernelDefinitions.new_pred_definition {
+      PedestalDefinitions.new_pred_definition {
         name = "TestSliceC_NonEmptyPred",
         params = [lvx],
         extra_bound = [lvy],
@@ -34,16 +34,16 @@ fun main () : unit =
           Exis (TyVariable_id (y, TClass))
             (EInject (HP (TpIn (x, EVar y)))) | _ => FBot) | _ => fn _ => FBot)
       }
-    val _ = assertSliceC "valid predicate definition is registered in KernelDefinitions"
-              (KernelDefinitions.is_registered "TestSliceC_NonEmptyPred" andalso
-               KernelDefinitions.def_arity certOk = 1 andalso
-               KernelDefinitions.def_is_predicate certOk)
+    val _ = assertSliceC "valid predicate definition is registered in PedestalDefinitions"
+              (PedestalDefinitions.is_registered "TestSliceC_NonEmptyPred" andalso
+               PedestalDefinitions.def_arity certOk = 1 andalso
+               PedestalDefinitions.def_is_predicate certOk)
 
     (* 2. Reject duplicate bound parameter variables *)
     val dupRejected =
       (let
          val _ =
-           KernelDefinitions.new_pred_definition {
+           PedestalDefinitions.new_pred_definition {
              name = "TestSliceC_DupParam",
              params = [lvx, lvx],
              extra_bound = [],
@@ -52,15 +52,15 @@ fun main () : unit =
            }
        in
          false
-       end) handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "duplicate parameter" m
-    val _ = assertSliceC "KernelDefinitions rejects duplicate parameter variables"
+       end) handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring "duplicate parameter" m
+    val _ = assertSliceC "PedestalDefinitions rejects duplicate parameter variables"
               dupRejected
 
     (* 3. Reject unbound variable on RHS *)
     val unboundRejected =
       (let
          val _ =
-           KernelDefinitions.new_pred_definition {
+           PedestalDefinitions.new_pred_definition {
              name = "TestSliceC_UnboundRHS",
              params = [lvx],
              extra_bound = [],
@@ -70,8 +70,8 @@ fun main () : unit =
            }
        in
          false
-       end) handle KernelDefinitions.KernelDefinitionError m => String.isSubstring "RHS contains free variable" m
-    val _ = assertSliceC "KernelDefinitions rejects unbound variable z on RHS"
+       end) handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring "RHS contains free variable" m
+    val _ = assertSliceC "PedestalDefinitions rejects unbound variable z on RHS"
               unboundRejected
 
     (* 4. #8565: a definition uses earlier symbols only. P <-> ~Q and Q <-> P together proved False.
@@ -83,18 +83,18 @@ fun main () : unit =
     val inX = EInject (HP (TpIn (EVar lvx, EVar lvx))) : Truth.Expression
     fun undefined sym f =
       (ignore (f ()); false)
-      handle KernelDefinitions.KernelDefinitionError m => String.isSubstring ("the symbol '" ^ sym ^ "', which has no definition yet") m
-    fun newPred s rhs = KernelDefinitions.new_pred_definition
+      handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring ("the symbol '" ^ sym ^ "', which has no definition yet") m
+    fun newPred s rhs = PedestalDefinitions.new_pred_definition
       {name = "def_" ^ s, params = [], extra_bound = [], lhs = fn _ => pred s, rhs = fn _ => fn _ => rhs}
-    fun newClass s rhs = KernelDefinitions.new_class_definition
+    fun newClass s rhs = PedestalDefinitions.new_class_definition
       {name = "def_" ^ s, params = [], extra_bound = [lvx], lhs = fn _ => cls s, rhs = fn _ => fn _ => rhs}
-    fun newMembers s rhs = KernelDefinitions.new_membership_class_definition
+    fun newMembers s rhs = PedestalDefinitions.new_membership_class_definition
       {name = "def_" ^ s, params = [], elem_var = lvx, extra_bound = [], lhs_class = fn _ => cls s,
        rhs = fn _ => fn x => fn _ => EInject (HP (TpAnd (EInject (HPSet x), rhs)))}
-    fun newBinder s rhs = KernelDefinitions.new_formula_binder_definition
+    fun newBinder s rhs = PedestalDefinitions.new_formula_binder_definition
       {name = "def_" ^ s, symbol = s, var = lvx, body_var = GlobVar.vP, aux_bound = [],
        rhs = EInject (HP (TpAnd (Exis (TyVariable_id (lvx, TClass)) (EVar GlobVar.vP), rhs)))}
-    fun newClassBinder s rhs = KernelDefinitions.new_class_binder_definition
+    fun newClassBinder s rhs = PedestalDefinitions.new_class_binder_definition
       {name = "def_" ^ s, symbol = s, var = lvx, body_var = GlobVar.vP, aux_bound = [], rhs = rhs}
     val letTerm = ELet (inX, EInject (HLO (VClass (cls "SliceQ"))), lvx) : Truth.Expression
     val argument = EInject (HP (TpSymbol ("isSet", false, [EInject (HLO (VClass (cls "SliceQ")))]))) : Truth.Expression
@@ -111,10 +111,10 @@ fun main () : unit =
       ("a binder with an undefined predicate", undefined "SliceQ" (fn () => newBinder "SliceB" (neg (pred "SliceQ")))),
       ("a class binder with an undefined predicate", undefined "SliceQ" (fn () => newClassBinder "SliceB"
         (inside (EInject (HP (TpAnd (EVar GlobVar.vP, pred "SliceQ"))))))),
-      ("nothing was registered", List.all (not o KernelDefinitions.is_registered) ["def_SliceP", "def_SliceC", "def_SliceB"]),
+      ("nothing was registered", List.all (not o PedestalDefinitions.is_registered) ["def_SliceP", "def_SliceC", "def_SliceB"]),
       ("the same definitions in order are accepted",
         (ignore (newPred "SliceQ" (neg FBot)); ignore (newPred "SliceP" (neg (pred "SliceQ"))); ignore (newBinder "SliceB" (neg (pred "SliceQ"))); true)
-        handle KernelDefinitions.KernelDefinitionError m => (print (m ^ "\n"); false))
+        handle PedestalDefinitions.PedestalDefinitionError m => (print (m ^ "\n"); false))
     ]
     val _ = List.app (fn (label, ok) => assertSliceC ("definition order: " ^ label) ok) cases
 
@@ -124,13 +124,13 @@ fun main () : unit =
     fun open_ v = all v TClass (EVar v)
     fun refused why f =
       (ignore (f ()); false)
-      handle KernelDefinitions.KernelDefinitionError m => String.isSubstring why m
+      handle PedestalDefinitions.PedestalDefinitionError m => String.isSubstring why m
            | excErr m => String.isSubstring why m
     fun accepted f =
       (ignore (f ()); true)
-      handle KernelDefinitions.KernelDefinitionError m => (print (m ^ "\n"); false) | excErr m => (print (m ^ "\n"); false)
+      handle PedestalDefinitions.PedestalDefinitionError m => (print (m ^ "\n"); false) | excErr m => (print (m ^ "\n"); false)
     val notClosed = refused "RHS contains free variable"
-    fun newPred1 s rhs = KernelDefinitions.new_pred_definition
+    fun newPred1 s rhs = PedestalDefinitions.new_pred_definition
       {name = "def_" ^ s, params = [lvx], extra_bound = [],
        lhs = fn _ => EInject (HP (TpSymbol (s, false, [EInject (HLO (VClass (EVar lvx)))]))), rhs = fn _ => fn _ => rhs}
     val e = eigen_name "a"

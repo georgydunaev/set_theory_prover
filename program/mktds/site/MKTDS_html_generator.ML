@@ -1,6 +1,6 @@
 (* program/mktds/site/MKTDS_html_generator.ML: the pages and data files of MKTDS, in the layout of the other small systems
    (shared/html/minimal_system_pages.ML). Everything is printed from program/mktds/: definitions and axioms are the
-   values of the kernel, each theorem and theorem scheme is a value of its abstract type.
+   values of the pedestal, each theorem and theorem scheme is a value of its abstract type.
    Run through mktds/site/export_MKTDS.ML: bash tools/export_site.sh --only MKTDS *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -84,7 +84,7 @@ local
       "from a theorem with the open side condition C, and the theorem that says that C holds, infer the theorem without C")]
   val rule_records = records_of 1 (List.map (fn (name, meaning, text) => fn num =>
     {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
-     fields = [("Meaning", html_escape meaning), ("Rule", formula_cell text), ("Kernel function", shown ("MKTDSKernel." ^ name))],
+     fields = [("Meaning", html_escape meaning), ("Rule", formula_cell text), ("Pedestal function", shown ("MKTDSPedestal." ^ name))],
      text = text}) rules)
   val condition_records = records_of 2 (List.map (fn (name, meaning, c, formula) => fn num =>
     {kind = "Symb", folder = "conditions", badge = ("badge-def", "Side condition"), num = num, name = name,
@@ -112,7 +112,7 @@ local
     in
       records_of sec
         (List.map (fn (name, e, meaning) => symbol (name, e, "Primitive symbol", [("Meaning", html_escape meaning)])) primitive @
-         List.map defined (List.filter (fn d => #result d = sort) (MKTDSKernel.definitions ())))
+         List.map defined (List.filter (fn d => #result d = sort) (MKTDSPedestal.definitions ())))
     end
   val term_records = language 3 Term
     [("class_term", class x formula_p, "the class of the sets x that satisfy P"),
@@ -127,9 +127,9 @@ local
      ("forall_in", all_in, "for all elements of A; x is not free in A"),
      ("exists_in", ex_in, "for some element of A; x is not free in A")]
   val definition_records = records_of 5 (List.map (fn d : definition => fn num =>
-    let val sentence = P.scope (MKTDSKernel.concl (MKTDSKernel.definition (#name d) (P.bound_names d)))
+    let val sentence = P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition (#name d) (P.bound_names d)))
     in {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = def_name (#name d),
-        fields = [("Statement", formula_cell sentence)], text = sentence} end) (MKTDSKernel.definitions ()))
+        fields = [("Statement", formula_cell sentence)], text = sentence} end) (MKTDSPedestal.definitions ()))
   fun meaning name =
     case name of
       "double_negation" => "classical logic: a formula that is not false is true"
@@ -151,13 +151,13 @@ local
        badge = ("badge-axiom", if scheme then "Axiom scheme" else "Axiom"), num = num, name = name,
        fields = [("Meaning", html_escape (meaning name)), ("Statement", formula_cell (P.scope p))] @ conditions cs,
        text = P.under cs (P.scope p)}
-    end) MKTDSKernel.axioms)
-  val checked = ("Kernel check", "A value of the abstract type " ^ shown "MKTDSKernel.thm" ^ ", made when this page was generated.")
+    end) MKTDSPedestal.axioms)
+  val checked = ("Pedestal check", "A value of the abstract type " ^ shown "MKTDSPedestal.thm" ^ ", made when this page was generated.")
   val proof = ("Proof", shown "program/mktds/")
   val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem} : MKTDSTheorems.scheme => fn num =>
     {kind = "ThmSch", folder = "theorem_schemes", badge = ("badge-theorem", "Theorem scheme"), num = num, name = name,
-     fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.scope (MKTDSKernel.concl theorem)))] @
-              conditions (MKTDSKernel.conds theorem) @ [checked, proof],
+     fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.scope (MKTDSPedestal.concl theorem)))] @
+              conditions (MKTDSPedestal.conds theorem) @ [checked, proof],
      text = P.theorem theorem}) MKTDSTheorems.schemes)
   fun used (name, cs) =
     htP (htAA [htAttr "href" ("../theorem_schemes/" ^ name ^ ".html")] (shown name) ^
@@ -178,9 +178,9 @@ local
          "primitive. In the outline Sch marks a scheme: AxmSch, ThmSch.") ^
     htP ("A " ^ htEm "theorem scheme" ^ " says that each of its instances is a theorem, if the side conditions of the instance hold. " ^
          "A " ^ htEm "theorem" ^ " has no metavariables. A proof of a theorem may use a theorem scheme; it counts when each side condition of " ^
-         "the instance is proved. The kernel turns a side condition into a formula of the same theory, about codes of variables, terms and formulas, " ^
-         "and a theorem with this formula removes it. In a step by a rule or an axiom the kernel decides the condition itself.") ^
-    htP ("Bound variables have names, as on paper. Kernel: " ^ shown "program/mktds/mktds_kernel.ML" ^ ".")
+         "the instance is proved. The pedestal turns a side condition into a formula of the same theory, about codes of variables, terms and formulas, " ^
+         "and a theorem with this formula removes it. In a step by a rule or an axiom the pedestal decides the condition itself.") ^
+    htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
 in
   val _ = publish {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = NONE,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = [],

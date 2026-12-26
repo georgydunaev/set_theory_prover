@@ -51,7 +51,7 @@ theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
   pair(snd(h), fst(h));
 \end{lstlisting}
 A file begins with the name of its theory, which decides what the file may say: \texttt{NBGT},
-\texttt{BASE}, \texttt{MKTD1}, \texttt{MKTD2}, \texttt{MKTD3} or \texttt{ZFCT} (theorems about sets only). The MKTD3 kernel
+\texttt{BASE}, \texttt{MKTD1}, \texttt{MKTD2}, \texttt{MKTD3} or \texttt{ZFCT} (theorems about sets only). The MKTD3 pedestal
 checks the file whichever of them it names. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
 \texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
 proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. The second theorem is

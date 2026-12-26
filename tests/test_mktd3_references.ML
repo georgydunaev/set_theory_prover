@@ -1,11 +1,11 @@
 (* Run from program/ with poly --script ../tests/test_mktd3_references.ML. *)
 use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML";
-use "mktd3/kernel/dependent_syntax.ML";
-use "mktd3/kernel/dependent_substitution.ML";
-use "mktd3/kernel/dependent_reduction.ML";
-use "mktd3/kernel/dependent_definitions.ML";
-use "mktd3/kernel/dependent_eval.ML";
-use "mktd3/kernel/dependent_typechecker.ML";
+use "mktd3/pedestal/dependent_syntax.ML";
+use "mktd3/pedestal/dependent_substitution.ML";
+use "mktd3/pedestal/dependent_reduction.ML";
+use "mktd3/pedestal/dependent_definitions.ML";
+use "mktd3/pedestal/dependent_eval.ML";
+use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/symbol_systems.ML";
 use "mktd2/mktd2_classification.ML";
@@ -26,7 +26,7 @@ in
             [entry "empty" (defined "EmptySet" "def_missing")]
   val _ = rejects "EmptySet: expected checked definition axm_extensionality"
             [entry "empty" (defined "EmptySet" "axm_extensionality")]
-  val _ = rejects "bracket: unknown kernel constant Missing" [entry "bracket" (NotationFor "Missing")]
+  val _ = rejects "bracket: unknown pedestal constant Missing" [entry "bracket" (NotationFor "Missing")]
   val _ = rejects ("Duplicate page destination: " ^ symbolPage "Nat") (entry "Nat" Standalone :: registry)
 
   val _ = check "EmptySet definition"

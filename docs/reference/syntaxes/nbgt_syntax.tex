@@ -1,6 +1,6 @@
 % set_theory_prover/docs/reference/syntaxes/nbgt_syntax.tex
 % Syntax of NBGT (syntax only; derivation rules and axioms are in docs/reference/rules/nbgt_rules.tex,
-% models in docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_kernel.ML.
+% models in docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_pedestal.ML.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -43,7 +43,7 @@ with MKTD1, MKTD2 or MKTD3.
 \section{Terms and formulas}
 
 The whole language is the datatype \code{NBGTLanguage.form} in
-\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}.
+\sourcefile{program/nbgt/nbgt_pedestal.ML}{program/nbgt/nbgt\_pedestal.ML}.
 
 \begin{definition}[Grammar]
 Let $x, y, \dots$ range over an infinite set of \emph{names} (SML strings), $i$ over natural
@@ -88,7 +88,7 @@ symbol & arity & shown & names \\
 \begin{definition}[Well-formedness]
 A formula is well formed if every bound variable $\#i$ lies under more than $i$ quantifiers and
 every application $f(t_1,\dots,t_n)$ uses a symbol of the signature with its arity.
-The kernel checks well-formedness of every formula a user supplies (\code{well\_formed}), and
+The pedestal checks well-formedness of every formula a user supplies (\code{well\_formed}), and
 that a term it puts in place of a name has no bound variable (\code{closed\_term}).
 \end{definition}
 
@@ -125,7 +125,7 @@ Only $\bot$, $\to$ and $\forall$ are primitive. The others are the classical abb
 \exists_{S} x.\,\varphi & \exists x.\,(\ab{isSet}(x)\wedge\varphi)
 \end{array}
 \]
-They are SML functions that build formulas of the grammar above; the kernel never sees them.
+They are SML functions that build formulas of the grammar above; the pedestal never sees them.
 
 \section{Abbreviations}
 
@@ -178,7 +178,7 @@ names bound variables from $x, y, z, u, v, w, s, t$ avoiding the free names, pri
 connectives and the function symbols as in the signature table, and folds every subterm and
 subformula that is an instance of an abbreviation back into the abbreviation, latest definition
 first. The site pages and this paper show formulas this way. The
-display is not trusted: only the kernel decides what is a theorem.
+display is not trusted: only the pedestal decides what is a theorem.
 \paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}.
 
 \bibliographystyle{plain}

@@ -1,6 +1,6 @@
 (**
   program/mktd1/site/mktd1_entry_data.ML
-  The index entries as data: numbers, statuses, rendered statements, kernel witnesses, axioms and
+  The index entries as data: numbers, statuses, rendered statements, pedestal witnesses, axioms and
   definitions used.
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 **)
@@ -71,10 +71,10 @@ val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count)
 (* Binder certificates take a formula body as a schematic argument. The indexed
    presentation has the suffix _binder; the certificate uses its shorter name. *)
 fun definition_schema_entry name =
-  (String.isSuffix "_binder" name andalso KernelDefinitions.is_binder_definition
+  (String.isSuffix "_binder" name andalso PedestalDefinitions.is_binder_definition
     (String.substring (name, 0, size name - size "_binder"))) orelse
-  (KernelDefinitions.is_registered name andalso Option.isSome
-    (KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert name)));
+  (PedestalDefinitions.is_registered name andalso Option.isSome
+    (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert name)));
 
 fun sort_to_status name (s: Entry_Sort) : string =
   case s of
@@ -85,13 +85,13 @@ fun sort_to_status name (s: Entry_Sort) : string =
     | YEmp => "Statement";
 
 (* [WHY] "Verified" is earned, not assigned by entry sort: an entry is Verified only when its linked
-   kernel witness proves exactly the entry formula, (F, [] |- formula). Until 2026-11-25 every YThm
+   pedestal witness proves exactly the entry formula, (F, [] |- formula). Until 2026-11-25 every YThm
    entry was labelled Verified unconditionally. *)
 (* [WHY] The proof terms come from mktd1/library/entry_proofs.ML, where each one is a typed Thm value
    checked against its entry when the library loads; this file only prints them. *)
 datatype witness_check = WitnessProves | WitnessDiffers | NoWitness;
 
-val raw_kernel_witness = EntryProofs.raw_witness;
+val raw_pedestal_witness = EntryProofs.raw_witness;
 val entry_formula = EntryProofs.entry_formula;
 
 fun check_witness (ename: string) : witness_check =
@@ -102,7 +102,7 @@ fun check_witness (ename: string) : witness_check =
 
 (* Only a witness that proves the displayed statement is shown as its proof (proof term, axioms and
    definitions used, node count). *)
-val lookup_thm_kernel_witness = EntryProofs.witness;
+val lookup_thm_pedestal_witness = EntryProofs.witness;
 
 (* The status of an entry: one rule for all entries, in mktd1/library/entry_proofs.ML. *)
 fun sort_to_proof_for_entry (ename: string, _: string, _: Entry_Sort) : string =
@@ -235,9 +235,9 @@ fun extract_fm_free_judgements (raw_fm: string) : string =
     else "[" ^ String.concatWith ", " found ^ "]"
   end;
 
-(* Single formula-retrieving function from the SML kernel AST (foundations.ML / entries.ML).
+(* Single formula-retrieving function from the SML pedestal AST (foundations.ML / entries.ML).
    Retrieves the display formula (show_types=false), the typing judgements list, the propositional side condition,
-   and the explicit typed SML Kernel AST (show_types=true) from the exact same kernel term so they can never diverge. *)
+   and the explicit typed SML Pedestal AST (show_types=true) from the exact same pedestal term so they can never diverge. *)
 fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (string * string * string * string) =
   case d of
       DFm fm_fn =>
@@ -302,7 +302,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
           else
-            ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
+            ("(Evaluated Pedestal Rule Definition)", "", "", "(Evaluated Pedestal Rule Definition)")
         end
     | DEmp => ("(Axiomatic Foundation)", "", "", "(Axiomatic Foundation)");
 
@@ -373,22 +373,22 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
     loop 1 named_fns
   end;
 
-val all_kernel_entries_and_asts =
+val all_pedestal_entries_and_asts =
   build_section_entries_with_ast (1, allPropNamedEntriesU ()) @
   build_section_entries_with_ast (2, allPredNamedEntriesU ()) @
   build_section_entries_with_ast (3, allClassNamedEntriesU ()) @
   build_section_entries_with_ast (4, allMetaNamedEntriesU ()) @
   build_section_entries_with_ast (5, allIncompletenessNamedEntriesU ());
 
-val all_kernel_entries = List.map #1 all_kernel_entries_and_asts;
-val all_kernel_meta = List.map #2 all_kernel_entries_and_asts;
+val all_pedestal_entries = List.map #1 all_pedestal_entries_and_asts;
+val all_pedestal_meta = List.map #2 all_pedestal_entries_and_asts;
 
 fun lookup_typed_ast (num_key: string) : string =
   let
     fun find [] = ""
       | find ((k, _, _, v, _) :: rest) = if k = num_key then v else find rest
   in
-    find all_kernel_meta
+    find all_pedestal_meta
   end;
 
 fun lookup_typed_ast_raw (num_key: string) : string =
@@ -396,7 +396,7 @@ fun lookup_typed_ast_raw (num_key: string) : string =
     fun find [] = ""
       | find ((k, _, _, _, raw_v) :: rest) = if k = num_key then raw_v else find rest
   in
-    find all_kernel_meta
+    find all_pedestal_meta
   end;
 
 fun lookup_entry_name (num_key: string) : string =
@@ -404,7 +404,7 @@ fun lookup_entry_name (num_key: string) : string =
     fun find [] = "Entry"
       | find ((k, ename, _, _, _) :: rest) = if k = num_key then ename else find rest
   in
-    find all_kernel_meta
+    find all_pedestal_meta
   end;
 
 fun lookup_judgements (num_key: string) : string =
@@ -412,7 +412,7 @@ fun lookup_judgements (num_key: string) : string =
     fun find [] = ""
       | find ((k, _, judg, _, _) :: rest) = if k = num_key then judg else find rest
   in
-    find all_kernel_meta
+    find all_pedestal_meta
   end;
 
 fun lookup_num_by_entry_name (ename_target: string) : string =
@@ -420,7 +420,7 @@ fun lookup_num_by_entry_name (ename_target: string) : string =
     fun find [] = raise Fail ("Build-time error: unknown entry name '" ^ ename_target ^ "'")
       | find ((k, ename, _, _, _) :: rest) = if ename = ename_target then k else find rest
   in
-    find all_kernel_meta
+    find all_pedestal_meta
   end;
 
 fun entry_num (ename: string) : string =
@@ -433,7 +433,7 @@ fun entry_title (ename: string) : string =
       | find (((n, t, _, _, _, _), _) :: rest) =
           if clean_plain_text n = target_num then clean_plain_text t else find rest
   in
-    find all_kernel_entries
+    find all_pedestal_entries
   end;
 
 fun entry_status (ename: string) : string =
@@ -443,7 +443,7 @@ fun entry_status (ename: string) : string =
       | find (((n, _, st, _, _, _), _) :: rest) =
           if clean_plain_text n = target_num then clean_plain_text st else find rest
   in
-    find all_kernel_entries
+    find all_pedestal_entries
   end;
 
 fun ref_entry (ename: string) : string =
@@ -520,7 +520,7 @@ fun lookup_entry_source_line (ename: string) : int =
       | NONE => registry_line
   end;
 
-(* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
+(* Strip redcover [term@Type] annotations from the typed SML Pedestal AST to verify build-time 1-to-1
    equivalence with the rendered formula. *)
 fun strip_redcover_sq (s: string) : string =
   let
@@ -560,12 +560,12 @@ fun one_kind_marker s =
       val parts = String.tokens (fn c => c = #"_") s
   in List.length (List.filter (fn w => List.exists (fn m => m = w) markers) parts) <= 1 end
 
-(* Build-time consistency check across all kernel entries:
-   Verifies that for every entry in all_kernel_entries:
+(* Build-time consistency check across all pedestal entries:
+   Verifies that for every entry in all_pedestal_entries:
    1. Its name is lowercase snake_case with at most one kind marker (one_kind_marker).
-   2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
+   2. The rendered formula and the explicit typed SML Pedestal AST derive from the exact same pedestal term.
    3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta). *)
-fun verify_kernel_entries_consistency () =
+fun verify_pedestal_entries_consistency () =
   let
     (* [WHY] Lowercase snake_case (until then plain English letters in
        KindCamelCase): lowercase ASCII letters and digits in words joined by single underscores,
@@ -601,14 +601,14 @@ fun verify_kernel_entries_consistency () =
       end
     (* [WHY] Speed-up plan step 6: every failing entry is reported in one
        run, not only the first; the check is as strict as before. *)
-    val errors = List.concat (List.map check_one all_kernel_entries_and_asts)
+    val errors = List.concat (List.map check_one all_pedestal_entries_and_asts)
   in
     if List.null errors then ()
-    else raise Fail ("verify_kernel_entries_consistency: " ^ Int.toString (List.length errors) ^
+    else raise Fail ("verify_pedestal_entries_consistency: " ^ Int.toString (List.length errors) ^
                      " failure(s):\n  " ^ String.concatWith "\n  " errors)
   end;
 
-val _ = verify_kernel_entries_consistency ();
+val _ = verify_pedestal_entries_consistency ();
 
 fun section_info num_str =
   if String.isPrefix "1." num_str then
@@ -645,22 +645,22 @@ in
           end
 end;
 
-(* [WHY] An unchecked postulate enters a proof as a kernel definition named after itself; listing
+(* [WHY] An unchecked postulate enters a proof as a pedestal definition named after itself; listing
    it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
    thm_loeb there). The certificate, not the name, says whether a definition is a postulate. *)
 fun is_unchecked_postulate (nm: string) : bool =
-  KernelDefinitions.is_registered nm andalso
-  Option.isSome (KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm));
+  PedestalDefinitions.is_registered nm andalso
+  Option.isSome (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm));
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
-  case lookup_thm_kernel_witness ename of
+  case lookup_thm_pedestal_witness ename of
       SOME th => let val (a, d, _, _) = proof_walks ename th in (a, d) end
     | NONE => ([], []);
 
 (* [WHY] Axioms, definitions and proof size are separate facts about a proof, so they are
    separate rows/lines, not one "Axioms Used" cell. *)
 fun format_axioms_used_plain (ename: string) : (string * string * string) option =
-  case lookup_thm_kernel_witness ename of
+  case lookup_thm_pedestal_witness ename of
       NONE => NONE
     | SOME th =>
         let
@@ -686,7 +686,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
 
 (* [WHY] The new principles beyond MK that a proof uses (class epsilon, reflection, unchecked
    postulates); definitions and let/substitution are core.  Computed by the
-   kernel (Thm.principles_used); the names are the items of docs/reference/extensions.txt.  An ordinary
+   pedestal (Thm.principles_used); the names are the items of docs/reference/extensions.txt.  An ordinary
    theorem uses none, and then its page shows no row. *)
 fun principles_used_row row ename th : string =
   case #4 (proof_walks ename th) of
@@ -694,12 +694,12 @@ fun principles_used_row row ename th : string =
     | es => row "Principles Beyond MK Used" (String.concatWith ", " (List.map (fn e => htCode (html_escape e)) es));
 
 fun lookup_principles_used (ename: string) : string list option =
-  case lookup_thm_kernel_witness ename of
+  case lookup_thm_pedestal_witness ename of
       SOME th => SOME (#4 (proof_walks ename th))
     | NONE => NONE;
 
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
-  case lookup_thm_kernel_witness ename of
+  case lookup_thm_pedestal_witness ename of
       NONE => ""
     | SOME th =>
         let
@@ -732,7 +732,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           (if List.null postulates then ""
            else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
           principles_used_row row ename th ^
-          row "Kernel Prf Nodes" (htCode (Int.toString nodes)) ^
+          row "Pedestal Prf Nodes" (htCode (Int.toString nodes)) ^
           (* #8225: a citation of a named theorem counts 1 above; here it counts its own proof *)
           (let val expanded = Thm.prf_expanded_node_count (Thm.prf th)
            in if expanded = LargeInt.fromInt nodes then ""

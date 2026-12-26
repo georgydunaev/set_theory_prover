@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd2/mktd2_classification.ML
-  Which records and signature constants of the shared kernel belong to MKTD2
+  Which records and signature constants of the shared pedestal belong to MKTD2
   (docs/reference/rules/mktd2_rules.tex, GitLab #8231). Used by the strict report
   (tools/mktd2_strict_report.ML), by the page references (mktd3_symbol_references.ML: a record of
   MKTD2 has its page under MKTD2/) and by the MKTD2 outline (MKTD2_html_generator.ML).
@@ -102,7 +102,7 @@ struct
     | NONE => NONE
 
   fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
-  (* [WHY] #8233: a kernel declaration without a record (axm_pair_set) is in MKTD2
+  (* [WHY] #8233: a pedestal declaration without a record (axm_pair_set) is in MKTD2
      when its declared type is allowed there; MKTD2 then has its own page for it. *)
   fun declarationInMKTD2 name =
     case membershipOf name of

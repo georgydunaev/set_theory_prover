@@ -14,7 +14,7 @@
 \textbf{BASE} checks proofs in Morse--Kelley class theory with global choice and Tarski's axiom of
 universes:
 \begin{itemize}[nosep]
-\item the trusted kernel is one file, \texttt{program/base/base\_kernel.ML}, which loads nothing else;
+\item the trusted pedestal is one file, \texttt{program/base/base\_pedestal.ML}, which loads nothing else;
 \item there are no axiom schemas. Every axiom is one formula, and the part that a schema would vary is a
 \emph{metavariable}: $P$, $Q$, $R$ stand for formulas, $F(x)$ for a formula about $x$;
 \item there are four rules: \texttt{mp} (modus ponens), \texttt{gen} (generalisation),
@@ -25,7 +25,7 @@ $\mathrm{choice}(a)$, an element of the nonempty set $a$. Pairs, unions, $\omega
 abbreviations for such terms;
 \item proofs are usually written in natural deduction (\texttt{assume}, \texttt{impI}, \texttt{impE},
 \texttt{raa}, \texttt{allI}, \texttt{allE}, \texttt{conjI}, \texttt{exI}, \texttt{subst}), which
-\texttt{program/base/base\_deduction.ML} derives from the kernel and which need not be trusted.
+\texttt{program/base/base\_deduction.ML} derives from the pedestal and which need not be trusted.
 \end{itemize}
 The precise definitions are in \emph{Syntax of BASE} and \emph{Derivation Rules of BASE}
 (\texttt{syntaxes/base\_syntax.pdf}, \texttt{rules/base\_rules.pdf} on the site).
@@ -40,7 +40,7 @@ cd set_theory_prover/program
 \end{lstlisting}
 
 \section{A first session}
-\texttt{examples/tutorial/base\_first\_steps.ML} loads the kernel, the derived rules, the first theorems and
+\texttt{examples/tutorial/base\_first\_steps.ML} loads the pedestal, the derived rules, the first theorems and
 the printer.
 
 \paragraph{A proof for every formula.} The axiom \texttt{weakening} is the single formula $P\to(Q\to P)$, and
@@ -69,7 +69,7 @@ val left   = impI (neg (eq a a))     (* a = a or a = b, that is, ~ a = a -> a = 
                (raa (eq a b) (impE (assume (neg (eq a a))) (refl a)))
 val member = impE (conjE2 (allE a pairs)) (conjI (assume (set a)) left)
 \end{lstlisting}
-\texttt{of\_thm} turns a kernel theorem into a sequent without hypotheses, and \texttt{theorem} turns such a
+\texttt{of\_thm} turns a pedestal theorem into a sequent without hypotheses, and \texttt{theorem} turns such a
 sequent back. The session then discharges the hypothesis and generalises, tries to generalise $a$ too early,
 and prints the axiom \texttt{union} and one theorem of the library. Run it:
 \begin{lstlisting}[style=shell]
@@ -77,8 +77,8 @@ poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
 \end{lstlisting}
 \input{out_base_session}
 The fourth line has a hypothesis; the fifth has none. The premise $\mathrm{isSet}(a)$ is needed: a proper class
-is an element of nothing. The refusal is the side condition of the derived rule \texttt{allI}. The kernel rule
-\texttt{gen} has no side condition, because a kernel theorem has no hypotheses. The last line says that
+is an element of nothing. The refusal is the side condition of the derived rule \texttt{allI}. The pedestal rule
+\texttt{gen} has no side condition, because a pedestal theorem has no hypotheses. The last line says that
 Russell's class is proper.
 
 \section{What to read next}

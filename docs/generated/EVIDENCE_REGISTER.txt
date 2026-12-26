@@ -1,7 +1,7 @@
 GENERATED FILE - do not edit by hand.
 Generator: tools/evidence_register.py (GitLab #8125). Regenerate: python3 tools/evidence_register.py
 
-EVIDENCE THAT THE KERNELS CHECK CORRECTLY
+EVIDENCE THAT THE PEDESTALS CHECK CORRECTLY
 
 Absolute correctness cannot be shown; this register lists independent pieces of evidence, each
 with its limits. Kinds: Lean = a rule of the hand-written Lean 4 model (formal/lean/), whose
@@ -9,13 +9,13 @@ soundness is proved about the model, not about the SML code (gaps: formal/lean/R
 Recheck = an independent checker re-checks the same proofs; Self = a statement about the rule
 proved in Obelisk. Tests lists source mentions in tests/sml_slices/slice_<x>.ML.
 For MKTD3 the search counts DependentSyntax-qualified names and bare names in scopes
-that explicitly open DependentSyntax. See tools/verify_kernels.sh for the gate selection.
+that explicitly open DependentSyntax. See tools/verify_pedestals.sh for the gate selection.
 By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.
 
 MKTD1 Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean).
 MKTD3 Lean results: step?_sound, conv?_sound, infer_sound, check_sound (Check.lean).
 
-GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models
+GAP SUMMARY (generated): rows = pedestal rules; Spec/Model = named in the reference rules/models
 paper; Soundness = named in a section of the models paper about soundness or validity (for an
 axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models
 paper, since it must hold in the model). A lower bound: an argument covering a group of
@@ -29,7 +29,7 @@ BASE      20        20         20            20      0      1
 MKTD1     65        65         62            61     25     31
 MKTD3     37        37         37            37     21     37
 
-NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
+NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
 ==========================================================
 extensionality  [axiom]
   Spec:    Axioms
@@ -249,8 +249,8 @@ universe_least  [axiom]
   Library: none
 weakening  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -258,8 +258,8 @@ weakening  [rule]
   Library: none
 frege  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -267,8 +267,8 @@ frege  [rule]
   Library: none
 double_negation  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -276,8 +276,8 @@ double_negation  [rule]
   Library: none
 instantiation  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -285,8 +285,8 @@ instantiation  [rule]
   Library: none
 quantified_implication  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -294,8 +294,8 @@ quantified_implication  [rule]
   Library: none
 refl  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -303,8 +303,8 @@ refl  [rule]
   Library: none
 leibniz  [rule]
   Spec:    Axioms of logic
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -312,8 +312,8 @@ leibniz  [rule]
   Library: none
 mp  [rule]
   Spec:    The rules; Derived rules
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -321,8 +321,8 @@ mp  [rule]
   Library: none
 gen  [rule]
   Spec:    The rules; Derived rules
-  Model:   Soundness of the kernel
-  Soundness: Soundness of the kernel
+  Model:   Soundness of the pedestal
+  Soundness: Soundness of the pedestal
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -331,7 +331,7 @@ gen  [rule]
 
 Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 2, Library 0.
 
-BASE kernel axioms and rules (program/base/base_kernel.ML)
+BASE pedestal axioms and rules (program/base/base_pedestal.ML)
 ==========================================================
 weakening  [axiom of logic]
   Spec:    Axioms of logic
@@ -516,7 +516,7 @@ inst_meta  [rule]
 
 Rows: 20; with Lean 0, Recheck 0, Self 0, Tests 1, Library 0.
 
-MKTD1 kernel rules (Thm.rule_principle)
+MKTD1 pedestal rules (Thm.rule_principle)
 =======================================
 Omnis  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
@@ -581,7 +581,7 @@ ZetaClassAx  [core]
   Self:    none yet
   Tests:   slices h
   Library: let_subst.ML
-KernelDef  [core, or an unchecked postulate (decided per definition)]
+PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency

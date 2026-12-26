@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_classes.ML: examples that satisfy the hypotheses of mktds_selector_proofs.ML. Load after it.
-   Untrusted: every theorem is a value of MKTDSKernel.thm.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm.
 
    A truth class t for a class w of atoms holds the formulas that are true when the atoms in w are true and the others
    false. It exists for each w: a value is given by recursion on implications, and the recursion ends because no set is
@@ -7,7 +7,7 @@
 structure MKTDSTruthClasses =
 struct
   local
-    open MKTDSLanguage MKTDSKernel MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
     structure S = MKTDSSelectorProofs
     fun swap p z e th = impE (replace z p e) th
     fun value f a = sy "value" [f, a]

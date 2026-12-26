@@ -909,14 +909,14 @@ class TestForallAndPi(unittest.TestCase):
                 self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
-class TestKernelTerms(unittest.TestCase):
-    """mktd3_types.obt and term_to_obt.ML: what the kernel types, the rules of the file type in the same way."""
+class TestPedestalTerms(unittest.TestCase):
+    """mktd3_types.obt and term_to_obt.ML: what the pedestal types, the rules of the file type in the same way."""
 
     def test_every_type_former(self):
         path = lambda *parts: sml_string(os.path.join(REPO_DIR, *parts))
         _, out, err = polyml.run_polyml(f"""{polyml.build_nbg_load_preamble()}
             PolyML.use {path("program", "mktd3", "theories", "term_to_obt.ML")};
-            PolyML.use {path("tests", "obt_kernel_terms.ML")};""", timeout=110)
+            PolyML.use {path("tests", "obt_pedestal_terms.ML")};""", timeout=110)
         written = [t.split("\nval ")[0] for t in out.split("@@")[1:]]
         self.assertGreater(len(written), 10, out[-2000:] + err)
         with open(os.path.join(REPO_DIR, "program", "mktd3", "theories", "mktd3_types.obt"), encoding="ascii") as f:

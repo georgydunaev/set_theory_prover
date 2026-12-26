@@ -11,7 +11,7 @@
 #              Lean is expected at ~/.local/opt/lean-4.36.0-linux, ~/.elan/bin or on PATH.
 #   --rocq     also build the Rocq development aid formal/rocq with coqc.
 #   With --lean or --rocq, formal/gen_typetheory.py --check first compares the generated
-#   TypeTheory model with the constructors of program/mktd1/kernel/typetheory.ML.
+#   TypeTheory model with the constructors of program/mktd1/pedestal/typetheory.ML.
 #   --papers   build the papers docs/explain/papers/<part>/*.tex and nothing else (every file with a \documentclass; new papers
 #              need no registration here). A paper that fails does not stop the others: the exit
 #              code is 3 and --publish still publishes the rest, with a generated papers/index.html.

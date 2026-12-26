@@ -6,7 +6,7 @@ justifies them by property (ii) of `docs/reference/models/mktd1_model.tex` ("Tru
 under R"): replacing `Holds(T, .)` by ⊤ maps plain T-derivations to plain T-derivations, so T
 cannot tell `Holds(T, .)` from ⊤. They hold because T has no derivability conditions, not by
 diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This plan replaces
-them with kernel theorems about an arithmetised provability predicate `Prov_T` on codes, and
+them with pedestal theorems about an arithmetised provability predicate `Prov_T` on codes, and
 one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
 Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 (#8263):
@@ -48,8 +48,8 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 
 | # | Question | Recommended (used unless the operator decides otherwise) |
 |---|---|---|
-| Q1 | The ticket says "Enc/Dec axioms", but the kernel has had no Dec since 2026-12-13 (decision `mktd1/dec`, #8242). Bring Dec back? | No. Löb and Gödel II need coding and representability only; Dec is not used. |
-| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The kernel computes the list; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
+| Q1 | The ticket says "Enc/Dec axioms", but the pedestal has had no Dec since 2026-12-13 (decision `mktd1/dec`, #8242). Bring Dec back? | No. Löb and Gödel II need coding and representability only; Dec is not used. |
+| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The pedestal computes the list; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
 | Q3 | How is a defined symbol of Fm_0 coded? | As itself: `⟨k_sym, ⟨bits of its name, list of the codes of its arguments⟩⟩`. The definitions are axioms of T (D7), so `DerivableSequents` uses the defining axioms; unfolding is not needed. |
 | Q4 | Does the bridge axiom interact with Credo or Omnis (open in #8259)? | No conflict if Enc, the Enc equations and the bridge axiom are statements of F only. φ is an R-variable, so `Enc(φ)` denotes the code of a tree of Fm_0. Credo admits no free code variable for a theory other than F, so it never moves the bridge axiom into T. |
 | Q5 | The definitions are axioms of T (Q3), and `Prov_T` is itself a defined symbol. Which definitions does `Prov_T` use? | Those in a parameter D. A fixed list is impossible: D3 speaks of the code of `Prov_T(c)`, so the definition of `Prov_T` would have to be in the list, and the definition would contain its own code. With a parameter the definition of `Prov_T` contains no code of a definition, and the constant `ProvabilityDefinitions` is defined after it. Unfolding all definitions instead would make every code as large as its unfolded formula. |
@@ -75,7 +75,7 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    recursion on ω: induction on codes is then the definition itself. That they are subclasses of V_ω is a
    theorem (`thm_syntax_codes_in_hf`). A symbol step takes any name and any list of terms; `DerivableSequents`
    (step 3) says which symbols have a definition. "Not free" is defined, not "free", and
-   substitution is a relation without a pair where a variable would be captured, as in the kernel: so `DerivableSequents` has no
+   substitution is a relation without a pair where a variable would be captured, as in the pedestal: so `DerivableSequents` has no
    negation except the inequality of names. In F: the Enc equations
    give `Fml(Enc(φ))` for each certified φ.
 3. **DerivableSequents and Prov_T**: T's axioms and rules on codes. Each rule and each
@@ -83,7 +83,7 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    one definition with a clause for each rule would repeat the fault of #8536. `ContextCodes` are lists, so the rules that find a formula
    in a context need `ContextMember(φ, Γ)`. In this order:
    a. contexts: membership, inclusion; four rules for the connectives: assumption, larger context, modus ponens, discharge. With the
-      axioms A1-A13, IffFwd, IffBwd and IffIntro the kernel's other rules for contexts and connectives are theorems about them, as cut is;
+      axioms A1-A13, IffFwd, IffBwd and IffIntro the pedestal's other rules for contexts and connectives are theorems about them, as cut is;
    b. the quantifier rules, by `SubstitutionPairs` and `NotFreeCodes`;
    c. the axioms with a letter for a formula or a term, as schemata (Q6). An axiom of T without such a letter is one closed formula of
       Fm_0, as a definition is, so its code belongs to D (Q5) and needs no definition here;
@@ -92,7 +92,7 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    symbols. A name is written with `Bits0000`, ..., `Bits1111`, two for each character: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
 4. **Derivability conditions**: section 5.
 5. **Diagonal lemma** in T: representability of `Sub(c, n)` on codes, then the fixed point.
-6. **Löb and Gödel II** as kernel theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
+6. **Löb and Gödel II** as pedestal theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
    `thm_loeb` and `thm_second_incompleteness` derived from them, the two postulates deleted from
    `general_definition_allowlist`, and the model article's property (ii) argument replaced.
    Update `docs/decided/decisions.txt` (`mktd1/assumed`, `mktd1/loeb-in-f`) and `docs/reference/extensions.txt`.
@@ -124,7 +124,7 @@ class term that denotes c, built from ∅, the names `set1`, ..., of the tags an
 - *A term for each code is needed.* `⌜Prov_T(p)⌝` for a variable p has no meaning: the codes of the terms that denote codes are a relation of their own (4.1).
 - *Negative premises.* The induction needs, for each premise of a rule, that T derives it when it is true. That is not automatic for the premises
   that are not memberships in a least class: `ContextInclusion` and `NotFreeInContext` (a universal quantifier) and the inequality of names. Each needs a proof along the list or the name (4.4, 4.6).
-- *D1 is a program, not a theorem.* It rebuilds the kernel's proof of φ as a proof of "the code of φ is derivable". A theorem of T with a
+- *D1 is a program, not a theorem.* It rebuilds the pedestal's proof of φ as a proof of "the code of φ is derivable". A theorem of T with a
   quantifier over formulas has no code (Q6), so such a theorem is rebuilt again at each of its instances. ReflDec has no code; a proof that uses it is refused.
 - *The size of D1 decides whether the plan can be carried out.* The proof of `thm_derivable_sequents_closed` goes through V_ω, and so through the ordinals,
   only to show that ∅ and the numerals are sets; `thm_omega_inductive` gives this directly. Therefore 4.2 comes early, and 4.5 is measured on a small theorem before a large one.
@@ -134,7 +134,7 @@ class term that denotes c, built from ∅, the names `set1`, ..., of the tags an
 |---|---|---|---|---|
 | 4.1 Code terms | `CodeTermPairs`: the least class with ⟨∅,⌜∅⌝⟩, ⟨setk,⌜setk⌝⟩ for each tag k ≥ 1, and ⟨⟨a,b⟩,⌜⟨s,t⟩⌝⟩ for ⟨a,s⟩, ⟨b,t⟩ in it. Theorems: every name, term, formula, list and sequent code has a code term; that is the code of a term; no name is free in it; ⟨⟨a,b⟩,t⟩ in it gives t = ⌜⟨s,s'⟩⌝ with s for a, s' for b; the code term is unique | `LeastClassKit`, `thm_syntax_code_induction`, `lem_kuratowski_pair_injective`, `lem_kuratowski_pair_not_empty`, `memberOfNumeral` | a pair is no numeral (every numeral after ∅ has the member ∅, a Kuratowski pair has not); `set0` has only the code term ⌜∅⌝, or uniqueness fails | InT on each theorem |
 | 4.2 Short proofs of sethood | in the closure theorems, ∅ and `set1`, ... are sets as members of ω, without V_ω; the statements stay | `thm_omega_inductive`, `numeralInOmega` (`syntax_codes.ML`) in place of `thm_hf_empty_member`, `numeralInHf` | none known; the shared helper `build` serves V_ω and sethood, only the second changes | `tools/check_selected.sh --mktd1` on the changed theorems; fewer cited theorems (`ThmWithPrf.prev_proofs`) |
-| 4.3 The calculus on codes | an SML structure whose theorems are `Γ ⊢ ⟨g, p⟩ ∈ DerivableSequents(D)`, with one function for each rule of the kernel; instances at code terms | `thm_derivable_sequents_closed`, `thm_derivable_identity`, `_cut`, `_undischarge`, `_instance_left`, `thm_substitution_not_free` | for a fixed φ and a variable t with ⟨c,t⟩ in `CodeTermPairs`: the pair ⟨⌜φ⌝, ⌜φ[t/x]⌝⟩ is in `SubstitutionPairs`; no capture, since no name is free in t | small formulas with every former, as at the end of `syntax_encoding.ML` |
+| 4.3 The calculus on codes | an SML structure whose theorems are `Γ ⊢ ⟨g, p⟩ ∈ DerivableSequents(D)`, with one function for each rule of the pedestal; instances at code terms | `thm_derivable_sequents_closed`, `thm_derivable_identity`, `_cut`, `_undischarge`, `_instance_left`, `thm_substitution_not_free` | for a fixed φ and a variable t with ⟨c,t⟩ in `CodeTermPairs`: the pair ⟨⌜φ⌝, ⌜φ[t/x]⌝⟩ is in `SubstitutionPairs`; no capture, since no name is free in t | small formulas with every former, as at the end of `syntax_encoding.ML` |
 | 4.4 Names and sorts | `Derives(D, "s ∈ NameCodes")` for each name with code term s, likewise `VariableCodes`, `TermCodes`, `FormulaCodes`, `ArgumentCodes`; for names a ≠ b with code terms s, t, T derives ¬ s = t | 4.1, 4.3, `thm_name_codes_induction`, `thm_syntax_code_induction` | the inequality: induction on both names, bit by bit | InT |
 | 4.5 D1 | a program from a proof of φ in T to `Prov_T(D(l), ⌜φ⌝)`, one named theorem for each cited theorem | 4.3; `ThmWithPrf.prf`, `named_theorem` | instances of theorems with a quantifier over formulas; the size | `thm_eq_refl` first, with time and memory, then `lem_kuratowski_pair_set` |
 | 4.6 Contexts | `ContextMembers(l)`; "no formula is in ∅", and "p in ⟨q,g⟩ gives p = q or p in g"; T derives the true facts of `ContextCodes`, `ContextMemberPairs`, `ContextInclusion`, `NotFreeInContext` | 4.4, 4.7 for `NotFreeInContext`, `thm_context_member_pairs_induction` | the two premises with a universal quantifier, by induction on the list g | InT |

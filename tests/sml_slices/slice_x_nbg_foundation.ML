@@ -1,14 +1,14 @@
 (* Foundation is elaborated from class induction, not trusted as a new axiom. *)
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
-use "program/mktd3/kernel/dependent_substitution.ML";
-use "program/mktd3/kernel/dependent_reduction.ML";
-use "program/mktd3/kernel/dependent_definitions.ML";
-use "program/mktd3/kernel/dependent_eval.ML";
-use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/dependent_syntax.ML";
+use "program/mktd3/pedestal/dependent_substitution.ML";
+use "program/mktd3/pedestal/dependent_reduction.ML";
+use "program/mktd3/pedestal/dependent_definitions.ML";
+use "program/mktd3/pedestal/dependent_eval.ML";
+use "program/mktd3/pedestal/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
-use "program/mktd3/surface/proof_expression_to_kernel.ML";
+use "program/mktd3/surface/proof_expression_to_pedestal.ML";
 use "program/mktd3/surface/proof_expression_tactics.ML";
 use "program/mktd3/nbg/nbg_regularity.ML";
 structure SliceX =
@@ -40,7 +40,7 @@ struct
       ProofExpressions.ETLam (name, ProofExpressions.ClassSort,
         ProofExpressions.EAxFoundation (ProofExpressions.FVar name)))) ["X", "C", "noMin", "nonempty"]
   fun checked (name, proof) =
-    case ProofExpressionToKernel.elaborateAndCheck (name, ProofExpressions.NBG_Predicative, proof) of
+    case ProofExpressionToPedestal.elaborateAndCheck (name, ProofExpressions.NBG_Predicative, proof) of
       NONE => (name, true)
     | SOME reason => (print (name ^ ": " ^ reason ^ "\n"); (name, false))
   val results = guardTests @ List.map checked proofs

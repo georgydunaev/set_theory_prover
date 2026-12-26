@@ -1,11 +1,11 @@
 (* program/mktds/mktds_selector_proofs.ML: serial properties and selector proofs, after S. Artemov, "Serial Properties,
    Selector Proofs, and the Provability of Consistency" (arXiv:2403.12272). Load after mktds_proof_codes.ML. Untrusted: every
-   theorem is a value of MKTDSKernel.thm. Choices: mktds_selector_proofs.ML.dev.md. Table of the paper's
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. Table of the paper's
    items: docs/explain/SELECTOR_PROOFS.md. *)
 structure MKTDSSelectorProofs =
 struct
   local
-    open MKTDSLanguage MKTDSKernel MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
     val [e, f, g, i, j, k, m, n, p, t] = List.map V ["e", "f", "g", "i", "j", "k", "m", "n", "p", "t"]
     val [ve, vf, vg, vi, vj, vk, vm, vn, vp, vt] = List.map Var [e, f, g, i, j, k, m, n, p, t]
     fun value f a = sy "value" [f, a]
@@ -188,7 +188,7 @@ struct
     fun instance_intro sets (e, c, t) member =     (* member: from |- isInstanceClosed(r, t) to |- (c, e) in r *)
       let val r = fresh () val h = closed_instance (Var r) t
       in close_def_with [r] (instance e c t) (andIs [is_set sets e, is_set sets c, allI r (impI h (member (assume h)))]) end
-    (* For a term t and an expression c as the kernel codes them: |- isInstance(e, c, t), where e is c with t for the
+    (* For a term t and an expression c as the pedestal codes them: |- isInstance(e, c, t), where e is c with t for the
        open variable. The proof follows c; raises MKTDS if a binder catches a variable of t. *)
     fun instance_theorem t c =
       let

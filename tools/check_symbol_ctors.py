@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Gate check (#8102 item 6): every kernel constructor or helper cited in the hand-written symbol
-metadata must be defined in the kernel sources. Check the class and truth constructors
+"""Gate check (#8102 item 6): every pedestal constructor or helper cited in the hand-written symbol
+metadata must be defined in the pedestal sources. Check the class and truth constructors
 in the reader-facing symbol descriptions as well.
 
 [WHY] SML has no reflection, so the per-symbol constructor strings cannot be produced from the
@@ -14,10 +14,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 REGISTRY = REPO / "program" / "mktd1/site/symbol_ontology_registry.ML"
 SOURCES = [
-    "program/mktd1/kernel/typetheory.ML",
-    "program/mktd3/kernel/dependent_syntax.ML",
-    "program/mktd1/kernel/01_core_ast.ML",
-    "program/mktd1/kernel/02_globvars.ML",
+    "program/mktd1/pedestal/typetheory.ML",
+    "program/mktd3/pedestal/dependent_syntax.ML",
+    "program/mktd1/pedestal/01_core_ast.ML",
+    "program/mktd1/pedestal/02_globvars.ML",
 ]
 # Tokens of the citation shape that are English or notation in the prose, not SML names.
 PROSE = {"ELSE", "EXP", "PA", "FI", "FACTBOOK", "FFI", "FV", "CH"}
@@ -57,11 +57,11 @@ def main() -> int:
     cited.update(name for literal in literals for name in re.findall(r"\b(?:CH|Cp|Tp)[A-Z]\w*", literal))
     missing = sorted(cited - defined)
     if missing:
-        print("Symbol documentation cites names absent from the kernel sources:")
+        print("Symbol documentation cites names absent from the pedestal sources:")
         for name in missing:
             print("  " + name)
         return 1
-    print(f"OK: {len(cited)} cited kernel names all defined")
+    print(f"OK: {len(cited)} cited pedestal names all defined")
     return 0
 
 

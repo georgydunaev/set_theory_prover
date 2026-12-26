@@ -1,6 +1,6 @@
 (* program/base/base_sets.ML: algebra of classes and set existence in BASE. Load after base_library.ML.
    Each theorem is a statement, the names of the lemmas it needs, and a proof found by ClassProver
-   and replayed in the kernel. *)
+   and replayed in the pedestal. *)
 
 structure BaseSets =
 struct

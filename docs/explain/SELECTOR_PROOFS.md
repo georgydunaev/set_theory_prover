@@ -18,8 +18,8 @@ prove it strongly. The paper gives a selector proof of it for Peano arithmetic, 
 
 ## 2. Three levels
 
-1. A **theorem scheme** of MKTDS has metavariables and is a value in the memory of the kernel. That every instance is a theorem is a fact about the
-   kernel. No theorem of MKTDS says it.
+1. A **theorem scheme** of MKTDS has metavariables and is a value in the memory of the pedestal. That every instance is a theorem is a fact about the
+   pedestal. No theorem of MKTDS says it.
 2. A **theorem of MKTDS about codes**, for example "for each set a, double_negation_proof(a) is a proof of a ⟶ ¬¬a".
 3. A **statement inside a coded theory** d, for example "d proves the sentence ∀x [s(x) is a proof of F(x)]".
 
@@ -34,7 +34,7 @@ Partly.
 - **Yes**: a theorem scheme is a series of sentences, one for each instance, and it need not follow from one sentence. With a metavariable for a formula
   there is no such sentence, because no variable ranges over formulas. Theorem scheme and theorem differ as serial property and universal sentence do.
 - **No**: the proof of a scheme is no selector proof. `instantiate` is the selector, but its verification is an argument about the
-  kernel on paper. The paper demands a verification in the theory.
+  pedestal on paper. The paper demands a verification in the theory.
 - **No**: a metalemma is no verification either. It is a proof for *one* instance: the true side conditions are a serial property, the program
   `MKTDSSideConditions.metalemma` is a selector for it, and that it always succeeds is tested and not proved.
 

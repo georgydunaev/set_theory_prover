@@ -2,17 +2,17 @@
    Run: cd program && poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
 use "shared/libs/000_use_all_libs.ML";
-use "nbgt/nbgt_kernel.ML";
+use "nbgt/nbgt_pedestal.ML";
 use "nbgt/nbgt_theorems.ML";
 use "nbgt/nbgt_print.ML";
-structure K = NBGTKernel;
+structure K = NBGTPedestal;
 open NBGTLanguage NBGTDeduction;
 val show_thm = fn th => print (NBGTPrint.theorem th ^ "\n");
 val show = fn s => print (NBGTPrint.sequent s ^ "\n");
 val (a, b, c) = (v "a", v "b", v "c");
 val _ = print "=====BEGIN\n";
 
-(* a proof in the kernel: |- p --> p *)
+(* a proof in the pedestal: |- p --> p *)
 val _ =
   let
     val p = mem a b

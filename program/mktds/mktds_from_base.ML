@@ -2,12 +2,12 @@
    mktds_deduction.ML, mktds_base_recorder.ML and the theorems of BASE. Untrusted.
 
    theorem s: a closed proof tree s of BaseTrees, its statement in the normal form of MKTDSDeduction. The leaves of
-   a tree are theorems of the kernel of BASE: axioms of BASE under the rules mp, gen and the two instantiations.
+   a tree are theorems of the pedestal of BASE: axioms of BASE under the rules mp, gen and the two instantiations.
    The instantiations are moved up to the axioms, where they choose the instance. *)
 structure MKTDSFromBase =
 struct
   local
-    open MKTDSLanguage MKTDSKernel MKTDSDeduction
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction
     structure B = BaseLanguage
     structure R = MKTDSBaseRecorder
     structure T = BaseTrees

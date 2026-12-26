@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary & Foundational Distinctions
 
-In metaprogramming and formal reflection, four conceptually distinct operations are often conflated if their domains and codomains are not written out explicitly. Following the book's `010_logic.tex` and `130_classes_as_types.tex` together with the index (`generated/theory_db.json`) and `program/mktd1/kernel/typetheory.ML`, the **Obelisk Proof Assistant** keeps these maps strictly separate:
+In metaprogramming and formal reflection, four conceptually distinct operations are often conflated if their domains and codomains are not written out explicitly. Following the book's `010_logic.tex` and `130_classes_as_types.tex` together with the index (`generated/theory_db.json`) and `program/mktd1/pedestal/typetheory.ML`, the **Obelisk Proof Assistant** keeps these maps strictly separate:
 
 1. **Syntactic Quotation / Coding (`‹e›` / `Enc : A.Expression → Class`):**
    Takes an *already formed finite syntactic expression* $e : A.\mathrm{Expression}$ (or formula $\varphi : \mathrm{Fm}$) and maps it to its canonical hereditary set code $\operatorname{Enc}(e) \in \operatorname{Code}_A \subseteq V$ (`MKTD1/symbols/quotation.html`, `MKTD1/symbols/enc.html`). Quotation acts on **syntax**, not on arbitrary unnameable semantic classes.
@@ -43,7 +43,7 @@ To maintain a rigorous separation between finite syntax in ML memory and arbitra
 > *"If something has type `'a` in theory, then it should have type `'a expression` in the implementation."*
 
 Under this architecture:
-- **In the implementation (`program/mktd1/kernel/typetheory.ML`):** Kernel functions manipulate finite syntactic expressions $\varphi : \mathrm{Truth}.\mathrm{Expression}$ (`Fm`) and $t : \mathrm{Class}.\mathrm{Expression}$.
+- **In the implementation (`program/mktd1/pedestal/typetheory.ML`):** Pedestal functions manipulate finite syntactic expressions $\varphi : \mathrm{Truth}.\mathrm{Expression}$ (`Fm`) and $t : \mathrm{Class}.\mathrm{Expression}$.
 - **In the semantics (`010_logic.tex`, `130_classes_as_types.tex`):** Semantic valuation $\operatorname{Val}_\rho(\varphi) = [\![ \varphi ]\!]_\rho \in \mathrm{Bool}$ and $\operatorname{Val}_\rho(t) = [\![ t ]\!]_\rho : \mathrm{Class}$ interprets those finite expressions under an assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$.
 
 ---
@@ -99,7 +99,7 @@ With this composite written explicitly:
 ## 4. Nested Quotation, SML Polymorphic Recursion, and Stratification
 
 ### 4.1 The SML Polymorphic Recursion Barrier
-In `program/mktd1/kernel/typetheory.ML` and `program/mktd1/library/small_explanation.txt`, if one attempts to parameterize expressions uniformly by a type variable `'a`:
+In `program/mktd1/pedestal/typetheory.ML` and `program/mktd1/library/small_explanation.txt`, if one attempts to parameterize expressions uniformly by a type variable `'a`:
 ```sml
 datatype 'a expression =
     EyVar   of Variable
@@ -115,7 +115,7 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
    - **Level 1 (`Term` / `A.Expression`):** Object-language formulas and class expressions of MK/NBG.
    - **Level 2 (`TermTerm`):** Meta-level inference schemas (`axm_meta_instantiation`, `axm_meta_generalisation`) and sequent rules.
    - **Level 3 (`TermTermTerm`):** Tactics and external certificate exporters.
-   Fixing a finite ML stratification (`Term`, `TermTerm`) eliminates polymorphic recursion for the bounded-depth fragment ($k \le 2$) used in everyday kernel rules.
+   Fixing a finite ML stratification (`Term`, `TermTerm`) eliminates polymorphic recursion for the bounded-depth fragment ($k \le 2$) used in everyday pedestal rules.
 2. **First-Order Set Coding (`Enc_A : A.Expression → Class`) for Arbitrary Finite Depth:**
    Finite depth of each individual syntax tree does *not* imply a single uniform depth bound for an open-ended grammar closed under arbitrary nested quotation. Whenever expressions of arbitrary finite nesting depth must be represented uniformly (as in reflection and Gödel/Löb diagonalization, including `axm_meta_instantiation` and `thm_loeb`), Obelisk encodes syntax trees into the single first-order carrier `Class` via $\operatorname{Enc}_A : A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq V_\omega \subseteq \mathrm{Class}$. Because hereditary sets in $V_\omega$ can have arbitrary finite rank while all inhabiting the same type `Class`, nested codes $\operatorname{Enc}(\text{‹}\dots\text{›}) : \mathrm{Class}$ require no infinite tower of ML type constructors.
 
@@ -156,7 +156,7 @@ val stmt_O11 = Ord (Const "ON");
 val record_O11 = valOf (List.find (fn (r : LibraryBase.TheoremRecord) => #name r = "thm_ordinals_is_ordinal") VerifiedTheorems.allTheorems);
 val proof_O11 = #proofProgram record_O11;
 
-(* Static kernel verification: checks proof_O11 : stmt_O11 *)
+(* Static pedestal verification: checks proof_O11 : stmt_O11 *)
 val () = check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11;
 ```
 - **Syntactic level (`Level 1`):** `stmt_O11` is a finite AST formula; its class code is $\operatorname{Enc}_{\mathrm{Fm}}(\mathtt{stmt\_O11}) \in \operatorname{Code}_{\mathrm{Fm}} \subseteq V$.

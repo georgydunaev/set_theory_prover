@@ -1,8 +1,8 @@
-(** Conditional and partial class-valued definitions, using existing kernel rules.
+(** Conditional and partial class-valued definitions, using existing pedestal rules.
     [WHY] Classes are total values. Partial definitions retain an explicit domain
     and default to V off-domain; comparing the value with V is not a domain test.
     Branch theorems retain their guard, and application requires a proof of it.
-    Registration freezes syntax through KernelDefinitions. No new axiom or proof
+    Registration freezes syntax through PedestalDefinitions. No new axiom or proof
     constructor is introduced: branch proofs use the conditional laws derived from IfDef (D12) and derived
     equality transitivity. Load after eq_subst.ML. **)
 signature GUARDED_DEFINITIONS =
@@ -23,8 +23,8 @@ sig
     domain : Class.Expression list -> Variable list -> Truth.Expression,
     value : Class.Expression list -> Variable list -> Class.Expression
   } -> partial
-  val certificate : conditional -> KernelDefinitions.def_cert
-  val partial_certificate : partial -> KernelDefinitions.def_cert
+  val certificate : conditional -> PedestalDefinitions.def_cert
+  val partial_certificate : partial -> PedestalDefinitions.def_cert
   val condition : conditional -> Class.Expression list -> Truth.Expression
   val domain : partial -> Class.Expression list -> Truth.Expression
   val unfold_true : conditional -> Class.Expression list -> Thm
@@ -37,12 +37,12 @@ end;
 
 structure GuardedDefinitions :> GUARDED_DEFINITIONS =
 struct
-  datatype conditional = Conditional of KernelDefinitions.def_cert
+  datatype conditional = Conditional of PedestalDefinitions.def_cert
   datatype partial = Partial of conditional
   exception GuardedDefinitionError of string
 
   fun define_conditional {name, params, extra_bound, lhs, condition, when_true, when_false} =
-    Conditional (KernelDefinitions.new_class_definition {
+    Conditional (PedestalDefinitions.new_class_definition {
       name = name, params = params, extra_bound = extra_bound, lhs = lhs,
       rhs = fn args => fn bound =>
         EIf (condition args bound, when_true args bound, when_false args bound)})
@@ -56,23 +56,23 @@ struct
   fun certificate (Conditional cert) = cert
   fun partial_certificate (Partial definition) = certificate definition
 
-  (* Read branches from the instantiated kernel equation, never retained callbacks. *)
+  (* Read branches from the instantiated pedestal equation, never retained callbacks. *)
   fun parts definition args =
     let
       val cert = certificate definition
-      val _ = if List.length args = KernelDefinitions.def_arity cert then ()
+      val _ = if List.length args = PedestalDefinitions.def_arity cert then ()
               else raise GuardedDefinitionError "Wrong number of definition arguments"
-      val _ = if List.all KernelDefinitions.is_object_level_class0 args then ()
+      val _ = if List.all PedestalDefinitions.is_object_level_class0 args then ()
               else raise GuardedDefinitionError "Arguments must be object-level class expressions"
-      val canonical = KernelDefinitions.def_vars cert
-      fun attempt vars = DefGen.inst_all (Thm.KernelDef cert vars) args
+      val canonical = PedestalDefinitions.def_vars cert
+      fun attempt vars = DefGen.inst_all (Thm.PedestalDef cert vars) args
       (* [WHY] DefGen's global fresh supply changes binder spelling on each call.
          Domain extraction and later application must produce the SAME formula,
          since MP compares syntax. Select fresh names deterministically, avoiding
          every definition name (bound or free) and free names in supplied terms. *)
       fun fresh_attempt () =
         let
-          val used = KernelDefinitions.def_used_vars cert @
+          val used = PedestalDefinitions.def_used_vars cert @
             List.map (fn v => v) canonical
           fun forbidden v = List.exists (fn w => Variable_eq v w) used orelse
             List.exists (Class.Expression.isFree

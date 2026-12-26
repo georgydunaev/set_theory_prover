@@ -1,6 +1,6 @@
 (* Ordinary certificates must not retain executable caller callbacks. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/pedestal/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems"]);
 val _ = OS.FileSys.chDir "..";
@@ -13,61 +13,61 @@ struct
   fun pred name args = EInject (HP (TpSymbol (name, false, List.map lo args)))
   fun all v p = Fora (TyVariable_id (v, TClass)) p
   fun kap v p = EInject (HC (CpKappa (ClassBound v p)))
-  fun rejected action = (action (); false) handle KernelDefinitions.KernelDefinitionError _ => true
+  fun rejected action = (action (); false) handle PedestalDefinitions.PedestalDefinitionError _ => true
   val changed = ref false
   val calls = ref 0
-  val c = KernelDefinitions.new_class_definition {
+  val c = PedestalDefinitions.new_class_definition {
     name = "FrozenClass", params = [], extra_bound = [],
     lhs = fn _ => cls (if !changed then "ChangedHead" else "FrozenClass") [],
     rhs = fn _ => fn _ => (calls := !calls + 1; if !changed then EInject (CHSets) else EInject (CHEmptySet))}
-  val p = KernelDefinitions.new_pred_definition {
+  val p = PedestalDefinitions.new_pred_definition {
     name = "FrozenPred", params = [lv vx], extra_bound = [],
     lhs = pred "FrozenPred",
     rhs = fn [x] => (fn _ => (calls := !calls + 1;
       if !changed orelse x <> EVar vx then Bot else EInject (HPSet x)))
       | _ => raise Fail "arity"}
-  val m = KernelDefinitions.new_membership_class_definition {
+  val m = PedestalDefinitions.new_membership_class_definition {
     name = "FrozenMember", params = [lv vx], elem_var = lv vy, extra_bound = [],
     lhs_class = cls "FrozenMember",
     rhs = fn [x] => (fn y => fn _ => (calls := !calls + 1;
       if !changed then Bot else And (EInject (HPSet y)) (In y x)))
       | _ => raise Fail "arity"}
-  val c0 = KernelDefinitions.def_formula c
-  val p0 = KernelDefinitions.def_formula p
-  val m0 = KernelDefinitions.def_formula m
+  val c0 = PedestalDefinitions.def_formula c
+  val p0 = PedestalDefinitions.def_formula p
+  val m0 = PedestalDefinitions.def_formula m
   val _ = changed := true
-  val alias = KernelDefinitions.register_alias "FrozenAlias" c
-  val hidden = KernelDefinitions.new_pred_definition {
+  val alias = PedestalDefinitions.register_alias "FrozenAlias" c
+  val hidden = PedestalDefinitions.new_pred_definition {
     name = "HiddenBinder", params = [lv vx], extra_bound = [], lhs = pred "HiddenBinder",
     rhs = fn [x] => (fn _ => Exis (TyVariable_id (vz, TClass)) (Eq x (EVar vz)))
       | _ => raise Fail "arity"}
-  val swap = KernelDefinitions.new_pred_definition {
+  val swap = PedestalDefinitions.new_pred_definition {
     name = "SwapParams", params = [lv vx, lv vy], extra_bound = [], lhs = pred "SwapParams",
     rhs = fn [x,y] => (fn _ => In x y) | _ => raise Fail "arity"}
-  val comp = KernelDefinitions.new_class_definition {
+  val comp = PedestalDefinitions.new_class_definition {
     name = "FrozenCompr", params = [lv vx], extra_bound = [lv vy], lhs = cls "FrozenCompr",
     rhs = fn [x] => (fn [y] => kap y (In (EVar y) x)
       | _ => raise Fail "extra") | _ => raise Fail "arity"}
   fun formulaAt cert vars =
-    case KernelDefinitions.def_stmt cert vars of
+    case PedestalDefinitions.def_stmt cert vars of
       EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
     | _ => raise Fail "statement"
   val reentryRejected = rejected (fn () => ignore (
-    KernelDefinitions.new_class_definition {
+    PedestalDefinitions.new_class_definition {
       name = "OuterReentry", params = [], extra_bound = [], lhs = cls "Reentry",
       rhs = fn _ => fn _ =>
-        (ignore (KernelDefinitions.new_class_definition {
+        (ignore (PedestalDefinitions.new_class_definition {
           name = "InnerReentry", params = [], extra_bound = [], lhs = cls "Reentry",
           rhs = fn _ => fn _ => EInject (CHEmptySet)});
          EInject (CHSets))}))
   val results = [
-    ("class callback cannot change certificate", KernelDefinitions.def_formula c = c0),
-    ("predicate callback cannot change certificate", KernelDefinitions.def_formula p = p0),
-    ("membership callback cannot change certificate", KernelDefinitions.def_formula m = m0),
-    ("aliases retain frozen syntax", KernelDefinitions.def_formula alias = c0),
+    ("class callback cannot change certificate", PedestalDefinitions.def_formula c = c0),
+    ("predicate callback cannot change certificate", PedestalDefinitions.def_formula p = p0),
+    ("membership callback cannot change certificate", PedestalDefinitions.def_formula m = m0),
+    ("aliases retain frozen syntax", PedestalDefinitions.def_formula alias = c0),
     ("callbacks evaluated only once", !calls = 3),
     ("mutable head cannot disappear from registry", rejected (fn () => ignore (
-      KernelDefinitions.new_class_definition {name = "ReplaceFrozen", params = [], extra_bound = [],
+      PedestalDefinitions.new_class_definition {name = "ReplaceFrozen", params = [], extra_bound = [],
         lhs = cls "FrozenClass", rhs = fn _ => fn _ => EInject (CHSets)}))),
     ("name-sensitive predicate callback cannot inject false",
       formulaAt p [lv vy] = all vy (Iff (pred "FrozenPred" [EVar vy]) (EInject (HPSet (EVar vy))))),
@@ -85,7 +85,7 @@ struct
       rejected (fn () => ignore (formulaAt hidden [lv vz]))),
     ("reentrant callback cannot register the same head twice", reentryRejected),
     ("proof reconstruction uses the frozen certificate",
-      Thm.Stmt_Expression (Thm.KernelDefByName "FrozenClass" []) = KernelDefinitions.def_stmt c [])
+      Thm.Stmt_Expression (Thm.PedestalDefByName "FrozenClass" []) = PedestalDefinitions.def_stmt c [])
   ]
   val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
   val passed = List.length (List.filter #2 results)

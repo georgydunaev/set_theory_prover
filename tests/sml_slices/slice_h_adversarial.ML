@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tests/sml_slices/slice_h_adversarial.ML
-  MKTD1 kernel soundness audit (2026-11-26): attempts to derive unjustified statements.
+  MKTD1 pedestal soundness audit (2026-11-26): attempts to derive unjustified statements.
   Every "reject" case must raise; a raise that is a pattern-match crash (Match, Bind) is
   reported separately, because it means the rule rejects by accident, not by a check.
   "accept" cases check that a correct derivation still goes through.
@@ -10,14 +10,14 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
-val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
-val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
-val _ = PolyML.use "mktd1/kernel/03_printers.ML";
-val _ = PolyML.use "mktd1/kernel/04_subst.ML";
-val _ = PolyML.use "mktd1/kernel/05_rules.ML";
-val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
-val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";
+val _ = PolyML.use "mktd1/pedestal/01_core_ast.ML";
+val _ = PolyML.use "mktd1/pedestal/02_globvars.ML";
+val _ = PolyML.use "mktd1/pedestal/03_printers.ML";
+val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
+val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
+val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
+val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
@@ -49,7 +49,7 @@ struct
   val metaFm : Truth.Expression = EAnti (EVar vz)
   val evalFm : Truth.Expression = EEval (EVar vz)
   (* a reflective class term: the evaluation of a class-expression variable. [[z]] is admitted
-     (Class_0+, #8239); tests/kernel_closed_axioms.ML tests it. *)
+     (Class_0+, #8239); tests/pedestal_closed_axioms.ML tests it. *)
   val evalC : Class.Expression = EEval (EVar vz)
   val lvx = vx
   val lvy = vy
@@ -89,17 +89,17 @@ struct
        fn () => Thm.ZetaClassAx (EInject (CHSingleton z)) y vx vz),
     ("ZetaAx with a reflective body",
        fn () => ZetaAx evalFm y vx),
-    ("redefine omega := V (omega is predefined by the kernel, TKT-8105)",
-       fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
+    ("redefine omega := V (omega is predefined by the pedestal, TKT-8105)",
+       fn () => Thm.PedestalDef (PedestalDefinitions.new_class_definition {
          name = "DefEvilOmega", params = [], extra_bound = [],
          lhs = fn _ => EInject (CHOmega), rhs = fn _ => (fn _ => EInject (CHSets)) }) []),
     ("redefine {a, b} := V (unordered pair is predefined, TKT-8105)",
-       fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
+       fn () => Thm.PedestalDef (PedestalDefinitions.new_class_definition {
          name = "DefEvilUPair", params = [vx, vy], extra_bound = [],
          lhs = fn [a, b] => EInject (CHUPair (a, b)) | _ => raise Fail "arity",
          rhs = fn _ => (fn _ => EInject (CHSets)) }) [vx, vy]),
     ("redefine 'universe' (predefined, TKT-8105)",
-       fn () => Thm.KernelDef (KernelDefinitions.new_pred_definition {
+       fn () => Thm.PedestalDef (PedestalDefinitions.new_pred_definition {
          name = "DefEvilUniverse", params = [vx], extra_bound = [],
          lhs = fn [a] => EInject (HPUniverse a) | _ => raise Fail "arity",
          rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [vx]),
@@ -113,8 +113,8 @@ struct
        fn () => Thm.BinderDef "def_at_most_one" vx metaFm [vy]),
     ("BinderDef exists unique with a reflective body",
        fn () => Thm.BinderDef "def_exists_unique" vx metaFm []),
-    ("KernelDefByName: unknown definition",
-       fn () => Thm.KernelDefByName "NoSuchDefinition" []),
+    ("PedestalDefByName: unknown definition",
+       fn () => Thm.PedestalDefByName "NoSuchDefinition" []),
     ("ImplL/Cut with mismatched contexts",
        fn () => Thm.Cut (Thm.Ident Fau (inF x y)) (Thm.Ident Fau (inF y x))),
     ("AndR across different contexts",

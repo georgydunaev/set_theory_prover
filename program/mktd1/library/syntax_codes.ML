@@ -1,6 +1,6 @@
 (* Codes of syntax in V_omega, GitLab #8263 (plan 10, step 2).
 
-   The codes are those of the Enc equations (rule EncAx, mktd1/kernel/06_definitions.ML): a code is the
+   The codes are those of the Enc equations (rule EncAx, mktd1/pedestal/06_definitions.ML): a code is the
    Kuratowski pair <tag, arguments>, the tag is a numeral set0, set1, ..., a list is a nested pair ending in the empty set, and a
    name is the list of its bits, 8 for each character.
 
@@ -23,8 +23,8 @@ in
   val hf = EInject (CHValOf (eVStageGraph, om))
   fun kpair (a,b) = COPairKuratowski (a,b)
   fun num k = set_numeral (IntInf.fromInt k)                                             (* k is a place in numeral_certs *)
-  val omegaClosed = fwd (freshAll (Thm.KernelDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
-  val successorDef = Thm.KernelDef def_successor_cert [va]
+  val omegaClosed = fwd (freshAll (Thm.PedestalDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
+  val successorDef = Thm.PedestalDef def_successor_cert [va]
   fun toSuccessor a goal th = rw (eqSym (freshAll successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)
   val lem_member_of_successor = DefGen.verify "lem_member_of_successor"
     (allI va (impI (toSuccessor (EVar va) (In (EVar va) (ord_succ_of (EVar va))) (selfInSucc (Ident Fau (Set (EVar va)))))))
@@ -35,7 +35,7 @@ in
   fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (freshAll lem_member_in_successor [x,a]) m end
   fun succIn m = use (allE (andE2 omegaClosed) [#1 (dest_in (concl m))]) m               (* n in omega ==> succ n in omega *)
   (* th says goal with the right side of the definition of setk instead of setk *)
-  fun toNumeral k goal th = rw (eqSym (Thm.KernelDef (List.nth (numeral_certs,k)) [])) goal th
+  fun toNumeral k goal th = rw (eqSym (Thm.PedestalDef (List.nth (numeral_certs,k)) [])) goal th
   fun numeralInOmega k = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
   (* |- seti in setk, for i < k *)
   fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
@@ -120,12 +120,12 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit
 in
-  type predicate = {cert: KernelDefinitions.def_cert, at: Class.Expression list -> Truth.Expression}
+  type predicate = {cert: PedestalDefinitions.def_cert, at: Class.Expression list -> Truth.Expression}
   datatype clause = Rule of Truth.Expression * int | Named of predicate * Class.Expression list * int
                   | Group of predicate * Class.Expression list * clause list
   fun predicate {name,symbol,params,bound,body} : predicate =
     let fun at args = EInject (HP (TpSymbol (symbol,false,map lo args)))
-    in {cert = KernelDefinitions.new_pred_definition {name = name,params = params,extra_bound = bound,lhs = at,rhs = body},at = at} end
+    in {cert = PedestalDefinitions.new_pred_definition {name = name,params = params,extra_bound = bound,lhs = at,rhs = body},at = at} end
   fun clauseFormula (Rule (f,_)) = f
     | clauseFormula (Named (p,args,_)) = #at p args
     | clauseFormula (Group (p,args,_)) = #at p args
@@ -211,7 +211,7 @@ local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
   fun longer 0 N = N | longer k N = oneBitLonger (longer (k - 1) N)
 in
-  val def_one_bit_longer_cert = KernelDefinitions.new_class_definition {
+  val def_one_bit_longer_cert = PedestalDefinitions.new_class_definition {
     name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
     lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
     rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
@@ -219,18 +219,18 @@ in
       | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
   }
   (* a character has 8 bits *)
-  val def_name_closed_cert = KernelDefinitions.new_pred_definition {
+  val def_name_closed_cert = PedestalDefinitions.new_pred_definition {
     name = "def_name_closed", params = [vN], extra_bound = [],
     lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
     rhs = fn [N] => (fn _ => And (In emp N) (Sub (longer 8 N) N)) | _ => err "isNameClosed argument"
   }
-  val def_name_codes_cert = KernelDefinitions.new_class_definition {
+  val def_name_codes_cert = PedestalDefinitions.new_class_definition {
     name = "def_name_codes", params = [], extra_bound = [vn,vN],
     lhs = fn [] => nameCodes | _ => err "NameCodes arity",
     rhs = fn [] => (fn [n,N] => CKappa (ClassBound n (Fa N (Impl (nameClosed (EVar N)) (In (EVar n) (EVar N)))))
       | _ => err "NameCodes binders") | _ => err "NameCodes argument"
   }
-  val def_variable_codes_cert = KernelDefinitions.new_class_definition {
+  val def_variable_codes_cert = PedestalDefinitions.new_class_definition {
     name = "def_variable_codes", params = [], extra_bound = [vx,vn],
     lhs = fn [] => variableCodes | _ => err "VariableCodes arity",
     rhs = fn [] => (fn [x,n] => CKappa (ClassBound x
@@ -333,7 +333,7 @@ val def_syntax_closed_cert = #cert SyntaxClosureKit.syntaxClosedDef;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
-  fun leastSyntaxClass (name,symbol,sort) = KernelDefinitions.new_class_definition {
+  fun leastSyntaxClass (name,symbol,sort) = PedestalDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [vx,vT,vF,vL],
     lhs = fn [] => symbol | _ => err (name ^ ": arity"),
     rhs = fn [] => (fn [x,T,F,L] =>
@@ -621,19 +621,19 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
 
-fun one_bit_longer_def_entry_fm () = KernelDefinitions.def_formula def_one_bit_longer_cert;
-fun name_closed_def_entry_fm () = KernelDefinitions.def_formula def_name_closed_cert;
-fun name_codes_def_entry_fm () = KernelDefinitions.def_formula def_name_codes_cert;
-fun variable_codes_def_entry_fm () = KernelDefinitions.def_formula def_variable_codes_cert;
-fun unary_closed_def_entry_fm () = KernelDefinitions.def_formula def_unary_closed_cert;
-fun binary_closed_def_entry_fm () = KernelDefinitions.def_formula def_binary_closed_cert;
-fun ternary_closed_def_entry_fm () = KernelDefinitions.def_formula def_ternary_closed_cert;
-fun connective_closed_def_entry_fm () = KernelDefinitions.def_formula def_connective_closed_cert;
-fun atom_closed_def_entry_fm () = KernelDefinitions.def_formula def_atom_closed_cert;
-fun list_closed_def_entry_fm () = KernelDefinitions.def_formula def_list_closed_cert;
-fun formula_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_formula_binder_closed_cert;
-fun term_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_term_binder_closed_cert;
-fun syntax_closed_def_entry_fm () = KernelDefinitions.def_formula def_syntax_closed_cert;
-fun term_codes_def_entry_fm () = KernelDefinitions.def_formula def_term_codes_cert;
-fun formula_codes_def_entry_fm () = KernelDefinitions.def_formula def_formula_codes_cert;
-fun argument_codes_def_entry_fm () = KernelDefinitions.def_formula def_argument_codes_cert;
+fun one_bit_longer_def_entry_fm () = PedestalDefinitions.def_formula def_one_bit_longer_cert;
+fun name_closed_def_entry_fm () = PedestalDefinitions.def_formula def_name_closed_cert;
+fun name_codes_def_entry_fm () = PedestalDefinitions.def_formula def_name_codes_cert;
+fun variable_codes_def_entry_fm () = PedestalDefinitions.def_formula def_variable_codes_cert;
+fun unary_closed_def_entry_fm () = PedestalDefinitions.def_formula def_unary_closed_cert;
+fun binary_closed_def_entry_fm () = PedestalDefinitions.def_formula def_binary_closed_cert;
+fun ternary_closed_def_entry_fm () = PedestalDefinitions.def_formula def_ternary_closed_cert;
+fun connective_closed_def_entry_fm () = PedestalDefinitions.def_formula def_connective_closed_cert;
+fun atom_closed_def_entry_fm () = PedestalDefinitions.def_formula def_atom_closed_cert;
+fun list_closed_def_entry_fm () = PedestalDefinitions.def_formula def_list_closed_cert;
+fun formula_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_formula_binder_closed_cert;
+fun term_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_term_binder_closed_cert;
+fun syntax_closed_def_entry_fm () = PedestalDefinitions.def_formula def_syntax_closed_cert;
+fun term_codes_def_entry_fm () = PedestalDefinitions.def_formula def_term_codes_cert;
+fun formula_codes_def_entry_fm () = PedestalDefinitions.def_formula def_formula_codes_cert;
+fun argument_codes_def_entry_fm () = PedestalDefinitions.def_formula def_argument_codes_cert;

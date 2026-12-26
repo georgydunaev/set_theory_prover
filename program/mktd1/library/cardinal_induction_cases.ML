@@ -12,7 +12,7 @@ local
 in
   fun eSuccessorOf m k = Ex m (And (In (EVar m) on) (And (isCard (EVar m)) (Eq k (eSuccCard (EVar m)))))
   fun eLimitCard k = EInject (HP (TpSymbol ("isLimitCard", false, [lo k])))
-  val def_limit_cardinal_cert = KernelDefinitions.new_pred_definition {
+  val def_limit_cardinal_cert = PedestalDefinitions.new_pred_definition {
     name = "def_limit_cardinal", params = [vX], extra_bound = [vm],
     lhs = fn [k] => eLimitCard k | _ => err "isLimitCard arity",
     rhs = fn [k] => (fn [m] =>

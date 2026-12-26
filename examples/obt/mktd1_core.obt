@@ -3,16 +3,16 @@
 # Check:  ./obelisk compile examples/obt/mktd1_core.obt     Show:  ./obelisk view examples/obt/mktd1_core.obt --word And
 #
 # Every connective, every defined symbol and every axiom of the class theory stands in the block of a
-# symbol; the file has no Axm. A comment names the rule or axiom of the MKTD1 kernel behind a rule.
-# These rules are assumptions of this file. The MKTD1 kernel does not check it, and nothing here
+# symbol; the file has no Axm. A comment names the rule or axiom of the MKTD1 pedestal behind a rule.
+# These rules are assumptions of this file. The MKTD1 pedestal does not check it, and nothing here
 # proves that both have the same theorems.
 #
-# Class operations are named as in the MKTD1 kernel and the .mktd3 library where these have a name:
+# Class operations are named as in the MKTD1 pedestal and the .mktd3 library where these have a name:
 # Inter and Union take one class of classes, BinInter and BinUnion take two classes.
 #
 # What MKTD1 does not have:
 #   - proofs as terms: MKTD1 has derivations of sequents. So the Computation and Uniqueness rules about
-#     proofs (the first ones, up to Ex, and those of omega) have no counterpart in its kernel;
+#     proofs (the first ones, up to Ex, and those of omega) have no counterpart in its pedestal;
 #   - definitions by computing: MKTD1 states a definition as a theorem A = B or P <-> Q. Here both
 #     sides are the same by computing.
 # What is left out:

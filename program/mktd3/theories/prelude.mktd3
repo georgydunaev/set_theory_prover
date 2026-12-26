@@ -1,7 +1,7 @@
 theory MKTD3;
 # Notations and proof abbreviations shared by the .mktd3 files of the MKTD3 library. Each one is
-# replaced by its body before the kernel checks anything (kernel_term_reader.ML.dev.md); the types of
-# the parameters are read for the reader of the file, and the kernel checks every expansion.
+# replaced by its body before the pedestal checks anything (pedestal_term_reader.ML.dev.md); the types of
+# the parameters are read for the reader of the file, and the pedestal checks every expansion.
 
 # Logic: implication and conjunction are function and pair types; Exists is impredicative.
 abbrevFm Impl (A B : Prop) := Pi (_ : A) -> B;
@@ -10,7 +10,7 @@ abbrevFm Not (A : Prop) := Pi (_ : A) -> False;
 abbrevFm Exists (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) :=
   Pi (C : Prop) -> (Pi (_ : (Pi (x : S) -> (Pi (_ : (P x)) -> C))) -> C);
 
-# A definition read in both directions: a proof of L <-> L, which the kernel accepts as a proof of
+# A definition read in both directions: a proof of L <-> L, which the pedestal accepts as a proof of
 # L <-> R when R is L by definition.
 abbrevPrf def_iff (L : Prop) : (Iff L L) := ((fn (h : L) => h), (fn (h : L) => h));
 

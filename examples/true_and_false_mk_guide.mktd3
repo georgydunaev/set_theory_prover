@@ -11,9 +11,9 @@
       `tapp`, `pack`, `unpack`, `pair`, `fst`, `snd`, `inl`, `inr`, `case`,
       `abort`, `refl`, `sym`, `trans`, `rewrite`, `heredity`, `dunaev_proj`,
       `unfold` and `fold`. `./obelisk compile` infers its type (type inference
-      of proof expressions), translates it to a kernel term, and the MKTD3
-      kernel checks that term (FACTBOOK, "The parts of MKTD3"). Only the
-      kernel's verdict counts.
+      of proof expressions), translates it to a pedestal term, and the MKTD3
+      pedestal checks that term (FACTBOOK, "The parts of MKTD3"). Only the
+      pedestal's verdict counts.
 
    Dunaev pairs `[A, B]_D` are classes built from their components, so they
    exist for arbitrary classes A and B, proper classes included, without a
@@ -71,7 +71,7 @@ theorem thm_russell_not_set (hSetR : isSet(Russell)) : Bot =
    (the proof term of `DOPairProjSpec` from Part I).
 
    WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
-   Pair -- an axiom of the kernel (`EAxDOPairProj`). The kernel constructor `dunaev_proj` accepts
+   Pair -- an axiom of the pedestal (`EAxDOPairProj`). The pedestal constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction
    `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B`. No Kuratowski-style SetSort
    obligation (like `isSet(A)`, `isSet(B)`, or packing into an
@@ -196,7 +196,7 @@ theorem thm_mk_impredicative_compr (z : Class) :
          isSet([A, B]_D) proof in context.
      This is exactly why `thm_dunaev_proj` (Part II, Theorem 4) needs no
      SetSort witnesses: projections on `[A, B]_D` are class-level identities
-     provable by the kernel axiom `dunaev_proj(A, B)` for arbitrary classes,
+     provable by the pedestal axiom `dunaev_proj(A, B)` for arbitrary classes,
      WITHOUT any attempt to place `[A, B]_D` inside the universe of sets.
 
    [REJECTED #6] Burali-Forti Paradox - Instantiating a SetSort quantifier

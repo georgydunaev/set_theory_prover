@@ -1,7 +1,7 @@
 # program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
-definitions pass `MKTDSKernel.define`, the theorems are values of `MKTDSKernel.thm`. The kernel was not changed for them.
+definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
 A wrong definition would not make MKTDS unsound, but it would make a theorem say something else, so the choices follow.
 
 ## Coded theories
@@ -10,7 +10,7 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
   d contains the generalisations of the logical axioms (Enderton's calculus). So quantifiers need no rule here.
 - `[WHY]` Any set may be a formula. A set that is neither `code_bot` nor a `code_imp` is an atom of propositional logic. So the lemmas
   need no premise "a is a formula".
-- `code_bot`, `code_imp` and `code_all` are the codes that the kernel itself gives to ⊥, ⟶ and ∀ (`MKTDSKernel.statement`); the test
+- `code_bot`, `code_imp` and `code_all` are the codes that the pedestal itself gives to ⊥, ⟶ and ∀ (`MKTDSPedestal.statement`); the test
   compares them. `code_neg(a)` is a ⟶ ⊥, not the code of the primitive symbol `Not`.
 - `[WHY]` Proofs are sets, by_axiom(a) and by_mp(u, v), and `isProofOf` is a least class. A selector has a proof as its value,
   so "provable" alone (as `Provable` of MKTD1) is not enough.
@@ -43,4 +43,4 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 ## Derivations
 
 `derive` takes a term with abstractions, a natural deduction inside d, and eliminates the abstractions by the axioms K and S. `instance_theorem`
-proves `isInstance` for given codes; the test compares it with the substitution of the kernel.
+proves `isInstance` for given codes; the test compares it with the substitution of the pedestal.

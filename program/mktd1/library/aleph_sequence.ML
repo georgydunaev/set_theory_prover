@@ -13,7 +13,7 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
   fun eAlephSequence A = predSymbol ("isAlephSequence",[A])
-  val def_aleph_sequence_cert = KernelDefinitions.new_pred_definition {
+  val def_aleph_sequence_cert = PedestalDefinitions.new_pred_definition {
     name = "def_aleph_sequence", params = [vF], extra_bound = [vb,vz,vc],
     lhs = fn [A] => eAlephSequence A | _ => raise (excErr "isAlephSequence arity"),
     rhs = fn [A] => (fn [b,z,c] =>
@@ -221,4 +221,4 @@ in
     in DefGen.verify "thm_aleph_sequence_exists" (exI (Ex vF (eAlephSequence (EVar vF))) J (bwd goal all)) end
 end;
 
-fun aleph_sequence_def_entry_fm () = KernelDefinitions.def_formula def_aleph_sequence_cert;
+fun aleph_sequence_def_entry_fm () = PedestalDefinitions.def_formula def_aleph_sequence_cert;

@@ -11,11 +11,11 @@
    BASE and NBGT: simultaneous substitution of terms for names, equality of SML values. BASE also:
    formulas for metavariables (inst_meta). MKTD3: subst puts one term for one name, so associativity is the
    substitution lemma; terms are compared after their bound names are replaced by numbers here, not by the
-   kernel's alphaEq, which identifies more terms. MKTD1 is not tested: its substitution may refuse (NONE). *)
+   pedestal's alphaEq, which identifies more terms. MKTD1 is not tested: its substitution may refuse (NONE). *)
 
 val _ = List.app PolyML.use
-  ["base/base_kernel.ML", "nbgt/nbgt_kernel.ML", "mktd3/kernel/dependent_syntax.ML",
-   "mktd3/kernel/dependent_substitution.ML"];
+  ["base/base_pedestal.ML", "nbgt/nbgt_pedestal.ML", "mktd3/pedestal/dependent_syntax.ML",
+   "mktd3/pedestal/dependent_substitution.ML"];
 
 structure Random =
 struct

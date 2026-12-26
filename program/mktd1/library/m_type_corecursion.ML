@@ -364,7 +364,7 @@ local
   (* gl |- (x, (p, (y, n))) in Fn,  gl' |- (x, (p, (y', m))) in Reach  ==>  gl' |- y' = y
      (gl' extends gl).
      [WHY] unique(x, p, y) is instantiated before anything is rewritten: rewriting under its binder
-     fov needs a forall introduction on fov, which the kernel refuses (ForaR) when fov is free in
+     fov needs a forall introduction on fov, which the pedestal refuses (ForaR) when fov is free in
      the context, as it is inside uniqueI. *)
   fun fnApply thF thR =
     let

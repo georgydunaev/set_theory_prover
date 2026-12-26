@@ -1,6 +1,6 @@
-(* program/base/base_deduction.ML: derived rules of BASE. Load after base_kernel.ML. Untrusted: every thm comes from
-   the axioms and rules of BaseKernel.
-   Design and axiom choices: base_kernel.ML.dev.md. *)
+(* program/base/base_deduction.ML: derived rules of BASE. Load after base_pedestal.ML. Untrusted: every thm comes from
+   the axioms and rules of BasePedestal.
+   Design and axiom choices: base_pedestal.ML.dev.md. *)
 
 (* Instances of the axioms of logic. An axiom is a single formula with metavariables; an instance
    puts formulas for them (inst_meta) and terms for its free names (inst_term). Several are put
@@ -9,7 +9,7 @@ structure BaseInstances =
 struct
   local
     open BaseLanguage
-    structure K = BaseKernel
+    structure K = BasePedestal
   in
     fun names p =
       let
@@ -79,13 +79,13 @@ struct
   end
 end;
 
-(* Natural deduction, derived from the Hilbert-style kernel as in NBGT: a sequent H |- p is kept
-   together with the kernel theorem |- h1 --> (h2 --> ... --> p). *)
+(* Natural deduction, derived from the Hilbert-style pedestal as in NBGT: a sequent H |- p is kept
+   together with the pedestal theorem |- h1 --> (h2 --> ... --> p). *)
 structure BaseDeduction =
 struct
   local
     open BaseLanguage BaseInstances
-    structure K = BaseKernel
+    structure K = BasePedestal
     val mp = K.mp
   in
     datatype sequent = Seq of form list * form * K.thm

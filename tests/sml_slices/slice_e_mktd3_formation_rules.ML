@@ -6,16 +6,16 @@
     poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null
   Exits with status 1 (uncaught Fail) if any assertion fails.
 
-  Kernel Invariant 5: exact structural assertions (`= SOME expected`), no
+  Pedestal Invariant 5: exact structural assertions (`= SOME expected`), no
   substring matching.
 **)
 
-val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_substitution.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_reduction.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_definitions.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_eval.ML";
-val _ = PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/pedestal/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_substitution.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_reduction.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_definitions.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/pedestal/dependent_typechecker.ML";
 
 structure SliceE_MKTD3Formation =
 struct

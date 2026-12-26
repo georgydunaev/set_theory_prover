@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the MKTD3 libraries without the MKTD3 kernel: write each as a theory file and check that file by its own rules.
+"""Check the MKTD3 libraries without the MKTD3 pedestal: write each as a theory file and check that file by its own rules.
 
   python3 tools/mktd3_library_to_obt.py            # the records of VerifiedTheorems: build/MKTD3_LIBRARY.obt
   python3 tools/mktd3_library_to_obt.py --nbg      # the proof expressions stated in SML: build/MKTD3_NBG_LIBRARIES.obt
-  python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the kernel: build/MKTD3_THEORIES.obt
+  python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the pedestal: build/MKTD3_THEORIES.obt
   python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report:
                                                     # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
 
@@ -52,7 +52,7 @@ def nbg_libraries(target):
 def theories_library(target):
     return f"""
     PolyML.use {program("mktd3/theories/theory_reader.ML")};
-    PolyML.use {program("mktd3/theories/kernel_term_reader.ML")};
+    PolyML.use {program("mktd3/theories/pedestal_term_reader.ML")};
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translateNbg
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
@@ -106,7 +106,7 @@ def main():
     with open(report, "w", encoding="utf-8") as f:
         f.write("\n".join(
             ["GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py",
-             f"{title}, checked without the MKTD3 kernel by program/obt/obt_type_checker.ML from the rules in",
+             f"{title}, checked without the MKTD3 pedestal by program/obt/obt_type_checker.ML from the rules in",
              "program/mktd3/theories/mktd3_types.obt and the definitions of the library, and from what it assumes:", ""]
             + names("Axioms", axioms)
             + (names("Theorems of the library, assumed here and proved in program/mktd3/theories/", cited) if cited else [])

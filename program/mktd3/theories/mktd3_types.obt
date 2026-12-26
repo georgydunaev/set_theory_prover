@@ -1,7 +1,7 @@
 # program/mktd3/theories/mktd3_types.obt
 # The types of MKTD3 that .mktd3 files use, with their rules, written by hand. mktd3_to_obt.ML copies the
 # blocks that a file needs into the .obt file it generates; the file alone is checked then.
-# The uniqueness rules hold in the model. The conversion of the MKTD3 kernel has only those of
+# The uniqueness rules hold in the model. The conversion of the MKTD3 pedestal has only those of
 # Forall, Pi, And and Sigma.
 
 # An element of prop is a type; its elements are its proofs.
@@ -93,7 +93,7 @@ End ;
 
 # there is: A is a type, B a family of propositions. From a proof of Exists follow only propositions (C : prop):
 # with a first projection into A the rules would be inconsistent. The last computation rule is the definition
-# that the kernel uses.
+# that the pedestal uses.
 Type Exists (A : type) (B(x : A) : prop)
   Formation
     (Exists (x : A) * (B x)) : prop ;
@@ -282,7 +282,7 @@ Type W (A : type) (B(x : A) : type)
 End ;
 
 # The levels of the universes: 0, 1 = (succ 0), 2, ... They are written as the numbers of Nat are, and they are
-# no elements of Nat. (max u v) is the larger of two levels. The kernel has only the numerals, no variable for a level.
+# no elements of Nat. (max u v) is the larger of two levels. The pedestal has only the numerals, no variable for a level.
 Type Level
   Formation
     Level : type ;
@@ -299,7 +299,7 @@ Type Level
 End ;
 
 # The small types of level u. A rule (P : S) |- P : T says that every element of S is an element of T.
-# The kernel also takes an element of (SmallType u) for one of (SmallType v) with u < v; this file does not.
+# The pedestal also takes an element of (SmallType u) for one of (SmallType v) with u < v; this file does not.
 Type SmallType
   Formation
     (u : Level) |- (SmallType u) : type ;

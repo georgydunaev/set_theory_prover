@@ -194,7 +194,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
         self.assertEqual(data["checker"], "DependentTypeChecker")
 
     def test_cli_rejects_frontend_only_proofs(self):
-        # the front end knows that {a, b} is a set when a and b are; the kernel asks for a proof
+        # the front end knows that {a, b} is a set when a and b are; the pedestal asks for a proof
         surface = """theory MKTD3;
 
 theorem pair_set_witness (a b : Class) (h : isSet(a) /\\ isSet(b)) : exists (x : Set). x = {a, b} =
@@ -210,7 +210,7 @@ theorem pair_set_witness (a b : Class) (h : isSet(a) /\\ isSet(b)) : exists (x :
                 with self.subTest(args=args):
                     proc = subprocess.run([sys.executable, COMMANDS, *args], capture_output=True, text=True, timeout=100)
                     self.assertNotEqual(proc.returncode, 0)
-                    self.assertIn("MKTD3 kernel rejected", proc.stderr)
+                    self.assertIn("MKTD3 pedestal rejected", proc.stderr)
                     self.assertIn(reason, proc.stderr)
                     self.assertNotIn('"status": "PASS"', proc.stdout)
 

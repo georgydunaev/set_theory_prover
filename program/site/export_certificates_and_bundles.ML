@@ -2,7 +2,7 @@
 (* Obelisk Proof Assistant -- SML Exporter for Proof Certificates & Bundles  *)
 (*                                                                           *)
 (* Generates proof certificates, unfolded SML'97 bundles, Lean 4 exports,    *)
-(* and directory documentation directly from the SML kernel into             *)
+(* and directory documentation directly from the SML pedestal into             *)
 (* obeliskproofassistant.github.io/generated/ (by AGENTS.md principle 2,     *)
 (* define then generate).                                                    *)
 (*                                                                           *)
@@ -11,12 +11,12 @@
 (*   poly -q --use site/export_certificates_and_bundles.ML </dev/null             *)
 (* ========================================================================= *)
 
-val _ = use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; val _ = use "shared/html/htmltags.ML"; val _ = use "mktd3/kernel/dependent_syntax.ML";
-val _ = use "mktd3/kernel/dependent_substitution.ML";
-val _ = use "mktd3/kernel/dependent_reduction.ML";
-val _ = use "mktd3/kernel/dependent_definitions.ML";
-val _ = use "mktd3/kernel/dependent_eval.ML";
-val _ = use "mktd3/kernel/dependent_typechecker.ML";
+val _ = use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; val _ = use "shared/html/htmltags.ML"; val _ = use "mktd3/pedestal/dependent_syntax.ML";
+val _ = use "mktd3/pedestal/dependent_substitution.ML";
+val _ = use "mktd3/pedestal/dependent_reduction.ML";
+val _ = use "mktd3/pedestal/dependent_definitions.ML";
+val _ = use "mktd3/pedestal/dependent_eval.ML";
+val _ = use "mktd3/pedestal/dependent_typechecker.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
 val _ = use "mktd3/library/peano_inductive_recursion.ML";
 val _ = use "mktd3/surface/proof_expressions.ML";
@@ -53,7 +53,7 @@ fun read_all_lines (path: string) : string list =
 
 (* verified_theorems.ML loads these files; the bundle lists them before it. *)
 val theory_source = "mktd3/theories/theory_source.ML";
-val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/kernel_term_reader.ML"];
+val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/pedestal_term_reader.ML"];
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
     if m = "mktd3/library/verified_theorems.ML" then library_parts @ [m] else [m]) modules);
@@ -62,14 +62,14 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "shared/libs/unicodedefs.ML",
   "shared/libs/system_names.ML",
   "shared/html/htmltags.ML",
-  "mktd3/kernel/dependent_syntax.ML",
+  "mktd3/pedestal/dependent_syntax.ML",
   "mktd3/odl/dependent_lexer.ML",
   "mktd3/odl/dependent_parser.ML",
-  "mktd3/kernel/dependent_substitution.ML",
-  "mktd3/kernel/dependent_reduction.ML",
-  "mktd3/kernel/dependent_definitions.ML",
-  "mktd3/kernel/dependent_eval.ML",
-  "mktd3/kernel/dependent_typechecker.ML",
+  "mktd3/pedestal/dependent_substitution.ML",
+  "mktd3/pedestal/dependent_reduction.ML",
+  "mktd3/pedestal/dependent_definitions.ML",
+  "mktd3/pedestal/dependent_eval.ML",
+  "mktd3/pedestal/dependent_typechecker.ML",
   "mktd3/odl/dependent_computation.ML",
   "mktd3/odl/odl_module.ML",
   "mktd3/odl/obelisk_compiler.ML",
@@ -152,7 +152,7 @@ fun render_lean4_export () : string =
     val (thm_passed, thm_total) = VerifiedTheorems.countVerified ()
     val _ =
       if thm_passed = thm_total andalso thm_passed >= 90 then ()
-      else raise Fail "Kernel theorem verification failed before Lean 4 export"
+      else raise Fail "Pedestal theorem verification failed before Lean 4 export"
   in
     ("-- AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND.\n") ^
     "-- Source: set_theory_prover/program/site/export_certificates_and_bundles.ML & set_theory_prover/program/mktd3/library/verified_theorems.ML\n" ^
@@ -235,7 +235,7 @@ fun render_unfolded_sml_bundle () : string =
     val hdr =
       "(**\n" ^
       " * AUTO-GENERATED FILE -- DO NOT EDIT BY HAND.\n" ^
-      " * Source: set_theory_prover/program/site/export_certificates_and_bundles.ML (unfolding the kernel/prover modules in set_theory_prover/program/)\n" ^
+      " * Source: set_theory_prover/program/site/export_certificates_and_bundles.ML (unfolding the pedestal/prover modules in set_theory_prover/program/)\n" ^
       " * Generator: Poly/ML batch exporter (set_theory_prover/program/site/export_certificates_and_bundles.ML)\n" ^
       " * Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use site/export_certificates_and_bundles.ML </dev/null\n" ^
       " *\n" ^
@@ -269,7 +269,7 @@ fun render_unfolded_sml_bundle () : string =
       "      val (bridgePassed, bridgeTotal, bridgeOk) = VariantBridge.verifyAllBridgedTheorems ()\n" ^
       "      val _ = if bridgeOk then () else raise Fail \"VariantBridge verification failed\"\n" ^
       "    in\n" ^
-      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" kernel theorems and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
+      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" pedestal theorems and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
       "    end\n" ^
       "end;\n\n" ^
       "val _ = ObeliskMonolithicMain.runVerification ();\n" ^

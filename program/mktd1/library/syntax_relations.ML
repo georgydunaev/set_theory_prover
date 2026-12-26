@@ -8,8 +8,8 @@
    the formation steps of syntax_codes.ML, so a new former of EncAx is covered by its formation step.
    [WHY] "Not free" is defined, not "free": then the rules for substitution, and later Prf_T, have no negation
    except the inequality of names, and a derivation of "x is not free in c" follows the code c.
-   [WHY] A name is bound and free without regard to its sort, as in the kernel (free_vars_truth), and a substitution
-   that would capture has no result, as in the kernel (Variable_simSubst): nothing is renamed. *)
+   [WHY] A name is bound and free without regard to its sort, as in the pedestal (free_vars_truth), and a substitution
+   that would capture has no result, as in the pedestal (Variable_simSubst): nothing is renamed. *)
 structure LeastClassKit =
 struct
 local
@@ -239,7 +239,7 @@ in
             Group (notFreeTermBinderClosed,[x,R],notFreeTermBinders [x,R]),listClause T L R] end
     | notFreeClauses _ = err "NotFreeClosed"
   val notFreeClosedDef = group "def_not_free_closed" "NotFreeClosed" [vx,vR] notFreeClauses
-  val notFreeCodesDef = KernelDefinitions.new_class_definition {
+  val notFreeCodesDef = PedestalDefinitions.new_class_definition {
     name = "def_not_free_codes", params = [vx], extra_bound = [vz,vR],
     lhs = fn [x] => notFreeCodes x | _ => err "NotFreeCodes arity",
     rhs = fn [x] => (fn [z,W] => least (fn w => notFreeClosed (x,w)) z W | _ => err "NotFreeCodes binders")
@@ -393,23 +393,23 @@ local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit
   val vR = vari "R" and vs = vari "s" and vz = vari "z"
 in
-  val def_substitution_pairs_cert = KernelDefinitions.new_class_definition {
+  val def_substitution_pairs_cert = PedestalDefinitions.new_class_definition {
     name = "def_substitution_pairs", params = [vx,vs], extra_bound = [vz,vR],
     lhs = fn [x,s] => substitutionPairs (x,s) | _ => err "SubstitutionPairs arity",
     rhs = fn [x,s] => (fn [z,W] => least (fn w => substitutionClosed (x,s,w)) z W | _ => err "SubstitutionPairs binders")
       | _ => err "SubstitutionPairs arguments"
   }
-  val def_context_closed_cert = KernelDefinitions.new_pred_definition {
+  val def_context_closed_cert = PedestalDefinitions.new_pred_definition {
     name = "def_context_closed", params = [vR], extra_bound = List.take (letterNames,2),
     lhs = fn [W] => contextClosed W | _ => err "isContextClosed arity",
     rhs = fn [W] => (fn names => closedFormula names contextRules W) | _ => err "isContextClosed argument"
   }
-  val def_context_codes_cert = KernelDefinitions.new_class_definition {
+  val def_context_codes_cert = PedestalDefinitions.new_class_definition {
     name = "def_context_codes", params = [], extra_bound = [vz,vR],
     lhs = fn [] => contextCodes | _ => err "ContextCodes arity",
     rhs = fn [] => (fn [z,W] => least contextClosed z W | _ => err "ContextCodes binders") | _ => err "ContextCodes argument"
   }
-  val def_sequent_codes_cert = KernelDefinitions.new_class_definition {
+  val def_sequent_codes_cert = PedestalDefinitions.new_class_definition {
     name = "def_sequent_codes", params = [], extra_bound = [vz,vari "p",vari "q"],
     lhs = fn [] => sequentCodes | _ => err "SequentCodes arity",
     rhs = fn [] => (fn [z,p,q] => CKappa (ClassBound z (Ex p (Ex q
@@ -611,31 +611,31 @@ val _ = List.app (ignore o ThmWithPrf.InT)
    thm_substitution_pairs_closed,thm_substitution_pairs_induction,thm_substitution_pairs_same_sort,thm_substitution_not_free,
    thm_context_codes_closed,thm_context_codes_induction,lem_sequent_code,thm_sequent_codes_in_hf];
 
-fun other_name_closed_def_entry_fm () = KernelDefinitions.def_formula def_other_name_closed_cert;
-fun not_free_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_binder_closed_cert;
-fun not_free_named_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_named_binder_closed_cert;
-fun not_free_binding_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_binding_closed_cert;
-fun not_free_formula_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_formula_binder_closed_cert;
-fun not_free_term_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_term_binder_closed_cert;
-fun not_free_closed_def_entry_fm () = KernelDefinitions.def_formula def_not_free_closed_cert;
-fun not_free_codes_def_entry_fm () = KernelDefinitions.def_formula def_not_free_codes_cert;
-fun related_in_def_entry_fm () = KernelDefinitions.def_formula def_related_in_cert;
-fun tagged_related_def_entry_fm () = KernelDefinitions.def_formula def_tagged_related_cert;
-fun unary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_unary_compatible_cert;
-fun binary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_binary_compatible_cert;
-fun ternary_compatible_def_entry_fm () = KernelDefinitions.def_formula def_ternary_compatible_cert;
-fun connective_compatible_def_entry_fm () = KernelDefinitions.def_formula def_connective_compatible_cert;
-fun variable_substitution_def_entry_fm () = KernelDefinitions.def_formula def_variable_substitution_cert;
-fun symbol_compatible_def_entry_fm () = KernelDefinitions.def_formula def_symbol_compatible_cert;
-fun list_compatible_def_entry_fm () = KernelDefinitions.def_formula def_list_compatible_cert;
-fun scope_substitution_def_entry_fm () = KernelDefinitions.def_formula def_scope_substitution_cert;
-fun binder_compatible_def_entry_fm () = KernelDefinitions.def_formula def_binder_compatible_cert;
-fun named_binder_compatible_def_entry_fm () = KernelDefinitions.def_formula def_named_binder_compatible_cert;
-fun binding_compatible_def_entry_fm () = KernelDefinitions.def_formula def_binding_compatible_cert;
-fun formula_binder_compatible_def_entry_fm () = KernelDefinitions.def_formula def_formula_binder_compatible_cert;
-fun term_binder_compatible_def_entry_fm () = KernelDefinitions.def_formula def_term_binder_compatible_cert;
-fun substitution_closed_def_entry_fm () = KernelDefinitions.def_formula def_substitution_closed_cert;
-fun substitution_pairs_def_entry_fm () = KernelDefinitions.def_formula def_substitution_pairs_cert;
-fun context_closed_def_entry_fm () = KernelDefinitions.def_formula def_context_closed_cert;
-fun context_codes_def_entry_fm () = KernelDefinitions.def_formula def_context_codes_cert;
-fun sequent_codes_def_entry_fm () = KernelDefinitions.def_formula def_sequent_codes_cert;
+fun other_name_closed_def_entry_fm () = PedestalDefinitions.def_formula def_other_name_closed_cert;
+fun not_free_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_binder_closed_cert;
+fun not_free_named_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_named_binder_closed_cert;
+fun not_free_binding_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_binding_closed_cert;
+fun not_free_formula_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_formula_binder_closed_cert;
+fun not_free_term_binder_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_term_binder_closed_cert;
+fun not_free_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_closed_cert;
+fun not_free_codes_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_codes_cert;
+fun related_in_def_entry_fm () = PedestalDefinitions.def_formula def_related_in_cert;
+fun tagged_related_def_entry_fm () = PedestalDefinitions.def_formula def_tagged_related_cert;
+fun unary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_unary_compatible_cert;
+fun binary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_binary_compatible_cert;
+fun ternary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_ternary_compatible_cert;
+fun connective_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_connective_compatible_cert;
+fun variable_substitution_def_entry_fm () = PedestalDefinitions.def_formula def_variable_substitution_cert;
+fun symbol_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_symbol_compatible_cert;
+fun list_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_list_compatible_cert;
+fun scope_substitution_def_entry_fm () = PedestalDefinitions.def_formula def_scope_substitution_cert;
+fun binder_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_binder_compatible_cert;
+fun named_binder_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_named_binder_compatible_cert;
+fun binding_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_binding_compatible_cert;
+fun formula_binder_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_formula_binder_compatible_cert;
+fun term_binder_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_term_binder_compatible_cert;
+fun substitution_closed_def_entry_fm () = PedestalDefinitions.def_formula def_substitution_closed_cert;
+fun substitution_pairs_def_entry_fm () = PedestalDefinitions.def_formula def_substitution_pairs_cert;
+fun context_closed_def_entry_fm () = PedestalDefinitions.def_formula def_context_closed_cert;
+fun context_codes_def_entry_fm () = PedestalDefinitions.def_formula def_context_codes_cert;
+fun sequent_codes_def_entry_fm () = PedestalDefinitions.def_formula def_sequent_codes_cert;

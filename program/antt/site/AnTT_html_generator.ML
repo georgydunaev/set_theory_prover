@@ -1,5 +1,5 @@
 (* program/antt/site/AnTT_html_generator.ML: the pages and data files of AnTT, read from the theory file
-   program/obt/antt.obt by obt/site/type_theory_pages.ML. AnTT has no kernel here.
+   program/obt/antt.obt by obt/site/type_theory_pages.ML. AnTT has no pedestal here.
    Run through antt/site/export_AnTT.ML: bash tools/export_site.sh --only AnTT *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -38,5 +38,5 @@ in
      operations = ["Sub_map", "split", "ends", "in_ends", "coe", "hcom", "ind_Circle"],
      about = htP (nameANTT ^ " is the type theory of the proof assistant AnTT by Anthropic, a predicative Cartesian cubical type theory. The rules are written after its description in the " ^
                   htAA [htAttr "href" "https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory.md"] "repository of AnTT" ^
-                  ". A path is a function on an interval. Function extensionality is a theorem, and a path between equivalent types comes from the type V, so there is no axiom. This is a part of the theory, not the program AnTT, and Anthropic did not check it; the article on the rules says what is left out. It has no kernel here: it is given by its rules.")}
+                  ". A path is a function on an interval. Function extensionality is a theorem, and a path between equivalent types comes from the type V, so there is no axiom. This is a part of the theory, not the program AnTT, and Anthropic did not check it; the article on the rules says what is left out. It has no pedestal here: it is given by its rules.")}
 end;

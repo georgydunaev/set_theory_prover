@@ -1,4 +1,4 @@
-"""Generated kernel statements contain no bare multi-letter identifiers (#8202).
+"""Generated pedestal statements contain no bare multi-letter identifiers (#8202).
 
 latex_statements.ML prints a word through the word-symbol table in
 html_common.ML. A defined symbol missing from that table is emitted as raw math

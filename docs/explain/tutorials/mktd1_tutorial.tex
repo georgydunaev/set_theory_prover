@@ -1,4 +1,4 @@
-% docs/explain/tutorials/mktd1_tutorial.tex -- a short practical tutorial for MKTD1 (kernel-API proofs).
+% docs/explain/tutorials/mktd1_tutorial.tex -- a short practical tutorial for MKTD1 (pedestal-API proofs).
 % Build: bash tools/build_tutorials.sh   (PDF next to this file)
 % Every example is examples/tutorial/mktd1_*.ML; the outputs shown were produced by the
 % commands next to them (see the [WHY] note in tools/build_tutorials.sh).
@@ -13,11 +13,11 @@
 \section*{What you get}
 Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
 foundation of mathematics). \textbf{MKTD1} is its classical sequent calculus. You write a
-proof as a short Standard ML program that calls the \emph{kernel}:
+proof as a short Standard ML program that calls the \emph{pedestal}:
 \begin{itemize}[nosep]
 \item a theorem is a value of the abstract type \texttt{Thm}, a sequent
 $(\mathcal W,C \vdash \varphi)$ (theory $\mathcal W$, hypotheses $C$, conclusion $\varphi$);
-\item the only way to make a \texttt{Thm} is to apply an inference rule of the kernel, so a
+\item the only way to make a \texttt{Thm} is to apply an inference rule of the pedestal, so a
 value of type \texttt{Thm} is proved by construction (the ``LCF'' design of HOL4 and
 Isabelle);
 \item every \texttt{Thm} also carries its full derivation tree, and
@@ -28,7 +28,7 @@ If you can write a few lines of a functional language, you can write MKTD1 proof
 functions from theorems to theorems.
 
 \section{Install}
-You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later. The kernel needs
+You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later. The pedestal needs
 up to 3.3\,GB of memory.
 The repository is not public yet; \texttt{git clone} needs access to it.
 \begin{lstlisting}[style=shell]
@@ -37,7 +37,7 @@ poly -v                        # Poly/ML 5.7.1 Release ... (or later)
 git clone https://github.com/georgydunaev/set_theory_prover.git
 cd set_theory_prover
 \end{lstlisting}
-The first check loads the kernel and its whole library, checks every library proof, and saves
+The first check loads the pedestal and its whole library, checks every library proof, and saves
 the result as a Poly/ML heap (once per change of \texttt{program/}). Later
 checks start from the heap and take seconds.
 
@@ -45,7 +45,7 @@ checks start from the heap and take seconds.
 \texttt{examples/tutorial/mktd1\_first\_steps.ML} begins like this:
 \begin{lstlisting}[style=sml]
 local
-  open GlobVar ThmWithPrf SeqKit       (* variable names, the kernel, the rules *)
+  open GlobVar ThmWithPrf SeqKit       (* variable names, the pedestal, the rules *)
   val z = EVar vz and A = EVar vA and B = EVar vB
 in
 (* |- forall z A B. (z in A /\ z in B) -> (z in B /\ z in A) *)
@@ -154,7 +154,7 @@ they cannot clash with bound variables of definitions.
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{bash tools/mktd1\_check.sh FILE.ML...} & check your proofs (heap saved on first use)\\
 \texttt{bash tools/check\_selected.sh --mktd1 NAME...} & re-check library theorems by name\\
-\texttt{bash tools/verify\_kernels.sh} & the project's full gate\\
+\texttt{bash tools/verify\_pedestals.sh} & the project's full gate\\
 \end{tabular}}
 
 \smallskip

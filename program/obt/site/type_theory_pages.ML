@@ -1,4 +1,4 @@
-(* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
+(* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a pedestal
    (ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
@@ -128,7 +128,7 @@ in
          fields = parameters premises @
                   [("Statement", formula_cell (shown_term statement)),
                    ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
-                             ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
+                             ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal."),
                    ("Source", in_file)],
          text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}
 

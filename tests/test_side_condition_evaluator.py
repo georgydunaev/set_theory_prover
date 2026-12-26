@@ -32,7 +32,7 @@ class TestSideConditionEvaluator(unittest.TestCase):
         # entries would repeat unrelated full-library checks for every snippet.
         layers = ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst",
                   "05_rules", "06_definitions", "07_theorems", "08_tactics"]
-        preamble = "\n".join(f'val _ = PolyML.use "mktd1/{"tactics" if layer == "08_tactics" else "kernel"}/{layer}.ML";' for layer in layers)
+        preamble = "\n".join(f'val _ = PolyML.use "mktd1/{"tactics" if layer == "08_tactics" else "pedestal"}/{layer}.ML";' for layer in layers)
         full_code = preamble + "\n" + snippet + "\nOS.Process.exit(OS.Process.success);\n"
         proc = subprocess.run(
             [POLY_BIN, "-q", "--error-exit", "--maxheap", "1500"],
@@ -40,7 +40,7 @@ class TestSideConditionEvaluator(unittest.TestCase):
         )
         return proc.returncode, proc.stdout + proc.stderr
 
-    def test_side_condition_functions_exist_in_kernel(self):
+    def test_side_condition_functions_exist_in_pedestal(self):
         source_file = os.path.join(PROGRAM_DIR, "mktd1", "tactics", "08_tactics.ML")
         if not os.path.isfile(source_file):
             source_file = os.path.join(PROGRAM_DIR, "mktd1/main/all.ML")

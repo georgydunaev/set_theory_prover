@@ -1,14 +1,14 @@
 (**
   set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML
-  The pages and data files of MKTD2, the strict part of the shared dependent-type kernel (every
+  The pages and data files of MKTD2, the strict part of the shared dependent-type pedestal (every
   type is a predicate on classes; FACTBOOK.md, docs/reference/models/mktd2_model.tex, #8231): one page per
   MKTD2 record and per checked proof, the outline, the list of entries, the index, and the data
   files MKTD2_library.json, MKTD2.mktd2 and MKTD2_outline.txt. Membership: mktd2_classification.ML.
-  Symbols are those of the shared kernel, on MKTD3's symbol pages. Rendering is shared with
+  Symbols are those of the shared pedestal, on MKTD3's symbol pages. Rendering is shared with
   MKTD3 (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD2).
 
   Run alone: cd set_theory_prover/program && poly -q --use mktd2/site/MKTD2_html_generator.ML </dev/null
-  (the site export runs it through export_MKTD2.ML, which checks the kernel pass first).
+  (the site export runs it through export_MKTD2.ML, which checks the pedestal pass first).
 **)
 
 use "mktd3/site/dependent_html_common.ML";
@@ -27,10 +27,10 @@ val _ =
     val () = check_shared_theorems nameMKTD2 (fn n =>
                List.exists (fn th => #name th = n) records2 orelse
                List.exists (fn d => #kind d = References.Axiom andalso MKTD2Classification.declarationInMKTD2 (#name d)
-                                    andalso "kernel__" ^ #name d = n) (#declarationPages index))
+                                    andalso "pedestal__" ^ #name d = n) (#declarationPages index))
     val _ = List.app write_record records2
-    (* [WHY] #8233: the axioms and postulates of the kernel that are in MKTD2 have pages under MKTD2/
-       (References.declarationHref); symbols stay MKTD3's (one kernel signature). *)
+    (* [WHY] #8233: the axioms and postulates of the pedestal that are in MKTD2 have pages under MKTD2/
+       (References.declarationHref); symbols stay MKTD3's (one pedestal signature). *)
     val _ = List.app write_declaration
               (List.filter (fn d => (#kind d = References.Postulate orelse #kind d = References.Axiom) andalso
                                     MKTD2Classification.declarationInMKTD2 (#name d)) (#declarationPages index))
@@ -69,19 +69,19 @@ val _ =
     (* [WHY] (operator, 2026-12-20) MKTD2.mktd2: the MKTD3 source with only the MKTD2 records. Read back,
        every theorem in it must be an MKTD2 record with the statement and proof that the MKTD3 library
        checked, so the file needs no second check. *)
-    val mktd2Source = KernelTermReader.subsetSource nameMKTD2 TheorySource.library MKTD2Classification.inMKTD2
-    val checked = List.mapPartial (fn KernelTermReader.Theorem { name, statement, proof, ... } => SOME (name, (statement, proof)) | _ => NONE)
+    val mktd2Source = PedestalTermReader.subsetSource nameMKTD2 TheorySource.library MKTD2Classification.inMKTD2
+    val checked = List.mapPartial (fn PedestalTermReader.Theorem { name, statement, proof, ... } => SOME (name, (statement, proof)) | _ => NONE)
                     VerifiedTheorems.libraryEntries
     val tmp = OS.FileSys.tmpName () ^ ".mktd2"  (* the extension names the theory *)
     val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd2Source); TextIO.closeOut os end
-    val readBack = KernelTermReader.readEntries tmp before OS.FileSys.remove tmp
-    fun sameAsChecked (KernelTermReader.Theorem { name, statement, proof, ... }) =
+    val readBack = PedestalTermReader.readEntries tmp before OS.FileSys.remove tmp
+    fun sameAsChecked (PedestalTermReader.Theorem { name, statement, proof, ... }) =
           MKTD2Classification.inMKTD2 name andalso
           (case List.find (fn (n, _) => n = name) checked of SOME (_, sp) => sp = (statement, proof) | NONE => false)
       | sameAsChecked _ = true
     val () = case List.filter (not o sameAsChecked) readBack of
                  [] => ()
-               | KernelTermReader.Theorem { name, ... } :: _ => raise Fail (outline_mktd2_file ^ ": " ^ name ^ " is not the checked MKTD2 record")
+               | PedestalTermReader.Theorem { name, ... } :: _ => raise Fail (outline_mktd2_file ^ ": " ^ name ^ " is not the checked MKTD2 record")
                | _ => raise Fail outline_mktd2_file
     val _ = write_both outline_mktd2_file mktd2Source
     val _ = write_both (outline_mktd2_stem ^ ".html")
@@ -107,7 +107,7 @@ val _ =
                                 (List.filter (fn th => MKTD2Classification.isSchema (#name th)) records2)) ^ "],\n" ^
        "  \"theorems\": [\n" ^ String.concatWith ",\n" (List.map thm_to_json records2) ^ "\n  ]\n}\n")
     val _ = write_both (system_index_page nameMKTD2) (make_page ("Index", "Strict dependent types: every type is a predicate on classes",
-      htP ("The records of the shared kernel that satisfy the strict rules of " ^ nameMKTD2 ^
+      htP ("The records of the shared pedestal that satisfy the strict rules of " ^ nameMKTD2 ^
            " (no " ^ DependentSyntax.largeTypeWord ^ " as a value, data functions only over set-elemented domains, small W arities). " ^
            "A schema has metavariables for types, predicates or operations. The other records are " ^ nameMKTD3 ^ " only.") ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))

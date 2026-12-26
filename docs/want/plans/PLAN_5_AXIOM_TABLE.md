@@ -1,6 +1,6 @@
 # Plan 5 (proposal, not decided): one table of axioms instead of one proof constructor per axiom
 
-Operator, 2026-12-03: "A kernel contains a lot of `_prf` constructors for each new axiom. Maybe we
+Operator, 2026-12-03: "A pedestal contains a lot of `_prf` constructors for each new axiom. Maybe we
 can, again using somehow opaque structures (as for definitions), organise it in a way which allows
 to introduce new axioms? Is it a good idea? Is it easy to do? Think."
 
@@ -20,7 +20,7 @@ backup "V is a class-universe", ...) has
 
 Since 2026-12-13 the other passes (`prev_proofs`, `prf_node_count`, `prf_tree_summary`,
 `Prf_isFree`) and the builders `X_prf` need no edit: `tools/gen_proof_passes.py` generates them from
-the datatype `Prf_p` (`program/mktd1/kernel/proof_passes.ML`).
+the datatype `Prf_p` (`program/mktd1/pedestal/proof_passes.ML`).
 
 So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10 times in
 `07_theorems.ML`). The binder definitions of 2026-12-03 already replaced three such constructors
@@ -28,16 +28,16 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
 
 ## Two different things the question can mean
 
-1. **Open registration** (like `KernelDefinitions.new_pred_definition`): library code calls
+1. **Open registration** (like `PedestalDefinitions.new_pred_definition`): library code calls
    `new_axiom {...}` and gets a certificate. *Not recommended.* A definition can be checked to be
    conservative; an axiom cannot. Whoever can call `new_axiom` can make the theory inconsistent,
-   so the trusted base would no longer be visible in the kernel sources. The general definitions
-   already show the problem: they needed an allowlist inside the kernel
+   so the trusted base would no longer be visible in the pedestal sources. The general definitions
+   already show the problem: they needed an allowlist inside the pedestal
    (`general_definition_allowlist`), and they are the unchecked postulates of the index.
 
-2. **A closed table inside the kernel** (recommended): one constructor
+2. **A closed table inside the pedestal** (recommended): one constructor
    `PAxiom_prf of string * 'VALUE list` (axiom name and the instantiating classes / formulas /
-   variables), and one table in the kernel, fixed at compile time:
+   variables), and one table in the pedestal, fixed at compile time:
 
    | field | example (Tarski) |
    |---|---|
@@ -55,7 +55,7 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
 
 ## Costs and risks
 
-- Medium-size refactor of the kernel: about 25 constructors move into the table, every pass loses
+- Medium-size refactor of the pedestal: about 25 constructors move into the table, every pass loses
   about 25 cases, the proof terms of the library change shape (`PTarskiAx_prf` becomes
   `PAxiom_prf ("axm_tarski_universes", [])`), so the exported proofs and the footprint report
   change.

@@ -12,7 +12,7 @@
 (* ========================================================================= *)
 
 (* [WHY] Glyph names (g_esc, c_esc, ...) and HTML functions (htCode, ...) for the strings below. This file is loaded before the
-   kernel libraries, so it loads them itself; shared/libs/unicodedefs.ML is pure constants. *)
+   pedestal libraries, so it loads them itself; shared/libs/unicodedefs.ML is pure constants. *)
 use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML";
 use "shared/html/symbol_systems.ML";
 use "shared/html/htmltags.ML";  (* the only place that spells HTML tags *)
@@ -27,7 +27,7 @@ fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Some pages named only MKTD1 and MKTD3. The systems are listed here
    once, in order (ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE); every page links the
-   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, which have no kernel. *)
+   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, which have no pedestal. *)
 val all_systems = [nameNBGT, nameMKTDS, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
   List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
@@ -410,7 +410,7 @@ fun outline_document (theory, rows) =
 
 
 (* Names used in the tables below; the same values as shared/libs/unicodedefs.ML, repeated because
-   this file is loaded before the kernel. *)
+   this file is loaded before the pedestal. *)
 val s_if_dep = "if_dep";
 val s_te = ("T" ^ g_latin_subscript_small_e);
 val st1 = ("t" ^ g_subscript_one);
@@ -760,7 +760,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("y",              "symbols/variables.html", "Class variable y", "y"),
   ("z",              "symbols/variables.html", "Class variable z", "z")
 ]
-(* the numerals set0, ..., set24 (numeral_certs, mktd1/kernel/06_definitions.ML) *)
+(* the numerals set0, ..., set24 (numeral_certs, mktd1/pedestal/06_definitions.ML) *)
 @ List.tabulate (25, fn k => let val n = Int.toString k in
     ("set" ^ n, "definitions/def_set" ^ n ^ ".html", "The numeral set" ^ n, "\\mathrm{set}_{" ^ n ^ "}") end);
 
@@ -1080,9 +1080,9 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
 
 (* The outline of a library written in .mktd3 files (PLAN 11 step 4, #8422): section "T" and
    subsection "T" are headings, term theorem NAME an entry, use "f" the entries of f where it is used
-   first, as the MKTD3 loader (program/mktd3/theories/kernel_term_reader.ML) reads them.
+   first, as the MKTD3 loader (program/mktd3/theories/pedestal_term_reader.ML) reads them.
    [WHY] Display only: the loader decides what the theorems are; this reads the same lines for the
-   pages, also in generators that do not load the MKTD3 kernel. *)
+   pages, also in generators that do not load the MKTD3 pedestal. *)
 fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
   let
     val seen = ref ([] : string list)
@@ -1360,7 +1360,7 @@ fun outline_rules_text path notes =
   in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
      String.concatWith "\n" (body lines) end;
 
-(* rules: the text of the first section (outline_rules_text; in MKTD1 kernel_rules_text), or "" *)
+(* rules: the text of the first section (outline_rules_text; in MKTD1 pedestal_rules_text), or "" *)
 fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_text_file system,
