@@ -603,9 +603,9 @@ struct
     in
       case other of
           NONE =>
-            (* [WHY] The left side of a typing rule gets its type by this rule alone, so no other check sees a name in it that
-               nothing declares: (h foo) : prop. A theorem, a schema or a definition foo below would then change what
-               the rule says, and with (h foo) =COMP= False and (x : A) |- (h x) =COMP= True, a theorem foo : A proved False. *)
+            (* [WHY] The names in a rule are declared. The left side of a typing rule gets its type by this rule alone, so no other
+               check sees a misspelt name in it, and a theorem or a definition of that name below would change what the rule says.
+               This does not show that the rules agree with each other: that is up to the author of the file. *)
             let val declared = typedSymbols typings @ List.map #1 theorems
             in case List.find (fn f => not (List.exists (fn g => g = f) declared)) (innerSymbols subject) of
                    NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems }

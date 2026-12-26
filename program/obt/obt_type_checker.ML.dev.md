@@ -46,9 +46,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   Constants joined by `and` are declared together before the computation rules, which may then use
   each of them (mutual recursion); a computation rule mentions one of them.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
-  stated type. Every symbol inside the left side of a typing rule, except the one that the rule is about, is declared above: a rule
-  `(h foo) : prop` with an undeclared `foo` would change its meaning when a theorem, a schema or a definition below takes the name `foo`
-  (`tests/test_obt.py`, `test_a_rule_uses_declared_symbols`). A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
+  stated type. Every symbol inside the left side of a typing rule, except the one that the rule is about, is declared above: this
+  finds a misspelt name, and no theorem or definition below can change what the rule says (`tests/test_obt.py`,
+  `test_a_rule_uses_declared_symbols`). A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
 - A rule `(P : S) |- P : T` (an introduction rule of `T`) says that every element of `S` is an element of `T`:
   `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used

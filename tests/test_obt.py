@@ -266,12 +266,11 @@ class TestAbbreviations(unittest.TestCase):
             self.assertTrue(blocks[-1]["problem"], text)
 
     def test_a_rule_uses_declared_symbols(self):
-        """The left side of a typing rule uses no undeclared foo: a definition, theorem or schema foo below would change what the
-        rule says, and so prove 0 = 1."""
+        """The left side of a typing rule names only what is declared above, so a definition, theorem or schema foo below
+        does not change what the rule says. (The rules of these texts contradict each other once foo has a type.)"""
         unlike = ("Type G Formation G : type ; Introduction (g foo) : G ; (g bar) : G ; End ;\n"
                   "Const val (x : G) |- (val x) : Nat ; Computation (val (g foo)) =COMP= 0 : Nat ; (val (g bar)) =COMP= 1 : Nat ; End ;\n")
         step = "Thm step : (Id Nat (val (g foo)) (val (g bar))) := (refl (val (g foo))) ;\nThm bad : (Id Nat 0 1) := step ;\n"
-        # (h foo) is empty and (h x) is not, for every x : T; both hold as long as foo is no element of T
         apart = ("Type F Formation F : type ; End ;\n"
                  "Type H Formation (H %s) : type ; (x : T) |- (H x) : type ;\n"
                  "  Computation (H %s) =COMP= F : type ; (x : T) |- (H x) =COMP= T : type ; End ;\n"
