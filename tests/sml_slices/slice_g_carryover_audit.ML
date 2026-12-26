@@ -12,7 +12,7 @@
     4. MKTD1 variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
     5. TPTPTranslator.runSelfTest () and closed comprehension FOF instance export.
-    6. LCFPedestal (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
+    6. LCFKernel (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
 **)
 
 val _ = OS.FileSys.chDir "program";
@@ -179,10 +179,10 @@ struct
   (* 5. TPTPTranslator self-test and closed comprehension FOF instance *)
   val ok5 = TPTPTranslator.runSelfTest ()
 
-  (* 6. LCFPedestal capture-avoiding substitution and eigenvariable condition *)
+  (* 6. LCFKernel capture-avoiding substitution and eigenvariable condition *)
   val ok6 =
     let
-      open LCFPedestal
+      open LCFKernel
       val vx = mk_var "x"
       val vy = mk_var "y"
       val fm = mk_fora "y" (mk_in vx vy)
@@ -204,7 +204,7 @@ struct
     ((nameMKTD1 ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
     ((nameMKTD1 ^ " variable-capture rejection in subst/simSubst/ForaL"), ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
-    ("LCFPedestal capture-avoiding spec & gen eigenvariable check", ok6)
+    ("LCFKernel capture-avoiding spec & gen eigenvariable check", ok6)
   ]
 
   fun run () : bool =

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-tests/test_lcf_pedestal_soundness.py — Eigenvariable & Soundness Tests for LCFPedestal
+tests/test_lcf_kernel_soundness.py — Eigenvariable & Soundness Tests for LCFKernel
 
 Verifies that:
 1. Valid generalization over empty hypothesis succeeds: |- A -> forall x. A
@@ -19,8 +19,8 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 
 
-class TestLCFPedestalSoundness(unittest.TestCase):
-    def test_lcf_pedestal_soundness_and_eigenvariable_check(self):
+class TestLCFKernelSoundness(unittest.TestCase):
+    def test_lcf_kernel_soundness_and_eigenvariable_check(self):
         import sys
         sys.path.insert(0, TOOLS_DIR)
         from run_ml_safe import get_poly_bin
@@ -29,7 +29,7 @@ class TestLCFPedestalSoundness(unittest.TestCase):
 
         sml_script = """
 PolyML.use "experiments/lcf.ML";
-open LCFPedestal;
+open LCFKernel;
 
 (* 1. Sound Generalization: x not free in hypotheses *)
 val id_thm = impl_intro (mk_in (mk_var "x") (mk_var "A")) (assume (mk_in (mk_var "x") (mk_var "A")));
@@ -48,7 +48,7 @@ val _ = if caught then () else raise Fail "CRITICAL SOUNDNESS BREACH: gen did no
 val forall_thm = axiom (mk_fora "y" (mk_in (mk_var "y") (mk_var "A")));
 val spec_thm = spec forall_thm (mk_var "z");
 val _ = if string_of_form (concl spec_thm) = "(z in A)" then ()
-        else raise Fail "LCFPedestal.spec produced wrong conclusion";
+        else raise Fail "LCFKernel.spec produced wrong conclusion";
 val _ = print ("[PASS 3: Universal specialization succeeds: (z in A)]\\n");
 
 (* 4. Inst with variable check *)
@@ -56,7 +56,7 @@ val inst_thm = inst forall_thm "y" (mk_var "z");
 val caught_inst =
   (inst forall_thm "wrong_var" (mk_var "z"); false)
   handle Fail msg => (print ("[PASS 4: Sound rejection of inst variable mismatch: " ^ msg ^ "]\\n"); true);
-val _ = if caught_inst then () else raise Fail "LCFPedestal.inst failed to reject variable mismatch!";
+val _ = if caught_inst then () else raise Fail "LCFKernel.inst failed to reject variable mismatch!";
 
 (* 5. Capture-avoiding substitution in subst_free *)
 (* Theorem: |- forall y. (x in y). Substitute x |-> y. Must rename bound y -> y1! *)
@@ -73,7 +73,7 @@ val _ = if List.length (hyps self_mem) = 1 then ()
         else raise Fail "Hypothesis tracking breached on self-membership assumption!";
 val _ = print ("[PASS 6: Universe stratification & hypothesis isolation verified]\\n");
 
-print "[LCFPEDESTAL SOUNDNESS VERIFIED]\\n";
+print "[LCFKERNEL SOUNDNESS VERIFIED]\\n";
 OS.Process.exit OS.Process.success;
 """
         proc = subprocess.run(
@@ -85,7 +85,7 @@ OS.Process.exit OS.Process.success;
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML check failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
-        self.assertIn("[LCFPEDESTAL SOUNDNESS VERIFIED]", proc.stdout)
+        self.assertIn("[LCFKERNEL SOUNDNESS VERIFIED]", proc.stdout)
 
 
 if __name__ == "__main__":
