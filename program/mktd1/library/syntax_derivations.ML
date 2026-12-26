@@ -12,15 +12,15 @@ in
   val contextMemberPairs = classConstant "ContextMemberPairs"
   fun contextMemberClosed W = EInject (HP (TpSymbol ("ContextMemberClosed",false,[lo W])))
   fun contextInclusion (g,h) = EInject (HP (TpSymbol ("ContextInclusion",false,[lo g,lo h])))
-  fun inContext p g = In (kpair (p,g)) contextMemberPairs
+  fun inContext p g = In (pr (p,g)) contextMemberPairs
   val contextMemberRules : rule list =
     [{letters = 2,
       premises = fn ts => [Fact (In (hd ts) formulaCodes),Fact (In (List.nth (ts,1)) contextCodes)],
-      result = fn ts => kpair (hd ts,kpair (hd ts,List.nth (ts,1)))},
+      result = fn ts => pr (hd ts,pr (hd ts,List.nth (ts,1)))},
      {letters = 3,
       premises = fn ts => [Fact (In (hd ts) formulaCodes),Fact (In (List.nth (ts,1)) formulaCodes),
-                           Fact (In (List.nth (ts,2)) contextCodes),Member (kpair (hd ts,List.nth (ts,2)))],
-      result = fn ts => kpair (hd ts,kpair (List.nth (ts,1),List.nth (ts,2)))}]
+                           Fact (In (List.nth (ts,2)) contextCodes),Member (pr (hd ts,List.nth (ts,2)))],
+      result = fn ts => pr (hd ts,pr (List.nth (ts,1),List.nth (ts,2)))}]
 end
 end;
 
@@ -50,7 +50,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
   val vR = vari "R" and vg = vari "g" and vh = vari "h" and vk = vari "k" and vq = vari "q"
-  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
+  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   val closure = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
   val elemIff = elem def_context_member_pairs_cert []
@@ -85,7 +85,7 @@ in
   (* adding a formula in front *)
   val thm_context_inclusion_cons = law2 "thm_context_inclusion_cons" (vq,vg) (fn q => fn g =>
     suppose [] (And (In q formulaCodes) (In g contextCodes)) (fn a =>
-      inclusionI (gl_of a) (g,kpair (q,g)) (fn m =>
+      inclusionI (gl_of a) (g,pr (q,g)) (fn m =>
         apply closure thm_context_member_pairs_closed contextMemberPairs 1
           [#1 (dest_in (concl (andE1 m))),q,g] [andE1 m,at (andE1 a) m,at (andE2 a) m,andE2 m])))
 end;
@@ -120,19 +120,19 @@ in
   val assumptionRule = ("AssumptionRule",[vg,vp],
     {letters = 2,
      premises = fn [g,p] => [isContext g,isFormula p,Fact (inContext p g)] | _ => err "AssumptionRule",
-     result = fn [g,p] => kpair (g,p) | _ => err "AssumptionRule"} : rule)
+     result = fn [g,p] => pr (g,p) | _ => err "AssumptionRule"} : rule)
   val inclusionRule = ("InclusionRule",[vg,vh,vp],
     {letters = 3,
-     premises = three (fn (g,h,p) => [isContext g,isContext h,isFormula p,Fact (contextInclusion (g,h)),Member (kpair (g,p))]),
-     result = three (fn (_,h,p) => kpair (h,p))} : rule)
+     premises = three (fn (g,h,p) => [isContext g,isContext h,isFormula p,Fact (contextInclusion (g,h)),Member (pr (g,p))]),
+     result = three (fn (_,h,p) => pr (h,p))} : rule)
   val detachmentRule = ("DetachmentRule",[vg,vp,vq],
     {letters = 3,
-     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (kpair (g,implicationCode (p,q))),Member (kpair (g,p))]),
-     result = three (fn (g,_,q) => kpair (g,q))} : rule)
+     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (pr (g,implicationCode (p,q))),Member (pr (g,p))]),
+     result = three (fn (g,_,q) => pr (g,q))} : rule)
   val dischargeRule = ("DischargeRule",[vg,vp,vq],
     {letters = 3,
-     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (kpair (kpair (p,g),q))]),
-     result = three (fn (g,p,q) => kpair (g,implicationCode (p,q)))} : rule)
+     premises = three (fn (g,p,q) => [isContext g,isFormula p,isFormula q,Member (pr (pr (p,g),q))]),
+     result = three (fn (g,p,q) => pr (g,implicationCode (p,q)))} : rule)
   fun defineRule name (symbol,names,rule) = PedestalDefinitions.new_pred_definition {
     name = name, params = [vari "R"], extra_bound = names,
     lhs = fn [W] => ruleSymbol symbol W | _ => err (symbol ^ " arity"),
@@ -196,20 +196,20 @@ in
   val thm_derivable_identity = law3 "thm_derivable_identity" (vR,vg,vp) (fn W => fn g => fn p =>
     suppose [] (And (propositionalRules W) (And (In g contextCodes) (In p formulaCodes))) (fn a =>
       let val gC = andE1 (andE2 a) and pF = andE2 (andE2 a)
-      in assume (andE1 a) W [kpair (p,g),p] [longer pF gC,pF,first pF gC] end))
+      in assume (andE1 a) W [pr (p,g),p] [longer pF gC,pF,first pF gC] end))
 
   (* Cut: from g |- p and p, g |- q to g |- q *)
   val thm_derivable_cut = law4 "thm_derivable_cut" (vR,vg,vp,vq) (fn (W,g,p,q) =>
-    suppose [] (assumed (W,g,p,q) (And (In (kpair (g,p)) W) (In (kpair (kpair (p,g),q)) W))) (fn a =>
+    suppose [] (assumed (W,g,p,q) (And (In (pr (g,p)) W) (In (pr (pr (p,g),q)) W))) (fn a =>
       let val (h,gC,pF,qF,m) = assumptions a
       in detach h W [g,p,q] [gC,pF,qF,discharge h W [g,p,q] [gC,pF,qF,andE2 m],andE1 m] end))
 
   (* the converse of the discharge rule: from g |- p --> q to p, g |- q *)
   val thm_derivable_undischarge = law4 "thm_derivable_undischarge" (vR,vg,vp,vq) (fn (W,g,p,q) =>
-    suppose [] (assumed (W,g,p,q) (In (kpair (g,implicationCode (p,q))) W)) (fn a =>
+    suppose [] (assumed (W,g,p,q) (In (pr (g,implicationCode (p,q))) W)) (fn a =>
       let
         val (h,gC,pF,qF,m) = assumptions a
-        val g' = kpair (p,g)
+        val g' = pr (p,g)
         val g'C = longer pF gC
         val inclusion = use (allE thm_context_inclusion_cons [p,g]) (both pF gC)
         val code = use (allE thm_implication_code_is_formula [p,q]) (both pF qF)
@@ -248,22 +248,22 @@ in
   fun six f [g,x,y,p,q,r] = f (g,x,y,p,q,r) | six _ _ = err "a rule with six letters"
   val instanceRule = ("InstanceRule",[vg,vx,vs,vp,vq],
     {letters = 5,
-     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (kpair (g,universalCode (x,p)))]),
-     result = five (fn (g,_,_,_,q) => kpair (g,q))} : rule)
+     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (pr (g,universalCode (x,p)))]),
+     result = five (fn (g,_,_,_,q) => pr (g,q))} : rule)
   val generalizationRule = ("GeneralizationRule",[vg,vx,vy,vp,vq],
     {letters = 5,
-     premises = five (fn (g,x,y,p,q) => [isContext g,Fact (freshInstance (x,y,p,q)),Fact (notFreeInContext (y,g)),Member (kpair (g,q))]),
-     result = five (fn (g,x,_,p,_) => kpair (g,universalCode (x,p)))} : rule)
+     premises = five (fn (g,x,y,p,q) => [isContext g,Fact (freshInstance (x,y,p,q)),Fact (notFreeInContext (y,g)),Member (pr (g,q))]),
+     result = five (fn (g,x,_,p,_) => pr (g,universalCode (x,p)))} : rule)
   val witnessRule = ("WitnessRule",[vg,vx,vs,vp,vq],
     {letters = 5,
-     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (kpair (g,q))]),
-     result = five (fn (g,x,_,p,_) => kpair (g,existentialCode (x,p)))} : rule)
+     premises = five (fn (g,x,s,p,q) => [isContext g,Fact (termInstance (x,s,p,q)),Member (pr (g,q))]),
+     result = five (fn (g,x,_,p,_) => pr (g,existentialCode (x,p)))} : rule)
   val choiceOfNameRule = ("ChoiceOfNameRule",[vg,vx,vy,vp,vq,vr],
     {letters = 6,
      premises = six (fn (g,x,y,p,q,r) => [isContext g,isFormula r,Fact (freshInstance (x,y,p,q)),
                                           Fact (notFreeInContext (y,g)),Fact (In r (notFreeCodes y)),
-                                          Member (kpair (g,existentialCode (x,p))),Member (kpair (kpair (q,g),r))]),
-     result = six (fn (g,_,_,_,_,r) => kpair (g,r))} : rule)
+                                          Member (pr (g,existentialCode (x,p))),Member (pr (pr (q,g),r))]),
+     result = six (fn (g,_,_,_,_,r) => pr (g,r))} : rule)
 end
 end;
 
@@ -287,7 +287,7 @@ in
     name = "def_term_instance", params = [vx,vs,vp,vq], extra_bound = [],
     lhs = fn [x,s,p,q] => termInstance (x,s,p,q) | _ => err "TermInstance arity",
     rhs = fn [x,s,p,q] => (fn _ => conjAll [In x nameCodes,In s termCodes,In p formulaCodes,In q formulaCodes,
-                                            In (kpair (p,q)) (substitutionPairs (x,s))])
+                                            In (pr (p,q)) (substitutionPairs (x,s))])
       | _ => err "TermInstance arguments"
   }
   val def_fresh_instance_cert = PedestalDefinitions.new_pred_definition {
@@ -332,7 +332,7 @@ in
   val thm_derivable_instance_left = law "thm_derivable_instance_left" [vR,vg,vx,vs,vp,vq,vr]
     (fn [W,g,x,s,p,q,r] =>
       suppose [] (conjAll [propositionalRules W,quantifierRules W,In g contextCodes,In r formulaCodes,termInstance (x,s,p,q),
-                           In (kpair (kpair (q,g),r)) W]) (fn a =>
+                           In (pr (pr (q,g),r)) W]) (fn a =>
         case splitAnd 6 a of
           [h,k,gC,rF,sub,m] =>
             let
@@ -340,7 +340,7 @@ in
               val (xN,pF,qF) = (part 0,part 2,part 3)
               val u = universalCode (x,p)
               val uF = use (allE thm_universal_code_is_formula [x,p]) (both xN pF)
-              val g' = kpair (u,g)
+              val g' = pr (u,g)
               fun rule cert W th = fwd (unf cert [W]) th
               fun nth n i th = List.nth (splitAnd n th,i)
               val propositional = rule def_propositional_rules_cert W h

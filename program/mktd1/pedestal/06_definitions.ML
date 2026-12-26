@@ -1943,61 +1943,6 @@ val def_set0_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 0);
 val def_set1_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 1);
 val def_set2_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 2);
 
-(* def_kuratowski_pair:
-   forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)
-val def_kuratowski_pair_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_class_definition {
-      name = "def_kuratowski_pair",
-      params = [va, vb],
-      extra_bound = [],
-      lhs = fn [a, b] => EInject (HC (CpSymbol ("opairK", false, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])))
-             | _ => raise (excErr "def_kuratowski_pair: arity mismatch"),
-      rhs = fn [a, b] => (fn _ =>
-        EInject (CHUPair (
-          EInject (CHUPair (a, a)),
-          EInject (CHUPair (a, b))
-        )))
-       | _ => raise (excErr "def_kuratowski_pair: params mismatch")
-    }
-  end;
-
-(* The bits in front of a list n, by definitions that each use the ones before:
-     def_bit_0, def_bit_1                  Bit0(n) = <set0, n>
-     def_bits_00, ..., def_bits_11         Bits01(n) = Bit0(Bit1(n))
-     def_bits_0000, ..., def_bits_1111     Bits0111(n) = Bits01(Bits11(n))
-   [WHY] EncAx writes the name of a variable or symbol as its bits; two of the last functions write one character, so
-   that the axioms stay short (#8536). *)
-fun digits (0: int) (_: int) : int list = []
-  | digits count k = digits (count - 1) (k div 2) @ [k mod 2];
-val four_bits : int -> int list = digits 4;
-fun bits_digits (count: int) (k: int) : string = String.concat (List.map Int.toString (digits count k));
-(* the last count bits of k in front of n *)
-fun bits_before (count: int) (k: int) (n: Class.Expression) : Class.Expression =
-  EInject (HC (CpSymbol ((if count = 1 then "Bit" else "Bits") ^ bits_digits count k, false,
-    [EInject (HLO (VClass n))])));
-val bits_in_front : int -> Class.Expression -> Class.Expression = bits_before 4;
-
-fun bits_definition (count: int) (rhs_term: int -> Class.Expression -> Class.Expression) (k: int) : PedestalDefinitions.def_cert =
-  PedestalDefinitions.new_class_definition {
-    name = (if count = 1 then "def_bit_" else "def_bits_") ^ bits_digits count k,
-    params = [GlobVar.vn],
-    extra_bound = [],
-    lhs = fn [n] => bits_before count k n
-           | _ => raise (excErr "def_bits: arity mismatch"),
-    rhs = fn [n] => (fn _ => rhs_term k n)
-     | _ => raise (excErr "def_bits: params mismatch")
-  };
-(* the definition of the bits of k is at the place k *)
-val bit_certs : PedestalDefinitions.def_cert list =
-  List.tabulate (2, bits_definition 1 (fn k => fn n => COPairKuratowski (set_numeral (IntInf.fromInt k), n)));
-val two_bits_certs : PedestalDefinitions.def_cert list =
-  List.tabulate (4, bits_definition 2 (fn k => fn n => bits_before 1 (k div 2) (bits_before 1 (k mod 2) n)));
-val bits_certs : PedestalDefinitions.def_cert list =
-  List.tabulate (16, bits_definition 4 (fn k => fn n => bits_before 2 (k div 4) (bits_before 2 (k mod 4) n)));
-
 (* The payload at coordinate n. The header of mark(A,n) is separate. *)
 fun tagged_element (a, n) =
   EInject (HC (CpSymbol ("TaggedElement", false,
@@ -2065,6 +2010,40 @@ val def_dunaev_opair_cert : PedestalDefinitions.def_cert =
        | _ => raise (excErr "def_dunaev_ordered_pair: params mismatch")
     }
   end;
+
+(* The bits in front of a list n, by definitions that each use the ones before:
+     def_bit_0, def_bit_1                  Bit0(n) = (set0, n)
+     def_bits_00, ..., def_bits_11         Bits01(n) = Bit0(Bit1(n))
+     def_bits_0000, ..., def_bits_1111     Bits0111(n) = Bits01(Bits11(n))
+   [WHY] EncAx writes the name of a variable or symbol as its bits; two of the last functions write one character, so
+   that the axioms stay short (#8536). *)
+fun digits (0: int) (_: int) : int list = []
+  | digits count k = digits (count - 1) (k div 2) @ [k mod 2];
+val four_bits : int -> int list = digits 4;
+fun bits_digits (count: int) (k: int) : string = String.concat (List.map Int.toString (digits count k));
+(* the last count bits of k in front of n *)
+fun bits_before (count: int) (k: int) (n: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ((if count = 1 then "Bit" else "Bits") ^ bits_digits count k, false,
+    [EInject (HLO (VClass n))])));
+val bits_in_front : int -> Class.Expression -> Class.Expression = bits_before 4;
+
+fun bits_definition (count: int) (rhs_term: int -> Class.Expression -> Class.Expression) (k: int) : PedestalDefinitions.def_cert =
+  PedestalDefinitions.new_class_definition {
+    name = (if count = 1 then "def_bit_" else "def_bits_") ^ bits_digits count k,
+    params = [GlobVar.vn],
+    extra_bound = [],
+    lhs = fn [n] => bits_before count k n
+           | _ => raise (excErr "def_bits: arity mismatch"),
+    rhs = fn [n] => (fn _ => rhs_term k n)
+     | _ => raise (excErr "def_bits: params mismatch")
+  };
+(* the definition of the bits of k is at the place k *)
+val bit_certs : PedestalDefinitions.def_cert list =
+  List.tabulate (2, bits_definition 1 (fn k => fn n => EInject (CHOPair (set_numeral (IntInf.fromInt k), n))));
+val two_bits_certs : PedestalDefinitions.def_cert list =
+  List.tabulate (4, bits_definition 2 (fn k => fn n => bits_before 1 (k div 2) (bits_before 1 (k mod 2) n)));
+val bits_certs : PedestalDefinitions.def_cert list =
+  List.tabulate (16, bits_definition 4 (fn k => fn n => bits_before 2 (k div 4) (bits_before 2 (k mod 4) n)));
 
 (* def_big_domain:
    forall (F:Class), Dom(F) = {x | exists (b:Class), ((x, b) in F)} *)
@@ -2789,16 +2768,16 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
          (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
 (** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
-      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <set3, <Enc(alpha), Enc(beta)>>
-      forall (phi : Fm), Enc(<forall x. [[phi]]>) = <set10, <Enc(<x>), Enc(phi)>>             (and so on)
-    one closed axiom of F for each former of Fm_0 and Class_0. A code is a Kuratowski pair
-    <tag, arguments> of sets whose tag is the named von Neumann numeral setk of the former. The arguments of the rule:
+      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = (set3, (Enc(alpha), Enc(beta)))
+      forall (phi : Fm), Enc(<forall x. [[phi]]>) = (set10, (Enc(<x>), Enc(phi)))             (and so on)
+    one closed axiom of F for each former of Fm_0 and Class_0. A code is a Dunaev pair
+    (tag, arguments) of sets whose tag is the named von Neumann numeral setk of the former. The arguments of the rule:
       former   a name of enc_formers;
       name     the definition of the symbol or of the binder symbol ("def_power_class"), the sort of the
                value ("class", "formula") for let and explicit substitution, "" otherwise;
       vars     the bound variable, or the variable itself, for the formers that have one.
     [WHY] The code of a name is the list of its bits, 8 for each character, highest first, as nested pairs
-    ending in the empty set, written with Bits0000, ..., Bits1111 (def_bits_0000, ...): <x> is <set8, Bits0111(Bits1000(0))>.
+    ending in the empty set, written with Bits0000, ..., Bits1111 (def_bits_0000, ...): <x> is (set8, Bits0111(Bits1000(0))).
     One numeral for a whole name would be a tower of Succ as long as its value.
     [WHY] SOUNDNESS: in the structure of mktd1_model.tex Enc is the coding function cod of
     object-level trees into V_omega defined by these equations. Tags, names and argument lists can be read off
@@ -2816,7 +2795,7 @@ local
   fun tag (k: IntInf.int) : Class.Expression =
     if 0 <= k andalso k < IntInf.fromInt (List.length numeral_certs) then set_numeral k
     else raise (excErr "EncAx: the tag has no definition (#8536)")
-  fun pair (a, b) = COPairKuratowski (a, b)
+  fun pair (a, b) = EInject (CHOPair (a, b))
   fun code k arg = pair (tag k, arg)
   fun codes (ts: Class.Expression list) : Class.Expression = List.foldr pair CEmptySet ts
   fun name_code (s: string) : Class.Expression =

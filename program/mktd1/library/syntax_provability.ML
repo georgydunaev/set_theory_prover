@@ -20,7 +20,7 @@ in
   fun axiomRuleAt D : rule =
     {letters = 2,
      premises = fn [g,p] => [Fact (In g contextCodes),Fact (In p formulaCodes),Fact (Or (axiomSymbol "LogicalAxiom" p) (In p D))] | _ => err "AxiomRule",
-     result = fn [g,p] => kpair (g,p) | _ => err "AxiomRule"}
+     result = fn [g,p] => pr (g,p) | _ => err "AxiomRule"}
 end
 end;
 
@@ -46,14 +46,14 @@ in
   val def_provable_cert = PedestalDefinitions.new_pred_definition {
     name = "def_provable", params = [vD,vp], extra_bound = [],
     lhs = fn [D,p] => provable (D,p) | _ => err "Provable arity",
-    rhs = fn [D,p] => (fn _ => In (kpair (emp,p)) (derivableSequents D)) | _ => err "Provable arguments"
+    rhs = fn [D,p] => (fn _ => In (pr (emp,p)) (derivableSequents D)) | _ => err "Provable arguments"
   }
 end;
 
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxProvabilityKit
-  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
+  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun subject m = #1 (dest_in (concl m))
   fun byLaw th ts facts = use (allE th ts) (joinAnd facts)
   (* a rule with the definition of its symbol: its letters, the rule, and symbol(W) <-> the rule holds of W *)

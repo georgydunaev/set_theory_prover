@@ -121,7 +121,7 @@ local
   fun setKpair setA setB =
     let val a = setOf setA and b = setOf setB
         val code = setUp (setOf (setUp a a)) (setOf (setUp a b))
-    in rw (eqSym (unf def_kuratowski_pair_cert [#1 a,#1 b])) (Set (kpair (#1 a) (#1 b))) code end
+    in rw (eqSym (unf (PedestalDefinitions.lookup_cert "def_kuratowski_pair") [#1 a,#1 b])) (Set (kpair (#1 a) (#1 b))) code end
   val pairInj = EqSubst.freshen (Mktd1Reader.theorem "lem_kuratowski_pair_injective")
 
   val x = EVar vx

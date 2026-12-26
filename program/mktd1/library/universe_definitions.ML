@@ -339,9 +339,6 @@ fun natural_number_models_def_fm () : Truth.Expression =
 fun mark_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_mark_cert;
 
-fun kuratowsky_opair_def_entry_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_kuratowski_pair_cert;
-
 
 fun binunion_def_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_binunion_cert;

@@ -629,7 +629,7 @@ thm_omega_closed_under_product
 lem_omega_finite_sub
 lem_on_omega_compare
 lem_omega_pigeonhole
-lem_dunaev_pair_diag_set
+lem_dunaev_pair_in_powers
 lem_omega_lesseq_self
 lem_omega_card_eq
 thm_union_injects_into_sum
@@ -732,7 +732,7 @@ thm_hf_not_class_universe
 thm_omega_sub_hf
 thm_hf_empty_member
 thm_hf_succ_closed
-thm_hf_kuratowski_pair_closed
+thm_hf_pair_closed
 thm_closed_class_is_tight
 thm_class_universe_iff_grothendieck
 thm_class_universe_cardinality

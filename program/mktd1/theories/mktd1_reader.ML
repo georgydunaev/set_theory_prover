@@ -653,7 +653,7 @@ struct
   val builtinWords =
     List.map #1 AnsiiParser.builtinPredicates @ List.map #1 AnsiiParser.wordsAfterArgument @
     ["concentrated", "flat", "EmptySet", "V", "Sets", "ON", "omega", "Dom", "dom", "ran", "Power", "Pow", "Union",
-     "Inter", "opairK", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
+     "Inter", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
 
   fun predeclareLhsHead (isPred : bool) (params : string list) (abbrevs : Abbrev list) (lhsText : string) : unit =
     let

@@ -7,15 +7,15 @@
    syntax_codes.ML; termMember likewise.  [WHY] One proof for each formula: forall (phi : Fm). Enc(phi) in FormulaCodes
    would need an induction over the sort Fm, which the calculus does not have.
    Statements of F only: Enc is reflective. *)
-val lem_kuratowski_pair_equal =
+val lem_dunaev_pair_equal =
   let open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit
-  in DefGen.verify "lem_kuratowski_pair_equal"
+  in DefGen.verify "lem_dunaev_pair_equal"
     (List.foldr (fn (v,t) => allI v t)
       (suppose [] (Eq (EVar va) (EVar vc)) (fn first => suppose (gl_of first) (Eq (EVar vb) (EVar vd)) (fn second =>
         let val first = at first second
-            val pairAB = kpair (EVar va,EVar vb)
-            val same = rw first (Eq pairAB (kpair (EVar vc,EVar vb))) (eqRefl (gl_of second) pairAB)
-        in rw second (Eq pairAB (kpair (EVar vc,EVar vd))) same end))) [va,vb,vc,vd])
+            val pairAB = pr (EVar va,EVar vb)
+            val same = rw first (Eq pairAB (pr (EVar vc,EVar vb))) (eqRefl (gl_of second) pairAB)
+        in rw second (Eq pairAB (pr (EVar vc,EVar vd))) same end))) [va,vb,vc,vd])
   end;
 
 structure SyntaxEncodingKit =
@@ -93,7 +93,7 @@ local
     in case Truth_Expression_subst code Nat.zero v body of
          SOME instance => Cut th (ForaL (Fm_EQuote body) code v (Ident Fau instance))
        | NONE => err "code of a tree: a code variable would be captured" end
-  (* |- Enc(<e>) = <tag, codes of the parts of e> *)
+  (* |- Enc(<e>) = (tag, codes of the parts of e) *)
   fun equation tree =
     let val (former,name,vars,parts) = equationOf tree in List.foldl atCode (Thm.EncAx former name vars) parts end
 
@@ -127,11 +127,11 @@ in
          EInject (HC (CpEnc (EInject (HLO (VTruth_Expression (EInject (HQuote f))))))) => ofTree (FormulaTree f)
        | EInject (HC (CpEnc (EInject (HLO (VClass_Expression (EInject (HQuote a))))))) => ofTree (TermTree a)
        | EInject h =>
-           (case destCH2 "opairK" h of
+           (case destCHOPair h of
               SOME (a,b) =>
                 let val first = evaluateBut kept a and second = evaluateBut kept b
                     val (a,c) = dest_eq (concl first) and (b,d) = dest_eq (concl second)
-                in use (use (atCodes lem_kuratowski_pair_equal [a,b,c,d]) first) second end
+                in use (use (atCodes lem_dunaev_pair_equal [a,b,c,d]) first) second end
             | NONE => refl ())
        | _ => refl ()
     end

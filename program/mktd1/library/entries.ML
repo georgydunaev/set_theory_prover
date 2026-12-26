@@ -1468,7 +1468,7 @@ fun one_bit_longer_def_entry () : Entry =
   field_title       = "Class of the lists that are longer by one bit",
   field_yty         = YDef,
   field_data        = DFm (one_bit_longer_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PPedestalDef_prf): OneBitLonger(N) is the class of the Kuratowski pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PPedestalDef_prf): OneBitLonger(N) is the class of the pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1488,7 +1488,7 @@ fun name_codes_def_entry () : Entry =
   field_title       = "Class of the codes of names",
   field_yty         = YDef,
   field_data        = DFm (name_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_codes, PPedestalDef_prf): NameCodes is the least class N with isNameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the pedestal rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_name_codes, PPedestalDef_prf): NameCodes is the least class N with isNameClosed(N): the lists of bits, 8 for each character, as nested pairs ending in the empty set. These are the codes of names in the pedestal rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1498,7 +1498,7 @@ fun variable_codes_def_entry () : Entry =
   field_title       = "Class of the codes of variables",
   field_yty         = YDef,
   field_data        = DFm (variable_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_variable_codes, PPedestalDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the pedestal rule EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_variable_codes, PPedestalDef_prf): VariableCodes is the class of the pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the pedestal rule EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -1508,7 +1508,7 @@ fun unary_closed_def_entry () : Entry =
   field_title       = "Class closed under a former with one part",
   field_yty         = YDef,
   field_data        = DFm (unary_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_unary_closed, PPedestalDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the Kuratowski pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
+  field_opt_comment = SOME "Conservative definition (def_unary_closed, PPedestalDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
   field_cmd         = Unit_id
 };
 
@@ -1558,7 +1558,7 @@ fun list_closed_def_entry () : Entry =
   field_title       = "Class closed under lists of codes",
   field_yty         = YDef,
   field_data        = DFm (list_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_list_closed, PPedestalDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the Kuratowski pair (p, q) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_list_closed, PPedestalDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the pair (p, q) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1618,7 +1618,7 @@ fun argument_codes_def_entry () : Entry =
   field_title       = "Class of the codes of lists of class terms",
   field_yty         = YDef,
   field_data        = DFm (argument_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_argument_codes, PPedestalDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested Kuratowski pairs ending in the empty set. They are the argument lists of defined symbols.",
+  field_opt_comment = SOME "Conservative definition (def_argument_codes, PPedestalDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested pairs ending in the empty set. They are the argument lists of defined symbols.",
   field_cmd         = Unit_id
 };
 
@@ -1708,7 +1708,7 @@ fun related_in_def_entry () : Entry =
   field_title       = "Two members of a class that a relation relates",
   field_yty         = YDef,
   field_data        = DFm (related_in_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_related_in, PPedestalDef_prf): RelatedIn(R, A, p, q) holds iff p and q are in A and the Kuratowski pair (p, q) is in R.",
+  field_opt_comment = SOME "Conservative definition (def_related_in, PPedestalDef_prf): RelatedIn(R, A, p, q) holds iff p and q are in A and the pair (p, q) is in R.",
   field_cmd         = Unit_id
 };
 
@@ -1868,7 +1868,7 @@ fun substitution_pairs_def_entry () : Entry =
   field_title       = "Class of the substitution pairs of codes",
   field_yty         = YDef,
   field_data        = DFm (substitution_pairs_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PPedestalDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the Kuratowski pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the pedestal, a substitution that would capture has no result; nothing is renamed.",
+  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PPedestalDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the pedestal, a substitution that would capture has no result; nothing is renamed.",
   field_cmd         = Unit_id
 };
 
@@ -1878,7 +1878,7 @@ fun context_closed_def_entry () : Entry =
   field_title       = "Classes closed under adding a formula code to a list",
   field_yty         = YDef,
   field_data        = DFm (context_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_closed, PPedestalDef_prf): isContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
+  field_opt_comment = SOME "Conservative definition (def_context_closed, PPedestalDef_prf): isContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the pair (p, q) is in R. Used in def_context_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1888,7 +1888,7 @@ fun context_codes_def_entry () : Entry =
   field_title       = "Class of the codes of contexts",
   field_yty         = YDef,
   field_data        = DFm (context_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_codes, PPedestalDef_prf): ContextCodes is the least class R with isContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
+  field_opt_comment = SOME "Conservative definition (def_context_codes, PPedestalDef_prf): ContextCodes is the least class R with isContextClosed(R): the lists of codes of formulas, as nested pairs ending in the empty set. They code the contexts of sequents.",
   field_cmd         = Unit_id
 };
 
@@ -1898,7 +1898,7 @@ fun sequent_codes_def_entry () : Entry =
   field_title       = "Class of the codes of sequents",
   field_yty         = YDef,
   field_data        = DFm (sequent_codes_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PPedestalDef_prf): SequentCodes is the class of the Kuratowski pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
+  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PPedestalDef_prf): SequentCodes is the class of the pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
   field_cmd         = Unit_id
 };
 
@@ -1908,7 +1908,7 @@ fun context_member_closed_def_entry () : Entry =
   field_title       = "Classes closed under the rules for a formula in a context",
   field_yty         = YDef,
   field_data        = DFm (context_member_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_member_closed, PPedestalDef_prf): ContextMemberClosed(R) holds iff R contains the Kuratowski pair (p, (p, q)) for the code p of a formula and the code q of a context, and with (p, r) also (p, (q, r)) for the code q of a formula. Used in def_context_member_pairs.",
+  field_opt_comment = SOME "Conservative definition (def_context_member_closed, PPedestalDef_prf): ContextMemberClosed(R) holds iff R contains the pair (p, (p, q)) for the code p of a formula and the code q of a context, and with (p, r) also (p, (q, r)) for the code q of a formula. Used in def_context_member_pairs.",
   field_cmd         = Unit_id
 };
 
@@ -1918,7 +1918,7 @@ fun context_member_pairs_def_entry () : Entry =
   field_title       = "Class of the pairs of a formula and a context that contains it",
   field_yty         = YDef,
   field_data        = DFm (context_member_pairs_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_context_member_pairs, PPedestalDef_prf): ContextMemberPairs is the least class R with ContextMemberClosed(R): the Kuratowski pairs (p, g) with the formula code p in the list g.",
+  field_opt_comment = SOME "Conservative definition (def_context_member_pairs, PPedestalDef_prf): ContextMemberPairs is the least class R with ContextMemberClosed(R): the pairs (p, g) with the formula code p in the list g.",
   field_cmd         = Unit_id
 };
 
@@ -2673,14 +2673,14 @@ fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
 };
 
 
-fun kuratowsky_opair_def_entry () : Entry =
+fun kuratowski_pair_def_entry () : Entry =
 {
   field_title       = (
       "Ordered pair (Kuratowski's)"
     ),
   field_yty         = YDef,
-  field_data        = DFm (kuratowsky_opair_def_entry_fm),
-  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of def_mark and def_dunaev_ordered_pair, which also works for proper classes."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_kuratowski_pair")),
+  field_opt_comment = SOME ("The Kuratowski pair of sets, opairK. The library uses the Dunaev pair (A, B) of def_dunaev_ordered_pair, which also works for proper classes; opairK stays where a pair must exist by the axiom of the unordered pair alone: in thm_tightness_implies_union, which uses neither the power set nor the union, and in the closure of class-universes under indexed unions."),
   field_cmd         = Unit_id
 };
 
@@ -3045,7 +3045,7 @@ fun enc_axm_entry (former : string, name : string, vars : Variable list, word : 
   field_title       = ("Code of " ^ word),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EncAx former name vars)),
-  field_opt_comment = SOME ("Pedestal rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if former = "and" orelse former = "or" then " There is one axiom for each number of members; the second part of the code is the code of the list without its first member." else "") ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_opt_comment = SOME ("Pedestal rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to an ordered pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if former = "and" orelse former = "or" then " There is one axiom for each number of members; the second part of the code is the code of the list without its first member." else "") ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
   field_cmd         = Unit_id
 };
 
@@ -3414,7 +3414,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_map_by_image", checked_class_law "Class maps in terms of the domain and the image" (Mktd1Reader.theorem "thm_class_map_by_image")),
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
-  ("def_kuratowski_pair",            kuratowsky_opair_def_entry),
+  ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
   ("def_inductive_class",            ind_def_entry),
@@ -3661,7 +3661,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_sub_hf", checked_class_law "Every numeral is hereditarily finite" thm_omega_sub_hf),
   ("thm_hf_empty_member", checked_class_law "The empty set is hereditarily finite" thm_hf_empty_member),
   ("thm_hf_succ_closed", checked_class_law "The hereditarily finite sets are closed under successor" thm_hf_succ_closed),
-  ("thm_hf_kuratowski_pair_closed", checked_class_law "The hereditarily finite sets are closed under Kuratowski pairs" thm_hf_kuratowski_pair_closed),
+  ("thm_hf_pair_closed", checked_class_law "The hereditarily finite sets are closed under ordered pairs" thm_hf_pair_closed),
   ("thm_name_codes_closed", checked_class_law "The codes of names are closed under adding a character" thm_name_codes_closed),
   ("thm_name_codes_induction", checked_class_law "Induction on codes of names" thm_name_codes_induction),
   ("thm_syntax_codes_closed", checked_class_law "Formation steps on codes of terms and formulas" thm_syntax_codes_closed),

@@ -1,20 +1,20 @@
 (* Codes of syntax in V_omega, GitLab #8263 (plan 10, step 2).
 
    The codes are those of the Enc equations (rule EncAx, mktd1/pedestal/06_definitions.ML): a code is the
-   Kuratowski pair <tag, arguments>, the tag is a numeral set0, set1, ..., a list is a nested pair ending in the empty set, and a
+   Dunaev pair (tag, arguments), the tag is a numeral set0, set1, ..., a list is a nested pair ending in the empty set, and a
    name is the list of its bits, 8 for each character.
-   A conjunction of a list of formulas is coded as its first member and the conjunction of the rest: <and,<p,q>>, down to
-   <and_empty,0>; a disjunction likewise. [WHY] So formulas need no class of the lists of formulas beside them. A pair
-   <and,<p,q>> in which q is no code of a conjunction is a member of FormulaCodes too: it is read as "p and q".
+   A conjunction of a list of formulas is coded as its first member and the conjunction of the rest: (and,(p,q)), down to
+   (and_empty,0); a disjunction likewise. [WHY] So formulas need no class of the lists of formulas beside them. A pair
+   (and,(p,q)) in which q is no code of a conjunction is a member of FormulaCodes too: it is read as "p and q".
 
-   V_omega contains the empty set and every numeral and is closed under successor and Kuratowski pairs.
+   V_omega contains the empty set and every numeral and is closed under successor and pairs.
    VariableCodes, TermCodes and FormulaCodes: the last two are defined together with the class
    ArgumentCodes of the lists of terms, as the least classes closed under the formation steps
    (SyntaxClosed).  [WHY] Least classes, not a recursion on omega: the induction principle is then the
    definition itself, and closure needs no bound on the depth of a code.
    [WHY] A symbol step takes any name and any list of terms.  Which symbols have a definition, with which number of
    arguments, belongs to the axioms of T and so to Prf_T (step 3).
-   Unique reading is lem_kuratowski_pair_injective with lem_kuratowski_pair_not_empty and, for two tags,
+   Unique reading is thm_dunaev_opair_injective with lem_dunaev_pair_not_empty and, for two tags,
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
 structure SyntaxCodeKit =
@@ -24,7 +24,6 @@ local
 in
   (* V_omega, the class of hereditarily finite sets. It is no class-universe (thm_hf_not_class_universe). *)
   val hf = EInject (CHValOf (eVStageGraph, om))
-  fun kpair (a,b) = COPairKuratowski (a,b)
   fun num k = set_numeral (IntInf.fromInt k)                                             (* k is a place in numeral_certs *)
   val omegaClosed = fwd (freshAll (Thm.PedestalDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
   val successorDef = Thm.PedestalDef def_successor_cert [va]
@@ -52,7 +51,7 @@ in
   val termCodes = classConstant "TermCodes"
   val formulaCodes = classConstant "FormulaCodes"
   val argumentCodes = classConstant "ArgumentCodes"
-  (* the codes <b,n> with a bit b and n in N *)
+  (* the codes (b,n) with a bit b and n in N *)
   fun oneBitLonger n = EInject (HC (CpSymbol ("OneBitLonger",false,[lo n])))
   fun nameClosed n = EInject (HP (TpSymbol ("isNameClosed",false,[lo n])))
   fun syntaxClosed (t,f,l) = EInject (HP (TpSymbol ("SyntaxClosed",false,[lo t,lo f,lo l])))
@@ -64,7 +63,7 @@ in
   fun fill parts (Part i) = List.nth (parts,i)
     | fill _ (Tag k) = num k
     | fill _ Empty = emp
-    | fill parts (Pair (a,b)) = kpair (fill parts a,fill parts b)
+    | fill parts (Pair (a,b)) = pr (fill parts a,fill parts b)
   fun conjAll [] = err "empty conjunction"
     | conjAll [p] = p
     | conjAll (p :: ps) = And p (conjAll ps)
@@ -221,7 +220,7 @@ in
     name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
     lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
     rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
-        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (kpair (EVar b,EVar n)))))))
+        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (pr (EVar b,EVar n)))))))
       | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
   }
   (* a character has 8 bits *)
@@ -255,10 +254,10 @@ local
   fun rule names pairs code R =
     let val vs = List.take (names,length pairs) val ts = map EVar vs
     in List.foldr (fn (v,f) => Fa v f) (Impl (conjAll (ListPair.map (fn (t,A) => In t A) (ts,pairs))) (In (code ts) R)) vs end
-  fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = kpair (t,pairs ts)
+  fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = pr (t,pairs ts)
   (* for all parts in the given classes, the code with the tag k and these parts is in R *)
   fun kind name symbol params n = predicate {name = name,symbol = symbol,params = vk :: params @ [vR],bound = List.take (letters3,n),
-    body = fn k :: args => (fn names => rule names (List.take (args,n)) (fn ts => kpair (k,pairs ts)) (List.last args)) | _ => err symbol}
+    body = fn k :: args => (fn names => rule names (List.take (args,n)) (fn ts => pr (k,pairs ts)) (List.last args)) | _ => err symbol}
 in
   val unaryClosed = kind "def_unary_closed" "UnaryClosed" [vA] 1
   val binaryClosed = kind "def_binary_closed" "BinaryClosed" [vA,vB] 2
@@ -274,7 +273,7 @@ in
   fun formerClause former sorts classes R =
     let val i = stepNumber former sorts val k = num (tagOf former)
     in case classes of
-         [] => Rule (In (kpair (k,emp)) R,i)
+         [] => Rule (In (pr (k,emp)) R,i)
        | [A] => Named (unaryClosed,[k,A,R],i)
        | [A,B] => Named (binaryClosed,[k,A,B,R],i)
        | _ => Named (ternaryClosed,k :: classes @ [R],i) end
@@ -375,24 +374,14 @@ local
              (fn e => k (at mIn e) (subTrans (at subA e) (monotone (at onN e) (at onM e) (eq_sub1 e))) (at subB e))
              (fn gt => k (at nIn gt) (at subA gt) (subTrans (at subB gt) (monotone (at onM gt) (at onN gt) (inside gt (at onN gt)))))
         end))
-  fun pairSet sa sb =
-    let val (a,b) = (valOf (setPart (concl sa)),valOf (setPart (concl sb)))
-    in andE1 (use (freshAll (Mktd1Reader.theorem "thm_unordered_set_pair") [a,b]) (both sa sb)) end
-  (* the members of {a,b} are a and b: from a in K and b in K to {a,b} c= K *)
-  fun pairSub ma mb =
-    let val (a,K) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
-        val g = OrdinalArithmeticKit.longest [ma,mb]
+  (* nIn : n in omega,  sub : S c= V(n)  ==>  succ n in omega, P(S) c= V(succ n) *)
+  fun climb (nIn,sub) =
+    let val (S,_) = dest_sub (concl sub)
         val v = DefGen.fresh_var ()
-        val m = hyp (In (EVar v) (up (a,b)) :: g) (In (EVar v) (up (a,b)))
-        val either = use (freshAll (Mktd1Reader.theorem "lem_upair_member_cases") [a,b,EVar v]) m
-        fun case_ x mx = let val h = Eq (EVar v) x and gh = Eq (EVar v) x :: gl_of m
-                         in rw (eqSym (hyp gh h)) (In (EVar v) K) (lift gh mx) end
-    in subI (up (a,b)) K v (orE either (case_ a ma) (case_ b mb)) end
-  fun upairIn ma mb =
-    common ma mb (fn pIn => fn subA => fn subB =>
-      let val sa = at (in_set ma) subA and sb = at (in_set mb) subB
-      in intoHf (succIn (at pIn subB)) (pairSub (nextStage pIn subA sa) (nextStage pIn subB sb)) (pairSet sa sb) end)
-  fun kpairFrom build (a,b) goal = rw (eqSym (unf def_kuratowski_pair_cert [a,b])) goal build
+        val g = In (EVar v) (pow S) :: gl_of sub
+        val m = hyp g (In (EVar v) (pow S))
+        val higher = nextStage (lift g nIn) (subTrans (powSub m) (lift g sub)) (in_set m)
+    in (at (succIn nIn) sub,subI (pow S) (#2 (dest_in (concl higher))) v higher) end
 in
   val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (freshAll lem_ordinal_sub_stage [om]) omOn)
 
@@ -411,23 +400,15 @@ in
                         (fn e => rw (eqSym e) (In (EVar v) S) (at self e)))
       in toSuccessor a (In (ord_succ_of a) hf) (intoHf (succIn nIn) whole (hereditary whole (stageSet (at onS sub)))) end)))
 
-  val thm_hf_kuratowski_pair_closed = law2 "thm_hf_kuratowski_pair_closed" (va,vb) (fn a => fn b =>
+  val thm_hf_pair_closed = law2 "thm_hf_pair_closed" (va,vb) (fn a => fn b =>
     suppose [] (And (In a hf) (In b hf)) (fn h =>
-      kpairFrom (upairIn (upairIn (andE1 h) (andE1 h)) (upairIn (andE1 h) (andE2 h))) (a,b) (In (kpair (a,b)) hf)))
-
-  val lem_kuratowski_pair_set = law2 "lem_kuratowski_pair_set" (va,vb) (fn a => fn b =>
-    suppose [] (And (Set a) (Set b)) (fn h =>
-      kpairFrom (pairSet (pairSet (andE1 h) (andE1 h)) (pairSet (andE1 h) (andE2 h))) (a,b) (Set (kpair (a,b)))))
-
-  (* a list with a member is not the empty list *)
-  val lem_kuratowski_pair_not_empty = law2 "lem_kuratowski_pair_not_empty" (va,vb) (fn a => fn b =>
-    suppose [] (Set a) (fn sa =>
-      let val first = up (a,a)
-          val m = use (freshAll (Mktd1Reader.theorem "lem_upair_member_left") [first,up (a,b)]) (pairSet sa sa)
-          val m = kpairFrom m (a,b) (In first (kpair (a,b)))
-          val h = Eq (kpair (a,b)) emp
-          val g = h :: gl_of m
-      in negI (negE (lift g (allE thm_not_in_emptyset [first])) (rw (hyp g h) (In first emp) (lift g m))) end))
+      common (andE1 h) (andE2 h) (fn nIn => fn subA => fn subB =>
+        let val nIn = at nIn subB
+            val (_,S) = dest_sub (concl subB)
+            val setPair = use (freshAll thm_dunaev_pair_set [a,b]) (both (at (in_set (andE1 h)) subB) (at (in_set (andE2 h)) subB))
+            val low = use (freshAll lem_dunaev_pair_in_powers [a,b,S]) (both (at subA subB) subB)
+            val (nIn,high) = climb (climb (climb (climb (nIn,subRefl (gl_of subB) S))))
+        in intoHf nIn (subTrans low high) setPair end)))
 
   (* a member differs from the set that contains it, so smaller numerals differ from larger ones *)
   val lem_member_not_equal = law2 "lem_member_not_equal" (va,vb) (fn a => fn b =>
@@ -441,23 +422,23 @@ structure NameClosureKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit
-  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
+  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun subjectOf m = #1 (dest_in (concl m))
   fun argument closed = case concl closed of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"
 in
-  (* forall N b n. b in 2 /\ n in N --> <b,n> in OneBitLonger(N) *)
+  (* forall N b n. b in 2 /\ n in N --> (b,n) in OneBitLonger(N) *)
   val lem_one_bit_longer_member = law3 "lem_one_bit_longer_member" (vN,vb,vn) (fn N => fn b => fn n =>
     suppose [] (And (In b (num 2)) (In n N)) (fn h =>
       let
-        val z = kpair (b,n)
+        val z = pr (b,n)
         val rule = elem def_one_bit_longer_cert [N] z
         val body = #2 (conj (rhsOf rule))
         val (v,inner) = dest_ex body
         val atB = case Truth_Expression_subst (lo b) Nat.zero v inner of SOME f => f | NONE => err "lem_one_bit_longer_member"
         val setZ = use (allE pairSet [b,n]) (both (in_set (andE1 h)) (in_set (andE2 h)))
       in bwd rule (andI setZ (exI body b (exI atB n (andI h (eqRefl (gl_of h) z))))) end))
-  (* b in 2, n in M ==> <b,n> in OneBitLonger(M)
+  (* b in 2, n in M ==> (b,n) in OneBitLonger(M)
      [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
      doubles with every bit, and its number of nodes passes the 63-bit int (Overflow in the page generator). *)
   fun longerI (b,n) =
@@ -473,7 +454,7 @@ in
         | peel i m bits =
             let val M = case #2 (dest_in (concl m)) of
                     EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass M))]))) => M | _ => err "nameClosedI"
-                fun front t = List.foldl (fn (b,r) => kpair (subjectOf b,r)) t bits
+                fun front t = List.foldl (fn (b,r) => pr (subjectOf b,r)) t bits
             in choose (andE2 (fwd (elem def_one_bit_longer_cert [M] (subjectOf m)) m)) (fn _ => fn ex =>
                  choose ex (fn _ => fn fact =>
                    rw (eqSym (andE2 fact)) (In (front (subjectOf m)) N)
@@ -504,8 +485,8 @@ local
         and shapeOf s = fill (map (fn f => #1 (part (concl f))) facts) s
         and part f = case f of EInject (HP (TpIn ab)) => ab | _ => (valOf (setPart f),emp)
     in go shape end
-  val inHf = build (EqSubst.freshen thm_hf_kuratowski_pair_closed) (numeralInHf,thm_hf_empty_member)
-  val isSet = build (EqSubst.freshen lem_kuratowski_pair_set) (numeralSet,emptySet)
+  val inHf = build (EqSubst.freshen thm_hf_pair_closed) (numeralInHf,thm_hf_empty_member)
+  val isSet = build (EqSubst.freshen thm_dunaev_pair_set) (numeralSet,emptySet)
   (* prove a formation step at the classes classOf, from the facts x_i in classOf(domain i) *)
   fun proveStep gl names classOf ({domain,...} : step) k =
     let
@@ -621,8 +602,8 @@ end;
 (* [WHY] Prov_T is to be a formula of T, so the facts about codes must hold in T: InT refuses a proof that uses
    Omnis, Credo or an axiom of F only. *)
 val _ = List.app (ignore o ThmWithPrf.InT)
-  [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_kuratowski_pair_closed,
-   lem_kuratowski_pair_not_empty,Mktd1Reader.theorem "lem_kuratowski_pair_injective",
+  [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_pair_closed,
+   lem_dunaev_pair_not_empty,thm_dunaev_opair_injective,
    NameClosureKit.lem_one_bit_longer_member,thm_name_codes_closed,thm_name_codes_induction,
    lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];

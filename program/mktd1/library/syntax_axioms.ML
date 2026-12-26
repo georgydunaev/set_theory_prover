@@ -20,15 +20,15 @@ local
     | chain (e :: rest) = eqTrans e (chain rest)
     | chain [] = err "chain"
   val oneInTwo = memberOfNumeral 1 2
-  fun withBits k n = List.foldr (fn (b,r) => kpair (num b,r)) n (four_bits k)
-  (* lem_bits_0000, ..., lem_bits_1111:  |- Bits0111(n) = <set0,<set1,<set1,<set1,n>>>>, by the definitions of two bits and of one bit *)
+  fun withBits k n = List.foldr (fn (b,r) => pr (num b,r)) n (four_bits k)
+  (* lem_bits_0000, ..., lem_bits_1111:  |- Bits0111(n) = (set0,(set1,(set1,(set1,n)))), by the definitions of two bits and of one bit *)
   val lem_bits = List.tabulate (16, fn k =>
     let
       val n = EVar vn
       fun one b r = unf (List.nth (bit_certs,b)) [r]
       fun two j r = let val low = one (j mod 2) r
                         val front = bits_before 1 (j div 2) (bits_before 1 (j mod 2) r)
-                        val inner = kpair (num (j mod 2),r)
+                        val inner = pr (num (j mod 2),r)
                         val step = rw low (Eq front (bits_before 1 (j div 2) inner)) (eqRefl [] front)
                     in chain [unf (List.nth (two_bits_certs,j)) [r],step,one (j div 2) inner] end
       val (high,low) = (k div 4,k mod 4)
@@ -100,9 +100,9 @@ in
        named "AtMostOneCode" atMostOneName "formula_binder" Formula, named "ExistsUniqueCode" existsUniqueName "formula_binder" Formula,
        named "DescriptionCode" descriptionName "class_binder" Term]
     end
-  fun listOf ts = List.foldr kpair emp ts
+  fun listOf ts = List.foldr pr emp ts
   fun bodyAt (Shape shape) ts = fill ts shape
-    | bodyAt (Predicate (name,_)) ts = kpair (num (tagOf "predicate"),kpair (name,listOf ts))
+    | bodyAt (Predicate (name,_)) ts = pr (num (tagOf "predicate"),pr (name,listOf ts))
     | bodyAt (Binder (name,former)) ts = fill (name :: ts) (node former [Part 0,Pair (Tag (tagOf "variable"),Part 1),Part 2])
   fun sorted' (t,sort) = In t (if sort = Name then nameCodes else sortClass leastClasses sort)
 
@@ -139,11 +139,11 @@ in
                  implies (some (A,B),C ("FormulaSubstitutionCode",[A,C ("ClassEpsilonCode",[A,B]),B]))]},
       (* SigmaAx *)
        {symbol = "FormulaSubstitutionAxiom", letters = [(vx,Name),(vs,Term),(vp,Formula),(vq,Formula)],
-        fresh = NONE, conditions = four (fn (x,s,p,q) => [In (kpair (p,q)) (substitutionPairs (x,s))]),
+        fresh = NONE, conditions = four (fn (x,s,p,q) => [In (pr (p,q)) (substitutionPairs (x,s))]),
         forms = [iff' (C ("FormulaSubstitutionCode",[A,B,D]),E)]},
       (* SigmaClassAx *)
        {symbol = "TermSubstitutionAxiom", letters = [(vx,Name),(vs,Term),(vt,Term),(vu,Term)],
-        fresh = NONE, conditions = four (fn (x,s,t,u) => [In (kpair (t,u)) (substitutionPairs (x,s))]),
+        fresh = NONE, conditions = four (fn (x,s,t,u) => [In (pr (t,u)) (substitutionPairs (x,s))]),
         forms = [equal (C ("TermSubstitutionCode",[A,B,D]),E)]},
       (* ZetaAx *)
        {symbol = "FormulaLetAxiom", letters = [(vx,Name),(vy,Name),(vp,Formula)],
