@@ -439,17 +439,23 @@ local
   fun subjectOf m = #1 (dest_in (concl m))
   fun argument closed = case concl closed of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"
-  (* b in 2, n in M ==> <b,n> in OneBitLonger(M) *)
-  fun longerI (b,n) =
-    let val (vb,vn) = (subjectOf b,subjectOf n) val M = #2 (dest_in (concl n))
-        val z = kpair (vb,vn)
-        val rule = elem def_one_bit_longer_cert [M] z
+in
+  (* forall N b n. b in 2 /\ n in N --> <b,n> in OneBitLonger(N) *)
+  val lem_one_bit_longer_member = law3 "lem_one_bit_longer_member" (vN,vb,vn) (fn N => fn b => fn n =>
+    suppose [] (And (In b (num 2)) (In n N)) (fn h =>
+      let
+        val z = kpair (b,n)
+        val rule = elem def_one_bit_longer_cert [N] z
         val body = #2 (conj (rhsOf rule))
         val (v,inner) = dest_ex body
-        val atB = case Truth_Expression_subst (lo vb) Nat.zero v inner of SOME f => f | NONE => err "longerI"
-        val setZ = use (allE pairSet [vb,vn]) (both (in_set b) (in_set n))
-    in bwd rule (andI setZ (exI body vb (exI atB vn (andI (both b n) (eqRefl (gl_of setZ) z))))) end
-in
+        val atB = case Truth_Expression_subst (lo b) Nat.zero v inner of SOME f => f | NONE => err "lem_one_bit_longer_member"
+        val setZ = use (allE pairSet [b,n]) (both (in_set (andE1 h)) (in_set (andE2 h)))
+      in bwd rule (andI setZ (exI body b (exI atB n (andI h (eqRefl (gl_of h) z))))) end))
+  (* b in 2, n in M ==> <b,n> in OneBitLonger(M)
+     [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
+     doubles with every bit, and its number of nodes passes the 63-bit int (Overflow in the page generator). *)
+  fun longerI (b,n) =
+    use (allE (EqSubst.freshen lem_one_bit_longer_member) [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
   (* isNameClosed(N) from  empty in N  and  k [n in N,b1 in 2,...,b8 in 2] : the longer name in N *)
   fun nameClosedI gl N zero k =
     let
@@ -611,7 +617,8 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_kuratowski_pair_closed,
    lem_kuratowski_pair_not_empty,Mktd1Reader.theorem "lem_kuratowski_pair_injective",
-   thm_name_codes_closed,thm_name_codes_induction,lem_variable_code,lem_variable_codes_in_hf,
+   NameClosureKit.lem_one_bit_longer_member,thm_name_codes_closed,thm_name_codes_induction,
+   lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
 
 fun one_bit_longer_def_entry_fm () = KernelDefinitions.def_formula def_one_bit_longer_cert;
