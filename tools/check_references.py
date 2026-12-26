@@ -94,13 +94,15 @@ def site_files(repo):
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in (".git", "frozen", "generated", "archive", "node_modules", "tickets")]
         # [WHY] Since 2026-12-09 the generated system pages are at the site root (NBGT/, BASE/, MKTD1/,
-        # MKTD2/, MKTD3/); like generated/ they are not hand-written and were flagged by the hundred. outlines/ holds copies of their outlines.
+        # MKTD2/, MKTD3/); like generated/ they are not hand-written and were flagged by the hundred. outlines/ holds copies of their outlines,
+        # glossary/ and decisions/ pages written from docs/, which are checked there.
         if dirpath == root:
-            dirs[:] = [d for d in dirs if d not in ("outlines", "NBGT", "BASE", "MKTDS", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+            dirs[:] = [d for d in dirs if d not in ("outlines", "glossary", "decisions", "NBGT", "BASE", "MKTDS", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
                                                    "ISABELLE",
                                                  "Metamath")]
         for f in files:
-            if f.endswith((".html", ".md")):
+            # the changelog tells the history of the site, with the names of its time
+            if f.endswith((".html", ".md")) and not f.startswith("CHANGELOG."):
                 out.append(os.path.join(dirpath, f))
     return out
 

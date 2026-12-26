@@ -96,6 +96,8 @@ def push(tree, base):
             if attempt == 2:
                 raise
             git(tree, "pull", "-q", "--rebase", "gitlab", "main")
+            if git(tree, "rev-parse", "HEAD") == git(tree, "rev-parse", "gitlab/main"):
+                return "the site run has pushed the same reports"
     return ""
 
 
