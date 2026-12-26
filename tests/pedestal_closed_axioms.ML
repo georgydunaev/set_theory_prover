@@ -196,14 +196,15 @@ fun encoded (former, name, vars) =
     raises (label ^ " moved into T by InT") (fn () => Thm.InT th);
     raises (label ^ " in Holds by Omnis") (fn () => Thm.Omnis th)
   end handle e => fail ("axm_enc_" ^ former ^ ": " ^ exnMessage e)
-val plain = List.map (fn f => (f, "", [])) ["bot", "top", "neg", "impl", "and", "or", "iff", "in", "class_conditional", "formula_conditional"]
+val plain = List.map (fn f => (f, "", [])) ["bot", "top", "neg", "impl", "and_empty", "or_empty", "iff", "in", "class_conditional", "formula_conditional"]
+val with_members = List.concat (List.map (fn f => List.map (fn n => (f, n, [])) ["1", "2", "3", "12"]) ["and", "or"])
 val with_variable = List.map (fn f => (f, "", [vx]))
   ["variable", "formula_variable", "forall", "exists", "comprehension", "set_epsilon", "class_epsilon"]
 val with_name = [("operator", "def_power_class", []), ("operator", "def_empty_set", []), ("predicate", "def_subclass", []),
                  ("class_binder", "def_description", [vx]), ("formula_binder", "def_exists_unique", [vx])]
 val with_value = List.concat (List.map (fn f => [(f, "class", [vx]), (f, "formula", [vx])])
   ["class_substitution", "formula_substitution", "class_let", "formula_let"])
-val instances = plain @ with_variable @ with_name @ with_value
+val instances = plain @ with_members @ with_variable @ with_name @ with_value
 val _ = List.app encoded instances
 val _ = if List.all (fn f => List.exists (fn (g, _, _) => f = g) instances) enc_formers
         then ok "every former of enc_formers is tested" else fail "a former of enc_formers has no test"
@@ -212,14 +213,14 @@ val _ = if List.all (fn f => List.exists (fn (g, _, _) => f = g) instances) enc_
 val eF = fn f => CEnc (EInject (HLO (VTruth_Expression (mk_quote f))))
 val eC = fn t => CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
 fun num k = EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])))
-val pairK = COPairKuratowski
+fun pairD (a, b) = EInject (CHOPair (a, b))
 fun bitsF digits n = EInject (HC (CpSymbol ("Bits" ^ digits, false, [lo n])))
 val (va, vb) = (GlobVar.valpha, GlobVar.vbeta)
 fun over ty vs f = List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs
-val code_x = pairK (num 8, bitsF "0111" (bitsF "1000" CEmptySet))          (* "x" is the character 120 *)
+val code_x = pairD (num 8, bitsF "0111" (bitsF "1000" CEmptySet))          (* "x" is the character 120 *)
 val _ = check "Enc(<x>) written out" (fn () => Thm.EncAx "variable" "" [vx]) (Eq (eC (EVar vx)) code_x)
 val _ = check "Enc(<forall x. alpha>) written out" (fn () => Thm.EncAx "forall" "" [vx])
-          (over TTruth_Expression [va] (Eq (eF (all [vx] a)) (pairK (num 10, pairK (eC (EVar vx), eF a)))))
+          (over TTruth_Expression [va] (Eq (eF (all [vx] a)) (pairD (num 10, pairD (eC (EVar vx), eF a)))))
 fun rhs (former, name, vars) =
   case Thm.Stmt_Expression (Thm.EncAx former name vars) of
     EInject (HA (ApStmt (_, _, EInject (HQuote f)))) =>
@@ -229,7 +230,7 @@ fun rhs (former, name, vars) =
   | _ => raise Fail "statement"
 
 (* condition 4: distinct tags, names and arguments *)
-fun tag_of i = case rhs i of EInject h => #1 (valOf (destCH2 "opairK" h)) | _ => raise Fail "code"
+fun tag_of i = case rhs i of EInject h => #1 (valOf (destCHOPair h)) | _ => raise Fail "code"
 val tags = List.map (fn f => tag_of (valOf (List.find (fn (g, _, _) => f = g) instances))) enc_formers
 val _ = if tags = List.tabulate (List.length enc_formers, num) then ok "the tags are set0, set1, set2, ..." else fail "the tags"
 (* a tag without a definition could be defined later as any class *)
@@ -237,13 +238,19 @@ fun numeral_value 0 = CEmptySet | numeral_value k = ord_succ_of (num (k - 1))
 val _ = List.app (fn k =>
   check ("def_set" ^ Int.toString k) (fn () => Thm.PedestalDef (PedestalDefinitions.lookup_cert ("def_set" ^ Int.toString k)) [])
         (Eq (num k) (numeral_value k))) (List.tabulate (List.length enc_formers, fn k => k))
-val _ = List.app (fn k =>
-  let val digits = String.concat (List.map (fn d => Int.toString ((k div d) mod 2)) [8,4,2,1])
-      val n = EVar GlobVar.vn
-      val name = "def_bits_" ^ digits
-  in check name (fn () => Thm.PedestalDef (PedestalDefinitions.lookup_cert name) [GlobVar.vn])
-       (over TClass [GlobVar.vn]
-         (Eq (bitsF digits n) (List.foldr (fn (d, r) => pairK (num ((k div d) mod 2), r)) n [8,4,2,1]))) end) (List.tabulate (16, fn k => k))
+(* the bits in front of a list: one bit is a pair, two and four bits are composed of the functions for fewer bits *)
+fun digits count k = String.concat (List.tabulate (count, fn i => Int.toString ((k div (List.nth ([1,2,4,8], count - 1 - i))) mod 2)))
+fun front count k n = EInject (HC (CpSymbol ((if count = 1 then "Bit" else "Bits") ^ digits count k, false, [lo n])))
+val _ = List.app (fn (count, prefix, right) =>
+  List.app (fn k =>
+    let val n = EVar GlobVar.vn
+        val name = prefix ^ digits count k
+    in check name (fn () => Thm.PedestalDef (PedestalDefinitions.lookup_cert name) [GlobVar.vn])
+         (over TClass [GlobVar.vn] (Eq (front count k n) (right k n))) end)
+    (List.tabulate (if count = 1 then 2 else if count = 2 then 4 else 16, fn k => k)))
+  [(1, "def_bit_", fn k => fn n => pairD (num k, n)),
+   (2, "def_bits_", fn k => fn n => front 1 (k div 2) (front 1 (k mod 2) n)),
+   (4, "def_bits_", fn k => fn n => front 2 (k div 4) (front 2 (k mod 4) n))]
 fun apart name i j = if rhs i <> rhs j then ok name else fail (name ^ ": the same code")
 val _ = apart "x and y" ("variable", "", [vx]) ("variable", "", [vy])
 val _ = apart "x as a class variable and as a formula variable" ("variable", "", [vx]) ("formula_variable", "", [vx])
@@ -264,7 +271,10 @@ val _ = List.app (fn (n, former, name, vars) =>
    ("an operator as a predicate", "predicate", "def_power_class", []), ("an unknown binder", "class_binder", "def_no_such", [vx]),
    ("a formula binder as a class binder", "class_binder", "def_exists_unique", [vx]),
    ("a class binder as a formula binder", "formula_binder", "def_description", [vx]),
-   ("a value of another sort", "class_let", "theory", [vx])]
+   ("a value of another sort", "class_let", "theory", [vx]), ("a conjunction without the number of its members", "and", "", []),
+   ("no members as a number", "and", "0", []), ("a number with a zero in front", "or", "02", []), ("a negative number", "and", "~1", []),
+   ("a number with a letter behind it", "or", "2x", []), ("a number for the empty conjunction", "and_empty", "0", []),
+   ("a variable for a conjunction", "and", "2", [vx])]
 
 (* condition 1, renaming: the codes of forall x. T and forall y. T differ, and no step identifies the quotations *)
 fun code_of v = eF (all [v] Top)
@@ -310,8 +320,8 @@ val _ = if spliced = SOME (all [vx] xin) then ok "the splice below forall x capt
 fun digits_of m = String.concat (List.map (fn d => Int.toString ((m div d) mod 2)) [8,4,2,1])
 fun nameCode s = List.foldr (fn (c, r) => bitsF (digits_of (ord c div 16)) (bitsF (digits_of (ord c mod 16)) r)) CEmptySet (String.explode s)
 fun nameOf (IVariable_t (EInject (IName_Expre (HS s)))) = nameCode s | nameOf _ = raise Fail "cod: name"
-fun row k x = pairK (num k, x)
-fun list ts = List.foldr pairK CEmptySet ts
+fun row k x = pairD (num k, x)
+fun list ts = List.foldr pairD CEmptySet ts
 fun codC (t : Class.Expression) =
   case t of
     EAnti (EVar v) => eC (EAnti (EVar v))
@@ -319,14 +329,14 @@ fun codC (t : Class.Expression) =
   | EInject (HC (CpKappa b)) => row 12 (scope b)
   | EInject (HC (CpEps b)) => row 13 (scope b)
   | EInject (HC (CpEpsClass b)) => row 14 (scope b)
-  | EInject (HC (CpSymbol (s, _, l))) => row 15 (pairK (nameCode s, list (List.map codV l)))
-  | EInject (HC (CpBinder (s, b))) => row 17 (pairK (nameCode s, scope b))
-  | EIf (f, t, u) => row 19 (pairK (codF f, pairK (codC t, codC u)))
-  | ESubst (t, e, x) => row 21 (pairK (codC (EVar x), pairK (codV e, codC t)))
-  | ELet (t, e, x) => row 23 (pairK (codC (EVar x), pairK (codV e, codC t)))
+  | EInject (HC (CpSymbol (s, _, l))) => row 15 (pairD (nameCode s, list (List.map codV l)))
+  | EInject (HC (CpBinder (s, b))) => row 17 (pairD (nameCode s, scope b))
+  | EIf (f, t, u) => row 19 (pairD (codF f, pairD (codC t, codC u)))
+  | ESubst (t, e, x) => row 21 (pairD (codC (EVar x), pairD (codV e, codC t)))
+  | ELet (t, e, x) => row 23 (pairD (codC (EVar x), pairD (codV e, codC t)))
   | _ => raise Fail "cod: class term"
 and codF (f : Truth.Expression) =
-  let fun two k (f, g) = row k (pairK (codF f, codF g)) in
+  let fun two k (f, g) = row k (pairD (codF f, codF g)) in
   case f of
     EAnti (EVar v) => eF (EAnti (EVar v))
   | EVar v => row 9 (nameOf v)
@@ -334,20 +344,22 @@ and codF (f : Truth.Expression) =
   | EInject (HP TpTop) => row 1 CEmptySet
   | EInject (HP (TpNeg f)) => row 2 (codF f)
   | EInject (HP (TpImpl p)) => two 3 p
-  | EInject (HP (TpAnd p)) => two 4 p
-  | EInject (HP (TpOr p)) => two 5 p
+  | EInject (HP (TpConj [])) => row 25 CEmptySet
+  | EInject (HP (TpConj (f :: l))) => two 4 (f, EInject (HP (TpConj l)))
+  | EInject (HP (TpDisj [])) => row 26 CEmptySet
+  | EInject (HP (TpDisj (f :: l))) => two 5 (f, EInject (HP (TpDisj l)))
   | EInject (HP (TpIff p)) => two 6 p
-  | EInject (HP (TpIn (t, u))) => row 7 (pairK (codC t, codC u))
+  | EInject (HP (TpIn (t, u))) => row 7 (pairD (codC t, codC u))
   | EInject (HP (TpFora b)) => row 10 (scope b)
   | EInject (HP (TpExis b)) => row 11 (scope b)
-  | EInject (HP (TpSymbol (s, _, l))) => row 16 (pairK (nameCode s, list (List.map codV l)))
-  | EInject (HP (TpBinder (s, b))) => row 18 (pairK (nameCode s, scope b))
-  | EIf (f, g, h) => row 20 (pairK (codF f, pairK (codF g, codF h)))
-  | ESubst (f, e, x) => row 22 (pairK (codC (EVar x), pairK (codV e, codF f)))
-  | ELet (f, e, x) => row 24 (pairK (codC (EVar x), pairK (codV e, codF f)))
+  | EInject (HP (TpSymbol (s, _, l))) => row 16 (pairD (nameCode s, list (List.map codV l)))
+  | EInject (HP (TpBinder (s, b))) => row 18 (pairD (nameCode s, scope b))
+  | EIf (f, g, h) => row 20 (pairD (codF f, pairD (codF g, codF h)))
+  | ESubst (f, e, x) => row 22 (pairD (codC (EVar x), pairD (codV e, codF f)))
+  | ELet (f, e, x) => row 24 (pairD (codC (EVar x), pairD (codV e, codF f)))
   | _ => raise Fail "cod: formula"
   end
-and scope (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), f))) = pairK (codC (EVar x), codF f)
+and scope (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), f))) = pairD (codC (EVar x), codF f)
 and codV (EInject (HLO (VClass t))) = codC t
   | codV (EInject (HLO (VTruth f))) = codF f
   | codV _ = raise Fail "cod: value"
@@ -364,7 +376,7 @@ fun quotes_c t = EInject (HLO (VClass_Expression (mk_quote t)))
 val vk = GlobVar.vphi
 (* codes that contain the bound name x free, bound, or not at all, a code variable, a symbol, a let *)
 val formulas = [xin, Bot, all [vx] xin, all [vy] (In (EVar vy) (EVar vx)), Neg (EAnti (EVar vk)), all [vy] (EAnti (EVar vk)),
-                Sub (EVar vx) empty, ELet (xin, lo empty, vx)]
+                Sub (EVar vx) empty, ELet (xin, lo empty, vx), Conj [], Disj [], Conj [xin], Disj [Bot, xin, Conj [Top, EAnti (EVar vk)]]]
 val terms = [EVar vx, empty, CKappa (ClassBound vx xin), CKappa (ClassBound vy (In (EVar vx) (EVar vy)))]
 (* every former at every such code in each letter: the pedestal's ForaL step gives an equation of cod *)
 fun statement_of th =
@@ -390,10 +402,16 @@ val _ = List.app (fn (i as (former, name, vars)) =>
      then ok ("instances of axm_enc_" ^ former ^ " " ^ name ^ " are rows of cod")
      else fail ("an instance of axm_enc_" ^ former ^ " " ^ name ^ " is no row of cod")
   end handle e => fail ("instances of axm_enc_" ^ former ^ " " ^ name ^ ": " ^ exnMessage e)) instances
+val _ = List.app (fn (name, f, g) => if codF f <> codF g then ok name else fail (name ^ ": the same code"))
+  [("the code sees the order of the members", Conj [Bot, Top], Conj [Top, Bot]),
+   ("the code sees the number of members", Conj [Bot], Conj [Bot, Bot]),
+   ("the code sees the nesting of lists", Conj [Bot, Top], Conj [Bot, Conj [Top]]),
+   ("the code of one member is not the member", Conj [Bot], Bot),
+   ("conjunction and disjunction of no formulas", Conj [], Disj [])]
 (* the comparison sees a difference: Enc(<forall x. x in x>) against the row of forall y. x in x *)
-val _ = if evaluated (eF (all [vx] xin)) = evaluated (pairK (num 10, pairK (eC (EVar vy), eF xin)))
+val _ = if evaluated (eF (all [vx] xin)) = evaluated (pairD (num 10, pairD (eC (EVar vy), eF xin)))
         then fail "cod does not see the bound name" else ok "cod sees the bound name"
-val _ = check "Enc(<~F>) = <2, Enc(<F>)>" (fn () => valOf (one_step (Thm.EncAx "neg" "" []) 1)) (Eq (eF (Neg Bot)) (pairK (num 2, eF Bot)))
+val _ = check "Enc(<~F>) = <2, Enc(<F>)>" (fn () => valOf (one_step (Thm.EncAx "neg" "" []) 1)) (Eq (eF (Neg Bot)) (pairD (num 2, eF Bot)))
 
 (* what the substitution function itself refuses inside Enc, and what it leaves unchanged *)
 fun into name v e t expected =

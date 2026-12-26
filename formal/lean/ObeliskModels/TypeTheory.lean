@@ -15,7 +15,7 @@ Here:
 - small and large types share the type constructors through ColKind;
 - there are no pattern functors (_p): every constructor is a constructor of Tm.
 Difference from SML: the sion constructors exist at every sort, also where SML has an unwrapped
-type (the level-0 Prf, Fm_TyBound_t); the checker, not the syntax, would exclude them there.
+type (the level-0 Prf, Fm_TyBound_t); the proof checker, not the syntax, would exclude them there.
 -/
 namespace ObeliskModels.TypeTheory
 
@@ -91,8 +91,8 @@ inductive Tm : Srt → Type where
   | TNeg (a : Tm .SFm) : Tm .SFm
   | TImpl (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
   | TIff (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
-  | TAnd (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
-  | TOr (a : Tm .SFm) (b : Tm .SFm) : Tm .SFm
+  | TConj (fs : Tm (.SList .SFm)) : Tm .SFm
+  | TDisj (fs : Tm (.SList .SFm)) : Tm .SFm
   | TFora (bnd : Tm .SBnd) : Tm .SFm
   | TExis (bnd : Tm .SBnd) : Tm .SFm
   | TIn (a : Tm .SCls) (b : Tm .SCls) : Tm .SFm
@@ -192,12 +192,10 @@ inductive Tm : Srt → Type where
   | PMP {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PIdent {n : Nat} (th : Tm (up n .STheory)) (a : Tm (up n .SFm)) : Tm (up n .SPrf)
   | PCut {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAnd1L {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAnd2L {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAndR {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POr1R {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POr2R {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | POrL {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PConjL {n : Nat} (before : Tm (.SList (up (n + 1) .SFm))) (after : Tm (.SList (up (n + 1) .SFm))) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PConjR {n : Nat} (ps : Tm (.SList (up n .SPrf))) : Tm (up n .SPrf)
+  | PDisjR {n : Nat} (before : Tm (.SList (up (n + 1) .SFm))) (after : Tm (.SList (up (n + 1) .SFm))) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
+  | PDisjL {n : Nat} (ps : Tm (.SList (up n .SPrf))) : Tm (up n .SPrf)
   | PImplL {n : Nat} (p : Tm (up n .SPrf)) (q : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PImplR {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PNegL {n : Nat} (a : Tm (up (n + 1) .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
@@ -257,8 +255,8 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .TNeg a => (occurs needle a)
   | _, .TImpl a b => (occurs needle a) || (occurs needle b)
   | _, .TIff a b => (occurs needle a) || (occurs needle b)
-  | _, .TAnd a b => (occurs needle a) || (occurs needle b)
-  | _, .TOr a b => (occurs needle a) || (occurs needle b)
+  | _, .TConj fs => (occurs needle fs)
+  | _, .TDisj fs => (occurs needle fs)
   | _, .TFora bnd => (occurs needle bnd)
   | _, .TExis bnd => (occurs needle bnd)
   | _, .TIn a b => (occurs needle a) || (occurs needle b)
@@ -350,12 +348,10 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PMP p q => (occurs needle p) || (occurs needle q)
   | _, .PIdent th a => (occurs needle th) || (occurs needle a)
   | _, .PCut p q => (occurs needle p) || (occurs needle q)
-  | _, .PAnd1L a p => (occurs needle a) || (occurs needle p)
-  | _, .PAnd2L a p => (occurs needle a) || (occurs needle p)
-  | _, .PAndR p q => (occurs needle p) || (occurs needle q)
-  | _, .POr1R a p => (occurs needle a) || (occurs needle p)
-  | _, .POr2R a p => (occurs needle a) || (occurs needle p)
-  | _, .POrL p q => (occurs needle p) || (occurs needle q)
+  | _, .PConjL before after p => (occurs needle before) || (occurs needle after) || (occurs needle p)
+  | _, .PConjR ps => (occurs needle ps)
+  | _, .PDisjR before after p => (occurs needle before) || (occurs needle after) || (occurs needle p)
+  | _, .PDisjL ps => (occurs needle ps)
   | _, .PImplL p q => (occurs needle p) || (occurs needle q)
   | _, .PImplR p => (occurs needle p)
   | _, .PNegL a p => (occurs needle a) || (occurs needle p)

@@ -113,7 +113,7 @@ E_{\Class}\ \ni\ t ::={}& \{(x{:}A)\mid\varphi\} \mid \varepsilon(x{:}A).\varphi
   \mid \epsilon(x{:}A).\varphi \mid \mathcal C(x{:}A).\varphi \mid f(o_1,\dots,o_k)\\
   &\mid \mathsf{Enc}(o) \mid \mathsf{FV}(o) \mid \mathsf{CtxFV}(C)\\[3pt]
 E_{\mathsf{Bool}}\ \ni\ \varphi,\psi ::={}& \bot \mid \top \mid \neg\varphi
-  \mid \varphi\to\psi \mid \varphi\leftrightarrow\psi \mid \varphi\wedge\psi \mid \varphi\vee\psi\\
+  \mid \varphi\to\psi \mid \varphi\leftrightarrow\psi \mid \textstyle\bigwedge[\varphi_1,\dots,\varphi_n] \mid \bigvee[\varphi_1,\dots,\varphi_n]\quad(n\ge0)\\
   &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid \mathcal B(x{:}A).\varphi\\
   &\mid t_1\in t_2 \mid P(o_1,\dots,o_k)\\
   &\mid \Holds(S) \mid \mathsf{FFI}(o_1,o_2,x) \mid \mathsf{IFV}(x,o) \mid \mathsf{CtxIFV}(x,C)\\[3pt]
@@ -130,7 +130,8 @@ We write $\Holds(T,C\vdash u)$ as shorthand for $\Holds((T,C\vdash u))$.
 \item The \emph{primitive} object-level constructors are membership $t_1\in t_2$, class
       comprehension $\{(x{:}A)\mid\varphi\}$, the set-choice binder $\varepsilon(x{:}A).\varphi$,
       the class-choice binder $\epsilon(x{:}A).\varphi$, the logical connectives
-      $\bot,\top,\neg,\to,\leftrightarrow,\wedge,\vee$, and the quantifiers $\forall,\exists$.
+      $\bot,\top,\neg,\to,\leftrightarrow$, the conjunction $\bigwedge$ and the disjunction $\bigvee$ of a finite list of formulas
+      ($\varphi\wedge\psi$ is $\bigwedge[\varphi,\psi]$, and $\varphi\wedge\psi\wedge\chi$ is $\bigwedge[\varphi,\psi,\chi]$), and the quantifiers $\forall,\exists$.
 \item $f$ and $P$ range over \emph{defined class operators} and \emph{defined predicate symbols}
       drawn from a signature of symbol names with fixed arities and display styles (prefix,
       application, infix, postfix), including $=$, $\mathsf{set}$, $\subseteq$, $\emptyset$, $V$,

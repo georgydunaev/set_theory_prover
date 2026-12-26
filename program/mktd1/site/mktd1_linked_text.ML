@@ -553,6 +553,8 @@ fun unicode_op_to_ansii pat =
   else if pat = g_multiplication_sign then " * "
   else if pat = g_logical_and then " /\\ "
   else if pat = g_logical_or then " \\/ "
+  else if pat = g_n_ary_logical_and then "/\\"
+  else if pat = g_n_ary_logical_or then "\\/"
   else if pat = g_up_tack then "F"
   else if pat = g_down_tack then "T"
   else if pat = g_for_all then "forall"
@@ -661,6 +663,8 @@ val ansii_replacements : (string * string) list = [
   (g_multiplication_sign, " * "),
   (g_logical_and, " /\\ "),
   (g_logical_or, " \\/ "),
+  (g_n_ary_logical_and, "/\\"),
+  (g_n_ary_logical_or, "\\/"),
   (g_up_tack, "F"),
   (g_down_tack, "T"),
   ((g_for_all ^ " "), "forall"),

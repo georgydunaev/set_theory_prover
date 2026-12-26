@@ -61,8 +61,8 @@ TTop : Fm
 TNeg a:Tm[Fm] : Fm
 TImpl a:Tm[Fm] b:Tm[Fm] : Fm
 TIff a:Tm[Fm] b:Tm[Fm] : Fm
-TAnd a:Tm[Fm] b:Tm[Fm] : Fm
-TOr a:Tm[Fm] b:Tm[Fm] : Fm
+TConj fs:Tm[*Fm] : Fm
+TDisj fs:Tm[*Fm] : Fm
 TFora bnd:Tm[Bnd] : Fm
 TExis bnd:Tm[Bnd] : Fm
 TIn a:Tm[Cls] b:Tm[Cls] : Fm
@@ -162,12 +162,10 @@ PInT {n} p:Tm[n:Prf] : n:Prf
 PMP {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
 PIdent {n} th:Tm[n:Theory] a:Tm[n:Fm] : n:Prf
 PCut {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
-PAnd1L {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-PAnd2L {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-PAndR {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
-POr1R {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-POr2R {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf
-POrL {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
+PConjL {n} before:Tm[*n+1:Fm] after:Tm[*n+1:Fm] p:Tm[n:Prf] : n:Prf
+PConjR {n} ps:Tm[*n:Prf] : n:Prf
+PDisjR {n} before:Tm[*n+1:Fm] after:Tm[*n+1:Fm] p:Tm[n:Prf] : n:Prf
+PDisjL {n} ps:Tm[*n:Prf] : n:Prf
 PImplL {n} p:Tm[n:Prf] q:Tm[n:Prf] : n:Prf
 PImplR {n} p:Tm[n:Prf] : n:Prf
 PNegL {n} a:Tm[n+1:Fm] p:Tm[n:Prf] : n:Prf

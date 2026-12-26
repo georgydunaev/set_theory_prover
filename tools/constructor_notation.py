@@ -59,7 +59,7 @@ ROLES = {word: role for role, words in GROUPS.items() for word in words.split()}
 ROLES["is equivalent to"] = "iff-conn"
 TOKENS = re.compile(r"is equivalent to|class-preuniverse|class-universe|—→|←→|—{2,}|∃≤1|∃!|\[\]|\+\+|[A-Za-z][A-Za-z0-9_]*|\s+|.", re.S)
 FORMULA_RULES = set("""
-    Weakening Weak InCtx Ident Cut MP ImplL ImplR And1L And2L AndR Or1R Or2R OrL
+    Weakening Weak InCtx Ident Cut MP ImplL ImplR ConjL ConjR DisjR DisjL
     NegL NegR ForaL ExisR ForaR ExisL Omnis Credo InT IffFwd IffBwd IffIntro
 """.split()) | {f"A{i}" for i in range(14)}
 

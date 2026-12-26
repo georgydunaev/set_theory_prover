@@ -45,9 +45,6 @@ local
   fun dest_pair t =
     case t of EInject h__ => (case destCHOPair h__ of SOME pq => pq | NONE => err "dest_pair")
             | _ => err "dest_pair"
-  fun dest_bunion t =
-    case t of EInject h__ => (case destCHBinUnion h__ of SOME ab => ab | NONE => err "dest_bunion")
-            | _ => err "dest_bunion"
   fun root t = app (t, emp)
   fun mType Bc = mSymbol "MType" [Bc]
   fun dest_set f = case setPart f of SOME t => t | NONE => err "dest_set"

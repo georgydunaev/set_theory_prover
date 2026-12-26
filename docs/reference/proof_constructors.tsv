@@ -11,12 +11,10 @@ Cut	Cut	(𝒲, C ⊢ A) and (𝒲, D ⊢ B) ⇒ (𝒲, C, (D minus A) ⊢ B)	Use
 MP	Modus ponens	(𝒲, C ⊢ A) and (𝒲, C ⊢ (A → B)) ⇒ (𝒲, C ⊢ B)	Apply a proved implication to a proof of its antecedent in the same theory and context. The two contexts must have the same formulas; their order and repetitions do not matter. The conclusion keeps the first context.
 ImplL	Implication on the left	(𝒲, C ⊢ A) and (𝒲, B, C ⊢ R) ⇒ (𝒲, (A → B), C ⊢ R)	Use an implication as an assumption. Prove its antecedent, then use its consequent to obtain the desired conclusion. The contexts are compared as in MP; the conclusion keeps the second.	Take `[P]` for `C`. From `𝒲, P ⊢ P` and `𝒲, Q, P ⊢ Q` obtain `𝒲, (P → Q), P ⊢ Q`.
 ImplR	Implication on the right	(𝒲, A, C ⊢ B) ⇒ (𝒲, C ⊢ (A → B))	Discharge the first assumption, `A`. For example, applying this rule to `𝒲, P ⊢ P` gives `𝒲, [] ⊢ (P → P)`.
-And1L	Use the first conjunct	(𝒲, A, C ⊢ R) ⇒ (𝒲, (A ∧ B), C ⊢ R)	Replace the first assumption by a conjunction whose first conjunct supplies it.
-And2L	Use the second conjunct	(𝒲, B, C ⊢ R) ⇒ (𝒲, (A ∧ B), C ⊢ R)	Replace the first assumption by a conjunction whose second conjunct supplies it.
-AndR	Prove a conjunction	(𝒲, C ⊢ A) and (𝒲, C ⊢ B) ⇒ (𝒲, C ⊢ (A ∧ B))	Combine two proofs with the same theory and assumptions. The contexts are compared as in MP; the conclusion keeps the first.
-Or1R	Introduce a disjunction from the left	(𝒲, C ⊢ A) ⇒ (𝒲, C ⊢ (A ∨ B))	A proof of the first disjunct suffices for the disjunction.
-Or2R	Introduce a disjunction from the right	(𝒲, C ⊢ B) ⇒ (𝒲, C ⊢ (A ∨ B))	A proof of the second disjunct suffices for the disjunction.
-OrL	Reason by cases	(𝒲, A, C ⊢ R) and (𝒲, B, C ⊢ R) ⇒ (𝒲, (A ∨ B), C ⊢ R)	Prove the same conclusion in both cases, with the remaining assumptions shared. The contexts are compared as in MP; the conclusion keeps the first.
+ConjL	Use one member of a conjunction	(𝒲, Aₖ, C ⊢ R) ⇒ (𝒲, ⋀[A₁, …, Aₙ], C ⊢ R)	Replace the first assumption by a conjunction of a list that has it as a member. The rule takes the members before and after it.
+ConjR	Prove a conjunction	(𝒲, C ⊢ A₁), …, (𝒲, C ⊢ Aₙ) ⇒ (𝒲, C ⊢ ⋀[A₁, …, Aₙ])	Combine the proofs of all members, with the same theory and assumptions. The contexts are compared as in MP; the conclusion keeps the first. Without premises the rule proves ⋀[] in ℱ from no assumptions.	From `𝒲, C ⊢ P` and `𝒲, C ⊢ Q` obtain `𝒲, C ⊢ (P ∧ Q)`.
+DisjR	Introduce a disjunction	(𝒲, C ⊢ Aₖ) ⇒ (𝒲, C ⊢ ⋁[A₁, …, Aₙ])	A proof of one member suffices for the disjunction of the list. The rule takes the members before and after it.
+DisjL	Reason by cases	(𝒲, A₁, C ⊢ R), …, (𝒲, Aₙ, C ⊢ R) ⇒ (𝒲, ⋁[A₁, …, Aₙ], C ⊢ R)	Prove the same conclusion in every case, with the remaining assumptions shared. The contexts are compared as in MP; the conclusion keeps the first. Without premises the rule proves ⊥ in ℱ from ⋁[].
 NegL	Use a negated assumption	(𝒲, C ⊢ A) ⇒ (𝒲, ¬A, C ⊢ B)	Add the negation of the proved formula as an assumption. The contradiction allows any chosen conclusion `B`.
 NegR	Prove a negation	(𝒲, A, C ⊢ ⊥) ⇒ (𝒲, C ⊢ ¬A)	Discharge an assumption after deriving falsity from it.
 # = Quantifiers

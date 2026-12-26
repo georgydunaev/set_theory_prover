@@ -238,8 +238,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 
 ## 3. Primitive axioms and rules of MKTD1 (`mktd1/pedestal/05_rules.ML`, `06_definitions.ML`)
 
-- Sequent rules: `Ident`, `Weak`, `Weakening`, `InCtx`, `Cut`, `ImplL`, `ImplR`, `MP`, `AndR`,
-  `And1L`, `And2L`, `Or1R`, `Or2R`, `OrL`, `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
+- Sequent rules: `Ident`, `Weak`, `Weakening`, `InCtx`, `Cut`, `ImplL`, `ImplR`, `MP`, `ConjL`,
+  `ConjR`, `DisjL`, `DisjR` (conjunction and disjunction of a finite list of formulas; `φ ∧ ψ` is `⋀[φ, ψ]`), `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprElimAx` and `ComprIntroAx` (class comprehension, one axiom per direction),
   `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx` (equal classes are members of the same classes),
@@ -295,7 +295,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
 - Pedestal formula equality uses structural comparison. Mutable syntax-module
-  equality hooks do not control MP, Cut, OrL, or quantifier-rule comparisons;
+  equality hooks do not control MP, Cut, DisjL, or quantifier-rule comparisons;
   proof reconstruction uses the same immutable checks.
 - **Conditional and partial class definitions.** `GuardedDefinitions`
   (`program/mktd1/library/guarded_definitions.ML`) is a derived MKTD1 library API.
@@ -476,8 +476,8 @@ reads them and the printers write them.
   `def_second_projection`. The laws `thm_dunaev_first_projection` and
   `thm_dunaev_second_projection` recover both components and give `thm_dunaev_opair_injective`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
-  proper classes (AST node `CpSymbol ("opairK", …)`, `def_kuratowski_pair`). The two pairs are
-  different symbols and are never identified.
+  proper classes (AST node `CpSymbol ("opairK", …)`, `def_kuratowski_pair` in `mktd1/theories/kuratowski_injectivity.mktd1`). The two pairs are
+  different symbols and are never identified. Two theorems use it; everything else, the codes of syntax included, uses the Dunaev pair.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
 

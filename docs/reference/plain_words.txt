@@ -63,6 +63,12 @@ If α implies β and β implies α, then α if and only if β.
 @ thm_iff_conjunction
 "α if and only if β" holds exactly when each of them implies the other.
 
+@ thm_empty_conjunction
+The conjunction of no formulas holds: there is no member that could be false.
+
+@ thm_empty_disjunction
+The disjunction of no formulas does not hold: there is no member that could be true.
+
 @ axm_discourse_non_empty
 There is at least one class.
 
@@ -771,6 +777,12 @@ set23 is the successor of set22, the set with exactly the elements set0 to set22
 @ def_set24
 set24 is the successor of set23, the set with exactly the elements set0 to set23.
 
+@ def_set25
+set25 is the successor of set24, the set with exactly the elements set0 to set24.
+
+@ def_set26
+set26 is the successor of set25, the set with exactly the elements set0 to set25.
+
 @ thm_inter_of_equals_left
 If A and B are equal, then their intersection is A.
 
@@ -1278,8 +1290,8 @@ The empty set belongs to V_ω.
 @ thm_hf_succ_closed
 If a belongs to V_ω, so does its successor.
 
-@ thm_hf_kuratowski_pair_closed
-If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
+@ thm_hf_pair_closed
+If a and b belong to V_ω, so does their ordered pair. So codes built from numerals by pairs stay in V_ω.
 
 @ def_one_bit_longer
 The lists that have one more bit in front than a list in N.
@@ -1558,16 +1570,28 @@ The code of the formula that says: not p.
 The negation of a formula is a formula, stated for codes.
 
 @ def_conjunction_code
-The code of the formula that says: p and q.
+The code of the conjunction whose first member has the code p and whose other members form the conjunction with the code q.
+
+@ def_empty_conjunction_code
+The code of the conjunction of no formulas, which holds. It ends the code of every conjunction.
 
 @ thm_conjunction_code_is_formula
 A conjunction of two formulas is a formula, stated for codes.
 
+@ thm_empty_conjunction_code_is_formula
+The conjunction of no formulas is a formula, stated for codes.
+
 @ def_disjunction_code
-The code of the formula that says: p or q.
+The code of the disjunction whose first member has the code p and whose other members form the disjunction with the code q.
+
+@ def_empty_disjunction_code
+The code of the disjunction of no formulas, which does not hold. It ends the code of every disjunction.
 
 @ thm_disjunction_code_is_formula
 A disjunction of two formulas is a formula, stated for codes.
+
+@ thm_empty_disjunction_code_is_formula
+The disjunction of no formulas is a formula, stated for codes.
 
 @ def_biconditional_code
 The code of the formula that says: p if and only if q.
@@ -1607,6 +1631,24 @@ The formula z is an instance of an axiom about the connectives.
 
 @ thm_propositional_axiom_is_formula
 Every instance of an axiom about the connectives is the code of a formula.
+
+@ def_bit_0
+The list n of zeros and ones, with 0 written in front of it: the pair of 0 and n.
+
+@ def_bit_1
+The list n of zeros and ones, with 1 written in front of it: the pair of 1 and n.
+
+@ def_bits_00
+The list n of zeros and ones, with 0, 0 written in front of it.
+
+@ def_bits_01
+The list n of zeros and ones, with 0, 1 written in front of it.
+
+@ def_bits_10
+The list n of zeros and ones, with 1, 0 written in front of it.
+
+@ def_bits_11
+The list n of zeros and ones, with 1, 1 written in front of it.
 
 @ def_bits_0000
 The list n of zeros and ones, with 0, 0, 0, 0 written in front of it.
@@ -2068,10 +2110,16 @@ The code of a negation is a set: a pair of a number tag and the codes of its par
 The code of an implication is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
 
 @ axm_enc_and
-The code of a conjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of a conjunction is a set: a number tag, the code of the first member and the code of the conjunction of the others. A statement of ℱ only.
+
+@ axm_enc_and_empty
+The code of the conjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_or
-The code of a disjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of a disjunction is a set: a number tag, the code of the first member and the code of the disjunction of the others. A statement of ℱ only.
+
+@ axm_enc_or_empty
+The code of the disjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_iff
 The code of an equivalence is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.

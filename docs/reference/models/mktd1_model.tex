@@ -227,12 +227,12 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 \end{itemize}
 
 \paragraph{The coding function $\mathrm{cod}$.}
-Write $\langle a,b\rangle$ for the Kuratowski pair and $k$ for the $k$-th von Neumann numeral, which the
+Write $\langle a,b\rangle$ for the Dunaev pair and $k$ for the $k$-th von Neumann numeral, which the
 equations $\proofctor{EncAx}$ name $\mathrm{set}_k$. The code
 $\mathrm{nm}(s)$ of a name $s$ is the list of its bits, eight for each character, highest first:
 $\langle b_1,\langle b_2,\dots\langle b_{8n},\emptyset\rangle\dots\rangle\rangle$ with $b_i\in\{0,1\}$; the
 equations write it with the defined functions $\mathrm{Bits}_{0000},\dots,\mathrm{Bits}_{1111}$, which put four bits in front
-of a list. For
+of a list and are composed of functions that put one bit in front. For
 object-level trees $e$, $\mathrm{cod}(e)\in V_\omega$ is defined by recursion on $e$ as
 $\langle k,a\rangle$, where the tag $k$ belongs to the former and the sort of $e$ and $a$ is:
 \begin{center}
@@ -240,8 +240,10 @@ $\langle k,a\rangle$, where the tag $k$ belongs to the former and the sort of $e
 tag & former & arguments $a$\\
 $0$, $1$ & $\bot$, $\top$ & $\emptyset$\\
 $2$ & $\neg\varphi$ & $\mathrm{cod}(\varphi)$\\
-$3$--$7$ & $\varphi\to\psi$, $\varphi\wedge\psi$, $\varphi\vee\psi$, $\varphi\leftrightarrow\psi$, $A\in B$ &
-  the pair of the two codes\\
+$3$, $6$, $7$ & $\varphi\to\psi$, $\varphi\leftrightarrow\psi$, $A\in B$ & the pair of the two codes\\
+$4$, $5$ & $\bigwedge[\varphi_1,\dots,\varphi_n]$, $\bigvee[\varphi_1,\dots,\varphi_n]$, $n\ge1$ &
+  $\langle\mathrm{cod}(\varphi_1),\mathrm{cod}(\mathrm{rest})\rangle$\\
+$25$, $26$ & $\bigwedge[\,]$, $\bigvee[\,]$ & $\emptyset$\\
 $8$, $9$ & a class variable $x$, a formula variable $x$ & $\mathrm{nm}(x)$\\
 $10$--$14$ & $\forall x.\varphi$, $\exists x.\varphi$, $\{x\mid\varphi\}$, $\varepsilon x.\varphi$,
   $\epsilon x.\varphi$ & $\langle\mathrm{cod}(x),\mathrm{cod}(\varphi)\rangle$\\
@@ -256,10 +258,10 @@ $23$, $24$ & $\mathsf{let}\ x=o\ \mathsf{in}\ e$, for $e$ a class term, a formul
   $\langle\mathrm{cod}(x),\langle\mathrm{cod}(o),\mathrm{cod}(e)\rangle\rangle$
 \end{tabular}
 \end{center}
-In the rows $10$ to $14$ the bound variable has type $\Class$, and in the rows $15$ to $18$ the symbol $s$ has a
+In the rows $4$ and $5$, $\mathrm{rest}$ is $\bigwedge[\varphi_2,\dots,\varphi_n]$ or $\bigvee[\varphi_2,\dots,\varphi_n]$. In the rows $10$ to $14$ the bound variable has type $\Class$, and in the rows $15$ to $18$ the symbol $s$ has a
 definition. The other trees of $\Fm_0$ and $\Class_0$, namely quantifiers over another type and symbols
 without a definition (or with another number of arguments, another sort of argument or another style flag than their
-definition), and trees with a variable name that is not literal, get codes $\langle 25,m\rangle$, where $m$ is the numeral of the tree in a fixed enumeration of these countably many trees. No
+definition), and trees with a variable name that is not literal, get codes $\langle 27,m\rangle$, where $m$ is the numeral of the tree in a fixed enumeration of these countably many trees. No
 axiom speaks about them.
 
 \begin{lemma}[Unique reading]\label{lem:cod}
@@ -267,10 +269,12 @@ $\mathrm{cod}$ is well defined and injective on object-level trees, and its valu
 \end{lemma}
 \begin{proof}
 Each tree has one former, and $V_\omega$ contains the numerals and is closed under pairs. For injectivity use
-induction on $e$. The Kuratowski pair determines its components, so $\mathrm{cod}(e)$ determines the tag
+induction on the number of formers and list members of $e$. The Dunaev pair determines its components, so $\mathrm{cod}(e)$ determines the tag
 and $a$. The numerals are pairwise distinct, so the tag determines the former and the sort. A pair is
 not $\emptyset$, so a list ending in $\emptyset$ determines its length and its members; hence
-$\mathrm{nm}(s)$ determines $s$, and the list of arguments determines their codes. For a defined symbol, the name
+$\mathrm{nm}(s)$ determines $s$, and the list of arguments determines their codes. The code of $\bigwedge[\varphi_1,\dots,\varphi_n]$ with $n\ge1$ has the tag $4$ and determines the codes of $\varphi_1$ and of
+$\bigwedge[\varphi_2,\dots,\varphi_n]$, and only the empty list has the tag $25$, so it determines $n$ and the codes of the members; the same holds for $\bigvee$.
+For a defined symbol, the name
 determines the number and sorts of the arguments and the style flag, because one symbol has at most one definition of each kind
 (\code{validate\_pred\_lhs\_head}, \code{validate\_class\_lhs\_head}). The codes of the parts determine the parts by the
 induction hypothesis; class terms and formulas have different tags, so in $e\llparenthesis o/x\rrparenthesis$ and
@@ -634,8 +638,8 @@ postulates) establishes validity of every plain derivation. The structural rules
 $\proofctor{Ident}$, $\proofctor{InCtx}$, $\proofctor{Weak}$, $\proofctor{Weakening}$ and
 $\proofctor{Cut}$ shrink or preserve the set of satisfying R-assignments. The propositional rules
 $\proofctor{NegL}$, $\proofctor{NegR}$, $\proofctor{ImplL}$, $\proofctor{ImplR}$, $\proofctor{MP}$,
-$\proofctor{And1L}$, $\proofctor{And2L}$, $\proofctor{AndR}$, $\proofctor{OrL}$,
-$\proofctor{Or1R}$ and $\proofctor{Or2R}$ hold by two-valued truth tables. The logical axioms hold
+$\proofctor{ConjL}$, $\proofctor{ConjR}$, $\proofctor{DisjL}$ and $\proofctor{DisjR}$ hold by two-valued truth tables:
+$\bigwedge$ of a list is true when every member is true, $\bigvee$ when some member is, so $\bigwedge[\,]$ is true and $\bigvee[\,]$ is false. The logical axioms hold
 by the case \emph{Logical axioms} above. $\proofctor{ReflDec}$ concludes $p$ or $\neg p$ for a
 syntactic predicate $p$ with literal arguments: the pedestal computes the relation between finite trees
 by which $V$ evaluates $p$, and refuses when it cannot decide it.
