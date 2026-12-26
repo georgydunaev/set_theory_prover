@@ -5,7 +5,7 @@ use "program/mktd3/pedestal/dependent_reduction.ML";
 use "program/mktd3/pedestal/dependent_definitions.ML";
 use "program/mktd3/pedestal/dependent_eval.ML";
 use "program/mktd3/pedestal/dependent_typechecker.ML";
-(* PiModel, Dom and ValOf are defined in membership.mktd3 *)
+(* Dom is defined in membership.mktd3 *)
 use "program/mktd3/library/verified_theorems.ML";
 structure SliceS =
 struct
@@ -23,9 +23,8 @@ struct
              ("isSet", Pi ("A", TClass, TProp)),
              ("UPair", Pi ("A", TClass, Pi ("B", TClass, TClass))),
              ("Inter", Pi ("A", TClass, TClass)),
-             ("PiModel", Pi ("A", TClass, TClass)),
-             ("Dom", Pi ("A", TClass, TClass)),
-             ("ValOf", Pi ("A", TClass, Pi ("B", TClass, TClass)))]
+             ("DOPair", Pi ("A", TClass, Pi ("B", TClass, TClass))),
+             ("Dom", Pi ("A", TClass, TClass))]
   fun leftProof a b =
     Lam ("P", TProp, Lam ("left", Pi ("_", Id (TClass, a, a), Var "P"),
       Lam ("right", Pi ("_", Id (TClass, a, b), Var "P"), App (Var "left", Refl a))))
@@ -37,11 +36,10 @@ struct
   fun hasGuard t = case unfolded t of
     Sigma (_, guard, _) => guard = isSet z | _ => false
   val inter = member z (App (Const "Inter", a))
-  val product = member z (App (Const "PiModel", a))
+  val domain = member z (App (Const "Dom", a))
   val interCondition = Pi ("y", TClass, Pi ("_", member (Var "y") a, member z (Var "y")))
-  val productCondition = Pi ("u", TClass,
-    Pi ("_", member (Var "u") (App (Const "Dom", a)),
-      member (App (App (Const "ValOf", z), Var "u")) (App (App (Const "ValOf", a), Var "u"))))
+  val domainCondition = case unfolded domain of
+      Sigma (_, _, condition) => condition | _ => raise Fail "Dom is not guarded"
   val results = [
     ("pair definition cannot prove all classes are sets", rejects (fn () =>
       check ctx allSetProof (Pi ("A", TClass, isSet a)))),
@@ -51,15 +49,15 @@ struct
       (check (("sa", isSet a) :: localCtx) (Pair (Var "sa", leftProof a b)) (member a (upair a b)); true)),
     ("UPair guards its candidate member", hasGuard (member z (upair a b))),
     ("Inter guards its candidate member", hasGuard inter),
-    ("PiModel guards its candidate member", hasGuard product),
+    ("Dom guards its candidate member", hasGuard domain),
     ("intersection condition alone is insufficient", rejects (fn () =>
       check (("condition", interCondition) :: localCtx) (Var "condition") inter)),
     ("guarded intersection introduction accepted",
       (check (("condition", interCondition) :: localCtx) (Pair (Var "sz", Var "condition")) inter; true)),
-    ("product section alone is insufficient", rejects (fn () =>
-      check (("condition", productCondition) :: localCtx) (Var "condition") product)),
-    ("guarded product introduction accepted",
-      (check (("condition", productCondition) :: localCtx) (Pair (Var "sz", Var "condition")) product; true)),
+    ("having a value alone is insufficient", rejects (fn () =>
+      check (("condition", domainCondition) :: localCtx) (Var "condition") domain)),
+    ("guarded domain introduction accepted",
+      (check (("condition", domainCondition) :: localCtx) (Pair (Var "sz", Var "condition")) domain; true)),
     (* #8193: every membership definition is false for a proper-class member *)
     ("every registered membership definition passes the proper-class guard check",
       List.all (fn d => membershipGuardViolation d = NONE) (definitionTable ())),

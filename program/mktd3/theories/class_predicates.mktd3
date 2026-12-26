@@ -91,10 +91,6 @@ term theorem def_family_membership :
     (Iff (FamIn F G) (And (Id Class (Dom F) (Dom G)) (FamInOver F G (BinInter (Dom F) (Dom G))))))
   := (fn (F G : Class) => (def_iff (FamIn F G)));
 
-term theorem def_pointwise_product :
-  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (isSet f) (FamInOver f F (Dom F)))))
-  := (fn (F f : Class) => (def_iff (In f (PiModel F))));
-
 term theorem def_relational_image :
   (Pi (F A : Class) ->
     (Id Class (Image F A)
@@ -234,6 +230,65 @@ term theorem thm_class_map_total :
     (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))
   := (fn (f A B : Class) (m : (ClassMap f A B)) => (snd (snd (typed (class_map_unfolded f A B) m))));
 
+# The members of the product are the set functions f with FamIn f F, as in MKTD1.
+term theorem thm_pigraph_characterization :
+  (Pi (F f : Class) -> (Iff (In f (PiGraph F)) (And (isSet f) (And (isClassFunction f) (FamIn f F)))))
+  := (fn (F f : Class) =>
+       ((fn (h : (In f (PiGraph F))) =>
+           ((fn (domains : (Id Class (Dom f) (Dom F))) =>
+              ((thm_pigraph_set F f h),
+                ((typed (isClassFunction f)
+                   (typed (ClassMap f (Dom f) V)
+                     (typed (class_map_unfolded f (Dom f) V)
+                       ((thm_pigraph_func F f h),
+                         ((fn (p : Class) (hp : (In p f)) =>
+                             (thm_pigraph_pairs F f h p hp (pair_in (Dom f) V p)
+                               (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (family_entry F p x y)))) =>
+                                 (hx (pair_in (Dom f) V p)
+                                   (fn (y : Class) (hy : (family_entry F p x y)) =>
+                                     (ex_intro Class (fn (x : Class) => (And (In x (Dom f)) (pair_from V p x))) x
+                                       ((transport Class (fn (w : Class) => (In x w)) (Dom F) (Dom f) (eq_sym (Dom f) (Dom F) domains) (fst (snd hy))),
+                                         (ex_intro Class (fn (y : Class) => (And (In y V) (Id Class p (DOPair x y)))) y
+                                           ((thm_every_set_in_v y (thm_member_is_set y (ValOf F x) (snd (snd hy)))), (fst hy)))))))))),
+                           (fn (x : Class) (hx : (In x (Dom f))) =>
+                             ((snd (typed (And (isSet x) (has_value f x)) hx)) (Exists Class (fn (y : Class) => (And (In y V) (In (DOPair x y) f))))
+                               (fn (y : Class) (hy : (In (DOPair x y) f)) =>
+                                 (ex_intro Class (fn (y : Class) => (And (In y V) (In (DOPair x y) f))) y
+                                   ((thm_every_set_in_v y (snd (thm_dunaev_pair_components_set x y (thm_member_is_set (DOPair x y) f hy)))), hy)))))))))),
+                  (domains,
+                    (fn (x : Class) (hx : (In x (BinInter (Dom f) (Dom F)))) =>
+                      (thm_pigraph_application F f x h (snd ((fst (def_binary_inter (Dom f) (Dom F) x)) hx))))))))
+             (thm_subset_antisym (Dom f) (Dom F)
+               (((snd (def_subclass (Dom f) (Dom F)))
+                   (fn (x : Class) (hx : (In x (Dom f))) =>
+                     ((snd (typed (And (isSet x) (has_value f x)) hx)) (In x (Dom F))
+                       (fn (y : Class) (hy : (In (DOPair x y) f)) => (fst (thm_pigraph_value F f x y h hy)))))),
+                 ((snd (def_subclass (Dom F) (Dom f)))
+                   (fn (x : Class) (hx : (In x (Dom F))) =>
+                     (typed (In x (Dom f)) (typed (And (isSet x) (has_value f x)) ((thm_member_is_set x (Dom F) hx), (thm_pigraph_total F f x h hx)))))))))),
+         (fn (h : (And (isSet f) (And (isClassFunction f) (FamIn f F)))) =>
+           ((fn (m : (ClassMap f (Dom f) V)) (domains : (Id Class (Dom f) (Dom F))) (values : (FamInOver f F (BinInter (Dom f) (Dom F)))) =>
+              (thm_pigraph_intro F f (fst h)
+                (fn (p : Class) (hp : (In p f)) =>
+                  ((fst (snd (typed (class_map_unfolded f (Dom f) V) m))) p hp (some_family_entry F p)
+                    (fn (x : Class) (hx : (And (In x (Dom f)) (pair_from V p x))) =>
+                      ((snd hx) (some_family_entry F p)
+                        (fn (y : Class) (hy : (And (In y V) (Id Class p (DOPair x y)))) =>
+                          ((fn (hF : (In x (Dom F))) =>
+                             (ex_intro Class (fn (x : Class) => (Exists Class (fn (y : Class) => (family_entry F p x y)))) x
+                               (ex_intro Class (fn (y : Class) => (family_entry F p x y)) y
+                                 ((snd hy),
+                                   (hF,
+                                     (transport Class (fn (w : Class) => (In w (ValOf F x))) (ValOf f x) y
+                                       (thm_value_of_graph_pair f x y (thm_class_map_func f (Dom f) V m) (transport Class (fn (w : Class) => (In w f)) p (DOPair x y) (snd hy) hp))
+                                       ((typed (Pi (u : Class) (_ : (In u (BinInter (Dom f) (Dom F)))) -> (In (ValOf f u) (ValOf F u))) values) x
+                                         ((snd (def_binary_inter (Dom f) (Dom F) x)) ((fst hx), hF)))))))))
+                            (transport Class (fn (w : Class) => (In x w)) (Dom f) (Dom F) domains (fst hx))))))))
+                (fn (x : Class) (hx : (In x (Dom F))) =>
+                  (snd (typed (And (isSet x) (has_value f x)) (transport Class (fn (w : Class) => (In x w)) (Dom F) (Dom f) (eq_sym (Dom f) (Dom F) domains) hx))))
+                (thm_class_map_func f (Dom f) V m)))
+             (fst (snd h)) (fst (snd (snd h))) (snd (snd (snd h)))))));
+
 term theorem def_at_most_one :
   (Pi (P : (Pi (_ : Class) -> Prop)) ->
     (Iff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))))
@@ -290,4 +345,3 @@ term theorem def_rel_converse :
             (fn (x : Class) =>
               (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (In (DOPair y x) R))))))))))
   := (fn (R : Class) => (refl (RelConverse R)));
-

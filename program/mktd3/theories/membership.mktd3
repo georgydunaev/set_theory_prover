@@ -108,8 +108,6 @@ definition FamIn (F G : Class) : Prop := (And (Id Class (Dom F) (Dom G)) (FamInO
 
 # The class of the pairs (x, y) with y in the value of F at x, given by its pairs.
 pair definition SigmaModel (F : Class) (x y : Class) := (And (In x (Dom F)) (In y (ValOf F x)));
-# [WHY] #8157: the pointwise product; on an empty domain every set is a member. PiGraph is the product of graphs.
-member definition PiModel (F : Class) (f : Class) := (And (isSet f) (FamInOver f F (Dom F)));
 
 term theorem thm_family_value_eval :
   (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subclass s z))) ->
@@ -133,13 +131,6 @@ term theorem thm_sigma_model_proj :
   (Pi (F x y : Class) (_ : (In (DOPair x y) (SigmaModel F))) ->
     (And (In x (Dom F)) (In y (ValOf F x))))
   := (fn (F x y : Class) (p : (In (DOPair x y) (SigmaModel F))) => p);
-
-term theorem thm_pi_model_elim :
-  (Pi (F f x : Class) (_ : (In f (PiModel F))) (_ : (In x (Dom F))) -> (In (ValOf f x) (ValOf F x)))
-  := (fn (F f x : Class) (hf : (In f (PiModel F))) =>
-       (
-         (snd (typed (And (isSet f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) hf))
-         x));
 
 term theorem thm_if_dep_true_branch :
   (Pi (Phi : Prop) (T1 : (Pi (_ : Phi) -> Prop)) (T2 : (Pi (_ : (Not Phi)) -> Prop)) (_ : (And (Pi (h : Phi) -> (T1 h)) (Pi (nh : (Not Phi)) -> (T2 nh)))) (h : Phi) ->

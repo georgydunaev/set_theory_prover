@@ -137,17 +137,14 @@ term theorem thm_pigraph_value :
                      (eq_sym b y1 (snd (thm_dunaev_pair_injectivity a b x1 y1 (fst e2))))
                      (snd (snd e2))))))))));
 
-term theorem thm_pigraph_sub_pimodel :
-  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (In f (PiModel F)))
-  := (fn (F f : Class) (h : (In f (PiGraph F))) =>
-       ((thm_pigraph_set F f h),
-         (fn (u : Class) (hu : (In u (Dom F))) =>
-           (thm_pigraph_total F f u h hu (In (ValOf f u) (ValOf F u))
-             (fn (y : Class) (hy : (In (DOPair u y) f)) =>
-               (transport Class (fn (w : Class) => (In w (ValOf F u))) y (ValOf f u)
-                 (eq_sym (ValOf f u) y
-                   (thm_value_of_graph_pair f u y (thm_pigraph_func F f h) hy))
-                 (snd (thm_pigraph_value F f u y h hy))))))));
+term theorem thm_pigraph_application :
+  (Pi (F f x : Class) (_ : (In f (PiGraph F))) (_ : (In x (Dom F))) -> (In (ValOf f x) (ValOf F x)))
+  := (fn (F f x : Class) (h : (In f (PiGraph F))) (hx : (In x (Dom F))) =>
+       (thm_pigraph_total F f x h hx (In (ValOf f x) (ValOf F x))
+         (fn (y : Class) (hy : (In (DOPair x y) f)) =>
+           (transport Class (fn (w : Class) => (In w (ValOf F x))) y (ValOf f x)
+             (eq_sym (ValOf f x) y (thm_value_of_graph_pair f x y (thm_pigraph_func F f h) hy))
+             (snd (thm_pigraph_value F f x y h hy))))));
 
 term theorem thm_family_equality_value :
   (Pi (F G x : Class) (_ : (FamEq F G)) (_ : (In x (Dom G))) -> (Id Class (ValOf F x) (ValOf G x)))

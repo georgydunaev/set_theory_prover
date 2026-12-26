@@ -76,11 +76,11 @@ strings are legal in user-created ASTs and cannot be treated as reserved names. 
 checks permutations, capture avoidance, membership candidates, and an arbitrary-subset
 proof that sequential substitution incorrectly accepted.
 
-Membership conversion for `UPair`, `Inter`, and `PiModel` requires `Set` of the candidate
+Membership conversion for `UPair` and `Inter` requires `Set` of the candidate
 member. The former unguarded UPair rewrite admitted a proof of `forall A:Class. isSet(A)`
 without axioms. Library records `def_upair` and `def_unary_inter` now expose their guards;
 `thm_upair_left_in` / `thm_upair_right_in` require sethood of the introduced component.
-The singleton inclusion, intersection inclusion, and product bridge statements retain their
+The singleton inclusion and intersection inclusion statements retain their
 wording; their proofs extract or construct the guard. Slice s rejects the old all-classes-set
 proof and checks both guarded introductions and rejection of unguarded conditions. No
 postulate was added to perform these repairs.
@@ -96,7 +96,7 @@ indices; it does not assert completeness of numeral conversion.
 `ValOf` definitions against both guarded-evaluation branches. It checks
 represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
-explicit let-ascription to its unfolded conjunction, as in `thm_pi_family_model_dependent_product_bridge`.
+explicit let-ascription to its unfolded conjunction, as in `thm_pigraph_characterization`.
 
 ## Uniqueness of pairs
 

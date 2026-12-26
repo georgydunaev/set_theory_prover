@@ -83,17 +83,6 @@ term theorem thm_sigma_family_model_dependent_pair_bridge :
          (fn (w : (Sigma (x : Class) * (Sigma (y : Class) * (And (In x (Dom F)) (In y (ValOf F x)))))) =>
            ((fst w), ((fst (snd w)), (snd (snd w)))))));
 
-term theorem thm_pi_family_model_dependent_product_bridge :
-  (Pi (F f x : Class) (_ : (And (In f (PiModel F)) (In x (Dom F)))) ->
-    (Exists Class (fn (y : Class) => (And (Id Class y (ValOf f x)) (In y (ValOf F x))))))
-  := (fn (F f x : Class) (h : (And (In f (PiModel F)) (In x (Dom F)))) =>
-       let val sec : (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u))) =
-         let val member : (And (isSet f) (Pi (u : Class) (_ : (In u (Dom F))) -> (In (ValOf f u) (ValOf F u)))) =
-           (fst h) in (snd member) end
-         in
-         (ex_intro Class (fn (y : Class) => (And (Id Class y (ValOf f x)) (In y (ValOf F x)))) (ValOf f x)
-           ((refl (ValOf f x)), (sec x (snd h)))) end);
-
 # The value of t[v/x] for variables as classes: t if v is x, and v otherwise.
 member definition SubstVar (t x v : Class) (z : Class) :=
   (Or (And (Id Class v x) (In z t)) (And (Not (Id Class v x)) (In z v)));

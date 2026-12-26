@@ -89,7 +89,7 @@ struct
   val definitionalTheoremNames : string list = [
     "def_class_function", "def_identity_class_function", "def_indexed_union_closed",
     "def_family_equality_over", "def_family_membership_over", "def_family_equality", "def_family_membership",
-    "def_pointwise_product", "def_relational_image",
+    "def_relational_image",
     "def_class_preuniverse",
     "def_limit_ordinal",
     "def_nonempty_limit_ordinal_class",

@@ -179,7 +179,7 @@ axiom of the type inference that MKTD3 does not postulate stands for its proof i
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
-- MKTD3 membership in `UPair`, `Inter`, and `PiModel` includes an `isSet` guard on the
+- MKTD3 membership in `UPair` and `Inter` includes an `isSet` guard on the
   candidate member. Pair introduction requires sethood of the introduced component;
   proper classes are never admitted merely by reflexivity or a vacuous condition.
 - MKTD3 formulas live in `Prop`. The existential is the impredicative
@@ -558,10 +558,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 
 - Shared mathematical names do not override defining formulas: MKTD3 `isFunc`
   asserts single-valuedness of represented pairs, not sethood or graph purity.
-  Its historical `PiModel` is the pointwise section predicate restricted to
-  sets. It is not MKTD1 `def_dependent_product` / `Pi`, whose definition includes
-  the graph, totality and single-valuedness conditions. The pointwise elimination theorem eliminates
-  the pointwise hypothesis; it does not establish a carrier equivalence.
+  The product of a family is `PiGraph`, the same notion as MKTD1 `def_dependent_product` / `Pi`: its members are
+  the set functions f with `FamIn f F` (`thm_pigraph_characterization`).
 
 - MKTD3 defines `Dom` by represented tagged pairs and `ValOf` by the
   guarded fibre union with off-domain value V. The membership conditions

@@ -685,7 +685,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),
   ("SubstVar",       "symbols/subst-var-op.html", "Reduced variable-substitution operator on classes SubstVar(t, x, v) = IF v = x THEN t ELSE v FI", "\\mathrm{SubstVar}"),
-  ("PiModel",        "symbols/pi-binder.html", "Set-theoretic dependent product section model PiModel(B)", "\\mathrm{PiModel}"),
   ("H",              "symbols/variables.html", "Class variable H (class-function / relation)", "H"),
   ("h",              "symbols/variables.html", "Class variable h (function / approximation)", "h"),
   ("I",              "symbols/variables.html", "Class variable I (index set)", "I"),
