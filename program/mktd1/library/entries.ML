@@ -1343,6 +1343,19 @@ fun numeral_def_entry (k: int) : string * (unit -> Entry) =
   end;
 
 
+fun bits_def_entry (k: int) : string * (unit -> Entry) =
+  let val digits = bits_digits k
+      val listed = String.concatWith ", " (List.map Int.toString (four_bits k))
+  in
+    ("def_bits_" ^ digits, fn () =>
+      {field_title       = "The bits " ^ listed ^ " in front of a list",
+       field_yty         = YDef,
+       field_data        = DFm (fn () => KernelDefinitions.def_formula (List.nth (bits_certs, k))),
+       field_opt_comment = SOME ("Conservative definition (def_bits_" ^ digits ^ ", PKernelDef_prf): Bits" ^ digits ^ "(n) is the list n with the bits " ^ listed ^ " in front. Two of these functions write one character of a name in the axm_enc_ equations."),
+       field_cmd         = Unit_id})
+  end;
+
+
 fun family_equality_over_def_entry () : Entry =
 {
   field_title       = "Agreement of two families on a specified class",
@@ -2469,166 +2482,6 @@ fun provable_def_entry () : Entry =
   field_yty         = YDef,
   field_data        = DFm (provable_def_entry_fm),
   field_opt_comment = SOME "Conservative definition (def_provable, PKernelDef_prf): Provable(D, p) holds iff the sequent with the empty context and the conclusion p is in DerivableSequents(D).",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0000_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 0, 0, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0000_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0000, PKernelDef_prf): Bits0000(n) is the list n with the bits 0, 0, 0, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0001_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 0, 0, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0001_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0001, PKernelDef_prf): Bits0001(n) is the list n with the bits 0, 0, 0, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0010_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 0, 1, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0010_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0010, PKernelDef_prf): Bits0010(n) is the list n with the bits 0, 0, 1, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0011_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 0, 1, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0011_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0011, PKernelDef_prf): Bits0011(n) is the list n with the bits 0, 0, 1, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0100_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 1, 0, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0100_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0100, PKernelDef_prf): Bits0100(n) is the list n with the bits 0, 1, 0, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0101_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 1, 0, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0101_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0101, PKernelDef_prf): Bits0101(n) is the list n with the bits 0, 1, 0, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0110_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 1, 1, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0110_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0110, PKernelDef_prf): Bits0110(n) is the list n with the bits 0, 1, 1, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_0111_def_entry () : Entry =
-{
-  field_title       = "The bits 0, 1, 1, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_0111_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_0111, PKernelDef_prf): Bits0111(n) is the list n with the bits 0, 1, 1, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1000_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 0, 0, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1000_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1000, PKernelDef_prf): Bits1000(n) is the list n with the bits 1, 0, 0, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1001_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 0, 0, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1001_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1001, PKernelDef_prf): Bits1001(n) is the list n with the bits 1, 0, 0, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1010_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 0, 1, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1010_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1010, PKernelDef_prf): Bits1010(n) is the list n with the bits 1, 0, 1, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1011_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 0, 1, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1011_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1011, PKernelDef_prf): Bits1011(n) is the list n with the bits 1, 0, 1, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1100_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 1, 0, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1100_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1100, PKernelDef_prf): Bits1100(n) is the list n with the bits 1, 1, 0, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1101_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 1, 0, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1101_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1101, PKernelDef_prf): Bits1101(n) is the list n with the bits 1, 1, 0, 1 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1110_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 1, 1, 0 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1110_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1110, PKernelDef_prf): Bits1110(n) is the list n with the bits 1, 1, 1, 0 in front. Two of these functions write one character of a name.",
-  field_cmd         = Unit_id
-};
-
-
-fun bits_1111_def_entry () : Entry =
-{
-  field_title       = "The bits 1, 1, 1, 1 in front of a list",
-  field_yty         = YDef,
-  field_data        = DFm (bits_1111_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_bits_1111, PKernelDef_prf): Bits1111(n) is the list n with the bits 1, 1, 1, 1 in front. Two of these functions write one character of a name.",
   field_cmd         = Unit_id
 };
 
@@ -4015,22 +3868,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_negation_axiom", negation_axiom_def_entry),
   ("def_biconditional_axiom", biconditional_axiom_def_entry),
   ("def_propositional_axiom", propositional_axiom_def_entry),
-  ("def_bits_0000", bits_0000_def_entry),
-  ("def_bits_0001", bits_0001_def_entry),
-  ("def_bits_0010", bits_0010_def_entry),
-  ("def_bits_0011", bits_0011_def_entry),
-  ("def_bits_0100", bits_0100_def_entry),
-  ("def_bits_0101", bits_0101_def_entry),
-  ("def_bits_0110", bits_0110_def_entry),
-  ("def_bits_0111", bits_0111_def_entry),
-  ("def_bits_1000", bits_1000_def_entry),
-  ("def_bits_1001", bits_1001_def_entry),
-  ("def_bits_1010", bits_1010_def_entry),
-  ("def_bits_1011", bits_1011_def_entry),
-  ("def_bits_1100", bits_1100_def_entry),
-  ("def_bits_1101", bits_1101_def_entry),
-  ("def_bits_1110", bits_1110_def_entry),
-  ("def_bits_1111", bits_1111_def_entry),
   ("def_sethood_name", sethood_name_def_entry),
   ("def_equality_name", equality_name_def_entry),
   ("def_at_most_one_name", at_most_one_name_def_entry),
@@ -4088,7 +3925,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_second_incompleteness",      second_incompleteness_thm_entry)
 ]
 (* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
-@ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3));
+@ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3))
+(* def_bits_0000, ..., def_bits_1111 *)
+@ List.tabulate (List.length bits_certs, bits_def_entry);
 
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
    def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a kernel rule

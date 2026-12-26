@@ -213,10 +213,10 @@ val eF = fn f => CEnc (EInject (HLO (VTruth_Expression (mk_quote f))))
 val eC = fn t => CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
 fun num k = EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])))
 val pairK = COPairKuratowski
-fun bits s = List.foldr (fn (b, r) => pairK (num b, r)) CEmptySet s
+fun bitsF digits n = EInject (HC (CpSymbol ("Bits" ^ digits, false, [lo n])))
 val (va, vb) = (GlobVar.valpha, GlobVar.vbeta)
 fun over ty vs f = List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs
-val code_x = pairK (num 8, bits [0,1,1,1,1,0,0,0])          (* "x" is the character 120 *)
+val code_x = pairK (num 8, bitsF "0111" (bitsF "1000" CEmptySet))          (* "x" is the character 120 *)
 val _ = check "Enc(<x>) written out" (fn () => Thm.EncAx "variable" "" [vx]) (Eq (eC (EVar vx)) code_x)
 val _ = check "Enc(<forall x. alpha>) written out" (fn () => Thm.EncAx "forall" "" [vx])
           (over TTruth_Expression [va] (Eq (eF (all [vx] a)) (pairK (num 10, pairK (eC (EVar vx), eF a)))))
@@ -237,6 +237,12 @@ fun numeral_value 0 = CEmptySet | numeral_value k = ord_succ_of (num (k - 1))
 val _ = List.app (fn k =>
   check ("def_set" ^ Int.toString k) (fn () => Thm.KernelDef (KernelDefinitions.lookup_cert ("def_set" ^ Int.toString k)) [])
         (Eq (num k) (numeral_value k))) (List.tabulate (List.length enc_formers, fn k => k))
+val _ = List.app (fn k =>
+  let val digits = String.concat (List.map (fn d => Int.toString ((k div d) mod 2)) [8,4,2,1])
+      val n = EVar GlobVar.vn
+      val name = "def_bits_" ^ digits
+  in check name (fn () => Thm.KernelDef (KernelDefinitions.lookup_cert name) [n])
+       (Eq (bitsF digits n) (List.foldr (fn (d, r) => pairK (num ((k div d) mod 2), r)) n [8,4,2,1])) end) (List.tabulate (16, fn k => k))
 fun apart name i j = if rhs i <> rhs j then ok name else fail (name ^ ": the same code")
 val _ = apart "x and y" ("variable", "", [vx]) ("variable", "", [vy])
 val _ = apart "x as a class variable and as a formula variable" ("variable", "", [vx]) ("formula_variable", "", [vx])
@@ -300,7 +306,8 @@ val spliced = Truth_Expression_subst (EInject (HLO (VTruth_Expression (Fm_EQuote
 val _ = if spliced = SOME (all [vx] xin) then ok "the splice below forall x captures x" else fail "the splice below forall x"
 
 (* The coding function of the model article, written here a second time: the code of a tree, Enc(v) at a code variable v. *)
-fun nameCode s = bits (List.concat (List.map (fn c => List.map (fn d => (ord c div d) mod 2) [128,64,32,16,8,4,2,1]) (String.explode s)))
+fun digits_of m = String.concat (List.map (fn d => Int.toString ((m div d) mod 2)) [8,4,2,1])
+fun nameCode s = List.foldr (fn (c, r) => bitsF (digits_of (ord c div 16)) (bitsF (digits_of (ord c mod 16)) r)) CEmptySet (String.explode s)
 fun nameOf (IVariable_t (EInject (IName_Expre (HS s)))) = nameCode s | nameOf _ = raise Fail "cod: name"
 fun row k x = pairK (num k, x)
 fun list ts = List.foldr pairK CEmptySet ts

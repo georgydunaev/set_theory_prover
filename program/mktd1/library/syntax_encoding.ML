@@ -204,7 +204,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit SyntaxEncodingKit
 in
-  (* the code of the variable x, down to the bits of its name *)
+  (* the code of the variable x: its name is one character, written by its bits *)
   val thm_code_of_variable_x = DefGen.verify "thm_code_of_variable_x" (evaluate (encTerm (EVar vx)))
   (* the code of a formula with a binder: the bound x and its occurrences have the same code *)
   val thm_code_of_no_self_member = DefGen.verify "thm_code_of_no_self_member"

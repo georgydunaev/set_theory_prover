@@ -1943,6 +1943,49 @@ val def_set0_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 0);
 val def_set1_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 1);
 val def_set2_cert : KernelDefinitions.def_cert = List.nth (numeral_certs, 2);
 
+(* def_kuratowski_pair:
+   forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)
+val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_kuratowski_pair",
+      params = [va, vb],
+      extra_bound = [],
+      lhs = fn [a, b] => EInject (HC (CpSymbol ("opairK", false, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])))
+             | _ => raise (excErr "def_kuratowski_pair: arity mismatch"),
+      rhs = fn [a, b] => (fn _ =>
+        EInject (CHUPair (
+          EInject (CHUPair (a, a)),
+          EInject (CHUPair (a, b))
+        )))
+       | _ => raise (excErr "def_kuratowski_pair: params mismatch")
+    }
+  end;
+
+(* def_bits_0000, ..., def_bits_1111:  Bits0101(n) = <set0, <set1, <set0, <set1, n>>>>, the list n with these four bits in front.
+   [WHY] EncAx writes the name of a variable or symbol as its bits; two of these functions write one character, so
+   that the axioms stay short (#8536). *)
+fun four_bits (k: int) : int list = List.map (fn d => (k div d) mod 2) [8, 4, 2, 1];
+fun bits_digits (k: int) : string = String.concat (List.map Int.toString (four_bits k));
+fun bits_in_front (k: int) (n: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("Bits" ^ bits_digits k, false, [EInject (HLO (VClass n))])));
+
+(* the definition of the four bits of k is at the place k *)
+val bits_certs : KernelDefinitions.def_cert list =
+  List.tabulate (16, fn k =>
+    KernelDefinitions.new_class_definition {
+      name = "def_bits_" ^ bits_digits k,
+      params = [GlobVar.vn],
+      extra_bound = [],
+      lhs = fn [n] => bits_in_front k n
+             | _ => raise (excErr "def_bits: arity mismatch"),
+      rhs = fn [n] => (fn _ =>
+        List.foldr (fn (b, rest) => COPairKuratowski (set_numeral (IntInf.fromInt b), rest)) n (four_bits k))
+       | _ => raise (excErr "def_bits: params mismatch")
+    });
+
 (* The payload at coordinate n. The header of mark(A,n) is separate. *)
 fun tagged_element (a, n) =
   EInject (HC (CpSymbol ("TaggedElement", false,
@@ -2717,7 +2760,8 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
                value ("class", "formula") for let and explicit substitution, "" otherwise;
       vars     the bound variable, or the variable itself, for the formers that have one.
     [WHY] The code of a name is the list of its bits, 8 for each character, highest first, as nested pairs
-    ending in the empty set. One numeral for a whole name would be a tower of Succ as long as its value.
+    ending in the empty set, written with Bits0000, ..., Bits1111 (def_bits_0000, ...): <x> is <set8, Bits0111(Bits1000(0))>.
+    One numeral for a whole name would be a tower of Succ as long as its value.
     [WHY] SOUNDNESS: in the structure of mktd1_model.tex Enc is the coding function cod of
     object-level trees into V_omega defined by these equations. Tags, names and argument lists can be read off
     a code, so cod is well defined and injective, and each equation is true. The letters are syntax
@@ -2738,8 +2782,7 @@ local
   fun code k arg = pair (tag k, arg)
   fun codes (ts: Class.Expression list) : Class.Expression = List.foldr pair CEmptySet ts
   fun name_code (s: string) : Class.Expression =
-    let fun bits c = List.map (fn p => tag (IntInf.fromInt ((ord c div p) mod 2))) [128, 64, 32, 16, 8, 4, 2, 1]
-    in codes (List.concat (List.map bits (String.explode s))) end
+    List.foldr (fn (c, rest) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) rest)) CEmptySet (String.explode s)
   fun enc_quote (f: Truth.Expression) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (Fm_EQuote f))))
   fun enc_quote_cl (t: Class.Expression) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
   (* the letter v of sort Fm or Class.Expression, as a part of a quoted tree; Enc(<[[v]]>) is Enc(v) *)

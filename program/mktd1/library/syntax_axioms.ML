@@ -2,7 +2,6 @@
 
    The axioms for the connectives are in syntax_derivations.ML. Here:
    VariableCode(x), MembershipCode(s,t), ...   the codes of the formers and symbols that the axioms use (codeTable),
-   Bits0000(n), ..., Bits1111(n)               the list n with these four bits in front, so that the code of a name is a short term,
    SethoodName, EqualityName, AtMostOneName, ...   the codes of the names of the symbols and binders,
    FreshForTerms(y,s,t)                        y is a name that is not free in the terms s and t,
    ComprehensionAxiom(z), ..., DescriptionAxiom(z)   z is the code of an instance of one kernel axiom (axiomTable),
@@ -10,37 +9,30 @@
    [WHY] An axiom of T without such a letter is one closed formula, and so is a definition: their codes are members of the parameter D of
    Prov_T. ReflDec is a statement about quoted syntax, which is not in Fm_0, so it has no code. *)
 
-(* the code of a given name is in NameCodes *)
+(* the code of a given name, as EncAx writes it, is in NameCodes *)
 structure SyntaxNameKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit NameClosureKit
-  fun bits c = map (fn d => (ord c div d) mod 2) [128,64,32,16,8,4,2,1]
   val zeroInTwo = memberOfNumeral 0 2
   val oneInTwo = memberOfNumeral 1 2
+  fun withBits k n = List.foldr (fn (b,r) => kpair (num b,r)) n (four_bits k)
 in
-  fun fourBits k = map (fn d => (k div d) mod 2) [8,4,2,1]
-  fun bitsSymbol k n = EInject (HC (CpSymbol ("Bits" ^ String.concat (map Int.toString (fourBits k)),false,[lo n])))
-  fun withBits k n = List.foldr (fn (b,r) => kpair (num b,r)) n (fourBits k)
-  (* the code of the name s, written with Bits0000, ..., Bits1111 *)
-  fun nameTerm s = List.foldr (fn (c,n) => bitsSymbol (ord c div 16) (bitsSymbol (ord c mod 16) n)) emp (String.explode s)
-  local fun member shorten s =
+  (* the code of the name s *)
+  fun nameTerm s = List.foldr (fn (c,n) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) n)) emp (String.explode s)
+  (* |- nameTerm s in NameCodes, by the definitions of Bits0000, ..., Bits1111 *)
+  fun nameMember s =
     let
       val (empty,lengthen) = nameClosedE thm_name_codes_closed
+      fun by k n = eqSym (unf (List.nth (bits_certs,k)) [n])
       fun add (c,rest) =
-        let val facts = map (fn b => if b = 1 then oneInTwo else zeroInTwo) (bits c)
-        in shorten (c,#1 (dest_in (concl rest))) (lengthen (rest :: facts)) end
+        let
+          val (high,low) = (ord c div 16,ord c mod 16)
+          val n = #1 (dest_in (concl rest))
+          val lowTerm = bits_in_front low n
+          val longer = lengthen (rest :: map (fn b => if b = 1 then oneInTwo else zeroInTwo) (four_bits high @ four_bits low))
+        in rw (by high lowTerm) (In (bits_in_front high lowTerm) nameCodes) (rw (by low n) (In (withBits high lowTerm) nameCodes) longer) end
     in List.foldr add empty (String.explode s) end
-  in
-    (* |- the list of the bits of s in NameCodes *)
-    val nameMember = member (fn _ => fn th => th)
-    (* |- nameTerm s in NameCodes, by the definitions of Bits0000, ..., Bits1111 *)
-    fun nameTermMember certs = member (fn (c,n) => fn th =>
-      let val (high,low) = (ord c div 16,ord c mod 16)
-          val lowTerm = bitsSymbol low n
-          fun by k n = eqSym (unf (List.nth (certs,k)) [n])
-      in rw (by high lowTerm) (In (bitsSymbol high lowTerm) nameCodes) (rw (by low n) (In (withBits high lowTerm) nameCodes) th) end)
-  end
 end
 end;
 
@@ -171,9 +163,6 @@ local
   fun constant name symbol string = KernelDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [], lhs = fn _ => symbol, rhs = fn _ => fn _ => nameTerm string }
   fun binderConstant name symbol binder = constant name symbol (KernelDefinitions.binder_symbol binder)
-  fun defineBits k = KernelDefinitions.new_class_definition {
-    name = "def_bits_" ^ String.concat (map Int.toString (fourBits k)), params = [vari "n"], extra_bound = [],
-    lhs = fn [n] => bitsSymbol k n | _ => err "Bits arity", rhs = fn [n] => (fn _ => withBits k n) | _ => err "Bits argument" }
   fun defineCode symbol definition =
     let val {letters,body,...} = case List.find (fn c => #symbol c = symbol) codeTable of SOME c => c | NONE => err ("no code " ^ symbol)
     in KernelDefinitions.new_class_definition {
@@ -185,22 +174,6 @@ local
          lhs = fn [z] => axiomSymbol symbol z | _ => err (symbol ^ " arity"),
          rhs = fn [z] => (fn vs => List.foldr (fn (v,f) => Ex v f) (conditionsAt axiom z (map EVar vs)) vs) | _ => err (symbol ^ " argument") } end
 in
-  val def_bits_0000_cert = defineBits 0
-  val def_bits_0001_cert = defineBits 1
-  val def_bits_0010_cert = defineBits 2
-  val def_bits_0011_cert = defineBits 3
-  val def_bits_0100_cert = defineBits 4
-  val def_bits_0101_cert = defineBits 5
-  val def_bits_0110_cert = defineBits 6
-  val def_bits_0111_cert = defineBits 7
-  val def_bits_1000_cert = defineBits 8
-  val def_bits_1001_cert = defineBits 9
-  val def_bits_1010_cert = defineBits 10
-  val def_bits_1011_cert = defineBits 11
-  val def_bits_1100_cert = defineBits 12
-  val def_bits_1101_cert = defineBits 13
-  val def_bits_1110_cert = defineBits 14
-  val def_bits_1111_cert = defineBits 15
   val def_sethood_name_cert = constant "def_sethood_name" sethoodName sethoodString
   val def_equality_name_cert = constant "def_equality_name" equalityName equalityString
   val def_at_most_one_name_cert = binderConstant "def_at_most_one_name" atMostOneName "def_at_most_one"
@@ -261,12 +234,8 @@ local
       val (st,th) = case List.find fits formation of SOME found => found | NONE => err "no formation step for a code"
       val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [subject f]) f | (_,f) => f) (#domain st,facts)
     in apply' th codes end
-  val bitsCerts = [def_bits_0000_cert,def_bits_0001_cert,def_bits_0010_cert,def_bits_0011_cert,
-    def_bits_0100_cert,def_bits_0101_cert,def_bits_0110_cert,def_bits_0111_cert,
-    def_bits_1000_cert,def_bits_1001_cert,def_bits_1010_cert,def_bits_1011_cert,
-    def_bits_1100_cert,def_bits_1101_cert,def_bits_1110_cert,def_bits_1111_cert]
   fun constantName name cert symbol string = DefGen.verify name
-    (rw (eqSym (unf cert [])) (In symbol nameCodes) (nameTermMember bitsCerts string))
+    (rw (eqSym (unf cert [])) (In symbol nameCodes) (nameMember string))
   val thm_sethood_name = constantName "lem_sethood_name_is_name" def_sethood_name_cert sethoodName sethoodString
   val thm_equality_name = constantName "lem_equality_name_is_name" def_equality_name_cert equalityName equalityString
   fun binderName name cert symbol binder = constantName name cert symbol (KernelDefinitions.binder_symbol binder)
@@ -405,22 +374,6 @@ fun formula_let_axiom_def_entry_fm () = KernelDefinitions.def_formula def_formul
 fun term_let_axiom_def_entry_fm () = KernelDefinitions.def_formula def_term_let_axiom_cert;
 fun conditional_axiom_def_entry_fm () = KernelDefinitions.def_formula def_conditional_axiom_cert;
 fun logical_axiom_def_entry_fm () = KernelDefinitions.def_formula def_logical_axiom_cert;
-fun bits_0000_def_entry_fm () = KernelDefinitions.def_formula def_bits_0000_cert;
-fun bits_0001_def_entry_fm () = KernelDefinitions.def_formula def_bits_0001_cert;
-fun bits_0010_def_entry_fm () = KernelDefinitions.def_formula def_bits_0010_cert;
-fun bits_0011_def_entry_fm () = KernelDefinitions.def_formula def_bits_0011_cert;
-fun bits_0100_def_entry_fm () = KernelDefinitions.def_formula def_bits_0100_cert;
-fun bits_0101_def_entry_fm () = KernelDefinitions.def_formula def_bits_0101_cert;
-fun bits_0110_def_entry_fm () = KernelDefinitions.def_formula def_bits_0110_cert;
-fun bits_0111_def_entry_fm () = KernelDefinitions.def_formula def_bits_0111_cert;
-fun bits_1000_def_entry_fm () = KernelDefinitions.def_formula def_bits_1000_cert;
-fun bits_1001_def_entry_fm () = KernelDefinitions.def_formula def_bits_1001_cert;
-fun bits_1010_def_entry_fm () = KernelDefinitions.def_formula def_bits_1010_cert;
-fun bits_1011_def_entry_fm () = KernelDefinitions.def_formula def_bits_1011_cert;
-fun bits_1100_def_entry_fm () = KernelDefinitions.def_formula def_bits_1100_cert;
-fun bits_1101_def_entry_fm () = KernelDefinitions.def_formula def_bits_1101_cert;
-fun bits_1110_def_entry_fm () = KernelDefinitions.def_formula def_bits_1110_cert;
-fun bits_1111_def_entry_fm () = KernelDefinitions.def_formula def_bits_1111_cert;
 fun at_most_one_name_def_entry_fm () = KernelDefinitions.def_formula def_at_most_one_name_cert;
 fun exists_unique_name_def_entry_fm () = KernelDefinitions.def_formula def_exists_unique_name_cert;
 fun description_name_def_entry_fm () = KernelDefinitions.def_formula def_description_name_cert;

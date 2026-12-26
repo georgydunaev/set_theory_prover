@@ -396,27 +396,6 @@ fun natural_number_models_def_fm () : Truth.Expression =
 fun mark_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_mark_cert;
 
-(* def_kuratowski_pair:
-   forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)
-val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_class_definition {
-      name = "def_kuratowski_pair",
-      params = [va, vb],
-      extra_bound = [],
-      lhs = fn [a, b] => EInject (HC (CpSymbol ("opairK", false, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])))
-             | _ => raise (excErr "def_kuratowski_pair: arity mismatch"),
-      rhs = fn [a, b] => (fn _ =>
-        EInject (CHUPair (
-          EInject (CHUPair (a, a)),
-          EInject (CHUPair (a, b))
-        )))
-       | _ => raise (excErr "def_kuratowski_pair: params mismatch")
-    }
-  end;
-
 fun kuratowsky_opair_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_kuratowski_pair_cert;
 
