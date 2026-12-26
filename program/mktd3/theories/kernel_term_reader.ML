@@ -453,19 +453,15 @@ struct
       (* [WHY] A definition is checked and added while the file is read: the searches of 'by TACTIC' run during
          reading and may need it. The context holds the names before it, with their types. *)
       val context = ref LibraryBase.globalTheoremContext
-      fun notDefined p n =
-        if List.exists (fn d => DependentEval.definitionHead d = n) (DependentEval.definitionTable ())
-        then fail p (n ^ ": the name is already used by a definition") else ()
       (* a constant or an axiom: a new name with its type; which ones the library may have is checked in verified_theorems.ML *)
       fun declare p rest =
         let
           val (n, t) = nameAndRest p rest
           val ty = expand p (!abbrevs) (readTermTokens p n (tokens p n t))
         in
-          notDefined p n;
-          if List.exists (fn (m, _) => m = n) (!context) then fail p (n ^ ": the name is already used") else ();
-          ignore (DependentTypeChecker.sortOf (!context) ty) handle DependentTypeChecker.TypeError m => fail p (n ^ ": " ^ m);
-          context := !context @ [(n, ty)]; (n, ty)
+          context := DependentTypeChecker.assume (!context) (n, ty)
+                     handle DependentTypeChecker.TypeError m => fail p (n ^ ": " ^ m);
+          (n, ty)
         end
       fun define p form text =
         let val (n, d) = readDefinition p (!abbrevs) form text
@@ -491,7 +487,9 @@ struct
                          case how of
                              ProofTokens prToks => expand p (!abbrevs) (readTermTokens p (n ^ " (proof)") prToks)
                            | ByTactic (t, depth) => runTactic p n t depth st
-                     in notDefined p n; context := !context @ [(n, st)];
+                     in DependentTypeChecker.declaredNew (!context) (n, st)
+                        handle DependentTypeChecker.TypeError m => fail p m;
+                        context := !context @ [(n, st)];
                         [Theorem { name = n, statement = st, proof = pr, file = p }] end
                  | _ => fail p ("expected 'term theorem', got: term " ^ rest))
           | (w, rest) =>
@@ -687,13 +685,15 @@ struct
             go (DependentTypeChecker.define ctx definition
                 handle DependentTypeChecker.TypeError m => raise TermLayerError (file ^ ": " ^ m)) rest acc
         | go ctx (Constant (n, ty) :: rest) acc =
-            (ignore (DependentTypeChecker.sortOf ctx ty)
-             handle DependentTypeChecker.TypeError m => raise TermLayerError ("constant " ^ n ^ ": " ^ m);
-             go (ctx @ [(n, ty)]) rest acc)
+            go (DependentTypeChecker.assume ctx (n, ty)
+                handle DependentTypeChecker.TypeError m => raise TermLayerError ("constant " ^ n ^ ": " ^ m)) rest acc
         | go ctx (Theorem (th as { name, statement, proof, file }) :: rest) acc =
-            (ignore (DependentTypeChecker.sortOf ctx statement);
-             DependentTypeChecker.check ctx proof statement;
-             go (ctx @ [(name, statement)]) rest (th :: acc))
-            handle DependentTypeChecker.TypeError m => raise TermLayerError (file ^ ": " ^ name ^ ": " ^ m)
+            let
+              (* the theorem of an axiom has the axiom itself as its proof: the constant is already in ctx *)
+              val next = (ignore (DependentTypeChecker.sortOf ctx statement);
+                          DependentTypeChecker.check ctx proof statement;
+                          if proof = Const name then ctx else DependentTypeChecker.assume ctx (name, statement))
+                         handle DependentTypeChecker.TypeError m => raise TermLayerError (file ^ ": " ^ name ^ ": " ^ m)
+            in go next rest (th :: acc) end
     in go start entries [] end
 end;

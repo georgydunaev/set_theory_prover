@@ -42,6 +42,14 @@ struct
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)
 
+  val readOnce = "term theorem read_once : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"
+  val entry = KernelTermReader.Theorem { name = "read_e", statement = Id (TClass, Const "EmptySet", Const "EmptySet"),
+                                         proof = Refl (Const "EmptySet"), file = "none" }
+  fun twice entries =
+    (List.length (KernelTermReader.checkEntries ctx [hd entries]) <= 1 andalso
+     ((ignore (KernelTermReader.checkEntries ctx entries); false)
+      handle KernelTermReader.TermLayerError m => String.isSubstring "already used" m))
+
   val checks = [
     ("name of a kernel definition", refused "already used" (DefClass ("EmptySet", Const "set1"))),
     ("name of a constant", refused "already used" (DefPred ("In", 2, Const "True"))),
@@ -57,6 +65,16 @@ struct
     ("a body of another type (DefTerm)", refused "definition New" (DefTerm ("New", TNat, Const "EmptySet"))),
     ("a listed type that is no type", refused "definition New" (DefType ("New", [Const "EmptySet"], Const "True"))),
     ("a listed type with a free variable", refused "depends on" (DefType ("New", [TClass, Id (TClass, a, a)], Const "True"))),
+    (* a parameter is a variable of the body and no constant *)
+    ("a parameter as a constant (DefType)", refused "Unknown constant: %1" (DefType ("New", [TProp], Const "%1"))),
+    ("a parameter as a constant (DefPred)", refused "Unknown constant: %1" (DefPred ("New", 1, App (Const "isSet", Const "%1")))),
+    ("a parameter as a constant (DefOperator)", refused "Unknown constant: %1" (DefOperator ("New", 1, Const "%1"))),
+    ("a parameter as a constant (DefMember)", refused "Unknown constant: %0" (DefMember ("New", 1, member (Const "%0") a))),
+    ("a parameter as a constant (DefMemberTyped)", refused "Unknown constant: %1" (DefMemberTyped ("New", [TProp], both (set z) (Const "%1")))),
+    ("a parameter as a constant (DefPairMember)", refused "Unknown constant: %x"
+      (DefPairMember ("New", 1, both (member (Const "%x") a) (member (Var "%y") a)))),
+    ("the name of a parameter is defined", refused "Reserved" (DefTerm ("%1", Universe 0, TNat))),
+    ("the name of a parameter is declared", ((check (ctx @ [("%1", TNat)]) (NatLit 0) TNat; false) handle TypeError _ => true)),
     ("a member that may be a proper class", refused "proper-class" (DefMember ("New", 1, Id (TClass, z, a)))),
     ("a correct definition is accepted", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
     ("the same definition again adds nothing", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
@@ -86,12 +104,23 @@ struct
     ("a pair definition without a pair", fails "last two parameters" "pair definition ReadPairsNone (x : Class) := (In x EmptySet);\n"),
     ("a disjunction of guarded conditions", reads "member definition ReadEither (A B : Class) (z : Class) := (Or (In z A) (In z B));\n"),
     ("a disjunction with one unguarded side", fails "proper-class" "member definition ReadHalf (A : Class) (z : Class) := (Or (In z A) (Id Class A A));\n"),
+    (* a proof of False, when the parameter was a constant: Trick (True, _) unfolded to the first component of %1 *)
+    ("a file names a parameter as a constant", fails "%1" "definition ReadTrick (p : (Sigma (A : Prop) * A)) : Prop := (fst %1);\n"),
+    ("a file declares the name of a parameter", fails "%1" "constant %1 : Class;\nterm theorem read_percent : (Id Class %1 %1) := (refl %1);\n"),
     ("no type", fails "Prop or Class" "definition ReadNone (A : Class) := A;\n"),
     ("a class with a parameter that is no class", fails "member definition" "definition ReadF (P : Prop) : Class := EmptySet;\n"),
     ("a member definition with a type", fails "states no type" "member definition ReadG (z : Class) : Class := EmptySet;\n"),
     ("a member definition without a member", fails "last parameter" "member definition ReadH := EmptySet;\n"),
     ("two parameters of one name", fails "same name" "definition ReadD (A A : Class) : Class := A;\n"),
     ("a constant with the name of a definition", fails "already used" "definition ReadK : Class := EmptySet;\nconstant ReadK : Prop;\n"),
+    (* a proof of False, when the second theorem k changed the statement of a theorem about the first (#8563) *)
+    ("two theorems of one name", fails "already used" (readOnce ^ readOnce)),
+    ("a theorem with the name of an axiom", fails "already used" ("axiom read_once : (isSet EmptySet);\n" ^ readOnce)),
+    ("a constant with the name of a theorem", fails "already used" (readOnce ^ "constant read_once : Prop;\n")),
+    ("checkEntries refuses a second theorem of one name", twice [entry, entry]),
+    ("checkEntries refuses a second constant of one name", twice [KernelTermReader.Constant ("read_c", TClass), KernelTermReader.Constant ("read_c", TClass)]),
+    ("assume refuses a name of the context", (ignore (assume ctx ("axm_example", TProp)); false) handle TypeError _ => true),
+    ("a declaration refuses a name of the context", (ignore (checkDecl ctx (ValDecl ("axm_example", TNat, NatLit 0))); false) handle TypeError _ => true),
     ("a theorem with the name of a definition", fails "already used"
       "definition ReadT : Class := EmptySet;\nterm theorem ReadT : (Id Class EmptySet EmptySet) := (refl EmptySet);\n")
   ]
