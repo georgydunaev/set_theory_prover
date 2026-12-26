@@ -81,7 +81,7 @@ class PublishPagesTests(unittest.TestCase):
                 self.assertTrue((self.site / system / "axioms/union.html").is_file())
 
     def test_links_to_entries_lead_to_the_page_of_the_entry(self):
-        report = '{"entries": [{"name": "thm_a", "num": "3.07", "former_names": []}]}'
+        report = '{"entries": [{"name": "thm_a", "num": "3.07"}]}'
         link = '<body><a href="MKTD1_entries.html#thm_a">a</a><a href="MKTD1_entries.html#sec-3">all</a></body>'
         stage = self.stage({"theory_db.json": report, "MKTD1_entries.html": "<body>index</body>",
                             "proofs/thm_a.html": '<body><a href="../MKTD1_entries.html#thm_a">a</a></body>',

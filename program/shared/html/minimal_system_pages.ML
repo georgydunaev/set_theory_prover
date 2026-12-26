@@ -31,7 +31,7 @@ struct
      text = left ^ " := " ^ right}
 
   (* generator and source: paths in the repository; source_text: optional system source download
-     (<SYSTEM>.<system>, decisions zfct/outline-source, nbgt/outline-source); about: html;
+     (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records) *)
   fun publish {system, generator, source, source_text : string option, subtitle, about, articles,

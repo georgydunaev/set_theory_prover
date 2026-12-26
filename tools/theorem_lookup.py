@@ -54,7 +54,7 @@ def exported_records(directory, metadata, digests):
             raise ValueError(f"{path} differs from its report fingerprint")
         data = json.loads(raw)
         for row in data[key]:
-            fields = ("name", "num", "id", "legacy_id", "former_names", "title", "kind",
+            fields = ("name", "num", "id", "legacy_id", "title", "kind",
                       "status", "statement_unicode", "formula_unicode", "side_condition_unicode",
                       "axioms_used", "defs_used", "principles_used", "verification", "checker")
             yield {**{k: row[k] for k in fields if k in row}, "kernel": kernel,
@@ -89,7 +89,6 @@ def register_records():
 
 def rank(query, record):
     aliases = [str(record.get(k, "")).casefold() for k in ("name", "id", "legacy_id", "num", "title")]
-    aliases.extend(s.casefold() for s in record.get("former_names", []))
     if query in aliases:
         return (3, 0)
     words = re.findall(r"[^\W_]+|[^\w\s]", query)

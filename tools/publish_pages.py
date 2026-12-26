@@ -25,7 +25,7 @@ import shutil
 import sys
 import tempfile
 
-from site_sections import SECTIONS
+from site_sections import DECISION_SECTIONS, SECTIONS
 
 ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
@@ -47,7 +47,8 @@ DATA = "generated"
 # (mathematics, the proof assistants, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath), glossary/<part>.html and decisions/<part>.html at the site
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
-SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
+SHARED_PAGES = [f"{kind}/{part}.html" for kind, sections in (("glossary", SECTIONS), ("decisions", DECISION_SECTIONS))
+                for part, _ in sections]
 TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
 
 
@@ -70,8 +71,6 @@ def physical(target):
 
 class Layout:
     def __init__(self, report):
-        self.aliases = {old: row["name"] for row in report.get("entries", [])
-                        for old in row.get("former_names", [])}
         # [WHY] #8217: MKTD1/entries.html is an index of names. The generators write the address
         # MKTD1_entries.html#<entry> for an entry; it leads to the page of the entry.
         self.entries = {row["name"] for row in report.get("entries", [])}
@@ -99,16 +98,15 @@ class Layout:
             owner = {"InMKTD1": ONE, "InMKTD3": TWO}.get(SYMBOLS.get(file), assistant)
             return f"{owner}/symbols/{file}"
         if folder == "proofs":
-            name = self.aliases.get(stem, stem)
-            kind = name.partition("_")[0]
+            kind = stem.partition("_")[0]
             category = KINDS.get(kind, "proofs")
-            if name.endswith("_derivation"):
+            if stem.endswith("_derivation"):
                 category = "proofs"
-            elif name.startswith("Form"):
+            elif stem.startswith("Form"):
                 category = "rules"
-            elif name == "defined_symbols":
+            elif stem == "defined_symbols":
                 category = "definitions"
-            return f"{ONE}/{category}/{name}.html"
+            return f"{ONE}/{category}/{stem}.html"
         for prefix, system in (("mktd3_record_", TWO), ("mktd2_record_", STRICT)):
             if stem.startswith(prefix):
                 name = stem.removeprefix(prefix)
@@ -177,9 +175,7 @@ def publish(owner, stage, root):
             logical = path.relative_to(stage).as_posix()
             systems = [owner]
             if path.suffix == ".html":
-                if (
-                    logical.startswith("proofs/") and path.stem in layout.aliases
-                ) or (logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InBoth"):
+                if logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InBoth":
                     continue
                 if logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InNeither":
                     systems = [ONE, TWO]

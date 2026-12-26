@@ -172,7 +172,7 @@ local
   val theorem_records = List.mapPartial
     (fn TheoremBlock (name, st, _) => SOME (theorem_record (name, st)) | _ => NONE) blocks
 
-  (* [WHY] ZFCT.zfct (#8481, decision zfct/outline-source): the abbreviations, axioms and theorem
+  (* [WHY] ZFCT.zfct (#8481, decision mktd3/outline-downloads): the abbreviations, axioms and theorem
      statements of program/obt/zfct.obt in the ASCII notation of NOTATION.txt, headed "theory ZFCT;"
      (statements only, no proofs; ZFCT has no kernel). *)
   val zfct_source =

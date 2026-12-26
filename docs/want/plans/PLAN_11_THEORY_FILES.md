@@ -1,7 +1,7 @@
 # PLAN 11: the outline as the source (theory files)
 
 Design note; the GitLab issues with label `theory-files` track its steps. Related:
-`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions: `mktd3/theory-files`,
+`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions:
 `mktd3/nbg-and-obt` and `mktd3/two-stages` in `docs/decided/decisions.txt`.
 
 ## The idea

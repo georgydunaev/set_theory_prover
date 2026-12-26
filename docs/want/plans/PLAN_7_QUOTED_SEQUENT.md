@@ -1,6 +1,6 @@
 # PLAN 7: every slot of a sequent holds a formula object (D1 reconsidered)
 
-Operator decision, 2026-12-05 (`docs/decided/decisions.txt` @ departures, D1 revised; ticket #8115).
+Operator decision, 2026-12-05 (`docs/decided/decisions.txt` @ mktd1/model-differences, D1 revised; ticket #8115).
 MKTD1 only: MKTD3 states typing judgements `t : A`, not sequents.
 
 ## The principle

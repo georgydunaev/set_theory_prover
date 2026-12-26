@@ -2,7 +2,7 @@
    Load after nbgt_kernel.ML. Untrusted: every thm comes from the axioms and rules of NBGTKernel.
    Design and axiom choices: nbgt_kernel.ML.dev.md. *)
 
-(* [WHY] Named Hilbert steps (#8482, decision nbgt/outline-source): each step calls NBGTKernel
+(* [WHY] Named Hilbert steps (#8482, decision mktd3/outline-downloads): each step calls NBGTKernel
    and keeps the step that built the theorem, so nbgt_kernel.ML stays unchanged while NBGT.nbgt
    prints every proof as a DAG of explicit Hilbert inferences that replay to the kernel theorem. *)
 structure NBGTProof =

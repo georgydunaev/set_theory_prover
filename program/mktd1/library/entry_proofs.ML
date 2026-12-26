@@ -445,12 +445,7 @@ struct
           @ (if kind_ok then [] else [n ^ ": kind " ^ kind_prefix k ^ " does not match its proof"])
         end handle ex => [n ^ ": " ^ exnMessage ex]
       val kinds = List.concat (List.map kind_problems entries)
-      val formers =
-        List.concat (List.map (fn (old, new) =>
-          (if mem old names then [old ^ ": former name is still a current name"] else [])
-          @ (if mem new names then [] else [old ^ ": former name points to unknown " ^ new]))
-          former_entry_names)
-      val all_problems = problems @ unknown @ registry_vs_shown @ kinds @ formers
+      val all_problems = problems @ unknown @ registry_vs_shown @ kinds
       fun count p = List.length (List.filter p entries)
       fun is_proved (n, _) = case proof_of n of Proved _ => true | _ => false
       fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false
