@@ -31,6 +31,8 @@ The systems use different judgments (see `FACTBOOK.md` §1):
   `program/nbgt/nbgt_kernel.ML`.
 - **BASE**: the same kind of logic with metavariables and class terms. Kernel:
   `program/base/base_kernel.ML`.
+- **MKTDS**: natural deduction with metavariables, schemes and definitions. Kernel:
+  `program/mktds/mktds_kernel.ML`.
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/mktd1/kernel/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
@@ -161,7 +163,7 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
-| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
+| `program/` | the SML sources, one folder per system (`nbgt/`, `mktds/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
 | `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |

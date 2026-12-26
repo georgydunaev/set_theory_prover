@@ -12,4 +12,8 @@ use "base/base_prover.ML";
 use "base/base_pairs.ML";
 use "mktds/mktds_from_base.ML";
 use "mktds/mktds_side_conditions.ML";
+use "mktds/mktds_prover.ML";
+use "mktds/mktds_proof_codes.ML";
+use "mktds/mktds_selector_proofs.ML";
+use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_theorems.ML";

@@ -159,6 +159,44 @@ local
   val _ = check "conditions of both kinds were tried"
     (List.exists (holds []) conditions andalso List.exists (not o holds []) conditions)
 
+  (* ---- coded theories ---- *)
+  structure C = MKTDSProofCodes
+  structure SP = MKTDSSelectorProofs
+  (* the codes of the connectives are those of the kernel; both sides have the same codes when the definitions are opened *)
+  fun same_code name s t = check name
+    (let val (n, _, _) = MKTDSProver.opened ["code_bot", "code_imp", "code_all", "implication_sign", "universal_sign"] (eq s t)
+     in case n of Node (_, _, [l, r]) => l = r | _ => false end)
+  val _ = same_code "the code of falsity" C.code_bot (C.kernel_code (bot ()))
+  val _ = same_code "the code of an implication" (C.oimp (C.kernel_code p) (C.kernel_code q)) (C.kernel_code (imp p q))
+  val open_x = V ""
+  val _ = same_code "the code of a universal formula" (C.code_all (C.kernel_code (mem (Var open_x) vx))) (C.kernel_code (all open_x (mem (Var open_x) vx)))
+  (* isInstance is the substitution of the kernel, and fails exactly where the kernel refuses it *)
+  fun code_of_term t = case K.statement (NotFree (x, t)) of Node (_, _, [_, c]) => c | _ => raise MKTDS "code_of_term"
+  fun instance_agrees t e =
+    let val possible = holds [] (FreeFor (t, open_x, e))
+    in case SOME (K.concl (SP.instance_theorem (code_of_term t) (C.kernel_code e))) handle MKTDS _ => NONE of
+         SOME (Node ("isInstance", _, [r, _, _])) => possible andalso r = C.kernel_code (put [] t open_x e)
+       | _ => not possible end
+  val names = [open_x, x, y]
+  fun a_name () = List.nth (names, random 3)
+  fun open_form 0 = mem (Var (a_name ())) (Var (a_name ()))
+    | open_form n = case random 4 of
+        0 => imp (open_form (n - 1)) (open_form (n - 1)) | 1 => all (List.nth ([x, y], random 2)) (open_form (n - 1))
+      | 2 => all open_x (open_form (n - 1)) | _ => neg (open_form (n - 1))
+  val instances = List.tabulate (60, fn _ => (Var (List.nth ([x, y, z], random 3)), open_form 3))
+  val _ = check "isInstance is the substitution of the kernel" (List.all (fn (t, e) => instance_agrees t e) instances)
+  val _ = check "instances of both kinds were tried"
+    (List.exists (fn (t, e) => holds [] (FreeFor (t, open_x, e))) instances andalso
+     List.exists (fn (t, e) => not (holds [] (FreeFor (t, open_x, e)))) instances)
+  (* derivations inside a coded theory: wrong ones give no theorem *)
+  val (fa, fb) = (Var (V "a"), Var (V "b"))
+  val d = Var (V "d")
+  val _ = refused "derive: another premise" (fn () => C.derive_proof [] d (C.App (C.Known (K.assume (C.proof vx (C.oimp fa fb) d)), C.Known (K.assume (C.proof vy fb d)))))
+  val _ = refused "derive: an open assumption" (fn () => C.derive_proof [] d (C.Hyp fa))
+  val _ = refused "derive: another formula" (fn () => C.derive [] d (C.oimp fa fb) (C.Lam (fa, C.Hyp fa)))
+  val _ = refused "by: no tautology" (fn () => MKTDSProver.by [K.assume (disj p q)] p)
+  val _ = check "by: a tautology" (null (K.hyps (MKTDSProver.by [] (disj (imp p q) (imp q p)))))
+
   (* the axioms are those of BASE, all definitions unfolded *)
   val _ = List.app (fn (n, _) =>
       if String.isPrefix "comprehension" n then ()

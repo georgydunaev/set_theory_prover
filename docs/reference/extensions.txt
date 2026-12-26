@@ -3,8 +3,9 @@ THE CORE OF MKTD1 AND MKTD3 AND THE PRINCIPLES BEYOND IT
 This file says what the core is and lists the principles that Obelisk adds beyond it, with how
 far each is justified. FACTBOOK.md defines the notions. It is not about NBGT, which is
 predicative NBG with Tarski's axiom (program/nbgt/nbgt_kernel.ML.dev.md), nor about BASE, which
-states the core theory in fourteen axioms without a definition mechanism
-(program/base/base_kernel.ML.dev.md).
+states the core theory in single axioms without a definition mechanism
+(program/base/base_kernel.ML.dev.md), nor about MKTDS, which states it with schemes of axioms and
+has definitions (program/mktds/mktds_kernel.ML).
 
 
 1. THE CORE
@@ -107,8 +108,8 @@ Löb's theorem and Gödel's second incompleteness theorem
   belong to 𝒯 (departure D7 of the model article).
 
 Coding of syntax by classes
-  Enc and Dec are meant to code expressions as classes, so that the theory can reason about its
-  own syntax. Axioms for them would make Holds a truth predicate on codes; they need a stratum
+  Enc codes expressions as classes, so that the theory can reason about its
+  own syntax. Axioms for it can make Holds a truth predicate on codes; they need a stratum
   restriction, or the reading of Holds becomes circular (model article, "Semantics"). Plan 10
   (docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md, #8259) builds Löb and Gödel II on it. Done:
   the Enc equations for the formers of Fm_0 and Class_0 (axm_enc_<former>, rule EncAx, #8262), closed

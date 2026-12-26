@@ -1,0 +1,94 @@
+# Selector proofs in MKTDS
+
+A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, and the Provability of Consistency*,
+[arXiv:2403.12272](https://arxiv.org/abs/2403.12272), 2024 ("the paper"). One lemma is from E. Gadsby, *Properties of Selector
+Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions and proofs:
+`program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
+
+## 1. The idea of the paper
+
+A serial property is a series of sentences F(0), F(1), F(2), ... There are three ways to say that a theory S proves it:
+
+- strongly: S proves the one sentence ∀x F(x);
+- by a selector: there is an operation s such that S proves the one sentence ∀x [s(x) is a proof of F(x) in S];
+- instance by instance: for each n, S proves F(n).
+
+The consistency of S is the series "n is no proof of ⊥", n = 0, 1, 2, ... The second incompleteness theorem says that S does not
+prove it strongly. The paper gives a selector proof of it for Peano arithmetic, PA.
+
+## 2. Three levels
+
+1. A **theorem scheme** of MKTDS has metavariables and is a value in the memory of the kernel. That every instance is a theorem is a fact about the
+   kernel. No theorem of MKTDS says it.
+2. A **theorem of MKTDS about codes**, for example "for each set a, double_negation_proof(a) is a proof of a ⟶ ¬¬a".
+3. A **statement inside a coded theory** d, for example "d proves the sentence ∀x [s(x) is a proof of F(x)]".
+
+A class theory proves the consistency of PA outright. So a selector proof for PA says something only if its verification is carried
+out in PA, on level 3. A verification on level 2 is a selector proof in the sense of the paper for a theory at least as strong
+as MKTDS.
+
+## 3. Does the scheme of MKTDS correspond to a serial property?
+
+Partly.
+
+- **Yes**: a theorem scheme is a series of sentences, one for each instance, and it need not follow from one sentence. With a metavariable for a formula
+  there is no such sentence, because no variable ranges over formulas. Theorem scheme and theorem differ as serial property and universal sentence do.
+- **No**: the proof of a scheme is no selector proof. `instantiate` is the selector, but its verification is an argument about the
+  kernel on paper. The paper demands a verification in the theory.
+- **No**: a metalemma is no verification either. It is a proof for *one* instance: the true side conditions are a serial property, the program
+  `MKTDSSideConditions.metalemma` is a selector for it, and that it always succeeds is tested and not proved.
+
+MKTDS is still the system used here, for another reason: it codes syntax by sets in the theory itself, without quotation, so proofs can be sets and
+a selector can have them as values. In MKTD1, `Provable(D, p)` says that a sequent is in a least class, and there is no code of a derivation. For
+results on PA itself, or on the theory itself, MKTD1 is ahead: it has the codes of its own axioms and rules.
+
+The two levels side by side: the theorem scheme `double_negation_intro` is P ⟶ ¬¬P on level 1. The theorem `double_negation_selected`
+is the same series on level 2, with an explicit selector (Example 3 of the paper).
+
+## 4. Table
+
+d is a coded theory: a class of axioms that contains propositional logic, with modus ponens.
+
+| Paper | Here | Difference |
+|---|---|---|
+| series {F(0), F(1), ...}, Section 1.2 | a class f with a set `value(f, n)` for each n in i, `isSeries` | f and i are any classes; the paper has primitive recursive series |
+| "u : F", proof predicate | `isProofOf(u, a, d)` | proofs are trees, not numbers |
+| selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term |
+| the formula "u : F" inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; not proved for a concrete d |
+| selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
+| Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
+| Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union` | only the step "find n such that D is a derivation in PA_n" |
+| Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
+| Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
+| Proposition 2(i) | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
+| Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
+| its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
+| Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
+| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses |
+| Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
+| Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
+| Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
+| {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for p; that its instances are those of e in the line above is not stated |
+| Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
+
+Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`. These are small
+models, not PA.
+
+## 5. Remarks on the paper
+
+- The proof of Proposition 3 has its two parts in the wrong order: part (i) of the proof shows statement (ii), and part (ii) shows statement (i).
+- Proposition 2(ii) holds without any assumption of consistency: if S is inconsistent, it proves F(n) anyway. The printed proof refers to
+  the consistency of PA. It is needed for the stronger claim that s(n) *is* a proof of F(n).
+- Corollary 1, "PA does not prove serial properties containing ⊥", does need that PA is consistent. The proof of Proposition 2(ii) says that a contradiction in PA
+  "was proved to be impossible earlier". What was proved earlier is the selector proof of the scheme, and that does not yield
+  this: an inconsistent theory has a selector proof of every serial property. The consistency of PA is an assumption here.
+- That (13), □□⊥ ⟶ □⊥, is not provable in PA is called easy. By Löb's theorem it needs exactly that PA does not prove □⊥, that is, that
+  PA + Con(PA) is consistent. This is more than the consistency of PA, and it is an explicit hypothesis here.
+- `consistency_scheme_provable` formalises the short proof of Section 5.2, not the one of Section 3 by partial truth definitions. The paper says that the
+  short one is a proof of the scheme but no "contentual" proof of consistency. The definitions of the paper, and those here, do not
+  separate the two: the difference is not a formal one.
+
+## 6. What is not formalised
+
+Peano arithmetic, its proof predicate and the three conditions for it; the selector of Section 3; selectors that are
+primitive recursive terms; the coded theory MKTDS itself and its own consistency scheme.
