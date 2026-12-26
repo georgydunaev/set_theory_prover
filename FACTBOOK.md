@@ -441,11 +441,11 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
     the formula which says that it is derivable.
   - A *proof* is a tree, SML type `Prf`. Its nodes are uses of rules, axioms, definitions and named theorems.
   - A *premise* of a use of a rule is a proof: a subtree. The rule is displayed by the statements that its premises prove.
-  - `concl(E, p)` is the statement that the proof `p` proves when `Slot(i)` proves the statement `E(i)`
+  - `stmt(E, p)` is the statement that the proof `p` proves when `Slot(i)` proves the statement `E(i)`
     (`Thm.derive_in E p`); `E` is a list of statements, numbered from 0, and is empty outside the body of an alias.
   - A *slot* `Slot(i)` is a proof that occurs only in the body of an alias. It stands for the premise with the number `i`.
   - An *alias* `Alias(n, [p₀, …, pₖ₋₁], b)` is a proof with a name `n`, premises `pᵢ` and a proof `b`, the body:
-    `concl(E, Alias(n, [p₀, …, pₖ₋₁], b)) = concl([concl(E, p₀), …, concl(E, pₖ₋₁)], b)`.
+    `stmt(E, Alias(n, [p₀, …, pₖ₋₁], b)) = stmt([stmt(E, p₀), …, stmt(E, pₖ₋₁)], b)`.
   - A *theorem* in the pedestal, SML type `Thm`, is a pair of a statement and a proof of it.
   - The *name* of a theorem, definition or alias is a string. It is not the theorem.
 - **Judgements** such as `(t : X)`, `(x : Variable)`, `(𝛗 : Fm)` are not formulas; they speak about

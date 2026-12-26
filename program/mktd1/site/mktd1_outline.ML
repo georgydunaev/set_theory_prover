@@ -153,7 +153,7 @@ val pedestal_rules_notes =
   ["Before the double arrow stand the statements that the premises prove, after it the statement that the rule proves. The premises are proofs.",
    "C and D are contexts, that is, lists of formulas. A, B and R are names of formulas. C ++ D is C concatenated with D, and D minus A is D without the occurrences of A.",
    "Double square brackets around a letter insert the expression that the letter names into the quotation around them.",
-   "concl(E, p) is the statement that the proof p proves when Slot(i) proves the statement E(i). Outside the body of an alias the list E is empty.",
+   "stmt(E, p) is the statement that the proof p proves when Slot(i) proves the statement E(i). Outside the body of an alias the list E is empty.",
    "The axioms of the pedestal are in the section Axioms.",
    "Every formula, term and context given to a rule must satisfy restriction R (docs/reference/models/mktd1_model.tex)."];
 fun pedestal_rules_html rules =

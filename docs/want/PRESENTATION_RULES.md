@@ -47,19 +47,20 @@ How a sentence speaks about formulas, statements and proofs: glossary, sentences
 documents (operator, 2026-12-26; decision `systems/prose-quotation`). Precision comes before natural style. The kinds
 are defined in FACTBOOK §6.
 
-1. **Quotation signs.** Prose may use ‹ › and ⟦ ⟧ with the mechanics they have in MKTD1. ‹x ∈ y› names a formula;
-   a letter of a syntax sort inside it contributes its value by ⟦ ⟧; the letter of a class stays as it is. The signs belong to the prose, so
-   they may be used about a system that has no quotation of its own.
+1. **Quotation signs.** Prose may use ‹ › and ⟦ ⟧ with the mechanics they have in MKTD1. ‹x ∈ y› names a formula.
+   Inside the signs ⟦𝛗⟧ inserts the formula that the letter 𝛗 names, and a letter for a class stays as it is. The signs
+   belong to the prose, so they may be used about a system that has no quotation of its own.
 2. **Name or sentence.** A letter 𝛗 : Fm is a name of a formula, ⟦𝛗⟧ is a sentence: "𝛗 has been derived", but "if ⟦𝛗⟧,
    then ⟦𝛙⟧". A compound formula is named by ‹¬⟦𝛗⟧›, not by ¬𝛗 or ‹¬𝛗›. 𝛗[t/x] is a name already, because substitution is
    a function on expressions; it gets no quotation signs.
 3. **English quotation marks** name only words and strings: "kernel", the row "Theory". They contain no formula and they
-   never group. Parentheses group. Backticks are typesetting and carry no meaning.
-4. **"If … then" joins sentences** and reads ⟶ in a formula. "Implies" is avoided in rows about formulas and rules, because it is read
-   both as ⟶ and as derivability. A rule is read "from a proof of S the rule makes a proof of S′" or "if 𝛗 has been
+   never group. Parentheses group, also around the two sides of "if and only if" when a side is a compound sentence. Backticks are typesetting and carry no meaning.
+4. **"If … then" joins sentences** and reads ⟶ in a formula. "Implies" is avoided in rows about formulas
+   and rules, because it is read both as ⟶ and as derivability. A rule is read "from a proof of S the rule makes a proof of S′" or "if 𝛗 has been
    derived, then 𝛙 may be derived". A row that reads one formula does not speak of deriving or concluding.
 5. **One kind for each noun:** class, formula, statement, proof, rule, name, code. A premise is a proof, and what it
-   proves is a statement. The conclusion is the formula after ⊢ in a statement, not the statement that a proof proves. The code of a formula is a set, not a formula: "z is the code of an axiom", not "z is an axiom".
+   proves is a statement. The conclusion is the formula after ⊢ in a statement, not the statement that a proof proves.
+   The code of a formula is a set, not a formula: "z is the code of an axiom", not "z is an axiom".
 6. **Letters** are introduced with their kind, a sentence has a verb, and a numbering says where it starts. Where an
    equation is exact and short, it stands instead of the sentence. A list operation has its exact word: C ++ D is C
    concatenated with D (operator, 2026-12-27).

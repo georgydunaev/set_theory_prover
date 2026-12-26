@@ -556,10 +556,10 @@ For every formula 𝛗, every context C and every variable v that does not occur
 If it is derivable in ℱ from the empty context that a statement of ℱ is derivable, then the statement is derivable.
 
 @ def_at_most_one_binder
-There is at most one z such that ⟦𝛗⟧ if and only if any two z such that ⟦𝛗⟧ are equal.
+(There is at most one z such that ⟦𝛗⟧) if and only if (any two z such that ⟦𝛗⟧ are equal).
 
 @ def_exists_unique_binder
-There is exactly one x such that ⟦𝛗⟧ if and only if (there is an x such that ⟦𝛗⟧ and there is at most one x such that ⟦𝛗⟧).
+(There is exactly one x such that ⟦𝛗⟧) if and only if ((there is an x such that ⟦𝛗⟧) and (there is at most one x such that ⟦𝛗⟧)).
 
 @ thm_class_comprehension_at_class
 For every formula 𝛗 and every class k: k is an element of the class {x | ⟦𝛗⟧} if and only if (k is a set and ⟦𝛗⟧ holds with k for x).
@@ -1342,25 +1342,25 @@ Every code of a term, of a formula or of a list of terms belongs to V_ω.
 Every code of a variable, with the tag k, whose name is not x belongs to R.
 
 @ def_not_free_binder_closed
-R contains the code with the tag k that binds the name p in q, whenever q is the code of a formula and (p is x or R contains q).
+R contains the code with the tag k that binds the name with the code p in q, whenever q is the code of a formula and (p is x or R contains q).
 
 @ def_not_free_named_binder_closed
 The same rule for a defined binder, whose code also holds the name of the binder.
 
 @ def_not_free_binding_closed
-R contains the code with the tag k that gives the name p the value q from V in the body r from S, whenever p is x or R contains r.
+R contains the code with the tag k that gives the name with the code p the value q from V in the body r from S, whenever p is x or R contains r.
 
 @ def_not_free_formula_binder_closed
-The rules for a name x that is not free, for each kind of formula that binds a variable.
+The rules for a name with the code x that is not free, for each kind of formula that binds a variable.
 
 @ def_not_free_term_binder_closed
-The rules for a name x that is not free, for each kind of class term that binds a variable.
+The rules for a name with the code x that is not free, for each kind of class term that binds a variable.
 
 @ def_not_free_closed
-A class is closed under these rules if it contains every code built in one step from parts in which the name x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
+A class is closed under these rules if it contains every code built in one step from parts in which the name with the code x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
 
 @ def_not_free_codes
-The codes of terms, formulas and lists of terms in which the name x does not occur free.
+The codes of terms, formulas and lists of terms in which the name with the code x does not occur free.
 
 @ thm_not_free_codes_closed
 Each rule holds: if x is not free in the parts, and the step adds no free x, then x is not free in the code that is built. For example, x is not free in the code of a quantification over x.
@@ -1369,7 +1369,7 @@ Each rule holds: if x is not free in the parts, and the step adds no free x, the
 A class closed under the rules for x contains every code in which x is not free.
 
 @ thm_not_free_codes_are_codes
-If the name x is not free in c, then c is the code of a term, of a formula or of a list of terms.
+If the name with the code x is not free in c, then c is the code of a term, of a formula or of a list of terms.
 
 @ def_related_in
 Both p and q belong to A, and the pair of p and q belongs to R.
@@ -1420,7 +1420,7 @@ The rules for putting s for x, for each kind of class term that binds a variable
 A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
 
 @ def_substitution_pairs
-The pairs (c, d) such that putting s for the free occurrences of the name x in c gives d, and no variable of s becomes bound.
+The pairs (c, d) such that putting s for the free occurrences of the name with the code x in c gives d, and no variable of s becomes bound.
 
 @ thm_substitution_pairs_closed
 Each rule holds: the result of a substitution in a code that is built in one step is built in the same way from the results for the parts, if nothing is captured.
@@ -1432,7 +1432,7 @@ A class of pairs closed under the rules for putting s for x contains every pair 
 Putting s for x in the code of a term gives the code of a term, and likewise for formulas and for lists of terms.
 
 @ thm_substitution_not_free
-If the name x is not free in c, then c is a result of putting s for x in c.
+If the name with the code x is not free in c, then c is a result of putting s for x in c.
 
 @ def_context_closed
 A class is closed in this sense if it contains the empty list and, with each list, the list with the code of one more formula in front.
@@ -1519,31 +1519,31 @@ If x is the code of the name of a variable v and p is the code of a formula 𝛗
 If x is the code of a name and p is the code of a formula, then ExistentialCode(x, p) is the code of a formula.
 
 @ def_not_free_in_context
-Every formula code in the context code g is a code in which the name y is not free.
+Every formula code in the context code g is a code in which the name with the code y is not free.
 
 @ def_term_instance
-The formula code q is the result of putting the term code s for the name x in the formula code p, and no variable of s becomes bound.
+The formula code q is the result of putting the term code s for the name with the code x in the formula code p, and no variable of s becomes bound.
 
 @ def_fresh_instance
-The formula code q is the result of putting the code of the variable y for the name x in the formula code p, where y is x itself or is not free in p.
+The formula code q is the result of putting the code of the variable with the name code y for the name with the code x in the formula code p, where y is x itself or is not free in p.
 
 @ def_instance_rule
 What follows for every x follows for each term.
 
 @ def_generalization_rule
-If R contains opairK(g, q), where q is p with a name y for x that is not free in g, then R contains opairK(g, UniversalCode(x, p)).
+If R contains opairK(g, q), where q is p with the name y put for x, and y is not free in g, then R contains opairK(g, UniversalCode(x, p)).
 
 @ def_witness_rule
 If p follows for some term, then it follows that there is an x with p.
 
 @ def_choice_of_name_rule
-Suppose that R contains opairK(g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with a name y for x, and y is free neither in g nor in r. Then R contains opairK(g, r).
+Suppose that R contains opairK(g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, and y is free neither in g nor in r. Then R contains opairK(g, r).
 
 @ def_quantifier_rules
 A class of sequents is closed in this sense if it is closed under the two rules for each quantifier.
 
 @ thm_derivable_instance_left
-Let R be closed under the propositional rules and the quantifier rules. If R contains the code of a sequent with q in front of the context g, and q is p with a term code for the name x, then R contains the code of the sequent with UniversalCode(x, p) in place of q.
+Let R be closed under the propositional rules and the quantifier rules. If R contains the code of a sequent with q in front of the context g, and q is p with a term code for the name with the code x, then R contains the code of the sequent with UniversalCode(x, p) in place of q.
 
 @ def_negation_code
 If p is the code of a formula 𝛗, then NegationCode(p) is the code of the formula ‹¬⟦𝛗⟧›.
@@ -1672,19 +1672,19 @@ If x is the code of the name of a variable v, then VariableCode(x) is the code o
 If x is the code of a name, then VariableCode(x) is the code of a class term.
 
 @ def_membership_code
-If s and t are the codes of class terms a and b, then MembershipCode(s, t) is the code of the formula ‹⟦a⟧ ∈ ⟦b⟧›.
+If s and t are the codes of class terms e₁ and e₂, then MembershipCode(s, t) is the code of the formula ‹⟦e₁⟧ ∈ ⟦e₂⟧›.
 
 @ thm_membership_code_is_formula
 If s and t are codes of class terms, then MembershipCode(s, t) is the code of a formula.
 
 @ def_sethood_code
-If s is the code of a class term a, then SethoodCode(s) is the code of the formula ‹isSet(⟦a⟧)›.
+If s is the code of a class term e₁, then SethoodCode(s) is the code of the formula ‹isSet(⟦e₁⟧)›.
 
 @ thm_sethood_code_is_formula
 If s is the code of a class term, then SethoodCode(s) is the code of a formula.
 
 @ def_equality_code
-If s and t are the codes of class terms a and b, then EqualityCode(s, t) is the code of the formula ‹⟦a⟧ = ⟦b⟧›.
+If s and t are the codes of class terms e₁ and e₂, then EqualityCode(s, t) is the code of the formula ‹⟦e₁⟧ = ⟦e₂⟧›.
 
 @ thm_equality_code_is_formula
 If s and t are codes of class terms, then EqualityCode(s, t) is the code of a formula.
@@ -1708,31 +1708,31 @@ If x is the code of the name of a variable v and p is the code of a formula 𝛗
 If x is the code of a name and p is the code of a formula, then ClassEpsilonCode(x, p) is the code of a class term.
 
 @ def_formula_substitution_code
-If x is the code of the name of a variable v, s is the code of a class term a and p is the code of a formula 𝛗, then FormulaSubstitutionCode(x, s, p) is the code of the formula ‹⟦𝛗⟧⦇⟦a⟧/⦃v⦄⦈›.
+If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaSubstitutionCode(x, s, p) is the code of the formula ‹⟦𝛗⟧⦇⟦e₁⟧/⦃v⦄⦈›.
 
 @ thm_formula_substitution_code_is_formula
-If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
 
 @ def_term_substitution_code
-If x is the code of the name of a variable v, and s and t are the codes of class terms a and b, then TermSubstitutionCode(x, s, t) is the code of the class term ‹⟦b⟧⦇⟦a⟧/⦃v⦄⦈›.
+If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermSubstitutionCode(x, s, t) is the code of the class term ‹⟦e₂⟧⦇⟦e₁⟧/⦃v⦄⦈›.
 
 @ thm_term_substitution_code_is_term
 If x is the code of a name, and s and t are codes of class terms, then TermSubstitutionCode(x, s, t) is the code of a class term.
 
 @ def_formula_let_code
-If x is the code of the name of a variable v, s is the code of a class term a and p is the code of a formula 𝛗, then FormulaLetCode(x, s, p) is the code of the formula ‹let ⦃v⦄ = ⟦a⟧ in ⟦𝛗⟧›.
+If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaLetCode(x, s, p) is the code of the formula ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦𝛗⟧›.
 
 @ thm_formula_let_code_is_formula
-If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
 
 @ def_term_let_code
-If x is the code of the name of a variable v, and s and t are the codes of class terms a and b, then TermLetCode(x, s, t) is the code of the class term ‹let ⦃v⦄ = ⟦a⟧ in ⟦b⟧›.
+If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermLetCode(x, s, t) is the code of the class term ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦e₂⟧›.
 
 @ thm_term_let_code_is_term
 If x is the code of a name, and s and t are codes of class terms, then TermLetCode(x, s, t) is the code of a class term.
 
 @ def_conditional_code
-If p is the code of a formula 𝛗, and s and t are the codes of class terms a and b, then ConditionalCode(p, s, t) is the code of the class term ‹Cif ⟦𝛗⟧ THEN ⟦a⟧ ELSE ⟦b⟧ FI›.
+If p is the code of a formula 𝛗, and s and t are the codes of class terms e₁ and e₂, then ConditionalCode(p, s, t) is the code of the class term ‹Cif ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI›.
 
 @ thm_conditional_code_is_term
 If p is the code of a formula, and s and t are codes of class terms, then ConditionalCode(p, s, t) is the code of a class term.
@@ -1768,7 +1768,7 @@ z is the code of an instance of the axiom about the term ‹ε⦃v⦄.⟦𝛗⟧
 z is the code of an axiom that states the equivalence of an explicit substitution in a formula and its result.
 
 @ def_term_substitution_axiom
-z is the code of an axiom that states the equality of an explicit substitution in a class term and its result.
+z is the code of an axiom that states the equality of an explicit substitution in a class term e₁nd its result.
 
 @ def_formula_let_axiom
 z is the code of an axiom that states what a formula with let means.
@@ -1777,7 +1777,7 @@ z is the code of an axiom that states what a formula with let means.
 z is the code of an axiom that states what a class term with let means.
 
 @ def_conditional_axiom
-z is the code of an axiom that states what a term ‹Cif ⟦𝛗⟧ THEN ⟦a⟧ ELSE ⟦b⟧ FI› means.
+z is the code of an axiom that states what a term ‹Cif ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI› means.
 
 @ def_at_most_one_axiom
 z is the code of an axiom that states what the binder ∃≤1 means.
@@ -2044,10 +2044,10 @@ The stage after a set ordinal is the power class of the stage at that ordinal.
 The stage at a limit ordinal is the union of all earlier stages.
 
 @ thm_exists_via_epsilon
-For every formula 𝛗: there is a set x such that ⟦𝛗⟧ if and only if the class εx.⟦𝛗⟧ is a set and ⟦𝛗⟧ holds with it for x.
+For every formula 𝛗: (there is a set x such that ⟦𝛗⟧) if and only if (the class εx.⟦𝛗⟧ is a set, and ⟦𝛗⟧ holds with it for x).
 
 @ thm_forall_via_epsilon
-For every formula 𝛗: every set x is such that ⟦𝛗⟧ if and only if (if the class εx.¬⟦𝛗⟧ is a set, then ⟦𝛗⟧ holds with it for x).
+For every formula 𝛗: (for every set x: ⟦𝛗⟧) if and only if (if the class εx.¬⟦𝛗⟧ is a set, then ⟦𝛗⟧ holds with it for x).
 
 @ axm_enc_bot
 The code of falsity ⊥ is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
