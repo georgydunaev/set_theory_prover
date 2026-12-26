@@ -46,6 +46,8 @@ in
   val termCodes = classConstant "TermCodes"
   val formulaCodes = classConstant "FormulaCodes"
   val argumentCodes = classConstant "ArgumentCodes"
+  (* the codes <b,n> with a bit b and n in N *)
+  fun oneBitLonger n = EInject (HC (CpSymbol ("OneBitLonger",false,[lo n])))
   fun nameClosed n = EInject (HP (TpSymbol ("isNameClosed",false,[lo n])))
   fun syntaxClosed (t,f,l) = EInject (HP (TpSymbol ("SyntaxClosed",false,[lo t,lo f,lo l])))
 
@@ -108,20 +110,119 @@ in
 end
 end;
 
+(* Closure conditions with one rule for each formation step, stated by named parts (#8536).
+
+   A clause is a rule, a named rule, or a named conjunction of clauses; the number of a rule is its place in the list of rules.
+   [WHY] The proofs work with the rules, one formula "for all letters: premises --> result" each. ruleOf and closed go
+   between them and the named statement, and prove each step by the definitions, so a wrong clause does not load. *)
+structure ClosureKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit
+in
+  type predicate = {cert: KernelDefinitions.def_cert, at: Class.Expression list -> Truth.Expression}
+  datatype clause = Rule of Truth.Expression * int | Named of predicate * Class.Expression list * int
+                  | Group of predicate * Class.Expression list * clause list
+  fun predicate {name,symbol,params,bound,body} : predicate =
+    let fun at args = EInject (HP (TpSymbol (symbol,false,map lo args)))
+    in {cert = KernelDefinitions.new_pred_definition {name = name,params = params,extra_bound = bound,lhs = at,rhs = body},at = at} end
+  fun clauseFormula (Rule (f,_)) = f
+    | clauseFormula (Named (p,args,_)) = #at p args
+    | clauseFormula (Group (p,args,_)) = #at p args
+  fun clausesFormula clauses = conjAll (map clauseFormula clauses)
+  fun splitAnd n th = if n <= 1 then [th] else andE1 th :: splitAnd (n - 1) (andE2 th)
+  fun joinAnd [] = err "joinAnd" | joinAnd [t] = t | joinAnd (t :: ts) = both t (joinAnd ts)
+  fun splitFormula n f = if n <= 1 then [f] else let val (a,b) = conj f in a :: splitFormula (n - 1) b end
+  fun lettersOf f = case f of EInject (HP (TpFora _)) => let val (v,g) = dest_fora f in v :: lettersOf g end | _ => []
+
+  (* the goal from the facts, by conjunctions, intersections and the definitions that iffOf knows *)
+  fun entail iffOf fact goal =
+    let
+      fun unfolding f =
+        case f of
+          EInject (HP (TpIn (t,EInject h))) =>
+            (case destCHBinInter h of SOME (A,B) => SOME (elem def_bininter_cert [A,B] t) | NONE => iffOf f)
+        | _ => iffOf f
+      fun expand th = th ::
+        (case concl th of
+           EInject (HP (TpAnd _)) => expand (andE1 th) @ expand (andE2 th)
+         | f => case unfolding f of SOME iff => expand (fwd iff th) | NONE => [])
+      val facts = expand fact
+      fun prove g =
+        case List.find (fn th => concl th = g) facts of
+          SOME th => th
+        | NONE =>
+            case (g,setPart g) of
+              (_,SOME t) =>
+                (case List.find (fn th => case concl th of EInject (HP (TpIn (u,_))) => u = t | _ => false) facts of
+                   SOME m => in_set m | NONE => err "entail: a set")
+            | (EInject (HP (TpAnd (a,b))),_) => andI (prove a) (prove b)
+            | _ => (case unfolding g of SOME iff => bwd iff (prove (rhsOf iff)) | NONE => err "entail")
+    in prove goal end
+  (* the goal, a rule, from a rule with the same letters: its premises follow from those of the goal, and the result of the
+     goal follows from its result *)
+  fun convertAt fresh iffOf goal th =
+    if concl th = goal then th else
+    let
+      val ts = map EVar fresh
+      val goalAt = concl (allE (Ident Fau goal) ts)
+      val thAt = allE th ts
+      fun ruleAt () =
+        let val (premise,result) = dest_impl goalAt
+        in suppose (gl_of thAt) premise (fn h =>
+             entail iffOf (use thAt (entail iffOf h (#1 (dest_impl (concl thAt))))) result) end
+      val body = if concl thAt = goalAt then thAt else ruleAt ()
+    in List.foldr (fn (w,t) => allI w t) body fresh end
+  fun freshFor goal = map (fn _ => DefGen.fresh_var ()) (lettersOf goal)
+  (* [WHY] The letters of the result are fresh: their names may be free in the context of th. *)
+  fun convertFresh iffOf goal th = convertAt (freshFor goal) iffOf goal th
+  fun convert iffOf goal th =
+    let val vs = lettersOf goal val result = convertFresh iffOf goal th
+    in if concl result = goal then result else List.foldr (fn (v,t) => allI v t) (allE result (map EVar vs)) vs end
+
+  fun holds i (Rule (_,j)) = i = j
+    | holds i (Named (_,_,j)) = i = j
+    | holds i (Group (_,_,clauses)) = List.exists (holds i) clauses
+  (* th : the clause.  The rule number i, in the form of the formula goal, up to the names of its letters. *)
+  fun ruleOf iffOf goal i clause th =
+    let
+      fun go (Rule _) th = th
+        | go (Named (p,args,_)) th = fwd (unf (#cert p) args) th
+        | go (Group (p,args,clauses)) th =
+            let fun find ([],_) = err "ruleOf: no such rule"
+                  | find (_,[]) = err "ruleOf: parts"
+                  | find (c :: cs,t :: ts) = if holds i c then go c t else find (cs,ts)
+            in find (clauses,splitAnd (length clauses) (fwd (unf (#cert p) args) th)) end
+    in convertFresh iffOf goal (go clause th) end
+  (* the clause, from prove i : the rule number i *)
+  fun closed iffOf clause prove =
+    let
+      fun go goal (Rule (_,i)) = convert iffOf goal (prove i)
+        | go _ (Named (p,args,i)) = let val iff = unf (#cert p) args in bwd iff (convert iffOf (rhsOf iff) (prove i)) end
+        | go _ (Group (p,args,clauses)) =
+            let val iff = unf (#cert p) args
+                val goals = splitFormula (length clauses) (rhsOf iff)
+            in bwd iff (joinAnd (ListPair.map (fn (g,c) => go g c) (goals,clauses))) end
+    in go (clauseFormula clause) clause end
+end
+end;
+
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
-  val bits = List.tabulate (8,fn i => vari ("b" ^ Int.toString (i + 1)))
-  val two = num 2
+  fun longer 0 N = N | longer k N = oneBitLonger (longer (k - 1) N)
 in
+  val def_one_bit_longer_cert = KernelDefinitions.new_class_definition {
+    name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
+    lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
+    rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
+        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (kpair (EVar b,EVar n)))))))
+      | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
+  }
+  (* a character has 8 bits *)
   val def_name_closed_cert = KernelDefinitions.new_pred_definition {
-    name = "def_name_closed", params = [vN], extra_bound = vn :: bits,
+    name = "def_name_closed", params = [vN], extra_bound = [],
     lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
-    rhs = fn [N] => (fn n :: bs =>
-        And (In emp N)
-          (Fa n (Impl (In (EVar n) N) (List.foldr (fn (b,f) => Fa b f)
-            (Impl (conjAll (map (fn b => In (EVar b) two) bs))
-                  (In (List.foldr (fn (b,r) => kpair (EVar b,r)) (EVar n) bs) N)) bs)))
-      | _ => err "isNameClosed binders") | _ => err "isNameClosed argument"
+    rhs = fn [N] => (fn _ => And (In emp N) (Sub (longer 8 N) N)) | _ => err "isNameClosed argument"
   }
   val def_name_codes_cert = KernelDefinitions.new_class_definition {
     name = "def_name_codes", params = [], extra_bound = [vn,vN],
@@ -136,12 +237,102 @@ in
         (Ex n (And (In (EVar n) nameCodes) (Eq (EVar x) (variableCode (EVar n))))))
       | _ => err "VariableCodes binders") | _ => err "VariableCodes argument"
   }
-  val def_syntax_closed_cert = KernelDefinitions.new_pred_definition {
-    name = "def_syntax_closed", params = [vT,vF,vL], extra_bound = [va,vb,vd],
-    lhs = fn [T,F,L] => syntaxClosed (T,F,L) | _ => err "SyntaxClosed arity",
-    rhs = fn [T,F,L] => (fn names => conjAll (map (stepFormula (sortClass (T,F,L)) names) syntaxSteps))
-      | _ => err "SyntaxClosed arguments"
-  }
+end;
+
+(* The formation steps: SyntaxClosed(T,F,L), by the kinds of steps. *)
+structure SyntaxClosureKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit ClosureKit
+  val (vk,vA,vB,vC,vR) = (vari "k",vA,vB,vC,vari "R")
+  val letters3 = map vari ["p","q","r"]
+  fun rule names pairs code R =
+    let val vs = List.take (names,length pairs) val ts = map EVar vs
+    in List.foldr (fn (v,f) => Fa v f) (Impl (conjAll (ListPair.map (fn (t,A) => In t A) (ts,pairs))) (In (code ts) R)) vs end
+  fun pairs [] = err "pairs" | pairs [t] = t | pairs (t :: ts) = kpair (t,pairs ts)
+  (* for all parts in the given classes, the code with the tag k and these parts is in R *)
+  fun kind name symbol params n = predicate {name = name,symbol = symbol,params = vk :: params @ [vR],bound = List.take (letters3,n),
+    body = fn k :: args => (fn names => rule names (List.take (args,n)) (fn ts => kpair (k,pairs ts)) (List.last args)) | _ => err symbol}
+in
+  val unaryClosed = kind "def_unary_closed" "UnaryClosed" [vA] 1
+  val binaryClosed = kind "def_binary_closed" "BinaryClosed" [vA,vB] 2
+  val ternaryClosed = kind "def_ternary_closed" "TernaryClosed" [vA,vB,vC] 3
+  (* the place of the formation step of a former with these sorts *)
+  fun stepNumber former sorts =
+    let fun at (_,[]) = err ("no formation step for " ^ former)
+          | at (i,({domain,shape = Pair (Tag k,_),...} : step) :: rest) = if k = tagOf former andalso domain = sorts then i else at (i + 1,rest)
+          | at (i,_ :: rest) = at (i + 1,rest)
+    in at (0,syntaxSteps) end
+  fun argumentStepNumber n = length syntaxSteps - 2 + n
+  (* the clause for one former: sorts of the parts, their classes, the class of the result *)
+  fun formerClause former sorts classes R =
+    let val i = stepNumber former sorts val k = num (tagOf former)
+    in case classes of
+         [] => Rule (In (kpair (k,emp)) R,i)
+       | [A] => Named (unaryClosed,[k,A,R],i)
+       | [A,B] => Named (binaryClosed,[k,A,B,R],i)
+       | _ => Named (ternaryClosed,k :: classes @ [R],i) end
+  (* [WHY] R is a parameter beside the classes of the parts: for "x is not free" the parts are in F and in R (syntax_relations.ML). *)
+  fun connectives F R =
+    formerClause "bot" [] [] R :: formerClause "top" [] [] R :: formerClause "neg" [Formula] [F] R
+    :: map (fn former => formerClause former [Formula,Formula] [F,F] R) ["impl","and","or","iff"]
+    @ [formerClause "formula_conditional" [Formula,Formula,Formula] [F,F,F] R]
+  fun atoms T L R = [formerClause "in" [Term,Term] [T,T] R,formerClause "predicate" [Name,Arguments] [nameCodes,L] R]
+  fun lists names T L R =
+    [Rule (In emp R,argumentStepNumber 0),Rule (rule names [T,L] pairs R,argumentStepNumber 1)]
+  fun binding former body classOf R =
+    map (fn value => formerClause former [Var,value,body] [variableCodes,classOf value,classOf body] R) [Term,Formula]
+  fun scopes former F R = formerClause former [Var,Formula] [variableCodes,F] R
+  fun pick (T,_) Term = T | pick (_,F) _ = F
+  fun formulaBinders T F = [scopes "forall" F F,scopes "exists" F F,
+      formerClause "formula_binder" [Name,Var,Formula] [nameCodes,variableCodes,F] F]
+    @ binding "formula_substitution" Formula (pick (T,F)) F @ binding "formula_let" Formula (pick (T,F)) F
+  fun termBinders T F = [scopes "comprehension" F T,scopes "set_epsilon" F T,scopes "class_epsilon" F T,
+      formerClause "class_binder" [Name,Var,Formula] [nameCodes,variableCodes,F] T]
+    @ binding "class_substitution" Term (pick (T,F)) T @ binding "class_let" Term (pick (T,F)) T
+
+  val connectiveClosed = predicate {name = "def_connective_closed",symbol = "ConnectiveClosed",params = [vF,vR],bound = [],
+    body = fn [F,R] => (fn _ => clausesFormula (connectives F R)) | _ => err "ConnectiveClosed"}
+  val atomClosed = predicate {name = "def_atom_closed",symbol = "AtomClosed",params = [vT,vL,vR],bound = [],
+    body = fn [T,L,R] => (fn _ => clausesFormula (atoms T L R)) | _ => err "AtomClosed"}
+  val listClosed = predicate {name = "def_list_closed",symbol = "ListClosed",params = [vT,vL,vR],bound = List.take (letters3,2),
+    body = fn [T,L,R] => (fn names => clausesFormula (lists names T L R)) | _ => err "ListClosed"}
+  val formulaBinderClosed = predicate {name = "def_formula_binder_closed",symbol = "FormulaBinderClosed",params = [vT,vF],bound = [],
+    body = fn [T,F] => (fn _ => clausesFormula (formulaBinders T F)) | _ => err "FormulaBinderClosed"}
+  val termBinderClosed = predicate {name = "def_term_binder_closed",symbol = "TermBinderClosed",params = [vT,vF],bound = [],
+    body = fn [T,F] => (fn _ => clausesFormula (termBinders T F)) | _ => err "TermBinderClosed"}
+  fun connectiveClause F R = Group (connectiveClosed,[F,R],connectives F R)
+  fun atomClause T L R = Group (atomClosed,[T,L,R],atoms T L R)
+  fun listClause T L R = Group (listClosed,[T,L,R],lists letters3 T L R)
+  fun symbolClause L R = formerClause "operator" [Name,Arguments] [nameCodes,L] R
+  fun conditionalClause F T R = formerClause "class_conditional" [Formula,Term,Term] [F,T,T] R
+  fun syntaxClauses (T,F,L) =
+    [formerClause "variable" [Name] [nameCodes] T,formerClause "formula_variable" [Name] [nameCodes] F,
+     connectiveClause F F,atomClause T L F,symbolClause L T,conditionalClause F T T,
+     Group (formulaBinderClosed,[T,F],formulaBinders T F),Group (termBinderClosed,[T,F],termBinders T F),listClause T L L]
+  val syntaxClosedDef = predicate {name = "def_syntax_closed",symbol = "SyntaxClosed",params = [vT,vF,vL],bound = [],
+    body = fn [T,F,L] => (fn _ => clausesFormula (syntaxClauses (T,F,L))) | _ => err "SyntaxClosed"}
+  fun syntaxClause (T,F,L) = Group (syntaxClosedDef,[T,F,L],syntaxClauses (T,F,L))
+  fun stepRule classes i = stepFormula (sortClass classes) [va,vb,vd] (List.nth (syntaxSteps,i))
+  (* c : SyntaxClosed(T,F,L).  The formation step number i for these classes. *)
+  fun syntaxStep classes c i = ruleOf (fn _ => NONE) (stepRule classes i) i (syntaxClause classes) c
+  fun syntaxStepsOf classes c = List.tabulate (length syntaxSteps,syntaxStep classes c)
+  (* SyntaxClosed(T,F,L) from the formation steps, in their order *)
+  fun syntaxClosedI classes steps = closed (fn _ => NONE) (syntaxClause classes) (fn i => List.nth (steps,i))
+end
+end;
+val def_unary_closed_cert = #cert SyntaxClosureKit.unaryClosed;
+val def_binary_closed_cert = #cert SyntaxClosureKit.binaryClosed;
+val def_ternary_closed_cert = #cert SyntaxClosureKit.ternaryClosed;
+val def_connective_closed_cert = #cert SyntaxClosureKit.connectiveClosed;
+val def_atom_closed_cert = #cert SyntaxClosureKit.atomClosed;
+val def_list_closed_cert = #cert SyntaxClosureKit.listClosed;
+val def_formula_binder_closed_cert = #cert SyntaxClosureKit.formulaBinderClosed;
+val def_term_binder_closed_cert = #cert SyntaxClosureKit.termBinderClosed;
+val def_syntax_closed_cert = #cert SyntaxClosureKit.syntaxClosedDef;
+
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
   fun leastSyntaxClass (name,symbol,sort) = KernelDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [vx,vT,vF,vL],
     lhs = fn [] => symbol | _ => err (name ^ ": arity"),
@@ -150,6 +341,7 @@ in
         in CKappa (ClassBound x (Fa T (Fa F (Fa L (Impl (syntaxClosed classes) (In (EVar x) (sortClass classes sort))))))) end
       | _ => err (name ^ ": binders")) | _ => err (name ^ ": argument")
   }
+in
   val def_term_codes_cert = leastSyntaxClass ("def_term_codes",termCodes,Term)
   val def_formula_codes_cert = leastSyntaxClass ("def_formula_codes",formulaCodes,Formula)
   val def_argument_codes_cert = leastSyntaxClass ("def_argument_codes",argumentCodes,Arguments)
@@ -238,9 +430,60 @@ in
       in negI (absurdSelf (rw (hyp g h) (In b b) (lift g m))) end))
 end;
 
-(* ---- the classes of codes ---- *)
+(* ---- isNameClosed(N): a name n in N with 8 more bits is in N ---- *)
+structure NameClosureKit =
+struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit
+  val pairSet = EqSubst.freshen lem_kuratowski_pair_set
+  fun subjectOf m = #1 (dest_in (concl m))
+  fun argument closed = case concl closed of
+      EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"
+in
+  (* forall N b n. b in 2 /\ n in N --> <b,n> in OneBitLonger(N) *)
+  val lem_one_bit_longer_member = law3 "lem_one_bit_longer_member" (vN,vb,vn) (fn N => fn b => fn n =>
+    suppose [] (And (In b (num 2)) (In n N)) (fn h =>
+      let
+        val z = kpair (b,n)
+        val rule = elem def_one_bit_longer_cert [N] z
+        val body = #2 (conj (rhsOf rule))
+        val (v,inner) = dest_ex body
+        val atB = case Truth_Expression_subst (lo b) Nat.zero v inner of SOME f => f | NONE => err "lem_one_bit_longer_member"
+        val setZ = use (allE pairSet [b,n]) (both (in_set (andE1 h)) (in_set (andE2 h)))
+      in bwd rule (andI setZ (exI body b (exI atB n (andI h (eqRefl (gl_of h) z))))) end))
+  (* b in 2, n in M ==> <b,n> in OneBitLonger(M)
+     [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
+     doubles with every bit, and its number of nodes passes the 63-bit int (Overflow in the page generator). *)
+  fun longerI (b,n) =
+    use (allE (EqSubst.freshen lem_one_bit_longer_member) [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
+  (* isNameClosed(N) from  empty in N  and  k [n in N,b1 in 2,...,b8 in 2] : the longer name in N *)
+  fun nameClosedI gl N zero k =
+    let
+      val rule = unf def_name_closed_cert [N]
+      val (L,_) = dest_sub (#2 (conj (rhsOf rule)))
+      val v = DefGen.fresh_var ()
+      (* m : t in OneBitLonger^i(N), the facts for the bits before it ==> t with these bits in front is in N *)
+      fun peel 0 m bits = k (at' m m :: rev (map (at' m) bits))
+        | peel i m bits =
+            let val M = case #2 (dest_in (concl m)) of
+                    EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass M))]))) => M | _ => err "nameClosedI"
+                fun front t = List.foldl (fn (b,r) => kpair (subjectOf b,r)) t bits
+            in choose (andE2 (fwd (elem def_one_bit_longer_cert [M] (subjectOf m)) m)) (fn _ => fn ex =>
+                 choose ex (fn _ => fn fact =>
+                   rw (eqSym (andE2 fact)) (In (front (subjectOf m)) N)
+                      (peel (i - 1) (andE2 (andE1 fact)) (andE1 (andE1 fact) :: bits)))) end
+      and at' m th = lift (gl_of m) th
+    in bwd rule (andI (lift gl zero) (subI L N v (peel 8 (hyp (In (EVar v) L :: gl) (In (EVar v) L)) []))) end
+  (* closed : isNameClosed(N) gives  empty in N  and  [n in N,b1 in 2,...,b8 in 2] ==> the longer name in N *)
+  fun nameClosedE closed =
+    let val th = fwd (unf def_name_closed_cert [argument closed]) closed
+    in (andE1 th, fn n :: bits => into (andE2 th) (List.foldr longerI n bits) | [] => err "nameClosedE") end
+end
+end;
+
+(* ---- the classes of codes ---- *)
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit SyntaxClosureKit
   fun parts th = case concl th of EInject (HP (TpAnd _)) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
   fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
@@ -270,28 +513,12 @@ local
     if null facts then th
     else use (allE (at th (hd facts)) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
 
+  val nameShape = List.foldr (fn (i,r) => Pair (Part i,r)) (Part 0) (List.tabulate (8,fn i => i + 1))
   (* n in NameCodes, isNameClosed(N) ==> n in N *)
   fun leaveNames m closed =
     let val (n,_) = dest_in (concl m) and N = (case concl closed of
                 EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed")
     in use (allE (andE2 (fwd (elem def_name_codes_cert [] n) m)) [N]) (at closed m) end
-  val names9 = vn :: List.tabulate (8,fn i => vari ("b" ^ Int.toString (i + 1)))
-  val nameStep = {domain = [], shape = List.foldr (fn (i,r) => Pair (Part i,r)) (Part 0) (List.tabulate (8,fn i => i + 1)),
-                  result = Name}
-  val two = num 2
-  (* isNameClosed(N) from  empty in N  and  k (n in N) [b1 in 2,...,b8 in 2] : the longer name in N *)
-  fun nameClosedI gl N zero k =
-    bwd (unf def_name_closed_cert [N]) (andI (lift gl zero)
-      (allI vn (suppose gl (In (EVar vn) N) (fn m =>
-        List.foldr (fn (v,t) => allI v t)
-          (suppose (gl_of m) (conjAll (map (fn b => In (EVar b) two) (tl names9))) (fn h => k (at m h :: parts h)))
-          (tl names9)))))
-  fun nameClosedE closed =
-    let val th = fwd (unf def_name_closed_cert [case concl closed of
-                EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"]) closed
-    in (andE1 th, fn n :: bs =>
-          use (allE (use (allE (at (andE2 th) n) [#1 (dest_in (concl n))]) n) (map (fn b => #1 (dest_in (concl b))) bs)) (allAnd bs)
-        | [] => err "nameClosedE") end
   fun setsOf facts = map in_set facts
   val names3 = [va,vb,vd]
   (* the bits 0 and 1 are members of 2, a member of omega *)
@@ -307,7 +534,7 @@ in
          in bwd (elem def_name_codes_cert [] x) (andI (lift gl setX) all) end
      in nameClosedI [] nameCodes
           (least [] (in_set thm_hf_empty_member) (fn c => #1 (nameClosedE c)))
-          (fn facts => least (gl_of (hd facts)) (isSet (setsOf facts) (#shape nameStep))
+          (fn facts => least (gl_of (hd facts)) (isSet (setsOf facts) nameShape)
              (fn c => #2 (nameClosedE c) (leaveNames (at (hd facts) c) c :: map (fn f => at f c) (tl facts)))) end)
 
   val thm_name_codes_induction = law1 "thm_name_codes_induction" vN (fn N =>
@@ -318,7 +545,7 @@ in
   val lem_name_codes_in_hf = DefGen.verify "lem_name_codes_in_hf"
     (use (freshAll thm_name_codes_induction [hf])
        (nameClosedI [] hf thm_hf_empty_member (fn facts =>
-          inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) (#shape nameStep))))
+          inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) nameShape)))
 
   (* n in NameCodes ==> the code of the variable named n is in VariableCodes *)
   val lem_variable_code = law1 "lem_variable_code" vn (fn n =>
@@ -355,13 +582,13 @@ in
              val (tv,fv,lv) = (DefGen.fresh_var (),DefGen.fresh_var (),DefGen.fresh_var ())
              val classes = (EVar tv,EVar fv,EVar lv)
              val inside = suppose gl (syntaxClosed classes) (fn c =>
-               stepAt (List.nth (parts (fwd (unf def_syntax_closed_cert [EVar tv,EVar fv,EVar lv]) c),i))
+               stepAt (syntaxStep classes c i)
                       (ListPair.map (fn (s,m) => leaveSort s classes c m) (domain,facts)))
              val all = allI vT (allI vF (allI vL
                          (allE (allI tv (allI fv (allI lv inside))) [EVar vT,EVar vF,EVar vL])))
            in bwd (elem (certOf result) [] x) (andI (lift gl setX) all) end)
        val numbered = ListPair.zip (List.tabulate (length syntaxSteps,fn i => i),syntaxSteps)
-     in bwd (unf def_syntax_closed_cert [T,F,L]) (allAnd (map prove numbered)) end)
+     in syntaxClosedI (T,F,L) (map prove numbered) end)
 
   (* induction on codes: classes closed under the formation steps contain the codes *)
   val thm_syntax_code_induction = law3 "thm_syntax_code_induction" (vT,vF,vL) (fn T => fn F => fn L =>
@@ -382,7 +609,7 @@ in
        fun prove (st as {domain,shape,...} : step) =
          proveStep [] names3 (sortClass classes) st (fn facts => inHf (ListPair.map (fn (s,m) => raise_ s m) (domain,facts)) shape)
      in use (freshAll thm_syntax_code_induction [hf,hf,hf])
-          (bwd (unf def_syntax_closed_cert [hf,hf,hf]) (allAnd (map prove syntaxSteps))) end)
+          (syntaxClosedI classes (map prove syntaxSteps)) end)
 end;
 
 (* [WHY] Prov_T is to be a formula of T, so the facts about codes must hold in T: InT refuses a proof that uses
@@ -390,12 +617,22 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_kuratowski_pair_closed,
    lem_kuratowski_pair_not_empty,Mktd1Reader.theorem "lem_kuratowski_pair_injective",
-   thm_name_codes_closed,thm_name_codes_induction,lem_variable_code,lem_variable_codes_in_hf,
+   NameClosureKit.lem_one_bit_longer_member,thm_name_codes_closed,thm_name_codes_induction,
+   lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
 
+fun one_bit_longer_def_entry_fm () = KernelDefinitions.def_formula def_one_bit_longer_cert;
 fun name_closed_def_entry_fm () = KernelDefinitions.def_formula def_name_closed_cert;
 fun name_codes_def_entry_fm () = KernelDefinitions.def_formula def_name_codes_cert;
 fun variable_codes_def_entry_fm () = KernelDefinitions.def_formula def_variable_codes_cert;
+fun unary_closed_def_entry_fm () = KernelDefinitions.def_formula def_unary_closed_cert;
+fun binary_closed_def_entry_fm () = KernelDefinitions.def_formula def_binary_closed_cert;
+fun ternary_closed_def_entry_fm () = KernelDefinitions.def_formula def_ternary_closed_cert;
+fun connective_closed_def_entry_fm () = KernelDefinitions.def_formula def_connective_closed_cert;
+fun atom_closed_def_entry_fm () = KernelDefinitions.def_formula def_atom_closed_cert;
+fun list_closed_def_entry_fm () = KernelDefinitions.def_formula def_list_closed_cert;
+fun formula_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_formula_binder_closed_cert;
+fun term_binder_closed_def_entry_fm () = KernelDefinitions.def_formula def_term_binder_closed_cert;
 fun syntax_closed_def_entry_fm () = KernelDefinitions.def_formula def_syntax_closed_cert;
 fun term_codes_def_entry_fm () = KernelDefinitions.def_formula def_term_codes_cert;
 fun formula_codes_def_entry_fm () = KernelDefinitions.def_formula def_formula_codes_cert;

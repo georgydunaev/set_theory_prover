@@ -436,8 +436,8 @@ in
     Fa x (Fa y (Fa z (Impl (And (In (pr (EVar x, EVar y)) f) (In (pr (EVar x, EVar z)) f))
                            (Eq (EVar y) (EVar z)))))
   (* [WHY] "f has a value at every x in A" and "f has at most one value at
-     each x" were written out in Pi(B) and Arrow(A, X); they are defined once here. Proofs read
-     the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
+     each x" were written out in Pi(B) and Arrow(A, X); they are defined once here. Proofs on
+     Pi(B) read the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
   fun totalOnP (f, A) = EInject (HP (TpSymbol ("TotalOn", false, [lo f, lo A])))
   fun singleValuedP f = EInject (HP (TpSymbol ("isSingleValued", false, [lo f])))
   val def_total_on_cert : KernelDefinitions.def_cert =
@@ -1157,7 +1157,6 @@ in
               | _ => err "def_function_space: bound")
              | _ => err "def_function_space: params"
     }
-  val _ = EqSubst.expand_on_unfold def_arrow_cert
 
   (* gl |- X c= Y,  gl |- f in Arrow(A, X)  ==>  gl |- f in Arrow(A, Y) *)
   fun arrow_mono th_XY th_f =
@@ -1360,25 +1359,36 @@ in
         (In (pr (pr (c,EVar q),EVar a)) t))))
       | _ => err "MTail binders") | _ => err "MTail parameters"}
 
+  (* Every key of the tree t is a word that is empty or starts with an enabled letter <t(emp), i>, i in B(t(emp)):
+     this rules out disabled children. *)
+  fun keysEnabled B t = EInject (HP (TpSymbol ("MKeysEnabled",false,[lo B,lo t])))
+  val def_m_keys_enabled = KernelDefinitions.new_pred_definition {
+    name="def_m_keys_enabled", params=[vF,vt], extra_bound=[vp,vi,vq],
+    lhs=fn [B,t] => keysEnabled B t | _ => err "MKeysEnabled arity",
+    rhs=fn [B,t] => (fn [p,i,q] =>
+      let val root = app(t,emp)
+      in Fa p (Impl (In (EVar p) (dom t))
+           (And (In (EVar p) (mSymbol "MPaths" []))
+                (Or (Eq (EVar p) emp)
+                    (Ex i (Ex q (And (In (EVar i) (app(B,root)))
+                                     (Eq (EVar p) (pr(pr(root,EVar i),EVar q))))))))) end
+      | _ => err "MKeysEnabled binders") | _ => err "MKeysEnabled parameters"}
+
   (* An invariant is a collection of observation graphs closed under every
-     enabled child. The nonempty-key condition rules out disabled children. *)
+     enabled child. *)
   fun invariant B X = EInject (HP (TpSymbol ("MInvariant",false,[lo B,lo X])))
   val def_m_invariant = KernelDefinitions.new_pred_definition {
     name="def_m_invariant", params=[vF,vX],
-    extra_bound=[vt,vb,vp,vq,vi],
+    extra_bound=[vt,vb],
     lhs=fn [B,X] => invariant B X | _ => err "MInvariant arity",
-    rhs=fn [B,X] => (fn [t,b,p,q,i] =>
+    rhs=fn [B,X] => (fn [t,b] =>
       let val tree = EVar t
           val root = app(tree,emp)
           val enabled = app(B,root)
           val branches = Fa b (Impl (In (EVar b) enabled)
              (In (mTail tree (pr(root,EVar b))) X))
-          val validKey = Or (Eq (EVar p) emp)
-            (Ex i (Ex q (And (In (EVar i) enabled)
-                     (Eq (EVar p) (pr(pr(root,EVar i),EVar q))))))
           val graph = And (funcP tree) (And (pureGraphP tree)
-            (And (In emp (dom tree)) (Fa p (Impl (In (EVar p) (dom tree))
-              (And (In (EVar p) (mSymbol "MPaths" [])) validKey)))))
+            (And (In emp (dom tree)) (keysEnabled B tree)))
       in Fa t (Impl (In tree X) (And (In root (dom B)) (And branches graph))) end
       | _ => err "MInvariant binders") | _ => err "MInvariant parameters"}
 

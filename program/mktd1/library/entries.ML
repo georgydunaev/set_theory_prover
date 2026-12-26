@@ -950,6 +950,9 @@ fun def_m_paths_entry () : Entry = {field_title="Finite address words built from
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_tail_entry () : Entry = {field_title="Restrict a tree to a first letter", field_yty=YDef,
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
+fun def_m_keys_enabled_entry () : Entry = {field_title="Trees whose nonempty keys start with an enabled letter", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_keys_enabled),
+  field_opt_comment=SOME "Conservative definition (def_m_keys_enabled, PKernelDef_prf): MKeysEnabled(F, t) holds iff every key of t is a finite word that is empty or starts with a letter (t(empty), i) with i in F(t(empty)). Used in def_m_invariant.", field_cmd=Unit_id};
 fun def_m_invariant_entry () : Entry = {field_title="Collections of valid polynomial trees closed under branch observation", field_yty=YDef,
   field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_type_entry () : Entry = {field_title="MType(B): coinductive polynomial trees", field_yty=YDef,
@@ -1410,12 +1413,22 @@ fun m_coalgebra_hom_def_entry () : Entry =
 };
 
 
+fun w_recursion_law_def_entry () : Entry =
+{
+  field_title       = "Law of recursion on a W-type",
+  field_yty         = YDef,
+  field_data        = DFm (w_recursion_law_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PKernelDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
+  field_cmd         = Unit_id
+};
+
+
 fun w_algebra_hom_def_entry () : Entry =
 {
   field_title       = "Algebra homomorphism from a W-type",
   field_yty         = YDef,
   field_data        = DFm (w_algebra_hom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x). Used in thm_w_type_recursion.",
+  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
   field_cmd         = Unit_id
 };
 
@@ -1440,12 +1453,22 @@ fun inaccessible_def_entry () : Entry =
 };
 
 
+fun one_bit_longer_def_entry () : Entry =
+{
+  field_title       = "Class of the lists that are longer by one bit",
+  field_yty         = YDef,
+  field_data        = DFm (one_bit_longer_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer, PKernelDef_prf): OneBitLonger(N) is the class of the Kuratowski pairs (b, n) with b in 2 and n in N. Used in def_name_closed.",
+  field_cmd         = Unit_id
+};
+
+
 fun name_closed_def_entry () : Entry =
 {
   field_title       = "Class closed under lengthening names by a character",
   field_yty         = YDef,
   field_data        = DFm (name_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): isNameClosed(N) holds iff the empty set is in N and, with a list, N contains each list that is longer by one character, that is by eight bits: OneBitLonger, applied eight times to N, is a subclass of N. Used in def_name_codes.",
   field_cmd         = Unit_id
 };
 
@@ -1466,6 +1489,86 @@ fun variable_codes_def_entry () : Entry =
   field_yty         = YDef,
   field_data        = DFm (variable_codes_def_entry_fm),
   field_opt_comment = SOME "Conservative definition (def_variable_codes, PKernelDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun unary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with one part",
+  field_yty         = YDef,
+  field_data        = DFm (unary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_unary_closed, PKernelDef_prf): UnaryClosed(k, A, R) holds iff for every p in A the Kuratowski pair (k, p) is in R. Used in def_syntax_closed and def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun binary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with two parts",
+  field_yty         = YDef,
+  field_data        = DFm (binary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binary_closed, PKernelDef_prf): BinaryClosed(k, A, B, R) holds iff for p in A and q in B the code (k, (p, q)) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under a former with three parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_closed, PKernelDef_prf): TernaryClosed(k, A, B, C, R) holds iff for p in A, q in B and r in C the code (k, (p, (q, r))) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun connective_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under the connectives on codes",
+  field_yty         = YDef,
+  field_data        = DFm (connective_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_connective_closed, PKernelDef_prf): ConnectiveClosed(F, R) holds iff R contains the codes of falsity and truth and, for parts in F, the codes of the negation, implication, conjunction, disjunction, equivalence and conditional formula. The tags are those of the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun atom_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under atomic formulas on codes",
+  field_yty         = YDef,
+  field_data        = DFm (atom_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_atom_closed, PKernelDef_prf): AtomClosed(T, L, R) holds iff R contains the code of a membership between two members of T, and the code of each predicate symbol, given by any name, applied to a list in L.",
+  field_cmd         = Unit_id
+};
+
+
+fun list_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under lists of codes",
+  field_yty         = YDef,
+  field_data        = DFm (list_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_list_closed, PKernelDef_prf): ListClosed(T, L, R) holds iff the empty set is in R and, for p in T and q in L, the Kuratowski pair (p, q) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the binders of formulas on codes",
+  field_yty         = YDef,
+  field_data        = DFm (formula_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_binder_closed, PKernelDef_prf): FormulaBinderClosed(T, F) holds iff F contains the codes of quantified formulas, of defined binders of formulas, and of explicit substitution and let with a body in F and a value in T or in F.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the binders of class terms on codes",
+  field_yty         = YDef,
+  field_data        = DFm (term_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_binder_closed, PKernelDef_prf): TermBinderClosed(T, F) holds iff T contains the codes of comprehensions, of both choice terms, of defined binders of classes, and of explicit substitution and let with a body in T and a value in T or in F.",
   field_cmd         = Unit_id
 };
 
@@ -1510,6 +1613,66 @@ fun argument_codes_def_entry () : Entry =
 };
 
 
+fun other_name_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under variables with another name",
+  field_yty         = YDef,
+  field_data        = DFm (other_name_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_other_name_closed, PKernelDef_prf): OtherNameClosed(k, x, R) holds iff for every code of a name p that is not x the code (k, p) is in R. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Rule for a name that is not free: a binder",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_binder_closed, PKernelDef_prf): NotFreeBinderClosed(k, x, R) holds iff R contains the code (k, (y, p)), with the code of the variable y, for every name y and formula code p such that y is x or p is in R. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_named_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Rule for a name that is not free: a defined binder",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_named_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_named_binder_closed, PKernelDef_prf): NotFreeNamedBinderClosed(k, x, R) is NotFreeBinderClosed(k, x, R) for binders that a definition introduces: the code has the name of the binder as its first part. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_binding_closed_def_entry () : Entry =
+{
+  field_title       = "Rule for a name that is not free: let and explicit substitution",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_binding_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_binding_closed, PKernelDef_prf): NotFreeBindingClosed(k, x, V, S, R) holds iff R contains the code (k, (y, (v, p))), with the code of the variable y, for every name y, value v in V and body p in S such that y is x or p is in R. Only the body is in the scope of y. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_formula_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Rules for a name that is not free: formulas that bind a variable",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_formula_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_formula_binder_closed, PKernelDef_prf): NotFreeFormulaBinderClosed(x, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_term_binder_closed_def_entry () : Entry =
+{
+  field_title       = "Rules for a name that is not free: class terms that bind a variable",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_term_binder_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_term_binder_closed, PKernelDef_prf): NotFreeTermBinderClosed(x, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_not_free_closed.",
+  field_cmd         = Unit_id
+};
+
+
 fun not_free_closed_def_entry () : Entry =
 {
   field_title       = "Classes closed under the rules for a name that is not free",
@@ -1526,6 +1689,156 @@ fun not_free_codes_def_entry () : Entry =
   field_yty         = YDef,
   field_data        = DFm (not_free_codes_def_entry_fm),
   field_opt_comment = SOME "Conservative definition (def_not_free_codes, PKernelDef_prf): NotFreeCodes(x) is the least class R with NotFreeClosed(x, R): the codes of terms, formulas and lists of terms in which the name with code x is not free. Being not free is defined, so the rules need no negation except the inequality of names.",
+  field_cmd         = Unit_id
+};
+
+
+fun related_in_def_entry () : Entry =
+{
+  field_title       = "Two members of a class that a relation relates",
+  field_yty         = YDef,
+  field_data        = DFm (related_in_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_related_in, PKernelDef_prf): RelatedIn(R, A, p, q) holds iff p and q are in A and the Kuratowski pair (p, q) is in R.",
+  field_cmd         = Unit_id
+};
+
+
+fun tagged_related_def_entry () : Entry =
+{
+  field_title       = "Two codes with the same tag are related",
+  field_yty         = YDef,
+  field_data        = DFm (tagged_related_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_tagged_related, PKernelDef_prf): TaggedRelated(R, k, c, d) holds iff the pair of the codes (k, c) and (k, d) is in R. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun unary_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with a former with one part",
+  field_yty         = YDef,
+  field_data        = DFm (unary_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_unary_compatible, PKernelDef_prf): UnaryCompatible(k, A, R) holds iff R relates (k, p) to (k, q) whenever RelatedIn(R, A, p, q). Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun binary_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with a former with two parts",
+  field_yty         = YDef,
+  field_data        = DFm (binary_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binary_compatible, PKernelDef_prf): BinaryCompatible(k, A, B, R) holds iff R relates two codes with the tag k whenever it relates their first parts in A and their second parts in B. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with a former with three parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_compatible, PKernelDef_prf): TernaryCompatible(k, A, B, C, R) holds iff R relates two codes with the tag k whenever it relates their parts in A, in B and in C. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun connective_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with the connectives on codes",
+  field_yty         = YDef,
+  field_data        = DFm (connective_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_connective_compatible, PKernelDef_prf): isConnectiveCompatible(R) holds iff R relates the codes of falsity and of truth to themselves and is compatible with the connectives of formulas. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_substitution_def_entry () : Entry =
+{
+  field_title       = "Substitution in the code of a variable",
+  field_yty         = YDef,
+  field_data        = DFm (variable_substitution_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_substitution, PKernelDef_prf): VariableSubstitution(k, x, s, S, R) holds iff R relates (k, x) to s, if x is a name and s is in S, and (k, p) to itself for every name p other than x. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun symbol_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with defined symbols on codes",
+  field_yty         = YDef,
+  field_data        = DFm (symbol_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_symbol_compatible, PKernelDef_prf): SymbolCompatible(k, R) holds iff R relates (k, (n, p)) to (k, (n, q)) for every name n whenever it relates the argument lists p and q. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun list_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with lists of codes",
+  field_yty         = YDef,
+  field_data        = DFm (list_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_list_compatible, PKernelDef_prf): isListCompatible(R) holds iff R relates the empty list to itself, and two nonempty lists whenever it relates their first members and their rests. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun scope_substitution_def_entry () : Entry =
+{
+  field_title       = "Substitution in the scope of a bound variable",
+  field_yty         = YDef,
+  field_data        = DFm (scope_substitution_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_scope_substitution, PKernelDef_prf): ScopeSubstitution(x, s, y, A, p, q, R) holds iff y is a name, p and q are in A, and either y is x and q is p, or y is not x, R relates p to q, and x is not free in p or y is not free in s. So nothing is captured. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun binder_compatible_def_entry () : Entry =
+{
+  field_title       = "Rule for substitution: a binder",
+  field_yty         = YDef,
+  field_data        = DFm (binder_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binder_compatible, PKernelDef_prf): BinderCompatible(k, x, s, R) holds iff R relates (k, (y, p)) to (k, (y, q)), with the code of the variable y, for formula codes p and q with ScopeSubstitution(x, s, y, FormulaCodes, p, q, R). Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun named_binder_compatible_def_entry () : Entry =
+{
+  field_title       = "Rule for substitution: a defined binder",
+  field_yty         = YDef,
+  field_data        = DFm (named_binder_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_named_binder_compatible, PKernelDef_prf): NamedBinderCompatible(k, x, s, R) is BinderCompatible(k, x, s, R) for binders that a definition introduces: both codes have the name of the binder as first part. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun binding_compatible_def_entry () : Entry =
+{
+  field_title       = "Rule for substitution: let and explicit substitution",
+  field_yty         = YDef,
+  field_data        = DFm (binding_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binding_compatible, PKernelDef_prf): BindingCompatible(k, x, s, V, S, R) holds iff R relates (k, (y, (v, p))) to (k, (y, (w, q))), with the code of the variable y, for values v and w in V that R relates and bodies p and q with ScopeSubstitution(x, s, y, S, p, q, R). Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_binder_compatible_def_entry () : Entry =
+{
+  field_title       = "Rules for substitution: formulas that bind a variable",
+  field_yty         = YDef,
+  field_data        = DFm (formula_binder_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_binder_compatible, PKernelDef_prf): FormulaBinderCompatible(x, s, R) holds iff R is closed under the rules for the quantifiers, the defined binders of formulas, and explicit substitution and let in formulas. Used in def_substitution_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_binder_compatible_def_entry () : Entry =
+{
+  field_title       = "Rules for substitution: class terms that bind a variable",
+  field_yty         = YDef,
+  field_data        = DFm (term_binder_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_binder_compatible, PKernelDef_prf): TermBinderCompatible(x, s, R) holds iff R is closed under the rules for comprehension, both choice terms, the defined binders of classes, and explicit substitution and let in class terms. Used in def_substitution_closed.",
   field_cmd         = Unit_id
 };
 
@@ -3205,6 +3518,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_w_closed",                     w_closed_def_entry),
   ("def_m_paths", def_m_paths_entry),
   ("def_m_tail", def_m_tail_entry),
+  ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
@@ -3600,7 +3914,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_formula_substitution", enc_axm_entry ("formula_substitution", "class", [GlobVar.vx], "an explicit substitution in a formula")),
   ("axm_enc_class_let", enc_axm_entry ("class_let", "class", [GlobVar.vx], "a let-binding in a class term")),
   ("axm_enc_formula_let", enc_axm_entry ("formula_let", "class", [GlobVar.vx], "a let-binding in a formula")),
-  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, written out" thm_code_of_no_self_member),
+  ("thm_code_of_variable_x", checked_class_law "The code of a variable, written out" thm_code_of_variable_x),
+  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, by the code of its variable" thm_code_of_no_self_member),
   ("thm_code_of_no_self_member_is_formula_code", checked_class_law "The code of a formula with a binder is a member of FormulaCodes" thm_code_of_no_self_member_is_formula_code),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
@@ -3621,18 +3936,49 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_graph_agreement",            graph_agreement_def_entry),
   ("def_recursion_solution",         recursion_solution_def_entry),
   ("def_m_coalgebra_hom",            m_coalgebra_hom_def_entry),
+  ("def_w_recursion_law",            w_recursion_law_def_entry),
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_inaccessible",               inaccessible_def_entry),
+  ("def_one_bit_longer", one_bit_longer_def_entry),
   ("def_name_closed", name_closed_def_entry),
   ("def_name_codes", name_codes_def_entry),
   ("def_variable_codes", variable_codes_def_entry),
+  ("def_unary_closed", unary_closed_def_entry),
+  ("def_binary_closed", binary_closed_def_entry),
+  ("def_ternary_closed", ternary_closed_def_entry),
+  ("def_connective_closed", connective_closed_def_entry),
+  ("def_atom_closed", atom_closed_def_entry),
+  ("def_list_closed", list_closed_def_entry),
+  ("def_formula_binder_closed", formula_binder_closed_def_entry),
+  ("def_term_binder_closed", term_binder_closed_def_entry),
   ("def_syntax_closed", syntax_closed_def_entry),
   ("def_term_codes", term_codes_def_entry),
   ("def_formula_codes", formula_codes_def_entry),
   ("def_argument_codes", argument_codes_def_entry),
+  ("def_other_name_closed", other_name_closed_def_entry),
+  ("def_not_free_binder_closed", not_free_binder_closed_def_entry),
+  ("def_not_free_named_binder_closed", not_free_named_binder_closed_def_entry),
+  ("def_not_free_binding_closed", not_free_binding_closed_def_entry),
+  ("def_not_free_formula_binder_closed", not_free_formula_binder_closed_def_entry),
+  ("def_not_free_term_binder_closed", not_free_term_binder_closed_def_entry),
   ("def_not_free_closed", not_free_closed_def_entry),
   ("def_not_free_codes", not_free_codes_def_entry),
+  ("def_related_in", related_in_def_entry),
+  ("def_tagged_related", tagged_related_def_entry),
+  ("def_unary_compatible", unary_compatible_def_entry),
+  ("def_binary_compatible", binary_compatible_def_entry),
+  ("def_ternary_compatible", ternary_compatible_def_entry),
+  ("def_connective_compatible", connective_compatible_def_entry),
+  ("def_variable_substitution", variable_substitution_def_entry),
+  ("def_symbol_compatible", symbol_compatible_def_entry),
+  ("def_list_compatible", list_compatible_def_entry),
+  ("def_scope_substitution", scope_substitution_def_entry),
+  ("def_binder_compatible", binder_compatible_def_entry),
+  ("def_named_binder_compatible", named_binder_compatible_def_entry),
+  ("def_binding_compatible", binding_compatible_def_entry),
+  ("def_formula_binder_compatible", formula_binder_compatible_def_entry),
+  ("def_term_binder_compatible", term_binder_compatible_def_entry),
   ("def_substitution_closed", substitution_closed_def_entry),
   ("def_substitution_pairs", substitution_pairs_def_entry),
   ("def_context_closed", context_closed_def_entry),

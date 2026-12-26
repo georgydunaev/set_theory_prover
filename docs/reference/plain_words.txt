@@ -624,6 +624,9 @@ An address is a finite list. The empty word is an address and a letter can be pr
 @ def_m_tail
 The subtree at a first letter keeps the labels of paths beginning with that letter and removes the letter from their addresses.
 
+@ def_m_keys_enabled
+Every key of the tree t is a finite word that is empty or starts with an enabled letter: the root value of t together with some i in F at that value.
+
 @ def_m_invariant
 Every tree in the collection is a functional graph on finite addresses with an admissible root. Each nonempty address starts with an enabled branch, and every enabled subtree belongs to the collection.
 
@@ -651,8 +654,11 @@ For a total class function on V, every set ordinal is the domain of a set functi
 @ thm_m_bisimulation
 If a relation R pairs only M-trees for F with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
 
+@ def_w_recursion_law
+H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every branch b in F(x): the value at a tree is computed from the values at its branches.
+
 @ def_w_algebra_hom
-H sends every tree of WType(F) into X, and H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every branch b in F(x).
+H sends every tree of WType(F) into X and satisfies the law of recursion for the algebra a.
 
 @ thm_w_type_recursion
 Let a((x, k)) be in X for every x in the domain of F and every set function k from F(x) to X. Then there is a class function H on WType(F) that sends every tree into X and computes H((x, f)) as a((x, k)), where k(b) = H(f(b)). X may be a proper class.
@@ -1146,6 +1152,9 @@ If a belongs to V_ω, so does its successor.
 @ thm_hf_kuratowski_pair_closed
 If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
 
+@ def_one_bit_longer
+The lists that have one more bit in front than a list in N.
+
 @ def_name_closed
 A class is closed under lengthening names if it contains the empty set and, with each code of a name, the code of the name with one more character in front, that is, with eight more bits.
 
@@ -1154,6 +1163,30 @@ The code of a name is the list of its bits, eight for each character. This class
 
 @ def_variable_codes
 The code of a class variable is the pair of the tag 8 and the code of its name.
+
+@ def_unary_closed
+Every code that has the tag k and one part from A belongs to R.
+
+@ def_binary_closed
+Every code that has the tag k, a first part from A and a second part from B belongs to R.
+
+@ def_ternary_closed
+Every code that has the tag k and three parts, from A, B and C in this order, belongs to R.
+
+@ def_connective_closed
+Every code of a connective whose parts are taken from F belongs to R; so do the codes of falsity and truth.
+
+@ def_atom_closed
+Every code of a membership between terms from T, and of a predicate symbol applied to a list from L, belongs to R.
+
+@ def_list_closed
+The empty list belongs to R, and so does every list whose first member is from T and whose rest is from L.
+
+@ def_formula_binder_closed
+Every code of a formula that binds a variable, with its parts taken from T and F, belongs to F.
+
+@ def_term_binder_closed
+Every code of a class term that binds a variable, with its parts taken from T and F, belongs to T.
 
 @ def_syntax_closed
 Three classes are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
@@ -1182,6 +1215,24 @@ If three classes are closed under the formation steps, then the first contains e
 @ thm_syntax_codes_in_hf
 Every code of a term, of a formula or of a list of terms belongs to V_ω.
 
+@ def_other_name_closed
+Every code of a variable, with the tag k, whose name is not x belongs to R.
+
+@ def_not_free_binder_closed
+A code that binds y in the formula p belongs to R if y is the name x itself or p belongs to R.
+
+@ def_not_free_named_binder_closed
+The same rule for a defined binder, whose code also holds the name of the binder.
+
+@ def_not_free_binding_closed
+A code that gives y the value v from V in the body p from S belongs to R if y is x itself or p belongs to R.
+
+@ def_not_free_formula_binder_closed
+The rules for a name x that is not free, for each kind of formula that binds a variable.
+
+@ def_not_free_term_binder_closed
+The rules for a name x that is not free, for each kind of class term that binds a variable.
+
 @ def_not_free_closed
 A class is closed under these rules if it contains every code built in one step from parts in which the name x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
 
@@ -1196,6 +1247,51 @@ A class closed under the rules for x contains every code in which x is not free.
 
 @ thm_not_free_codes_are_codes
 If the name x is not free in c, then c is the code of a term, of a formula or of a list of terms.
+
+@ def_related_in
+Both p and q belong to A, and the pair of p and q belongs to R.
+
+@ def_tagged_related
+R relates the code with the tag k and the contents c to the code with the same tag and the contents d.
+
+@ def_unary_compatible
+If R relates two parts from A, then it relates the two codes built from them with the tag k.
+
+@ def_binary_compatible
+If R relates the first parts, from A, and the second parts, from B, then it relates the two codes built from them with the tag k.
+
+@ def_ternary_compatible
+If R relates three parts to three parts, from A, B and C, then it relates the two codes built from them with the tag k.
+
+@ def_connective_compatible
+The connectives, applied to parts that R relates, give codes that R relates.
+
+@ def_variable_substitution
+For variables with the tag k: the variable x becomes s, if s belongs to S, and a variable with another name stays.
+
+@ def_symbol_compatible
+If R relates two lists of arguments, then it relates the codes of a symbol applied to them.
+
+@ def_list_compatible
+R relates the empty list to itself, and two lists if it relates their first members and their rests.
+
+@ def_scope_substitution
+The name y binds, and p and q belong to A. If y is x, nothing changes. If y is another name, R relates p to q, and either x is not free in p or y is not free in s.
+
+@ def_binder_compatible
+R relates the code that binds y in p to the code that binds y in q, if q is p with s for x in the scope of y.
+
+@ def_named_binder_compatible
+The same rule for a defined binder, whose code also holds the name of the binder.
+
+@ def_binding_compatible
+R relates two codes that give y a value in a body, if it relates the values and the second body is the first one with s for x in the scope of y.
+
+@ def_formula_binder_compatible
+The rules for putting s for x, for each kind of formula that binds a variable.
+
+@ def_term_binder_compatible
+The rules for putting s for x, for each kind of class term that binds a variable.
 
 @ def_substitution_closed
 A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
@@ -1905,8 +2001,11 @@ The code of a let-binding in a class term is a set: a pair of a number tag and t
 @ axm_enc_formula_let
 The code of a let-binding in a formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
 
+@ thm_code_of_variable_x
+The code of the variable x, written out down to the bits of its name. A statement of ℱ only.
+
 @ thm_code_of_no_self_member
-The code of the formula "no class is a member of itself", written out down to the bits of the name x: the bound x and both of its occurrences have the same code. A statement of ℱ only.
+The code of the formula "no class is a member of itself", by the code of the variable x: the bound x and both of its occurrences have the same code. A statement of ℱ only.
 
 @ thm_code_of_no_self_member_is_formula_code
 The code of the formula "no class is a member of itself" belongs to the class of codes of formulas. A statement of ℱ only.
