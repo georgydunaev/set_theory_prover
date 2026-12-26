@@ -140,7 +140,7 @@ term theorem thm_ordinal_sum_zero_left :
                  ((snd (thm_ordinal_sum_member EmptySet b (fst thm_on_ind) hb x))
                    (sum_high EmptySet b x x h (eq_sym (OrdSum EmptySet x) x (ih x h))))))))));
 
-# F iterated b + c times is S iterated b times and then c times.
+# F iterated b + c times is F iterated b times and then c times.
 term theorem thm_iteration_of_sum :
   (Pi (A : Class) (F : (Pi (_ : Class) -> Class)) (b c : Class) (_ : (iterable ON A (repeat F))) (_ : (In b ON)) (_ : (In c ON)) ->
     (Id Class (OrdIter A (repeat F) (OrdSum b c)) (OrdIter (OrdIter A (repeat F) b) (repeat F) c)))
