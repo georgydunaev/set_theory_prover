@@ -1,9 +1,9 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_j_mktd3_adversarial.ML
+  set_theory_prover/tests/sml_slices/slice_j_mktd3_refusals.ML
   MKTD3 pedestal audit (2026-11-26, also TKT-024): DependentTypeChecker must reject these
   terms against these types, and accept the correct ones.
   Run from the repository root:
-    poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_adversarial.ML </dev/null
+    poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_refusals.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
@@ -16,7 +16,7 @@ val _ = PolyML.use "mktd3/pedestal/dependent_typechecker.ML";
 val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 
-structure SliceJ_MKTD3Adversarial =
+structure SliceJ_MKTD3Refusals =
 struct
   open DependentSyntax
   val ctx = VerifiedTheorems.globalTheoremContext
@@ -120,5 +120,5 @@ struct
     end
 end;
 
-val _ = if SliceJ_MKTD3Adversarial.run () then ()
-        else raise Fail "slice_j_mktd3_adversarial: assertion failure";
+val _ = if SliceJ_MKTD3Refusals.run () then ()
+        else raise Fail "slice_j_mktd3_refusals: assertion failure";

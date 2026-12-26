@@ -72,7 +72,7 @@ recursion, reflection, filesystem effects or concurrency inside the pedestal.
    binder freshness, all AST traversals, parser/printer and export behavior.
    Derive class equality symmetry/transitivity/substitution and remove their
    postulates only after all users check against the derived terms. State the
-   allowed elimination universe explicitly; do not smuggle large elimination
+   allowed elimination universe explicitly; do not add large elimination silently
    out of impredicative Prop.
 2. Specify conversion precisely, then implement a small full normalizer
    (normalization by evaluation is a candidate, not an assumed requirement).
@@ -96,7 +96,7 @@ recursion, reflection, filesystem effects or concurrency inside the pedestal.
    is not an adequate front-end correctness result.
 
 Acceptance: real ODL programs exercise data traversal and dependent recursion;
-positive and hostile examples pass the gate; operational rules and model text
+accepted and refused examples pass the gate; operational rules and model text
 agree. The SML evaluator remains the stage-zero runtime. It provides AST values,
 allocation and execution/resource accounting. File input/output stays in a thin
 untrusted driver that supplies complete inputs and displays structured results.
@@ -171,7 +171,7 @@ full MKTD1 compatibility while a constructor is missing or treated as an axiom.
 Port syntax operations, type formation, conversion and checking after the hosted
 MKTD1 pilot gives experience with the language. Run the ODL checker under the SML
 interpreter and compare judgments, errors and resource outcomes. Keep SML as an
-independent reference. Include malformed contexts, capture attacks, universe
+independent reference. Include malformed contexts, variable capture, universe
 boundaries and definition cycles, not only the mathematical library.
 
 Trust still includes the SML runtime executing the type checker. Merely storing an

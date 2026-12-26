@@ -22,7 +22,7 @@ class ReportConsistency(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
-        self.sources = dict(dirty=False, commit="a" * 40, source_sha256="original")
+        self.sources = dict(uncommitted=False, commit="a" * 40, source_sha256="original")
         pedestal_pass.atomic_json(self.directory / "BUILD.json", {"commit": self.sources["commit"][:7]})
         for name in pedestal_pass.REPORTS:
             (self.directory / name).write_text("{}")

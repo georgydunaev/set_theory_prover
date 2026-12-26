@@ -59,7 +59,7 @@ The specification, metatheory, proof checker and execution assumptions remain ex
     cardinals; conservativity or relative consistency of each extension over the core;
   - evidence about the program: a small, listed trusted base; models of parts of the pedestals in
     Lean 4, with the gap between model and code stated; facts about Obelisk's own syntax proved
-    in Obelisk; tests, including attacks that try to derive a contradiction; an independent
+    in Obelisk; tests, including attempts to derive a contradiction; an independent
     re-checker of derivations.
 
 Nothing in the project is called "verified", "sound" or "consistent" without saying relative to

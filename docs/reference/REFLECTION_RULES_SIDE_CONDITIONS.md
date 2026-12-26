@@ -71,4 +71,4 @@ Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot 
 
 `tests/sml_slices/slice_f_reflection_rules.ML` (positive and negative cases for `Omnis`, `Credo`,
 comprehension over `Holds`, and quantifier rules over `Holds`) and
-`tests/sml_slices/slice_h_adversarial.ML`, both run by `bash tools/verify_pedestals.sh`.
+`tests/sml_slices/slice_h_refusals.ML`, both run by `bash tools/verify_pedestals.sh`.

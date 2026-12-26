@@ -39,7 +39,7 @@ fun main () : unit =
     val _ = assertSliceD "AndR theorem ([phi] |- phi /\\ phi) passes Thm.checkPipeline"
               (Thm.Stmt_Expression checkedAndThm = Thm.Stmt_Expression andThm)
 
-    (* 4. (D9, 2026-12-03) PCheat_prf no longer exists, so a cheat proof cannot even be written;
+    (* 4. (D9, 2026-12-03) PCheat_prf no longer exists, so a proof without a derivation cannot even be written;
        tools/verify_pedestals.sh step 2d checks that it, PS1_prf and PHenkin_prf fail to compile.
        This replaces the former runtime check that Thm.checkPipeline rejected PCheat_prf. *)
 

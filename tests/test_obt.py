@@ -43,9 +43,9 @@ End ;
 # name -> (text after BASIC, the problems of its blocks: "" for accepted, else words of the message)
 CASES = {
     "equation_applies": (POLY + "Thm t : (Id Nat (f 1) (f 2)) := (refl (f 1)) ;", ["", "", ""]),
-    "equation_at_another_type": (POLY + "Thm attack : (Id T (f tt) (f ff)) := (refl (f tt)) ;", ["", "", "is not"]),
+    "equation_at_another_type": (POLY + "Thm wrong : (Id T (f tt) (f ff)) := (refl (f tt)) ;", ["", "", "is not"]),
     "equation_at_another_type_under_a_binder": (
-        POLY + "Thm attack : (Id (Pi (x : T) -> T) (fn (x : T) => (f x)) (fn (x : T) => (f tt)))"
+        POLY + "Thm wrong : (Id (Pi (x : T) -> T) (fn (x : T) => (f x)) (fn (x : T) => (f tt)))"
                " := (refl (fn (x : T) => (f x))) ;", ["", "", "is not"]),
     "equation_under_a_binder": (
         POLY + "Thm t : (Id (Pi (x : Nat) -> Nat) (fn (x : Nat) => (f x)) (fn (x : Nat) => 0))"
@@ -986,7 +986,7 @@ class TestViewer(unittest.TestCase):
             self.assertNotIn(">Nat0</a>", page)
             self.assertNotIn("nat.html", view_obt.page(lines, "one.obt", True, None, view_obt.links_of(path, text, False)))
 
-    def test_hostile_text(self):
+    def test_text_with_special_characters(self):
         lines = view_obt.lines_of("# <script>alert(1)</script> \033[2J\n", True)
         self.assertNotIn("<script>", view_obt.page(lines, "<b>.obt", True))
         self.assertNotIn("\033", view_obt.terminal(lines, False, True))

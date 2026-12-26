@@ -72,7 +72,7 @@ with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`
 Commit the relevant changes first and then re-run the quick gate.
 The gate removes an earlier stamp before starting and refuses to issue one if sources or that commit
 change during the run; a commit of the generated reports alone does not count, because the site run
-makes one while the gate runs. A passing dirty run is useful for development but cannot authorize an
+makes one while the gate runs. A passing run on uncommitted sources is useful for development but cannot authorize an
 export. `python3 tools/pedestal_pass.py validate` checks the
 stamp without loading the libraries. The exporter rechecks it after generation; a debugging
 bypass (`OBELISK_SKIP_PEDESTAL_GATE=1`) removes the published certificate and publishes none.

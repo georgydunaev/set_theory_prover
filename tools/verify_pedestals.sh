@@ -10,7 +10,7 @@
 #
 # Fast mode:
 #   1. MKTD1 pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
-#   2. negative test: forging (stmt, prf) : Thm must be a type error
+#   2. negative test: making (stmt, prf) : Thm outside the pedestal must be a type error
 #  2c. negative test: a formula bound as a Prf must be a type error
 #  2d. negative test: the retired proof constructors PCheat_prf, PS1_prf, PHenkin_prf (D9) do not exist
 #  2b. negative test: new_general_definition with body FBot outside the pedestal allowlist
@@ -29,7 +29,7 @@
 #  4ab5. strict MKTD2 rules (slice ap, #8231)
 #  4ab3. MKTD3 symbol references
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
-#  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
+#  4j. second soundness audit 2026-11-28: proofs of False of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
 # Full mode additionally loads program/mktd1/main/all.ML (every MKTD1 entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every index entry).
@@ -128,7 +128,7 @@ done > "${TMP}/k07.ML"
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/k07.ML" </dev/null > "${TMP}/k07.log" 2>&1) \
    && grep -q "^structure ThmWithPrf: THM_PEDESTAL" "${TMP}/k07.log"; then ok; else bad "${TMP}/k07.log"; fi
 
-# 2d. D9: no cheat or legacy constructor in the proof datatype (replaces a runtime rejection test)
+# 2d. D9: no constructor for a proof without a derivation in the proof datatype (replaces a runtime rejection test)
 step "2d. retired Prf constructors (D9) do not compile"
 cp "${TMP}/k07.ML" "${TMP}/retired.ML"
 echo 'val _ = (PCheat_prf, PS1_prf, PHenkin_prf);' >> "${TMP}/retired.ML"
@@ -138,13 +138,13 @@ elif grep -q "(PCheat_prf) has not been declared" "${TMP}/retired.log" \
      && grep -q "(PS1_prf) has not been declared" "${TMP}/retired.log" \
      && grep -q "(PHenkin_prf) has not been declared" "${TMP}/retired.log"; then ok; else bad "${TMP}/retired.log"; fi
 
-# 2. forging must fail
-step "2. forging (stmt, prf) : Thm is rejected"
-cp "${TMP}/k07.ML" "${TMP}/forge.ML"
-echo 'val forged : Thm = (Thm.Stmt_Expression Thm.A13_closed, Thm.prf Thm.A13_closed);' >> "${TMP}/forge.ML"
-if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/forge.ML" </dev/null > "${TMP}/forge.log" 2>&1); then
-  bad "${TMP}/forge.log"
-elif grep -q "Pattern and expression have incompatible types" "${TMP}/forge.log"; then ok; else bad "${TMP}/forge.log"; fi
+# 2. a pair made outside the pedestal is no Thm
+step "2. a pair (stmt, prf) made outside is no Thm"
+cp "${TMP}/k07.ML" "${TMP}/outside.ML"
+echo 'val invalid : Thm = (Thm.Stmt_Expression Thm.A13_closed, Thm.prf Thm.A13_closed);' >> "${TMP}/outside.ML"
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/outside.ML" </dev/null > "${TMP}/outside.log" 2>&1); then
+  bad "${TMP}/outside.log"
+elif grep -q "Pattern and expression have incompatible types" "${TMP}/outside.log"; then ok; else bad "${TMP}/outside.log"; fi
 
 # 2b. an unchecked closed body (FBot) must not become a pedestal definition
 step "2b. new_general_definition outside the allowlist is rejected"
@@ -229,11 +229,11 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
    && all_passed slice_g "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
 
 # 5. footprint report up to date
-step "4d. MKTD1 adversarial slice (audit 2026-11-26)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_adversarial.ML </dev/null > "${TMP}/h.log" 2>&1) \
+step "4d. MKTD1 slice of refused proofs (audit 2026-11-26)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_refusals.ML </dev/null > "${TMP}/h.log" 2>&1) \
    && all_passed slice_h "${TMP}/h.log"; then ok; else bad "${TMP}/h.log"; fi
 
-step "4d2. closed pedestal axioms and attacks on Enc (tests/pedestal_closed_axioms.ML)"
+step "4d2. closed pedestal axioms and refused steps with Enc (tests/pedestal_closed_axioms.ML)"
 cat > "${TMP}/closed_axioms.ML" <<'SML'
 val _ = List.app PolyML.use (["shared/libs/node_memo.ML"] @
   List.map (fn f => "mktd1/pedestal/" ^ f ^ ".ML")
@@ -248,8 +248,8 @@ step "4e. MKTD1 substitution properties, every binder kind"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
    && all_passed slice_i "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi
 
-step "4f. MKTD3 adversarial slice (audit 2026-11-26, TKT-024)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_adversarial.ML </dev/null > "${TMP}/j.log" 2>&1) \
+step "4f. MKTD3 slice of refused proofs (audit 2026-11-26, TKT-024)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_refusals.ML </dev/null > "${TMP}/j.log" 2>&1) \
    && all_passed slice_j "${TMP}/j.log"; then ok; else bad "${TMP}/j.log"; fi
 
 step "4g. proof terms are proof terms (typed Prf, derive, every definition)"

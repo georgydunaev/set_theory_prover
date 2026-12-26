@@ -21,8 +21,8 @@ struct
     ("cut cannot discharge a different hypothesis", rejected (fn () => ignore (Thm.Cut top bot_hyp))),
     ("context comparison is immutable", rejected (fn () => ignore (Thm.AndR top_hyp bot_hyp))),
     ("OrL requires matching conclusions", rejected (fn () => ignore (Thm.OrL top_hyp bot_hyp))),
-    ("derive rejects forged MP proof", rejected (fn () => ignore (Thm.derive (MP_prf (Thm.prf top) (Thm.prf bot_id))))),
-    ("slow replay rejects forged cut proof", rejected (fn () => ignore (Thm.slow_check (Cut_prf (Thm.prf top) (Thm.prf bot_hyp)))))
+    ("derive rejects invalid MP proof", rejected (fn () => ignore (Thm.derive (MP_prf (Thm.prf top) (Thm.prf bot_id))))),
+    ("slow replay rejects invalid cut proof", rejected (fn () => ignore (Thm.slow_check (Cut_prf (Thm.prf top) (Thm.prf bot_hyp)))))
   ]
   val _ = Truth.Expression.eq_ref := (fn _ => fn _ => false)
   val _ = Truth.Expression.Expression.eq_ref := (fn _ => fn _ => false)

@@ -161,7 +161,7 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
                 "status": "TIMEOUT",
                 "engine": engine,
                 "file": os.path.basename(abs_path),
-                "message": f"Compiler process exceeded its {timeout_sec}s timeout and was killed.",
+                "message": f"Compiler process exceeded its {timeout_sec}s timeout and was stopped.",
                 "time_ms": int((time.monotonic() - start_time) * 1000)
             }
         except Exception as e:

@@ -352,7 +352,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   diagonal lemma cannot be applied to `(ℱ, [] ⊢ ·)`.
   Quantifier instances follow the same stratification: `ForaL`/`ExisR` instantiate an
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in
-  `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
+  `tests/sml_slices/slice_h_refusals.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
   Numbered strata are not adopted (operator, 2026-11-28): the pedestal stays small; formulas that
   cannot be meant are rejected by a checking algorithm that raises an exception (`docs/reference/syntaxes/mktd1_syntax.tex`, GitLab #8104).

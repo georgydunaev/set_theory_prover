@@ -21,14 +21,14 @@ struct
     Lam ("p", Id (TClass, Var "a", Var "b"), Lam ("c", TClass, Var "p"))))
   val expected = Pi ("a", TClass, Pi ("b", TClass,
     Pi ("p", Id (TClass, Var "a", Var "b"), Pi ("c", TClass, Id (TClass, Var "a", Var "b")))))
-  val attack = Lam ("x", TClass, Lam ("y", TClass,
+  val classesEqual = Lam ("x", TClass, Lam ("y", TClass,
     App (App (App (App (capture, Var "x"), Var "x"), Refl (Var "x")), Var "y")))
   val falseTy = Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "y", Var "x")))
   val natCtx = [("p", Id (TNat, Var "a", NatLit 0)), ("a", TNat)]
   val projectionResults = List.concat (List.map (fn name =>
     let
       val fnTy = Pi ("n", TNat, TNat)
-      val forgedCtx = [(name, fnTy)]
+      val invalidCtx = [(name, fnTy)]
       val product = Sigma ("n", TNat, TNat)
       val projectionTy = Pi ("p", product, TNat)
       val applied = App (Lam ("f", projectionTy,
@@ -41,13 +41,13 @@ struct
         (checkDecl [] (ValDecl (name, TNat, NatLit 0))))),
       (name ^ " type declaration rejected", rejects (fn () => ignore
         (checkDecl [] (TypeDecl (name, [], TNat))))),
-      (name ^ " forged signature rejected by infer", rejects (fn () => ignore
-        (infer forgedCtx (App (Const name, NatLit 0))))),
-      (name ^ " forged signature rejected by check", rejects (fn () =>
-        check forgedCtx (App (Const name, NatLit 0)) TNat)),
-      (name ^ " forged signature rejected by sortOf", rejects (fn () => ignore
-        (sortOf forgedCtx TNat))),
-      (name ^ " telescope reports collision", not (null (illFormedContextEntries forgedCtx))),
+      (name ^ " wrong signature rejected by infer", rejects (fn () => ignore
+        (infer invalidCtx (App (Const name, NatLit 0))))),
+      (name ^ " wrong signature rejected by check", rejects (fn () =>
+        check invalidCtx (App (Const name, NatLit 0)) TNat)),
+      (name ^ " wrong signature rejected by sortOf", rejects (fn () => ignore
+        (sortOf invalidCtx TNat))),
+      (name ^ " telescope reports collision", not (null (illFormedContextEntries invalidCtx))),
       (name ^ " local binder remains legal",
         (check [] (Lam (name, TNat, Var name)) fnTy; true)),
       (name ^ " shorthand remains typed and computes",
@@ -59,7 +59,7 @@ struct
      proof below, of False, was accepted. *)
   val base = [("True", TProp), ("Unit", Universe 0), ("Tt", Const "Unit"),
     ("pst_proof_irrelevance", Pi ("P", TProp, Pi ("a", Var "P", Pi ("b", Var "P", Id (Var "P", Var "a", Var "b")))))]
-  val forgedBool = ("Bool", TProp) :: base
+  val wrongBool = ("Bool", TProp) :: base
   val left = InL (Const "Unit", Const "Unit", Const "Tt")
   val right = InR (Const "Unit", Const "Unit", Const "Tt")
   val leftIsTrue = Lam ("b", Const "Bool", SumRec (Const "Unit", Const "Unit", Lam ("x", Const "Bool", TProp),
@@ -70,14 +70,14 @@ struct
   fun refusedWith message f = (f (); false) handle TypeError m => m = message
   val otherType = "A definition declared with another type: Bool"
   val definitionResults = [
-    ("the context of the attack is well formed without Bool", null (illFormedContextEntries base)),
+    ("the context of the refused proof is well formed without Bool", null (illFormedContextEntries base)),
     ("a declaration gives a definition no other type", refusedWith "Bool: the name is already used" (fn () => ignore
       (checkDecl base (ValDecl ("Bool", TProp, Const "True"))))),
-    ("a forged type of a definition is refused by check", refusedWith otherType (fn () =>
-      check forgedBool proofOfFalse (Const "False"))),
-    ("the same by infer", refusedWith otherType (fn () => ignore (infer forgedBool proofOfFalse))),
-    ("the same by sortOf", refusedWith otherType (fn () => ignore (sortOf forgedBool (Const "Bool")))),
-    ("the forged entry is reported, and no other",
+    ("a wrong type of a definition is refused by check", refusedWith otherType (fn () =>
+      check wrongBool proofOfFalse (Const "False"))),
+    ("the same by infer", refusedWith otherType (fn () => ignore (infer wrongBool proofOfFalse))),
+    ("the same by sortOf", refusedWith otherType (fn () => ignore (sortOf wrongBool (Const "Bool")))),
+    ("the wrong entry is reported, and no other",
       illFormedContextEntries (base @ [("Bool", TProp)]) = [("Bool", otherType)]),
     ("with its own type the proof of False is refused", rejects (fn () =>
       check (("Bool", Universe 0) :: base) proofOfFalse (Const "False"))),
@@ -105,8 +105,8 @@ struct
       infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass),
     ("closed inference is alpha-invariant", sameType [] capture renamed),
     ("captured type keeps its outer dependency", DependentEval.alphaEq (infer [] capture) expected),
-    ("beta reduction preserves the inferred type", sameType [] attack (DependentEval.eval [] attack)),
-    ("inference cannot prove all classes equal", rejects (fn () => check [] attack falseTy)),
+    ("beta reduction preserves the inferred type", sameType [] classesEqual (DependentEval.eval [] classesEqual)),
+    ("inference cannot prove all classes equal", rejects (fn () => check [] classesEqual falseTy)),
     ("lambda checking keeps context dependencies", rejects (fn () =>
       check ctx (Lam ("a", TClass, Var "p")) (Pi ("c", TClass, Id (TClass, Var "c", Var "b"))))),
     ("lambda checking accepts the correct outer dependency",

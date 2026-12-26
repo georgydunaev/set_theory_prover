@@ -167,7 +167,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse((custom / "PEDESTAL_PASS.json").exists())
         self.assertEqual(self.published.read_text(), "unrelated default output")
 
-    def test_dirty_sources_stop_before_generation(self):
+    def test_uncommitted_sources_stop_before_generation(self):
         self.gate()
         (self.program / "changed.ML").write_text("val x = 1;")
         result = self.export()

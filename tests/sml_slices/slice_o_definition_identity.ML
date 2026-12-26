@@ -13,13 +13,13 @@ struct
   fun rejected f = (f (); false) handle PedestalDefinitions.PedestalDefinitionError _ => true
   val eq_redefinition_rejected = rejected (fn () => ignore (
     PedestalDefinitions.new_pred_definition {
-      name = "AttackEqRenamed", params = [lv vx, lv vy], extra_bound = [],
+      name = "RefusedEqRenamed", params = [lv vx, lv vy], extra_bound = [],
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Bot}))
-  (* The same attack with swapped original parameters must also be refused. *)
+  (* The same proof with swapped original parameters must also be refused. *)
   val eq_swapped_rejected = rejected (fn () => ignore (
     PedestalDefinitions.new_pred_definition {
-      name = "AttackEqSwapped", params = [lv vB, lv vA], extra_bound = [],
+      name = "RefusedEqSwapped", params = [lv vB, lv vA], extra_bound = [],
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Top}))
   (* A harmless body isolates provenance from the mathematical postulate itself.

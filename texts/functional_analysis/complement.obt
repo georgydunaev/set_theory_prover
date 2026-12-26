@@ -208,7 +208,7 @@ Schema split_idempotent (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K))
     : (Id (el H) (P (P x)) (P x)) :=
   (split_fixes H K conj scale mul g ip M Ms P sp (P x) (fst (sp x))) ;
 # and its kernel is M^perp.
-Schema split_kills (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H)) (mul : (Scaling K K))
+Schema split_sent_to_zero (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H)) (mul : (Scaling K K))
     (g : (Form H K)) (ip : (InnerProduct H K conj scale mul g)) (M : (Subset H)) (Ms : (Subspace H K scale M))
     (P : (Map H H)) (sp : (Splits H K g M P)) (x : (el H)) (q : ((Perp H K g M) x))
     : (Id (el H) (P x) (gzero H)) :=

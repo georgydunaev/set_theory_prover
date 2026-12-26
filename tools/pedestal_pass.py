@@ -70,7 +70,7 @@ def snapshot(repo):
             digest.update(part)
     return {
         "commit": source_commit(repo),
-        "dirty": bool(git(repo, "status", "--porcelain", "--untracked-files=all",
+        "uncommitted": bool(git(repo, "status", "--porcelain", "--untracked-files=all",
                           "--", *SOURCE_PATHS)),
         "source_sha256": digest.hexdigest(),
     }
@@ -118,10 +118,10 @@ def validate(repo):
     stamp = read_json(repo / "build/PEDESTAL_PASS.json")
     if stamp.get("schema") != SCHEMA or stamp.get("mode") not in ("fast", "full"):
         raise ValueError("unsupported pedestal pass format; rerun the gate")
-    if stamp.get("dirty") is not False:
+    if stamp.get("uncommitted") is not False:
         raise ValueError("pedestal pass was produced from uncommitted sources")
     current = snapshot(repo)
-    if current["dirty"]:
+    if current["uncommitted"]:
         raise ValueError("verification sources have uncommitted changes")
     if any(stamp.get(key) != value for key, value in current.items()):
         raise ValueError("pedestal pass does not match current HEAD and source contents")
@@ -160,7 +160,7 @@ def record_reports(repo, start, directory):
 
 def check_reports(repo, directory, certified=True):
     sources = snapshot(repo)
-    if sources["dirty"]:
+    if sources["uncommitted"]:
         raise ValueError("verification sources have uncommitted changes")
     if read_json(directory / "REPORT_FINGERPRINT.json") != report_snapshot(directory, sources, repo):
         raise ValueError("report bytes or their source fingerprint changed")

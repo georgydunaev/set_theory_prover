@@ -39,7 +39,7 @@ val elem_iff_theorems : (string * Thm) list =
 (* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
    proofs, e.g. def_ord_mul_laws) are large, and retaining all of them pushed the export
    (export_MKTD1.ML = pedestal + MKTD1 HTML generator) over the 4 GiB container limit:
-   OOM-kill, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
+   stopped for lack of memory, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
 (* [WHY] Congruence lemmas are produced only when a proof needs them
    (EqSubst.cong_lemma registers them on first use). This exhaustive pass, which shows that
    every plain definition has a derivable congruence, is a check, not library content: it runs

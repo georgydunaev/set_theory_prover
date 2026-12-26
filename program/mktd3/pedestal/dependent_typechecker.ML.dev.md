@@ -9,7 +9,7 @@ the cross-repo audit of 2026-11-24, P1.
   either name; `checkDecl` and telescope validation reject their declarations.
   Otherwise a declaration `fst : Nat -> Nat` could typecheck while its
   application reduces to `Fst 0`. Local `Var` binders may still use these names.
-  Slice p covers collisions, forged signatures, and typed shorthand computation.
+  Slice p covers collisions, wrong signatures, and typed shorthand computation.
 - `sortOf ctx a` is the only way to accept `a` as a type: its type must normalize to
   `Universe i` or `TProp`; anything else raises `TypeError`. Pi, Sigma, Lam, Let, Id
   ValDecl, FunDecl and TypeDecl all go through it. Never reintroduce a `| _ => Universe 0` fallback.
@@ -67,7 +67,7 @@ statements.
 
 `tests/sml_slices/slice_p_mktd3_contexts.ML` covers signature/local separation, context
 capture, alpha-invariant inference, beta reduction, pair binders, and declarations. Its
-closed equality attack was accepted by the previous checker; the repaired checker rejects
+closed false equality was accepted by the previous checker; the repaired checker rejects
 it while accepting the alpha-renamed term's correct type.
 
 Definition instantiation in `dependent_definitions.ML` is simultaneous: internal `%0`, `%1`, ...
@@ -185,7 +185,7 @@ recursive results. These are fixed positive types, not arbitrary schemas.
 Slice ai covers formation, dependent recursion and rejection boundaries. Slice
 aj compares finite K/S/MP trees with MKTD1. Slice ak checks generic ODL equality
 and validity evidence, independently checks the computed universal identity
-proof, and rejects forged evidence. The JSON boundary calls the proof-producing
+proof, and rejects invalid evidence. The JSON boundary calls the proof-producing
 checker; its successful payload has type Pi valuation. meaning valuation goal.
 This is a relative fragment soundness contract, not global pedestal consistency.
 

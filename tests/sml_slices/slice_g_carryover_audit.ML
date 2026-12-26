@@ -9,7 +9,7 @@
     3. MKTD1 incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
        (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) return SOME/NONE
        cleanly without raising ERROR.
-    4. MKTD1 adversarial variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
+    4. MKTD1 variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
     5. TPTPTranslator.runSelfTest () and closed comprehension FOF instance export.
     6. LCFPedestal (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
@@ -139,7 +139,7 @@ struct
       Class_Expression_Variable_simSubst ssz_x gv_var = NONE
     end
 
-  (* 4. MKTD1 adversarial variable-capture tests on Truth_Expression_subst / simSubst / ForaL *)
+  (* 4. MKTD1 variable-capture tests on Truth_Expression_subst / simSubst / ForaL *)
   val ok4 =
     let
       val vx = GlobVar.vx
@@ -202,7 +202,7 @@ struct
     ((nameMKTD3 ^ " choice(A) extensionality checked by DependentTypeChecker"), ok2),
     ((nameMKTD1 ^ " SDpPrf and Huge.Col.Expression simSubst total"), ok3),
     ((nameMKTD1 ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
-    ((nameMKTD1 ^ " adversarial variable-capture rejection in subst/simSubst/ForaL"), ok4),
+    ((nameMKTD1 ^ " variable-capture rejection in subst/simSubst/ForaL"), ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
     ("LCFPedestal capture-avoiding spec & gen eigenvariable check", ok6)
   ]

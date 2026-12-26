@@ -111,7 +111,7 @@ RUN_RE = re.compile(r"^(\d{8})-(\d{6})(-pdf)?$")
 def all_runs():
     """[(name, kind, status)] of every run directory, newest first.
     [WHY] The progress page showed only the newest run; earlier runs
-    (a failed gate, a killed export) must stay one click away."""
+    (a failed gate, a stopped export) must stay one click away."""
     out = []
     try:
         names = os.listdir(RUNS)

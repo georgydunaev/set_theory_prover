@@ -117,7 +117,7 @@ Owner: extension author and independent reviewer.
 R06 — Source and display fidelity. MUST expose the exact checked AST, declaration
 context and assumptions. Elaboration preserves source binding and guards; all
 printers preserve distinctions of sorts, theory and quotation.
-Acceptance: an AST-level corpus and malicious mutations check the whole target
+Acceptance: an AST-level corpus and mutations that must be refused check the whole target
 statement; unsupported forms fail. Round trips supplement a preservation argument.
 A JavaScript preview is labelled preview and cannot emit pedestal acceptance.
 Owner: front-end and presentation maintainers; existing obligation #8141.

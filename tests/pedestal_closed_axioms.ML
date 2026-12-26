@@ -426,7 +426,7 @@ val _ = raises "ForaR over alpha with Enc(alpha) in the context"
 val _ = raises "ForaL: a formula with Holds as an instance inside Enc"
           (fn () => Thm.ForaL (Fm_EQuote (In (eF (Neg a)) (EVar vY))) (quotes_f holds) va (Thm.Ident Fau (In (eF (Neg holds)) (EVar vY))))
 
-(* the same steps without Enc, or without the renaming, are accepted: the attacks above are well formed *)
+(* the same steps without Enc, or without the renaming, are accepted: the refused steps above are well formed *)
 val _ = List.app (fn (name, th) => (ignore (th ()); ok ("accepted: " ^ name)) handle e => fail (name ^ ": " ^ exnMessage e))
   [("MP at the same quotation",
       fn () => Thm.MP (Thm.Ident Fau hyp_x) (Thm.Weak (Ctx_EQuote (XCtx [Fm_EQuote hyp_x])) (Thm.ImplR (Thm.Ident Fau hyp_x)))),

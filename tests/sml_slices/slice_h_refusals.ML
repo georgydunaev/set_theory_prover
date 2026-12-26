@@ -1,12 +1,12 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_h_adversarial.ML
+  set_theory_prover/tests/sml_slices/slice_h_refusals.ML
   MKTD1 pedestal soundness audit (2026-11-26): attempts to derive unjustified statements.
   Every "reject" case must raise; a raise that is a pattern-match crash (Match, Bind) is
   reported separately, because it means the rule rejects by accident, not by a check.
   "accept" cases check that a correct derivation still goes through.
 
   Run from the repository root:
-    poly -q --maxheap 2000 --use tests/sml_slices/slice_h_adversarial.ML </dev/null
+    poly -q --maxheap 2000 --use tests/sml_slices/slice_h_refusals.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
@@ -21,7 +21,7 @@ val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
-structure SliceH_Adversarial =
+structure SliceH_Refusals =
 struct
   datatype outcome = Rejected of string | Crashed of string | Accepted
 
@@ -190,5 +190,5 @@ struct
     end
 end;
 
-val _ = if SliceH_Adversarial.run () then ()
-        else raise Fail "slice_h_adversarial: assertion failure";
+val _ = if SliceH_Refusals.run () then ()
+        else raise Fail "slice_h_refusals: assertion failure";

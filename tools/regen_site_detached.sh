@@ -46,7 +46,7 @@ REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
 # [WHY] Generated outputs never come from a selected (partial) check.
 [ -z "${OBELISK_CHECK_ONLY:-}" ] || { echo "regen_site_detached.sh refuses to run with OBELISK_CHECK_ONLY set" >&2; exit 2; }
 
-# [WHY] A run whose worker was killed (container restart, OOM) kept
+# [WHY] A run whose worker was stopped (container restart, OOM) kept
 # "RUNNING ..." for hours, and the waiter ended without saying why. A run whose status is not
 # final, whose worker is gone and whose status is older than 60 s (the worker starts right after
 # QUEUED is written) is marked DIED, in its status, the history and its page.
@@ -101,7 +101,7 @@ fi
 
 if [ "${1:-}" = "--cancel" ]; then
   # Stops the active run and everything it started. [WHY] `timeout` puts its child in a new
-  # process group, so killing the worker's group is not enough; every process working inside
+  # process group, so stopping the worker's group is not enough; every process working inside
   # the testing clones belongs to a run.
   for p in $(pgrep -f "worker.sh --worker ${RUNS}/"); do
     run="$(tr '\0' ' ' < "/proc/${p}/cmdline" | awk '{print $4}')"

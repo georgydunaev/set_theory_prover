@@ -49,10 +49,10 @@ struct
     ("failure propagates", value "propagatedFailure" = NatLit 0),
     ("K certificate", isSuccess (value "kCertificate")),
     ("S certificate", isSuccess (value "sCertificate")),
-    ("forged universal proof rejected", ((ignore (ODLModule.loadSource (source ^
-      "\nval forged : Valid a = fn (v : Nat -> Prop) => refl 0;")); false) handle TypeError _ => true)),
-    ("forged equality evidence rejected", ((ignore (ODLModule.loadSource (source ^
-      "\nval forged : Sum Nat (Id Nat 0 1) = inr Nat (Id Nat 0 1) (refl 0);")); false) handle TypeError _ => true))
+    ("invalid universal proof rejected", ((ignore (ODLModule.loadSource (source ^
+      "\nval invalid : Valid a = fn (v : Nat -> Prop) => refl 0;")); false) handle TypeError _ => true)),
+    ("invalid equality evidence rejected", ((ignore (ODLModule.loadSource (source ^
+      "\nval invalid : Sum Nat (Id Nat 0 1) = inr Nat (Id Nat 0 1) (refl 0);")); false) handle TypeError _ => true))
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_ak FAILED: " ^ n ^ "\n")) checks

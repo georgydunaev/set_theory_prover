@@ -40,7 +40,7 @@ class ProofBoundary(unittest.TestCase):
         cases = [dict(good, version=True), dict(good, extra=0),
                  dict(good, proof=["axiom", A]), dict(good, proof=["K", A]),
                  dict(good, goal=["atom", True]), dict(good, goal=["atom", -1]),
-                 dict(good, goal=["atom", "0); val forged : Nat = 1;"]),
+                 dict(good, goal=["atom", "0); val invalid : Nat = 1;"]),
                  dict(good, goal=["atom", runner.MAX_ATOM + 1]),
                  dict(good, goal=["imp", A])]
         for document in cases:

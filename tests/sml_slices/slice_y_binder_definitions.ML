@@ -60,7 +60,7 @@ struct
        rejected (fn () => Thm.BinderDef "SliceAtMostOne" vx (hp (TpBinder ("Nope", bnd vy (mem vy vx)))) [vy])),
     ("refuse an unregistered binder name",
        rejected (fn () => Thm.BinderDef "Nope" vx (mem vx va) [vy])),
-    ("refuse a forged BinderDef proof of an unregistered binder",
+    ("refuse an invalid BinderDef proof of an unregistered binder",
        rejected (fn () => ignore (Thm.derive (BinderDef_prf "Nope" vx (mem vx va) [vy])))),
     ("refuse a second definition of a name", rejected (fn () => reg "SliceAtMostOne" amo_rhs)),
     ("refuse a second definition of a symbol",

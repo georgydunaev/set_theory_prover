@@ -130,13 +130,13 @@ typing rules. This contract does not need a separate theorem connecting a bare
 boolean to the conclusion: the external driver asks this checker for evidence,
 checks its success status inside ODL, and can display the resulting proof.
 For identity the evidence normalizes to `lambda v x. x`. Slice ak independently
-rechecks that closed normal form and rejects forged validity/equality evidence.
+rechecks that closed normal form and rejects invalid validity/equality evidence.
 The boolean checker remains a comparison/reference implementation.
 
 This is soundness by a proof-carrying return type for an implicational fragment.
 It is not a completeness theorem, a machine-checked proof of the SML evaluator,
 a general proof of normalization, a proof of MKTD1's reflection, or a full
-self-hosted pedestal. Public result constructors cannot forge validity without a
+self-hosted pedestal. Public result constructors cannot make validity evidence without a
 term of the required proposition, but the external boundary still accepts only
 finite K/S/MP proof syntax. Resource failure never counts as success.
 

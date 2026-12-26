@@ -59,7 +59,7 @@ sig
   val def_formula : def_cert -> Truth.Expression
   (* [WHY] Read-only accessor for derived-proof generators (mktd1/library/def_generators.ML):
      the canonical instantiation variables params @ [elem_var] @ extra_bound, in the
-     exact order expected by def_stmt / PPedestalDef_prf.  Exposes no way to forge a cert. *)
+     exact order expected by def_stmt / PPedestalDef_prf.  Exposes no other way to make a cert. *)
   val def_vars : def_cert -> Variable list
   (* All variable names, including internal binders, in ordinary definition syntax. *)
   val def_used_vars : def_cert -> Variable list

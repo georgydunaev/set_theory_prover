@@ -61,10 +61,10 @@ class PedestalPassTests(unittest.TestCase):
                     kp.validate(self.repo)
                 self.git("checkout", "--", path)
 
-    def test_dirty_run_is_recorded_but_not_exportable(self):
+    def test_uncommitted_run_is_recorded_but_not_exportable(self):
         self.write("examples/source", "changed")
         self.pass_gate()
-        self.assertIs(kp.read_json(self.stamp)["dirty"], True)
+        self.assertIs(kp.read_json(self.stamp)["uncommitted"], True)
         with self.assertRaisesRegex(ValueError, "uncommitted"):
             kp.validate(self.repo)
 
@@ -162,7 +162,7 @@ class PedestalPassTests(unittest.TestCase):
         self.pass_gate()
         self.git("update-index", "--assume-unchanged", "program/source")
         self.write("program/source", "hidden change")
-        self.assertFalse(kp.snapshot(self.repo)["dirty"])
+        self.assertFalse(kp.snapshot(self.repo)["uncommitted"])
         with self.assertRaisesRegex(ValueError, "source contents"):
             kp.validate(self.repo)
 
@@ -185,7 +185,7 @@ class PedestalPassTests(unittest.TestCase):
             kp.begin(self.repo, self.start)
 
     def test_legacy_and_malformed_stamps_rejected(self):
-        for value in ('{"commit": "abc", "dirty": false}', '[]', '{bad json'):
+        for value in ('{"commit": "abc", "uncommitted": false}', '[]', '{bad json'):
             self.write("build/PEDESTAL_PASS.json", value)
             with self.assertRaises(ValueError):
                 kp.validate(self.repo)
