@@ -100,8 +100,6 @@ def_class_lists
 == Cardinals
 def_class_injection
 def_class_map
-thm_set_valued_domain
-thm_class_map_by_image
 def_card_less_eq
 def_cardinality
 def_card_less
@@ -394,6 +392,8 @@ thm_simple_conditional_true
 thm_simple_conditional_false
 thm_dependent_conditional_true
 thm_dependent_conditional_false
+thm_set_valued_domain
+thm_class_map_by_image
 == Pairs {Pairs}
 thm_dunaev_first_projection
 thm_dunaev_second_projection
