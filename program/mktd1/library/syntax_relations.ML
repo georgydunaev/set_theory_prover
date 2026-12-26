@@ -79,6 +79,8 @@ in
     let val th = allE (ruleAt W c i) ts
     in if null facts then th else let val h = joinAnd facts in use (at th h) h end end
 
+  (* the least W with closed W, as the class of z *)
+  fun least closed z W = CKappa (ClassBound z (Fa W (Impl (closed (EVar W)) (In (EVar z) (EVar W)))))
   (* The least class: elemIff t is  t in least <-> t set /\ forall W (closed W --> t in W). *)
   fun leave elemIff W m c = use (allE (andE2 (fwd (elemIff (#1 (dest_in (concl m)))) m)) [W]) (at c m)
   (* closed least; setOf i ts facts proves that the i-th result is a set *)
@@ -186,7 +188,7 @@ structure SyntaxRelationClosureKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxClosureKit LeastClassKit SyntaxRelationKit
-  val (vk,vR,vs,vS,vV) = (vari "k",vari "R",vari "s",vari "S",vari "V")
+  val (vk,vR,vs,vS,vV,vz) = (vari "k",vari "R",vari "s",vari "S",vari "V",vari "z")
   val (T,F,L) = leastClasses
   fun letters n = List.take (letterNames,n)
   fun meet A R = EInject (CHBinInter (A,R))
@@ -237,6 +239,12 @@ in
             Group (notFreeTermBinderClosed,[x,R],notFreeTermBinders [x,R]),listClause T L R] end
     | notFreeClauses _ = err "NotFreeClosed"
   val notFreeClosedDef = group "def_not_free_closed" "NotFreeClosed" [vx,vR] notFreeClauses
+  val notFreeCodesDef = KernelDefinitions.new_class_definition {
+    name = "def_not_free_codes", params = [vx], extra_bound = [vz,vR],
+    lhs = fn [x] => notFreeCodes x | _ => err "NotFreeCodes arity",
+    rhs = fn [x] => (fn [z,W] => least (fn w => notFreeClosed (x,w)) z W | _ => err "NotFreeCodes binders")
+      | _ => err "NotFreeCodes argument"
+  }
   fun notFreeClosure x = byClauses (fn _ => NONE) (letters 3) (notFreeRules x)
     (fn W => Group (notFreeClosedDef,[x,W],notFreeClauses [x,W]))
 
@@ -363,6 +371,7 @@ val def_not_free_binding_closed_cert = #cert SyntaxRelationClosureKit.notFreeBin
 val def_not_free_formula_binder_closed_cert = #cert SyntaxRelationClosureKit.notFreeFormulaBinderClosed;
 val def_not_free_term_binder_closed_cert = #cert SyntaxRelationClosureKit.notFreeTermBinderClosed;
 val def_not_free_closed_cert = #cert SyntaxRelationClosureKit.notFreeClosedDef;
+val def_not_free_codes_cert = SyntaxRelationClosureKit.notFreeCodesDef;
 val def_related_in_cert = #cert SyntaxRelationClosureKit.relatedIn;
 val def_tagged_related_cert = #cert SyntaxRelationClosureKit.taggedRelated;
 val def_unary_compatible_cert = #cert SyntaxRelationClosureKit.unaryCompatible;
@@ -383,14 +392,7 @@ val def_substitution_closed_cert = #cert SyntaxRelationClosureKit.substitutionCl
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit LeastClassKit SyntaxRelationKit
   val vR = vari "R" and vs = vari "s" and vz = vari "z"
-  fun least closed z W = CKappa (ClassBound z (Fa W (Impl (closed (EVar W)) (In (EVar z) (EVar W)))))
 in
-  val def_not_free_codes_cert = KernelDefinitions.new_class_definition {
-    name = "def_not_free_codes", params = [vx], extra_bound = [vz,vR],
-    lhs = fn [x] => notFreeCodes x | _ => err "NotFreeCodes arity",
-    rhs = fn [x] => (fn [z,W] => least (fn w => notFreeClosed (x,w)) z W | _ => err "NotFreeCodes binders")
-      | _ => err "NotFreeCodes argument"
-  }
   val def_substitution_pairs_cert = KernelDefinitions.new_class_definition {
     name = "def_substitution_pairs", params = [vx,vs], extra_bound = [vz,vR],
     lhs = fn [x,s] => substitutionPairs (x,s) | _ => err "SubstitutionPairs arity",

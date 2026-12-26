@@ -207,6 +207,38 @@ in
 end
 end;
 
+local
+  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
+  fun longer 0 N = N | longer k N = oneBitLonger (longer (k - 1) N)
+in
+  val def_one_bit_longer_cert = KernelDefinitions.new_class_definition {
+    name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
+    lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
+    rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
+        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (kpair (EVar b,EVar n)))))))
+      | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
+  }
+  (* a character has 8 bits *)
+  val def_name_closed_cert = KernelDefinitions.new_pred_definition {
+    name = "def_name_closed", params = [vN], extra_bound = [],
+    lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
+    rhs = fn [N] => (fn _ => And (In emp N) (Sub (longer 8 N) N)) | _ => err "isNameClosed argument"
+  }
+  val def_name_codes_cert = KernelDefinitions.new_class_definition {
+    name = "def_name_codes", params = [], extra_bound = [vn,vN],
+    lhs = fn [] => nameCodes | _ => err "NameCodes arity",
+    rhs = fn [] => (fn [n,N] => CKappa (ClassBound n (Fa N (Impl (nameClosed (EVar N)) (In (EVar n) (EVar N)))))
+      | _ => err "NameCodes binders") | _ => err "NameCodes argument"
+  }
+  val def_variable_codes_cert = KernelDefinitions.new_class_definition {
+    name = "def_variable_codes", params = [], extra_bound = [vx,vn],
+    lhs = fn [] => variableCodes | _ => err "VariableCodes arity",
+    rhs = fn [] => (fn [x,n] => CKappa (ClassBound x
+        (Ex n (And (In (EVar n) nameCodes) (Eq (EVar x) (variableCode (EVar n))))))
+      | _ => err "VariableCodes binders") | _ => err "VariableCodes argument"
+  }
+end;
+
 (* The formation steps: SyntaxClosed(T,F,L), by the kinds of steps. *)
 structure SyntaxClosureKit =
 struct
@@ -301,34 +333,6 @@ val def_syntax_closed_cert = #cert SyntaxClosureKit.syntaxClosedDef;
 
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit
-  fun longer 0 N = N | longer k N = oneBitLonger (longer (k - 1) N)
-in
-  val def_one_bit_longer_cert = KernelDefinitions.new_class_definition {
-    name = "def_one_bit_longer", params = [vN], extra_bound = [vz,vb,vn],
-    lhs = fn [N] => oneBitLonger N | _ => err "OneBitLonger arity",
-    rhs = fn [N] => (fn [z,b,n] => CKappa (ClassBound z (Ex b (Ex n
-        (And (And (In (EVar b) (num 2)) (In (EVar n) N)) (Eq (EVar z) (kpair (EVar b,EVar n)))))))
-      | _ => err "OneBitLonger binders") | _ => err "OneBitLonger argument"
-  }
-  (* a character has 8 bits *)
-  val def_name_closed_cert = KernelDefinitions.new_pred_definition {
-    name = "def_name_closed", params = [vN], extra_bound = [],
-    lhs = fn [N] => nameClosed N | _ => err "isNameClosed arity",
-    rhs = fn [N] => (fn _ => And (In emp N) (Sub (longer 8 N) N)) | _ => err "isNameClosed argument"
-  }
-  val def_name_codes_cert = KernelDefinitions.new_class_definition {
-    name = "def_name_codes", params = [], extra_bound = [vn,vN],
-    lhs = fn [] => nameCodes | _ => err "NameCodes arity",
-    rhs = fn [] => (fn [n,N] => CKappa (ClassBound n (Fa N (Impl (nameClosed (EVar N)) (In (EVar n) (EVar N)))))
-      | _ => err "NameCodes binders") | _ => err "NameCodes argument"
-  }
-  val def_variable_codes_cert = KernelDefinitions.new_class_definition {
-    name = "def_variable_codes", params = [], extra_bound = [vx,vn],
-    lhs = fn [] => variableCodes | _ => err "VariableCodes arity",
-    rhs = fn [] => (fn [x,n] => CKappa (ClassBound x
-        (Ex n (And (In (EVar n) nameCodes) (Eq (EVar x) (variableCode (EVar n))))))
-      | _ => err "VariableCodes binders") | _ => err "VariableCodes argument"
-  }
   fun leastSyntaxClass (name,symbol,sort) = KernelDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [vx,vT,vF,vL],
     lhs = fn [] => symbol | _ => err (name ^ ": arity"),
@@ -337,6 +341,7 @@ in
         in CKappa (ClassBound x (Fa T (Fa F (Fa L (Impl (syntaxClosed classes) (In (EVar x) (sortClass classes sort))))))) end
       | _ => err (name ^ ": binders")) | _ => err (name ^ ": argument")
   }
+in
   val def_term_codes_cert = leastSyntaxClass ("def_term_codes",termCodes,Term)
   val def_formula_codes_cert = leastSyntaxClass ("def_formula_codes",formulaCodes,Formula)
   val def_argument_codes_cert = leastSyntaxClass ("def_argument_codes",argumentCodes,Arguments)
