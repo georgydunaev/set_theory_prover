@@ -91,7 +91,7 @@ Schema field_embedding_of_parts (K : OrderedField) (R : CommutativeRing) (leA(x 
 abbrevFm DescribedFromZero (K : OrderedField) (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop) (f(q : (rel (ring K))) : (rel R)) (M : (LargeType 0)) (le(x : M) (y : M) : prop) (emb(x : M) : (rel R)) (b(q : (rel (ring K))) : M) :=
   (Both (OrderImage (rel R) (rzero R) leA M le emb) (AgreesFromZero K (rel R) f M emb b)) ;
 
-Schema described_of_parts (K : OrderedField) (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop) (max(x : (rel R)) (y : (rel R)) : (rel R)) (inv(x : (rel R)) : (rel R)) (laws : (OrderedFieldLaws R leA max inv)) (f(q : (rel (ring K))) : (rel R))
-    (M : (LargeType 0)) (le(x : M) (y : M) : prop) (emb(x : M) : (rel R)) (b(q : (rel (ring K))) : M) (w : (DescribedFromZero K R leA f M le emb b))
-    : (NonnegDescribed K (mkOrderedField R leA max inv laws) f M le emb b) :=
-  w ;
+Schema dense_of_parts (K : OrderedField) (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop) (max(x : (rel R)) (y : (rel R)) : (rel R)) (inv(x : (rel R)) : (rel R)) (laws : (OrderedFieldLaws R leA max inv)) (f(q : (rel (ring K))) : (rel R))
+    (e : (EmbeddingLaws K R leA f)) (M : (LargeType 0)) (le(x : M) (y : M) : prop) (emb(x : M) : (rel R)) (b(q : (rel (ring K))) : M) (w : (DescribedFromZero K R leA f M le emb b)) (i : (Interpolates K M le b))
+    : (DenseImage K (mkOrderedField R leA max inv laws) f) :=
+  (dense_of_interpolation K (mkOrderedField R leA max inv laws) f (field_embedding_of_parts K R leA max inv laws f e) M le emb b w i) ;
