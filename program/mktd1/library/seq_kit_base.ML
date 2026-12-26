@@ -98,6 +98,12 @@ struct
   fun andE2 th = conjE 2 th
   (* the members before and after the one that th proves *)
   fun disjI before_A after_A th = DisjR (List.map Fm_EQuote before_A) (List.map Fm_EQuote after_A) th
+  (* gl |- A for a member A of fs  ==>  gl |- \/ fs *)
+  fun disjIn fs th =
+    let fun split (_, []) = err "disjIn: the formula is no member of the disjunction"
+          | split (pre, f :: post) = if f = concl th then (rev pre, post) else split (f :: pre, post)
+        val (pre, post) = split ([], fs)
+    in disjI pre post th end
   fun orI1 b th = Or1R (Fm_EQuote b) th
   fun orI2 a th = Or2R (Fm_EQuote a) th
   (* gl |- A \/ B,  A :: gl |- C,  B :: gl |- C  ==>  gl |- C *)
@@ -112,10 +118,10 @@ struct
                    mp (mp (mp (A8 (cx gl) a b c) (impI ta)) (impI tb)) o'
                  end
                | _ => bad "or_elim") [thOr, thA, thB]
-  (* gl |- A1 \/ ... \/ An,  Ai :: gl |- C for each i  ==>  gl |- C  (n >= 1) *)
+  (* gl |- A1 \/ ... \/ An,  Ai :: gl |- C for each i  ==>  gl |- C;  with no cases C is Bot *)
   val disjE_alias = alias_rule "or_elim_list" "gl |- A1 \\/ ... \\/ An,  Ai :: gl |- C  ==>  gl |- C"
   fun disjE thOr cases =
-    disjE_alias (fn d :: ths => mp (impI (DisjL ths)) d | _ => bad "or_elim_list") (thOr :: cases)
+    disjE_alias (fn d :: ths => mp (lift (gl_of d) (impI (DisjL ths))) d | _ => bad "or_elim_list") (thOr :: cases)
   (* gl |- exists v. phi,  phi :: gl |- C  (v not free in gl, C)  ==>  gl |- C *)
   fun exE thEx thC =
     let val (v, phi) = dest_ex (concl thEx)

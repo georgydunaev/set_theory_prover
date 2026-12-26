@@ -515,6 +515,7 @@ if [ "${MODE}" = "--full" ]; then
 use "mktd1/main/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
+use "../tests/pair_interface.ML";
 (* #8220: every named theorem re-derives to the statement stored under its name *)
 val _ = let val ns = Thm.named_theorems ()
             fun ok n = let val th = Thm.named_theorem n
@@ -530,6 +531,7 @@ SML
      && grep -q "definitional congruence theorems generated and verified" "${TMP}/all.log" \
      && all_passed slice_t "${TMP}/all.log" \
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log" \
+     && grep -q "^pair_interface: OK" "${TMP}/all.log" \
      && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"
   # shellcheck disable=SC2086

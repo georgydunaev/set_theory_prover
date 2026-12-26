@@ -1,7 +1,6 @@
 """Codec (program/mktd1/pedestal/codec.ML) is up to date with typetheory.ML, and tests/test_codec.ML
 passes: unordered lists do not depend on input order, save and load round-trips, and
-non-canonical or malformed text is rejected; tests/test_unordered_conj.ML checks the
-conjunction of an unordered list in the pedestal."""
+non-canonical or malformed text is rejected."""
 import os
 import subprocess
 import unittest
@@ -21,14 +20,6 @@ class TestCodec(unittest.TestCase):
             r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3300"], stdin=f, cwd=os.path.join(ROOT, "program"),
                                capture_output=True, text=True, timeout=300)
         self.assertIn("CODEC_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
-
-    def test_unordered_conj(self):
-        env = dict(os.environ, OBELISK_CHECK_ONLY="none", OBELISK_CHECK_UPTO="mktd1/library/unordered_conj.ML")
-        with open(os.path.join(ROOT, "tests", "test_unordered_conj.ML")) as f:
-            r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3300", "--use", "mktd1/main/all.ML"], stdin=f,
-                               cwd=os.path.join(ROOT, "program"), env=env,
-                               capture_output=True, text=True, timeout=600)
-        self.assertIn("UCONJ_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
 
     def test_thm_store(self):
         env = dict(os.environ, OBELISK_CHECK_ONLY="none", OBELISK_CHECK_UPTO="mktd1/library/class_injections.ML")

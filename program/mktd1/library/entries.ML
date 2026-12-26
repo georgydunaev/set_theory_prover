@@ -3310,6 +3310,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_prop_iff_backward",         iff_bwd_axm_entry),
   ("axm_prop_iff_intro",            iff_intro_axm_entry),
   ("thm_iff_conjunction",           iff_def_entry),
+  ("thm_empty_conjunction", checked_class_law "The conjunction of no formulas" (Mktd1Reader.theorem "thm_empty_conjunction")),
+  ("thm_empty_disjunction", checked_class_law "The disjunction of no formulas" (Mktd1Reader.theorem "thm_empty_disjunction")),
 
   (* Section 2: Predicate Logic *)
   ("axm_discourse_non_empty",         D1_axm_entry),

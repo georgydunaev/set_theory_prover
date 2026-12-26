@@ -1,0 +1,29 @@
+theory MKTD1;
+# The conjunction of no formulas holds and the disjunction of no formulas does not.
+section "Conjunction and disjunction of the empty list";
+
+lemma thm_empty_conjunction : /\[] <--> Top
+proof
+  have f : /\[] --> Top proof
+    assume h : /\[];
+    show Top by top;
+  qed;
+  have g : Top --> /\[] proof
+    assume h : Top;
+    show /\[] by andI;
+  qed;
+  show /\[] <--> Top by iff f g;
+qed;
+
+lemma thm_empty_disjunction : \/[] <--> Bot
+proof
+  have f : \/[] --> Bot proof
+    assume h : \/[];
+    show Bot by orE h;
+  qed;
+  have g : Bot --> \/[] proof
+    assume h : Bot;
+    show \/[] by botE h;
+  qed;
+  show \/[] <--> Bot by iff f g;
+qed;

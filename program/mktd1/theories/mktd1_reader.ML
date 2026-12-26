@@ -354,11 +354,16 @@ struct
         | ("fwd", [a, b]) => applied fwd (p a) (p b)
         | ("bwd", [a, b]) => applied bwd (p a) (p b)
         (* andI J1 ... Jn: the conjunction of the list; andE<k> J: its member number k, from 1 on *)
-        | ("andI", _ :: _ :: _) => conjI (List.map p args)
+        | ("andI", _) => if null args then lift gl (conjI []) else conjI (List.map p args)
         | ("orI1", [b, a]) => orI1 (f b) (p a)
         | ("orI2", [b, a]) => orI2 (f b) (p a)
-        (* orE o f g: o proves A \/ B, f proves A --> C and g proves B --> C *)
-        | ("orE", [d, a, b]) => orE (p d) (under gl (p a)) (under gl (p b))
+        (* orI {A1 \/ ... \/ An} J: J proves one of the members *)
+        | ("orI", [fm, a]) =>
+            (case f fm of
+                 EInject (HP (TpDisj members)) => disjIn members (p a)
+               | _ => fail where_ "orI {A1 \\/ ... \\/ An} J")
+        (* orE J F1 ... Fn: J proves A1 \/ ... \/ An and Fi proves Ai --> C; with no members C is Bot *)
+        | ("orE", d :: cases) => disjE (p d) (List.map (fn a => under gl (p a)) cases)
         (* cases f g: f proves A --> C and g proves ~A --> C *)
         | ("cases", [a, b]) =>
             let val (x, _) = dest_impl (concl (p a))

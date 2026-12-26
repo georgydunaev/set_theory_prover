@@ -408,6 +408,8 @@ rul_soundness_of_full_theory
 
 = Logical notation
 thm_iff_conjunction
+thm_empty_conjunction
+thm_empty_disjunction
 
 = Classes and sets
 == Basic notions
