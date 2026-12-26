@@ -55,6 +55,7 @@ Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;
 - an entry that is not placed appears in the section "Not yet sorted";
 - MKTD1: every axiom is placed under the top-level section `Axioms` or inside a structure;
+- MKTD1: no proof cites a later row, also not through a lemma that is not placed (`tests/test_outline_order.py`, not the generator);
 - MKTD1 lemmas: `lem_X_membership` follows `def_X` without being listed; congruence
   lemmas (built only when a proof needs them) form the collapsed section "Congruence rules";
   other unlisted lemmas go to the collapsed section "Other lemmas".
