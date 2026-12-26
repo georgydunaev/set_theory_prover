@@ -50,7 +50,7 @@ def outline_statements(text):
 
 
 def statements(generated):
-    for path in sorted(generated.glob("*_library.json")) + sorted(generated.glob("MKTD1_outline.txt")):
+    for path in sorted(generated.glob("*_library.json")) + sorted(generated.glob("MKTD1A_outline.txt")):
         system = path.name.split("_")[0]
         outline = generated / f"{system}_outline.txt"
         if outline.exists():

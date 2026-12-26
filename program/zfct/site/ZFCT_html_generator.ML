@@ -48,10 +48,10 @@ local
           | Meta (m, args) => application m (List.map show args)
           | Par (m, args) => application m (List.map show args)
           | Sym ("False", []) => #bot sg
-          | Sym ("Implies", [([], a), ([], b)]) => binary (#impl sg) a b
-          | Sym ("And", [([], a), ([], b)]) => binary (#and_ sg) a b
-          | Sym ("Or", [([], a), ([], b)]) => binary (#or_ sg) a b
-          | Sym ("Iff", [([], a), ([], b)]) => binary (#iff sg) a b
+          | Sym ("Implies", [([], a), ([], b)]) => connected (#impl sg) a b
+          | Sym ("And", [([], a), ([], b)]) => connected (#and_ sg) a b
+          | Sym ("Or", [([], a), ([], b)]) => connected (#or_ sg) a b
+          | Sym ("Iff", [([], a), ([], b)]) => connected (#iff sg) a b
           | Sym ("Not", [([], a)]) => #neg sg ^ (if relation a then "(" ^ show a ^ ")" else part a)
           | Sym ("In", [([], a), ([], b)]) => binary (#in_ sg) a b
           | Sym ("Eq", [([], a), ([], b)]) => binary "=" a b
@@ -66,6 +66,9 @@ local
                                                                 else String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show (Meta (m, ys))
                                         | (xs, a) => String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show a) args)
       and binary sign a b = part a ^ " " ^ sign ^ " " ^ part b
+      (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1, MKTD2 and MKTD3 (operator, 2026-12-26) *)
+      and connected sign a b = operand a ^ " " ^ sign ^ " " ^ operand b
+      and operand a = if relation a then "(" ^ show a ^ ")" else part a
       and relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]
         | relation _ = false
       and connective (Sym (f, _)) = List.exists (fn g => g = f) ["Implies", "And", "Or", "Iff"]

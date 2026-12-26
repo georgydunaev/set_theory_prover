@@ -26,12 +26,21 @@ Name: Morse, Kelley, Tarski, Dunaev; S for schematic. In a row, Sch marks a sche
 Good for: general theorems about all formulas without quotation. The side conditions of an instance, such as "x is not free in P", are proved in the theory itself.
 About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
 
-@ MKTD1
+@ MKTD1A
+MKTD1A is the outline of MKTD1 in its traditional form. "A" means: a sequent calculus, whose proofs are derivations checked by the pedestal, with all theorems of the library.
+The other version, MKTD1B, is an experiment, with the class theory only: proofs are terms there. https://obeliskproofassistant.github.io/MKTD1B/outline.html
 MKTD1 is Morse–Kelley class theory with global choice, Tarski's axiom of universes and Dunaev pairs, written as a sequent calculus. It is developed in Obelisk.
 Name: Morse, Kelley, Tarski, Dunaev. The number tells the three systems of this name apart.
 Good for: set theory with classes, where a class may be defined by a formula that speaks about all classes, and for statements about its own formulas and proofs.
 Official source: https://obeliskproofassistant.github.io/rules/mktd1_rules.pdf
 About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
+@ MKTD1B
+MKTD1B is the class theory of MKTD1 in an experimental form. "B" means: written only with Type blocks. Each connective, defined symbol and axiom is a rule about one symbol, proofs are terms, and definitions compute.
+The other version, MKTD1A, is the traditional one: a sequent calculus, with all theorems of the library. https://obeliskproofassistant.github.io/MKTD1/outline.html
+The rules of MKTD1B are assumptions. The pedestal of MKTD1 does not check them, and no proof says that both have the same theorems.
+Left out: formulas about syntax and derivability, choice among all classes, and the symbols that no axiom needs.
+Good for: seeing which rules belong to each symbol.
 
 @ MKTD2
 MKTD2 is the strict part of the dependent type theory MKTD3: every type is a predicate on classes. It is developed in Obelisk.

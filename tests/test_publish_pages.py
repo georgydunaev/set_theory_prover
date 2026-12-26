@@ -65,7 +65,7 @@ class PublishPagesTests(unittest.TestCase):
         self.assertFalse(stale.exists())
 
     def test_a_theory_without_a_pedestal_has_a_tree_of_its_own(self):
-        for system in ("ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+        for system in ("ZFCT", "MKTD1B", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
                        "ISABELLE",
                        "Metamath"):
             with self.subTest(system=system):
@@ -76,7 +76,7 @@ class PublishPagesTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 page = (self.site / system / "index.html").read_text()
                 self.assertIn('href="outline.html#union"', page)
-                self.assertIn(f'href="../glossary/{system.lower()}.html"', page)
+                self.assertIn(f'href="../glossary/{"mktd1" if system == "MKTD1B" else system.lower()}.html"', page)
                 self.assertTrue((self.site / system / "outline.html").is_symlink())
                 self.assertTrue((self.site / system / "axioms/union.html").is_file())
 

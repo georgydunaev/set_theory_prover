@@ -56,8 +56,11 @@ fun formula_display_assets rel_root =
    .mktd3 files (mktd3/theories/library_to_obt.ML). Their outline is the theory file itself, so they
    have no SYSTEM_outline.txt. *)
 fun outline_theory_file system = system ^ ".obt";
-fun outline_text_file system = system_file system "outline.txt";
-val theory_file_systems = [nameZFCT, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
+(* [WHY] (operator, 2026-12-26) MKTD1 has two outlines, MKTD1A and MKTD1B. The first is the outline of the system, so only
+   its title and its downloads have the letter; the address of the page and the source file keep the name of the system. *)
+fun outline_name system = if system = nameMKTD1 then nameMKTD1A else system;
+fun outline_text_file system = system_file (outline_name system) "outline.txt";
+val theory_file_systems = [nameZFCT, nameMKTD1B, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
   nameISABELLE,
   nameMETAMATH,
   nameMKTD3];
@@ -86,8 +89,8 @@ fun outline_formats system =
    then [(outline_source_format system, outline_source_file system)] else []) @
   (if has_theory_file system then [("obt", outline_theory_file system)] else []) @
   (if outline_is_theory_file system then [] else [("txt", outline_text_file system)]) @
-  [("html", "../outlines/" ^ system ^ ".html"),
-   ("pdf", "../outlines/" ^ system ^ ".pdf")];
+  [("html", "../outlines/" ^ outline_name system ^ ".html"),
+   ("pdf", "../outlines/" ^ outline_name system ^ ".pdf")];
 fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
     htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
@@ -277,7 +280,9 @@ val retired_outputs = [
   "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
   "metatheory.txt", "symbols.txt",
   (* the MKTD3 library in one file, under the former name of its format (#8469) *)
-  "MKTD3.nbg"]
+  "MKTD3.nbg",
+  (* the outline of MKTD1 is called MKTD1A *)
+  "MKTD1_outline.txt"]
   (* a theory file without proofs, replaced by outline_text_file (2026-12-20) *)
   @ List.map outline_theory_file (List.filter (not o has_theory_file) all_systems)
   (* the outline text of a system whose outline is its theory file *)
@@ -376,8 +381,8 @@ fun outline_intro system =
   let
     val file = TextIO.openIn outline_intros_file
     val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll file) before TextIO.closeIn file
-    fun section [] = raise Fail (outline_intros_file ^ " has no text for " ^ system)
-      | section (line :: rest) = if line = "@ " ^ system then body rest else section rest
+    fun section [] = raise Fail (outline_intros_file ^ " has no text for " ^ outline_name system)
+      | section (line :: rest) = if line = "@ " ^ outline_name system then body rest else section rest
     and body [] = []
       | body (line :: rest) = if line = "" orelse String.isPrefix "@ " line then [] else line :: body rest
   in section lines end;
@@ -396,7 +401,7 @@ fun outline_intro_html system =
    navigable when a reader opens an outline directly. *)
 fun outline_document (theory, rows) =
   let
-    val title = theory ^ " outline"
+    val title = outline_name theory ^ " outline"
     val standalone = htHeaderA [htAttr "class" "outline-heading"]
       (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
         (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^

@@ -285,7 +285,7 @@ committed() {   # what this run has pushed so far
 }
 # [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/, ISABELLE/, Metamath/; tools/publish_pages.py), the data files stay in generated/.
-ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda ISABELLE Metamath"
+ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD1B MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda ISABELLE Metamath"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t

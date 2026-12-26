@@ -11,7 +11,7 @@ NOTES = {
         "Reading an inference rule",
         "In a horizontal rule the premises appear above the bar and the conclusion below it. "
         "In a single line, `⇒` marks the same boundary. A proof must supply every premise.",
-        "Read `𝒲, A, C ⊢ B ⇒ 𝒲, C ⊢ A → B` from left to right. The proof of the first sequent "
+        "Read `(𝒲, A, C ⊢ B) ⇒ (𝒲, C ⊢ (A → B))` from left to right. The proof of the first sequent "
         "supplies the premise. The implication inside the second sequent is the formula just proved.",
     ),
     "context-operations": (
@@ -26,7 +26,7 @@ NOTES = {
         "In a propositional rule, a letter such as `A` stands for an entire formula. "
         "Every occurrence of that letter in one instance denotes the same formula.",
         "In identity, `𝒲, A ⊢ A`, choose `P ∧ Q` for `A`. The resulting sequent is "
-        "`𝒲, P ∧ Q ⊢ P ∧ Q`. In a set-theoretic expression such as membership, the surrounding "
+        "`𝒲, (P ∧ Q) ⊢ (P ∧ Q)`. In a set-theoretic expression such as membership, the surrounding "
         "operation determines which letters stand for classes.",
     ),
 }

@@ -993,7 +993,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
+        for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
                      "isabelle",
                      "metamath", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")

@@ -20,11 +20,13 @@ local
 
   val (h, thus) = ("H", " " ^ s_derives ^ " ")
   fun judgement hs p = h ^ (if hs = "" then "" else ", " ^ hs) ^ thus ^ p
-  val (p, q) = (P.scope formula_p, P.scope formula_q)
-  val all_p = P.scope (all x formula_p)
-  fun derives e = judgement "" (P.scope e)
-  fun rule premises conclusion = "from " ^ String.concatWith " and " premises ^ " infer " ^ conclusion
-  val (falsity, r) = (P.scope (bot ()), "R")
+  val (p, q) = (P.operand formula_p, P.operand formula_q)
+  val all_p = P.operand (all x formula_p)
+  fun derives e = judgement "" (P.operand e)
+  (* [WHY] (operator, 2026-12-26) a sequent inside a rule stands in parentheses, as in the outline of MKTD1 *)
+  fun inside judgement = "(" ^ judgement ^ ")"
+  fun rule premises conclusion = "from " ^ String.concatWith " and " (List.map inside premises) ^ " infer " ^ inside conclusion
+  val (falsity, r) = (P.operand (bot ()), "R")
   val a = Meta ("A", Term)
   fun sy s es = Node (s, [], es)
   fun bi s es = Node (s, [x], es)
@@ -41,12 +43,12 @@ local
   fun fresh places = ", if x is not free in " ^ places
   val rules =
     [("assume", "a formula follows from itself", p ^ thus ^ p),
-     ("impI", "an assumption becomes a premise", "from " ^ judgement p q ^ " infer " ^ judgement "" (P.scope (imp formula_p formula_q))),
+     ("impI", "an assumption becomes a premise", rule [judgement p q] (judgement "" (P.operand (imp formula_p formula_q)))),
      ("impE", "modus ponens; the assumptions of both theorems are kept",
-      "from " ^ judgement "" (P.scope (imp formula_p formula_q)) ^ " and " ^ judgement "" p ^ " infer " ^ judgement "" q),
-     ("allI", "generalisation", "from " ^ judgement "" p ^ " infer " ^ judgement "" all_p ^ ", if x is not free in H"),
+      rule [judgement "" (P.operand (imp formula_p formula_q)), judgement "" p] (judgement "" q)),
+     ("allI", "generalisation", rule [judgement "" p] (judgement "" all_p) ^ ", if x is not free in H"),
      ("allE", "what holds for all classes holds for the class T",
-      "from " ^ judgement "" all_p ^ " infer " ^ judgement "" (P.scope (Sub (formula_p, t, x))) ^ ", if T is free for x in P"),
+      rule [judgement "" all_p] (judgement "" (P.operand (Sub (formula_p, t, x)))) ^ ", if T is free for x in P"),
      ("notI", "an assumption that implies falsity is refuted", rule [judgement p falsity] (derives (neg formula_p))),
      ("notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
      ("andI", "a conjunction is proved by its parts", rule [derives formula_p, derives formula_q] (derives (conj formula_p formula_q))),
@@ -63,19 +65,19 @@ local
      ("exE", "what follows from an arbitrary instance follows from existence",
       rule [derives (ex x formula_p), judgement p q] (judgement "" q) ^ fresh "H and Q"),
      ("exUniqueI", "unique existence: an instance, and every instance is equal to it",
-      rule [derives at_t, judgement p (P.scope (eq (Var x) t))] (derives one) ^ free ^ ", and x is not free in H and T"),
+      rule [derives at_t, judgement p (P.operand (eq (Var x) t))] (derives one) ^ free ^ ", and x is not free in H and T"),
      ("exUniqueE1", "unique existence implies existence", rule [derives one] (derives (ex x formula_p))),
      ("exUniqueE2", "two instances are equal", rule [derives one, derives (Sub (formula_p, s, x)), derives at_t] (derives (eq s t)) ^
       ", if S and T are free for x in P"),
-     ("allSetI", "generalisation over sets", rule [judgement (P.scope (set (Var x))) p] (derives all_set) ^ fresh "H"),
+     ("allSetI", "generalisation over sets", rule [judgement (P.operand (set (Var x))) p] (derives all_set) ^ fresh "H"),
      ("allSetE", "what holds for all sets holds for the set T", rule [derives all_set, derives (set t)] (derives at_t) ^ free),
-     ("allInI", "generalisation over the elements of a class", rule [judgement (P.scope (mem (Var x) a)) p] (derives all_in) ^ fresh "H and A"),
+     ("allInI", "generalisation over the elements of a class", rule [judgement (P.operand (mem (Var x) a)) p] (derives all_in) ^ fresh "H and A"),
      ("allInE", "what holds for all elements of A holds for its element T",
       rule [derives all_in, derives (mem t a)] (derives at_t) ^ free ^ ", and x is not free in A"),
      ("exInI", "an instance in A proves existence in A",
       rule [derives (mem t a), derives at_t] (derives ex_in) ^ free ^ ", and x is not free in A"),
      ("exInE", "what follows from an arbitrary instance in A follows from existence in A",
-      rule [derives ex_in, judgement (P.scope (mem (Var x) a) ^ ", " ^ p) q] (judgement "" q) ^ fresh "H, A and Q"),
+      rule [derives ex_in, judgement (P.operand (mem (Var x) a) ^ ", " ^ p) q] (judgement "" q) ^ fresh "H, A and Q"),
      ("definition", "the sentence that defines a symbol is a theorem; its bound variables may be named freely",
       s_derives ^ " the definition of a constant, function symbol or predicate symbol"),
      ("instantiate", "an instance of a theorem scheme: variables, class terms and formulas are put for its metavariables",

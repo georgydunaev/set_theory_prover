@@ -24,11 +24,11 @@ class StatementSizes(unittest.TestCase):
     def test_a_large_statement_is_found_in_every_format(self):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
-            (folder / "MKTD1_outline.txt").write_text("Def exact\n  " + "x " * 160 + "\nDef monster\n  " + "x " * 161 + "\n")
+            (folder / "MKTD1A_outline.txt").write_text("Def exact\n  " + "x " * 160 + "\nDef monster\n  " + "x " * 161 + "\n")
             (folder / "ZFCT_library.json").write_text(json.dumps({"records": [{"kind": "Thm", "name": "big", "statement": "x " * 200}]}))
-            new, small = sizes.findings(sizes.statements(folder), {("MKTD1", "gone")})
-        self.assertEqual(new, {("MKTD1", "monster"): 161, ("ZFCT", "big"): 200})
-        self.assertEqual(small, [("MKTD1", "gone")])
+            new, small = sizes.findings(sizes.statements(folder), {("MKTD1A", "gone")})
+        self.assertEqual(new, {("MKTD1A", "monster"): 161, ("ZFCT", "big"): 200})
+        self.assertEqual(small, [("MKTD1A", "gone")])
 
     def test_median_is_that_of_the_theorems(self):
         rows = [(1, "Thm", "a"), (2, "Lem", "b"), (7, "Thm", "c"), (6, "Def", "d"), (9, "Axm", "e")]

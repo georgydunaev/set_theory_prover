@@ -33,23 +33,28 @@ struct
     (* a formula where nothing around it can be misread, and one that is a part of another *)
     and scope e =
       case e of
-        Node ("All", [x], [p]) => g_for_all ^ variable x ^ ". " ^ scope p
-      | Node ("Ex", [x], [p]) => s_exis ^ variable x ^ ". " ^ scope p
-      | Node ("ExUnique", [x], [p]) => s_exis ^ "!" ^ variable x ^ ". " ^ scope p
-      | Node ("AllSet", [x], [p]) => g_for_all ^ variable x ^ " set. " ^ scope p
-      | Node ("AllIn", [x], [a, p]) => between (g_for_all ^ variable x) s_in (term a) ^ ". " ^ scope p
-      | Node ("ExIn", [x], [a, p]) => between (s_exis ^ variable x) s_in (term a) ^ ". " ^ scope p
-      | Node ("Imp", _, [p, q]) => between (part p) s_impl ((case q of Node ("Imp", _, _) => scope q | _ => part q))
-      | Node ("Iff", _, [p, q]) => between (part p) s_iff (part q)
-      | Node ("And", _, [p, q]) => between (part p) s_and (part q)
-      | Node ("Or", _, [p, q]) => between (part p) s_or (part q)
+        Node ("All", [x], [p]) => g_for_all ^ variable x ^ ". " ^ body p
+      | Node ("Ex", [x], [p]) => s_exis ^ variable x ^ ". " ^ body p
+      | Node ("ExUnique", [x], [p]) => s_exis ^ "!" ^ variable x ^ ". " ^ body p
+      | Node ("AllSet", [x], [p]) => g_for_all ^ variable x ^ " set. " ^ body p
+      | Node ("AllIn", [x], [a, p]) => between (g_for_all ^ variable x) s_in (term a) ^ ". " ^ body p
+      | Node ("ExIn", [x], [a, p]) => between (s_exis ^ variable x) s_in (term a) ^ ". " ^ body p
+      | Node ("Imp", _, [p, q]) => between (operand p) s_impl (operand q)
+      | Node ("Iff", _, [p, q]) => between (operand p) s_iff (operand q)
+      | Node ("And", _, [p, q]) => between (operand p) s_and (operand q)
+      | Node ("Or", _, [p, q]) => between (operand p) s_or (operand q)
       | Node ("In", _, [s, t]) => between (term s) s_in (term t)
       | Node ("Subclass", _, [s, t]) => between (term s) s_sub (term t)
       | Node ("Eq", _, [s, t]) => term s ^ " = " ^ term t
       | Node ("Bot", _, _) => s_bot
       | Node ("Not", _, [p]) => s_neg ^ (case p of
-            Node (s, _, _) => if member s ["In", "Eq", "Subclass"] then "(" ^ scope p ^ ")" else part p | _ => part p)
+            Node (s, _, _) => if relation s then "(" ^ scope p ^ ")" else part p | _ => part p)
       | _ => term e
+    (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1, MKTD2 and MKTD3 (operator, 2026-12-26) *)
+    and relation s = member s ["In", "Eq", "Subclass"]
+    and operand e = case e of Node (s, _, _) => if relation s then "(" ^ scope e ^ ")" else part e | _ => part e
+    (* behind a quantifier *)
+    and body e = case e of Node (s, _, _) => if member s ["Imp", "Iff", "And", "Or"] then part e else scope e | _ => scope e
     and part e =
       case e of
         Node (s, _, _) =>

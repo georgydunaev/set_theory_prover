@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
-MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
            "ISABELLE",
            "Metamath")
 OWN = {s: f"program/{s.lower()}/" for s in (*MINIMAL, "MKTD1", "MKTD2", "MKTD3")}

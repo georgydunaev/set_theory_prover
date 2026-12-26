@@ -30,6 +30,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 import view_obt
+from outline_standalone import outline_name
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 FONTS = {"mono": "DejaVuSansMono.ttf", "monobold": "DejaVuSansMono-Bold.ttf", "sans": "DejaVuSans.ttf",
@@ -357,7 +358,6 @@ def links(row: list):
 
 def build(site: Path, system: str, faces: dict, rules: list) -> bool:
     source = site / system / (system + "_outline.html")
-    target = site / "outlines" / (system + ".pdf")
     try:
         proofs = {}
         theory_file = site / "generated" / (system + ".obt")
@@ -367,6 +367,8 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
         page = source.read_text(encoding="utf-8")
+        name = outline_name(page, system)
+        target = site / "outlines" / (name + ".pdf")
         numbers = NUMBERS if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)
         outline.feed(page)
@@ -391,7 +393,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
         target.parent.mkdir(exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
         pdf = canvas.Canvas(str(tmp), pagesize=(page_w, page_h), pageCompression=1)
-        pdf.setTitle(system + " outline")
+        pdf.setTitle(name + " outline")
         pdf.setAuthor("Obelisk (generated from " + system + "_outline.html)")
         pdf.showOutline()
         level = -1

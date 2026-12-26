@@ -32,7 +32,7 @@ ONE, TWO = "MKTD1", "MKTD3"
 # are published under their own tree.
 STRICT = "MKTD2"
 # ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
-MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
            "ISABELLE",
            "Metamath")
 SYSTEMS = (*MINIMAL, ONE, STRICT, TWO)  # the owners of a page tree
@@ -49,7 +49,7 @@ DATA = "generated"
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind, sections in (("glossary", SECTIONS), ("decisions", DECISION_SECTIONS))
                 for part, _ in sections]
-TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|MKTD1B|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
 
 
 def stored(target):
@@ -123,7 +123,8 @@ class Layout:
         if logical in SHARED_PAGES:
             return f"../{logical}"
         if logical in ("glossary.html", "decisions.html"):
-            return f"../{stem}/{assistant.lower()}.html"
+            # MKTD1B is a second form of the class theory of MKTD1, not a system: the glossary and decisions of MKTD1 are its own
+            return f"../{stem}/{'mktd1' if assistant == 'MKTD1B' else assistant.lower()}.html"
         if logical == "index.html":
             return f"{assistant}/index.html"
         if logical == "symbols.html":

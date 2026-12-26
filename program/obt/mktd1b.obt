@@ -1,6 +1,6 @@
-# examples/obt/mktd1_core.obt
-# The class theory of MKTD1, written only with Type blocks: an experiment.
-# Check:  ./obelisk compile examples/obt/mktd1_core.obt     Show:  ./obelisk view examples/obt/mktd1_core.obt --word And
+# program/obt/mktd1b.obt
+# MKTD1B: the class theory of MKTD1, written only with Type blocks: an experiment.
+# Check:  ./obelisk compile program/obt/mktd1b.obt     Show:  ./obelisk view program/obt/mktd1b.obt --word And
 #
 # Every connective, every defined symbol and every axiom of the class theory stands in the block of a
 # symbol; the file has no Axm. A comment names the rule or axiom of the MKTD1 pedestal behind a rule.

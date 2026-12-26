@@ -17,7 +17,7 @@ code (`git grep` it before writing it).
 
 **Proof assistants and their pedestals.** NBGT, MKTDS, MKTD1, MKTD3 and BASE have a pedestal each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1 (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused

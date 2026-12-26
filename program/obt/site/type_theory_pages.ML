@@ -19,6 +19,27 @@ local
     | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
     | numeral _ = NONE
 
+  (* [WHY] The symbols of logic and of class theory are shown with their signs, as in the outlines of the other systems.
+     The names are those of the theory files; a symbol with another number of arguments, such as Eq of a type theory, is
+     shown as an application. *)
+  fun infix_sign f =
+    case f of
+        "Implies" => SOME s_impl | "And" => SOME s_and | "Or" => SOME s_or | "Iff" => SOME s_iff
+      | "In" => SOME s_in | "Eq" => SOME "=" | "Subclass" => SOME s_sub | _ => NONE
+  fun is_infix (Sym (f, [([], _), ([], _)])) = isSome (infix_sign f)
+    | is_infix _ = false
+  fun is_quantified (Sym ("All", [([_], _)])) = true
+    | is_quantified (Sym ("Ex", [([_], _)])) = true
+    | is_quantified (Sym ("AllIn", [([], _), ([_], _)])) = true
+    | is_quantified (Sym ("ExIn", [([], _), ([_], _)])) = true
+    | is_quantified _ = false
+  fun is_relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Subclass"]
+    | is_relation _ = false
+  fun is_arrow (Sym ("Pi", [_, ([x], b)])) = not (occurs x b)
+    | is_arrow _ = false
+  fun binds (Sym (f, _)) = f = "Pi" orelse f = "Sigma" orelse f = "fn"
+    | binds _ = false
+
   (* a term without outer parentheses *)
   fun shown_term t =
     case numeral t of SOME n => IntInf.toString n | NONE =>
@@ -27,31 +48,43 @@ local
       | Meta (m, args) => application m (List.map (fn a => ([], a)) args)
       | Par (m, args) => application m (List.map (fn a => ([], a)) args)
       | Sym ("Pi", [([], a), ([x], b)]) =>
-          if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ shown_term b
-          else (if binds a then "(" ^ shown_term a ^ ")" else shown_term a) ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
-      | Sym ("Sigma", [([], a), ([x], b)]) => g_greek_cap_sigma ^ binder x a ^ ", " ^ shown_term b
-      | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ shown_term b
-      | Sym ("app", [([], f), ([], a)]) => (if binds f then "(" ^ shown_term f ^ ")" else shown_term f) ^ "(" ^ shown_term a ^ ")"
+          if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ body b
+          else operand a ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
+      | Sym ("Sigma", [([], a), ([x], b)]) => g_greek_cap_sigma ^ binder x a ^ ", " ^ body b
+      | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ body b
+      | Sym ("app", [([], f), ([], a)]) => operand f ^ "(" ^ shown_term a ^ ")"
+      | Sym ("Not", [([], a)]) => s_neg ^ operand a
+      | Sym ("All", [([x], a)]) => g_for_all ^ shown_name x ^ ". " ^ body a
+      | Sym ("Ex", [([x], a)]) => s_exis ^ shown_name x ^ ". " ^ body a
+      | Sym ("AllIn", [([], b), ([x], a)]) => g_for_all ^ shown_name x ^ infix_text s_in ^ operand b ^ ". " ^ body a
+      | Sym ("ExIn", [([], b), ([x], a)]) => s_exis ^ shown_name x ^ infix_text s_in ^ operand b ^ ". " ^ body a
+      | Sym (f, args as [([], a), ([], b)]) =>
+          (case infix_sign f of
+               SOME sign => operand a ^ infix_text sign ^ operand b
+             | NONE => application f args)
       | Sym (f, args) => application f args
-  and binder x a = "(" ^ typing (shown_name x) a ^ ")"
-  and binds (Sym (f, _)) = f = "Pi" orelse f = "Sigma" orelse f = "fn"
-    | binds _ = false
+  (* some signs of notation.ML carry a space *)
+  and infix_text sign = " " ^ String.concat (String.tokens Char.isSpace sign) ^ " "
+  and binder x a = "(" ^ shown_name x ^ " : " ^ shown_term a ^ ")"
+  (* [WHY] (operator, 2026-12-26) What binds weaker than its surroundings stands in parentheses: a part of a term, behind
+     a binder an arrow or a connective, and in a list of arguments a term whose binder is followed by a comma. *)
+  and operand t = if binds t orelse is_infix t orelse is_quantified t then "(" ^ shown_term t ^ ")" else shown_term t
+  and body t = if is_arrow t orelse (is_infix t andalso not (is_relation t)) then operand t else shown_term t
   (* (x. (B x)) is shown B, as the file may write it *)
   and argument (xs, Meta (m, args)) =
         if not (List.null xs) andalso args = List.map Var xs then m
         else String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term (Meta (m, args))
-    | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term t
+    | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^
+        (if binds t andalso not (is_arrow t) then operand t else shown_term t)
   and application f args = if List.null args then f else f ^ "(" ^ commas (List.map argument args) ^ ")"
-  and typing t a = t ^ " : " ^ shown_term a
+  and typing t a = t ^ " : " ^ operand a
 
   fun premise ({ name, params, ty } : Premise) =
-    (if List.null params then name
-     else name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ^ " : " ^
-    (* [WHY] a comma follows the premise, and a comma is also inside a dependent type *)
-    (if binds ty then "(" ^ shown_term ty ^ ")" else shown_term ty)
+    typing (if List.null params then name
+            else name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ty
   fun rule_text ({ premises, subject, other, ty } : Rule) =
     (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
-    typing (shown_term subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ shown_term u)) ty
+    typing (operand subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ operand u)) ty
 
   (* A rule is named by the symbol it is about. (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
   fun rule_name (section, rule as { subject, ... } : Rule) =

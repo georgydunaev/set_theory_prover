@@ -49,12 +49,15 @@ struct
     val () = List.app define_form
       [("isSeries", ["f", "i"], all_in n vi (set (value vf vn))),
        ("isSelector", ["s", "f", "i", "d"], all_in n vi (proof (value vs vn) (value vf vn) vd)),
+       ("isApplicationClosed", ["r"],
+           all_sets [a, b, c, e] (imps [mem (pair va vb) vr, mem (pair vc ve) vr] (mem (pair (code_app va vc) (code_app vb ve)) vr))),
+       ("isBindingClosed", ["r", "t"],
+           all_sets [y, a, b] (imps [neg (eq vy zero), not_free_in vy vt, mem (pair va vb) vr]
+              (mem (pair (code_bind vy va) (code_bind vy vb)) vr))),
        ("isInstanceClosed", ["r", "t"], conjs
           [mem (pair open_variable vt) vr,
            all_set a (imp (not_free_in zero va) (mem (pair va va) vr)),
-           all_sets [a, b, c, e] (imps [mem (pair va vb) vr, mem (pair vc ve) vr] (mem (pair (code_app va vc) (code_app vb ve)) vr)),
-           all_sets [y, a, b] (imps [neg (eq vy zero), not_free_in vy vt, mem (pair va vb) vr]
-              (mem (pair (code_bind vy va) (code_bind vy vb)) vr))]),
+           sy "isApplicationClosed" [vr], sy "isBindingClosed" [vr, vt]]),
        ("isInstance", ["e", "c", "t"], conjs [set ve, set vc, all r (imp (sy "isInstanceClosed" [vr, vt]) (mem (pair vc ve) vr))]),
        ("hasInstances", ["d", "i"], all_in n vi (all_sets [c, e] (imp (instance ve vc vn) (proves vd (oimp (code_all vc) ve))))),
        ("isProofPredicate", ["p", "m", "d"], all_sets [t, u, a, e] (imps [mem (pair vt (pair vu va)) vm, instance ve vp vt]
@@ -204,10 +207,10 @@ struct
             Node ("code_var", _, _) => hd rules
           | Node ("code_app", _, [a, b]) =>
               let val ts = [a, result a, b, result b]
-              in impEs (at_with (List.map (is_set []) ts) ts (List.nth (rules, 2))) [member rules a, member rules b] end
+              in impEs (at_with (List.map (is_set []) ts) ts (open_def (List.nth (rules, 2)))) [member rules a, member rules b] end
           | Node ("code_bind", _, [y, a]) =>
               let val ts = [y, a, result a]
-              in impEs (at_with (List.map (is_set []) ts) ts (List.nth (rules, 3)))
+              in impEs (at_with (List.map (is_set []) ts) ts (open_def (List.nth (rules, 3))))
                    [MKTDSSideConditions.different y zero, MKTDSSideConditions.not_free y t, member rules a] end
           | _ => raise MKTDS "instance_theorem: no code"
       in instance_intro [] (result c, c, t) (fn h => member (parts 4 (open_def h)) c) end

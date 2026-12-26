@@ -18,6 +18,7 @@ rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no pedestal)
 lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no pedestal)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no pedestal)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no pedestal)
+mktd1b/        MKTD1B, a second form of the class theory of MKTD1: site/ (its rules and theorems: obt/mktd1b.obt; no pedestal)
 hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no pedestal)
 cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no pedestal)
 isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no pedestal)
@@ -41,6 +42,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 |---|---|
 | `shared/`, `obt/` | nothing (`obt/site/` uses `shared/`, which the generator loads before it) |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
+| `mktd1b/` | `shared/`, `obt/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |

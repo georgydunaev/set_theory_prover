@@ -19,6 +19,7 @@ ALLOWED = {
     "base": {"shared"},
     "mktds": {"shared", "base"},           # replays the proofs of BASE and checks each step again
     "mktd1": {"shared"},
+    "mktd1b": {"shared", "obt"},           # its pages are read from obt/mktd1b.obt
     "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the type checker
     "rocq": {"shared", "obt"},
     "lean3": {"shared", "obt"},
