@@ -494,6 +494,8 @@ val symbol_notation : (string * symbol_shape) list = [
   ("Power",       Around [s_pow ^ "(", ")"]),
   ("pr",          Around ["pr(", ")(", ")"]),
   ("Dom",         Around ["Dom(", ")"]),
+  ("dom",         Around ["dom(", ")"]),
+  ("ran",         Around ["ran(", ")"]),
   ("Singleton",   Around ["{", "}"]),
   ("Image",       Around ["", "[", "]"]),
   ("UPair",       Around ["{", ",", "}"]),

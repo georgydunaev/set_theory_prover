@@ -627,6 +627,14 @@ struct
             TOK_RPAREN :: rest2 => (EInject (CHDom t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Dom("
         end
+    | TOK_IDENT "dom" :: TOK_LPAREN :: rest =>
+        (case parseClassExpr rest of
+           (t, TOK_RPAREN :: rest2) => (EInject (CHSetDom t), rest2)
+         | _ => raise AnsiiParseError "Expected ')' after dom(")
+    | TOK_IDENT "ran" :: TOK_LPAREN :: rest =>
+        (case parseClassExpr rest of
+           (t, TOK_RPAREN :: rest2) => (EInject (CHSetRan t), rest2)
+         | _ => raise AnsiiParseError "Expected ')' after ran(")
     | TOK_IDENT "pr" :: rest =>
         let val (tag, more) = parseClassArgument rest
             val (graph, tail) = parseClassArgument more

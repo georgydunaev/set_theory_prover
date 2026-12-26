@@ -1,0 +1,62 @@
+theory MKTD1;
+# A class map G : A -> B is a class function with dom(G) = A and ran(G) c= B. Its values are sets, so dom(G) = Dom(G),
+# and the definition says the same as Dom(G) = A and G[A] c= B.
+section "Class maps";
+
+lemma lem_set_value_in_domain : forall F x. x set --> F(x) set --> x in Dom(F)
+proof
+  take F x; assume xs : x set; assume fs : F(x) set;
+  have a : (exists s. (x, s) in F) --> x in Dom(F) proof
+    assume e : exists s. (x, s) in F;
+    obtain y where m : (x, y) in F by e;
+    show x in Dom(F) by bwd (elem def_big_domain [F] [x]) (andI xs (exI {exists b. (x, b) in F} [y] m));
+  qed;
+  have b : ~ (exists s. (x, s) in F) --> x in Dom(F) proof
+    assume n : ~ (exists s. (x, s) in F);
+    have v : F(x) = V by eqTrans (unfold def_value_at_arg [F, x]) (use (if_false {exists s. (x, s) in F} [Union({s | (x, s) in F}), V]) n);
+    have i : V set by rewrite [v] fs;
+    show x in Dom(F) by botE (negE (fwd (unfold def_is_proper_class [V]) thm_v_is_proper_class) i);
+  qed;
+  show x in Dom(F) by cases a b;
+qed;
+
+lemma thm_set_valued_domain : forall F. F set-valued --> dom(F) = Dom(F)
+proof
+  take F; assume s : F set-valued;
+  have i : forall x. x in dom(F) --> x in Dom(F) proof
+    take x; assume h : x in dom(F);
+    show x in Dom(F) by use (use (lem_set_value_in_domain [F, x]) (in_set h)) (andE2 (fwd (elem def_set_valued_domain [F] [x]) h));
+  qed;
+  have o : forall x. x in Dom(F) --> x in dom(F) proof
+    take x; assume h : x in Dom(F);
+    show x in dom(F) by bwd (elem def_set_valued_domain [F] [x]) (andI (in_set h) (use (inst (fwd (unfold def_is_set_valued [F]) s) [x]) h));
+  qed;
+  show dom(F) = Dom(F) by eqI (subI i) (subI o);
+qed;
+
+lemma thm_class_map_by_image : forall G A B. G:A -> B <--> ((G class-function /\ Dom(G) = A) /\ G[A] c= B)
+proof
+  take G A B;
+  have q : G class-function --> dom(G) = Dom(G) proof
+    assume c : G class-function;
+    show dom(G) = Dom(G) by use (thm_set_valued_domain [G]) (andE2 (fwd (unfold def_class_function [G]) c));
+  qed;
+  have r : dom(G) = A --> ran(G) = G[A] proof
+    assume d : dom(G) = A;
+    show ran(G) = G[A] by rewrite [d] (unfold def_set_valued_range [G]);
+  qed;
+  have f : G:A -> B --> ((G class-function /\ Dom(G) = A) /\ G[A] c= B) proof
+    assume m : G:A -> B;
+    note u = fwd (unfold def_class_map [G, A, B]) m;
+    have d : dom(G) = A by andE1 (andE2 u);
+    have i : G[A] c= B by rewrite [use r d] (andE2 (andE2 u));
+    show (G class-function /\ Dom(G) = A) /\ G[A] c= B by andI (andI (andE1 u) (eqTrans (eqSym (use q (andE1 u))) d)) i;
+  qed;
+  have b : ((G class-function /\ Dom(G) = A) /\ G[A] c= B) --> G:A -> B proof
+    assume m : (G class-function /\ Dom(G) = A) /\ G[A] c= B;
+    have d : dom(G) = A by eqTrans (use q (andE1 (andE1 m))) (andE2 (andE1 m));
+    have s : ran(G) c= B by rewrite [use r d] (andE2 m);
+    show G:A -> B by bwd (unfold def_class_map [G, A, B]) (andI (andE1 (andE1 m)) (andI d s));
+  qed;
+  show G:A -> B <--> ((G class-function /\ Dom(G) = A) /\ G[A] c= B) by iff f b;
+qed;

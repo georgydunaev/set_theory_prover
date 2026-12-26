@@ -282,6 +282,8 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_class_conditional",
             "def_value_at_arg",
             "def_relational_image",
+            "def_set_valued_domain",
+            "def_set_valued_range",
             "def_is_set_valued",
             "def_has_concentrated_values",
             "def_flat_values",

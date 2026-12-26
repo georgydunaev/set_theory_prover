@@ -488,7 +488,7 @@ reads them and the printers write them.
 | `⟶` | `-->` | object-level implication (`TpImpl`) |
 | `→` | `->` | MKTD3 function type |
 | `⟹` | `==>` | meta-level constructor arrow in formation rules (with `∷` and `↦`) |
-| `f : A → B` | | set-function shorthand: `f function ∧ Dom(f) = A ∧ f[A] ⊆ B` |
+| `G : A → B` | | MKTD1 (`def_class_map`): `(G class-function) ∧ ((dom(G) = A) ∧ (ran(G) ⊆ B))`, where `dom(G) = {x \| G(x) set}` and `ran(G) = G[dom(G)]` hold set values only; `Dom(G)` also counts the arguments whose value is a proper class |
 
 ## 9. SML constructor naming
 

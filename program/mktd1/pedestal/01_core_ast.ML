@@ -1293,6 +1293,11 @@ val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
 val destCHPower = destCH1 "Power";
 val CHDom : Class.Expression -> Class.Expre = fn x => CHSymClass "Dom" [x];
 val destCHDom = destCH1 "Dom";
+(* the set-valued domain dom(F) and the set-valued range ran(F) *)
+val CHSetDom : Class.Expression -> Class.Expre = fn x => CHSymClass "dom" [x];
+val destCHSetDom = destCH1 "dom";
+val CHSetRan : Class.Expression -> Class.Expre = fn x => CHSymClass "ran" [x];
+val destCHSetRan = destCH1 "ran";
 val CHSingleton : Class.Expression -> Class.Expre = fn x => CHSymClass "Singleton" [x];
 val destCHSingleton = destCH1 "Singleton";
 val CHImage : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "Image" [a, b];

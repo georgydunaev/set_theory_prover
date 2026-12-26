@@ -578,6 +578,16 @@ fun raw_pedestal_metadata slug =
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_big_domain"])
+    | "set-valued-domain-op.html" =>
+        ("CHSetDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head dom",
+         "1. Relation/family class term F : Class.Expression",
+         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
+         ["def_set_valued_domain"])
+    | "set-valued-range-op.html" =>
+        ("CHSetRan in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ran",
+         "1. Relation/family class term F : Class.Expression",
+         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
+         ["def_set_valued_range"])
     | "valof-op.html" =>
         ("CHValOf in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ValOf",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
@@ -1121,6 +1131,10 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormUnaryClassOp", mk_form_unary (("X", "Class.Expression"), ("(" ^ g_n_ary_intersection ^ "X)"), "Class.Expression"))
         | "dom-op.html" =>
             ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "Dom(F)", "Class.Expression"))
+        | "set-valued-domain-op.html" =>
+            ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "dom(F)", "Class.Expression"))
+        | "set-valued-range-op.html" =>
+            ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "ran(F)", "Class.Expression"))
         | "singleton-op.html" =>
             ("FormUnaryClassOp", mk_form_unary (("a", "Class.Expression"), "{a}", "Class.Expression"))
         | "card-op.html" =>

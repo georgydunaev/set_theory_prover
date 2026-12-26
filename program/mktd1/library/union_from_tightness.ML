@@ -60,7 +60,7 @@ local
       val wideB = use (allE wide [B]) (bwd (properIff B) (hyp gn (Neg (Set B))))
       val absurd = choose (fwd (unf def_card_lesseq_cert [V,B]) wideB) (fn f => fn w =>
         let
-          val mapping = fwd (unf def_class_map_cert [f,V,B]) (andE1 w)
+          val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,V,B]) (andE1 w)
           val domain = eq_sub2 (andE2 (andE1 mapping))
           val range = andE2 mapping
           val single = injective_values f (andE2 w)

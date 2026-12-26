@@ -464,6 +464,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("isOrdClass",            "symbols/ord-pred.html", "Ordinality unary predicate symbol", "\\mathrm{isOrdClass}"),
   ("ON",             "symbols/on-const.html", "Class of all ordinal sets ON constant", "\\mathbf{ON}"),
   ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol", "\\mathrm{Dom}"),
+  ("dom",            "symbols/set-valued-domain-op.html", "Set-valued domain unary functional symbol", "\\mathrm{dom}"),
+  ("ran",            "symbols/set-valued-range-op.html", "Set-valued range unary functional symbol", "\\mathrm{ran}"),
   ("IF",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{IF}"),
   ("THEN",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{THEN}"),
   ("ELSE",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{ELSE}"),

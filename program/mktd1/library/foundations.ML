@@ -1878,6 +1878,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
    their lemmas with Mktd1Reader.theorem. No file before this point cites type_conditionals. *)
 val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/class_maps.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_size.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_cardinality.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/type_conditionals.mktd1";

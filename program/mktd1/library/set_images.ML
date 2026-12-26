@@ -136,7 +136,7 @@ val lem_card_less_eq_from_injection =
       (EInject (HPClassFunc G), Eq (dom G) D, Sub (img G D) C, EInject (HPInjective G))
     val g = [injF, subF, domF, cfF]
     val result = unf def_card_lesseq_cert [D,C]
-    val mapping = bwd (unf def_class_map_cert [G,D,C])
+    val mapping = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [G,D,C])
                       (andI (andI (hyp g cfF) (hyp g domF)) (hyp g subF))
     val body = bwd result (exI (rhs result) G (andI mapping (hyp g injF)))
   in DefGen.verify "lem_card_less_eq_from_injection"
@@ -203,7 +203,7 @@ val comparisonByExtension =
     val le = EInject (HPLessEq (a,b))
     val order = unf def_card_lesseq_cert [a,b]
     val forward = choose (fwd order (hyp [le] le)) (fn g => fn pair =>
-      let val mapping = fwd (unf def_class_map_cert [g,a,b]) (andE1 pair)
+      let val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [g,a,b]) (andE1 pair)
           val facts = andE1 mapping
       in exI extended g (andI (andI (andI (andE1 facts) (eq_sub2 (andE2 facts))) (andE2 mapping))
                               (andE2 pair)) end)
@@ -245,7 +245,7 @@ fun setOfRange setI D operation representatives =
     val bounded = choose ex (fn j => fn contract =>
       let
         val g = gl_of contract
-        val mapping = fwd (unf def_class_map_cert [j,I,C]) (andE1 contract)
+        val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [j,I,C]) (andE1 contract)
         val cf = andE1 (andE1 mapping)
         val domIncludes = eq_sub2 (andE2 (andE1 mapping))
         val imageBound = andE2 mapping

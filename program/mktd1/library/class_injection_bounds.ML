@@ -13,7 +13,7 @@ local
          let
            val g = h :: gl_of comparison
            val witness = hyp g h
-           val mapping = fwd (unf def_class_map_cert [f,source,target]) (andE1 witness)
+           val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,source,target]) (andE1 witness)
            val domain = eq_sub2 (andE2 (andE1 mapping))
            val setValue = fwd (unf def_set_valued_cert [f])
              (andE2 (fwd (unf def_class_function_cert [f]) (andE1 (andE1 mapping))))

@@ -251,6 +251,7 @@ val primitive_symbol_pages = let open PrintOccurrence in
    (Operator,"EmptySet",0,"emptyset-const"),(Operator,"Sets",0,"universal-class-const"),
    (Operator,"ON",0,"on-const"),(Operator,"omega",0,"omega-const"),
    (Operator,"Power",1,"power-op"),(Operator,"Dom",1,"dom-op"),
+   (Operator,"dom",1,"set-valued-domain-op"),(Operator,"ran",1,"set-valued-range-op"),
    (Operator,"Singleton",1,"singleton-op"),(Operator,"Image",2,"image-op"),
    (Operator,"UPair",2,"upair-op"),(Operator,"DOPair",2,"opair-op"),
    (Operator,"ValOf",2,"valof-op"),(Operator,"BinInter",2,"bininter-op"),

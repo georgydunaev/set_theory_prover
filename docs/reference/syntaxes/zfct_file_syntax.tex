@@ -21,7 +21,7 @@ The formulas are those of \sitelink{syntaxes/zfct_syntax.pdf}{\emph{Syntax of ZF
 $\varphi\wedge\psi$, $\varphi\vee\psi$ and $\exists x.\,\varphi$ defined there.
 \begin{definition}
 \code{Bot}, \code{in}, \code{=}, \code{-->}, \code{/\textbackslash}, \code{\textbackslash/}, \code{forall x.}\ and \code{exists x.}\ stand for $\bot$, $\in$, $=$, $\to$, $\wedge$, $\vee$, $\forall x$ and $\exists x$.
-The scope of a quantifier is the \code{scope} after its point; a binary connective in it stands in parentheses.
+The scope of a quantifier is the \code{scope} after its point; a binary connective in it stands in parentheses. A relation next to a connective stands in parentheses too: \code{(x in a) --> (x in b)}.
 
 A declaration \code{abbrev $l$ := $r$;} gives the meaning of the formulas of the shape $l$: \code{\textasciitilde A}, \code{A <--> B}, \code{a c= b}, \code{forall x in a. P(x)}, \code{exists x in a. P(x)}, or a name with variables as
 arguments. Below it, a formula of this shape is replaced by $r$ with its parts for the letters of $l$, without capture; $P(x)$ stands for any formula in which $x$ may occur.

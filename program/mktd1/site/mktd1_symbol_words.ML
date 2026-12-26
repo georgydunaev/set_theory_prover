@@ -69,6 +69,8 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("CPower",         "symbols/power-op.html", "Class expression constructor CPower = EInject o CHPower : Class.Expression ==> Class.Expression (01_core_ast.ML:2139)", "\\mathtt{CPower}"),
   ("CPower_Class_Class_Expression", "symbols/power-op.html", "Canonical type-postfixed constructor CPower_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2159)", "\\mathtt{CPower\\_Class\\_Class\\_Expression}"),
   ("CHDom",          "symbols/dom-op.html", "Head symbol constructor CHDom = CHSymClass \"Dom\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2110)", "\\mathtt{CHDom}"),
+  ("CHSetDom",       "symbols/set-valued-domain-op.html", "Head symbol constructor CHSetDom = CHSymClass \"dom\" : Class.Expression ==> Class.Expre", "\\mathtt{CHSetDom}"),
+  ("CHSetRan",       "symbols/set-valued-range-op.html", "Head symbol constructor CHSetRan = CHSymClass \"ran\" : Class.Expression ==> Class.Expre", "\\mathtt{CHSetRan}"),
   ("CDom",           "symbols/dom-op.html", "Class expression constructor CDom = EInject o CHDom : Class.Expression ==> Class.Expression (01_core_ast.ML:2140)", "\\mathtt{CDom}"),
   ("CDom_Class_Class_Expression", "symbols/dom-op.html", "Canonical type-postfixed constructor CDom_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2160)", "\\mathtt{CDom\\_Class\\_Class\\_Expression}"),
   ("CHSingleton",    "symbols/singleton-op.html", "Head symbol constructor CHSingleton = CHSymClass \"Singleton\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2111)", "\\mathtt{CHSingleton}"),

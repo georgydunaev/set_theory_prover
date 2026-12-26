@@ -66,6 +66,8 @@ def_pure_part
 def_big_domain
 def_value_at_arg
 def_relational_image
+def_set_valued_domain
+def_set_valued_range
 def_is_singleton
 def_is_set_valued
 def_has_concentrated_values
@@ -98,6 +100,8 @@ def_class_lists
 == Cardinals
 def_class_injection
 def_class_map
+thm_set_valued_domain
+thm_class_map_by_image
 def_card_less_eq
 def_cardinality
 def_card_less

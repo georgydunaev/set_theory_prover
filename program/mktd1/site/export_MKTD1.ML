@@ -1,7 +1,7 @@
 (* ========================================================================= *)
 (* set_theory_prover/program/mktd1/site/export_MKTD1.ML: the MKTD1 site export.         *)
 (* Pages under MKTD1/ (and the symbol pages MKTD1 shares with MKTD3), data   *)
-(* files theory_db.json, MKTD1_entries.*, MKTD1_outline.txt in generated/.   *)
+(* files theory_db.json, MKTD1_entries.*, MKTD1A_outline.txt in generated/.   *)
 (* Usage: cd set_theory_prover/program && poly -q --maxheap 3300 --use mktd1/site/export_MKTD1.ML *)
 (* All exports with the report certificate: bash tools/export_site.sh        *)
 (* ========================================================================= *)

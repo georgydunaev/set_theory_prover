@@ -548,6 +548,18 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)((A " ^ g_intersection ^ " B) = {x | (x " ^ g_element_of ^ " A) " ^ g_logical_and ^ " (x " ^ g_element_of ^ " B)})"),
    [rel_entry "def_binary_intersection", ("binunion-op.html", ("Binary Union " ^ g_union ^ ""))]),
 
+  ("set-valued-domain-op.html", "dom", "Set-Valued Domain Functional Symbol (AST Constructor: CpSymbol \"dom\")", kind_unary_op, sig_unary_op,
+   ("Unary functional symbol " ^ htCode ("dom(F) = {x | F(x) set}") ^ ": the arguments at which the value of the class is a set (Entry ") ^ ref_entry "def_set_valued_domain" ^ ").",
+   (htP ("It takes one class argument " ^ htCode ("F : Class") ^ ".")),
+   ("dom(F) = {x | F(x) set}"),
+   [rel_entry "def_set_valued_domain", rel_entry "def_class_map", ("dom-op.html", "Domain Dom"), ("set-valued-range-op.html", "Set-valued range ran")]),
+
+  ("set-valued-range-op.html", "ran", "Set-Valued Range Functional Symbol (AST Constructor: CpSymbol \"ran\")", kind_unary_op, sig_unary_op,
+   ("Unary functional symbol " ^ htCode ("ran(F) = F[dom(F)]") ^ ": the values of the class that are sets (Entry ") ^ ref_entry "def_set_valued_range" ^ ").",
+   (htP ("It takes one class argument " ^ htCode ("F : Class") ^ ".")),
+   ("ran(F) = F[dom(F)]"),
+   [rel_entry "def_set_valued_range", rel_entry "def_class_map", ("image-op.html", "Image F[A]"), ("set-valued-domain-op.html", "Set-valued domain dom")]),
+
   ("dom-op.html", "Dom", "Domain Functional Symbol (Dom, AST Constructor: CpSymbol \"Dom\")", kind_unary_op, sig_unary_op,
    ("Unary functional symbol " ^ htCode ("Dom(F) = {x | " ^ g_there_exists ^ "(y:Class)((x,y) " ^ g_element_of ^ " F)}") ^ " returning the domain class of relation " ^ htCode "F" ^ " (Entry ") ^ ref_entry "def_big_domain" ^ ").",
    (htP ("It takes one class argument " ^ htCode ("F : Class") ^ ".")),

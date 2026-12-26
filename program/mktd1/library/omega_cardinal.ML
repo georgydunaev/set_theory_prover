@@ -464,7 +464,7 @@ local
           let
             val g = h :: gl
             val hh = hyp g h
-            val mapping = fwd (unf def_class_map_cert [f,om,n]) (andE1 hh)
+            val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,n]) (andE1 hh)
             (* def_card_less_eq gives a class-map (so a class-function) and injectivity;
                the local invariant hP uses their conjunction, a class-injection *)
             val th_inj = bwd (unf def_class_injection_cert [f]) (andI (andE1 (andE1 mapping)) (andE2 hh))
@@ -882,7 +882,7 @@ local
       val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l4"
     in
       let val exact = eqI (subI (dom eI) om vx (dom_I_elim (hyp [In x (dom eI)] (In x (dom eI))))) th_om_sub_dom
-          val mapping = bwd (unf def_class_map_cert [eI,om,om]) (andI (andI th_I_cf exact) th_img_sub)
+          val mapping = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [eI,om,om]) (andI (andI th_I_cf exact) th_img_sub)
       in bwd e (exI exf eI (andI mapping th_I_inj)) end
     end
 
@@ -924,7 +924,7 @@ local
                  let
                    val g5 = h :: g4
                    val hh = hyp g5 h
-                   val mapping = fwd (unf def_class_map_cert [f,om,y]) (andE1 hh)
+                   val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,y]) (andE1 hh)
                    val th_fimg_y = andE2 mapping
                    val th_fimg_z =
                      subI (img f om) z vq
@@ -932,7 +932,7 @@ local
                         in subE (hyp g6 (Sub y z)) (subE (lift g6 th_fimg_y) (hyp g6 (In q (img f om)))) end)
                    val e = unf def_card_lesseq_cert [om, z]
                    val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l5 le"
-                   val newMap = bwd (unf def_class_map_cert [f,om,z]) (andI (andE1 mapping) th_fimg_z)
+                   val newMap = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,z]) (andI (andE1 mapping) th_fimg_z)
                    val th_le_z = bwd e (exI exf f (andI newMap (andE2 hh)))
                    val th_not = mp (allE (lift g5 th_l3) [z]) (lift g5 th_zom)
                  in

@@ -2129,6 +2129,32 @@ val def_relational_image_cert : PedestalDefinitions.def_cert =
     }
   end;
 
+(* def_set_valued_domain:
+   forall (F:Class), dom(F) = {x | F(x) set} *)
+val def_set_valued_domain_cert : PedestalDefinitions.def_cert =
+  let open GlobVar in
+    PedestalDefinitions.new_class_definition {
+      name = "def_set_valued_domain", params = [vF], extra_bound = [vx],
+      lhs = fn [F] => EInject (CHSetDom F) | _ => raise (excErr "def_set_valued_domain: arity mismatch"),
+      rhs = fn [F] => (fn [x] => EInject (HC (CpKappa (ClassBound x (Set (EInject (CHValOf (F, EVar x)))))))
+                       | _ => raise (excErr "def_set_valued_domain: extra_bound mismatch"))
+             | _ => raise (excErr "def_set_valued_domain: params mismatch")
+    }
+  end;
+
+(* def_set_valued_range:
+   forall (F:Class), ran(F) = F[dom(F)] *)
+val def_set_valued_range_cert : PedestalDefinitions.def_cert =
+  let open GlobVar in
+    PedestalDefinitions.new_class_definition {
+      name = "def_set_valued_range", params = [vF], extra_bound = [],
+      lhs = fn [F] => EInject (CHSetRan F) | _ => raise (excErr "def_set_valued_range: arity mismatch"),
+      rhs = fn [F] => (fn [] => EInject (CHImage (F, EInject (CHSetDom F)))
+                       | _ => raise (excErr "def_set_valued_range: extra_bound mismatch"))
+             | _ => raise (excErr "def_set_valued_range: params mismatch")
+    }
+  end;
+
 (* def_is_singleton:
    forall (s:Class), (s singleton) <-> exists! (x:Class), (x in s) *)
 val def_is_singleton_cert : PedestalDefinitions.def_cert =
@@ -2352,7 +2378,7 @@ val def_class_injection_cert : PedestalDefinitions.def_cert =
     }
   end;
 
-(* A class map has precisely the displayed domain. The codomain bounds its image. *)
+(* A class map has precisely the displayed domain. The codomain bounds its range. *)
 fun fmClassMap (g, a, b) =
   EInject (HP (TpSymbol ("ClassMap", false,
     List.map (fn t => EInject (HLO (VClass t))) [g,a,b])));
@@ -2362,8 +2388,8 @@ val def_class_map_cert = let open GlobVar in
     name = "def_class_map", params = [vG,vA,vB], extra_bound = [],
     lhs = fn [g,a,b] => fmClassMap (g,a,b) | _ => raise Fail "ClassMap arity",
     rhs = fn [g,a,b] => (fn [] =>
-      And (And (EInject (HPClassFunc g)) (Eq (EInject (CHDom g)) a))
-          (Sub (EInject (CHImage (g,a))) b)
+      And (EInject (HPClassFunc g))
+          (And (Eq (EInject (CHSetDom g)) a) (Sub (EInject (CHSetRan g)) b))
       | _ => raise Fail "ClassMap binders") | _ => raise Fail "ClassMap arguments"
   }
 end;

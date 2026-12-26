@@ -86,6 +86,8 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("binunion-op.html", [RoleTheory], InBoth),
   ("bininter-op.html", [RoleTheory], InBoth),
   ("dom-op.html", [RoleTheory], InBoth),
+  ("set-valued-domain-op.html", [RoleTheory], InMKTD1),
+  ("set-valued-range-op.html", [RoleTheory], InMKTD1),
   ("valof-op.html", [RoleTheory], InBoth),
   ("image-op.html", [RoleTheory], InBoth),
   ("singleton-op.html", [RoleTheory], InBoth),

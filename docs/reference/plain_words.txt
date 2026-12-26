@@ -267,8 +267,20 @@ TaggedElement(a,n) attaches coordinate n to the triple singleton of a. The proje
 @ def_mark
 mark(A,n) tags the elements of A at position n and includes a marker even when A is empty.
 
+@ def_set_valued_domain
+The set-valued domain of F consists of all x at which the value of F is a set.
+
+@ def_set_valued_range
+The set-valued range of F consists of the values of F that are sets.
+
+@ thm_set_valued_domain
+If all values of F are sets, then the set-valued domain of F is its domain.
+
+@ thm_class_map_by_image
+G is a class map from A to B if and only if G is a class function with domain A and the image of A under G is a subclass of B.
+
 @ def_class_map
-A class map from A to B has domain A and takes its values in B.
+A class map from A to B is a class function whose set-valued domain is A and whose set-valued range is a subclass of B.
 
 @ thm_card_less_eq_iff_injection_on_superdomain
 A cardinal comparison can also be witnessed by an injective function on a larger domain whose values on the source lie in the target.

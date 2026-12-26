@@ -12,10 +12,11 @@ axiom      <- 'axiom' NAME parameter* ':' formula ';'
 theorem    <- 'theorem' NAME ':' formula ';'
 parameter  <- '(' NAME ('(' NAME ':' 'Set' (',' NAME ':' 'Set')* ')')? ':' ('prop' / 'Set') ')'
 formula    <- connective / scope
-connective <- part ('-->' / '<-->' / '/\' / '\/') part
+connective <- operand ('-->' / '<-->' / '/\' / '\/') operand
+operand    <- '(' relation ')' / !relation part
 part       <- '(' connective ')' / '(' quantified ')' / simple
 quantified <- ('forall' / 'exists') NAME ('in' NAME)? '.' scope
 scope      <- '(' connective ')' / quantified / simple
-simple     <- '~' ('(' relation ')' / !relation part) / relation / 'Bot' / !reserved NAME ('(' NAME (',' NAME)* ')')?
+simple     <- '~' operand / relation / 'Bot' / !reserved NAME ('(' NAME (',' NAME)* ')')?
 relation   <- !reserved NAME ('in' / '=' / 'c=') !reserved NAME
 reserved   <- 'forall' / 'exists' / 'in' / 'Bot'

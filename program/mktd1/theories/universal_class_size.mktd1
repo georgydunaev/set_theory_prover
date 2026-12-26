@@ -10,7 +10,7 @@ proof
   have c : V <= B --> Bot proof
     assume l : V <= B;
     obtain g where w : g:V -> B /\ g injective by fwd (unfold def_card_less_eq [V, B]) l;
-    have m : (g class-function /\ Dom(g) = V) /\ g[V] c= B by fwd (unfold def_class_map [g, V, B]) (andE1 w);
+    have m : (g class-function /\ Dom(g) = V) /\ g[V] c= B by fwd (thm_class_map_by_image [g, V, B]) (andE1 w);
     note dom = eqSub2 (andE2 (andE1 m));
     note one = use (lem_injective_values [g]) (andE2 w);
     note sv = fwd (unfold def_is_set_valued [g]) (andE2 (fwd (unfold def_class_function [g]) (andE1 (andE1 m))));

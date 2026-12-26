@@ -25,10 +25,11 @@ rule       <- 'axiom' NAME
 given      <- '(' formula ')'
 object     <- '(' term ')'
 formula    <- ('forall' / 'exists') NAME '.' formula / closed
-closed     <- relation / '~' ('(' relation ')' / !relation closed) / 'Bot'
-            / '(' closed ('-->' / '<-->' / '/\' / '\/') closed ')'
+closed     <- relation / '~' operand / 'Bot'
+            / '(' operand ('-->' / '<-->' / '/\' / '\/') operand ')'
             / '(' &('forall' / 'exists') formula ')'
             / NAME '(' term (',' term)* ')'
+operand    <- '(' relation ')' / !relation closed
 relation   <- term ('in' / '=') term
 term       <- basic ('[' term ']')*
 basic      <- '{' term (',' term)? '}' / '(' term ('n+' term / '*' 'V') ')'

@@ -36,12 +36,12 @@ proof
   have bad : |V| <= |X| --> Bot proof
     assume inj : |V| <= |X|;
     obtain g where w : g:(|V|) -> |X| /\ g injective by fwd (unfold def_card_less_eq [|V|, |X|]) inj;
-    have mf : (g class-function /\ Dom(g) = |V|) /\ g[(|V|)] c= |X| by fwd (unfold def_class_map [g, |V|, |X|]) (andE1 w);
+    have mf : (g class-function /\ Dom(g) = |V|) /\ g[(|V|)] c= |X| by fwd (thm_class_map_by_image [g, |V|, |X|]) (andE1 w);
     have sub : forall q. q in g[(|V|)] --> q in |D| proof
       take q; assume hq : q in g[(|V|)];
       show q in |D| by subE inc (subE (andE2 mf) hq);
     qed;
-    have wider : g:(|V|) -> |D| /\ g injective by andI (bwd (unfold def_class_map [g, |V|, |D|]) (andI (andE1 mf) (subI sub))) (andE2 w);
+    have wider : g:(|V|) -> |D| /\ g injective by andI (bwd (thm_class_map_by_image [g, |V|, |D|]) (andI (andE1 mf) (subI sub))) (andE2 w);
     have le : |V| <= |D| by bwd (unfold def_card_less_eq [|V|, |D|]) (exI {exists G. G:(|V|) -> |D| /\ G injective} [g] wider);
     show Bot by negE noInj le;
   qed;
