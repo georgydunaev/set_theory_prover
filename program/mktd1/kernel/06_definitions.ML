@@ -204,6 +204,11 @@ struct
      A let or a substitution of a formula binds nothing here: 04_subst.ML gives its variable the sort Class. *)
   fun free_at (ty: Huge.Col.Expression) (bound: TyVariable list) (v: Variable) : TyVariable list =
     let val w = TyVariable_id (v, ty) in if List.exists (fn u => u = w) bound then [] else [w] end
+  fun is_object_sort ty = ty = TClass orelse ty = TTruth
+  (* [WHY] The type of a code variable may be computed, as in  all t : A.Expression  of axm_meta_instantiation, so its place
+     does not say it exactly: every binder of the name binds it, except one of sort Class or Truth. *)
+  fun free_code ty (bound: TyVariable list) (v: Variable) : TyVariable list =
+    if List.exists (fn TyVariable_id (w, u) => Variable_eq v w andalso not (is_object_sort u)) bound then [] else [TyVariable_id (v, ty)]
 
   fun free_vars_class (bound: TyVariable list) (t: Class.Expression) : TyVariable list =
     case t of
@@ -242,8 +247,8 @@ struct
           free_vars_class (TyVariable_id (b, typeof va) :: bound) ct
       (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
          quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
-      | EAnti (EVar v) => free_at TClass_Expression bound v
-      | EEval (EVar v) => free_at TClass_Expression bound v
+      | EAnti (EVar v) => free_code TClass_Expression bound v
+      | EEval (EVar v) => free_code TClass_Expression bound v
       | EAnti (EInject (HQuote c)) => free_vars_class bound c
       | EEval (EInject (HQuote c)) => free_vars_class bound c
       | _ => []
@@ -275,15 +280,15 @@ struct
                         | _ => [])
                       vals)
              (* [WHY] #8112: the context and the formula of a Holds statement *)
-             | TpHolds (EVar v) => if List.exists (fn TyVariable_id (w, _) => Variable_eq v w) bound then [] else [TyVariable_id (v, TTruth)]
+             | TpHolds (EVar v) => free_code TStmt bound v
              (* #8239: and its theory, when that is a variable *)
              | TpHolds (EInject (HA (ApStmt (th, ctx, fe)))) =>
                  (case th of
-                      EVar v => free_at TTheory bound v
+                      EVar v => free_code TTheory bound v
                     | _ => [])
                  @ (case ctx of
-                      EVar v => free_at TCtx bound v
-                    | EAnti (EVar v) => free_at TCtx bound v
+                      EVar v => free_code TCtx bound v
+                    | EAnti (EVar v) => free_code TCtx bound v
                     | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
                     | _ => [])
                  @ free_vars_fcode bound fe  (* D1 (PLAN_7): every slot is a formula code *)
@@ -309,13 +314,13 @@ struct
   (* free variables of a formula code (Fm.Expression): a variable, or a quoted formula *)
   and free_vars_fcode (bound: TyVariable list) (u: Truth.Expression expression) : TyVariable list =
     case u of
-        EVar v => free_at TTruth_Expression bound v
+        EVar v => free_code TTruth_Expression bound v
       | EInject (HQuote f) => free_vars_truth bound f
       | _ => []
 
   fun names_of (vs: TyVariable list) : Variable list = dedup_vars (List.map (fn TyVariable_id (v, _) => v) vs)
   val free_objects_fm : Truth.Expression -> TyVariable list =
-    List.filter (fn TyVariable_id (_, ty) => ty = TClass orelse ty = TTruth) o free_vars_truth []
+    List.filter (fn TyVariable_id (_, ty) => is_object_sort ty) o free_vars_truth []
   fun free_vars_fm (f: Truth.Expression) : Variable list = names_of (free_vars_truth [] f)
 
   (* [WHY] SOUNDNESS (PLAN_9 sections 2.9.1 and 4, #8239): (F, [] |- Holds(S)) speaks about every
