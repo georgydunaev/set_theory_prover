@@ -30,7 +30,7 @@ MKTD1     65        65         62            61     25     31
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
-==========================================================
+==============================================================
 extensionality  [axiom]
   Spec:    Axioms
   Model:   The intended model
@@ -332,7 +332,7 @@ gen  [rule]
 Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 2, Library 0.
 
 BASE pedestal axioms and rules (program/base/base_pedestal.ML)
-==========================================================
+==============================================================
 weakening  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
@@ -517,7 +517,7 @@ inst_meta  [rule]
 Rows: 20; with Lean 0, Recheck 0, Self 0, Tests 1, Library 0.
 
 MKTD1 pedestal rules (Thm.rule_principle)
-=======================================
+=========================================
 Omnis  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
@@ -867,7 +867,7 @@ ForaL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
   Recheck: none yet
   Self:    none yet
-  Tests:   slices aa, f, g, h, l, n
+  Tests:   slices aa, d, f, g, h, l, n
   Library: entry_proofs.ML, syntax_encoding.ML, universe_definitions.ML
 ExisR  [core]
   Spec:    Quantifier rules and instance guards
@@ -1066,7 +1066,7 @@ Thm  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, seq_kit_base.ML, universe_definitions.ML, unordered_conj.ML
+  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, seq_kit_base.ML, syntax_relations.ML, universe_definitions.ML, unordered_conj.ML
 Alias  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Soundness and conditional relative consistency
@@ -1115,7 +1115,7 @@ Universe  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ah, ai, ak, al, an, ao, ap, e, j, p, w
+  Tests:   slices ad, ah, ai, ak, al, an, ao, ap, aq, e, j, p, w
   Library: none
 SmallUniverse  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1133,7 +1133,7 @@ TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, ap, e, j, m, p, r, s
+  Tests:   slices ao, ap, aq, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 TSet  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1322,7 +1322,7 @@ NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, j, p, w
+  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, aq, e, j, p, w
   Library: peano_inductive_recursion.ML
 Succ  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1421,7 +1421,7 @@ Refl  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s, w
+  Tests:   slices ad, ae, ag, ah, ai, al, am, aq, e, g, j, p, s, w
   Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
