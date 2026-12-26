@@ -42,3 +42,7 @@ so every binder of its name binds it, except one of sort Class or Truth (`free_c
 variable of sort Class, the body variable of a binder definition one of sort Truth. A comparison of names alone made two proofs
 of `False` possible (#8567, #8568; `tests/sml_slices/slice_c_definitions.ML`). `free_vars_fm` and `free_vars_cl` give the names;
 `free_objects_fm` gives the variables of the sorts Class and Truth, for the test of reserved eigenvariable names (`07_theorems.ML`).
+
+`free_vars_*` walk every form that the fragment L_R admits: compound codes, the value of a let or substitution, and the arguments of
+`FFI`, `IFV`, `Enc` and `FV`. The check that an explicit substitution does not cross a quotation (`no_cross`) sees only what they return
+(#8574; `tests/sml_slices/slice_h_refusals.ML`).

@@ -140,6 +140,28 @@ struct
        fn () => Thm.EqDef lvx lvx)
   ]
 
+  (* #8574: the explicit substitution of V for y does not cross a quotation in which y occurs free, whatever form hides y *)
+  val classV : Class.Expression = EInject CHSets
+  val loV : Large.Obj.Expression = EInject (HLO (VClass classV))
+  fun holdsF f : Truth.Expression = EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), Fm_EQuote f))))))
+  fun crossing w f = Thm.Ident Fau (ESubst (holdsF f, loV, w))
+  fun codeV (c : Class.Expression) : Class.Expression expression = EInject (HQuote c)
+  fun withCodes w : (string * Truth.Expression) list =
+    let val isV = Eq (CEVar w) classV
+        val lo_w : Large.Obj.Expression = EInject (HLO (VClass (CEVar w)))
+        val xIsV : Truth.Expression expression = Fm_EQuote (Eq x classV)
+    in [("a formula", isV),
+        ("eval of a conditional code", EEval (EIf (isV, Fm_EQuote Top, Fm_EQuote Bot))),
+        ("eval of a code with let", EEval (ELet (xIsV, lo_w, vx))),
+        ("eval of a conditional class code", Eq (EEval (EIf (isV, codeV classV, codeV classV))) classV),
+        ("eval of a class code with let", Eq (EEval (ELet (codeV x, lo_w, vx))) classV),
+        ("a let of a formula code", ELet (EEval (EVar GlobVar.vphi), EInject (HLO (VTruth_Expression (Fm_EQuote isV))), GlobVar.vphi)),
+        ("IFV", EInject (HP (TpIFV (EVar GlobVar.va, EInject (HLT (VTruth (Fm_EQuote isV))))))),
+        ("Enc", Eq (EInject (HC (CpEnc (EInject (HLO (VTruth_Expression (Fm_EQuote isV))))))) classV)]
+    end
+  val rejectCrossing = List.map (fn (s, f) => ("substitution across a quotation: " ^ s, fn () => crossing vy f)) (withCodes vy)
+  val acceptCrossing = List.map (fn (s, f) => ("substitution for a variable that does not occur: " ^ s, fn () => crossing vy f)) (withCodes vz)
+
   (* correct derivations that must still succeed *)
   val accept : (string * (unit -> Thm)) list = [
     ("ForaL respects the binder of ESubst: (x in x)(|y/x|) unchanged under x := z",
@@ -182,7 +204,7 @@ struct
           Accepted => (print ("[PASS] accepts: " ^ name ^ "\n"); true)
         | Crashed e => (print ("[FAIL] crashes (" ^ e ^ "): " ^ name ^ "\n"); false)
         | Rejected m => (print ("[FAIL] rejects a correct derivation: " ^ name ^ ": " ^ m ^ "\n"); false)
-      val rs = List.map showR reject @ List.map showA accept
+      val rs = List.map showR (reject @ rejectCrossing) @ List.map showA (accept @ acceptCrossing)
       val passed = List.length (List.filter (fn b => b) rs)
       val _ = print ("slice_h: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length rs) ^ " passed\n")
     in

@@ -210,6 +210,13 @@ struct
   fun free_code ty (bound: TyVariable list) (v: Variable) : TyVariable list =
     if List.exists (fn TyVariable_id (w, u) => Variable_eq v w andalso not (is_object_sort u)) bound then [] else [TyVariable_id (v, ty)]
 
+  (* the binders inside a let or a substitution of the value va for b *)
+  fun bind_value (va: Large.Obj.Expression) (b: Variable) (bound: TyVariable list) : TyVariable list =
+    case va of
+        EInject (HLO (VClass _)) => TyVariable_id (b, TClass) :: bound
+      | EInject (HLO (VTruth _)) => bound
+      | _ => TyVariable_id (b, typeof va) :: bound
+
   fun free_vars_class (bound: TyVariable list) (t: Class.Expression) : TyVariable list =
     case t of
         EVar v => free_at TClass bound v
@@ -224,33 +231,18 @@ struct
              | CpBinder (_, Fm_TyBound_id (TyBound_id (b, phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpSymbol (_, _, vals) =>
-                 List.concat
-                   (List.map
-                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
-                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
-                        | _ => [])
-                      vals)
-             | _ => [])
+                 List.concat (List.map (free_vars_lo bound) vals)
+             | CpEnc va => free_vars_lo bound va
+             | CpFV t' => free_vars_term bound t'
+             | CpCtxFV c => free_vars_ctx bound c)
       | EIf (p, a, b) =>
           free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
-      | ESubst (ct, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_class (TyVariable_id (b, TClass) :: bound) ct
-      | ESubst (ct, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_class bound ct
-      | ESubst (ct, va, b) =>
-          free_vars_class (TyVariable_id (b, typeof va) :: bound) ct
-      | ELet (ct, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_class (TyVariable_id (b, TClass) :: bound) ct
-      | ELet (ct, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_class bound ct
-      | ELet (ct, va, b) =>
-          free_vars_class (TyVariable_id (b, typeof va) :: bound) ct
+      | ESubst (ct, va, b) => free_vars_lo bound va @ free_vars_class (bind_value va b bound) ct
+      | ELet (ct, va, b) => free_vars_lo bound va @ free_vars_class (bind_value va b bound) ct
       (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
          quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
-      | EAnti (EVar v) => free_code TClass_Expression bound v
-      | EEval (EVar v) => free_code TClass_Expression bound v
-      | EAnti (EInject (HQuote c)) => free_vars_class bound c
-      | EEval (EInject (HQuote c)) => free_vars_class bound c
+      | EAnti u => free_vars_ccode bound u
+      | EEval u => free_vars_ccode bound u
       | _ => []
 
   and free_vars_truth (bound: TyVariable list) (f: Truth.Expression) : TyVariable list =
@@ -273,12 +265,7 @@ struct
                  free_vars_truth (b :: bound) p
              | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpSymbol (_, _, vals) =>
-                 List.concat
-                   (List.map
-                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
-                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
-                        | _ => [])
-                      vals)
+                 List.concat (List.map (free_vars_lo bound) vals)
              (* [WHY] #8112: the context and the formula of a Holds statement *)
              | TpHolds (EVar v) => free_code TStmt bound v
              (* #8239: and its theory, when that is a variable *)
@@ -286,36 +273,62 @@ struct
                  (case th of
                       EVar v => free_code TTheory bound v
                     | _ => [])
-                 @ (case ctx of
-                      EVar v => free_code TCtx bound v
-                    | EAnti (EVar v) => free_code TCtx bound v
-                    | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
-                    | _ => [])
+                 @ free_vars_ctx bound ctx
                  @ free_vars_fcode bound fe  (* D1 (PLAN_7): every slot is a formula code *)
-             | _ => [])
+             | TpHolds _ => []
+             | TpFFI (t1, t2, _) => free_vars_term bound t1 @ free_vars_term bound t2
+             | TpIFV (_, t) => free_vars_term bound t
+             | TpCtxIFV (_, va) => free_vars_lo bound va)
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
       | EAnti u => free_vars_fcode bound u
       | EEval u => free_vars_fcode bound u
-      | ESubst (p, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_truth (TyVariable_id (b, TClass) :: bound) p
-      | ESubst (p, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_truth bound p
-      | ESubst (p, va, b) =>
-          free_vars_truth (TyVariable_id (b, typeof va) :: bound) p
-      | ELet (p, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_truth (TyVariable_id (b, TClass) :: bound) p
-      | ELet (p, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_truth bound p
-      | ELet (p, va, b) =>
-          free_vars_truth (TyVariable_id (b, typeof va) :: bound) p
+      | ESubst (p, va, b) => free_vars_lo bound va @ free_vars_truth (bind_value va b bound) p
+      | ELet (p, va, b) => free_vars_lo bound va @ free_vars_truth (bind_value va b bound) p
       | _ => []
 
-  (* free variables of a formula code (Fm.Expression): a variable, or a quoted formula *)
+  (* [WHY] #8574: the codes, values and syntactic arguments below are the forms that the fragment L_R admits (lr_fcode, lr_lo_in,
+     lr_term, lr_ctx_in). A form that is not walked here hides its variables from no_cross, so that an explicit substitution
+     crosses a quotation in which its variable occurs free. So a new form of L_R needs a clause here too. *)
   and free_vars_fcode (bound: TyVariable list) (u: Truth.Expression expression) : TyVariable list =
     case u of
         EVar v => free_code TTruth_Expression bound v
       | EInject (HQuote f) => free_vars_truth bound f
+      | EIf (p, a, b) => free_vars_truth bound p @ free_vars_fcode bound a @ free_vars_fcode bound b
+      | ESubst (a, va, x) => free_vars_lo bound va @ free_vars_fcode (bind_value va x bound) a
+      | ELet (a, va, x) => free_vars_lo bound va @ free_vars_fcode (bind_value va x bound) a
+      | _ => []
+
+  and free_vars_ccode (bound: TyVariable list) (u: Class.Expression expression) : TyVariable list =
+    case u of
+        EVar v => free_code TClass_Expression bound v
+      | EInject (HQuote t) => free_vars_class bound t
+      | EIf (p, a, b) => free_vars_truth bound p @ free_vars_ccode bound a @ free_vars_ccode bound b
+      | ESubst (a, va, x) => free_vars_lo bound va @ free_vars_ccode (bind_value va x bound) a
+      | ELet (a, va, x) => free_vars_lo bound va @ free_vars_ccode (bind_value va x bound) a
+      | _ => []
+
+  and free_vars_lo (bound: TyVariable list) (va: Large.Obj.Expression) : TyVariable list =
+    case va of
+        EInject (HLO (VClass c)) => free_vars_class bound c
+      | EInject (HLO (VTruth p)) => free_vars_truth bound p
+      | EInject (HLO (VClass_Expression ce)) => free_vars_ccode bound ce
+      | EInject (HLO (VTruth_Expression fe)) => free_vars_fcode bound fe
+      | EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c))))) => free_vars_ctx bound c
+      | EInject (HLO (VTheory (EVar v))) => free_code TTheory bound v
+      | _ => []
+
+  and free_vars_term (bound: TyVariable list) (t: Large.Term.Expression) : TyVariable list =
+    case t of
+        EInject (HLT (VTruth fe)) => free_vars_fcode bound fe
+      | EInject (HLT (VClass ce)) => free_vars_ccode bound ce
+      | _ => []
+
+  and free_vars_ctx (bound: TyVariable list) (c: Ctx.Expression) : TyVariable list =
+    case c of
+        EVar v => free_code TCtx bound v
+      | EAnti (EVar v) => free_code TCtx bound v
+      | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
       | _ => []
 
   fun names_of (vs: TyVariable list) : Variable list = dedup_vars (List.map (fn TyVariable_id (v, _) => v) vs)
