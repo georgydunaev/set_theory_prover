@@ -43,7 +43,6 @@ term theorem thm_increasing_is_expanding :
 
 subsection "Fixed points";
 # The stages b, F b, F (F b), ... of an operation.
-abbrevTerm repeat (F : (Pi (_ : Class) -> Class)) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (F x);
 abbrevTerm stage (F : (Pi (_ : Class) -> Class)) (b n : Class) : Class := (OrdIter b (repeat F) n);
 
 term theorem thm_stages_iterable :

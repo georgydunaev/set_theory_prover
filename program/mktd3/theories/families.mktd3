@@ -156,14 +156,18 @@ term theorem thm_family_equality_value :
          ((snd (def_binary_inter (Dom F) (Dom G) x))
            ((transport Class (fn (w : Class) => (In x w)) (Dom G) (Dom F) (eq_sym (Dom F) (Dom G) (fst h)) hx), hx))));
 
-term theorem thm_pigraph_ext :
-  (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) ->
-    (Id Class f g))
+term theorem thm_family_equality_symmetric :
+  (Pi (F G : Class) (_ : (FamEq F G)) -> (FamEq G F))
+  := (fn (F G : Class) (h : (FamEq F G)) =>
+       ((eq_sym (Dom F) (Dom G) (fst h)),
+         (fn (x : Class) (hx : (In x (BinInter (Dom G) (Dom F)))) =>
+           (eq_sym (ValOf F x) (ValOf G x) (thm_family_equality_value F G x h (fst ((fst (def_binary_inter (Dom G) (Dom F) x)) hx)))))));
+
+term theorem thm_pigraph_subset_of_equal_family :
+  (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) -> (Subclass f g))
   := (fn (F f g : Class) (hf : (In f (PiGraph F))) (hg : (In g (PiGraph F))) (hH : (FamEq f g)) =>
-       (axm_extensionality f g
-         (fn (p : Class) =>
-           (
-             (fn (hp : (In p f)) =>
+       ((snd (def_subclass f g))
+         (fn (p : Class) (hp : (In p f)) =>
                ((thm_pigraph_pairs F f hf) p hp (In p g)
                  (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (family_entry F p x x1)))) =>
                    (e1 (In p g)
@@ -184,29 +188,13 @@ term theorem thm_pigraph_ext :
                                            (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y2 hy2))))
                                      (thm_value_of_graph_pair g x y2 (thm_pigraph_func F g hg) hy2)))
                                  (fst e2)))
-                             hy2)))))))),
-             (fn (hp : (In p g)) =>
-               ((thm_pigraph_pairs F g hg) p hp (In p f)
-                 (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (family_entry F p x x1)))) =>
-                   (e1 (In p f)
-                     (fn (y : Class) (e2 : (family_entry F p x y)) =>
-                       (thm_pigraph_total F f x hf (fst (snd e2)) (In p f)
-                         (fn (y2 : Class) (hy2 : (In (DOPair x y2) f)) =>
-                           (transport Class (fn (w : Class) => (In w f)) (DOPair x y2) p
-                             (eq_sym p (DOPair x y2)
-                               (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2
-                                 (eq_sym y2 y
-                                   (eq_trans y2 (ValOf f x) y
-                                     (eq_sym (ValOf f x) y2
-                                       (thm_value_of_graph_pair f x y2 (thm_pigraph_func F f hf) hy2))
-                                     (eq_trans (ValOf f x) (ValOf g x) y
-                                       (thm_family_equality_value f g x hH
-                                         (typed (In x (Dom g))
-                                           ((ex_intro Class (fn (x1 : Class) => (In x x1)) (Dom F) (fst (snd e2))),
-                                             (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y
-                                               (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
-                                       (thm_value_of_graph_pair g x y (thm_pigraph_func F g hg)
-                                         (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
-                                 (fst e2)))
-                             hy2))))))))))));
+                             hy2))))))))));
+
+term theorem thm_pigraph_ext :
+  (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) ->
+    (Id Class f g))
+  := (fn (F f g : Class) (hf : (In f (PiGraph F))) (hg : (In g (PiGraph F))) (hH : (FamEq f g)) =>
+       (thm_subset_antisym f g
+         ((thm_pigraph_subset_of_equal_family F f g hf hg hH),
+           (thm_pigraph_subset_of_equal_family F g f hg hf (thm_family_equality_symmetric f g hH)))));
 

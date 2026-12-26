@@ -916,16 +916,6 @@ fun dependent_product_lambda_thm_entry () : Entry =
 };
 
 
-fun dependent_product_extensionality_thm_entry () : Entry =
-{
-  field_title       = "Extensionality of Pi(B): eta of the Pi-type",
-  field_yty         = YThm,
-  field_data        = DFm (dependent_product_extensionality_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_pi_ext. Every element of f in Pi(F) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (thm_dependent_product_application), so f " ^ g_subset_of_or_equal_to ^ " g; symmetrically g " ^ g_subset_of_or_equal_to ^ " f. With thm_dependent_product_lambda this gives eta: f equals the abstraction of its own values."),
-  field_cmd         = Unit_id
-};
-
-
 fun function_space_def_entry () : Entry =
 {
   field_title       = "Function space Arrow(A, X): set functions from A to X",
@@ -3360,7 +3350,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_dependent_product",            dependent_product_def_entry),
   ("thm_dependent_product_application", dependent_product_application_thm_entry),
   ("thm_dependent_product_lambda",      dependent_product_lambda_thm_entry),
-  ("thm_dependent_product_extensionality", dependent_product_extensionality_thm_entry),
+  ("thm_dependent_product_extensionality", checked_class_law "Extensionality of Pi(B): eta of the Pi-type" thm_dependent_product_extensionality),
   ("def_function_space",               function_space_def_entry),
   ("def_w_closed",                     w_closed_def_entry),
   ("def_m_paths", def_m_paths_entry),

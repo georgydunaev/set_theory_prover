@@ -1118,69 +1118,6 @@ in
     end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
-  (* eta / extensionality:
-     |- forall B f g. (((f in Pi(B)) /\ (g in Pi(B))) /\ forall x. (x in Dom(B)) -> (f(x) = g(x))) -> (f = g) *)
-  val thm_pi_ext : Thm =
-    let
-      val B = EVar vF
-      val f = EVar vf
-      val g = EVar vg
-      val x = EVar vx
-      val H = And (And (In f (CPi B)) (In g (CPi B))) (fmFamEq (f,g))
-      val gl = [H]
-      val thH = hyp gl H
-      val th_f = andE1 (andE1 thH)
-      val th_g = andE2 (andE1 thH)
-      val onG = fwd (unf def_family_equality_over_cert [f,g,dom g])
-        (#2 (family_parts family_equality (f, g) (andE2 thH)))
-      val gx = In x (dom B) :: gl
-      val hx = hyp gx (In x (dom B))
-      val pairInG = andE1 (use (allE pi_app_l [B,g,x]) (andI (lift gx th_g) hx))
-      val domRule = elem def_big_domain_cert [g] x
-      val (_, domainBody) = dest_iff (concl domRule)
-      val xInG = bwd domRule (andI (in_set hx) (exI (#2 (dest_and domainBody)) (app (g,x)) pairInG))
-      val th_ext = allI vx (impI (use (allE onG [x]) xInG))
-      (* f1 c= f2, given f1 f2 in Pi(B) and pointwise f1(x) = f2(x) (oriented by eqo) *)
-      fun incl th_f1 th_f2 orient =
-        let
-          val (f1, _) = dest_in (concl th_f1)
-          val (f2, _) = dest_in (concl th_f2)
-          val (_, th_sub1, _, th_sv1) = pi_parts th_f1
-          val u = DefGen.fresh_var ()
-          val eu = EVar u
-          val g1 = In eu f1 :: gl
-          val th_uf = hyp g1 (In eu f1)
-          val th_uS = subE (lift g1 th_sub1) th_uf
-          val th =
-            sigma_elim th_uS (fn th_h =>
-              let
-                val g2 = gl_of th_h
-                val th_eq = andE1 th_h                         (* u = (a, b) *)
-                val th_a = andE1 (andE2 th_h)
-                val th_b = andE2 (andE2 th_h)
-                val (_, pab) = dest_eq (concl th_eq)
-                val (ta, _) = dest_pair pab
-                val th_abf = rw th_eq (In pab f1) (lift g2 th_uf)
-                val th_f1a = eval_by_sv th_abf (in_set th_b) (lift g2 th_sv1)   (* f1(a) = b *)
-                val th_pt = use (allE (lift g2 th_ext) [ta]) th_a               (* f(a) = g(a) *)
-                val th_f1f2 = orient th_pt                                      (* f1(a) = f2(a) *)
-                val th_app2 = andE1 (use (allE pi_app_l [B, f2, ta]) (andI (lift g2 th_f2) th_a))
-                val th_b_f2a = eqTrans (eqSym th_f1a) th_f1f2                   (* b = f2(a) *)
-                val (_, tb) = dest_pair pab
-                val th_abf2 = rw (eqSym th_b_f2a) (In pab f2) th_app2
-              in
-                rw (eqSym th_eq) (In eu f2) th_abf2
-              end)
-        in
-          subI f1 f2 u th
-        end
-      val th_fg = incl th_f th_g (fn th => th)
-      val th_gf = incl th_g th_f eqSym
-    in
-      allI vF (allI vf (allI vg (impI (eqI th_fg th_gf))))
-    end
-  val thm_pi_ext = DefGen.verify "lem_pi_ext" thm_pi_ext  (* #8221: named where defined, so later uses cite it *)
-
   (* ================= Arrow (set functions A -> X) ================= *)
   fun arrowT (A, X) = EInject (HC (CpSymbol ("Arrow", false, [lo A, lo X])))
   val def_arrow_cert : PedestalDefinitions.def_cert =
@@ -1487,7 +1424,6 @@ val thm_pure_graph_rejects_nonpair = TypeFormerModels.thm_pure_graph_rejects_non
 val thm_eval_unique_pair = TypeFormerModels.thm_eval_unique_pair;  (* named in the structure (lem_eval_unique_pair) *)
 val thm_pi_app = TypeFormerModels.thm_pi_app;  (* named in the structure (lem_pi_app) *)
 val thm_pi_lambda = TypeFormerModels.thm_pi_lambda;  (* named in the structure (lem_pi_lambda) *)
-val thm_pi_ext = TypeFormerModels.thm_pi_ext;  (* named in the structure (lem_pi_ext) *)
 val thm_w_intro = TypeFormerModels.thm_w_intro;  (* named in the structure (lem_w_intro) *)
 val thm_w_induction = TypeFormerModels.thm_w_induction;  (* named in the structure (lem_w_induction) *)
 val thm_w_inversion = TypeFormerModels.thm_w_inversion;  (* named in the structure (lem_w_inversion) *)
@@ -1505,7 +1441,6 @@ fun single_valued_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerMo
 fun dependent_product_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_pi_cert;
 val dependent_product_application_thm_entry_fm = thm_to_entry_fm thm_pi_app;
 val dependent_product_lambda_thm_entry_fm = thm_to_entry_fm thm_pi_lambda;
-val dependent_product_extensionality_thm_entry_fm = thm_to_entry_fm thm_pi_ext;
 fun function_space_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_arrow_cert;
 fun w_closed_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_wclosed_cert;
 fun w_type_def_entry_fm () = PedestalDefinitions.def_formula TypeFormerModels.def_w_cert;

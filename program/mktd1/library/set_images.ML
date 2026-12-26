@@ -83,34 +83,6 @@ fun functionGraph base D term setAt =
     val values = allI nv (impI nValue)
     fun value member = use (allE values [#1 (dest_in (concl member))]) member
 
-    val sv = unf def_set_valued_cert [graph]
-    val (xv,xbody) = dest_fora (rhs sv)
-    val x = EVar xv
-    val xd = #1 (dest_impl xbody)
-    val gx = xd :: base
-    val xD = fromDomain (hyp gx xd)
-    val setValue = rw (eqSym (value xD)) (Set (app graph x)) (setAt xD)
-    val setValued = bwd sv (allI xv (impI setValue))
-    val conc = unf def_has_concentrated_cert [graph]
-    val eu = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora (rhs conc))))))
-    val (yv,phi) = case eu of
-      EInject (HP (TpBinder ("ExistsUnique",Fm_TyBound_id (TyBound_id (TyVariable_id (v,_),p))))) => (v,p)
-      | _ => err "unique fibre"
-    val uniqueDef = Thm.BinderDef "def_exists_unique" yv phi []
-    val other = DefGen.fresh_var ()
-    val atMost = Thm.BinderDef "def_at_most_one" yv phi [other]
-    val premise = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs atMost))))))
-    val gc = Set (app graph x) :: gx
-    val both = hyp (premise :: gc) premise
-    val eqFibres = eqTrans (andE2 (decompose (andE1 both))) (eqSym (andE2 (decompose (andE2 both))))
-    val single = bwd atMost (allI yv (allI other (impI eqFibres)))
-    val exists = exI (Ex yv phi) (term x) (pairAt (lift gc xD))
-    val concentrated = bwd conc (allI xv (impI (impI (bwd uniqueDef (andI exists single)))))
-    val flat = unf def_flat_cert [graph]
-    val (proper,flatConclusion) = dest_impl (#2 (dest_impl (#2 (dest_fora (rhs flat)))))
-    val gf = proper :: gx
-    val notSet = fwd (allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [app graph x]) (hyp gf proper)
-    val flatValues = bwd flat (allI xv (impI (impI (botE (negE notSet (lift gf setValue)) flatConclusion))))
     val pure = unf def_pure_graph_cert [graph]
     val (pv0,body) = dest_fora (rhs pure)
     val (hp,ex) = dest_impl body
@@ -119,8 +91,15 @@ fun functionGraph base D term setAt =
       exI ex t (exI (afterWitness ex t) (term t)
         (andI (in_set (andE1 info)) (andI (setAt (andE1 info)) (andE2 info)))))
     val pureGraph = bwd pure (allI pv0 (impI normalized))
-    val family = bwd (unf def_family_cert [graph]) (andI concentrated (andI flatValues pureGraph))
-    val cf = bwd (unf def_class_function_cert [graph]) (andI family setValued)
+    val singleRule = unf TypeFormerModels.def_single_valued_cert [graph]
+    val (xv,r1) = dest_fora (rhs singleRule)
+    val (yv,r2) = dest_fora r1
+    val (zv,r3) = dest_fora r2
+    val both = #1 (dest_impl r3)
+    val h = hyp (both :: base) both
+    val single = bwd singleRule (allI xv (allI yv (allI zv (impI
+      (eqTrans (andE2 (decompose (andE1 h))) (eqSym (andE2 (decompose (andE2 h)))))))))
+    val cf = use (use (allE (Mktd1Reader.theorem "lem_class_function_from_graph") [graph]) pureGraph) single
 
   in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain,
       pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
@@ -597,6 +576,25 @@ val piCharacterization =
 
 val piCharacterization = DefGen.verify "thm_dependent_product_characterization" piCharacterization
 
+(* forall B f g. ((f in Pi(B) /\ g in Pi(B)) /\ FamEq(f, g)) -> f = g: members of Pi(B) are families. *)
+val piExtensionality =
+  let
+    val B = EVar vF and f = EVar vf and g = EVar vg
+    val fm = And (And (In f (CPi B)) (In g (CPi B))) (fmFamEq (f, g))
+    val h = hyp [fm] fm
+    fun family t inPi =
+      let
+        val function = andE1 (fwd (allE piCharacterization [B, t]) inPi)
+        val classFunction = andE1 (fwd (unf def_function_cert [t]) function)
+      in andE1 (fwd (unf def_class_function_cert [t]) classFunction) end
+    val equal = use (use (use (allE thm_family_ext [f, g]) (family f (andE1 (andE1 h))))
+                         (family g (andE2 (andE1 h)))) (andE2 h)
+  in
+    allI vF (allI vf (allI vg (impI equal)))
+  end
+
+val piExtensionality = DefGen.verify "thm_dependent_product_extensionality" piExtensionality
+
 (* Unique Pi-abstraction of a class function on a set domain:
      forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamInOver(F, B, Dom(B))))
                   -> exists! f. (f in Pi(B) /\ FamEqOver(f, F, Dom(B)))) *)
@@ -616,7 +614,7 @@ val piFunctionAbstraction =
     val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
     val sigmaPair = EqSubst.freshen thm_sigma_pair
     val pairInj = EqSubst.freshen thm_dunaev_opair_injective
-    val piExt = EqSubst.freshen thm_pi_ext
+    val piExt = EqSubst.freshen piExtensionality
     val piRule = elem TypeFormerModels.def_pi_cert [B] r
     val (_, constraints) = conjunction (rhs piRule)
     val (_, tail) = conjunction constraints
@@ -756,6 +754,7 @@ val thm_set_restriction = DefGen.verify "thm_set_restriction" restrictionSet;
 val thm_set_domain = DefGen.verify "thm_set_domain" domainSet;
 val thm_dependent_type_sizes = DefGen.verify "thm_dependent_type_sizes" typeSizes;
 val thm_dependent_product_characterization = piCharacterization;
+val thm_dependent_product_extensionality = piExtensionality;
 val thm_dependent_product_abstraction =
   DefGen.verify "thm_dependent_product_abstraction" piFunctionAbstraction;
 end;

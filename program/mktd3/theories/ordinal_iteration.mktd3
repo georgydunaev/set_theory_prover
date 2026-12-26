@@ -3,6 +3,13 @@ use "transfinite_recursion.mktd3";
 
 section "Iterating an operation along the ordinals";
 
+abbrevPrf on_below (b c : Class) (hb : (In b ON)) (hc : (In c b)) : (In c ON) := (thm_ordinal_member_in_on b c (snd hb) hc);
+abbrevPrf in_equal (x A B : Class) (h : (In x A)) (e : (Id Class A B)) : (In x B) :=
+  (transport Class (fn (w : Class) => (In x w)) A B e h);
+
+# The step that applies F and does not look at the index.
+abbrevTerm repeat (F : (Pi (_ : Class) -> Class)) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (F x);
+
 # The iteration of S from A has its values in the class C: C is closed under unions of its subsets, has
 # the member A and is closed under S, which takes an index and a value.
 abbrevFm closed_under_unions (C : Class) :=
@@ -292,3 +299,65 @@ term theorem thm_iteration_limit :
                (thm_subset_member (OrdIter A S c) (OrdIter A S b)
                  (thm_iteration_monotone C A S b c H ob (thm_ordinal_member_in_on b c (snd ob) (fst hc)) (thm_trans_member_subset b c (fst (snd ob)) (fst hc)))
                  x (snd hc)))))));
+
+subsection "An iteration of an iteration";
+# [WHY] The sum, the product and the power are iterations, so h below is each of a + x, a . x and a ^ x; the
+# laws of ordinal arithmetic follow from this theorem and thm_iteration_of_sum without an induction of their own.
+# With h x = OrdIter B R x: if h A = D and h (S d x) = T d (h x), then h carries the iteration of S from A to
+# the iteration of T from D.
+term theorem thm_iteration_transfer :
+  (Pi (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable ON B R)) (_ : (iterable ON A S)) (_ : (iterable ON D T))
+      (_ : (Id Class (OrdIter B R A) D))
+      (_ : (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x)))))
+      (c : Class) (_ : (In c ON)) ->
+    (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
+  := (fn (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (HR : (iterable ON B R)) (HS : (iterable ON A S)) (HT : (iterable ON D T))
+         (start : (Id Class (OrdIter B R A) D))
+         (step : (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x))))) =>
+       (thm_transfinite_induction (fn (c : Class) => (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
+         (fn (c : Class) (hc : (In c ON)) (ih : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter B R (OrdIter A S d)) (OrdIter D T d)))) =>
+           ((fn (oa : (In A ON)) (ov : (In (OrdIter A S c) ON))
+               (next : (Pi (d : Class) (_ : (In d c)) -> (In (S d (OrdIter A S d)) ON)))
+               (value : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d))))) =>
+              (axm_extensionality (OrdIter B R (OrdIter A S c)) (OrdIter D T c)
+                (fn (x : Class) =>
+                  ((fn (h : (In x (OrdIter B R (OrdIter A S c)))) =>
+                      ((fn (low : (Pi (_ : (In x (OrdIter B R A))) -> (In x (OrdIter D T c)))) =>
+                         (or_elim (In x B) (Exists Class (fn (e : Class) => (below_iterated B R (OrdIter A S c) x e)))
+                           ((fst (thm_iteration_member ON B R (OrdIter A S c) HR ov x)) h) (In x (OrdIter D T c))
+                           (fn (l : (In x B)) => (low (ms_restrict B (OrdIter B R A) x (thm_iteration_start_subset ON B R A HR oa) l)))
+                           (fn (r : (Exists Class (fn (e : Class) => (below_iterated B R (OrdIter A S c) x e)))) =>
+                             (r (In x (OrdIter D T c))
+                               (fn (e : Class) (he : (below_iterated B R (OrdIter A S c) x e)) =>
+                                 (or_elim (In e A) (Exists Class (fn (d : Class) => (below_iterated A S c e d)))
+                                   ((fst (thm_iteration_member ON A S c HS hc e)) (fst he)) (In x (OrdIter D T c))
+                                   (fn (k : (In e A)) => (low (ms_restrict (R e (OrdIter B R e)) (OrdIter B R A) x (thm_iteration_below_subset ON B R A e HR oa k) (snd he))))
+                                   (fn (t : (Exists Class (fn (d : Class) => (below_iterated A S c e d)))) =>
+                                     (t (In x (OrdIter D T c))
+                                       (fn (d : Class) (hd : (below_iterated A S c e d)) =>
+                                         (ms_restrict (T d (OrdIter D T d)) (OrdIter D T c) x (thm_iteration_below_subset ON D T c d HT hc (fst hd))
+                                           (in_equal x (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d))
+                                             (ms_restrict (R e (OrdIter B R e)) (OrdIter B R (S d (OrdIter A S d))) x
+                                               (thm_iteration_below_subset ON B R (S d (OrdIter A S d)) e HR (next d (fst hd)) (snd hd)) (snd he))
+                                             (value d (fst hd)))))))))))))
+                        (fn (l : (In x (OrdIter B R A))) =>
+                          (ms_restrict D (OrdIter D T c) x (thm_iteration_start_subset ON D T c HT hc) (in_equal x (OrdIter B R A) D l start))))),
+                    (fn (h : (In x (OrdIter D T c))) =>
+                      (or_elim (In x D) (Exists Class (fn (d : Class) => (below_iterated D T c x d)))
+                        ((fst (thm_iteration_member ON D T c HT hc x)) h) (In x (OrdIter B R (OrdIter A S c)))
+                        (fn (l : (In x D)) =>
+                          (ms_restrict (OrdIter B R A) (OrdIter B R (OrdIter A S c)) x
+                            (thm_iteration_monotone ON B R (OrdIter A S c) A HR ov oa (thm_iteration_start_subset ON A S c HS hc))
+                            (in_equal x D (OrdIter B R A) l (eq_sym (OrdIter B R A) D start))))
+                        (fn (r : (Exists Class (fn (d : Class) => (below_iterated D T c x d)))) =>
+                          (r (In x (OrdIter B R (OrdIter A S c)))
+                            (fn (d : Class) (hd : (below_iterated D T c x d)) =>
+                              (ms_restrict (OrdIter B R (S d (OrdIter A S d))) (OrdIter B R (OrdIter A S c)) x
+                                (thm_iteration_monotone ON B R (OrdIter A S c) (S d (OrdIter A S d)) HR ov (next d (fst hd)) (thm_iteration_below_subset ON A S c d HS hc (fst hd)))
+                                (in_equal x (T d (OrdIter D T d)) (OrdIter B R (S d (OrdIter A S d))) (snd hd)
+                                  (eq_sym (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d)) (value d (fst hd))))))))))))))
+             (fst (snd HS)) (thm_iteration_in_class ON A S c HS hc)
+             (fn (d : Class) (hd : (In d c)) => ((snd (snd HS)) d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd))))
+             (fn (d : Class) (hd : (In d c)) =>
+               (transport Class (fn (w : Class) => (Id Class (OrdIter B R (S d (OrdIter A S d))) (T d w))) (OrdIter B R (OrdIter A S d)) (OrdIter D T d) (ih d hd)
+                 (step d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd)))))))));
