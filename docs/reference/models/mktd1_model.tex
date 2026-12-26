@@ -230,7 +230,9 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 Write $\langle a,b\rangle$ for the Kuratowski pair and $k$ for the $k$-th von Neumann numeral, which the
 equations $\proofctor{EncAx}$ name $\mathrm{set}_k$. The code
 $\mathrm{nm}(s)$ of a name $s$ is the list of its bits, eight for each character, highest first:
-$\langle b_1,\langle b_2,\dots\langle b_{8n},\emptyset\rangle\dots\rangle\rangle$ with $b_i\in\{0,1\}$. For
+$\langle b_1,\langle b_2,\dots\langle b_{8n},\emptyset\rangle\dots\rangle\rangle$ with $b_i\in\{0,1\}$; the
+equations write it with the defined functions $\mathrm{Bits}_{0000},\dots,\mathrm{Bits}_{1111}$, which put four bits in front
+of a list. For
 object-level trees $e$, $\mathrm{cod}(e)\in V_\omega$ is defined by recursion on $e$ as
 $\langle k,a\rangle$, where the tag $k$ belongs to the former and the sort of $e$ and $a$ is:
 \begin{center}

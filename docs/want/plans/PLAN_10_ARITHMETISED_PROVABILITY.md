@@ -49,7 +49,7 @@ ticket (batch `plan10`: #8262-#8267, #8526).
 | # | Question | Recommended (used unless the operator decides otherwise) |
 |---|---|---|
 | Q1 | The ticket says "Enc/Dec axioms", but the pedestal has had no Dec since 2026-12-13 (decision `mktd1/dec`, #8242). Bring Dec back? | No. Löb and Gödel II need coding and representability only; Dec is not used. |
-| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The pedestal computes the list; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
+| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The pedestal computes the list and writes it with `Bits0000`, ..., `Bits1111`, two for each character; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
 | Q3 | How is a defined symbol of Fm_0 coded? | As itself: `⟨k_sym, ⟨bits of its name, list of the codes of its arguments⟩⟩`. The definitions are axioms of T (D7), so `DerivableSequents` uses the defining axioms; unfolding is not needed. |
 | Q4 | Does the bridge axiom interact with Credo or Omnis (open in #8259)? | No conflict if Enc, the Enc equations and the bridge axiom are statements of F only. φ is an R-variable, so `Enc(φ)` denotes the code of a tree of Fm_0. Credo admits no free code variable for a theory other than F, so it never moves the bridge axiom into T. |
 | Q5 | The definitions are axioms of T (Q3), and `Prov_T` is itself a defined symbol. Which definitions does `Prov_T` use? | Those in a parameter D. A fixed list is impossible: D3 speaks of the code of `Prov_T(c)`, so the definition of `Prov_T` would have to be in the list, and the definition would contain its own code. With a parameter the definition of `Prov_T` contains no code of a definition, and the constant `ProvabilityDefinitions` is defined after it. Unfolding all definitions instead would make every code as large as its unfolded formula. |
@@ -89,7 +89,7 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
       Fm_0, as a definition is, so its code belongs to D (Q5) and needs no definition here;
    d. the least class, its closure and induction, `Prov_T(D, c)`; more definitions derive more (monotone in D).
    [WHY] The code of a name has 8 bits for each character, so the code of one axiom with a symbol, written out, is far above 160
-   symbols. A name is written with `Bits0000`, ..., `Bits1111`, two for each character: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
+   symbols. EncAx writes a name with `Bits0000`, ..., `Bits1111`, two for each character: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
 4. **Derivability conditions**: section 5.
 5. **Diagonal lemma** in T: representability of `Sub(c, n)` on codes, then the fixed point.
 6. **Löb and Gödel II** as pedestal theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
