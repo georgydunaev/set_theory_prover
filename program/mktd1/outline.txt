@@ -407,8 +407,8 @@ thm_extensionality
 thm_intensionality
 thm_transitive_class_induction
 == Operations on classes
-thm_inter_of_equals_left
 thm_inter_of_equals_right
+thm_inter_of_equals_left
 thm_unordered_set_pair
 thm_singleton_is_set
 thm_union
