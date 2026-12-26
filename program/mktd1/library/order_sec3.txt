@@ -74,8 +74,8 @@ thm_dependent_conditional_true
 thm_dependent_conditional_false
 def_value_at_arg
 def_binary_intersection
-thm_inter_of_equals_left
 thm_inter_of_equals_right
+thm_inter_of_equals_left
 def_family_equality_over
 def_family_equality
 def_family_membership_over

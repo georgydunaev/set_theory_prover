@@ -253,7 +253,7 @@ Mathematical syntax & Standard ML representation \\
 $E_s$ (trees of sort $\Expr{s}$) & \code{'a\_expre sion} (\code{'a expression}): \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ELOS}, \code{ESubst}, \code{ELet}, \code{EIf} \\
 Quoted layer $\Expr{\Expr{s}}$ & \code{'w\_expression expre}: \code{HQuote}, \code{HSubst} \\
 Class terms $E_{\Class}$ & \code{Class\_p} injected by \code{HC}: \code{CpKappa}, \code{CpEps}, \code{CpEpsClass}, \code{CpBinder}, \code{CpSymbol}, \code{CpEnc}, \code{CpFV}, \code{CpCtxFV} \\
-Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \code{TpBot}, \code{TpTop}, \code{TpNeg}, \code{TpImpl}, \code{TpIff}, \code{TpAnd}, \code{TpOr}, \code{TpFora}, \code{TpExis}, \code{TpBinder}, \code{TpIn}, \code{TpSymbol}, \code{TpHolds}, \code{TpFFI}, \code{TpIFV}, \code{TpCtxIFV} \\
+Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \code{TpBot}, \code{TpTop}, \code{TpNeg}, \code{TpImpl}, \code{TpIff}, \code{TpConj}, \code{TpDisj}, \code{TpFora}, \code{TpExis}, \code{TpBinder}, \code{TpIn}, \code{TpSymbol}, \code{TpHolds}, \code{TpFFI}, \code{TpIFV}, \code{TpCtxIFV} \\
 Uniform binder $((x{:}A),\varphi)$ & \code{Fm\_TyBound\_t} wrapping \code{TyVariable\_id (x, A)} and body $\varphi$ \\
 Contexts, statements, theories & \code{Ctx = XCtx of Truth.Expression.Expression list}; \code{Stmt\_p = ApStmt}; \code{Theory\_p} (\code{IpTau}, \code{IpFau}); a theory as a value of a variable: \code{VTheory} \\
 Type annotations and objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj}, \code{Small\_Obj}, \code{Large\_Term} \\

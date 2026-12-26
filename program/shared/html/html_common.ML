@@ -466,6 +466,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol", "\\mathrm{Dom}"),
   ("dom",            "symbols/set-valued-domain-op.html", "Set-valued domain unary functional symbol", "\\mathrm{dom}"),
   ("ran",            "symbols/set-valued-range-op.html", "Set-valued range unary functional symbol", "\\mathrm{ran}"),
+  ("IF",             "symbols/class-if-then-else.html", "Conditional between formulas IF-THEN-ELSE-FI", "\\mathbf{IF}"),
   ("Cif",             "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{Cif}"),
   ("THEN",           "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{THEN}"),
   ("ELSE",           "symbols/class-if-then-else.html", "Class conditional Cif-THEN-ELSE-FI functional symbol", "\\mathbf{ELSE}"),

@@ -197,17 +197,18 @@ Inductive Tm : Srt -> Type :=
   | PExisR {n : nat} (a : Tm (up (S n) SFm)) (t : Tm SLO) (x : Tm (up n SVar)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PForaR {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PExisL {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PComprAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
+  | PComprElimAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
+  | PComprIntroAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PEpsIndAx {n : nat} : Tm (up n SPrf)
   | PPowSetAx {n : nat} : Tm (up n SPrf)
   | PIffFwd {n : nat} : Tm (up n SPrf)
   | PIffBwd {n : nat} : Tm (up n SPrf)
   | PIffIntro {n : nat} : Tm (up n SPrf)
   | PPedestalDef {n : nat} (f : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
-  | PLeftInSoundAx {n : nat} : Tm (up n SPrf)
-  | PRightInSoundAx {n : nat} : Tm (up n SPrf)
+  | PEqElemAx {n : nat} : Tm (up n SPrf)
   | PHeredityAx {n : nat} : Tm (up n SPrf)
-  | PSizeLimAx {n : nat} : Tm (up n SPrf)
+  | PSizeLimElimAx {n : nat} : Tm (up n SPrf)
+  | PSizeLimIntroAx {n : nat} : Tm (up n SPrf)
   | PPairSetAx {n : nat} : Tm (up n SPrf)
   | POmegaSetAx {n : nat} : Tm (up n SPrf)
   | PIfDef {n : nat} (a : Tm (up n SFm)) (c : Tm (up n SCls)) (d : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)
@@ -220,7 +221,10 @@ Inductive Tm : Srt -> Type :=
   | PEpsChoiceAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PEpsClassAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PThm {n : nat} (thm : string) : Tm (up n SPrf)
-  | PReflDec {n : nat} (a : Tm (up n SFm)) : Tm (up n SPrf)  (* IFV, CtxIFV or FFI on literal codes, or its negation *).
+  | PAlias {n : nat} (rule : string) (premises : Tm (SList (up n SPrf))) (body : Tm (up n SPrf)) : Tm (up n SPrf)  (* one use of a derived rule *)
+  | PSlot {n : nat} (i : nat) : Tm (up n SPrf)  (* premise i of the nearest enclosing alias *)
+  | PReflDec {n : nat} (a : Tm (up n SFm)) : Tm (up n SPrf)  (* IFV, CtxIFV or FFI on literal codes, or its negation *)
+  | PEncAx {n : nat} (former : string) (detail : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)  (* Enc of a former = its code *).
 
 (* Does the name needle occur in t (as a variable or a variable name)? *)
 Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
@@ -354,17 +358,18 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PExisR a t x p => orb (occurs needle a) (orb (occurs needle t) (orb (occurs needle x) (occurs needle p)))
   | PForaR a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
   | PExisL a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
-  | PComprAx x => occurs needle x
+  | PComprElimAx x => occurs needle x
+  | PComprIntroAx x => occurs needle x
   | PEpsIndAx => false
   | PPowSetAx => false
   | PIffFwd => false
   | PIffBwd => false
   | PIffIntro => false
   | PPedestalDef _ xs => occurs needle xs
-  | PLeftInSoundAx => false
-  | PRightInSoundAx => false
+  | PEqElemAx => false
   | PHeredityAx => false
-  | PSizeLimAx => false
+  | PSizeLimElimAx => false
+  | PSizeLimIntroAx => false
   | PPairSetAx => false
   | POmegaSetAx => false
   | PIfDef a c d x => orb (occurs needle a) (orb (occurs needle c) (orb (occurs needle d) (occurs needle x)))
@@ -377,7 +382,10 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PEpsChoiceAx x => occurs needle x
   | PEpsClassAx x => occurs needle x
   | PThm _ => false
+  | PAlias _ premises body => orb (occurs needle premises) (occurs needle body)
+  | PSlot _ => false
   | PReflDec a => occurs needle a
+  | PEncAx _ _ xs => occurs needle xs
   end.
 
 (* The SML names, as abbreviations. *)

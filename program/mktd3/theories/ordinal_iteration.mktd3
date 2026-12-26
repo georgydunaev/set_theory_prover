@@ -305,15 +305,16 @@ subsection "An iteration of an iteration";
 # laws of ordinal arithmetic follow from this theorem and thm_iteration_of_sum without an induction of their own.
 # With h x = OrdIter B R x: if h A = D and h (S d x) = T d (h x), then h carries the iteration of S from A to
 # the iteration of T from D.
+abbrevFm carries_iteration (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) :=
+  (And (Id Class (OrdIter B R A) D)
+    (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x)))));
 term theorem thm_iteration_transfer :
   (Pi (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable ON B R)) (_ : (iterable ON A S)) (_ : (iterable ON D T))
-      (_ : (Id Class (OrdIter B R A) D))
-      (_ : (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x)))))
+      (_ : (carries_iteration B A D R S T))
       (c : Class) (_ : (In c ON)) ->
     (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
   := (fn (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (HR : (iterable ON B R)) (HS : (iterable ON A S)) (HT : (iterable ON D T))
-         (start : (Id Class (OrdIter B R A) D))
-         (step : (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x))))) =>
+         (carried : (carries_iteration B A D R S T)) =>
        (thm_transfinite_induction (fn (c : Class) => (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
          (fn (c : Class) (hc : (In c ON)) (ih : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter B R (OrdIter A S d)) (OrdIter D T d)))) =>
            ((fn (oa : (In A ON)) (ov : (In (OrdIter A S c) ON))
@@ -341,14 +342,14 @@ term theorem thm_iteration_transfer :
                                                (thm_iteration_below_subset ON B R (S d (OrdIter A S d)) e HR (next d (fst hd)) (snd hd)) (snd he))
                                              (value d (fst hd)))))))))))))
                         (fn (l : (In x (OrdIter B R A))) =>
-                          (ms_restrict D (OrdIter D T c) x (thm_iteration_start_subset ON D T c HT hc) (in_equal x (OrdIter B R A) D l start))))),
+                          (ms_restrict D (OrdIter D T c) x (thm_iteration_start_subset ON D T c HT hc) (in_equal x (OrdIter B R A) D l (fst carried)))))),
                     (fn (h : (In x (OrdIter D T c))) =>
                       (or_elim (In x D) (Exists Class (fn (d : Class) => (below_iterated D T c x d)))
                         ((fst (thm_iteration_member ON D T c HT hc x)) h) (In x (OrdIter B R (OrdIter A S c)))
                         (fn (l : (In x D)) =>
                           (ms_restrict (OrdIter B R A) (OrdIter B R (OrdIter A S c)) x
                             (thm_iteration_monotone ON B R (OrdIter A S c) A HR ov oa (thm_iteration_start_subset ON A S c HS hc))
-                            (in_equal x D (OrdIter B R A) l (eq_sym (OrdIter B R A) D start))))
+                            (in_equal x D (OrdIter B R A) l (eq_sym (OrdIter B R A) D (fst carried)))))
                         (fn (r : (Exists Class (fn (d : Class) => (below_iterated D T c x d)))) =>
                           (r (In x (OrdIter B R (OrdIter A S c)))
                             (fn (d : Class) (hd : (below_iterated D T c x d)) =>
@@ -360,4 +361,4 @@ term theorem thm_iteration_transfer :
              (fn (d : Class) (hd : (In d c)) => ((snd (snd HS)) d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd))))
              (fn (d : Class) (hd : (In d c)) =>
                (transport Class (fn (w : Class) => (Id Class (OrdIter B R (S d (OrdIter A S d))) (T d w))) (OrdIter B R (OrdIter A S d)) (OrdIter D T d) (ih d hd)
-                 (step d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd)))))))));
+                 ((snd carried) d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd)))))))));
