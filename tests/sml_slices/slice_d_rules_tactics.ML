@@ -5,6 +5,7 @@
     - Core MKTD1-system sequent rules (Ident, ImplR, Cut, AndR)
     - Proof verification pipeline (Thm.checkPipeline)
     - Backward tactics (Ident_tac, ImplR_tac) and Validation reconstruction
+    - Refusal of a code instance with a free reserved eigenvariable, at each sort
 **)
 
 fun assertSliceD (label: string) (ok: bool) : unit =
@@ -52,6 +53,25 @@ fun main () : unit =
     val _ = assertSliceD "Ident_tac produces 0 subgoals and pedestal-verified theorem"
               (List.null subgoals andalso
                Thm.Stmt_Expression checkedTacThm = goalStmt)
+
+    (* 6. #8567, #8568: a variable is a name and a sort. In  all x : Class. x  the formula variable x is free; as a code instance
+       for a reserved eigenvariable it proved False. *)
+    fun all v ty p = Fora (TyVariable_id (v, ty)) p : Truth.Expression
+    val e = eigen_name "a"
+    val phi = vari "phi"
+    val spliced = EAnti (EVar phi) : Truth.Expression
+    fun code f = EInject (HLO (VTruth_Expression (Fm_EQuote f))) : Large.Obj.Expression
+    (* f |- f, with the f on the left made from  all phi : Fm. [[phi]] *)
+    fun instance f = Thm.ForaL (Fm_EQuote spliced) (code f) phi (Thm.Ident Fau f)
+    val member = EInject (HP (TpIn (EVar e, EVar e))) : Truth.Expression
+    fun refused f =
+      (ignore (instance f); false)
+      handle excErr m => String.isSubstring "a code instance may not contain a reserved eigenvariable name" m
+    fun accepted f = (ignore (instance f); true) handle excErr m => (print (m ^ "\n"); false)
+    val _ = assertSliceD "sorts: a code with a free eigenvariable of sort Truth is refused" (refused (all e TClass (EVar e)))
+    val _ = assertSliceD "sorts: a code with a free eigenvariable of sort Class is refused" (refused (all e TTruth member))
+    val _ = assertSliceD "sorts: codes in which every eigenvariable is bound at its sort are accepted"
+              (accepted (all e TTruth (EVar e)) andalso accepted (all e TClass member))
   in
     print "[SLICE_D ALL TESTS PASSED]\n"
   end;

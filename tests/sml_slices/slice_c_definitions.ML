@@ -119,7 +119,7 @@ fun main () : unit =
     val _ = List.app (fn (label, ok) => assertSliceC ("definition order: " ^ label) ok) cases
 
     (* 5. #8567, #8568: a variable is a name and a sort. In  all x : Class. x  the formula variable x is free; as the right side of
-       a definition and as a code instance for a reserved eigenvariable it proved False. *)
+       a definition it proved False. The same for a code instance, which needs Thm, is in slice_d_rules_tactics.ML. *)
     fun all v ty p = Fora (TyVariable_id (v, ty)) p : Truth.Expression
     fun open_ v = all v TClass (EVar v)
     fun refused why f =
@@ -133,13 +133,6 @@ fun main () : unit =
     fun newPred1 s rhs = PedestalDefinitions.new_pred_definition
       {name = "def_" ^ s, params = [lvx], extra_bound = [],
        lhs = fn _ => EInject (HP (TpSymbol (s, false, [EInject (HLO (VClass (EVar lvx)))]))), rhs = fn _ => fn _ => rhs}
-    val e = eigen_name "a"
-    val phi = vari "phi"
-    val spliced = EAnti (EVar phi) : Truth.Expression
-    fun code f = EInject (HLO (VTruth_Expression (Fm_EQuote f))) : Large.Obj.Expression
-    (* f |- f, with the f on the left made from  all phi : Fm. [[phi]] *)
-    fun instance f () = Thm.ForaL (Fm_EQuote spliced) (code f) phi (Thm.Ident Fau f)
-    val eigenName = refused "a code instance may not contain a reserved eigenvariable name"
     val sorts = [
       ("a predicate with a formula variable under a class binder", notClosed (fn () => newPred "SortP" (open_ lvx))),
       ("a parameter used as a formula", notClosed (fn () => newPred1 "SortP" (EVar lvx))),
@@ -151,14 +144,10 @@ fun main () : unit =
         (fn () => newBinder "SortB" (open_ lvx))),
       ("a class binder with a second formula variable", refused "no free variable other than the body variable"
         (fn () => newClassBinder "SortB" (inside (EInject (HP (TpAnd (EVar GlobVar.vP, EVar lvx))))))),
-      ("a code with a free eigenvariable of sort Truth", eigenName (instance (open_ e))),
-      ("a code with a free eigenvariable of sort Class", eigenName (instance (all e TTruth (EInject (HP (TpIn (EVar e, EVar e))))))),
       ("definitions in which every variable is bound at its sort are accepted", accepted (fn () =>
         (newPred "SortP" (all lvx TTruth (EVar lvx)); newPred1 "SortQ" inX; newClass "SortC" (inside inX); newMembers "SortD" inX;
          newBinder "SortB" (all lvx TClass inX);
-         newClassBinder "SortE" (inside (EVar GlobVar.vP))))),
-      ("codes in which every eigenvariable is bound at its sort are accepted", accepted (fn () =>
-        (instance (all e TTruth (EVar e)) (); instance (all e TClass (EInject (HP (TpIn (EVar e, EVar e))))) ())))
+         newClassBinder "SortE" (inside (EVar GlobVar.vP)))))
     ]
     val _ = List.app (fn (label, ok) => assertSliceC ("sorts: " ^ label) ok) sorts
   in
