@@ -906,7 +906,9 @@ struct
   val chain : string list ref = ref []
   fun useIfNeeded (path : string) : unit =
     if !CheckSelection.passedUpto then print ("[check-selection] skipped " ^ path ^ "\n")
-    else (ignore (readEntries path); chain := !chain @ [path];
+    else ((* [WHY] definitions made by SML files after the reader was loaded *)
+          List.app syncDefinedHead (PedestalDefinitions.list_registered_names ());
+          ignore (readEntries path); chain := !chain @ [path];
           case CheckSelection.upto of SOME f => if f = path then CheckSelection.passedUpto := true else () | NONE => ())
 end;
 val _ = CheckSelection.theoryReader := Mktd1Reader.useIfNeeded;

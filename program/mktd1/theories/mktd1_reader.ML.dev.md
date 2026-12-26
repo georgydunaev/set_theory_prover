@@ -63,7 +63,8 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   `defAlias ALIAS := NAME;` registers an alias (`PedestalDefinitions.register_alias`). Bound variables
   of the right-hand side are extracted automatically (`extraBoundFor`) and checked not to clash with
   parameters; new symbol heads (`TpSymbol`, `CpSymbol`) are declared in `AnsiiParser`, and already
-  registered `PedestalDefinitions` heads are synced into `AnsiiParser` when the reader loads.
+  registered `PedestalDefinitions` heads are synced into `AnsiiParser` when the reader loads and before each file
+  of the library chain is read.
 - `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).

@@ -154,6 +154,28 @@ def_m_keys_enabled
 def_m_invariant
 def_m_type
 def_m_coalgebra_hom
+== Programs and their meaning
+def_one_branch
+def_two_branches
+def_state_relations
+def_program_labels
+def_label_branches
+def_program_signature
+def_programs
+def_step_program
+def_sequence_program
+def_if_program
+def_while_program
+def_relation_composition
+def_relation_choice
+def_loop_closed
+def_loop_relation
+def_identity_relation
+def_outcomes
+def_program_step
+def_program_algebra
+def_program_semantics
+def_skip_program
 == Codes of syntax
 def_one_bit_longer
 def_name_closed
@@ -635,6 +657,24 @@ thm_class_product_distributive
 thm_omega_cardinal
 thm_ordinals_cardinal
 thm_universal_class_not_cardinal
+
+= Programs and their meaning {Programs}
+thm_w_recursion_no_branches
+thm_w_recursion_one_branch
+thm_w_recursion_two_branches
+thm_step_program
+thm_sequence_program
+thm_if_program
+thm_while_program
+thm_if_program_injective
+thm_if_program_distinct
+thm_meaning_is_relation
+thm_meaning_of_step
+thm_meaning_of_sequence
+thm_meaning_of_if
+thm_meaning_of_while
+thm_outcomes_of_if
+thm_while_unfolded
 
 = Cumulative hierarchy and universes {Universes}
 thm_von_neumann_hierarchy_by_transfinite_recursion

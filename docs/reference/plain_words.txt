@@ -966,6 +966,117 @@ A set X is strictly smaller than Y exactly when the successor cardinal of X inje
 @ thm_less_successor_cardinal_iff
 A class Y is strictly smaller than the successor cardinal of a set X exactly when Y injects into X.
 
+@ def_one_branch
+OneBranch(c) is the function that sends the only branch, set0, to c.
+
+@ def_two_branches
+TwoBranches(c, d) is the function that sends the first branch, set0, to c and the second branch, set1, to d.
+
+@ def_state_relations
+A relation on states is a set of pairs (s, t) of states in S.
+
+@ def_program_labels
+A label says which construct stands at a node of a program: an atomic step r, a sequence, an if with the condition b, or a while with the condition b. A condition is a set of states.
+
+@ def_label_branches
+An atomic step has no branches, a while has one, and a sequence and an if have two.
+
+@ def_program_signature
+The signature lists every label of a program together with its branches.
+
+@ def_programs
+Programs are the well-founded trees over the signature of programs. They are syntax: different programs are different trees, also when they do the same.
+
+@ def_step_program
+StepProgram(r) is the program that makes one step: from s it goes to a state t with (s, t) in r.
+
+@ def_sequence_program
+SequenceProgram(c, d) is the program that runs c and then d.
+
+@ def_if_program
+IfProgram(b, c, d) is the program: if b then c else d. It is a tree and not a class chosen by a condition; the class conditional is Cif.
+
+@ def_while_program
+WhileProgram(b, c) is the program that repeats c as long as the state is in b.
+
+@ def_relation_composition
+A pair (s, t) is in the composition of p and q when some u has (s, u) in p and (u, t) in q.
+
+@ def_relation_choice
+A pair (s, t) is in the choice when s is in b and (s, t) is in p, or s is not in b and (s, t) is in q.
+
+@ def_loop_closed
+R contains (s, s) for each state s outside b, and it contains (s, t) whenever s is in b, p leads from s to u, and (u, t) is in R.
+
+@ def_loop_relation
+The pairs (s, t) such that repeating p while the state is in b leads from s to t in finitely many steps: the least class closed under the steps of the loop. A loop that never ends gives no pair.
+
+@ def_identity_relation
+The identity relation relates each state only to itself.
+
+@ def_outcomes
+The outcomes of p from s are the states that p reaches from s.
+
+@ def_program_step
+The relation of an atomic step is the step itself; the relation of a sequence is a composition, that of an if a choice, and that of a while a loop.
+
+@ def_program_algebra
+The algebra collects the step of every construct into one function, as recursion on trees needs it.
+
+@ def_program_semantics
+Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes what all such functions have in common; there is exactly one.
+
+@ def_skip_program
+SkipProgram(S) is the atomic step that leaves every state as it is.
+
+@ thm_w_recursion_no_branches
+The value of a recursive function at a tree without branches is given by the algebra. It holds for every signature, so it stays valid when constructors are added.
+
+@ thm_w_recursion_one_branch
+The value of a recursive function at a tree with one branch c is computed from its value at c. It holds for every signature.
+
+@ thm_w_recursion_two_branches
+The value of a recursive function at a tree with branches c and d is computed from its values at c and d. It holds for every signature that contains the label.
+
+@ thm_step_program
+For every relation r on states, StepProgram(r) is a program.
+
+@ thm_sequence_program
+If c and d are programs, then so is their sequence.
+
+@ thm_if_program
+If b is a set of states and c and d are programs, then if b then c else d is a program.
+
+@ thm_while_program
+If b is a set of states and c is a program, then while b do c is a program.
+
+@ thm_if_program_injective
+Two programs of the form if-then-else are equal only when their conditions and their branches are equal: if is syntax.
+
+@ thm_if_program_distinct
+An if is a different tree from every atomic step, every sequence and every while.
+
+@ thm_meaning_is_relation
+For a set S of states, Sem(S)(c) is a set of pairs of states for every program c.
+
+@ thm_meaning_of_step
+The meaning of an atomic step r is r.
+
+@ thm_meaning_of_sequence
+The meaning of a sequence is the composition of the meanings of its parts.
+
+@ thm_meaning_of_if
+The program if b then c else d leads from s to t exactly when s is in b and c leads from s to t, or s is not in b and d leads from s to t.
+
+@ thm_meaning_of_while
+The meaning of while b do c is the least relation that is closed under the steps of the loop.
+
+@ thm_outcomes_of_if
+The outcomes of if b then c else d from the state s are the class conditional Cif: the outcomes of c if s is in b, and the outcomes of d otherwise.
+
+@ thm_while_unfolded
+The program while b do c means the same as: if b then (c; while b do c) else do nothing. The two programs are different trees.
+
 @ def_class_product
 The product of A and B is the class of all ordered pairs (a, b) with a in A and b in B.
 
