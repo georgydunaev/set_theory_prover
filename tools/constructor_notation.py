@@ -16,8 +16,8 @@ NOTES = {
     ),
     "context-operations": (
         "Contexts",
-        "A context is a list of formulas. `C ++ D` is the list that has the formulas of `C`, followed by the "
-        "formulas of `D`. `D minus A` is the list `D` without the occurrences of the formula `A`.",
+        "A context is a list of formulas. `C ++ D` is `C` concatenated with `D`. "
+        "`D minus A` is the list `D` without the occurrences of the formula `A`.",
         "If `C` is `[P, Q]` and `D` is `[R]`, then `C ++ D` is `[P, Q, R]`.",
     ),
     "schema-letters": (

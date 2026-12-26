@@ -8,11 +8,11 @@
 # A line "# = Title" begins a group. The MKTD1 outline begins with these groups (mktd1_outline.ML, pedestal_rules), without the group
 # Axioms, which must be the last: each of its rows is an axiom entry in the section Axioms of the outline.
 # = Structural rules
-Weakening	Add one assumption	(𝒲, C ⊢ B) ⇒ (𝒲, [A] ++ C ⊢ B)	The formula `A` is put in front of the context.	From a proof of `(𝒲, [P] ⊢ P)` and the formula `Q` the rule makes a proof of `(𝒲, [Q, P] ⊢ P)`.
-Weak	Prepend a context	(𝒲, C ⊢ B) ⇒ (𝒲, D ++ C ⊢ B)	The context `D` is put in front of the context `C`.
-InCtx	Append a context	(𝒲, C ⊢ B) ⇒ (𝒲, C ++ D ⊢ B)	The context `D` is appended to the context `C`.
+Weakening	Add one assumption	(𝒲, C ⊢ B) ⇒ (𝒲, [A] ++ C ⊢ B)	The new context is `[A]` concatenated with `C`.	From a proof of `(𝒲, [P] ⊢ P)` and the formula `Q` the rule makes a proof of `(𝒲, [Q, P] ⊢ P)`.
+Weak	Prepend a context	(𝒲, C ⊢ B) ⇒ (𝒲, D ++ C ⊢ B)	The new context is `D` concatenated with `C`.
+InCtx	Append a context	(𝒲, C ⊢ B) ⇒ (𝒲, C ++ D ⊢ B)	The new context is `C` concatenated with `D`.
 Ident	Identity	(𝒲, [A] ⊢ A)	The rule has no premise. The only formula of the context is the conclusion.	For `‹⟦P⟧ ∧ ⟦Q⟧›` as `A` the rule makes a proof of `(𝒲, [‹⟦P⟧ ∧ ⟦Q⟧›] ⊢ ‹⟦P⟧ ∧ ⟦Q⟧›)`.
-Cut	Cut	(𝒲, C ⊢ A) and (𝒲, D ⊢ B) ⇒ (𝒲, C ++ (D minus A) ⊢ B)	The formula `A`, which the first premise proves, must occur in the context `D` of the second premise. All its occurrences in `D` are removed.	From proofs of `(𝒲, [P] ⊢ P)` and `(𝒲, [P, Q] ⊢ Q)` the rule makes a proof of `(𝒲, [P, Q] ⊢ Q)`: `P` is removed from the second context, and the first context `[P]` is put in front.
+Cut	Cut	(𝒲, C ⊢ A) and (𝒲, D ⊢ B) ⇒ (𝒲, C ++ (D minus A) ⊢ B)	The formula `A`, which the first premise proves, must occur in the context `D` of the second premise. The new context is `C` concatenated with the list `D` without the occurrences of `A`.	From proofs of `(𝒲, [P] ⊢ P)` and `(𝒲, [P, Q] ⊢ Q)` the rule makes a proof of `(𝒲, [P, Q] ⊢ Q)`: the new context is `[P]` concatenated with `[Q]`.
 # = Connectives
 MP	Modus ponens	(𝒲, C ⊢ A) and (𝒲, C ⊢ ‹⟦A⟧ → ⟦B⟧›) ⇒ (𝒲, C ⊢ B)	The two premises have the same theory. Their contexts must contain the same formulas; order and repetitions do not matter. The statement that the rule proves has the context of the first premise.
 ImplL	Implication on the left	(𝒲, C ⊢ A) and (𝒲, [B] ++ C ⊢ R) ⇒ (𝒲, [‹⟦A⟧ → ⟦B⟧›] ++ C ⊢ R)	The first formula `B` of the second context is replaced by the implication from `A` to `B`. The context of the first premise is compared with the rest of the second context as in MP; the rest of the second context is kept.	For `[P]` as `C`: from proofs of `(𝒲, [P] ⊢ P)` and `(𝒲, [Q, P] ⊢ Q)` the rule makes a proof of `(𝒲, [‹⟦P⟧ → ⟦Q⟧›, P] ⊢ Q)`.
@@ -23,7 +23,7 @@ AndR	Prove a conjunction	(𝒲, C ⊢ A) and (𝒲, C ⊢ B) ⇒ (𝒲, C ⊢ �
 Or1R	Introduce a disjunction from the left	(𝒲, C ⊢ A) ⇒ (𝒲, C ⊢ ‹⟦A⟧ ∨ ⟦B⟧›)	The premise proves the first disjunct `A`. The second disjunct `B` is an argument of the rule.
 Or2R	Introduce a disjunction from the right	(𝒲, C ⊢ B) ⇒ (𝒲, C ⊢ ‹⟦A⟧ ∨ ⟦B⟧›)	The premise proves the second disjunct `B`. The first disjunct `A` is an argument of the rule.
 OrL	Reason by cases	(𝒲, [A] ++ C ⊢ R) and (𝒲, [B] ++ C ⊢ R) ⇒ (𝒲, [‹⟦A⟧ ∨ ⟦B⟧›] ++ C ⊢ R)	The two premises have the same theory and the same formula `R`. The rests of their contexts are compared as in MP; the rest of the first context is kept.
-NegL	Use a negated assumption	(𝒲, C ⊢ A) ⇒ (𝒲, [‹¬⟦A⟧›] ++ C ⊢ B)	The negation of `A` is put in front of the context. The formula `B` is an argument of the rule and may be any formula.
+NegL	Use a negated assumption	(𝒲, C ⊢ A) ⇒ (𝒲, [‹¬⟦A⟧›] ++ C ⊢ B)	The new context is `[‹¬⟦A⟧›]` concatenated with `C`. The formula `B` is an argument of the rule and may be any formula.
 NegR	Prove a negation	(𝒲, [A] ++ C ⊢ ‹⊥›) ⇒ (𝒲, C ⊢ ‹¬⟦A⟧›)	The premise proves falsity. The first formula `A` of the context is removed from the context, and its negation is proved.
 # = Quantifiers
 ForaL	Use a universal assumption	(𝒲, C ++ [A[t/x]] ++ D ⊢ B) ⇒ (𝒲, C ++ [‹∀(⦃x⦄:⟦X⟧) ⟦A⟧›] ++ D ⊢ B)	The first occurrence of the formula `A[t/x]` in the context is replaced by the universal formula. `X` is the sort of `t`, and `t` must be free for `x` in `A`. If the only reflective parts of `A` are antiquoted variables, the same must hold of a class term `t`, and no variable antiquoted in `t` may have a reserved eigenvariable name. For a variable over formulas, class terms or contexts, `t` is a variable, a quotation of an object-level expression (a quoted formula may antiquote variables) or a literal context of variables and such quotations without antiquotations, and no reserved eigenvariable name is free in it. For a variable over theories, `t` is 𝒯, ℱ or a variable.

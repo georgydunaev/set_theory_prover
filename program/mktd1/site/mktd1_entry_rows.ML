@@ -82,7 +82,7 @@ fun model_proof ename =
 (* Explanatory copy is authored here; the examples below use actual pedestal values. *)
 val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html",
   title = "Using a proof under additional assumptions",
-  description = "From a proof of a statement the rule InCtx makes a proof of the statement whose context has a second list of formulas after the first one. The theory and the conclusion of the statement stay the same."};
+  description = "From a proof of a statement the rule InCtx makes a proof of the statement whose context is the first context concatenated with a second one. The theory and the conclusion of the statement stay the same."};
 
 (* the page of a constructor of the pedestal's proof type; the name of its rule: Cut for PCut_prf *)
 fun rule_page constructor =

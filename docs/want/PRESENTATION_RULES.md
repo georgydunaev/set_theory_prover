@@ -61,7 +61,8 @@ are defined in FACTBOOK §6.
 5. **One kind for each noun:** class, formula, statement, proof, rule, name, code. A premise is a proof, and what it
    proves is a statement. The conclusion is the formula after ⊢ in a statement, not the statement that a proof proves. The code of a formula is a set, not a formula: "z is the code of an axiom", not "z is an axiom".
 6. **Letters** are introduced with their kind, a sentence has a verb, and a numbering says where it starts. Where an
-   equation is exact and short, it stands instead of the sentence.
+   equation is exact and short, it stands instead of the sentence. A list operation has its exact word: C ++ D is C
+   concatenated with D (operator, 2026-12-27).
 7. **No "meta-meta".** Give the sort; its metalevel is the number of `.Expression` layers.
 8. A sentence "in plain words" says what the formula says and claims no more than it. It does not repeat the status of
    the entry (proved, assumed, defined), which has its own row.
