@@ -71,7 +71,7 @@ struct
   val otherType = "A definition declared with another type: Bool"
   val definitionResults = [
     ("the context of the attack is well formed without Bool", null (illFormedContextEntries base)),
-    ("a declaration gives a definition no other type", refusedWith otherType (fn () => ignore
+    ("a declaration gives a definition no other type", refusedWith "Bool: the name is already used" (fn () => ignore
       (checkDecl base (ValDecl ("Bool", TProp, Const "True"))))),
     ("a forged type of a definition is refused by check", refusedWith otherType (fn () =>
       check forgedBool proofOfFalse (Const "False"))),

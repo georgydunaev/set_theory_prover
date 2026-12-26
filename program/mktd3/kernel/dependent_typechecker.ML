@@ -93,9 +93,8 @@ struct
      checked before the second one changes its meaning, because the last entry gives the type of a constant (lookupConst);
      two elements of a type became two proofs of one proposition, and proof irrelevance proves False. *)
   fun declaredNew ctx (name, ty) =
-    (declared (name, ty);
-     if List.null (definitionsOf name) andalso not (List.exists (fn (n, _) => n = name) ctx) then ()
-     else raise TypeError (name ^ ": the name is already used"))
+    if List.null (definitionsOf name) andalso not (List.exists (fn (n, _) => n = name) ctx) then declared (name, ty)
+    else raise TypeError (name ^ ": the name is already used")
   fun projectionSignature ctx = List.app declared ctx
 
   (* Every free variable of a type in ctx and of the terms is the name of an entry of ctx.
