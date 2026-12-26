@@ -37,9 +37,12 @@ in
   (* th says goal with the right side of the definition of setk instead of setk *)
   fun toNumeral k goal th = rw (eqSym (Thm.PedestalDef (List.nth (numeral_certs,k)) [])) goal th
   fun numeralInOmega k = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+  (* the empty set and the numerals are sets, as members of omega: the way over V_omega cites many more theorems (#8552) *)
+  val emptySet = in_set (andE1 omegaClosed)
+  fun numeralSet k = in_set (numeralInOmega k)
   (* |- seti in setk, for i < k *)
   fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
-    (if i = k - 1 then selfInSuccessor (in_set (numeralInOmega i)) else oldInSuccessor (memberOfNumeral i (k - 1)))
+    (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (memberOfNumeral i (k - 1)))
   fun classConstant name = EInject (HC (CpSymbol (name,false,[])))
   val nameCodes = classConstant "NameCodes"
   val variableCodes = classConstant "VariableCodes"
@@ -488,18 +491,18 @@ local
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
   fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
   (* the shape at the given parts is in V_omega, or is a set, when the parts are *)
-  fun build pairLaw base facts shape =
+  fun build pairLaw (tag,empty) facts shape =
     let fun go (Part i) = List.nth (facts,i)
-          | go (Tag k) = base (numeralInHf k)
-          | go Empty = base thm_hf_empty_member
+          | go (Tag k) = tag k
+          | go Empty = empty
           | go (Pair (p,q)) =
               let val a = go p and b = go q
               in use (allE pairLaw [shapeOf p,shapeOf q]) (both a b) end
         and shapeOf s = fill (map (fn f => #1 (part (concl f))) facts) s
         and part f = case f of EInject (HP (TpIn ab)) => ab | _ => (valOf (setPart f),emp)
     in go shape end
-  val inHf = build (EqSubst.freshen thm_hf_kuratowski_pair_closed) (fn t => t)
-  val isSet = build (EqSubst.freshen lem_kuratowski_pair_set) in_set
+  val inHf = build (EqSubst.freshen thm_hf_kuratowski_pair_closed) (numeralInHf,thm_hf_empty_member)
+  val isSet = build (EqSubst.freshen lem_kuratowski_pair_set) (numeralSet,emptySet)
   (* prove a formation step at the classes classOf, from the facts x_i in classOf(domain i) *)
   fun proveStep gl names classOf ({domain,...} : step) k =
     let
@@ -533,7 +536,7 @@ in
              val all = allI vN (allE (allI w (suppose gl (nameClosed (EVar w)) k)) [EVar vN])
          in bwd (elem def_name_codes_cert [] x) (andI (lift gl setX) all) end
      in nameClosedI [] nameCodes
-          (least [] (in_set thm_hf_empty_member) (fn c => #1 (nameClosedE c)))
+          (least [] emptySet (fn c => #1 (nameClosedE c)))
           (fn facts => least (gl_of (hd facts)) (isSet (setsOf facts) nameShape)
              (fn c => #2 (nameClosedE c) (leaveNames (at (hd facts) c) c :: map (fn f => at f c) (tl facts)))) end)
 

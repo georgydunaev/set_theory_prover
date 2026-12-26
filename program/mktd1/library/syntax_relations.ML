@@ -423,8 +423,6 @@ local
   val vR = vari "R" and vs = vari "s"
   val pairSet = EqSubst.freshen lem_kuratowski_pair_set
   val pairInHf = EqSubst.freshen thm_hf_kuratowski_pair_closed
-  fun numeralSet k = in_set (numeralInOmega k)
-  val emptySet = in_set thm_hf_empty_member
   fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   (* the shape at ts is a set, when the ts are *)
   fun shapeSet sets shape =
