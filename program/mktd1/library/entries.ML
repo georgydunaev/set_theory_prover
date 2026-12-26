@@ -3132,14 +3132,11 @@ fun toend s = s;
 
 fun uniq_def_entry () : Entry =
 {
-  field_title       = (
-        "Quantifier "
-      ^ (string_textquote NONE "unique")
-    ),
+  field_title       = ("Quantifier " ^ string_textquote NONE "unique"),
   field_yty         = YDef,
-  field_data        = DFm (uniq_def_fm),
-  field_opt_comment = SOME ("Reflective schema (an unchecked postulate) for the at-most-one binder (!(z:Class)" ^ g_greek_small_phi ^ "). The names v, w are metavariables with the side conditions that they are different names (" ^ g_not_sign ^ "Fm.IFV(v, " ^ g_single_left_pointing_angle_quotation_mark ^ "w = w" ^ g_single_right_pointing_angle_quotation_mark ^ ")) and that neither occurs free in " ^ g_greek_small_phi ^ " (" ^ g_not_sign ^ "Fm.IFV(v, " ^ g_greek_small_phi ^ "), " ^ g_not_sign ^ "Fm.IFV(w, " ^ g_greek_small_phi ^ ")); the explicit substitution " ^ g_greek_small_phi ^ g_z_notation_left_image_bracket ^ "v/z" ^ g_z_notation_right_image_bracket ^ " avoids capture, so no FFI condition is needed."),
-  field_cmd         = uniq_def_entry_cmd
+  field_data        = DRul (at_most_one_binder_rul),
+  field_opt_comment = SOME ("The binder definition def_at_most_one of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
+  field_cmd         = Unit_id
 };
 
 
@@ -3258,14 +3255,11 @@ fun second_incompleteness_thm_entry () : Entry =
 
 fun exis_uniq_def_entry () : Entry =
 {
-  field_title       = (
-        "Quantifier "
-      ^ (strquote "exists and unique")
-    ),
+  field_title       = ("Quantifier " ^ strquote "exists and unique"),
   field_yty         = YDef,
-  field_data        = DFm (exis_uniq_def_entry_fm),
-  field_opt_comment = SOME "Pedestal-verified exists-unique binder definition (thm_4_05_exists_unique_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
-  field_cmd         = exis_uniq_def_entry_cmd
+  field_data        = DRul (exists_unique_binder_rul),
+  field_opt_comment = SOME ("The binder definition def_exists_unique of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
+  field_cmd         = Unit_id
 };
 
 

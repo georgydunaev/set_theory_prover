@@ -297,8 +297,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "axm_meta_instantiation",
             "axm_meta_generalisation",
             "axm_meta_conecessitation",
-            "def_at_most_one_binder",
-            "def_exists_unique_binder",
             "def_class_eq",
             "def_singleton",
             "def_binary_union",
@@ -322,6 +320,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # These are derived theorems, not axioms introduced as definitions.
         self.assertNotIn("KDEF:thm_sigma_model", proc.stdout)
         self.assertNotIn("KDEF:thm_pi_predicate_model", proc.stdout)
+        # The definitions of these two binders are instances of the rule BinderDef, not postulates (#8562).
+        self.assertNotIn("KDEF:def_at_most_one_binder", proc.stdout)
+        self.assertNotIn("KDEF:def_exists_unique_binder", proc.stdout)
         # #8183: the conditionals over types (thm_simple_conditional_*, thm_dependent_conditional_*) are theorems derived from IfDef, not pedestal definitions
         for name in ("thm_simple_conditional_true", "thm_simple_conditional_false",
                      "thm_dependent_conditional_true", "thm_dependent_conditional_false"):

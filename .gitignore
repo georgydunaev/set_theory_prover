@@ -21,3 +21,5 @@ docs/explain/tutorials/*.log
 .claude/worktrees/
 # lecture notes of other authors, kept locally for #8467: never committed
 /Functional_Analysis_*.pdf
+# articles of other authors: kept locally, linked and cited, never committed
+/docs/*.pdf

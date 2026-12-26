@@ -22,15 +22,11 @@ sig
   val fm_4_01 : unit -> truth_expression
   val fm_4_02 : unit -> truth_expression
   val fm_4_03 : unit -> truth_expression
-  val fm_4_04 : unit -> truth_expression
-  val fm_4_05 : unit -> truth_expression
   val fm_5_01 : unit -> truth_expression
   val fm_5_02 : unit -> truth_expression
   val build_thm_4_01 : unit -> pedestal_thm
   val build_thm_4_02 : unit -> pedestal_thm
   val build_thm_4_03 : unit -> pedestal_thm
-  val build_thm_4_04 : unit -> pedestal_thm
-  val build_thm_4_05 : unit -> pedestal_thm
   val build_thm_5_01 : unit -> pedestal_thm
   val build_thm_5_02 : unit -> pedestal_thm
   val build_sequent_4_01 : unit -> pedestal_thm
@@ -52,8 +48,6 @@ struct
   val thm_4_01_finiteness : pedestal_thm = thm_4_01_meta_instantiation
   val thm_4_02_meta_generalisation : pedestal_thm = K.build_thm_4_02 ()
   val thm_4_03_meta_conecessitation : pedestal_thm = K.build_thm_4_03 ()
-  val thm_4_04_at_most_one_binder : pedestal_thm = K.build_thm_4_04 ()
-  val thm_4_05_exists_unique_binder : pedestal_thm = K.build_thm_4_05 ()
   val thm_5_01_loeb : pedestal_thm = K.build_thm_5_01 ()
   val thm_5_02_second_incompleteness : pedestal_thm = K.build_thm_5_02 ()
 
@@ -68,8 +62,6 @@ struct
     thm_4_01_meta_instantiation,
     thm_4_02_meta_generalisation,
     thm_4_03_meta_conecessitation,
-    thm_4_04_at_most_one_binder,
-    thm_4_05_exists_unique_binder,
     thm_5_01_loeb,
     thm_5_02_second_incompleteness,
     sequent_4_01_instantiation,

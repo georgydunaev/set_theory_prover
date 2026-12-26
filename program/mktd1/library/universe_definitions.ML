@@ -614,87 +614,6 @@ fun conecessitation_def_entry_show () = (
   end
 );
 
-(* def_at_most_one_binder:
-   Quantifier "unique" (at most one, !z. phi) on the metalevel.
-   [WHY] #8112 (external report 2026-11-28): the former statement bound fixed names x, y on the
-   right-hand side, which capture free x, y of phi: for phi = <not (x = y)> it is false. Now the
-   names v, w are metavariables with side conditions: v and w are different names (v is not
-   free in the formula w = w), and neither occurs free in phi. Checked in SML before the change. *)
-val def_uniq_binder_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "def_at_most_one_binder",
-      bound_vars = [vphi, vv, vw],
-      body = fn [gphi, gv, gw] =>
-        let
-          val nv = IVariable_t (EVar gv)
-          val nw = IVariable_t (EVar gw)
-          val phi = EAnti (EVar gphi)
-          (* explicit substitution of the bound variable z, as before *)
-          fun inst n = ESubst (phi, EInject (HLO (VClass (EVar n))), vz)
-          fun not_ifv_phi g =
-            EInject (HP (TpNeg (EInject (HP (TpIFV (EVar g, EInject (HLT (VFm (EVar gphi)))))))))
-          val v_ne_w =
-            EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv,
-              EInject (HLT (VFm (Fm_EQuote (EInject (HPEq (EVar nw, EVar nw))))))))))))
-          val side = EInject (HP (TpAnd (v_ne_w, EInject (HP (TpAnd (not_ifv_phi gv, not_ifv_phi gw))))))
-          val ant = EInject (HP (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), phi)))))
-          val kon =
-            Fora (TyVariable_id (nv, TClass)) (Fora (TyVariable_id (nw, TClass))
-              (EInject (HP (TpImpl (EInject (HP (TpAnd (inst nv, inst nw))),
-                                    EInject (HPEq (EVar nv, EVar nw)))))))
-        in
-          Fora (TyVariable_id (gphi, TTruth_Expression))
-            (Fora (TyVariable_id (gv, TVariable)) (Fora (TyVariable_id (gw, TVariable))
-              (EInject (HP (TpImpl (side, EInject (HP (TpIff (ant, kon)))))))))
-        end
-       | _ => raise (excErr "def_at_most_one_binder: bound_vars mismatch")
-    }
-  end;
-
-fun uniq_def_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_uniq_binder_cert;
-
-(* def_exists_unique_binder:
-   Quantifier "exists and unique" (exists! x. phi) on the metalevel *)
-val def_exis_uniq_binder_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "def_exists_unique_binder",
-      bound_vars = [vphi, vx],
-      body = fn [gphi, gx] =>
-        let
-          val ant =
-            EInject (HP (TpBinder ("ExistsUnique", 
-              Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
-            )))
-          val kon1 =
-            EInject (HP (TpExis (
-              Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
-            )))
-          val kon2 =
-            EInject (HP (TpBinder ("AtMostOne", 
-              Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
-            )))
-          val kon = EInject (HP (TpAnd (kon1, kon2)))
-          val f_iff_part = EInject (HP (TpIff (ant, kon)))
-        in
-          Fora (TyVariable_id (gphi, TTruth_Expression))
-            (EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpTau), empctx, Fm_EQuote f_iff_part)))
-            ))))
-        end
-       | _ => raise (excErr "def_exists_unique_binder: bound_vars mismatch")
-    }
-  end;
-
-fun exis_uniq_def_entry_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_exis_uniq_binder_cert;
-
 (* -------------------------------------------------------------------------- *)
 (* 4. #thm_universal_class_is_class_universe:                                      *)
 (*    Formula (V class-universe) and its formal pedestal proof from the conservative  *)
@@ -2189,8 +2108,6 @@ structure IncompletenessMKTD1Pedestal = IncompletenessMKTD1PedestalFn(
     val fm_4_01 = instantiation_def_entry_fm
     val fm_4_02 = generalisation_def_entry_fm
     val fm_4_03 = conecessitation_def_entry_fm
-    val fm_4_04 = uniq_def_fm
-    val fm_4_05 = exis_uniq_def_entry_fm
     val fm_5_01 = loeb_thm_entry_fm
     val fm_5_02 = second_incompleteness_thm_entry_fm
 
@@ -2212,19 +2129,6 @@ structure IncompletenessMKTD1Pedestal = IncompletenessMKTD1PedestalFn(
       let open GlobVar in
         Thm.PedestalDef def_meta_conecessitation_cert [
           vGamma, vphi
-        ]
-      end
-
-    fun build_thm_4_04 () =
-      let open GlobVar in
-        (* the certificate's own variables, so the list cannot go out of step (#8112) *)
-        Thm.PedestalDef def_uniq_binder_cert (PedestalDefinitions.def_vars def_uniq_binder_cert)
-      end
-
-    fun build_thm_4_05 () =
-      let open GlobVar in
-        Thm.PedestalDef def_exis_uniq_binder_cert [
-          vphi, vx
         ]
       end
 
@@ -2281,16 +2185,12 @@ val thm_4_01_finiteness : Thm = IncompletenessMKTD1Pedestal.thm_4_01_finiteness;
 val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1Pedestal.thm_4_01_meta_instantiation;
 val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1Pedestal.thm_4_02_meta_generalisation;
 val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1Pedestal.thm_4_03_meta_conecessitation;
-val thm_4_04_at_most_one_binder : Thm = IncompletenessMKTD1Pedestal.thm_4_04_at_most_one_binder;
-val thm_4_05_exists_unique_binder : Thm = IncompletenessMKTD1Pedestal.thm_4_05_exists_unique_binder;
 val thm_5_01_loeb : Thm = IncompletenessMKTD1Pedestal.thm_5_01_loeb;
 val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1Pedestal.thm_5_02_second_incompleteness;
 
 val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
 val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
-val opt_prf_4_04 : Thm option = SOME thm_4_04_at_most_one_binder;
-val opt_prf_4_05 : Thm option = SOME thm_4_05_exists_unique_binder;
 val opt_prf_5_01 : Thm option = SOME thm_5_01_loeb;
 val opt_prf_5_02 : Thm option = SOME thm_5_02_second_incompleteness;
 
@@ -2314,12 +2214,6 @@ fun generalisation_def_entry_cmd () =
 
 fun conecessitation_def_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_4_03;
-
-fun uniq_def_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_4_04;
-
-fun exis_uniq_def_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_4_05;
 
 fun loeb_thm_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_5_01;

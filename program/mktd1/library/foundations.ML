@@ -1418,15 +1418,14 @@ fun credo_rul () : Rule = (
   end
 );
 
-(* DescriptionBinder (rule BinderDef with the binder definition def_description, D11 option 2):
-   the conclusion is the registered definition, shown with its body variable P. *)
-fun description_binder_rul () : Rule = (
-  let
-    val concl = PedestalDefinitions.binder_canonical_formula "def_description"
-  in
-    ("DescriptionBinder", [], [], concl)
-  end
-);
+(* The rule BinderDef with a registered binder definition of the pedestal (D11 option 2): the
+   conclusion is the definition, shown with its body variable P. *)
+fun binder_definition_rul (rule_name, definition) () : Rule =
+  (rule_name, [], [], PedestalDefinitions.binder_canonical_formula definition);
+
+val at_most_one_binder_rul = binder_definition_rul ("AtMostOneBinder", "def_at_most_one");
+val exists_unique_binder_rul = binder_definition_rul ("ExistsUniqueBinder", "def_exists_unique");
+val description_binder_rul = binder_definition_rul ("DescriptionBinder", "def_description");
 
 (* InT (pedestal rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
    unchecked postulates, derive (T, G |- phi). *)

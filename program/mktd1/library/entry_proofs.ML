@@ -200,6 +200,8 @@ struct
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME Thm.PairSetAx_closed
         | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
+        | "def_at_most_one_binder"        => SOME (Thm.BinderDef "def_at_most_one" vx top [vy])
+        | "def_exists_unique_binder"      => SOME (Thm.BinderDef "def_exists_unique" vx top [])
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
   end

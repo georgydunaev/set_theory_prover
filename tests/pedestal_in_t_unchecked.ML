@@ -9,13 +9,13 @@ fun accepted name f = (ignore (f ()); ok name) handle e => fail (name ^ ": " ^ e
 fun refused name (make : unit -> Thm) =
   let
     val th = make ()
-    val part = "cites unchecked postulate def_at_most_one_binder"
+    val part = "cites unchecked postulate axm_meta_instantiation"
     fun by how f =
       (ignore (f ()); fail (name ^ ", " ^ how ^ ": accepted"))
       handle e => if String.isSubstring part (exnMessage e) then ok (name ^ ", " ^ how ^ ": refused")
                   else fail (name ^ ", " ^ how ^ ": other error " ^ exnMessage e)
   in
-    (if unchecked_assumptions (prf th) = ["def_at_most_one_binder"] then ok (name ^ ": reported")
+    (if unchecked_assumptions (prf th) = ["axm_meta_instantiation"] then ok (name ^ ": reported")
      else fail (name ^ ": the unchecked assumption is not reported"));
     by "InT" (fn () => InT th);
     by "derive" (fn () => derive (Prf_id (PInT_prf (prf th))));
@@ -27,7 +27,7 @@ fun refused name (make : unit -> Thm) =
 val c0 = Ctx_EQuote (XCtx [])
 val body = Impl Top Top
 val cert = PedestalDefinitions.new_general_definition
-             {name = "def_at_most_one_binder", bound_vars = [], body = fn _ => body}
+             {name = "axm_meta_instantiation", bound_vars = [], body = fn _ => body}
 val renamed = PedestalDefinitions.register_alias "def_renamed" cert
 val renamed_twice = PedestalDefinitions.register_alias "def_renamed_twice" renamed
 fun direct () = PedestalDef cert []
