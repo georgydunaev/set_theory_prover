@@ -7781,7 +7781,7 @@ val (
           ImplR (ExisL (Fm_EQuote fm_xb) vb vb TClass
                   (ExisR (Fm_EQuote fm_xs) (lo_class ctb) vs (Ident Fau fm_xb)))
         val th_ex_s = MP th_ex_b (Weak c_h th_b_to_s)
-        (* F(x) = IF exists s ... THEN U{s | ...} ELSE V FI *)
+        (* F(x) = Cif exists s ... THEN U{s | ...} ELSE V FI *)
         val th_val = inst (lo_class ctx) (inst (lo_class ctF)
                        (Thm.PedestalDef def_value_at_arg_cert [vF, va, vs]))
         val eValF = EInject (CHValOf (ctF, ctx))

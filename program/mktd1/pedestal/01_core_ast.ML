@@ -913,6 +913,8 @@ Difference:
 "parameters" are used once in that very function
 **)
 (*(addexpr)*)
+(* [WHY] A conditional between classes is a class (Cif, def_class_conditional); IF is the one between formulas. *)
+fun conditional_word stoty = if stoty = addexpr TClass then "Cif" else "IF"
 fun sion_dStr 
   (*a_dStr:'a -> string*)
   (isBinder:bool)
@@ -978,7 +980,7 @@ fun sion_dStr
         val t2_str = sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz t2
       in
         string_termantiq (SOME (ref Color_Off)) (
-          "IF " ^ p_str ^ " THEN " ^ t1_str ^ " ELSE " ^ t2_str ^ " FI"
+          conditional_word stoty ^ " " ^ p_str ^ " THEN " ^ t1_str ^ " ELSE " ^ t2_str ^ " FI"
         )
       end
     )

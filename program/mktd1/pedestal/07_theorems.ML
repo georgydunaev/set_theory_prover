@@ -128,7 +128,7 @@ sig
   val OmegaSetAx : unit -> Thm
   (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
   val ReflDec : Truth.Expression -> Thm
-  (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
+  (* D12: IfDef phi A B z = (F, [] |- (Cif phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
   val TarskiAx : unit -> Thm
   val SigmaAx : Truth.Expression -> Class.Expression -> Variable -> Thm

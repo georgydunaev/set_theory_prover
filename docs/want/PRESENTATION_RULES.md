@@ -97,7 +97,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   theorem that another one already has.
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
-  `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
+  `Cif … THEN … ELSE … FI`), which share one page, and letters used as variables
   (`MKTD1/symbols/variables.html`, `MKTD1/symbols/formula-metavariables.html`).
 - Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
 - Place each definition or declaration before its first use in the outline. Number rows consecutively in reading order. An outline formula links each declared symbol to its defining or declaring row. The theorem name links to its standalone page.

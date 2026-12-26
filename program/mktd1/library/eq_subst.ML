@@ -285,7 +285,7 @@ struct
 
     (* [WHY] Step budget for the tcong/fcong recursion.  Since if_cong (3.22a/b) the class
        conditional is no longer an immediate failure, so F(a) (def_value_at_arg, whose definiens
-       IF (exists s. <a,s> in F) THEN U{s | <a,s> in F} ELSE V FI mentions a and F twice) is
+       Cif (exists s. <a,s> in F) THEN U{s | <a,s> in F} ELSE V FI mentions a and F twice) is
        unfolded and re-proved at every occurrence.  Nested F(a) terms (def_ord_mul_laws:
        M(A, P(B, X))) then grow exponentially and the load of foundations.ML / export
        never finished (2026-11-23).  Exhausting the budget raises EqSubstError, so the
@@ -297,7 +297,7 @@ struct
       (congruence_fuel := !congruence_fuel + 1;
        if !congruence_fuel > !congruence_fuel_limit
        then raise EqSubstError ("congruence step budget (" ^ Int.toString (!congruence_fuel_limit)
-                                ^ " tcong/fcong calls) exhausted: nested IF / F(a) unfolding")
+                                ^ " tcong/fcong calls) exhausted: nested Cif / F(a) unfolding")
        else ())
     val show_fm_ref : (Truth.Expression -> unit) ref = ref (fn _ => ())
 
@@ -382,7 +382,7 @@ struct
     (* ---------- congruence-lemma reuse ---------- *)
 
     (* [WHY] Re-unfolding every defined head is exponential when a definiens mentions an
-       argument twice: F(a) (def_value_at_arg) unfolds to IF (exists s. <a,s> in F) THEN
+       argument twice: F(a) (def_value_at_arg) unfolds to Cif (exists s. <a,s> in F) THEN
        U{s | <a,s> in F} ELSE V FI, so in M(A, P(B, X)) the inner terms are re-proved once per
        occurrence at every level (def_ord_add_laws/MulLaws/ExpLaws exhausted the step budget).
        Instead, at a defined head  T(a1..an) = T(b1..bn)  the closed congruence lemma of T,
@@ -720,7 +720,7 @@ struct
                 eq_trans env us (eq_trans env mid (eq_sym env ut))
               end
 
-    (* G |- (IF p THEN a ELSE b FI) = (IF p' THEN a' ELSE b' FI)
+    (* G |- (Cif p THEN a ELSE b FI) = (Cif p' THEN a' ELSE b' FI)
        by cases on  p \/ ~p  (A12), using the conditional laws (CondFromCompr.if_true / if_false, derived from IfDef) in each branch. *)
     and if_cong (env: env) (p, a, b) (p', a', b') : Thm =
       let

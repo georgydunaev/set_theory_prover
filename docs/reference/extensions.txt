@@ -20,7 +20,7 @@ with the MKTD3 postulates in docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (#8114). T
 The core also contains its definition mechanisms (by docs/decided/decisions.txt, mktd1/core). They add
 abbreviations, not statements:
   - checked definitions: PedestalDef with a checked definition, defined binders (BinderDef: ι,
-    "at most one", "exactly one") and the class conditional IF φ THEN A ELSE B FI (IfDef, D12),
+    "at most one", "exactly one") and the class conditional Cif φ THEN A ELSE B FI (IfDef, D12),
     together with every definition of the library built with them (the Dunaev pair,
     class-functions and families, the class models of dependent types, lists of classes, ...);
   - explicit and implicit substitution e⦇t/x⦈, e[t/x] and the let-binder on object-level bodies

@@ -4,24 +4,24 @@ theory MKTD1;
 # theorem; the selected element lies in the selected type. MKTD3 proves the same rules.
 section "Conditionals over types";
 
-lemma thm_simple_conditional_true : forall A B. IF T THEN A ELSE B FI = A
-proof take A B; show IF T THEN A ELSE B FI = A by use (if_true {T} [A, B]) top; qed;
+lemma thm_simple_conditional_true : forall A B. Cif T THEN A ELSE B FI = A
+proof take A B; show Cif T THEN A ELSE B FI = A by use (if_true {T} [A, B]) top; qed;
 
-lemma thm_simple_conditional_false : forall A B. IF F THEN A ELSE B FI = B
-proof take A B; show IF F THEN A ELSE B FI = B by use (if_false {F} [A, B]) not_bot; qed;
+lemma thm_simple_conditional_false : forall A B. Cif F THEN A ELSE B FI = B
+proof take A B; show Cif F THEN A ELSE B FI = B by use (if_false {F} [A, B]) not_bot; qed;
 
-lemma thm_dependent_conditional_true : forall x y X Y. x in X --> IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI
+lemma thm_dependent_conditional_true : forall x y X Y. x in X --> Cif T THEN x ELSE y FI in Cif T THEN X ELSE Y FI
 proof
   take x y X Y; assume h : x in X;
-  have e : IF T THEN x ELSE y FI = x by use (if_true {T} [x, y]) top;
-  have t : IF T THEN X ELSE Y FI = X by use (if_true {T} [X, Y]) top;
-  show IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI by rewrite [e, t] h;
+  have e : Cif T THEN x ELSE y FI = x by use (if_true {T} [x, y]) top;
+  have t : Cif T THEN X ELSE Y FI = X by use (if_true {T} [X, Y]) top;
+  show Cif T THEN x ELSE y FI in Cif T THEN X ELSE Y FI by rewrite [e, t] h;
 qed;
 
-lemma thm_dependent_conditional_false : forall x y X Y. y in Y --> IF F THEN x ELSE y FI in IF F THEN X ELSE Y FI
+lemma thm_dependent_conditional_false : forall x y X Y. y in Y --> Cif F THEN x ELSE y FI in Cif F THEN X ELSE Y FI
 proof
   take x y X Y; assume h : y in Y;
-  have e : IF F THEN x ELSE y FI = y by use (if_false {F} [x, y]) not_bot;
-  have t : IF F THEN X ELSE Y FI = Y by use (if_false {F} [X, Y]) not_bot;
-  show IF F THEN x ELSE y FI in IF F THEN X ELSE Y FI by rewrite [e, t] h;
+  have e : Cif F THEN x ELSE y FI = y by use (if_false {F} [x, y]) not_bot;
+  have t : Cif F THEN X ELSE Y FI = Y by use (if_false {F} [X, Y]) not_bot;
+  show Cif F THEN x ELSE y FI in Cif F THEN X ELSE Y FI by rewrite [e, t] h;
 qed;

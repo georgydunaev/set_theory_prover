@@ -297,7 +297,7 @@ datatype
   | PPairSetAx_prf
   | POmegaSetAx_prf
   (* D12: rule IfDef, the definition of the class conditional:
-     IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
+     Cif phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
   | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
   | PTarskiAx_prf  (* axm_tarski_universes: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)

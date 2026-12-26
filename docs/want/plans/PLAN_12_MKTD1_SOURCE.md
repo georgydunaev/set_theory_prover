@@ -25,12 +25,12 @@ A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKT
     use "logic.mktd1";
     section "Conditionals over types";
     abbrevFm Small (X) := X set;
-    lemma thm_dependent_conditional_true : forall x y X Y. x in X --> IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI
+    lemma thm_dependent_conditional_true : forall x y X Y. x in X --> Cif T THEN x ELSE y FI in Cif T THEN X ELSE Y FI
     proof
       take x y X Y; assume h : x in X;
-      have e : IF T THEN x ELSE y FI = x by use (if_true {T} [x, y]) top;
-      have t : IF T THEN X ELSE Y FI = X by use (if_true {T} [X, Y]) top;
-      show IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI by rewrite [e, t] h;
+      have e : Cif T THEN x ELSE y FI = x by use (if_true {T} [x, y]) top;
+      have t : Cif T THEN X ELSE Y FI = X by use (if_true {T} [X, Y]) top;
+      show Cif T THEN x ELSE y FI in Cif T THEN X ELSE Y FI by rewrite [e, t] h;
     qed;
 
 - Statements in the ASCII notation of `NOTATION.txt`, read by `program/mktd1/ansii_parser.ML`.

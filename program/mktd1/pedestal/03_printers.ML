@@ -1049,25 +1049,6 @@ fun annotate surstr (sl:string list) : string = (
   
 );
 
-val mkstr_if = annotate ["if", "then", "else", "fi"];
-val mkstr_IF = annotate ["IF", "THEN", "ELSE", "FI"];
-
-
-(*
-        "("
-      ^ "IF "
-      ^ 
-      ^ " THEN "
-      ^ 
-      ^ " ELSE "
-      ^ 
-      ^ " FI"
-      ^ ")"
-;
-(Truth.Expression.dStr (dsz:dStr.state) p)
-(Class.Expression.dStr (dsz:dStr.state) t1)
-(Class.Expression.dStr (dsz:dStr.state) t2)
-*)
 fun named_piece key text =
   if text = "" then "" else PrintOccurrence.token (PrintOccurrence.Named key) text;
 
@@ -1150,7 +1131,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
 (* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
-        "IF "
+        "Cif "
       ^ (Truth.Expression.dStr (dsz:dStr.state) p)
       ^ " THEN "
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)
@@ -1160,7 +1141,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
       )
       (*
         "("
-      ^ "IF "     (*"if "*)
+      ^ "Cif "     (*"if "*)
       ^ (Truth.Expression.dStr (dsz:dStr.state) p)
       ^ " THEN "  (*" then "*)
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)
