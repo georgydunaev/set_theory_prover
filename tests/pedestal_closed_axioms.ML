@@ -241,8 +241,9 @@ val _ = List.app (fn k =>
   let val digits = String.concat (List.map (fn d => Int.toString ((k div d) mod 2)) [8,4,2,1])
       val n = EVar GlobVar.vn
       val name = "def_bits_" ^ digits
-  in check name (fn () => Thm.PedestalDef (PedestalDefinitions.lookup_cert name) [n])
-       (Eq (bitsF digits n) (List.foldr (fn (d, r) => pairK (num ((k div d) mod 2), r)) n [8,4,2,1])) end) (List.tabulate (16, fn k => k))
+  in check name (fn () => Thm.PedestalDef (PedestalDefinitions.lookup_cert name) [GlobVar.vn])
+       (over TClass [GlobVar.vn]
+         (Eq (bitsF digits n) (List.foldr (fn (d, r) => pairK (num ((k div d) mod 2), r)) n [8,4,2,1]))) end) (List.tabulate (16, fn k => k))
 fun apart name i j = if rhs i <> rhs j then ok name else fail (name ^ ": the same code")
 val _ = apart "x and y" ("variable", "", [vx]) ("variable", "", [vy])
 val _ = apart "x as a class variable and as a formula variable" ("variable", "", [vx]) ("formula_variable", "", [vx])

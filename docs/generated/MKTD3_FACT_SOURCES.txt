@@ -1,7 +1,7 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).
 
-Facts proved outside the .mktd3 library: proof expressions in SML, 12 of 190 also in the library, 0 without an MKTD3 statement
+Facts proved outside the .mktd3 library: proof expressions in SML, 12 of 189 also in the library, 0 without an MKTD3 statement
 (the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)
 
 The proof expressions stated in SML
@@ -195,4 +195,3 @@ nbg_ordinals.ML proofBuraliFortiNotSet: none
 nbg_ordinals.ML proofBuraliFortiProperClass: none
 nbg_ordinals.ML proofOrdinalCases: none
 nbg_ordinals.ML proofTransfiniteInductionSchema: none
-nbg_ordinals.ML proofTransfiniteRecUniqueness: none

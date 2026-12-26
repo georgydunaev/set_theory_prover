@@ -1,5 +1,5 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py
-The proof expressions stated in SML, checked without the MKTD3 pedestal by program/obt/obt_checker.ML from the rules in
+The proof expressions stated in SML, checked without the MKTD3 pedestal by program/obt/obt_type_checker.ML from the rules in
 program/mktd3/theories/mktd3_types.obt and the definitions of the library, and from what it assumes:
 
 Axioms (5)
@@ -30,7 +30,7 @@ Written, not accepted (0)
 
 Abbreviations, accepted (26)
 
-  abbrevFm Set
+  abbrevFm isSet
   abbrevFm True
   abbrevTerm TaggedElement
   abbrevTerm pr
@@ -42,19 +42,19 @@ Abbreviations, accepted (26)
   abbrevTerm DOPair
   abbrevTerm DunaevPr2
   abbrevFm Iff
-  abbrevFm Subset
+  abbrevFm Subclass
   abbrevTerm V
-  abbrevFm Func
+  abbrevFm isFunc
   abbrevFm ClassMap
-  abbrevFm ClassFunction
+  abbrevFm isClassFunction
   abbrevFm AtMostOne
-  abbrevFm Injective
-  abbrevFm ClassInjection
-  abbrevFm Proper
-  abbrevFm Trans
-  abbrevTerm SuccOrd
-  abbrevFm Ind
-  abbrevFm Ord
+  abbrevFm isInjective
+  abbrevFm isClassInjection
+  abbrevFm isProper
+  abbrevFm isTransClass
+  abbrevTerm Succ
+  abbrevFm isIndClass
+  abbrevFm isOrdClass
   abbrevFm Or
 
 Proved (189)
