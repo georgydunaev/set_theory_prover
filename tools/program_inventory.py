@@ -4,11 +4,12 @@
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
 statements (comments skipped) from the real entry points: the gate (tools/verify_pedestals.sh),
 the site exports (program/<system>/site/export_<SYSTEM>.ML), the master loader all_obelisk_modules.ML, and
-the Python tests that load a file directly.
+the scripts of tests/, tools/ and program/ that name a file.
 
   python3 tools/program_inventory.py           # write docs/generated/PROGRAM_FILES.md
   python3 tools/program_inventory.py --check   # exit 1 if a file has no role or no loader
 """
+import functools
 import glob
 import os
 import re
@@ -28,6 +29,9 @@ ROLES = {
     # theory files (program/obt/obt_type_checker.ML.dev.md)
     "obt/obt_type_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
+    "obt/obt_extract.ML": ("tool", "writes a theory file as an SML program"),
+    "obt/obt_runtime.ML": ("tool", "the values of the programs that obt_extract.ML writes"),
+    "obt/obt_console.ML": ("tool", "runs the program of a theory file in a terminal"),
     "obt/obt_termination.ML": ("tool", "termination checker: which functions of a theory file certainly end"),
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
@@ -56,6 +60,10 @@ ROLES = {
     "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to pedestal steps"),
     "base/base_inference.ML": ("library", "BASE model of inference: formulas, derivability and theorems about them"),
     "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the pedestal"),
+    "base/class_prover.ML": ("library", "proof search for BASE and NBGT; every result is a theorem of the pedestal"),
+    "base/base_library.ML": ("library", "BASE for the proof search of class_prover.ML, and the list of proved theorems"),
+    "base/base_sets.ML": ("library", "BASE algebra of classes and set existence"),
+    "base/base_relations.ML": ("library", "BASE products, relations and functions"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
     "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
@@ -240,12 +248,15 @@ def strip_comments(s):
     return "".join(out)
 
 
+@functools.lru_cache(maxsize=None)
 def deps(path):
     try:
         text = strip_comments(open(path, errors="replace").read())
     except OSError:
         return []
     names = USE.findall(text)
+    # use (mktd3Path "theories" "theory_source.ML")
+    names += ["/".join((system, *parts)) for system, *parts in re.findall(r'\((mktd[0-9])Path\s+"([a-z_]+)"\s+"([A-Za-z0-9_]+\.ML)"\)', text)]
     if path.endswith("all_obelisk_modules.ML"):
         names += re.findall(r'"([^"]+\.ML)"', text)
     # [WHY] A list of bare file names (verified_theorems.ML loads library_*.ML so) names files
@@ -297,11 +308,22 @@ def entry_points():
     roots["SML bundle (export_certificates_and_bundles.ML)"] = [
         os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
         if os.path.exists(os.path.join(PROG, n))]
-    for t in sorted(glob.glob(os.path.join(REPO, "tests", "*.py"))):
-        names = re.findall(r"""['"/]((?:[a-z0-9_]+/)*[A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
-        files = [os.path.join(PROG, n) for n in names if os.path.exists(os.path.join(PROG, n))]
+    # a file is named by its path from the repository, from program/ or from one of its folders, or by its name alone
+    by_name = {}
+    for path in glob.glob(os.path.join(PROG, "**", "*.ML"), recursive=True):
+        parts = os.path.relpath(path, REPO).split(os.sep)
+        for i in range(len(parts)):
+            by_name.setdefault("/".join(parts[i:]), []).append(path)
+    scripts = [t for folder in ("tests", "tools", "program") for ending in ("py", "sh")
+               for t in sorted(glob.glob(os.path.join(REPO, folder, "**", "*." + ending), recursive=True))]
+    for t in scripts:
+        if os.path.abspath(t) == os.path.abspath(__file__):
+            continue
+        with open(t, encoding="utf-8", errors="replace") as f:
+            names = re.findall(r"""(?:^|['"/ ])((?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\.ML)(?=['"\s]|$)""", re.sub(r"(?m)^\s*#.*$", "", f.read()))
+        files = [by_name[n][0] for n in names if len(by_name.get(n, [])) == 1]
         if files:
-            roots["tests/" + os.path.basename(t)] = files
+            roots[os.path.relpath(t, REPO)] = files
     return roots
 
 
@@ -315,10 +337,11 @@ def main():
     rows, problems = [], []
     for f in files:
         name = os.path.relpath(f, PROG)
-        by = [k for k in roots if f in reach[k] and not k.startswith("tests/")]
-        tests = [k for k in roots if k.startswith("tests/") and f in reach[k]]
-        if tests:
-            by.append(", ".join(tests[:3]) + (" and %d more tests" % (len(tests) - 3) if len(tests) > 3 else ""))
+        by = [k for k in roots if f in reach[k] and not k.startswith(("tests/", "tools/", "program/"))]
+        for folder, word in (("tools/", "tools"), ("program/", "scripts"), ("tests/", "tests")):
+            scripts = [k for k in roots if k.startswith(folder) and f in reach[k]]
+            if scripts:
+                by.append(", ".join(scripts[:3]) + (" and %d more %s" % (len(scripts) - 3, word) if len(scripts) > 3 else ""))
         role, what = ROLES.get(name, (folder_role(name), ""))
         if role == "experiment" and not name.startswith("experiments/"):
             problems.append(name + ": an experiment outside program/experiments/")
@@ -338,7 +361,7 @@ def main():
             "**experiment** (kept, not part of the pedestals or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_pedestals.sh`), the full gate "
             "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
-            "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
+            "and the scripts of `tests/`, `tools/` and `program/` that name a file; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")
     with open(OUT, "w") as fh:

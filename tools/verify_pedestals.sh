@@ -444,7 +444,8 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.p
 # [WHY] #8125: every pedestal rule has a row in the evidence register; a new rule or slice changes it.
 step "5f. regenerate the evidence register and the program inventory (#8125)"
 if python3 "${REPO}/tools/evidence_register.py" > "${TMP}/evidence.log" 2>&1 \
-   && python3 "${REPO}/tools/program_inventory.py" >> "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
+   && python3 "${REPO}/tools/program_inventory.py" >> "${TMP}/evidence.log" 2>&1 \
+   && python3 "${REPO}/tools/program_inventory.py" --check >> "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
 
 # [WHY] #8189: the ASCII printer and parser must round-trip pedestal formulas; it broke unnoticed
 # (AtMostOne, fixed in 01a3e40) while this test was outside the gate.
