@@ -78,6 +78,8 @@ sig
      instance guard for eigenvariable names (07_theorems.ML, #8237) *)
   val free_vars_fm : Truth.Expression -> Variable list
   val free_vars_cl : Class.Expression -> Variable list
+  (* the free variables of the sorts Class and Truth, with their sorts *)
+  val free_objects_fm : Truth.Expression -> TyVariable list
   (* the free variables of sorts Fm, Class.Expression, Ctx and Theory of a statement; raises
      KernelDefinitionError outside the fragment admitted by Omnis and Credo (#8239) *)
   val free_codes_stmt : Stmt.Expression -> Variable list
@@ -195,19 +197,26 @@ struct
   fun has_dup_lvars (lvs: Variable list) : bool =
     has_dup_vars (List.map lvar_to_var lvs)
 
-  fun free_vars_class (bound: Variable list) (t: Class.Expression) : Variable list =
+  (* [WHY] SOUNDNESS (#8567, #8568): a variable is a name and a sort, as in substitution (clean_rl, 04_subst.ML): a binder binds the
+     occurrences of its own sort only, and the place of an occurrence says its sort. In  all x : Class. x  the formula variable x
+     is free. When names alone were compared, the definition  E(x) <-> x  of a predicate of classes was accepted, and it
+     proved False; so did the instance of [[phi]] at that formula, with a reserved eigenvariable for x (07_theorems.ML).
+     A let or a substitution of a formula binds nothing here: 04_subst.ML gives its variable the sort Class. *)
+  fun free_at (ty: Huge.Col.Expression) (bound: TyVariable list) (v: Variable) : TyVariable list =
+    let val w = TyVariable_id (v, ty) in if List.exists (fn u => u = w) bound then [] else [w] end
+
+  fun free_vars_class (bound: TyVariable list) (t: Class.Expression) : TyVariable list =
     case t of
-        EVar v =>
-          if mem_var v bound then [] else [v]
+        EVar v => free_at TClass bound v
       | EInject (HC hc) =>
           (case hc of
-               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+               CpKappa (Fm_TyBound_id (TyBound_id (b, phi))) =>
                  free_vars_truth (b :: bound) phi
-             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+             | CpEps (Fm_TyBound_id (TyBound_id (b, phi))) =>
                  free_vars_truth (b :: bound) phi
-             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (b, phi))) =>
                  free_vars_truth (b :: bound) phi
-             | CpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+             | CpBinder (_, Fm_TyBound_id (TyBound_id (b, phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpSymbol (_, _, vals) =>
                  List.concat
@@ -220,29 +229,28 @@ struct
       | EIf (p, a, b) =>
           free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
       | ESubst (ct, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+          free_vars_class bound repl_c @ free_vars_class (TyVariable_id (b, TClass) :: bound) ct
       | ESubst (ct, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
-      | ESubst (ct, _, b) =>
-          free_vars_class (b :: bound) ct
+          free_vars_truth bound repl_f @ free_vars_class bound ct
+      | ESubst (ct, va, b) =>
+          free_vars_class (TyVariable_id (b, typeof va) :: bound) ct
       | ELet (ct, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+          free_vars_class bound repl_c @ free_vars_class (TyVariable_id (b, TClass) :: bound) ct
       | ELet (ct, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
-      | ELet (ct, _, b) =>
-          free_vars_class (b :: bound) ct
+          free_vars_truth bound repl_f @ free_vars_class bound ct
+      | ELet (ct, va, b) =>
+          free_vars_class (TyVariable_id (b, typeof va) :: bound) ct
       (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
          quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
-      | EAnti (EVar v) => if mem_var v bound then [] else [v]
-      | EEval (EVar v) => if mem_var v bound then [] else [v]
+      | EAnti (EVar v) => free_at TClass_Expression bound v
+      | EEval (EVar v) => free_at TClass_Expression bound v
       | EAnti (EInject (HQuote c)) => free_vars_class bound c
       | EEval (EInject (HQuote c)) => free_vars_class bound c
       | _ => []
 
-  and free_vars_truth (bound: Variable list) (f: Truth.Expression) : Variable list =
+  and free_vars_truth (bound: TyVariable list) (f: Truth.Expression) : TyVariable list =
     case f of
-        EVar v =>
-          if mem_var v bound then [] else [v]
+        EVar v => free_at TTruth bound v
       | EInject (HP hp) =>
           (case hp of
                TpBot => []
@@ -252,11 +260,11 @@ struct
              | TpIff (p, q) => free_vars_truth bound p @ free_vars_truth bound q
              | TpAnd (p, q) => free_vars_truth bound p @ free_vars_truth bound q
              | TpOr (p, q) => free_vars_truth bound p @ free_vars_truth bound q
-             | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+             | TpFora (Fm_TyBound_id (TyBound_id (b, p))) =>
                  free_vars_truth (b :: bound) p
-             | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+             | TpExis (Fm_TyBound_id (TyBound_id (b, p))) =>
                  free_vars_truth (b :: bound) p
-             | TpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+             | TpBinder (_, Fm_TyBound_id (TyBound_id (b, p))) =>
                  free_vars_truth (b :: bound) p
              | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpSymbol (_, _, vals) =>
@@ -267,15 +275,15 @@ struct
                         | _ => [])
                       vals)
              (* [WHY] #8112: the context and the formula of a Holds statement *)
-             | TpHolds (EVar v) => if mem_var v bound then [] else [v]
+             | TpHolds (EVar v) => if List.exists (fn TyVariable_id (w, _) => Variable_eq v w) bound then [] else [TyVariable_id (v, TTruth)]
              (* #8239: and its theory, when that is a variable *)
              | TpHolds (EInject (HA (ApStmt (th, ctx, fe)))) =>
                  (case th of
-                      EVar v => if mem_var v bound then [] else [v]
+                      EVar v => free_at TTheory bound v
                     | _ => [])
                  @ (case ctx of
-                      EVar v => if mem_var v bound then [] else [v]
-                    | EAnti (EVar v) => if mem_var v bound then [] else [v]
+                      EVar v => free_at TCtx bound v
+                    | EAnti (EVar v) => free_at TCtx bound v
                     | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
                     | _ => [])
                  @ free_vars_fcode bound fe  (* D1 (PLAN_7): every slot is a formula code *)
@@ -285,27 +293,30 @@ struct
       | EAnti u => free_vars_fcode bound u
       | EEval u => free_vars_fcode bound u
       | ESubst (p, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+          free_vars_class bound repl_c @ free_vars_truth (TyVariable_id (b, TClass) :: bound) p
       | ESubst (p, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
-      | ESubst (p, _, b) =>
-          free_vars_truth (b :: bound) p
+          free_vars_truth bound repl_f @ free_vars_truth bound p
+      | ESubst (p, va, b) =>
+          free_vars_truth (TyVariable_id (b, typeof va) :: bound) p
       | ELet (p, EInject (HLO (VClass repl_c)), b) =>
-          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+          free_vars_class bound repl_c @ free_vars_truth (TyVariable_id (b, TClass) :: bound) p
       | ELet (p, EInject (HLO (VTruth repl_f)), b) =>
-          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
-      | ELet (p, _, b) =>
-          free_vars_truth (b :: bound) p
+          free_vars_truth bound repl_f @ free_vars_truth bound p
+      | ELet (p, va, b) =>
+          free_vars_truth (TyVariable_id (b, typeof va) :: bound) p
       | _ => []
 
   (* free variables of a formula code (Fm.Expression): a variable, or a quoted formula *)
-  and free_vars_fcode (bound: Variable list) (u: Truth.Expression expression) : Variable list =
+  and free_vars_fcode (bound: TyVariable list) (u: Truth.Expression expression) : TyVariable list =
     case u of
-        EVar v => if mem_var v bound then [] else [v]
+        EVar v => free_at TTruth_Expression bound v
       | EInject (HQuote f) => free_vars_truth bound f
       | _ => []
 
-  fun free_vars_fm (f: Truth.Expression) : Variable list = free_vars_truth [] f
+  fun names_of (vs: TyVariable list) : Variable list = dedup_vars (List.map (fn TyVariable_id (v, _) => v) vs)
+  val free_objects_fm : Truth.Expression -> TyVariable list =
+    List.filter (fn TyVariable_id (_, ty) => ty = TClass orelse ty = TTruth) o free_vars_truth []
+  fun free_vars_fm (f: Truth.Expression) : Variable list = names_of (free_vars_truth [] f)
 
   (* [WHY] SOUNDNESS (PLAN_9 sections 2.9.1 and 4, #8239): (F, [] |- Holds(S)) speaks about every
      value of the free code variables of S, so a derivation of S must stay one under every instance
@@ -429,7 +440,7 @@ struct
     in
       dedup_vars (List.map #1 (List.filter (fn (_, ty) => mem_ty ty code_sorts) (!uses)))
     end
-  fun free_vars_cl (t: Class.Expression) : Variable list = free_vars_class [] t
+  fun free_vars_cl (t: Class.Expression) : Variable list = names_of (free_vars_class [] t)
 
   (* Two-level stratification guard (FACTBOOK section 6, strata):
      Verifies that an object-level class term or formula in Fm_0 (the pure
@@ -535,9 +546,11 @@ struct
      bound by an explicit substitution around the current place. *)
   local
     fun lr_refuse why = raise KernelDefinitionError ("outside the fragment L_R: " ^ why ^ " (#8260)")
-    fun drop w sv = List.filter (fn v => not (Variable_eq v w)) sv
+    fun local_var (x, va) = TyVariable_id (x, typeof va)
+    (* a binder hides the variables of its own sort only (free_at above); the test of a crossing compares names *)
+    fun drop w sv = List.filter (fn v => v <> w) sv
     fun no_cross sv fvs =
-      if List.exists (fn v => mem_var v fvs) sv
+      if List.exists (fn TyVariable_id (v, _) => mem_var v fvs) sv
       then lr_refuse "an explicit substitution crosses a quotation in which its variable occurs free"
       else ()
     fun splice_f (EVar _) = ()
@@ -574,8 +587,8 @@ struct
            | TpIFV (_, t) => lr_term sv t
            | TpCtxIFV (_, va) => lr_lo_in sv va)
       | EIf (p, q, r) => (lr_fm_in sv p; lr_fm_in sv q; lr_fm_in sv r)
-      | ESubst (p, va, x) => (lr_bind sv va; lr_fm_in (x :: sv) p)
-      | ELet (p, va, x) => (lr_bind sv va; lr_fm_in (drop x sv) p)
+      | ESubst (p, va, x) => (lr_bind sv va; lr_fm_in (local_var (x, va) :: sv) p)
+      | ELet (p, va, x) => (lr_bind sv va; lr_fm_in (drop (local_var (x, va)) sv) p)
       | EAnti u => splice_f u
       | EEval u => lr_cert_f sv u
       | _ => lr_refuse "a formula of an unknown form"
@@ -593,20 +606,20 @@ struct
            | CpFV t' => lr_term sv t'
            | CpCtxFV c => lr_ctx_in sv c)
       | EIf (p, a, b) => (lr_fm_in sv p; lr_cl_in sv a; lr_cl_in sv b)
-      | ESubst (c, va, x) => (lr_bind sv va; lr_cl_in (x :: sv) c)
-      | ELet (c, va, x) => (lr_bind sv va; lr_cl_in (drop x sv) c)
+      | ESubst (c, va, x) => (lr_bind sv va; lr_cl_in (local_var (x, va) :: sv) c)
+      | ELet (c, va, x) => (lr_bind sv va; lr_cl_in (drop (local_var (x, va)) sv) c)
       | EAnti u => splice_c u
       | EEval u => lr_cert_c sv u
       | _ => lr_refuse "a class term of an unknown form"
-    and lr_binder sv (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) = lr_fm_in (drop w sv) p
+    and lr_binder sv (Fm_TyBound_id (TyBound_id (w, p))) = lr_fm_in (drop w sv) p
     (* item (1): syntax-valued formula and class codes *)
     and lr_fcode sv (u: Truth.Expression expression) : unit =
       case u of
         EVar _ => ()
       | EInject (HQuote f) => (no_cross sv (free_vars_fm f); lr_fm_in [] f)
       | EIf (p, a, b) => (lr_fm_in sv p; lr_fcode sv a; lr_fcode sv b)
-      | ESubst (a, va, x) => (lr_bind sv va; lr_fcode (x :: sv) a)
-      | ELet (a, va, x) => (lr_bind sv va; lr_fcode (drop x sv) a)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_fcode (local_var (x, va) :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_fcode (drop (local_var (x, va)) sv) a)
       | EEval _ => lr_refuse "eval returns a formula code"
       | EAnti _ => lr_refuse "a computed antiquotation"
       | _ => lr_refuse "a formula code of an unknown form"
@@ -615,8 +628,8 @@ struct
         EVar _ => ()
       | EInject (HQuote t) => (no_cross sv (free_vars_cl t); lr_cl_in [] t)
       | EIf (p, a, b) => (lr_fm_in sv p; lr_ccode sv a; lr_ccode sv b)
-      | ESubst (a, va, x) => (lr_bind sv va; lr_ccode (x :: sv) a)
-      | ELet (a, va, x) => (lr_bind sv va; lr_ccode (drop x sv) a)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_ccode (local_var (x, va) :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_ccode (drop (local_var (x, va)) sv) a)
       | EEval _ => lr_refuse "eval returns a class code"
       | EAnti _ => lr_refuse "a computed antiquotation"
       | _ => lr_refuse "a class code of an unknown form"
@@ -628,8 +641,8 @@ struct
           if is_schematic_level_fm0 (fn _ => true) f then no_cross sv (free_vars_fm f)
           else lr_refuse "eval or a syntax binding takes the quotation of a reflective formula"
       | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_f sv a; lr_cert_f sv b)
-      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_f (x :: sv) a)
-      | ELet (a, va, x) => (lr_bind sv va; lr_cert_f (drop x sv) a)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_f (local_var (x, va) :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_f (drop (local_var (x, va)) sv) a)
       | _ => lr_refuse "eval or a syntax binding takes a formula code that is not certified object-level"
     and lr_cert_c sv (u: Class.Expression expression) : unit =
       case u of
@@ -638,8 +651,8 @@ struct
           if is_schematic_level_class0 (fn _ => true) t then no_cross sv (free_vars_cl t)
           else lr_refuse "eval or a syntax binding takes the quotation of a reflective class term"
       | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_c sv a; lr_cert_c sv b)
-      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_c (x :: sv) a)
-      | ELet (a, va, x) => (lr_bind sv va; lr_cert_c (drop x sv) a)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_c (local_var (x, va) :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_c (drop (local_var (x, va)) sv) a)
       | _ => lr_refuse "eval or a syntax binding takes a class code that is not certified object-level"
     and lr_cert_ctx sv (c: Ctx.Expression) : unit =
       case c of
@@ -837,11 +850,13 @@ struct
       raise KernelDefinitionError ("Definition '" ^ name ^ "' has duplicate parameter or bound variables.")
     else ()
 
-  fun validate_lhs_and_rhs_vars (name: string) (param_vars: Variable list) (lhs_fvs: Variable list) (rhs_fvs: Variable list) : unit =
+  fun validate_lhs_and_rhs_vars (name: string) (param_vars: Variable list) (lhs_fvs: TyVariable list) (rhs_fvs: TyVariable list) : unit =
     let
-      val missing_on_lhs = List.filter (fn pv => not (mem_var pv lhs_fvs)) param_vars
-      val extra_on_lhs = List.filter (fn lv => not (mem_var lv param_vars)) lhs_fvs
-      val extra_on_rhs = List.filter (fn rv => not (mem_var rv param_vars)) rhs_fvs
+      val params = List.map (fn v => TyVariable_id (v, TClass)) param_vars
+      fun member w = List.exists (fn u => u = w)
+      val missing_on_lhs = List.filter (fn w => not (member w lhs_fvs)) params
+      val extra_on_lhs = List.filter (fn w => not (member w params)) lhs_fvs
+      val extra_on_rhs = List.filter (fn w => not (member w params)) rhs_fvs
     in
       if not (List.null missing_on_lhs) then
         raise KernelDefinitionError ("Definition '" ^ name ^ "' has formal parameter not occurring free on LHS.")
@@ -871,8 +886,8 @@ struct
         if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
           raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
-      val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
-      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
+      val lhs_fvs = free_vars_truth [] lhs_expr
+      val rhs_fvs = free_vars_truth [] rhs_expr
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
       val _ = defined_truth (undefined_symbol name) rhs_expr
       val _ = if is_pred_head_registered lhs_expr then
@@ -907,8 +922,8 @@ struct
         if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
           raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
-      val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
-      val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
+      val lhs_fvs = free_vars_class [] lhs_expr
+      val rhs_fvs = free_vars_class [] rhs_expr
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
       val _ = defined_class_side (undefined_symbol name) rhs_expr
       val _ = if is_class_head_registered lhs_expr then
@@ -963,9 +978,9 @@ struct
       val _ = if has_member_guard orelse is_core_omega then ()
               else raise KernelDefinitionError
                 ("Membership definition '" ^ name ^ "' requires isSet(element) as a top-level conjunct.")
-      val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
-      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
-      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)
+      val lhs_fvs = free_vars_class [] lhs_c
+      val rhs_fvs = free_vars_truth [] rhs_expr
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn w => w <> TyVariable_id (elem_v, TClass)) rhs_fvs)
       val _ = defined_truth (undefined_symbol name) rhs_expr
       val _ = if is_class_head_registered lhs_c then
         raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
@@ -1016,7 +1031,7 @@ struct
       val _ = validate_name_and_vars name bound_vars
       (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
          bound_vars as bound accepted a body in which a listed variable was never bound *)
-      val fvs = dedup_vars (free_vars_truth [] fm)
+      val fvs = free_vars_truth [] fm
       val _ =
         if not (List.null fvs) then
           raise KernelDefinitionError ("General definition '" ^ name ^ "' is not closed: free variables remain.")
@@ -1323,7 +1338,7 @@ struct
   fun binder_instance (x : Variable) (pv : Variable) (phi : Truth.Expression) =
     let
       fun err msg = raise KernelDefinitionError ("Binder definition: " ^ msg)
-      val phi_free = List.filter (fn v => not (Variable_eq v x)) (dedup_vars (free_vars_truth [] phi))
+      val phi_free = names_of (List.filter (fn w => w <> TyVariable_id (x, TClass)) (free_vars_truth [] phi))
       fun no_capture bnd =
         if List.exists (fn w => mem_var w bnd) phi_free
         then err "a free variable of the body would be captured; rename the auxiliary variables"
@@ -1414,7 +1429,7 @@ struct
                   BinderFormula f => defined_truth (undefined_symbol name) f
                 | BinderClass c => defined_class_side (undefined_symbol name) c
       val free = case rhs of BinderFormula f => free_vars_truth [] f | BinderClass c => free_vars_class [] c
-      val _ = if List.all (fn v => Variable_eq v body_var) free then ()
+      val _ = if List.all (fn w => w = TyVariable_id (body_var, TTruth)) free then ()
               else err "the right-hand side may have no free variable other than the body variable"
       val _ = if List.all (fn v => mem_var v vars) (rhs_used_vars rhs) then ()
               else err "every variable of the right-hand side must be the bound, body or an auxiliary variable"

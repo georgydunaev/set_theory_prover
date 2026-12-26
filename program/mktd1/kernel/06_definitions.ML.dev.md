@@ -1,7 +1,7 @@
 # 06_definitions.ML: the store of definitions
 
 - **`[WHY:OPAQUE_KERNEL_DEFINITIONS]`**:
-  - `KernelDefinitions :> KERNEL_DEFINITIONS` validates that definitions have no unbound RHS variables, no direct self-reference, and exact parameter matching before emitting `PKernelDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
+  - `KernelDefinitions :> KERNEL_DEFINITIONS` validates that definitions have no unbound RHS variables, only symbols that have a definition already, and exact parameter matching before emitting `PKernelDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
 
 ## Definition identity and origin
 
@@ -33,3 +33,11 @@ An unrelated sethood fact or a disjunction is insufficient. The only exception
 is the exact predefined `def_omega` statement, checked by name, head, arity,
 binders and body; this is not an exception for arbitrary user code with that name.
 Reject before adding the certificate to the registry. Slice u covers this boundary.
+
+## Free variables have a sort
+
+`free_vars_*` return names with sorts. The place of an occurrence says its sort, and a binder binds the occurrences of its own sort
+only, as in substitution (`clean_rl`, `04_subst.ML`): in `all x : Class. x` the formula variable `x` is free. A parameter is a
+variable of sort Class, the body variable of a binder definition one of sort Truth. A comparison of names alone made two proofs
+of `False` possible (#8567, #8568; `tests/sml_slices/slice_c_definitions.ML`). `free_vars_fm` and `free_vars_cl` give the names;
+`free_objects_fm` gives the variables of the sorts Class and Truth, for the test of reserved eigenvariable names (`07_theorems.ML`).

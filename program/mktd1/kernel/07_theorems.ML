@@ -301,13 +301,8 @@ struct
   (* [WHY] PLAN_9 section 2.4 (#8237): a code instance may not contain a reserved eigenvariable
      name free; then [[phi]] never depends on one, which 04_subst.ML (isFree of EAnti) relies on. *)
   (* [WHY] #8239: the code variable _a of ForaR may stand as [[_a]] in a code: it is no object
-     variable, and its values contain no eigenvariable name. isFree for type Class says exactly
-     whether an eigenvariable name occurs outside an antiquotation. *)
-  fun no_eigen_fm f =
-    not (List.exists
-           (fn w => is_eigen_name w andalso
-                    Truth.Expression.isFree (isFree_cons [] (TyVariable_id (w, TClass)) Nat.zero) f)
-           (KernelDefinitions.free_vars_fm f))
+     variable, and its values contain no eigenvariable name. So only the sorts Class and Truth count. *)
+  fun no_eigen_fm f = not (List.exists (fn TyVariable_id (v, _) => is_eigen_name v) (KernelDefinitions.free_objects_fm f))
   fun no_eigen_cl t = not (List.exists is_eigen_name (KernelDefinitions.free_vars_cl t))
   fun eigen_err rule = excErr (rule ^ ": a code instance may not contain a reserved eigenvariable name (#8237)")
   fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =

@@ -5,7 +5,8 @@
     - Opaque `KernelDefinitions :> KERNEL_DEFINITIONS` conservative definition store
     - Registration of well-formed predicate and class definitions
     - Deterministic rejection of ill-formed definitions (duplicate bound variables,
-      unbound RHS variables, a symbol without a definition, itself included)
+      unbound RHS variables, a symbol without a definition, itself included,
+      a variable that is bound at another sort)
 **)
 
 fun assertSliceC (label: string) (ok: bool) : unit =
@@ -116,6 +117,50 @@ fun main () : unit =
         handle KernelDefinitions.KernelDefinitionError m => (print (m ^ "\n"); false))
     ]
     val _ = List.app (fn (label, ok) => assertSliceC ("definition order: " ^ label) ok) cases
+
+    (* 5. #8567, #8568: a variable is a name and a sort. In  all x : Class. x  the formula variable x is free; as the right side of
+       a definition and as a code instance for a reserved eigenvariable it proved False. *)
+    fun all v ty p = Fora (TyVariable_id (v, ty)) p : Truth.Expression
+    fun open_ v = all v TClass (EVar v)
+    fun refused why f =
+      (ignore (f ()); false)
+      handle KernelDefinitions.KernelDefinitionError m => String.isSubstring why m
+           | excErr m => String.isSubstring why m
+    fun accepted f =
+      (ignore (f ()); true)
+      handle KernelDefinitions.KernelDefinitionError m => (print (m ^ "\n"); false) | excErr m => (print (m ^ "\n"); false)
+    val notClosed = refused "RHS contains free variable"
+    fun newPred1 s rhs = KernelDefinitions.new_pred_definition
+      {name = "def_" ^ s, params = [lvx], extra_bound = [],
+       lhs = fn _ => EInject (HP (TpSymbol (s, false, [EInject (HLO (VClass (EVar lvx)))]))), rhs = fn _ => fn _ => rhs}
+    val e = eigen_name "a"
+    val phi = vari "phi"
+    val spliced = EAnti (EVar phi) : Truth.Expression
+    fun code f = EInject (HLO (VTruth_Expression (Fm_EQuote f))) : Large.Obj.Expression
+    (* f |- f, with the f on the left made from  all phi : Fm. [[phi]] *)
+    fun instance f () = Thm.ForaL (Fm_EQuote spliced) (code f) phi (Thm.Ident Fau f)
+    val eigenName = refused "a code instance may not contain a reserved eigenvariable name"
+    val sorts = [
+      ("a predicate with a formula variable under a class binder", notClosed (fn () => newPred "SortP" (open_ lvx))),
+      ("a parameter used as a formula", notClosed (fn () => newPred1 "SortP" (EVar lvx))),
+      ("a class variable under a binder of formulas", notClosed (fn () => newPred "SortP" (all lvx TTruth inX))),
+      ("a class variable under a binder of type Set", notClosed (fn () => newPred "SortP" (all lvx TSet inX))),
+      ("a class with a formula variable", notClosed (fn () => newClass "SortC" (inside (EVar lvx)))),
+      ("a membership definition with a formula variable", notClosed (fn () => newMembers "SortC" (EVar lvx))),
+      ("a binder with a second formula variable", refused "no free variable other than the body variable"
+        (fn () => newBinder "SortB" (open_ lvx))),
+      ("a class binder with a second formula variable", refused "no free variable other than the body variable"
+        (fn () => newClassBinder "SortB" (inside (EInject (HP (TpAnd (EVar GlobVar.vP, EVar lvx))))))),
+      ("a code with a free eigenvariable of sort Truth", eigenName (instance (open_ e))),
+      ("a code with a free eigenvariable of sort Class", eigenName (instance (all e TTruth (EInject (HP (TpIn (EVar e, EVar e))))))),
+      ("definitions in which every variable is bound at its sort are accepted", accepted (fn () =>
+        (newPred "SortP" (all lvx TTruth (EVar lvx)); newPred1 "SortQ" inX; newClass "SortC" (inside inX); newMembers "SortD" inX;
+         newBinder "SortB" (all lvx TClass inX);
+         newClassBinder "SortE" (inside (EVar GlobVar.vP))))),
+      ("codes in which every eigenvariable is bound at its sort are accepted", accepted (fn () =>
+        (instance (all e TTruth (EVar e)) (); instance (all e TClass (EInject (HP (TpIn (EVar e, EVar e))))) ())))
+    ]
+    val _ = List.app (fn (label, ok) => assertSliceC ("sorts: " ^ label) ok) sorts
   in
     print "[SLICE_C ALL TESTS PASSED]\n"
   end;
