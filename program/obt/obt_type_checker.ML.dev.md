@@ -46,7 +46,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   Constants joined by `and` are declared together before the computation rules, which may then use
   each of them (mutual recursion); a computation rule mentions one of them.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
-  stated type. A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
+  stated type. Every symbol inside the left side of a typing rule, except the one that the rule is about, is declared above: a rule
+  `(h foo) : prop` with an undeclared `foo` would change its meaning when a theorem, a schema or a definition below takes the name `foo`
+  (`tests/test_obt.py`, `test_a_rule_uses_declared_symbols`). A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
 - A rule `(P : S) |- P : T` (an introduction rule of `T`) says that every element of `S` is an element of `T`:
   `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used
@@ -67,9 +69,7 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   `type`. Each is a symbol with a typing rule and an equation `(name params) =COMP= body`, so the type checker
   sees through it as through every definition; the output says `definition`. Its name is new and its body is checked
   before the name is declared: with `abbrevFm L := (Forall (h : L) -> F)`, or with two equations for one name, every
-  `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). No rule above mentions the name
-  either: a rule `(g foo) : G` may name a `foo` that nothing declares, and defining `foo` and `bar` as one term would make `(g foo)` and
-  `(g bar)` equal (`test_a_definition_does_not_change_a_rule_above`). `abbrevPrf` is a schema with
+  `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). `abbrevPrf` is a schema with
   its statement, proved once (`theorem`); without parameters it is a theorem, cited by its name.
 - The rules are assumptions. The type checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
