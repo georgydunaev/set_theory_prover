@@ -4,12 +4,12 @@
 # always elements of K (Interpolates), the images are dense: at first between 0 <= x < y, and then everywhere, since f keeps the negative.
 use "nonneg_suprema.obt";
 
-abbrevFm KeepsSums (K : OrderedField) (R : CommutativeRing) (f(q : (rel (ring K))) : (rel R)) := (Forall (p : (rel (ring K))) -> (Forall (q : (rel (ring K))) -> (Id (rel R) (f (radd (ring K) p q)) (radd R (f p) (f q))))) ;
-abbrevFm KeepsProducts (K : OrderedField) (R : CommutativeRing) (f(q : (rel (ring K))) : (rel R)) := (Forall (p : (rel (ring K))) -> (Forall (q : (rel (ring K))) -> (Id (rel R) (f (rmul (ring K) p q)) (rmul R (f p) (f q))))) ;
+abbrevFm KeepsRingSums (K : OrderedField) (R : CommutativeRing) (f(q : (rel (ring K))) : (rel R)) := (Forall (p : (rel (ring K))) -> (Forall (q : (rel (ring K))) -> (Id (rel R) (f (radd (ring K) p q)) (radd R (f p) (f q))))) ;
+abbrevFm KeepsRingProducts (K : OrderedField) (R : CommutativeRing) (f(q : (rel (ring K))) : (rel R)) := (Forall (p : (rel (ring K))) -> (Forall (q : (rel (ring K))) -> (Id (rel R) (f (rmul (ring K) p q)) (rmul R (f p) (f q))))) ;
 abbrevFm KeepsOrder (K : OrderedField) (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop) (f(q : (rel (ring K))) : (rel R)) := (Forall (p : (rel (ring K))) -> (Forall (q : (rel (ring K))) -> (Forall (l : (flt K p q)) -> (Strictly (rel R) leA (f p) (f q))))) ;
 # f keeps 1, sums, products and the order
 abbrevFm EmbeddingLaws (K : OrderedField) (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop) (f(q : (rel (ring K))) : (rel R)) :=
-  (Both (Id (rel R) (f (rone (ring K))) (rone R)) (Both (KeepsSums K R f) (Both (KeepsProducts K R f) (KeepsOrder K R leA f)))) ;
+  (Both (Id (rel R) (f (rone (ring K))) (rone R)) (Both (KeepsRingSums K R f) (Both (KeepsRingProducts K R f) (KeepsOrder K R leA f)))) ;
 abbrevFm FieldEmbedding (K : OrderedField) (L : OrderedField) (f(q : (rel (ring K))) : (rel (ring L))) := (EmbeddingLaws K (ring L) (x. y. (fle L x y)) f) ;
 
 Schema embedding_lt (K : OrderedField) (L : OrderedField) (f(q : (rel (ring K))) : (rel (ring L))) (e : (FieldEmbedding K L f)) (p : (rel (ring K))) (q : (rel (ring K))) (l : (flt K p q))

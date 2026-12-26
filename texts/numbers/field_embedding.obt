@@ -205,11 +205,11 @@ Schema embed_injective (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (rin
 # ---- the embedding into the field ----
 
 Schema embed_keeps_sums (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (w : (EmbeddingFacts K G b))
-    : (KeepsSums K (differenceRing G irr) (q. (embed K G b q))) :=
+    : (KeepsRingSums K (differenceRing G irr) (q. (embed K G b q))) :=
   (fn (p : (rel (ring K))) => (fn (q : (rel (ring K))) => (embed_add K G b irr w p q))) ;
 
 Schema embed_keeps_products (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (w : (EmbeddingFacts K G b))
-    : (KeepsProducts K (differenceRing G irr) (q. (embed K G b q))) :=
+    : (KeepsRingProducts K (differenceRing G irr) (q. (embed K G b q))) :=
   (fn (p : (rel (ring K))) => (fn (q : (rel (ring K))) => (embed_mul K G b irr w p q))) ;
 
 Schema embed_lt (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (w : (EmbeddingFacts K G b)) (p : (rel (ring K))) (q : (rel (ring K))) (l : (flt K p q))
@@ -222,8 +222,8 @@ Schema embed_keeps_order (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (r
 
 Schema embed_laws (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (w : (EmbeddingFacts K G b))
     : (EmbeddingLaws K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q))) :=
-  (both (Id (Difference G) (embed K G b (rone (ring K))) (diffOne G)) (Both (KeepsSums K (differenceRing G irr) (q. (embed K G b q))) (Both (KeepsProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q))))) (embed_one K G b irr w)
-    (both (KeepsSums K (differenceRing G irr) (q. (embed K G b q))) (Both (KeepsProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q)))) (embed_keeps_sums K G b irr w) (both (KeepsProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q))) (embed_keeps_products K G b irr w) (embed_keeps_order K G b irr w)))) ;
+  (both (Id (Difference G) (embed K G b (rone (ring K))) (diffOne G)) (Both (KeepsRingSums K (differenceRing G irr) (q. (embed K G b q))) (Both (KeepsRingProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q))))) (embed_one K G b irr w)
+    (both (KeepsRingSums K (differenceRing G irr) (q. (embed K G b q))) (Both (KeepsRingProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q)))) (embed_keeps_sums K G b irr w) (both (KeepsRingProducts K (differenceRing G irr) (q. (embed K G b q))) (KeepsOrder K (differenceRing G irr) (x. y. (diffLe G irr x y)) (q. (embed K G b q))) (embed_keeps_products K G b irr w) (embed_keeps_order K G b irr w)))) ;
 
 # K among the differences, as fields
 Schema embed_field_embedding (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (w : (EmbeddingFacts K G b))
