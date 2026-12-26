@@ -187,7 +187,8 @@ def render(directory):
             if arity is not None and len(example.premises) != arity:
                 raise ValueError(f"{name}: published example disagrees with pedestal premise count")
             body += library_html(example, statements)
-        elif sample:
+        # the shortest example of a rule with a list of premises has none: show the worked instance too
+        if sample and (name not in examples or arity is None):
             body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
         count = ("any number of proof premises" if arity is None else
                  "1 proof premise" if arity == 1 else f"{arity} proof premises")

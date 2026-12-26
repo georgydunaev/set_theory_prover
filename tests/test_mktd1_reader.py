@@ -155,7 +155,7 @@ proof
   have sw : X c= X /\\ X c= X by rul_test_and_comm [X, X] (andI sub sub);
   have p2 : X in TestMemSub(X) by bwd (unfold def_test_mem_sub [X, X]) (andI sx (andE1 sw));
   have p3 : testPairSelf(X) = {X, X} by unfold def_test_pair_self [X];
-  show TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X}) by andI p1 (andI p2 p3);
+  show TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X}) by andI p1 p2 p3;
 qed;
 """
 
