@@ -771,8 +771,14 @@ set23 is the successor of set22, the set with exactly the elements set0 to set22
 @ def_set24
 set24 is the successor of set23, the set with exactly the elements set0 to set23.
 
+@ thm_inter_of_equals_left
+If A and B are equal, then their intersection is A.
+
+@ thm_inter_of_equals_right
+If A and B are equal, then their intersection is B.
+
 @ def_family_equality
-F and G take the same value at every index in the domain of G.
+F and G have the same domain and take the same value at every index in it.
 
 @ def_family_equality_over
 F and G take the same value at every x in A.
@@ -784,7 +790,7 @@ F obeys the recursion law of G on A: at every B in A, the value of F is G applie
 f is an approximation of the recursion with G whose domain is exactly A.
 
 @ def_family_membership
-At every index x in the domain of G, F(x) belongs to the fibre G(x).
+F and G have the same domain, and at every index x in it F(x) belongs to the fibre G(x).
 
 @ def_family_membership_over
 F takes every element x of A to a member of the fibre G(x).

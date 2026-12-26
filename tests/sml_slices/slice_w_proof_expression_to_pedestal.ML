@@ -64,10 +64,10 @@ struct
                    "theorem second_at_tag : forall (L:Class). pr2(L) = pr(set2)(L) = Lam (L:Class) => refl(pr2(L)); " ^
                    "theorem at_tag : forall (s:Class). forall (L:Class). pr(s)(L) = { a | TaggedElement(a, s) in L } = " ^
                    "Lam (s:Class) => Lam (L:Class) => refl(pr(s)(L));")),
-    ("family equality uses the domain of the second argument",
+    ("family equality has equal domains and equal values on their intersection",
       allAccepted ("theorem family_eq : forall (F:Class). forall (G:Class). " ^
-        "FamEq(F,G) -> FamEqOver(F,G,Dom(G)) = Lam (F:Class) => Lam (G:Class) => " ^
-        "fn (h:FamEq(F,G)) => unfold(h,FamEqOver(F,G,Dom(G)));")),
+        "FamEq(F,G) -> ((Dom(F) = Dom(G)) /\\ FamEqOver(F,G,(Dom(F) n Dom(G)))) = Lam (F:Class) => Lam (G:Class) => " ^
+        "fn (h:FamEq(F,G)) => unfold(h,((Dom(F) = Dom(G)) /\\ FamEqOver(F,G,(Dom(F) n Dom(G)))));")),
     ("family membership applies at an index in the specified class",
       allAccepted ("theorem family_mem : forall (F:Class). forall (G:Class). forall (A:Class). " ^
         "FamInOver(F,G,A) -> forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)) = " ^

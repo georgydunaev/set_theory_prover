@@ -409,7 +409,7 @@ in
 end
 
 (* Implementation-independent characterization of Pi(B):
-     forall B f. f in Pi(B) <-> ((f function) /\ ((Dom(f) = Dom(B)) /\ FamIn(f, B))) *)
+     forall B f. f in Pi(B) <-> ((f function) /\ FamIn(f, B)) *)
 fun fold_forall_pred cert args v thImp =
   let
     val u = unf cert args
@@ -427,7 +427,7 @@ val piCharacterization =
     val piApp = EqSubst.freshen thm_pi_app
     val pairInj = EqSubst.freshen thm_dunaev_opair_injective
     val lhsFm = In f (CPi B)
-    val rhsFm = And (EInject (HPFunc f)) (And (Eq (dom f) D) (fmFamIn (f, B)))
+    val rhsFm = And (EInject (HPFunc f)) (fmFamIn (f, B))
     (* (=>) f in Pi(B) -> rhsFm *)
     val toRhs =
       let
@@ -436,14 +436,13 @@ val piCharacterization =
         val (small, subS, tot, sv) = TypeFormerModels.pi_parts hPi
         val xv = DefGen.fresh_var ()
         val ex = EVar xv
-        (* FamIn(f, B) *)
-        val famIn =
+        (* FamInOver(f, B, Dom(B)) *)
+        val famInOver =
           let
             val gx = In ex D :: g0
             val appAt = use (allE (lift gx piApp) [B, f, ex]) (andI (lift gx hPi) (hyp gx (In ex D)))
           in
-            bwd (unf def_family_membership_cert [f,B])
-              (fold_forall_pred def_family_membership_over_cert [f,B,D] xv (impI (andE2 appAt)))
+            fold_forall_pred def_family_membership_over_cert [f,B,D] xv (impI (andE2 appAt))
           end
         (* Dom(f) = Dom(B) *)
         val subDom1 =
@@ -528,7 +527,8 @@ val piCharacterization =
         val cfF = bwd (unf def_class_function_cert [f]) (andI famF setValued)
         val funcF = bwd (unf def_function_cert [f]) (andI cfF small)
       in
-        impI (andI funcF (andI domEq famIn))
+        impI (andI funcF
+          (TypeFormerModels.family_intro TypeFormerModels.family_membership (f, B) domEq famInOver))
       end
     (* (<=) rhsFm -> f in Pi(B) *)
     val toLhs =
@@ -537,9 +537,9 @@ val piCharacterization =
         val hR = hyp g0 rhsFm
         val fnParts = fwd (unf def_function_cert [f]) (andE1 hR)
         val cfF = andE1 fnParts and small = andE2 fnParts
-        val domEq = andE1 (andE2 hR)
-        val famIn = fwd (unf def_family_membership_over_cert [f,B,D])
-          (fwd (unf def_family_membership_cert [f,B]) (andE2 (andE2 hR)))
+        val (domEq, famInOver) =
+          TypeFormerModels.family_parts TypeFormerModels.family_membership (f, B) (andE2 hR)
+        val famIn = fwd (unf def_family_membership_over_cert [f,B,D]) famInOver
         val pureF = andE2 (andE2 (fwd (unf def_family_cert [f])
                       (andE1 (fwd (unf def_class_function_cert [f]) cfF))))
         val piRule = elem TypeFormerModels.def_pi_cert [B] f
@@ -598,21 +598,20 @@ val piCharacterization =
 val piCharacterization = DefGen.verify "thm_dependent_product_characterization" piCharacterization
 
 (* Unique Pi-abstraction of a class function on a set domain:
-     forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamIn(F, B)))
+     forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamInOver(F, B, Dom(B))))
                   -> exists! f. (f in Pi(B) /\ FamEqOver(f, F, Dom(B)))) *)
 val piFunctionAbstraction =
   let
     val B = EVar vG and F = EVar vF and f = EVar vf
     val D = dom B
     val cfF = EInject (HPClassFunc F)
-    val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamIn (F, B)))
+    val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamInOver (F, B, D)))
     val g0 = [hypFm]
     val h0 = hyp g0 hypFm
     val hCF = andE1 (andE1 h0)
     val hSetD = andE2 (andE1 h0)
     val hSub = andE1 (andE2 h0)
-    val hFamIn = fwd (unf def_family_membership_over_cert [F,B,D])
-          (fwd (unf def_family_membership_cert [F,B]) (andE2 (andE2 h0)))
+    val hFamIn = fwd (unf def_family_membership_over_cert [F,B,D]) (andE2 (andE2 h0))
     val r = eRestrict (F, D)
     val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
     val sigmaPair = EqSubst.freshen thm_sigma_pair
@@ -709,12 +708,15 @@ val piFunctionAbstraction =
     val famG = fwd (unf def_family_equality_over_cert [g, F, D]) (andE2 pg)
     val uv = DefGen.fresh_var ()
     val eu = EVar uv
-    val domG = andE1 (andE2 (fwd (allE (EqSubst.freshen piCharacterization) [B,g]) (andE1 pg)))
+    fun domainOf h inPi = #1 (TypeFormerModels.family_parts TypeFormerModels.family_membership (h, B)
+      (andE2 (fwd (allE (EqSubst.freshen piCharacterization) [B,h]) inPi)))
+    val domF = domainOf f (andE1 pf)
+    val domG = domainOf g (andE1 pg)
     val gu = In eu (dom g) :: ga
     val huD = rw (lift gu domG) (In eu D) (hyp gu (In eu (dom g)))
     val fgAtU = eqTrans (use (allE (lift gu famF) [eu]) huD)
                         (eqSym (use (allE (lift gu famG) [eu]) huD))
-    val famFG = bwd (unf def_family_equality_cert [f,g])
+    val famFG = TypeFormerModels.family_intro TypeFormerModels.family_equality (f, g) (eqTrans domF (eqSym domG))
       (fold_forall_pred def_family_equality_over_cert [f,g,dom g] uv (impI fgAtU))
     val fgEq = use (allE (lift ga piExt) [B, f, g]) (andI (andI (andE1 pf) (andE1 pg)) famFG)
     val amoTh = bwd (lift g0 amoDef) (allI vf (allI gv (impI fgEq)))

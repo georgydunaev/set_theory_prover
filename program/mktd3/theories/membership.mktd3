@@ -99,16 +99,17 @@ member definition ValOf (F x : Class) (z : Class) :=
     (Or (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In z s))))
       (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))));
 
-# The values of the families F and G are equal, or members, at every x in A; FamEq and FamIn on the domain of G.
+# The values of the families F and G are equal, or members, at every x in A.
+# FamEq and FamIn: F and G have the same domain, and this holds at every x in both domains.
 definition FamEqOver (F G A : Class) : Prop := (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)));
 definition FamInOver (F G A : Class) : Prop := (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)));
-definition FamEq (F G : Class) : Prop := (FamEqOver F G (Dom G));
-definition FamIn (F G : Class) : Prop := (FamInOver F G (Dom G));
+definition FamEq (F G : Class) : Prop := (And (Id Class (Dom F) (Dom G)) (FamEqOver F G (BinInter (Dom F) (Dom G))));
+definition FamIn (F G : Class) : Prop := (And (Id Class (Dom F) (Dom G)) (FamInOver F G (BinInter (Dom F) (Dom G))));
 
 # The class of the pairs (x, y) with y in the value of F at x, given by its pairs.
 pair definition SigmaModel (F : Class) (x y : Class) := (And (In x (Dom F)) (In y (ValOf F x)));
 # [WHY] #8157: the pointwise product; on an empty domain every set is a member. PiGraph is the product of graphs.
-member definition PiModel (F : Class) (f : Class) := (And (isSet f) (FamIn f F));
+member definition PiModel (F : Class) (f : Class) := (And (isSet f) (FamInOver f F (Dom F)));
 
 term theorem thm_family_value_eval :
   (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subclass s z))) ->

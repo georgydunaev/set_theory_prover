@@ -149,6 +149,13 @@ term theorem thm_pigraph_sub_pimodel :
                    (thm_value_of_graph_pair f u y (thm_pigraph_func F f h) hy))
                  (snd (thm_pigraph_value F f u y h hy))))))));
 
+term theorem thm_family_equality_value :
+  (Pi (F G x : Class) (_ : (FamEq F G)) (_ : (In x (Dom G))) -> (Id Class (ValOf F x) (ValOf G x)))
+  := (fn (F G x : Class) (h : (FamEq F G)) (hx : (In x (Dom G))) =>
+       ((typed (Pi (u : Class) (_ : (In u (BinInter (Dom F) (Dom G)))) -> (Id Class (ValOf F u) (ValOf G u))) (snd h)) x
+         ((snd (def_binary_inter (Dom F) (Dom G) x))
+           ((transport Class (fn (w : Class) => (In x w)) (Dom G) (Dom F) (eq_sym (Dom F) (Dom G) (fst h)) hx), hx))));
+
 term theorem thm_pigraph_ext :
   (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) ->
     (Id Class f g))
@@ -171,7 +178,7 @@ term theorem thm_pigraph_ext :
                                      (thm_value_of_graph_pair f x y (thm_pigraph_func F f hf)
                                        (transport Class (fn (w : Class) => (In w f)) p (DOPair x y) (fst e2) hp)))
                                    (eq_trans (ValOf f x) (ValOf g x) y2
-                                     ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
+                                     (thm_family_equality_value f g x hH
                                        (typed (In x (Dom g))
                                          ((ex_intro Class (fn (x1 : Class) => (In x x1)) (Dom F) (fst (snd e2))),
                                            (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y2 hy2))))
@@ -193,7 +200,7 @@ term theorem thm_pigraph_ext :
                                      (eq_sym (ValOf f x) y2
                                        (thm_value_of_graph_pair f x y2 (thm_pigraph_func F f hf) hy2))
                                      (eq_trans (ValOf f x) (ValOf g x) y
-                                       ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
+                                       (thm_family_equality_value f g x hH
                                          (typed (In x (Dom g))
                                            ((ex_intro Class (fn (x1 : Class) => (In x x1)) (Dom F) (fst (snd e2))),
                                              (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y

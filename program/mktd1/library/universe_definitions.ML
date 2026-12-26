@@ -322,7 +322,7 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
 
 
 (* thm_pi_predicate_model removed 2026-12-10: superseded by thm_dependent_product_characterization
-   (f in Pi(B) <-> f function /\ Dom(f) = Dom(B) /\ FamIn(f, B)), proved in set_images.ML. *)
+   (f in Pi(B) <-> f function /\ FamIn(f, B)), proved in set_images.ML. *)
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
@@ -4997,7 +4997,8 @@ val def_family_membership_over_cert : PedestalDefinitions.def_cert =
 fun family_membership_over_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_family_membership_over_cert;
 
-(* The unqualified predicates use the domain of the second family. *)
+(* [WHY] The unqualified predicates say that both families have the same domain and compare the values on
+   Dom(F) n Dom(G), so that neither argument is preferred (decision mktd1/family-domains). *)
 fun fmFamEq (f, g) =
   EInject (HP (TpSymbol ("FamEq", false, [EInject (HLO (VClass f)), EInject (HLO (VClass g))])));
 
@@ -5005,16 +5006,17 @@ fun fmFamIn (f, g) =
   EInject (HP (TpSymbol ("FamIn", false, [EInject (HLO (VClass f)), EInject (HLO (VClass g))])));
 
 local
-  fun on_second_domain name head over =
+  fun on_common_domain name head over =
     PedestalDefinitions.new_pred_definition {
       name = name, params = [GlobVar.vF, GlobVar.vG], extra_bound = [],
       lhs = fn [f,g] => head (f,g) | _ => raise (excErr (name ^ ": params")),
-      rhs = fn [f,g] => (fn [] => over (f,g,CDom g) | _ => raise (excErr (name ^ ": bound")))
+      rhs = fn [f,g] => (fn [] =>
+                 And (Eq (CDom f) (CDom g)) (over (f,g,EInject (CHBinInter (CDom f,CDom g)))) | _ => raise (excErr (name ^ ": bound")))
              | _ => raise (excErr (name ^ ": params"))
     }
 in
-  val def_family_equality_cert = on_second_domain "def_family_equality" fmFamEq fmFamEqOver;
-  val def_family_membership_cert = on_second_domain "def_family_membership" fmFamIn fmFamInOver;
+  val def_family_equality_cert = on_common_domain "def_family_equality" fmFamEq fmFamEqOver;
+  val def_family_membership_cert = on_common_domain "def_family_membership" fmFamIn fmFamInOver;
 end;
 
 fun family_equality_def_entry_fm () = PedestalDefinitions.def_formula def_family_equality_cert;

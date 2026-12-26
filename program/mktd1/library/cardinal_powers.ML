@@ -332,10 +332,11 @@ in
               val (xv,_) = dest_fora (rhsOf over)
               val mx = hyp (In (EVar xv) (dom G) :: g0) (In (EVar xv) (dom G))
               val mI = rw (at domG mx) (In (EVar xv) I) mx
-              val family = bwd (unf def_family_membership_cert [f,G]) (bwd over (allI xv (impI
+              val family = TypeFormerModels.family_intro TypeFormerModels.family_membership (f,G)
+                (eqTrans domain (eqSym domG)) (bwd over (allI xv (impI
                 (rw (eqSym (value mI)) (In (app f (EVar xv)) (app G (EVar xv))) (andE1 (fact mI))))))
               val inP = bwd (freshAll thm_dependent_product_characterization [G,f])
-                (andI function (andI (eqTrans domain (eqSym domG)) family))
+                (andI function family)
               val m = andE1 (andE1 (parts inP))
               val i = subject m
             in negE (andE2 (fact m)) (isTaken gv rel (i,f,chosen i) (andI inP (andI (eqRefl g0 i) (value m)))) end)

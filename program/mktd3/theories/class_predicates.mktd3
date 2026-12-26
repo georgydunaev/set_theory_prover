@@ -82,15 +82,17 @@ term theorem def_family_membership_over :
        (def_iff (FamInOver F G A)));
 
 term theorem def_family_equality :
-  (Pi (F G : Class) -> (Iff (FamEq F G) (FamEqOver F G (Dom G))))
+  (Pi (F G : Class) ->
+    (Iff (FamEq F G) (And (Id Class (Dom F) (Dom G)) (FamEqOver F G (BinInter (Dom F) (Dom G))))))
   := (fn (F G : Class) => (def_iff (FamEq F G)));
 
 term theorem def_family_membership :
-  (Pi (F G : Class) -> (Iff (FamIn F G) (FamInOver F G (Dom G))))
+  (Pi (F G : Class) ->
+    (Iff (FamIn F G) (And (Id Class (Dom F) (Dom G)) (FamInOver F G (BinInter (Dom F) (Dom G))))))
   := (fn (F G : Class) => (def_iff (FamIn F G)));
 
 term theorem def_pointwise_product :
-  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (isSet f) (FamIn f F))))
+  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (isSet f) (FamInOver f F (Dom F)))))
   := (fn (F f : Class) => (def_iff (In f (PiModel F))));
 
 term theorem def_relational_image :

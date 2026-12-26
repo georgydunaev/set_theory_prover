@@ -1012,9 +1012,11 @@ struct
       | TInd a => SOME (TProd (TIn (CEmpty, a), successorClosure a))
       | TLimitOrd a => SOME (TProd (TOrd a, successorClosure a))
       | TNonemptyLimitOrd a => SOME (TProd (TLimitOrd a, TNeg (TEq (a, CEmpty))))
-      | TFamily (r, f, g, d) =>
-          let val domain = case d of SOME a => a | NONE => Fn ("Dom", [g])
-              val i = away "x" [f, g, domain]
+      | TFamily (r, f, g, NONE) =>
+          let val df = Fn ("Dom", [f]) and dg = Fn ("Dom", [g])
+          in SOME (TProd (TEq (df, dg), TFamily (r, f, g, SOME (CBinInter (df, dg))))) end
+      | TFamily (r, f, g, SOME domain) =>
+          let val i = away "x" [f, g, domain]
               val fi = Fn ("ValOf", [f, FVar i]) and gi = Fn ("ValOf", [g, FVar i])
               val compare = case r of FamilyEqual => TEq (fi, gi) | FamilyMember => TIn (fi, gi)
           in SOME (class (i, TArrow (TIn (FVar i, domain), compare))) end

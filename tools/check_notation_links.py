@@ -113,7 +113,7 @@ def check(root, inventory):
     for name, head in (("equality", "FamEq"), ("membership", "FamIn")):
         entry = "def_family_" + name
         over = entry + "_over"
-        assert f"{head}(F,G)⟷{head}Over(F,G,Dom(G))" in rows[entry]["formula_unicode"], entry
+        assert f"{head}(F,G)⟷((Dom(F)=Dom(G))∧{head}Over(F,G,(Dom(F)∩Dom(G))))" in rows[entry]["formula_unicode"], entry
         assert [f"../MKTD1/definitions/{over}.html", head + "Over"] in Page(rows[entry]["formula_unicode_html"]).links, entry
     assert "FamIn(f,F)" in rows["thm_dependent_product_characterization"]["formula_unicode"]
     assert "FamEq(f,g)" in rows["thm_dependent_product_extensionality"]["formula_unicode"]

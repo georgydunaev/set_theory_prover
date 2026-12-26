@@ -891,7 +891,7 @@ fun dependent_product_def_entry () : Entry =
   field_title       = "Dependent product Pi(B): the class model of the Pi-type",
   field_yty         = YDef,
   field_data        = DFm (dependent_product_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_product, mktd1/library/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with Dom(f) = Dom(F) and FamIn(f, F)."),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_product, mktd1/library/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with FamIn(f, F)."),
   field_cmd         = Unit_id
 };
 
@@ -1368,10 +1368,10 @@ fun family_equality_over_def_entry () : Entry =
 
 fun family_equality_def_entry () : Entry =
 {
-  field_title       = "Agreement on the domain of the second family",
+  field_title       = "Agreement of two families with the same domain",
   field_yty         = YDef,
   field_data        = DFm (family_equality_def_entry_fm),
-  field_opt_comment = SOME "FamEq(F, G) means FamEqOver(F, G, Dom(G)).",
+  field_opt_comment = SOME "FamEq(F, G) means Dom(F) = Dom(G) and F(x) = G(x) for every x in both domains.",
   field_cmd         = Unit_id
 };
 
@@ -1388,10 +1388,10 @@ fun family_membership_over_def_entry () : Entry =
 
 fun family_membership_def_entry () : Entry =
 {
-  field_title       = "Fibrewise membership on the domain of the second family",
+  field_title       = "Fibrewise membership of a family in a family with the same domain",
   field_yty         = YDef,
   field_data        = DFm (family_membership_def_entry_fm),
-  field_opt_comment = SOME "FamIn(F, G) means FamInOver(F, G, Dom(G)).",
+  field_opt_comment = SOME "FamIn(F, G) means Dom(F) = Dom(G) and F(x) belongs to G(x) for every x in both domains.",
   field_cmd         = Unit_id
 };
 
@@ -3474,6 +3474,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" thm_power_member_subclass),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
   ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" (Mktd1Reader.theorem "thm_singleton_is_set")),
+  ("thm_inter_of_equals_left", checked_class_law "The intersection of two equal classes is the first" thm_inter_of_equals_left),
+  ("thm_inter_of_equals_right", checked_class_law "The intersection of two equal classes is the second" thm_inter_of_equals_right),
   ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
   ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
   ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),

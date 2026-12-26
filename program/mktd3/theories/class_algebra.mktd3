@@ -13,6 +13,12 @@ term theorem thm_inter_assoc_eq : Pi (A B C : Class) -> (Id Class (BinInter (Bin
   := (fn (A B C : Class) => (thm_inter_assoc A B C));
 term theorem thm_union_assoc : Pi (A B C : Class) -> (Id Class (BinUnion (BinUnion A B) C) (BinUnion A (BinUnion B C))) by classEquation 3;
 term theorem thm_inter_idem : Pi (A : Class) -> (Id Class (BinInter A A) A) by classEquation 3;
+term theorem thm_inter_of_equals_left : Pi (A B : Class) (_ : (Id Class A B)) -> (Id Class (BinInter A B) A)
+  := (fn (A B : Class) (h : (Id Class A B)) =>
+       (transport Class (fn (w : Class) => (Id Class (BinInter A w) A)) A B h (thm_inter_idem A)));
+term theorem thm_inter_of_equals_right : Pi (A B : Class) (_ : (Id Class A B)) -> (Id Class (BinInter A B) B)
+  := (fn (A B : Class) (h : (Id Class A B)) =>
+       (eq_trans (BinInter A B) A B (thm_inter_of_equals_left A B h) h));
 term theorem thm_union_idem : Pi (A : Class) -> (Id Class (BinUnion A A) A) by classEquation 3;
 term theorem thm_inter_absorbs_union : Pi (A B : Class) -> (Id Class (BinInter A (BinUnion A B)) A) by classEquation 3;
 term theorem thm_union_absorbs_inter : Pi (A B : Class) -> (Id Class (BinUnion A (BinInter A B)) A) by classEquation 3;

@@ -71,6 +71,9 @@ thm_simple_conditional_false
 thm_dependent_conditional_true
 thm_dependent_conditional_false
 def_value_at_arg
+def_binary_intersection
+thm_inter_of_equals_left
+thm_inter_of_equals_right
 def_family_equality_over
 def_family_equality
 def_family_membership_over
@@ -96,7 +99,6 @@ thm_set_valued_domain
 thm_class_map_by_image
 def_card_less_eq
 thm_card_less_eq_iff_injection_on_superdomain
-def_binary_intersection
 def_cardinality
 def_card_less
 axm_size_limitation_elim
