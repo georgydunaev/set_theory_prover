@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """No statement of an outline has more than LIMIT symbols (operator, 2026-12-24).
 
-A symbol is a name, a number or one sign, as the outline shows it; parentheses and commas count, spaces do not.
-Every entry counts: definition, axiom, rule, theorem, lemma, type. Read are the generated files SYSTEM_outline.txt, and
+A symbol is a name, a number or one sign, as the outline shows it; parentheses and commas count, spaces and
+comments (# ...) do not. Every entry counts: definition, axiom, rule, theorem, lemma, type. The size of an entry is that
+of its largest statement: each rule of a type and each equation under "where" is a statement of its own. Read are the generated files SYSTEM_outline.txt, and
 SYSTEM_library.json for a system without one.
 
 tests/oversized_statements.txt names the entries that were too large when the limit was set. [WHY] So a new one is
@@ -17,11 +18,21 @@ import sys
 REPO = Path(__file__).resolve().parents[1]
 LIMIT = 160
 KNOWN = REPO / "tests/oversized_statements.txt"
+COMMENT = re.compile(r"(^|\s)#\s.*")
 SYMBOL = re.compile(r"[^\W\d][\w']*|\d+|[^\s\w]")
 
 
 def size(statement):
-    return len(SYMBOL.findall(statement))
+    """The symbols of the largest statement of an entry."""
+    parts = [""]
+    for line in statement.splitlines():
+        line = COMMENT.sub("", line)
+        if re.match(r"\s*(Def|where|Notation)\s", line):
+            parts.append("")
+        parts[-1] += line + "\n"
+        if line.rstrip().endswith(" ;"):
+            parts.append("")
+    return max(len(SYMBOL.findall(p)) for p in parts)
 
 
 def outline_statements(text):

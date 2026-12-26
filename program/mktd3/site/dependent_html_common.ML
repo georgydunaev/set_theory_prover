@@ -292,11 +292,25 @@ fun term_constant name spelling =
   case References.lookup name of
       SOME decl => term_token (TermLink (References.declarationHref decl)) spelling
     | NONE => term_token TermFree spelling;
-(* the defined symbols with three parameters: applied, they are printed c(a, b, d) like those with one or two *)
-val ternary_symbols =
-  List.mapPartial (fn d => case DependentTypeChecker.definitionType d of
-                             DependentSyntax.Pi (_, _, DependentSyntax.Pi (_, _, DependentSyntax.Pi _)) => SOME (DependentEval.definitionHead d)
-                           | _ => NONE) (DependentEval.definitionTable ());
+(* the number of parameters of each abbreviation and defined symbol: applied to all, it is printed c(a, b, d) *)
+val symbol_arities =
+  let
+    fun arity (DependentSyntax.Pi (_, _, b)) = 1 + arity b
+      | arity _ = 0
+  in
+    List.mapPartial (fn (_, PedestalTermReader.SourceAbbrev { name, params, ... }) => SOME (name, List.length params) | _ => NONE)
+      (PedestalTermReader.sourceEntries TheorySource.library) @
+    List.map (fn d => (DependentEval.definitionHead d, arity (DependentTypeChecker.definitionType d))) (DependentEval.definitionTable ())
+  end;
+(* the name and the arguments of a term that applies a symbol of three or more parameters to all of them *)
+fun full_application t =
+  let
+    fun spine (DependentSyntax.App (f, x)) args = spine f (x :: args)
+      | spine (DependentSyntax.Const c) args =
+          if List.length args >= 3 andalso List.exists (fn (n, k) => n = c andalso k = List.length args) symbol_arities
+          then SOME (c, args) else NONE
+      | spine _ _ = NONE
+  in spine t [] end;
 fun named_application name spelling arg =
   term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
 
@@ -462,10 +476,10 @@ in
       | App (App (App (Const "ClassMap", f), a), b) =>
           "(" ^ term_to_unicode f ^ term_constant "ClassMap" " : " ^ term_to_unicode a ^
           term_constant "ClassMap" (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
-      | App (App (App (Const c, a), b), d) =>
-          if List.exists (fn n => n = c) ternary_symbols
-          then named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode d)
-          else application_delimiter "(" ^ term_to_unicode (App (App (Const c, a), b)) ^ " " ^ term_to_unicode d ^ application_delimiter ")"
+      | App (e1 as App (App _, _), e2) =>
+          (case full_application t of
+               SOME (c, args) => named_application c c (String.concatWith ", " (List.map term_to_unicode args))
+             | NONE => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")")
       | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
       | App (Const c, x) => named_application c c (term_to_unicode x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
@@ -577,10 +591,10 @@ in
       | App (App (App (Const "ClassMap", f), a), b) =>
           "(" ^ term_to_ansii f ^ term_constant "ClassMap" " : " ^ term_to_ansii a ^
           term_constant "ClassMap" (" " ^ "->" ^ " ") ^ term_to_ansii b ^ ")"
-      | App (App (App (Const c, a), b), d) =>
-          if List.exists (fn n => n = c) ternary_symbols
-          then named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii d)
-          else application_delimiter "(" ^ term_to_ansii (App (App (Const c, a), b)) ^ " " ^ term_to_ansii d ^ application_delimiter ")"
+      | App (e1 as App (App _, _), e2) =>
+          (case full_application t of
+               SOME (c, args) => named_application c c (String.concatWith ", " (List.map term_to_ansii args))
+             | NONE => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")")
       | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
       | App (Const c, x) => named_application c c (term_to_ansii x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"
@@ -644,6 +658,63 @@ fun nbg_kind_badge (th: VerifiedTheorems.TheoremRecord) =
     | VerifiedTheorems.Definitional => ("Conservative Definition", "badge-def")
     | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom");
 
+(* [WHY] (operator, 2026-12-21) A symbol that a .mktd3 file defines is shown with the equation the file writes:
+   the names of its parameters and of the abbreviations are kept, and each abbreviation used is defined under it
+   ("where aleph_step := ..."), so that the equation is short and still nothing is used without a definition in
+   sight. written_equations gives the equation of the symbol, then those of the abbreviations; NONE for a symbol
+   defined in the pedestal.
+   A theorem is shown in the same way (#8536): written_statement gives its statement as the file writes it, then the
+   equations of the abbreviations. Unfolded, many statements were too long to be read. *)
+local
+  open DependentSyntax
+  val entries = List.map #2 (PedestalTermReader.sourceEntries TheorySource.library)
+  val allAbbreviations = PedestalTermReader.abbreviationsOf TheorySource.library
+  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) PedestalTermReader.notations)
+                    allAbbreviations
+  val abbreviations = List.mapPartial
+    (fn PedestalTermReader.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
+  fun body params term =
+    let fun peel [] t = t
+          | peel (_ :: ps) (Lam (_, _, b)) = peel ps b
+          | peel _ _ = raise Fail "written_equations: malformed parameters"
+    in peel params (PedestalTermReader.expand TheorySource.library notations term) end
+  fun applied name params = List.foldl (fn (x, f) => App (f, Var x)) (Const name) params
+  (* the abbreviations used by the terms todo, each once, an abbreviation before those it uses *)
+  fun used found [] = List.rev found
+    | used found (t :: todo) =
+        let
+          val new = List.foldl (fn (c, acc) =>
+              if List.exists (fn (n, _) => n = c) (acc @ found) then acc
+              else case List.find (fn (n, _, _) => n = c) abbreviations of
+                       SOME (_, params, term) => acc @ [(c, (applied c params, body params term))]
+                     | NONE => acc) [] (DependentEval.constsOf t)
+        in used (List.rev new @ found) (todo @ List.map (#2 o #2) new) end
+in
+  fun written_equations name : (Term * Term) list option =
+    case List.mapPartial (fn PedestalTermReader.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
+      [] => NONE
+    | { form, params, term, ... } :: _ =>
+        let
+          val right = body params term
+          fun member z k = App (App (Const "In", z), applied name (List.take (params, List.length params - k)))
+          fun param k = Var (List.nth (params, List.length params - k))
+          val left = case form of
+              PedestalTermReader.Equation => applied name params
+            | PedestalTermReader.ByMembers => member (param 1) 1
+            | PedestalTermReader.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
+        in SOME ((left, right) :: List.map #2 (used [] [right])) end
+
+  val statements = List.mapPartial
+    (fn PedestalTermReader.SourceTheorem { name, statement, ... } => SOME (name, statement) | _ => NONE) entries
+  (* [WHY] A statement that is not the one of the file, unfolded, is shown as it was checked. *)
+  fun written_statement (name, st) : Term * (Term * Term) list =
+    case List.find (fn (n, _) => n = name) statements of
+      NONE => (st, [])
+    | SOME (_, source) =>
+        if not (DependentSubstitution.alphaEq (PedestalTermReader.expand TheorySource.library allAbbreviations source) st) then (st, [])
+        else let val shown = body [] source in (shown, List.map #2 (used [] [shown])) end
+end;
+
 fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
   let
     val id = #id th
@@ -667,8 +738,13 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     fun program print separator () =
       if name = "thm_a03" then print prog ^ separator ^ print a03EtaProgram
       else print prog
-    val stmt_html = linked_term (fn () => term_to_unicode stmt)
-    val stmt_ansii_html = linked_term (fn () => term_to_ansii stmt)
+    val (written, abbreviations) = written_statement (name, stmt)
+    (* the statement as the file writes it, then one line for each abbreviation *)
+    fun statement_html print =
+      let fun line t = linked_term (fn () => print t)
+      in line written ^ String.concat (List.map (fn (l, r) => htBr ^ "where " ^ line l ^ " := " ^ line r) abbreviations) end
+    val stmt_html = statement_html term_to_unicode
+    val stmt_ansii_html = statement_html term_to_ansii
     val prog_html = linked_term (program term_to_unicode (" " ^ g_identical_to ^ " "))
     val prog_ansii_html = linked_term (program term_to_ansii " === ")
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
@@ -874,50 +950,6 @@ fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) opt
     Option.map equation (List.find (fn d => definitionHead d = name) (definitionTable ()))
   end;
 
-(* [WHY] (operator, 2026-12-21) A symbol that a .mktd3 file defines is shown with the equation the file writes:
-   the names of its parameters and of the abbreviations are kept, and each abbreviation used is defined under it
-   ("where aleph_step := ..."), so that the equation is short and still nothing is used without a definition in
-   sight. written_equations gives the equation of the symbol, then those of the abbreviations; NONE for a symbol
-   defined in the pedestal. *)
-local
-  open DependentSyntax
-  val entries = List.map #2 (PedestalTermReader.sourceEntries TheorySource.library)
-  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) PedestalTermReader.notations)
-                    (PedestalTermReader.abbreviationsOf TheorySource.library)
-  val abbreviations = List.mapPartial
-    (fn PedestalTermReader.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
-  fun body params term =
-    let fun peel [] t = t
-          | peel (_ :: ps) (Lam (_, _, b)) = peel ps b
-          | peel _ _ = raise Fail "written_equations: malformed parameters"
-    in peel params (PedestalTermReader.expand TheorySource.library notations term) end
-  fun applied name params = List.foldl (fn (x, f) => App (f, Var x)) (Const name) params
-  (* the abbreviations used by the terms todo, each once, an abbreviation before those it uses *)
-  fun used found [] = List.rev found
-    | used found (t :: todo) =
-        let
-          val new = List.foldl (fn (c, acc) =>
-              if List.exists (fn (n, _) => n = c) (acc @ found) then acc
-              else case List.find (fn (n, _, _) => n = c) abbreviations of
-                       SOME (_, params, term) => acc @ [(c, (applied c params, body params term))]
-                     | NONE => acc) [] (DependentEval.constsOf t)
-        in used (List.rev new @ found) (todo @ List.map (#2 o #2) new) end
-in
-  fun written_equations name : (Term * Term) list option =
-    case List.mapPartial (fn PedestalTermReader.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
-      [] => NONE
-    | { form, params, term, ... } :: _ =>
-        let
-          val right = body params term
-          fun member z k = App (App (Const "In", z), applied name (List.take (params, List.length params - k)))
-          fun param k = Var (List.nth (params, List.length params - k))
-          val left = case form of
-              PedestalTermReader.Equation => applied name params
-            | PedestalTermReader.ByMembers => member (param 1) 1
-            | PedestalTermReader.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
-        in SOME ((left, right) :: List.map #2 (used [] [right])) end
-end;
-
 (* the equations shown for a defined symbol: the first is its own *)
 fun shown_equations name : (DependentSyntax.Term * DependentSyntax.Term) list =
   case written_equations name of
@@ -947,6 +979,7 @@ fun outline2_notation name ty =
       in if shown = plain orelse shown = "(" ^ plain ^ ")" then NONE else SOME (t, notation_form (notation_form_of args shown)) end
   end;
 
+fun equation_plain word (l, r) = outline2_pad 9 "" ^ outline2_pad 4 word ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n";
 fun outline2_plain rows : string =
   String.concat (List.map (fn (num, kind, name, st, _, note) =>
     outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^
@@ -960,9 +993,9 @@ fun outline2_plain rows : string =
        (case shown_equations name of
           [] => ""
         | e :: others =>
-            let fun line word (l, r) = outline2_pad 9 "" ^ outline2_pad 4 word ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n"
-            in line "Def" e ^ String.concat (List.map (line "  where") others) end)
-     else "           " ^ term_to_unicode st ^ "\n")) rows);
+            equation_plain "Def" e ^ String.concat (List.map (equation_plain "  where") others))
+     else let val (shown, abbreviations) = written_statement (name, st)
+          in "           " ^ term_to_unicode shown ^ "\n" ^ String.concat (List.map (equation_plain "  where") abbreviations) end)) rows);
 
 (* The symbol a definitional statement defines, after its Pi binders: the head S of
    Iff (S ...) _, Iff (In z (S ...)) _ (by its members), Iff (Id Class X (S ...)) _ (X bound) or
@@ -1017,6 +1050,8 @@ fun outline2_check_defined rows =
                        String.concatWith ", " stale ^ "]")
   end;
 
+fun equation_html word (l, r) = htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
+  linked_term (fn () => term_to_unicode l) ^ " := " ^ linked_term (fn () => term_to_unicode r) ^ "\n";
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, href, note) =>
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
@@ -1032,11 +1067,10 @@ fun outline2_html rows : string =
        (case shown_equations name of
           [] => ""
         | e :: others =>
-            let fun line word (l, r) = htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
-                    linked_term (fn () => term_to_unicode l) ^ " := " ^
-                    linked_term (fn () => term_to_unicode r) ^ "\n"
-            in line "Def" e ^ String.concat (List.map (line "  where") others) end)
-     else "  " ^ linked_term (fn () => term_to_unicode st) ^ "\n" ^
+            equation_html "Def" e ^ String.concat (List.map (equation_html "  where") others))
+     else let val (shown, abbreviations) = written_statement (name, st)
+          in "  " ^ linked_term (fn () => term_to_unicode shown) ^ "\n" ^
+             String.concat (List.map (equation_html "  where") abbreviations) end ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else ""))) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
