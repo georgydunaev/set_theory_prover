@@ -37,7 +37,8 @@ Reject before adding the certificate to the registry. Slice u covers this bounda
 ## Free variables have a sort
 
 `free_vars_*` return names with sorts. The place of an occurrence says its sort, and a binder binds the occurrences of its own sort
-only, as in substitution (`clean_rl`, `04_subst.ML`): in `all x : Class. x` the formula variable `x` is free. A parameter is a
+only, as in substitution (`clean_rl`, `04_subst.ML`): in `all x : Class. x` the formula variable `x` is free. The type of a code variable may be computed,
+so every binder of its name binds it, except one of sort Class or Truth (`free_code`). A parameter is a
 variable of sort Class, the body variable of a binder definition one of sort Truth. A comparison of names alone made two proofs
 of `False` possible (#8567, #8568; `tests/sml_slices/slice_c_definitions.ML`). `free_vars_fm` and `free_vars_cl` give the names;
 `free_objects_fm` gives the variables of the sorts Class and Truth, for the test of reserved eigenvariable names (`07_theorems.ML`).
