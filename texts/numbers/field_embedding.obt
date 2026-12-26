@@ -52,6 +52,10 @@ Schema facts_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y
     (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one)) (h : (OperationsKept K M add mul zero one b))
     : (EmbeddingFacts K (positiveNumbers M add mul sub inv zero one p q r) b) := h ;
 
+Schema interpolation_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M)
+    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one)) (h : (Interpolates K M (x. y. (SumOrder M add x y)) b))
+    : (Interpolates K M (x. y. (numLe (positiveNumbers M add mul sub inv zero one p q r) x y)) b) := h ;
+
 Schema kept_add (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (w : (EmbeddingFacts K G b)) (c : (rel (ring K))) (d : (rel (ring K))) (n : (fle K (rzero (ring K)) c)) (m : (fle K (rzero (ring K)) d))
     : (Id (numCarrier G) (b (radd (ring K) c d)) (numAdd G (b c) (b d))) :=
   (((((fst (fst w)) c) d) n) m) ;
@@ -239,3 +243,18 @@ Schema embed_dense (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K)
     : (DenseImage K (differenceField G irr) (q. (embed K G b q))) :=
   (dense_of_parts K (differenceRing G irr) (x. y. (diffLe G irr x y)) (x. y. (diffMax G irr x y)) (x. (diffInv G x)) (difference_field_laws G irr) (q. (embed K G b q)) (embed_laws K G b irr w)
     (numCarrier G) (x. y. (numLe G x y)) (x. (diffOf G x)) (q. (b q)) (embed_described K G b irr w) i) ;
+
+# ---- the same for the complete field ----
+
+# [WHY] (field (completeDifferenceField G irr sup)) computes to (differenceField G irr). The type checker sees it here at once, for a variable G; for the
+# structure of the cuts it needs too much work.
+abbrevTerm embedComplete (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (sup : (FamilySuprema (numCarrier G) (x. y. (numLe G x y)))) (q : (rel (ring K))) : (rel (ring (field (completeDifferenceField G irr sup)))) :=
+  (embed K G b q) ;
+
+Schema embed_complete_embedding (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (sup : (FamilySuprema (numCarrier G) (x. y. (numLe G x y)))) (w : (EmbeddingFacts K G b))
+    : (FieldEmbedding K (field (completeDifferenceField G irr sup)) (q. (embedComplete K G b irr sup q))) :=
+  (embed_field_embedding K G b irr w) ;
+
+Schema embed_complete_dense (K : OrderedField) (G : PositiveNumbers) (b(q : (rel (ring K))) : (numCarrier G)) (irr : ProofIrrelevance) (sup : (FamilySuprema (numCarrier G) (x. y. (numLe G x y)))) (w : (EmbeddingFacts K G b)) (i : (Interpolates K (numCarrier G) (x. y. (numLe G x y)) (q. (b q))))
+    : (DenseImage K (field (completeDifferenceField G irr sup)) (q. (embedComplete K G b irr sup q))) :=
+  (embed_dense K G b irr w i) ;
