@@ -412,6 +412,9 @@ val s_bool_true  = "true";
 val s_bool_false = "false";
 val s_and      = addws g_logical_and;
 val s_or       = addws g_logical_or;
+(* the prefix signs, for a list of formulas with less than two members *)
+val s_conj     = g_n_ary_logical_and;
+val s_disj     = g_n_ary_logical_or;
 
 (* ========================================================================= *)
 (* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)

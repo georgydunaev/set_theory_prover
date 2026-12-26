@@ -9,7 +9,7 @@ PolyML.use "mktd1/pedestal/codec.ML";
 fun var s = IVariable_t (EInject (IName_Expre (HS s)));
 fun fv s : Truth_Expre sion = EVar (var s);
 val top : Truth_Expre sion = EInject (HP TpTop);
-val conj : Truth_Expre sion = EInject (HP (TpAnd (fv "b", fv "a")));
+val conj : Truth_Expre sion = EInject (HP (TpConj [fv "b", fv "a"]));
 val cmp = Sexp.compareBy Codec.enc_Truth_Expre_sion;
 val u1 = UnorderedList.fromList cmp [conj, fv "q", top, fv "p", fv "q"];
 val u2 = UnorderedList.fromList cmp [fv "q", fv "p", top, fv "q", conj];

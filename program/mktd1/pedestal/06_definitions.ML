@@ -263,8 +263,8 @@ struct
              | TpNeg p => free_vars_truth bound p
              | TpImpl (p, q) => free_vars_truth bound p @ free_vars_truth bound q
              | TpIff (p, q) => free_vars_truth bound p @ free_vars_truth bound q
-             | TpAnd (p, q) => free_vars_truth bound p @ free_vars_truth bound q
-             | TpOr (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpConj ps => List.concat (List.map (free_vars_truth bound) ps)
+             | TpDisj ps => List.concat (List.map (free_vars_truth bound) ps)
              | TpFora (Fm_TyBound_id (TyBound_id (b, p))) =>
                  free_vars_truth (b :: bound) p
              | TpExis (Fm_TyBound_id (TyBound_id (b, p))) =>
@@ -409,8 +409,8 @@ struct
              | TpNeg p => fm env p
              | TpImpl (p, q) => (fm env p; fm env q)
              | TpIff (p, q) => (fm env p; fm env q)
-             | TpAnd (p, q) => (fm env p; fm env q)
-             | TpOr (p, q) => (fm env p; fm env q)
+             | TpConj ps => List.app (fm env) ps
+             | TpDisj ps => List.app (fm env) ps
              | TpFora b => binder env b
              | TpExis b => binder env b
              | TpBinder (_, b) => binder env b
@@ -496,8 +496,8 @@ struct
              | TpNeg p => level_fm code_ok bound p
              | TpImpl (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
              | TpIff (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
-             | TpAnd (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
-             | TpOr (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpConj ps => List.all (level_fm code_ok bound) ps
+             | TpDisj ps => List.all (level_fm code_ok bound) ps
              | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
              | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
              | TpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), p))) =>
@@ -580,8 +580,8 @@ struct
            | TpNeg p => lr_fm_in sv p
            | TpImpl (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
            | TpIff (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
-           | TpAnd (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
-           | TpOr (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpConj ps => List.app (lr_fm_in sv) ps
+           | TpDisj ps => List.app (lr_fm_in sv) ps
            | TpFora b => lr_binder sv b
            | TpExis b => lr_binder sv b
            | TpBinder (_, b) => lr_binder sv b
@@ -780,8 +780,8 @@ struct
                TpNeg p => defined_truth err p
              | TpImpl (p, q) => (defined_truth err p; defined_truth err q)
              | TpIff (p, q) => (defined_truth err p; defined_truth err q)
-             | TpAnd (p, q) => (defined_truth err p; defined_truth err q)
-             | TpOr (p, q) => (defined_truth err p; defined_truth err q)
+             | TpConj ps => List.app (defined_truth err) ps
+             | TpDisj ps => List.app (defined_truth err) ps
              | TpFora b => defined_bound err b
              | TpExis b => defined_bound err b
              | TpBinder (_, b) => defined_bound err b
@@ -972,7 +972,7 @@ struct
         | is_member_guard _ = false
       val has_member_guard =
         case rhs_expr of
-            EInject (HP (TpAnd (left, right))) => is_member_guard left orelse is_member_guard right
+            EInject (HP (TpConj ps)) => List.exists is_member_guard ps
           | _ => false
       val is_core_omega = name = "def_omega" andalso List.null params andalso
         lhs_c = EInject (CHOmega) andalso
@@ -1184,8 +1184,8 @@ struct
              | TpNeg p => TpNeg (rename_truth rv p)
              | TpImpl (p, q) => TpImpl (rename_truth rv p, rename_truth rv q)
              | TpIff (p, q) => TpIff (rename_truth rv p, rename_truth rv q)
-             | TpAnd (p, q) => TpAnd (rename_truth rv p, rename_truth rv q)
-             | TpOr (p, q) => TpOr (rename_truth rv p, rename_truth rv q)
+             | TpConj ps => TpConj (List.map (rename_truth rv) ps)
+             | TpDisj ps => TpDisj (List.map (rename_truth rv) ps)
              | TpFora bound => TpFora (rename_bound rv bound)
              | TpExis bound => TpExis (rename_bound rv bound)
              | TpBinder (name, bound) => TpBinder (name, rename_bound rv bound)
@@ -1388,8 +1388,8 @@ struct
                  | TpNeg p => TpNeg (itruth bnd p)
                  | TpImpl (p, q) => TpImpl (itruth bnd p, itruth bnd q)
                  | TpIff (p, q) => TpIff (itruth bnd p, itruth bnd q)
-                 | TpAnd (p, q) => TpAnd (itruth bnd p, itruth bnd q)
-                 | TpOr (p, q) => TpOr (itruth bnd p, itruth bnd q)
+                 | TpConj ps => TpConj (List.map (itruth bnd) ps)
+                 | TpDisj ps => TpDisj (List.map (itruth bnd) ps)
                  | TpFora b => TpFora (ibound bnd b)
                  | TpExis b => TpExis (ibound bnd b)
                  | TpBinder (n, b) => TpBinder (n, ibound bnd b)
@@ -1551,10 +1551,10 @@ val def_classeq_cert : PedestalDefinitions.def_cert =
       lhs = fn [A, B] => EInject (HPEq (A, B))
              | _ => raise (excErr "def_class_eq: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPSub (A, B)),
           EInject (HPSub (B, A))
-        )))
+        ]))
        | _ => raise (excErr "def_class_eq: extra_bound mismatch"))
        | _ => raise (excErr "def_class_eq: params mismatch")
     }
@@ -1577,7 +1577,7 @@ val def_binder_at_most_one : PedestalDefinitions.binder_cert =
     PedestalDefinitions.new_formula_binder_definition {
       name = "def_at_most_one", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
       rhs = Fora (TyVariable_id (vx, TClass)) (Fora (TyVariable_id (vy, TClass))
-              (hp (TpImpl (hp (TpAnd (P, P_y)), EInject (HPEq (EVar vx, EVar vy))))))
+              (hp (TpImpl (hp (TpConj [P, P_y]), EInject (HPEq (EVar vx, EVar vy))))))
     }
   end;
 
@@ -1590,7 +1590,7 @@ val def_binder_exists_unique : PedestalDefinitions.binder_cert =
   in
     PedestalDefinitions.new_formula_binder_definition {
       name = "def_exists_unique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
-      rhs = hp (TpAnd (Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))))
+      rhs = hp (TpConj [Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))])
     }
   end;
 
@@ -1600,8 +1600,8 @@ val def_binder_description : PedestalDefinitions.binder_cert =
     fun hp p = EInject (HP p)
     val vtx = TyVariable_id (vx, TClass)
     val P = EVar vP
-    val body = hp (TpAnd (hp (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (vtx, P)))),
-                          Exis vtx (hp (TpAnd (P, hp (TpIn (EVar vz, EVar vx)))))))
+    val body = hp (TpConj [hp (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (vtx, P)))),
+                          Exis vtx (hp (TpConj [P, hp (TpIn (EVar vz, EVar vx))]))])
   in
     PedestalDefinitions.new_class_binder_definition {
       name = "def_description", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
@@ -1732,14 +1732,14 @@ val def_ordinal_class_cert : PedestalDefinitions.def_cert =
       lhs = fn [A] => EInject (HPOrd A)
              | _ => raise (excErr "def_ordinal_class: arity mismatch"),
       rhs = fn [A] => (fn [B] =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPTrans A),
           Fora (TyVariable_id (B, TClass))
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar B, A))),
               EInject (HPTrans (EVar B))
             ))))
-        )))
+        ]))
        | _ => raise (excErr "def_ordinal_class: extra_bound mismatch"))
        | _ => raise (excErr "def_ordinal_class: params mismatch")
     }
@@ -1777,10 +1777,10 @@ val def_unary_union_cert : PedestalDefinitions.def_cert =
       rhs = fn [K] => (fn [x, y] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
-            EInject (HP (TpAnd (
+            EInject (HP (TpConj [
               EInject (HP (TpIn (EVar y, K))),
               EInject (HP (TpIn (EVar x, EVar y)))
-            )))
+            ]))
           )))))))))
        | _ => raise (excErr "def_unary_union: extra_bound mismatch"))
        | _ => raise (excErr "def_unary_union: params mismatch")
@@ -1844,10 +1844,10 @@ val def_upair_cert : PedestalDefinitions.def_cert =
       lhs = fn [a, b] => EInject (CHUPair (a, b))
              | _ => raise (excErr "def_unordered_pair: arity mismatch"),
       rhs = fn [a, b] => (fn [x] =>
-        EInject (HC (CpKappa (mkka x (EInject (HP (TpOr (
+        EInject (HC (CpKappa (mkka x (EInject (HP (TpDisj [
           EInject (HPEq (EVar x, a)),
           EInject (HPEq (EVar x, b))
-        )))))))
+        ]))))))
        | _ => raise (excErr "def_unordered_pair: extra_bound mismatch"))
        | _ => raise (excErr "def_unordered_pair: params mismatch")
     }
@@ -1866,10 +1866,10 @@ val def_binunion_cert : PedestalDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinUnion (A, B))
              | _ => raise (excErr "def_binary_union: arity mismatch"),
       rhs = fn [A, B] => (fn [x] =>
-        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpOr (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpDisj [
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
-          )))))))
+          ]))))))
        | _ => raise (excErr "def_binary_union: extra_bound mismatch"))
        | _ => raise (excErr "def_binary_union: params mismatch")
     }
@@ -1888,10 +1888,10 @@ val def_bininter_cert : PedestalDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinInter (A, B))
              | _ => raise (excErr "def_binary_intersection: arity mismatch"),
       rhs = fn [A, B] => (fn [x] =>
-        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpAnd (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpConj [
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
-          )))))))
+          ]))))))
        | _ => raise (excErr "def_binary_intersection: extra_bound mismatch"))
        | _ => raise (excErr "def_binary_intersection: params mismatch")
     }
@@ -1919,7 +1919,7 @@ val def_successor_cert : PedestalDefinitions.def_cert =
     }
   end;
 
-(* def_set0, ..., def_set24:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1), ...
+(* def_set0, ..., def_set26:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1), ...
    [WHY] Where only distinctness matters (the tags of the Dunaev pair, of mark and of the codes of EncAx),
    statements say set0, set1, set2, ... instead of spelling the von Neumann numerals (#8536). *)
 fun set_numeral (k: IntInf.int) : Class.Expression =
@@ -1936,7 +1936,7 @@ fun numeral_definition (k: IntInf.int) (rhs_term: Class.Expression) : PedestalDe
 
 (* the definition of setk is at the place k: one for each tag of EncAx *)
 val numeral_certs : PedestalDefinitions.def_cert list =
-  List.tabulate (25, fn place =>
+  List.tabulate (27, fn place =>
     let val k = IntInf.fromInt place
     in numeral_definition k (if k = 0 then EInject CHEmptySet else ord_succ_of (set_numeral (k - 1))) end);
 val def_set0_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 0);
@@ -1964,27 +1964,39 @@ val def_kuratowski_pair_cert : PedestalDefinitions.def_cert =
     }
   end;
 
-(* def_bits_0000, ..., def_bits_1111:  Bits0101(n) = <set0, <set1, <set0, <set1, n>>>>, the list n with these four bits in front.
-   [WHY] EncAx writes the name of a variable or symbol as its bits; two of these functions write one character, so
+(* The bits in front of a list n, by definitions that each use the ones before:
+     def_bit_0, def_bit_1                  Bit0(n) = <set0, n>
+     def_bits_00, ..., def_bits_11         Bits01(n) = Bit0(Bit1(n))
+     def_bits_0000, ..., def_bits_1111     Bits0111(n) = Bits01(Bits11(n))
+   [WHY] EncAx writes the name of a variable or symbol as its bits; two of the last functions write one character, so
    that the axioms stay short (#8536). *)
-fun four_bits (k: int) : int list = List.map (fn d => (k div d) mod 2) [8, 4, 2, 1];
-fun bits_digits (k: int) : string = String.concat (List.map Int.toString (four_bits k));
-fun bits_in_front (k: int) (n: Class.Expression) : Class.Expression =
-  EInject (HC (CpSymbol ("Bits" ^ bits_digits k, false, [EInject (HLO (VClass n))])));
+fun digits (0: int) (_: int) : int list = []
+  | digits count k = digits (count - 1) (k div 2) @ [k mod 2];
+val four_bits : int -> int list = digits 4;
+fun bits_digits (count: int) (k: int) : string = String.concat (List.map Int.toString (digits count k));
+(* the last count bits of k in front of n *)
+fun bits_before (count: int) (k: int) (n: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ((if count = 1 then "Bit" else "Bits") ^ bits_digits count k, false,
+    [EInject (HLO (VClass n))])));
+val bits_in_front : int -> Class.Expression -> Class.Expression = bits_before 4;
 
-(* the definition of the four bits of k is at the place k *)
+fun bits_definition (count: int) (rhs_term: int -> Class.Expression -> Class.Expression) (k: int) : PedestalDefinitions.def_cert =
+  PedestalDefinitions.new_class_definition {
+    name = (if count = 1 then "def_bit_" else "def_bits_") ^ bits_digits count k,
+    params = [GlobVar.vn],
+    extra_bound = [],
+    lhs = fn [n] => bits_before count k n
+           | _ => raise (excErr "def_bits: arity mismatch"),
+    rhs = fn [n] => (fn _ => rhs_term k n)
+     | _ => raise (excErr "def_bits: params mismatch")
+  };
+(* the definition of the bits of k is at the place k *)
+val bit_certs : PedestalDefinitions.def_cert list =
+  List.tabulate (2, bits_definition 1 (fn k => fn n => COPairKuratowski (set_numeral (IntInf.fromInt k), n)));
+val two_bits_certs : PedestalDefinitions.def_cert list =
+  List.tabulate (4, bits_definition 2 (fn k => fn n => bits_before 1 (k div 2) (bits_before 1 (k mod 2) n)));
 val bits_certs : PedestalDefinitions.def_cert list =
-  List.tabulate (16, fn k =>
-    PedestalDefinitions.new_class_definition {
-      name = "def_bits_" ^ bits_digits k,
-      params = [GlobVar.vn],
-      extra_bound = [],
-      lhs = fn [n] => bits_in_front k n
-             | _ => raise (excErr "def_bits: arity mismatch"),
-      rhs = fn [n] => (fn _ =>
-        List.foldr (fn (b, rest) => COPairKuratowski (set_numeral (IntInf.fromInt b), rest)) n (four_bits k))
-       | _ => raise (excErr "def_bits: params mismatch")
-    });
+  List.tabulate (16, bits_definition 4 (fn k => fn n => bits_before 2 (k div 4) (bits_before 2 (k mod 4) n)));
 
 (* The payload at coordinate n. The header of mark(A,n) is separate. *)
 fun tagged_element (a, n) =
@@ -2025,10 +2037,10 @@ val def_mark_cert : PedestalDefinitions.def_cert =
           val tagged_elem = tagged_element (EVar a, n)
           val cofo =
             Exis (TyVariable_id (a, TClass))
-              (EInject (HP (TpAnd (
+              (EInject (HP (TpConj [
                 EInject (HP (TpIn (EVar a, A))),
                 EInject (HPEq (EVar x, tagged_elem))
-              ))))
+              ])))
         in
           EInject (CHBinUnion (hdr, EInject (HC (CpKappa (mkka x cofo)))))
         end
@@ -2120,10 +2132,10 @@ val def_relational_image_cert : PedestalDefinitions.def_cert =
              | _ => raise (excErr "def_relational_image: arity mismatch"),
       rhs = fn [f, A] => (fn [b, a] =>
         EInject (HC (CpKappa (ClassBound b (Exis (TyVariable_id (a, TClass))
-            (EInject (HP (TpAnd (
+            (EInject (HP (TpConj [
               EInject (HP (TpIn (EVar a, A))),
               EInject (HPEq (EInject (CHValOf (f, EVar a)), EVar b))
-            ))))))))
+            ])))))))
        | _ => raise (excErr "def_relational_image: extra_bound mismatch"))
        | _ => raise (excErr "def_relational_image: params mismatch")
     }
@@ -2281,9 +2293,9 @@ val def_pure_graph_cert : PedestalDefinitions.def_cert =
       rhs = fn [G] => (fn [z, a, b] =>
                          Fora (TyVariable_id (z, TClass))
                            (hp (TpImpl (hp (TpIn (EVar z, G)),
-                             ex a (ex b (hp (TpAnd (EInject (HPSet (EVar a)),
-                                           hp (TpAnd (EInject (HPSet (EVar b)),
-                                             EInject (HPEq (EVar z, EInject (CHOPair (EVar a, EVar b)))))))))))))
+                             ex a (ex b (hp (TpConj [EInject (HPSet (EVar a)),
+                                           hp (TpConj [EInject (HPSet (EVar b)),
+                                             EInject (HPEq (EVar z, EInject (CHOPair (EVar a, EVar b))))])]))))))
                         | _ => raise (excErr "def_pure_graph: extra_bound mismatch"))
              | _ => raise (excErr "def_pure_graph: params mismatch")
     }
@@ -2305,13 +2317,13 @@ val def_family_cert : PedestalDefinitions.def_cert =
       lhs = fn [F] => EInject (HPFamily F)
              | _ => raise (excErr "def_family: arity mismatch"),
       rhs = fn [F] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPConcentrated F),
-          EInject (HP (TpAnd (
+          EInject (HP (TpConj [
             EInject (HPFlat F),
             EInject (HP (TpSymbol ("isPureGraph", false, [EInject (HLO (VClass F))])))
-          )))
-        ))))
+          ]))
+        ])))
        | _ => raise (excErr "def_family: params mismatch")
     }
   end;
@@ -2329,10 +2341,10 @@ val def_class_function_cert : PedestalDefinitions.def_cert =
       lhs = fn [F] => EInject (HPClassFunc F)
              | _ => raise (excErr "def_class_function: arity mismatch"),
       rhs = fn [F] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HPFamily F),
           EInject (HPSetValued F)
-        ))))
+        ])))
        | _ => raise (excErr "def_class_function: params mismatch")
     }
   end;
@@ -2353,9 +2365,9 @@ val def_injective_cert : PedestalDefinitions.def_cert =
       rhs = fn [F] => (fn [x, y] =>
         let
           val preimage =
-            EInject (HP (TpAnd (
+            EInject (HP (TpConj [
               EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
-              EInject (HPEq (EInject (CHValOf (F, EVar x)), EVar y)))))
+              EInject (HPEq (EInject (CHValOf (F, EVar x)), EVar y))]))
         in
           Fora (TyVariable_id (y, TClass))
             (EInject (HP (TpBinder ("AtMostOne",
@@ -2420,10 +2432,10 @@ val def_cardinality_cert : PedestalDefinitions.def_cert =
         EInject (CHBinInter (
           EInject (CHOn),
           EInject (CHInter (
-            EInject (HC (CpKappa (ClassBound a (EInject (HP (TpAnd (
+            EInject (HC (CpKappa (ClassBound a (EInject (HP (TpConj [
                 EInject (HP (TpIn (EVar a, EInject (CHOn)))),
                 EInject (HPLessEq (K, EVar a))
-              )))))))
+              ]))))))
           ))
         ))
        | _ => raise (excErr "def_cardinality: extra_bound mismatch"))
@@ -2515,10 +2527,10 @@ val def_pairful_class_cert : PedestalDefinitions.def_cert =
         Fora (TyVariable_id (A, TClass))
           (Fora (TyVariable_id (B, TClass))
             (EInject (HP (TpImpl (
-              EInject (HP (TpAnd (
+              EInject (HP (TpConj [
                 EInject (HP (TpIn (EVar A, U))),
                 EInject (HP (TpIn (EVar B, U)))
-              ))),
+              ])),
               EInject (HP (TpIn (EInject (CHUPair (EVar A, EVar B)), U)))
             )))))
        | _ => raise (excErr "def_pairful_class: extra_bound mismatch"))
@@ -2565,14 +2577,14 @@ val def_inductive_class_cert : PedestalDefinitions.def_cert =
       lhs = fn [X] => EInject (HPInd X)
              | _ => raise (excErr "def_inductive_class: arity mismatch"),
       rhs = fn [X] => (fn [a] =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HP (TpIn (eEmptySet, X))),
           Fora (TyVariable_id (a, TClass))
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar a, X))),
               EInject (HP (TpIn (ord_succ_of (EVar a), X)))
             ))))
-        )))
+        ]))
        | _ => raise (excErr "def_inductive_class: extra_bound mismatch"))
        | _ => raise (excErr "def_inductive_class: params mismatch")
     }
@@ -2614,19 +2626,19 @@ val def_class_preuniverse_cert : PedestalDefinitions.def_cert =
       lhs = fn [U] => EInject (HPClassPreuniverse U)
              | _ => raise (excErr "def_class_preuniverse: arity mismatch"),
       rhs = fn [U] => (fn _ =>
-        EInject (HP (TpAnd (
-          EInject (HP (TpAnd (
-            EInject (HP (TpAnd (
+        EInject (HP (TpConj [
+          EInject (HP (TpConj [
+            EInject (HP (TpConj [
               EInject (HPTrans U),
               EInject (HPHereditary U)
-            ))),
-            EInject (HP (TpAnd (
+            ])),
+            EInject (HP (TpConj [
               EInject (HPPowerful U),
               EInject (HPTight U)
-            )))
-          ))),
+            ]))
+          ])),
           EInject (HPPairful U)
-        ))))
+        ])))
        | _ => raise (excErr "def_class_preuniverse: params mismatch")
     }
   end;
@@ -2645,10 +2657,10 @@ val def_class_universe_cert : PedestalDefinitions.def_cert =
       lhs = fn [U] => EInject (HPClassUniverse U)
              | _ => raise (excErr "def_class_universe: arity mismatch"),
       rhs = fn [U] => (fn _ =>
-        EInject (HP (TpAnd (
+        EInject (HP (TpConj [
           EInject (HP (TpIn (eOmega, U))),
           EInject (HPClassPreuniverse U)
-        ))))
+        ])))
        | _ => raise (excErr "def_class_universe: params mismatch")
     }
   end;
@@ -2659,7 +2671,7 @@ val def_universe_cert : PedestalDefinitions.def_cert =
       name = "def_universe", params = [vU], extra_bound = [],
       lhs = fn [U] => EInject (HPUniverse U)
              | _ => raise (excErr "def_universe: arity mismatch"),
-      rhs = fn [U] => (fn _ => EInject (HP (TpAnd (EInject (HPClassUniverse U), EInject (HPSet U)))))
+      rhs = fn [U] => (fn _ => EInject (HP (TpConj [EInject (HPClassUniverse U), EInject (HPSet U)])))
              | _ => raise (excErr "def_universe: arity mismatch")
     }
   end;
@@ -2744,7 +2756,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
     val body =
       hp (TpImpl (EInject (HPSet x),
         Exis (TyVariable_id (vu, TClass))
-          (hp (TpAnd (EInject (HPUniverse u), hp (TpIn (x, u)))))))
+          (hp (TpConj [EInject (HPUniverse u), hp (TpIn (x, u))]))))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (vx, TClass)) body))
   end;
@@ -2844,6 +2856,18 @@ local
            (code k (pair (name_code sym, pair (enc_var x, enc_fm alpha)))) end
   fun letters 0 = []
     | letters n = letters (n - 1) @ [vari (salpha ^ Int.toString n)]
+  (* A list of n >= 1 formulas: the first member, then the rest of the list, which is a formula with the same connective.
+     [WHY] SOUNDNESS: the second part of such a code is always the code of the rest, down to the empty list with its
+     own tag, so the code determines the members and their number: /\ [A, B] and /\ [A, /\ [B]] have different codes. *)
+  fun members k mk count =
+    case Int.fromString count of
+      SOME n =>
+        if n < 1 orelse Int.toString n <> count then refuse "the number of members must be a numeral from 1 on"
+        else
+          let val vs = letters n
+          in closed (List.map (fn v => (v, TTruth_Expression)) vs) (enc_quote (hp (mk (List.map fm vs))))
+               (code k (pair (enc_fm (hd vs), enc_quote (hp (mk (List.map fm (tl vs))))))) end
+    | NONE => refuse "the number of members must be a numeral from 1 on"
   (* symbols take class arguments only (validate_pred_lhs_head, validate_class_lhs_head) *)
   fun symbol k def is_class =
     let
@@ -2878,8 +2902,8 @@ local
     | ("top", "", []) => closed [] (enc_quote (hp TpTop)) (code 1 CEmptySet)
     | ("neg", "", []) => closed [aF] (enc_quote (hp (TpNeg (fm alpha)))) (code 2 (enc_fm alpha))
     | ("impl", "", []) => binary 3 TpImpl
-    | ("and", "", []) => binary 4 TpAnd
-    | ("or", "", []) => binary 5 TpOr
+    | ("and", n, []) => members 4 TpConj n
+    | ("or", n, []) => members 5 TpDisj n
     | ("iff", "", []) => binary 6 TpIff
     | ("in", "", []) => closed [aC, bC] (enc_quote (hp (TpIn (cl alpha, cl beta)))) (code 7 (pair (enc_cl alpha, enc_cl beta)))
     | ("variable", "", [x]) => closed [] (enc_var x) (code 8 (name_code (literal x)))
@@ -2903,13 +2927,16 @@ local
     | ("formula_substitution", sort, [x]) => in_formula 22 ESubst sort x
     | ("class_let", sort, [x]) => in_class 23 ELet sort x
     | ("formula_let", sort, [x]) => in_formula 24 ELet sort x
+    | ("and_empty", "", []) => closed [] (enc_quote (hp (TpConj []))) (code 25 CEmptySet)
+    | ("or_empty", "", []) => closed [] (enc_quote (hp (TpDisj []))) (code 26 CEmptySet)
     | _ => refuse ("no axiom for the former " ^ former ^ " with these arguments")
 in
   (* in the order of their tags *)
   val enc_formers : string list =
     ["bot", "top", "neg", "impl", "and", "or", "iff", "in", "variable", "formula_variable", "forall", "exists",
      "comprehension", "set_epsilon", "class_epsilon", "operator", "predicate", "class_binder", "formula_binder",
-     "class_conditional", "formula_conditional", "class_substitution", "formula_substitution", "class_let", "formula_let"]
+     "class_conditional", "formula_conditional", "class_substitution", "formula_substitution", "class_let", "formula_let",
+     "and_empty", "or_empty"]
   fun EncAx_Stmt_Expression (former: string) (name: string) (vars: Variable list) : Stmt.Expression =
     (List.app (ignore o literal) vars; statement (former, name, vars))
 end;
@@ -2975,7 +3002,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
      let
        fun hp p = EInject (HP p)
        val body = Exis (TyVariable_id (x, TClass))
-                    (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A)))))
+                    (hp (TpConj [EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A))]))
        val rhs = EInject (HC (CpKappa (ClassBound z body)))
      in
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
@@ -3030,8 +3057,8 @@ fun class_binders_fm (f: Truth.Expression) : bool =
              TpNeg p => class_binders_fm p
            | TpImpl (p, q) => class_binders_fm p andalso class_binders_fm q
            | TpIff (p, q) => class_binders_fm p andalso class_binders_fm q
-           | TpAnd (p, q) => class_binders_fm p andalso class_binders_fm q
-           | TpOr (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpConj ps => List.all class_binders_fm ps
+           | TpDisj ps => List.all class_binders_fm ps
            | TpFora b => class_binder b
            | TpExis b => class_binder b
            | TpBinder (_, b) => class_binder b

@@ -17,9 +17,9 @@ proof
     take x; assume d : x in Dom(0);
     show 0(x) proper --> forall b. (x, b) in 0 --> b singleton by botE (use (inst nd [x]) d);
   qed;
-  have c3 : forall z. z in 0 --> exists a b. a set /\ b set /\ z = (a, b) proof
+  have c3 : forall z. z in 0 --> exists a b. a set /\ (b set /\ z = (a, b)) proof
     take z; assume m : z in 0;
-    show exists a b. a set /\ b set /\ z = (a, b) by botE (negE (thm_not_in_emptyset [z]) m);
+    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (thm_not_in_emptyset [z]) m);
   qed;
   have c4 : forall x. x in Dom(0) --> 0(x) set proof
     take x; assume d : x in Dom(0); show 0(x) set by botE (use (inst nd [x]) d);

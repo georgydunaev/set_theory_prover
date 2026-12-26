@@ -21,7 +21,7 @@ struct
 
   (* at most one:  B x.P <-> forall x y ((P /\ P[y/x]) --> x = y) *)
   val amo_rhs = Fora (tv vx) (Fora (tv vy)
-                  (hp (TpImpl (hp (TpAnd (P, Pat (EVar vy))), eq (EVar vx) (EVar vy)))))
+                  (hp (TpImpl (hp (TpConj [P, Pat (EVar vy)]), eq (EVar vx) (EVar vy)))))
   val _ = PedestalDefinitions.new_formula_binder_definition
             {name = "SliceAtMostOne", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs}
   (* a class binder:  C x.P = {x | P} *)
@@ -33,11 +33,11 @@ struct
   val th1 = Thm.BinderDef "SliceAtMostOne" vx (mem vx va) [vy]
   val want1 = stmt (hp (TpIff (hp (TpBinder ("SliceAtMostOne", bnd vx (mem vx va))),
                  Fora (tv vx) (Fora (tv vy)
-                   (hp (TpImpl (hp (TpAnd (mem vx va, mem vy va)), eq (EVar vx) (EVar vy))))))))
+                   (hp (TpImpl (hp (TpConj [mem vx va, mem vy va]), eq (EVar vx) (EVar vy))))))))
   val th2 = Thm.BinderDef "SliceAtMostOne" vz (mem vz va) [vX]
   val want2 = stmt (hp (TpIff (hp (TpBinder ("SliceAtMostOne", bnd vz (mem vz va))),
                  Fora (tv vz) (Fora (tv vX)
-                   (hp (TpImpl (hp (TpAnd (mem vz va, mem vX va)), eq (EVar vz) (EVar vX))))))))
+                   (hp (TpImpl (hp (TpConj [mem vz va, mem vX va]), eq (EVar vz) (EVar vX))))))))
   val th3 = Thm.BinderDef "SliceCollect" vx (mem vx va) []
   val want3 = stmt (eq (EInject (HC (CpBinder ("SliceCollect", bnd vx (mem vx va)))))
                        (EInject (HC (CpKappa (bnd vx (mem vx va))))))
@@ -67,7 +67,7 @@ struct
        rejected (fn () => PedestalDefinitions.new_formula_binder_definition
          {name = "SliceOther", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs})),
     ("refuse a free variable in the right-hand side",
-       rejected (fn () => reg "SliceBadFree" (Fora (tv vx) (hp (TpAnd (P, mem vx va)))))),
+       rejected (fn () => reg "SliceBadFree" (Fora (tv vx) (hp (TpConj [P, mem vx va]))))),
     ("refuse the body outside a binder of x", rejected (fn () => reg "SliceBadOutside" P)),
     ("refuse a binder of the body variable",
        rejected (fn () => reg "SliceBadBindP" (Fora (tv vP) (Fora (tv vx) P)))),

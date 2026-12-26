@@ -278,7 +278,7 @@ local
       val (s, A) = dest_in (concl thSA)
       val e = elem def_relational_image_cert [g, A] (vof g s)
       val exf = case concl e of
-                    EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r
+                    EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r
                   | _ => err "img_intro"
     in
       bwd e (andI thSet (exI exf s (andI thSA (eqRefl (gl_of thSA) (vof g s)))))
@@ -626,7 +626,7 @@ local
           val zz = EVar zv
           val g1 = In zz C :: gl
           val e_uu = elem def_unary_union_cert [P] zz
-          val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "comp_sub exf"
+          val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "comp_sub exf"
           val th_CP = bwd (elem def_upair_cert [d, e] C) (andI (lift g1 thC) (orC (eqRefl g1 C)))
           val th_z = hyp g1 (In zz C)
         in
@@ -690,7 +690,7 @@ local
       val gl = gl_of thC
       val th_set = use (allE th_pair_set [c]) (in_set thC)
       val e = kappa_iff eI (pr (c, c))
-      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "pair_in_I"
+      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "pair_in_I"
     in
       bwd e (andI th_set (exI exf c (andI thC (eqRefl gl (pr (c, c))))))
     end
@@ -719,7 +719,7 @@ local
     let
       val (c, _) = dest_in (concl thC)
       val e = elem def_big_domain_cert [eI] c
-      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "dom_I_intro"
+      val exf = case concl e of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "dom_I_intro"
     in
       bwd e (andI (in_set thC) (exI exf c (pair_in_I thC)))
     end
@@ -762,7 +762,7 @@ local
       (* c c= U Ks *)
       val g3 = In zz c :: gl
       val th_cK = bwd (kappa_iff Ks c) (andI (lift g3 (in_set thC)) (lift g3 (pair_in_I thC)))
-      val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "val_I exf"
+      val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "val_I exf"
       val th_2 = bwd e_uu (andI (in_set (hyp g3 (In zz c))) (exI exf c (andI th_cK (hyp g3 (In zz c)))))
       val th_sub2 = subI c tt zv th_2
     in

@@ -102,24 +102,27 @@ struct
 
     (* ---------- propositional congruence steps (one direction each) ---------- *)
 
-    (* gl |- p --> p',  gl |- q --> q'   ==>   gl |- (p /\ q) --> (p' /\ q') *)
-    fun and_imp (env: env) (p, q) (pp: Thm) (qq: Thm) : Thm =
+    fun numbered xs = ListPair.zip (List.tabulate (length xs, fn i => i), xs)
+
+    (* gl |- pi --> pi' for each i   ==>   gl |- (p1 /\ ... /\ pn) --> (p1' /\ ... /\ pn'),  n >= 1 *)
+    fun conj_imp (env: env) ps (imps: Thm list) : Thm =
       let
         val gl = #gl env
-        val h = And p q
+        val h = Conj ps
         val hp = hyp h gl
       in
-        ImplR (AndR (MP (and_elim1_I hp) (lift [h] pp)) (MP (and_elim2_I hp) (lift [h] qq)))
+        ImplR (ConjR (List.map (fn (i, imp) => MP (and_elim_I (i + 1) hp) (lift [h] imp)) (numbered imps)))
       end
 
-    (* gl |- p --> p',  gl |- q --> q'   ==>   gl |- (p \/ q) --> (p' \/ q') *)
-    fun or_imp (env: env) (p, q) (p', q') (pp: Thm) (qq: Thm) : Thm =
+    (* gl |- pi --> pi' for each i   ==>   gl |- (p1 \/ ... \/ pn) --> (p1' \/ ... \/ pn'),  n >= 1 *)
+    fun disj_imp (env: env) ps ps' (imps: Thm list) : Thm =
       let
         val gl = #gl env
-        val l = Or1R (Fm_EQuote q') (MP (hyp p gl) (lift [p] pp))
-        val r = Or2R (Fm_EQuote p') (MP (hyp q gl) (lift [q] qq))
+        val codes = List.map Fm_EQuote ps'
+        fun case_of (i, (p, imp)) =
+          DisjR (List.take (codes, i)) (List.drop (codes, i + 1)) (MP (hyp p gl) (lift [p] imp))
       in
-        ImplR (OrL l r)
+        ImplR (DisjL (List.map case_of (numbered (ListPair.zip (ps, imps)))))
       end
 
     (* gl |- p' --> p,  gl |- q --> q'   ==>   gl |- (p --> q) --> (p' --> q') *)
@@ -490,14 +493,10 @@ struct
                      let val (f, r) = fcong env a b in
                        (neg_imp env a b r, neg_imp env b a f)
                      end
-                 | (TpAnd (a, b), TpAnd (a', b')) =>
-                     let val (fa, ra) = fcong env a a' val (fb, rb) = fcong env b b' in
-                       (and_imp env (a, b) fa fb, and_imp env (a', b') ra rb)
-                     end
-                 | (TpOr (a, b), TpOr (a', b')) =>
-                     let val (fa, ra) = fcong env a a' val (fb, rb) = fcong env b b' in
-                       (or_imp env (a, b) (a', b') fa fb, or_imp env (a', b') (a, b) ra rb)
-                     end
+                 | (TpConj ps, TpConj qs) =>
+                     let val (forth, back) = members_cong env ps qs in (conj_imp env ps forth, conj_imp env qs back) end
+                 | (TpDisj ps, TpDisj qs) =>
+                     let val (forth, back) = members_cong env ps qs in (disj_imp env ps qs forth, disj_imp env qs ps back) end
                  | (TpImpl (a, b), TpImpl (a', b')) =>
                      let val (fa, ra) = fcong env a a' val (fb, rb) = fcong env b b' in
                        (impl_imp env (a, b) a' ra fb, impl_imp env (a', b') a fa rb)
@@ -579,6 +578,11 @@ struct
                           (SOME st, SOME st') => eq_atom_cong env st st'
                         | _ => pred_cong env p q))
           | _ => (!show_fm_ref p; !show_fm_ref q; raise EqSubstError "fcong: unsupported formula node")
+
+    (* the implications of the members, p --> q and q --> p; lists of different lengths are different formulas *)
+    and members_cong (env: env) (ps: Truth.Expression list) (qs: Truth.Expression list) : Thm list * Thm list =
+      if length ps <> length qs then raise EqSubstError "fcong: lists of different lengths"
+      else ListPair.unzip (ListPair.map (fn (p, q) => fcong env p q) (ps, qs))
 
     (* p <-> Dp,  q <-> Dq  (definitional),  Dp ~ Dq  (recursive) *)
     (* G |- lemma-instance with its n argument equations discharged *)
@@ -896,8 +900,8 @@ struct
                  TpNeg p => TpNeg (map_terms_truth hooks p)
                | TpImpl (p, q) => TpImpl (map_terms_truth hooks p, map_terms_truth hooks q)
                | TpIff (p, q) => TpIff (map_terms_truth hooks p, map_terms_truth hooks q)
-               | TpAnd (p, q) => TpAnd (map_terms_truth hooks p, map_terms_truth hooks q)
-               | TpOr (p, q) => TpOr (map_terms_truth hooks p, map_terms_truth hooks q)
+               | TpConj ps => TpConj (List.map (map_terms_truth hooks) ps)
+               | TpDisj ps => TpDisj (List.map (map_terms_truth hooks) ps)
                | TpFora (Fm_TyBound_id (TyBound_id (tv, p))) =>
                    TpFora (Fm_TyBound_id (TyBound_id (tv, map_terms_truth hooks p)))
                | TpExis (Fm_TyBound_id (TyBound_id (tv, p))) =>
@@ -1072,8 +1076,8 @@ struct
                      TpNeg a => TpNeg (r a)
                    | TpImpl (a, b) => TpImpl (r a, r b)
                    | TpIff (a, b) => TpIff (r a, r b)
-                   | TpAnd (a, b) => TpAnd (r a, r b)
-                   | TpOr (a, b) => TpOr (r a, r b)
+                   | TpConj ps => TpConj (List.map r ps)
+                   | TpDisj ps => TpDisj (List.map r ps)
                    | TpFora bd => TpFora (rb bd)
                    | TpExis bd => TpExis (rb bd)
                    | TpBinder (nm, bd) => TpBinder (nm, rb bd)

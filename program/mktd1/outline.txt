@@ -52,6 +52,8 @@ def_set21
 def_set22
 def_set23
 def_set24
+def_set25
+def_set26
 def_tagged_element
 def_mark
 == Ordered pairs
@@ -242,7 +244,9 @@ def_choice_of_name_rule
 def_quantifier_rules
 def_negation_code
 def_conjunction_code
+def_empty_conjunction_code
 def_disjunction_code
+def_empty_disjunction_code
 def_biconditional_code
 def_falsity_code
 def_truth_code
@@ -252,6 +256,12 @@ def_disjunction_axiom
 def_negation_axiom
 def_biconditional_axiom
 def_propositional_axiom
+def_bit_0
+def_bit_1
+def_bits_00
+def_bits_01
+def_bits_10
+def_bits_11
 def_bits_0000
 def_bits_0001
 def_bits_0010
@@ -360,7 +370,9 @@ axm_enc_top
 axm_enc_neg
 axm_enc_impl
 axm_enc_and
+axm_enc_and_empty
 axm_enc_or
+axm_enc_or_empty
 axm_enc_iff
 axm_enc_in
 axm_enc_variable
@@ -761,7 +773,9 @@ thm_existential_code_is_formula
 thm_derivable_instance_left
 thm_negation_code_is_formula
 thm_conjunction_code_is_formula
+thm_empty_conjunction_code_is_formula
 thm_disjunction_code_is_formula
+thm_empty_disjunction_code_is_formula
 thm_biconditional_code_is_formula
 thm_falsity_code_is_formula
 thm_truth_code_is_formula

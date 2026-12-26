@@ -2,7 +2,7 @@
    makes its value independent of the chosen graph. *)
 local
   open GlobVar ThmWithPrf SeqKit
-  fun conjunct (EInject (HP (TpAnd ab))) = ab | conjunct _ = err "conjunction"
+  fun conjunct (EInject (HP (TpConj [a,b]))) = (a,b) | conjunct _ = err "conjunction"
   fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
   fun dom f = EInject (CHDom f)
   fun value f x = EInject (CHValOf (f,x))
@@ -232,7 +232,7 @@ end;
 val thm_transfinite_recursion =
   let
     open GlobVar ThmWithPrf SeqKit
-    fun conjunct (EInject (HP (TpAnd ab))) = ab | conjunct _ = err "conjunction"
+    fun conjunct (EInject (HP (TpConj [a,b]))) = (a,b) | conjunct _ = err "conjunction"
     fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
     fun dom f = EInject (CHDom f)
     fun value f x = EInject (CHValOf (f, x))

@@ -15,16 +15,35 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit SyntaxCodeKit NameClosureKit
   val zeroInTwo = memberOfNumeral 0 2
+  (* a = b, b = c, ... ==> a = the last *)
+  fun chain [e] = e
+    | chain (e :: rest) = eqTrans e (chain rest)
+    | chain [] = err "chain"
   val oneInTwo = memberOfNumeral 1 2
   fun withBits k n = List.foldr (fn (b,r) => kpair (num b,r)) n (four_bits k)
+  (* lem_bits_0000, ..., lem_bits_1111:  |- Bits0111(n) = <set0,<set1,<set1,<set1,n>>>>, by the definitions of two bits and of one bit *)
+  val lem_bits = List.tabulate (16, fn k =>
+    let
+      val n = EVar vn
+      fun one b r = unf (List.nth (bit_certs,b)) [r]
+      fun two j r = let val low = one (j mod 2) r
+                        val front = bits_before 1 (j div 2) (bits_before 1 (j mod 2) r)
+                        val inner = kpair (num (j mod 2),r)
+                        val step = rw low (Eq front (bits_before 1 (j div 2) inner)) (eqRefl [] front)
+                    in chain [unf (List.nth (two_bits_certs,j)) [r],step,one (j div 2) inner] end
+      val (high,low) = (k div 4,k mod 4)
+      val inner = #2 (dest_eq (concl (two low n)))
+      val front = bits_before 2 high (bits_before 2 low n)
+      val step = rw (two low n) (Eq front (bits_before 2 high inner)) (eqRefl [] front)
+    in DefGen.verify ("lem_bits_" ^ bits_digits 4 k) (allI vn (chain [unf (List.nth (bits_certs,k)) [n],step,two high inner])) end)
 in
   (* the code of the name s *)
   fun nameTerm s = List.foldr (fn (c,n) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) n)) emp (String.explode s)
-  (* |- nameTerm s in NameCodes, by the definitions of Bits0000, ..., Bits1111 *)
+  (* |- nameTerm s in NameCodes, by the lemmas above *)
   fun nameMember s =
     let
       val (empty,lengthen) = nameClosedE thm_name_codes_closed
-      fun by k n = eqSym (unf (List.nth (bits_certs,k)) [n])
+      fun by k n = eqSym (allE (List.nth (lem_bits,k)) [n])
       fun add (c,rest) =
         let
           val (high,low) = (ord c div 16,ord c mod 16)
@@ -97,8 +116,10 @@ in
                 conditions : Class.Expression list -> Truth.Expression list, forms : expr list}
   val axiomTable : axiom list =
     let
-      fun implies (a,b) = C ("ImplicationCode",[a,b]) and both (a,b) = C ("ConjunctionCode",[a,b])
-      fun either (a,b) = C ("DisjunctionCode",[a,b]) and iff' (a,b) = C ("BiconditionalCode",[a,b]) and no a = C ("NegationCode",[a])
+      fun implies (a,b) = C ("ImplicationCode",[a,b]) 
+      (* a list of two members *)
+      fun both (a,b) = C ("ConjunctionCode",[a,C ("ConjunctionCode",[b,C ("EmptyConjunctionCode",[])])])
+      fun either (a,b) = C ("DisjunctionCode",[a,C ("DisjunctionCode",[b,C ("EmptyDisjunctionCode",[])])]) and iff' (a,b) = C ("BiconditionalCode",[a,b]) and no a = C ("NegationCode",[a])
       fun all (x,a) = C ("UniversalCode",[x,a]) and some (x,a) = C ("ExistentialCode",[x,a])
       fun var x = C ("VariableCode",[x]) and isSet a = C ("SethoodCode",[a])
       fun mem (a,b) = C ("MembershipCode",[a,b]) and equal (a,b) = C ("EqualityCode",[a,b])
@@ -294,6 +315,7 @@ in
       val laws =
         [("ImplicationCode",thm_implication_code_is_formula),("ConjunctionCode",thm_conjunction_code_is_formula),
          ("DisjunctionCode",thm_disjunction_code_is_formula),("BiconditionalCode",thm_biconditional_code_is_formula),
+         ("EmptyConjunctionCode",thm_empty_conjunction_code_is_formula),("EmptyDisjunctionCode",thm_empty_disjunction_code_is_formula),
          ("NegationCode",thm_negation_code_is_formula),("UniversalCode",thm_universal_code_is_formula),
          ("ExistentialCode",thm_existential_code_is_formula),("VariableCode",thm_variable_code_is_term),
          ("MembershipCode",thm_membership_code_is_formula),("SethoodCode",thm_sethood_code_is_formula),

@@ -3,6 +3,9 @@
    The codes are those of the Enc equations (rule EncAx, mktd1/pedestal/06_definitions.ML): a code is the
    Kuratowski pair <tag, arguments>, the tag is a numeral set0, set1, ..., a list is a nested pair ending in the empty set, and a
    name is the list of its bits, 8 for each character.
+   A conjunction of a list of formulas is coded as its first member and the conjunction of the rest: <and,<p,q>>, down to
+   <and_empty,0>; a disjunction likewise. [WHY] So formulas need no class of the lists of formulas beside them. A pair
+   <and,<p,q>> in which q is no code of a conjunction is a member of FormulaCodes too: it is read as "p and q".
 
    V_omega contains the empty set and every numeral and is closed under successor and Kuratowski pairs.
    VariableCodes, TermCodes and FormulaCodes: the last two are defined together with the class
@@ -85,7 +88,7 @@ in
     fun binding former body = [(former,[Var,Term,body]),(former,[Var,Formula,body])]
   in
     val formulaSteps = map (step Formula)
-      ([("bot",[]),("top",[]),("neg",[Formula])]
+      ([("bot",[]),("top",[]),("and_empty",[]),("or_empty",[]),("neg",[Formula])]
        @ map (fn former => (former,[Formula,Formula])) ["impl","and","or","iff"]
        @ [("in",[Term,Term]),("formula_variable",[Name]),("forall",[Var,Formula]),("exists",[Var,Formula]),
           ("predicate",[Name,Arguments]),("formula_binder",[Name,Var,Formula]),("formula_conditional",[Formula,Formula,Formula])]
@@ -148,7 +151,7 @@ in
         | _ => iffOf f
       fun expand th = th ::
         (case concl th of
-           EInject (HP (TpAnd _)) => expand (andE1 th) @ expand (andE2 th)
+           EInject (HP (TpConj [_,_])) => expand (andE1 th) @ expand (andE2 th)
          | f => case unfolding f of SOME iff => expand (fwd iff th) | NONE => [])
       val facts = expand fact
       fun prove g =
@@ -159,7 +162,7 @@ in
               (_,SOME t) =>
                 (case List.find (fn th => case concl th of EInject (HP (TpIn (u,_))) => u = t | _ => false) facts of
                    SOME m => in_set m | NONE => err "entail: a set")
-            | (EInject (HP (TpAnd (a,b))),_) => andI (prove a) (prove b)
+            | (EInject (HP (TpConj [a,b])),_) => andI (prove a) (prove b)
             | _ => (case unfolding g of SOME iff => bwd iff (prove (rhsOf iff)) | NONE => err "entail")
     in prove goal end
   (* the goal, a rule, from a rule with the same letters: its premises follow from those of the goal, and the result of the
@@ -277,8 +280,8 @@ in
        | _ => Named (ternaryClosed,k :: classes @ [R],i) end
   (* [WHY] R is a parameter beside the classes of the parts: for "x is not free" the parts are in F and in R (syntax_relations.ML). *)
   fun connectives F R =
-    formerClause "bot" [] [] R :: formerClause "top" [] [] R :: formerClause "neg" [Formula] [F] R
-    :: map (fn former => formerClause former [Formula,Formula] [F,F] R) ["impl","and","or","iff"]
+    map (fn former => formerClause former [] [] R) ["bot","top","and_empty","or_empty"] @ [formerClause "neg" [Formula] [F] R]
+    @ map (fn former => formerClause former [Formula,Formula] [F,F] R) ["impl","and","or","iff"]
     @ [formerClause "formula_conditional" [Formula,Formula,Formula] [F,F,F] R]
   fun atoms T L R = [formerClause "in" [Term,Term] [T,T] R,formerClause "predicate" [Name,Arguments] [nameCodes,L] R]
   fun lists names T L R =
@@ -487,7 +490,7 @@ end;
 (* ---- the classes of codes ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit SyntaxClosureKit
-  fun parts th = case concl th of EInject (HP (TpAnd _)) => andE1 th :: parts (andE2 th) | _ => [th]
+  fun parts th = case concl th of EInject (HP (TpConj [_,_])) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
   fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
   (* the shape at the given parts is in V_omega, or is a set, when the parts are *)

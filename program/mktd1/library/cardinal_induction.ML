@@ -37,7 +37,7 @@ in
     in andI (lift g a) (lift g b) end
   fun into sub m = subE (at sub m) m
   fun rhsOf th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "rhsOf"
-  fun conj f = case f of EInject (HP (TpAnd p)) => p | _ => err "conj"
+  fun conj f = case f of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conj"
   fun choose thEx k =
     let val (v,_) = dest_ex (concl thEx)
         val w = DefGen.fresh_var ()

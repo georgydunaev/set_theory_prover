@@ -304,8 +304,8 @@ in
        | [A,B] => Named (binaryCompatible,[k,A,B,R],i)
        | classes => Named (ternaryCompatible,k :: classes @ [R],i) end
   fun connectivesCompatible [R] =
-        compatibleClause "bot" [] R :: compatibleClause "top" [] R :: compatibleClause "neg" [Formula] R
-        :: map (fn former => compatibleClause former [Formula,Formula] R) ["impl","and","or","iff"]
+        map (fn former => compatibleClause former [] R) ["bot","top","and_empty","or_empty"] @ [compatibleClause "neg" [Formula] R]
+        @ map (fn former => compatibleClause former [Formula,Formula] R) ["impl","and","or","iff"]
         @ [compatibleClause "formula_conditional" [Formula,Formula,Formula] R]
     | connectivesCompatible _ = err "isConnectiveCompatible"
   val connectiveCompatible = group "def_connective_compatible" "isConnectiveCompatible" [vR] connectivesCompatible

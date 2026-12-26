@@ -47,7 +47,7 @@ local
         SOME h => h
       | NONE => err "substv"
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun dest_pair t = case t of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "dest_pair") | _ => err "dest_pair"
 
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective

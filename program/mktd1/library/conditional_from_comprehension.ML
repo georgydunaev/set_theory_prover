@@ -27,7 +27,7 @@ local
   fun err s = raise CondFromComprError s
 
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
 
   (* gl |- w set   from   gl |- w in X *)
   fun in_to_set th_in =

@@ -797,7 +797,7 @@ fun sigma_model_def_entry () : Entry =
       ^ " model over a family"
     ),
   field_yty         = YThm,
-  field_data        = DFm (sigma_model_def_entry_fm),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_sigma_model")),
   field_opt_comment = SOME (("This is the explicit comprehension construction. The membership criterion for the named class Sigma(F) appears in thm_dependent_sum_pairs for arbitrary F. (" ^ g_rightwards_arrow ^ ") x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (" ^ g_leftwards_arrow ^ ") Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection) gives x = a and y = b.")),
   field_cmd         = Unit_id
 };
@@ -1320,6 +1320,7 @@ fun set2_def_entry () : Entry =
 };
 
 
+(* set3, set4, ...: the numeral k is the tag of the codes of the former number k *)
 fun numeral_def_entry (k: int) : string * (unit -> Entry) =
   let val name = "set" ^ Int.toString k
       val former = List.nth (enc_formers, k)
@@ -1333,15 +1334,21 @@ fun numeral_def_entry (k: int) : string * (unit -> Entry) =
   end;
 
 
-fun bits_def_entry (k: int) : string * (unit -> Entry) =
-  let val digits = bits_digits k
-      val listed = String.concatWith ", " (List.map Int.toString (four_bits k))
+(* the function with the given bits (one, two or four digits) and its certificate *)
+fun bits_def_entry (count: int, k: int, cert) : string * (unit -> Entry) =
+  let val ds = bits_digits count k
+      val listed = String.concatWith ", " (List.map String.str (String.explode ds))
+      val symbol = (if count = 1 then "Bit" else "Bits") ^ ds
+      val name = (if count = 1 then "def_bit_" else "def_bits_") ^ ds
   in
-    ("def_bits_" ^ digits, fn () =>
-      {field_title       = "The bits " ^ listed ^ " in front of a list",
+    (name, fn () =>
+      {field_title       = "The " ^ (if count = 1 then "bit " else "bits ") ^ listed ^ " in front of a list",
        field_yty         = YDef,
-       field_data        = DFm (fn () => PedestalDefinitions.def_formula (List.nth (bits_certs, k))),
-       field_opt_comment = SOME ("Conservative definition (def_bits_" ^ digits ^ ", PPedestalDef_prf): Bits" ^ digits ^ "(n) is the list n with the bits " ^ listed ^ " in front. Two of these functions write one character of a name in the axm_enc_ equations."),
+       field_data        = DFm (fn () => PedestalDefinitions.def_formula cert),
+       field_opt_comment = SOME ("Conservative definition (" ^ name ^ ", PPedestalDef_prf): " ^ symbol ^ "(n) is the list n with the "
+                                 ^ (if count = 1 then "bit " else "bits ") ^ listed ^ " in front."
+                                 ^ (if count = 4 then " Two of these functions write one character of a name in the axm_enc_ equations."
+                                    else " The functions for more bits are composed of these.")),
        field_cmd         = Unit_id})
   end;
 
@@ -2101,7 +2108,7 @@ fun conjunction_code_def_entry () : Entry =
   field_title       = "Code of a conjunction",
   field_yty         = YDef,
   field_data        = DFm (conjunction_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_conjunction_code, PPedestalDef_prf): ConjunctionCode(p, q) is the code of a conjunction of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_conjunction_code, PPedestalDef_prf): ConjunctionCode(p, q) is the code of the conjunction of a list: p is the code of its first member and q the code of the conjunction of the other members, as in EncAx.",
   field_cmd         = Unit_id
 };
 
@@ -2111,7 +2118,27 @@ fun disjunction_code_def_entry () : Entry =
   field_title       = "Code of a disjunction",
   field_yty         = YDef,
   field_data        = DFm (disjunction_code_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_disjunction_code, PPedestalDef_prf): DisjunctionCode(p, q) is the code of a disjunction of the formulas with the given codes, as in EncAx.",
+  field_opt_comment = SOME "Conservative definition (def_disjunction_code, PPedestalDef_prf): DisjunctionCode(p, q) is the code of the disjunction of a list: p is the code of its first member and q the code of the disjunction of the other members, as in EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun empty_conjunction_code_def_entry () : Entry =
+{
+  field_title       = "Code of the conjunction of no formulas",
+  field_yty         = YDef,
+  field_data        = DFm (empty_conjunction_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_empty_conjunction_code, PPedestalDef_prf): EmptyConjunctionCode is the code of the conjunction of the empty list, as in EncAx (former and_empty). It ends the code of every conjunction.",
+  field_cmd         = Unit_id
+};
+
+
+fun empty_disjunction_code_def_entry () : Entry =
+{
+  field_title       = "Code of the disjunction of no formulas",
+  field_yty         = YDef,
+  field_data        = DFm (empty_disjunction_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_empty_disjunction_code, PPedestalDef_prf): EmptyDisjunctionCode is the code of the disjunction of the empty list, as in EncAx (former or_empty). It ends the code of every disjunction.",
   field_cmd         = Unit_id
 };
 
@@ -3018,7 +3045,7 @@ fun enc_axm_entry (former : string, name : string, vars : Variable list, word : 
   field_title       = ("Code of " ^ word),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EncAx former name vars)),
-  field_opt_comment = SOME ("Pedestal rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_opt_comment = SOME ("Pedestal rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if former = "and" orelse former = "or" then " There is one axiom for each number of members; the second part of the code is the code of the list without its first member." else "") ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
   field_cmd         = Unit_id
 };
 
@@ -3663,8 +3690,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_existential_code_is_formula", checked_class_law "The code of an existentially quantified formula is the code of a formula" thm_existential_code_is_formula),
   ("thm_derivable_instance_left", checked_class_law "Rule for a universal assumption on codes" thm_derivable_instance_left),
   ("thm_negation_code_is_formula", checked_class_law "The code of the negation of a formula is the code of a formula" thm_negation_code_is_formula),
-  ("thm_conjunction_code_is_formula", checked_class_law "The code of a conjunction of two formulas is the code of a formula" thm_conjunction_code_is_formula),
-  ("thm_disjunction_code_is_formula", checked_class_law "The code of a disjunction of two formulas is the code of a formula" thm_disjunction_code_is_formula),
+  ("thm_conjunction_code_is_formula", checked_class_law "The code of a conjunction of formulas is the code of a formula" thm_conjunction_code_is_formula),
+  ("thm_empty_conjunction_code_is_formula", checked_class_law "EmptyConjunctionCode is the code of a formula" thm_empty_conjunction_code_is_formula),
+  ("thm_disjunction_code_is_formula", checked_class_law "The code of a disjunction of formulas is the code of a formula" thm_disjunction_code_is_formula),
+  ("thm_empty_disjunction_code_is_formula", checked_class_law "EmptyDisjunctionCode is the code of a formula" thm_empty_disjunction_code_is_formula),
   ("thm_biconditional_code_is_formula", checked_class_law "The code of a biconditional between two formulas is the code of a formula" thm_biconditional_code_is_formula),
   ("thm_falsity_code_is_formula", checked_class_law "FalsityCode is the code of a formula" thm_falsity_code_is_formula),
   ("thm_truth_code_is_formula", checked_class_law "TruthCode is the code of a formula" thm_truth_code_is_formula),
@@ -3773,8 +3802,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
   ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),
   ("axm_enc_impl", enc_axm_entry ("impl", "", [], "an implication")),
-  ("axm_enc_and", enc_axm_entry ("and", "", [], "a conjunction")),
-  ("axm_enc_or", enc_axm_entry ("or", "", [], "a disjunction")),
+  ("axm_enc_and", enc_axm_entry ("and", "2", [], "a conjunction of two formulas")),
+  ("axm_enc_and_empty", enc_axm_entry ("and_empty", "", [], "the conjunction of no formulas")),
+  ("axm_enc_or", enc_axm_entry ("or", "2", [], "a disjunction of two formulas")),
+  ("axm_enc_or_empty", enc_axm_entry ("or_empty", "", [], "the disjunction of no formulas")),
   ("axm_enc_iff", enc_axm_entry ("iff", "", [], "an equivalence")),
   ("axm_enc_in", enc_axm_entry ("in", "", [], "a membership formula")),
   ("axm_enc_variable", enc_axm_entry ("variable", "", [GlobVar.vx], "a class variable")),
@@ -3885,7 +3916,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_quantifier_rules", quantifier_rules_def_entry),
   ("def_negation_code", negation_code_def_entry),
   ("def_conjunction_code", conjunction_code_def_entry),
+  ("def_empty_conjunction_code", empty_conjunction_code_def_entry),
   ("def_disjunction_code", disjunction_code_def_entry),
+  ("def_empty_disjunction_code", empty_disjunction_code_def_entry),
   ("def_biconditional_code", biconditional_code_def_entry),
   ("def_falsity_code", falsity_code_def_entry),
   ("def_truth_code", truth_code_def_entry),
@@ -3953,8 +3986,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
 ]
 (* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
 @ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3))
-(* def_bits_0000, ..., def_bits_1111 *)
-@ List.tabulate (List.length bits_certs, bits_def_entry);
+(* def_bit_0, def_bit_1, def_bits_00, ..., def_bits_11, def_bits_0000, ..., def_bits_1111 *)
+@ List.concat (List.map (fn (count, certs) => List.tabulate (length certs, fn k => bits_def_entry (count, k, List.nth (certs, k))))
+                 [(1, bit_certs), (2, two_bits_certs), (4, bits_certs)]);
 
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
    def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a pedestal rule

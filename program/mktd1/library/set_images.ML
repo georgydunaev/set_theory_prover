@@ -3,7 +3,7 @@
 local
 open GlobVar ThmWithPrf SeqKit
 fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-fun conjunction fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "conjunction"
+fun conjunction fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
 fun dom t = EInject (CHDom t)
 fun app f x = EInject (CHValOf (f,x))
 fun img f t = EInject (CHImage (f,t))
@@ -765,7 +765,7 @@ structure TermRangeKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit
-  fun part sel th = case concl th of EInject (HP (TpIff (_, EInject (HP (TpAnd ab))))) => sel ab | _ => err "TermRangeKit"
+  fun part sel th = case concl th of EInject (HP (TpIff (_, EInject (HP (TpConj [a,b]))))) => sel (a,b) | _ => err "TermRangeKit"
 in
   (* {u | exists v. v in I /\ f(v) = u} *)
   fun rangeClass I f =

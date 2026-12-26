@@ -28,7 +28,7 @@ local
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun dest_pair t =
     case t of EInject h__ => (case destCHOPair h__ of SOME pq => pq | NONE => err "dest_pair")
             | _ => err "dest_pair"
@@ -222,7 +222,7 @@ in
                             val kDom = bwd domIff (andI setK4 (exI exfm a php4))
                             val keys = use (allE (L4 (sKeys ss)) [k]) kDom
                             val disj = andE2 keys
-                            val (kIsEmp, kIsCons) = (fn f => case f of EInject (HP (TpOr ab)) => ab | _ => err "or") (concl disj)
+                            val (kIsEmp, kIsCons) = (fn f => case f of EInject (HP (TpDisj [a,b])) => (a,b) | _ => err "or") (concl disj)
                             (* the key is emp *)
                             val gE = kIsEmp :: g4
                             val keq = hyp gE kIsEmp

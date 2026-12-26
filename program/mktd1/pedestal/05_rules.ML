@@ -13,7 +13,7 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 
 (* [WHY] The generated syntax modules expose mutable eq_ref hooks. Pedestal
    equality must use immutable structural comparison: changing a presentation
-   hook must never turn Top and Bot into equal premises (MP/Cut/OrL). *)
+   hook must never turn Top and Bot into equal premises (MP/Cut/DisjL). *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
@@ -186,8 +186,6 @@ fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression ex
 val  NegTerm = liftUnaryTerm Neg;
 
 val ImplTerm = liftBinaryTerm Impl;
-val   Or_Expression = liftBinaryTerm   Or;
-val  AndTerm = liftBinaryTerm  And;
 
 fun ForaTerm vty = liftUnaryTerm (Fora vty);
 fun ExisTerm vty = liftUnaryTerm (Exis vty);
@@ -252,46 +250,9 @@ fun ImplR_Stmt_Expression
   )))
 ;
 
-(** Rule: Or Right:**)
-(**
-(l |- A)
---------------- OrR
-(l |- A \/ B)
-**)
-
-fun Or1R_Stmt_Expression
-  (f2:Truth.Expression.Expression)
-  ((EInject (HA (ApStmt m))):Stmt.Expression): Stmt.Expression =
-  (EInject (HA (ApStmt (
-  case m of
-    (wau,tg,f1) =>
-    (wau,tg,(Or_Expression f1 f2))
-  ))))
-;
-
-(**
-(l |- B)
--------------
-(l |- A \/ B)
-**)
-
-fun Or2R_Stmt_Expression
-  (f1:Truth.Expression.Expression)
-  ((EInject (HA (ApStmt m))):Stmt.Expression)
-  : Stmt.Expression =
-  (EInject (HA (ApStmt (
-  case m of
-    (wau,g,f2) =>
-    (wau,g,(Or_Expression f1 f2))
-    (* G = (XCtx l) *)
-  ))))
-;
-(** Or Left **)
-(**
-(A, l |- C)         (B, l |- C)
-------------------------------- OrL
-((A \/ B), l |- C)
-**)
+(** The connective of a list of codes of formulas, as a code: <[[f1]] /\ ... /\ [[fn]]>. **)
+fun liftListTerm oper (fs:Truth.Expression expression list) : Truth.Expression expression =
+  mk_quote (oper (List.map mk_anti fs));
 
 fun assert_same_theories funame wau1 wau2 =
   (if not((Theory_Expression_eq wau1 wau2)) then
@@ -299,137 +260,87 @@ fun assert_same_theories funame wau1 wau2 =
   else
     ()
   )
-
-
-fun OrL_Stmt_Expression
-  ((EInject (HA (ApStmt s1))):Stmt.Expression)
-  ((EInject (HA (ApStmt s2))):Stmt.Expression)
-  : Stmt.Expression =
-  let
-  in
-  (case s1 of
-    (wau1, tg1, f1) =>
-  (case s2 of
-    (wau2, tg2, f2) =>
-  (
-  assert_same_theories "OrL" wau1 wau2;
-  let val wau = wau1 in
-  (case (tg1,tg2) of
-    (EInject hg1, EInject hg2) =>
-  (case hg1 of
-     (HX (XCtx Ant1)) =>
-  (case hg2 of
-     (HX (XCtx Ant2)) =>
-
-  (case Ant1 of
-    [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | vfA :: l1 =>
-  (case Ant2 of
-    [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | vfB :: l2 =>
-  (if not(((f1 = f2))) then
-    ERROR "OrL: Different formulas!"
-  else let val f = f1 in
-  (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
-    ERROR "OrL: Different te contexts!"
-  else let val l = l1 in
-    AStmt_Expression (wau, Ctx_EQuote (XCtx ((Or_Expression vfA vfB)::l)), f)
-  end)
-  end)
-  ))))
-  | (_,_) => raise (excErr "OrL: malformed context (expected active XCtx lists)")
-  )
-  end
-  )))
-  end
 ;
 
+val Fau = EInject (HI IpFau);
+val Tau = EInject (HI IpTau);
 
-(** And Left **)
+(** The statements of the premises of ConjR and DisjL: theory, context and formula of each. The first
+    premise gives the theory and the context of the conclusion; contexts are compared as sets. **)
+fun premise_parts rule ((EInject (HA (ApStmt (wau, EInject (HX (XCtx l)), f)))):Stmt.Expression) = (wau, l, f)
+  | premise_parts rule _ = ERROR (rule ^ ": malformed statement (expected an active XCtx list)");
+
+(** Rule: Disjunction Right **)
+(**
+(l |- A)
+------------------------------ DisjR before after
+(l |- \/ (before @ [A] @ after))
+**)
+fun DisjR_Stmt_Expression
+  (before_A:Truth.Expression.Expression list)
+  (after_A:Truth.Expression.Expression list)
+  ((EInject (HA (ApStmt (wau, tg, f)))):Stmt.Expression) : Stmt.Expression =
+      EInject (HA (ApStmt (wau, tg, liftListTerm Disj (before_A @ [f] @ after_A))))
+  | DisjR_Stmt_Expression _ _ _ = ERROR "DisjR: malformed statement";
+
+(** Rule: Disjunction Left **)
+(**
+(A1, l |- C)   ...   (An, l |- C)
+--------------------------------- DisjL        ------------------ DisjL, n = 0
+(\/ [A1, ..., An], l |- C)                     (F, \/ [] |- Bot)
+**)
+fun DisjL_Stmt_Expression ([]:Stmt.Expression list) : Stmt.Expression =
+      Stmt_Expression Fau (Ctx_EQuote (XCtx [Fm_EQuote (Disj [])])) Bot
+  | DisjL_Stmt_Expression premises =
+      let
+        fun case_of s =
+          case premise_parts "DisjL" s of
+            (_, [], _) => ERROR "DisjL: There are no assumptions in the Ctx."
+          | (wau, A :: l, f) => (wau, A, l, f)
+        val cases = List.map case_of premises
+        val (wau, _, l, f) = hd cases
+        fun compatible (wau', _, l', f') =
+          (assert_same_theories "DisjL" wau wau';
+           if f <> f' then ERROR "DisjL: Different formulas!"
+           else if not (Ctx_eq (XCtx l) (XCtx l')) then ERROR "DisjL: Different te contexts!"
+           else ())
+        val () = List.app compatible (tl cases)
+      in AStmt_Expression (wau, Ctx_EQuote (XCtx (liftListTerm Disj (List.map #2 cases) :: l)), f) end;
+
+(** Rule: Conjunction Left **)
 (**
 (A, l |- C)
------------------- (And1L B)
-((A /\ B), l |- C)
+--------------------------------- ConjL before after
+(/\ (before @ [A] @ after), l |- C)
 **)
-fun And1L_Stmt_Expression
-  (tBe:Truth.Expression.Expression)
-  (s:Stmt.Expression)
-  : Stmt.Expression =
-  (case s of
-    EInject (HA (ApStmt (wau, tGamma, tKon))) =>
-      (case tGamma of
-        EInject (HX (XCtx Ant)) =>
-          (case Ant of
-            [] => ERROR "And1L: There are no assumptions in the Ctx."
-          | tA :: l =>
-              AStmt_Expression (wau,
-                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tA) (Fm_Unquote tBe)) :: l)), tKon))
-      | _ => ERROR "And1L: malformed context (expected active XCtx list)")
-  | _ => ERROR "And1L: malformed statement")
-;
+fun ConjL_Stmt_Expression
+  (before_A:Truth.Expression.Expression list)
+  (after_A:Truth.Expression.Expression list)
+  (s:Stmt.Expression) : Stmt.Expression =
+  case premise_parts "ConjL" s of
+    (_, [], _) => ERROR "ConjL: There are no assumptions in the Ctx."
+  | (wau, A :: l, f) =>
+      AStmt_Expression (wau, Ctx_EQuote (XCtx (liftListTerm Conj (before_A @ [A] @ after_A) :: l)), f);
 
+(** Rule: Conjunction Right **)
 (**
-(B, l |- C)
-------------------
-((A /\ B), l |- C)
-**)
-fun And2L_Stmt_Expression
-  (tAe:Truth.Expression.Expression)
-  (s:Stmt.Expression)
-  : Stmt.Expression =
-  (case s of
-    EInject (HA (ApStmt (wau, tGamma, tKon))) =>
-      (case tGamma of
-        EInject (HX (XCtx Ant)) =>
-          (case Ant of
-            [] => ERROR "And2L: There are no assumptions in the Ctx."
-          | tB :: l =>
-              AStmt_Expression (wau,
-                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tAe) (Fm_Unquote tB)) :: l)), tKon))
-      | _ => ERROR "And2L: malformed context (expected active XCtx list)")
-  | _ => ERROR "And2L: malformed statement")
-;
-
-
-(** And Right **)
-(**
-(l |- A)           (l |- B)
----------------------------
-(l |- (A /\ B))
-**)
-
-(** Implemented; see TKT-001.  Both premises must live in the same theory
-    and have syntactically identical antecedents. **)
-fun AndR_Stmt_Expression
-  (s1:Stmt.Expression)
-  (s2:Stmt.Expression)
-  : Stmt.Expression =
-
-  (case s1 of
-    (EInject (HA (ApStmt ps1))) =>
-  (case ps1 of
-    (wau1, tGamma1, tKon1) =>
-  (case tGamma1 of
-    (EInject (HX (XCtx Ant1))) =>
-
-  (case s2 of
-    (EInject (HA (ApStmt ps2))) =>
-  (case ps2 of
-    (wau2, tGamma2, tKon2) =>
-  (case tGamma2 of
-    (EInject (HX (XCtx Ant2))) =>
-
-  (
-    assert_same_theories "AndR" wau1 wau2;
-    if Ctx_eq (XCtx Ant1) (XCtx Ant2) then
-      (AStmt_Expression (wau1, Ctx_EQuote (XCtx Ant1), AndTerm tKon1 tKon2))
-    else
-      (ERROR "AndR: different contexts!")
-  )
-  )))
-  )))
-;
-(*    Stmt_Expression (Ant1 @ Ant2) (And Kon1 Kon2) *)
+(l |- A1)   ...   (l |- An)
+--------------------------- ConjR              ------------ ConjR, n = 0
+(l |- /\ [A1, ..., An])                        (F, |- /\ [])
+The premises live in the same theory and have the same context.
+[WHY] Without premises the theory is F and the context empty, as in the axiom A13 (Top); InT and Weak
+give the other theories and contexts, so the rule needs no parameter. **)
+fun ConjR_Stmt_Expression ([]:Stmt.Expression list) : Stmt.Expression =
+      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Conj [])
+  | ConjR_Stmt_Expression premises =
+      let
+        val parts = List.map (premise_parts "ConjR") premises
+        val (wau, l, _) = hd parts
+        fun compatible (wau', l', _) =
+          (assert_same_theories "ConjR" wau wau';
+           if Ctx_eq (XCtx l) (XCtx l') then () else ERROR "ConjR: different contexts!")
+        val () = List.app compatible (tl parts)
+      in AStmt_Expression (wau, Ctx_EQuote (XCtx l), liftListTerm Conj (List.map #3 parts)) end;
 (***)
 
 (** Neg Left **)
@@ -666,8 +577,6 @@ fun ExisL_Stmt_Expression
 
 ) end))))
 ;
-val Fau = EInject (HI IpFau);
-val Tau = EInject (HI IpTau);
 
 
 fun SubDef_Stmt_Expression

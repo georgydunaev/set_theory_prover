@@ -13,7 +13,7 @@ local
   fun stageLaws f = EInject (HP (TpSymbol ("isVStageSequence",false,[lo f])))
   fun rankLaws r f = EInject (HP (TpSymbol ("SetRankLaws",false,[lo r,lo f])))
   fun iffBody th = case concl th of EInject (HP (TpIff (_,q))) => q | _ => err "equivalence"
-  fun parts fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "conjunction"
+  fun parts fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
   fun choose th k = let val i = DefGen.fresh_var ()
     in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
   fun closedClass u = And (EInject (HPTrans u)) (And (EInject (HPPowerful u)) (closure u))

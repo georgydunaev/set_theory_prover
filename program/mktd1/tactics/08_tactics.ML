@@ -594,36 +594,11 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
 );
 
 
-val AndR_tac_val : Validation = (
-  fn (l:Thm list) => (
-    case l of
-      [t1, t2] => AndR t1 t2
-    | _ => (ERROR "validation error")
-  )
-);
-
-fun AndR_tac (g:Goal) : Goal list * Validation = (
+fun ConjR_tac (g:Goal) : Goal list * Validation =
   case g of
-    (EInject (HA (ApStmt
-    (
-      (th),
-      (EInject (HX (XCtx Ant))),
-      (EInject (HQuote (EInject (HP Kon))))
-    )
-    ))) => (
-    case Kon of
-      TpAnd (A,B) => (
-        (
-          [
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), Fm_EQuote A)))),
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), Fm_EQuote B))))
-          ],
-          (AndR_tac_val)
-        )
-      )
-    | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
-  )
-);
+    EInject (HA (ApStmt (th, EInject (HX (XCtx Ant)), EInject (HQuote (EInject (HP (TpConj As)))))) ) =>
+      (List.map (fn A => EInject (HA (ApStmt (th, Ctx_EQuote (XCtx Ant), Fm_EQuote A)))) As, ConjR)
+  | _ => raise (excErr "ConjR_tac: Formula is not a conjunction!");
 
 (*err_tac_result exception excErr string*)
 
@@ -1078,8 +1053,8 @@ fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
       TpTop => true
     | TpBot => false
     | TpNeg f => not (eval_formula_side_condition f)
-    | TpAnd (f1, f2) => (eval_formula_side_condition f1) andalso (eval_formula_side_condition f2)
-    | TpOr  (f1, f2) => (eval_formula_side_condition f1) orelse  (eval_formula_side_condition f2)
+    | TpConj fs => List.all eval_formula_side_condition fs
+    | TpDisj fs => List.exists eval_formula_side_condition fs
     | TpImpl (f1, f2) => (not (eval_formula_side_condition f1)) orelse (eval_formula_side_condition f2)
     | TpIff  (f1, f2) => (eval_formula_side_condition f1) = (eval_formula_side_condition f2)
     | TpFFI (_, _, _) => true

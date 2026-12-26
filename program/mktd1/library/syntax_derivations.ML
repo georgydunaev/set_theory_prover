@@ -363,10 +363,13 @@ val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_universal_code_is_formula,thm_existential_code_is_formula,thm_derivable_instance_left];
 
 (* ---- the axioms for the connectives ----
-   NegationCode(p), ConjunctionCode(p,q), DisjunctionCode(p,q), BiconditionalCode(p,q), FalsityCode, TruthCode
+   NegationCode(p), ConjunctionCode(p,q), DisjunctionCode(p,q), BiconditionalCode(p,q), FalsityCode, TruthCode,
+   EmptyConjunctionCode, EmptyDisjunctionCode
    ImplicationAxiom(z), ConjunctionAxiom(z), DisjunctionAxiom(z), NegationAxiom(z), BiconditionalAxiom(z)
                             z is the code of an instance of A1 or A2; A3 to A5; A6 to A8; A9 to A13; IffFwd, IffBwd or IffIntro,
    PropositionalAxiom(z)    of one of them.
+   Here ConjunctionCode(p,q) is the code of the list with the first member p and the rest q, so the forms for conjunctions and
+   disjunctions hold for lists of every length; the two forms for the empty lists are the rules ConjR and DisjL without premises.
    [WHY] In the pedestal these are closed formulas that begin with "for all formulas"; such a quantifier has no code, so here each is a schema. *)
 structure SyntaxAxiomKit =
 struct
@@ -381,24 +384,27 @@ in
   fun biconditionalCode (p,q) = symbol "BiconditionalCode" [p,q]
   val falsityCode = symbol "FalsityCode" []
   val truthCode = symbol "TruthCode" []
+  val emptyConjunctionCode = symbol "EmptyConjunctionCode" []
+  val emptyDisjunctionCode = symbol "EmptyDisjunctionCode" []
   (* a formula built from letters; codeOf gives its code *)
-  datatype form = Letter of int | Falsity | Truth' | Not of form | Implies of form * form
+  datatype form = Letter of int | Falsity | Truth' | NoConjunct | NoDisjunct | Not of form | Implies of form * form
                 | Both' of form * form | Either' of form * form | Equivalent of form * form
   fun codeOf ts form =
     let fun two f (a,b) = f (codeOf ts a,codeOf ts b) in
       case form of
-        Letter i => List.nth (ts,i) | Falsity => falsityCode | Truth' => truthCode | Not a => negationCode (codeOf ts a)
+        Letter i => List.nth (ts,i) | Falsity => falsityCode | Truth' => truthCode | NoConjunct => emptyConjunctionCode
+      | NoDisjunct => emptyDisjunctionCode | Not a => negationCode (codeOf ts a)
       | Implies ab => two implicationCode ab | Both' ab => two conjunctionCode ab
       | Either' ab => two disjunctionCode ab | Equivalent ab => two biconditionalCode ab end
   infixr 5 ==>
   val op ==> = Implies
   val (P,Q,R) = (Letter 0,Letter 1,Letter 2)
   val implicationAxiom = ("ImplicationAxiom",[P ==> Q ==> P,(P ==> Q ==> R) ==> (P ==> Q) ==> P ==> R])
-  val conjunctionAxiom = ("ConjunctionAxiom",[Both' (P,Q) ==> P,Both' (P,Q) ==> Q,P ==> Q ==> Both' (P,Q)])
+  val conjunctionAxiom = ("ConjunctionAxiom",[Both' (P,Q) ==> P,Both' (P,Q) ==> Q,P ==> Q ==> Both' (P,Q),NoConjunct])
   val disjunctionAxiom = ("DisjunctionAxiom",
-    [P ==> Either' (P,Q),Q ==> Either' (P,Q),(P ==> R) ==> (Q ==> R) ==> Either' (P,Q) ==> R])
+    [P ==> Either' (P,Q),Q ==> Either' (P,Q),(P ==> R) ==> (Q ==> R) ==> Either' (P,Q) ==> R,NoDisjunct ==> P])
   val negationAxiom = ("NegationAxiom",
-    [Not P ==> P ==> Falsity,(P ==> Q) ==> (P ==> Not Q) ==> Not P,Falsity ==> P,Either' (P,Not P),Truth'])
+    [Not P ==> P ==> Falsity,(P ==> Q) ==> (P ==> Not Q) ==> Not P,Falsity ==> P,Either' (P,Either' (Not P,NoDisjunct)),Truth'])
   val biconditionalAxiom = ("BiconditionalAxiom",
     [Equivalent (P,Q) ==> P ==> Q,Equivalent (P,Q) ==> Q ==> P,(P ==> Q) ==> (Q ==> P) ==> Equivalent (P,Q)])
   fun axiomSymbol name z = EInject (HP (TpSymbol (name,false,[lo z])))
@@ -427,6 +433,8 @@ in
   val def_biconditional_code_cert = code "def_biconditional_code" [vp,vq] (two biconditionalCode) (binary "iff")
   val def_falsity_code_cert = code "def_falsity_code" [] (fn _ => falsityCode) (Pair (Tag (tagOf "bot"),Empty))
   val def_truth_code_cert = code "def_truth_code" [] (fn _ => truthCode) (Pair (Tag (tagOf "top"),Empty))
+  val def_empty_conjunction_code_cert = code "def_empty_conjunction_code" [] (fn _ => emptyConjunctionCode) (Pair (Tag (tagOf "and_empty"),Empty))
+  val def_empty_disjunction_code_cert = code "def_empty_disjunction_code" [] (fn _ => emptyDisjunctionCode) (Pair (Tag (tagOf "or_empty"),Empty))
   val def_implication_axiom_cert = defineAxiom "def_implication_axiom" implicationAxiom
   val def_conjunction_axiom_cert = defineAxiom "def_conjunction_axiom" conjunctionAxiom
   val def_disjunction_axiom_cert = defineAxiom "def_disjunction_axiom" disjunctionAxiom
@@ -465,6 +473,10 @@ in
     (isFormula def_falsity_code_cert ([],Pair (Tag (tagOf "bot"),Empty)) [] NONE)
   val thm_truth_code_is_formula = DefGen.verify "thm_truth_code_is_formula"
     (isFormula def_truth_code_cert ([],Pair (Tag (tagOf "top"),Empty)) [] NONE)
+  val thm_empty_conjunction_code_is_formula = DefGen.verify "thm_empty_conjunction_code_is_formula"
+    (isFormula def_empty_conjunction_code_cert ([],Pair (Tag (tagOf "and_empty"),Empty)) [] NONE)
+  val thm_empty_disjunction_code_is_formula = DefGen.verify "thm_empty_disjunction_code_is_formula"
+    (isFormula def_empty_disjunction_code_cert ([],Pair (Tag (tagOf "or_empty"),Empty)) [] NONE)
 
   (* every instance of an axiom for the connectives is the code of a formula *)
   val thm_propositional_axiom_is_formula = law1 "thm_propositional_axiom_is_formula" vz (fn z =>
@@ -477,6 +489,8 @@ in
              Letter i => List.nth (facts,i)
            | Falsity => lift (gl_of (hd facts)) thm_falsity_code_is_formula
            | Truth' => lift (gl_of (hd facts)) thm_truth_code_is_formula
+           | NoConjunct => lift (gl_of (hd facts)) thm_empty_conjunction_code_is_formula
+           | NoDisjunct => lift (gl_of (hd facts)) thm_empty_disjunction_code_is_formula
            | Not a => let val m = member facts a in use (allE thm_negation_code_is_formula [#1 (dest_in (concl m))]) m end
            | Implies ab => two thm_implication_code_is_formula ab | Both' ab => two thm_conjunction_code_is_formula ab
            | Either' ab => two thm_disjunction_code_is_formula ab | Equivalent ab => two thm_biconditional_code_is_formula ab end
@@ -505,7 +519,8 @@ end;
 
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_negation_code_is_formula,thm_conjunction_code_is_formula,thm_disjunction_code_is_formula,thm_biconditional_code_is_formula,
-   thm_falsity_code_is_formula,thm_truth_code_is_formula,thm_propositional_axiom_is_formula];
+   thm_falsity_code_is_formula,thm_truth_code_is_formula,thm_empty_conjunction_code_is_formula,
+   thm_empty_disjunction_code_is_formula,thm_propositional_axiom_is_formula];
 
 fun context_member_closed_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_closed_cert;
 fun context_member_pairs_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_pairs_cert;
@@ -532,6 +547,8 @@ fun disjunction_code_def_entry_fm () = PedestalDefinitions.def_formula def_disju
 fun biconditional_code_def_entry_fm () = PedestalDefinitions.def_formula def_biconditional_code_cert;
 fun falsity_code_def_entry_fm () = PedestalDefinitions.def_formula def_falsity_code_cert;
 fun truth_code_def_entry_fm () = PedestalDefinitions.def_formula def_truth_code_cert;
+fun empty_conjunction_code_def_entry_fm () = PedestalDefinitions.def_formula def_empty_conjunction_code_cert;
+fun empty_disjunction_code_def_entry_fm () = PedestalDefinitions.def_formula def_empty_disjunction_code_cert;
 fun implication_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_implication_axiom_cert;
 fun conjunction_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_conjunction_axiom_cert;
 fun disjunction_axiom_def_entry_fm () = PedestalDefinitions.def_formula def_disjunction_axiom_cert;

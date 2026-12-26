@@ -46,7 +46,9 @@ local
   fun binding former body value x = let val v = valueTree value in (former,valueSort v,[x],[body,v]) end
   (* the Enc equation for the outermost former of a tree, and the trees for its letters *)
   fun equationOf (FormulaTree f) =
-        let fun two former (p,q) = plain former [FormulaTree p,FormulaTree q] in
+        let fun two former (p,q) = plain former [FormulaTree p,FormulaTree q]
+            fun listed former [] = plain (former ^ "_empty") []
+              | listed former ps = (former,Int.toString (length ps),[],map FormulaTree ps) in
         case f of
           EVar x => ("formula_variable","",[x],[])
         | EIf (p,q,r) => plain "formula_conditional" (map FormulaTree [p,q,r])
@@ -58,8 +60,8 @@ local
              | TpTop => plain "top" []
              | TpNeg p => plain "neg" [FormulaTree p]
              | TpImpl pq => two "impl" pq
-             | TpAnd pq => two "and" pq
-             | TpOr pq => two "or" pq
+             | TpConj ps => listed "and" ps
+             | TpDisj ps => listed "or" ps
              | TpIff pq => two "iff" pq
              | TpIn (a,b) => plain "in" [TermTree a,TermTree b]
              | TpFora b => scope "forall" "" b
@@ -165,9 +167,13 @@ in
         val (former,_,vars,parts) = equationOf tree
         fun over domain facts = formation former domain facts
         fun all trees = map codeMember trees
+        (* the first member and the list of the rest *)
+        fun first rest = over [Formula,Formula] [codeMember (hd parts),codeMember (FormulaTree (EInject (HP rest)))]
       in
         case (former,vars) of
           ("variable",[x]) => over [Name] [nameOfVariable x]
+        | ("and",_) => (case tree of FormulaTree (EInject (HP (TpConj ps))) => first (TpConj (tl ps)) | _ => err "and")
+        | ("or",_) => (case tree of FormulaTree (EInject (HP (TpDisj ps))) => first (TpDisj (tl ps)) | _ => err "or")
         | ("formula_variable",[x]) => over [Name] [nameOfVariable x]
         | ("operator",_) => over [Name,Arguments] [nameMember (symbolOf tree),argumentsMember parts]
         | ("predicate",_) => over [Name,Arguments] [nameMember (symbolOf tree),argumentsMember parts]
@@ -194,7 +200,8 @@ in
          else use (use (atCodes sameMember [a,b,K]) value) m end
   end
   fun formersOf f =
-    let fun all tree = let val (former,_,_,parts) = equationOf tree in former :: List.concat (map all parts) end
+    let fun ends "and" = ["and","and_empty"] | ends "or" = ["or","or_empty"] | ends former = [former]
+        fun all tree = let val (former,_,_,parts) = equationOf tree in ends former @ List.concat (map all parts) end
     in all (FormulaTree f) end
   fun formulaMember f = member (FormulaTree f)
   fun termMember t = member (TermTree t)

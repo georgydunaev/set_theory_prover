@@ -57,6 +57,8 @@ def_set21
 def_set22
 def_set23
 def_set24
+def_set25
+def_set26
 def_unordered_pair
 def_tagged_element
 def_tagged_projection
@@ -489,9 +491,13 @@ thm_derivable_instance_left
 def_negation_code
 thm_negation_code_is_formula
 def_conjunction_code
+def_empty_conjunction_code
 thm_conjunction_code_is_formula
+thm_empty_conjunction_code_is_formula
 def_disjunction_code
+def_empty_disjunction_code
 thm_disjunction_code_is_formula
+thm_empty_disjunction_code_is_formula
 def_biconditional_code
 thm_biconditional_code_is_formula
 def_falsity_code
@@ -505,6 +511,12 @@ def_negation_axiom
 def_biconditional_axiom
 def_propositional_axiom
 thm_propositional_axiom_is_formula
+def_bit_0
+def_bit_1
+def_bits_00
+def_bits_01
+def_bits_10
+def_bits_11
 def_bits_0000
 def_bits_0001
 def_bits_0010

@@ -188,8 +188,10 @@ val HPBot   : Truth.Expre = HP TpBot ;
 val HPTop   : Truth.Expre = HP TpTop ;
 
 val HPNeg   : Truth.Expression -> Truth.Expre = HP o TpNeg;
-val HPAnd   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpAnd;
-val HPOr    : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpOr;
+val HPConj  : Truth.Expression list -> Truth.Expre = HP o TpConj;
+val HPAnd   : Truth.Expression * Truth.Expression -> Truth.Expre = fn (p, q) => HPConj [p, q];
+val HPDisj  : Truth.Expression list -> Truth.Expre = HP o TpDisj;
+val HPOr    : Truth.Expression * Truth.Expression -> Truth.Expre = fn (p, q) => HPDisj [p, q];
 val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
@@ -505,6 +507,8 @@ fun Neg  f     = FNeg  f;
 fun Eq   t1 t2 = FEq   (t1, t2);
 fun Impl t1 t2 = FImpl (t1, t2);
 fun Iff  t1 t2 = FIff  (t1, t2);
+fun Conj (ts : Truth.Expression list) = Fm_id (EInject (HPConj ts));
+fun Disj (ts : Truth.Expression list) = Fm_id (EInject (HPDisj ts));
 fun And  t1 t2 = FAnd  (t1, t2);
 fun Or   t1 t2 = FOr   (t1, t2);
 

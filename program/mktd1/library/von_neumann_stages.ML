@@ -38,7 +38,7 @@ in
   fun pow t = EInject (CHPower t)
   fun cup t = EInject (CHUnion t)
   fun classFn f = EInject (HPClassFunc f)
-  fun conj fm = case fm of EInject (HP (TpAnd ab)) => ab | _ => err "conjunction"
+  fun conj fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
   fun rhsOf th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
   fun choose thEx k =
     let val v = DefGen.fresh_var ()

@@ -326,6 +326,10 @@ struct
       fun instance (_, th) [] = th
         | instance (fresh, th) [ts] = SeqKitBase.allE (if fresh then EqSubst.freshen th else th) (cs ts)
         | instance _ _ = fail where_ (w ^ ": a theorem takes one instance [t1, ..., tn]")
+      (* "andE3" -> SOME 3 *)
+      fun memberNumber w =
+        if String.isPrefix "andE" w andalso CharVector.all Char.isDigit (String.extract (w, 4, NONE))
+        then Int.fromString (String.extract (w, 4, NONE)) else NONE
       (* a fact is instantiated as it is; a theorem of the library first gets fresh bound variables *)
       fun named () =
         case List.find (fn (n, _) => n = w) (#facts env) of
@@ -349,9 +353,8 @@ struct
         | ("use", [a, b]) => applied use (p a) (p b)
         | ("fwd", [a, b]) => applied fwd (p a) (p b)
         | ("bwd", [a, b]) => applied bwd (p a) (p b)
-        | ("andI", [a, b]) => andI (p a) (p b)
-        | ("andE1", [a]) => andE1 (p a)
-        | ("andE2", [a]) => andE2 (p a)
+        (* andI J1 ... Jn: the conjunction of the list; andE<k> J: its member number k, from 1 on *)
+        | ("andI", _ :: _ :: _) => conjI (List.map p args)
         | ("orI1", [b, a]) => orI1 (f b) (p a)
         | ("orI2", [b, a]) => orI2 (f b) (p a)
         (* orE o f g: o proves A \/ B, f proves A --> C and g proves B --> C *)
@@ -405,7 +408,8 @@ struct
         | ("if_true", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_true (f phi) a b) | _ => fail where_ "if_true {phi} [A, B]")
         | ("if_false", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_false (f phi) a b) | _ => fail where_ "if_false {phi} [A, B]")
         | _ =>
-          (case List.find (fn (r : RuleDef) => #name r = w) (!rules) of
+          (case (memberNumber w, args) of (SOME k, [a]) => conjE k (p a) | _ =>
+           case List.find (fn (r : RuleDef) => #name r = w) (!rules) of
                SOME r => applyRule where_ gl r args
              | NONE =>
                  (case named () of
@@ -601,8 +605,8 @@ struct
                TpNeg p => collectBoundTruth seen p
              | TpImpl (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
              | TpIff (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
-             | TpAnd (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
-             | TpOr (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
+             | TpConj ps => List.app (collectBoundTruth seen) ps
+             | TpDisj ps => List.app (collectBoundTruth seen) ps
              | TpFora b => collectBoundBinder seen b
              | TpExis b => collectBoundBinder seen b
              | TpBinder (_, b) => collectBoundBinder seen b

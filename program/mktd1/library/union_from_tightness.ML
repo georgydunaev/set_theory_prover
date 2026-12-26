@@ -33,7 +33,7 @@ local
     let val v = DefGen.fresh_var ()
     in exE_as v thEx (fn h => callback (EVar v) (hyp (h :: gl_of thEx) h)) end
   fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-  fun second fm = case fm of EInject (HP (TpAnd (_,b))) => b | _ => err "conjunction"
+  fun second fm = case fm of EInject (HP (TpConj [_,b])) => b | _ => err "conjunction"
   (* t in {v | body}: from (t set) and the body at t, and back *)
   fun into K t setT body = bwd (kappa_iff K t) (andI setT body)
   fun outof K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)

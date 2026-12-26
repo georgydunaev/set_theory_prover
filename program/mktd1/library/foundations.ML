@@ -110,12 +110,12 @@ fun iff_def_fm () = (
       )))
     );
     val rhs = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
         AtoB
       ,
         BtoA
-      )
+      ]
       )))
     );
     val lhs = (
@@ -691,12 +691,12 @@ fun intensionality_axm_fm () = (
     );
 
 val f1 = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
           (EInject (HPSet (EVar vX)))
       ,
           (EInject (HPSet (EVar vY)))
-      )
+      ]
       )))
 );
 
@@ -730,8 +730,8 @@ fun heredity_axm_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
       (EInject (HPSub (
         (EVar vA)
       ,
@@ -739,7 +739,7 @@ fun heredity_axm_fm () = (
       )))
       ,
       (EInject (HPSet (EVar vB)))
-      )
+      ]
       )))
     );
     
@@ -1238,12 +1238,12 @@ fun transitive_class_induction_thm_entry_fm () = (
     );    
 
     val ant = (
-      (EInject (HP (TpAnd
-      (
+      (EInject (HP (TpConj
+      [
         (EInject (HPTrans (EVar vK)))
       ,
         ant0
-      )
+      ]
       )))
     );
     
