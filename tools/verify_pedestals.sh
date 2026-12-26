@@ -430,6 +430,9 @@ if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then
 step "5c. no Unicode or character codes in SML strings"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.py > "${TMP}/unicode.log" 2>&1; then ok; else bad "${TMP}/unicode.log"; fi
 
+step "5c2. sentences about syntax: quotation signs (docs/want/PRESENTATION_RULES.md)"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_prose_quotation.py > "${TMP}/prose.log" 2>&1; then ok; else bad "${TMP}/prose.log"; fi
+
 step "5d. no HTML tags in SML strings outside htmltags.ML"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py > "${TMP}/htmltags.log" 2>&1; then ok; else bad "${TMP}/htmltags.log"; fi
 

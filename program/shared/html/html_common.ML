@@ -566,7 +566,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("FamEq", "definitions/def_family_equality.html", "FamEq(F, G): F and G have the same domain and agree on it", "\\mathrm{FamEq}"),
   ("FamInOver", "definitions/def_family_membership_over.html", "FamInOver(F, G, A): F(x) belongs to G(x) for every x in A", "\\mathrm{FamInOver}"),
   ("FamIn", "definitions/def_family_membership.html", "FamIn(F, G): F and G have the same domain, and F(x) belongs to G(x) for every x in it", "\\mathrm{FamIn}"),
-  ("GraphAgree", "definitions/def_graph_agreement.html", "GraphAgree(g, h): value agreement at pr1(z) implies membership agreement at z", "\\mathrm{GraphAgree}"),
+  ("GraphAgree", "definitions/def_graph_agreement.html", "GraphAgree(g, h): if g and h have the same value at pr1(z), then z is an element of both or of neither", "\\mathrm{GraphAgree}"),
   ("RecursionLaw", "definitions/def_recursion_law.html", "Recursion law RecursionLaw(F, G, A): F(B) = G(Restrict(F, B)) for every B in A", "\\mathrm{RecursionLaw}"),
   ("ApproxOn", "definitions/def_approximation_on.html", "ApproxOn(G, f, A): f is a G-approximation with domain A", "\\mathrm{ApproxOn}"),
   ("RecSolution", "definitions/def_recursion_solution.html", "RecSolution(G, F): F is a global G-recursion class-function on ON", "\\mathrm{RecSolution}"),

@@ -41,6 +41,34 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
 6. **Status is part of the statement:** proved here on paper, proved elsewhere (cited), checked
    by a named pedestal, or open (an obligation). Not "standard", "clearly" or "it can be shown".
 
+## Sentences about syntax
+
+How a sentence speaks about formulas, statements and proofs: glossary, sentences "in plain words", texts of rules, comments,
+documents (operator, 2026-12-26; decision `systems/prose-quotation`). Precision comes before natural style. The kinds
+are defined in FACTBOOK §6.
+
+1. **Quotation signs.** Prose may use ‹ › and ⟦ ⟧ with the mechanics they have in MKTD1. ‹x ∈ y› names a formula;
+   a letter of a syntax sort inside it contributes its value by ⟦ ⟧; the letter of a class stays as it is. The signs belong to the prose, so
+   they may be used about a system that has no quotation of its own.
+2. **Name or sentence.** A letter 𝛗 : Fm is a name of a formula, ⟦𝛗⟧ is a sentence: "𝛗 has been derived", but "if ⟦𝛗⟧,
+   then ⟦𝛙⟧". A compound formula is named by ‹¬⟦𝛗⟧›, not by ¬𝛗 or ‹¬𝛗›. 𝛗[t/x] is a name already, because substitution is
+   a function on expressions; it gets no quotation signs.
+3. **English quotation marks** name only words and strings: "kernel", the row "Theory". They contain no formula and they
+   never group. Parentheses group. Backticks are typesetting and carry no meaning.
+4. **"If … then" joins sentences** and reads ⟶ in a formula. "Implies" is avoided in rows about formulas and rules, because it is read
+   both as ⟶ and as derivability. A rule is read "from a proof of S the rule makes a proof of S′" or "if 𝛗 has been
+   derived, then 𝛙 may be derived". A row that reads one formula does not speak of deriving or concluding.
+5. **One kind for each noun:** class, formula, statement, proof, rule, name, code. A premise is a proof, and what it
+   proves is a statement. The conclusion is the formula after ⊢ in a statement, not the statement that a proof proves. The code of a formula is a set, not a formula: "z is the code of an axiom", not "z is an axiom".
+6. **Letters** are introduced with their kind, a sentence has a verb, and a numbering says where it starts. Where an
+   equation is exact and short, it stands instead of the sentence.
+7. **No "meta-meta".** Give the sort; its metalevel is the number of `.Expression` layers.
+8. A sentence "in plain words" says what the formula says and claims no more than it. It does not repeat the status of
+   the entry (proved, assumed, defined), which has its own row.
+
+`tests/test_prose_quotation.py` finds some violations of rules 1 to 4. It cannot decide whether a sentence is true or
+names the right kind.
+
 ## Publication URLs
 
 Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the glossary and the design decisions at `/glossary/<part>.html` and `/decisions/<part>.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.

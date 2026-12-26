@@ -9,25 +9,24 @@ import re
 NOTES = {
     "rule-inference": (
         "Reading an inference rule",
-        "In a horizontal rule the premises appear above the bar and the conclusion below it. "
-        "In a single line, `⇒` marks the same boundary. A proof must supply every premise.",
-        "Read `(𝒲, A, C ⊢ B) ⇒ (𝒲, C ⊢ (A → B))` from left to right. The proof of the first sequent "
-        "supplies the premise. The implication inside the second sequent is the formula just proved.",
+        "Before the sign `⇒` stand the statements that the premises prove. After it stands the statement that the "
+        "rule proves. The premises are proofs, and a proof by the rule contains one proof for each of them.",
+        "`(𝒲, [A] ++ C ⊢ B) ⇒ (𝒲, C ⊢ ‹⟦A⟧ → ⟦B⟧›)` is read: from a proof of the first statement the rule makes a "
+        "proof of the second statement. The sign `⇒` stands between two statements; the sign `→` is a part of a formula.",
     ),
     "context-operations": (
-        "Lists of assumptions",
-        "A context is an ordered list of hypotheses. `C ++ D` appends the entries of `D` "
-        "to those of `C` in order. A semicolon separates consecutive entries in a printed context.",
-        "With `C` equal to `[P; Q]` and `D` equal to `[R]`, concatenation gives `[P; Q; R]`. "
-        "In the cut rule, `D minus A` removes every occurrence of the cut formula `A` from `D`.",
+        "Contexts",
+        "A context is a list of formulas. `C ++ D` is the list that has the formulas of `C`, followed by the "
+        "formulas of `D`. `D minus A` is the list `D` without the occurrences of the formula `A`.",
+        "If `C` is `[P, Q]` and `D` is `[R]`, then `C ++ D` is `[P, Q, R]`.",
     ),
     "schema-letters": (
-        "Formula letters in rule schemata",
-        "In a propositional rule, a letter such as `A` stands for an entire formula. "
-        "Every occurrence of that letter in one instance denotes the same formula.",
-        "In identity, `𝒲, A ⊢ A`, choose `P ∧ Q` for `A`. The resulting sequent is "
-        "`𝒲, (P ∧ Q) ⊢ (P ∧ Q)`. In a set-theoretic expression such as membership, the surrounding "
-        "operation determines which letters stand for classes.",
+        "Letters for formulas",
+        "A letter such as `A` is a name of a formula. Where a statement has a place for a formula, the letter stands "
+        "alone. Inside a quotation `‹ ›` the sign `⟦A⟧` inserts the formula that `A` names. In one instance of a rule "
+        "a letter names the same formula at all its occurrences.",
+        "If `A` names the formula `‹x ∈ y›`, then `‹¬⟦A⟧›` is the formula `‹¬(x ∈ y)›`, and "
+        "`(𝒲, [A] ⊢ A)` is the statement `(𝒲, [‹x ∈ y›] ⊢ ‹x ∈ y›)`.",
     ),
 }
 
@@ -79,7 +78,7 @@ def formula(text, stem="", *, printed=False):
         roles[match.start(group)] = role
 
     # Identify *occurrences* of overloaded delimiters before linking the tokens.
-    for m in re.finditer(r"(\{)\s*\w+\s*(\|)", text):
+    for m in re.finditer(r"(\{)\s*⦃?\w+⦄?\s*(\|)", text):
         mark(m, 1, "class-comprehension")
         mark(m, 2, "class-comprehension")
     for m in re.finditer(r"(\[)\s*\w+\s*/\s*\w+\s*(\])", text):
@@ -90,7 +89,7 @@ def formula(text, stem="", *, printed=False):
             mark(m, group, "explicit-substitution")
     for m in re.finditer(r"⟦(?=Cif\b)|(?<=FI)⟧", text):
         roles[m.start()] = "class-if-then-else"
-    for m in re.finditer(r"\blet\s+\w+\s*(=)", text):
+    for m in re.finditer(r"\blet\s+⦃?\w+⦄?\s*(=)", text):
         mark(m, 1, "let-binder")
 
     braces = []

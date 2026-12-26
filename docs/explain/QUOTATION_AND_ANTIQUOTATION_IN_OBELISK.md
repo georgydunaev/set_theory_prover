@@ -12,8 +12,12 @@
 
 In metaprogramming and formal reflection, four conceptually distinct operations are often conflated if their domains and codomains are not written out explicitly. Following the book's `010_logic.tex` and `130_classes_as_types.tex` together with the index (`generated/theory_db.json`) and `program/mktd1/pedestal/typetheory.ML`, the **Obelisk Proof Assistant** keeps these maps strictly separate:
 
-1. **Syntactic Quotation / Coding (`‹e›` / `Enc : A.Expression → Class`):**
-   Takes an *already formed finite syntactic expression* $e : A.\mathrm{Expression}$ (or formula $\varphi : \mathrm{Fm}$) and maps it to its canonical hereditary set code $\operatorname{Enc}(e) \in \operatorname{Code}_A \subseteq V$ (`MKTD1/symbols/quotation.html`, `MKTD1/symbols/enc.html`). Quotation acts on **syntax**, not on arbitrary unnameable semantic classes.
+1. **Quotation (`‹e›`) and coding (`Enc`) are two operations.**
+   The quotation `‹e›` is an expression that names the expression $e : A.\mathrm{Expression}$ (for example a formula
+   $\varphi : \mathrm{Fm}$); it lies one metalevel above $e$ (`MKTD1/symbols/quotation.html`). Coding is a function
+   $\operatorname{Enc} : A.\mathrm{Expression} \to \mathrm{Class}$: $\operatorname{Enc}(e)$ is a hereditary set in
+   $\operatorname{Code}_A \subseteq V$ (`MKTD1/symbols/enc.html`). So `‹x ∈ y›` names a formula, and `Enc(‹x ∈ y›)` is a
+   set, the code of that formula. Both act on **syntax**, not on arbitrary classes.
 2. **Syntactic Decoding (`Dec_A : Class → A.Expression` on valid codes $\operatorname{Code}_A \subseteq V$):**
    Recovers the syntactic AST from a valid class code $c \in \operatorname{Code}_A$, satisfying the typed syntactic round-trip identity $\operatorname{Dec}_A(\operatorname{Enc}(e)) = e$ for every $e : A.\mathrm{Expression}$ (`MKTD1/symbols/dec.html`).
 3. **Antiquotation (`⟦u⟧`, constructor `EAnti`) and evaluation (`eval(u)`, constructor `EEval`):** The dual of quotation (NOTATION.txt).
@@ -52,11 +56,11 @@ Under this architecture:
 
 To prevent any ambiguity between the book (`010_logic.tex`, `130_classes_as_types.tex`), the index (`axm_meta_instantiation`, `axm_meta_generalisation`), and the symbol pages (`generated/symbols/*.html`), every reflection operator is equipped with its explicit domain, codomain, valid-code carrier, and parameters:
 
-### 3.1 Syntactic Coding (`Enc` / `‹e›`) and Decoding (`Dec_A`)
+### 3.1 Syntactic Coding (`Enc`) and Decoding (`Dec_A`)
 For each syntactic category $A.\mathrm{Expression}$ (such as $\mathrm{Class}.\mathrm{Expression}$, $\mathrm{Variable}.\mathrm{Expression}$, or $\mathrm{Truth}.\mathrm{Expression} = \mathrm{Fm}$):
-- **Syntactic Coding (`Enc_A` / Corner Quotation `‹e›`):**
+- **Syntactic Coding (`Enc_A`):**
   $$\operatorname{Enc}_A : A.\mathrm{Expression} \longrightarrow \operatorname{Code}_A \subseteq V \subseteq \mathrm{Class}.$$
-  `Enc_A` is injective on syntax: $\operatorname{Enc}_A(e_1) = \operatorname{Enc}_A(e_2) \implies e_1 = e_2$ as syntactic expressions. Because `Enc_A` takes an *already represented expression* $e : A.\mathrm{Expression}$ as input, quoting $e$ requires no universal naming theorem for arbitrary semantic classes.
+  `Enc_A` is injective on syntax: $\operatorname{Enc}_A(e_1) = \operatorname{Enc}_A(e_2) \implies e_1 = e_2$ as syntactic expressions. Because `Enc_A` takes an *already represented expression* $e : A.\mathrm{Expression}$ as input, coding $e$ requires no universal naming theorem for arbitrary semantic classes.
 - **Valid-Code Domain ($\operatorname{Code}_A$) and Decoding (`Dec_A`):**
   $$\operatorname{Dec}_A : \mathrm{Class} \longrightarrow A.\mathrm{Expression}.$$
   Let $\operatorname{Code}_A = \operatorname{im}(\operatorname{Enc}_A) \subseteq V$ be the set of valid syntactic codes for category $A$.
@@ -169,7 +173,8 @@ val () = check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11;
 
 | Operation | Notation | Input $\to$ Output Signature | Domain / Hygiene Condition |
 | :--- | :--- | :--- | :--- |
-| **Syntactic Quotation / Coding** | $\text{‹}e\text{›}$ / $\operatorname{Enc}_A(e)$ | $A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq \mathrm{Class}$ | Defined on all finite AST expressions $e : A.\mathrm{Expression}$; injective on syntax |
+| **Quotation** | $\text{‹}e\text{›}$ | the expression that names $e$ : $A.\mathrm{Expression}$ | Raises the metalevel by one |
+| **Coding** | $\operatorname{Enc}_A(e)$ | $A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq \mathrm{Class}$ | Defined on all finite AST expressions $e : A.\mathrm{Expression}$; injective on syntax |
 | **Syntactic Decoding** | $\operatorname{Dec}_A(c)$ | $\mathrm{Class} \to A.\mathrm{Expression}$ | Left-inverse on $\forall e,\;\operatorname{Dec}_A(\operatorname{Enc}_A(e)) = e$; right-inverse on valid codes $c \in \operatorname{Code}_A$ |
 | **Syntactic Antiquotation (Splicing)** | $\langle u \rangle$ (inside $\text{‹}\dots\text{›}$) | $A.\mathrm{Expression} \to A.\mathrm{Expression}$ | Splices expression $u$ (e.g. $\operatorname{Dec}_A(c)$) into a surrounding quoted AST template |
 | **Type-Indexed Expression Translation** | $\mu_A(e)$ | $A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Translates typed $A$-expressions into class expressions (`130_classes_as_types.tex` `axm_meta_generalisation`) |

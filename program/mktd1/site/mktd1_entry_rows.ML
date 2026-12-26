@@ -48,9 +48,9 @@ fun model_proof ename =
       case ename of
         "thm_loeb" => SOME (erasure ^
           "Fix any formula p in the range of the formula quantifier under R. It is object-level, " ^
-          "so erasure fixes p. If T proves that provability of p implies p, erasing that " ^
-          "derivation gives a T-proof of truth implying p. Apply modus ponens to the proof of " ^
-          "truth to obtain a T-proof of p. This establishes the implication for every such p. " ^
+          "so erasure fixes p. If T proves the formula that says: if p is provable, then p, erasing that " ^
+          "derivation gives a T-proof of the formula that says: if truth, then p. Apply modus ponens to it and to the proof of " ^
+          "truth to obtain a T-proof of p. This establishes the theorem for every such p. " ^
           "The full theory F contains it by its definition as the theory of the intended model.")
       | "thm_second_incompleteness" => SOME (erasure ^
           "If T proved the negation of its own provability of falsity, erasing that derivation " ^
@@ -82,7 +82,7 @@ fun model_proof ename =
 (* Explanatory copy is authored here; the examples below use actual pedestal values. *)
 val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html",
   title = "Using a proof under additional assumptions",
-  description = "A proof obtained under one list of assumptions can be reused after more assumptions become available. InCtx appends the new assumptions in order. The theory and the conclusion stay the same."};
+  description = "From a proof of a statement the rule InCtx makes a proof of the statement whose context has a second list of formulas after the first one. The theory and the conclusion of the statement stay the same."};
 
 (* the page of a constructor of the pedestal's proof type; the name of its rule: Cut for PCut_prf *)
 fun rule_page constructor =

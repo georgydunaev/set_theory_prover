@@ -412,7 +412,10 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
 - **Metalevel of a sort**: the number of `.Expression` layers. Values have metalevel 0: `Class`,
   `Bool`, `Type` (the sort of all types, which is not itself a type, §6a). Expressions have metalevel 1: class terms (`Class.Expression`), formulas
   (`Fm` = `Bool.Expression`, in the pedestal the SML type `Truth.Expression`), contexts
-  (`Ctx.Expression`). Quoted formulas `‹φ› : Fm.Expression` have metalevel 2.
+  (`Ctx.Expression`). Expressions that name expressions have metalevel 2: the sort `Fm.Expression`.
+- **A quotation and what it names.** The quotation `‹x ∈ y›` is an expression of the sort `Fm.Expression`
+  (metalevel 2). It names the formula `x ∈ y`, which has the sort `Fm` (metalevel 1). So "‹x ∈ y› is a formula"
+  is true of what the quotation names, and "metalevel 2" is said of the quotation itself.
 - Quotation `‹e›` (`HQuote`) raises the metalevel by one; antiquotation `⟦u⟧` (`EAnti`) lowers it
   by one; on closed expressions `⟦‹e›⟧ = e`.
 - A letter has two sorts, one metalevel apart: what it stands for, and the letter as written. In
@@ -433,6 +436,18 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
   truth value `b : Bool` is quoted, `‹b›`. The rules unquote a slot (`Fm_Unquote`) only where
   they build a formula from its parts.
+- **Kinds of things that a proof is made of** (MKTD1; `program/mktd1/pedestal/`):
+  - A *statement* is a sequent `(T, Γ ⊢ φ)`, SML type `Stmt.Expression`. It is not a formula; `Holds(T, Γ ⊢ φ)` is
+    the formula which says that it is derivable.
+  - A *proof* is a tree, SML type `Prf`. Its nodes are uses of rules, axioms, definitions and named theorems.
+  - A *premise* of a use of a rule is a proof: a subtree. The rule is displayed by the statements that its premises prove.
+  - `concl(E, p)` is the statement that the proof `p` proves when `Slot(i)` proves the statement `E(i)`
+    (`Thm.derive_in E p`); `E` is a list of statements, numbered from 0, and is empty outside the body of an alias.
+  - A *slot* `Slot(i)` is a proof that occurs only in the body of an alias. It stands for the premise with the number `i`.
+  - An *alias* `Alias(n, [p₀, …, pₖ₋₁], b)` is a proof with a name `n`, premises `pᵢ` and a proof `b`, the body:
+    `concl(E, Alias(n, [p₀, …, pₖ₋₁], b)) = concl([concl(E, p₀), …, concl(E, pₖ₋₁)], b)`.
+  - A *theorem* in the pedestal, SML type `Thm`, is a pair of a statement and a proof of it.
+  - The *name* of a theorem, definition or alias is a string. It is not the theorem.
 - **Judgements** such as `(t : X)`, `(x : Variable)`, `(𝛗 : Fm)` are not formulas; they speak about
   expressions of metalevel 1 and are themselves at metalevel 2. Side conditions such as
   `FFI(t, x, 𝛗)` and `NFV(X, x, 𝛃)` are reflective formulas (metalevel 1, stratum above 0).

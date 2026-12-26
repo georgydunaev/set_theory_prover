@@ -64,8 +64,8 @@ pedestal names refer to program/.
 3.1 Formulas about formulas (reflection).
 
 Quotation, antiquotation and evaluation
-  A quoted formula or term ‹e› is an expression one metalevel up; antiquotation ⟦u⟧ is the
-  expression that u stands for; eval(u) evaluates u under the current assignment. Pedestal:
+  The quotation ‹e› is an expression that names the formula or term e, one metalevel above e; antiquotation ⟦u⟧ is
+  the expression that u names; eval(u) evaluates u under the current assignment. Pedestal:
   HQuote, EAnti, EEval. Status: experimental.
 
 Theories as part of the language, and Holds
@@ -76,8 +76,8 @@ Theories as part of the language, and Holds
   "Admissible structures").
 
 Reflection rules Omnis and Credo
-  Omnis records a derivation of a statement as a theorem of ℱ about it; Credo infers a statement
-  from ℱ's theorem that it is derivable. Entries rul_omnis, rul_soundness_of_full_theory. Status:
+  From a proof of a statement S, Omnis makes a proof in ℱ that S is derivable. From a proof in ℱ that S is derivable,
+  Credo makes a proof of S. Entries rul_omnis, rul_soundness_of_full_theory. Status:
   experimental. Omnis takes a premise with free variables of the sorts Fm, Class.Expression, Ctx and
   Theory; it is sound because plain derivations are closed under instances of these variables
   (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation"). Credo on a statement that
