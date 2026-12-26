@@ -265,16 +265,27 @@ class TestAbbreviations(unittest.TestCase):
             self.assertIn("type is no name", [b["problem"] for b in blocks if b["problem"]][0])
             self.assertTrue(blocks[-1]["problem"], text)
 
-    def test_a_definition_does_not_change_a_rule_above(self):
-        """The rules name foo and bar without declaring them. Defined as the same term, they would make g foo and g bar
-        equal, and so 0 and 1."""
-        rules = ("Type G Formation G : type ; Introduction (g foo) : G ; (g bar) : G ; End ;\n"
-                 "Const val (x : G) |- (val x) : Nat ; Computation (val (g foo)) =COMP= 0 : Nat ; (val (g bar)) =COMP= 1 : Nat ; End ;\n")
-        proof = "Thm step : (Id Nat (val (g foo)) (val (g bar))) := (refl (val (g foo))) ;\nThm bad : (Id Nat 0 1) := step ;\n"
-        rc, blocks = check(BASIC + rules + "abbrevTerm foo : Nat := 0 ;\nabbrevTerm bar : Nat := 0 ;\n" + proof)
-        self.assertEqual(rc, 1)
-        self.assertEqual([b["block"] for b in blocks if b["problem"]], ["foo", "bar", "step", "bad"])
-        self.assertIn("stands in a rule above", [b["problem"] for b in blocks if b["block"] == "foo"][0])
+    def test_a_rule_uses_declared_symbols(self):
+        """The left side of a typing rule uses no undeclared foo: a definition, theorem or schema foo below would change what the
+        rule says, and so prove 0 = 1."""
+        unlike = ("Type G Formation G : type ; Introduction (g foo) : G ; (g bar) : G ; End ;\n"
+                  "Const val (x : G) |- (val x) : Nat ; Computation (val (g foo)) =COMP= 0 : Nat ; (val (g bar)) =COMP= 1 : Nat ; End ;\n")
+        step = "Thm step : (Id Nat (val (g foo)) (val (g bar))) := (refl (val (g foo))) ;\nThm bad : (Id Nat 0 1) := step ;\n"
+        # (h foo) is empty and (h x) is not, for every x : T; both hold as long as foo is no element of T
+        apart = ("Type F Formation F : type ; End ;\n"
+                 "Type H Formation (H %s) : type ; (x : T) |- (H x) : type ;\n"
+                 "  Computation (H %s) =COMP= F : type ; (x : T) |- (H x) =COMP= T : type ; End ;\n"
+                 "Schema s (x : T) : (H x) := tt ;\n")
+        bad = "Thm bad : F := (s %s) ;\n"
+        family = apart.replace("(H %s) : type", "(x : T) |- (H %s) : type").replace("(H %s) =COMP=", "(x : T) |- (H %s) =COMP=")
+        for text in (unlike + "abbrevTerm foo : Nat := 0 ;\nabbrevTerm bar : Nat := 0 ;\n" + step,
+                     apart % ("foo", "foo") + "Thm foo : T := tt ;\n" + bad % "foo",
+                     apart % ("foo", "foo") + "abbrevPrf foo : T := tt ;\n" + bad % "foo",
+                     family % ("(foo x)", "(foo x)") + "Schema foo (x : T) : T := x ;\n" + bad % "(foo tt)"):
+            rc, blocks = check(BASIC + text)
+            self.assertEqual(rc, 1, text)
+            self.assertIn("uses foo, which is not declared above", [b["problem"] for b in blocks if b["problem"]][0], text)
+            self.assertTrue(blocks[-1]["problem"], text)
 
     def test_a_theorem_is_not_proved_twice(self):
         """A name has one statement: abbrevPrf does not replace that of a theorem."""

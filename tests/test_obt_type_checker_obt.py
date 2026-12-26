@@ -274,13 +274,15 @@ CHECK_ERRORS = [
     'abbrevTerm k : Nat := 0 ; abbrevTerm k : Nat := (succ 0) ;',
     'Const c (x : Nat) |- (c x) : Nat ; End ; abbrevTerm c (x : Nat) : Nat := 0 ;',
     'Thm a : Nat := 0 ; abbrevTerm a : Nat := 0 ;',
-    # `type` as a name, a definition of a name that a rule uses, a second proof with the same name
+    # `type` as a name, a rule that uses an undeclared name, a second proof with the same name
     'abbrevType type := Nat ;',
     'Thm type : Nat := 0 ;',
     'Const type type : Nat ; End ;',
     'Thm a : Nat := 0 ; Const type (x : Nat) |- (type x) : Nat ; End ;',
     'Type G Formation G : type ; Introduction (g foo) : G ; End ; abbrevTerm foo : Nat := 0 ;',
     'Type G Formation G : type ; Introduction (g (x. (h x foo))) : G ; End ; abbrevTerm foo : Nat := 0 ;',
+    'Type G Formation G : type ; Introduction (g foo) : G ; End ; Thm foo : Nat := 0 ;',
+    'Thm foo : Nat := 0 ; Type G Formation G : type ; Introduction (g foo) : G ; (k (k 0)) : G ; End ;',
     'Thm a : Nat := 0 ; abbrevPrf a : Bool := true ;',
     'Type T Introduction t : T ; End ;',
     # a second Type block for a declared type, a constructor of two types, and an equation of a Type block about an earlier symbol

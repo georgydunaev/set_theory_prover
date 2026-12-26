@@ -535,6 +535,16 @@ struct
       | Par (_, ts) => List.exists (mentions names) ts
       | Var _ => false
 
+  (* The symbols of t, and those inside t: all but the one that t begins with. *)
+  fun symbols (t : Tm) : string list =
+    case t of Sym (f, _) => f :: innerSymbols t | _ => innerSymbols t
+  and innerSymbols (t : Tm) : string list =
+    case t of
+        Sym (_, args) => List.concat (List.map (symbols o #2) args)
+      | Meta (_, ts) => List.concat (List.map symbols ts)
+      | Par (_, ts) => List.concat (List.map symbols ts)
+      | Var _ => []
+
   (* [WHY] `type` is no symbol. With abbrevFm type := (Forall (P : prop) -> P), every type, such as Nat : type,
      would be a proof of that formula. *)
   val reserved = "type is no name for a symbol or a theorem: A : type says that A is a type"
@@ -592,7 +602,15 @@ struct
       val _ = if mentions ["type"] subject then raise ObtError reserved else ()
     in
       case other of
-          NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems }
+          NONE =>
+            (* [WHY] The left side of a typing rule gets its type by this rule alone, so no other check sees a name in it that
+               nothing declares: (h foo) : prop. A theorem, a schema or a definition foo below would then change what
+               the rule says, and with (h foo) =COMP= False and (x : A) |- (h x) =COMP= True, a theorem foo : A proved False. *)
+            let val declared = typedSymbols typings @ List.map #1 theorems
+            in case List.find (fn f => not (List.exists (fn g => g = f) declared)) (innerSymbols subject) of
+                   NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems }
+                 | SOME f => raise ObtError ("the left side of the rule uses " ^ f ^ ", which is not declared above")
+            end
         | SOME u =>
             (check known ctx (rigid subject) (rigid ty);
              check known ctx (rigid u) (rigid ty);
@@ -688,11 +706,6 @@ struct
                      F has a proof. So the body is checked before the name is declared. *)
                   val _ = if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
                           then raise ObtError (name ^ " is already declared") else ()
-                  (* [WHY] A rule (g foo) : G may name a foo that is not declared. If foo and bar are then defined as
-                     the same term, (g foo) and (g bar) become equal, which the rules may contradict. The left sides
-                     of the typing rules are enough: all other terms of the rules have types by them. *)
-                  val _ = if List.exists (fn r : Rule => mentions [name] (#subject r)) typings
-                          then raise ObtError (name ^ " stands in a rule above, so its definition would change that rule") else ()
                   val _ = check th ctx (rigid body) (rigid resultType)
                   val typing = { premises = premises, subject = subject, other = NONE, ty = resultType }
                   val th' = declareSymbolRule typing th
