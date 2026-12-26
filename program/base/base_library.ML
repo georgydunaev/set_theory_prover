@@ -178,8 +178,12 @@ struct
     (* the abbreviations added to those of the kernel, for display *)
     val new_terms : BaseLanguage.term_abbreviation list ref = ref []
     val new_preds : BaseLanguage.abbreviation list ref = ref []
-    fun known_term g ps b = BaseHilbert.terms := (g, (words ps, b)) :: !BaseHilbert.terms
-    fun known_pred g ps b = BaseHilbert.preds := (g, (words ps, b)) :: !BaseHilbert.preds
+    (* [WHY] The last definition of a name is the one that is read, so a second one would change what the statements before it say (#8570). *)
+    fun new_name g =
+      if List.exists (fn (h, _) => h = g) (!BaseHilbert.terms) orelse List.exists (fn (h, _) => h = g) (!BaseHilbert.preds)
+      then raise BaseHilbert.HILBERT (g ^ ": the name is already used") else ()
+    fun known_term g ps b = (new_name g; BaseHilbert.terms := (g, (words ps, b)) :: !BaseHilbert.terms)
+    fun known_pred g ps b = (new_name g; BaseHilbert.preds := (g, (words ps, b)) :: !BaseHilbert.preds)
     fun define_term g ps b =
       (known_term g ps b;
        new_terms := !new_terms @ [BaseLanguage.abbreviate_term g (words ps) (BaseHilbert.term_of b)])
