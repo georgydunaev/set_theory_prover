@@ -8,10 +8,6 @@ AnTT inv
 AnTT vin_computation_2
 AnTT vproj_computation_3
 MKTD1 ForaL
-MKTD1 axm_enc_class_binder
-MKTD1 axm_enc_formula_binder
-MKTD1 axm_enc_operator
-MKTD1 axm_enc_predicate
 MKTD2 And
 MKTD2 Equivalence
 MKTD2 Exists
