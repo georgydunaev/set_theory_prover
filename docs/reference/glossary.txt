@@ -187,6 +187,17 @@ A condition on the syntax of what is put for the metavariables. There are three:
 @ mktds/metalemma | Metalemma
 A [[theorem]] of MKTDS that says that a side condition holds. It speaks about codes, sets that stand for variables, terms and formulas. The kernel writes the formula; the proof is an ordinary proof.
 
+@ mktds/coded-theory | Coded theory
+A class of sets, called axioms, together with the rule modus ponens for codes of formulas. A proof of a coded theory is a set, so [[theorem|theorems]] of MKTDS speak about it.
+
+@ mktds/serial-property | Serial property
+A series of formulas of a [[coded-theory]], one for each index.
+
+@ mktds/selector-proof | Selector proof
+A proof of a [[serial-property|serial property]] in two parts: a selector, which gives for each index a proof of its formula in the coded theory, and a proof in the same theory of the sentence that the selector does so for all indices.
+
+Reference: [https://arxiv.org/abs/2403.12272|S. Artemov, Serial Properties, Selector Proofs, and the Provability of Consistency].
+
 # ---- MKTD1 ----
 
 @ mktd1/mktd1 | MKTD1

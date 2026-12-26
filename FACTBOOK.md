@@ -15,7 +15,7 @@ code (`git grep` it before writing it).
 
 ## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
 
-**Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
+**Proof assistants and their kernels.** NBGT, MKTDS, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
 files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
@@ -289,7 +289,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,
-  the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`, and `thm_loeb` and
+  the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`, the reflective
+  schemas `def_at_most_one_binder` and `def_exists_unique_binder` about the two defined binders, and `thm_loeb` and
   `thm_second_incompleteness` (`thm_loeb`, `thm_second_incompleteness`, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
@@ -470,7 +471,7 @@ reads them and the printers write them.
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
   `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `mktd1/library/universe_definitions.ML`; its only AST node is
-  `CpOPair`) works for
+  `CpSymbol ("DOPair", …)`) works for
   arbitrary classes, including proper classes. The coordinate operator `pr(s)(L)` is defined by
   `def_tagged_projection`. Its specializations at one and two are `def_first_projection` and
   `def_second_projection`. The laws `thm_dunaev_first_projection` and
@@ -508,7 +509,7 @@ conglomerates as types, internal set-theoretic models of dependent types (`def_d
 `def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `mktd1/library/type_former_models.ML`
 and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
-tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
+tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).
 
 Despite its name, `generated/certificates/recursion_theorem_zf.cert.json` is an
@@ -556,7 +557,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   source and target meanings requires its own argument; no proof transfer
   between MKTD1 and MKTD3 is inferred merely from matching names or formulas.
 
-- Shared mathematical names do not override defining formulas: MKTD3 `Func`
+- Shared mathematical names do not override defining formulas: MKTD3 `isFunc`
   asserts single-valuedness of represented pairs, not sethood or graph purity.
   Its historical `PiModel` is the pointwise section predicate restricted to
   sets. It is not MKTD1 `def_dependent_product` / `Pi`, whose definition includes
@@ -585,10 +586,10 @@ NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/kernel/depend
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
 postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
-ListArity with `NilW`, `ConsW`, `IsNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_not_nil` and the two
+ListArity with `NilW`, `ConsW`, `isNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_not_nil` and the two
 cons injectivity records use no postulate; `thm_listw_induction` uses funext and proof
 irrelevance. `TreeW A` := W (A + Unit) TreeArity (a branch has children indexed by Bool) with
-`LeafW`, `BranchW`, `IsLeafW`, `LabelOrW`, `LeftW`, `RightW`; its four constructor laws use no
+`LeafW`, `BranchW`, `isLeafW`, `LabelOrW`, `LeftW`, `RightW`; its four constructor laws use no
 postulate, and `thm_treew_induction` uses funext and proof irrelevance. The primitive `Nat` and
 `NatW` are isomorphic (`NatToW`, `NatFromW`, `thm_nat_to_natw_round_trip`,
 `thm_natw_to_nat_round_trip`), and so are `List A` and `ListW A`, `Tree A` and `TreeW A`
@@ -653,7 +654,8 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), and every Python and shell tool.
 
 **Why nothing else can produce a theorem.** `Thm` is opaque outside `ThmWithPrf`, and no other structure
-is ascribed `THM_KERNEL`. The MKTD3 `definitionTable` is an immutable `val`; the kernel has no global context,
+is ascribed `THM_KERNEL`. The MKTD3 `definitionTable` grows: `DependentTypeChecker.define` checks a definition and adds it with
+`DependentDefinitions.appendDefinition`, which checks nothing and is not hidden by a signature. The kernel has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
