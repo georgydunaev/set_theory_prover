@@ -67,8 +67,11 @@ are defined in FACTBOOK §6.
 7. **No "meta-meta".** Give the sort; its metalevel is the number of `.Expression` layers.
 8. A sentence "in plain words" says what the formula says and claims no more than it. It does not repeat the status of
    the entry (proved, assumed, defined), which has its own row.
+9. **A formal rule is no sentence.** The place of a rule holds the statement or the equation that the pedestal computes. A
+   description such as "the statement that the definition has" is not a rule. Words that are needed stand in the reading
+   (operator, 2026-12-27).
 
-`tests/test_prose_quotation.py` finds some violations of rules 1 to 4. It cannot decide whether a sentence is true or
+`tests/test_prose_quotation.py` finds some violations of rules 1 to 4, and of rule 9 in `proof_constructors.tsv`. It cannot decide whether a sentence is true or
 names the right kind.
 
 ## Publication URLs
