@@ -12,6 +12,8 @@ for a typing also from the expected type, and from the types of the premises alr
 mentions is never found, so every use of the rule fails with "cannot find B". Remedy: put the rule in a block without that
 parameter, or put the parameters on the single rules.
 
+A computation rule of a `Const` block is looked at too: in `(r : I) (s : I) |- (hcom r r) = ...` nothing determines `s`.
+
 [WHY] The verdict PASS does not show it: a rule that no theorem uses is never tried.
 
 No warning when a premise is mentioned only where the checker cannot solve for it, as `P` in `(P (f x))`.

@@ -58,12 +58,35 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   `(Eq_rec (y. e. (C y)) m h)` of `lean4.obt`: [WHY] whether a function ignores an argument cannot
   be tested on a value;
 - a left side that is not a symbol, a variable in a pattern, a pattern under a binder;
-- a name with two definitions.
+- a name with two definitions;
+- a left side for which the program would compute something else than the type checker (`obt_left_sides.ML`, next section).
+
+## Left sides that a program cannot decide
+
+The type checker of theory files looks at the premises of a rule and at terms that are not computed yet. The program looks at
+computed arguments only. `ObtLeftSides.problems` finds the rules, among those the entry needs, for which this makes a difference:
+
+- A rule for some types only, when the left side does not show the type: `(x : Nat) |- (f x) = 1` for a function
+  `Const f (A : type) (x : A)`. The program would use it for `(f true)` too. Method: the most general term with the form of the left
+  side is made from the typing rules of its symbols, and the type checker has to find it equal to the right side.
+  Remedy: give `f` the type as an argument, `(f Nat x)`.
+- A left side that looks for a defined name, as `(f one)` with `abbrevTerm one : Nat := (succ 0)`: the value of `one` is `(succ 0)`.
+  Remedy: write the form itself.
+- An argument on the left side that another rule computes, when the rules for the result do not give the same: `(f (k n)) = (succ n)` with
+  `(k 0) = 0`. The type checker uses the rule for `f` first, the program computes `(k 0)` first. Forms that compute
+  are allowed when both ways give the same, such as the remainders `(s (s (s n))) = n`.
+
+[WHY] The file is refused, and no other program is written: a value holds no types, and to look at a term before it is
+computed would need another way to compute. The type checker accepts these files, and its verdict stays.
+
+Not found: a rule of the third kind whose left side cannot be unified with the argument by `ObtWarnings.unify`, and a difference
+that only a computed argument of a premise shows. `obt_type_checker.obt` has no such search, so `program/obt/programs/compile.obt` translates
+these files as they are.
 
 ## Differences from the type checker
 
-- The premises of a rule are not looked at: [WHY] a checked file applies a rule only to terms of the
-  types the premises name, so the program does the same for a closed term that the file checks.
+- The premises of a rule are not looked at: [WHY] a value holds no types. For a closed term that the file checks
+  the left side alone decides; a rule for which it does not is refused (above).
   A term of `values` that the file does not check may compute where the type checker would not.
 - A theorem is computed. The type checker does not unfold a theorem, so `(double 4)` for a theorem
   `double` is 8 in the program, not in the type checker.
