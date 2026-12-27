@@ -1,0 +1,408 @@
+theory MKTD1;
+# The infinite chain of paths 0 -> 1 -> 2 -> ... contracts in its free Kan complex. All composites of paths of the chain, their
+# associators, pentagons and higher cells live there, so all of them exist.
+abbrevTerm Then (s t) := RelationComposition(s, t);
+abbrevTerm M := Substitutions;
+abbrevTerm Id := IdentityRelation(omega);
+abbrevTerm Three := Succ(set2);
+
+section "The chain";
+# The cube (l, k) is the path from l to l + 1 at the coordinate k. Its end at 1 is the start of the next path.
+definition def_chain : Chain = {p | exists l k. p = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1))};
+definition def_chain_point (l m) : ChainPoint(l, m) = (Cif m = set1 THEN (Succ(l), set0) ELSE (l, m) FI);
+definition def_chain_action : ChainAction = {p | exists l k s. s in Substitutions /\ p = (((l, k), s), ChainPoint(l, s(k)))};
+
+lemma lem_ends_differ : ~(set0 = set1) /\ ~(set2 = set1)
+proof
+  have a : set2 = set1 --> Bot proof
+    assume e : set2 = set1;
+    have m : set1 in set1 by rewrite [eqSym e] (andE2 lem_two_members);
+    show Bot by negE (thm_not_in_self [set1]) m;
+  qed;
+  show ~(set0 = set1) /\ ~(set2 = set1) by andI (andE1 thm_numeral_tags_distinct) (negI a);
+qed;
+
+lemma lem_chain_member : forall l k. (l, k) in Chain --> l in omega /\ k in omega /\ ~(k = set1)
+proof
+  take l0 k0; assume h : (l0, k0) in Chain;
+  obtain a b where e : (l0, k0) = (a, b) /\ (a in omega /\ b in omega /\ ~(b = set1)) by andE2 (fwd (elem def_chain [] [(l0, k0)]) h);
+  note i = use (thm_dunaev_opair_injective [l0, k0, a, b]) (andE1 e);
+  show l0 in omega /\ k0 in omega /\ ~(k0 = set1) by rewrite [andE1 i, andE2 i] (andE2 e);
+qed;
+
+lemma lem_chain_member_intro : forall l k. l in omega --> k in omega --> ~(k = set1) --> (l, k) in Chain
+proof
+  take l0 k0; assume a : l0 in omega; assume b : k0 in omega; assume c : ~(k0 = set1);
+  have t : (l0, k0) set by use (lem_dunaev_pair_set [l0, k0]) (andI (in_set a) (in_set b));
+  show (l0, k0) in Chain by bwd (elem def_chain [] [(l0, k0)]) (andI t (exI { exists l k. (l0, k0) = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1))} [l0] (exI {exists k. (l0, k0) = (l0, k) /\ (l0 in omega /\ k in omega /\ ~(k = set1))} [k0] (andI (refl [(l0, k0)]) (andI a b c)))));
+qed;
+
+lemma lem_chain_point_at_one : forall l m. m = set1 --> ChainPoint(l, m) = (Succ(l), set0)
+proof
+  take l m; assume h : m = set1;
+  show ChainPoint(l, m) = (Succ(l), set0) by eqTrans (unfold def_chain_point [l, m]) (use (if_true {m = set1} [(Succ(l), set0), (l, m)]) h);
+qed;
+
+lemma lem_chain_point_else : forall l m. ~(m = set1) --> ChainPoint(l, m) = (l, m)
+proof
+  take l m; assume h : ~(m = set1);
+  show ChainPoint(l, m) = (l, m) by eqTrans (unfold def_chain_point [l, m]) (use (if_false {m = set1} [(Succ(l), set0), (l, m)]) h);
+qed;
+
+lemma lem_chain_point_in : forall l m. l in omega --> m in omega --> ChainPoint(l, m) in Chain
+proof
+  take l m; assume hl : l in omega; assume hm : m in omega;
+  have a : m = set1 --> ChainPoint(l, m) in Chain proof
+    assume e : m = set1;
+    show ChainPoint(l, m) in Chain by rewrite [use (lem_chain_point_at_one [l, m]) e] (use (use (use (lem_chain_member_intro [Succ(l), set0]) (use (lem_successor_in_omega [l]) hl)) (andE1 lem_numerals_in_omega)) (andE1 lem_ends_differ));
+  qed;
+  have b : ~(m = set1) --> ChainPoint(l, m) in Chain proof
+    assume e : ~(m = set1);
+    show ChainPoint(l, m) in Chain by rewrite [use (lem_chain_point_else [l, m]) e] (use (use (use (lem_chain_member_intro [l, m]) hl) hm) e);
+  qed;
+  show ChainPoint(l, m) in Chain by cases a b;
+qed;
+
+lemma lem_at_coordinate : forall s k. s in M --> k in omega --> (k, s(k)) in s /\ s(k) in omega
+proof
+  take s k; assume h : s in M; assume o : k in omega;
+  note m = use (use (lem_arrow_value_pair [omega, omega, s, k]) (andE1 (use (lem_substitution_parts [s]) h))) o;
+  show (k, s(k)) in s /\ s(k) in omega by andI m (andE2 (use (use (lem_value_at [s, k, s(k)]) h) m));
+qed;
+
+lemma lem_chain_action : forall l k s. (l, k) in Chain --> s in M --> (ChainAction)(((l, k), s)) = ChainPoint(l, s(k))
+proof
+  take l0 k0 s0; assume h : (l0, k0) in Chain; assume hs : s0 in M;
+  note p = use (lem_chain_member [l0, k0]) h;
+  note v = use (use (lem_chain_point_in [l0, s0(k0)]) (andE1 p)) (andE2 (use (use (lem_at_coordinate [s0, k0]) hs) (andE2 p)));
+  have u : forall x y z. (x, y) in ChainAction /\ (x, z) in ChainAction --> y = z proof
+    take x y z; assume m : (x, y) in ChainAction /\ (x, z) in ChainAction;
+    obtain l1 k1 s1 where i : s1 in M /\ (x, y) = (((l1, k1), s1), ChainPoint(l1, s1(k1))) by andE2 (fwd (elem def_chain_action [] [(x, y)]) (andE1 m));
+    obtain l2 k2 s2 where j : s2 in M /\ (x, z) = (((l2, k2), s2), ChainPoint(l2, s2(k2))) by andE2 (fwd (elem def_chain_action [] [(x, z)]) (andE2 m));
+    note e1 = use (thm_dunaev_opair_injective [x, y, ((l1, k1), s1), ChainPoint(l1, s1(k1))]) (andE2 i);
+    note e2 = use (thm_dunaev_opair_injective [x, z, ((l2, k2), s2), ChainPoint(l2, s2(k2))]) (andE2 j);
+    note e3 = use (thm_dunaev_opair_injective [(l1, k1), s1, (l2, k2), s2]) (eqTrans (eqSym (andE1 e1)) (andE1 e2));
+    note e4 = use (thm_dunaev_opair_injective [l1, k1, l2, k2]) (andE1 e3);
+    have e5 : ChainPoint(l1, s1(k1)) = ChainPoint(l2, s2(k2)) by rewrite [andE1 e4, andE2 e4, andE2 e3] (refl [ChainPoint(l2, s2(k2))]);
+    show y = z by eqTrans (andE2 e1) (eqTrans e5 (eqSym (andE2 e2)));
+  qed;
+  have t : (((l0, k0), s0), ChainPoint(l0, s0(k0))) set by use (lem_dunaev_pair_set [((l0, k0), s0), ChainPoint(l0, s0(k0))]) (andI (use (lem_dunaev_pair_set [(l0, k0), s0]) (andI (in_set h) (in_set hs))) (in_set v));
+  have i : (((l0, k0), s0), ChainPoint(l0, s0(k0))) in ChainAction by bwd (elem def_chain_action [] [(((l0, k0), s0), ChainPoint(l0, s0(k0)))]) (andI t (exI { exists l k s. s in Substitutions /\ (((l0, k0), s0), ChainPoint(l0, s0(k0))) = (((l, k), s), ChainPoint(l, s(k)))} [l0] (exI { exists k s. s in Substitutions /\ (((l0, k0), s0), ChainPoint(l0, s0(k0))) = (((l0, k), s), ChainPoint(l0, s(k)))} [k0] (exI {exists s. s in Substitutions /\ (((l0, k0), s0), ChainPoint(l0, s0(k0))) = (((l0, k0), s), ChainPoint(l0, s(k0)))} [s0] (andI hs (refl [(((l0, k0), s0), ChainPoint(l0, s0(k0)))]))))));
+  show (ChainAction)(((l0, k0), s0)) = ChainPoint(l0, s0(k0)) by use (use (lem_single_valued_graph_value [ChainAction, ((l0, k0), s0), ChainPoint(l0, s0(k0))]) (bwd (unfold def_single_valued [ChainAction]) u)) i;
+qed;
+
+# The action with the image m of the coordinate k given by a pair of s.
+lemma lem_chain_action_at : forall l k s m. (l, k) in Chain --> s in M --> (k, m) in s --> (ChainAction)(((l, k), s)) = ChainPoint(l, m)
+proof
+  take l k s m; assume h : (l, k) in Chain; assume hs : s in M; assume q : (k, m) in s;
+  have e : ChainPoint(l, s(k)) = ChainPoint(l, m) by rewrite [andE1 (use (use (lem_value_at [s, k, m]) hs) q)] (refl [ChainPoint(l, m)]);
+  show (ChainAction)(((l, k), s)) = ChainPoint(l, m) by eqTrans (use (use (lem_chain_action [l, k, s]) h) hs) e;
+qed;
+
+# A point of the chain at the coordinate m, moved by t, is the point at the coordinate t(m); also for m = 1.
+lemma lem_chain_point_moved : forall l m t k. l in omega --> m in omega --> t in M --> (m, k) in t --> (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k)
+proof
+  take l m t k; assume hl : l in omega; assume hm : m in omega; assume ht : t in M; assume q : (m, k) in t;
+  note tp = use (lem_substitution_parts [t]) ht;
+  note z = andE1 lem_numerals_in_omega;
+  have a : m = set1 --> (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k) proof
+    assume e : m = set1;
+    have q2 : (set1, k) in t by rewrite [eqSym e] q;
+    note k1 = use (use (use (lem_substitution_values [t, set1, k, set1]) ht) q2) (andE3 tp);
+    note c = use (use (use (lem_chain_member_intro [Succ(l), set0]) (use (lem_successor_in_omega [l]) hl)) z) (andE1 lem_ends_differ);
+    note e1 = use (use (use (lem_chain_action_at [Succ(l), set0, t, set0]) c) ht) (andE2 tp);
+    note e2 = use (lem_chain_point_else [Succ(l), set0]) (andE1 lem_ends_differ);
+    show (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k) by rewrite [use (lem_chain_point_at_one [l, m]) e] (eqTrans e1 (eqTrans e2 (eqSym (use (lem_chain_point_at_one [l, k]) k1))));
+  qed;
+  have b : ~(m = set1) --> (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k) proof
+    assume e : ~(m = set1);
+    show (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k) by rewrite [use (lem_chain_point_else [l, m]) e] (use (use (use (lem_chain_action_at [l, m, t, k]) (use (use (use (lem_chain_member_intro [l, m]) hl) hm) e)) ht) q);
+  qed;
+  show (ChainAction)((ChainPoint(l, m), t)) = ChainPoint(l, k) by cases a b;
+qed;
+
+lemma lem_coordinate_size : forall k. k in omega --> (exists n. n in CubeSizes /\ (k, k) in Cut(n))
+proof
+  take k; assume h : k in omega;
+  note em = use (lem_end_in_substitutions [k]) h;
+  note c3 = use (lem_successor_size [set2]) lem_set2_size;
+  note cm = use (lem_cut_in_substitutions [Three]) c3;
+  note sm = use (use (thm_substitution_composition [Cut(Three), AtEnd(k)]) cm) em;
+  have id3 : Then(Then(Cut(Three), Cut(Three)), AtEnd(k)) = Then(Cut(Three), AtEnd(k)) by rewrite [use (lem_cut_idempotent [Three]) c3] (refl [Then(Cut(Three), AtEnd(k))]);
+  note e = eqTrans (eqSym (thm_composition_associative [Cut(Three), Cut(Three), AtEnd(k)])) id3;
+  obtain n where q : n in CubeSizes /\ Then(Then(Cut(Three), AtEnd(k)), Cut(n)) = Then(Cut(Three), AtEnd(k)) by use (use (use (thm_substitution_has_size [Then(Cut(Three), AtEnd(k)), Three]) sm) c3) e;
+  have p2 : (set2, k) in AtEnd(k) by rewrite [unfold def_at_end [k]] (use (lem_prepend_two [k, Id]) (in_set h));
+  note p = use (use (use (lem_cut_then_below [Three, AtEnd(k), set2, k]) em) (use (lem_two_below [set2]) lem_set2_size)) p2;
+  have p3 : (set2, k) in Then(Then(Cut(Three), AtEnd(k)), Cut(n)) by rewrite [andE2 q] p;
+  obtain j where r : (set2, j) in Then(Cut(Three), AtEnd(k)) /\ (j, k) in Cut(n) by fwd (lem_relation_composition_pair [Then(Cut(Three), AtEnd(k)), Cut(n), set2, k]) p3;
+  note ej = use (use (use (lem_substitution_values [Then(Cut(Three), AtEnd(k)), set2, j, k]) sm) (andE1 r)) p;
+  have r2 : (k, k) in Cut(n) by rewrite [eqSym ej] (andE2 r);
+  show exists n. n in CubeSizes /\ (k, k) in Cut(n) by exI {exists n. n in CubeSizes /\ (k, k) in Cut(n)} [n] (andI (andE1 q) r2);
+qed;
+
+lemma thm_chain_cubical_set : CubicalSet(Chain, ChainAction)
+proof
+  have parts : forall x. x in Chain --> ( exists l k. x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1))) proof
+    take x; assume h : x in Chain;
+    show exists l k. x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by andE2 (fwd (elem def_chain [] [x]) h);
+  qed;
+  have p1 : forall x s. x in Chain --> s in M --> (ChainAction)((x, s)) in Chain proof
+    take x s; assume h : x in Chain; assume hs : s in M;
+    obtain l k where e : x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by use (inst parts [x]) h;
+    have m : (l, k) in Chain by rewrite [eqSym (andE1 e)] h;
+    note at = use (use (lem_at_coordinate [s, k]) hs) (andE2 (andE2 e));
+    have g : (ChainAction)(((l, k), s)) in Chain by rewrite [use (use (lem_chain_action [l, k, s]) m) hs] (use (use (lem_chain_point_in [l, s(k)]) (andE1 (andE2 e))) (andE2 at));
+    show (ChainAction)((x, s)) in Chain by rewrite [andE1 e] g;
+  qed;
+  have p2 : forall x. x in Chain --> (ChainAction)((x, Id)) = x proof
+    take x; assume h : x in Chain;
+    obtain l k where e : x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by use (inst parts [x]) h;
+    have m : (l, k) in Chain by rewrite [eqSym (andE1 e)] h;
+    note g = eqTrans (use (use (use (lem_chain_action_at [l, k, Id, k]) m) lem_identity_in_substitutions) (use (lem_identity_pair [k]) (andE2 (andE2 e)))) (use (lem_chain_point_else [l, k]) (andE3 (andE2 e)));
+    show (ChainAction)((x, Id)) = x by rewrite [andE1 e] g;
+  qed;
+  have p3 : forall x s t. x in Chain --> s in M --> t in M --> (ChainAction)(((ChainAction)((x, s)), t)) = (ChainAction)((x, Then(s, t))) proof
+    take x s t; assume h : x in Chain; assume hs : s in M; assume ht : t in M;
+    obtain l k where e : x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by use (inst parts [x]) h;
+    have m : (l, k) in Chain by rewrite [eqSym (andE1 e)] h;
+    note a1 = use (use (lem_at_coordinate [s, k]) hs) (andE2 (andE2 e));
+    note a2 = use (use (lem_at_coordinate [t, s(k)]) ht) (andE2 a1);
+    note st = use (use (thm_substitution_composition [s, t]) hs) ht;
+    note r = use (use (use (lem_chain_action_at [l, k, Then(s, t), t(s(k))]) m) st) (use (use (lem_composition_pair [s, t, k, s(k), t(s(k))]) (andE1 a1)) (andE1 a2));
+    note w = use (use (use (use (lem_chain_point_moved [l, s(k), t, t(s(k))]) (andE1 (andE2 e))) (andE2 a1)) ht) (andE1 a2);
+    have g : (ChainAction)(((ChainAction)(((l, k), s)), t)) = (ChainAction)(((l, k), Then(s, t))) by rewrite [use (use (lem_chain_action [l, k, s]) m) hs] (eqTrans w (eqSym r));
+    show (ChainAction)(((ChainAction)((x, s)), t)) = (ChainAction)((x, Then(s, t))) by rewrite [andE1 e] g;
+  qed;
+  have p4 : forall x. x in Chain --> (exists n. HasSize(ChainAction, n, x)) proof
+    take x; assume h : x in Chain;
+    obtain l k where e : x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by use (inst parts [x]) h;
+    have m : (l, k) in Chain by rewrite [eqSym (andE1 e)] h;
+    obtain n where q : n in CubeSizes /\ (k, k) in Cut(n) by use (lem_coordinate_size [k]) (andE2 (andE2 e));
+    note g = eqTrans (use (use (use (lem_chain_action_at [l, k, Cut(n), k]) m) (use (lem_cut_in_substitutions [n]) (andE1 q))) (andE2 q)) (use (lem_chain_point_else [l, k]) (andE3 (andE2 e)));
+    have g2 : (ChainAction)((x, Cut(n))) = x by rewrite [andE1 e] g;
+    show exists n. HasSize(ChainAction, n, x) by exI {exists n. HasSize(ChainAction, n, x)} [n] (bwd (unfold def_has_size [ChainAction, n, x]) (andI (andE1 q) g2));
+  qed;
+  show CubicalSet(Chain, ChainAction) by use (use (use (use (lem_cubical_set_intro [Chain, ChainAction]) p1) p2) p3) p4;
+qed;
+
+section "The squares of the contraction";
+abbrevTerm Fr := FreeKan(Chain, ChainAction);
+abbrevTerm Ac := FreeAction(ChainAction);
+abbrevTerm Base := GivenCube((set0, set0));
+abbrevTerm Ys := PathsTo(FreeKan(Chain, ChainAction), FreeAction(ChainAction), GivenCube((set0, set0)));
+abbrevTerm Bs := PathAction(FreeAction(ChainAction));
+abbrevTerm Wall := (set2, set1);
+
+# A square over the path l of the chain: its side at the coordinate 0 is the path p from l to the base point, the side over the
+# path l is this path, and the opposite side stays at the base point. The fourth side is a path from l + 1 to the base point.
+definition def_chain_square (l p) : ChainSquare(l, p) = MovedFiller(Succ(Succ(set2)), LiftedWall((set2, set1)), Tube(FreeAction(ChainAction), Succ(set2), LiftedWall((set2, set1)), (set2, set1), CubeOnBox(PathAction(FreeAction(ChainAction)), Succ(set2), (set2, set1), p), GivenCube((l, set2)), GivenCube((set0, set0))), Cut(Succ(Succ(set2))));
+definition def_next_path (l p) : NextPath(l, p) = (PathAction(FreeAction(ChainAction)))((ChainSquare(l, p), AtEnd(set1)));
+
+abbrevFm GoodPath (l p) := (l in omega /\ StillPoint(Ys, Bs, p) /\ (Ac)((p, AtEnd(set0))) = GivenCube((l, set0)));
+abbrevFm GoodSquare (l p q) := (q in Ys /\ HasSize(Bs, Three, q) /\ (Ac)((q, AtEnd(set0))) = GivenCube((l, set2)) /\ (Bs)((q, AtEnd(set0))) = p);
+
+lemma lem_cut_three : forall v s. v in omega --> s in M --> Then(Cut(Three), Prepend(v, s)) = Then(Cut(Three), AtEnd(v))
+proof
+  take v s; assume hv : v in omega; assume hs : s in M;
+  note cm = use (lem_cut_in_substitutions [Three]) (use (lem_successor_size [set2]) lem_set2_size);
+  note pm = use (use (thm_prepend_in_substitutions [v, s]) hv) hs;
+  note em = use (lem_end_in_substitutions [v]) hv;
+  note m1 = use (use (thm_substitution_composition [Cut(Three), Prepend(v, s)]) cm) pm;
+  note m2 = use (use (thm_substitution_composition [Cut(Three), AtEnd(v)]) cm) em;
+  have ev : (set2, v) in AtEnd(v) by rewrite [unfold def_at_end [v]] (use (lem_prepend_two [v, Id]) (in_set hv));
+  have i : forall x y. (x, y) in Then(Cut(Three), Prepend(v, s)) --> (x, y) in Then(Cut(Three), AtEnd(v)) proof
+    take x y; assume m : (x, y) in Then(Cut(Three), Prepend(v, s));
+    note xo = andE1 (use (use (lem_arrow_pair [omega, omega, Then(Cut(Three), Prepend(v, s)), x, y]) (andE1 (use (lem_substitution_parts [Then(Cut(Three), Prepend(v, s))]) m1))) m);
+    have c1 : x in Three /\ (x, y) in Prepend(v, s) --> (x, y) in Then(Cut(Three), AtEnd(v)) proof
+      assume q : x in Three /\ (x, y) in Prepend(v, s);
+      have d1 : x in set2 --> (x, y) in Then(Cut(Three), AtEnd(v)) proof
+        assume r : x in set2;
+        note f = use (use (lem_ends_fixed [Prepend(v, s), x]) pm) r;
+        note e = use (use (use (lem_substitution_values [Prepend(v, s), x, y, x]) pm) (andE2 q)) f;
+        show (x, y) in Then(Cut(Three), AtEnd(v)) by rewrite [e] (use (use (lem_ends_fixed [Then(Cut(Three), AtEnd(v)), x]) m2) r);
+      qed;
+      have d2 : x = set2 --> (x, y) in Then(Cut(Three), AtEnd(v)) proof
+        assume r : x = set2;
+        have q2 : (set2, y) in Prepend(v, s) by rewrite [eqSym r] (andE2 q);
+        note e = use (use (use (lem_substitution_values [Prepend(v, s), set2, y, v]) pm) q2) (use (lem_prepend_two [v, s]) (in_set hv));
+        show (x, y) in Then(Cut(Three), AtEnd(v)) by rewrite [r, e] (use (use (use (lem_cut_then_below [Three, AtEnd(v), set2, v]) em) (use (lem_two_below [set2]) lem_set2_size)) ev);
+      qed;
+      show (x, y) in Then(Cut(Three), AtEnd(v)) by orE (use (lem_successor_cases [x, set2]) (andE1 q)) d1 d2;
+    qed;
+    have c2 : ~(x in Three) /\ y = set0 --> (x, y) in Then(Cut(Three), AtEnd(v)) proof
+      assume q : ~(x in Three) /\ y = set0;
+      show (x, y) in Then(Cut(Three), AtEnd(v)) by rewrite [andE2 q] (use (use (lem_composition_pair [Cut(Three), AtEnd(v), x, set0, set0]) (use (use (lem_cut_above [Three, x]) xo) (andE1 q))) (andE2 (use (lem_substitution_parts [AtEnd(v)]) em)));
+    qed;
+    show (x, y) in Then(Cut(Three), AtEnd(v)) by orE (use (use (lem_cut_then_cases [Three, Prepend(v, s), x, y]) pm) m) c1 c2;
+  qed;
+  show Then(Cut(Three), Prepend(v, s)) = Then(Cut(Three), AtEnd(v)) by use (use (use (lem_substitution_sub_equal [Then(Cut(Three), Prepend(v, s)), Then(Cut(Three), AtEnd(v))]) m1) m2) i;
+qed;
+
+# A cube of size 3 is a path: its point at the coordinate v, moved by s, is its point at the coordinate s(v).
+lemma thm_point_of_path_moved : forall X A q v s m. CubicalSet(X, A) --> q in X --> HasSize(A, Three, q) --> v in omega --> s in M --> (v, m) in s --> A((A((q, AtEnd(v))), s)) = A((q, AtEnd(m)))
+proof
+  take X A q0 v g0 m; assume c : CubicalSet(X, A); assume hq : q0 in X; assume hz : HasSize(A, Three, q0); assume hv : v in omega; assume hs : g0 in M; assume h : (v, m) in g0;
+  note l = fwd (unfold def_cubical_set [X, A]) c;
+  note mo = andE2 (use (use (lem_value_at [g0, v, m]) hs) h);
+  note em = use (lem_end_in_substitutions [v]) hv;
+  note pm = use (use (thm_prepend_in_substitutions [m, g0]) mo) hs;
+  note e1 = use (use (use (inst (andE3 l) [q0, AtEnd(v), g0]) hq) em) hs;
+  have e2 : A((q0, Then(AtEnd(v), g0))) = A((q0, Prepend(m, g0))) by rewrite [use (use (use (thm_end_then [v, m, g0]) hv) hs) h] (refl [A((q0, Prepend(m, g0)))]);
+  note e3 = use (use (use (use (lem_size_action [X, A, Three, q0, Prepend(m, g0)]) c) hq) hz) pm;
+  have e4 : A((q0, Then(Cut(Three), Prepend(m, g0)))) = A((q0, Then(Cut(Three), AtEnd(m)))) by rewrite [use (use (lem_cut_three [m, g0]) mo) hs] (refl [A((q0, Then(Cut(Three), AtEnd(m))))]);
+  note e5 = use (use (use (use (lem_size_action [X, A, Three, q0, AtEnd(m)]) c) hq) hz) (use (lem_end_in_substitutions [m]) mo);
+  show A((A((q0, AtEnd(v))), g0)) = A((q0, AtEnd(m))) by eqTrans e1 (eqTrans e2 (eqTrans (eqSym e3) (eqTrans e4 e5)));
+qed;
+
+lemma lem_still_point_intro : forall X A a. a in X --> (forall s. s in M --> A((a, s)) = a) --> StillPoint(X, A, a)
+proof
+  take X A a; assume h : a in X; assume k : forall s. s in M --> A((a, s)) = a;
+  show StillPoint(X, A, a) by bwd (unfold def_still_point [X, A, a]) (andI h k);
+qed;
+
+lemma lem_free_chain_action : forall l k s m. (l, k) in Chain --> s in M --> (k, m) in s --> (Ac)((GivenCube((l, k)), s)) = GivenCube(ChainPoint(l, m))
+proof
+  take l k s m; assume h : (l, k) in Chain; assume hs : s in M; assume q : (k, m) in s;
+  have e : GivenCube((ChainAction)(((l, k), s))) = GivenCube(ChainPoint(l, m)) by rewrite [use (use (use (lem_chain_action_at [l, k, s, m]) h) hs) q] (refl [GivenCube(ChainPoint(l, m))]);
+  show (Ac)((GivenCube((l, k)), s)) = GivenCube(ChainPoint(l, m)) by eqTrans (use (use (use (thm_free_given_action [Chain, ChainAction, (l, k), s]) thm_chain_cubical_set) h) hs) e;
+qed;
+
+# The start of the path l stays where it is.
+lemma lem_vertex_still : forall l. l in omega --> StillPoint(Fr, Ac, GivenCube((l, set0)))
+proof
+  take l; assume h : l in omega;
+  note m = use (use (use (lem_chain_member_intro [l, set0]) h) (andE1 lem_numerals_in_omega)) (andE1 lem_ends_differ);
+  have a : forall s. s in M --> (Ac)((GivenCube((l, set0)), s)) = GivenCube((l, set0)) proof
+    take s; assume hs : s in M;
+    have e : GivenCube(ChainPoint(l, set0)) = GivenCube((l, set0)) by rewrite [use (lem_chain_point_else [l, set0]) (andE1 lem_ends_differ)] (refl [GivenCube((l, set0))]);
+    show (Ac)((GivenCube((l, set0)), s)) = GivenCube((l, set0)) by eqTrans (use (use (use (lem_free_chain_action [l, set0, s, set0]) m) hs) (andE2 (use (lem_substitution_parts [s]) hs))) e;
+  qed;
+  show StillPoint(Fr, Ac, GivenCube((l, set0))) by use (use (lem_still_point_intro [Fr, Ac, GivenCube((l, set0))]) (use (lem_free_given_member [Chain, ChainAction, (l, set0)]) m)) a;
+qed;
+
+lemma lem_free_chain_sets : CubicalSet(Fr, Ac) /\ StillPoint(Fr, Ac, Base) /\ CubicalSet(Ys, Bs)
+proof
+  note c = use (thm_free_cubical_set [Chain, ChainAction]) thm_chain_cubical_set;
+  note b = use (lem_vertex_still [set0]) (andE1 lem_numerals_in_omega);
+  show CubicalSet(Fr, Ac) /\ StillPoint(Fr, Ac, Base) /\ CubicalSet(Ys, Bs) by andI c b (use (use (thm_paths_cubical_set [Fr, Ac, Base]) c) b);
+qed;
+
+# The constant path at the base point.
+lemma lem_first_path : GoodPath(set0, Base)
+proof
+  note f = lem_free_chain_sets;
+  note sp = fwd (unfold def_still_point [Fr, Ac, Base]) (andE2 f);
+  note tw = lem_two_members;
+  note m = use (use (lem_path_member_intro [Fr, Ac, Base, Base]) (andE1 sp)) (use (inst (andE2 sp) [AtEnd(set1)]) (andE1 (use (lem_end_facts [set1]) (andE2 tw))));
+  have a : forall s. s in M --> (Bs)((Base, s)) = Base proof
+    take s; assume hs : s in M;
+    show (Bs)((Base, s)) = Base by eqTrans (use (use (use (lem_path_action [Fr, Ac, Base, s]) (andE1 f)) (andE1 sp)) hs) (use (inst (andE2 sp) [LiftedMap(s)]) (use (thm_lifted_map_in_substitutions [s]) hs));
+  qed;
+  show GoodPath(set0, Base) by andI (andE1 lem_numerals_in_omega) (use (use (lem_still_point_intro [Ys, Bs, Base]) m) a) (use (inst (andE2 sp) [AtEnd(set0)]) (andE1 (use (lem_end_facts [set0]) (andE1 tw))));
+qed;
+
+lemma lem_box_of_square : (set2, set1) in Walls(Three) /\ (forall r. r in OpenBox(Three, Wall) --> (set2, set0) in r)
+proof
+  note tw = lem_two_members;
+  note b2 = use (lem_two_below [set2]) lem_set2_size;
+  have a : forall r. r in OpenBox(Three, Wall) --> (set2, set0) in r proof
+    take r; assume m : r in OpenBox(Three, Wall);
+    obtain v where q : v in Walls(Three) /\ ~(v = Wall) /\ v in r by andE2 (use (lem_box_parts [Three, Wall, r]) m);
+    obtain j c where e : v = (j, c) /\ (j in Three /\ ~(j in set2) /\ c in set2) by use (lem_wall_parts [Three, v]) (andE1 q);
+    have d1 : j in set2 --> (set2, set0) in r proof
+      assume x : j in set2;
+      show (set2, set0) in r by botE (negE (andE2 (andE2 e)) x);
+    qed;
+    have d2 : j = set2 --> (set2, set0) in r proof
+      assume x : j = set2;
+      have c0 : c = set0 --> (set2, set0) in r proof
+        assume y : c = set0;
+        have g : v = (set2, set0) by rewrite [eqSym x, eqSym y] (andE1 e);
+        show (set2, set0) in r by rewrite [eqSym g] (andE3 q);
+      qed;
+      have c1 : c = set1 --> (set2, set0) in r proof
+        assume y : c = set1;
+        have g : v = (set2, set1) by rewrite [eqSym x, eqSym y] (andE1 e);
+        show (set2, set0) in r by botE (negE (andE2 q) g);
+      qed;
+      show (set2, set0) in r by orE (use (lem_below_two [c]) (andE3 (andE2 e))) c0 c1;
+    qed;
+    show (set2, set0) in r by orE (use (lem_successor_cases [j, set2]) (andE1 (andE2 e))) d1 d2;
+  qed;
+  show (set2, set1) in Walls(Three) /\ (forall r. r in OpenBox(Three, Wall) --> (set2, set0) in r) by andI (use (use (use (lem_wall_from_parts [Three, set2, set1]) b2) lem_two_not_in_two) (andE2 tw)) a;
+qed;
+
+lemma thm_chain_square : forall l p. GoodPath(l, p) --> GoodSquare(l, p, ChainSquare(l, p))
+proof
+  take l p; assume h : GoodPath(l, p);
+  note f = lem_free_chain_sets;
+  note tw = lem_two_members;
+  note sp = fwd (unfold def_still_point [Ys, Bs, p]) (andE2 h);
+  note c3 = use (lem_successor_size [set2]) lem_set2_size;
+  note bx = lem_box_of_square;
+  note pz = use (use (lem_still_size [Ys, Bs, p, Three]) (andE2 h)) c3;
+  note bc = andE1 (use (use (use (thm_cube_fills_its_walls [Ys, Bs, Three, Wall, p]) (andE3 f)) (andE1 sp)) pz);
+  note bv = andE2 (use (use (lem_cube_on_box [Ys, Bs, Three, Wall, p]) (andE3 f)) (andE1 sp));
+  note em = use (use (use (lem_chain_member_intro [l, set2]) (andE1 h)) (andE3 tw)) (andE2 lem_ends_differ);
+  note ef = use (lem_free_given_member [Chain, ChainAction, (l, set2)]) em;
+  note cm = use (lem_cut_in_substitutions [Three]) c3;
+  have e2 : GivenCube(ChainPoint(l, set2)) = GivenCube((l, set2)) by rewrite [use (lem_chain_point_else [l, set2]) (andE2 lem_ends_differ)] (refl [GivenCube((l, set2))]);
+  have e0 : GivenCube(ChainPoint(l, set0)) = GivenCube((l, set0)) by rewrite [use (lem_chain_point_else [l, set0]) (andE1 lem_ends_differ)] (refl [GivenCube((l, set0))]);
+  note ez = bwd (unfold def_has_size [Ac, Three, GivenCube((l, set2))]) (andI c3 (eqTrans (use (use (use (lem_free_chain_action [l, set2, Cut(Three), set2]) em) cm) (use (use (lem_cut_below [Three, set2]) (andE3 tw)) (use (lem_two_below [set2]) lem_set2_size))) e2));
+  have fw : forall r. r in OpenBox(Three, Wall) --> (Ac)((GivenCube((l, set2)), r)) = (Ac)(((CubeOnBox(Bs, Three, Wall, p))(r), AtEnd(set0))) proof
+    take r; assume m : r in OpenBox(Three, Wall);
+    note rm = andE1 (use (lem_box_parts [Three, Wall, r]) m);
+    note g1 = eqTrans (use (use (use (lem_free_chain_action [l, set2, r, set0]) em) rm) (use (inst (andE2 bx) [r]) m)) e0;
+    note g2 = eqTrans (use (inst bv [r]) m) (use (inst (andE2 sp) [r]) rm);
+    have g3 : (Ac)(((CubeOnBox(Bs, Three, Wall, p))(r), AtEnd(set0))) = (Ac)((p, AtEnd(set0))) by rewrite [g2] (refl [(Ac)((p, AtEnd(set0)))]);
+    show (Ac)((GivenCube((l, set2)), r)) = (Ac)(((CubeOnBox(Bs, Three, Wall, p))(r), AtEnd(set0))) by eqTrans g1 (eqSym (eqTrans g3 (andE3 h)));
+  qed;
+  note t = use (use (use (use (use (use (lem_free_tube [Chain, ChainAction, Base, Three, Wall, CubeOnBox(Bs, Three, Wall, p), GivenCube((l, set2))]) thm_chain_cubical_set) (andE2 f)) c3) (andE1 bx)) bc) (andI ef ez fw);
+  have t2 : Filler(Ys, Bs, Three, Wall, CubeOnBox(Bs, Three, Wall, p), ChainSquare(l, p)) /\ (Ac)((ChainSquare(l, p), AtEnd(set0))) = GivenCube((l, set2)) by rewrite [unfold def_chain_square [l, p]] t;
+  note fp = use (lem_filler_parts [Ys, Bs, Three, Wall, CubeOnBox(Bs, Three, Wall, p), ChainSquare(l, p)]) (andE1 t2);
+  note e0f = use (lem_end_facts [set0]) (andE1 tw);
+  have nw : (set2, set0) = Wall --> Bot proof
+    assume x : (set2, set0) = Wall;
+    show Bot by negE (andE1 lem_ends_differ) (andE2 (use (thm_dunaev_opair_injective [set2, set0, set2, set1]) x));
+  qed;
+  note ob = use (use (use (use (use (lem_box_from_end [set2, Wall, AtEnd(set0), set0]) lem_set2_size) (andE1 e0f)) (andE1 tw)) (andE2 e0f)) (negI nw);
+  note s0 = eqTrans (use (inst (andE3 fp) [AtEnd(set0)]) ob) (eqTrans (use (inst bv [AtEnd(set0)]) ob) (use (inst (andE2 sp) [AtEnd(set0)]) (andE1 e0f)));
+  show GoodSquare(l, p, ChainSquare(l, p)) by andI (andE1 fp) (andE2 fp) (andE2 t2) s0;
+qed;
+
+# A point of the square, as a path to the base point, starts at the point of the chain with the same coordinate.
+lemma lem_square_start : forall l p k. GoodPath(l, p) --> k in omega --> (Bs)((ChainSquare(l, p), AtEnd(k))) in Ys /\ (Ac)(((Bs)((ChainSquare(l, p), AtEnd(k))), AtEnd(set0))) = GivenCube(ChainPoint(l, k))
+proof
+  take l p k; assume h : GoodPath(l, p); assume hk : k in omega;
+  note f = lem_free_chain_sets;
+  note tw = lem_two_members;
+  note g = use (thm_chain_square [l, p]) h;
+  note yc = fwd (unfold def_cubical_set [Ys, Bs]) (andE3 f);
+  note km = use (lem_end_in_substitutions [k]) hk;
+  note m = use (use (inst (andE1 yc) [ChainSquare(l, p), AtEnd(k)]) (andE1 g)) km;
+  note qm = andE1 (use (lem_path_member [Fr, Ac, Base, ChainSquare(l, p)]) (andE1 g));
+  note e1 = use (use (use (lem_path_action [Fr, Ac, ChainSquare(l, p), AtEnd(k)]) (andE1 f)) qm) km;
+  note e2 = use (use (use (use (thm_end_of_moved_path [Fr, Ac, ChainSquare(l, p), AtEnd(k), set0]) (andE1 f)) qm) km) (andE1 tw);
+  note em = use (use (use (lem_chain_member_intro [l, set2]) (andE1 h)) (andE3 tw)) (andE2 lem_ends_differ);
+  have p2 : (set2, k) in AtEnd(k) by rewrite [unfold def_at_end [k]] (use (lem_prepend_two [k, Id]) (in_set hk));
+  have e3 : (Ac)(((Ac)((ChainSquare(l, p), AtEnd(set0))), AtEnd(k))) = GivenCube(ChainPoint(l, k)) by rewrite [andE3 g] (use (use (use (lem_free_chain_action [l, set2, AtEnd(k), k]) em) km) p2);
+  have e4 : (Ac)(((Bs)((ChainSquare(l, p), AtEnd(k))), AtEnd(set0))) = GivenCube(ChainPoint(l, k)) by rewrite [e1] (eqTrans e2 e3);
+  show (Bs)((ChainSquare(l, p), AtEnd(k))) in Ys /\ (Ac)(((Bs)((ChainSquare(l, p), AtEnd(k))), AtEnd(set0))) = GivenCube(ChainPoint(l, k)) by andI m e4;
+qed;
+
+lemma lem_next_path : forall l p. GoodPath(l, p) --> GoodPath(Succ(l), NextPath(l, p))
+proof
+  take l p; assume h : GoodPath(l, p);
+  note f = lem_free_chain_sets;
+  note one = andE2 lem_numerals_in_omega;
+  note g = use (thm_chain_square [l, p]) h;
+  note m = use (use (lem_square_start [l, p, set1]) h) one;
+  have a : forall s. s in M --> (Bs)(((Bs)((ChainSquare(l, p), AtEnd(set1))), s)) = (Bs)((ChainSquare(l, p), AtEnd(set1))) proof
+    take s; assume hs : s in M;
+    show (Bs)(((Bs)((ChainSquare(l, p), AtEnd(set1))), s)) = (Bs)((ChainSquare(l, p), AtEnd(set1))) by use (use (use (use (use (use (thm_point_of_path_moved [Ys, Bs, ChainSquare(l, p), set1, s, set1]) (andE3 f)) (andE1 g)) (andE2 g)) one) hs) (andE3 (use (lem_substitution_parts [s]) hs));
+  qed;
+  note st = use (use (lem_still_point_intro [Ys, Bs, (Bs)((ChainSquare(l, p), AtEnd(set1)))]) (andE1 m)) a;
+  have e : GivenCube(ChainPoint(l, set1)) = GivenCube((Succ(l), set0)) by rewrite [use (lem_chain_point_at_one [l, set1]) (refl [set1])] (refl [GivenCube((Succ(l), set0))]);
+  have r : Succ(l) in omega /\ StillPoint(Ys, Bs, (Bs)((ChainSquare(l, p), AtEnd(set1)))) /\ (Ac)(((Bs)((ChainSquare(l, p), AtEnd(set1))), AtEnd(set0))) = GivenCube((Succ(l), set0)) by andI (use (lem_successor_in_omega [l]) (andE1 h)) st (eqTrans (andE2 m) e);
+  show GoodPath(Succ(l), NextPath(l, p)) by rewrite [unfold def_next_path [l, p]] r;
+qed;

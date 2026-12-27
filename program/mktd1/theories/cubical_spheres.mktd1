@@ -604,3 +604,68 @@ proof
   take K A a f n b; assume ck : CubicalSet(K, A); assume h : ContractsInFree(K, A, a, f); assume hn : n in CubeSizes; assume hb : BoxContents(F(K, A), D(A), n, NoWall, b);
   show exists z. Filler(F(K, A), D(A), n, NoWall, b, z) by use (use (use (use (thm_sphere_filling [F(K, A), D(A), a, Ext(K, A, a, f), n, b]) (use (thm_free_kan_complex [K, A]) ck)) (use (use (thm_free_contraction [K, A, a, f]) ck) h)) hn) hb;
 qed;
+
+section "Coherence for every pair of parallel cubes";
+lemma lem_direction_not_in_two : forall n. n in CubeSizes --> ~(n in set2)
+proof
+  take n; assume hn : n in CubeSizes;
+  note p = use (lem_size_parts [n]) hn;
+  have g : n in set2 --> Bot proof
+    assume m : n in set2;
+    have e0 : n = set0 --> Bot proof
+      assume e : n = set0;
+      have k : set0 in set0 by rewrite [e] (andE2 p);
+      show Bot by negE (thm_not_in_self [set0]) k;
+    qed;
+    have e1 : n = set1 --> Bot proof
+      assume e : n = set1;
+      have k : set1 in set1 by rewrite [e] (andE3 p);
+      show Bot by negE (thm_not_in_self [set1]) k;
+    qed;
+    show Bot by orE (use (lem_below_two [n]) m) e0 e1;
+  qed;
+  show ~(n in set2) by negI g;
+qed;
+
+lemma lem_on_end_wall : forall n c s. n in CubeSizes --> c in set2 --> s in M --> (n, c) in s --> s in OpenBox(Succ(n), NoWall)
+proof
+  take n c s; assume hn : n in CubeSizes; assume hc : c in set2; assume hs : s in M; assume h : (n, c) in s;
+  note nt = use (lem_direction_not_in_two [n]) hn;
+  note m = use (lem_member_of_successor [n]) (in_set hn);
+  have g : (n, c) = NoWall --> Bot proof
+    assume e : (n, c) = NoWall;
+    note i = use (thm_dunaev_opair_injective [n, c, set0, set0]) (eqTrans e (unfold def_no_wall []));
+    have k : n in set2 by rewrite [andE1 i] (andE1 lem_two_members);
+    show Bot by negE nt k;
+  qed;
+  show s in OpenBox(Succ(n), NoWall) by use (use (use (use (lem_box_from_wall [Succ(n), NoWall, s, (n, c)]) hs) (use (use (use (lem_wall_from_parts [Succ(n), n, c]) m) nt) hc)) (negI g)) h;
+qed;
+
+# Two cubes x and y with the same surface b are the ends of a path that is constant on the surface. Two composites of the same
+# paths are such cubes of size 3; the associator, the pentagon and all higher cells are instances.
+lemma thm_parallel_cubes : forall X A a h n b x y. KanComplex(X, A) --> Contraction(X, A, a, h) --> n in CubeSizes --> BoxContents(X, A, n, NoWall, b) --> Filler(X, A, n, NoWall, b, x) /\ Filler(X, A, n, NoWall, b, y) --> (exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z))
+proof
+  take X A a k0 n b x y; assume hk : KanComplex(X, A); assume ct : Contraction(X, A, a, k0); assume hn : n in CubeSizes; assume hb : BoxContents(X, A, n, NoWall, b); assume hf : Filler(X, A, n, NoWall, b, x) /\ Filler(X, A, n, NoWall, b, y);
+  note kan = fwd (unfold def_kan_complex [X, A]) hk;
+  note h = andI (andE1 kan) hn hb (andE1 hf) (andE2 hf);
+  note j = use (thm_join_contents [X, A, n, NoWall, b, x, y]) h;
+  obtain z where f : Filler(X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z) by use (use (use (use (thm_sphere_filling [X, A, a, k0, Succ(n), Join(A, n, NoWall, b, x, y)]) hk) ct) (use (lem_successor_size [n]) hn)) j;
+  note p = use (lem_filler_parts [X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z]) f;
+  have e0 : forall s. s in M --> (n, set0) in s --> A((z, s)) = A((x, s)) proof
+    take s; assume hs : s in M; assume m : (n, set0) in s;
+    note o = use (use (use (use (lem_on_end_wall [n, set0, s]) hn) (andE1 lem_two_members)) hs) m;
+    show A((z, s)) = A((x, s)) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE1 (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o)) m);
+  qed;
+  have e1 : forall s. s in M --> (n, set1) in s --> A((z, s)) = A((y, s)) proof
+    take s; assume hs : s in M; assume m : (n, set1) in s;
+    note o = use (use (use (use (lem_on_end_wall [n, set1, s]) hn) (andE2 lem_two_members)) hs) m;
+    show A((z, s)) = A((y, s)) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE2 (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o)) m);
+  qed;
+  have e2 : forall s. s in OpenBox(n, NoWall) --> A((z, s)) = b(s) proof
+    take s; assume m : s in OpenBox(n, NoWall);
+    note o = use (lem_box_successor [n, NoWall, s]) m;
+    show A((z, s)) = b(s) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE3 (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o)) m);
+  qed;
+  have r : PathOfCubes(X, A, n, x, y, z) by bwd (unfold def_path_of_cubes [X, A, n, x, y, z]) (andI (andE1 p) (andE2 p) e0 e1);
+  show exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z) by exI {exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z)} [z] (andI r (bwd (unfold def_has_walls [A, n, NoWall, b, z]) e2));
+qed;

@@ -12,15 +12,6 @@ definition def_no_wall : NoWall = (set0, set0);
 
 abbrevFm Above (n u v) := ( forall j c. (j, c) in Walls(n) --> ((j, c) = u --> (Succ(j), c) = v) /\ ((Succ(j), c) = v --> (j, c) = u));
 
-lemma lem_composition_cases : forall p q x z. (x, z) in Then(p, q) --> (exists k. (x, k) in p /\ (k, z) in q)
-proof
-  take p q x0 z0; assume h : (x0, z0) in Then(p, q);
-  obtain a c b where e : (x0, z0) = (a, c) /\ ((a, b) in p /\ (b, c) in q) by andE2 (fwd (elem def_relation_composition [p, q] [(x0, z0)]) h);
-  note i = use (thm_dunaev_opair_injective [x0, z0, a, c]) (andE1 e);
-  have m : (x0, b) in p /\ (b, z0) in q by rewrite [andE1 i, andE2 i] (andE2 e);
-  show exists k. (x0, k) in p /\ (k, z0) in q by exI {exists k. (x0, k) in p /\ (k, z0) in q} [b] m;
-qed;
-
 lemma lem_wall_pair_parts : forall n k l. (k, l) in Walls(n) --> k in n /\ ~(k in set2) /\ l in set2
 proof
   take n k l; assume h : (k, l) in Walls(n);
@@ -54,7 +45,7 @@ proof
   obtain j c where r : a = (j, c) /\ (j in n /\ ~(j in set2) /\ c in set2) by use (lem_wall_parts [n, a]) (andE1 q);
   have w1 : (j, c) in Walls(n) by rewrite [eqSym (andE1 r)] (andE1 q);
   have m1 : (j, c) in Rest(s) by rewrite [eqSym (andE1 r)] (andE3 q);
-  obtain k where t : (j, k) in ShiftMap /\ (k, c) in s by use (lem_composition_cases [ShiftMap, s, j, c]) m1;
+  obtain k where t : (j, k) in ShiftMap /\ (k, c) in s by fwd (lem_relation_composition_pair [ShiftMap, s, j, c]) m1;
   note o = andE1 (use (lem_size_parts [n]) hn);
   note jo = use (use (lem_omega_member [j, n]) o) (andE1 (andE2 r));
   note e = use (use (use (lem_substitution_values [ShiftMap, j, k, Succ(j)]) lem_shift_in_substitutions) (andE1 t)) (use (use (lem_shift_direction [j]) jo) (andE2 (andE2 r)));

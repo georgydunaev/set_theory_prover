@@ -270,7 +270,7 @@ proof
 qed;
 
 abbrevFm JoinLaw (A n w b x y s z) := (((n, set0) in s --> z = A((x, s))) /\ ((n, set1) in s --> z = A((y, s))) /\ (s in OpenBox(n, w) --> z = b(s)));
-abbrevFm TwoFillers (X A n w b x y) := (CubicalSet(X, A) /\ n in CubeSizes /\ w in Walls(n) /\ BoxContents(X, A, n, w, b) /\ Filler(X, A, n, w, b, x) /\ Filler(X, A, n, w, b, y));
+abbrevFm TwoFillers (X A n w b x y) := (CubicalSet(X, A) /\ n in CubeSizes /\ BoxContents(X, A, n, w, b) /\ Filler(X, A, n, w, b, x) /\ Filler(X, A, n, w, b, y));
 
 lemma lem_join_pair : forall A n w b x y r c. (r, c) in Join(A, n, w, b, x, y) --> r in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, r, c)
 proof
@@ -293,9 +293,9 @@ lemma lem_join_total : forall X A n w b x y r. TwoFillers(X, A, n, w, b, x, y) -
 proof
   take X A n w b x y r; assume h : TwoFillers(X, A, n, w, b, x, y); assume hr : r in OpenBox(Succ(n), w);
   note l = fwd (unfold def_cubical_set [X, A]) (andE1 h);
-  note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE4 h);
-  note fx = use (lem_filler_parts [X, A, n, w, b, x]) (andE5 h);
-  note fy = use (lem_filler_parts [X, A, n, w, b, y]) (andE6 h);
+  note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE3 h);
+  note fx = use (lem_filler_parts [X, A, n, w, b, x]) (andE4 h);
+  note fy = use (lem_filler_parts [X, A, n, w, b, y]) (andE5 h);
   note m = andE1 (use (lem_box_parts [Succ(n), w, r]) hr);
   have no : (n, set0) in r --> (n, set1) in r --> Bot proof
     assume a : (n, set0) in r; assume c : (n, set1) in r;
@@ -403,9 +403,9 @@ lemma thm_join_contents : forall X A n w b x y. TwoFillers(X, A, n, w, b, x, y) 
 proof
   take X A n w b x y; assume h : TwoFillers(X, A, n, w, b, x, y);
   note l = fwd (unfold def_cubical_set [X, A]) (andE1 h);
-  note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE4 h);
-  note fx = use (lem_filler_parts [X, A, n, w, b, x]) (andE5 h);
-  note fy = use (lem_filler_parts [X, A, n, w, b, y]) (andE6 h);
+  note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE3 h);
+  note fx = use (lem_filler_parts [X, A, n, w, b, x]) (andE4 h);
+  note fy = use (lem_filler_parts [X, A, n, w, b, y]) (andE5 h);
   note z = lem_numerals_in_omega;
   note cn = use (lem_cut_in_substitutions [n]) (andE2 h);
   note cs = use (lem_cut_in_substitutions [Succ(n)]) (use (lem_successor_size [n]) (andE2 h));
@@ -473,7 +473,7 @@ lemma thm_kan_coherence : forall X A n w b x y. KanComplex(X, A) --> n in CubeSi
 proof
   take X A n w b x y; assume hk : KanComplex(X, A); assume hn : n in CubeSizes /\ w in Walls(n); assume hb : BoxContents(X, A, n, w, b); assume hf : Filler(X, A, n, w, b, x) /\ Filler(X, A, n, w, b, y);
   note kan = fwd (unfold def_kan_complex [X, A]) hk;
-  have h : TwoFillers(X, A, n, w, b, x, y) by andI (andE1 kan) (andE1 hn) (andE2 hn) hb (andE1 hf) (andE2 hf);
+  have h : TwoFillers(X, A, n, w, b, x, y) by andI (andE1 kan) (andE1 hn) hb (andE1 hf) (andE2 hf);
   note j = use (thm_join_contents [X, A, n, w, b, x, y]) h;
   obtain z where f : Filler(X, A, Succ(n), w, Join(A, n, w, b, x, y), z) by use (use (use (inst (andE2 kan) [Succ(n), w, Join(A, n, w, b, x, y)]) (use (lem_successor_size [n]) (andE1 hn))) (use (lem_wall_successor [n, w]) (andE2 hn))) j;
   note p = use (lem_filler_parts [X, A, Succ(n), w, Join(A, n, w, b, x, y), z]) f;
