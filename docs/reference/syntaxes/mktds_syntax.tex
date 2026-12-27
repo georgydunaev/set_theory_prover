@@ -1,0 +1,204 @@
+% set_theory_prover/docs/reference/syntaxes/mktds_syntax.tex
+% Source of truth: program/mktds/mktds_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\code{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{Syntax of MKTDS}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+MKTDS is Morse--Kelley class theory with global choice and Tarski's axiom, with schemes and without
+quotation. This document specifies its language: terms, formulas, metavariables, literal substitution,
+side conditions, definitions, and the codes with which a side condition becomes a formula. Rules and
+axioms: \sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules of MKTDS}}; interpretation:
+\sitelink{models/mktds_model.pdf}{\emph{Models of MKTDS}}.
+\end{abstract}
+
+\section{Expressions}
+
+There are two sorts, term and formula. An expression is a value of the datatype \code{expr} of
+\sourcefile{program/mktds/mktds_pedestal.ML}{program/mktds/mktds\_pedestal.ML}. A \emph{variable} is a name, \code{V~"x"}, or a \emph{metavariable for a variable},
+\code{MV~"x"}.
+
+\begin{definition}[Expressions]
+Let $x$ range over variables. An expression is
+\begin{itemize}[nosep]
+\item $x$, a variable as a term (\code{Var});
+\item $s\,\vec x\,(e_1,\dots,e_n)$, a symbol $s$ with bound variables $\vec x$ and arguments
+$e_1,\dots,e_n$ (\code{Node}); it binds each variable of $\vec x$ in \emph{every} argument;
+\item $P$, a metavariable for a term or for a formula (\code{Meta}, with its sort);
+\item $e\langle t/x\rangle$, a postponed substitution of the term $t$ for $x$ in $e$ (\code{Sub}).
+\end{itemize}
+It is \emph{ground} if it contains no metavariable of the three kinds and no postponed substitution
+(\code{ground}).
+\end{definition}
+
+The function \code{sort\_of} gives the sort of an expression, or refuses it. The symbol must be
+known, the number of its bound variables and the sorts of its arguments must be those of the table below,
+and in $e\langle t/x\rangle$ the expression $t$ must be a term. In one theorem a metavariable has one sort
+(\code{make}). The three kinds of metavariable have separate names: \code{MV~"x"} and
+\code{Meta~("x", Term)} are different.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Written & Sort \\
+\midrule
+\code{Class}, \code{choice} & $\{x\mid\varphi\}$, \ $\varepsilon(t)$ & term \\
+\code{In}, \code{Eq} & $t\in u$, \ $t=u$ & formula \\
+\code{Bot}, \code{Not}, \code{And}, \code{Or}, \code{Imp}, \code{Iff} &
+ $\bot$, $\neg\varphi$, $\bigwedge[\varphi_1,\dots,\varphi_n]$, $\bigvee[\varphi_1,\dots,\varphi_n]$, $\varphi\to\psi$, $\varphi\leftrightarrow\psi$ & formula \\
+\code{All}, \code{Ex}, \code{ExUnique} & $\forall x.\,\varphi$, \ $\exists x.\,\varphi$, \ $\exists!x.\,\varphi$ & formula \\
+\code{AllSet} & $\forall_S x.\,\varphi$ & formula \\
+\code{AllIn}, \code{ExIn} & $\forall x{\in}a.\,\varphi$, \ $\exists x{\in}a.\,\varphi$ & formula \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are the primitive symbols (\code{primitives}). The connectives and quantifiers are not
+abbreviations: each has rules. \code{And} and \code{Or} take any finite list of formulas, also the empty one
+(\code{Any Form}); every other symbol has a fixed number of arguments (\code{Fixed}). We write $\varphi\wedge\psi$ for
+$\bigwedge[\varphi,\psi]$ and $\varphi\vee\psi$ for $\bigvee[\varphi,\psi]$; $\varphi\wedge\psi\wedge\chi$ is
+$\bigwedge[\varphi,\bigwedge[\psi,\chi]]$, which differs from $\bigwedge[\varphi,\psi,\chi]$. A metavariable stands for one formula and not for a list. A defined symbol binds no variable and has terms as arguments.
+Bound variables have names, so $\forall x.\,x=x$ and $\forall y.\,y=y$ are different formulas.
+In $\forall x{\in}a.\,\varphi$ and $\exists x{\in}a.\,\varphi$ the variable $x$ is bound in $a$ too;
+the rules of these two quantifiers demand that $x$ is not free in $a$.
+
+\section{Free variables, substitution and side conditions}
+
+\begin{definition}\label{def:free}
+Let $e$ and $t$ be ground and let $x$ be a name.
+\begin{itemize}[nosep]
+\item $x$ is free in the variable $x$ and in no other variable. $x$ is free in $s\,\vec y\,(\vec e)$ if it is not in
+$\vec y$ and is free in some $e_i$.
+\item $e[t/x]$ is $t$ if $e$ is the variable $x$, and $e$ if $e$ is another variable.
+$(s\,\vec y\,(\vec e))[t/x]$ is $s\,\vec y\,(\vec e)$ if $x$ is in $\vec y$, and
+$s\,\vec y\,(e_1[t/x],\dots,e_n[t/x])$ otherwise.
+\item $t$ is \emph{captured} for $x$ in no variable. $t$ is captured for $x$ in $s\,\vec y\,(\vec e)$ if $x$ is not in
+$\vec y$ and there is an $e_i$ such that $t$ is captured for $x$ in $e_i$, or $x$ is free in $e_i$
+and some $y$ in $\vec y$ is free in $t$. $t$ is \emph{free for} $x$ in $e$ if $t$ is not captured for $x$ in $e$.
+\end{itemize}
+\end{definition}
+
+Substitution is literal: no bound variable is renamed. A \emph{side condition} is a value of the
+datatype \code{cond}:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\code{Distinct (x, y)} & $x$ and $y$ are different variables \\
+\code{NotFree (x, e)} & $x$ is not free in $e$ \\
+\code{FreeFor (t, x, e)} & $t$ is free for $x$ in $e$
+\end{tabular}
+\end{center}
+A ground side condition holds or does not hold, by Definition~\ref{def:free}.
+
+\section{Assignments}
+
+An \emph{assignment} (\code{assignment}) puts a variable for some metavariables of the kind
+\code{MV}, and an expression of the same sort for some metavariables of the kind \code{Meta}, all at
+once (\code{assign}, \code{assign\_cond}). A bound \code{MV} is replaced too, and a name that is bound in an expression put for a
+metavariable stays as it is.
+
+The function \code{evaluate} takes a list $K$ of side conditions that are known, and carries out
+the postponed substitutions that $K$ decides (\code{put}). Two variables are \emph{known to differ} if
+they are different names, or \code{Distinct} of them is in $K$ (\code{same}). Then:
+\begin{itemize}[nosep]
+\item $e\langle x/x\rangle$ becomes $e$, and $x\langle t/x\rangle$ becomes $t$;
+\item $y\langle t/x\rangle$ becomes $y$ if $x$ and $y$ are known to differ;
+\item $(s\,\vec y\,(\vec e))\langle t/x\rangle$ becomes $s\,\vec y\,(\vec e)$ if $x$ is in $\vec y$, and
+$s\,\vec y\,(e_1\langle t/x\rangle,\dots)$, evaluated further, if $x$ is known to differ from each of $\vec y$;
+\item $e\langle t/x\rangle$ becomes $e$ if $e$ is a metavariable or a postponed substitution and $K$ gives that $x$ is not free in $e$.
+\end{itemize}
+In every other case the substitution stays postponed. If no metavariable is left, none stays, and
+the result is the literal $e[t/x]$.
+
+\section{Definitions}
+
+A definition (\code{define}) gives a new symbol $s$, a list of different arguments $A_1,\dots,A_n$ and a
+body. The body is an expression of the sort of $s$, built from symbols that exist already. Its metavariables of the kind \code{Meta} are terms among the $A_i$. Each of its
+variables is a \code{MV} and is bound in it. It contains no postponed substitution. So what is
+free in the body is an argument, and a symbol does not occur in its own body. A name that has been given to a symbol is refused. The defining sentence
+is stated in \sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules of MKTDS}}.
+
+The pedestal itself makes the definitions that the axioms use:
+\code{isSet}, \code{Subclass}, \code{empty\_class}, \code{upair}, \code{singleton}, \code{pair}, \code{union},
+\code{power}, \code{image}, \code{successor}, \code{isSingleValued}, \code{isIndClass}, \code{omega}, \code{isOneToOne},
+\code{Injects}, \code{isTransClass}, \code{isHereditary}, \code{isPowerful}, \code{isPairful}, \code{isTight},
+\code{isClassUniverse}. Their bodies are those of the table in
+\sitelink{syntaxes/base_syntax.pdf}{\emph{Syntax of BASE}}, with names for the bound variables. The
+difference is that they are symbols here and SML abbreviations in BASE.
+
+\section{Codes}\label{sec:codes}
+
+The other definitions of the pedestal serve to state a side condition as a formula. Let $0=\emptyset$, $1=\{0\}$, $2=\{1\}$,
+$3=\{2\}$ (\code{tag}).
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l@{\;:=\;}l@{\qquad}l@{\;:=\;}l@{}}
+$\ab{bit0}(a)$ & $\langle 0,a\rangle$ & $\ab{bit1}(a)$ & $\langle 1,a\rangle$ \\
+$\ab{code\_var}(a)$ & $\langle 0,a\rangle$ & $\ab{code\_const}(a)$ & $\langle 1,a\rangle$ \\
+$\ab{code\_app}(a,b)$ & $\langle 2,\langle a,b\rangle\rangle$ & $\ab{code\_bind}(a,b)$ & $\langle 3,\langle a,b\rangle\rangle$
+\end{tabular}
+\end{center}
+The \emph{code of a name} is the list of the bits of its characters, eight for each, the highest first: the empty list is
+$\emptyset$, and a bit is put in front with $\ab{bit0}$ or $\ab{bit1}$ (\code{name}). We write
+$\nu(x)$ for it. The \emph{code of a ground expression} (\code{code}) is
+\begin{align*}
+\ulcorner x\urcorner &= \ab{code\_var}(\nu(x))\quad\text{for a variable $x$ as a term},\\
+\ulcorner s\,(y_1\dots y_k)\,(e_1,\dots,e_n)\urcorner &=
+ \ab{code\_bind}(\nu(y_1),\dots\ab{code\_bind}(\nu(y_k),\,c_n)\dots),
+\end{align*}
+where $\nu(s)$ is the code of the name of $s$, $c_0=\ab{code\_const}(\nu(s))$ and $c_i=\ab{code\_app}(c_{i-1},\ulcorner e_i\urcorner)$.
+
+Two predicate symbols speak about codes. Each says that $C$ is in every class $r$ that has some closure properties. The conjunctions are nested to the right.
+$\ab{NotFreeIn}(X,C)$ is $\forall r.\,(N_1\wedge\dots\wedge N_5\to C\in r)$, with
+\begin{align*}
+N_1&:\ \forall_S y.\,(\neg X=y\to\ab{code\_var}(y)\in r) & N_2&:\ \forall_S y.\,\ab{code\_const}(y)\in r\\
+N_3&:\ \forall y\,\forall z.\,(y\in r\to z\in r\to\ab{code\_app}(y,z)\in r) & N_4&:\ \forall_S y.\,\ab{code\_bind}(X,y)\in r\\
+N_5&:\ \forall_S y\,\forall z.\,(z\in r\to\ab{code\_bind}(y,z)\in r)
+\end{align*}
+$\ab{FreeForIn}(T,X,C)$ is $\forall r.\,(F_1\wedge\dots\wedge F_4\to C\in r)$, with
+\begin{align*}
+F_1&:\ \forall_S y.\,(\ab{NotFreeIn}(X,y)\to y\in r)\\
+F_2&:\ \forall_S y.\,\ab{code\_var}(y)\in r\\
+F_3&:\ \text{as }N_3\\
+F_4&:\ \forall_S y\,\forall z.\,(\ab{NotFreeIn}(y,T)\to z\in r\to\ab{code\_bind}(y,z)\in r)
+\end{align*}
+The \emph{statement} of a ground side condition (\code{statement}) is a formula without free variables:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\code{Distinct (x, y)} & $\neg\,\nu(x)=\nu(y)$ \\
+\code{NotFree (x, e)} & $\ab{NotFreeIn}(\nu(x),\ulcorner e\urcorner)$ \\
+\code{FreeFor (t, x, e)} & $\ab{FreeForIn}(\ulcorner t\urcorner,\nu(x),\ulcorner e\urcorner)$
+\end{tabular}
+\end{center}
+A side condition with a metavariable has no statement.
+
+\section{Files}
+MKTDS has no source format. Its proofs are SML programs over the pedestal, \code{program/mktds/}. The formats of the
+other systems: \sitelink{syntaxes/index.html}{the list of the formats}.
+\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38},
+the ordered pair from \cite{Kuratowski21}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

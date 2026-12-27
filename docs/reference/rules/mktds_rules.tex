@@ -1,0 +1,209 @@
+% set_theory_prover/docs/reference/rules/mktds_rules.tex
+% Source of truth: program/mktds/mktds_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\code{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{Derivation Rules of MKTDS}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+MKTDS is a natural deduction with schemes. A theorem scheme carries side conditions, and an instance without
+metavariables is a theorem when a proof has removed each of them. This document states every function of the pedestal that makes a
+theorem. Language: \sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}};
+soundness: \sitelink{models/mktds_model.pdf}{\emph{Models of MKTDS}}.
+\end{abstract}
+
+\section{Theorems and theorem schemes}
+
+The abstract type is \code{MKTDSPedestal.thm} of \sourcefile{program/mktds/mktds_pedestal.ML}{program/mktds/mktds\_pedestal.ML}. A value has a list $C$ of side conditions
+(\code{conds}), a list $H$ of formulas, the hypotheses (\code{hyps}), and a formula $p$, the conclusion
+(\code{concl}). We write $C;\,H\vdash p$. It is a \emph{theorem} if $C$ is empty and $H$ and $p$ are ground
+(\code{is\_theorem}), and a \emph{theorem scheme} otherwise.
+
+$H,K$ is $H$ followed by those members of $K$ that are not in $H$ (\code{join}). $H\setminus p$ is $H$ without
+the members that are identical to $p$ (\code{without}).
+
+\paragraph{Side conditions in a rule.} A rule first joins the side conditions of its premises to a list
+$C$. The function \code{need} then replaces each side condition $c$ that the rule demands by the list
+$\code{rest}\;C\;c$ and adds these to $C$. The function \code{rest} works as follows. Two variables are known to differ if they are different names, or if
+\code{Distinct} of them is in $C$. In the table, ``nothing'' means the empty list. The first line that applies is taken.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Side condition $c$ & Case & What is left \\
+\midrule
+each & $c$ is in $C$ & nothing \\
+$x$, $y$ different & $x$ and $y$ are known to differ & nothing \\
+ & $x$ and $y$ are identical & the rule refuses \\
+$x$ not free in $y$ & always & what is left of: $x$, $y$ different \\
+$x$ not free in $s\,\vec y\,(\vec e)$ & $x$ is in $\vec y$ & nothing \\
+ & $x$ is known to differ from each of $\vec y$ & what is left of: $x$ not free in $e_i$, each $i$ \\
+$t$ free for $x$ in $y$ & always & nothing \\
+$t$ free for $x$ in $s\,\vec y\,(\vec e)$ & $t$ is $x$, or $x$ is in $\vec y$, or nothing is left of: $x$ not free in $s\,\vec y\,(\vec e)$ & nothing \\
+ & for each $y$ in $\vec y$, nothing is left of: $y$ not free in $t$ & what is left of: $t$ free for $x$ in $e_i$, each $i$ \\
+$t$ free for $x$ in another $e$ & $t$ is $x$, or nothing is left of: $x$ not free in $e$ & nothing \\
+each & otherwise, and $c$ is ground & the rule refuses \\
+each & otherwise & $c$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+So a rule decides a side condition without metavariables, and a side condition of a scheme can stay in $C$.
+
+\paragraph{Substitution in a rule.} Let $C'$ be $C$ with what is left of the side condition that $t$ is free for $x$ in
+$p$. In a conclusion, $p[t/x]$ is \code{put} of $t$ for $x$ in $p$ under $C'$; \code{allE} takes $C$ in place of $C'$. In a premise,
+$p[t/x]$ stands for every formula with the same value under \code{evaluate}~$C'$ (\code{put\_under}, \code{is\_instance}). A substitution that
+the known side conditions do not decide stays postponed.
+
+\section{Rules of the connectives}
+
+The function is given the formula or the variable that no premise shows: $p$ in \code{assume}, \code{impI} and \code{notI}, and
+$r$ in \code{orE}. \code{andE} and \code{orI} are given the number $i$, with $1\le i\le n$, and \code{orI} the other members in their order. The side conditions of the conclusion are those of the premises; no rule of this table adds one.
+Two formulas that have the same letter must be identical.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Function & Premises & Conclusion \\
+\midrule
+\code{assume} & $$ & $p\vdash p$ \\
+\code{impI} & $H\vdash q$ & $H\setminus p\vdash p\to q$ \\
+\code{impE} & $H\vdash p\to q,\ \ K\vdash p$ & $H,K\vdash q$ \\
+\code{notI} & $H\vdash\bot$ & $H\setminus p\vdash\neg p$ \\
+\code{notE} & $H\vdash\neg p,\ \ K\vdash p$ & $H,K\vdash\bot$ \\
+\code{andI} & $H_i\vdash p_i\ \ (1\le i\le n)$ & $H_1,\dots,H_n\vdash\bigwedge[p_1,\dots,p_n]$ \\
+\code{andE} & $H\vdash\bigwedge[p_1,\dots,p_n]$ & $H\vdash p_i$ \\
+\code{orI} & $H\vdash p_i$ & $H\vdash\bigvee[p_1,\dots,p_n]$ \\
+\code{orE} & $H\vdash\bigvee[p_1,\dots,p_n],\ \ K_i\vdash r\ \ (1\le i\le n)$ & $H,K_1\setminus p_1,\dots,K_n\setminus p_n\vdash r$ \\
+\code{iffI} & $H\vdash p\to q,\ \ K\vdash q\to p$ & $H,K\vdash p\leftrightarrow q$ \\
+\code{iffE1} & $H\vdash p\leftrightarrow q$ & $H\vdash p\to q$ \\
+\code{iffE2} & $H\vdash p\leftrightarrow q$ & $H\vdash q\to p$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In \code{impI}, \code{notI} and \code{orE} the removed formula need not be a hypothesis.
+
+The number $n$ of members can be $0$ in \code{andI} and \code{orE}. Then \code{andI} has no premise and gives $\vdash\bigwedge[\,]$, and \code{orE} has the one premise
+$H\vdash\bigvee[\,]$ and gives $H\vdash r$. No premise shows $r$ then, so \code{orE} takes $r$ as an argument.
+
+\section{Rules of the quantifiers}
+
+The side conditions of the conclusion are those of the premises, and what is left of the ones in the table. ``Not free in
+$H$'' means: not free in each member of $H$.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\toprule
+Function & Premises & Conclusion & Side conditions \\
+\midrule
+\code{allI} & $H\vdash p$ & $H\vdash\forall x.\,p$ & $x$ not free in $H$ \\
+\code{allE} & $H\vdash\forall x.\,p$ & $H\vdash p[t/x]$ & $t$ free for $x$ in $p$ \\
+\code{exI} & $H\vdash p[t/x]$ & $H\vdash\exists x.\,p$ & $t$ free for $x$ in $p$ \\
+\code{exE} & $H\vdash\exists x.\,p,\ \ K\vdash q$ & $H,K\setminus p\vdash q$ & $x$ not free in $q$, $K\setminus p$ \\
+\code{exUniqueI} & $H\vdash p[t/x],\ \ K\vdash x=t$ & $H,K\setminus p\vdash\exists!x.\,p$ & $t$ free for $x$ in $p$; $x$ not free in $t$, $K\setminus p$ \\
+\code{exUniqueE1} & $H\vdash\exists!x.\,p$ & $H\vdash\exists x.\,p$ &  \\
+\code{exUniqueE2} & $H\vdash\exists!x.\,p,\ \ K\vdash p[s/x],\ \ L\vdash p[t/x]$ & $H,K,L\vdash s=t$ & $s$ and $t$ free for $x$ in $p$ \\
+\code{allSetI} & $H\vdash p$ & $H\setminus\ab{isSet}(x)\vdash\forall_S x.\,p$ & $x$ not free in $H\setminus\ab{isSet}(x)$ \\
+\code{allSetE} & $H\vdash\forall_S x.\,p,\ \ K\vdash\ab{isSet}(t)$ & $H,K\vdash p[t/x]$ & $t$ free for $x$ in $p$ \\
+\code{allInI} & $H\vdash p$ & $H\setminus x{\in}a\vdash\forall x{\in}a.\,p$ & $x$ not free in $a$, $H\setminus x{\in}a$ \\
+\code{allInE} & $H\vdash\forall x{\in}a.\,p,\ \ K\vdash t\in a$ & $H,K\vdash p[t/x]$ & $t$ free for $x$ in $p$; $x$ not free in $a$ \\
+\code{exInI} & $H\vdash t\in a,\ \ K\vdash p[t/x]$ & $H,K\vdash\exists x{\in}a.\,p$ & $t$ free for $x$ in $p$; $x$ not free in $a$ \\
+\code{exInE} & $H\vdash\exists x{\in}a.\,p,\ \ K\vdash q$ & $H,K'\vdash q$ & $x$ not free in $a$, $q$, $K'$, where $K'=K\setminus\{x{\in}a,\,p\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{exUniqueI} demands that the conclusion of its second premise is $x=t$ literally, with $x$ on the left.
+
+\section{Schemes}\label{sec:schemes}
+
+\begin{description}[nosep]
+\item[\code{with\_conditions}] From $C;\,H\vdash p$ and side conditions $D$ that are well formed: $C'$ is $C$ joined with $D$, and
+the hypotheses and the conclusion are evaluated under $C'$.
+\item[\code{instantiate}] From $C;\,H\vdash p$ and an assignment $a$: every member of $C$, $H$ and $p$ gets the assignment and is
+evaluated with no side condition known. Each metavariable must get an expression of its sort. No side condition is
+decided: a side condition that holds stays, and so does one that does not hold.
+\item[\code{discharge}] From a theorem $\vdash q$ without hypotheses and from $C;\,H\vdash p$: the members $c$ of $C$ that are
+ground and whose statement is the formula $q$ are removed. If there is none, the rule refuses. The statement of $c$ is
+defined in \sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}.
+\end{description}
+A theorem that is used in \code{discharge} is called a metalemma. Outside the pedestal,
+\code{mktds\_side\_conditions.ML} proves the metalemma of each ground side condition that holds.
+
+\section{Definitions}
+
+\code{definition} takes a defined symbol $s$ and a list of variables: one variable $y_i$ for each of the $n$ arguments $A_i$, and one
+for each variable that the body binds. The conclusion is
+\[
+\forall y_1\dots\forall y_n.\;s(y_1,\dots,y_n)=b
+\qquad\text{or}\qquad
+\forall y_1\dots\forall y_n.\;(s(y_1,\dots,y_n)\leftrightarrow b),
+\]
+the first for a function symbol, the second for a predicate symbol. $b$ is the body with $y_i$ for $A_i$ and with the given
+bound variables. There is no hypothesis. The side conditions are what is left of: each two of the given variables are different. An instance for terms is made
+with \code{allE}.
+
+\section{Axioms}
+
+\code{axiom} takes the name of an axiom and an assignment. It puts the assignment in the axiom, evaluates it with no side
+condition known, and keeps what is left of its side conditions. $P$ is a metavariable for a formula, $S$ and $T$ are metavariables for
+terms, $x$ in the first table is a metavariable for a variable.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\code{double\_negation} & $((P\to\bot)\to\bot)\to P$ & \\
+\code{refl} & $T=T$ & \\
+\code{leibniz} & $S=T\to(P[S/x]\to P[T/x])$ & $S$ and $T$ free for $x$ in $P$ \\
+\code{comprehension\_elim} & $T\in\{x\mid P\}\to P[T/x]$ & $T$ free for $x$ in $P$ \\
+\code{comprehension\_intro} & $\ab{isSet}(T)\to(P[T/x]\to T\in\{x\mid P\})$ & $T$ free for $x$ in $P$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The other axioms have no metavariable and no side condition. Their variables are names.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{extensionality} & $\forall a\,\forall b.\,((\forall x.\,(x\in a\leftrightarrow x\in b))\to a=b)$ \\
+\code{set\_exists} & $\exists x.\,\ab{isSet}(x)$ \\
+\code{replacement} & $\forall f.\,(\ab{isSingleValued}(f)\to\forall_S a.\,\ab{isSet}(\ab{image}(f,a)))$ \\
+\code{union} & $\forall_S a.\,\ab{isSet}(\bigcup a)$ \\
+\code{regularity} & $\forall a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
+\code{global\_choice} & $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$ \\
+\code{tarski} & $\forall_S x\,\exists u.\,(\ab{isSet}(u)\wedge(x\in u\wedge\ab{isClassUniverse}(u)))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+They are the axioms of class theory of \sitelink{rules/base_rules.pdf}{\emph{Derivation Rules of BASE}}, written with defined
+symbols and named variables. The formula put for $P$ may quantify over all classes.
+
+\begin{remark}[What is not a rule]
+No rule renames a bound variable. No rule removes a side condition with a metavariable from a finished scheme:
+\code{discharge} removes ground ones only. \code{MKTDSSchemes}, outside the pedestal, runs the proof of the scheme again for
+the instance instead.
+\end{remark}
+\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
