@@ -105,7 +105,7 @@ Schema adjoint_bound_back (E : InnerProductSpace) (S : (Operator E)) (T : (Opera
   (adjoint_bound E T c b S (adjoint_back E S T t)) ;
 
 # Definition 7.4.5: S has an adjoint
-Schema adjoint_exists (em : ExcludedMiddle) (E : InnerProductSpace) (h : (HilbertSpace E)) (uc : (UniqueChoice (Vector E) (Vector E))) (S : (Operator E)) (l : (IsLinear E S)) (c : (el (Rx E))) (b : (OperatorBoundedBy E S c))
+Schema adjoint_exists (em : ExcludedMiddle) (E : InnerProductSpace) (uc : (UniqueChoice (Vector E) (Vector E))) (h : (HilbertSpace E)) (S : (Operator E)) (l : (IsLinear E S)) (c : (el (Rx E))) (b : (OperatorBoundedBy E S c))
     : (Exists (T : (Operator E)) * (AdjointOperator E S c T)) :=
   (exists_elim (T. a. (exists_intro (T. (AdjointOperator E S c T)) T (both (IsAdjoint E S T) (Both (IsLinear E T) (OperatorBoundedBy E T c)) a (both (IsLinear E T) (OperatorBoundedBy E T c) (adjoint_linear E S l T a) (adjoint_bound E S c b T a))))) 
     ((uc (fn (x : (Vector E)) => (fn (z : (Vector E)) => (AdjointAt E S x z)))) (fn (x : (Vector E)) => (adjoint_vector em E h S l c b x)))) ;
