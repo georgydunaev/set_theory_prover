@@ -616,6 +616,44 @@ local
       DefGen.verify "lem_dunaev_pair_not_empty" (allI vd (allI ve
         (negI (negE (lift [h] (allE thm_not_in_emptyset [x])) (rw (hyp [h] h) (In x emp) (lift [h] th_in))))))
     end
+  (* |- forall d e. ~(EmptySet in (d, e)):  each member of mark(A, n) is {set0, n} or {{{{a}}}, n}, so n is in it.
+     [WHY] Every numeral after set0 has the member EmptySet, so a pair is no numeral. *)
+  val th_pair_no_empty_member =
+    let
+      val d = EVar vd
+      val e = EVar ve
+      val th_opair = unf def_dunaev_opair_cert [d, e]
+      fun parts u = case u of EInject h => (case destCHBinUnion h of SOME ms => ms | NONE => err "opair rhs") | _ => err "opair rhs"
+      val rhs = #2 (dest_eq (concl th_opair))
+      val h = In emp (pr (d, e))
+      fun split th = andE2 (fwd (elem def_binunion_cert (let val (A, B) = parts (#2 (dest_in (concl th))) in [A, B] end) emp) th)
+      fun sides th = let val (a, b) = dest_or (concl th) val g = gl_of th in (hyp (a :: g) a, hyp (b :: g) b) end
+      (* same : EmptySet = {p, n},  setN : n set  ==>  Bot *)
+      fun absurd (n, setN) same =
+        let
+          val g = gl_of same
+          val t = #2 (dest_eq (concl same))
+          val p = case t of EInject h => (case destCHUPair h of SOME (p, _) => p | NONE => err "tagged element") | _ => err "tagged element"
+          val th_n = bwd (elem def_upair_cert [p, n] n) (andI setN (orI2 (Eq n p) (eqRefl [] n)))
+        in negE (lift g (allE thm_not_in_emptyset [n])) (rw (eqSym same) (In n emp) (lift g th_n)) end
+      fun mark tag th =
+        let
+          val or = split th
+          val (header, tagged) = sides or
+          val A = case #2 (dest_in (concl header)) of EInject h => (case destCHSingleton h of SOME A => A | NONE => err "header") | _ => err "header"
+          val K = #2 (dest_in (concl tagged))
+        in
+          orE or (absurd tag (andE2 (fwd (elem def_singleton_cert [A] emp) header)))
+            (exE_as (DefGen.fresh_var ()) (andE2 (fwd (kappa_iff K emp) tagged)) (fn a =>
+              absurd tag (andE2 (hyp (a :: gl_of tagged) a))))
+        end
+      val th_c1 = sng_set th_emp_set
+      val or = split (rw (lift [h] th_opair) (In emp rhs) (hyp [h] h))
+      val (first, second) = sides or
+    in
+      DefGen.verify "lem_dunaev_pair_no_empty_member" (allI vd (allI ve
+        (negI (orE or (mark (c1, th_c1) first) (mark (c2, pair_set th_emp_set th_c1) second)))))
+    end
   (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
   (* [WHY] L4a with w = U{d, e}, a set by PairSetAx and thm_union_set_from_tarski. *)
   val th_pair_set_gen =
@@ -935,6 +973,7 @@ local
 in
   val lem_dunaev_pair_in_powers : Thm = th_pair_in_powers
   val lem_dunaev_pair_not_empty : Thm = th_pair_not_empty
+  val lem_dunaev_pair_no_empty_member : Thm = th_pair_no_empty_member
   val thm_dunaev_pair_set : Thm = th_pair_set_gen
   val thm_omega_lesseq_self : Thm = th_l4
   val thm_omega_card_eq : Thm = th_l5
@@ -952,6 +991,7 @@ val thm_on_omega_compare = OmegaCardinal.thm_on_omega_compare;  (* named in the 
 val thm_omega_pigeonhole = OmegaCardinal.thm_omega_pigeonhole;  (* named in the structure (lem_omega_pigeonhole) *)
 val lem_dunaev_pair_in_powers = OmegaCardinal.lem_dunaev_pair_in_powers;
 val lem_dunaev_pair_not_empty = OmegaCardinal.lem_dunaev_pair_not_empty;
+val lem_dunaev_pair_no_empty_member = OmegaCardinal.lem_dunaev_pair_no_empty_member;
 val thm_dunaev_pair_set = OmegaCardinal.thm_dunaev_pair_set;  (* named in the structure (lem_dunaev_pair_set) *)
 val thm_omega_lesseq_self = OmegaCardinal.thm_omega_lesseq_self;  (* named in the structure (lem_omega_lesseq_self) *)
 val thm_omega_card_eq = OmegaCardinal.thm_omega_card_eq;  (* named in the structure (lem_omega_card_eq) *)

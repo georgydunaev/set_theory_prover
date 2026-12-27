@@ -37,12 +37,15 @@ local
       val step = rw (two low n) (Eq front (bits_before 2 high inner)) (eqRefl [] front)
     in DefGen.verify ("lem_bits_" ^ bits_digits 4 k) (allI vn (chain [unf (List.nth (bits_certs,k)) [n],step,two high inner])) end)
 in
+  (* the code of the name that is s followed by the name with code n *)
+  fun nameTermBefore n s = List.foldr (fn (c,n) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) n)) n (String.explode s)
   (* the code of the name s *)
-  fun nameTerm s = List.foldr (fn (c,n) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) n)) emp (String.explode s)
-  (* |- nameTerm s in NameCodes, by the lemmas above *)
-  fun nameMember s =
+  val nameTerm = nameTermBefore emp
+  val emptyName = #1 (nameClosedE thm_name_codes_closed)
+  (* rest : n in NameCodes ==> nameTermBefore n s in NameCodes, by the lemmas above *)
+  fun nameMemberBefore rest s =
     let
-      val (empty,lengthen) = nameClosedE thm_name_codes_closed
+      val (_,lengthen) = nameClosedE thm_name_codes_closed
       fun by k n = eqSym (allE (List.nth (lem_bits,k)) [n])
       fun add (c,rest) =
         let
@@ -51,7 +54,9 @@ in
           val lowTerm = bits_in_front low n
           val longer = lengthen (rest :: map (fn b => if b = 1 then oneInTwo else zeroInTwo) (four_bits high @ four_bits low))
         in rw (by high lowTerm) (In (bits_in_front high lowTerm) nameCodes) (rw (by low n) (In (withBits high lowTerm) nameCodes) longer) end
-    in List.foldr add empty (String.explode s) end
+    in List.foldr add rest (String.explode s) end
+  (* |- nameTerm s in NameCodes *)
+  val nameMember = nameMemberBefore emptyName
 end
 end;
 

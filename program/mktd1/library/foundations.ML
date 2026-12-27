@@ -1943,6 +1943,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_derivations.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_axioms.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_provability.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_encoding.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_terms.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";

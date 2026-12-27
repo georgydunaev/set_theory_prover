@@ -2513,6 +2513,106 @@ fun provable_def_entry () : Entry =
 };
 
 
+fun empty_set_code_def_entry () : Entry =
+{
+  field_title       = "Code of the term for the empty set",
+  field_yty         = YDef,
+  field_data        = DFm (empty_set_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_empty_set_code, PPedestalDef_prf): EmptySetCode is the code of the term for the empty set, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_code_def_entry () : Entry =
+{
+  field_title       = "Code of a numeral",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_code, PPedestalDef_prf): NumeralCode(n) is the code of the numeral whose digits have the code n: of set1, set2, ... for the digits 1, 2, ..., by EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun pair_code_def_entry () : Entry =
+{
+  field_title       = "Code of a pair of terms",
+  field_yty         = YDef,
+  field_data        = DFm (pair_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_pair_code, PPedestalDef_prf): PairCode(s, t) is the code of the pair of the terms with the codes s and t, by EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_codes_1_to_6_def_entry () : Entry =
+{
+  field_title       = "Classes with the code terms of set1 to set6",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_codes_1_to_6_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_codes_1_to_6, PPedestalDef_prf): hasNumeralCodes1To6(R) holds iff R contains the pair of each numeral from set1 to set6 and its code. Used in def_code_term_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_codes_7_to_11_def_entry () : Entry =
+{
+  field_title       = "Classes with the code terms of set7 to set11",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_codes_7_to_11_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_codes_7_to_11, PPedestalDef_prf): hasNumeralCodes7To11(R) holds iff R contains the pair of each numeral from set7 to set11 and its code. Used in def_code_term_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_codes_12_to_16_def_entry () : Entry =
+{
+  field_title       = "Classes with the code terms of set12 to set16",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_codes_12_to_16_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_codes_12_to_16, PPedestalDef_prf): hasNumeralCodes12To16(R) holds iff R contains the pair of each numeral from set12 to set16 and its code. Used in def_code_term_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_codes_17_to_21_def_entry () : Entry =
+{
+  field_title       = "Classes with the code terms of set17 to set21",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_codes_17_to_21_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_codes_17_to_21, PPedestalDef_prf): hasNumeralCodes17To21(R) holds iff R contains the pair of each numeral from set17 to set21 and its code. Used in def_code_term_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun numeral_codes_22_to_26_def_entry () : Entry =
+{
+  field_title       = "Classes with the code terms of set22 to set26",
+  field_yty         = YDef,
+  field_data        = DFm (numeral_codes_22_to_26_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_numeral_codes_22_to_26, PPedestalDef_prf): hasNumeralCodes22To26(R) holds iff R contains the pair of each numeral from set22 to set26 and its code. Used in def_code_term_closed.",
+  field_cmd         = Unit_id
+};
+
+
+fun code_term_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for code terms",
+  field_yty         = YDef,
+  field_data        = DFm (code_term_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_code_term_closed, PPedestalDef_prf): isCodeTermClosed(R) holds iff R contains the pair of the empty set and its code term and of each tag and its code term, and with (a, s) and (b, t) also ((a, b), PairCode(s, t)).",
+  field_cmd         = Unit_id
+};
+
+
+fun code_term_pairs_def_entry () : Entry =
+{
+  field_title       = "Class of the pairs of a set and its code term",
+  field_yty         = YDef,
+  field_data        = DFm (code_term_pairs_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_code_term_pairs, PPedestalDef_prf): CodeTermPairs is the least class R with isCodeTermClosed(R): the pairs (c, t) with t the code of the closed term that denotes c and is built from the empty set, numerals and pairs.",
+  field_cmd         = Unit_id
+};
+
+
 fun at_most_one_name_def_entry () : Entry =
 {
   field_title       = "Code of the name of the binder AtMostOne",
@@ -3302,7 +3402,7 @@ fun entry_side_conditions (ename : string) : SideCond list =
 
 (* What proofs use of the ordered pair instead of its construction (decision mktd1/pair-interface). *)
 val pairTheorems = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
-                    "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty"];
+                    "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty", "lem_dunaev_pair_no_empty_member"];
 
 (* The pair with its definitions unfolded, a lemma that def_generators_apply.ML makes: only the theorems to use cite it. *)
 val () = DiscouragedUsage.label "lem_dunaev_ordered_pair_expanded"
@@ -3750,6 +3850,17 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_derivable_sequents_monotone", checked_class_law "More axioms derive more sequents" thm_derivable_sequents_monotone),
   ("thm_provable_axiom", checked_class_law "An axiom is provable, on codes" thm_provable_axiom),
   ("thm_provable_detachment", checked_class_law "Provability is closed under modus ponens, on codes" thm_provable_detachment),
+  ("thm_code_term_pairs_closed", checked_class_law "Rules for code terms" thm_code_term_pairs_closed),
+  ("thm_code_term_pairs_induction", checked_class_law "Induction on code terms" thm_code_term_pairs_induction),
+  ("thm_code_term_is_term", checked_class_law "A code term is the code of a term" thm_code_term_is_term),
+  ("thm_code_term_not_free", checked_class_law "No name is free in a code term" thm_code_term_not_free),
+  ("thm_code_term_of_pair", checked_class_law "A code term of a pair is made from code terms of its parts" thm_code_term_of_pair),
+  ("thm_code_term_unique", checked_class_law "A set has at most one code term" thm_code_term_unique),
+  ("thm_name_codes_have_code_terms", checked_class_law "The code of a name has a code term" thm_name_codes_have_code_terms),
+  ("thm_variable_codes_have_code_terms", checked_class_law "The code of a variable has a code term" thm_variable_codes_have_code_terms),
+  ("thm_syntax_codes_have_code_terms", checked_class_law "The codes of terms, formulas and argument lists have code terms" thm_syntax_codes_have_code_terms),
+  ("thm_context_codes_have_code_terms", checked_class_law "The code of a context has a code term" thm_context_codes_have_code_terms),
+  ("thm_sequent_codes_have_code_terms", checked_class_law "The code of a sequent has a code term" thm_sequent_codes_have_code_terms),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -3996,6 +4107,16 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_derivation_rules", derivation_rules_def_entry),
   ("def_derivable_sequents", derivable_sequents_def_entry),
   ("def_provable", provable_def_entry),
+  ("def_empty_set_code", empty_set_code_def_entry),
+  ("def_numeral_code", numeral_code_def_entry),
+  ("def_pair_code", pair_code_def_entry),
+  ("def_numeral_codes_1_to_6", numeral_codes_1_to_6_def_entry),
+  ("def_numeral_codes_7_to_11", numeral_codes_7_to_11_def_entry),
+  ("def_numeral_codes_12_to_16", numeral_codes_12_to_16_def_entry),
+  ("def_numeral_codes_17_to_21", numeral_codes_17_to_21_def_entry),
+  ("def_numeral_codes_22_to_26", numeral_codes_22_to_26_def_entry),
+  ("def_code_term_closed", code_term_closed_def_entry),
+  ("def_code_term_pairs", code_term_pairs_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),
