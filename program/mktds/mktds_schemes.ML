@@ -24,7 +24,6 @@ struct
       fun given NONE t = t | given (SOME (known, _)) t = K.with_conditions known t
       fun one rule p = step (fn r => rule (th r p))
       fun two rule p q = step (fn r => rule (th r p) (th r q))
-      fun three rule p q s = step (fn r => rule (th r p) (th r q) (th r s))
       (* first a then b *)
       fun compose (a : assignment) (b : assignment) : assignment =
         {vars = List.map (fn (m, x) => (m, assign_var b x)) (#vars a) @ #vars b,
@@ -55,8 +54,15 @@ struct
       fun assume p = step (fn r => given r (K.assume (ex r p)))
       fun impI p q = step (fn r => K.impI (ex r p) (th r q))
       fun notI p q = step (fn r => K.notI (ex r p) (th r q))
-      fun orI1 p q = step (fn r => K.orI1 (ex r p) (th r q))
-      fun orI2 p q = step (fn r => K.orI2 (ex r p) (th r q))
+      fun andI ps = step (fn r => K.andI (List.map (th r) ps))
+      fun andE i = one (K.andE i)
+      fun orI i others p = step (fn r => K.orI i (List.map (ex r) others) (th r p))
+      fun orE c p cases = step (fn r => K.orE (ex r c) (th r p) (List.map (th r) cases))
+      (* for two members, as in MKTDSDeduction *)
+      fun andI2 p q = andI [p, q]
+      val (andE1, andE2) = (andE 1, andE 2)
+      fun orI1 q p = orI 1 [q] p
+      fun orI2 p q = orI 2 [p] q
       fun allI x p = step (fn r => K.allI (vr r x) (th r p))
       fun allSetI x p = step (fn r => K.allSetI (vr r x) (th r p))
       fun allE t p = step (fn r => K.allE (ex r t) (th r p))
@@ -65,10 +71,9 @@ struct
       fun exInI x p q s = step (fn r => K.exInI (vr r x) (ex r p) (th r q) (th r s))
       fun exUniqueI x p t q s = step (fn r => K.exUniqueI (vr r x) (ex r p) (ex r t) (th r q) (th r s))
       fun exUniqueE2 s t p q u = step (fn r => K.exUniqueE2 (ex r s) (ex r t) (th r p) (th r q) (th r u))
-      val (impE, notE, andI, iffI, exE, allSetE, allInE, exInE) =
-        (two K.impE, two K.notE, two K.andI, two K.iffI, two K.exE, two K.allSetE, two K.allInE, two K.exInE)
-      val (andE1, andE2, iffE1, iffE2, exUniqueE1) = (one K.andE1, one K.andE2, one K.iffE1, one K.iffE2, one K.exUniqueE1)
-      val orE = three K.orE
+      val (impE, notE, iffI, exE, allSetE, allInE, exInE) =
+        (two K.impE, two K.notE, two K.iffI, two K.exE, two K.allSetE, two K.allInE, two K.exInE)
+      val (iffE1, iffE2, exUniqueE1) = (one K.iffE1, one K.iffE2, one K.exUniqueE1)
       fun definition s xs = step (fn r => given r (K.definition s (List.map (vr r) xs)))
       fun axiom s a = step (fn r => given r (K.axiom s (case r of NONE => a | SOME (_, b) => compose a b)))
       fun class_elim x p t = step (comprehension "comprehension_elim" x p t)

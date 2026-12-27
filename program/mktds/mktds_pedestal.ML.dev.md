@@ -35,6 +35,9 @@ Without metavariables and with C empty this is an ordinary theorem (`is_theorem`
 - `[WHY]` The connectives and quantifiers are primitive symbols with rules, not abbreviations: a scheme of definitions is not needed.
   Each rule holds if the symbol is read as its usual abbreviation by ⊥, ⟶ and ∀, so the rules add no strength (an argument on
   paper). They are enough: `MKTDSDeduction.reduction` proves each symbol equivalent to that reading.
+- `[WHY]` And and Or take a finite list of formulas (decision mktds/list-connectives). `orE` gets its conclusion as an argument, because the
+  empty disjunction has no case that shows it. The code of a node applies the code of its symbol to one argument after the other, so
+  lists of different lengths have different codes.
 - `[WHY]` A constant, a function symbol or a predicate symbol is defined by one sentence, a theorem without metavariables and side
   conditions (`definition`); `allE` gives its instances. Its arguments are the only free variables of the body, so it can be eliminated.
 - `[WHY]` The bound variables of a defining sentence may be named freely. Otherwise a proof would first rename them, which is a

@@ -41,6 +41,13 @@ local
   val at_t = Sub (formula_p, t, x)
   val free = ", if T is free for x in P"
   fun fresh places = ", if x is not free in " ^ places
+  (* the members of a list of any length: P1, ..., Pn, with the signs of MKTD1A *)
+  fun at i = "P" ^ (case i of "1" => s_sub_1 | "k" => g_latin_subscript_small_k | _ => g_latin_subscript_small_n)
+  fun each f = f "1" ^ ", ..., " ^ f "n"
+  val ps = each at
+  fun ands ps = s_conj ^ "[" ^ ps ^ "]"
+  fun ors ps = s_disj ^ "[" ^ ps ^ "]"
+  val a_member = ", if 1 " ^ g_less_than_or_equal_to ^ " k " ^ g_less_than_or_equal_to ^ " n"
   val rules =
     [("assume", "a formula follows from itself", p ^ thus ^ p),
      ("impI", "an assumption becomes a premise", rule [judgement p q] (judgement "" (P.operand (imp formula_p formula_q)))),
@@ -51,12 +58,12 @@ local
       rule [judgement "" all_p] (judgement "" (P.operand (Sub (formula_p, t, x)))) ^ ", if T is free for x in P"),
      ("notI", "if falsity follows from an assumption, the negation of the assumption is proved", rule [judgement p falsity] (derives (neg formula_p))),
      ("notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
-     ("andI", "a conjunction is proved by its parts", rule [derives formula_p, derives formula_q] (derives (conj formula_p formula_q))),
-     ("andE1", "the first part of a conjunction", rule [derives (conj formula_p formula_q)] (derives formula_p)),
-     ("andE2", "the second part of a conjunction", rule [derives (conj formula_p formula_q)] (derives formula_q)),
-     ("orI1", "a disjunction is proved by its first part", rule [derives formula_p] (derives (disj formula_p formula_q))),
-     ("orI2", "a disjunction is proved by its second part", rule [derives formula_q] (derives (disj formula_p formula_q))),
-     ("orE", "proof by cases", rule [derives (disj formula_p formula_q), judgement p r, judgement q r] (judgement "" r)),
+     ("andI", "a conjunction is proved by its members; the conjunction of no formulas is proved without premises",
+      "from " ^ each (fn i => inside (judgement "" (at i))) ^ " infer " ^ inside (judgement "" (ands ps))),
+     ("andE", "a member of a conjunction", rule [judgement "" (ands ps)] (judgement "" (at "k")) ^ a_member),
+     ("orI", "a disjunction is proved by one of its members", rule [judgement "" (at "k")] (judgement "" (ors ps)) ^ a_member),
+     ("orE", "proof by cases, one for each member; from the disjunction of no formulas every formula follows",
+      "from " ^ inside (judgement "" (ors ps)) ^ " and " ^ each (fn i => inside (judgement (at i) r)) ^ " infer " ^ inside (judgement "" r)),
      ("iffI", "an equivalence is proved by two implications",
       rule [derives (imp formula_p formula_q), derives (imp formula_q formula_p)] (derives (iff formula_p formula_q))),
      ("iffE1", "the first implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_p formula_q))),
@@ -121,8 +128,8 @@ local
      ("choice", choice t, "global choice: an element of T, for every nonempty set T")]
   val formula_records = language 4 Form
     [("membership", mem s t, "membership"), ("equality", eq s t, "equality"), ("falsity", bot (), "falsity"),
-     ("negation", neg formula_p, "not P"), ("conjunction", conj formula_p formula_q, "P and Q"),
-     ("disjunction", disj formula_p formula_q, "P or Q"), ("implication", imp formula_p formula_q, "implication"),
+     ("negation", neg formula_p, "not P"), ("conjunction", conj formula_p formula_q, "P and Q; a conjunction has any finite number of members, and " ^ s_conj ^ "[] holds"),
+     ("disjunction", disj formula_p formula_q, "P or Q; a disjunction has any finite number of members, and " ^ s_disj ^ "[] does not hold"), ("implication", imp formula_p formula_q, "implication"),
      ("equivalence", iff formula_p formula_q, "P if and only if Q"),
      ("forall", all x formula_p, "for all classes"), ("exists", ex x formula_p, "for some class"),
      ("exists_unique", one, "for exactly one class"), ("forall_sets", all_set, "for all sets"),

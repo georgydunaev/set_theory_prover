@@ -26,7 +26,7 @@ Delete this file before the branch is merged.
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
-- Wait for a decision of the operator: #40, #59, #61, #64.
+- Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged here from the branch of the other session; #59 yes, not started; #40 postponed; #64 postponed to 2026-12-28.
 - Repaired, wait for one real site run: #25.
 - Long programmes, not started here: all others.
 - Pull request #2 comes from another session; it is not touched here.
