@@ -22,6 +22,9 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_pedestals.sh` c
 - `by TACTIC N` runs the library's search with depth N: `classEquation` on a statement
   `Pi (x ... : Class) -> (Id Class lhs rhs)`, `routine` on the whole statement. The proof is the term
   the search returns, so it is the same term the SML record has when the record used the same search.
+  It cites named theorems of `logic.mktd3`, `set_axioms.mktd3` and `membership.mktd3` for its repeated steps
+  (`LibraryBase.citeOrIntro`, `citeInclusion`), so these come before the first theorem proved by a search and
+  are not proved by one.
 - An abbreviation is declared with what its body is (decision `mktd3/no-repetition`): `abbrevType` a
   type (its type is a universe), `abbrevFm` a formula (its type is `Prop`), `abbrevPrf` a proof (its
   type is a formula), `abbrevTerm` a class or another object. An `abbrevPrf` states its statement and an `abbrevTerm` its
