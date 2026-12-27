@@ -1,0 +1,22 @@
+# program/obt/std/unit.obt
+# The type with one element and the type without elements.
+
+Type Unit
+  Formation
+    Unit : type ;
+  Introduction
+    star : Unit ;
+  Elimination
+    (P(x : Unit) : type) (p : (P star)) (x : Unit)
+      |- (unit_rec P p x) : (P x) ;
+  Computation
+    (P(x : Unit) : type) (p : (P star))
+      |- (unit_rec P p star) =COMP= p : (P star) ;
+End ;
+
+Type Empty
+  Formation
+    Empty : type ;
+  Elimination
+    (P(v : Empty) : type) (v : Empty) |- (absurd P v) : (P v) ;
+End ;

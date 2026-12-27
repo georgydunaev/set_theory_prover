@@ -1,0 +1,47 @@
+# program/obt/categories/numbers.obt
+# The natural numbers as a category: one arrow m -> n if m is at most n, otherwise none. An input of tools/theory_factory.py.
+# (Hom m n) computes to Unit or to Empty, so two arrows with the same ends are equal, and every law follows from this.
+use "../std/functions.obt";
+use "../std/nat.obt";
+use "../std/unit.obt";
+
+abbrevType Ob := Nat ;
+
+Type Hom
+  Formation (m : Nat) (n : Nat) |- (Hom m n) : type ;
+  Computation
+    (n : Nat) |- (Hom 0 n) =COMP= Unit : type ;
+    (m : Nat) |- (Hom (succ m) 0) =COMP= Empty : type ;
+    (m : Nat) (n : Nat) |- (Hom (succ m) (succ n)) =COMP= (Hom m n) : type ;
+End ;
+
+Schema one_arrow (m : Nat) : (Pi (n : Nat) -> (Pi (f : (Hom m n)) -> (Pi (g : (Hom m n)) -> (Id (Hom m n) f g))))
+  := (nat_rec (m. (Pi (n : Nat) -> (Pi (f : (Hom m n)) -> (Pi (g : (Hom m n)) -> (Id (Hom m n) f g)))))
+       (fn (n : Nat) => (fn (f : Unit) => (fn (g : Unit) =>
+         (unit_rec (f. (Id Unit f g)) (unit_rec (g. (Id Unit star g)) (refl star) g) f))))
+       (m. h. (fn (n : Nat) => (nat_rec (n. (Pi (f : (Hom (succ m) n)) -> (Pi (g : (Hom (succ m) n)) -> (Id (Hom (succ m) n) f g))))
+         (fn (f : Empty) => (fn (g : Empty) => (absurd (f. (Id Empty f g)) f)))
+         (n. i. (h n)) n)))
+       m) ;
+
+abbrevTerm ident (n : Ob) : (Hom n n) := (nat_rec (n. (Hom n n)) star (n. h. h) n) ;
+
+abbrevTerm after (l : Nat) : (Pi (m : Nat) -> (Pi (n : Nat) -> (Pi (g : (Hom m n)) -> (Pi (f : (Hom l m)) -> (Hom l n)))))
+  := (nat_rec (l. (Pi (m : Nat) -> (Pi (n : Nat) -> (Pi (g : (Hom m n)) -> (Pi (f : (Hom l m)) -> (Hom l n))))))
+       (fn (m : Nat) => (fn (n : Nat) => (fn (g : (Hom m n)) => (fn (f : Unit) => star))))
+       (l. h. (fn (m : Nat) => (nat_rec (m. (Pi (n : Nat) -> (Pi (g : (Hom m n)) -> (Pi (f : (Hom (succ l) m)) -> (Hom (succ l) n)))))
+         (fn (n : Nat) => (fn (g : (Hom 0 n)) => (fn (f : Empty) => (absurd (f. (Hom (succ l) n)) f))))
+         (m. i. (fn (n : Nat) => (nat_rec (n. (Pi (g : (Hom (succ m) n)) -> (Pi (f : (Hom l m)) -> (Hom (succ l) n))))
+           (fn (g : Empty) => (fn (f : (Hom l m)) => (absurd (g. Empty) g)))
+           (n. j. ((h m) n)) n))) m)))
+       l) ;
+
+abbrevTerm comp (a : Ob) (b : Ob) (c : Ob) (g : (Hom b c)) (f : (Hom a b)) : (Hom a c) := (((((after a) b) c) g) f) ;
+
+Schema left_id (a : Ob) (b : Ob) (f : (Hom a b)) : (Id (Hom a b) (comp a b b (ident b) f) f)
+  := ((((one_arrow a) b) (comp a b b (ident b) f)) f) ;
+Schema right_id (a : Ob) (b : Ob) (f : (Hom a b)) : (Id (Hom a b) (comp a a b f (ident a)) f)
+  := ((((one_arrow a) b) (comp a a b f (ident a))) f) ;
+Schema assoc (a : Ob) (b : Ob) (c : Ob) (d : Ob) (h : (Hom c d)) (g : (Hom b c)) (f : (Hom a b))
+  : (Id (Hom a d) (comp a b d (comp b c d h g) f) (comp a c d h (comp a b c g f)))
+  := ((((one_arrow a) d) (comp a b d (comp b c d h g) f)) (comp a c d h (comp a b c g f))) ;

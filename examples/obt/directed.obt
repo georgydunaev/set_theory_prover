@@ -1,0 +1,40 @@
+# examples/obt/directed.obt
+# Arrows and simplexes of every dimension in any type A, over all simplexes (program/obt/categories/simplexes_theory.obt).
+# The type (y n) is the simplex with the corners 0, ..., n. A function from (y 1) to A is an arrow of A, from (y 2) a triangle.
+use "../../program/obt/categories/simplexes_theory.obt";
+
+# ==== corners and edges ====
+
+# the interval (y 1) and its two ends
+abbrevTerm start : (y 1) := (act 0 1 (hit (skip (skip done))) point) ;
+abbrevTerm finish : (y 1) := (act 0 1 (skip (hit (skip done))) point) ;
+
+# the edges of a triangle: 01, 12 and 02
+abbrevTerm e01 : (Hom 1 2) := (hit (skip (hit (skip (skip done))))) ;
+abbrevTerm e12 : (Hom 1 2) := (skip (hit (skip (hit (skip done))))) ;
+abbrevTerm e02 : (Hom 1 2) := (hit (skip (skip (hit (skip done))))) ;
+abbrevTerm edge (A : type) (e : (Hom 1 2)) (k : (Pi (u : (y 2)) -> A)) : (Pi (t : (y 1)) -> A) := (fn (t : (y 1)) => (k (act 1 2 e t))) ;
+
+# the edges of every triangle meet in its corners, by computing
+Schema meet_at_0 (A : type) (k : (Pi (u : (y 2)) -> A)) : (Id A ((edge A e01 k) start) ((edge A e02 k) start)) := (refl ((edge A e01 k) start)) ;
+Schema meet_at_1 (A : type) (k : (Pi (u : (y 2)) -> A)) : (Id A ((edge A e01 k) finish) ((edge A e12 k) start)) := (refl ((edge A e01 k) finish)) ;
+Schema meet_at_2 (A : type) (k : (Pi (u : (y 2)) -> A)) : (Id A ((edge A e12 k) finish) ((edge A e02 k) finish)) := (refl ((edge A e12 k) finish)) ;
+
+# ==== in every dimension ====
+
+# The face without the corner 0, then the map that takes the corners 0 and 1 together, is the identity.
+abbrevTerm first_face (n : Nat) : (Hom n (succ n)) := (skip (id_map (succ n))) ;
+abbrevTerm first_fold (n : Nat) : (Hom (succ n) n) := (hit (id_map (succ n))) ;
+
+Schema fold_face (n : Nat) (x : (y n)) : (Id (y n) (act (succ n) n (first_fold n) (act n (succ n) (first_face n) x)) x)
+  := (act_ident n (comp n (succ n) n (first_fold n) (first_face n)) (then_id (succ n) (succ n) (id_map (succ n))) x) ;
+
+# Every simplex of A is a face of one a dimension higher, in which the corners 0 and 1 are the same.
+abbrevTerm thick (A : type) (n : Nat) (k : (Pi (u : (y n)) -> A)) : (Pi (u : (y (succ n))) -> A) := (fn (u : (y (succ n))) => (k (act (succ n) n (first_fold n) u))) ;
+Schema face_of_thick (A : type) (n : Nat) (k : (Pi (u : (y n)) -> A)) (x : (y n))
+  : (Id A ((thick A n k) (act n (succ n) (first_face n) x)) (k x))
+  := (map_eq (y n) A (u. (k u)) (act (succ n) n (first_fold n) (act n (succ n) (first_face n) x)) x (fold_face n x)) ;
+
+# a function on the point is constant
+Schema constant (A : type) (k : (Pi (x : (y terminal)) -> A)) (x : (y terminal)) : (Id A (k x) (k point))
+  := (map_eq (y terminal) A (x. (k x)) x point (point_only x)) ;

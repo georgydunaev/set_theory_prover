@@ -16,6 +16,7 @@ import theory_factory as factory  # noqa: E402
 
 FOLDER = os.path.join(REPO, "program", "obt", "categories")
 EXAMPLES = ("arrow", "graph", "involution", "simplexes2")
+PROVED = ("numbers", "simplexes")  # tests/test_proved_category.py
 
 # presentations that need more than the examples do
 OTHERS = {
@@ -101,7 +102,8 @@ def compiled(path):
 
 class TestFactory(unittest.TestCase):
     def test_the_files_are_those_of_the_tool(self):
-        self.assertEqual(sorted(os.listdir(FOLDER)), sorted(n + end for n in EXAMPLES for end in (".cat", ".obt")))
+        self.assertEqual(sorted(os.listdir(FOLDER)), sorted([n + end for n in EXAMPLES for end in (".cat", ".obt")]
+                                                              + [n + end for n in PROVED for end in (".obt", "_theory.obt")]))
         self.assertEqual(read("simplexes2.cat"), factory.simplexes(2))
         for name in EXAMPLES:
             self.assertEqual(read(name + ".obt"), factory.generate(read(name + ".cat"), name + ".cat", FOLDER),

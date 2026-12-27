@@ -14,7 +14,7 @@
 # - every function of an arrow is a natural map (4 squares);
 # - every computation rule holds for every element at every object (1 rule, 2 instances), and so do the equations of
 #   the input;
-# - Empty (std/abstract.obt), the presheaf without elements, has no closed element, because there is an object.
+# - Empty (std/unit.obt), the presheaf without elements, has no closed element, because there is an object.
 # The theory is sound for these presheaves, not complete: more holds in them than follows from the rules. A type
 #   without an induction rule may have elements that no arrow below makes. See docs/explain/THEORY_FACTORY.md.
 

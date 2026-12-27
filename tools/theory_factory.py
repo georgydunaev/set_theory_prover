@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""A type theory from a category: a presentation (.cat) in, a theory file (.obt) out.
+"""A type theory from a category: a presentation (.cat), or a category with proved laws (.obt), in; a theory file (.obt) out.
 
   python3 tools/theory_factory.py INPUT.cat [-o OUT.obt] [--check]
+  python3 tools/theory_factory.py INPUT.obt [-o OUT.obt]      tools/proved_category.py; always checked
   python3 tools/theory_factory.py --simplexes N [-o OUT.cat]
 
-Without -o the output stands beside the input. --check writes the file only if the type checker accepts it.
+Without -o the output stands beside the input: NAME.obt for NAME.cat, NAME_theory.obt for NAME.obt. --check writes the file only if the type checker accepts it.
 What goes in, what comes out and what is guaranteed: docs/explain/THEORY_FACTORY.md. In short:
 
   read_category   the text, or a refusal
@@ -24,6 +25,8 @@ import subprocess
 import sys
 import textwrap
 from collections import deque
+
+import proved_category
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STD = os.path.join(REPO, "program", "obt", "std")
@@ -776,7 +779,7 @@ class Model:
         """An element of a type in the empty context is a family of elements, one at every object, that agree under restriction."""
         empty = {d: [] for d in self.objects}
         self.require(not list(itertools.product(*empty.values())), "Empty has an element")
-        self.report.append("Empty (std/abstract.obt), the presheaf without elements, has no closed element, because there is an object.")
+        self.report.append("Empty (std/unit.obt), the presheaf without elements, has no closed element, because there is an object.")
 
     def point(self, d, t):
         self.require(len(self.homs[d, t]) == 1, f"{t} gets a point, but there are {len(self.homs[d, t])} arrows {d} -> {t}")
@@ -909,15 +912,24 @@ def save(path, text, check):
             os.remove(staged)
 
 
+def save_proved(source, output):
+    """Write the theory of a category with proved laws. The type checker compares the proofs with the laws, so it decides about the input."""
+    theory = proved_category.write(source, os.path.dirname(os.path.abspath(output)))
+    try:
+        save(output, theory, True)
+    except FactoryError as problem:
+        raise Refused(f"the type checker rejects the theory; the blocks above whose name begins with holds_ say which law is not proved\n{problem}") from problem
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(description="A type theory (.obt) from a presentation of a category (.cat).")
-    parser.add_argument("input", nargs="?", help="the presentation")
+    parser.add_argument("input", nargs="?", help="the presentation (.cat), or a category with proved laws (.obt)")
     parser.add_argument("-o", "--output")
     parser.add_argument("--check", action="store_true", help="write the file only if the type checker accepts it")
     parser.add_argument("--simplexes", type=int, metavar="N", help="write the presentation of the simplexes up to dimension N instead")
     options = parser.parse_args(arguments)
     if (options.input is None) == (options.simplexes is None):
-        parser.error("expected INPUT.cat or --simplexes N")
+        parser.error("expected INPUT.cat, INPUT.obt or --simplexes N")
     if options.simplexes is not None:
         if options.simplexes < 0:
             parser.error("N is at least 0")
@@ -926,15 +938,21 @@ def main(arguments=None):
         else:
             print(simplexes(options.simplexes), end="")
         return 0
-    output = options.output or os.path.splitext(options.input)[0] + ".obt"
+    base, extension = os.path.splitext(options.input)
+    proved = extension == ".obt"
+    output = options.output or base + ("_theory.obt" if proved else ".obt")
     try:
         if os.path.abspath(output) == os.path.abspath(options.input):
             raise Refused("the output would replace the input")
+        if proved:
+            save_proved(options.input, output)
+            print(f"written: {output}")
+            return 0
         with open(options.input, encoding="utf-8") as f:
             text = f.read()
         theory = generate(text, os.path.basename(options.input), os.path.dirname(os.path.abspath(output)))
         save(output, theory, options.check)
-    except Refused as problem:
+    except (Refused, proved_category.NotProved) as problem:
         print(f"{options.input}: refused: {problem}", file=sys.stderr)
         return 1
     except (OSError, UnicodeDecodeError) as problem:

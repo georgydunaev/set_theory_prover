@@ -72,5 +72,6 @@ Refused: a category without objects; an equation between arrows with different e
    the other. They hold in every presheaf category (the inclusion of C is flat) and give the axioms of the interval in
    `program/obt/shott.obt`. They speak of existence without a choice and do not compute as axioms.
 2. The base HoTT, for presheaves of spaces.
-3. All simplexes at once, with the dimension as a number.
-4. The presheaf model itself, formalised in Obelisk.
+3. The model of functions, pairs and equality in presheaves, formalised in a system with function extensionality, such as MKTD3.
+   For the types and the action of a category this is done: `program/obt/std/presheaf.obt`.
+4. Later (`program/obt/std/later.obt`) as a type former of the theory of the numbers, not only as a library.

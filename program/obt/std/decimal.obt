@@ -1,0 +1,44 @@
+# program/obt/std/decimal.obt
+# Numbers in decimal notation: reading them from the codes of a text, and writing them.
+use "string.obt";
+
+# the numbers of a text; n is the number that is being read, if some is true
+Const numbers (cs : (List Nat)) (n : Nat) (some : Bool) |- (numbers cs n some) : (List Nat) ;
+  Computation
+    (n : Nat) (some : Bool) |- (numbers (nil Nat) n some) =COMP= (ite (List Nat) some (cons Nat n (nil Nat)) (nil Nat)) : (List Nat) ;
+    (c : Nat) (cs : (List Nat)) (n : Nat) (some : Bool)
+      |- (numbers (cons Nat c cs) n some)
+         =COMP= (ite (List Nat) (andb (lt 47 c) (lt c 58)) (numbers cs (plus (times 10 n) (minus c 48)) true)
+                  (ite (List Nat) some (cons Nat n (numbers cs 0 false)) (numbers cs 0 false))) : (List Nat) ;
+End ;
+
+# how often p can be taken from n, at most f times, and what is left
+Const quotient (f : Nat) (p : Nat) (n : Nat) |- (quotient f p n) : Nat ;
+  Computation
+    (p : Nat) (n : Nat) |- (quotient 0 p n) =COMP= 0 : Nat ;
+    (f : Nat) (p : Nat) (n : Nat) |- (quotient (succ f) p n) =COMP= (ite Nat (lt n p) 0 (succ (quotient f p (minus n p)))) : Nat ;
+End ;
+
+Const remainder (f : Nat) (p : Nat) (n : Nat) |- (remainder f p n) : Nat ;
+  Computation
+    (p : Nat) (n : Nat) |- (remainder 0 p n) =COMP= n : Nat ;
+    (f : Nat) (p : Nat) (n : Nat) |- (remainder (succ f) p n) =COMP= (ite Nat (lt n p) n (remainder f p (minus n p))) : Nat ;
+End ;
+
+# the powers of 10 from p up to n in front of l, the largest first; at most f of them
+Const tens (f : Nat) (p : Nat) (n : Nat) (l : (List Nat)) |- (tens f p n l) : (List Nat) ;
+  Computation
+    (p : Nat) (n : Nat) (l : (List Nat)) |- (tens 0 p n l) =COMP= l : (List Nat) ;
+    (f : Nat) (p : Nat) (n : Nat) (l : (List Nat))
+      |- (tens (succ f) p n l) =COMP= (ite (List Nat) (lt n p) l (tens f (times 10 p) n (cons Nat p l))) : (List Nat) ;
+End ;
+
+Const digits (ps : (List Nat)) (n : Nat) |- (digits ps n) : (List Nat) ;
+  Computation
+    (n : Nat) |- (digits (nil Nat) n) =COMP= (nil Nat) : (List Nat) ;
+    (p : Nat) (ps : (List Nat)) (n : Nat)
+      |- (digits (cons Nat p ps) n) =COMP= (cons Nat (plus 48 (quotient 9 p n)) (digits ps (remainder 9 p n))) : (List Nat) ;
+End ;
+
+# the codes of the decimal digits of n
+abbrevTerm decimal (n : Nat) : (List Nat) := (ite (List Nat) (eqNat n 0) (cons Nat 48 (nil Nat)) (digits (tens n 1 n (nil Nat)) n)) ;

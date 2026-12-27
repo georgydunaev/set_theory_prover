@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""./obelisk run: the programs hello.obt, calculator.obt and parity.obt of examples/obt/ in a terminal."""
+"""./obelisk run: the programs hello.obt, calculator.obt, parity.obt and totals.obt of examples/obt/ in a terminal."""
 
 import os
 import random
+import select
 import shutil
 import subprocess
 import sys
@@ -143,6 +144,41 @@ class TestAbstractPrograms(unittest.TestCase):
                 self.assertEqual(run("parity.obt", " ".join(map(str, numbers)) + "\n"),
                                  (0, "1 + the sum of the squares: %d\ncomputed from the parities alone: %s\n"
                                   % (result, "odd" if result % 2 else "even"), ""))
+
+
+class TestServer(unittest.TestCase):
+    """program/obt/std/later.obt and its example examples/obt/totals.obt."""
+
+    TOTALS = os.path.join(REPO_DIR, "examples", "obt", "totals.obt")
+
+    def test_there_is_no_axiom(self):
+        done = subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", self.TOTALS], capture_output=True, text=True, timeout=110, check=False)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertNotIn("axioms:", done.stdout)
+        for name in ("answers_right", "answers_in_time"):
+            self.assertIn("proved    " + name, done.stdout)
+
+    def test_each_request_is_answered_before_the_next(self):
+        rng = random.Random(4)
+        with tempfile.TemporaryDirectory() as tmp:
+            program = os.path.join(tmp, "totals")
+            subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", self.TOTALS, "-o", program], capture_output=True, timeout=110, check=True)
+            server = subprocess.Popen([program], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            total = 0
+            try:
+                for n in [0, 7, 10 ** 30] + [rng.randrange(10 ** 9) for _ in range(20)]:
+                    server.stdin.write(b"%d\n" % n)
+                    server.stdin.flush()
+                    total += n
+                    ready, _, _ = select.select([server.stdout], [], [], 20)
+                    self.assertTrue(ready, "no answer before the next request")
+                    self.assertEqual(server.stdout.readline(), b"%d\n" % total)
+                server.stdin.close()
+                self.assertEqual(server.wait(20), 0)
+            finally:
+                server.kill()
+                server.wait()
+                server.stdout.close()
 
 
 if __name__ == "__main__":

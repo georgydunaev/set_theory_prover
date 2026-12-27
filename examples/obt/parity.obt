@@ -4,7 +4,7 @@
 # squares is a program over an abstract type of numbers (std/abstract.obt). To know whether its result is odd, it is
 # enough to run it on the parities of the inputs. Nobody proves this about squares: it holds for every program (parity_of).
 use "../../program/obt/std/abstract.obt";
-use "../../program/obt/std/string.obt";
+use "../../program/obt/std/decimal.obt";
 
 # ==== the operations of the abstract numbers ====
 
@@ -118,16 +118,6 @@ Thm squares_is_odd : (Id Bool ((of_parities (arr (list base) base) squares) (map
 
 # ==== reading and writing ====
 
-# the numbers of a text; n is the number that is being read, if some is true
-Const numbers (cs : (List Nat)) (n : Nat) (some : Bool) |- (numbers cs n some) : (List Nat) ;
-  Computation
-    (n : Nat) (some : Bool) |- (numbers (nil Nat) n some) =COMP= (ite (List Nat) some (cons Nat n (nil Nat)) (nil Nat)) : (List Nat) ;
-    (c : Nat) (cs : (List Nat)) (n : Nat) (some : Bool)
-      |- (numbers (cons Nat c cs) n some)
-         =COMP= (ite (List Nat) (andb (lt 47 c) (lt c 58)) (numbers cs (plus (times 10 n) (minus c 48)) true)
-                  (ite (List Nat) some (cons Nat n (numbers cs 0 false)) (numbers cs 0 false))) : (List Nat) ;
-End ;
-
 # the parities of the numbers of a text, read without making the numbers
 Const parities (cs : (List Nat)) (b : Bool) (some : Bool) |- (parities cs b some) : (List Bool) ;
   Computation
@@ -175,43 +165,6 @@ Schema the_lines_agree (e : (Tm Nat Op none (arr (list base) base))) (cs : (List
        (map_eq (List Bool) Bool (l. ((of_parities (arr (list base) base) e) l)) (odds (numbers cs 0 false)) (parities cs false false)
          (((parities_of cs) 0) false))) ;
 
-# how often p can be taken from n, at most f times, and what is left
-Const quotient (f : Nat) (p : Nat) (n : Nat) |- (quotient f p n) : Nat ;
-  Computation
-    (p : Nat) (n : Nat) |- (quotient 0 p n) =COMP= 0 : Nat ;
-    (f : Nat) (p : Nat) (n : Nat) |- (quotient (succ f) p n) =COMP= (ite Nat (lt n p) 0 (succ (quotient f p (minus n p)))) : Nat ;
-End ;
-
-Const remainder (f : Nat) (p : Nat) (n : Nat) |- (remainder f p n) : Nat ;
-  Computation
-    (p : Nat) (n : Nat) |- (remainder 0 p n) =COMP= n : Nat ;
-    (f : Nat) (p : Nat) (n : Nat) |- (remainder (succ f) p n) =COMP= (ite Nat (lt n p) n (remainder f p (minus n p))) : Nat ;
-End ;
-
-# 100 to the length of cs, and the powers of 10 from there down to 1: the result has at most twice the digits of the input
-Const power (cs : (List Nat)) |- (power cs) : Nat ;
-  Computation
-    (power (nil Nat)) =COMP= 1 : Nat ;
-    (c : Nat) (cs : (List Nat)) |- (power (cons Nat c cs)) =COMP= (times 100 (power cs)) : Nat ;
-End ;
-
-Const powers (cs : (List Nat)) |- (powers cs) : (List Nat) ;
-  Computation
-    (powers (nil Nat)) =COMP= (cons Nat 1 (nil Nat)) : (List Nat) ;
-    (c : Nat) (cs : (List Nat))
-      |- (powers (cons Nat c cs)) =COMP= (cons Nat (times 100 (power cs)) (cons Nat (times 10 (power cs)) (powers cs))) : (List Nat) ;
-End ;
-
-# the decimal digits of n, without zeros in front
-Const digits (ps : (List Nat)) (n : Nat) (begun : Bool) |- (digits ps n begun) : (List Nat) ;
-  Computation
-    (n : Nat) (begun : Bool) |- (digits (nil Nat) n begun) =COMP= (ite (List Nat) begun (nil Nat) (codes "0")) : (List Nat) ;
-    (p : Nat) (ps : (List Nat)) (n : Nat) (begun : Bool)
-      |- (digits (cons Nat p ps) n begun)
-         =COMP= (ite (List Nat) (orb begun (notb (lt n p))) (cons Nat (plus 48 (quotient 9 p n)) (digits ps (remainder 9 p n) true))
-                  (digits ps n false)) : (List Nat) ;
-End ;
-
 abbrevTerm parity_name (b : Bool) : String := (ite String b "odd\n" "even\n") ;
 
 Const report (cs : (List Nat)) |- (report cs) : String ;
@@ -219,7 +172,7 @@ Const report (cs : (List Nat)) |- (report cs) : String ;
     (cs : (List Nat))
       |- (report cs)
          =COMP= (cat "1 + the sum of the squares: "
-                  (cat (fromCodes (digits (powers cs) ((of_numbers (arr (list base) base) squares) (numbers cs 0 false)) false))
+                  (cat (fromCodes (decimal ((of_numbers (arr (list base) base) squares) (numbers cs 0 false))))
                     (cat "\ncomputed from the parities alone: " (parity_name ((of_parities (arr (list base) base) squares) (parities cs false false)))))) : String ;
 End ;
 

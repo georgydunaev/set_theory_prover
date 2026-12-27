@@ -1,0 +1,178 @@
+# program/obt/std/later.obt
+# Programs without an end that never get stuck: recursion one step later (guarded recursion), from definitions only.
+#
+# A type that is known step by step is a family (A n), what is known after n steps, with restrictions from (A (succ n)) to
+# (A n): a presheaf on the natural numbers. (Later A) is A one step later. A function that makes (A n) from (Later A n)
+# has exactly one fixed point (fix, fix_unfolds, fix_unique), and this fits the restrictions if the function does (fix_natural).
+use "functions.obt";
+use "pairs.obt";
+use "list.obt";
+use "unit.obt";
+
+Type Later (A(n : Nat) : type)
+  Formation (n : Nat) |- (Later A n) : type ;
+  Computation
+    (Later A 0) =COMP= Unit : type ;
+    (n : Nat) |- (Later A (succ n)) =COMP= (A n) : type ;
+End ;
+
+# what is known now is known later
+Const next (A(n : Nat) : type) (x(n : Nat) : (A n)) (n : Nat) |- (next A x n) : (Later A n) ;
+  Computation
+    (A(n : Nat) : type) (x(n : Nat) : (A n)) |- (next A x 0) =COMP= star : (Later A 0) ;
+    (A(n : Nat) : type) (x(n : Nat) : (A n)) (n : Nat) |- (next A x (succ n)) =COMP= (x n) : (Later A (succ n)) ;
+End ;
+
+# the restriction of (Later A), from that of A
+Const earlier (A(n : Nat) : type) (res(n : Nat) (x : (A (succ n))) : (A n)) (n : Nat) (x : (Later A (succ n))) |- (earlier A res n x) : (Later A n) ;
+  Computation
+    (A(n : Nat) : type) (res(n : Nat) (x : (A (succ n))) : (A n)) (x : (Later A 1)) |- (earlier A res 0 x) =COMP= star : (Later A 0) ;
+    (A(n : Nat) : type) (res(n : Nat) (x : (A (succ n))) : (A n)) (n : Nat) (x : (Later A (succ (succ n))))
+      |- (earlier A res (succ n) x) =COMP= (res n x) : (Later A (succ n)) ;
+End ;
+
+# ==== the fixed point ====
+
+abbrevTerm fix (A(n : Nat) : type) (f(n : Nat) (x : (Later A n)) : (A n)) (n : Nat) : (A n)
+  := (nat_rec (n. (A n)) (f 0 star) (n. x. (f (succ n) x)) n) ;
+
+Schema fix_unfolds (A(n : Nat) : type) (f(n : Nat) (x : (Later A n)) : (A n)) (n : Nat)
+  : (Id (A n) (fix (n. (A n)) (n. x. (f n x)) n) (f n (next (n. (A n)) (n. (fix (n. (A n)) (n. x. (f n x)) n)) n)))
+  := (nat_rec (n. (Id (A n) (fix (n. (A n)) (n. x. (f n x)) n) (f n (next (n. (A n)) (n. (fix (n. (A n)) (n. x. (f n x)) n)) n))))
+       (refl (f 0 star)) (n. h. (refl (f (succ n) (fix (n. (A n)) (n. x. (f n x)) n)))) n) ;
+
+Schema fix_unique (A(n : Nat) : type) (f(n : Nat) (x : (Later A n)) : (A n)) (y(n : Nat) : (A n))
+    (e(n : Nat) : (Id (A n) (y n) (f n (next (n. (A n)) (n. (y n)) n)))) (n : Nat)
+  : (Id (A n) (y n) (fix (n. (A n)) (n. x. (f n x)) n))
+  := (nat_rec (n. (Id (A n) (y n) (fix (n. (A n)) (n. x. (f n x)) n))) (e 0)
+       (n. h. (trans (A (succ n)) (y (succ n)) (f (succ n) (y n)) (f (succ n) (fix (n. (A n)) (n. x. (f n x)) n)) (e (succ n))
+         (map_eq (A n) (A (succ n)) (x. (f (succ n) x)) (y n) (fix (n. (A n)) (n. x. (f n x)) n) h))) n) ;
+
+Schema fix_natural (A(n : Nat) : type) (res(n : Nat) (x : (A (succ n))) : (A n)) (f(n : Nat) (x : (Later A n)) : (A n))
+    (natural(n : Nat) (x : (Later A (succ n))) : (Id (A n) (res n (f (succ n) x)) (f n (earlier (n. (A n)) (n. x. (res n x)) n x)))) (n : Nat)
+  : (Id (A n) (res n (fix (n. (A n)) (n. x. (f n x)) (succ n))) (fix (n. (A n)) (n. x. (f n x)) n))
+  := (nat_rec (n. (Id (A n) (res n (fix (n. (A n)) (n. x. (f n x)) (succ n))) (fix (n. (A n)) (n. x. (f n x)) n)))
+       (natural 0 (f 0 star))
+       (n. h. (trans (A (succ n)) (res (succ n) (fix (n. (A n)) (n. x. (f n x)) (succ (succ n)))) (f (succ n) (res n (fix (n. (A n)) (n. x. (f n x)) (succ n))))
+           (fix (n. (A n)) (n. x. (f n x)) (succ n))
+         (natural (succ n) (fix (n. (A n)) (n. x. (f n x)) (succ n)))
+         (map_eq (A n) (A (succ n)) (x. (f (succ n) x)) (res n (fix (n. (A n)) (n. x. (f n x)) (succ n))) (fix (n. (A n)) (n. x. (f n x)) n) h))) n) ;
+
+# ==== streams ====
+
+# a stream after n steps: its first n + 1 elements
+Type Stream (E : type)
+  Formation (n : Nat) |- (Stream E n) : type ;
+  Computation
+    (Stream E 0) =COMP= (Sigma (h : E) * Unit) : type ;
+    (n : Nat) |- (Stream E (succ n)) =COMP= (Sigma (h : E) * (Stream E n)) : type ;
+End ;
+
+Const head (E : type) (n : Nat) (s : (Stream E n)) |- (head E n s) : E ;
+  Computation
+    (E : type) (s : (Stream E 0)) |- (head E 0 s) =COMP= (fst s) : E ;
+    (E : type) (n : Nat) (s : (Stream E (succ n))) |- (head E (succ n) s) =COMP= (fst s) : E ;
+End ;
+
+# the rest of a stream is known one step later
+Const tail (E : type) (n : Nat) (s : (Stream E n)) |- (tail E n s) : (Later (n. (Stream E n)) n) ;
+  Computation
+    (E : type) (s : (Stream E 0)) |- (tail E 0 s) =COMP= star : (Later (n. (Stream E n)) 0) ;
+    (E : type) (n : Nat) (s : (Stream E (succ n))) |- (tail E (succ n) s) =COMP= (snd s) : (Later (n. (Stream E n)) (succ n)) ;
+End ;
+
+Const stream (E : type) (n : Nat) (h : E) (t : (Later (n. (Stream E n)) n)) |- (stream E n h t) : (Stream E n) ;
+  Computation
+    (E : type) (h : E) (t : (Later (n. (Stream E n)) 0)) |- (stream E 0 h t) =COMP= (pair (h. Unit) h star) : (Stream E 0) ;
+    (E : type) (n : Nat) (h : E) (t : (Later (n. (Stream E n)) (succ n)))
+      |- (stream E (succ n) h t) =COMP= (pair (h. (Stream E n)) h t) : (Stream E (succ n)) ;
+End ;
+
+# the restriction: forget the last element
+Const cut (E : type) (n : Nat) (s : (Stream E (succ n))) |- (cut E n s) : (Stream E n) ;
+  Computation
+    (E : type) (s : (Stream E 1)) |- (cut E 0 s) =COMP= (pair (h. Unit) (fst s) star) : (Stream E 0) ;
+    (E : type) (n : Nat) (s : (Stream E (succ (succ n))))
+      |- (cut E (succ n) s) =COMP= (pair (h. (Stream E n)) (fst s) (cut E n (snd s))) : (Stream E (succ n)) ;
+End ;
+
+# x, x, x, ...
+abbrevTerm always (E : type) (x : E) (n : Nat) : (Stream E n) := (fix (n. (Stream E n)) (n. t. (stream E n x t)) n) ;
+
+# ==== servers ====
+
+# a function that is known later, applied to an argument that is known later
+Const apply_later (A(n : Nat) : type) (B(n : Nat) : type) (n : Nat) (g : (Later (n. (Pi (x : (A n)) -> (B n))) n)) (x : (Later A n))
+    |- (apply_later A B n g x) : (Later B n) ;
+  Computation
+    (A(n : Nat) : type) (B(n : Nat) : type) (g : (Later (n. (Pi (x : (A n)) -> (B n))) 0)) (x : (Later A 0))
+      |- (apply_later A B 0 g x) =COMP= star : (Later B 0) ;
+    (A(n : Nat) : type) (B(n : Nat) : type) (n : Nat) (g : (Later (n. (Pi (x : (A n)) -> (B n))) (succ n))) (x : (Later A (succ n)))
+      |- (apply_later A B (succ n) g x) =COMP= (g x) : (Later B (succ n)) ;
+End ;
+
+# a state with requests that are known later
+Const later_pair (S : type) (I : type) (s : S) (n : Nat) (t : (Later (n. (Stream I n)) n))
+    |- (later_pair S I s n t) : (Later (n. (Sigma (s : S) * (Stream I n))) n) ;
+  Computation
+    (S : type) (I : type) (s : S) (t : (Later (n. (Stream I n)) 0))
+      |- (later_pair S I s 0 t) =COMP= star : (Later (n. (Sigma (s : S) * (Stream I n))) 0) ;
+    (S : type) (I : type) (s : S) (n : Nat) (t : (Later (n. (Stream I n)) (succ n)))
+      |- (later_pair S I s (succ n) t) =COMP= (pair (s. (Stream I n)) s t) : (Later (n. (Sigma (s : S) * (Stream I n))) (succ n)) ;
+End ;
+
+# A server has a state s. To a request i it answers (out s i), and (new s i) is its next state. (serve ...) is its behaviour for ever:
+# the fixed point that answers the first request, and later the others.
+abbrevTerm serve (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (n : Nat)
+  : (Pi (p : (Sigma (s : S) * (Stream I n))) -> (Stream O n))
+  := (fix (n. (Pi (p : (Sigma (s : S) * (Stream I n))) -> (Stream O n)))
+       (n. rest. (fn (p : (Sigma (s : S) * (Stream I n))) =>
+         (stream O n (out (fst p) (head I n (snd p)))
+           (apply_later (n. (Sigma (s : S) * (Stream I n))) (n. (Stream O n)) n rest
+             (later_pair S I (new (fst p) (head I n (snd p))) n (tail I n (snd p))))))) n) ;
+
+# What a server has answered after n requests does not change with the next request: it never has to wait for it.
+Schema serve_causal (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (n : Nat)
+  : (Pi (s : S) -> (Pi (i : (Stream I (succ n))) -> (Id (Stream O n) (cut O n ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (succ n)) (pair (s. (Stream I (succ n))) s i))) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) n) (pair (s. (Stream I n)) s (cut I n i))))))
+  := (nat_rec (n. (Pi (s : S) -> (Pi (i : (Stream I (succ n))) -> (Id (Stream O n) (cut O n ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (succ n)) (pair (s. (Stream I (succ n))) s i))) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) n) (pair (s. (Stream I n)) s (cut I n i)))))))
+       (fn (s : S) => (fn (i : (Stream I 1)) => (refl (pair (h. Unit) (out s (fst i)) star))))
+       (n. h. (fn (s : S) => (fn (i : (Stream I (succ (succ n)))) =>
+         (map_eq (Stream O n) (Stream O (succ n)) (t. (pair (h. (Stream O n)) (out s (fst i)) t))
+           (cut O n ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (succ n)) (pair (s. (Stream I (succ n))) (new s (fst i)) (snd i)))) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) n) (pair (s. (Stream I n)) (new s (fst i)) (cut I n (snd i))))
+           ((h (new s (fst i))) (snd i))))))
+       n) ;
+
+# ==== streams and lists ====
+
+Const stream_of (E : type) (h : E) (t : (List E)) |- (stream_of E h t) : (Stream E (length E t)) ;
+  Computation
+    (E : type) (h : E) |- (stream_of E h (nil E)) =COMP= (pair (h. Unit) h star) : (Stream E 0) ;
+    (E : type) (h : E) (x : E) (t : (List E))
+      |- (stream_of E h (cons E x t)) =COMP= (pair (h. (Stream E (length E t))) h (stream_of E x t)) : (Stream E (succ (length E t))) ;
+End ;
+
+Const list_of (E : type) (n : Nat) (s : (Stream E n)) |- (list_of E n s) : (List E) ;
+  Computation
+    (E : type) (s : (Stream E 0)) |- (list_of E 0 s) =COMP= (cons E (fst s) (nil E)) : (List E) ;
+    (E : type) (n : Nat) (s : (Stream E (succ n))) |- (list_of E (succ n) s) =COMP= (cons E (fst s) (list_of E n (snd s))) : (List E) ;
+End ;
+
+# the answers to a list of requests, by recursion on the list
+Const answers (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (s : S) (l : (List I)) |- (answers I O S out new s l) : (List O) ;
+  Computation
+    (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (s : S) |- (answers I O S out new s (nil I)) =COMP= (nil O) : (List O) ;
+    (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (s : S) (i : I) (l : (List I))
+      |- (answers I O S out new s (cons I i l)) =COMP= (cons O (out s i) (answers I O S out new (new s i) l)) : (List O) ;
+End ;
+
+# the server gives the same answers as the function on lists
+Schema serve_answers (I : type) (O : type) (S : type) (out(s : S) (i : I) : O) (new(s : S) (i : I) : S) (t : (List I))
+  : (Pi (s : S) -> (Pi (h : I) -> (Id (List O) (list_of O (length I t) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (length I t)) (pair (s. (Stream I (length I t))) s (stream_of I h t))))
+      (answers I O S (s. i. (out s i)) (s. i. (new s i)) s (cons I h t)))))
+  := (list_rec I (t. (Pi (s : S) -> (Pi (h : I) -> (Id (List O) (list_of O (length I t) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (length I t)) (pair (s. (Stream I (length I t))) s (stream_of I h t))))
+         (answers I O S (s. i. (out s i)) (s. i. (new s i)) s (cons I h t))))))
+       (fn (s : S) => (fn (h : I) => (refl (cons O (out s h) (nil O)))))
+       (x. t. e. (fn (s : S) => (fn (h : I) =>
+         (map_eq (List O) (List O) (l. (cons O (out s h) l)) (list_of O (length I t) ((serve I O S (s. i. (out s i)) (s. i. (new s i)) (length I t)) (pair (s. (Stream I (length I t))) (new s h) (stream_of I x t))))
+           (answers I O S (s. i. (out s i)) (s. i. (new s i)) (new s h) (cons I x t)) ((e (new s h)) x)))))
+       t) ;

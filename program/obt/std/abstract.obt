@@ -10,16 +10,7 @@
 use "functions.obt";
 use "pairs.obt";
 use "list.obt";
-
-Type Unit
-  Formation Unit : type ;
-  Introduction star : Unit ;
-End ;
-
-Type Empty
-  Formation Empty : type ;
-  Elimination (P(v : Empty) : type) (v : Empty) |- (absurd P v) : (P v) ;
-End ;
+use "unit.obt";
 
 # ==== types ====
 

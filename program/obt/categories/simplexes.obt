@@ -1,0 +1,147 @@
+# program/obt/categories/simplexes.obt
+# The category of all simplexes. The object n is the simplex with the corners 0, ..., n, and an arrow m -> n is a monotone map
+# between the corners. An input of tools/theory_factory.py.
+#
+# (Mono a b) has the monotone maps from a elements to b elements, each written in one way, from the smallest elements on:
+#   done      the map from no elements to no elements
+#   (skip f)  the smallest element of the target is no value; f is the map to the others
+#   (hit f)   the smallest element goes to the smallest element; f is the map of the others, to the same target
+# So maps are data that compute, and two maps are equal if they are written in the same way.
+use "../std/functions.obt";
+use "../std/nat.obt";
+use "../std/unit.obt";
+
+Type Mono
+  Formation (a : Nat) (b : Nat) |- (Mono a b) : type ;
+  Introduction
+    done : (Mono 0 0) ;
+    (a : Nat) (b : Nat) (f : (Mono a b)) |- (skip f) : (Mono a (succ b)) ;
+    (a : Nat) (b : Nat) (f : (Mono a (succ b))) |- (hit f) : (Mono (succ a) (succ b)) ;
+  Elimination
+    (P(a : Nat) (b : Nat) (f : (Mono a b)) : type) (d : (P 0 0 done))
+    (s(a : Nat) (b : Nat) (f : (Mono a b)) (i : (P a b f)) : (P a (succ b) (skip f)))
+    (h(a : Nat) (b : Nat) (f : (Mono a (succ b))) (i : (P a (succ b) f)) : (P (succ a) (succ b) (hit f)))
+    (a : Nat) (b : Nat) (f : (Mono a b))
+      |- (mono_rec P d s h f) : (P a b f) ;
+End ;
+
+Const id_map (n : Nat) |- (id_map n) : (Mono n n) ;
+  Computation
+    (id_map 0) =COMP= done : (Mono 0 0) ;
+    (n : Nat) |- (id_map (succ n)) =COMP= (hit (skip (id_map n))) : (Mono (succ n) (succ n)) ;
+End ;
+
+# first f, then g
+Const then (a : Nat) (b : Nat) (c : Nat) (f : (Mono a b)) (g : (Mono b c)) |- (then f g) : (Mono a c) ;
+  Computation
+    (then done done) =COMP= done : (Mono 0 0) ;
+    (a : Nat) (b : Nat) (c : Nat) (f : (Mono a b)) (g : (Mono b c)) |- (then f (skip g)) =COMP= (skip (then f g)) : (Mono a (succ c)) ;
+    (a : Nat) (b : Nat) (c : Nat) (f : (Mono a b)) (g : (Mono b (succ c))) |- (then (skip f) (hit g)) =COMP= (then f g) : (Mono a (succ c)) ;
+    (a : Nat) (b : Nat) (c : Nat) (f : (Mono a (succ b))) (g : (Mono b (succ c)))
+      |- (then (hit f) (hit g)) =COMP= (hit (then f (hit g))) : (Mono (succ a) (succ c)) ;
+End ;
+
+# ==== the laws ====
+
+Schema then_id (a : Nat) (b : Nat) (f : (Mono a b)) : (Id (Mono a b) (then f (id_map b)) f)
+  := (mono_rec (a. b. f. (Id (Mono a b) (then f (id_map b)) f)) (refl done)
+       (a. b. f. i. (map_eq (Mono a b) (Mono a (succ b)) (g. (skip g)) (then f (id_map b)) f i))
+       (a. b. f. i. (map_eq (Mono a (succ b)) (Mono (succ a) (succ b)) (g. (hit g)) (then f (id_map (succ b))) f i))
+       f) ;
+
+Schema id_then (a : Nat) (b : Nat) (f : (Mono a b)) : (Id (Mono a b) (then (id_map a) f) f)
+  := (mono_rec (a. b. f. (Id (Mono a b) (then (id_map a) f) f)) (refl done)
+       (a. b. f. i. (map_eq (Mono a b) (Mono a (succ b)) (g. (skip g)) (then (id_map a) f) f i))
+       (a. b. f. i. (map_eq (Mono a (succ b)) (Mono (succ a) (succ b)) (g. (hit g)) (then (id_map a) f) f i))
+       f) ;
+
+# a statement about maps to a target with an element, as a statement about all maps
+Type Inhabited (P(a : Nat) (b : Nat) (f : (Mono a (succ b))) : type)
+  Formation (a : Nat) (b : Nat) (f : (Mono a b)) |- (Inhabited P a b f) : type ;
+  Computation
+    (a : Nat) (f : (Mono a 0)) |- (Inhabited P a 0 f) =COMP= Unit : type ;
+    (a : Nat) (b : Nat) (f : (Mono a (succ b))) |- (Inhabited P a (succ b) f) =COMP= (P a b f) : type ;
+End ;
+
+# a map to a target with an element is a skip or a hit
+Schema cases (P(a : Nat) (b : Nat) (f : (Mono a (succ b))) : type)
+    (s(a : Nat) (b : Nat) (f : (Mono a b)) : (P a b (skip f)))
+    (h(a : Nat) (b : Nat) (f : (Mono a (succ b))) (i : (P a b f)) : (P (succ a) b (hit f)))
+    (a : Nat) (b : Nat) (f : (Mono a (succ b)))
+  : (P a b f)
+  := (mono_rec (a. b. f. (Inhabited (a. b. f. (P a b f)) a b f)) star (a. b. f. i. (s a b f)) (a. b. f. i. (h a b f i)) f) ;
+
+Schema then_assoc (c : Nat) (d : Nat) (h : (Mono c d))
+  : (Pi (b : Nat) -> (Pi (g : (Mono b c)) -> (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a d) (then (then f g) h) (then f (then g h)))))))
+  := (mono_rec (c. d. h. (Pi (b : Nat) -> (Pi (g : (Mono b c)) -> (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a d) (then (then f g) h) (then f (then g h))))))))
+       (fn (b : Nat) => (fn (g : (Mono b 0)) => (fn (a : Nat) => (fn (f : (Mono a b)) =>
+         (trans (Mono a 0) (then (then f g) done) (then f g) (then f (then g done)) (then_id a 0 (then f g))
+           (map_eq (Mono b 0) (Mono a 0) (k. (then f k)) g (then g done) (sym (Mono b 0) (then g done) g (then_id b 0 g))))))))
+       (c. d. h. i. (fn (b : Nat) => (fn (g : (Mono b c)) => (fn (a : Nat) => (fn (f : (Mono a b)) =>
+         (map_eq (Mono a d) (Mono a (succ d)) (k. (skip k)) (then (then f g) h) (then f (then g h)) ((((i b) g) a) f)))))))
+       (c. d. h. i. (fn (b : Nat) => (fn (g : (Mono b (succ c))) =>
+         (((cases (b. c. g. (Pi (h : (Mono c (succ d))) ->
+                   (Pi (i : (Pi (b : Nat) -> (Pi (g : (Mono b c)) -> (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) h) (then f (then g h)))))))) ->
+                     (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) (hit h)) (then f (then g (hit h)))))))))
+            (b. c. g. (fn (h : (Mono c (succ d))) =>
+              (fn (i : (Pi (b : Nat) -> (Pi (g : (Mono b c)) -> (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) h) (then f (then g h)))))))) => ((i b) g))))
+            (b. c. g. j. (fn (h : (Mono c (succ d))) =>
+              (fn (i : (Pi (b : Nat) -> (Pi (g : (Mono b c)) -> (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) h) (then f (then g h)))))))) =>
+                (fn (a : Nat) => (fn (f : (Mono a (succ b))) =>
+                  (((cases (a. b. f. (Pi (g : (Mono b (succ c))) ->
+                            (Pi (j : (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) (hit h)) (then f (then g (hit h))))))) ->
+                              (Id (Mono a (succ d)) (then (then f (hit g)) (hit h)) (then f (then (hit g) (hit h)))))))
+                     (a. b. f. (fn (g : (Mono b (succ c))) =>
+                       (fn (j : (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) (hit h)) (then f (then g (hit h))))))) => ((j a) f))))
+                     (a. b. f. k. (fn (g : (Mono b (succ c))) =>
+                       (fn (j : (Pi (a : Nat) -> (Pi (f : (Mono a b)) -> (Id (Mono a (succ d)) (then (then f g) (hit h)) (then f (then g (hit h))))))) =>
+                         (map_eq (Mono a (succ d)) (Mono (succ a) (succ d)) (k. (hit k)) (then (then f (hit g)) (hit h)) (then f (then (hit g) (hit h))) ((k g) j)))))
+                     a b f) g) ((j h) i)))))))
+            b c g) h) i))))
+       h) ;
+
+# ==== the category ====
+
+abbrevType Ob := Nat ;
+abbrevType Hom (m : Nat) (n : Nat) := (Mono (succ m) (succ n)) ;
+abbrevTerm ident (n : Ob) : (Hom n n) := (id_map (succ n)) ;
+abbrevTerm comp (a : Ob) (b : Ob) (c : Ob) (g : (Hom b c)) (f : (Hom a b)) : (Hom a c) := (then f g) ;
+
+Schema left_id (a : Ob) (b : Ob) (f : (Hom a b)) : (Id (Hom a b) (comp a b b (ident b) f) f) := (then_id (succ a) (succ b) f) ;
+Schema right_id (a : Ob) (b : Ob) (f : (Hom a b)) : (Id (Hom a b) (comp a a b f (ident a)) f) := (id_then (succ a) (succ b) f) ;
+Schema assoc (a : Ob) (b : Ob) (c : Ob) (d : Ob) (h : (Hom c d)) (g : (Hom b c)) (f : (Hom a b))
+  : (Id (Hom a d) (comp a b d (comp b c d h g) f) (comp a c d h (comp a b c g f)))
+  := (sym (Hom a d) (comp a c d h (comp a b c g f)) (comp a b d (comp b c d h g) f)
+       (((((then_assoc (succ c) (succ d) h) (succ b)) g) (succ a)) f)) ;
+
+# ==== the point is terminal ====
+
+# the only map to one element
+Const collapse (a : Nat) |- (collapse a) : (Mono a 1) ;
+  Computation
+    (collapse 0) =COMP= (skip done) : (Mono 0 1) ;
+    (a : Nat) |- (collapse (succ a)) =COMP= (hit (collapse a)) : (Mono (succ a) 1) ;
+End ;
+
+# maps to one element are equal to it, and so are the maps to no element after skip; nothing is said of other maps
+Type Collapsed
+  Formation (a : Nat) (b : Nat) (f : (Mono a b)) |- (Collapsed a b f) : type ;
+  Computation
+    (a : Nat) (f : (Mono a 0)) |- (Collapsed a 0 f) =COMP= (Id (Mono a 1) (skip f) (collapse a)) : type ;
+    (a : Nat) (f : (Mono a 1)) |- (Collapsed a 1 f) =COMP= (Id (Mono a 1) f (collapse a)) : type ;
+    (a : Nat) (b : Nat) (f : (Mono a (succ (succ b)))) |- (Collapsed a (succ (succ b)) f) =COMP= Unit : type ;
+End ;
+
+Schema collapsed (a : Nat) (b : Nat) (f : (Mono a b)) : (Collapsed a b f)
+  := (mono_rec (a. b. f. (Collapsed a b f)) (refl (skip done))
+       (a. b. f. i. (((nat_rec (b. (Pi (f : (Mono a b)) -> (Pi (i : (Collapsed a b f)) -> (Collapsed a (succ b) (skip f)))))
+         (fn (f : (Mono a 0)) => (fn (i : (Collapsed a 0 f)) => i))
+         (b. k. (fn (f : (Mono a (succ b))) => (fn (i : (Collapsed a (succ b) f)) => star))) b) f) i))
+       (a. b. f. i. (((nat_rec (b. (Pi (f : (Mono a (succ b))) -> (Pi (i : (Collapsed a (succ b) f)) -> (Collapsed (succ a) (succ b) (hit f)))))
+         (fn (f : (Mono a 1)) => (fn (i : (Collapsed a 1 f)) => (map_eq (Mono a 1) (Mono (succ a) 1) (g. (hit g)) f (collapse a) i)))
+         (b. k. (fn (f : (Mono a (succ (succ b)))) => (fn (i : (Collapsed a (succ (succ b)) f)) => star))) b) f) i))
+       f) ;
+
+abbrevTerm terminal : Ob := 0 ;
+abbrevTerm to_terminal (a : Ob) : (Hom a terminal) := (collapse (succ a)) ;
+Schema terminal_unique (a : Ob) (f : (Hom a terminal)) : (Id (Hom a terminal) f (to_terminal a)) := (collapsed (succ a) 1 f) ;

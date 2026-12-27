@@ -1,0 +1,33 @@
+# examples/obt/totals.obt
+# A server: it reads numbers and answers each one at once with the sum of all numbers so far.
+# Run: ./obelisk run examples/obt/totals.obt
+# The behaviour is a fixed point that runs for ever (serve in std/later.obt). answers_right: what the program prints are
+# the answers of this server. answers_in_time: an answer does not depend on any later request.
+use "../../program/obt/std/later.obt";
+use "../../program/obt/std/decimal.obt";
+
+# the state is the sum so far; the answer is the new state
+abbrevTerm totals (n : Nat) : (Pi (p : (Sigma (s : Nat) * (Stream Nat n))) -> (Stream Nat n))
+  := (serve Nat Nat Nat (s. i. (plus s i)) (s. i. (plus s i)) n) ;
+
+abbrevTerm all_totals (l : (List Nat)) : (List Nat) := (answers Nat Nat Nat (s. i. (plus s i)) (s. i. (plus s i)) 0 l) ;
+
+Schema answers_right (h : Nat) (t : (List Nat))
+  : (Id (List Nat) (list_of Nat (length Nat t) ((totals (length Nat t)) (pair (s. (Stream Nat (length Nat t))) 0 (stream_of Nat h t))))
+      (all_totals (cons Nat h t)))
+  := (((serve_answers Nat Nat Nat (s. i. (plus s i)) (s. i. (plus s i)) t) 0) h) ;
+
+Schema answers_in_time (n : Nat) (i : (Stream Nat (succ n)))
+  : (Id (Stream Nat n) (cut Nat n ((totals (succ n)) (pair (s. (Stream Nat (succ n))) 0 i))) ((totals n) (pair (s. (Stream Nat n)) 0 (cut Nat n i))))
+  := (((serve_causal Nat Nat Nat (s. i. (plus s i)) (s. i. (plus s i)) n) 0) i) ;
+
+Const lines (l : (List Nat)) |- (lines l) : (List Nat) ;
+  Computation
+    (lines (nil Nat)) =COMP= (nil Nat) : (List Nat) ;
+    (n : Nat) (l : (List Nat)) |- (lines (cons Nat n l)) =COMP= (append Nat (decimal n) (cons Nat 10 (lines l))) : (List Nat) ;
+End ;
+
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String) |- (main input) =COMP= (fromCodes (lines (all_totals (numbers (codes input) 0 false)))) : String ;
+End ;
