@@ -967,7 +967,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
+  Library: card_order_choice.ML, epsilon_quantifiers.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -978,9 +978,9 @@ EpsClassAx  [principle: Class epsilon]
   Tests:   none yet
   Library: epsilon_quantifiers.ML
 EncAx  [principle: Coding of syntax by classes]
-  Spec:    Class-theory axioms and extension rules
-  Model:   Well-definedness: a construction under restriction R
-  Soundness: Well-definedness: a construction under restriction R
+  Spec:    Class-theory axioms and extension rules; Reflection, theory transfer, and unchecked postulates
+  Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
