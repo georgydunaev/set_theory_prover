@@ -36,7 +36,7 @@ datatype SurfaceSyntax =
   | SynPrefixJuxt of string                        (* e.g. "\194\172", "\226\139\131", "\226\139\130" *)
   | SynPostfixWord of string                       (* e.g. "set", "class-function" *)
   | SynInfix of string                             (* e.g. "\226\136\170", "\226\136\136", "\226\128\148\226\134\146" *)
-  | SynMixfix of string list                       (* e.g. ["{", ", ", "}"], ["Cif ", " THEN ", " ELSE ", " FI"] *)
+  | SynMixfix of string list                       (* e.g. ["{", ", ", "}"], ["CIF ", " THEN ", " ELSE ", " FI"] *)
   | SynTypedBinder of string                       (* e.g. "\226\136\128", "\226\136\131", "!", "\226\136\131!" *)
   | SynClassBinder of string * string * string     (* e.g. ("{", " : Class | ", "}"), ("(\206\185(", " : Class)", ")") *)
 
@@ -761,7 +761,7 @@ fun raw_pedestal_metadata slug =
     | "class-if-then-else.html" =>
         ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML]",
          ("1. Condition " ^ g_math_bold_small_psi ^ " : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression"),
-         ("No " ^ g_em_dash ^ " 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression; all tokens Cif, THEN, ELSE, FI link here)"),
+         ("No " ^ g_em_dash ^ " 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression; all tokens CIF, THEN, ELSE, FI link here)"),
          ["def_class_conditional"])
     | "simple-if.html" =>
         ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
@@ -1166,7 +1166,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "restrict-op.html" =>
             ("FormBinaryClassOp", mk_form_binary (("F", "Class.Expression"), ("A", "Class.Expression"), "Restrict(F, A)", "Class.Expression"))
         | "class-if-then-else.html" =>
-            ("FormTernaryClassOp", mk_form_ternary ((g_math_bold_small_psi, "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), ("(Cif " ^ g_math_bold_small_psi ^ " THEN A ELSE B FI)"), "Class.Expression"))
+            ("FormTernaryClassOp", mk_form_ternary ((g_math_bold_small_psi, "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), ("(CIF " ^ g_math_bold_small_psi ^ " THEN A ELSE B FI)"), "Class.Expression"))
         | "simple-if.html" =>
             ("FormTernaryClassOp", mk_form_quaternary ((s_te, "Type"), ("b", "Bool"), (st1, s_te), (st2, s_te), "simple_if(" ^ s_te ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")", s_te))
         | "conditionals-if-dep.html" =>

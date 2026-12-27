@@ -913,8 +913,8 @@ Difference:
 "parameters" are used once in that very function
 **)
 (*(addexpr)*)
-(* [WHY] A conditional between classes is a class (Cif, def_class_conditional); IF is the one between formulas. *)
-fun conditional_word stoty = if stoty = addexpr TClass then "Cif" else "IF"
+(* [WHY] A conditional between classes is a class (CIF, def_class_conditional); IF is the one between formulas. *)
+fun conditional_word stoty = if stoty = addexpr TClass then "CIF" else "IF"
 fun sion_dStr 
   (*a_dStr:'a -> string*)
   (isBinder:bool)

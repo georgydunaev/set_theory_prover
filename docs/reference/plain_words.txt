@@ -169,7 +169,7 @@ The intersection of K consists of the sets that belong to every element of K.
 The domain of F consists of all x that F pairs with something.
 
 @ def_class_conditional
-The class Cif ⟦𝛙⟧ THEN A ELSE B FI is A if ⟦𝛙⟧, and it is B if not ⟦𝛙⟧.
+The class CIF ⟦𝛙⟧ THEN A ELSE B FI is A if ⟦𝛙⟧, and it is B if not ⟦𝛙⟧.
 
 @ thm_simple_conditional_true
 A conditional that chooses between two values of the same type selects the first when the truth value is true.
@@ -1000,7 +1000,7 @@ StepProgram(r) is the program that makes one step: from s it goes to a state t w
 SequenceProgram(c, d) is the program that runs c and then d.
 
 @ def_if_program
-IfProgram(b, c, d) is the program: if b then c else d. It is a tree and not a class chosen by a condition; the class conditional is Cif.
+IfProgram(b, c, d) is the program: if b then c else d. It is a tree and not a class chosen by a condition; the class conditional is CIF.
 
 @ def_while_program
 WhileProgram(b, c) is the program that repeats c as long as the state is in b.
@@ -1078,7 +1078,7 @@ The program if b then c else d leads from s to t exactly when s is in b and c le
 The meaning of while b do c is the least relation that is closed under the steps of the loop.
 
 @ thm_outcomes_of_if
-The outcomes of if b then c else d from the state s are the class conditional Cif: the outcomes of c if s is in b, and the outcomes of d otherwise.
+The outcomes of if b then c else d from the state s are the class conditional CIF: the outcomes of c if s is in b, and the outcomes of d otherwise.
 
 @ thm_while_unfolded
 The program while b do c means the same as: if b then (c; while b do c) else do nothing. The two programs are different trees.
@@ -1783,7 +1783,7 @@ If x is the code of the name of a variable v, and s and t are the codes of class
 If x is the code of a name, and s and t are codes of class terms, then TermLetCode(x, s, t) is the code of a class term.
 
 @ def_conditional_code
-If p is the code of a formula 𝛗, and s and t are the codes of class terms e₁ and e₂, then ConditionalCode(p, s, t) is the code of the class term ‹Cif ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI›.
+If p is the code of a formula 𝛗, and s and t are the codes of class terms e₁ and e₂, then ConditionalCode(p, s, t) is the code of the class term ‹CIF ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI›.
 
 @ thm_conditional_code_is_term
 If p is the code of a formula, and s and t are codes of class terms, then ConditionalCode(p, s, t) is the code of a class term.
@@ -1828,7 +1828,7 @@ z is the code of an axiom that states what a formula with let means.
 z is the code of an axiom that states what a class term with let means.
 
 @ def_conditional_axiom
-z is the code of an axiom that states what a term ‹Cif ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI› means.
+z is the code of an axiom that states what a term ‹CIF ⟦𝛗⟧ THEN ⟦e₁⟧ ELSE ⟦e₂⟧ FI› means.
 
 @ def_at_most_one_axiom
 z is the code of an axiom that states what the binder ∃≤1 means.

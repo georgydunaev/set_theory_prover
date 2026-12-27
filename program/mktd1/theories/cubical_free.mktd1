@@ -9,7 +9,7 @@ abbrevTerm Id := IdentityRelation(omega);
 definition def_given_cube (k) : GivenCube(k) = (set0, k);
 definition def_fill_cube (n w b s) : FillCube(n, w, b, s) = (set1, ((n, w), (b, s)));
 # The filler of the box b moved by s: on the box it is b(s), elsewhere it is a new cube.
-definition def_moved_filler (n w b s) : MovedFiller(n, w, b, s) = (Cif s in OpenBox(n, w) THEN b(s) ELSE FillCube(n, w, b, s) FI);
+definition def_moved_filler (n w b s) : MovedFiller(n, w, b, s) = (CIF s in OpenBox(n, w) THEN b(s) ELSE FillCube(n, w, b, s) FI);
 definition def_free_action (A) : FreeAction(A) = {z | ( exists k s. z = ((GivenCube(k), s), GivenCube(A((k, s))))) \/ ( exists n w b r s. z = ((FillCube(n, w, b, r), s), MovedFiller(n, w, b, RelationComposition(r, s))))};
 definition def_new_cube (X A n w b s) : NewCube(X, A, n, w, b, s) <--> n in CubeSizes /\ w in Walls(n) /\ BoxContents(X, FreeAction(A), n, w, b) /\ s in Substitutions /\ RelationComposition(Cut(n), s) = s;
 definition def_free_closed (K A X) : FreeClosed(K, A, X) <--> (forall k. k in K --> GivenCube(k) in X) /\ ( forall n w b s. NewCube(X, A, n, w, b, s) --> MovedFiller(n, w, b, s) in X);

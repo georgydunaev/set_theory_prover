@@ -68,7 +68,7 @@ in
                   (right (info tag1 (hyp (r :: gl_of either) r))) end
 
   fun iff_ phi a b = #1 (dest_eq (#2 (dest_impl (concl (CondFromCompr.if_true phi a b)))))
-  (* yes : phi ==> Cif phi THEN a ELSE b = a;   no : ~phi ==> .. = b *)
+  (* yes : phi ==> CIF phi THEN a ELSE b = a;   no : ~phi ==> .. = b *)
   fun ifYes yes a b = use (CondFromCompr.if_true (concl yes) a b) yes
   fun ifNo phi no a b = use (CondFromCompr.if_false phi a b) no
 

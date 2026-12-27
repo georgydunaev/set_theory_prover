@@ -9,7 +9,7 @@ abbrevTerm Three := Succ(set2);
 section "The chain";
 # The cube (l, k) is the path from l to l + 1 at the coordinate k. Its end at 1 is the start of the next path.
 definition def_chain : Chain = {p | exists l k. p = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1))};
-definition def_chain_point (l m) : ChainPoint(l, m) = (Cif m = set1 THEN (Succ(l), set0) ELSE (l, m) FI);
+definition def_chain_point (l m) : ChainPoint(l, m) = (CIF m = set1 THEN (Succ(l), set0) ELSE (l, m) FI);
 definition def_chain_action : ChainAction = {p | exists l k s. s in Substitutions /\ p = (((l, k), s), ChainPoint(l, s(k)))};
 
 lemma lem_ends_differ : ~(set0 = set1) /\ ~(set2 = set1)

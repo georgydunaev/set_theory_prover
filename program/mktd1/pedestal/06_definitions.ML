@@ -3016,11 +3016,11 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
      handle PedestalDefinitions.PedestalDefinitionError msg => ERROR msg);
 
 (** Rule: IfDef (D12), the definition of the class conditional:
-      |- (Cif phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
+      |- (CIF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
     for object-level phi, A, B and a variable z that is not free in phi, A or B.
     [WHY] A definition (core): the conditional is a name for this comprehension class,
     so replacing it by the class removes it (eliminable, mktd1_model.tex "Conditionals are
-    eliminable").  The two laws Cif phi THEN A ELSE B FI = A (under phi) and = B (under ~phi)
+    eliminable").  The two laws CIF phi THEN A ELSE B FI = A (under phi) and = B (under ~phi)
     follow from it by comprehension and extensionality (mktd1/library/conditional_from_comprehension.ML). **)
 fun IfDef_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Stmt.Expression =
   (if_ax_guard "IfDef" phi A B;

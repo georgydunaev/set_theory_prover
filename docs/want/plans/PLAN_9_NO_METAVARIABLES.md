@@ -361,7 +361,7 @@ display changes (steps 7, 10, 11).
    2026-12-13); D11, D12 and the core classification are unchanged. The reasons:
    - `IfDef`: the member variable `z` must not be free in `𝛗`. As a hypothesis `¬Fm.IFV(z, 𝛗)`
      this is discharged by `ReflDec`, which is an extension, and the conditional would leave the
-     core. The two laws `⟦𝛗⟧ ⟶ Cif = A` and `¬⟦𝛗⟧ ⟶ Cif = B` need no `z`.
+     core. The two laws `⟦𝛗⟧ ⟶ CIF = A` and `¬⟦𝛗⟧ ⟶ CIF = B` need no `z`.
    - `BinderDef`: the same condition for auxiliary variables (`def_description`), and
      `def_at_most_one` contains `P⦇y/x⦈`, which the rule computes. In a closed statement it stays
      an explicit substitution, whose rule `SigmaAx` is an extension. The form `∃y ∀x (P ⟶ x = y)`

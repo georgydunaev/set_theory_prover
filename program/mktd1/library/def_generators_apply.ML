@@ -36,7 +36,7 @@ val elem_iff_theorems : (string * Thm) list =
    worked around.  Since #8094 none is: the conditional is handled by the laws derived from IfDef (conditional_from_comprehension.ML),
    nested defined heads such as F(a) by the cached congruence lemmas, and ! / exists! by
    their binder definitions (rule BinderDef). *)
-(* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/Cif
+(* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/CIF
    proofs, e.g. def_ord_mul_laws) are large, and retaining all of them pushed the export
    (export_MKTD1.ML = pedestal + MKTD1 HTML generator) over the 4 GiB container limit:
    stopped for lack of memory, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)

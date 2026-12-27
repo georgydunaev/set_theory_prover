@@ -44,7 +44,7 @@ GROUPS = {
     "class-type": "Class", "set-pred": "set isSet", "universe-pred": "universe isUniverse",
     "class-preuniverse-pred": "class-preuniverse isClassPreuniverse",
     "class-universe-pred": "class-universe isClassUniverse",
-    "class-if-then-else": "if then else Cif THEN ELSE FI",
+    "class-if-then-else": "if then else CIF THEN ELSE FI",
     "let-binder": "let in", "eq-pred": "=", "in-pred": "∈", "sub-pred": "⊆",
     "universal-class-const": "V", "omega-const": "ω", "on-const": "ON",
     "power-op": "𝒫", "emptyset-const": "∅", "bigunion-op": "⋃",
@@ -87,7 +87,7 @@ def formula(text, stem="", *, printed=False):
     for m in re.finditer(r"(\()(\|)[^|()]+/[^|()]+(\|)(\))", text):
         for group in range(1, 5):
             mark(m, group, "explicit-substitution")
-    for m in re.finditer(r"⟦(?=Cif\b)|(?<=FI)⟧", text):
+    for m in re.finditer(r"⟦(?=CIF\b)|(?<=FI)⟧", text):
         roles[m.start()] = "class-if-then-else"
     for m in re.finditer(r"\blet\s+⦃?\w+⦄?\s*(=)", text):
         mark(m, 1, "let-binder")

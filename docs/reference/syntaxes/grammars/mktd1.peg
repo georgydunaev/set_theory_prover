@@ -55,8 +55,8 @@ primary     <- '(' conditional ')' / conditional / '|' class '|' / '{' '}'
              / 'pr' '(' class ')' '(' class ')' / 'TaggedElement' '(' class ',' class ')'
              / ('eps' / 'iota') bound formula
              / variable '(' class (',' class)+ ')' / variable
-conditional <- 'Cif' formula 'THEN' class 'ELSE' class 'FI'
+conditional <- 'CIF' formula 'THEN' class 'ELSE' class 'FI'
 variable    <- !reserved NAME
 reserved    <- 'forall' / 'exists' / 'Union' / 'Inter' / 'Dom' / 'pr' / 'pr1' / 'pr2'
-              / 'Cif' / 'THEN' / 'ELSE' / 'FI' / 'in' / 'notin' / 'cup' / 'cap' / 'by' / 'proof' / 'sss' / 'concentrated'
+              / 'CIF' / 'THEN' / 'ELSE' / 'FI' / 'in' / 'notin' / 'cup' / 'cap' / 'by' / 'proof' / 'sss' / 'concentrated'
              / 'flat' / postfix

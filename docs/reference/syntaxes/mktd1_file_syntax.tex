@@ -57,7 +57,7 @@ The texts on the left stand for what is on the right.
 \code{Pow(A)}, \code{Power(A)} & $\mathcal P(A)$\\
 \code{Dom(F)}; \ \code{dom(F)}; \ \code{ran(F)}; \ \code{|A|} & domain; \ set-valued domain; \ set-valued range; \ cardinality \\
 \code{F(A)}, \ \code{F[A]} & value of $F$ at $A$, \ image of $A$\\
-\code{Cif phi THEN A ELSE B FI} & $A$ if $\varphi$, else $B$ \\
+\code{CIF phi THEN A ELSE B FI} & $A$ if $\varphi$, else $B$ \\
 \code{eps x. phi} & a set $x$ with $\varphi$, if there is one\\
 \code{iota x. phi} & the $x$ with $\varphi$ \\
 \bottomrule
@@ -145,7 +145,7 @@ one argument \code{[$t_1$, \dots, $t_k$]}, which puts $t_i$ for the $i$-th outer
 \code{unfold d [t1, ..., tn]} & the definition $d$ at the classes $t_i$ \\
 \code{elem d [t1, ..., tn] [z]} & $z\in A\leftrightarrow(z\text{ is a set}\wedge\dots)$ for the class $A$ that $d$ defines, at $t_i$ \\
 \code{compr [\{y | phi\}] [t]} & $t\in\{y\mid\varphi\}\leftrightarrow(t\text{ is a set}\wedge\varphi[t/y])$ \\
-\code{if\_true \{phi\} [A, B]}; \ \code{if\_false} \dots & $\varphi\to\code{Cif phi THEN A ELSE B FI}=A$; \ $\neg\varphi\to\code{Cif phi THEN A ELSE B FI}=B$ \\
+\code{if\_true \{phi\} [A, B]}; \ \code{if\_false} \dots & $\varphi\to\code{CIF phi THEN A ELSE B FI}=A$; \ $\neg\varphi\to\code{CIF phi THEN A ELSE B FI}=B$ \\
 \bottomrule
 \end{longtable}
 \end{center}

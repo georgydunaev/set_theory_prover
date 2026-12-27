@@ -467,43 +467,43 @@ struct
 
   and parsePrimaryClass (toks: token list) : (Class.Expression * token list) =
     case toks of
-      TOK_LANTI :: TOK_IDENT "Cif" :: rest =>
+      TOK_LANTI :: TOK_IDENT "CIF" :: rest =>
         let
           val (cond, rest1) = parseTruthExpr rest
           val rest2 =
             case rest1 of
               TOK_IDENT "THEN" :: r => r
-            | _ => raise AnsiiParseError "Expected 'THEN' in Cif-THEN-ELSE-FI"
+            | _ => raise AnsiiParseError "Expected 'THEN' in CIF-THEN-ELSE-FI"
           val (tThen, rest3) = parseClassExpr rest2
           val rest4 =
             case rest3 of
               TOK_IDENT "ELSE" :: r => r
-            | _ => raise AnsiiParseError "Expected 'ELSE' in Cif-THEN-ELSE-FI"
+            | _ => raise AnsiiParseError "Expected 'ELSE' in CIF-THEN-ELSE-FI"
           val (tElse, rest5) = parseClassExpr rest4
         in
           case rest5 of
             TOK_IDENT "FI" :: TOK_RANTI :: rest6 =>
               (EIf (cond, tThen, tElse), rest6)
-          | _ => raise AnsiiParseError "Expected 'FI|]' closing [|Cif ... FI|]"
+          | _ => raise AnsiiParseError "Expected 'FI|]' closing [|CIF ... FI|]"
         end
-    | TOK_IDENT "Cif" :: rest =>
+    | TOK_IDENT "CIF" :: rest =>
         let
           val (cond, rest1) = parseTruthExpr rest
           val rest2 =
             case rest1 of
               TOK_IDENT "THEN" :: r => r
-            | _ => raise AnsiiParseError "Expected 'THEN' in Cif-THEN-ELSE-FI"
+            | _ => raise AnsiiParseError "Expected 'THEN' in CIF-THEN-ELSE-FI"
           val (tThen, rest3) = parseClassExpr rest2
           val rest4 =
             case rest3 of
               TOK_IDENT "ELSE" :: r => r
-            | _ => raise AnsiiParseError "Expected 'ELSE' in Cif-THEN-ELSE-FI"
+            | _ => raise AnsiiParseError "Expected 'ELSE' in CIF-THEN-ELSE-FI"
           val (tElse, rest5) = parseClassExpr rest4
         in
           case rest5 of
             TOK_IDENT "FI" :: rest6 =>
               (EIf (cond, tThen, tElse), rest6)
-          | _ => raise AnsiiParseError "Expected 'FI' closing Cif ... FI"
+          | _ => raise AnsiiParseError "Expected 'FI' closing CIF ... FI"
         end
     | TOK_LANTI :: TOK_IDENT s :: TOK_RANTI :: rest =>
         (mkClassVar s, rest)
@@ -568,24 +568,24 @@ struct
                  end
              | _ => raise AnsiiParseError "Expected '}' or ',' inside '{...}'"
            end)
-    | TOK_LPAREN :: TOK_IDENT "Cif" :: rest =>
+    | TOK_LPAREN :: TOK_IDENT "CIF" :: rest =>
         let
           val (cond, rest1) = parseTruthExpr rest
           val rest2 =
             case rest1 of
               TOK_IDENT "THEN" :: r => r
-            | _ => raise AnsiiParseError "Expected 'THEN' in (Cif ... FI)"
+            | _ => raise AnsiiParseError "Expected 'THEN' in (CIF ... FI)"
           val (tThen, rest3) = parseClassExpr rest2
           val rest4 =
             case rest3 of
               TOK_IDENT "ELSE" :: r => r
-            | _ => raise AnsiiParseError "Expected 'ELSE' in (Cif ... FI)"
+            | _ => raise AnsiiParseError "Expected 'ELSE' in (CIF ... FI)"
           val (tElse, rest5) = parseClassExpr rest4
         in
           case rest5 of
             TOK_IDENT "FI" :: TOK_RPAREN :: rest6 =>
               (EIf (cond, tThen, tElse), rest6)
-          | _ => raise AnsiiParseError "Expected 'FI)' closing (Cif ... FI)"
+          | _ => raise AnsiiParseError "Expected 'FI)' closing (CIF ... FI)"
         end
     | TOK_LPAREN :: rest =>
         let

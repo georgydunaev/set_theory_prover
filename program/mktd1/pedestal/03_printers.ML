@@ -1131,7 +1131,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
 (* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
-        "Cif "
+        "CIF "
       ^ (Truth.Expression.dStr (dsz:dStr.state) p)
       ^ " THEN "
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)
@@ -1141,7 +1141,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
       )
       (*
         "("
-      ^ "Cif "     (*"if "*)
+      ^ "CIF "     (*"if "*)
       ^ (Truth.Expression.dStr (dsz:dStr.state) p)
       ^ " THEN "  (*" then "*)
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)

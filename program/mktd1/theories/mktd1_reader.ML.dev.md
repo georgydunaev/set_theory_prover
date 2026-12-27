@@ -43,7 +43,7 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   implications, proved by blocks.
 - Formulas are read by `mktd1/ansii_parser.ML` after two expansions: abbreviations
   (`abbrevFm`, `abbrevTerm`, replaced by their bodies in parentheses) and `forall x y.` into
-  `forall x. forall y.`. The parser takes one variable per quantifier and `Cif ... FI` without
+  `forall x. forall y.`. The parser takes one variable per quantifier and `CIF ... FI` without
   parentheses around it.
 - A refused step is reported with the file, the lemma, the step and its justification (PLAN 8, item 3).
   `use`, `fwd` and `bwd` show the rule and the formula it does not apply to: they usually differ in the name

@@ -561,7 +561,7 @@ fun big_domain_def_entry () : Entry =
 fun class_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "Cif-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile)"
+      "CIF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile)"
     ),
   field_yty         = YDef,
   field_data        = DFm (class_if_then_else_def_entry_fm),
@@ -601,7 +601,7 @@ fun if_dep_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_dependent_conditional_true")),
-  field_opt_comment = SOME ("The dependent version of thm_simple_conditional_true: the type T(b) of the result depends on the Boolean b. For the family T(" ^ g_down_tack ^ ") = X, T(" ^ g_up_tack ^ ") = Y the selected element lies in the selected type Cif b THEN X ELSE Y FI; derived from rule IfDef (#8183)."),
+  field_opt_comment = SOME ("The dependent version of thm_simple_conditional_true: the type T(b) of the result depends on the Boolean b. For the family T(" ^ g_down_tack ^ ") = X, T(" ^ g_up_tack ^ ") = Y the selected element lies in the selected type CIF b THEN X ELSE Y FI; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
 
@@ -614,7 +614,7 @@ fun if_dep_false_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_dependent_conditional_false")),
-  field_opt_comment = SOME ("The second branch of the dependent conditional (the first is thm_dependent_conditional_true): for b = " ^ g_up_tack ^ " the selected element y lies in the selected type Cif " ^ g_up_tack ^ " THEN X ELSE Y FI = Y; derived from rule IfDef (#8183)."),
+  field_opt_comment = SOME ("The second branch of the dependent conditional (the first is thm_dependent_conditional_true): for b = " ^ g_up_tack ^ " the selected element y lies in the selected type CIF " ^ g_up_tack ^ " THEN X ELSE Y FI = Y; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
 
@@ -3337,7 +3337,7 @@ fun reduced_var_subst_def_entry () : Entry =
   field_title       = "Reduced variable-substitution operator on classes SubstVar(t, x, v)",
   field_yty         = YDef,
   field_data        = DFm (reduced_var_subst_def_entry_fm),
-  field_opt_comment = SOME ("The class conditional Cif v = x THEN t ELSE v FI on arbitrary classes, with the arguments in the order of substitution (t for x in v). It is meant as the atomic case of substitution on codes of variables, but that link through Enc is not formalised: SubstVar is an operation on classes, not syntactic substitution (FACTBOOK section 4)."),
+  field_opt_comment = SOME ("The class conditional CIF v = x THEN t ELSE v FI on arbitrary classes, with the arguments in the order of substitution (t for x in v). It is meant as the atomic case of substitution on codes of variables, but that link through Enc is not formalised: SubstVar is an operation on classes, not syntactic substitution (FACTBOOK section 4)."),
   field_cmd         = Unit_id
 };
 

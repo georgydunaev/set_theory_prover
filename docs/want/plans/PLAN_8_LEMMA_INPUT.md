@@ -12,7 +12,7 @@ words. Points 3 and 4 and the experiment are open.
    sees how it was understood.
 
        lemma if_true_member:
-         forall x y X Y. x in X --> (Cif T THEN x ELSE y FI) in (Cif T THEN X ELSE Y FI)
+         forall x y X Y. x in X --> (CIF T THEN x ELSE y FI) in (CIF T THEN X ELSE Y FI)
 
 2. **Proof steps.** Steps are written in mathematical words that map one to one onto the kit:
    `assume`, `show ... by <entry or step>`, `cases phi`, `take x`, `let x be arbitrary`,
@@ -37,6 +37,6 @@ words. Points 3 and 4 and the experiment are open.
 
 One reader from outside the project, who knows set theory but not SML, gets a one-page sheet of
 the notation and step words, and is asked to state and prove "if x is in X, then
-Cif T THEN x ELSE y FI is in Cif T THEN X ELSE Y FI" (3.24, first half). The operator types the
+CIF T THEN x ELSE y FI is in CIF T THEN X ELSE Y FI" (3.24, first half). The operator types the
 steps into the session for them if needed. Record where they stop and what the failure report
 told them; that decides which step words and messages come first.

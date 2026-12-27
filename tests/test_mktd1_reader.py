@@ -80,13 +80,13 @@ RECORDED = {
     ],
     "type_conditionals.mktd1": [
         ("thm_simple_conditional_true",
-         '(forall (A:Class)forall (B:Class)([| Cif T THEN A ELSE B FI |]=A))'),
+         '(forall (A:Class)forall (B:Class)([| CIF T THEN A ELSE B FI |]=A))'),
         ("thm_simple_conditional_false",
-         '(forall (A:Class)forall (B:Class)([| Cif F THEN A ELSE B FI |]=B))'),
+         '(forall (A:Class)forall (B:Class)([| CIF F THEN A ELSE B FI |]=B))'),
         ("thm_dependent_conditional_true",
-         '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((x in X) --> ([| Cif T THEN x ELSE y FI |] in [| Cif T THEN X ELSE Y FI |])))'),
+         '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((x in X) --> ([| CIF T THEN x ELSE y FI |] in [| CIF T THEN X ELSE Y FI |])))'),
         ("thm_dependent_conditional_false",
-         '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((y in Y) --> ([| Cif F THEN x ELSE y FI |] in [| Cif F THEN X ELSE Y FI |])))'),
+         '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((y in Y) --> ([| CIF F THEN x ELSE y FI |] in [| CIF F THEN X ELSE Y FI |])))'),
     ],
     "universal_class_cardinality.mktd1": [
         ("thm_cardinality_of_universal_class", "(|V|=ON)"),
@@ -141,8 +141,8 @@ val _ = (Mktd1Reader.readEntries "BAD_RULE_FILE"; print "BAD-RULE-ACCEPTED\n")
 '''
 
 WRONG = """theory MKTD1;
-lemma wrong : forall A B. Cif T THEN A ELSE B FI = B
-proof take A B; show Cif T THEN A ELSE B FI = B by use (if_true {T} [A, B]) top; qed;
+lemma wrong : forall A B. CIF T THEN A ELSE B FI = B
+proof take A B; show CIF T THEN A ELSE B FI = B by use (if_true {T} [A, B]) top; qed;
 """
 
 DEF_RULE = """theory MKTD1;

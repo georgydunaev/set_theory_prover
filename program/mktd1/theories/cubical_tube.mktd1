@@ -205,7 +205,7 @@ qed;
 
 section "The tube";
 # At s the tube is: the path over the rest of s, at the coordinate s(set2), if the rest is on the box; else x at the start and y at the end.
-definition def_tube_value (A n u d x y s) : TubeValue(A, n, u, d, x, y, s) = (Cif RelationComposition(ShiftMap, s) in OpenBox(n, u) THEN A((d(RelationComposition(ShiftMap, s)), AtEnd(s(set2)))) ELSE (Cif (set2, set0) in s THEN A((x, RelationComposition(ShiftMap, s))) ELSE A((y, RelationComposition(ShiftMap, s))) FI) FI);
+definition def_tube_value (A n u d x y s) : TubeValue(A, n, u, d, x, y, s) = (CIF RelationComposition(ShiftMap, s) in OpenBox(n, u) THEN A((d(RelationComposition(ShiftMap, s)), AtEnd(s(set2)))) ELSE (CIF (set2, set0) in s THEN A((x, RelationComposition(ShiftMap, s))) ELSE A((y, RelationComposition(ShiftMap, s))) FI) FI);
 definition def_tube (A n v u d x y) : Tube(A, n, v, u, d, x, y) = {p | exists s. s in OpenBox(Succ(n), v) /\ p = (s, TubeValue(A, n, u, d, x, y, s))};
 
 # A family of paths on the box: d agrees with the action, in which the direction of the path stays.
@@ -216,7 +216,7 @@ abbrevFm FitsEnd (X A n u d e x) := (x in X /\ HasSize(A, n, x) /\ (forall r. r 
 lemma lem_tube_side : forall A n u d x y s. Rest(s) in OpenBox(n, u) --> TubeValue(A, n, u, d, x, y, s) = A((d(Rest(s)), AtEnd(s(set2))))
 proof
   take A n u d x y s; assume h : Rest(s) in OpenBox(n, u);
-  show TubeValue(A, n, u, d, x, y, s) = A((d(Rest(s)), AtEnd(s(set2)))) by eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_true {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (Cif (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) h);
+  show TubeValue(A, n, u, d, x, y, s) = A((d(Rest(s)), AtEnd(s(set2)))) by eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_true {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) h);
 qed;
 
 lemma lem_value_at : forall s j k. s in M --> (j, k) in s --> s(j) = k /\ k in omega
@@ -236,7 +236,7 @@ proof
   qed;
   have b : ~(Rest(s) in OpenBox(n, u)) --> TubeValue(A, n, u, d, x, y, s) = A((x, Rest(s))) proof
     assume m : ~(Rest(s) in OpenBox(n, u));
-    show TubeValue(A, n, u, d, x, y, s) = A((x, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (Cif (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_true {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) h);
+    show TubeValue(A, n, u, d, x, y, s) = A((x, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_true {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) h);
   qed;
   show TubeValue(A, n, u, d, x, y, s) = A((x, Rest(s))) by cases a b;
 qed;
@@ -262,7 +262,7 @@ proof
       show Bot by use (use (use (lem_ends_apart [s, set2]) hs) z) h;
     qed;
     note g = negI gq;
-    show TubeValue(A, n, u, d, x, y, s) = A((y, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (Cif (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_false {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) g);
+    show TubeValue(A, n, u, d, x, y, s) = A((y, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, n, u, d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_false {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) g);
   qed;
   show TubeValue(A, n, u, d, x, y, s) = A((y, Rest(s))) by cases a b;
 qed;

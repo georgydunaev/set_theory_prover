@@ -3,15 +3,15 @@
 
   D12: the two laws of the class conditional, derived in the core.
 
-      if_true  phi A B  :  |- phi  --> ((Cif phi THEN A ELSE B FI) = A)
-      if_false phi A B  :  |- ~phi --> ((Cif phi THEN A ELSE B FI) = B)
+      if_true  phi A B  :  |- phi  --> ((CIF phi THEN A ELSE B FI) = A)
+      if_false phi A B  :  |- ~phi --> ((CIF phi THEN A ELSE B FI) = B)
 
   [WHY] The pedestal rule IfDef (mktd1/pedestal/06_definitions.ML) defines the conditional as the class
   c = {z | (phi /\ z in A) \/ (~phi /\ z in B)}.  The proof is the lemma of
   docs/reference/rules/mktd1_rules.tex, "Definitions, conditionals, citations, and conservativity":
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),
     so w in A; and a member w of A is a set (def_is_set) with phi /\ w in A, so w in c;
-    hence c and A have the same members, and Cif phi THEN A ELSE B FI = c = A (EqDef).
+    hence c and A have the same members, and CIF phi THEN A ELSE B FI = c = A (EqDef).
   The case ~phi is the same with B.  Loaded before mktd1/library/universe_definitions.ML, so it uses only
   SeqKitBase.
 **)
@@ -46,7 +46,7 @@ local
           allE (allI zv (ComprIff b)) [w]
       | _ => err "kappa_iff: not a comprehension term"
 
-  (* gl |- Cif phi THEN A ELSE B FI = C, where C is A (take_true) or B; gl = [phi] or [~phi] *)
+  (* gl |- CIF phi THEN A ELSE B FI = C, where C is A (take_true) or B; gl = [phi] or [~phi] *)
   fun branch take_true phi A B =
     let
       val gl = [if take_true then phi else Neg phi]
