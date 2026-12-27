@@ -15,6 +15,11 @@ Type Op
     multiplying : Op ;
   Elimination
     (P(o : Op) : type) (p : (P adding)) (q : (P multiplying)) (o : Op) |- (op_rec P p q o) : (P o) ;
+  Computation
+    (P(o : Op) : type) (p : (P adding)) (q : (P multiplying)) |- (op_rec P p q adding) =COMP= p : (P adding) ;
+    (P(o : Op) : type) (p : (P adding)) (q : (P multiplying)) |- (op_rec P p q multiplying) =COMP= q : (P multiplying) ;
+  Uniqueness
+    # No rule: that every operation is adding or multiplying is proved with op_rec. The system does not compute with it.
 End ;
 
 Const on_numbers (o : Op) (x : Nat) (y : Nat) |- (on_numbers o x y) : Nat ;

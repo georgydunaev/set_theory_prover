@@ -165,16 +165,20 @@ class TestChecker(unittest.TestCase):
         self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem"})
 
     def test_the_standard_library(self):
-        """Each file of the library is accepted, and none has an axiom or, but for `app`, a function that may not end."""
+        """Each file of the library is accepted, and none has an axiom or, but for what uses `app`, a function that may not end."""
         for name in sorted(os.listdir(STD)):
             with self.subTest(name):
                 rc, blocks = check(theory_files.Files().whole(os.path.join(STD, name)))
                 self.assertEqual((rc, [b for b in blocks if b["problem"] or b["part"] == "Axiom"]), (0, []))
                 ends = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "termination", os.path.join(STD, name), "--json"],
                                       text=True, capture_output=True, timeout=time_limit.SECONDS)
-                # [WHY] applying a function that is kept in data is what the termination checker never answers: only `app`, of Pi
-                self.assertEqual([f["function"] for f in json.loads(ends.stdout)["functions"] if f["answer"] != "terminates" or f["missing_case"]],
-                                 ["app"] if name == "functions.obt" else [])
+                # [WHY] applying a function that is kept in data is what the termination checker never answers. Only `app`, of Pi, does
+                # that by itself; a function that uses `app` inherits the answer.
+                functions = json.loads(ends.stdout)["functions"]
+                unknown = {f["function"]: f["reason"] for f in functions if f["answer"] != "terminates"}
+                inherited = {"it uses " + g for g in (*unknown, "app")}
+                self.assertEqual([f["function"] for f in functions if f["missing_case"]], [])
+                self.assertEqual({f for f, reason in unknown.items() if reason not in inherited}, {"app"} & unknown.keys())
 
     def test_cases(self):
         _, basic = check(BASIC)
@@ -462,7 +466,7 @@ class TestRocqAndLean(unittest.TestCase):
     def test_lean3_and_lean4_differ_only_where_they_say(self):
         """Each file is complete in itself; a rule that both have is written in the same way in both."""
         def blocks(name):
-            text = re.sub(r"(?m)^\s*#.*\n", "", self.text(name))
+            text = re.sub(r"(?m)^[ \t]*#.*\n", "", self.text(name))
             return {b.split()[1]: b.strip() for b in re.split(r"\n\s*\n", text) if b.split() and b.split()[0] in ("Type", "Const", "Axm")}
         three, four = blocks("lean3"), blocks("lean4")
         differ = {name for name in three.keys() | four.keys() if three.get(name) != four.get(name)}

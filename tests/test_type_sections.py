@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-PROGRAM = Path(__file__).resolve().parents[1] / "program"
+REPOSITORY = Path(__file__).resolve().parents[1]
 SECTIONS = ["Formation", "Introduction", "Elimination", "Computation", "Uniqueness"]
 WORD = re.compile(r"\b(%s)\b" % "|".join(SECTIONS))
 
@@ -40,7 +40,8 @@ class TypeSections(unittest.TestCase):
         self.assertEqual(len(problems(good.replace("# No rule: the reason is written here.\nEnd", "\nEnd"))), 1)
 
     def test_theory_files(self):
-        bad = [f"{path.relative_to(PROGRAM)}: {p}" for path in sorted(PROGRAM.rglob("*.obt")) if not path.is_symlink()
+        bad = [f"{path.relative_to(REPOSITORY)}: {p}" for folder in ("program", "examples")
+               for path in sorted((REPOSITORY / folder).rglob("*.obt")) if not path.is_symlink()
                for p in problems(path.read_text(encoding="utf-8"))]
         self.assertEqual(bad, [], "\n" + "\n".join(bad))
 
