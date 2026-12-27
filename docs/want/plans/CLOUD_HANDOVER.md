@@ -18,9 +18,9 @@ Delete this file before the branch is merged.
 | #41, #42, #43 | Done and reviewed; all changed articles compile |
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | In work: the two missing checks of left sides in `obt_type_checker.obt` |
-| #46 to #57 | In work: the other articles, same method as #41 |
+| #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
 | #63 | In work: recursion without choice |
-| #60 | Next: labels "usage discouraged" in the other systems |
+| #60 | In work: labels "usage discouraged" in the other systems |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
