@@ -132,21 +132,17 @@ struct
       val all = ObtExtract.definitions blocks
       val defs = if null entries then all else ObtExtract.needed entries all
       val th = #1 (checkFrom empty (List.map ObtFiles.withoutProof blocks))
-      fun isBody f = List.exists (fn (g, ObtExtract.Body _) => f = g | _ => false) all
       fun look (f, ObtExtract.Rules rules) =
             List.mapPartial (fn r =>
               let val { subject, ... } = r
               in
                 (* the extractor itself refuses a left side that is no pattern *)
-                if not (isPattern r) then NONE else
-                case List.find isBody (innerSymbols subject) of
-                    SOME g => SOME { function = f, problem = "the left side " ^ show subject ^ " looks for " ^ g ^ ", which is computed to its definition" }
-                  | NONE =>
-                      if not (forEveryType th r) then
-                        SOME { function = f, problem = "the rule for " ^ show subject ^ " is not for every type, and its left side does not show for which" }
-                      else
-                        Option.map (fn t => { function = f, problem = "an argument of " ^ hd (ObtWarnings.shown [t]) ^ " computes, and the rule for " ^ show subject
-                                                                      ^ " gives another value than the rules for the result" }) (disturbed th r)
+                if not (isPattern r) then NONE
+                else if not (forEveryType th r) then
+                  SOME { function = f, problem = "the rule for " ^ show subject ^ " is not for every type, and its left side does not show for which" }
+                else
+                  Option.map (fn t => { function = f, problem = "an argument of " ^ hd (ObtWarnings.shown [t]) ^ " computes, and the rule for " ^ show subject
+                                                                ^ " gives another value than the rules for the result" }) (disturbed th r)
               end) rules
         | look _ = []
     in List.concat (List.map look defs) end

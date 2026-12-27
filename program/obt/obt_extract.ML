@@ -272,6 +272,12 @@ struct
         | _ => false
     end
 
+  (* [WHY] The value of a defined name is that of its body, so no value has the form that such a left side looks for. *)
+  fun looksFor (isBody : string -> bool) (f : string) ({ subject, ... } : Rule) : unit =
+    case List.find isBody (innerSymbols subject) of
+        SOME g => raise ExtractError ("the left side of a rule for " ^ f ^ " looks for " ^ g ^ ", which is computed to its definition")
+      | NONE => ()
+
   datatype Definition =
       Rules of Rule list                      (* computation rules, in the order of the file *)
     | Body of Premise list * Tm               (* parameters and body *)
@@ -311,6 +317,7 @@ struct
   fun written (name : string) (defs : (string * Definition) list) (terms : (string * Tm) list) : string =
     let
       val table = List.map (fn (n, Rules rs) => (n, usesOf rs) | (n, Body _) => (n, [])) defs
+      fun isBody s = List.exists (fn (n, Body _) => n = s | _ => false) defs
       fun uses s = Option.map #2 (List.find (fn (n, _) => n = s) table)
       val natives = List.filter (fn (_, kind) => List.exists (fn k => k = kind) nativeKinds)
                       (if List.exists (isSome o uses) forms then [] else recognized defs)
@@ -324,7 +331,8 @@ struct
               fun call i = name ^ "' (" ^ Int.toString i
               fun alternatives (_, []) = "_ => C (" ^ quote s ^ ", args)"
                 | alternatives (i, r :: rest) =
-                    Int.toString i ^ " => " ^ clause uses (call (i + 1)) r ^ "\n    | " ^ alternatives (i + 1, rest)
+                    let val text = clause uses (call (i + 1)) r before looksFor isBody s r
+                    in Int.toString i ^ " => " ^ text ^ "\n    | " ^ alternatives (i + 1, rest) end
             in
               name ^ " (args : Th list) : V =\n"
               ^ (case List.find (fn (g, _) => g = s) natives of
