@@ -117,7 +117,7 @@ abbrevFm LinearInverse (E : InnerProductSpace) (T : (Operator E)) (d : (el (Rx E
   (Both (InverseOf E T S) (Both (IsLinear E S) (OperatorBoundedBy E S d))) ;
 
 # Exercise 7.4.4
-Schema coercive_inverse (em : ExcludedMiddle) (E : InnerProductSpace) (h : (HilbertSpace E)) (uc : (UniqueChoice (Vector E) (Vector E))) (B : (Form (vectors E) (Cx E))) (s : (IsSesquilinear E B)) (a : (el (Rx E))) (b : (FormBoundedBy E B a)) (c : (el (Rx E))) (k : (Coercive E B c)) (T : (Operator E)) (r : (FormOf E T B))
+Schema coercive_inverse (em : ExcludedMiddle) (E : InnerProductSpace) (uc : (UniqueChoice (Vector E) (Vector E))) (h : (HilbertSpace E)) (B : (Form (vectors E) (Cx E))) (s : (IsSesquilinear E B)) (a : (el (Rx E))) (b : (FormBoundedBy E B a)) (c : (el (Rx E))) (k : (Coercive E B c)) (T : (Operator E)) (r : (FormOf E T B))
     : (Exists (S : (Operator E)) * (LinearInverse E T (finv (RealField E) (rtimes E c c)) S)) :=
   (exists_elim (S. v. (exists_intro (S. (LinearInverse E T (finv (RealField E) (rtimes E c c)) S)) S (both (InverseOf E T S) (Both (IsLinear E S) (OperatorBoundedBy E S (finv (RealField E) (rtimes E c c)))) (solution_inverse E B c k (vectors_linear em E h B s a b) T r S v) (both (IsLinear E S) (OperatorBoundedBy E S (finv (RealField E) (rtimes E c c))) (inverse_linear E T (form_operator_linear E B s T r) S (solution_inverse E B c k (vectors_linear em E h B s a b) T r S v)) (solution_bound E B c k S v))))) 
     ((uc (fn (y : (Vector E)) => (fn (x : (Vector E)) => (RepresentedBy E (B x) y)))) (fn (y : (Vector E)) => (lax_milgram em E h B s a b c k y)))) ;

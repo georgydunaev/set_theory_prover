@@ -7,7 +7,7 @@
 #
 # [WHY] 7.2.11 needs the part u of one vector x at a time, and no operator P. For 7.2.9 there must be a function P. The theorem
 # gives for each x exactly one u, and the rules of MKTD3 in mktd3_types.obt give no function from that, so UniqueChoice
-# (norm.obt) is a parameter of orthogonal_projection_exists and of nothing else. Excluded middle is a parameter where completeness is used.
+# (classical.obt) is a parameter of orthogonal_projection_exists and of nothing else. Excluded middle is a parameter where completeness is used.
 # - |P| = 1 is written NormOne: |P x|^2 <= |x|^2 for all x, and equality for some x that is not 0.
 # - M is not {0} is given by an element that is not 0, and M is not E by a vector that is not in M.
 # How to read the other parameters: see limits.obt.
@@ -96,7 +96,7 @@ Schema parts_give_projection (E : InnerProductSpace) (M : (Subset (vectors E))) 
           (fn (x : (Vector E)) => (fn (w : (Vector E)) => (fn (e : (Id (Vector E) (P w) (gzero (vectors E)))) => (split_orthogonal (vectors E) (Cx E) (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E)) M s P a x w e)))))))) ;
 
 # Corollary 7.2.9, the existence
-Schema orthogonal_projection_exists (em : ExcludedMiddle) (E : InnerProductSpace) (h : (HilbertSpace E)) (uc : (UniqueChoice (Vector E) (Vector E))) (M : (Subset (vectors E))) (cl : (ClosedSet E M)) (s : (SubspaceOf E M))
+Schema orthogonal_projection_exists (em : ExcludedMiddle) (E : InnerProductSpace) (uc : (UniqueChoice (Vector E) (Vector E))) (h : (HilbertSpace E)) (M : (Subset (vectors E))) (cl : (ClosedSet E M)) (s : (SubspaceOf E M))
     : (Exists (P : (Operator E)) * (ProjectionOnto E M P)) :=
   (exists_elim (P. a. (exists_intro (P. (ProjectionOnto E M P)) P (parts_give_projection E M s P a))) 
     ((uc (fn (x : (Vector E)) => (fn (u : (Vector E)) => (PartIn E M x u)))) (fn (x : (Vector E)) => (orthogonal_decomposition em E h M cl s x)))) ;

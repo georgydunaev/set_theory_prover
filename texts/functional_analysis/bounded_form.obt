@@ -75,7 +75,7 @@ abbrevFm OperatorOf (E : InnerProductSpace) (B : (Form (vectors E) (Cx E))) (c :
   (Both (FormOf E T B) (Both (IsLinear E T) (OperatorBoundedBy E T c))) ;
 
 # Proposition 7.4.2
-Schema form_operator (em : ExcludedMiddle) (E : InnerProductSpace) (h : (HilbertSpace E)) (uc : (UniqueChoice (Vector E) (Vector E))) (B : (Form (vectors E) (Cx E))) (s : (IsSesquilinear E B)) (c : (el (Rx E))) (b : (FormBoundedBy E B c))
+Schema form_operator (em : ExcludedMiddle) (E : InnerProductSpace) (uc : (UniqueChoice (Vector E) (Vector E))) (h : (HilbertSpace E)) (B : (Form (vectors E) (Cx E))) (s : (IsSesquilinear E B)) (c : (el (Rx E))) (b : (FormBoundedBy E B c))
     : (Exists (T : (Operator E)) * (OperatorOf E B c T)) :=
   (exists_elim (T. a. ((fn (r : (FormOf E T B)) => (exists_intro (T. (OperatorOf E B c T)) T (both (FormOf E T B) (Both (IsLinear E T) (OperatorBoundedBy E T c)) r (both (IsLinear E T) (OperatorBoundedBy E T c) (form_operator_linear E B s T r) (operator_bound E B T r c b)))))
       (fn (x : (Vector E)) => (fn (y : (Vector E)) => (eq_sym (el (Cx E)) ((B x) y) (ip E (T x) y) ((a x) y)))))) 
