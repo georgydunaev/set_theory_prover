@@ -205,6 +205,7 @@ def_not_free_closed
 def_not_free_codes
 def_related_in
 def_tagged_related
+def_nullary_compatible
 def_unary_compatible
 def_binary_compatible
 def_ternary_compatible
@@ -452,6 +453,7 @@ thm_set2_pair
 thm_omega_inductive
 thm_numeral_tags_distinct
 thm_universal_class_inductive
+lem_dunaev_pair_in_powers
 lem_dunaev_pair_set
 thm_omega_transitive
 thm_omega_ordinal
@@ -631,7 +633,6 @@ thm_omega_closed_under_product
 lem_omega_finite_sub
 lem_on_omega_compare
 lem_omega_pigeonhole
-lem_dunaev_pair_in_powers
 lem_omega_lesseq_self
 lem_omega_card_eq
 thm_union_injects_into_sum

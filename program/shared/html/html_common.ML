@@ -602,6 +602,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("NotFreeCodes", "definitions/def_not_free_codes.html", "NotFreeCodes(x): the codes in which the name x is not free", "\\mathrm{NotFreeCodes}"),
   ("RelatedIn", "definitions/def_related_in.html", "RelatedIn(R, A, p, q): p and q are in A and R relates p to q", "\\mathrm{RelatedIn}"),
   ("TaggedRelated", "definitions/def_tagged_related.html", "TaggedRelated(R, k, c, d): R relates the codes with tag k and contents c and d", "\\mathrm{TaggedRelated}"),
+  ("NullaryCompatible", "definitions/def_nullary_compatible.html", "NullaryCompatible(k, R): R relates the code with tag k and no parts to itself", "\\mathrm{NullaryCompatible}"),
   ("UnaryCompatible", "definitions/def_unary_compatible.html", "UnaryCompatible(k, A, R): the former with tag k and one part in A is compatible with R", "\\mathrm{UnaryCompatible}"),
   ("BinaryCompatible", "definitions/def_binary_compatible.html", "BinaryCompatible(k, A, B, R): the former with tag k and parts in A and B is compatible with R", "\\mathrm{BinaryCompatible}"),
   ("TernaryCompatible", "definitions/def_ternary_compatible.html", "TernaryCompatible(k, A, B, C, R): the former with tag k and parts in A, B and C is compatible with R", "\\mathrm{TernaryCompatible}"),

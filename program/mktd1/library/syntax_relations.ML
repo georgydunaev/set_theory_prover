@@ -268,6 +268,8 @@ in
       let val (k,R) = (hd args,List.last args) val ts = map EVar vs
           val (ps,qs) = (List.take (ts,n),List.drop (ts,n))
       in forAll vs (ListPair.map (fn (A,(p,q)) => related R A p q) (List.take (tl args,n),ListPair.zip (ps,qs))) (two k ps qs R) end)
+  val nullaryCompatible = define "def_nullary_compatible" "NullaryCompatible" [vk,vR] 0
+    (fn [k,R] => (fn _ => In (pr (pr (k,emp),pr (k,emp))) R) | _ => err "NullaryCompatible")
   val unaryCompatible = compatible "def_unary_compatible" "UnaryCompatible" [vA] 1
   val binaryCompatible = compatible "def_binary_compatible" "BinaryCompatible" [vA,vB] 2
   val ternaryCompatible = compatible "def_ternary_compatible" "TernaryCompatible" [vA,vB,vC] 3
@@ -295,11 +297,10 @@ in
     let val earlier = List.take (syntaxSteps,stepNumber former sorts)
     in length earlier + length (List.filter isVariable earlier) end
   val lastRules = length syntaxSteps + length (List.filter isVariable syntaxSteps) - 2
-  fun nullary k R i = Rule (In (pr (pr (k,emp),pr (k,emp))) R,i)
   fun compatibleClause former sorts R =
     let val i = ruleNumber former sorts val k = tag former
     in case map sortOf sorts of
-         [] => nullary k R i
+         [] => Named (nullaryCompatible,[k,R],i)
        | [A] => Named (unaryCompatible,[k,A,R],i)
        | [A,B] => Named (binaryCompatible,[k,A,B,R],i)
        | classes => Named (ternaryCompatible,k :: classes @ [R],i) end
@@ -374,6 +375,7 @@ val def_not_free_closed_cert = #cert SyntaxRelationClosureKit.notFreeClosedDef;
 val def_not_free_codes_cert = SyntaxRelationClosureKit.notFreeCodesDef;
 val def_related_in_cert = #cert SyntaxRelationClosureKit.relatedIn;
 val def_tagged_related_cert = #cert SyntaxRelationClosureKit.taggedRelated;
+val def_nullary_compatible_cert = #cert SyntaxRelationClosureKit.nullaryCompatible;
 val def_unary_compatible_cert = #cert SyntaxRelationClosureKit.unaryCompatible;
 val def_binary_compatible_cert = #cert SyntaxRelationClosureKit.binaryCompatible;
 val def_ternary_compatible_cert = #cert SyntaxRelationClosureKit.ternaryCompatible;
@@ -619,6 +621,7 @@ fun not_free_closed_def_entry_fm () = PedestalDefinitions.def_formula def_not_fr
 fun not_free_codes_def_entry_fm () = PedestalDefinitions.def_formula def_not_free_codes_cert;
 fun related_in_def_entry_fm () = PedestalDefinitions.def_formula def_related_in_cert;
 fun tagged_related_def_entry_fm () = PedestalDefinitions.def_formula def_tagged_related_cert;
+fun nullary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_nullary_compatible_cert;
 fun unary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_unary_compatible_cert;
 fun binary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_binary_compatible_cert;
 fun ternary_compatible_def_entry_fm () = PedestalDefinitions.def_formula def_ternary_compatible_cert;

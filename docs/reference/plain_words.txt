@@ -1395,6 +1395,9 @@ Both p and q belong to A, and the pair of p and q belongs to R.
 @ def_tagged_related
 R relates the code with the tag k and the contents c to the code with the same tag and the contents d.
 
+@ def_nullary_compatible
+R relates the code with the tag k and no parts to itself.
+
 @ def_unary_compatible
 If R relates two parts from A, then it relates the two codes built from them with the tag k.
 
