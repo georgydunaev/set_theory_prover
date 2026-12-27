@@ -14,7 +14,7 @@ and the unfolding of defined constants in a type theory. The proofs are on paper
 
 \section{Theories and their extensions}
 
-For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur.
+For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
 
 A \emph{language} $L$ has the expressions built from names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
 further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
