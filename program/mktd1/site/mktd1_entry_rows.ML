@@ -205,7 +205,7 @@ fun verification_row base_href proof_status =
            (ansi_to_html proof_status ^ ". " ^ htAA [htAttr "href" glossary] "What the statuses mean" ^ ".")) ^ "\n"
     end;
 
-(* The label "usage discouraged" of an entry (library/discouraged_usage.ML), and on the page of an entry to use instead the
+(* The label "usage discouraged" of an entry (shared/libs/discouraged_usage.ML), and on the page of an entry to use instead the
    links back. *)
 fun discouraged_row base_href (ename : string) : string =
   let
@@ -224,7 +224,7 @@ fun discouraged_row base_href (ename : string) : string =
           NONE => ""
         | SOME {reason, use, allowed} =>
             row "Usage discouraged"
-              (htAA [htAttr "href" (root ^ "glossary.html#discouraged-usage")] (DiscouragedUsage.reasonName reason) ^
+              (htAA [htAttr "href" (root ^ "glossary/math.html#discouraged-usage")] (DiscouragedUsage.reasonName reason) ^
                named "Use instead" use ^ named "Uses that are allowed" allowed ^ ".")
     val better = List.mapPartial (fn (name, {use, ...} : DiscouragedUsage.Advice) =>
                    if DiscouragedUsage.member use ename then SOME name else NONE) (DiscouragedUsage.labels ())

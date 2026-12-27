@@ -1,11 +1,11 @@
 (**
-  program/mktd1/library/discouraged_usage.ML
+  program/shared/libs/discouraged_usage.ML
   Entries whose use in new proofs is discouraged, each with a reason and the entries to use instead
   (decision systems/discouraged-usage).
 
-  A label stands beside its entry: around the row of entries.ML (row), after the lemma in an SML file (label), or
-  as the declaration "discouraged" of a .mktd1 file. The entries named under use may cite the labelled entry, and so
-  may those under allowed; tests/discouraged_usage.ML refuses any other citation.
+  A label stands beside its entry. In a library written in SML it is around the row of the entry (row) or after the
+  lemma (label); in a .mktd1 file it is the declaration "discouraged" (readAdvice). The entries named under use may cite
+  the labelled entry, and so may those under allowed; tests/discouraged_usage.ML refuses any other citation.
   [WHY] A label is advice about proofs and no part of the logic: the pedestal does not know it, and a proof that
   uses a discouraged entry is as valid as any other.
 **)
@@ -35,6 +35,27 @@ struct
 
   exception DiscouragedError of string
 
+  (* REASON use A B allowed C D: the declaration "discouraged" after the name of the entry and the colon *)
+  fun readAdvice (text : string) : Advice =
+    let
+      fun refuse m = raise DiscouragedError m
+      val (reasonText, words) = case String.tokens Char.isSpace text of [] => ("", []) | w :: ws => (w, ws)
+      val reason = case reasonOf reasonText of
+                       SOME r => r
+                     | NONE => refuse ("unknown reason " ^ reasonText ^ "; the reasons are "
+                                       ^ String.concatWith ", " (List.map #1 reasons))
+      fun upToAllowed acc [] = (List.rev acc, [])
+        | upToAllowed acc ("allowed" :: []) = refuse "no entry after allowed"
+        | upToAllowed acc ("allowed" :: ws) = (List.rev acc, ws)
+        | upToAllowed acc (w :: ws) = upToAllowed (w :: acc) ws
+      val (use, allowed) = case words of
+                               "use" :: ws => (case upToAllowed [] ws of ([], _) => refuse "no entry after use" | r => r)
+                             | [] => ([], [])
+                             | "allowed" :: _ => upToAllowed [] words
+                             | w :: _ => refuse ("expected use or allowed, found " ^ w)
+    in { reason = reason, use = use, allowed = allowed } end
+
+  (* the labels of a library written in SML, the last first *)
   val table : (string * Advice) list ref = ref []
 
   fun labels () : (string * Advice) list = List.rev (!table)
