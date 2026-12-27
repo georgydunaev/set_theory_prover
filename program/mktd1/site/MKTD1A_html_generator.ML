@@ -39,7 +39,7 @@ val _ =
   let
     val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
-    val _ = List.app (fn d => OS.FileSys.mkDir (generated_out_dir ^ "/" ^ d) handle _ => ()) [nameMKTD1A, nameMKTD1 ^ "/proofs"]
+    val _ = List.app (fn d => OS.FileSys.mkDir (generated_out_dir ^ "/" ^ d) handle _ => ()) [nameMKTD1A, nameMKTD1A ^ "/proofs"]
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/glossary") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/decisions") handle _ => ())
