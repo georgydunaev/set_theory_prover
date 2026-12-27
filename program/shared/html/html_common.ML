@@ -629,6 +629,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("SuccCard", "definitions/def_successor_cardinal.html", "The successor cardinal of a class: the ordinals that inject into it", "\\mathrm{SuccCard}"),
   ("isLimitCard", "definitions/def_limit_cardinal.html", "A limit cardinal: a nonempty cardinal that is not a successor cardinal", "\\mathrm{isLimitCard}"),
   ("Functions", "definitions/def_functions_class.html", "The class of functions from a class X to a class A", "\\mathrm{Functions}"),
+  ("Cofinality", "definitions/def_cofinality.html", "The cofinality of an ordinal", "\\mathrm{Cofinality}"),
   ("isIndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{isIndexedUnionClosed}"),
   ("isVStageSequence",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{isVStageSequence}"),
   ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant", "\\mathrm{VStageGraph}"),

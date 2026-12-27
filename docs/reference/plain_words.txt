@@ -939,6 +939,9 @@ If X and Y have the same cardinality, then their power classes have the same car
 @ def_functions_class
 The class of functions from X to A: the functions f whose domain is X and with f(x) in A for every x in X. For sets X and A its size is the cardinal power of the size of A to the size of X.
 
+@ def_cofinality
+The cofinality of an ordinal a is the least ordinal b with a function from b to a whose values are cofinal in a: every x in a is contained in one of the values.
+
 @ def_successor_cardinal
 The successor cardinal of X is the class of all ordinals that inject into X.
 
@@ -1193,6 +1196,9 @@ Let F and G have the same domain, which is a set, and let F(i) be strictly small
 
 @ thm_koenig_cofinality
 Let S be a set whose union contains A, and let every member of S be strictly smaller than A. Then A is strictly smaller than the class of functions from S to A.
+
+@ thm_cofinality
+For every ordinal a in ON, the cofinality of a is an ordinal contained in a, and some function from it to a has values that are cofinal in a.
 
 @ thm_functions_monotone_values
 Let X be a set and let A inject into B. Then the class of functions from X to A injects into the class of functions from X to B.
