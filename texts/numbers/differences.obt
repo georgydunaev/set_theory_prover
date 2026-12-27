@@ -223,9 +223,16 @@ Schema diff_distrib (G : PositiveNumbers) (irr : ProofIrrelevance) (x : (Differe
     : (Id (Difference G) (diffMul G x (diffAdd G y z)) (diffAdd G (diffMul G x y) (diffMul G x z))) :=
   (rep_lifted_distrib (DifferencePair G) (d. e. (EqualDifference G d e)) (Difference G) (x. (fst x)) (d. (differenceOf G d)) (difference_representatives G irr) (d. e. (diffPairAdd G d e)) (d. e. (diffPairMul G d e)) (diff_pair_distributive G) x y z) ;
 
+Schema difference_group_laws (G : PositiveNumbers) (irr : ProofIrrelevance)
+    : (GroupLaws (Difference G) (x. y. (diffAdd G x y)) (diffZero G) (x. (diffNeg G x))) :=
+  (group_laws_intro (Difference G) (x. y. (diffAdd G x y)) (diffZero G) (x. (diffNeg G x))
+    (fn (x : (Difference G)) => (fn (y : (Difference G)) => (diff_add_comm G irr x y)))
+    (fn (x : (Difference G)) => (fn (y : (Difference G)) => (fn (z : (Difference G)) => (diff_add_assoc G irr x y z))))
+    (fn (x : (Difference G)) => (diff_zero_add G irr x))
+    (fn (x : (Difference G)) => (diff_neg_add G irr x))) ;
+
 abbrevTerm differenceGroup (G : PositiveNumbers) (irr : ProofIrrelevance) : AbelianGroup :=
-  (mkAbelianGroup (Difference G) (x. y. (diffAdd G x y)) (diffZero G) (x. (diffNeg G x))
-    (x. y. (diff_add_comm G irr x y)) (x. y. z. (diff_add_assoc G irr x y z)) (x. (diff_zero_add G irr x)) (x. (diff_neg_add G irr x))) ;
+  (mkAbelianGroup (Difference G) (x. y. (diffAdd G x y)) (diffZero G) (x. (diffNeg G x)) (difference_group_laws G irr)) ;
 
 Schema difference_ring_laws (G : PositiveNumbers) (irr : ProofIrrelevance)
     : (RingLaws (differenceGroup G irr) (x. y. (diffMul G x y)) (diffOne G)) :=
