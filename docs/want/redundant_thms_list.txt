@@ -2,8 +2,8 @@ Redundant theorems of the MKTD3 library (program/mktd3/theories/*.mktd3), kept f
 what another theorem states (the same statement up to the names of bound variables). Decide later
 whether to delete one of each pair; tools that name them are listed.
 
-thm_on_card (omega_and_on.mktd3)
-  same statement as thm_ordinals_is_cardinal (cardinals.mktd3): (Card On).
+thm_on_card (cardinals.mktd3)
+  same statement as thm_ordinals_is_cardinal (cardinals.mktd3), which it cites: (isCard ON).
   Named in program/shared/html/shared_theorems.ML (row thm_ordinals_cardinal).
 
 thm_dunaev_pair_fst_snd_eq (relations.mktd3)

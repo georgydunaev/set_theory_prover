@@ -78,10 +78,6 @@ subsection "Kuratowski pairs";
 # which need only unordered pairs.
 abbrevTerm kpair (a b : Class) : Class := (UPair (UPair a a) (UPair a b));
 
-term theorem thm_upair_member_cases :
-  (Pi (a b z : Class) (_ : (In z (UPair a b))) -> (Or (Id Class z a) (Id Class z b)))
-  := (fn (a b z : Class) (h : (In z (UPair a b))) => (snd ((fst (def_upair a b z)) h)));
-
 term theorem thm_upair_self_member :
   (Pi (a z : Class) (_ : (In z (UPair a a))) -> (Id Class z a))
   := (fn (a z : Class) (h : (In z (UPair a a))) =>
@@ -221,9 +217,7 @@ term theorem thm_diagonal_graph_in_universe :
          hx
          (fn (p : Class) (hp : (In p (diagonal_graph U g x))) => (snd hp))
          (fn (y : Class) =>
-           (typed (AtMostOne (fn (p : Class) => (Id Class p (kpair y (diagonal_value U g y)))))
-             (fn (p q : Class) (ep : (Id Class p (kpair y (diagonal_value U g y)))) (eq : (Id Class q (kpair y (diagonal_value U g y)))) =>
-               (eq_trans p (kpair y (diagonal_value U g y)) q ep (eq_sym q (kpair y (diagonal_value U g y)) eq)))))));
+           (thm_equal_to_one_class (kpair y (diagonal_value U g y))))));
 
 term theorem thm_diagonal_graph_value :
   (Pi (U g x y v : Class) (_ : (isClassPreuniverse U)) (_ : (isInjective g)) (_ : (In x U)) (_ : (In y U)) (_ : (In v U)) (_ : (In (kpair y v) (diagonal_graph U g x))) ->
@@ -341,9 +335,7 @@ term theorem thm_universe_mark_closed :
                 ha
                 (fn (z : Class) (hz : (In z (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n))))))))) => (snd hz))
                 (fn (x : Class) =>
-                  (typed (AtMostOne (fn (z : Class) => (Id Class z (TaggedElement x n))))
-                    (fn (z u : Class) (p : (Id Class z (TaggedElement x n))) (q : (Id Class u (TaggedElement x n))) =>
-                      (eq_trans z (TaggedElement x n) u p (eq_sym u (TaggedElement x n) q)))))))))
+                  (thm_equal_to_one_class (TaggedElement x n)))))))
          (fn (x : Class) (hx : (In x a)) =>
            (typed (In (TaggedElement x n) U)
              (thm_class_preuniverse_pair_closed U pre (Singleton (Singleton (Singleton x))) n

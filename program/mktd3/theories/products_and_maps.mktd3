@@ -231,10 +231,6 @@ abbrevTerm left_copy (A : Class) : Class := (Times set1 A);
 abbrevTerm right_copy (B : Class) : Class := (Times (Singleton set1) B);
 definition DisjointUnion (A B : Class) : Class := (BinUnion (left_copy A) (right_copy B));
 
-term theorem thm_one_set :
-  (isSet set1)
-  := (fst thm_one_is_ordinal);
-
 term theorem thm_copies_disjoint :
   (Pi (A B : Class) -> (disjoint (left_copy A) (right_copy B)))
   := (fn (A B x : Class) (h : (In x (left_copy A))) (k : (In x (right_copy B))) =>
@@ -365,7 +361,7 @@ term theorem thm_disjoint_union_set :
   (Pi (A B : Class) (_ : (isSet A)) (_ : (isSet B)) -> (isSet (DisjointUnion A B)))
   := (fn (A B : Class) (ha : (isSet A)) (hb : (isSet B)) =>
        (typed (isSet (DisjointUnion A B))
-         (thm_binary_union_set (left_copy A) (right_copy B) (thm_times_set set1 A thm_one_set ha) (thm_times_set (Singleton set1) B (dp_set_sng set1 thm_one_set) hb))));
+         (thm_binary_union_set (left_copy A) (right_copy B) (thm_times_set set1 A thm_one_set ha) (thm_times_set (Singleton set1) B (thm_singleton_is_set set1 thm_one_set) hb))));
 
 subsection "Functions given by an operation";
 abbrevFm op_pair (A : Class) (h : (Pi (_ : Class) -> Class)) (p x : Class) := (And (In x A) (Id Class p (DOPair x (h x))));
@@ -823,7 +819,7 @@ term theorem thm_maps_from_empty :
   (Pi (A : Class) (_ : (isSet A)) -> (And (CardLessEq (Maps EmptySet A) set1) (CardLessEq set1 (Maps EmptySet A))))
   := (fn (A : Class) (sa : (isSet A)) =>
        (thm_one_member_card (Maps EmptySet A) (map_of EmptySet (fn (x : Class) => x))
-         (thm_operation_in_maps EmptySet A (fn (x : Class) => x) thm_emptyset_is_set sa (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (In x A) (thm_empty_no_elements x hx))))
+         (thm_operation_in_maps EmptySet A (fn (x : Class) => x) thm_emptyset_is_set sa (fn (x : Class) (hx : (In x EmptySet)) => (thm_emptyset_is_subclass A x hx)))
          (fn (f g : Class) (hf : (In f (Maps EmptySet A))) (hg : (In g (Maps EmptySet A))) =>
            (thm_maps_equal EmptySet A f g hf hg (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (Id Class (ValOf f x) (ValOf g x)) (thm_empty_no_elements x hx)))))));
 
@@ -880,10 +876,6 @@ term theorem thm_members_of_two_equal :
              (fn (v0 : (Id Class v EmptySet)) =>
                (false_elim (Id Class u v) (thm_empty_no_elements EmptySet (in_equal EmptySet v EmptySet ((fst e) (in_equal EmptySet set1 u thm_zero_in_one (eq_sym u set1 u1))) v0))))
              (fn (v1 : (Id Class v set1)) => (eq_trans u set1 v u1 (eq_sym v set1 v1)))))));
-
-term theorem thm_two_set :
-  (isSet set2)
-  := (typed (isSet set2) (axm_pair_set EmptySet set1 (thm_emptyset_is_set, thm_one_set)));
 
 term theorem thm_power_card_less_eq_maps :
   (Pi (A : Class) (_ : (isSet A)) -> (CardLessEq (Power A) (Maps A set2)))

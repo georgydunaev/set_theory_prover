@@ -131,7 +131,7 @@ term theorem thm_ordinal_sum_zero_left :
            (fn (x : Class) =>
              ((fn (h : (In x (OrdSum EmptySet b))) =>
                  (or_elim (In x EmptySet) (sum_tail EmptySet b x) ((fst (thm_ordinal_sum_member EmptySet b (fst thm_on_ind) hb x)) h) (In x b)
-                   (fn (l : (In x EmptySet)) => (false_elim (In x b) (thm_empty_no_elements x l)))
+                   (fn (l : (In x EmptySet)) => (thm_emptyset_is_subclass b x l))
                    (fn (t : (sum_tail EmptySet b x)) =>
                      (t (In x b)
                        (fn (c : Class) (hc : (is_sum EmptySet b x c)) =>
