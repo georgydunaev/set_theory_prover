@@ -33,9 +33,10 @@ struct
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
-     sections: (title, records) *)
+     sections: (title, records);
+     citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
   fun publish {system, generator, source, source_text : string option, subtitle, about, articles,
-               sections : (string * record list) list} =
+               citations : (string * string list) list, sections : (string * record list) list} =
     let
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
@@ -95,6 +96,18 @@ struct
         if not (is_statement rc) then []
         else case systems_cell root (same_statement system (#name rc)) of
                  SOME cell => [(in_systems_label, cell)] | NONE => []
+      val uses = UsedBy.table citations
+      val has_uses = not (null citations)
+      fun record_link root name =
+        case List.find (fn rc => #name rc = name) all_records of
+            SOME rc => htAA [htAttr "href" (root ^ record_href rc)] (shown name)
+          | NONE => shown name
+      (* [WHY] The proofs of a system may record the uses of one kind only (MKTDS: of theorem schemes); an entry of another
+         kind does not say that no proof cites it. *)
+      val recorded = List.filter (fn k => List.exists (fn rc : record => #kind rc = k andalso #count uses (#name rc) > 0) all_records) kinds
+      fun used_by root (rc : record) =
+        if #count uses (#name rc) > 0 orelse (is_statement rc andalso List.exists (fn k => k = #kind rc) recorded)
+        then [(UsedBy.label, UsedBy.cell uses (record_link root) (#name rc))] else []
       fun record_table root (rc : record) =
         let
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") value)
@@ -104,7 +117,8 @@ struct
                 ("Identifier", shown (#name rc)),
                 ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc @
                (case proof_of rc of
-                    SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => [])))))
+                    SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => []) @
+               used_by root rc))))
         in
           htDivA (htClass "table-container")
             (htTableA (htClass "section-external-table")
@@ -135,6 +149,7 @@ struct
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),
          (library, system ^ " records (JSON)")] @
+        (if has_uses then [(UsedBy.page system, UsedBy.page_title)] else []) @
         (case source_text of
              SOME _ => [(outline_source_file system, system ^ " source file (" ^ outline_source_file system ^ ")")]
            | NONE => []) @
@@ -177,6 +192,12 @@ struct
       val _ = List.app (write_record stage) all_records
       val _ = write index_page index_html
       val _ = write entries entries_html
+      fun named_group (title, chosen) = (title, List.map #name (List.filter chosen all_records))
+      val _ = if not has_uses then () else
+        write (UsedBy.page system) (page "" (UsedBy.page_title, "read off the proofs of " ^ Int.toString (List.length citations) ^ " theorems",
+          UsedBy.ranking uses (record_link "") (List.map named_group
+            [("Theorems", fn rc => #kind rc = "Thm" orelse #kind rc = "ThmSch"), ("Axioms", fn rc => #kind rc = "Axm" orelse #kind rc = "AxmSch"),
+             ("Definitions", fn rc => #kind rc = "Def"), ("Rules", fn rc => #kind rc = "Rul")])))
       val _ = write library library_json
       val _ = write download download_text
       val _ = (case source_text of SOME text => write (outline_source_file system) text | NONE => ())

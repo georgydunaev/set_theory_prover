@@ -43,6 +43,9 @@ With the signs ‹ › and ⟦ ⟧ of MKTD1, with the mechanics they have there 
 @ systems/names-of-symbols | How are the defined symbols of the class theories named?
 Operator, 2026-12-25. A notion has one name in every class theory. A predicate with one argument starts with "is": isSet, isProper, isOrdClass, isTransClass, isIndClass, isCard, isUniverse. A class or an operation never does: ON, omega, Succ, Cardinality. So a reader sees from the name whether F(x) is a statement or a class. The word Class in isOrdClass, isTransClass and isIndClass says that a proper class may satisfy it: ON is an ordinal class, but not an ordinal. The class of all ordinals is ON, which cannot be read as the English word "on". A name says what the symbol is, not how it looks: MKTD1 still writes "x set" and "K proper" (decision mktd1/symbol-names). ZFCT, where everything is a set, has no word Class in its names (isTransitive, isInductive, Subset). BASE, NBGT and MKTDS name their predicates in this way too; their terms have names in small letters (upair, omega).
 
+@ systems/used-by | What does the row "Used by" count?
+The lemmas and theorems whose own proof cites the entry (operator, 2026-12-27). Context: in a library nearly every theorem depends on the axioms of logic through others, so counting indirect uses would list nearly everything. The names are read off the checked proofs, never off the source text. The rules of the pedestal have no row in MKTD1A, because nearly every proof uses them. Consequences: BASE has neither the row nor the page of the most used entries, because its pedestal keeps no proofs; NBGT shows only uses of axioms and MKTDS only uses of theorem schemes, because nothing else is recorded there.
+
 # ---- NBGT ----
 
 @ nbgt/purpose | What is NBGT for?

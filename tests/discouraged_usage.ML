@@ -6,15 +6,7 @@
    A citation is one in a theorem's own proof, not one through another theorem. *)
 local
   open DiscouragedUsage
-  fun cited name =
-    let
-      val table = NodeMemo.new Thm.node_hash : (Prf, string list) NodeMemo.table
-      fun go (q as Prf_id p) = NodeMemo.lookup table q (fn () =>
-        case p of
-            PThm_prf nm => [nm]
-          | PPedestalDef_prf (nm, _) => [nm]
-          | _ => List.foldl (fn (r, acc) => List.filter (not o member acc) (go r) @ acc) [] (Thm.prev_proofs q))
-    in go (Thm.prf (Thm.named_theorem name)) end
+  fun cited name = EntryProofs.cited (Thm.named_theorem name)
   val names = Thm.named_theorems ()
   val citations = List.map (fn n => (n, cited n)) names
   val entries = List.map #1 entry_registry

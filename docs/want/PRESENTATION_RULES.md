@@ -124,6 +124,9 @@ Give each published resource one URL. When moving or replacing it, update caller
   tables of several entries. A link to an entry in a formula leads to its own page.
 - The page of one entity (entry, lemma, record, symbol, declaration, derivation, proof) has no header: no title, no
   navigation, no provenance line. Its title is the title of the browser tab. Index pages and outlines have a header.
+- The own page of an axiom, definition, lemma or theorem has the row "Used by": how many proofs cite it themselves, and links to
+  them, the most used first; more than 20 are folded. Each system whose proofs are kept has a page of its most used entries
+  (`program/shared/html/used_by.ML`).
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a

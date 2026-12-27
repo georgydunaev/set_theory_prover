@@ -215,8 +215,6 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
     end
   else ansi_to_html proof_status;
 
-fun entry_proof_page name = "proofs/" ^ name ^ ".html";
-
 (* The label "usage discouraged" of an entry (library/discouraged_usage.ML), and on the page of an entry to use instead the
    links back. *)
 fun discouraged_row base_href (ename : string) : string =
@@ -409,7 +407,7 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
        types), then the proof (proof term, derivation, proof in the model, pedestal note), then what
        the proof uses, then where it is and how it was checked. *)
     val proof_term_row = render_proof_term_row base_href ename
-    val axioms_used_row = render_axioms_used_html_row base_href ename
+    val axioms_used_row = render_axioms_used_html_row base_href ename ^ Mktd1UsedBy.row rel_root ename
     val in_systems_row =
       case systems_cell rel_root (same_statement nameMKTD1 ename) of
           NONE => ""

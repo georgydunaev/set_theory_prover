@@ -5,8 +5,6 @@
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 **)
 
-fun lemma_statement_page name = "theorems/" ^ name ^ ".html";
-
 fun write_both rel_path content =
   let
     val scoped = String.isSuffix ".html" rel_path andalso

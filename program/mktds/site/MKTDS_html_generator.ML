@@ -186,6 +186,7 @@ local
 in
   val _ = publish {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = NONE,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = [],
+                   citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.entries,
                    sections = [("Inference rules", rule_records), ("Side conditions", condition_records),
                                ("Language of terms", term_records), ("Language of formulas", formula_records), ("Definitions", definition_records),
                                ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorem_records)]}

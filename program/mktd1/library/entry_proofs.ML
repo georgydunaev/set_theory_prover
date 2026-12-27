@@ -237,6 +237,19 @@ struct
         Prf_id (PThm_prf nm) => Thm.named_theorem nm
       | _ => th
 
+  (* the names that the proof of a theorem cites itself, each once: theorems, definitions and axioms *)
+  fun cited (th: Thm) : string list =
+    let
+      val seen = NodeMemo.new Thm.node_hash : (Prf, unit) NodeMemo.table
+      val names = ref ([] : string list)
+      fun add name = if List.exists (fn n => n = name) (!names) then () else names := name :: !names
+      fun go (q as Prf_id p) = NodeMemo.lookup seen q (fn () =>
+        case (p, Thm.prev_proofs q) of
+            (PThm_prf name, _) => add name
+          | (_, []) => List.app add (Thm.axioms_used q @ Thm.defs_used q)
+          | (_, parts) => List.app go parts)
+    in go (Thm.prf th); !names end
+
   fun raw_witness (ename: string) : Thm option =
     case theorem_witness ename of
         SOME th => SOME (own_proof th)

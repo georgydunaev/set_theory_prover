@@ -1502,4 +1502,5 @@ fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   "\n" ^ outline_intro_text system ^
   rules ^ outline_tree_text tree;
 
+use "shared/html/used_by.ML";
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

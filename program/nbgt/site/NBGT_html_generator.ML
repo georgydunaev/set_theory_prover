@@ -143,5 +143,6 @@ in
   val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    source_text = SOME nbgt_source,
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
-                   articles = ["syntax", "rules", "model"], sections = sections}
+                   articles = ["syntax", "rules", "model"],
+                   citations = List.map (fn (name, pr) => (name, NBGTProof.axioms_of pr)) NBGTTheorems.proofs, sections = sections}
 end;

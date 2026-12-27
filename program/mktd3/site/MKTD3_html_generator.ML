@@ -73,12 +73,13 @@ val _ =
     val _ = write_both (system_index_page nameMKTD3) (make_page ("Index", "Reference index",
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd3_stem ^ ".html", "Outline"), (mktd3_library_stem ^ ".html", "Index entries"),
-         (References.symbolPage "index", "Symbol index"),
+         (UsedBy.page nameMKTD3, UsedBy.page_title), (References.symbolPage "index", "Symbol index"),
          ("../syntaxes/mktd3_syntax.pdf", nameMKTD3 ^ " syntax (PDF)"),
          ("../syntaxes/mktd3_file_syntax.pdf", "Syntax of .mktd3 files (PDF)"),
          ("../rules/mktd3_rules.pdf", nameMKTD3 ^ " rules (PDF)"),
          ("../models/mktd3_model.pdf", nameMKTD3 ^ " model (PDF)")]))))
     val _ = write_both (mktd3_library_stem ^ ".html") nbg_html
+    val _ = write_both (UsedBy.page nameMKTD3) (make_page (UsedBy.page_title, "read off the proofs of the records", most_used_body ()))
     val _ = List.app remove_generated retired_outputs
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
