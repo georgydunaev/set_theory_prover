@@ -18,7 +18,7 @@ struct
 
     val all_and =
       let val h = all x (conj P Q) val th = allE (Var x) (assume h)
-      in impI h (andI (allI x (andE1 th)) (allI x (andE2 th))) end
+      in impI h (andI2 (allI x (andE1 th)) (allI x (andE2 th))) end
     val vacuous_all = with_conditions [NotFree (x, P)] (impI P (allI x (assume P)))
     val all_imp =
       let val h = all x (imp P Q)
@@ -39,7 +39,7 @@ struct
         val h = mem (Var x) (class x P)
         val some = exI y (mem (Var x) (Var y)) (class x P) (with_conditions [Distinct (x, y)] (assume h))
         val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "isSet" [x, y]))) some))
-        val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
+        val elim = andI2 (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
       in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end
 
     val schemes : scheme list = List.map (fn (n, m, th) => {name = n, meaning = m, theorem = th})
@@ -80,7 +80,7 @@ struct
         let
           val member = scheme "class_member" {vars = [("x", x), ("y", y)], exprs = [("P", not_own), ("T", r)]}
           val out = notI (mem r r) (notE (andE2 (impE (iffE1 member) (assume (mem r r)))) (assume (mem r r)))
-        in notI (set r) (notE out (impE (iffE2 member) (andI (assume (set r)) out))) end
+        in notI (set r) (notE out (impE (iffE2 member) (andI2 (assume (set r)) out))) end
       (* some set has no elements *)
       fun empty_set () =
         let
@@ -89,7 +89,7 @@ struct
           val in_empty = mem vy empty
           val absurd = impE (iffE1 nothing) (impE (replace z (mem vy vz) (unfold [V "u"] empty)) (assume in_empty))
           val p = conj (set vx) none
-          val th = andI MKTDSSideConditions.empty_is_set (allI y (notI in_empty (andE2 absurd)))
+          val th = andI2 MKTDSSideConditions.empty_is_set (allI y (notI in_empty (andE2 absurd)))
         in impE (scheme "ex_intro" {vars = [("x", x)], exprs = [("P", p), ("T", empty)]}) th end
       fun renamed () =
         let val p = imp (set vx) (ex z (mem vx vz))
