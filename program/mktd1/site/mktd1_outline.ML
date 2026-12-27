@@ -522,6 +522,7 @@ fun write_outline () : int =
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "Every pedestal inference step") ^
+          Mktd1UsedBy.row "../" name ^
           field "Verification" "Checked library proof"
         val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
           (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))

@@ -7,6 +7,7 @@ use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
 use "obt/obt_type_checker.ML";
+use "obt/site/type_theory_pages.ML";
 
 local
   open ObtTypeChecker MinimalSystemPages
@@ -221,6 +222,7 @@ in
     {system = nameZFCT, generator = "set_theory_prover/program/zfct/site/ZFCT_html_generator.ML",
      source = source, source_text = SOME zfct_source,
      subtitle = "ZFC set theory with the axiom of Tarski", about = about, articles = ["syntax", "axioms", "model"],
+     citations = TypeTheoryPages.citations_of blocks,
      sections = [("Language", records_of 1 (List.map symbol_record (List.filter is_symbol rules))),
                  ("Abbreviations", records_of 2 (List.map definition_record (List.filter is_definition rules))),
                  ("Rules of logic", records_of 3 logic_records),

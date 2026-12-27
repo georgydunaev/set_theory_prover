@@ -21,6 +21,7 @@ use "mktd1/site/mktd1_symbol_words.ML";
 use "mktd1/site/mktd1_linked_text.ML";
 use "mktd1/site/mktd1_entry_data.ML";
 use "mktd1/site/derivations.ML";
+use "mktd1/site/mktd1_used_by.ML";
 use "mktd1/site/mktd1_entry_rows.ML";
 use "mktd1/site/mktd1_index_formats.ML";
 use "mktd1/site/mktd1_symbol_index.ML";
@@ -47,7 +48,7 @@ val _ =
     val _ = write_both (system_index_page nameMKTD1) (make_html_header (nameMKTD1, "Reference index", "", false) ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd1_stem ^ ".html", "Outline"), (entries_page, "Index entries"),
-         ("symbols/index.html", "Symbol index"), ("proofs/defined_symbols.html", "Registered definitions"),
+         (UsedBy.page nameMKTD1, UsedBy.page_title), ("symbols/index.html", "Symbol index"), ("proofs/defined_symbols.html", "Registered definitions"),
          ("proofs/constructors.html", "Proof constructors"),
          ("../syntaxes/mktd1_syntax.pdf", nameMKTD1 ^ " syntax (PDF)"),
          ("../syntaxes/mktd1_file_syntax.pdf", "Syntax of .mktd1 files (PDF)"),
@@ -119,6 +120,10 @@ val _ =
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length theorems_and_rules) ^ (" pedestal theorems and inference rules in `" ^ nameMKTD1 ^ "-system`."),
       theorems_and_rules
     ))
+
+    val _ = write_both (UsedBy.page nameMKTD1)
+      (make_html_header (UsedBy.page_title, "read off the proofs of " ^ Int.toString (List.length Mktd1UsedBy.proved) ^
+                         " lemmas and theorems of " ^ nameMKTD1A, "", false) ^ Mktd1UsedBy.ranking () ^ html_footer)
 
     (* 4. Dependent Types & Families Index (generated/dependent_types.html) *)
     val dep_order_names = read_entry_order_file "order_dependent_types.txt"

@@ -20,7 +20,7 @@ SOURCES = [
     "program/mktd1/pedestal/02_globvars.ML",
 ]
 # Tokens of the citation shape that are English or notation in the prose, not SML names.
-PROSE = {"ELSE", "EXP", "PA", "FI", "FACTBOOK", "FFI", "FV", "CH"}
+PROSE = {"CIF", "ELSE", "EXP", "PA", "FI", "FACTBOOK", "FFI", "FV", "CH"}
 CITED = re.compile(r"\b(?:Cp|Tp|Ip|Ap|Op|Ty|Ctx|Lo|H|E|X|P|F|C)[A-Z][A-Za-z0-9_]*\b")
 DEFINED = [
     re.compile(r"(?:\||=)\s*([A-Z][A-Za-z0-9_]*)\b"),          # datatype constructors

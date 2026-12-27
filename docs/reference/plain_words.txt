@@ -2280,11 +2280,20 @@ The open box is the surface of a cube of size n without the wall w. A substituti
 @ def_has_size
 A cube has size n when it does not change under Cut(n).
 
+@ def_moves_compose
+Moving a cube by one substitution and then by another is moving it once, by the composite of the two.
+
+@ def_substitution_action
+The substitutions act on the cubes of X: moving a cube gives a cube, the identity changes nothing, and moving twice is moving by the composite.
+
 @ def_cubical_set
 A cubical set is one class with the cubes of all dimensions. Substitutions act on it, one after the other, and every cube uses finitely many directions.
 
 @ def_box_contents
 The contents of a box give a cube for every substitution on the box, so that the walls fit together.
+
+@ def_box_in
+An open box of the size n without the wall w, together with contents b in X.
 
 @ def_has_walls
 The cube x agrees with the contents b on the open box.
@@ -2300,6 +2309,12 @@ The contents of a box that a given cube has on its walls.
 
 @ def_path_of_cubes
 The cube z has one direction more than x and y. At the end 0 of this direction it is x, at the end 1 it is y.
+
+@ def_join_law
+The value z at s comes from x at the start of the new direction, from y at its end, and from b on the old walls.
+
+@ def_two_fillers
+Two cubes x and y that fill the same box b.
 
 @ def_join
 Two fillers of one box become the two ends of a box with one more direction. On the old walls it has the old contents.
@@ -2328,6 +2343,9 @@ The free Kan complex has the cubes of K and one new filler for every box, also f
 @ def_cubical_map
 A cubical map sends a cube moved by s to the image of the cube, moved by s.
 
+@ def_image_of_box
+The map g is applied to every cube of the box.
+
 @ def_filler_choice
 The function c gives one filler for every box.
 
@@ -2337,14 +2355,29 @@ The map g sends the added filler of a box to the chosen filler of the image of t
 @ def_free_extension
 The map g is defined on the free Kan complex, is f on the given cubes and sends every added filler to the chosen filler of the image of its box.
 
+@ def_related_box
+The box d of Y has at every place a cube that R relates to the cube of the box b at this place.
+
 @ def_lifted_box
 A box in the free Kan complex, a box of Y whose cubes are related to it, and a substitution off the box.
+
+@ def_given_value
+The pair p consists of a given cube and its image under f.
+
+@ def_filled_value
+The pair p consists of a moved filler and the chosen filler of the related box of Y, moved in the same way.
 
 @ def_extension_closed
 A relation is closed when it relates every given cube to its image under f, and every new filler to the chosen filler of a related box.
 
 @ def_extension
 The extension of f, as the least class of pairs with the two rules.
+
+@ def_extension_data
+What an extension is made of: a cubical map f from K to Y, and a choice c of fillers in Y.
+
+@ def_uniquely_related
+The members of X that the relation R sends to exactly one value.
 
 @ def_chosen_filler
 The choice operator picks a filler of the box, if there is one.
@@ -2373,11 +2406,26 @@ A wall of a cube is also a wall of a path of such cubes.
 @ def_no_wall
 An open box without a missing wall is the whole surface of a cube: a sphere.
 
+@ def_wall_above
+The wall v of the larger cube lies over the wall u, and over no other wall.
+
 @ def_tube_value
 The value is the path over the rest of s if the rest lies on the box, and otherwise the cube x at the start or y at the end.
 
 @ def_tube
 The paths d stand on the walls of a box. With x at the start and y at the end they form a box with one more direction.
+
+@ def_path_family
+A path of X for every place of an open box, so that moving the place moves the path and keeps its direction.
+
+@ def_fits_end
+The walls of the cube x are the ends of the paths d.
+
+@ def_tube_data
+The parts of a tube: a family of paths for its sides, a cube at the start and a cube at the end, which fit together.
+
+@ def_fills_tube
+The cube z fills the tube with the sides d and the ends x and y.
 
 @ def_still_point
 A point does not depend on any direction.
@@ -2388,14 +2436,20 @@ A cube of paths to a is a cube with one more direction that is a at the end of i
 @ def_path_action
 A substitution moves the directions of a cube of paths, but not the direction of the paths.
 
-@ def_image_of_box
-The map g is applied to every cube of the box.
-
 @ def_start_map
 The map that sends a path to the cube where it starts.
 
 @ def_contraction
 A cubical set contracts when all its cubes are joined to one point by paths that agree with the action.
+
+@ def_free_path_box
+An open box of paths of the free Kan complex, all of which end at the point a.
+
+@ def_filler_starts_at
+The cube of paths z fills the box d of paths, and its start is the cube x.
+
+@ def_path_filler_from
+The filler of a box d of paths to the point a that starts at the cube x: it is the added filler of the tube around d.
 
 @ def_path_filler
 The filler of a tube, read as a cube of paths.
@@ -2405,6 +2459,12 @@ The function that gives the path filler of every box of paths.
 
 @ def_contracts_in_free
 The given cubes contract to a point when the added fillers may be used.
+
+@ def_free_contraction
+The map f, which sends the given cubes to paths to a, extended to all cubes of the free Kan complex.
+
+@ def_contracted_cubes
+The cubes x of the free Kan complex that the extension of f sends to a path that starts at x.
 
 @ def_chain
 The infinite chain 0, 1, 2, ... with one path from each number to the next. The end of a path is written as the start of the next one.
@@ -2420,6 +2480,12 @@ The fourth side of the square is a path from l + 1 to 0.
 
 @ def_next_path
 It is the inverse of the path l followed by p.
+
+@ def_path_to_base
+The path p leads from the point l of the chain to the point 0.
+
+@ def_square_to_base
+The square q contracts the path l of the chain to the point 0; one of its sides is the path p.
 
 @ def_chain_paths
 It is defined step by step along the chain.

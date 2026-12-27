@@ -106,7 +106,24 @@ local
         "Formation" => "Formation rule" | "Introduction" => "Introduction rule" | "Elimination" => "Elimination rule"
       | "Typing" => "Typing rule" | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
+
+  (* the names that a term uses, each once *)
+  fun names_in t =
+    let
+      fun add (n, acc) = if List.exists (fn m => m = n) acc then acc else n :: acc
+      fun go (Var _, acc) = acc
+        | go (Sym (f, args), acc) = List.foldl (fn ((_, a), acc) => go (a, acc)) (add (f, acc)) args
+        | go (Meta (_, args), acc) = List.foldl go acc args
+        | go (Par (_, args), acc) = List.foldl go acc args
+    in go (t, []) end
 in
+  (* the theorems of a theory file with the names that their proofs cite *)
+  fun citations_of blocks = List.mapPartial
+    (fn TheoremBlock (name, _, proof) => SOME (name, names_in proof)
+      | SchemaBlock (name, _, _, proof) => SOME (name, names_in proof)
+      | AbbrevBlock ("abbrevPrf", name, _, _, proof) => SOME (name, names_in proof)
+      | _ => NONE) blocks
+
   (* articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
      system and no definitions, each with a title *)
@@ -210,7 +227,7 @@ in
     in
       publish
         {system = system, generator = generator, source = source, source_text = NONE,
-         subtitle = subtitle, articles = articles,
+         subtitle = subtitle, articles = articles, citations = citations_of blocks,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),

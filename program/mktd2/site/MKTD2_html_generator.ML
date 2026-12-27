@@ -106,12 +106,14 @@ val _ =
        "  \"schemata\": [" ^ String.concatWith ", " (List.map (fn th => "\"" ^ #name th ^ "\"")
                                 (List.filter (fn th => MKTD2Classification.isSchema (#name th)) records2)) ^ "],\n" ^
        "  \"theorems\": [\n" ^ String.concatWith ",\n" (List.map thm_to_json records2) ^ "\n  ]\n}\n")
+    val _ = write_both (UsedBy.page nameMKTD2) (make_page (UsedBy.page_title, "read off the proofs of the records", most_used_body ()))
     val _ = write_both (system_index_page nameMKTD2) (make_page ("Index", "Strict dependent types: every type is a predicate on classes",
       htP ("The records of the shared pedestal that satisfy the strict rules of " ^ nameMKTD2 ^
            " (no " ^ DependentSyntax.largeTypeWord ^ " as a value, data functions only over set-elemented domains, small W arities). " ^
            "A schema has metavariables for types, predicates or operations. The other records are " ^ nameMKTD3 ^ " only.") ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " outline"), (mktd2_entries_page, nameMKTD2 ^ " entries"),
+         (UsedBy.page nameMKTD2, UsedBy.page_title),
          (mktd2_library_stem ^ ".json", nameMKTD2 ^ " records (JSON)"), (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " outline"),
          ("../syntaxes/mktd2_syntax.pdf", nameMKTD2 ^ " syntax (PDF)"),
          ("../syntaxes/mktd2_file_syntax.pdf", "Syntax of .mktd2 files (PDF)"),

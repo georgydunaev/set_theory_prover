@@ -41,6 +41,21 @@ struct
   fun mp a b = mk (K.mp (thm_of a) (thm_of b)) (Mp (a, b))
   fun gen x a = mk (K.gen x (thm_of a)) (Gen (x, a))
 
+  (* the names of the axioms of the theory that a proof cites, each once *)
+  fun axioms_of root =
+    let
+      val seen = ref ([] : int list)
+      fun add (n, acc) = if List.exists (fn m => m = n) acc then acc else n :: acc
+      fun go (Proof (i, _, st), acc) =
+        if List.exists (fn j => j = i) (!seen) then acc
+        else (seen := i :: !seen;
+              case st of
+                  Axiom n => add (n, acc)
+                | Mp (a, b) => go (b, go (a, acc))
+                | Gen (_, a) => go (a, acc)
+                | _ => acc)
+    in go (root, []) end
+
   fun replay root =
     let
       val memo : (int * K.thm) list ref = ref []
