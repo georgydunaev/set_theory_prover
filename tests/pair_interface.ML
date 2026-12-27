@@ -7,7 +7,7 @@ local
   val definitions = ["def_dunaev_ordered_pair", "def_mark", "def_tagged_element", "lem_dunaev_ordered_pair_expanded"]
   (* what the other proofs may use *)
   val interface = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
-                   "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty"]
+                   "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty", "lem_dunaev_pair_no_empty_member"]
   (* about the parts of the pair: its expansion, its congruences, and the projection at a tag, which lists use too *)
   val parts = ["lem_dunaev_ordered_pair_expanded", "lem_tagged_element_congruence", "lem_mark_congruence",
                "lem_dunaev_ordered_pair_congruence", "lem_tagged_projection_set", "lem_tagged_projection_set_from_union"]

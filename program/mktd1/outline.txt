@@ -314,6 +314,16 @@ def_axiom_rule
 def_derivation_rules
 def_derivable_sequents
 def_provable
+def_empty_set_code
+def_numeral_code
+def_pair_code
+def_numeral_codes_1_to_6
+def_numeral_codes_7_to_11
+def_numeral_codes_12_to_16
+def_numeral_codes_17_to_21
+def_numeral_codes_22_to_26
+def_code_term_closed
+def_code_term_pairs
 == Metatheory
 def_reduced_var_subst
 
@@ -803,6 +813,17 @@ thm_derivable_sequents_induction
 thm_derivable_sequents_monotone
 thm_provable_axiom
 thm_provable_detachment
+thm_code_term_pairs_closed
+thm_code_term_pairs_induction
+thm_code_term_is_term
+thm_code_term_not_free
+thm_code_term_of_pair
+thm_code_term_unique
+thm_name_codes_have_code_terms
+thm_variable_codes_have_code_terms
+thm_syntax_codes_have_code_terms
+thm_context_codes_have_code_terms
+thm_sequent_codes_have_code_terms
 
 = Metatheory
 thm_reduced_var_subst_laws

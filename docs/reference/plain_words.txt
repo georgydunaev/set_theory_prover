@@ -1869,6 +1869,69 @@ A formula that is an axiom, or a member of D, is provable from D.
 @ thm_provable_detachment
 If the implication from p to q is provable, and p is provable, then q is provable.
 
+@ def_empty_set_code
+The code of the term that denotes the empty set.
+
+@ def_numeral_code
+The code of the numeral whose digits are the name with the code n.
+
+@ def_pair_code
+The code of the term for the ordered pair of the terms with the codes s and t.
+
+@ def_numeral_codes_1_to_6
+R contains each of the numbers 1 to 6 together with the code of its numeral.
+
+@ def_numeral_codes_7_to_11
+R contains each of the numbers 7 to 11 together with the code of its numeral.
+
+@ def_numeral_codes_12_to_16
+R contains each of the numbers 12 to 16 together with the code of its numeral.
+
+@ def_numeral_codes_17_to_21
+R contains each of the numbers 17 to 21 together with the code of its numeral.
+
+@ def_numeral_codes_22_to_26
+R contains each of the numbers 22 to 26 together with the code of its numeral.
+
+@ def_code_term_closed
+R contains the empty set and every tag, each with the code of the term that denotes it, and with two sets also their pair.
+
+@ def_code_term_pairs
+The pairs of a set and the code of a term that denotes it, where the term is built from the empty set, numerals and pairs.
+
+@ thm_code_term_pairs_closed
+The empty set and every tag have a code term, and two sets with code terms have a pair with a code term.
+
+@ thm_code_term_pairs_induction
+A class closed under the rules for code terms contains every pair of a set and its code term.
+
+@ thm_code_term_is_term
+A code term of a set is the code of a term.
+
+@ thm_code_term_not_free
+No name is free in a code term.
+
+@ thm_code_term_of_pair
+A code term of a pair is the code of the pair of two terms, one for each part.
+
+@ thm_code_term_unique
+Two code terms of the same set are equal.
+
+@ thm_name_codes_have_code_terms
+The code of each name has a code term.
+
+@ thm_variable_codes_have_code_terms
+The code of each variable has a code term.
+
+@ thm_syntax_codes_have_code_terms
+The code of each term, of each formula and of each list of terms has a code term.
+
+@ thm_context_codes_have_code_terms
+The code of each context has a code term.
+
+@ thm_sequent_codes_have_code_terms
+The code of each sequent has a code term.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
