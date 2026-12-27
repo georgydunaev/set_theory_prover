@@ -1,0 +1,337 @@
+# program/obt/std/abstract.obt
+# Programs over an abstract type, and the theorem that they respect every relation between two implementations of it.
+#
+# A program (Tm K O G t) is a typed lambda term with numbers, truth values, pairs and lists. It may use an abstract type,
+# base, only through the constants K and the binary operations O. (eval X c b e r) runs it with base = X, the constants c
+# and the operations b. Theorem respects: if a relation R between X and Y holds between the constants and is kept by the
+# operations, it holds between the results of a program on X and on Y. For the graph of a homomorphism h this says
+#   h (program xs) = program (map h xs)
+# for every program at once (commutes). There is no axiom: the proof is by induction on the program.
+use "functions.obt";
+use "pairs.obt";
+use "list.obt";
+
+Type Unit
+  Formation Unit : type ;
+  Introduction star : Unit ;
+End ;
+
+Type Empty
+  Formation Empty : type ;
+  Elimination (P(v : Empty) : type) (v : Empty) |- (absurd P v) : (P v) ;
+End ;
+
+# ==== types ====
+
+Type Ty
+  Formation Ty : type ;
+  Introduction
+    base : Ty ;
+    nat : Ty ;
+    bool : Ty ;
+    (a : Ty) (b : Ty) |- (arr a b) : Ty ;
+    (a : Ty) (b : Ty) |- (prod a b) : Ty ;
+    (a : Ty) |- (list a) : Ty ;
+End ;
+
+# the values of a type, when base is X
+Type Val (X : type)
+  Formation (t : Ty) |- (Val X t) : type ;
+  Computation
+    (Val X base) =COMP= X : type ;
+    (Val X nat) =COMP= Nat : type ;
+    (Val X bool) =COMP= Bool : type ;
+    (a : Ty) (b : Ty) |- (Val X (arr a b)) =COMP= (Pi (x : (Val X a)) -> (Val X b)) : type ;
+    (a : Ty) (b : Ty) |- (Val X (prod a b)) =COMP= (Sigma (x : (Val X a)) * (Val X b)) : type ;
+    (a : Ty) |- (Val X (list a)) =COMP= (List (Val X a)) : type ;
+End ;
+
+# ==== programs ====
+
+# the types of the free variables, the last one first
+Type Ctx
+  Formation Ctx : type ;
+  Introduction
+    none : Ctx ;
+    (a : Ty) (G : Ctx) |- (ext a G) : Ctx ;
+End ;
+
+# a variable: here is the last one, (there b v) skips one of type b
+Type Var
+  Formation (G : Ctx) (t : Ty) |- (Var G t) : type ;
+  Introduction
+    (G : Ctx) (t : Ty) |- (here G t) : (Var (ext t G) t) ;
+    (G : Ctx) (t : Ty) (b : Ty) (v : (Var G t)) |- (there b v) : (Var (ext b G) t) ;
+  Elimination
+    (P(G : Ctx) (t : Ty) (v : (Var G t)) : type)
+    (h(G : Ctx) (t : Ty) : (P (ext t G) t (here G t)))
+    (s(G : Ctx) (t : Ty) (b : Ty) (v : (Var G t)) (i : (P G t v)) : (P (ext b G) t (there b v)))
+    (G : Ctx) (t : Ty) (v : (Var G t))
+      |- (var_rec P h s v) : (P G t v) ;
+End ;
+
+# the built-in functions; const and op are the only ones that know base
+Type Prim (K : type) (O : type)
+  Formation (t : Ty) |- (Prim K O t) : type ;
+  Introduction
+    (k : K) |- (const K O k) : (Prim K O base) ;
+    (o : O) |- (op K O o) : (Prim K O (arr base (arr base base))) ;
+    (n : Nat) |- (num K O n) : (Prim K O nat) ;
+    (suc K O) : (Prim K O (arr nat nat)) ;
+    (a : Ty) |- (rec K O a) : (Prim K O (arr a (arr (arr nat (arr a a)) (arr nat a)))) ;
+    (v : Bool) |- (truth K O v) : (Prim K O bool) ;
+    (a : Ty) |- (cond K O a) : (Prim K O (arr a (arr a (arr bool a)))) ;
+    (a : Ty) (b : Ty) |- (mk_pair K O a b) : (Prim K O (arr a (arr b (prod a b)))) ;
+    (a : Ty) (b : Ty) |- (left K O a b) : (Prim K O (arr (prod a b) a)) ;
+    (a : Ty) (b : Ty) |- (right K O a b) : (Prim K O (arr (prod a b) b)) ;
+    (a : Ty) |- (empty K O a) : (Prim K O (list a)) ;
+    (a : Ty) |- (add K O a) : (Prim K O (arr a (arr (list a) (list a)))) ;
+    (a : Ty) (b : Ty) |- (fold K O a b) : (Prim K O (arr b (arr (arr a (arr b b)) (arr (list a) b)))) ;
+  Elimination
+    (P(t : Ty) (p : (Prim K O t)) : type)
+    (p1(k : K) : (P base (const K O k)))
+    (p2(o : O) : (P (arr base (arr base base)) (op K O o)))
+    (p3(n : Nat) : (P nat (num K O n)))
+    (p4 : (P (arr nat nat) (suc K O)))
+    (p5(a : Ty) : (P (arr a (arr (arr nat (arr a a)) (arr nat a))) (rec K O a)))
+    (p6(v : Bool) : (P bool (truth K O v)))
+    (p7(a : Ty) : (P (arr a (arr a (arr bool a))) (cond K O a)))
+    (p8(a : Ty) (b : Ty) : (P (arr a (arr b (prod a b))) (mk_pair K O a b)))
+    (p9(a : Ty) (b : Ty) : (P (arr (prod a b) a) (left K O a b)))
+    (p10(a : Ty) (b : Ty) : (P (arr (prod a b) b) (right K O a b)))
+    (p11(a : Ty) : (P (list a) (empty K O a)))
+    (p12(a : Ty) : (P (arr a (arr (list a) (list a))) (add K O a)))
+    (p13(a : Ty) (b : Ty) : (P (arr b (arr (arr a (arr b b)) (arr (list a) b))) (fold K O a b)))
+    (t : Ty) (p : (Prim K O t))
+      |- (prim_rec P p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p) : (P t p) ;
+End ;
+
+Type Tm (K : type) (O : type)
+  Formation (G : Ctx) (t : Ty) |- (Tm K O G t) : type ;
+  Introduction
+    (G : Ctx) (t : Ty) (v : (Var G t)) |- (var K O v) : (Tm K O G t) ;
+    (G : Ctx) (t : Ty) (p : (Prim K O t)) |- (prim G p) : (Tm K O G t) ;
+    (G : Ctx) (a : Ty) (b : Ty) (e : (Tm K O (ext a G) b)) |- (lam a e) : (Tm K O G (arr a b)) ;
+    (G : Ctx) (a : Ty) (b : Ty) (f : (Tm K O G (arr a b))) (e : (Tm K O G a)) |- (call f e) : (Tm K O G b) ;
+  Elimination
+    (P(G : Ctx) (t : Ty) (e : (Tm K O G t)) : type)
+    (v1(G : Ctx) (t : Ty) (v : (Var G t)) : (P G t (var K O v)))
+    (v2(G : Ctx) (t : Ty) (p : (Prim K O t)) : (P G t (prim G p)))
+    (v3(G : Ctx) (a : Ty) (b : Ty) (e : (Tm K O (ext a G) b)) (i : (P (ext a G) b e)) : (P G (arr a b) (lam a e)))
+    (v4(G : Ctx) (a : Ty) (b : Ty) (f : (Tm K O G (arr a b))) (e : (Tm K O G a)) (i : (P G (arr a b) f)) (j : (P G a e)) : (P G b (call f e)))
+    (G : Ctx) (t : Ty) (e : (Tm K O G t))
+      |- (tm_rec P v1 v2 v3 v4 e) : (P G t e) ;
+End ;
+
+# ==== running a program ====
+
+# values of the free variables, the last one on top
+Type Env (X : type)
+  Formation (G : Ctx) |- (Env X G) : type ;
+  Introduction
+    (no_values X) : (Env X none) ;
+    (G : Ctx) (r : (Env X G)) (a : Ty) (x : (Val X a)) |- (push a x r) : (Env X (ext a G)) ;
+  Elimination
+    (a : Ty) (G : Ctx) (r : (Env X (ext a G))) |- (top r) : (Val X a) ;
+    (a : Ty) (G : Ctx) (r : (Env X (ext a G))) |- (rest r) : (Env X G) ;
+  Computation
+    (G : Ctx) (r : (Env X G)) (a : Ty) (x : (Val X a)) |- (top (push a x r)) =COMP= x : (Val X a) ;
+    (G : Ctx) (r : (Env X G)) (a : Ty) (x : (Val X a)) |- (rest (push a x r)) =COMP= r : (Env X G) ;
+End ;
+
+Const look (X : type) (G : Ctx) (t : Ty) (v : (Var G t)) (r : (Env X G)) |- (look X v r) : (Val X t) ;
+  Computation
+    (X : type) (G : Ctx) (t : Ty) (r : (Env X (ext t G))) |- (look X (here G t) r) =COMP= (top r) : (Val X t) ;
+    (X : type) (G : Ctx) (t : Ty) (b : Ty) (v : (Var G t)) (r : (Env X (ext b G)))
+      |- (look X (there b v) r) =COMP= (look X v (rest r)) : (Val X t) ;
+End ;
+
+Const run_prim (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (t : Ty) (p : (Prim K O t))
+    |- (run_prim X c b p) : (Val X t) ;
+  Computation
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (k : K)
+      |- (run_prim X c b (const K O k)) =COMP= (c k) : (Val X base) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (o : O)
+      |- (run_prim X c b (op K O o)) =COMP= (fn (x : X) => (fn (y : X) => (b o x y))) : (Val X (arr base (arr base base))) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (n : Nat)
+      |- (run_prim X c b (num K O n)) =COMP= n : (Val X nat) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X)
+      |- (run_prim X c b (suc K O)) =COMP= (fn (n : Nat) => (succ n)) : (Val X (arr nat nat)) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty)
+      |- (run_prim X c b (rec K O a)) =COMP= (fn (z : (Val X a)) => (fn (f : (Val X (arr nat (arr a a)))) => (fn (n : Nat) => (nat_rec (k. (Val X a)) z (k. u. ((f k) u)) n)))) : (Val X (arr a (arr (arr nat (arr a a)) (arr nat a)))) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (v : Bool)
+      |- (run_prim X c b (truth K O v)) =COMP= v : (Val X bool) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty)
+      |- (run_prim X c b (cond K O a)) =COMP= (fn (x : (Val X a)) => (fn (y : (Val X a)) => (fn (v : Bool) => (ite (Val X a) v x y)))) : (Val X (arr a (arr a (arr bool a)))) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty) (d : Ty)
+      |- (run_prim X c b (mk_pair K O a d)) =COMP= (fn (x : (Val X a)) => (fn (y : (Val X d)) => (pair (x. (Val X d)) x y))) : (Val X (arr a (arr d (prod a d)))) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty) (d : Ty)
+      |- (run_prim X c b (left K O a d)) =COMP= (fn (p : (Val X (prod a d))) => (fst p)) : (Val X (arr (prod a d) a)) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty) (d : Ty)
+      |- (run_prim X c b (right K O a d)) =COMP= (fn (p : (Val X (prod a d))) => (snd p)) : (Val X (arr (prod a d) d)) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty)
+      |- (run_prim X c b (empty K O a)) =COMP= (nil (Val X a)) : (Val X (list a)) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty)
+      |- (run_prim X c b (add K O a)) =COMP= (fn (x : (Val X a)) => (fn (l : (List (Val X a))) => (cons (Val X a) x l))) : (Val X (arr a (arr (list a) (list a)))) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (a : Ty) (d : Ty)
+      |- (run_prim X c b (fold K O a d)) =COMP= (fn (z : (Val X d)) => (fn (f : (Val X (arr a (arr d d)))) => (fn (l : (List (Val X a))) => (list_rec (Val X a) (k. (Val X d)) z (x. k. u. ((f x) u)) l)))) : (Val X (arr d (arr (arr a (arr d d)) (arr (list a) d)))) ;
+End ;
+
+Const eval (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X)
+    (G : Ctx) (t : Ty) (e : (Tm K O G t)) (r : (Env X G))
+    |- (eval X c b e r) : (Val X t) ;
+  Computation
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (G : Ctx) (t : Ty) (v : (Var G t)) (r : (Env X G))
+      |- (eval X c b (var K O v) r) =COMP= (look X v r) : (Val X t) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (G : Ctx) (t : Ty) (p : (Prim K O t)) (r : (Env X G))
+      |- (eval X c b (prim G p) r) =COMP= (run_prim X c b p) : (Val X t) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (G : Ctx) (a : Ty) (d : Ty) (e : (Tm K O (ext a G) d)) (r : (Env X G))
+      |- (eval X c b (lam a e) r) =COMP= (fn (x : (Val X a)) => (eval X c b e (push a x r))) : (Val X (arr a d)) ;
+    (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (G : Ctx) (a : Ty) (d : Ty) (f : (Tm K O G (arr a d))) (e : (Tm K O G a)) (r : (Env X G))
+      |- (eval X c b (call f e) r) =COMP= ((eval X c b f r) (eval X c b e r)) : (Val X d) ;
+End ;
+
+# a program without free variables
+abbrevTerm run (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X) (y : X) : X) (t : Ty) (e : (Tm K O none t)) : (Val X t)
+  := (eval X c b e (no_values X)) ;
+
+# ==== related values ====
+
+# lists of the same length with related elements
+Type RelList (A : type) (B : type) (R(x : A) (y : B) : type)
+  Formation (l : (List A)) (m : (List B)) |- (RelList A B R l m) : type ;
+  Computation
+    (RelList A B R (nil A) (nil B)) =COMP= Unit : type ;
+    (y : B) (m : (List B)) |- (RelList A B R (nil A) (cons B y m)) =COMP= Empty : type ;
+    (x : A) (l : (List A)) |- (RelList A B R (cons A x l) (nil B)) =COMP= Empty : type ;
+    (x : A) (l : (List A)) (y : B) (m : (List B))
+      |- (RelList A B R (cons A x l) (cons B y m)) =COMP= (Sigma (p : (R x y)) * (RelList A B R l m)) : type ;
+End ;
+
+# related values of the type t: at base by R, functions if they take related arguments to related values
+Type Rel (X : type) (Y : type) (R(x : X) (y : Y) : type)
+  Formation (t : Ty) (x : (Val X t)) (y : (Val Y t)) |- (Rel X Y R t x y) : type ;
+  Computation
+    (x : X) (y : Y) |- (Rel X Y R base x y) =COMP= (R x y) : type ;
+    (x : Nat) (y : Nat) |- (Rel X Y R nat x y) =COMP= (Id Nat x y) : type ;
+    (x : Bool) (y : Bool) |- (Rel X Y R bool x y) =COMP= (Id Bool x y) : type ;
+    (a : Ty) (b : Ty) (f : (Val X (arr a b))) (g : (Val Y (arr a b)))
+      |- (Rel X Y R (arr a b) f g)
+         =COMP= (Pi (x : (Val X a)) -> (Pi (y : (Val Y a)) -> (Pi (q : (Rel X Y R a x y)) -> (Rel X Y R b (f x) (g y))))) : type ;
+    (a : Ty) (b : Ty) (p : (Val X (prod a b))) (q : (Val Y (prod a b)))
+      |- (Rel X Y R (prod a b) p q)
+         =COMP= (Sigma (i : (Rel X Y R a (fst p) (fst q))) * (Rel X Y R b (snd p) (snd q))) : type ;
+    (a : Ty) (l : (Val X (list a))) (m : (Val Y (list a)))
+      |- (Rel X Y R (list a) l m) =COMP= (RelList (Val X a) (Val Y a) (x. y. (Rel X Y R a x y)) l m) : type ;
+End ;
+
+Type RelEnv (X : type) (Y : type) (R(x : X) (y : Y) : type)
+  Formation (G : Ctx) (r : (Env X G)) (s : (Env Y G)) |- (RelEnv X Y R G r s) : type ;
+  Computation
+    (r : (Env X none)) (s : (Env Y none)) |- (RelEnv X Y R none r s) =COMP= Unit : type ;
+    (a : Ty) (G : Ctx) (r : (Env X (ext a G))) (s : (Env Y (ext a G)))
+      |- (RelEnv X Y R (ext a G) r s) =COMP= (Sigma (i : (Rel X Y R a (top r) (top s))) * (RelEnv X Y R G (rest r) (rest s))) : type ;
+End ;
+
+# ==== every program respects every relation ====
+
+Schema look_respects (X : type) (Y : type) (R(x : X) (y : Y) : type) (G : Ctx) (t : Ty) (v : (Var G t))
+  : (Pi (r : (Env X G)) -> (Pi (s : (Env Y G)) -> (Pi (q : (RelEnv X Y R G r s)) -> (Rel X Y R t (look X v r) (look Y v s)))))
+  := (var_rec (G. t. v. (Pi (r : (Env X G)) -> (Pi (s : (Env Y G)) -> (Pi (q : (RelEnv X Y R G r s)) -> (Rel X Y R t (look X v r) (look Y v s))))))
+       (G. t. (fn (r : (Env X (ext t G))) => (fn (s : (Env Y (ext t G))) => (fn (q : (RelEnv X Y R (ext t G) r s)) => (fst q)))))
+       (G. t. b. v. i. (fn (r : (Env X (ext b G))) => (fn (s : (Env Y (ext b G))) => (fn (q : (RelEnv X Y R (ext b G) r s)) =>
+         (((i (rest r)) (rest s)) (snd q))))))
+       v) ;
+
+# folding related lists with related functions
+Schema fold_respects (A : type) (B : type) (C : type) (D : type) (R(x : A) (y : B) : type) (S(x : C) (y : D) : type)
+    (z : C) (w : D) (i : (S z w)) (f(x : A) (u : C) : C) (g(y : B) (v : D) : D)
+    (j(x : A) (y : B) (p : (R x y)) (u : C) (v : D) (q : (S u v)) : (S (f x u) (g y v))) (l : (List A))
+  : (Pi (m : (List B)) -> (Pi (q : (RelList A B R l m)) -> (S (list_rec A (k. C) z (x. k. u. (f x u)) l) (list_rec B (k. D) w (y. k. v. (g y v)) m))))
+  := (list_rec A (l. (Pi (m : (List B)) -> (Pi (q : (RelList A B R l m)) -> (S (list_rec A (k. C) z (x. k. u. (f x u)) l) (list_rec B (k. D) w (y. k. v. (g y v)) m)))))
+       (fn (m : (List B)) => (list_rec B (m. (Pi (q : (RelList A B R (nil A) m)) -> (S z (list_rec B (k. D) w (y. k. v. (g y v)) m))))
+         (fn (q : (RelList A B R (nil A) (nil B))) => i)
+         (y. m. h. (fn (q : (RelList A B R (nil A) (cons B y m))) => (absurd (e. (S z (list_rec B (k. D) w (y. k. v. (g y v)) (cons B y m)))) q))) m))
+       (x. l. h. (fn (m : (List B)) => (list_rec B (m. (Pi (q : (RelList A B R (cons A x l) m)) -> (S (list_rec A (k. C) z (x. k. u. (f x u)) (cons A x l)) (list_rec B (k. D) w (y. k. v. (g y v)) m))))
+         (fn (q : (RelList A B R (cons A x l) (nil B))) => (absurd (e. (S (list_rec A (k. C) z (x. k. u. (f x u)) (cons A x l)) w)) q))
+         (y. m. n. (fn (q : (RelList A B R (cons A x l) (cons B y m))) =>
+           (j x y (fst q) (list_rec A (k. C) z (x. k. u. (f x u)) l) (list_rec B (k. D) w (y. k. v. (g y v)) m) ((h m) (snd q))))) m)))
+       l) ;
+
+Schema prim_respects (X : type) (Y : type) (R(x : X) (y : Y) : type) (K : type) (O : type)
+    (c(k : K) : X) (d(k : K) : Y) (rc(k : K) : (R (c k) (d k)))
+    (b(o : O) (x : X) (y : X) : X) (g(o : O) (x : Y) (y : Y) : Y)
+    (rb(o : O) (x : X) (y : Y) (p : (R x y)) (u : X) (v : Y) (q : (R u v)) : (R (b o x u) (g o y v)))
+    (t : Ty) (p : (Prim K O t))
+  : (Rel X Y R t (run_prim X c b p) (run_prim Y d g p))
+  := (prim_rec (t. p. (Rel X Y R t (run_prim X c b p) (run_prim Y d g p)))
+       (k. (rc k))
+       (o. (fn (x : (Val X base)) => (fn (y : (Val Y base)) => (fn (p : (Rel X Y R base x y)) => (fn (u : (Val X base)) => (fn (v : (Val Y base)) => (fn (q : (Rel X Y R base u v)) => (rb o x y p u v q))))))))
+       (n. (refl n))
+       (fn (m : (Val X nat)) => (fn (n : (Val Y nat)) => (fn (q : (Rel X Y R nat m n)) => (map_eq Nat Nat (j. (succ j)) m n q))))
+       (a. (fn (z : (Val X a)) => (fn (w : (Val Y a)) => (fn (i : (Rel X Y R a z w)) => (fn (f : (Val X (arr nat (arr a a)))) => (fn (h : (Val Y (arr nat (arr a a)))) => (fn (j : (Rel X Y R (arr nat (arr a a)) f h)) => (fn (m : (Val X nat)) => (fn (n : (Val Y nat)) => (fn (q : (Rel X Y R nat m n)) => (transport (n. (Rel X Y R a (nat_rec (k. (Val X a)) z (k. u. ((f k) u)) m) (nat_rec (k. (Val Y a)) w (k. u. ((h k) u)) n))) q
+           (nat_rec (k. (Rel X Y R a (nat_rec (k. (Val X a)) z (k. u. ((f k) u)) k) (nat_rec (k. (Val Y a)) w (k. u. ((h k) u)) k))) i
+             (k. e. ((((((j k) k) (refl k)) (nat_rec (k. (Val X a)) z (k. u. ((f k) u)) k)) (nat_rec (k. (Val Y a)) w (k. u. ((h k) u)) k)) e)) m))))))))))))
+       (v. (refl v))
+       (a. (fn (x : (Val X a)) => (fn (y : (Val Y a)) => (fn (p : (Rel X Y R a x y)) => (fn (u : (Val X a)) => (fn (w : (Val Y a)) => (fn (q : (Rel X Y R a u w)) => (fn (m : (Val X bool)) => (fn (n : (Val Y bool)) => (fn (e : (Rel X Y R bool m n)) => (transport (n. (Rel X Y R a (ite (Val X a) m x u) (ite (Val Y a) n y w))) e (bool_rec (k. (Rel X Y R a (ite (Val X a) k x u) (ite (Val Y a) k y w))) p q m))))))))))))
+       (a. d. (fn (x : (Val X a)) => (fn (y : (Val Y a)) => (fn (p : (Rel X Y R a x y)) => (fn (u : (Val X d)) => (fn (w : (Val Y d)) => (fn (q : (Rel X Y R d u w)) => (pair (i. (Rel X Y R d u w)) p q))))))))
+       (a. d. (fn (x : (Val X (prod a d))) => (fn (y : (Val Y (prod a d))) => (fn (p : (Rel X Y R (prod a d) x y)) => (fst p)))))
+       (a. d. (fn (x : (Val X (prod a d))) => (fn (y : (Val Y (prod a d))) => (fn (p : (Rel X Y R (prod a d) x y)) => (snd p)))))
+       (a. star)
+       (a. (fn (x : (Val X a)) => (fn (y : (Val Y a)) => (fn (p : (Rel X Y R a x y)) => (fn (l : (Val X (list a))) => (fn (m : (Val Y (list a))) => (fn (q : (Rel X Y R (list a) l m)) => (pair (i. (Rel X Y R (list a) l m)) p q))))))))
+       (a. d. (fn (z : (Val X d)) => (fn (w : (Val Y d)) => (fn (i : (Rel X Y R d z w)) => (fn (f : (Val X (arr a (arr d d)))) => (fn (h : (Val Y (arr a (arr d d)))) => (fn (j : (Rel X Y R (arr a (arr d d)) f h)) => (fn (l : (Val X (list a))) => (fn (m : (Val Y (list a))) => (fn (q : (Rel X Y R (list a) l m)) => (((fold_respects (Val X a) (Val Y a) (Val X d) (Val Y d) (x. y. (Rel X Y R a x y)) (x. y. (Rel X Y R d x y)) z w i (x. u. ((f x) u)) (y. v. ((h y) v))
+             (x. y. p. u. v. e. ((((((j x) y) p) u) v) e)) l) m) q)))))))))))
+       p) ;
+
+# the theorem
+Schema respects (X : type) (Y : type) (R(x : X) (y : Y) : type) (K : type) (O : type)
+    (c(k : K) : X) (d(k : K) : Y) (rc(k : K) : (R (c k) (d k)))
+    (b(o : O) (x : X) (y : X) : X) (g(o : O) (x : Y) (y : Y) : Y)
+    (rb(o : O) (x : X) (y : Y) (p : (R x y)) (u : X) (v : Y) (q : (R u v)) : (R (b o x u) (g o y v)))
+    (G : Ctx) (t : Ty) (e : (Tm K O G t))
+  : (Pi (r : (Env X G)) -> (Pi (s : (Env Y G)) -> (Pi (q : (RelEnv X Y R G r s)) -> (Rel X Y R t (eval X c b e r) (eval Y d g e s)))))
+  := (tm_rec (G. t. e. (Pi (r : (Env X G)) -> (Pi (s : (Env Y G)) -> (Pi (q : (RelEnv X Y R G r s)) -> (Rel X Y R t (eval X c b e r) (eval Y d g e s))))))
+       (G. t. v. (look_respects X Y (x. y. (R x y)) G t v))
+       (G. t. p. (fn (r : (Env X G)) => (fn (s : (Env Y G)) => (fn (q : (RelEnv X Y R G r s)) =>
+         (prim_respects X Y (x. y. (R x y)) K O (k. (c k)) (k. (d k)) (k. (rc k)) (o. x. y. (b o x y)) (o. x. y. (g o x y)) (o. x. y. p. u. v. q. (rb o x y p u v q)) t p)))))
+       (G. a. t. e. i. (fn (r : (Env X G)) => (fn (s : (Env Y G)) => (fn (q : (RelEnv X Y R G r s)) =>
+         (fn (x : (Val X a)) => (fn (y : (Val Y a)) => (fn (p : (Rel X Y R a x y)) =>
+           (((i (push a x r)) (push a y s)) (pair (z. (RelEnv X Y R G r s)) p q)))))))))
+       (G. a. t. f. e. i. j. (fn (r : (Env X G)) => (fn (s : (Env Y G)) => (fn (q : (RelEnv X Y R G r s)) =>
+         ((((((i r) s) q) (eval X c b e r)) (eval Y d g e s)) (((j r) s) q))))))
+       e) ;
+
+# ==== homomorphisms ====
+
+# the elements of a list are related to their images
+Schema related_to_images (X : type) (Y : type) (h(x : X) : Y) (l : (List X))
+  : (RelList X Y (x. y. (Id Y (h x) y)) l (map X Y h l))
+  := (list_rec X (l. (RelList X Y (x. y. (Id Y (h x) y)) l (map X Y h l))) star
+       (x. l. i. (pair (p. (RelList X Y (x. y. (Id Y (h x) y)) l (map X Y h l))) (refl (h x)) i)) l) ;
+
+# h is a homomorphism: it takes the constants c to d and keeps the operations. Then it commutes with every program from
+# lists to base: to run the program and apply h is the same as to apply h to the elements and run the program there.
+Schema commutes (X : type) (Y : type) (h(x : X) : Y) (K : type) (O : type)
+    (c(k : K) : X) (d(k : K) : Y) (hc(k : K) : (Id Y (h (c k)) (d k)))
+    (b(o : O) (x : X) (y : X) : X) (g(o : O) (x : Y) (y : Y) : Y)
+    (hb(o : O) (x : X) (y : X) : (Id Y (h (b o x y)) (g o (h x) (h y))))
+    (e : (Tm K O none (arr (list base) base))) (l : (List X))
+  : (Id Y (h ((run X K O c b (arr (list base) base) e) l)) ((run Y K O d g (arr (list base) base) e) (map X Y h l)))
+  := (((((((respects X Y (x. y. (Id Y (h x) y)) K O c d hc b g
+              (o. x. y. p. u. v. q. (trans Y (h (b o x u)) (g o (h x) (h u)) (g o y v) (hb o x u)
+                (trans Y (g o (h x) (h u)) (g o y (h u)) (g o y v)
+                  (map_eq Y Y (z. (g o z (h u))) (h x) y p) (map_eq Y Y (z. (g o y z)) (h u) v q))))
+              none (arr (list base) base) e) (no_values X)) (no_values Y)) star) l) (map X Y h l)) (related_to_images X Y h l)) ;
+
+# A program whose result is a number gives the same number before and after h: it learns nothing about base itself.
+Schema same_number (X : type) (Y : type) (h(x : X) : Y) (K : type) (O : type)
+    (c(k : K) : X) (d(k : K) : Y) (hc(k : K) : (Id Y (h (c k)) (d k)))
+    (b(o : O) (x : X) (y : X) : X) (g(o : O) (x : Y) (y : Y) : Y)
+    (hb(o : O) (x : X) (y : X) : (Id Y (h (b o x y)) (g o (h x) (h y))))
+    (e : (Tm K O none (arr (list base) nat))) (l : (List X))
+  : (Id Nat ((run X K O c b (arr (list base) nat) e) l) ((run Y K O d g (arr (list base) nat) e) (map X Y h l)))
+  := (((((((respects X Y (x. y. (Id Y (h x) y)) K O c d hc b g
+              (o. x. y. p. u. v. q. (trans Y (h (b o x u)) (g o (h x) (h u)) (g o y v) (hb o x u)
+                (trans Y (g o (h x) (h u)) (g o y (h u)) (g o y v)
+                  (map_eq Y Y (z. (g o z (h u))) (h x) y p) (map_eq Y Y (z. (g o y z)) (h u) v q))))
+              none (arr (list base) nat) e) (no_values X)) (no_values Y)) star) l) (map X Y h l)) (related_to_images X Y h l)) ;

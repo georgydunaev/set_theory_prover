@@ -94,7 +94,8 @@ To validate the reports against this checkout and its pedestal pass receipt, run
 ```
 
 Both commands that execute the program print `13`. A theory file with a function `main` becomes an executable with
-`./obelisk compile examples/obt/calculator.obt -o ./calculator`. The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
+`./obelisk compile examples/obt/calculator.obt -o ./calculator`. `examples/obt/parity.obt` is a program over an abstract
+type of numbers with a theorem about all such programs ([explanation](docs/explain/ABSTRACT_PROGRAMS.md)). The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
 ### Check one file

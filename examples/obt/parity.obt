@@ -1,0 +1,229 @@
+# examples/obt/parity.obt
+# One program, run on two implementations of its numbers: the natural numbers, and their parities.
+# Run: echo "3 5 12" | ./obelisk run examples/obt/parity.obt
+# squares is a program over an abstract type of numbers (std/abstract.obt). To know whether its result is odd, it is
+# enough to run it on the parities of the inputs. Nobody proves this about squares: it holds for every program (parity_of).
+use "../../program/obt/std/abstract.obt";
+use "../../program/obt/std/string.obt";
+
+# ==== the operations of the abstract numbers ====
+
+Type Op
+  Formation Op : type ;
+  Introduction
+    adding : Op ;
+    multiplying : Op ;
+  Elimination
+    (P(o : Op) : type) (p : (P adding)) (q : (P multiplying)) (o : Op) |- (op_rec P p q o) : (P o) ;
+End ;
+
+Const on_numbers (o : Op) (x : Nat) (y : Nat) |- (on_numbers o x y) : Nat ;
+  Computation
+    (x : Nat) (y : Nat) |- (on_numbers adding x y) =COMP= (plus x y) : Nat ;
+    (x : Nat) (y : Nat) |- (on_numbers multiplying x y) =COMP= (times x y) : Nat ;
+End ;
+
+# a parity is true for odd; the sum of two parities
+Const xor (a : Bool) (b : Bool) |- (xor a b) : Bool ;
+  Computation
+    (b : Bool) |- (xor true b) =COMP= (notb b) : Bool ;
+    (b : Bool) |- (xor false b) =COMP= b : Bool ;
+End ;
+
+Const on_parities (o : Op) (x : Bool) (y : Bool) |- (on_parities o x y) : Bool ;
+  Computation
+    (x : Bool) (y : Bool) |- (on_parities adding x y) =COMP= (xor x y) : Bool ;
+    (x : Bool) (y : Bool) |- (on_parities multiplying x y) =COMP= (andb x y) : Bool ;
+End ;
+
+Const odd (n : Nat) |- (odd n) : Bool ;
+  Computation
+    (odd 0) =COMP= false : Bool ;
+    (n : Nat) |- (odd (succ n)) =COMP= (notb (odd n)) : Bool ;
+End ;
+
+# ==== odd is a homomorphism ====
+
+Schema notb_xor (a : Bool) (b : Bool) : (Id Bool (notb (xor a b)) (xor (notb a) b))
+  := (bool_rec (a. (Id Bool (notb (xor a b)) (xor (notb a) b)))
+       (bool_rec (b. (Id Bool (notb (notb b)) b)) (refl true) (refl false) b) (refl (notb b)) a) ;
+
+Schema odd_plus (m : Nat) (n : Nat) : (Id Bool (odd (plus m n)) (xor (odd m) (odd n)))
+  := (nat_rec (m. (Id Bool (odd (plus m n)) (xor (odd m) (odd n)))) (refl (odd n))
+       (m. i. (trans Bool (notb (odd (plus m n))) (notb (xor (odd m) (odd n))) (xor (notb (odd m)) (odd n))
+         (map_eq Bool Bool (b. (notb b)) (odd (plus m n)) (xor (odd m) (odd n)) i) (notb_xor (odd m) (odd n)))) m) ;
+
+Schema one_more (a : Bool) (b : Bool) : (Id Bool (xor b (andb a b)) (andb (notb a) b))
+  := (bool_rec (a. (Id Bool (xor b (andb a b)) (andb (notb a) b)))
+       (bool_rec (b. (Id Bool (xor b b) false)) (refl false) (refl false) b)
+       (bool_rec (b. (Id Bool (xor b false) b)) (refl true) (refl false) b) a) ;
+
+Schema odd_times (m : Nat) (n : Nat) : (Id Bool (odd (times m n)) (andb (odd m) (odd n)))
+  := (nat_rec (m. (Id Bool (odd (times m n)) (andb (odd m) (odd n)))) (refl false)
+       (m. i. (trans Bool (odd (plus n (times m n))) (xor (odd n) (odd (times m n))) (andb (notb (odd m)) (odd n))
+         (odd_plus n (times m n))
+         (trans Bool (xor (odd n) (odd (times m n))) (xor (odd n) (andb (odd m) (odd n))) (andb (notb (odd m)) (odd n))
+           (map_eq Bool Bool (b. (xor (odd n) b)) (odd (times m n)) (andb (odd m) (odd n)) i) (one_more (odd m) (odd n))))) m) ;
+
+Schema odd_keeps (o : Op) (x : Nat) (y : Nat) : (Id Bool (odd (on_numbers o x y)) (on_parities o (odd x) (odd y)))
+  := (op_rec (o. (Id Bool (odd (on_numbers o x y)) (on_parities o (odd x) (odd y)))) (odd_plus x y) (odd_times x y) o) ;
+
+# ==== every program over numbers ====
+
+abbrevTerm of_numbers (t : Ty) (e : (Tm Nat Op none t)) : (Val Nat t)
+  := (run Nat Nat Op (k. k) (o. x. y. (on_numbers o x y)) t e) ;
+
+abbrevTerm of_parities (t : Ty) (e : (Tm Nat Op none t)) : (Val Bool t)
+  := (run Bool Nat Op (k. (odd k)) (o. x. y. (on_parities o x y)) t e) ;
+
+# the parity of the result is the result on the parities
+Schema parity_of (e : (Tm Nat Op none (arr (list base) base))) (l : (List Nat))
+  : (Id Bool (odd ((of_numbers (arr (list base) base) e) l)) ((of_parities (arr (list base) base) e) (map Nat Bool (n. (odd n)) l)))
+  := (commutes Nat Bool (n. (odd n)) Nat Op (k. k) (k. (odd k)) (k. (refl (odd k)))
+       (o. x. y. (on_numbers o x y)) (o. x. y. (on_parities o x y)) (o. x. y. (odd_keeps o x y)) e l) ;
+
+# The price: a program cannot look into an abstract number. 0 and 2 have one parity, so no program tells them apart.
+Schema no_test_for_zero (e : (Tm Nat Op none (arr base bool)))
+  : (Id Bool ((of_numbers (arr base bool) e) 0) ((of_numbers (arr base bool) e) 2))
+  := (((((((respects Nat Nat (x. y. (Id Bool (odd x) (odd y))) Nat Op (k. k) (k. k) (k. (refl (odd k)))
+         (o. x. y. (on_numbers o x y)) (o. x. y. (on_numbers o x y))
+         (o. x. y. p. u. v. q. (trans Bool (odd (on_numbers o x u)) (on_parities o (odd x) (odd u)) (odd (on_numbers o y v)) (odd_keeps o x u)
+           (trans Bool (on_parities o (odd x) (odd u)) (on_parities o (odd y) (odd u)) (odd (on_numbers o y v))
+             (map_eq Bool Bool (b. (on_parities o b (odd u))) (odd x) (odd y) p)
+             (trans Bool (on_parities o (odd y) (odd u)) (on_parities o (odd y) (odd v)) (odd (on_numbers o y v))
+               (map_eq Bool Bool (b. (on_parities o (odd y) b)) (odd u) (odd v) q)
+               (sym Bool (odd (on_numbers o y v)) (on_parities o (odd y) (odd v)) (odd_keeps o y v))))))
+         none (arr base bool) e) (no_values Nat)) (no_values Nat)) star) 0) 2) (refl false)) ;
+
+# ==== one program ====
+
+# the free variables under one, two and three binders
+abbrevTerm G1 : Ctx := (ext (list base) none) ;
+abbrevTerm G2 : Ctx := (ext base G1) ;
+abbrevTerm G3 : Ctx := (ext base G2) ;
+
+abbrevTerm square_plus : (Tm Nat Op G3 base)
+  := (call (call (prim G3 (op Nat Op adding))
+       (call (call (prim G3 (op Nat Op multiplying)) (var Nat Op (there base (here G1 base)))) (var Nat Op (there base (here G1 base)))))
+       (var Nat Op (here G2 base))) ;
+
+# squares xs = fold 1 (fn x r => x * x + r) xs
+abbrevTerm squares : (Tm Nat Op none (arr (list base) base))
+  := (lam (list base) (call (call (call (prim G1 (fold Nat Op base base)) (prim G1 (const Nat Op 1))) (lam base (lam base square_plus)))
+       (var Nat Op (here none (list base))))) ;
+
+abbrevTerm sample : (List Nat) := (cons Nat 2 (cons Nat 2 (nil Nat))) ;
+Thm squares_is : (Id Nat ((of_numbers (arr (list base) base) squares) sample) 9) := (refl 9) ;
+Thm squares_is_odd : (Id Bool ((of_parities (arr (list base) base) squares) (map Nat Bool (n. (odd n)) sample)) true) := (refl true) ;
+
+# ==== reading and writing ====
+
+# the numbers of a text; n is the number that is being read, if some is true
+Const numbers (cs : (List Nat)) (n : Nat) (some : Bool) |- (numbers cs n some) : (List Nat) ;
+  Computation
+    (n : Nat) (some : Bool) |- (numbers (nil Nat) n some) =COMP= (ite (List Nat) some (cons Nat n (nil Nat)) (nil Nat)) : (List Nat) ;
+    (c : Nat) (cs : (List Nat)) (n : Nat) (some : Bool)
+      |- (numbers (cons Nat c cs) n some)
+         =COMP= (ite (List Nat) (andb (lt 47 c) (lt c 58)) (numbers cs (plus (times 10 n) (minus c 48)) true)
+                  (ite (List Nat) some (cons Nat n (numbers cs 0 false)) (numbers cs 0 false))) : (List Nat) ;
+End ;
+
+# the parities of the numbers of a text, read without making the numbers
+Const parities (cs : (List Nat)) (b : Bool) (some : Bool) |- (parities cs b some) : (List Bool) ;
+  Computation
+    (b : Bool) (some : Bool) |- (parities (nil Nat) b some) =COMP= (ite (List Bool) some (cons Bool b (nil Bool)) (nil Bool)) : (List Bool) ;
+    (c : Nat) (cs : (List Nat)) (b : Bool) (some : Bool)
+      |- (parities (cons Nat c cs) b some)
+         =COMP= (ite (List Bool) (andb (lt 47 c) (lt c 58)) (parities cs (xor (andb (odd 10) b) (odd (minus c 48))) true)
+                  (ite (List Bool) some (cons Bool b (parities cs false false)) (parities cs false false))) : (List Bool) ;
+End ;
+
+abbrevTerm odds (l : (List Nat)) : (List Bool) := (map Nat Bool (n. (odd n)) l) ;
+
+Schema odd_next (n : Nat) (d : Nat) : (Id Bool (odd (plus (times 10 n) d)) (xor (andb (odd 10) (odd n)) (odd d)))
+  := (trans Bool (odd (plus (times 10 n) d)) (xor (odd (times 10 n)) (odd d)) (xor (andb (odd 10) (odd n)) (odd d))
+       (odd_plus (times 10 n) d) (map_eq Bool Bool (b. (xor b (odd d))) (odd (times 10 n)) (andb (odd 10) (odd n)) (odd_times 10 n))) ;
+
+Schema parities_of (cs : (List Nat))
+  : (Pi (n : Nat) -> (Pi (some : Bool) -> (Id (List Bool) (odds (numbers cs n some)) (parities cs (odd n) some))))
+  := (list_rec Nat (cs. (Pi (n : Nat) -> (Pi (some : Bool) -> (Id (List Bool) (odds (numbers cs n some)) (parities cs (odd n) some)))))
+       (fn (n : Nat) => (fn (some : Bool) =>
+         (bool_rec (s. (Id (List Bool) (odds (numbers (nil Nat) n s)) (parities (nil Nat) (odd n) s))) (refl (cons Bool (odd n) (nil Bool))) (refl (nil Bool)) some)))
+       (c. cs. i. (fn (n : Nat) => (fn (some : Bool) =>
+         (bool_rec (d. (Id (List Bool)
+                         (odds (ite (List Nat) d (numbers cs (plus (times 10 n) (minus c 48)) true) (ite (List Nat) some (cons Nat n (numbers cs 0 false)) (numbers cs 0 false))))
+                         (ite (List Bool) d (parities cs (xor (andb (odd 10) (odd n)) (odd (minus c 48))) true)
+                           (ite (List Bool) some (cons Bool (odd n) (parities cs false false)) (parities cs false false)))))
+           (trans (List Bool) (odds (numbers cs (plus (times 10 n) (minus c 48)) true)) (parities cs (odd (plus (times 10 n) (minus c 48))) true)
+             (parities cs (xor (andb (odd 10) (odd n)) (odd (minus c 48))) true)
+             ((i (plus (times 10 n) (minus c 48))) true)
+             (map_eq Bool (List Bool) (b. (parities cs b true)) (odd (plus (times 10 n) (minus c 48))) (xor (andb (odd 10) (odd n)) (odd (minus c 48)))
+               (odd_next n (minus c 48))))
+           (bool_rec (s. (Id (List Bool) (odds (ite (List Nat) s (cons Nat n (numbers cs 0 false)) (numbers cs 0 false)))
+                           (ite (List Bool) s (cons Bool (odd n) (parities cs false false)) (parities cs false false))))
+             (map_eq (List Bool) (List Bool) (l. (cons Bool (odd n) l)) (odds (numbers cs 0 false)) (parities cs false false) ((i 0) false))
+             ((i 0) false) some)
+           (andb (lt 47 c) (lt c 58))))))
+       cs) ;
+
+# From the text to the answer, for every program e: the two lines that main prints agree.
+Schema the_lines_agree (e : (Tm Nat Op none (arr (list base) base))) (cs : (List Nat))
+  : (Id Bool (odd ((of_numbers (arr (list base) base) e) (numbers cs 0 false))) ((of_parities (arr (list base) base) e) (parities cs false false)))
+  := (trans Bool (odd ((of_numbers (arr (list base) base) e) (numbers cs 0 false)))
+       ((of_parities (arr (list base) base) e) (odds (numbers cs 0 false))) ((of_parities (arr (list base) base) e) (parities cs false false))
+       (parity_of e (numbers cs 0 false))
+       (map_eq (List Bool) Bool (l. ((of_parities (arr (list base) base) e) l)) (odds (numbers cs 0 false)) (parities cs false false)
+         (((parities_of cs) 0) false))) ;
+
+# how often p can be taken from n, at most f times, and what is left
+Const quotient (f : Nat) (p : Nat) (n : Nat) |- (quotient f p n) : Nat ;
+  Computation
+    (p : Nat) (n : Nat) |- (quotient 0 p n) =COMP= 0 : Nat ;
+    (f : Nat) (p : Nat) (n : Nat) |- (quotient (succ f) p n) =COMP= (ite Nat (lt n p) 0 (succ (quotient f p (minus n p)))) : Nat ;
+End ;
+
+Const remainder (f : Nat) (p : Nat) (n : Nat) |- (remainder f p n) : Nat ;
+  Computation
+    (p : Nat) (n : Nat) |- (remainder 0 p n) =COMP= n : Nat ;
+    (f : Nat) (p : Nat) (n : Nat) |- (remainder (succ f) p n) =COMP= (ite Nat (lt n p) n (remainder f p (minus n p))) : Nat ;
+End ;
+
+# 100 to the length of cs, and the powers of 10 from there down to 1: the result has at most twice the digits of the input
+Const power (cs : (List Nat)) |- (power cs) : Nat ;
+  Computation
+    (power (nil Nat)) =COMP= 1 : Nat ;
+    (c : Nat) (cs : (List Nat)) |- (power (cons Nat c cs)) =COMP= (times 100 (power cs)) : Nat ;
+End ;
+
+Const powers (cs : (List Nat)) |- (powers cs) : (List Nat) ;
+  Computation
+    (powers (nil Nat)) =COMP= (cons Nat 1 (nil Nat)) : (List Nat) ;
+    (c : Nat) (cs : (List Nat))
+      |- (powers (cons Nat c cs)) =COMP= (cons Nat (times 100 (power cs)) (cons Nat (times 10 (power cs)) (powers cs))) : (List Nat) ;
+End ;
+
+# the decimal digits of n, without zeros in front
+Const digits (ps : (List Nat)) (n : Nat) (begun : Bool) |- (digits ps n begun) : (List Nat) ;
+  Computation
+    (n : Nat) (begun : Bool) |- (digits (nil Nat) n begun) =COMP= (ite (List Nat) begun (nil Nat) (codes "0")) : (List Nat) ;
+    (p : Nat) (ps : (List Nat)) (n : Nat) (begun : Bool)
+      |- (digits (cons Nat p ps) n begun)
+         =COMP= (ite (List Nat) (orb begun (notb (lt n p))) (cons Nat (plus 48 (quotient 9 p n)) (digits ps (remainder 9 p n) true))
+                  (digits ps n false)) : (List Nat) ;
+End ;
+
+abbrevTerm parity_name (b : Bool) : String := (ite String b "odd\n" "even\n") ;
+
+Const report (cs : (List Nat)) |- (report cs) : String ;
+  Computation
+    (cs : (List Nat))
+      |- (report cs)
+         =COMP= (cat "1 + the sum of the squares: "
+                  (cat (fromCodes (digits (powers cs) ((of_numbers (arr (list base) base) squares) (numbers cs 0 false)) false))
+                    (cat "\ncomputed from the parities alone: " (parity_name ((of_parities (arr (list base) base) squares) (parities cs false false)))))) : String ;
+End ;
+
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String) |- (main input) =COMP= (report (codes input)) : String ;
+End ;

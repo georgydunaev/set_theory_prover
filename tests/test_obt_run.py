@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""./obelisk run: the programs examples/obt/hello.obt and examples/obt/calculator.obt in a terminal."""
+"""./obelisk run: the programs hello.obt, calculator.obt and parity.obt of examples/obt/ in a terminal."""
 
 import os
 import random
@@ -101,6 +101,48 @@ class TestObtRun(unittest.TestCase):
             process.stdin.write(b"\n")
             process.stdin.flush()
             self.assertEqual(process.wait(timeout=100), 0)
+
+
+class TestAbstractPrograms(unittest.TestCase):
+    """program/obt/std/abstract.obt and its example examples/obt/parity.obt."""
+
+    PARITY = os.path.join(REPO_DIR, "examples", "obt", "parity.obt")
+
+    def compiled(self, text):
+        """The output of ./obelisk compile for a text in the place of parity.obt."""
+        text = text.replace("../../program", os.path.join(REPO_DIR, "program"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "parity.obt")
+            with open(path, "w", encoding="ascii") as file:
+                file.write(text)
+            return subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", path], capture_output=True, text=True,
+                                  timeout=110, check=False).stdout
+
+    def test_there_is_no_axiom(self):
+        with open(self.PARITY, encoding="ascii") as file:
+            out = self.compiled(file.read())
+        self.assertIn("[PASS]", out)
+        self.assertIn("proved    the_lines_agree", out)
+        self.assertNotIn("axiom", out.lower())
+
+    def test_a_wrong_homomorphism_is_refused(self):
+        """With "or" for the sum of two parities, odd is no homomorphism, and nothing about programs follows."""
+        with open(self.PARITY, encoding="ascii") as file:
+            text = file.read()
+        right = "(on_parities adding x y) =COMP= (xor x y)"
+        self.assertIn(right, text)
+        out = self.compiled(text.replace(right, "(on_parities adding x y) =COMP= (orb x y)"))
+        for name in ("odd_keeps", "parity_of", "the_lines_agree"):
+            self.assertIn("rejected  " + name, out)
+
+    def test_the_program_computes(self):
+        rng = random.Random(2)
+        for numbers in [[], [0], [123456789123456789, 987654321987654321, 7], [rng.randrange(10 ** 12) for _ in range(20)]]:
+            with self.subTest(numbers):
+                result = 1 + sum(n * n for n in numbers)
+                self.assertEqual(run("parity.obt", " ".join(map(str, numbers)) + "\n"),
+                                 (0, "1 + the sum of the squares: %d\ncomputed from the parities alone: %s\n"
+                                  % (result, "odd" if result % 2 else "even"), ""))
 
 
 if __name__ == "__main__":

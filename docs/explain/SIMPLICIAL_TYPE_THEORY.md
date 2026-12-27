@@ -39,7 +39,9 @@ constructed with modalities, which the file does not have.
 
 Yes, a narrow one: libraries of verified generic code, where many proofs say only that an operation respects a
 conversion, and proofs about categories. For ordinary programs there is none: types with parametric polymorphism give most of
-the benefit at no cost, and this theory has no compiler.
+the benefit at no cost, and programs of this theory do not compute (below).
+
+The part of the idea that is useful for programs exists without these costs: `ABSTRACT_PROGRAMS.md`.
 
 ## The price
 
@@ -50,6 +52,7 @@ the benefit at no cost, and this theory has no compiler.
 2. **Direction has to be proved.** Transport along an arrow needs `isCov`. Many families are not covariant: X -> `Nat` goes
    against the arrow, and X -> X goes neither way. Composition needs `isSegal`.
 3. **Programs stop computing.** The order of `I` and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.
+   The compiler (`./obelisk extract`) accepts such a term, but where an axiom is needed the value is the name of the axiom.
 4. **Proofs of equality are not unique**, as in HoTT.
 
 **HoTT itself does not cost the axiom of choice.** Univalence contradicts two stronger statements: that every *type* (not only
