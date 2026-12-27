@@ -49,7 +49,7 @@ local
      ("allI", "generalisation", rule [judgement "" p] (judgement "" all_p) ^ ", if x is not free in H"),
      ("allE", "what holds for all classes holds for the class T",
       rule [judgement "" all_p] (judgement "" (P.operand (Sub (formula_p, t, x)))) ^ ", if T is free for x in P"),
-     ("notI", "an assumption that implies falsity is refuted", rule [judgement p falsity] (derives (neg formula_p))),
+     ("notI", "if falsity follows from an assumption, the negation of the assumption is proved", rule [judgement p falsity] (derives (neg formula_p))),
      ("notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
      ("andI", "a conjunction is proved by its parts", rule [derives formula_p, derives formula_q] (derives (conj formula_p formula_q))),
      ("andE1", "the first part of a conjunction", rule [derives (conj formula_p formula_q)] (derives formula_p)),
@@ -66,7 +66,7 @@ local
       rule [derives (ex x formula_p), judgement p q] (judgement "" q) ^ fresh "H and Q"),
      ("exUniqueI", "unique existence: an instance, and every instance is equal to it",
       rule [derives at_t, judgement p (P.operand (eq (Var x) t))] (derives one) ^ free ^ ", and x is not free in H and T"),
-     ("exUniqueE1", "unique existence implies existence", rule [derives one] (derives (ex x formula_p))),
+     ("exUniqueE1", "from unique existence to existence", rule [derives one] (derives (ex x formula_p))),
      ("exUniqueE2", "two instances are equal", rule [derives one, derives (Sub (formula_p, s, x)), derives at_t] (derives (eq s t)) ^
       ", if S and T are free for x in P"),
      ("allSetI", "generalisation over sets", rule [judgement (P.operand (set (Var x))) p] (derives all_set) ^ fresh "H"),

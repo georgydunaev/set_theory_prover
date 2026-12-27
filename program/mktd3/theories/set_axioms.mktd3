@@ -1,5 +1,5 @@
 theory MKTD3;
-use "logic.mktd3";
+use "list_connectives.mktd3";
 
 section "The definitions and axioms of class theory";
 
@@ -153,6 +153,40 @@ term theorem def_inductive :
 constant choice : (Pi (_ : Class) -> Class);
 axiom axm_global_choice :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A));
+
+# A set that satisfies P, if there is one; and one that does not. Each quantifier over sets is a statement about one of them.
+abbrevTerm chosen_set (P : (Pi (_ : Class) -> Prop)) : Class := (choice (Kappa P));
+abbrevTerm counterexample (P : (Pi (_ : Class) -> Prop)) : Class := (choice (Kappa (fn (x : Class) => (Not (P x)))));
+
+term theorem thm_exists_set_by_choice :
+  (Pi (P : (Pi (_ : Class) -> Prop)) ->
+    (Iff (Exists Class (fn (x : Class) => (And (isSet x) (P x)))) (And (isSet (chosen_set P)) (P (chosen_set P)))))
+  := (fn (P : (Pi (_ : Class) -> Prop)) =>
+       (
+         (fn (h : (Exists Class (fn (x : Class) => (And (isSet x) (P x))))) =>
+           (typed (And (isSet (chosen_set P)) (P (chosen_set P))) (axm_global_choice (Kappa P) h))),
+         (fn (h : (And (isSet (chosen_set P)) (P (chosen_set P)))) =>
+           (ex_intro Class (fn (x : Class) => (And (isSet x) (P x))) (chosen_set P) h))));
+
+term theorem thm_chosen_set_satisfies :
+  (Pi (P : (Pi (_ : Class) -> Prop)) (x : Class) (_ : (isSet x)) (_ : (P x)) -> (P (chosen_set P)))
+  := (fn (P : (Pi (_ : Class) -> Prop)) (x : Class) (sx : (isSet x)) (px : (P x)) =>
+       (snd ((fst (thm_exists_set_by_choice P)) (ex_intro Class (fn (x : Class) => (And (isSet x) (P x))) x (sx, px)))));
+
+term theorem thm_forall_sets_by_choice :
+  (Pi (P : (Pi (_ : Class) -> Prop)) ->
+    (Iff (Pi (x : Class) (_ : (isSet x)) -> (P x))
+      (Pi (_ : (isSet (counterexample P))) -> (P (counterexample P)))))
+  := (fn (P : (Pi (_ : Class) -> Prop)) =>
+       (
+         (fn (h : (Pi (x : Class) (_ : (isSet x)) -> (P x))) => (h (counterexample P))),
+         (fn (h : (Pi (_ : (isSet (counterexample P))) -> (P (counterexample P)))) (x : Class) (sx : (isSet x)) =>
+           (pst_dneg_elim (P x)
+             (fn (n : (Not (P x))) =>
+               ((fn (c : (And (isSet (counterexample P)) (Not (P (counterexample P))))) =>
+                  ((snd c) (h (fst c))))
+                 ((fst (thm_exists_set_by_choice (fn (x : Class) => (Not (P x)))))
+                   (ex_intro Class (fn (x : Class) => (And (isSet x) (Not (P x)))) x (sx, n)))))))));
 
 term theorem thm_subset_refl :
   (Pi (X z : Class) (_ : (In z X)) -> (In z X))

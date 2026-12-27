@@ -389,9 +389,9 @@ term theorem thm_ordinal_classes_induction :
 term theorem thm_successor_member_cases :
   (Pi (x a : Class) (_ : (In x (Succ a))) -> (Or (In x a) (Id Class x a)))
   := (fn (x a : Class) (h : (In x (Succ a))) =>
-       (or_elim (In x a) (And (isSet a) (Id Class x a)) h (Or (In x a) (Id Class x a))
+       (successor_cases a x h (Or (In x a) (Id Class x a))
          (fn (l : (In x a)) => (or_inl (In x a) (Id Class x a) l))
-         (fn (r : (And (isSet a) (Id Class x a))) => (or_inr (In x a) (Id Class x a) (snd r)))));
+         (fn (r : (Id Class x a)) => (or_inr (In x a) (Id Class x a) r))));
 
 term theorem thm_member_in_successor :
   (Pi (x a : Class) (_ : (In x a)) -> (In x (Succ a)))

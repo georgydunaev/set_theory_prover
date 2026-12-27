@@ -125,7 +125,7 @@ term theorem thm_omega_not_class_preuniverse :
          (ms_restrict dp_tag1 (Succ EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
            (thm_singleton_self_in EmptySet thm_emptyset_is_set))
          (eq_sym EmptySet (Succ EmptySet)
-           (or_elim (Id Class EmptySet (Succ EmptySet)) (Id Class EmptySet (Succ EmptySet)) (dp_cases (Succ EmptySet) (Succ EmptySet) EmptySet
+           (or_elim (Id Class EmptySet (Succ EmptySet)) (Id Class EmptySet (Succ EmptySet)) (thm_upair_member_cases (Succ EmptySet) (Succ EmptySet) EmptySet
                  (ms_restrict (Succ EmptySet) (UPair (Succ EmptySet) (Succ EmptySet)) EmptySet
                    (thm_trans_member_subset (UPair (Succ EmptySet) (Succ EmptySet)) (Succ EmptySet) ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (Succ EmptySet) (Succ EmptySet))
                          (

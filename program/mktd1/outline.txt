@@ -205,6 +205,7 @@ def_not_free_closed
 def_not_free_codes
 def_related_in
 def_tagged_related
+def_nullary_compatible
 def_unary_compatible
 def_binary_compatible
 def_ternary_compatible

@@ -143,7 +143,7 @@ def link_context_examples(path):
         return f"<pre>{body}</pre>" if tag == "pre" else f"<mark><code>{body}</code></mark>"
 
     source = re.sub(r"<(pre|mark><code)>(.*?)</(?:pre|code></mark)>", linked, source, flags=re.S)
-    source = source.replace("Here ++ concatenates", "Here " + notation.formula("++") + " concatenates")
+    source = source.replace("C ++ D is the context", notation.formula("C ++ D", "InCtx") + " is the context")
     path.write_text(source)
 
 

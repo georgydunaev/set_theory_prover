@@ -213,26 +213,34 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     for w in obt_warnings(abs_path, files):
         print(f"warning: {w['block']}: {w['problem']}", file=sys.stderr)
     terms = f'[({sml_string(name)}, ObtTypeChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
-    writer = f"programOf [{sml_string(name or entry)}]" if name or entry else "program"
+    entries = f"[{sml_string(name or entry)}]" if name or entry else "[]"
+    writer = f"programOf {entries}" if name or entry else "program"
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_type_checker.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_warnings.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_left_sides.ML"))};
     val _ =
-      let val code = ObtExtract.{writer} "Extracted" (List.concat (ObtFiles.readAll [{texts}])) {terms}
-          val out = TextIO.openOut {sml_string(out_path)}
-      in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
+      let val blocks = List.concat (ObtFiles.readAll [{texts}])
+          val code = ObtExtract.{writer} "Extracted" blocks {terms}
+      in case ObtLeftSides.problems {entries} blocks of
+             [] => let val out = TextIO.openOut {sml_string(out_path)}
+                   in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
+           | found => List.app (fn {{ function, problem }} => print ("OBT_EXTRACT_ERROR=" ^ function ^ ": " ^ problem ^ "\\n")) found end
       handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");
     PolyML.use {sml_string(out_path)};
     val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
       handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
     """, timeout=110)
     lines = out.splitlines()
+    refused = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_EXTRACT_ERROR=")]
+    for problem in refused:
+        print(f"obelisk extract: {problem}", file=sys.stderr)
+    if refused:
+        return 1
     for line in lines:
-        if line.startswith("OBT_EXTRACT_ERROR="):
-            print(f"obelisk extract: {line.split('=', 1)[1]}", file=sys.stderr)
-            return 1
         if line.startswith("OBT_STUCK="):
             print(f"obelisk extract: the computation is stuck: {line.split('=', 1)[1]}", file=sys.stderr)
             return 1

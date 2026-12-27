@@ -130,6 +130,10 @@ class TestObtWarnings(unittest.TestCase):
         self.assertIn("cannot find B", proc.stdout)
         # (inl B a) does not mention A, but the type of a does
         self.assertEqual(self.warnings(head + either % "(both A B) : (Or A B) ;"), [])
+        # a computation rule of a constant
+        same = "Const h (m : Nat) (n : Nat) |- (h m n) : Nat ; Computation (m : Nat) %s |- (h m m) =COMP= 0 : Nat ; (m : Nat) (n : Nat) |- (h m n) =COMP= 0 : Nat ; End ;"
+        self.assertEqual(self.warnings(TYPES + same % "(n : Nat)"), ["Computation 1 can never be used: nothing determines n in (h m m)"])
+        self.assertEqual(self.warnings(TYPES + same % ""), [])
 
     def test_types_of_a_used_file(self):
         self.write("types.obt", TYPES + "Const old (n : Nat) |- (old n) : Nat ; Computation (old 0) =COMP= 0 : Nat ; End ;")

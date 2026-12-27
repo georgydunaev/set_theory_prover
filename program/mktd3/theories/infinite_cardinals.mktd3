@@ -97,8 +97,7 @@ term theorem thm_block_start_card :
                                     (thm_place_of_triple c x y)))))))))
                      (thm_successor_is_ordinal c (on_below b c hb (fst hd))) (thm_successor_least c b (snd hb) (fst hd))))))))
          (fn (q : Class) =>
-           (typed (AtMostOne (fn (z : Class) => (Id Class z (place_of q))))
-             (fn (z u : Class) (h : (Id Class z (place_of q))) (k : (Id Class u (place_of q))) => (eq_trans z (place_of q) u h (eq_sym u (place_of q) k)))))));
+           (thm_equal_to_one_class (place_of q)))));
 
 term theorem thm_block_start_finite :
   (Pi (n : Class) (_ : (In n omega)) -> (In (block_start n) omega))

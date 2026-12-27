@@ -60,10 +60,10 @@ Schema rdistrib (R : CommutativeRing) (x : (rel R)) (y : (rel R)) (z : (rel R))
 
 # the laws as one proposition, for mkCommutativeRing
 Schema ring_laws_intro (G : AbelianGroup) (mul(x : (el G)) (y : (el G)) : (el G)) (one : (el G))
-    (comm : (MulCommutative (el G) mul)) (assoc : (MulAssociative (el G) mul)) (one_left : (LeftUnit (el G) mul one)) (distrib : (Distributive G mul))
+    (comm : (CommutativeLaw (el G) mul)) (assoc : (AssociativeLaw (el G) mul)) (one_left : (LeftUnit (el G) mul one)) (distrib : (Distributive G mul))
     : (RingLaws G mul one) :=
-  (both (MulCommutative (el G) mul) (Both (MulAssociative (el G) mul) (Both (LeftUnit (el G) mul one) (Distributive G mul))) comm
-    (both (MulAssociative (el G) mul) (Both (LeftUnit (el G) mul one) (Distributive G mul)) assoc
+  (both (CommutativeLaw (el G) mul) (Both (AssociativeLaw (el G) mul) (Both (LeftUnit (el G) mul one) (Distributive G mul))) comm
+    (both (AssociativeLaw (el G) mul) (Both (LeftUnit (el G) mul one) (Distributive G mul)) assoc
       (both (LeftUnit (el G) mul one) (Distributive G mul) one_left distrib))) ;
 
 # ---- sums ----

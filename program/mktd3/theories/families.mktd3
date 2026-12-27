@@ -59,7 +59,7 @@ term theorem thm_pigraph_empty_domain :
                      (total x hx (In x EmptySet)
                        (fn (y : Class) (entry : (In (DOPair x y) EmptySet)) =>
                          (false_elim (In x EmptySet) (thm_empty_no_elements (DOPair x y) entry))))),
-                   (fn (hx : (In x EmptySet)) => (false_elim (In x (Dom F)) (thm_empty_no_elements x hx)))))) end),
+                   (fn (hx : (In x EmptySet)) => (thm_emptyset_is_subclass (Dom F) x hx))))) end),
          (fn (empty : (Id Class (Dom F) EmptySet)) =>
            (thm_emptyset_is_set,
              (

@@ -1723,6 +1723,16 @@ fun tagged_related_def_entry () : Entry =
 };
 
 
+fun nullary_compatible_def_entry () : Entry =
+{
+  field_title       = "Relation compatible with a former without parts",
+  field_yty         = YDef,
+  field_data        = DFm (nullary_compatible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_nullary_compatible, PPedestalDef_prf): NullaryCompatible(k, R) holds iff R relates the code with the tag k and no parts to itself. Used in def_connective_compatible.",
+  field_cmd         = Unit_id
+};
+
+
 fun unary_compatible_def_entry () : Entry =
 {
   field_title       = "Relation compatible with a former with one part",
@@ -4009,6 +4019,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_not_free_codes", not_free_codes_def_entry),
   ("def_related_in", related_in_def_entry),
   ("def_tagged_related", tagged_related_def_entry),
+  ("def_nullary_compatible", nullary_compatible_def_entry),
   ("def_unary_compatible", unary_compatible_def_entry),
   ("def_binary_compatible", binary_compatible_def_entry),
   ("def_ternary_compatible", ternary_compatible_def_entry),

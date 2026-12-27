@@ -2,8 +2,8 @@ Redundant theorems of the MKTD3 library (program/mktd3/theories/*.mktd3), kept f
 what another theorem states (the same statement up to the names of bound variables). Decide later
 whether to delete one of each pair; tools that name them are listed.
 
-thm_on_card (omega_and_on.mktd3)
-  same statement as thm_ordinals_is_cardinal (cardinals.mktd3): (Card On).
+thm_on_card (cardinals.mktd3)
+  same statement as thm_ordinals_is_cardinal (cardinals.mktd3), which it cites: (isCard ON).
   Named in program/shared/html/shared_theorems.ML (row thm_ordinals_cardinal).
 
 thm_dunaev_pair_fst_snd_eq (relations.mktd3)
@@ -30,6 +30,11 @@ thm_inter_assoc (relations.mktd3)
 thm_union_distrib_inter (relations.mktd3)
   same statement as thm_union_distrib_inter_eq (class_algebra.mktd3), which cites it. Named in
   program/shared/html/shared_theorems.ML (row distributive_join) and program/mktd3/library/demo_types.ML.
+
+Two pairs whose statements are the same once the definitions are unfolded; the first of each cites the second:
+
+thm_set_card_less_than_power (cardinals.mktd3): thm_power_not_card_less_eq (cardinals.mktd3).
+thm_class_preuniverse_pair_closed (class_predicates.mktd3): thm_preuniverse_pairful (class_predicates.mktd3).
 
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
 

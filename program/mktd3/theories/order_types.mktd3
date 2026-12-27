@@ -159,8 +159,7 @@ term theorem thm_order_type :
                (fn (y : Class) (hy : (collapse_at I x z y)) =>
                  (ex_intro Class (fn (y : Class) => (And (In y I) (Id Class z (collapse I y)))) y ((fst hy), (snd (snd hy)))))))
            (fn (y : Class) =>
-             (typed (AtMostOne (fn (z : Class) => (Id Class z (collapse I y))))
-               (fn (z u : Class) (p : (Id Class z (collapse I y))) (q : (Id Class u (collapse I y))) => (eq_trans z (collapse I y) u p (eq_sym u (collapse I y) q))))))));
+             (thm_equal_to_one_class (collapse I y))))));
 
 # The image of K under f.
 abbrevTerm value_image (f K : Class) : Class := (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x K) (Id Class z (ValOf f x)))))));
@@ -183,8 +182,7 @@ term theorem thm_value_image_same_size :
            (thm_covered_class_card_less_eq (value_image f K) K (fn (x z : Class) => (Id Class z (ValOf f x)))
              (fn (z : Class) (hz : (In z (value_image f K))) => (snd hz))
              (fn (x : Class) =>
-               (typed (AtMostOne (fn (z : Class) => (Id Class z (ValOf f x))))
-                 (fn (z u : Class) (p : (Id Class z (ValOf f x))) (q : (Id Class u (ValOf f x))) => (eq_trans z (ValOf f x) u p (eq_sym u (ValOf f x) q)))))))));
+               (thm_equal_to_one_class (ValOf f x)))))));
 
 term theorem thm_cardinality_card_less_eq_set :
   (Pi (K : Class) (_ : (isSet K)) -> (CardLessEq (Cardinality K) K))

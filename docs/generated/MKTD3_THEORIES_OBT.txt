@@ -26,11 +26,14 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (385)
+Abbreviations, accepted (387)
 
   abbrevFm Iff
   abbrevFm Or
   abbrevFm True
+  abbrevFm ConjList
+  abbrevFm DisjList
+  abbrevFm InPropList
   abbrevFm isSet
   abbrevFm isProper
   abbrevTerm EmptySet
@@ -47,8 +50,8 @@ Abbreviations, accepted (385)
   abbrevTerm DOPair
   abbrevTerm Pair
   abbrevFm isFunc
-  abbrevFm ClassMap
   abbrevFm AtMostOne
+  abbrevFm ClassMap
   abbrevFm isInjective
   abbrevFm CardLessEq
   abbrevTerm Cardinality
@@ -61,8 +64,6 @@ Abbreviations, accepted (385)
   abbrevFm isClassPreuniverse
   abbrevFm isClassUniverse
   abbrevFm isUniverse
-  abbrevFm FamInOver
-  abbrevFm FamIn
   abbrevTerm pr
   abbrevTerm DunaevPr1
   abbrevTerm DunaevPr2
@@ -117,6 +118,8 @@ Abbreviations, accepted (385)
   abbrevTerm LeafWS
   abbrevTerm BranchWS
   abbrevTerm IdentityClassFunction
+  abbrevFm FamInOver
+  abbrevFm FamIn
   abbrevFm isNonemptyLimitOrd
   abbrevFm isClassInjection
   abbrevTerm Complement
@@ -142,6 +145,9 @@ Abbreviations, accepted (385)
   abbrevPrf or_inl
   abbrevPrf or_inr
   abbrevPrf or_elim
+  abbrevTerm append_props
+  abbrevTerm chosen_set
+  abbrevTerm counterexample
   abbrevPrf successor_cases
   abbrevFm card_bound
   abbrevTerm card_bounds
@@ -162,12 +168,8 @@ Abbreviations, accepted (385)
   abbrevFm dp_mark
   abbrevFm dp_member
   abbrevTerm dp_in
-  abbrevPrf dp_set_sng
   abbrevPrf dp_set_ss
   abbrevPrf dp_set_sss
-  abbrevPrf dp_set_tag1
-  abbrevPrf dp_set_tag2
-  abbrevPrf dp_cases
   abbrevPrf dp_not_empty
   abbrevPrf dp_sng_inj
   abbrevPrf dp_sss_inj
@@ -199,10 +201,11 @@ Abbreviations, accepted (385)
   abbrevPrf eq_cong_pr2
   abbrevFm comp_step
   abbrevFm rel_comp
+  abbrevFm follows_step
+  abbrevFm agree_below
   abbrevFm family_entry
   abbrevFm some_family_entry
   abbrevFm pigraph_unfolded
-  abbrevPrf unit_eta_proof
   abbrevFm pair_from
   abbrevFm pair_in
   abbrevFm class_map_unfolded
@@ -245,6 +248,9 @@ Abbreviations, accepted (385)
   abbrevFm has_value_in
   abbrevFm recursion_at
   abbrevFm recursion_equation
+  abbrevPrf on_below
+  abbrevPrf in_equal
+  abbrevTerm repeat
   abbrevFm closed_under_unions
   abbrevFm closed_under_step
   abbrevFm iterable
@@ -259,8 +265,7 @@ Abbreviations, accepted (385)
   abbrevFm iterated_member
   abbrevFm in_applied_value
   abbrevFm in_earlier_value
-  abbrevPrf on_below
-  abbrevPrf in_equal
+  abbrevFm carries_iteration
   abbrevTerm sum_step
   abbrevFm is_sum
   abbrevFm sum_tail
@@ -284,7 +289,6 @@ Abbreviations, accepted (385)
   abbrevFm in_value_below
   abbrevFm continuous
   abbrevFm normal_function
-  abbrevTerm repeat
   abbrevTerm stage
   abbrevFm fixed_point_above
   abbrevFm injects
@@ -362,8 +366,6 @@ Abbreviations, accepted (385)
   abbrevTerm cardinal_recursor
   abbrevFm cardinal_equation
   abbrevFm solves
-  abbrevPrf universe_is_preuniverse
-  abbrevPrf universe_is_set
   abbrevFm universe_at
   abbrevFm in_universe_at
   abbrevTerm level
@@ -414,7 +416,7 @@ Abbreviations, accepted (385)
   abbrevFm member_pair
   abbrevTerm membership_on
 
-Proved (812)
+Proved (833)
 
   thm_a01
   thm_a02
@@ -437,6 +439,18 @@ Proved (812)
   thm_d01
   thm_forall_inst
   thm_exists_intro
+  thm_conj_list_empty
+  thm_conj_list_cons
+  thm_disj_list_empty
+  thm_disj_list_cons
+  thm_conj_list_one
+  thm_disj_list_one
+  thm_conj_list_member
+  thm_conj_list_intro
+  thm_disj_list_intro
+  thm_disj_list_elim
+  thm_conj_list_append
+  thm_disj_list_append
   def_is_set
   thm_member_is_set
   def_is_proper
@@ -455,6 +469,9 @@ Proved (812)
   thm_emptyset_is_ordinal
   def_on
   def_inductive
+  thm_exists_set_by_choice
+  thm_chosen_set_satisfies
+  thm_forall_sets_by_choice
   thm_subset_refl
   thm_subset_trans
   def_dunaev_opair
@@ -471,6 +488,7 @@ Proved (812)
   thm_successor_ordinal
   thm_v_ind
   def_omega
+  thm_equal_to_one_class
   thm_cantor_diagonal_subset
   thm_cantor_diagonal_not_value
   thm_card_bound_intro
@@ -489,7 +507,6 @@ Proved (812)
   thm_successor_is_ordinal
   thm_on_ind
   def_is_card
-  thm_on_card
   thm_cardinality_not_v
   thm_v_not_card
   def_binary_union
@@ -498,6 +515,7 @@ Proved (812)
   def_unary_inter
   def_singleton
   def_upair
+  thm_upair_member_cases
   thm_russell_class_not_set
   thm_empty_set_elim
   thm_emptyset_in_v
@@ -516,7 +534,6 @@ Proved (812)
   thm_semi_singleton_sub_char
   thm_family_value_eval
   thm_sigma_model_proj
-  thm_pi_model_elim
   thm_if_dep_true_branch
   thm_if_dep_false_branch
   thm_model_stratification_trans
@@ -535,6 +552,8 @@ Proved (812)
   thm_semi_singleton_subclass_proj
   thm_class_lists_dunaev_step
   thm_binary_union_set
+  thm_one_set
+  thm_two_set
   thm_mark_set
   thm_dunaev_pair_set
   thm_dunaev_pair_components_set
@@ -576,7 +595,6 @@ Proved (812)
   thm_transfinite_recursion_uniqueness_step
   thm_von_neumann_hierarchy_by_transfinite_recursion_step
   thm_sigma_family_model_dependent_pair_bridge
-  thm_pi_family_model_dependent_product_bridge
   thm_reduced_var_subst_hit_and_miss
   thm_unary_inter_subset_bin_inter
   thm_reduced_var_subst_diagonal_eval
@@ -643,7 +661,10 @@ Proved (812)
   thm_pigraph_intro
   thm_value_of_graph_pair
   thm_pigraph_value
-  thm_pigraph_sub_pimodel
+  thm_pigraph_application
+  thm_family_equality_value
+  thm_family_equality_symmetric
+  thm_pigraph_subset_of_equal_family
   thm_pigraph_ext
   thm_unit_eta
   thm_natw_zero_not_succ
@@ -683,7 +704,6 @@ Proved (812)
   def_family_membership_over
   def_family_equality
   def_family_membership
-  def_pointwise_product
   def_relational_image
   thm_class_preuniverse_pair_closed
   thm_empty_limit_ordinal
@@ -707,6 +727,7 @@ Proved (812)
   def_class_map
   thm_class_map_func
   thm_class_map_total
+  thm_pigraph_characterization
   def_at_most_one
   def_injective
   def_class_injection
@@ -720,6 +741,8 @@ Proved (812)
   thm_inter_assoc_eq
   thm_union_assoc
   thm_inter_idem
+  thm_inter_of_equals_left
+  thm_inter_of_equals_right
   thm_union_idem
   thm_inter_absorbs_union
   thm_union_absorbs_inter
@@ -819,6 +842,7 @@ Proved (812)
   thm_cardinality_of_ordinals
   thm_cardinality_of_universal_class
   thm_ordinals_is_cardinal
+  thm_on_card
   thm_cardinality_is_ordinal
   thm_cardinality_monotone
   thm_equinumerous_classes_same_cardinality
@@ -848,7 +872,6 @@ Proved (812)
   thm_replacement
   thm_universe_small_subclass_is_member
   thm_universe_covered_subclass_is_member
-  thm_upair_member_cases
   thm_upair_self_member
   thm_kuratowski_pair_first
   thm_kuratowski_pair_second_cases
@@ -916,6 +939,7 @@ Proved (812)
   thm_iteration_monotone
   thm_iteration_successor
   thm_iteration_limit
+  thm_iteration_transfer
   thm_ordinals_closed_under_unions
   thm_one_is_successor_of_zero
   thm_one_is_ordinal
@@ -930,6 +954,7 @@ Proved (812)
   thm_ordinal_sum_member
   thm_ordinal_sum_right_monotone
   thm_ordinal_sum_zero_left
+  thm_iteration_of_sum
   thm_ordinal_sum_associative
   thm_ordinal_sum_left_cancel
   thm_ordinal_sum_left_monotone
@@ -1012,7 +1037,6 @@ Proved (812)
   thm_times_set
   thm_excluded_middle
   thm_union_card_less_eq
-  thm_one_set
   thm_copies_disjoint
   thm_left_copy_subset
   thm_right_copy_subset
@@ -1064,7 +1088,6 @@ Proved (812)
   thm_zero_in_truth_value
   thm_truth_value_in_two
   thm_members_of_two_equal
-  thm_two_set
   thm_power_card_less_eq_maps
   thm_maps_card_less_eq_power
   thm_cardinality_same_size
