@@ -394,28 +394,10 @@ fun outline_intro_html system =
       (commentMark ^ " " ^ String.concatWith " " (List.map word (String.fields (fn c => c = #" ") s)))
   in String.concat (List.map (fn s => line s ^ "\n") (outline_intro system)) end;
 
-(* The width of the column of numbers: the longest number of the page and a space (operator, 2026-12-27). The numbers of
-   some systems are positions such as 1528, of others a section and a position, 6.194. *)
-fun outline_number_width rows =
-  let
-    val (start, close) = ("class=\"ol-num\">", htClose "span")
-    fun visible (s, inTag, n) =
-      case Substring.getc s of
-          NONE => n
-        | SOME (#"<", rest) => visible (rest, true, n)
-        | SOME (#">", rest) => visible (rest, false, n)
-        | SOME (c, rest) => visible (rest, inTag, if inTag orelse Char.isSpace c then n else n + 1)
-    fun longest (s, n) =
-      let val (_, found) = Substring.position start s
-      in if Substring.isEmpty found then n
-         else let val (number, rest) = Substring.position close (Substring.triml (size start) found)
-              in longest (rest, Int.max (n, visible (number, false, 0))) end
-      end
-  in longest (Substring.full rows, 0) + 1 end;
-
 (* The portal supplies the persistent toolbar. The same document remains
    navigable when a reader opens an outline directly. *)
-fun outline_document (theory, rows) =
+(* numbers: the width of the column of numbers (outline_number_width) *)
+fun outline_document (theory, numbers, rows) =
   let
     val title = theory ^ " outline"
     val standalone = htHeaderA [htAttr "class" "outline-heading"]
@@ -427,7 +409,7 @@ fun outline_document (theory, rows) =
       htTitle title ^ pages_css_link "" ^ formula_display_assets ""
   in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
        (htHead head ^ htBodyA [htAttr "class" "outline-page"]
-         (standalone ^ htMain (htDivA [htAttr "class" "outline", htAttr "style" ("--numbers: " ^ Int.toString (outline_number_width rows) ^ "ch")]
+         (standalone ^ htMain (htDivA [htAttr "class" "outline", htAttr "style" ("--numbers: " ^ Int.toString numbers ^ "ch")]
                                    (outline_intro_html theory ^ rows)))) end;
 
 
@@ -1175,7 +1157,14 @@ fun outline_proof_line href =
   htSpanA [htAttr "class" "ol-proof"]
     ("Proof. " ^ htAA [htAttr "class" "ol-dots", htAttr "href" href, htAttr "title" "Show the proof"] "(...)" ^ " QED.") ^ "\n";
 
-type outline_row = {name : string, kind : string, html : string, text : string}
+(* number: what the column of numbers shows, with an address if it is a link. html and text begin with the kind; the other
+   lines of a row are indented by two.
+   [WHY] The number is a field of its own. It was the beginning of html and of text, and four functions cut it out again: a
+   number in another form, 6.21, stayed in the text file (2026-12-27). *)
+type outline_row = {name : string, kind : string, number : {shown : string, href : string option}, html : string, text : string}
+(* outline_prepare numbers the rows *)
+fun unnumbered_row {name, kind, html, text} : outline_row =
+  {name = name, kind = kind, number = {shown = "", href = NONE}, html = html, text = text};
 
 datatype outline_node =
     OlSection of {title : string, expanded : bool, namespace : string option,
@@ -1391,48 +1380,47 @@ fun outline_prepare {aliases, definitions, tree} =
     fun prepare (OlItem r) =
           let val _ = next := !next + 1
               val n = Int.toString (!next)
-              val (num, tail) = Substring.position htSpanClose (Substring.full (#html r))
-              val (tag, _) = Substring.splitl (fn c => c <> #">") num
-              (* the column of the number in the text: a tree may be prepared twice, so it is read off the text itself *)
-              val width = size (#text r) - Substring.size
-                (Substring.dropl (fn c => c = #" ") (Substring.dropl Char.isDigit (Substring.full (#text r))))
-              val number = n ^ CharVector.tabulate (Int.max (1, width - size n), fn _ => #" ")
-              (* [WHY] on the page the column has its width from the style (outline_number_width). Spaces that fill it up would lie over
-                 the kind and the name of the row and take the clicks on them. The one space separates them in copied text. *)
-              fun cell shown = shown ^ " "
-              val (nameLink, afterName) = Substring.position htAClose tail
+              val (nameLink, afterName) = Substring.position htAClose (Substring.full (#html r))
               val definition =
                 case List.find (fn (row, _) => row = #name r) definitions of
                     SOME (_, d) => Option.map (fn a => (d, a)) (HashArray.sub (anchors, d))
                   | NONE => NONE
-              val (shownNumber, shownName) =
+              val (numberLink, shownName) =
                 case definition of
-                    NONE => (cell n, Substring.string nameLink)
+                    NONE => (NONE, Substring.string nameLink)
                   | SOME (_, anchor) =>
                       let val own = outline_name_href r
                           val marker = "href=\"" ^ own ^ "\""
                           val (head, rest) = Substring.position marker nameLink
-                      in (cell (htAA [htAttr "href" own] n),
+                      in (SOME own,
                           Substring.string head ^ "href=\"#" ^ anchor ^ "\"" ^
                           Substring.string (Substring.triml (size marker) rest)) end
-              val html = Substring.string tag ^ ">" ^ shownNumber ^ shownName ^
-                         outline_map_hrefs target (Substring.string afterName)
-              val row = {name = #name r, kind = #kind r, html = html,
-                         text = number ^ String.extract (#text r, width, NONE)}
-          in OlItem row end
+              val html = shownName ^ outline_map_hrefs target (Substring.string afterName)
+          in OlItem {name = #name r, kind = #kind r, number = {shown = n, href = numberLink}, html = html, text = #text r} end
       | prepare (OlSection {title, expanded, namespace, children}) =
           OlSection {title = title, expanded = expanded, namespace = namespace,
                      children = List.map prepare children}
   in List.map prepare tree end;
 
+(* The width of the column of numbers: the longest number and a space (operator, 2026-12-27). The numbers of some
+   systems are positions such as 1528, of others a section and a position, 6.194. *)
+fun outline_number_width (nodes : outline_node list) =
+  let fun longest (OlItem {number, ...}, n) = Int.max (n, size (#shown number))
+        | longest (OlSection {children, ...}, n) = List.foldl longest n children
+  in List.foldl longest 0 nodes + 1 end;
+
 fun outline_tree_html (nodes : outline_node list) : string =
   let
+    (* [WHY] The column has its width from the style (outline_number_width). Spaces that fill it up would lie over the kind
+       and the name of the row and take the clicks on them. The one space separates them in copied text. *)
+    fun number_cell {shown, href} = htSpanA [htAttr "class" "ol-num"]
+      ((case href of NONE => shown | SOME address => htAA [htAttr "href" address] shown) ^ " ")
     fun details cls expanded summary body =
       htDetailsA ([htAttr "class" cls] @ (if expanded then [htFlag "open"] else []))
         (htSummaryA [htAttr "class" "ol-head"] summary ^ body)
     fun row st (r : outline_row) =
       let val d = outline_derived_name st (#name r)
-      in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (#html r) end
+      in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (number_cell (#number r) ^ #html r) end
     fun node st (n as OlSection {title, expanded, namespace, children}) =
           let val st' = case namespace of SOME _ => namespace | NONE => st in
             details "ol-sec" expanded (html_escape title ^ " (" ^ Int.toString (outline_count n) ^ ")" ^
@@ -1442,25 +1430,16 @@ fun outline_tree_html (nodes : outline_node list) : string =
       | node st (OlItem r) = row st r
   in String.concat (List.map (node NONE) nodes) end;
 
-(* The rows of the tree without the number column: the kind starts the line, the other lines of a row
-   are indented by two or more. Section titles and remarks are comments of a theory file.
+(* The rows of the tree without the numbers. Section titles and remarks are comments of a theory file.
    level: the number of sections around the nodes. *)
 fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
   let
-    fun spaces n = CharVector.tabulate (n, fn _ => #" ")
     fun row st (r : outline_row) =
-      let
-        val (first, others) = case String.tokens (fn c => c = #"\n") (#text r) of
-            l :: ls => (l, ls) | [] => raise Fail ("outline: empty row " ^ #name r)
-        val entry = Substring.dropl Char.isSpace (Substring.dropl (fn c => Char.isDigit c orelse c = #".") (Substring.full first))
-        val column = String.size first - Substring.size entry
-        fun other l =
-          let val text = Substring.dropl Char.isSpace (Substring.full l)
-          in spaces (Int.max (2, String.size l - Substring.size text - column)) ^ Substring.string text ^ "\n" end
+      let val (first, others) = Substring.splitl (fn c => c <> #"\n") (Substring.full (#text r))
       in
-        Substring.string entry ^
-        (if Option.isSome st then "   " ^ outline_comment_text (outline_derived_name st (#name r)) else "") ^ "\n" ^
-        String.concat (List.map other others)
+        Substring.string first ^
+        (if Option.isSome st then "   " ^ outline_comment_text (outline_derived_name st (#name r)) else "") ^
+        Substring.string others
       end
     fun node st depth (OlSection {title, namespace, children, ...}) =
           let val st' = case namespace of SOME _ => namespace | NONE => st in

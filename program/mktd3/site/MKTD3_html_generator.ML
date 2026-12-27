@@ -136,7 +136,7 @@ val _ =
                               Int.toString (List.length readBack) ^ " read back, " ^ Int.toString (List.length checked) ^ " checked)")
     val _ = write_both outline_mktd3_file mktd3Source
     val _ = write_both (outline_mktd3_stem ^ ".html")
-              (outline_document (nameMKTD3, rules_html nameMKTD3 ^ outline_tree_html tree))
+              (outline_document (nameMKTD3, outline_number_width tree, rules_html nameMKTD3 ^ outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")
   in
     ()

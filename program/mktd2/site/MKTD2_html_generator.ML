@@ -85,7 +85,7 @@ val _ =
                | _ => raise Fail outline_mktd2_file
     val _ = write_both outline_mktd2_file mktd2Source
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document (nameMKTD2, rules_html nameMKTD2 ^ outline_tree_html tree2))
+              (outline_document (nameMKTD2, outline_number_width tree2, rules_html nameMKTD2 ^ outline_tree_html tree2))
     (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
     fun kindLabel th =
       (case VerifiedTheorems.proofKind th of

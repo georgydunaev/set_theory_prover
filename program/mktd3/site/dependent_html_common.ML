@@ -1006,23 +1006,23 @@ fun outline2_notation name ty =
       in if shown = plain orelse shown = "(" ^ plain ^ ")" then NONE else SOME (t, notation_form (notation_form_of args shown)) end
   end;
 
-fun equation_plain word (l, r) = outline2_pad 9 "" ^ outline2_pad 4 word ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n";
+fun equation_plain word (l, r) = "  " ^ outline2_pad 4 word ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n";
 fun outline2_plain rows : string =
-  String.concat (List.map (fn (num, kind, name, st, _, note) =>
-    outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^
+  String.concat (List.map (fn (_, kind, name, st, _, note) =>
+    outline2_pad 4 kind ^ name ^
     (if kind = symbolWord then " : " ^ term_to_unicode st else "") ^
     (if note = "" then "" else "   " ^ outline_comment_text note) ^ "\n" ^
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
-        | SOME (t, form) => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ " " ^ form ^ "   " ^
+        | SOME (t, form) => "  " ^ outline2_pad 4 notationWord ^ name ^ " " ^ form ^ "   " ^
                             outline_comment_text (term_to_unicode t) ^ "\n") ^
        (case shown_equations name of
           [] => ""
         | e :: others =>
-            equation_plain "Def" e ^ String.concat (List.map (equation_plain "  where") others))
+            equation_plain "Def" e ^ String.concat (List.map (equation_plain "where") others))
      else let val (shown, abbreviations) = written_statement (name, st)
-          in "           " ^ term_to_unicode shown ^ "\n" ^ String.concat (List.map (equation_plain "  where") abbreviations) end)) rows);
+          in "  " ^ term_to_unicode shown ^ "\n" ^ String.concat (List.map (equation_plain "where") abbreviations) end)) rows);
 
 (* The symbol a definitional statement defines, after its Pi binders: the head S of
    Iff (S ...) _, Iff (In z (S ...)) _ (by its members), Iff (Id Class X (S ...)) _ (X bound) or
@@ -1080,8 +1080,7 @@ fun outline2_check_defined rows =
 fun equation_html word (l, r) = htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
   linked_term (fn () => term_to_unicode l) ^ " := " ^ linked_term (fn () => term_to_unicode r) ^ "\n";
 fun outline2_html rows : string =
-  String.concat (List.map (fn (num, kind, name, st, href, note) =>
-    htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
+  String.concat (List.map (fn (_, kind, name, st, href, note) =>
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
     (if kind = symbolWord then " : " ^ linked_term (fn () => term_to_unicode st) else "") ^
@@ -1296,7 +1295,7 @@ fun rules_notes system =
 fun rules_html system = outline_rules_html types_file (rules_notes system) (valOf (theory_file_fragments types_file "rules"));
 fun rules_text system = outline_rules_text types_file (rules_notes system);
 fun outline_row (r as (_, kind, name, _, _, _)) =
-  {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
+  unnumbered_row {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
 (* [WHY] The axioms as declared in the pedestal and the postulates are the last two sections, whatever
    the sections of the .mktd3 files are called: the pages link to the rows of the declared axioms.
@@ -1343,13 +1342,11 @@ fun prepare_dependent_outline tree =
       | "lambda-binder" => " " ^ notation_form (NfBinder g_greek_small_lamda)
       | _ => ""
     fun referenceRow kind (slug, title, page) =
-      let val num = outline2_pad 9 ""
-      in OlItem ({name = slug, kind = kind,
-        html = htSpanA [htAttr "class" "ol-num"] num ^
-               htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (kind ^ " ") ^
+      OlItem (unnumbered_row {name = slug, kind = kind,
+        html = htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (kind ^ " ") ^
                htAA [htAttr "class" "ol-name", htAttr "href" page] (html_escape slug) ^
                html_escape (referenceForm slug) ^ "   " ^ outline_comment_html title ^ "\n",
-        text = num ^ kind ^ " " ^ slug ^ referenceForm slug ^ "   " ^ outline_comment_text title ^ "\n"}) end
+        text = kind ^ " " ^ slug ^ referenceForm slug ^ "   " ^ outline_comment_text title ^ "\n"})
     val notations = ("mktd3-application", "Function application", legacy "mktd3-application", NONE) ::
       List.map (fn {href, title, target, ...} => (slugOf href, title, href, target)) (#notation index)
     val active = List.filter (fn (s, _, page, _) => used (legacy s) orelse used page) notations
@@ -1386,6 +1383,5 @@ fun prepare_dependent_outline tree =
                         children = List.concat (List.map (emit []) children')} end
       | arrange _ n = n
     val ordered = List.map (arrange NONE) prepared
-  (* [WHY] the definitions only in this last pass: it renumbers, and a number that is a link already
-     would not be read as a number column *)
+  (* the first pass resolved the links; this one numbers the rows in their final order *)
   in outline_prepare {aliases = [], definitions = outline2_definitions (), tree = ordered} end;

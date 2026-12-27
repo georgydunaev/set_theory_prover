@@ -134,13 +134,12 @@ struct
       val kind_width = List.foldl Int.max 4 (List.map (fn k => if size k > 4 then size k + 1 else 4) kinds)
       (* the outline: one section per kind, the rows in the layout of the MKTD outlines *)
       fun row (rc : record) : outline_row =
-        {name = #name rc, kind = #kind rc,
-         html = htSpanA (htClass "ol-num") (#num rc ^ " ") ^
-                htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
+        {name = #name rc, kind = #kind rc, number = {shown = #num rc, href = NONE},
+         html = htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
                 "  " ^ html_escape (#text rc) ^ "\n" ^
                 (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
-         text = pad 9 (#num rc) ^ pad kind_width (#kind rc) ^ #name rc ^ "\n           " ^ #text rc ^ "\n"}
+         text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ #text rc ^ "\n"}
       val tree = List.map (fn (title, rs) =>
         OlSection {title = title, expanded = true, namespace = NONE,
                    children = List.map (fn rc => OlItem (row rc)) rs}) sections
@@ -201,7 +200,7 @@ struct
       val _ = write download download_text
       val _ = (case source_text of SOME text => write (outline_source_file system) text | NONE => ())
       val _ = write (outline_stem ^ ".html")
-                (outline_document (system,
+                (outline_document (system, outline_number_width tree,
                   (case (theory_file, fragment "rules") of
                        (SOME path, SOME html) => outline_rules_html path [] html | _ => "") ^
                   outline_tree_html tree))

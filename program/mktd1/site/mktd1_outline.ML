@@ -85,21 +85,20 @@ fun discouraged_comment name =
 
 fun outline_plain (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
-    outline_pad 7 num ^ outline_pad 4 kind ^ name ^
+    outline_pad 4 kind ^ name ^
     (case outline_evidence (num, kind) of "" => "" | status => "   " ^ outline_comment_text status) ^ "\n" ^
-    "         " ^ clean_plain_text fm ^ "\n" ^
-    (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n") ^
-    (case discouraged_comment name of "" => "" | c => "         " ^ outline_comment_text c ^ "\n"))
+    "  " ^ clean_plain_text fm ^ "\n" ^
+    (if clean_plain_text side = "" then "" else "  side condition: " ^ clean_plain_text side ^ "\n") ^
+    (case discouraged_comment name of "" => "" | c => "  " ^ outline_comment_text c ^ "\n"))
     rows);
 
 fun outline_html_rows (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     let
-      val numHtml = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
       (* an entry with another evidence (unchecked postulates) shows it and no proof *)
       val proved = List.exists (fn s => s = outline_evidence (num, kind)) ["pedestal proof", "checked library proof"]
     in
-      numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
+      htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (if outline_evidence (num, kind) = "" orelse proved then ""
        else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
@@ -130,14 +129,13 @@ fun pedestal_rules () : outline_node list =
       case String.fields (fn c => c = #"\t") line of
           stem :: _ :: schema :: reading :: _ =>
             let
-              val (number, kind, indent) = (outline_pad 7 "", outline_pad 4 "Rul", "         ")
+              val kind = outline_pad 4 "Rul"
             in
-              OlItem {name = stem, kind = "Rul",
-                html = htSpanA [htAttr "class" "ol-num"] number ^ htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
+              OlItem (unnumbered_row {name = stem, kind = "Rul",
+                html = htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
                        htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ rule_page (rule_constructor stem))] stem ^ "\n" ^
                        "  " ^ html_escape (plain schema) ^ "\n" ^ "  " ^ outline_comment_html (plain reading) ^ "\n",
-                text = number ^ kind ^ stem ^ "\n" ^ indent ^ plain schema ^ "\n" ^
-                       indent ^ outline_comment_text (plain reading) ^ "\n"}
+                text = kind ^ stem ^ "\n  " ^ plain schema ^ "\n  " ^ outline_comment_text (plain reading) ^ "\n"})
             end
         | _ => raise Fail (pedestal_rules_file ^ ": not a row: " ^ line)
     (* from the last line to the first: the rows below the heading, the groups below them *)
@@ -535,7 +533,7 @@ fun write_outline () : int =
        spec places the other lemmas. Every axiom sits in "Axioms". *)
     val spec = read_outline_spec "mktd1/outline.txt"
     fun one (r as (_, kind, name, _, _)) =
-      {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
+      unnumbered_row {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
     (* [WHY] The sorts ("Sort", not "Typ"; a sort family is "Sort Schema")
        and the constants come first in the outline (operator
@@ -554,19 +552,18 @@ fun write_outline () : int =
           val form = if inline then "   " ^ notation else ""
           val hasNotation = notation <> "" andalso not inline
       in
-      {name = name, kind = shown,
-       html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
-              htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 shown) ^
+      unnumbered_row {name = name, kind = shown,
+       html = htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 shown) ^
               htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
               typedHtml ^ html_escape form ^ "\n" ^
               (if not hasNotation then "" else
                  htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline_pad 4 notationWord) ^
                  html_escape name ^ "   " ^ html_escape notation ^ "\n") ^
               "  " ^ outline_comment_html gloss ^ "\n",
-       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ typed ^ form ^ "\n" ^
+       text = outline_pad 4 shown ^ name ^ typed ^ form ^ "\n" ^
               (if not hasNotation then "" else
-                 outline_pad 7 "" ^ outline_pad 4 notationWord ^ name ^ "   " ^ notation ^ "\n") ^
-              "         " ^ outline_comment_text gloss ^ "\n"}
+                 "  " ^ outline_pad 4 notationWord ^ name ^ "   " ^ notation ^ "\n") ^
+              "  " ^ outline_comment_text gloss ^ "\n"}
       end
     fun declaration kind = declaration_shown kind kind
     val types =
@@ -675,8 +672,7 @@ fun write_outline () : int =
     val (rules, tree) = (List.take (numbered, length rules), List.drop (numbered, length rules))
     fun remember (OlSection {children,...}) = List.app remember children
       | remember (OlItem row) =
-          HashArray.update (outline_positions, #name row,
-            Substring.string (Substring.takel Char.isDigit (Substring.full (#text row))))
+          HashArray.update (outline_positions, #name row, #shown (#number row))
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val plain = outline_text
@@ -687,7 +683,7 @@ fun write_outline () : int =
        kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
        rules = pedestal_rules_text rules, tree = tree}
     val page =
-      outline_document (nameMKTD1A, pedestal_rules_html rules ^ outline_tree_html tree)
+      outline_document (nameMKTD1A, outline_number_width numbered, pedestal_rules_html rules ^ outline_tree_html tree)
     val _ = write_both (outline_text_file nameMKTD1A) plain
     val _ = write_both (outline_source_file nameMKTD1A) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page
