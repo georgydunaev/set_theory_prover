@@ -2613,6 +2613,366 @@ fun code_term_pairs_def_entry () : Entry =
 };
 
 
+fun name_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term NameCodes",
+  field_yty         = YDef,
+  field_data        = DFm (name_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_codes_code, PPedestalDef_prf): NameCodesCode is the code of the class term NameCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term VariableCodes",
+  field_yty         = YDef,
+  field_data        = DFm (variable_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_codes_code, PPedestalDef_prf): VariableCodesCode is the code of the class term VariableCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term TermCodes",
+  field_yty         = YDef,
+  field_data        = DFm (term_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_codes_code, PPedestalDef_prf): TermCodesCode is the code of the class term TermCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term FormulaCodes",
+  field_yty         = YDef,
+  field_data        = DFm (formula_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_codes_code, PPedestalDef_prf): FormulaCodesCode is the code of the class term FormulaCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun argument_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term ArgumentCodes",
+  field_yty         = YDef,
+  field_data        = DFm (argument_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_argument_codes_code, PPedestalDef_prf): ArgumentCodesCode is the code of the class term ArgumentCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun one_bit_longer_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term OneBitLonger(N)",
+  field_yty         = YDef,
+  field_data        = DFm (one_bit_longer_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer_code, PPedestalDef_prf): OneBitLongerCode(t) is the code of the class term OneBitLonger(N), where t is the code of N.",
+  field_cmd         = Unit_id
+};
+
+
+fun closed_term_code_def_entry () : Entry =
+{
+  field_title       = "Code of a term in which no name is free",
+  field_yty         = YDef,
+  field_data        = DFm (closed_term_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_closed_term_code, PPedestalDef_prf): isClosedTermCode(t) says that t is the code of a term and that no name is free in it.",
+  field_cmd         = Unit_id
+};
+
+
+fun inclusion_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that every member of a is a member of b",
+  field_yty         = YDef,
+  field_data        = DFm (inclusion_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_inclusion_code, PPedestalDef_prf): InclusionCode(a, b) is the code of the formula \"for all p, if p is a member of a, then p is a member of b\", for the codes a and b of class terms.",
+  field_cmd         = Unit_id
+};
+
+
+fun pair_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that a class contains the pairs",
+  field_yty         = YDef,
+  field_data        = DFm (pair_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_pair_step_code, PPedestalDef_prf): PairStepCode(a, b, r) is the code of the formula \"for all p and q, if p is a member of a, then, if q is a member of b, then (p, q) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun unary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with one part",
+  field_yty         = YDef,
+  field_data        = DFm (unary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_unary_step_code, PPedestalDef_prf): UnaryStepCode(k, a, r) is the code of the formula \"for all p, if p is a member of a, then (k, p) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun binary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with two parts",
+  field_yty         = YDef,
+  field_data        = DFm (binary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binary_step_code, PPedestalDef_prf): BinaryStepCode(k, a, b, r) is the code of the formula \"for all p and q, if p is a member of a, then, if q is a member of b, then (k, (p, q)) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_step_at_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with three given parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_step_at_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_step_at_code, PPedestalDef_prf): TernaryStepAtCode(k, a, b, c, r, s, t, u) is the code of the formula \"if s is a member of a, then, if t is a member of b, then, if u is a member of c, then (k, (s, (t, u))) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_ternary_step_def_entry () : Entry =
+{
+  field_title       = "A formation step with three parts is provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_ternary_step_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_ternary_step, PPedestalDef_prf): DerivesTernaryStep(D, k, a, b, c, r) says that no name is free in the terms with the codes a, b, c and r, and that the formula with the code TernaryStepCode(k, a, b, c, r) is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with three parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_step_code, PPedestalDef_prf): TernaryStepCode(k, a, b, c, r) is the code of the formula that r contains (k, (p, (q, u))) for all members p, q and u of a, b and c.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula about one bit more",
+  field_yty         = YDef,
+  field_data        = DFm (bit_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_step_code, PPedestalDef_prf): BitStepCode is the code of the formula \"for all N, p and q, if p is a member of set2, then, if q is a member of N, then (p, q) is a member of OneBitLonger(N)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_member_def_entry () : Entry =
+{
+  field_title       = "Provable membership of a set in a class",
+  field_yty         = YDef,
+  field_data        = DFm (derives_member_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_member, PPedestalDef_prf): DerivesMember(D, c, r) says that, for each code term t of c, the formula \"t is a member of r\" is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_name_steps_def_entry () : Entry =
+{
+  field_title       = "The steps for names are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_name_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_name_steps, PPedestalDef_prf): DerivesNameSteps(D) says that five closed formulas are provable from D: the empty set is the code of a name, the bits are members of set2, OneBitLonger(N) contains the pairs of a bit and a member of N, and a name with eight more bits is the code of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_variable_steps_def_entry () : Entry =
+{
+  field_title       = "The steps for variables are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_variable_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_variable_steps, PPedestalDef_prf): DerivesVariableSteps(D) says that the steps for names are provable from D, and that so is the formula that the pair of the tag of a variable and the code of a name is the code of a variable.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_negation_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for falsity, truth, the empty conjunction, the empty disjunction and negations are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_negation_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_negation_steps, PPedestalDef_prf): DerivesNegationSteps(D) says that the closed formulas for the formation steps of falsity, truth, the empty conjunction, the empty disjunction and negations are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_connective_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for implications, conjunctions, disjunctions and biconditionals are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_connective_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_connective_steps, PPedestalDef_prf): DerivesConnectiveSteps(D) says that the closed formulas for the formation steps of implications, conjunctions, disjunctions and biconditionals are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_quantifier_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for membership, formula variables and the two quantifiers are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_quantifier_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_quantifier_steps, PPedestalDef_prf): DerivesQuantifierSteps(D) says that the closed formulas for the formation steps of membership, formula variables and the two quantifiers are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_predicate_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for predicate symbols, defined binders of formulas and conditional formulas are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_predicate_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_predicate_steps, PPedestalDef_prf): DerivesPredicateSteps(D) says that the closed formulas for the formation steps of predicate symbols, defined binders of formulas and conditional formulas are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_formula_binding_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for explicit substitution and let in formulas are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_formula_binding_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_formula_binding_steps, PPedestalDef_prf): DerivesFormulaBindingSteps(D) says that the closed formulas for the formation steps of explicit substitution and let in formulas are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_comprehension_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for variables, comprehensions and the two epsilon terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_comprehension_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_comprehension_steps, PPedestalDef_prf): DerivesComprehensionSteps(D) says that the closed formulas for the formation steps of variables, comprehensions and the two epsilon terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_operator_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for operator symbols, defined binders of terms and conditional terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_operator_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_operator_steps, PPedestalDef_prf): DerivesOperatorSteps(D) says that the closed formulas for the formation steps of operator symbols, defined binders of terms and conditional terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_term_binding_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for explicit substitution and let in terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_term_binding_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_term_binding_steps, PPedestalDef_prf): DerivesTermBindingSteps(D) says that the closed formulas for the formation steps of explicit substitution and let in terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_argument_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for the empty list of terms and a list with one term more are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_argument_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_argument_steps, PPedestalDef_prf): DerivesArgumentSteps(D) says that the closed formulas for the formation steps of the empty list of terms and a list with one term more are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_syntax_steps_def_entry () : Entry =
+{
+  field_title       = "All formation steps are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_syntax_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_syntax_steps, PPedestalDef_prf): DerivesSyntaxSteps(D) says that the closed formulas for the steps for names and variables and for all formation steps of terms, formulas and lists of terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_list_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under one bit more",
+  field_yty         = YDef,
+  field_data        = DFm (bit_list_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_list_closed, PPedestalDef_prf): isBitListClosed(R) says that R contains the empty set and, with n, the pair (b, n) for each b in set2.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_lists_def_entry () : Entry =
+{
+  field_title       = "Lists of bits",
+  field_yty         = YDef,
+  field_data        = DFm (bit_lists_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_lists, PPedestalDef_prf): BitLists is the least class R with isBitListClosed(R).",
+  field_cmd         = Unit_id
+};
+
+
+fun pair_not_empty_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that a pair is not empty",
+  field_yty         = YDef,
+  field_data        = DFm (pair_not_empty_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_pair_not_empty_code, PPedestalDef_prf): PairNotEmptyCode is the code of the formula \"for all p and q, (p, q) is not equal to the empty set\".",
+  field_cmd         = Unit_id
+};
+
+
+fun empty_not_pair_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that the empty set is no pair",
+  field_yty         = YDef,
+  field_data        = DFm (empty_not_pair_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_empty_not_pair_code, PPedestalDef_prf): EmptyNotPairCode is the code of the formula \"for all p and q, the empty set is not equal to (p, q)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun first_parts_differ_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that pairs with different first parts differ",
+  field_yty         = YDef,
+  field_data        = DFm (first_parts_differ_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_first_parts_differ_code, PPedestalDef_prf): FirstPartsDifferCode is the code of the formula \"for all p, q, u and v, if p is not equal to u, then (p, q) is not equal to (u, v)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun second_parts_differ_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that pairs with different second parts differ",
+  field_yty         = YDef,
+  field_data        = DFm (second_parts_differ_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_second_parts_differ_code, PPedestalDef_prf): SecondPartsDifferCode is the code of the formula \"for all p, q, u and v, if q is not equal to v, then (p, q) is not equal to (u, v)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_pair_facts_def_entry () : Entry =
+{
+  field_title       = "The facts about pairs are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_pair_facts_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_pair_facts, PPedestalDef_prf): DerivesPairFacts(D) says that six closed formulas are provable from D: the four about the inequality of pairs, and that the empty set and set1 are not equal, in both orders.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_unequal_def_entry () : Entry =
+{
+  field_title       = "Provable inequality of two sets",
+  field_yty         = YDef,
+  field_data        = DFm (derives_unequal_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_unequal, PPedestalDef_prf): DerivesUnequal(D, c, d) says that, for all code terms s of c and t of d, the formula \"s is not equal to t\" is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
 fun at_most_one_name_def_entry () : Entry =
 {
   field_title       = "Code of the name of the binder AtMostOne",
@@ -3992,6 +4352,29 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_syntax_codes_have_code_terms", checked_class_law "The codes of terms, formulas and argument lists have code terms" thm_syntax_codes_have_code_terms),
   ("thm_context_codes_have_code_terms", checked_class_law "The code of a context has a code term" thm_context_codes_have_code_terms),
   ("thm_sequent_codes_have_code_terms", checked_class_law "The code of a sequent has a code term" thm_sequent_codes_have_code_terms),
+  ("thm_code_term_closed", checked_class_law "No name is free in a code term, which is the code of a term" thm_code_term_closed),
+  ("thm_derives_member_by_term", checked_class_law "A provable membership at one code term" SyntaxMemberKit.thm_derives_member_by_term),
+  ("thm_derives_included", checked_class_law "Provable membership in a larger class" SyntaxMemberKit.thm_derives_included),
+  ("thm_derives_pair", checked_class_law "Provable membership of a pair" SyntaxMemberKit.thm_derives_pair),
+  ("thm_derives_unary", checked_class_law "Provable membership of a code with one part" SyntaxMemberKit.thm_derives_unary),
+  ("thm_derives_binary", checked_class_law "Provable membership of a code with two parts" SyntaxMemberKit.thm_derives_binary),
+  ("thm_derives_ternary", checked_class_law "Provable membership of a code with three parts" SyntaxMemberKit.thm_derives_ternary),
+  ("thm_derives_one_bit_longer", checked_class_law "Provable membership of a list with one bit more" SyntaxMemberKit.thm_derives_one_bit_longer),
+  ("thm_derives_name_codes", checked_class_law "It is provable that the code of a name is the code of a name" SyntaxMemberKit.thm_derives_name_codes),
+  ("thm_derives_variable_codes", checked_class_law "It is provable that the code of a variable is the code of a variable" SyntaxMemberKit.thm_derives_variable_codes),
+  ("thm_derives_term_codes", checked_class_law "It is provable that the code of a term is the code of a term" thm_derives_term_codes),
+  ("thm_derives_formula_codes", checked_class_law "It is provable that the code of a formula is the code of a formula" thm_derives_formula_codes),
+  ("thm_derives_argument_codes", checked_class_law "It is provable that the code of a list of terms is the code of a list of terms" thm_derives_argument_codes),
+  ("thm_bit_lists_closed", checked_class_law "The class of the lists of bits is closed under one bit more" thm_bit_lists_closed),
+  ("thm_bit_lists_induction", checked_class_law "Induction on lists of bits" thm_bit_lists_induction),
+  ("thm_name_codes_are_bit_lists", checked_class_law "The code of a name is a list of bits" thm_name_codes_are_bit_lists),
+  ("thm_derives_first_parts_unequal", checked_class_law "Provable inequality of pairs from their first parts" thm_derives_first_parts_unequal),
+  ("thm_derives_second_parts_unequal", checked_class_law "Provable inequality of pairs from their second parts" thm_derives_second_parts_unequal),
+  ("thm_derives_pair_not_empty", checked_class_law "It is provable that a pair is not empty" thm_derives_pair_not_empty),
+  ("thm_derives_empty_not_pair", checked_class_law "It is provable that the empty set is no pair" thm_derives_empty_not_pair),
+  ("thm_derives_bits_unequal", checked_class_law "It is provable that two different bits are not equal" thm_derives_bits_unequal),
+  ("thm_derives_bit_lists_unequal", checked_class_law "It is provable that two different lists of bits are not equal" thm_derives_bit_lists_unequal),
+  ("thm_derives_names_unequal", checked_class_law "It is provable that two different names are not equal" thm_derives_names_unequal),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -4248,6 +4631,42 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_numeral_codes_22_to_26", numeral_codes_22_to_26_def_entry),
   ("def_code_term_closed", code_term_closed_def_entry),
   ("def_code_term_pairs", code_term_pairs_def_entry),
+  ("def_name_codes_code", name_codes_code_def_entry),
+  ("def_variable_codes_code", variable_codes_code_def_entry),
+  ("def_term_codes_code", term_codes_code_def_entry),
+  ("def_formula_codes_code", formula_codes_code_def_entry),
+  ("def_argument_codes_code", argument_codes_code_def_entry),
+  ("def_one_bit_longer_code", one_bit_longer_code_def_entry),
+  ("def_closed_term_code", closed_term_code_def_entry),
+  ("def_inclusion_code", inclusion_code_def_entry),
+  ("def_pair_step_code", pair_step_code_def_entry),
+  ("def_unary_step_code", unary_step_code_def_entry),
+  ("def_binary_step_code", binary_step_code_def_entry),
+  ("def_ternary_step_at_code", ternary_step_at_code_def_entry),
+  ("def_derives_ternary_step", derives_ternary_step_def_entry),
+  ("def_ternary_step_code", ternary_step_code_def_entry),
+  ("def_bit_step_code", bit_step_code_def_entry),
+  ("def_derives_member", derives_member_def_entry),
+  ("def_derives_name_steps", derives_name_steps_def_entry),
+  ("def_derives_variable_steps", derives_variable_steps_def_entry),
+  ("def_derives_negation_steps", derives_negation_steps_def_entry),
+  ("def_derives_connective_steps", derives_connective_steps_def_entry),
+  ("def_derives_quantifier_steps", derives_quantifier_steps_def_entry),
+  ("def_derives_predicate_steps", derives_predicate_steps_def_entry),
+  ("def_derives_formula_binding_steps", derives_formula_binding_steps_def_entry),
+  ("def_derives_comprehension_steps", derives_comprehension_steps_def_entry),
+  ("def_derives_operator_steps", derives_operator_steps_def_entry),
+  ("def_derives_term_binding_steps", derives_term_binding_steps_def_entry),
+  ("def_derives_argument_steps", derives_argument_steps_def_entry),
+  ("def_derives_syntax_steps", derives_syntax_steps_def_entry),
+  ("def_bit_list_closed", bit_list_closed_def_entry),
+  ("def_bit_lists", bit_lists_def_entry),
+  ("def_pair_not_empty_code", pair_not_empty_code_def_entry),
+  ("def_empty_not_pair_code", empty_not_pair_code_def_entry),
+  ("def_first_parts_differ_code", first_parts_differ_code_def_entry),
+  ("def_second_parts_differ_code", second_parts_differ_code_def_entry),
+  ("def_derives_pair_facts", derives_pair_facts_def_entry),
+  ("def_derives_unequal", derives_unequal_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),
