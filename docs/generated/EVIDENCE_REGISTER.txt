@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
+  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_injection_bounds.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, universe_definitions.ML
+  Library: class_equality.ML, class_injection_bounds.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, universe_definitions.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
