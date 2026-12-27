@@ -1,6 +1,7 @@
 # SYSTEM NAME of each statement that had more than 160 symbols when the limit was set (tools/check_statement_sizes.py).
-# This list only gets shorter: no name is added; a name is deleted when its statement is small or gone.
+# This list only gets shorter: no name is added without the operator; a name is deleted when its statement is small or gone.
 # MKTD2 and MKTD3: the encodings by W-types in the pedestal and the type W; their length is the types that a recursor names.
+# SimplexTT: the induction rule of the monotone maps, which names a case for each way to build a map (operator, 2026-12-27).
 # AnTT: computation rules of the published system, as it states them.
 AnTT coe_computation_3
 AnTT coe_computation_4
@@ -48,3 +49,4 @@ MKTD3 TailW
 MKTD3 TailWS
 MKTD3 TreeFromW
 MKTD3 W
+SimplexTT mono_rec
