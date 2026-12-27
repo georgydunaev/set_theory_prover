@@ -498,22 +498,19 @@ term theorem thm_maps_monotone :
 # The member x of A with i x = d, if there is one, and some member of A otherwise.
 abbrevFm has_source (i A d : Class) := (Exists Class (fn (x : Class) => (And (In x A) (Id Class d (ValOf i x)))));
 abbrevFm is_source (i A d x : Class) := (And (In x A) (Pi (_ : (has_source i A d)) -> (Id Class d (ValOf i x))));
-abbrevTerm source (i A d : Class) : Class := (choice (Kappa (fn (x : Class) => (is_source i A d x))));
+abbrevTerm source (i A d : Class) : Class := (chosen_set (fn (x : Class) => (is_source i A d x)));
 
 term theorem thm_source_chosen :
   (Pi (i A d a : Class) (_ : (In a A)) -> (is_source i A d (source i A d)))
   := (fn (i A d a : Class) (ha : (In a A)) =>
-       ((fn (found : (Pi (x : Class) (_ : (is_source i A d x)) -> (Exists Class (fn (x : Class) => (In x (Kappa (fn (x : Class) => (is_source i A d x)))))))) =>
-          (snd (typed (And (isSet (source i A d)) (is_source i A d (source i A d)))
-            (axm_global_choice (Kappa (fn (x : Class) => (is_source i A d x)))
-              (or_elim (has_source i A d) (Not (has_source i A d)) (thm_excluded_middle (has_source i A d)) (Exists Class (fn (x : Class) => (In x (Kappa (fn (x : Class) => (is_source i A d x))))))
-                (fn (l : (has_source i A d)) =>
-                  (l (Exists Class (fn (x : Class) => (In x (Kappa (fn (x : Class) => (is_source i A d x))))))
-                    (fn (x : Class) (hx : (And (In x A) (Id Class d (ValOf i x)))) => (found x ((fst hx), (fn (_ : (has_source i A d)) => (snd hx)))))))
-                (fn (r : (Not (has_source i A d))) => (found a (ha, (fn (l : (has_source i A d)) => (false_elim (Id Class d (ValOf i a)) (r l)))))))))))
+       ((fn (found : (Pi (x : Class) (_ : (is_source i A d x)) -> (is_source i A d (source i A d)))) =>
+          (or_elim (has_source i A d) (Not (has_source i A d)) (thm_excluded_middle (has_source i A d)) (is_source i A d (source i A d))
+            (fn (l : (has_source i A d)) =>
+              (l (is_source i A d (source i A d))
+                (fn (x : Class) (hx : (And (In x A) (Id Class d (ValOf i x)))) => (found x ((fst hx), (fn (_ : (has_source i A d)) => (snd hx)))))))
+            (fn (r : (Not (has_source i A d))) => (found a (ha, (fn (l : (has_source i A d)) => (false_elim (Id Class d (ValOf i a)) (r l))))))))
          (fn (x : Class) (hx : (is_source i A d x)) =>
-           (ex_intro Class (fn (x : Class) => (In x (Kappa (fn (x : Class) => (is_source i A d x))))) x
-             (typed (In x (Kappa (fn (x : Class) => (is_source i A d x)))) ((thm_member_is_set x A (fst hx)), hx))))));
+           (thm_chosen_set_satisfies (fn (x : Class) => (is_source i A d x)) x (thm_member_is_set x A (fst hx)) hx))));
 
 term theorem thm_maps_exponent_monotone :
   (Pi (A D B a : Class) (_ : (isSet D)) (_ : (isSet B)) (_ : (In a A)) (_ : (CardLessEq A D)) -> (CardLessEq (Maps A B) (Maps D B)))
@@ -713,14 +710,12 @@ term theorem thm_maps_from_disjoint_union :
 
 # The first component of p for the tag 0, the second one for the tag 1.
 abbrevFm is_side (p t w : Class) := (Or (And (Id Class t EmptySet) (Id Class w (DunaevPr1 p))) (And (Id Class t set1) (Id Class w (DunaevPr2 p))));
-abbrevTerm side (p t : Class) : Class := (choice (Kappa (fn (w : Class) => (is_side p t w))));
+abbrevTerm side (p t : Class) : Class := (chosen_set (fn (w : Class) => (is_side p t w)));
 
 term theorem thm_side_chosen :
   (Pi (p t w : Class) (_ : (isSet w)) (_ : (is_side p t w)) -> (is_side p t (side p t)))
   := (fn (p t w : Class) (sw : (isSet w)) (h : (is_side p t w)) =>
-       (snd (typed (And (isSet (side p t)) (is_side p t (side p t)))
-         (axm_global_choice (Kappa (fn (w : Class) => (is_side p t w)))
-           (ex_intro Class (fn (w : Class) => (In w (Kappa (fn (w : Class) => (is_side p t w))))) w (typed (In w (Kappa (fn (w : Class) => (is_side p t w)))) (sw, h)))))));
+       (thm_chosen_set_satisfies (fn (w : Class) => (is_side p t w)) w sw h));
 
 term theorem thm_side_left :
   (Pi (p : Class) (_ : (isSet (DunaevPr1 p))) -> (Id Class (side p EmptySet) (DunaevPr1 p)))

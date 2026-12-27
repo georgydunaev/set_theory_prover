@@ -48,25 +48,21 @@ subsection "The universal class injects into the ordinals";
 # U is a universe with the ordinals k.
 abbrevFm universe_at (k U : Class) := (And (isUniverse U) (Id Class (BinInter U ON) k));
 abbrevFm in_universe_at (x k : Class) := (And (In k ON) (Exists Class (fn (U : Class) => (And (universe_at k U) (In x U)))));
-abbrevTerm level (x : Class) : Class := (choice (Kappa (fn (k : Class) => (in_universe_at x k))));
-abbrevTerm level_universe (k : Class) : Class := (choice (Kappa (fn (U : Class) => (universe_at k U))));
+abbrevTerm level (x : Class) : Class := (chosen_set (fn (k : Class) => (in_universe_at x k)));
+abbrevTerm level_universe (k : Class) : Class := (chosen_set (fn (U : Class) => (universe_at k U)));
 
 term theorem thm_level_of_set :
   (Pi (x : Class) (_ : (isSet x)) -> (in_universe_at x (level x)))
   := (fn (x : Class) (sx : (isSet x)) =>
-       (snd (typed (And (isSet (level x)) (in_universe_at x (level x)))
-         (axm_global_choice (Kappa (fn (k : Class) => (in_universe_at x k)))
-           (axm_tarski_universes x sx (Exists Class (fn (k : Class) => (In k (Kappa (fn (k : Class) => (in_universe_at x k))))))
-             (fn (U : Class) (hU : (And (isUniverse U) (In x U))) =>
-               ((fn (sk : (isSet (BinInter U ON))) =>
-                  (ex_intro Class (fn (k : Class) => (In k (Kappa (fn (k : Class) => (in_universe_at x k))))) (BinInter U ON)
-                    (typed (In (BinInter U ON) (Kappa (fn (k : Class) => (in_universe_at x k))))
-                      (sk,
-                        ((typed (In (BinInter U ON) ON)
-                            (sk, (thm_universe_inter_on_is_ordinal U (thm_preuniverse_trans U (universe_is_preuniverse U (fst hU)))))),
-                          (ex_intro Class (fn (W : Class) => (And (universe_at (BinInter U ON) W) (In x W))) U
-                            (((fst hU), (refl (BinInter U ON))), (snd hU))))))))
-                 (axm_heredity (BinInter U ON) U ((thm_inter_subset_left U ON), (universe_is_set U (fst hU)))))))))));
+       (axm_tarski_universes x sx (in_universe_at x (level x))
+         (fn (U : Class) (hU : (And (isUniverse U) (In x U))) =>
+           ((fn (sk : (isSet (BinInter U ON))) =>
+              (thm_chosen_set_satisfies (fn (k : Class) => (in_universe_at x k)) (BinInter U ON) sk
+                ((typed (In (BinInter U ON) ON)
+                    (sk, (thm_universe_inter_on_is_ordinal U (thm_preuniverse_trans U (universe_is_preuniverse U (fst hU)))))),
+                  (ex_intro Class (fn (W : Class) => (And (universe_at (BinInter U ON) W) (In x W))) U
+                    (((fst hU), (refl (BinInter U ON))), (snd hU))))))
+             (axm_heredity (BinInter U ON) U ((thm_inter_subset_left U ON), (universe_is_set U (fst hU))))))));
 
 term theorem thm_level_universe :
   (Pi (x : Class) (_ : (isSet x)) -> (And (universe_at (level x) (level_universe (level x))) (In x (level_universe (level x)))))
@@ -84,30 +80,24 @@ term theorem thm_level_universe :
                           (in_equal z (BinInter U ON) (level x) hz (snd (fst hU)))
                           (eq_sym (BinInter (level_universe (level x)) ON) (level x) (snd hW))))))
                   x (snd hU))))
-             (snd (typed (And (isSet (level_universe (level x))) (universe_at (level x) (level_universe (level x))))
-               (axm_global_choice (Kappa (fn (W : Class) => (universe_at (level x) W)))
-                 (ex_intro Class (fn (W : Class) => (In W (Kappa (fn (W : Class) => (universe_at (level x) W))))) U
-                   (typed (In U (Kappa (fn (W : Class) => (universe_at (level x) W)))) ((universe_is_set U (fst (fst hU))), (fst hU)))))))))));
+             (thm_chosen_set_satisfies (fn (W : Class) => (universe_at (level x) W)) U (universe_is_set U (fst (fst hU))) (fst hU))))));
 
 # f is an injective function from the universe at k to k.
 abbrevFm places_universe (k f : Class) := (And (ClassMap f (level_universe k) k) (isInjective f));
-abbrevTerm placing (k : Class) : Class := (choice (Kappa (fn (f : Class) => (places_universe k f))));
+abbrevTerm placing (k : Class) : Class := (chosen_set (fn (f : Class) => (places_universe k f)));
 
 term theorem thm_placing :
   (Pi (x : Class) (_ : (isSet x)) -> (places_universe (level x) (placing (level x))))
   := (fn (x : Class) (sx : (isSet x)) =>
        ((fn (hW : (universe_at (level x) (level_universe (level x)))) =>
-          (snd (typed (And (isSet (placing (level x))) (places_universe (level x) (placing (level x))))
-            (axm_global_choice (Kappa (fn (f : Class) => (places_universe (level x) f)))
-              ((typed (Exists Class (fn (f : Class) => (places_universe (level x) f)))
-                  (transport Class (fn (w : Class) => (CardLessEq (level_universe (level x)) w)) (BinInter (level_universe (level x)) ON) (level x) (snd hW)
-                    (thm_universe_card_less_eq_its_ordinals (level_universe (level x)) (universe_is_preuniverse (level_universe (level x)) (fst hW)))))
-                (Exists Class (fn (f : Class) => (In f (Kappa (fn (f : Class) => (places_universe (level x) f))))))
-                (fn (f : Class) (hf : (places_universe (level x) f)) =>
-                  (ex_intro Class (fn (f : Class) => (In f (Kappa (fn (f : Class) => (places_universe (level x) f))))) f
-                    (typed (In f (Kappa (fn (f : Class) => (places_universe (level x) f))))
-                      ((thm_map_between_sets_is_set f (level_universe (level x)) (level x) (universe_is_set (level_universe (level x)) (fst hW))
-                          (fst (fst (thm_level_of_set x sx))) (fst hf)), hf)))))))))
+          ((typed (Exists Class (fn (f : Class) => (places_universe (level x) f)))
+              (transport Class (fn (w : Class) => (CardLessEq (level_universe (level x)) w)) (BinInter (level_universe (level x)) ON) (level x) (snd hW)
+                (thm_universe_card_less_eq_its_ordinals (level_universe (level x)) (universe_is_preuniverse (level_universe (level x)) (fst hW)))))
+            (places_universe (level x) (placing (level x)))
+            (fn (f : Class) (hf : (places_universe (level x) f)) =>
+              (thm_chosen_set_satisfies (fn (f : Class) => (places_universe (level x) f)) f
+                (thm_map_between_sets_is_set f (level_universe (level x)) (level x) (universe_is_set (level_universe (level x)) (fst hW))
+                  (fst (fst (thm_level_of_set x sx))) (fst hf)) hf))))
          (fst (thm_level_universe x sx))));
 
 abbrevTerm place_in_level (x : Class) : Class := (ValOf (placing (level x)) x);

@@ -18,14 +18,9 @@ term theorem thm_choice_in_fiber :
   (Pi (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (covers A x R)) (z : Class) (_ : (In z A)) ->
     (And (In (choice (fiber x R z)) x) (R (choice (fiber x R z)) z)))
   := (fn (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (c : (covers A x R)) (z : Class) (hz : (In z A)) =>
-       (snd
-         (typed (And (isSet (choice (fiber x R z))) (And (In (choice (fiber x R z)) x) (R (choice (fiber x R z)) z)))
-           (axm_global_choice (fiber x R z)
-             (c z hz (Exists Class (fn (y : Class) => (In y (fiber x R z))))
-               (fn (y : Class) (hy : (And (In y x) (R y z))) =>
-                 (ex_intro Class (fn (y : Class) => (In y (fiber x R z))) y
-                   (typed (In y (fiber x R z))
-                     (typed (And (isSet y) (And (In y x) (R y z))) ((thm_member_is_set y x (fst hy)), hy))))))))));
+       (c z hz (And (In (choice (fiber x R z)) x) (R (choice (fiber x R z)) z))
+         (fn (y : Class) (hy : (And (In y x) (R y z))) =>
+           (thm_chosen_set_satisfies (fn (y : Class) => (And (In y x) (R y z))) y (thm_member_is_set y x (fst hy)) hy))));
 
 term theorem thm_covered_class_card_less_eq :
   (Pi (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (covers A x R)) (_ : (single_valued R)) ->
@@ -192,21 +187,16 @@ term theorem thm_unreached_value_exists :
                      (n (ex_intro Class (fn (v : Class) => (unreached U g y v)) v (hv, m))))))
                (thm_reached_single_valued U g y inj hy))))));
 
-abbrevTerm diagonal_value (U g y : Class) : Class := (choice (Kappa (fn (v : Class) => (unreached U g y v))));
+abbrevTerm diagonal_value (U g y : Class) : Class := (chosen_set (fn (v : Class) => (unreached U g y v)));
 abbrevTerm diagonal_graph (U g x : Class) : Class :=
   (Kappa (fn (p : Class) => (Exists Class (fn (y : Class) => (And (In y x) (Id Class p (kpair y (diagonal_value U g y))))))));
 
 term theorem thm_diagonal_value_unreached :
   (Pi (U g y : Class) (_ : (isClassPreuniverse U)) (_ : (isInjective g)) (_ : (In y U)) -> (unreached U g y (diagonal_value U g y)))
   := (fn (U g y : Class) (pre : (isClassPreuniverse U)) (inj : (isInjective g)) (hy : (In y U)) =>
-       (snd
-         (typed (And (isSet (diagonal_value U g y)) (unreached U g y (diagonal_value U g y)))
-           (axm_global_choice (Kappa (fn (v : Class) => (unreached U g y v)))
-             (thm_unreached_value_exists U g y pre inj hy (Exists Class (fn (v : Class) => (In v (Kappa (fn (v : Class) => (unreached U g y v))))))
-               (fn (v : Class) (hv : (unreached U g y v)) =>
-                 (ex_intro Class (fn (v : Class) => (In v (Kappa (fn (v : Class) => (unreached U g y v))))) v
-                   (typed (In v (Kappa (fn (v : Class) => (unreached U g y v))))
-                     (typed (And (isSet v) (unreached U g y v)) ((thm_member_is_set v U (fst hv)), hv))))))))));
+       (thm_unreached_value_exists U g y pre inj hy (unreached U g y (diagonal_value U g y))
+         (fn (v : Class) (hv : (unreached U g y v)) =>
+           (thm_chosen_set_satisfies (fn (v : Class) => (unreached U g y v)) v (thm_member_is_set v U (fst hv)) hv))));
 
 term theorem thm_universe_kuratowski_pair :
   (Pi (U a b : Class) (_ : (isClassPreuniverse U)) (_ : (In a U)) (_ : (In b U)) -> (In (kpair a b) U))
