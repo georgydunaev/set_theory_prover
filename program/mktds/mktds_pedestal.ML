@@ -76,7 +76,7 @@ struct
     | _ => if member (Distinct (x, y)) known orelse member (Distinct (y, x)) known then SOME false else NONE
   fun differ known x y = same known (x, y) = SOME false
 
-  (* The conditions that are left of a condition, each of them exact: [] if it holds in every instance that satisfies
+  (* The conditions that are left of a condition; together they imply it: [] if it holds in every instance that satisfies
      known. A condition without metavariables is decided: it holds, or MKTDS is raised. *)
   fun refuse c = raise MKTDS ("side condition: " ^ (case c of
       Distinct (V x, _) => x ^ " twice"

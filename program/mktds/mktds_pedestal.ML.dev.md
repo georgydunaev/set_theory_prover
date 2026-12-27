@@ -29,7 +29,8 @@ Without metavariables and with C empty this is an ordinary theorem (`is_theorem`
   variables, substitution and the side conditions have one clause for all symbols, defined ones included, and the codes have one constructor for binding.
 - `[WHY]` Substitution is literal: it does not rename. That nothing is captured is the condition `FreeFor`, and each rule that
   substitutes demands it. In a scheme, `Sub` stays until the conditions known decide it (`with_conditions`).
-- `[WHY]` `rest` replaces a condition only by equivalent ones, and refuses a condition without metavariables that is false.
+- `[WHY]` `rest` replaces a condition by conditions that imply it. For a scheme they can be stronger (remark in
+  `docs/reference/models/mktds_model.tex`), so an instance can be missing, but none is wrong. It refuses a condition without metavariables that is false.
 - `[WHY]` `instantiate` decides nothing. An open condition is removed only by `discharge`, with a theorem without hypotheses,
   metavariables and open conditions.
 - `[WHY]` The connectives and quantifiers are primitive symbols with rules, not abbreviations: a scheme of definitions is not needed.
