@@ -54,555 +54,8 @@ structure References = MKTD3References;
 val index = References.index;
 val declaration_page = References.declarationPage;
 
-(* [WHY] #8097: NBG-only entries first, then the shared table (html_common.ML).
-   "in" is membership in .mktd3 sources, but "let ... in" on the MKTD1A pages, so it is overridden here. *)
-val nbg_extra_word_symbols : (string * string * string * string) list = [
-  ("exists", References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
-  ("forall", References.symbolPage "pi-binder", "Universal quantifier", "\\forall"),
-  ("in", declaration_page "In", "Class membership relation / let scope (in)", "\\in"),
-  ("ValOf", declaration_page "ValOf", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
-  ("Image", declaration_page "Image", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
-  ("isSet", declaration_page "isSet", "Sethood predicate isSet(x)", "\\mathsf{isSet}"),
-  ("isProper", declaration_page "isProper", "Proper class predicate isProper", "\\mathsf{isProper}"),
-  ("UnivV", declaration_page "V", "Universal class V", "\\mathbf{V}"),
-  ("EmptySet", declaration_page "EmptySet", "Empty set / class", "\\emptyset"),
-  ("UPair", declaration_page "UPair", "Unordered pair {x, y}", "\\mathsf{UPair}"),
-  ("Singleton", declaration_page "Singleton", "Singleton class {x}", "\\mathsf{Singleton}"),
-  ("Subclass", declaration_page "Subclass", "Subclass relation", "\\subseteq"),
-  ("BinUnion", declaration_page "BinUnion", "Binary union of classes", "\\cup"),
-  ("BinInter", declaration_page "BinInter", "Binary intersection of classes", "\\cap"),
-  ("UnaryUnion", declaration_page "Union", "Unary union of a class", "\\bigcup"),
-  ("UnaryInter", declaration_page "Inter", "Unary intersection of a class", "\\bigcap"),
-  ("DOPair", declaration_page "DOPair", "Dunaev ordered pair / class-list cons", "\\mathsf{DOPair}"),
-  ("DunaevPr1", declaration_page "DunaevPr1", "First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
-  ("DunaevPr2", declaration_page "DunaevPr2", "Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
-  ("Omega", declaration_page "omega", "Smallest successor-inductive ordinal (omega, AST constructor: CpSymbol Omega)", "\\omega"),
-  ("fst", "symbols/fst-op.html", "First projection of Sigma pair (fst)", "\\mathsf{fst}"),
-  ("snd", "symbols/snd-op.html", "Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
-  ("transport", "symbols/eq-pred.html", "Equality transport into propositions", "\\mathsf{transport}"),
-  ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
-  ("choice", declaration_page "choice", ("choice in the " ^ nameMKTD3 ^ " context"), "\\mathsf{choice}"),
-  ("Succ", declaration_page "Succ", ("Succ in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Succ}"),
-  ("succ", declaration_page "omega", "Peano successor operator (succ)", "\\mathsf{succ}"),
-  ("nat_rec", declaration_page "omega", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
-  ("Cardinality", declaration_page "Cardinality", "Cardinality assignment operator (Cardinality, AST constructor: CpSymbol Cardinality)", "\\mathsf{Cardinality}"),
-  ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
-  ("isClassPreuniverse", declaration_page "isClassPreuniverse", "Grothendieck/Tarski class-preuniverse predicate", "\\mathsf{isClassPreuniverse}"),
-  ("isClassUniverse", declaration_page "isClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{isClassUniverse}"),
-  ("isUniverse", declaration_page "isUniverse", "Grothendieck/Tarski universe predicate", "\\mathsf{isUniverse}"),
-  ("True", declaration_page "True", ("True in the " ^ nameMKTD3 ^ " context"), "\\top"),
-  ("False", declaration_page "False", ("False in the " ^ nameMKTD3 ^ " context"), "\\bot"),
-  ("Nat", declaration_page "Nat", ("Nat in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Nat}"),
-  (nameMKTD1A, "symbols/theory-sort.html", ("Default " ^ nameMKTD1A ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1A ^ ")"), ("\\mathsf{" ^ nameMKTD1A ^ "}")),
-  (nameMKTD3, "symbols/theory-sort.html", ("Default " ^ nameMKTD3 ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD3 ^ ")"), ("\\mathsf{" ^ nameMKTD3 ^ "}")),
-  ("Pi", "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
-  ("Sigma", "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
-  ("fun", "symbols/lambda-binder.html", "Lambda Abstraction Binder (fun / lambda)", "\\lambda"),
-  ("Power", declaration_page "Power", "Powerclass / Exponent operator (Power)", "\\mathcal{P}"),
-  ("Union", declaration_page "Union", "Unary union of a class (Union)", "\\bigcup"),
-  ("Inter", declaration_page "Inter", "Unary intersection of a class (Inter)", "\\bigcap"),
-  ("omega", declaration_page "omega", "Smallest successor-inductive ordinal (omega)", "\\omega"),
-  ("E", "symbols/variables.html", "Bound class variable E", "E"),
-  ("P", "symbols/variables.html", "Bound predicate / family variable P", "P"),
-  ("S", "symbols/variables.html", "Bound class variable S", "S"),
-  ("T", "symbols/variables.html", "Bound class variable or type-family variable T", "T"),
-  ("r", "symbols/variables.html", "Bound class variable r", "r")
-];
-fun belongs_to_mktd3 (_, href, _, _) =
-  case List.find (fn (slug,_,_) => href = "symbols/" ^ slug) symbol_roles of
-      SOME (_,_,InMKTD1A) => false
-    | _ => true;
-val word_symbols = List.filter belongs_to_mktd3 (nbg_extra_word_symbols @ shared_word_symbols);
-
-fun lookup_word_symbol w =
-  let
-    fun find [] = NONE
-      | find ((sym, href, title, ltx) :: rest) =
-          if sym = w then SOME (href, title, ltx)
-          else find rest
-  in
-    find word_symbols
-  end;
-
-(* [WHY] #8097: the ASCII operators of the .mktd3 surface syntax, then the shared table
-   (html_common.ML).  ASCII and UTF-8 patterns never start with the same byte, so the order
-   between the two groups does not matter for prefix matching. *)
-val nbg_extra_utf8_operators : (string * string * string * string) list = [
-  (g_math_double_struck_digit_zero, declaration_page "False", "False", "\\mathbb{0}"),
-  (g_math_double_struck_digit_one, declaration_page "True", "True", "\\mathbb{1}"),
-  (g_for_all, "symbols/pi-binder.html", "Dependent product", "\\forall"),
-  (g_there_exists, References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
-  ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
-  ("->", "symbols/func-arrow.html", (nameMKTD3 ^ "-theory Function Space Operator"), "\\rightarrow"),
-  ("<->", "symbols/type-iff.html", (nameMKTD3 ^ "-theory Type Equivalence"), "\\leftrightarrow"),
-  ("c=", declaration_page "Subclass", "Subclass relation (c=)", "\\subseteq"),
-  ("u+", declaration_page "BinUnion", "Binary union (u+)", "\\cup"),
-  ("n*", declaration_page "BinInter", "Binary intersection (n*)", "\\cap"),
-  ("*", "symbols/prod-type.html", (nameMKTD3 ^ "-theory Non-Dependent Product Type (*)"), "\\times"),
-  ("[", declaration_page "DOPair", "Pair [A, B]", "["),
-  ("]", declaration_page "DOPair", "Pair [A, B]", "]")
-];
-val utf8_operators = List.filter belongs_to_mktd3 (nbg_extra_utf8_operators @ shared_utf8_operators);
-
-val hyphenated_words = [
-  "concentrated set values",
-  "flat proper values",
-  "ClassTerm.FFI", "Fm.FFI",
-  "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
-  "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  s_if_dep,
-  s_te,
-  st1,
-  st2,
-  "semi-singleton",
-  "class-preuniverse", "class-universe", "class-function", "class-injection",
-  "set-valued"
-];
-
-fun match_hyphenated _ _ [] = NONE
-  | match_hyphenated s i (hw :: rest) =
-      let
-        val hlen = String.size hw
-        val slen = String.size s
-        val after_ok =
-          if i + hlen >= slen then true
-          else
-            let val c = String.sub(s, i + hlen)
-            in not (Char.isAlphaNum c orelse c = #"_") end
-      in
-        if i + hlen <= slen andalso String.substring(s, i, hlen) = hw andalso after_ok then
-          SOME (i + hlen, hw)
-        else
-          match_hyphenated s i rest
-      end;
-
-fun resolve_sym_href base_href href =
-  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd3_" href
-     orelse String.isPrefix "mktd2_" href then
-    if String.isPrefix "../" base_href then "../" ^ href
-    else href
-  else
-    base_href ^ href;
-
-(* Shared match_prefix_list, brace_kind, scan_brace_kind, and brace_kind_meta
-   are provided by html_common.ML. *)
-
-fun linkify_unicode_html_base base_href s =
-  let
-    val len = String.size s
-    fun find_char ch j =
-      if j >= len then len
-      else if String.sub(s, j) = ch then j + 1
-      else find_char ch (j + 1)
-    fun read_ident j =
-      if j >= len then j
-      else
-        let val c = String.sub(s, j)
-        in
-          if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
-          else j
-        end
-    fun wrap_link href title txt =
-      htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" title] txt
-    fun loop i bstack acc =
-      if i >= len then String.concat (List.rev acc)
-      else
-        let val c = String.sub(s, i)
-        in
-          if c = #"<" then
-            let val next_i = find_char #">" (i + 1)
-            in loop next_i bstack (String.substring(s, i, next_i - i) :: acc) end
-          else if c = #"&" then
-            let val next_i = find_char #";" (i + 1)
-            in loop next_i bstack (String.substring(s, i, next_i - i) :: acc) end
-          else if c = #"{" then
-            let
-              val bkind = scan_brace_kind s (i + 1) len 0 false false
-              val (href, title, _, _, _) = brace_kind_meta bkind
-            in
-              loop (i + 1) (bkind :: bstack) (wrap_link href title "{" :: acc)
-            end
-          else if c = #"}" then
-            let
-              val (bkind, rest_stack) =
-                case bstack of
-                    k :: r => (k, r)
-                  | [] => (BraceComprehension, [])
-              val (href, title, _, _, _) = brace_kind_meta bkind
-            in
-              loop (i + 1) rest_stack (wrap_link href title "}" :: acc)
-            end
-          else if c = #"|" then
-            let
-              val (href, title) =
-                case bstack of
-                    BraceComprehension :: _ =>
-                      ("symbols/class-comprehension.html",
-                       ("Class comprehension separator | in { x | " ^ g_greek_kai_symbol ^ " } (AST constructor: CpKappa, binder)"))
-                  | _ =>
-                      ("symbols/card-op.html",
-                       "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
-            in
-              loop (i + 1) bstack (wrap_link href title "|" :: acc)
-            end
-          else if Char.isAlpha c orelse c = #"_" then
-            let
-              val (next_i, word) =
-                case match_hyphenated s i hyphenated_words of
-                    SOME (ni, hw) => (ni, hw)
-                  | NONE =>
-                      let val ni = read_ident (i + 1)
-                      in (ni, String.substring(s, i, ni - i)) end
-            in
-              case lookup_word_symbol word of
-                  SOME (href, title, _) => loop next_i bstack (wrap_link href title word :: acc)
-                | NONE => loop next_i bstack (word :: acc)
-            end
-          else
-            case match_prefix_list s i utf8_operators of
-                SOME (plen, pat, href, title, _) =>
-                  loop (i + plen) bstack (wrap_link href title pat :: acc)
-              | NONE =>
-                  loop (i + 1) bstack (String.str c :: acc)
-        end
-  in
-    loop 0 [] []
-  end;
-
-datatype term_role = TermLink of string | TermDecl of string | TermUse of string | TermFree;
-val term_writer : ((term_role * string) -> string) option ref = ref NONE;
-val term_bindings : (string * string) list ref = ref [];
-val term_types : DependentTypeChecker.Context ref = ref [];
-val term_serial = ref 0;
-fun term_token role text =
-  case !term_writer of NONE => text | SOME emit => emit (role,text);
-fun term_variable x =
-  case List.find (fn (name,_) => name = x) (!term_bindings) of
-    SOME (_,id) => term_token (TermUse id) x | NONE => term_token TermFree x;
-fun term_binder x sort prefix annotation body =
-  let val id = "term-binding-" ^ Int.toString (!term_serial)
-      val _ = term_serial := !term_serial + 1
-      val head = prefix ^ term_token (TermDecl id) x ^ annotation
-      val outer = !term_bindings and types = !term_types
-      val _ = (term_bindings := (x,id) :: outer; term_types := (x,sort) :: types)
-      fun restore () = (term_bindings := outer; term_types := types)
-  in (head ^ body () before restore ()) handle e => (restore (); raise e) end;
-val application_delimiter = term_token (TermLink "symbols/mktd3-application.html");
-fun term_constant name spelling =
-  case References.lookup name of
-      SOME decl => term_token (TermLink (References.declarationHref decl)) spelling
-    | NONE => term_token TermFree spelling;
-(* the number of parameters of each abbreviation and defined symbol: applied to all, it is printed c(a, b, d) *)
-val symbol_arities =
-  let
-    fun arity (DependentSyntax.Pi (_, _, b)) = 1 + arity b
-      | arity _ = 0
-  in
-    List.mapPartial (fn (_, PedestalTermReader.SourceAbbrev { name, params, ... }) => SOME (name, List.length params) | _ => NONE)
-      (PedestalTermReader.sourceEntries TheorySource.library) @
-    List.map (fn d => (DependentEval.definitionHead d, arity (DependentTypeChecker.definitionType d))) (DependentEval.definitionTable ())
-  end;
-(* the name and the arguments of a term that applies a symbol of three or more parameters to all of them *)
-fun full_application t =
-  let
-    fun spine (DependentSyntax.App (f, x)) args = spine f (x :: args)
-      | spine (DependentSyntax.Const c) args =
-          if List.length args >= 3 andalso List.exists (fn (n, k) => n = c andalso k = List.length args) symbol_arities
-          then SOME (c, args) else NONE
-      | spine _ _ = NONE
-  in spine t [] end;
-fun named_application name spelling arg =
-  term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
-
-
-fun linked_term print =
-  let val (raw,items) = OccurrenceText.capture (fn emit =>
-        (term_writer := SOME emit;
-         (print () before term_writer := NONE) handle e => (term_writer := NONE; raise e)))
-      val layout = linkify_unicode_html_base entries_page (html_escape raw)
-      fun token (role,text) =
-        let val label = html_escape text
-            fun link url = htAA [htAttr "href" url, htAttr "class" "sym-link"] label
-        in case role of TermFree => label | TermUse id => link ("#" ^ id)
-            | TermDecl id => htSpanA [htAttr "id" id] label
-            | TermLink url => link url end
-  in OccurrenceText.expand items token layout end;
-
-(* Pretty-print DependentSyntax.Term into mathematical Unicode notation *)
-local
-  open DependentSyntax
-in
-  fun is_quantified (Pi (x, _, _)) = (x <> "_")
-    | is_quantified (Sigma (x, _, _)) = (x <> "_")
-    | is_quantified _ = false
-
-  (* Recognise the actual impredicative existential, including its freshness
-     conditions. A strong Sigma over Class is a data type and stays a Sigma. *)
-  fun productBinder ascii render (x, sort, body) =
-    let
-      val piSign = if ascii then "Pi" else g_greek_cap_pi
-      val allSign = if ascii then "forall" else g_for_all
-      val exSign = if ascii then "exists" else g_there_exists
-      val member = if ascii then " in " else g_element_of
-      fun bind sign var ty annotation b =
-        term_binder var ty (sign ^ "(") annotation (fn () => render b)
-      fun guarded var (App (App (Const "In", Var u), domain)) =
-            if u = var andalso not (List.exists (fn v => v = var) (DependentEval.freeVars domain))
-            then SOME domain else NONE
-        | guarded _ _ = NONE
-      fun bounded sign var domain b =
-        bind sign var TClass (member ^ render domain ^ ")(") b ^ ")"
-      fun standard () = bind piSign x sort (":" ^ render sort ^ "), ") body
-      fun existential y ty predicate =
-        case (ty,predicate) of
-          (TClass, Sigma ("_", guard, b)) =>
-            (case guarded y guard of SOME domain => bounded exSign y domain b
-             | NONE => bind exSign y ty (":" ^ render ty ^ ")(") predicate ^ ")")
-        | _ => bind exSign y ty (":" ^ render ty ^ ")(") predicate ^ ")"
-    in case (sort,body) of
-        (TProp, Pi ("_", Pi (y,ty,Pi ("_",predicate,Var c)), Var d)) =>
-          if x = c andalso x = d andalso x <> y andalso
-             not (List.exists (fn n => n = x) (DependentEval.freeVars ty @ DependentEval.freeVars predicate))
-          then existential y ty predicate else standard ()
-      | (TClass, Pi ("_", guard, b)) =>
-          (case guarded x guard of SOME domain =>
-            if (DependentTypeChecker.sortOf ((x,TClass) :: !term_types @ VerifiedTheorems.globalTheoremContext) b = TProp
-                handle DependentTypeChecker.TypeError _ => false)
-            then bounded allSign x domain b else standard ()
-           | NONE => standard ())
-      | _ => standard ()
-    end
-
-  fun term_to_unicode (t: Term) : string =
-    case t of
-        Universe i => largeTypeWord ^ "_" ^ IntInf.toString i
-      | SmallUniverse i => smallTypeWord ^ "_" ^ IntInf.toString i
-      | TProp => "Prop"
-      | TSet => term_constant setSortWord setSortWord
-      | TClass => "Class"
-      | TNat => "Nat"
-      | Var x => term_variable x
-      | Const "EmptySet" => g_empty_set
-      | Const "omega" => g_greek_small_omega
-      | Const "False" => g_math_double_struck_digit_zero
-      | Const "True" => g_math_double_struck_digit_one
-      | Const c => term_constant c c
-      | NatLit n => IntInf.toString n
-      | Succ n => "succ(" ^ term_to_unicode n ^ ")"
-      | App (App (Const "In", x), y) =>
-          "(" ^ term_to_unicode x ^ (" " ^ g_element_of ^ " ") ^ term_to_unicode y ^ ")"
-      | App (App (Const "Subclass", x), y) =>
-          "(" ^ term_to_unicode x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ term_to_unicode y ^ ")"
-      | App (App (Const "Iff", a), b) =>
-          "(" ^ paren_quant a ^ (" " ^ #unicode (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant b ^ ")"
-      | App (App (Const "Or", a), b) =>
-          "(" ^ paren_quant a ^ " " ^ term_constant "Or" (#unicode (#disj v1FormulaSymbols)) ^ " " ^ paren_quant b ^ ")"
-      | App (Const "isSet", x) =>
-          named_application "isSet" "isSet" (term_to_unicode x)
-      | App (Const "isProper", x) =>
-          named_application "isProper" "isProper" (term_to_unicode x)
-      | App (Const "isOrdClass", x) =>
-          named_application "isOrdClass" "isOrdClass" (term_to_unicode x)
-      | App (Const "isTransClass", x) =>
-          named_application "isTransClass" "isTransClass" (term_to_unicode x)
-      | App (Const "isIndClass", x) =>
-          named_application "isIndClass" "isIndClass" (term_to_unicode x)
-      | App (Const "isFunc", x) =>
-          named_application "isFunc" "isFunc" (term_to_unicode x)
-      | Id (_, x, y) =>
-          "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
-      | Pi ("_", a, Const "False") =>
-          "(" ^ paren_quant a ^ (" " ^ g_rightwards_arrow ^ " " ^ g_math_double_struck_digit_zero ^ ")")
-      | Pi ("_", a, b) =>
-          "(" ^ paren_quant a ^ (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
-      | Pi (x, a, b) =>
-          productBinder false term_to_unicode (x,a,b)
-      | Sigma ("_", a, b) =>
-          "(" ^ paren_quant a ^ (" " ^ g_multiplication_sign ^ " ") ^ paren_quant b ^ ")"
-      | Sigma (x, a, b) =>
-          term_binder x a ((g_greek_cap_sigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
-      | Lam (x, a, body) =>
-          term_binder x a (("(" ^ g_greek_small_lamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
-      | Pair (e1, e2) =>
-          g_math_left_angle_bracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ g_math_right_angle_bracket
-      | Fst e => "fst(" ^ term_to_unicode e ^ ")"
-      | Snd e => "snd(" ^ term_to_unicode e ^ ")"
-      | Transport (a, p, x, y, e, px) =>
-          "transport(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, x, y, e, px]) ^ ")"
-      | TSum (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_unicode [a, b]) ^ ")"
-      | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
-      | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
-      | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, p, l, r, v]) ^ ")"
-      | TW (a, b) => "W(" ^ String.concatWith ", " (List.map term_to_unicode [a, b]) ^ ")"
-      | Sup (a, b, x, s) => "sup(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x, s]) ^ ")"
-      | WRec (a, b, p, e, t) => "wrec(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, p, e, t]) ^ ")"
-      | TTree a => "Tree(" ^ String.concatWith ", " (List.map term_to_unicode [a]) ^ ")"
-      | Leaf (a, x) => "leaf(" ^ String.concatWith ", " (List.map term_to_unicode [a, x]) ^ ")"
-      | Branch (a, l, r) => "branch(" ^ String.concatWith ", " (List.map term_to_unicode [a, l, r]) ^ ")"
-      | TreeRec (a, p, l, b, t) => "tree_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, l, b, t]) ^ ")"
-      | TList a => "List(" ^ term_to_unicode a ^ ")"
-      | Nil a => "nil(" ^ term_to_unicode a ^ ")"
-      | Cons (a, h, t) => "cons(" ^ String.concatWith ", " (List.map term_to_unicode [a, h, t]) ^ ")"
-      | ListRec (a, p, b, st, t) => "list_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, b, st, t]) ^ ")"
-      | Refl x => "refl(" ^ term_to_unicode x ^ ")"
-      | NatRec (p, b, s, tr) =>
-          "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
-      | Let (x, ty, e1, e2) =>
-          term_binder x ty ("let ") (":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in ") (fn () => term_to_unicode e2)
-      | App (Const "Power", x) => named_application "Power" g_math_script_cap_p (term_to_unicode x)
-      | App (Const "Union", x) => named_application "Union" g_n_ary_union (term_to_unicode x)
-      | App (Const "Inter", x) => named_application "Inter" g_n_ary_intersection (term_to_unicode x)
-      | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
-      | App (App (Const "pr", s), l) =>
-          named_application "pr" "pr" (term_to_unicode s) ^ application_delimiter "(" ^ term_to_unicode l ^ application_delimiter ")"
-      | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_unicode x)
-      | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
-      | App (Const "isCard", x) => named_application "isCard" "isCard" (term_to_unicode x)
-      | App (Const "Cardinality", x) => named_application "Cardinality" "Cardinality" (term_to_unicode x)
-      | App (Const "isClassPreuniverse", x) => named_application "isClassPreuniverse" "isClassPreuniverse" (term_to_unicode x)
-      | App (Const "isClassUniverse", x) => named_application "isClassUniverse" "isClassUniverse" (term_to_unicode x)
-      | App (Const "isUniverse", x) => named_application "isUniverse" "isUniverse" (term_to_unicode x)
-      | App (Const "Succ", x) => named_application "Succ" "Succ" (term_to_unicode x)
-      | App (Const "choice", x) => named_application "choice" "choice" (term_to_unicode x)
-      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_union ^ " ") ^ term_to_unicode b ^ ")"
-      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_intersection ^ " ") ^ term_to_unicode b ^ ")"
-      | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
-      | App (App (Const "CardLessEq", a), b) =>
-          "(" ^ term_to_unicode a ^ " " ^ term_constant "CardLessEq" g_precedes_or_equal_to ^ " " ^ term_to_unicode b ^ ")"
-      | App (App (Const "CardLess", a), b) =>
-          "(" ^ term_to_unicode a ^ " " ^ term_constant "CardLess" g_precedes ^ " " ^ term_to_unicode b ^ ")"
-      | App (App (Const "Mark", a), n) =>
-          named_application "Mark" "mark" (term_to_unicode a ^ ", " ^ term_to_unicode n)
-      | App (App (App (Const "ClassMap", f), a), b) =>
-          "(" ^ term_to_unicode f ^ term_constant "ClassMap" " : " ^ term_to_unicode a ^
-          term_constant "ClassMap" (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
-      | App (e1 as App (App _, _), e2) =>
-          (case full_application t of
-               SOME (c, args) => named_application c c (String.concatWith ", " (List.map term_to_unicode args))
-             | NONE => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")")
-      | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
-      | App (Const c, x) => named_application c c (term_to_unicode x)
-      | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
-
-  and paren_quant (t: Term) : string =
-    if is_quantified t then "(" ^ term_to_unicode t ^ ")"
-    else term_to_unicode t
-
-  fun term_to_ansii (t: Term) : string =
-    case t of
-        Universe i => largeTypeWord ^ "_" ^ IntInf.toString i
-      | SmallUniverse i => smallTypeWord ^ "_" ^ IntInf.toString i
-      | TProp => "Prop"
-      | TSet => term_constant setSortWord setSortWord
-      | TClass => "Class"
-      | TNat => "Nat"
-      | Var x => term_variable x
-      | Const "EmptySet" => "EmptySet"
-      | Const "omega" => "omega"
-      | Const "False" => term_constant "False" "Void"
-      | Const "True" => term_constant "True" "Unit"
-      | Const c => term_constant c c
-      | NatLit n => IntInf.toString n
-      | Succ n => "succ(" ^ term_to_ansii n ^ ")"
-      | App (App (Const "In", x), y) =>
-          "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"
-      | App (App (Const "Subclass", x), y) =>
-          "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
-      | App (App (Const "Iff", a), b) =>
-          "(" ^ paren_quant_ansii a ^ (" " ^ #ascii (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant_ansii b ^ ")"
-      | App (App (Const "Or", a), b) =>
-          "(" ^ paren_quant_ansii a ^ " " ^ term_constant "Or" (#ascii (#disj v1FormulaSymbols)) ^ " " ^ paren_quant_ansii b ^ ")"
-      | App (Const "isSet", x) =>
-          named_application "isSet" "isSet" (term_to_ansii x)
-      | App (Const "isProper", x) =>
-          named_application "isProper" "isProper" (term_to_ansii x)
-      | App (Const "isOrdClass", x) =>
-          named_application "isOrdClass" "isOrdClass" (term_to_ansii x)
-      | App (Const "isTransClass", x) =>
-          named_application "isTransClass" "isTransClass" (term_to_ansii x)
-      | App (Const "isIndClass", x) =>
-          named_application "isIndClass" "isIndClass" (term_to_ansii x)
-      | App (Const "isFunc", x) =>
-          named_application "isFunc" "isFunc" (term_to_ansii x)
-      | Id (_, x, y) =>
-          "(" ^ term_to_ansii x ^ " = " ^ term_to_ansii y ^ ")"
-      | Pi ("_", a, Const "False") =>
-          "(" ^ paren_quant_ansii a ^ " -> Void)"
-      | Pi ("_", a, b) =>
-          "(" ^ paren_quant_ansii a ^ " -> " ^ term_to_ansii b ^ ")"
-      | Pi (x, a, b) =>
-          productBinder true term_to_ansii (x,a,b)
-      | Sigma ("_", a, b) =>
-          "(" ^ paren_quant_ansii a ^ " * " ^ paren_quant_ansii b ^ ")"
-      | Sigma (x, a, b) =>
-          term_binder x a ("Sigma(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
-      | Lam (x, a, body) =>
-          term_binder x a ("(fun (") (":" ^ term_to_ansii a ^ "). ") (fn () => term_to_ansii body ^ ")")
-      | Pair (e1, e2) =>
-          "<" ^ term_to_ansii e1 ^ ", " ^ term_to_ansii e2 ^ ">"
-      | Fst e => "fst(" ^ term_to_ansii e ^ ")"
-      | Snd e => "snd(" ^ term_to_ansii e ^ ")"
-      | Transport (a, p, x, y, e, px) =>
-          "transport(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, x, y, e, px]) ^ ")"
-      | TSum (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_ansii [a, b]) ^ ")"
-      | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
-      | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
-      | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, p, l, r, v]) ^ ")"
-      | TW (a, b) => "W(" ^ String.concatWith ", " (List.map term_to_ansii [a, b]) ^ ")"
-      | Sup (a, b, x, s) => "sup(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x, s]) ^ ")"
-      | WRec (a, b, p, e, t) => "wrec(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, p, e, t]) ^ ")"
-      | TTree a => "Tree(" ^ String.concatWith ", " (List.map term_to_ansii [a]) ^ ")"
-      | Leaf (a, x) => "leaf(" ^ String.concatWith ", " (List.map term_to_ansii [a, x]) ^ ")"
-      | Branch (a, l, r) => "branch(" ^ String.concatWith ", " (List.map term_to_ansii [a, l, r]) ^ ")"
-      | TreeRec (a, p, l, b, t) => "tree_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, l, b, t]) ^ ")"
-      | TList a => "List(" ^ term_to_ansii a ^ ")"
-      | Nil a => "nil(" ^ term_to_ansii a ^ ")"
-      | Cons (a, h, t) => "cons(" ^ String.concatWith ", " (List.map term_to_ansii [a, h, t]) ^ ")"
-      | ListRec (a, p, b, st, t) => "list_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, b, st, t]) ^ ")"
-      | Refl x => "refl(" ^ term_to_ansii x ^ ")"
-      | NatRec (p, b, s, tr) =>
-          "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"
-      | Let (x, ty, e1, e2) =>
-          term_binder x ty ("let ") (":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in ") (fn () => term_to_ansii e2)
-      | App (Const "Power", x) => named_application "Power" "Power" (term_to_ansii x)
-      | App (Const "Union", x) => named_application "Union" "Union" (term_to_ansii x)
-      | App (Const "Inter", x) => named_application "Inter" "Inter" (term_to_ansii x)
-      | App (Const "Singleton", x) => "{" ^ term_to_ansii x ^ "}"
-      | App (App (Const "pr", s), l) =>
-          named_application "pr" "pr" (term_to_ansii s) ^ application_delimiter "(" ^ term_to_ansii l ^ application_delimiter ")"
-      | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_ansii x)
-      | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
-      | App (Const "isCard", x) => named_application "isCard" "isCard" (term_to_ansii x)
-      | App (Const "Cardinality", x) => named_application "Cardinality" "Cardinality" (term_to_ansii x)
-      | App (Const "isClassPreuniverse", x) => named_application "isClassPreuniverse" "isClassPreuniverse" (term_to_ansii x)
-      | App (Const "isClassUniverse", x) => named_application "isClassUniverse" "isClassUniverse" (term_to_ansii x)
-      | App (Const "isUniverse", x) => named_application "isUniverse" "isUniverse" (term_to_ansii x)
-      | App (Const "Succ", x) => named_application "Succ" "Succ" (term_to_ansii x)
-      | App (Const "choice", x) => named_application "choice" "choice" (term_to_ansii x)
-      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
-      | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"
-      | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
-      | App (App (Const "CardLessEq", a), b) =>
-          "(" ^ term_to_ansii a ^ " " ^ term_constant "CardLessEq" "<=" ^ " " ^ term_to_ansii b ^ ")"
-      | App (App (Const "CardLess", a), b) =>
-          "(" ^ term_to_ansii a ^ " " ^ term_constant "CardLess" "<" ^ " " ^ term_to_ansii b ^ ")"
-      | App (App (Const "Mark", a), n) =>
-          named_application "Mark" "mark" (term_to_ansii a ^ ", " ^ term_to_ansii n)
-      | App (App (App (Const "ClassMap", f), a), b) =>
-          "(" ^ term_to_ansii f ^ term_constant "ClassMap" " : " ^ term_to_ansii a ^
-          term_constant "ClassMap" (" " ^ "->" ^ " ") ^ term_to_ansii b ^ ")"
-      | App (e1 as App (App _, _), e2) =>
-          (case full_application t of
-               SOME (c, args) => named_application c c (String.concatWith ", " (List.map term_to_ansii args))
-             | NONE => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")")
-      | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
-      | App (Const c, x) => named_application c c (term_to_ansii x)
-      | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"
-
-  and paren_quant_ansii (t: Term) : string =
-    if is_quantified t then "(" ^ term_to_ansii t ^ ")"
-    else term_to_ansii t
-end;
+use "mktd3/site/formula_signs.ML";
+val linked_term = FormulaSigns.html o FormulaSigns.formula;
 
 fun pad3 (n: int) : string =
   if n < 10 then "00" ^ Int.toString n
@@ -762,18 +215,16 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
       | row_unless_usual label (SOME cell) =
           htTr (htThA [htAttr "class" "field-name"] label ^ htTdA [htAttr "class" "field-value proof-cell"] cell) ^ "\n            "
     val defs_used = #2 (nbg_axioms_and_defs_used th)
-    fun program print separator () =
-      if name = "thm_a03" then print prog ^ separator ^ print a03EtaProgram
-      else print prog
+    val program = if name = "thm_a03"
+      then FormulaSigns.Group [FormulaSigns.formula prog, FormulaSigns.plain " ", FormulaSigns.identical, FormulaSigns.plain " ", FormulaSigns.formula a03EtaProgram]
+      else FormulaSigns.formula prog
     val (written, abbreviations) = written_statement (name, stmt)
     (* the statement as the file writes it, then one line for each abbreviation *)
-    fun statement_html print =
-      let fun line t = linked_term (fn () => print t)
-      in line written ^ String.concat (List.map (fn (l, r) => htBr ^ "where " ^ line l ^ " := " ^ line r) abbreviations) end
-    val stmt_html = statement_html term_to_unicode
-    val stmt_ansii_html = statement_html term_to_ansii
-    val prog_html = linked_term (program term_to_unicode (" " ^ g_identical_to ^ " "))
-    val prog_ansii_html = linked_term (program term_to_ansii " === ")
+    val first = FormulaSigns.both_forms (FormulaSigns.formula written)
+    val others = List.map (fn (l, r) => (FormulaSigns.both_forms (FormulaSigns.formula l), FormulaSigns.both_forms (FormulaSigns.formula r))) abbreviations
+    fun lines form = form first ^ String.concat (List.map (fn (l, r) => htBr ^ "where " ^ form l ^ " := " ^ form r) others)
+    val (stmt_html, stmt_ansii_html) = (lines #unicode, lines #ascii)
+    val {unicode = prog_html, ascii = prog_ansii_html} = FormulaSigns.both_forms program
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
@@ -1078,24 +529,24 @@ fun outline2_check_defined rows =
   end;
 
 fun equation_html word (l, r) = htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
-  linked_term (fn () => term_to_unicode l) ^ " := " ^ linked_term (fn () => term_to_unicode r) ^ "\n";
+  linked_term l ^ " := " ^ linked_term r ^ "\n";
 fun outline2_html rows : string =
   String.concat (List.map (fn (_, kind, name, st, href, note) =>
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
-    (if kind = symbolWord then " : " ^ linked_term (fn () => term_to_unicode st) else "") ^
+    (if kind = symbolWord then " : " ^ linked_term st else "") ^
     (if note = "" then "" else "   " ^ outline_comment_html note) ^ "\n" ^
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
         | SOME (t, form) => htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
-                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term (fn () => term_to_unicode t) ^ "\n") ^
+                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term t ^ "\n") ^
        (case shown_equations name of
           [] => ""
         | e :: others =>
             equation_html "Def" e ^ String.concat (List.map (equation_html "  where") others))
      else let val (shown, abbreviations) = written_statement (name, st)
-          in "  " ^ linked_term (fn () => term_to_unicode shown) ^ "\n" ^
+          in "  " ^ linked_term shown ^ "\n" ^
              String.concat (List.map (equation_html "  where") abbreviations) end ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else ""))) rows);
 
@@ -1165,8 +616,9 @@ fun nbg_bundle (path : string) : string =
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
    References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
 fun formula prefix t =
-  htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term (fn () => term_to_unicode t)) ^
-  htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term (fn () => term_to_ansii t)))
+  let val {unicode, ascii} = FormulaSigns.both_forms (FormulaSigns.formula t)
+  in htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ unicode) ^
+     htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ ascii)) end
 fun declaration name ty = htH2 "Pedestal declaration" ^ formula (name ^ " : ") ty
 fun definition NONE = ""
   | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
@@ -1174,18 +626,15 @@ fun definition NONE = ""
       htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
 (* The defining equation of a constant without a recorded definition. *)
 fun registered_definition name =
-  let
-    fun both show (l, r) = linked_term (fn () => show l) ^ " := " ^ linked_term (fn () => show r)
-  in
     case shown_equations name of
       [] => ""
     | e :: others =>
-        let fun shown e =
-              htDivA [htAttr "class" "formula-unicode"] (both term_to_unicode e) ^
-              htDivA [htAttr "class" "formula-ansii"] (htCode (both term_to_ansii e))
+        let fun shown (l, r) =
+              let val (left, right) = (FormulaSigns.both_forms (FormulaSigns.formula l), FormulaSigns.both_forms (FormulaSigns.formula r))
+              in htDivA [htAttr "class" "formula-unicode"] (#unicode left ^ " := " ^ #unicode right) ^
+                 htDivA [htAttr "class" "formula-ansii"] (htCode (#ascii left ^ " := " ^ #ascii right)) end
         in htH2 "Definition" ^ shown e ^
-           (if null others then "" else htP "where" ^ String.concat (List.map shown others)) end
-  end
+           (if null others then "" else htP "where" ^ String.concat (List.map shown others)) end;
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
   in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
@@ -1257,7 +706,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
       val body = render_nbg_sections [("record", "Details", "", [render_nbg_row_with in_systems_row th])] ^
         (case References.lookup name of
              SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Pedestal declaration" ^ htPre
-               (html_escape name ^ " : " ^ linked_term (fn () => term_to_unicode ty))
+               (html_escape name ^ " : " ^ linked_term ty)
            | _ => "")
       val kind = VerifiedTheorems.proofKind th
       val label = (case kind of VerifiedTheorems.Derived => "Theorem"
@@ -1269,7 +718,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
       val proof = References.proofPage name
       val _ = if derived then write_both proof (entity_page ("Proof of " ^ html_escape name,
         let
-          val term = linked_term (fn () => term_to_unicode (#proofProgram th))
+          val term = linked_term (#proofProgram th)
         in
           case obt_proof th of
               SOME text => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] text ^
