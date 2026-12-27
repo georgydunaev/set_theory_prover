@@ -179,6 +179,7 @@ ROLES = {
     "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
     "mktd3/site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
+    "mktd3/site/formula_signs.ML": ("generator", "a term of MKTD2 or MKTD3 as a list of signs with their Unicode form, ASCII form and link"),
     "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
     "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1A, MKTD3, both) of each symbol page"),
