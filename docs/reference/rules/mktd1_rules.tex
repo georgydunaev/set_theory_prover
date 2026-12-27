@@ -190,7 +190,7 @@ eigenvariable $y$ is injected at the bound annotation $A$ (\code{mk\_tyvar\_larg
 The theory $T$ of a sequent is $\T$, $\F$ or a variable of sort $\mathsf{Theory}$. In the last case
 $\mathrm{FV}(T)=\{T\}$, and otherwise it is empty: from $(W,\ C\vdash\varphi)$ one may not conclude
 $(W,\ C\vdash\forall(W{:}\mathsf{Theory}).\varphi)$, because the variable still stands in the
-conclusion.
+theory place.
 
 \paragraph{Instance guard $\mathsf{inst\_ok}(\varphi,o)$ (\code{quant\_inst\_guard}).}
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditions on $(\varphi,o)$:
@@ -359,7 +359,7 @@ $\neg\varphi\to c(\varphi,A,B)=B$.
 \begin{proof}
 Assume $\varphi$ and let $t$ be any class. By comprehension (\indexentry{thm_class_comprehension}), $t\in c(\varphi,A,B)$ iff
 $t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$; under $\varphi$ this reduces to
-$t\set\wedge t\in A$, which is equivalent to $t\in A$ since $t\in A$ implies
+$t\set\wedge t\in A$, which is equivalent to $t\in A$ since, if $t\in A$, then
 $\exists u\,(t\in u)$, i.e.\ $t\set$. By extensionality, $c(\varphi,A,B)=A$. The case $\neg\varphi$
 is symmetric (\sourcefile{program/mktd1/library/conditional_from_comprehension.ML}{program/mktd1/library/conditional\_from\_comprehension.ML};
 see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_conditional_false},
@@ -407,8 +407,8 @@ A derived rule (an SML function from theorems to a theorem) is recorded as one n
 $\mathsf{Alias}(\mathit{nm},[\mathcal D_1,\dots,\mathcal D_n],\beta)$ instead of being inlined
 (\code{Thm.alias}, \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}). The body
 $\beta$ is the derived rule applied to slot leaves: $\mathsf{Slot}(i)$ stands for premise $i$
-(counted from $0$) of the nearest enclosing alias, and has no conclusion of its own. The pedestal
-derives the conclusion as follows:
+(counted from $0$) of the nearest enclosing alias, and has no statement of its own. The pedestal
+derives the statements as follows:
 \begin{mathpar}
 \inferrule{\mathcal D_1 : S_1 \\ \cdots \\ \mathcal D_n : S_n \\
   \beta : S\ \text{with each}\ \mathsf{Slot}(i)\ \text{read as}\ S_{i+1}}
@@ -435,7 +435,7 @@ Three rules relate theories and internalize derivability via $\Holds$:
 \and
 \inferrule{(\F, C \vdash u) \\ \mathsf{plain}(\mathcal D)}{(\T, C \vdash u)}\ \proofctor{InT}
 \end{mathpar}
-Here $\mathcal D$ is the derivation of the premise of $\proofctor{InT}$ (\indexentry{rul_in_t}), and
+Here $\mathcal D$ is the premise of $\proofctor{InT}$, a derivation (\indexentry{rul_in_t}), and
 $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
 \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
 occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),

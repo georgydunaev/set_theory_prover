@@ -118,7 +118,7 @@ $\Class$ nor $\Set$ has a smallness level. Small universe typing is governed by:
 \and
 \inferrule{C\vdash A : \Small n}{C\vdash A\type}\ \text{(R6-type)}
 \end{mathpar}
-In particular, $C\vdash A:\Small m$ with $m\le n$ implies $C\vdash A:\Small n$.
+In particular, if $C\vdash A:\Small m$ and $m\le n$, then $C\vdash A:\Small n$.
 
 \paragraph{Set-elementedness rules (\code{setElementedIn}).}
 The judgement $C\vdash A\setel$ (after unfolding type definitions) is derived inductively by:
