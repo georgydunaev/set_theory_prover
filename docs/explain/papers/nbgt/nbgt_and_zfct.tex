@@ -34,7 +34,7 @@ symbols for the unordered pair $\{a,b\}$ (of those of $a$, $b$ that are sets), t
 intersection, complement, domain, product with $V$, two permutations of triples ($\mathrm{circ}$ and
 $\mathrm{transp}$), image, union, power class, $\omega$, a choice symbol $\varepsilon$ and $U$, the least
 universe containing a set, and twenty-four axioms, none of them a schema. The universe condition
-$\ab{isClassUniverse}$ of \NBGT{} is the condition $\ab{Universe}$ of \ZFCT{}, clause for clause; the
+$\ab{isClassUniverse}$ of \NBGT{} is the condition $\ab{isUniverse}$ of \ZFCT{}, clause for clause; the
 only differences are that $\omega$, power classes and pairs are function symbols in \NBGT{}, and that the
 injection in $\ab{Injects}$ is a class. Both theories use Kuratowski's pairs, and triples
 $\langle x,y,z\rangle=\langle\langle x,y\rangle,z\rangle$.
@@ -132,7 +132,7 @@ $x\in a$ and $\varphi^S(x,y,\vec p)$ (Theorem~\ref{thm:gcet}) is single valued, 
 \code{replacement} that contains such a $y$ for each $x\in a$.
 
 \emph{Tarski}: for a set $x$, $U(x)$ is a set universe that contains $x$ (\code{tarski},
-\code{universe\_contains}). Its clauses give those of $\ab{Universe}^S(U(x))$: $\omega\in U(x)$, and
+\code{universe\_contains}). Its clauses give those of $\ab{isUniverse}^S(U(x))$: $\omega\in U(x)$, and
 $\omega$ is the least inductive set by \code{omega\_least}; for $y\in U(x)$, $\Pow y\in U(x)$ is the set
 of the subsets of $y$, and for $y,z\in U(x)$, $\{y,z\}\in U(x)$; transitivity and heredity are the same
 statements (heredity in \NBGT{} even for classes). Tightness: for a set $b\subseteq U(x)$, an injection
@@ -193,7 +193,7 @@ replacement schema of $M$. \code{omega\_least}: for a definable inductive class 
 set by separation in $M$ and inductive, so it is $\omega^M$. For the three universe axioms: a definable
 class included in a set is a set, by separation in $M$, and an injection between sets that is a definable
 class is, restricted to its domain, a set, by replacement in $M$; so for a set $u$,
-$N\entails\ab{isClassUniverse}(u)$ iff $M\entails\ab{Universe}(u)$, and \code{tarski},
+$N\entails\ab{isClassUniverse}(u)$ iff $M\entails\ab{isUniverse}(u)$, and \code{tarski},
 \code{universe\_contains}, \code{universe\_least} follow from the choice of $U(x)$.
 
 \emph{The choice symbol.} Let $\varepsilon^N$ be any function on the domain of $N$ with
@@ -209,7 +209,7 @@ For every sentence $\varphi$ of $\{\in\}$: $\ZFCT\proves\varphi$ iff $\NBGT\prov
 \end{corollary}
 \begin{proof}
 Theorems~\ref{thm:in} and~\ref{thm:cons}. For consistency take $\varphi=\exists x.\,\neg\,x=x$: then
-$\varphi^S$ is refutable in both theories, and a theory is inconsistent iff it proves it.
+\ZFCT{} refutes $\varphi$ and \NBGT{} refutes $\varphi^S$, so each theory is inconsistent iff it proves that sentence.
 \end{proof}
 
 \begin{proposition}\label{prop:eps}
