@@ -1,0 +1,4 @@
+# One arrow. A type over it is a set with a map from it: two stages of knowledge.
+category Arrow
+objects zero one
+arrow f : zero -> one

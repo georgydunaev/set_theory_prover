@@ -1,0 +1,7 @@
+# examples/obt/symmetry.obt
+# The arrow g of program/obt/categories/involution.obt is its own inverse, so it is one-to-one and reaches everything.
+use "../../program/obt/categories/involution.obt";
+
+# (g (g x)) computes to x, so the two sides need no other proof
+Schema one_to_one (x : G) (y : G) (e : (Id G (g x) (g y))) : (Id G x y) := (map_eq G G (z. (g z)) (g x) (g y) e) ;
+Schema reaches (y : G) : (Sigma (x : G) * (Id G (g x) y)) := (pair (x. (Id G (g x) y)) (g y) (refl y)) ;

@@ -1,0 +1,71 @@
+# The type theory of the presheaves on the category Graph. Written by tools/theory_factory.py from graph.cat; do not
+#   edit.
+#
+# Known:
+# - The category is finite: 7 arrows, with the identities.
+# - Excluded middle does not hold in these presheaves: s has no inverse.
+# - The object V is terminal: the type V has one element, V_point, and an induction rule.
+# Checked by the run that wrote this file:
+# - every critical pair of the computation rules (1 rule) has a common form; that computing ends is argued on paper,
+#   in tools/theory_factory.py;
+# - in the presheaf model, on arrows listed from the equations alone (7 arrows): identities, and associativity for 97
+#   triples, so each object gives a presheaf;
+# - the completed rules give the same arrows;
+# - every function of an arrow is a natural map (33 squares);
+# - V has exactly one element at every object, so its induction rule holds;
+# - every computation rule holds for every element at every object (1 rule, 5 instances), and so do the equations of
+#   the input;
+# - Empty (std/abstract.obt), the presheaf without elements, has no closed element, because there is an object.
+# The theory is sound for these presheaves, not complete: more holds in them than follows from the rules. A type
+#   without an induction rule may have elements that no arrow below makes. See docs/explain/THEORY_FACTORY.md.
+
+use "../std/functions.obt";
+use "../std/pairs.obt";
+use "../std/list.obt";
+
+# ==== objects ====
+
+Type V
+  Formation V : type ;
+  Introduction V_point : V ;
+  Elimination (P(x : V) : type) (p : (P V_point)) (x : V) |- (V_rec P p x) : (P x) ;
+  Computation (P(x : V) : type) (p : (P V_point)) |- (V_rec P p V_point) =COMP= p : (P V_point) ;
+End ;
+Type E Formation E : type ; End ;
+
+# ==== arrows ====
+
+Const s (x : V) |- (s x) : E ;
+  and t (x : V) |- (t x) : E ;
+  and r (x : E) |- (r x) : V ;
+  Computation
+    (x : E) |- (r x) =COMP= V_point : V ;
+End ;
+
+# ==== a type with one element ====
+
+Schema V_only (x : V) : (Id V x V_point) :=
+  (V_rec (y. (Id V y V_point)) (refl V_point) x) ;
+Schema V_equal (x : V) (y : V) : (Id V x y) :=
+  (trans V x V_point y (V_only x) (sym V y V_point (V_only y))) ;
+# a function on V is constant
+Schema V_constant (A : type) (h(x : V) : A) (x : V) : (Id A (h x) (h V_point)) :=
+  (map_eq V A (y. (h y)) x V_point (V_only x)) ;
+
+# ==== the equations of the input ====
+
+# r s = id, by induction on V
+Schema equation_1 (x : V) : (Id V (r (s x)) x) :=
+  (V_rec (y. (Id V (r (s y)) y)) (refl (r (s V_point))) x) ;
+# r t = id, by induction on V
+Schema equation_2 (x : V) : (Id V (r (t x)) x) :=
+  (V_rec (y. (Id V (r (t y)) y)) (refl (r (t V_point))) x) ;
+
+# ==== theorems of the input ====
+
+# s r s r = s r, by computing
+Schema loop_twice (x : E) : (Id E (s (r (s (r x)))) (s (r x))) :=
+  (refl (s (r (s (r x))))) ;
+# t r s r = t r, by computing
+Schema loop_of_end (x : E) : (Id E (t (r (s (r x)))) (t (r x))) :=
+  (refl (t (r (s (r x))))) ;

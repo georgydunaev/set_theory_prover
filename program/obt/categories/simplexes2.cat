@@ -1,0 +1,24 @@
+# Written by tools/theory_factory.py --simplexes 2
+# Dn is the simplex of dimension n. dn_i : D(n-1) -> Dn leaves out corner i; sn_j : D(n+1) -> Dn takes corner j twice.
+category Simplexes2
+objects D0 D1 D2
+arrow d1_0 : D0 -> D1
+arrow d1_1 : D0 -> D1
+arrow d2_0 : D1 -> D2
+arrow d2_1 : D1 -> D2
+arrow d2_2 : D1 -> D2
+arrow s0_0 : D1 -> D0
+arrow s1_0 : D2 -> D1
+arrow s1_1 : D2 -> D1
+equation d2_1 d1_0 = d2_0 d1_0
+equation d2_2 d1_0 = d2_0 d1_1
+equation d2_2 d1_1 = d2_1 d1_1
+equation s0_0 s1_0 = s0_0 s1_1
+equation s0_0 d1_0 = id
+equation s0_0 d1_1 = id
+equation s1_0 d2_0 = id
+equation s1_0 d2_1 = id
+equation s1_0 d2_2 = d1_1 s0_0
+equation s1_1 d2_0 = d1_0 s0_0
+equation s1_1 d2_1 = id
+equation s1_1 d2_2 = id

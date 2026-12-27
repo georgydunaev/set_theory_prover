@@ -1,0 +1,107 @@
+# The type theory of the presheaves on the category Simplexes2. Written by tools/theory_factory.py from
+#   simplexes2.cat; do not edit.
+#
+# Known:
+# - The category is finite: 31 arrows, with the identities.
+# - Excluded middle does not hold in these presheaves: d1_0 has no inverse.
+# - The object D0 is terminal: the type D0 has one element, D0_point, and an induction rule.
+# Checked by the run that wrote this file:
+# - every critical pair of the computation rules (10 rules) has a common form; that computing ends is argued on paper,
+#   in tools/theory_factory.py;
+# - in the presheaf model, on arrows listed from the equations alone (31 arrows): identities, and associativity for
+#   5071 triples, so each object gives a presheaf;
+# - the completed rules give the same arrows;
+# - every function of an arrow is a natural map (1004 squares);
+# - D0 has exactly one element at every object, so its induction rule holds;
+# - every computation rule holds for every element at every object (10 rules, 72 instances), and so do the equations
+#   of the input;
+# - Empty (std/abstract.obt), the presheaf without elements, has no closed element, because there is an object.
+# The theory is sound for these presheaves, not complete: more holds in them than follows from the rules. A type
+#   without an induction rule may have elements that no arrow below makes. See docs/explain/THEORY_FACTORY.md.
+
+use "../std/functions.obt";
+use "../std/pairs.obt";
+use "../std/list.obt";
+
+# ==== objects ====
+
+Type D0
+  Formation D0 : type ;
+  Introduction D0_point : D0 ;
+  Elimination (P(x : D0) : type) (p : (P D0_point)) (x : D0) |- (D0_rec P p x) : (P x) ;
+  Computation (P(x : D0) : type) (p : (P D0_point)) |- (D0_rec P p D0_point) =COMP= p : (P D0_point) ;
+End ;
+Type D1 Formation D1 : type ; End ;
+Type D2 Formation D2 : type ; End ;
+
+# ==== arrows ====
+
+Const d1_0 (x : D0) |- (d1_0 x) : D1 ;
+  and d1_1 (x : D0) |- (d1_1 x) : D1 ;
+  and d2_0 (x : D1) |- (d2_0 x) : D2 ;
+  and d2_1 (x : D1) |- (d2_1 x) : D2 ;
+  and d2_2 (x : D1) |- (d2_2 x) : D2 ;
+  and s0_0 (x : D1) |- (s0_0 x) : D0 ;
+  and s1_0 (x : D2) |- (s1_0 x) : D1 ;
+  and s1_1 (x : D2) |- (s1_1 x) : D1 ;
+  Computation
+    (x : D1) |- (s0_0 x) =COMP= D0_point : D0 ;
+    (x : D1) |- (s1_0 (d2_0 x)) =COMP= x : D1 ;
+    (x : D1) |- (s1_0 (d2_1 x)) =COMP= x : D1 ;
+    (x : D1) |- (s1_1 (d2_1 x)) =COMP= x : D1 ;
+    (x : D1) |- (s1_1 (d2_2 x)) =COMP= x : D1 ;
+    (x : D1) |- (s1_1 (d2_0 x)) =COMP= (d1_0 D0_point) : D1 ;
+    (x : D1) |- (s1_0 (d2_2 x)) =COMP= (d1_1 D0_point) : D1 ;
+    (d2_1 (d1_0 D0_point)) =COMP= (d2_0 (d1_0 D0_point)) : D2 ;
+    (d2_2 (d1_0 D0_point)) =COMP= (d2_0 (d1_1 D0_point)) : D2 ;
+    (d2_2 (d1_1 D0_point)) =COMP= (d2_1 (d1_1 D0_point)) : D2 ;
+End ;
+
+# ==== a type with one element ====
+
+Schema D0_only (x : D0) : (Id D0 x D0_point) :=
+  (D0_rec (y. (Id D0 y D0_point)) (refl D0_point) x) ;
+Schema D0_equal (x : D0) (y : D0) : (Id D0 x y) :=
+  (trans D0 x D0_point y (D0_only x) (sym D0 y D0_point (D0_only y))) ;
+# a function on D0 is constant
+Schema D0_constant (A : type) (h(x : D0) : A) (x : D0) : (Id A (h x) (h D0_point)) :=
+  (map_eq D0 A (y. (h y)) x D0_point (D0_only x)) ;
+
+# ==== the equations of the input ====
+
+# d2_1 d1_0 = d2_0 d1_0, by induction on D0
+Schema equation_1 (x : D0) : (Id D2 (d2_1 (d1_0 x)) (d2_0 (d1_0 x))) :=
+  (D0_rec (y. (Id D2 (d2_1 (d1_0 y)) (d2_0 (d1_0 y)))) (refl (d2_1 (d1_0 D0_point))) x) ;
+# d2_2 d1_0 = d2_0 d1_1, by induction on D0
+Schema equation_2 (x : D0) : (Id D2 (d2_2 (d1_0 x)) (d2_0 (d1_1 x))) :=
+  (D0_rec (y. (Id D2 (d2_2 (d1_0 y)) (d2_0 (d1_1 y)))) (refl (d2_2 (d1_0 D0_point))) x) ;
+# d2_2 d1_1 = d2_1 d1_1, by induction on D0
+Schema equation_3 (x : D0) : (Id D2 (d2_2 (d1_1 x)) (d2_1 (d1_1 x))) :=
+  (D0_rec (y. (Id D2 (d2_2 (d1_1 y)) (d2_1 (d1_1 y)))) (refl (d2_2 (d1_1 D0_point))) x) ;
+# s0_0 s1_0 = s0_0 s1_1, by computing
+Schema equation_4 (x : D2) : (Id D0 (s0_0 (s1_0 x)) (s0_0 (s1_1 x))) :=
+  (refl (s0_0 (s1_0 x))) ;
+# s0_0 d1_0 = id, by induction on D0
+Schema equation_5 (x : D0) : (Id D0 (s0_0 (d1_0 x)) x) :=
+  (D0_rec (y. (Id D0 (s0_0 (d1_0 y)) y)) (refl (s0_0 (d1_0 D0_point))) x) ;
+# s0_0 d1_1 = id, by induction on D0
+Schema equation_6 (x : D0) : (Id D0 (s0_0 (d1_1 x)) x) :=
+  (D0_rec (y. (Id D0 (s0_0 (d1_1 y)) y)) (refl (s0_0 (d1_1 D0_point))) x) ;
+# s1_0 d2_0 = id, by computing
+Schema equation_7 (x : D1) : (Id D1 (s1_0 (d2_0 x)) x) :=
+  (refl (s1_0 (d2_0 x))) ;
+# s1_0 d2_1 = id, by computing
+Schema equation_8 (x : D1) : (Id D1 (s1_0 (d2_1 x)) x) :=
+  (refl (s1_0 (d2_1 x))) ;
+# s1_0 d2_2 = d1_1 s0_0, by computing
+Schema equation_9 (x : D1) : (Id D1 (s1_0 (d2_2 x)) (d1_1 (s0_0 x))) :=
+  (refl (s1_0 (d2_2 x))) ;
+# s1_1 d2_0 = d1_0 s0_0, by computing
+Schema equation_10 (x : D1) : (Id D1 (s1_1 (d2_0 x)) (d1_0 (s0_0 x))) :=
+  (refl (s1_1 (d2_0 x))) ;
+# s1_1 d2_1 = id, by computing
+Schema equation_11 (x : D1) : (Id D1 (s1_1 (d2_1 x)) x) :=
+  (refl (s1_1 (d2_1 x))) ;
+# s1_1 d2_2 = id, by computing
+Schema equation_12 (x : D1) : (Id D1 (s1_1 (d2_2 x)) x) :=
+  (refl (s1_1 (d2_2 x))) ;

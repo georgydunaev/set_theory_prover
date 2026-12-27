@@ -1,0 +1,10 @@
+# Reflexive graphs. V is the graph with one vertex, E the graph with one edge; s and t are its two ends, r is the loop at a vertex.
+category Graph
+objects V E
+arrow s : V -> E
+arrow t : V -> E
+arrow r : E -> V
+equation r s = id
+equation r t = id
+theorem loop_twice : s r s r = s r
+theorem loop_of_end : t r s r = t r

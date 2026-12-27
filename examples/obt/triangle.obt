@@ -1,0 +1,35 @@
+# examples/obt/triangle.obt
+# Arrows and triangles in any type A, over the simplexes up to dimension 2 (program/obt/categories/simplexes2.obt).
+# An arrow of A is a function on D1, a triangle of A is a function on D2.
+# Compute the corners: ./obelisk extract examples/obt/triangle.obt corners
+use "../../program/obt/categories/simplexes2.obt";
+
+# the two ends of D1: d1_i leaves out end i
+abbrevTerm start : D1 := (d1_1 D0_point) ;
+abbrevTerm finish : D1 := (d1_0 D0_point) ;
+
+# ==== the edges of a triangle ====
+
+abbrevTerm edge01 (A : type) (k : (Pi (u : D2) -> A)) : (Pi (t : D1) -> A) := (fn (t : D1) => (k (d2_2 t))) ;
+abbrevTerm edge12 (A : type) (k : (Pi (u : D2) -> A)) : (Pi (t : D1) -> A) := (fn (t : D1) => (k (d2_0 t))) ;
+abbrevTerm edge02 (A : type) (k : (Pi (u : D2) -> A)) : (Pi (t : D1) -> A) := (fn (t : D1) => (k (d2_1 t))) ;
+
+# The edges of every triangle meet in its corners: nobody has to assume it.
+Schema meet_at_0 (A : type) (k : (Pi (u : D2) -> A)) : (Id A ((edge01 A k) start) ((edge02 A k) start)) := (refl ((edge01 A k) start)) ;
+Schema meet_at_1 (A : type) (k : (Pi (u : D2) -> A)) : (Id A ((edge01 A k) finish) ((edge12 A k) start)) := (refl ((edge01 A k) finish)) ;
+Schema meet_at_2 (A : type) (k : (Pi (u : D2) -> A)) : (Id A ((edge12 A k) finish) ((edge02 A k) finish)) := (refl ((edge12 A k) finish)) ;
+
+# ==== an arrow after a constant arrow ====
+
+# For every arrow h there is a triangle with the edges: constant at the start of h, then h, and h on the long side.
+abbrevTerm flat (A : type) (h : (Pi (t : D1) -> A)) : (Pi (u : D2) -> A) := (fn (u : D2) => (h (s1_0 u))) ;
+Schema flat01 (A : type) (h : (Pi (t : D1) -> A)) (t : D1) : (Id A ((edge01 A (flat A h)) t) (h start)) := (refl (h start)) ;
+Schema flat12 (A : type) (h : (Pi (t : D1) -> A)) (t : D1) : (Id A ((edge12 A (flat A h)) t) (h t)) := (refl (h t)) ;
+Schema flat02 (A : type) (h : (Pi (t : D1) -> A)) (t : D1) : (Id A ((edge02 A (flat A h)) t) (h t)) := (refl (h t)) ;
+
+# ==== a program ====
+
+# Both ends of the edges 01, 12 and 02 of the triangle D2 itself. Six terms; computing leaves the three corners.
+abbrevTerm corners : (List D2) :=
+  (cons D2 (d2_2 start) (cons D2 (d2_2 finish) (cons D2 (d2_0 start) (cons D2 (d2_0 finish)
+    (cons D2 (d2_1 start) (cons D2 (d2_1 finish) (nil D2))))))) ;

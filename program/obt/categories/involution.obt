@@ -1,0 +1,49 @@
+# The type theory of the presheaves on the category Involution. Written by tools/theory_factory.py from
+#   involution.cat; do not edit.
+#
+# Known:
+# - The category is finite: 2 arrows, with the identities.
+# - Excluded middle holds in these presheaves: every arrow has an inverse.
+# - There is no terminal object, so no type below gets a closed element.
+# Checked by the run that wrote this file:
+# - every critical pair of the computation rules (1 rule) has a common form; that computing ends is argued on paper,
+#   in tools/theory_factory.py;
+# - in the presheaf model, on arrows listed from the equations alone (2 arrows): identities, and associativity for 8
+#   triples, so each object gives a presheaf;
+# - the completed rules give the same arrows;
+# - every function of an arrow is a natural map (4 squares);
+# - every computation rule holds for every element at every object (1 rule, 2 instances), and so do the equations of
+#   the input;
+# - Empty (std/abstract.obt), the presheaf without elements, has no closed element, because there is an object.
+# The theory is sound for these presheaves, not complete: more holds in them than follows from the rules. A type
+#   without an induction rule may have elements that no arrow below makes. See docs/explain/THEORY_FACTORY.md.
+
+use "../std/functions.obt";
+use "../std/pairs.obt";
+use "../std/list.obt";
+
+# ==== objects ====
+
+Type G Formation G : type ; End ;
+
+# ==== arrows ====
+
+Const g (x : G) |- (g x) : G ;
+  Computation
+    (x : G) |- (g (g x)) =COMP= x : G ;
+End ;
+
+# ==== the equations of the input ====
+
+# g g = id, by computing
+Schema equation_1 (x : G) : (Id G (g (g x)) x) :=
+  (refl (g (g x))) ;
+
+# ==== theorems of the input ====
+
+# g g g = g, by computing
+Schema three_times (x : G) : (Id G (g (g (g x))) (g x)) :=
+  (refl (g (g (g x)))) ;
+# g g g g = id, by computing
+Schema four_times (x : G) : (Id G (g (g (g (g x)))) x) :=
+  (refl (g (g (g (g x))))) ;

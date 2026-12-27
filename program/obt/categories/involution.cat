@@ -1,0 +1,7 @@
+# One object, one arrow g that is its own inverse. A type over it is a set with a symmetry.
+category Involution
+objects G
+arrow g : G -> G
+equation g g = id
+theorem three_times : g g g = g
+theorem four_times : g g g g = id
