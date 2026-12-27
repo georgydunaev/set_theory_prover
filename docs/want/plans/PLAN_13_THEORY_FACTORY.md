@@ -44,6 +44,9 @@ One text file for each category, for example the reflexive graphs, which are the
   by a fixed order) and completed (Knuth-Bendix) up to a limit. If the rules do not become confluent within the limit, the input is refused.
 - For a terminal object, y(c) has exactly one element. The factory finds a terminal object of a finite category and gives its type
   one constructor and an induction rule, so that the other types get closed elements, such as the two ends of the interval.
+  Every arrow into it computes to the constructor. An equation between arrows from it is therefore a theorem, proved by the induction rule,
+  not a computation rule. If two arrows from it become equal after the arrow into it from some object, it gets no constructor
+  (`docs/explain/THEORY_FACTORY.md`).
 - A comment at the beginning with what is known: finite or not, excluded middle or not, terminal object, what was checked.
 
 ## The check in the model
