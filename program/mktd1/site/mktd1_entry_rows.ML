@@ -222,7 +222,11 @@ fun entry_proof_page name = "proofs/" ^ name ^ ".html";
 fun discouraged_row base_href (ename : string) : string =
   let
     val root = if String.isPrefix "../" base_href then "../" else ""
-    fun link name = htAA [htAttr "href" (root ^ entry_proof_page name)] (htCode (html_escape name))
+    (* [WHY] A congruence lemma that is built on demand (library/def_generators_apply.ML) may not be loaded, and then has no page. *)
+    fun has_page name = List.exists (fn (n, _) => n = name) entry_registry orelse List.exists (fn (n, _) => n = name) (DefGen.lemmas ())
+    fun link name =
+      let val shown = htCode (html_escape name)
+      in if has_page name then htAA [htAttr "href" (root ^ entry_proof_page name)] shown else shown end
     fun links names = String.concatWith ", " (List.map link names)
     fun named what names = if null names then "" else ". " ^ what ^ ": " ^ links names
     fun row label value =
