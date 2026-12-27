@@ -56,7 +56,8 @@ sweep_dead() {
     [ -f "${st}" ] || continue
     grep -qE "^(QUEUED|WAITING|RUNNING)" "${st}" || continue
     run="$(dirname "${st}")"
-    pgrep -f "worker.sh --worker ${run} " >/dev/null && continue
+    # [WHY] "( |$)": pgrep drops the empty last argument of a PDF run, so a space alone took a live run for a dead one.
+    pgrep -f "worker.sh --worker ${run}( |\$)" >/dev/null && continue
     [ $(( $(date +%s) - $(stat -c %Y "${st}") )) -ge 60 ] || continue
     last="$(date -r "${run}/log.txt" +%H:%M 2>/dev/null || echo "?")"
     echo "DIED (worker gone; last log ${last}; was: $(head -1 "${st}"))" > "${st}"
@@ -89,7 +90,7 @@ if [ "${1:-}" = "--wait" ]; then
   run="${2:-$(cat "${RUNS}/LATEST" 2>/dev/null)}"
   [ -d "${run}" ] || { echo "no such run: ${run}"; exit 1; }
   while grep -qE "^(QUEUED|WAITING|RUNNING)" "${run}/status.txt" 2>/dev/null \
-        && pgrep -f "worker.sh --worker ${run} " >/dev/null; do
+        && pgrep -f "worker.sh --worker ${run}( |\$)" >/dev/null; do
     sleep 15
   done
   sweep_dead
