@@ -156,6 +156,7 @@ val htPreOpen = htOpen "pre";
 fun htPreOpenA attrs = htOpenA "pre" attrs;
 val htPreClose = htClose "pre";
 
+fun htNoscript body = htElem "noscript" body;
 fun htScript body = htElem "script" body;
 fun htScriptA attrs body = htElemA "script" attrs body;
 val htScriptOpen = htOpen "script";

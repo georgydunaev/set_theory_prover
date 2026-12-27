@@ -1,12 +1,12 @@
 """No proof of MKTD1 cites a later row of the outline (program/mktd1/outline.txt).
 
-The citations are read from the published derivation pages, the order from outline.txt. A lemma without a row of its
+The citations are read from the published data of the derivations (MKTD1/proofs/NAME.json), the order from outline.txt. A lemma without a row of its
 own (sections "Congruence rules" and "Other lemmas") counts as part of the proofs that cite it.
-[WHY] The pages may be older than outline.txt. A theorem without a page is not looked at, so a new or renamed one is
+[WHY] The data may be older than outline.txt. A theorem without a derivation is not looked at, so a new or renamed one is
 checked after the next site run.
 """
+import json
 from pathlib import Path
-import re
 import sys
 import unittest
 
@@ -15,7 +15,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from workspace_paths import sibling  # noqa: E402
 
 PROOFS = Path(sibling("obeliskproofassistant.github.io")) / "MKTD1/proofs"
-CITATION = re.compile(r'href="(\w+)_derivation\.html#conclusion"')
 
 
 def rows(outline):
@@ -52,9 +51,10 @@ class OutlineOrder(unittest.TestCase):
     def test_mktd1(self):
         if not PROOFS.is_dir():
             self.skipTest("the site repository is not beside this one")
-        cited = {page.name.removesuffix("_derivation.html"): set(CITATION.findall(page.read_text(encoding="utf-8")))
-                 for page in PROOFS.glob("*_derivation.html")}
-        self.assertTrue(any(cited.values()), "no citation found: has the form of the derivation pages changed?")
+        cited = {file.stem: {premise for step in json.loads(file.read_text(encoding="utf-8"))["steps"]
+                             for premise in step.get("premises", ()) if isinstance(premise, str)}
+                 for file in PROOFS.glob("*.json")}
+        self.assertTrue(any(cited.values()), "no citation found: has the form of the data changed?")
         order = rows((ROOT / "program/mktd1/outline.txt").read_text(encoding="utf-8"))
         self.assertEqual(later_citations(order, cited), [], "rows of program/mktd1/outline.txt whose proof cites a later row")
 

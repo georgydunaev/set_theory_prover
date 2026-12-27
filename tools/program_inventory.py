@@ -182,6 +182,7 @@ ROLES = {
     "shared/html/formula_names.ML": ("generator", "names for the subformulas that occur again on a derivation page"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
+    "mktd1/site/derivations.ML": ("generator", "names, addresses and data of the derivations that the site shows"),
     "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "mktd1/site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
     "mktd1/site/latex_statements.ML": ("generator", "MKTD1 statements as plain LaTeX, for the book"),

@@ -20,6 +20,7 @@ use "mktd1/site/glossary_page.ML";
 use "mktd1/site/mktd1_symbol_words.ML";
 use "mktd1/site/mktd1_linked_text.ML";
 use "mktd1/site/mktd1_entry_data.ML";
+use "mktd1/site/derivations.ML";
 use "mktd1/site/mktd1_entry_rows.ML";
 use "mktd1/site/mktd1_index_formats.ML";
 use "mktd1/site/mktd1_symbol_index.ML";
@@ -37,6 +38,7 @@ val _ =
   let
     val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
+    val _ = List.app (fn d => OS.FileSys.mkDir (generated_out_dir ^ "/" ^ d) handle _ => ()) [nameMKTD1, nameMKTD1 ^ "/proofs"]
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/glossary") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/decisions") handle _ => ())

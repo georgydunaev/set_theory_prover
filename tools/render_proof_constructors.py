@@ -18,7 +18,7 @@ INDEX = "constructors.html"
 
 
 def filename(name):
-    return "rule_in_context.html" if name == "PInCtx_prf" else f"rule_{name}.html"
+    return f"rule_{name}.html"
 
 
 def declarations():
@@ -98,8 +98,8 @@ EXAMPLES = "MKTD1_constructor_examples.json"
 
 @dataclass
 class Example:
-    page: str
-    step: str
+    derivation: str
+    place: str
     conclusion: str
     premises: list
 
@@ -109,25 +109,24 @@ def library_examples(directory):
     best, statements = {}, {}
     for rule, record in data.items():
         example = record["example"]
-        premises = [(p["page"], p["step"]) for p in record["premises"]]
+        premises = [(p["derivation"], p["place"]) for p in record["premises"]]
         for p in record["premises"]:
-            statements[p["page"], p["step"]] = p["sequent"]
-        best[rule] = Example(example["page"], example["step"], example["sequent"], premises)
+            statements[p["derivation"], p["place"]] = p["sequent"]
+        best[rule] = Example(example["derivation"], example["place"], example["sequent"], premises)
     return best, statements
 
 
-def step_link(page, step):
-    name = page.removesuffix("_derivation.html")
-    label = name if step == "conclusion" else name + ", step " + step.removeprefix("step-")
-    return f'<a href="{page}#{step}">{escape(label)}</a>'
+def step_link(name, place):
+    label = name if place == "conclusion" else name + ", step " + place.removeprefix("step-")
+    return f'<a href="../derivation.html?name={name}#{place}">{escape(label)}</a>'
 
 
 def library_html(example, statements):
     body = "<h2>Example from a pedestal derivation</h2>"
-    for page, step in example.premises:
-        premise = notation.formula(statements[page, step], printed=True)
-        body += "<p>Premise · " + step_link(page, step) + "</p><pre>" + premise + "</pre>"
-    return (body + "<p>Conclusion · " + step_link(example.page, example.step) +
+    for name, place in example.premises:
+        premise = notation.formula(statements[name, place], printed=True)
+        body += "<p>Premise · " + step_link(name, place) + "</p><pre>" + premise + "</pre>"
+    return (body + "<p>Conclusion · " + step_link(example.derivation, example.place) +
             "</p><pre>" + notation.formula(example.conclusion, printed=True) + "</pre>")
 
 

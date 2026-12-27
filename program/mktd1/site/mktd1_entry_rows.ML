@@ -31,7 +31,6 @@ fun plain_words_row base_href (ename : string) : string =
                        ("postulate", "unchecked postulate")]) ^ "." end
                   else "")) ^ "\n            ") ^ "\n";
 
-fun derivation_page name = name ^ "_derivation.html";
 fun alias_page name = "alias_" ^ name ^ ".html";
 
 fun model_proof ename =
@@ -80,13 +79,13 @@ fun model_proof ename =
   end;
 
 (* Explanatory copy is authored here; the examples below use actual pedestal values. *)
-val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html",
+val in_context_rule = {constructor = "PInCtx_prf", page = "rule_PInCtx_prf.html",
   title = "Using a proof under additional assumptions",
   description = "From a proof of a statement the rule InCtx makes a proof of the statement whose context is the first context concatenated with a second one. The theory and the conclusion of the statement stay the same."};
 
 (* the page of a constructor of the pedestal's proof type; the name of its rule: Cut for PCut_prf *)
 fun rule_page constructor =
-  if constructor = #constructor in_context_rule then #page in_context_rule else "rule_" ^ constructor ^ ".html";
+  "rule_" ^ constructor ^ ".html";
 fun rule_constructor stem = "P" ^ stem ^ "_prf";
 fun rule_stem constructor = String.substring (constructor, 1, String.size constructor - String.size "P_prf");
 
@@ -124,11 +123,11 @@ fun render_proof_term_row base_href ename =
     (* [WHY] the link to the step-by-step derivation is its own row, named like the row of a
        library lemma page, not a paragraph inside the proof term cell *)
     val derivation_row =
-      if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename) then
-        "            " ^ htTr (htThA [htAttr "class" "field-name"] "Derivation" ^
+      case Derivations.find ename of
+          NONE => ""
+        | SOME result => "            " ^ htTr (htThA [htAttr "class" "field-name"] "Derivation" ^
           htTdA [htAttr "class" "field-value proof-cell"]
-            (htAA [htAttr "href" (derivation_page ename)] "Every pedestal inference step")) ^ "\n"
-      else ""
+            (htAA [htAttr "href" ("../" ^ Derivations.address result)] "Every pedestal inference step")) ^ "\n"
   in
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code))) ^ "\n            ") ^ "\n" ^
     derivation_row ^ model_proof ename

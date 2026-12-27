@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
-"""Rank the reused intermediate results of a derivation page (#8221).
+"""Rank the reused intermediate results of a derivation (#8221).
 
-A derivation page (obeliskproofassistant.github.io/MKTD1/proofs/*_derivation.html)
-prints each distinct sequent once and refers to earlier steps by number. A step used at several
-premise positions is a candidate for a named lemma: naming it replaces each repeated copy of its
-subtree in the proof term by a one-node citation. The saving is (uses - 1) * (tree size), where
+The data of a derivation (obeliskproofassistant.github.io/MKTD1/proofs/NAME.json, written by
+program/mktd1/site/derivations.ML) has each distinct sequent once; a premise is the number of a step or the name of a
+result. A step used at several premise positions is a candidate for a named lemma: naming it replaces each repeated
+copy of its subtree in the proof term by a one-node citation. The saving is (uses - 1) * (tree size), where
 the tree size counts a cited result as 1.
 
-Usage: python3 tools/derivation_reuse.py PAGE.html [--top N]
+Usage: python3 tools/derivation_reuse.py NAME.json [--top N]
 """
-import html
-import re
+import json
 import sys
 from functools import lru_cache
 
-STEP = re.compile(r'<div class="step" id="step-(\d+)"><span [^>]*>\d+ </span><a [^>]*>([A-Za-z_0-9]+)</a>(.*?) : <code>(.*?)</code></div>', re.S)
-LOCAL_REF = re.compile(r'href="#step-(\d+)"')
-FOREIGN_REF = re.compile(r'href="[^"#]+_derivation\.html#')
-
 
 def parse(path):
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    def text(pieces):
+        return "".join(p if isinstance(p, str) else f"§{p}" for p in pieces)     # a string is its own characters
+
     steps = {}
-    for m in STEP.finditer(text):
-        num, rule, refs, seq = int(m.group(1)), m.group(2), m.group(3), m.group(4)
-        local = [int(r) for r in LOCAL_REF.findall(refs)]
-        foreign = len(FOREIGN_REF.findall(refs))
-        sequent = html.unescape(re.sub(r"<[^>]+>", "", seq))
-        steps[num] = (rule, local, foreign, sequent)
+    for number, step in enumerate(data["steps"], 1):
+        premises = step.get("premises", [])
+        local = [p for p in premises if isinstance(p, int)]
+        theory, context, formula = step["sequent"]
+        sequent = "(%s,%s⊢%s)" % (text(theory), f"C{context}" if isinstance(context, int) else text(context),
+                                  text(formula))
+        steps[number] = (step.get("rule") or step["alias"], local, len(premises) - len(local), sequent)
     return steps
 
 

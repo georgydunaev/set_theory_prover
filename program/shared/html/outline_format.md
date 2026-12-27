@@ -74,7 +74,8 @@ The schema can be presented by a single formula quantifying over formula syntax.
 
 An outline and the proofs in it are lines of a formal language (decision `mktd1/derivation-lines`). Text for the reader
 is a comment, a line or the end of a line that starts with `#`; what a form means is explained here, not on the pages.
-A derivation of the MKTD1 pedestal (`write_derivation` in `mktd1_outline.ML`) has these lines, in this order:
+A derivation of the MKTD1 pedestal is published as data, `MKTD1/proofs/<NAME>.json`, and the page
+`MKTD1/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines, in this order:
 
 ```
 # unchecked postulates: NAME, ...        only if the proof uses some
@@ -88,3 +89,13 @@ C1 = [FORMULA, ...]                      a context; it has a name if two or more
 - A premise is an earlier step of the same derivation or a named result, never a step of another derivation.
 - A sequent has one step. Every step is used by the last one, which is the conclusion (`#conclusion`).
 - The name of a context or formula stands for exactly the text after its `=`.
+
+The data is written from the types of `program/mktd1/site/derivations.ML`, and the sort of each part is given by the type of
+its JSON value, so that nothing has to be recognised in a text (decision `mktd1/derivation-data`):
+
+- `postulates`, `contexts`, `steps`, `formulas`: the lists of the lines. The number of a line is its position, counted from 1.
+- A text is a string, or a list of strings and numbers: a string is shown as it is, a number is the name of an entry of
+  `formulas`.
+- A step has `rule` (a constructor of `Prf_p`; with `definition`, the name of the definition) or `alias` (a proof alias),
+  `premises` (a number is a step, a string is a named result), and `sequent`: the text of the theory, the context (a
+  number is an entry of `contexts`, anything else a text) and the text of the formula.

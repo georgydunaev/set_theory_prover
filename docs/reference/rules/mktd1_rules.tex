@@ -70,7 +70,7 @@ In rule schemata below, writing a formula $\varphi$ in a slot abbreviates its qu
 $\q{\varphi}\in E_{\Fm}$ whenever a rule inspects or constructs its connective head
 (\code{Fm\_Unquote} in \sourcefile{program/mktd1/pedestal/05_rules.ML}{program/mktd1/pedestal/05\_rules.ML}),
 while rules that merely pass slots through ($\proofctor{Ident}$ on quoted formulas,
-$\proofctor{Weakening}$, $\proofctor{Weak}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$,
+$\proofctor{Weakening}$, $\proofctor{Weak}$, $\modellink{proofs/rule_PInCtx_prf.html}{\mathsf{InCtx}}$,
 $\proofctor{Cut}$, $\proofctor{MP}$, $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{InT}$)
 preserve arbitrary slots $u\in E_{\Fm}$, including bare formula variables $p{:}\Fm$.
 
@@ -91,7 +91,7 @@ The structural and propositional rules hold uniformly in every theory $T$:
 \and
 \inferrule{(T, C \vdash u)}{(T, D @ C \vdash u)}\ \proofctor{Weak}
 \and
-\inferrule{(T, C \vdash u)}{(T, C @ D \vdash u)}\ \modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}
+\inferrule{(T, C \vdash u)}{(T, C @ D \vdash u)}\ \modellink{proofs/rule_PInCtx_prf.html}{\mathsf{InCtx}}
 \and
 \inferrule{(T, C_1 \vdash u) \\ (T, C_2 \vdash v) \\ u\in C_2}{(T, C_1 @ (C_2\setminus\{u\}) \vdash v)}\ \proofctor{Cut}
 \and

@@ -2,9 +2,8 @@
 
 A name must stand for exactly the text of its entry: with every name replaced by its entry, the page shows
 the lines that went in."""
-import html
+import json
 import os
-import re
 import subprocess
 import tempfile
 import unittest
@@ -15,19 +14,19 @@ MAIN = '''
 val lines = String.fields (fn c => c = #"\\n") (let val i = TextIO.openIn "%s" in TextIO.inputAll i before TextIO.closeIn i end);
 val t = FormulaNames.table ();
 val added = List.map (FormulaNames.add t) lines;
-val shown = FormulaNames.shownNumbers t;
-fun linked _ = "";
+val {pieces, entries} = FormulaNames.written t;
+fun json line = "[" ^ String.concatWith "," (List.map (fn FormulaNames.Text s => "\\"" ^ json_escape s ^ "\\""
+                                                        | FormulaNames.Name n => Int.toString n) line) ^ "]";
+fun list xs = "[" ^ String.concatWith "," (List.map json xs) ^ "]";
 val out = TextIO.openOut "%s";
-val _ = TextIO.output (out, String.concatWith "\\n" (List.map (FormulaNames.html t shown linked) added) ^
-                            "\\n" ^ FormulaNames.entries t shown linked);
+val _ = TextIO.output (out, "[" ^ list (List.map pieces added) ^ "," ^ list entries ^ "]");
 val _ = TextIO.closeOut out;
 val _ = OS.Process.exit OS.Process.success;
 '''
-NAME = re.compile(r'<a href="#f(\d+)">[^<]*</a>')
 
 
 def write(lines):
-    """The lines as the page shows them, and the entries by number."""
+    """The lines and the entries as pieces: a string is text, a number the position of an entry."""
     with tempfile.TemporaryDirectory() as folder:
         source, target = os.path.join(folder, "in"), os.path.join(folder, "out")
         with open(source, "w", encoding="utf-8") as f:
@@ -38,17 +37,18 @@ def write(lines):
         if result.returncode:
             raise AssertionError(result.stdout[-2000:] + result.stderr[-2000:])
         with open(target, encoding="utf-8") as f:
-            shown = f.read().split("\n")
-    entries = dict(re.findall(r'<div[^>]* id="f(\d+)">[^<]*<code>(.*?)</code></div>', "\n".join(shown[len(lines):])))
-    return shown[:len(lines)], entries
+            return json.load(f)
 
 
 def expand(shown, entries):
     """Entries use only earlier entries, so they are expanded in order."""
-    full = {}
-    for number in sorted(entries, key=int):
-        full[number] = NAME.sub(lambda m: full[m[1]], entries[number])
-    return [html.unescape(NAME.sub(lambda m: full[m[1]], line)) for line in shown]
+    full = []
+
+    def text(line):
+        return "".join(piece if isinstance(piece, str) else full[piece - 1] for piece in line)
+    for entry in entries:
+        full.append(text(entry))
+    return [text(line) for line in shown]
 
 
 class TestFormulaNames(unittest.TestCase):
@@ -58,18 +58,19 @@ class TestFormulaNames(unittest.TestCase):
         outer = f"P({self.inner} => {self.inner})"
         once = "(" + "y = z & " * 10 + "q)"
         lines = [f"(T,[] |- {outer})", f"(T,[] |- {outer} or {self.inner})", f"(T,[] |- {once})", "(short) & (short)",
-                 f"unmatched ] {outer}"] + ["(x" + str(n) * 60 + ")" for n in range(2000)]
+                 f"unmatched ] {outer}", "§1 \x011\x03 C1"] + ["(x" + str(n) * 60 + ")" for n in range(2000)]
         shown, entries = write(lines)
-        self.assertEqual(expand(shown, entries), lines)
+        self.assertEqual(expand(shown, entries), [line.replace("\x01", "").replace("\x03", "") for line in lines])
         self.assertEqual(len(entries), 2)           # the inner and the outer formula, nothing that occurs once
-        self.assertIn(html.escape(once), shown[2])
-        self.assertEqual(html.unescape(shown[3]), lines[3])
+        self.assertEqual(shown[2], [lines[2]])
+        self.assertEqual(shown[3], [lines[3]])
+        self.assertEqual(shown[5], ["§1 1 C1"])      # text that looks like a name is text (json_escape drops the controls)
 
     def test_short_page_is_written_out(self):
         lines = [f"(T,[] |- {self.inner})", f"(T,[] |- not {self.inner})"]
         shown, entries = write(lines)
-        self.assertEqual(entries, {})
-        self.assertEqual([html.unescape(line) for line in shown], lines)
+        self.assertEqual(entries, [])
+        self.assertEqual(shown, [[line] for line in lines])
 
 
 if __name__ == "__main__":

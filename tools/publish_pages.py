@@ -100,9 +100,7 @@ class Layout:
         if folder == "proofs":
             kind = stem.partition("_")[0]
             category = KINDS.get(kind, "proofs")
-            if stem.endswith("_derivation"):
-                category = "proofs"
-            elif stem.startswith("Form"):
+            if stem.startswith("Form"):
                 category = "rules"
             elif stem == "defined_symbols":
                 category = "definitions"
@@ -224,6 +222,8 @@ def publish(owner, stage, root):
     # [WHY] Only the system trees and generated/ are ours: never prune hand-written pages.
     pages = [p for top in (*SYSTEMS, DATA) if (site / top).is_dir()
              for p in (site / top).rglob("*.html")]
+    # the data of the derivations of MKTD1 (program/mktd1/site/derivations.ML)
+    pages += (site / ONE / "proofs").glob("*.json")
     for path in pages:
         rel = path.relative_to(site).as_posix()
         if rel in written:
