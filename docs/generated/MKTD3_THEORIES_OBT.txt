@@ -26,7 +26,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (394)
+Abbreviations, accepted (387)
 
   abbrevFm Iff
   abbrevFm Or
@@ -50,8 +50,8 @@ Abbreviations, accepted (394)
   abbrevTerm DOPair
   abbrevTerm Pair
   abbrevFm isFunc
-  abbrevFm ClassMap
   abbrevFm AtMostOne
+  abbrevFm ClassMap
   abbrevFm isInjective
   abbrevFm CardLessEq
   abbrevTerm Cardinality
@@ -168,12 +168,8 @@ Abbreviations, accepted (394)
   abbrevFm dp_mark
   abbrevFm dp_member
   abbrevTerm dp_in
-  abbrevPrf dp_set_sng
   abbrevPrf dp_set_ss
   abbrevPrf dp_set_sss
-  abbrevPrf dp_set_tag1
-  abbrevPrf dp_set_tag2
-  abbrevPrf dp_cases
   abbrevPrf dp_not_empty
   abbrevPrf dp_sng_inj
   abbrevPrf dp_sss_inj
@@ -210,7 +206,6 @@ Abbreviations, accepted (394)
   abbrevFm family_entry
   abbrevFm some_family_entry
   abbrevFm pigraph_unfolded
-  abbrevPrf unit_eta_proof
   abbrevFm pair_from
   abbrevFm pair_in
   abbrevFm class_map_unfolded
@@ -371,8 +366,6 @@ Abbreviations, accepted (394)
   abbrevTerm cardinal_recursor
   abbrevFm cardinal_equation
   abbrevFm solves
-  abbrevPrf universe_is_preuniverse
-  abbrevPrf universe_is_set
   abbrevFm universe_at
   abbrevFm in_universe_at
   abbrevTerm level
@@ -423,7 +416,7 @@ Abbreviations, accepted (394)
   abbrevFm member_pair
   abbrevTerm membership_on
 
-Proved (832)
+Proved (833)
 
   thm_a01
   thm_a02
@@ -495,6 +488,7 @@ Proved (832)
   thm_successor_ordinal
   thm_v_ind
   def_omega
+  thm_equal_to_one_class
   thm_cantor_diagonal_subset
   thm_cantor_diagonal_not_value
   thm_card_bound_intro
@@ -513,7 +507,6 @@ Proved (832)
   thm_successor_is_ordinal
   thm_on_ind
   def_is_card
-  thm_on_card
   thm_cardinality_not_v
   thm_v_not_card
   def_binary_union
@@ -522,6 +515,7 @@ Proved (832)
   def_unary_inter
   def_singleton
   def_upair
+  thm_upair_member_cases
   thm_russell_class_not_set
   thm_empty_set_elim
   thm_emptyset_in_v
@@ -558,6 +552,8 @@ Proved (832)
   thm_semi_singleton_subclass_proj
   thm_class_lists_dunaev_step
   thm_binary_union_set
+  thm_one_set
+  thm_two_set
   thm_mark_set
   thm_dunaev_pair_set
   thm_dunaev_pair_components_set
@@ -846,6 +842,7 @@ Proved (832)
   thm_cardinality_of_ordinals
   thm_cardinality_of_universal_class
   thm_ordinals_is_cardinal
+  thm_on_card
   thm_cardinality_is_ordinal
   thm_cardinality_monotone
   thm_equinumerous_classes_same_cardinality
@@ -875,7 +872,6 @@ Proved (832)
   thm_replacement
   thm_universe_small_subclass_is_member
   thm_universe_covered_subclass_is_member
-  thm_upair_member_cases
   thm_upair_self_member
   thm_kuratowski_pair_first
   thm_kuratowski_pair_second_cases
@@ -1041,7 +1037,6 @@ Proved (832)
   thm_times_set
   thm_excluded_middle
   thm_union_card_less_eq
-  thm_one_set
   thm_copies_disjoint
   thm_left_copy_subset
   thm_right_copy_subset
@@ -1093,7 +1088,6 @@ Proved (832)
   thm_zero_in_truth_value
   thm_truth_value_in_two
   thm_members_of_two_equal
-  thm_two_set
   thm_power_card_less_eq_maps
   thm_maps_card_less_eq_power
   thm_cardinality_same_size
