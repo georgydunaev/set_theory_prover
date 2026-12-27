@@ -360,8 +360,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
         page = source.read_text(encoding="utf-8")
-        name = system
-        target = site / "outlines" / (name + ".pdf")
+        target = site / "outlines" / (system + ".pdf")
         numbers = int(NUMBERS.search(page)[1]) if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)
         outline.feed(page)
@@ -386,7 +385,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
         target.parent.mkdir(exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
         pdf = canvas.Canvas(str(tmp), pagesize=(page_w, page_h), pageCompression=1)
-        pdf.setTitle(name + " outline")
+        pdf.setTitle(system + " outline")
         pdf.setAuthor("Obelisk (generated from " + system + "_outline.html)")
         pdf.showOutline()
         level = -1
