@@ -205,9 +205,12 @@ val comparisonByExtension =
       in injection base a b (app g) image equal end)
   in allI vA (allI vB (DefGen.iff_intro (impI forward) (impI reverse))) end
 
-(* If every member of D occurs among the values of operation on I, choose a
-   preimage for each member. An injection of I into an ordinal induces one
-   of D into the same ordinal. *)
+(* If every member of D occurs among the values of operation on I, then D is a set. For
+   an injection j of I into an ordinal, let y in D have the code
+     Inter({v in ON | exists u. u in I /\ operation(u) = y /\ j(u) = v}),
+   the least ordinal j(u) of a preimage u of y. The code determines y, so D injects into the same ordinal.
+   [WHY] #8603: the code is a defined term. A preimage chosen by epsilon brought axm_global_choice
+   into every theorem on images, transfinite recursion and ordinal arithmetic. *)
 (* representatives proves, for each y in D, an existential over x with
    x in I and operation(x) = y. Its binder may be chosen by the caller. *)
 fun setOfRange setI D operation representatives =
@@ -231,34 +234,54 @@ fun setOfRange setI D operation representatives =
         val oneToOne = injective_values j (andE2 contract)
         val sets = fwd (unf def_set_valued_cert [j])
                        (andE2 (fwd (unf def_class_function_cert [j]) cf))
-        val uv = DefGen.fresh_var ()
+        val inON = use (allE (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive) [C])
+                       (hyp context isOrdinal)
+        val uv = DefGen.fresh_var () and vv = DefGen.fresh_var ()
         val u = EVar uv
-        fun predicate y = ClassBound uv (And (In u I) (Eq (operation u) y))
-        fun chosen y = CEps (predicate y)
-        fun term y = app j (chosen y)
+        fun codes y = CKappa (ClassBound vv (And (In (EVar vv) on)
+          (Ex uv (And (In u I) (And (Eq (operation u) y) (Eq (app j u) (EVar vv)))))))
+        fun term y = EInject (CHInter (codes y))
+        fun inDom m = subE (lift (gl_of m) domIncludes) m
+        fun valueInC m =
+          let val (x,_) = dest_in (concl m)
+          in subE (lift (gl_of m) imageBound)
+                  (inImage j I m (use (allE (lift (gl_of m) sets) [x]) (inDom m))) end
+        (* gl |- y in D  ==>  gl |- exists u. u in I /\ operation(u) = y /\ j(u) = term(y) *)
         fun preimage member =
           let
             val (y,_) = dest_in (concl member)
-            val pred = predicate y
-            val choice = EpsChoiceAx pred
-            val wanted = #1 (dest_impl (concl choice))
+            val K = codes y
+            val zv = DefGen.fresh_var ()
+            val z = EVar zv
+            val gz = In z K :: gl_of member
+            val ordinals = subI K on zv (andE1 (andE2 (fwd (kappa_iff K z) (hyp gz (In z K)))))
+            val least = use (allE (EqSubst.freshen lem_nonempty_ordinal_subclass_contains_intersection) [K]) ordinals
+            val wanted = #1 (dest_impl (concl least))
             val nonempty = choose (representatives member) (fn w => fn info =>
-              exI wanted w (andI (in_set (andE1 info)) info))
-          in andE2 (fwd (kappa_iff (CKappa pred) (chosen y)) (use choice nonempty)) end
-        fun inDom pre = subE (lift (gl_of pre) domIncludes) (andE1 pre)
+              let
+                val inC = valueInC (andE1 info)
+                val value = app j w
+                val rule = kappa_iff K value
+                val ex = #2 (conjunction (#2 (conjunction (rhs rule))))
+              in exI wanted value (bwd rule (andI (in_set inC) (andI (subE (lift (gl_of info) inON) inC)
+                   (exI ex w (andI (andE1 info) (andI (andE2 info) (eqRefl (gl_of info) value))))))) end)
+          in andE2 (andE2 (fwd (kappa_iff K (term y)) (use least nonempty))) end
         fun range member =
-          let val pre = preimage member
-              val (x,_) = dest_in (concl (andE1 pre))
-              val setValue = use (allE sets [x]) (inDom pre)
-          in subE (lift (gl_of member) imageBound) (inImage j I (andE1 pre) setValue) end
+          choose (preimage member) (fn _ => fn info =>
+            rw (andE2 (andE2 info)) (In (term (#1 (dest_in (concl member)))) C) (valueInC (andE1 info)))
         fun distinct one two equal =
-          let val p = preimage one and q = preimage two
-              val (x,_) = dest_in (concl (andE1 p)) and (y,_) = dest_in (concl (andE1 q))
-              val same = use (allE oneToOne [x,y]) (andI (andI (inDom p) (inDom q)) equal)
-              val (out,_) = dest_in (concl one)
-              val eqOutputs = transport (fn w => Eq out (operation w)) same
-                                        (in_set (andE1 p)) (eqSym (andE2 p))
-          in eqTrans eqOutputs (andE2 q) end
+          choose (preimage one) (fn x => fn first =>
+            choose (lift (gl_of first) (preimage two)) (fn y => fn second =>
+              let
+                val g = gl_of second
+                val p = lift g first
+                val values = eqTrans (andE2 (andE2 p)) (eqTrans (lift g equal) (eqSym (andE2 (andE2 second))))
+                val same = use (allE (lift g oneToOne) [x,y])
+                             (andI (andI (inDom (andE1 p)) (inDom (andE1 second))) values)
+                val (out,_) = dest_in (concl one)
+                val eqOutputs = transport (fn w => Eq out (operation w)) same
+                                          (in_set (andE1 p)) (eqSym (andE1 (andE2 p)))
+              in eqTrans eqOutputs (andE1 (andE2 second)) end))
       in injection g D C term range distinct end)
   in use transfer (allI alpha (impI (impI bounded))) end
 
