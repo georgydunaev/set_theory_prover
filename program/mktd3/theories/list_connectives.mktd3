@@ -1,0 +1,149 @@
+theory MKTD3;
+use "logic.mktd3";
+
+section "Conjunction and disjunction of a list of propositions";
+
+definition ConjList (l : (List Prop)) : Prop :=
+  (list_rec Prop (fn (_ : (List Prop)) => Prop) True (fn (P : Prop) (_ : (List Prop)) (rest : Prop) => (And P rest)) l);
+
+definition DisjList (l : (List Prop)) : Prop :=
+  (list_rec Prop (fn (_ : (List Prop)) => Prop) False (fn (P : Prop) (_ : (List Prop)) (rest : Prop) => (Or P rest)) l);
+
+# P is a member of the list l.
+definition InPropList (P : Prop) (l : (List Prop)) : Prop :=
+  (list_rec Prop (fn (_ : (List Prop)) => Prop) False
+    (fn (Q : Prop) (_ : (List Prop)) (rest : Prop) => (Or (Id Prop Q P) rest)) l);
+
+# The members of l, then those of m.
+abbrevTerm append_props (l m : (List Prop)) : (List Prop) :=
+  (list_rec Prop (fn (_ : (List Prop)) => (List Prop)) m
+    (fn (P : Prop) (_ : (List Prop)) (rest : (List Prop)) => (cons Prop P rest)) l);
+
+term theorem thm_conj_list_empty :
+  (ConjList (nil Prop))
+  := (typed (ConjList (nil Prop)) thm_true);
+
+term theorem thm_conj_list_cons :
+  (Pi (P : Prop) (l : (List Prop)) -> (Iff (ConjList (cons Prop P l)) (And P (ConjList l))))
+  := (fn (P : Prop) (l : (List Prop)) => (def_iff (ConjList (cons Prop P l))));
+
+term theorem thm_disj_list_empty :
+  (Not (DisjList (nil Prop)))
+  := (fn (h : (DisjList (nil Prop))) => h);
+
+term theorem thm_disj_list_cons :
+  (Pi (P : Prop) (l : (List Prop)) -> (Iff (DisjList (cons Prop P l)) (Or P (DisjList l))))
+  := (fn (P : Prop) (l : (List Prop)) => (def_iff (DisjList (cons Prop P l))));
+
+term theorem thm_conj_list_one :
+  (Pi (P : Prop) -> (Iff (ConjList (cons Prop P (nil Prop))) P))
+  := (fn (P : Prop) =>
+       ((fn (h : (And P True)) => (fst h)), (fn (p : P) => (typed (And P True) (p, thm_true)))));
+
+term theorem thm_disj_list_one :
+  (Pi (P : Prop) -> (Iff (DisjList (cons Prop P (nil Prop))) P))
+  := (fn (P : Prop) =>
+       (
+         (fn (h : (Or P False)) => (or_elim P False h P (fn (p : P) => p) (fn (f : False) => (false_elim P f)))),
+         (fn (p : P) => (typed (Or P False) (or_inl P False p)))));
+
+# The rules of the two connectives at any length: a conjunction of a list is proved from all its members and
+# gives each of them; a disjunction is proved from one member and is used by cases over the members.
+term theorem thm_conj_list_member :
+  (Pi (P : Prop) (l : (List Prop)) (_ : (ConjList l)) (_ : (InPropList P l)) -> P)
+  := (fn (P : Prop) (l : (List Prop)) =>
+       (list_rec Prop (fn (k : (List Prop)) => (Pi (_ : (ConjList k)) (_ : (InPropList P k)) -> P))
+         (fn (_ : True) (h : False) => (false_elim P h))
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Pi (_ : (ConjList t)) (_ : (InPropList P t)) -> P)) =>
+           (fn (c : (And Q (ConjList t))) (h : (Or (Id Prop Q P) (InPropList P t))) =>
+             (or_elim (Id Prop Q P) (InPropList P t) h P
+               (fn (e : (Id Prop Q P)) => (transport Prop (fn (X : Prop) => X) Q P e (fst c)))
+               (fn (r : (InPropList P t)) => (ih (snd c) r)))))
+         l));
+
+term theorem thm_conj_list_intro :
+  (Pi (l : (List Prop)) (_ : (Pi (P : Prop) (_ : (InPropList P l)) -> P)) -> (ConjList l))
+  := (fn (l : (List Prop)) =>
+       (list_rec Prop (fn (k : (List Prop)) => (Pi (_ : (Pi (P : Prop) (_ : (InPropList P k)) -> P)) -> (ConjList k)))
+         (fn (_ : (Pi (P : Prop) (_ : (InPropList P (nil Prop))) -> P)) => (typed (ConjList (nil Prop)) thm_true))
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Pi (_ : (Pi (P : Prop) (_ : (InPropList P t)) -> P)) -> (ConjList t))) =>
+           (fn (h : (Pi (P : Prop) (_ : (InPropList P (cons Prop Q t))) -> P)) =>
+             (typed (And Q (ConjList t))
+               ((h Q (typed (InPropList Q (cons Prop Q t)) (or_inl (Id Prop Q Q) (InPropList Q t) (refl Q)))),
+                 (ih (fn (P : Prop) (r : (InPropList P t)) =>
+                   (h P (typed (InPropList P (cons Prop Q t)) (or_inr (Id Prop Q P) (InPropList P t) r)))))))))
+         l));
+
+term theorem thm_disj_list_intro :
+  (Pi (P : Prop) (l : (List Prop)) (_ : (InPropList P l)) (_ : P) -> (DisjList l))
+  := (fn (P : Prop) (l : (List Prop)) =>
+       (list_rec Prop (fn (k : (List Prop)) => (Pi (_ : (InPropList P k)) (_ : P) -> (DisjList k)))
+         (fn (h : False) (_ : P) => h)
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Pi (_ : (InPropList P t)) (_ : P) -> (DisjList t))) =>
+           (fn (h : (Or (Id Prop Q P) (InPropList P t))) (p : P) =>
+             (or_elim (Id Prop Q P) (InPropList P t) h (Or Q (DisjList t))
+               (fn (e : (Id Prop Q P)) =>
+                 ((transport Prop (fn (X : Prop) => (Pi (_ : X) -> (Or Q (DisjList t)))) Q P e
+                    (fn (q : Q) => (or_inl Q (DisjList t) q)))
+                   p))
+               (fn (r : (InPropList P t)) => (or_inr Q (DisjList t) (ih r p))))))
+         l));
+
+term theorem thm_disj_list_elim :
+  (Pi (C : Prop) (l : (List Prop)) (_ : (DisjList l)) (_ : (Pi (P : Prop) (_ : (InPropList P l)) (_ : P) -> C)) -> C)
+  := (fn (C : Prop) (l : (List Prop)) =>
+       (list_rec Prop
+         (fn (k : (List Prop)) => (Pi (_ : (DisjList k)) (_ : (Pi (P : Prop) (_ : (InPropList P k)) (_ : P) -> C)) -> C))
+         (fn (h : False) (_ : (Pi (P : Prop) (_ : (InPropList P (nil Prop))) (_ : P) -> C)) => (false_elim C h))
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Pi (_ : (DisjList t)) (_ : (Pi (P : Prop) (_ : (InPropList P t)) (_ : P) -> C)) -> C)) =>
+           (fn (h : (Or Q (DisjList t))) (c : (Pi (P : Prop) (_ : (InPropList P (cons Prop Q t))) (_ : P) -> C)) =>
+             (or_elim Q (DisjList t) h C
+               (c Q (typed (InPropList Q (cons Prop Q t)) (or_inl (Id Prop Q Q) (InPropList Q t) (refl Q))))
+               (fn (d : (DisjList t)) =>
+                 (ih d (fn (P : Prop) (r : (InPropList P t)) =>
+                   (c P (typed (InPropList P (cons Prop Q t)) (or_inr (Id Prop Q P) (InPropList P t) r)))))))))
+         l));
+
+term theorem thm_conj_list_append :
+  (Pi (l m : (List Prop)) -> (Iff (ConjList (append_props l m)) (And (ConjList l) (ConjList m))))
+  := (fn (l m : (List Prop)) =>
+       (list_rec Prop
+         (fn (k : (List Prop)) => (Iff (ConjList (append_props k m)) (And (ConjList k) (ConjList m))))
+         ((fn (h : (ConjList m)) => (typed (And True (ConjList m)) (thm_true, h))),
+           (fn (h : (And True (ConjList m))) => (snd h)))
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Iff (ConjList (append_props t m)) (And (ConjList t) (ConjList m)))) =>
+           (
+             (fn (h : (And Q (ConjList (append_props t m)))) =>
+               (((fst h), (fst ((fst ih) (snd h)))), (snd ((fst ih) (snd h))))),
+             (fn (h : (And (And Q (ConjList t)) (ConjList m))) =>
+               ((fst (fst h)), ((snd ih) ((snd (fst h)), (snd h)))))))
+         l));
+
+term theorem thm_disj_list_append :
+  (Pi (l m : (List Prop)) -> (Iff (DisjList (append_props l m)) (Or (DisjList l) (DisjList m))))
+  := (fn (l m : (List Prop)) =>
+       (list_rec Prop
+         (fn (k : (List Prop)) => (Iff (DisjList (append_props k m)) (Or (DisjList k) (DisjList m))))
+         ((fn (h : (DisjList m)) => (or_inr False (DisjList m) h)),
+           (fn (h : (Or False (DisjList m))) =>
+             (or_elim False (DisjList m) h (DisjList m) (fn (f : False) => (false_elim (DisjList m) f))
+               (fn (d : (DisjList m)) => d))))
+         (fn (Q : Prop) (t : (List Prop)) (ih : (Iff (DisjList (append_props t m)) (Or (DisjList t) (DisjList m)))) =>
+           (
+             (fn (h : (Or Q (DisjList (append_props t m)))) =>
+               (or_elim Q (DisjList (append_props t m)) h (Or (Or Q (DisjList t)) (DisjList m))
+                 (fn (q : Q) => (or_inl (Or Q (DisjList t)) (DisjList m) (or_inl Q (DisjList t) q)))
+                 (fn (r : (DisjList (append_props t m))) =>
+                   (or_elim (DisjList t) (DisjList m) ((fst ih) r) (Or (Or Q (DisjList t)) (DisjList m))
+                     (fn (d : (DisjList t)) => (or_inl (Or Q (DisjList t)) (DisjList m) (or_inr Q (DisjList t) d)))
+                     (fn (d : (DisjList m)) => (or_inr (Or Q (DisjList t)) (DisjList m) d)))))),
+             (fn (h : (Or (Or Q (DisjList t)) (DisjList m))) =>
+               (or_elim (Or Q (DisjList t)) (DisjList m) h (Or Q (DisjList (append_props t m)))
+                 (fn (g : (Or Q (DisjList t))) =>
+                   (or_elim Q (DisjList t) g (Or Q (DisjList (append_props t m)))
+                     (fn (q : Q) => (or_inl Q (DisjList (append_props t m)) q))
+                     (fn (d : (DisjList t)) =>
+                       (or_inr Q (DisjList (append_props t m)) ((snd ih) (or_inl (DisjList t) (DisjList m) d))))))
+                 (fn (d : (DisjList m)) =>
+                   (or_inr Q (DisjList (append_props t m)) ((snd ih) (or_inr (DisjList t) (DisjList m) d))))))))
+         l));
