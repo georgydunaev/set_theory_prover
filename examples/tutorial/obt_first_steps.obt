@@ -12,6 +12,8 @@ Type Switch
   Computation
     (flip on) =COMP= off : Switch ;
     (flip off) =COMP= on : Switch ;
+  Uniqueness
+    # No rule: that on and off are the only elements cannot be proved from these rules.
 End ;
 
 # (Same A x y): x and y are equal elements of A
@@ -20,6 +22,12 @@ Type Same (A : type)
     (x : A) (y : A) |- (Same A x y) : type ;
   Introduction
     (x : A) |- (same x) : (Same A x x) ;
+  Elimination
+    # No rule: this file only makes proofs of Same. The rule that uses them is in std/identity.obt.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put an element together again from.
 End ;
 
 Thm flip_on : (Same Switch (flip on) off) := (same off) ;

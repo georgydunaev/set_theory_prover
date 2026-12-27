@@ -37,13 +37,13 @@ With the lines \texttt{12 + 30} and \texttt{6 * 8} as input it prints (the typed
 \section{Write one}
 \texttt{examples/tutorial/obt\_first\_program.obt} repeats what is typed in capital letters. It begins
 with its types, each given by how its elements are made:
-\lstinputlisting[style=obt, firstline=5, lastline=27]{../../../examples/tutorial/obt_first_program.obt}
+\lstinputlisting[style=obt, firstline=5, lastline=45]{../../../examples/tutorial/obt_first_program.obt}
 \texttt{(succ n)} is the number after \texttt{n}, and \texttt{2} is short for \texttt{(succ (succ 0))}.
 A list is \texttt{(nil A)} or \texttt{(cons A h t)}: the first element \texttt{h}, then the rest
 \texttt{t}.
 
 A function has a typing rule and computation rules:
-\lstinputlisting[style=obt, firstline=36, lastline=43]{../../../examples/tutorial/obt_first_program.obt}
+\lstinputlisting[style=obt, firstline=60, lastline=67]{../../../examples/tutorial/obt_first_program.obt}
 \begin{itemize}[nosep]
 \item Before \texttt{|-} stand the variables with their types; after it, the rule.
 \item \texttt{=COMP=} says what the left side computes to. The rules are tried in their order.
@@ -53,11 +53,11 @@ A function has a typing rule and computation rules:
   that fit the same term and may disagree. They do not find every such case.
 \end{itemize}
 Functions are put together in the same way:
-\lstinputlisting[style=obt, firstline=53, lastline=65]{../../../examples/tutorial/obt_first_program.obt}
+\lstinputlisting[style=obt, firstline=77, lastline=89]{../../../examples/tutorial/obt_first_program.obt}
 
 \section{Compute a value}
 A closed term gets a name with \texttt{abbrevTerm}. The theorem below it is proved by computing:
-\lstinputlisting[style=obt, firstline=67, lastline=68]{../../../examples/tutorial/obt_first_program.obt}
+\lstinputlisting[style=obt, firstline=91, lastline=92]{../../../examples/tutorial/obt_first_program.obt}
 The command \texttt{extract} with a name computes the term with the compiled program. The code of
 \texttt{h} is 104, that of \texttt{H} is 72.
 \begin{lstlisting}[style=shell]
@@ -71,7 +71,7 @@ printed. A text is a string (\texttt{String}): \texttt{implode} of the list of i
 of 8 bits, the highest first. The program turns a byte into its code (\texttt{code}), makes the letter
 capital, and turns the code back into a byte (\texttt{byte}); these functions are in the file. Then it does
 so for every byte:
-\lstinputlisting[style=obt, firstline=156]{../../../examples/tutorial/obt_first_program.obt}
+\lstinputlisting[style=obt, firstline=198]{../../../examples/tutorial/obt_first_program.obt}
 \begin{lstlisting}[style=shell]
 echo "Hello, reader" | ./obelisk run examples/tutorial/obt_first_program.obt
 \end{lstlisting}
