@@ -1948,6 +1948,10 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_substitution.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_calculus.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_substitutions.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_kan.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_free.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_free_maps.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

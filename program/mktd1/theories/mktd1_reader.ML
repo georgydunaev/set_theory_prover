@@ -394,6 +394,11 @@ struct
             (case (cs k, cs t) of
                  ([kk], [tt]) => lift gl (kappa_iff kk tt)
                | _ => fail where_ "compr [{y | phi}] [t]")
+        (* choice [{x | phi}]: (exists x. x set /\ phi) --> (eps x. phi) in {x | phi}, the axiom of global choice *)
+        | ("choice", [k]) =>
+            (case cs k of
+                 [EInject (HC (CpKappa b))] => lift gl (EpsChoiceAx b)
+               | _ => fail where_ "choice [{x | phi}]")
         (* subI f: f proves forall v. v in X --> v in Y *)
         | ("subI", [a]) =>
             (case DefGen.strip_fora (concl (p a)) of

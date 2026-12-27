@@ -33,7 +33,8 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   file that proves it is translated), or a pedestal axiom with class parameters (`axiom`). A theorem
   is instantiated with `[t1, ..., tn]` after its bound variables are made fresh; a fact as it is.
   `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a pedestal definition;
-  `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `eqSub1` and `eqSub2` turn
+  `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `choice [{x | phi}]` gives the instance
+  `(exists x. x set /\ phi) --> (eps x. phi) in {x | phi}` of the axiom of global choice; `eqSub1` and `eqSub2` turn
   an equality into its two inclusions (`eq_sub1`, `eq_sub2`); `uniqueI {exists! y. phi} J1 J2` introduces
   `exists!` through the pedestal's binder definitions (`Thm.BinderDef`), from existence and
   `forall y w. phi /\ phi[w/y] --> y = w`. A procedure

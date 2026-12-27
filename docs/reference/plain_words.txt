@@ -2261,3 +2261,96 @@ Some class is a subclass of P exactly when the class chosen by the class epsilon
 
 @ thm_forall_via_class_epsilon
 Every class is a subclass of P exactly when the class epsilon's choice of a counterexample is still a subclass of P.
+
+@ def_substitutions
+A substitution renames the coordinates of cubes: it sends every coordinate to a coordinate and leaves the ends 0 and 1 where they are. Faces, constant cubes, renamings and diagonals are substitutions.
+
+@ def_cube_sizes
+A cube of size n uses the coordinates below n: the ends 0 and 1 and the directions 2, ..., n - 1. A point has size 2, a path size 3, a square size 4.
+
+@ def_cut
+Cut(n) forgets all directions from n on.
+
+@ def_walls
+A wall of a cube is given by a direction and one of its two ends.
+
+@ def_open_box
+The open box is the surface of a cube of size n without the wall w. A substitution lies on the wall (j, c) when it sends the direction j to the end c.
+
+@ def_has_size
+A cube has size n when it does not change under Cut(n).
+
+@ def_cubical_set
+A cubical set is one class with the cubes of all dimensions. Substitutions act on it, one after the other, and every cube uses finitely many directions.
+
+@ def_box_contents
+The contents of a box give a cube for every substitution on the box, so that the walls fit together.
+
+@ def_has_walls
+The cube x agrees with the contents b on the open box.
+
+@ def_filler
+A filler is a cube whose walls on the open box are the given ones.
+
+@ def_kan_complex
+A cubical set is a Kan complex when every open box with contents has a filler.
+
+@ def_cube_on_box
+The contents of a box that a given cube has on its walls.
+
+@ def_path_of_cubes
+The cube z has one direction more than x and y. At the end 0 of this direction it is x, at the end 1 it is y.
+
+@ def_join
+Two fillers of one box become the two ends of a box with one more direction. On the old walls it has the old contents.
+
+@ def_given_cube
+The cubes of the given cubical set are marked with 0.
+
+@ def_fill_cube
+The new cubes are marked with 1. Each one records its box and the substitution by which the filler was moved.
+
+@ def_moved_filler
+If the substitution lies on the box, the moved filler is the cube that the box already has there. Otherwise it is a new cube.
+
+@ def_free_action
+A substitution moves a given cube as before. It moves a filler by adding itself to the recorded substitution.
+
+@ def_new_cube
+The data from which a cube of the free Kan complex is made: a box, its contents and a substitution.
+
+@ def_free_closed
+A class is closed when it has all given cubes and, for every box in it, the moved fillers of the box.
+
+@ def_free_kan
+The free Kan complex has the cubes of K and one new filler for every box, also for the boxes made of new cubes, and nothing else.
+
+@ def_cubical_map
+A cubical map sends a cube moved by s to the image of the cube, moved by s.
+
+@ def_filler_choice
+The function c gives one filler for every box.
+
+@ def_preserves_fillers
+The map g sends the added filler of a box to the chosen filler of the image of the box.
+
+@ def_free_extension
+The map g is defined on the free Kan complex, is f on the given cubes and sends every added filler to the chosen filler of the image of its box.
+
+@ def_lifted_box
+A box in the free Kan complex, a box of Y whose cubes are related to it, and a substitution off the box.
+
+@ def_extension_closed
+A relation is closed when it relates every given cube to its image under f, and every new filler to the chosen filler of a related box.
+
+@ def_extension
+The extension of f, as the least class of pairs with the two rules.
+
+@ def_chosen_filler
+The choice operator picks a filler of the box, if there is one.
+
+@ def_chosen_fillers
+The function that gives the chosen filler of every box.
+
+@ def_point_action
+The cubical set with one cube, a point.

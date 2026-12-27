@@ -454,3 +454,12 @@ proof
   qed;
   show KanComplex(FreeKan(K, A), FreeAction(A)) by use (use (lem_kan_complex_intro [FreeKan(K, A), FreeAction(A)]) (use (thm_free_cubical_set [K, A]) c)) f;
 qed;
+
+# Coherence in the free Kan complex: every filler of a box is joined to the free one by a path that is constant on the box.
+lemma thm_free_coherence : forall K A n w b x. CubicalSet(K, A) --> n in CubeSizes /\ w in Walls(n) --> BoxContents(FreeKan(K, A), FreeAction(A), n, w, b) --> Filler(FreeKan(K, A), FreeAction(A), n, w, b, x) --> (exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z))
+proof
+  take K A n w b x; assume c : CubicalSet(K, A); assume hn : n in CubeSizes /\ w in Walls(n); assume hb : BoxContents(FreeKan(K, A), FreeAction(A), n, w, b); assume hx : Filler(FreeKan(K, A), FreeAction(A), n, w, b, x);
+  note f = use (use (use (thm_free_filler [K, A, n, w, b]) (andE1 hn)) (andE2 hn)) hb;
+  obtain z where q : PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ Filler(FreeKan(K, A), FreeAction(A), Succ(n), w, Join(FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x), z) /\ HasWalls(FreeAction(A), n, w, b, z) by use (use (use (use (thm_kan_coherence [FreeKan(K, A), FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x]) (use (thm_free_kan_complex [K, A]) c)) hn) hb) (andI f hx);
+  show exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z) by exI {exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z)} [z] (andI (andE1 q) (andE3 q));
+qed;
