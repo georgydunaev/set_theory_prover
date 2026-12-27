@@ -3184,7 +3184,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("For a formula without free variables it holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). For a formula with free variables it can fail (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3198,7 +3198,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; for a formula with free variables this can fail (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 

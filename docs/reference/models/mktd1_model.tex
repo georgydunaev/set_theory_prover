@@ -226,6 +226,23 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
       $\Holds(\T,\cdot)$.)
 \end{itemize}
 
+\paragraph{Three statements about $\F$.}
+No rule of the pedestal gives these statements; they are read off the clause for $\Holds(\F,\cdot)$. Let
+$\varphi\in\Fm_0$ be the value of the formula variable.
+\begin{itemize}[nosep]
+\item \indexentry{stm_base_subtheory_of_full} evaluates to $1$ for every context and every $\varphi$: a plain derivation of
+      $(\T,C\vdash u)$ is valid in $M$ by the soundness theorem of Section~\ref{sec:soundness}, and validity is
+      what $\Holds(\F,C\vdash u)$ says.
+\item \indexentry{stm_semantic_completeness_of_full_theory} evaluates to $1$ when $\varphi$ has no free variable: the value of
+      $\varphi$ is then the same under every assignment, so if $\varphi$ is true under one, it is true under all.
+\item \indexentry{stm_negation_completeness_of_full_theory} evaluates to $1$ when $\varphi$ has no free variable: if $\neg\varphi$ is
+      not true under all assignments, $\varphi$ is true under one, hence under all.
+\end{itemize}
+The last two do not hold for every $\varphi$ with a free variable, although their quantifier ranges over
+these formulas too. Let $\varphi$ be $x=\emptyset$. Under $\rho(x)=\emptyset$ it is true, but it is not true under all
+assignments, so the second statement evaluates to $0$ at this $\rho$. Neither $x=\emptyset$ nor
+$\neg(x=\emptyset)$ is true under all assignments, so the third evaluates to $0$ at every $\rho$.
+
 \paragraph{The coding function $\mathrm{cod}$.}
 Write $\langle a,b\rangle$ for the Dunaev pair and $k$ for the $k$-th von Neumann numeral, which the
 equations $\proofctor{EncAx}$ name $\mathrm{set}_k$. The code
