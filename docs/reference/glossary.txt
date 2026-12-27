@@ -358,13 +358,13 @@ In plain words: one sentence saying what the formula means.
 
 Formula (Unicode), (ASCII): the same formula in two notations.
 
-Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
+Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]). It is left out when the formula has nothing to annotate.
 
 Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A [[side-condition|side condition]] may be a reflective formula. A requirement on the supplied proof appears in words, as in <<rul_in_t|InT>>.
 
 The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its schema, 2 for judgements, which speak about expressions.
 
-Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof.
+Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and a page without the row Definitions Used is of an entry whose proof uses no definition.
 
 Pedestal Prf Nodes: the number of steps in the pedestal's [[derivation]], counted without sharing repeated parts.
 
@@ -374,7 +374,7 @@ Pedestal Note: a short explanation of the proof and where it is in the code.
 
 Source Line: where the entry is defined in the source code.
 
-Verification: the [[status]].
+Verification: the [[status]]. It is left out when the status is the usual one: Verified for a theorem, Definitional for a definition. Every library lemma is checked by the pedestal. So a page without this row is of a checked entry.
 
 # ---- MKTD2 ----
 
@@ -416,6 +416,13 @@ MKTD3-theory: all propositions that have a [[proof-term]] in the MKTD3-framework
 MKTD3-system: the program that checks such proof terms: the [[pedestal]] with the library program/mktd3/library/verified_theorems.ML. Synonym: MKTD3-prover.
 
 MKTD3 is never merged with MKTD1. A translation program compares their statements; it does not transfer proofs.
+
+@ mktd3/record-page | Reading the page of a theorem of MKTD2 or MKTD3
+The statement and the proof program are shown in Unicode and in ASCII. The type checker of the pedestal (DependentTypeChecker.check) has checked that the proof program has the statement as its type.
+
+Verification: shown only when there is more to say, or when the check failed. So a page without this row is of a checked theorem.
+
+Axioms Used: the axioms on which the proof program depends; "none" means that it is a pure λ-term. Definitions Used: shown only when there are some.
 
 @ mktd3/framework | Framework
 The logical part of MKTD3: a dependent type theory. Its judgements have the form p : A, read "p is a proof of the proposition A" or "p is an element of the type A" ([[math/propositions-as-types]]).

@@ -721,14 +721,15 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           val axm_html =
             if List.null axms then (htCode "(none)")
             else String.concatWith ", " (List.map link_item axms)
-          val def_html =
-            if List.null defs then (htCode "(none)")
-            else String.concatWith ", " (List.map link_item defs)
+          val def_html = String.concatWith ", " (List.map link_item defs)
           fun row label cell =
             "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] label ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] cell ^ "\n            ") ^ "\n"
+          (* an axiom and a definition are proved by themselves in one step: there is nothing to list *)
+          val uses_only_itself = nodes = 1 andalso List.all (fn nm => nm = ename) (axms @ used_defs)
         in
+          if uses_only_itself then "" else
           row "Axioms Used" axm_html ^
-          row "Definitions Used" def_html ^
+          (if List.null defs then "" else row "Definitions Used" def_html) ^
           (if List.null postulates then ""
            else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
           principles_used_row row ename th ^
