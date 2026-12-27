@@ -39,6 +39,32 @@ def run_sml(body: str) -> str:
         return res.stdout + res.stderr
 
 
+BOOL = "Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; "
+BOX = "Type Box (A : type) Formation (Box A) : type ; Introduction (a : A) |- (box a) : (Box A) ; End ; "
+CYCLE = ("Type T Formation T : type ; Introduction z : T ; (n : T) |- (s n) : T ; "
+         "Computation (n : T) |- (s (s (s n))) =COMP= n : T ; End ; ")
+FOR_ONE_TYPE = "Const f (A : type) (x : %s) |- (f x) : Nat ; Computation (x : Nat) |- (f %s) =COMP= 1 : Nat ; (x : Bool) |- (f %s) =COMP= 2 : Nat ; End ;"
+F = "Const f (x : %s) |- (f x) : Nat ; Computation %s End ;"
+# Computation rules, with a part of the message if `extract` refuses them (obt_left_sides.ML), or None. test_obt_fixpoint.py and
+# test_obt_programs.py use them too.
+LEFT_SIDES = [(NAT + BOOL + BOX + text, words) for text, words in [
+    # the type of the argument decides, and no argument shows it; with the type as an argument it does
+    (FOR_ONE_TYPE % ("A", "x", "x"), "f: the rule for (f x) is not for every type"),
+    (FOR_ONE_TYPE % ("(Box A)", "(box x)", "(box x)"), "f: the rule for (f (box x)) is not for every type"),
+    ("Const f (A : type) (x : A) |- (f A x) : Nat ; Computation (x : Nat) |- (f Nat x) =COMP= 1 : Nat ; "
+     "(x : Bool) |- (f Bool x) =COMP= 2 : Nat ; End ;", None),
+    ("Const f (A : type) (x : (Box A)) |- (f x) : Nat ; Computation (A : type) (x : A) |- (f (box x)) =COMP= 1 : Nat ; End ;", None),
+    # an argument computes, to a value for which the rules say something else, nothing, or the same
+    ("Const k (x : Nat) |- (k x) : Nat ; Computation (k 0) =COMP= 0 : Nat ; End ; "
+     + F % ("Nat", "(n : Nat) |- (f (k n)) =COMP= (succ n) : Nat ;"), "an argument of (f (k 0)) computes"),
+    (CYCLE + F % ("T", "(f z) =COMP= 0 : Nat ; (n : T) |- (f (s n)) =COMP= (succ (f n)) : Nat ;"), "an argument of (f (s (s (s n)))) computes"),
+    # the message names two premises n and n1
+    (CYCLE + "Const g (m : T) (n : T) |- (g m n) : Nat ; Computation (n : T) |- (g z n) =COMP= 0 : Nat ; "
+     "(m : T) (n : T) |- (g (s m) n) =COMP= (succ (g m n)) : Nat ; End ;", "an argument of (g (s (s (s n))) n1) computes"),
+    (CYCLE + F % ("T", "(f z) =COMP= 0 : Nat ; (f (s z)) =COMP= 1 : Nat ; (f (s (s z))) =COMP= 2 : Nat ;"), None),
+]]
+
+
 class TestObtExtract(unittest.TestCase):
     def test_values_agree_with_proved_equations(self):
         """Every theorem (Id A t v) that the type checker proves: the program gives t and v the same value."""
@@ -118,29 +144,10 @@ class TestObtExtract(unittest.TestCase):
     def test_a_rule_that_the_program_would_apply_differently_is_refused(self):
         """The type checker accepts each file. The program looks at the form of the arguments only, and at their values, so
         without the refusal it would give another value than the type checker, or none (program/obt/obt_left_sides.ML)."""
-        bool_ = "Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; "
-        box = "Type Box (A : type) Formation (Box A) : type ; Introduction (a : A) |- (box a) : (Box A) ; End ; "
-        cycle = ("Type T Formation T : type ; Introduction z : T ; (n : T) |- (s n) : T ; "
-                 "Computation (n : T) |- (s (s (s n))) =COMP= n : T ; End ; ")
-        one = "Const f (A : type) (x : %s) |- (f x) : Nat ; Computation (x : Nat) |- (f %s) =COMP= 1 : Nat ; (x : Bool) |- (f %s) =COMP= 2 : Nat ; End ;"
-        f = "Const f (x : %s) |- (f x) : Nat ; Computation %s End ;"
-        cases = [
-            # the type of the argument decides, and no argument shows it; with the type as an argument it does
-            (one % ("A", "x", "x"), "f: the rule for (f x) is not for every type"),
-            (one % ("(Box A)", "(box x)", "(box x)"), "f: the rule for (f (box x)) is not for every type"),
-            ("Const f (A : type) (x : A) |- (f A x) : Nat ; Computation (x : Nat) |- (f Nat x) =COMP= 1 : Nat ; "
-             "(x : Bool) |- (f Bool x) =COMP= 2 : Nat ; End ;", None),
-            ("Const f (A : type) (x : (Box A)) |- (f x) : Nat ; Computation (A : type) (x : A) |- (f (box x)) =COMP= 1 : Nat ; End ;", None),
-            # an argument computes, to a value for which the rules say something else, nothing, or the same
-            ("Const k (x : Nat) |- (k x) : Nat ; Computation (k 0) =COMP= 0 : Nat ; End ; "
-             + f % ("Nat", "(n : Nat) |- (f (k n)) =COMP= (succ n) : Nat ;"), "an argument of (f (k 0)) computes"),
-            (cycle + f % ("T", "(f z) =COMP= 0 : Nat ; (n : T) |- (f (s n)) =COMP= (succ (f n)) : Nat ;"), "an argument of (f (s (s (s n)))) computes"),
-            (cycle + f % ("T", "(f z) =COMP= 0 : Nat ; (f (s z)) =COMP= 1 : Nat ; (f (s (s z))) =COMP= 2 : Nat ;"), None),
-        ]
         body = "".join(f'PolyML.use "{os.path.join(OBT_DIR, name)}";\n' for name in ("obt_files.ML", "obt_warnings.ML", "obt_left_sides.ML"))
-        for i, (text, _) in enumerate(cases):
+        for i, (text, _) in enumerate(LEFT_SIDES):
             body += f"""
-            val blocks = ObtTypeChecker.read {sml_string(NAT + bool_ + box + text)};
+            val blocks = ObtTypeChecker.read {sml_string(text)};
             val _ = List.app (fn v => case #problem v of SOME p => print ("REJECTED {i} " ^ p ^ "\\n") | NONE => ()) (ObtTypeChecker.checkBlocks blocks);
             val _ = List.app (fn {{ function, problem }} => print ("PROBLEM {i} " ^ function ^ ": " ^ problem ^ "\\n")) (ObtLeftSides.problems [] blocks);
             val _ = print "DONE {i}\\n";
@@ -148,7 +155,7 @@ class TestObtExtract(unittest.TestCase):
         out = run_sml(body)
         lines = out.splitlines()
         self.assertNotIn("REJECTED", out, out)
-        for i, (text, words) in enumerate(cases):
+        for i, (text, words) in enumerate(LEFT_SIDES):
             with self.subTest(text):
                 self.assertIn(f"DONE {i}", lines, out[-3000:])
                 found = [line for line in lines if line.startswith(f"PROBLEM {i} ")]
