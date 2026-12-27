@@ -481,6 +481,8 @@ thm_universal_code_is_formula
 def_existential_code
 thm_existential_code_is_formula
 def_not_free_in_context
+thm_not_free_in_empty_context
+thm_not_free_in_longer_context
 def_term_instance
 def_fresh_instance
 def_instance_rule

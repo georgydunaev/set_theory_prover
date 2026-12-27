@@ -49,7 +49,7 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
-  val vR = vari "R" and vg = vari "g" and vh = vari "h" and vk = vari "k" and vq = vari "q"
+  val vR = vari "R" and vg = vari "g" and vh = vari "h" and vk = vari "k" and vq = vari "q" and vp = vari "p"
   val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   val closure = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
@@ -88,6 +88,50 @@ in
       inclusionI (gl_of a) (g,pr (q,g)) (fn m =>
         apply closure thm_context_member_pairs_closed contextMemberPairs 1
           [#1 (dest_in (concl (andE1 m))),q,g] [andE1 m,at (andE1 a) m,at (andE2 a) m,andE2 m])))
+
+  (* a member of the longer list q, g is q or a member of g; the empty list has no member.
+     [WHY] Both by one induction: the pairs <p,g> with a list g that is not empty, and with p in one of its two places. *)
+  local
+    val injective = EqSubst.freshen thm_dunaev_opair_injective
+    fun placed (z,p,q,g) = And (Eq z (pr (p,pr (q,g)))) (Or (Eq p q) (inContext p g))
+    fun someList (z,p,q) = Ex vg (placed (z,p,q,EVar vg))
+    fun someFirst (z,p) = Ex vq (someList (z,p,EVar vq))
+    fun somePlace z = Ex vp (someFirst (z,EVar vp))
+    val W = let val v = DefGen.fresh_var () in CKappa (ClassBound v (And (In (EVar v) contextMemberPairs) (somePlace (EVar v)))) end
+    fun inside m = andE2 (fwd (kappa_iff W (#1 (dest_in (concl m)))) m)
+    val closed = closedI (List.take (letterNames,3)) contextMemberRules closure [] W (fn i => fn ts => fn facts =>
+      let
+        val m = apply closure thm_context_member_pairs_closed contextMemberPairs i ts
+          (if i = 0 then facts else List.take (facts,3) @ [andE1 (inside (List.nth (facts,3)))])
+        val (z,gl,p) = (#1 (dest_in (concl m)),gl_of m,hd ts)
+        val (q,g) = if i = 0 then (p,List.nth (ts,1)) else (List.nth (ts,1),List.nth (ts,2))
+        val place = if i = 0 then orI1 (inContext p g) (eqRefl gl p) else orI2 (Eq p q) (andE1 (inside (List.nth (facts,3))))
+        val some = exI (somePlace z) p (exI (someFirst (z,p)) q (exI (someList (z,p,q)) g (andI (eqRefl gl z) place)))
+      in bwd (kappa_iff W z) (andI (in_set m) (andI m some)) end)
+    val sub = use (freshAll thm_context_member_pairs_induction [W]) closed
+    (* m : z in ContextMemberPairs;  k ts h, with h : z = <p,<q,g>> and (p = q or p in g), for ts = [p,q,g] *)
+    fun byPlace m k =
+      choose (andE2 (inside (into sub m))) (fn p => fn a => choose a (fn q => fn b => choose b (fn g => fn h => k [p,q,g] h)))
+  in
+    val lem_context_member_cases = law3 "lem_context_member_cases" (vp,vq,vg) (fn p => fn q => fn g =>
+      suppose [] (inContext p (pr (q,g))) (fn m => byPlace m (fn ts => fn h =>
+        let
+          val [p',q',g'] = ts
+          val outer = use (allE injective [p,pr (q,g),p',pr (q',g')]) (andE1 h)
+          val inner = use (allE injective [q,g,q',g']) (andE2 outer)
+          val (first,later) = dest_or (concl (andE2 h))
+          fun under f k = k (hyp (f :: gl_of h) f)
+        in orE (andE2 h)
+             (under first (fn e => orI1 (inContext p g) (eqTrans (at (andE1 outer) e) (eqTrans e (eqSym (at (andE1 inner) e))))))
+             (under later (fn n => orI2 (Eq p q)
+               (rw (eqSym (at (andE2 inner) n)) (inContext p g) (rw (eqSym (at (andE1 outer) n)) (inContext p g') n)))) end)))
+    val lem_empty_context_no_member = law1 "lem_empty_context_no_member" vp (fn p =>
+      negI (byPlace (Ident Fau (inContext p emp)) (fn ts => fn h =>
+        let
+          val [p',q',g'] = ts
+          val e = andE2 (use (allE injective [p,emp,p',pr (q',g')]) (andE1 h))
+        in negE (at (freshAll lem_dunaev_pair_not_empty [q',g']) e) (eqSym e) end)))
+  end
 end;
 
 (* [WHY] As in syntax_codes.ML: Prov_T is to be a formula of T, so these facts must hold in T. *)
@@ -521,6 +565,36 @@ val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_negation_code_is_formula,thm_conjunction_code_is_formula,thm_disjunction_code_is_formula,thm_biconditional_code_is_formula,
    thm_falsity_code_is_formula,thm_truth_code_is_formula,thm_empty_conjunction_code_is_formula,
    thm_empty_disjunction_code_is_formula,thm_propositional_axiom_is_formula];
+
+(* the premise NotFreeInContext(y,g) of the rules with a new name, along the list g *)
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+  fun freeIff (y,g) = unf def_not_free_in_context_cert [y,g]
+  fun notFreeI gl (y,g) prove =
+    let val v = DefGen.fresh_var ()
+        val body = suppose gl (inContext (EVar v) g) prove
+        val (x,_) = dest_fora (rhsOf (freeIff (y,g)))
+    in bwd (freeIff (y,g)) (allI x (allE (allI v body) [EVar x])) end
+  fun member m = #1 (valOf (destCHOPair (case #1 (dest_in (concl m)) of EInject h => h | _ => err "a pair")))
+in
+  val thm_not_free_in_empty_context = law1 "thm_not_free_in_empty_context" vy (fn y =>
+    notFreeI [] (y,emp) (fn m =>
+      botE (negE (at (freshAll lem_empty_context_no_member [member m]) m) m) (In (member m) (notFreeCodes y))))
+  val thm_not_free_in_longer_context = law3 "thm_not_free_in_longer_context" (vy,vq,vg) (fn y => fn q => fn g =>
+    suppose [] (And (In q (notFreeCodes y)) (notFreeInContext (y,g))) (fn a =>
+      notFreeI (gl_of a) (y,pr (q,g)) (fn m =>
+        let
+          val p = member m
+          val cases = use (freshAll lem_context_member_cases [p,q,g]) m
+          val (first,later) = dest_or (concl cases)
+          fun under f k = k (hyp (f :: gl_of m) f)
+        in orE cases
+             (under first (fn e => rw (eqSym e) (In p (notFreeCodes y)) (at (andE1 a) e)))
+             (under later (fn n => use (allE (at (fwd (freeIff (y,g)) (andE2 a)) n) [p]) n)) end)))
+end;
+
+val _ = List.app (ignore o ThmWithPrf.InT)
+  [lem_context_member_cases,lem_empty_context_no_member,thm_not_free_in_empty_context,thm_not_free_in_longer_context];
 
 fun context_member_closed_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_closed_cert;
 fun context_member_pairs_def_entry_fm () = PedestalDefinitions.def_formula def_context_member_pairs_cert;

@@ -1536,6 +1536,12 @@ If x is the code of a name and p is the code of a formula, then ExistentialCode(
 @ def_not_free_in_context
 Every formula code in the context code g is a code in which the name with the code y is not free.
 
+@ thm_not_free_in_empty_context
+NotFreeInContext(y, ∅) holds for every y, because the empty context code has no member.
+
+@ thm_not_free_in_longer_context
+If the name with the code y is not free in the code q and NotFreeInContext(y, g) holds, then NotFreeInContext(y, h) holds for the context code h that has q in front of g.
+
 @ def_term_instance
 The formula code q is the result of putting the term code s for the name with the code x in the formula code p, and no variable of s becomes bound.
 

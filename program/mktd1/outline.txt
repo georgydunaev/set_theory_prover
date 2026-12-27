@@ -783,6 +783,8 @@ thm_derivable_cut
 thm_derivable_undischarge
 thm_universal_code_is_formula
 thm_existential_code_is_formula
+thm_not_free_in_empty_context
+thm_not_free_in_longer_context
 thm_derivable_instance_left
 thm_negation_code_is_formula
 thm_conjunction_code_is_formula

@@ -106,6 +106,10 @@ in
           sequent = rule lem_derivable_by_witness D [subject g,x,s,p,q] [g,sub,sequent]} end
     (* the instance of p with the variable y for x, from FreshInstance(x,y,p,q) *)
     fun ofFresh (x,y,p,q) fresh = List.nth (splitAnd 3 (fwd (unf def_fresh_instance_cert [x,y,p,q]) fresh),1)
+    (* |- NotFreeInContext(y,g), from  p in NotFreeCodes(y)  for the members p of g, the first one first *)
+    fun freeOfContext y facts = #2 (List.foldr (fn (f,(g,free)) =>
+        (pr (subject f,g),use (freshAll thm_not_free_in_longer_context [y,subject f,g]) (both f free)))
+      (emp,freshAll thm_not_free_in_empty_context [y]) facts)
     (* fresh : FreshInstance(x,y,p,q),  free : NotFreeInContext(y,g);  from g |- q to g |- for all x, p *)
     fun generalize D (x,y,p,q) fresh free ({context,sequent,...} : derivation) : derivation =
       let val g = contextFact context
@@ -164,6 +168,10 @@ local
   val facts = map (hyp hs) context
   val overR = assumption D (hyp hs qF :: facts) 2
   val () = derived hs (chooseName D (x,y,p,q) (hyp hs fresh) (hyp hs free) (hyp hs notFree) (assumption D facts 0) overR) r
+  val notFreeFacts = [In p (notFreeCodes y),In r (notFreeCodes y)]
+  val inList = freeOfContext y (map (hyp notFreeFacts) notFreeFacts)
+  val _ = if concl inList = notFreeInContext (y,pr (p,pr (r,emp))) andalso gl_of (ThmWithPrf.InT inList) = notFreeFacts then ()
+          else err "SyntaxCalculusKit: freeOfContext"
   val free = notFreeInContext (y,contextCode [Ident Fau qF])
   val hs = [fresh,free,qF]
   val () = derived hs (generalize D (x,y,p,q) (hyp hs fresh) (hyp hs free) (assumption D [hyp hs qF] 0)) all

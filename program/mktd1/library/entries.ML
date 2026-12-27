@@ -3819,6 +3819,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_derivable_undischarge", checked_class_law "An implication gives its conclusion from one more assumption, on codes" thm_derivable_undischarge),
   ("thm_universal_code_is_formula", checked_class_law "The code of a universally quantified formula is the code of a formula" thm_universal_code_is_formula),
   ("thm_existential_code_is_formula", checked_class_law "The code of an existentially quantified formula is the code of a formula" thm_existential_code_is_formula),
+  ("thm_not_free_in_empty_context", checked_class_law "No name is free in the empty context" thm_not_free_in_empty_context),
+  ("thm_not_free_in_longer_context", checked_class_law "A name that is not free in a formula and in a context is not free in the context with the formula in front" thm_not_free_in_longer_context),
   ("thm_derivable_instance_left", checked_class_law "Rule for a universal assumption on codes" thm_derivable_instance_left),
   ("thm_negation_code_is_formula", checked_class_law "The code of the negation of a formula is the code of a formula" thm_negation_code_is_formula),
   ("thm_conjunction_code_is_formula", checked_class_law "The code of a conjunction of formulas is the code of a formula" thm_conjunction_code_is_formula),
