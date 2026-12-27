@@ -225,7 +225,7 @@ For a variable $\alpha$ of sort $\Fm$, substitution enters an antiquotation $\aq
   \aq{\alpha}[\beta/\alpha] = \aq{\beta}\quad(\beta \text{ not bound at this occurrence}).
 \]
 The object variables of $\psi$ \emph{are} captured by the binders around the occurrence: the value
-of $\aq{\alpha}$ at $\rho$ is $\mathrm{Holds}(\rho(\alpha),\rho)$, so $(\forall x.\aq{\alpha})[\q{x\in
+of $\aq{\alpha}$ at $\rho$ is the truth value of the formula $\rho(\alpha)$ at $\rho$, so $(\forall x.\aq{\alpha})[\q{x\in
 y}/\alpha] = \forall x.(x\in y)$. A code variable inside a quotation denotes its outer value
 (quasi-quotation, \#8194) and must not be captured; this is why a code is a variable or the
 quotation of an object-level formula. For the eigenvariable conditions, $\aq{\alpha}$ at rank~0 has
@@ -438,7 +438,7 @@ Three rules relate theories and internalize derivability via $\Holds$:
 Here $\mathcal D$ is the premise of $\proofctor{InT}$, a derivation (\indexentry{rul_in_t}), and
 $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
 \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
-occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),
+occurrence of $\proofctor{Omnis}$, of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}) or of $\proofctor{EncAx}$,
 and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
 
 \paragraph{Open premises (\code{free\_codes\_stmt}, \#8239).}
@@ -457,7 +457,7 @@ each instance of $S$ is not a derivation of $S$. Pedestal test:
 An abstract presentation states the axioms of Section~\ref{sec:axioms} in $\T$ and includes the
 extension rule $\mathsf{Ext}$ from $(\T,C\vdash u)$ to $(\F,C\vdash u)$. The pedestal instead states
 every axiom in $\F$ and checks $\proofctor{InT}$ via $\mathsf{plain}(\mathcal D)$. Because every
-logical, structural, quantifier, axiom and checked-definition rule preserves the outer theory symbol
+logical, structural, quantifier, axiom and checked-definition rule except $\proofctor{EncAx}$ preserves the outer theory symbol
 and belongs to $\T$, relabelling $\F$ to $\T$ throughout a plain derivation in $\F$ yields a
 derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is already a derivation in
 $\F$. No non-logical axiom is stated in a theory variable.

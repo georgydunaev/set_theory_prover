@@ -112,7 +112,7 @@ the base theory $\T$:
       \begin{itemize}[nosep]
       \item For $T=\T$, $\Holds(\T,C\vdash u)=1$ iff there exists a plain derivation of
             $(\T,[\q{\gamma_1},\dots,\q{\gamma_n}]\vdash\q{\varphi})$ in the calculus of $\T$
-            (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates; the calculus is
+            (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked postulates; the calculus is
             fixed precisely before Lemma~\ref{lem:instances}).
       \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
             $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
@@ -650,7 +650,7 @@ values of its letters, so the statement is valid. $\proofctor{A13}$ is $\top$, v
 $V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since the domain
 $\sem{\Class}$ of an admissible structure is non-empty.
 
-First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked
+First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked
 postulates) establishes validity of every plain derivation. The structural rules
 $\proofctor{Ident}$, $\proofctor{InCtx}$, $\proofctor{Weak}$, $\proofctor{Weakening}$ and
 $\proofctor{Cut}$ shrink or preserve the set of satisfying R-assignments. The propositional rules
@@ -692,7 +692,7 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
       is the denoted statement itself, and it has a plain derivation, which is valid by the first
       induction. Without this guard $\Holds(S)$ would give a derivation of each instance of $S$, but
       not of $S$, and the second claim would fail.
-\item Allow-listed postulated schemata: valid under R by Section~2.
+\item $\proofctor{EncAx}$ and the allow-listed postulated schemata: valid under R by Section~2.
 \end{itemize}
 \end{proof}
 

@@ -16,7 +16,7 @@ Delete this file before the branch is merged.
 |---|---|
 | #28 | Committed here. The paper compiles and the light tests pass. Not checked yet: a full load of MKTD1A with the changed comments in `entries.ML`, and a run of the page generator. |
 | #41, #42, #43 | In work: wording of the articles on mathematics, ZFCT, NBGT |
-| #44, #45 | In work: wording of the articles on MKTD1, MKTD2 |
+| #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | In work: the two missing checks of left sides in `obt_type_checker.obt` |
 | #46 to #57 | Next: the other articles, same method as #41 |
 | #63, then #60 | Next: recursion without choice; labels "usage discouraged" in the other systems |
