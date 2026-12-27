@@ -551,6 +551,8 @@ class TestAnTT(unittest.TestCase):
                                     " := (fn (A : (U 0)) => (fn (a : A) => (line (i. a))))", False),
         # a composition starts in an element that agrees with the tubes
         "open_box": ("Nat := (hcom Nat i0 i1 top (z. p. zero) (in_s top zero))", True),
+        "a_composition_over_no_distance_is_its_start": ("(Path (i. Nat) (hcom Nat i0 i0 (eq i0 i1) (z. p. zero) (in_s (eq i0 i1) zero)) zero)"
+                                                        " := (line (i. zero))", True),
         "box_that_does_not_close": ("Nat := (hcom Nat i0 i1 top (z. p. zero) (in_s top (suc zero)))", False),
         "cases_that_agree": ("Nat := (split Nat top top (p. zero) (q. (in_s top zero)) tt)", True),
         "cases_that_do_not_agree": ("Nat := (split Nat top top (p. zero) (q. (in_s top (suc zero))) tt)", False),

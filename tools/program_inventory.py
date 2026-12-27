@@ -32,6 +32,7 @@ ROLES = {
     "obt/obt_extract.ML": ("tool", "writes a theory file as an SML program"),
     "obt/obt_runtime.ML": ("tool", "the values of the programs that obt_extract.ML writes"),
     "obt/obt_console.ML": ("tool", "runs the program of a theory file in a terminal"),
+    "obt/obt_left_sides.ML": ("tool", "refuses the rules of a theory file that its extracted program would compute differently"),
     "obt/obt_termination.ML": ("tool", "termination checker: which functions of a theory file certainly end"),
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)

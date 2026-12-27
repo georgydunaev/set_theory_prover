@@ -272,6 +272,19 @@ struct
           | _ => NONE
     end
 
+  (* Two premises that are one have one type; if that is not found, the type checker decides. *)
+  fun sameTypes (premises : Premise list) (sol : Solution) : Solution =
+    let
+      fun one ({ name, params = [], ty } : Premise, sol) =
+            (case resolve sol (Meta (name, [])) of
+                 Meta (m, []) =>
+                   (case List.find (fn p => #name p = m) premises of
+                        SOME p => getOpt (unify [] (ty, #ty p) sol, sol)
+                      | NONE => sol)
+               | _ => sol)
+        | one (_, sol) = sol
+    in List.foldl one sol premises end
+
   (* the rule with new names for its premises *)
   fun apart ({ premises, subject, other, ty } : Rule) : Rule =
     let
@@ -306,20 +319,11 @@ struct
     let
       val s = apart r'
       val premises = #premises r @ #premises s
-      (* two premises that are one have one type; if that is not found, the type checker decides *)
-      fun typed ({ name, params = [], ty } : Premise, sol) =
-            (case resolve sol (Meta (name, [])) of
-                 Meta (m, []) =>
-                   (case List.find (fn p => #name p = m) premises of
-                        SOME p => getOpt (unify [] (ty, #ty p) sol, sol)
-                      | NONE => sol)
-               | _ => sol)
-        | typed (_, sol) = sol
     in
       case (#other r, #other s, unify [] (#subject r, #subject s) []) of
           (SOME u, SOME v, SOME found) =>
             let
-              val sol = List.foldl typed found premises
+              val sol = sameTypes premises found
               val put = resolve sol
               val (t, a, b) = (put (#subject r), put u, put v)
               val ctx = { vars = [],
@@ -372,7 +376,8 @@ struct
       val found = close (metas subject @ (if Option.isSome other then [] else metas ty))
     in List.filter (not o isIn found) (List.map #name premises) end
 
-  fun useless (TypeBlock (name, sections)) : Warning list =
+  fun useless (ConstBlock (typings, rules)) : Warning list = useless (TypeBlock (#1 (hd typings), [("Computation", rules)]))
+    | useless (TypeBlock (name, sections)) =
         List.concat (List.map (fn (section, rules) =>
           List.mapPartial (fn (i, r) =>
             case undetermined r of

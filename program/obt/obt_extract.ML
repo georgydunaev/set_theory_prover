@@ -6,8 +6,8 @@
 
   [WHY] The extractor knows no type, as the type checker knows none: the rules of the file say what
   computes. A symbol without a computation rule (an introduction form, a type, an axiom) stays as it
-  is. The program is extracted only from a file the type checker accepts (obelisk extract), so a rule is
-  applied only to arguments of the types its premises name, and the premises are not looked at here.
+  is. The premises of a rule are not looked at here: the program is extracted only from a file the type checker accepts
+  (obelisk extract), and obt_left_sides.ML refuses a rule whose left side does not show for which types it is.
   Language, method and differences from the type checker: obt_extract.ML.dev.md.
 **)
 structure ObtExtract =
