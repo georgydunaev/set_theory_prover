@@ -1,7 +1,7 @@
-import ObeliskModels.MKTD1.Syntax
+import ObeliskModels.MKTD1A.Syntax
 
 /-!
-# MKTD1 calculus: sequents, reflection, semantics, soundness
+# MKTD1A calculus: sequents, reflection, semantics, soundness
 
 Lean counterpart of `docs/reference/models/mktd1_model.tex`, Sections "Semantics" and
 "The calculus", with the following rules:
@@ -13,7 +13,7 @@ Lean counterpart of `docs/reference/models/mktd1_model.tex`, Sections "Semantics
 * D7: the axioms are a parameter `Ax : Th → Fm → Prop`, one set per theory.
 
 Object terms are variables (de Bruijn indices); class comprehension is the axiom scheme
-`compr` of `ObeliskModels.MKTD1.MK`. Quantifiers range over classes.
+`compr` of `ObeliskModels.MKTD1A.MK`. Quantifiers range over classes.
 
 `Holds(T, Γ ⊢ φ)` is interpreted as *validity* of the statement in every model of `T`.
 With that reading both reflection rules are sound by plain structural induction
@@ -25,7 +25,7 @@ FACTBOOK §3.
 
 universe u
 
-namespace Obelisk.MKTD1.Seq
+namespace Obelisk.MKTD1A.Seq
 
 /-- Formulas: object level plus the reflection node `holds`. -/
 inductive Fm where
@@ -228,7 +228,7 @@ inductive Derives (Ax : Th → Fm → Prop) : Th → List Fm → Fm → Prop whe
   /-- `Credo`: from `(𝓕, [] ⊢ Holds(S))` infer `S` -/
   | credo {T Γ φ} : Derives Ax .fau [] (.holds T Γ φ) → Derives Ax T Γ φ
 
-/-- **Soundness** of the MKTD1 calculus, including both reflection rules.
+/-- **Soundness** of the MKTD1A calculus, including both reflection rules.
 Hypotheses: every axiom of `T` is true in every model of `T`, and `𝓕` has a model. -/
 theorem soundness (Ax : Th → Fm → Prop) (K : Mods.{u})
     (hAx : ∀ T φ, Ax T φ → ∀ M, K T M → ∀ ρ : Nat → M.D, eval K M φ ρ)
@@ -339,4 +339,4 @@ example (Ax : Th → Fm → Prop) (W : Th) (Γ : List Fm) (φ : Fm) (d : Derives
     Derives Ax W Γ φ :=
   .credo (.omnis d)
 
-end Obelisk.MKTD1.Seq
+end Obelisk.MKTD1A.Seq

@@ -1,4 +1,4 @@
-"""Each pedestal stands alone: its files load, of this repository, only files of the same pedestal (MKTD1's also
+"""Each pedestal stands alone: its files load, of this repository, only files of the same pedestal (MKTD1A's also
 program/shared/libs/), and the pedestals of BASE, NBGT and MKTD3 compile with nothing else loaded.
 
 [WHY] tests/test_program_layout.py separates the systems by folder; this test also separates a pedestal from the
@@ -18,7 +18,7 @@ PEDESTALS = {
     "BASE": (("base/base_pedestal.ML",), ()),
     "NBGT": (("nbgt/nbgt_pedestal.ML",), ()),
     "MKTDS": (("mktds/mktds_pedestal.ML",), ()),
-    "MKTD1": (("mktd1/pedestal/",), ("shared/libs/",)),
+    "MKTD1A": (("mktd1/pedestal/",), ("shared/libs/",)),
     "MKTD3": (("mktd3/pedestal/",), ()),
 }
 ALONE = {

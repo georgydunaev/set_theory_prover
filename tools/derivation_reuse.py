@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rank the reused intermediate results of a derivation page (#8221).
 
-A derivation page (obeliskproofassistant.github.io/MKTD1/proofs/*_derivation.html)
+A derivation page (obeliskproofassistant.github.io/MKTD1A/proofs/*_derivation.html)
 prints each distinct sequent once and refers to earlier steps by number. A step used at several
 premise positions is a candidate for a named lemma: naming it replaces each repeated copy of its
 subtree in the proof term by a one-node citation. The saving is (uses - 1) * (tree size), where

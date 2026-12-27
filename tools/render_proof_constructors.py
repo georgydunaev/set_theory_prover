@@ -1,4 +1,4 @@
-"""Publish the MKTD1 proof-constructor reference in an exported HTML directory."""
+"""Publish the MKTD1A proof-constructor reference in an exported HTML directory."""
 
 import argparse
 import json
@@ -93,7 +93,7 @@ def link_text(path, source, proofs, names):
 # [WHY] #8224: write_derivation (mktd1_outline.ML) records, per proof constructor, the
 # step with the shortest sequent and its premises, and saves them as data. This step reads that
 # file; it does not parse the derivation pages.
-EXAMPLES = "MKTD1_constructor_examples.json"
+EXAMPLES = "MKTD1A_constructor_examples.json"
 
 
 @dataclass
@@ -150,9 +150,9 @@ def link_context_examples(path):
 def document(title, body):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} — MKTD1</title><link rel="stylesheet" href="../../css/obelisk_pages.css">
+<title>{escape(title)} — MKTD1A</title><link rel="stylesheet" href="../../css/obelisk_pages.css">
 <style>main {{max-width: 64rem; margin: auto; padding: 1.5rem}} pre {{white-space: pre-wrap; overflow-wrap: anywhere}} a {{color: var(--accent-blue)}}</style>
-</head><body data-theory="MKTD1"><main>{body}</main></body></html>
+</head><body data-theory="MKTD1A"><main>{body}</main></body></html>
 '''
 
 
@@ -196,12 +196,12 @@ def render(directory):
                  f'<code>Prf_p</code> in <code>program/mktd1/pedestal/typetheory.ML:{line}</code></p>'
                  f'<pre>{escape((name + " " + args).rstrip())}</pre>')
         (proofs / page).write_text(document(title, body))
-    head = ('<nav><a href="../MKTD1_outline.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>'
-            "<h1>MKTD1 proof constructors</h1>")
-    (proofs / INDEX).write_text(document("MKTD1 proof constructors", head + "<ul>" + "".join(links) + "</ul>"))
+    head = ('<nav><a href="../MKTD1A_outline.html">MKTD1A outline</a> · <a href="index.html">Proof pages</a></nav>'
+            "<h1>MKTD1A proof constructors</h1>")
+    (proofs / INDEX).write_text(document("MKTD1A proof constructors", head + "<ul>" + "".join(links) + "</ul>"))
 
     index = proofs / "index.html"
-    listing = f'<p><a href="{INDEX}">MKTD1 proof constructors</a></p>'
+    listing = f'<p><a href="{INDEX}">MKTD1A proof constructors</a></p>'
     source = index.read_text()
     if listing not in source:
         index.write_text(source.replace("<main>", "<main>" + listing, 1))

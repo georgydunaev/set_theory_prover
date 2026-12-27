@@ -88,7 +88,7 @@ struct
 
   (* The parts, in display order. The same list is in tools/site_sections.py. *)
   val parts = [("math", "Mathematics"), ("zfct", nameZFCT), ("nbgt", nameNBGT),
-               ("mktds", nameMKTDS), ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3),
+               ("mktds", nameMKTDS), ("mktd1", nameMKTD1A), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3),
                ("base", nameBASE), ("rocq", nameROCQ), ("lean3", nameLEAN3), ("lean4", nameLEAN4), ("hott", nameHOTT), ("antt", nameANTT), ("hiobtt", nameHIOBTT), ("cuagda", nameCUAGDA),
                ("isabelle", nameISABELLE),
                ("metamath", nameMETAMATH)]

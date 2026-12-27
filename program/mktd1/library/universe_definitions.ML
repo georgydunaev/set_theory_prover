@@ -2,7 +2,7 @@
 (* program/mktd1/library/universe_definitions.ML                                      *)
 (*                                                                            *)
 (* HOL4-Inspired Safe Conservative Definitions for All 52 Definitions in      *)
-(* Obelisk MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory).       *)
+(* Obelisk MKTD1A-system / MKTD1A-prover (MKTD1A-framework, MKTD1A-theory).       *)
 (*                                                                            *)
 (* Every definitional entry in program/mktd1/library/entries.ML (Sections 3 and 4)    *)
 (* is certified and registered via the opaque PedestalDefinitions :>            *)
@@ -1071,7 +1071,7 @@ val (
 (* -------------------------------------------------------------------------- *)
 (* 8. Conservative Ordinal Successor, Limit Ordinal, Normal Function, and     *)
 (*    Veblen Fixed-Point Definitions and Pedestal-Checked Theorem Witnesses     *)
-(*    (MKTD1-system / TKT-044..TKT-046 Foundational Layer)                    *)
+(*    (MKTD1A-system / TKT-044..TKT-046 Foundational Layer)                    *)
 (* -------------------------------------------------------------------------- *)
 
 (* [WHY] Proofs below work with a u {a}; the definitions say Succ(a).
@@ -2009,7 +2009,7 @@ val (
 
 (* -------------------------------------------------------------------------- *)
 (* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Pedestal Certificates  *)
-(*     and Multi-Step Sequent Derivations via IncompletenessMKTD1PedestalFn     *)
+(*     and Multi-Step Sequent Derivations via IncompletenessMKTD1APedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
 
@@ -2031,7 +2031,7 @@ val thm_second_incompleteness_cert : PedestalDefinitions.def_cert =
     body = fn _ => second_incompleteness_thm_entry_fm ()
   };
 
-structure IncompletenessMKTD1Pedestal = IncompletenessMKTD1PedestalFn(
+structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
   struct
     type truth_expression = Truth.Expression
     type pedestal_thm = Thm
@@ -2121,12 +2121,12 @@ structure IncompletenessMKTD1Pedestal = IncompletenessMKTD1PedestalFn(
   end
 );
 
-val thm_4_01_finiteness : Thm = IncompletenessMKTD1Pedestal.thm_4_01_finiteness;
-val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1Pedestal.thm_4_01_meta_instantiation;
-val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1Pedestal.thm_4_02_meta_generalisation;
-val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1Pedestal.thm_4_03_meta_conecessitation;
-val thm_5_01_loeb : Thm = IncompletenessMKTD1Pedestal.thm_5_01_loeb;
-val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1Pedestal.thm_5_02_second_incompleteness;
+val thm_4_01_finiteness : Thm = IncompletenessMKTD1APedestal.thm_4_01_finiteness;
+val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1APedestal.thm_4_01_meta_instantiation;
+val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1APedestal.thm_4_02_meta_generalisation;
+val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1APedestal.thm_4_03_meta_conecessitation;
+val thm_5_01_loeb : Thm = IncompletenessMKTD1APedestal.thm_5_01_loeb;
+val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness;
 
 val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
 val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
@@ -2164,7 +2164,7 @@ fun second_incompleteness_thm_entry_cmd () =
 
 (* -------------------------------------------------------------------------- *)
 (* 11. Machine-Checked Pedestal Derivations for Step 0 and Step 1 of            *)
-(*     "If U is a universe, then U = V_{U n ON}" (MKTD1-system / MKTD1-theory)*)
+(*     "If U is a universe, then U = V_{U n ON}" (MKTD1A-system / MKTD1A-theory)*)
 (* -------------------------------------------------------------------------- *)
 
 val _ = mute ();
@@ -4687,7 +4687,7 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_universe_eq_canonical_v_inter_on;
 
 (* ========================================================================== *)
-(* SECTION 12: NBG / MKTD1 TRANSFINITE RECURSION ON ON AND APPLICATION TO      *)
+(* SECTION 12: NBG / MKTD1A TRANSFINITE RECURSION ON ON AND APPLICATION TO      *)
 (*             THE VON NEUMANN CUMULATIVE HIERARCHY V_alpha                   *)
 (*                                                                            *)
 (* Formalizes the 4-step proof of the NBG Transfinite Recursion Theorem on    *)
@@ -6647,7 +6647,7 @@ val von_neumann_hierarchy_by_recursion_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_von_neumann_hierarchy_by_recursion;
 
 (* -------------------------------------------------------------------------- *)
-(* 13. Reduced Object-Level Variable Substitution Inside MKTD1-theory         *)
+(* 13. Reduced Object-Level Variable Substitution Inside MKTD1A-theory         *)
 (*     Explicit 3-argument operator SubstVar(t, x, v):                        *)
 (*       1) t : Class (what is being substituted â replacement object)        *)
 (*       2) x : Class (instead of what â target variable/code)                *)
@@ -6910,7 +6910,7 @@ val (
 
     (* Unary vs. Binary Intersection Inclusion Lemma:
        forall K A B, ((A in K) /\ (B in K)) -> (Inter(K) c= (A n B))
-       Proves in MKTD1-system that the unary intersection Inter(K) of a class K
+       Proves in MKTD1A-system that the unary intersection Inter(K) of a class K
        containing A and B is a subclass of the binary intersection (A n B). *)
     val eInterK = EInject (CHInter ctK)
     val eAnB = EInject (CHBinInter (ctA, ctB))
@@ -6987,7 +6987,7 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 (*             TRANSITIVE CLASS INDUCTION, AND PI-MODEL THEOREMS              *)
 (*                                                                            *)
 (* Eliminates placeholder AST annotations in the manual by deriving genuine   *)
-(* machine-checked Thm witnesses in MKTD1-system for:                         *)
+(* machine-checked Thm witnesses in MKTD1A-system for:                         *)
 (*   - thm_universal_class_inductive (thm_3_58_v_inductive : isIndClass(V))        *)
 (*   - thm_omega_inductive (thm_3_59_omega_inductive : isIndClass(omega))         *)
 (*   - thm_ordinals_inductive (thm_3_60_on_inductive : isIndClass(ON))            *)

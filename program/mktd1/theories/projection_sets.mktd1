@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Sethood of tagged projections and Dunaev pairs; relational value at a proper class.
 section "Sethood of projections";
 

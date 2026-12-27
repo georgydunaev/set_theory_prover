@@ -12,8 +12,8 @@ papers/math/ordinal_arithmetic	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	the
 papers/math/union_and_size	mktd1	papers/mktd1/limitation_of_size.pdf	the union axiom is equivalent to the strong form of limitation of size; not the countermodel
 papers/math/inference_of_mkt	base	papers/base/pedestal_proofs.pdf	started: the deduction theorem for another, smaller coded logic, not for the coding of the paper
 papers/nbgt/basic_theorems	nbgt	NBGT/theorems/universal_class_is_proper.html	the universal class is proper
-papers/mktd1/limitation_of_size	mktd1	MKTD1/theorems/thm_union_iff_tightness.html	the union axiom is equivalent to the strong form of limitation of size
-papers/mktd1/ordinals_and_cardinals	mktd1	MKTD1/theorems/thm_cantor.html	the theorems that the paper names; what it proves on paper only is marked there
+papers/mktd1/limitation_of_size	mktd1	MKTD1A/theorems/thm_union_iff_tightness.html	the union axiom is equivalent to the strong form of limitation of size
+papers/mktd1/ordinals_and_cardinals	mktd1	MKTD1A/theorems/thm_cantor.html	the theorems that the paper names; what it proves on paper only is marked there
 papers/mktd2/equality_and_definitions	mktd2	MKTD2/theorems/thm_russell_class_not_set.html	the basic theorems that the paper names; not the metatheorems
 papers/mktd3/classes_without_replacement	mktd3	MKTD3/theorems/thm_russell_class_not_set.html	the basic theorems that the paper names; not the model
 papers/base/pedestal_proofs	base	BASE/theorems/deduction.html	the theorems that the paper names; not what it marks as proved on paper only

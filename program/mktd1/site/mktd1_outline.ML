@@ -1,7 +1,7 @@
 (**
   program/mktd1/site/mktd1_outline.ML
   The outline page and the library theorem pages.
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 (* ---------------- Outline ----------------
@@ -175,8 +175,8 @@ fun pedestal_rules_text rules =
   String.concat (List.map (fn n => outline_comment_text n ^ "\n") pedestal_rules_notes) ^
   outline_tree_text_below 1 rules;
 
-(* [WHY] MKTD1.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
-   chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1;" line. Until PLAN 12
+(* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
+   chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1A;" line. Until PLAN 12
    (#8480) is done the rest of the library is SML, so the file says it is a part. *)
 fun mktd1_source_bundle () : string =
   let
@@ -184,11 +184,11 @@ fun mktd1_source_bundle () : string =
       let val ins = TextIO.openIn path
           val text = TextIO.inputAll ins before TextIO.closeIn ins
       in String.fields (fn c => c = #"\n") text end
-    fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD1;"
+    fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD1A;"
     fun file path = ("# ---- " ^ path ^ " ----") :: List.filter (not o theoryLine) (lines path)
     val header =
-      ["theory MKTD1;",
-       "# The part of the MKTD1 library written as source text (PLAN 12, #8480), in the order of the",
+      ["theory MKTD1A;",
+       "# The part of the MKTD1A library written as source text (PLAN 12, #8480), in the order of the",
        "# library chain (mktd1/library/foundations.ML); the rest of the library is still SML."]
   in String.concatWith "\n" (header @ List.concat (List.map file (!Mktd1Reader.chain))) end;
 
@@ -258,7 +258,7 @@ fun write_outline () : int =
     val library_example = ref NONE : string option ref
     (* [WHY] #8224, define then generate: the worked example of each proof constructor (the
        step with the shortest sequent among all derivation pages, and its premises) is recorded
-       here while the derivations are written, and saved as data (MKTD1_constructor_examples.json),
+       here while the derivations are written, and saved as data (MKTD1A_constructor_examples.json),
        which tools/render_proof_constructors.py reads. It used to parse the derivation HTML,
        which broke when the page format changed. *)
     fun sequent_text st =
@@ -501,7 +501,7 @@ fun write_outline () : int =
       | index_proof _ = ()
     val _ = List.app index_proof rows
     val _ = List.app write_derivation lemmas
-    val _ = write_both (system_file nameMKTD1 "constructor_examples.json") (constructor_examples_json ())
+    val _ = write_both (system_file nameMKTD1A "constructor_examples.json") (constructor_examples_json ())
     val _ = List.app write_alias_page (List.rev (!SeqKitBase.alias_notes))
     val _ = write_alias_index ()
     val _ =
@@ -568,7 +568,7 @@ fun write_outline () : int =
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
     (* [WHY] The sorts ("Sort", not "Typ"; a sort family is "Sort Schema")
        and the constants come first in the outline (operator
-       2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
+       2026-12-08). The types are the MKTD1A sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
     (* [WHY] A symbol is declared with its type at the metalevel
@@ -601,7 +601,7 @@ fun write_outline () : int =
     val types =
       List.mapPartial (fn (slug, roles, system) =>
         if List.exists (fn r => r = RoleSort orelse r = RoleSortFamily) roles
-           andalso (system = InMKTD1 orelse system = InBoth) then
+           andalso (system = InMKTD1A orelse system = InBoth) then
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
               SOME p => SOME (declaration_shown "Sort"
                                 (if List.exists (fn r => r = RoleSortFamily) roles
@@ -709,16 +709,16 @@ fun write_outline () : int =
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val plain = outline_text
-      {system = nameMKTD1,
+      {system = nameMKTD1A,
        source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",
-       generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
+       generator = "set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
        rules = pedestal_rules_text rules, tree = tree}
     val page =
-      outline_document (nameMKTD1, pedestal_rules_html rules ^ outline_tree_html tree)
-    val _ = write_both (outline_text_file nameMKTD1) plain
-    val _ = write_both (outline_source_file nameMKTD1) (mktd1_source_bundle ())
+      outline_document (nameMKTD1A, pedestal_rules_html rules ^ outline_tree_html tree)
+    val _ = write_both (outline_text_file nameMKTD1A) plain
+    val _ = write_both (outline_source_file nameMKTD1A) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in
     List.length rows

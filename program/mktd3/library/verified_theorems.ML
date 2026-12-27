@@ -3,9 +3,9 @@
   Verified Mathematical Theorems and Proof Programs in Obelisk Dependent Language
   (MKTD3-framework / MKTD3-system / MKTD3-prover / MKTD3-theory).
 
-  FOUNDATIONAL TRUTH SOURCE (MKTD1-system & MKTD3-system Alignment):
-    - Primary Mathematical Definitions (MKTD1-theory): program/mktd1/library/foundations.ML (Georgy Dunaev, Jul 28 2026)
-    - Sequent Calculus & Inference Rules (MKTD1-system): program/mktd1/main/all.ML (Georgy Dunaev, Mar 13 2026)
+  FOUNDATIONAL TRUTH SOURCE (MKTD1A-system & MKTD3-system Alignment):
+    - Primary Mathematical Definitions (MKTD1A-theory): program/mktd1/library/foundations.ML (Georgy Dunaev, Jul 28 2026)
+    - Sequent Calculus & Inference Rules (MKTD1A-system): program/mktd1/main/all.ML (Georgy Dunaev, Mar 13 2026)
     - Dependent Type Pedestal (MKTD3-system): program/mktd3/pedestal/
 
   INVARIANT:
@@ -133,26 +133,26 @@ struct
   ]
 
   (* [WHY] #8114: the class-theory axioms postulated in MKTD3, written once. Each postulate has the
-     name of the record that states it; the second column is the MKTD1 index entry with the
+     name of the record that states it; the second column is the MKTD1A index entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
      docs/reference/extensions.txt). The laws of logic and of the type theory are in
      mktd3PostulateTable; the use of both is reported by the footprint report (docs/generated/MKTD3_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
-    ("axm_extensionality", "thm_extensionality", (nameMKTD1 ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
+    ("axm_extensionality", "thm_extensionality", (nameMKTD1A ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
     ("axm_heredity", "axm_heredity", "axiom in both"),
     ("axm_exponent", "axm_exponent", "axiom in both"),
     ("axm_regularity", "axm_regularity", "axiom in both"),
     ("axm_omega_set", "axm_omega_is_set", "axiom in both"),
     ("axm_pair_set", "axm_pair_set", "axiom in both"),
-    ("axm_union_set", "thm_union", (nameMKTD3 ^ " postulates it; " ^ nameMKTD1 ^ " proves it from TarskiAx")),
+    ("axm_union_set", "thm_union", (nameMKTD3 ^ " postulates it; " ^ nameMKTD1A ^ " proves it from TarskiAx")),
     ("axm_tarski_universes", "axm_tarski_universes", "axiom in both"),
-    ("axm_global_choice", "axm_global_choice", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice")),
+    ("axm_global_choice", "axm_global_choice", (nameMKTD1A ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice")),
     ("axm_size_limitation", "SizeLimIntroAx", "axiom in both")
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
 
-  (* [WHY] #8114: every primitive axiom rule of the MKTD1 pedestal (a row of Thm.rule_principle in
+  (* [WHY] #8114: every primitive axiom rule of the MKTD1A pedestal (a row of Thm.rule_principle in
      mktd1/pedestal/07_theorems.ML whose constructor ends in Ax_prf) with its MKTD3 counterpart: an
      class-theory axiom of mktdAxiomTable, a definition, or "none" and the reason. Both directions are
      checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
@@ -376,15 +376,15 @@ struct
     end
 
   (* [WHY] #8114: the postulates of MKTD3 that are no axiom of class theory, classified once. Kinds:
-       "logic"   - a law of classical logic (MKTD1: the propositional axioms A0-A13);
+       "logic"   - a law of classical logic (MKTD1A: the propositional axioms A0-A13);
        "type theory" - a principle of the type theory that holds in its set model (#8226);
-       "theorem" - a theorem of MKTD1, assumed in MKTD3 until it is derived there; the note names
-                   the MKTD1 entry that proves it, or says why the MKTD3 form differs.
+       "theorem" - a theorem of MKTD1A, assumed in MKTD3 until it is derived there; the note names
+                   the MKTD1A entry that proves it, or says why the MKTD3 form differs.
      Together with mktdAxiomTable this covers every pst_ and axm_ postulate of
      globalTheoremContext; the load-time checks below refuse an unclassified postulate and a row for
      an undeclared one. No row is of kind "theorem" now; the kind stays so that a new one is reported. *)
   val mktd3PostulateTable : (string * string * string) list = [
-    ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1 ^ " axm_prop_excluded_middle)")),
+    ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1A ^ " axm_prop_excluded_middle)")),
     ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),

@@ -531,7 +531,7 @@ term theorem thm_cardinality_below_ordinal_bound :
              a
              (thm_card_bound_intro K a ha h)))));
 
-# [WHY] Limitation of size in the cardinal form of MKTD1 (decision math/size-limitation): a class
+# [WHY] Limitation of size in the cardinal form of MKTD1A (decision math/size-limitation): a class
 # smaller than V is a set. The converse is a theorem here, from Tarski's axiom.
 term theorem thm_ordinal_bound_cardinality_below_universal_class :
   (Pi (X a : Class) (_ : (In a ON)) (_ : (CardLessEq X a)) -> (In (Cardinality X) (Cardinality V)))

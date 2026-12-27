@@ -2,7 +2,7 @@
   set_theory_prover/program/bridge/assistant.ML
   Executable Entry Point for MKTD3: The Higher-Order Rocq-Style
   Formulas-as-Types Proof Assistant (ProofExpressions + ProofExpressionReader +
-  VerifiedTheorems + Bidirectional Bridge to MKTD1).
+  VerifiedTheorems + Bidirectional Bridge to MKTD1A).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
@@ -37,7 +37,7 @@ struct
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Primary Pedestal: DependentTypeChecker.check (program/mktd3/library/verified_theorems.ML)\n"
       val _ = print "  Surface & Bridge Checker: ProofExpressions.typeCheck (.mktd3 + VariantBridge)\n"
-      val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
+      val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1A ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
 
       (* 1. Verify DependentTypeChecker index (VerifiedTheorems) *)
@@ -65,13 +65,13 @@ struct
 
       (* 3. Verify ProofExpressions Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
-      val _ = print ("Sample translation (" ^ nameMKTD3 ^ " to " ^ nameMKTD1 ^ " and back):\n")
+      val _ = print ("Sample translation (" ^ nameMKTD3 ^ " to " ^ nameMKTD1A ^ " and back):\n")
       val _ = print "----------------------------------------------------------------------\n"
       val russellV1 = translateExprV2ToV1Anatomy "russell_proper" NBG_Predicative [] proofRussellProper
       val (v2Name, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 russellV1
       val _ = print (("  [" ^ nameMKTD3 ^ " Type] ") ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
       val _ = print (("  [" ^ nameMKTD3 ^ " Proof] ") ^ exprToString proofRussellProper ^ "\n")
-      val _ = print (("  [Translated " ^ nameMKTD1 ^ " 7-Part Anatomy]:\n"))
+      val _ = print (("  [Translated " ^ nameMKTD1A ^ " 7-Part Anatomy]:\n"))
       val _ = List.app (fn l => print ("    " ^ l ^ "\n")) (renderV1Anatomy defaultDisplayConfig russellV1)
       val _ = print ("  [Round-Trip V1 -> V2 Pedestal Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
 
@@ -86,7 +86,7 @@ struct
       val _ = print "----------------------------------------------------------------------\n"
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString passed ^ " / " ^ Int.toString total ^
-                     (" " ^ nameMKTD3 ^ " proof programs through the " ^ nameMKTD1 ^ " bridge (ProofExpressions.typeCheck).\n"))
+                     (" " ^ nameMKTD3 ^ " proof programs through the " ^ nameMKTD1A ^ " bridge (ProofExpressions.typeCheck).\n"))
       val _ = print ((if bridgedCrossOk then "[PASS] " else "[FAIL] ") ^ "Cross-checked " ^
                      Int.toString bridgedCrossCount ^ " / " ^ Int.toString (List.length bridgedAnatomies) ^
                      " ProofExpressions bridged theorem types as well-formed TProp in DependentTypeChecker.\n")

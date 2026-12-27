@@ -1,4 +1,4 @@
-"""No proof of MKTD1 cites a later row of the outline (program/mktd1/outline.txt).
+"""No proof of MKTD1A cites a later row of the outline (program/mktd1/outline.txt).
 
 The citations are read from the published derivation pages, the order from outline.txt. A lemma without a row of its
 own (sections "Congruence rules" and "Other lemmas") counts as part of the proofs that cite it.
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from workspace_paths import sibling  # noqa: E402
 
-PROOFS = Path(sibling("obeliskproofassistant.github.io")) / "MKTD1/proofs"
+PROOFS = Path(sibling("obeliskproofassistant.github.io")) / "MKTD1A/proofs"
 CITATION = re.compile(r'href="(\w+)_derivation\.html#conclusion"')
 
 

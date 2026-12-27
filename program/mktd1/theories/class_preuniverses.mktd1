@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Ordinal boundary cases and the closure conditions of class-preuniverses.
 section "Class-preuniverses";
 

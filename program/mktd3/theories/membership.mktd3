@@ -91,7 +91,7 @@ term theorem thm_semi_singleton_sub_char :
 abbrevFm has_value (F x : Class) := (Exists Class (fn (s : Class) => (In (DOPair x s) F)));
 abbrevFm in_some_value (F x u : Class) := (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))));
 
-# [WHY] As MKTD1 def_value_at_arg: outside its domain F has the value V, of which every set is a member, so that such
+# [WHY] As MKTD1A def_value_at_arg: outside its domain F has the value V, of which every set is a member, so that such
 # a value differs from a value that is the empty class.
 member definition Dom (F : Class) (z : Class) := (And (isSet z) (Exists Class (fn (y : Class) => (In (DOPair z y) F))));
 member definition ValOf (F x : Class) (z : Class) :=

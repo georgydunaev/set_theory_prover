@@ -1,7 +1,7 @@
 (**
   program/mktd1/site/mktd1_linked_text.ML
   Printed formulas as linked HTML: Unicode and ASCII views.
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 fun ansi_to_html s =
@@ -244,9 +244,9 @@ fun square_kind_meta SquareStoredType =
        "]")
   | square_kind_meta SquareImage =
       ("symbols/image-op.html",
-       ("Left relational image bracket f[A] (" ^ nameMKTD1 ^ " head: CpSymbol \"Image\")"),
+       ("Left relational image bracket f[A] (" ^ nameMKTD1A ^ " head: CpSymbol \"Image\")"),
        "[",
-       ("Right relational image bracket f[A] (" ^ nameMKTD1 ^ " head: CpSymbol \"Image\")"),
+       ("Right relational image bracket f[A] (" ^ nameMKTD1A ^ " head: CpSymbol \"Image\")"),
        "]")
   | square_kind_meta SquareDelim =
       ("",

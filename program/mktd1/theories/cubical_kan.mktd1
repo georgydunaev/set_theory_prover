@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Cubical sets and Kan complexes. A cubical set is one class X whose elements are the cubes of all dimensions, with an action
 # A of the substitutions: A((x, s)) is the cube x moved by s. A point is a cube that no substitution changes.
 section "Cubical sets and Kan complexes";

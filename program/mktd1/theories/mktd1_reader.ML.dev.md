@@ -1,8 +1,8 @@
 # mktd1_reader.ML: the .mktd1 files (PLAN 12)
 
-The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-20, #8480,
-`docs/want/plans/PLAN_12_MKTD1_SOURCE.md`). The files are listed with their sizes in
-`docs/generated/MKTD1_SOURCE_SIZES.txt` (`tools/mktd1_source_sizes.py`).
+The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-20, #8480,
+`docs/want/plans/PLAN_12_MKTD1A_SOURCE.md`). The files are listed with their sizes in
+`docs/generated/MKTD1A_SOURCE_SIZES.txt` (`tools/mktd1_source_sizes.py`).
 
 ## Invariants
 
@@ -22,8 +22,8 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   translated file at the place of its SML file, skipped like `CheckSelection.useIfNeeded` after the
   file named by `OBELISK_CHECK_UPTO`. `foundations.ML` names the reader only through
   `CheckSelection.theoryReader`, which the reader sets, so a chain stopped before the reader compiles.
-  `Mktd1Reader.chain` lists the files read, in chain order; the MKTD1 site generator writes them as
-  `MKTD1.mktd1` (#8483). A lemma of a `.mktd1` file that is not an entry of the outline is named
+  `Mktd1Reader.chain` lists the files read, in chain order; the MKTD1A site generator writes them as
+  `MKTD1A.mktd1` (#8483). A lemma of a `.mktd1` file that is not an entry of the outline is named
   `lem_...`, like every library lemma (`mktd1/site/mktd1_outline.ML`). A later SML file cites a lemma of a `.mktd1` file with
   `Mktd1Reader.theorem NAME`, the citation that `DefGen.verify` returned, never a copy of its
   proof. The `.mktd1` files are in the fingerprint of the heap of `tools/heap_debug.sh`.
@@ -73,4 +73,4 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
 
-Test: `tests/test_mktd1_reader.py` (saves the MKTD1 heap with `tools/heap_debug.sh` if it is stale).
+Test: `tests/test_mktd1_reader.py` (saves the MKTD1A heap with `tools/heap_debug.sh` if it is stale).

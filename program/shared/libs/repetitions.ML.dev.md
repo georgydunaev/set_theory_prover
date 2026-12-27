@@ -7,8 +7,8 @@ and on a theory file (`obt/obt_repetitions.ML`, `docs/generated/<FILE>_OBT_REPET
 Its proof form (#8450) lists the repeated proof fragments: `Repetitions.fragments` with a test of
 which nodes count, in two sections, the fragments in two or more declarations first, then those
 repeated inside one. Views: the `.mktd3` proofs (`NbgRepetitions.proofReport`,
-`docs/generated/MKTD3_PROOF_REPETITIONS.txt`) and the proof certificates of the MKTD1 named theorems
-(`mktd1/site/mktd1_proof_repetitions.ML`, `docs/generated/MKTD1_PROOF_REPETITIONS.txt`).
+`docs/generated/MKTD3_PROOF_REPETITIONS.txt`) and the proof certificates of the MKTD1A named theorems
+(`mktd1/site/mktd1_proof_repetitions.ML`, `docs/generated/MKTD1A_PROOF_REPETITIONS.txt`).
 
 ## Invariants
 
@@ -37,7 +37,7 @@ repeated inside one. Views: the `.mktd3` proofs (`NbgRepetitions.proofReport`,
   are not): a type that ends, after its Pi binders, in a sort or a data type (`Prop`, `Class`, `Nat`,
   ...) gives a class, formula, predicate or datum. A cast `typed T e` is no row. The theorems of one
   statement compare the statements with abbreviations expanded, up to the names of bound variables.
-- MKTD1 view: a node is a rule of a proof certificate, keyed by its constructor and the name of a
+- MKTD1A view: a node is a rule of a proof certificate, keyed by its constructor and the name of a
   citation, definition, derived rule or encoded axiom; formulas, terms and variables are left out, so
   a fragment is a derivation up to its instance. A proof tree over `maxNodes` nodes is left out and
   named.

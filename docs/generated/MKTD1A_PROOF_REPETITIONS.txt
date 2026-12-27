@@ -1,5 +1,5 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
-The repeated proof fragments of the named theorems of the MKTD1 library (#8450).
+The repeated proof fragments of the named theorems of the MKTD1A library (#8450).
 
 Repeated proof fragments: 5480 in two or more theorems, 3520 inside one; named theorems read: 529 of 547
 (a fragment: a derivation of 6 or more rules in the proof certificates of the named theorems, formulas and terms abstracted, citations by name; the most rules first)

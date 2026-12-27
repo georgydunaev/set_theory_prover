@@ -5,7 +5,7 @@ after its last render is skipped by tools/export_site.sh --changed.
     render_inputs.py current SYSTEM GEN          exit 0 when the published pages of SYSTEM are current
     render_inputs.py record  SYSTEM GEN READ     after publishing: remember inputs and pages; READ is the list
                                                  of files that the render opened (program/site/record_reads.ML)
-    render_inputs.py stamp   GEN                 BUILD.json names HEAD, when MKTD1 (which writes it) was skipped
+    render_inputs.py stamp   GEN                 BUILD.json names HEAD, when MKTD1A (which writes it) was skipped
 
 Inputs are ALL tracked files except the excluded ones, so a file that nobody thought of causes a needless render and never
 an old page. `record` refuses when the render did open an excluded file: the exclusion is then wrong.
@@ -23,27 +23,28 @@ REPO = Path(__file__).resolve().parents[1]
 MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
            "ISABELLE",
            "Metamath")
-OWN = {s: f"program/{s.lower()}/" for s in (*MINIMAL, "MKTD1", "MKTD2", "MKTD3")}
+# the folder of MKTD1A is program/mktd1/ (decision mktd1/two-outlines)
+OWN = {s: f"program/{'mktd1' if s == 'MKTD1A' else s.lower()}/" for s in (*MINIMAL, "MKTD1A", "MKTD2", "MKTD3")}
 # No system reads these: tests, reports, plans, texts, the PDFs' sources.
 NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", "docs/reference/rules/",
           "docs/reference/syntaxes/", "docs/reference/models/", "examples/", "program/bridge/",
           "FACTBOOK.md", "AGENTS.md", "PROJECT.dev.md", "README.md", "GOALS", "program/experiments/")
-# The MKTD1 generator writes the pages of the decisions and the glossary of all systems.
-ONLY_MKTD1 = ("docs/decided/", "docs/reference/glossary")
+# The MKTD1A generator writes the pages of the decisions and the glossary of all systems.
+ONLY_MKTD1A = ("docs/decided/", "docs/reference/glossary")
 # MKTD2 is MKTD3's pedestal and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
 # MKTDS proves theorems of BASE again from their recorded proofs.
 READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/"),
               "MKTDS": ("program/base/",)}
-# Every page may link to MKTD1's outline rows (shared/html/shared_theorems.ML).
+# Every page may link to MKTD1A's outline rows (shared/html/shared_theorems.ML).
 EVERYBODY = ("program/mktd1/outline.txt",)
-# The addresses of MKTD1's entries come from its published report (tools/publish_pages.py).
+# The addresses of MKTD1A's entries come from its published report (tools/publish_pages.py).
 REPORT = "theory_db.json"
 
 
 def excluded(system, path):
     if path in EVERYBODY or path.startswith((OWN[system], *READS_ALSO.get(system, ()))):
         return False
-    if system != "MKTD1" and path.startswith(ONLY_MKTD1):
+    if system != "MKTD1A" and path.startswith(ONLY_MKTD1A):
         return True
     return path.startswith((*NOBODY, *(d for s, d in OWN.items() if s != system))) or path.endswith(".dev.md")
 
@@ -74,7 +75,7 @@ def pages(system, gen):
     """The published files of the system: its folder and its data files in GEN."""
     folder = gen.parent / system
     files = [p for p in folder.rglob("*") if p.is_file()] + list(gen.glob(f"{system}[_.]*"))
-    if system == "MKTD1":
+    if system == "MKTD1A":
         files += [p for p in (gen / REPORT,) if p.exists()]
     parts = []
     for path in sorted(files):
@@ -104,7 +105,7 @@ def main():
             known = json.loads(memory(system).read_text())
         except (OSError, ValueError):
             return 1
-        if system == "MKTD1" and not (gen / "BUILD.json").exists():
+        if system == "MKTD1A" and not (gen / "BUILD.json").exists():
             return 1
         return 0 if known == {"inputs": inputs(system, gen), "pages": pages(system, gen)} else 1
     if command == "record":

@@ -2,7 +2,7 @@
   set_theory_prover/program/bridge/variant_bridge.ML
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
-    - MKTD1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
+    - MKTD1A: MKTD1A-system / MKTD1A-prover (MKTD1A-framework, MKTD1A-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
     - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / ProofExpressions Curry-Howard)
 
   (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
@@ -55,12 +55,12 @@ struct
     | NBG_ClassTheory => "\\tau_NBG"
 
   (* ========================================================================= *)
-  (* 2. MKTD1 AST: MKTD1-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
+  (* 2. MKTD1A AST: MKTD1A-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
   (* ========================================================================= *)
 
-  (* Types in MKTD1 (MKTD1-framework collections/types from typetheory.ML) *)
+  (* Types in MKTD1A (MKTD1A-framework collections/types from typetheory.ML) *)
   datatype V1Type =
-      V1TyClass               (* Class: MKTD1-theory class expression *)
+      V1TyClass               (* Class: MKTD1A-theory class expression *)
     | V1TySet                 (* Set: class X satisfying isSet(X) <-> exists Y. (X in Y) *)
     | V1TyBool                (* Bool: object-level truth value inside quoted formulas *)
     | V1TyFm                  (* Fm: syntactic formula object *)
@@ -97,7 +97,7 @@ struct
       [] => ""
     | _ => "(" ^ String.concatWith ", " (List.map v1ParamToString params) ^ ")"
 
-  (* MKTD1-theory Class Terms with Decoupled [|...|] vs Enc / Dec *)
+  (* MKTD1A-theory Class Terms with Decoupled [|...|] vs Enc / Dec *)
   datatype V1ClassTerm =
       V1CVar of string
     | V1CConst of string
@@ -126,7 +126,7 @@ struct
     | V1CProofsOfClass of V1ClassTerm         (* ProofsOf(Enc(s)) as a class of proof codes *)
     | V1CTheoremsClass                        (* Theorems as a class of statement codes *)
 
-  (* MKTD1-theory Formulas (Fm) *)
+  (* MKTD1A-theory Formulas (Fm) *)
   and V1Fm =
       V1FTop                                  (* \top *)
     | V1FBot                                  (* \bot *)
@@ -184,7 +184,7 @@ struct
     | SCConjunction of V1SideCondition * V1SideCondition
 
   (* ========================================================================= *)
-  (* 3. UNIFIED PRETTY-PRINTING RULES FOR MKTD1                            *)
+  (* 3. UNIFIED PRETTY-PRINTING RULES FOR MKTD1A                            *)
   (*    - Inline typing ALWAYS parenthesized: (t:T)                            *)
   (*    - Membership ALWAYS parenthesized with \in: (x \in y)                  *)
   (*    - Quotation <|...|>, Antiquotation [|...|], decoupled from Enc/Dec/Emb *)
@@ -277,7 +277,7 @@ struct
     | V1SynNamed name => name
 
   (* ========================================================================= *)
-  (* 3b. 3-STRATEGY NOTATION PRINTERS FOR MKTD1 ("for formulas"):          *)
+  (* 3b. 3-STRATEGY NOTATION PRINTERS FOR MKTD1A ("for formulas"):          *)
   (*     1.1 LaTeX     : \top, \bot, \longrightarrow, \longleftrightarrow,     *)
   (*                     \land, \lor, \neg, \forall, \exists                   *)
   (*     1.2 Unicode   : U+22A4, U+22A5, U+27F6, U+27F7, U+2227, U+2228,       *)
@@ -708,7 +708,7 @@ struct
   end (* structure DualSemantics *)
 
   (* ========================================================================= *)
-  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM / AXIOM IN MKTD1          *)
+  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM / AXIOM IN MKTD1A          *)
   (* ========================================================================= *)
 
   type V1TheoremAnatomy = {
@@ -724,7 +724,7 @@ struct
     verifiedInPedestal: bool
   }
 
-  (* Format the 7-part anatomy of any Theorem or Axiom in MKTD1 *)
+  (* Format the 7-part anatomy of any Theorem or Axiom in MKTD1A *)
   fun renderV1Anatomy (cfg: GlobalDisplayConfig) (a: V1TheoremAnatomy) : string list =
     let
       val pDecl = v1ParamsToString (#params a)
@@ -788,10 +788,10 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD3 <-> MKTD1)          *)
+  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD3 <-> MKTD1A)          *)
   (* ========================================================================= *)
 
-  (* 6.1 Translate MKTD3 Term (ProofExpressions.Term) -> MKTD1 ClassTerm *)
+  (* 6.1 Translate MKTD3 Term (ProofExpressions.Term) -> MKTD1A ClassTerm *)
   fun translateTermV2ToV1 (t: Term) : V1ClassTerm =
     case t of
       Const c => V1CConst c
@@ -820,7 +820,7 @@ struct
     | COmega => V1COmega
     | COn => V1COn
 
-  (* 6.2 Translate MKTD3 Type (Curry-Howard Formula) -> MKTD1 Formula (V1Fm) *)
+  (* 6.2 Translate MKTD3 Type (Curry-Howard Formula) -> MKTD1A Formula (V1Fm) *)
   and translateTypeV2ToV1Fm (ty: Type) : V1Fm =
     case ty of
       TProp => V1FTop
@@ -859,7 +859,7 @@ struct
     | TSigma (x, SetSort, body) => V1FExists (x, V1TySet, translateTypeV2ToV1Fm body)
     | TSigma (x, ClassSort, body) => V1FExists (x, V1TyClass, translateTypeV2ToV1Fm body)
 
-  (* 6.3 Translate MKTD1 ClassTerm -> MKTD3 Term *)
+  (* 6.3 Translate MKTD1A ClassTerm -> MKTD3 Term *)
   and translateTermV1ToV2 (c: V1ClassTerm) : Term =
     case c of
       V1CVar x => FVar x
@@ -982,7 +982,7 @@ struct
     | V1CProofsOfClass s => Fn ("ProofsOf", [translateTermV1ToV2 s])
     | V1CTheoremsClass => Const "Theorems"
 
-  (* 6.4 Translate MKTD1 Formula (V1Fm) -> MKTD3 Curry-Howard Type *)
+  (* 6.4 Translate MKTD1A Formula (V1Fm) -> MKTD3 Curry-Howard Type *)
   and translateFmV1ToV2Type (fm: V1Fm) : Type =
     case fm of
       V1FTop => TTop
@@ -1030,7 +1030,7 @@ struct
     | V1FPredApp (V1PredEmb ty, arg) =>
         translateFmV1ToV2Type (DualSemantics.applyPredicate ty arg)
 
-  (* Peel leading universal quantifiers into explicit MKTD1 schematic parameters *)
+  (* Peel leading universal quantifiers into explicit MKTD1A schematic parameters *)
   fun peelExplicitParams (fm: V1Fm) : (V1Param list * V1Fm) =
     case fm of
       V1FForall (x, ty, body) =>
@@ -1041,11 +1041,11 @@ struct
         end
     | _ => ([], fm)
 
-  (* Re-quantify explicit parameters when translating MKTD1 back to MKTD3 *)
+  (* Re-quantify explicit parameters when translating MKTD1A back to MKTD3 *)
   fun wrapExplicitParams (params: V1Param list) (body: V1Fm) : V1Fm =
     List.foldr (fn ((x, ty), acc) => V1FForall (x, ty, acc)) body params
 
-  (* 6.5 Translate a Verified MKTD3 Proof Program -> MKTD1 7-Part Anatomy *)
+  (* 6.5 Translate a Verified MKTD3 Proof Program -> MKTD1A 7-Part Anatomy *)
   fun translateExprV2ToV1Anatomy
         (baseName: string)
         (lvl: TheoryLevel)
@@ -1080,7 +1080,7 @@ struct
       }
     end
 
-  (* 6.6 Translate a MKTD1 7-Part Anatomy -> MKTD3 Verified Theorem *)
+  (* 6.6 Translate a MKTD1A 7-Part Anatomy -> MKTD3 Verified Theorem *)
   fun translateAnatomyV1ToV2 (a: V1TheoremAnatomy) : (string * Type * Expr option * bool) =
     let
       val fullV1Fm = wrapExplicitParams (#params a) (#fm a)
@@ -1106,7 +1106,7 @@ struct
   (* 7. CANONICAL LIBRARY OF BRIDGED AXIOMS (7) & THEOREMS (21)                *)
   (* ========================================================================= *)
 
-  (* 7.1 The 7 Canonical Axiom Schemata in MKTD1 7-Part Option B Form *)
+  (* 7.1 The 7 Canonical Axiom Schemata in MKTD1A 7-Part Option B Form *)
 
   (* Axiom Schema A1 (K-Combinator / Weakening): ([|\alpha|] -> ([|\beta|] -> [|\alpha|])) *)
   val axiomA1Anatomy : V1TheoremAnatomy = {
@@ -1851,7 +1851,7 @@ struct
                   EApp (ETApp (ESnd (EVar "h"), FVar "B"), ESnd (EFst (EVar "h")))))
             end))))
 
-  (* NBG/MK theorems bridged from MKTD3-system to MKTD1-system (records 115-220 removed 2026-11-26, #8096) *)
+  (* NBG/MK theorems bridged from MKTD3-system to MKTD1A-system (records 115-220 removed 2026-11-26, #8096) *)
   val bridgedProofPrograms : (string * TheoryLevel * Expr) list = [
       ("russell_not_set_constructive", NBG_Predicative, proofRussellClassNotSet),
       ("russell_proper", NBG_Predicative, proofRussellProper),
@@ -1909,7 +1909,7 @@ struct
 
   (* ========================================================================= *)
   (* 7b. OPAQUE PEDESTAL DEFINITIONS (PPedestalDef_prf) & GROTHENDIECK UNIVERSES   *)
-  (*     Bidirectional Bridge between MKTD1-theory and MKTD3-theory (GL-062)   *)
+  (*     Bidirectional Bridge between MKTD1A-theory and MKTD3-theory (GL-062)   *)
   (* ========================================================================= *)
 
   datatype V1PedestalDefCert =
@@ -1921,7 +1921,7 @@ struct
     | hasDuplicateStrings (x :: xs) =
         (List.exists (fn y => x = y) xs) orelse hasDuplicateStrings xs
 
-  (* Unfold an opaque MKTD1-system PPedestalDef_prf(name, vars) certificate into its MKTD1-theory formula *)
+  (* Unfold an opaque MKTD1A-system PPedestalDef_prf(name, vars) certificate into its MKTD1A-theory formula *)
   fun unfoldPPedestalDefV1 (PPedestalDef_prf (name, vars) : V1PedestalDefCert) : V1Fm =
     if hasDuplicateStrings vars then
       raise PedestalDefBridgeError ("Duplicate bound variables in PPedestalDef_prf(" ^ name ^ ")")
@@ -2537,7 +2537,7 @@ struct
                     EPair (proofUnivIsPairful, EAxiom ("thm_universal_class_tight", TTight CUniv)))))
     in EFold (EPair (proofOmegaInUniv, EFold (closure, TClassPreuniverse CUniv)), TClassUniverse CUniv) end
 
-  (* Translate an opaque PPedestalDef_prf certificate into a MKTD1 7-Part Anatomy *)
+  (* Translate an opaque PPedestalDef_prf certificate into a MKTD1A 7-Part Anatomy *)
   fun translatePPedestalDefToAnatomy (cert as PPedestalDef_prf (name, vars) : V1PedestalDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
     let
       val fullFm = unfoldPPedestalDefV1 cert
@@ -2755,7 +2755,7 @@ struct
     (* Hypothesis H3 (Strict Separation of \tau_NBG vs \tau_MK Comprehension):
        Impredicative class comprehension { x | \forall (Y:Class), (x \in Y) }
        is accepted by \tau_MK (MK_Impredicative) and rejected by \tau_NBG
-       (NBG_Predicative) in both MKTD1 and MKTD3. *)
+       (NBG_Predicative) in both MKTD1A and MKTD3. *)
     fun testH3_NBGvsMKComprehensionSeparation () : bool =
       let
         val v1ImpredBody = V1FForall ("Y", V1TyClass, V1FIn (V1CVar "x", V1CVar "Y"))
@@ -2777,9 +2777,9 @@ struct
         v2NBGRejected
       end
 
-    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1 & MKTD3):
+    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1A & MKTD3):
        Every proof term in MKTD3 translates to a 7-part Option B
-       anatomy in MKTD1 whose formula + parameter signature translates back to
+       anatomy in MKTD1A whose formula + parameter signature translates back to
        an alpha-beta-convertible Type in MKTD3 verified by the pedestal. *)
     fun testH4_BidirectionalBridgeIsomorphism () : bool =
       let

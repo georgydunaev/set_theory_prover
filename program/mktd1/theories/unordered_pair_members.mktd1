@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Members of the unordered pair {a,b}: a component that is a set is a member; a member is a component.
 section "Members of unordered pairs";
 

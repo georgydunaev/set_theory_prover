@@ -30,7 +30,6 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 import view_obt
-from outline_standalone import outline_name
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 FONTS = {"mono": "DejaVuSansMono.ttf", "monobold": "DejaVuSansMono-Bold.ttf", "sans": "DejaVuSans.ttf",
@@ -367,7 +366,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
         page = source.read_text(encoding="utf-8")
-        name = outline_name(page, system)
+        name = system
         target = site / "outlines" / (name + ".pdf")
         numbers = NUMBERS if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)

@@ -1,6 +1,6 @@
 (**
   program/mktd1/main/all.ML
-  Loads MKTD1: the pedestal (mktd1/pedestal/), the tactics, the index entries and the library, in this order.
+  Loads MKTD1A: the pedestal (mktd1/pedestal/), the tactics, the index entries and the library, in this order.
 **)
 
 val _ = PolyML.use "mktd1/pedestal/00_preamble.ML";

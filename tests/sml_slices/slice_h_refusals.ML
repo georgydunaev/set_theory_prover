@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tests/sml_slices/slice_h_refusals.ML
-  MKTD1 pedestal soundness audit (2026-11-26): attempts to derive unjustified statements.
+  MKTD1A pedestal soundness audit (2026-11-26): attempts to derive unjustified statements.
   Every "reject" case must raise; a raise that is a pattern-match crash (Match, Bind) is
   reported separately, because it means the rule rejects by accident, not by a check.
   "accept" cases check that a correct derivation still goes through.

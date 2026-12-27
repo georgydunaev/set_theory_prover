@@ -50,7 +50,7 @@ struct
       | Node ("Not", _, [p]) => s_neg ^ (case p of
             Node (s, _, _) => if relation s then "(" ^ scope p ^ ")" else part p | _ => part p)
       | _ => term e
-    (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1, MKTD2 and MKTD3 (operator, 2026-12-26) *)
+    (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1A, MKTD2 and MKTD3 (operator, 2026-12-26) *)
     and relation s = member s ["In", "Eq", "Subclass"]
     and operand e = case e of Node (s, _, _) => if relation s then "(" ^ scope e ^ ")" else part e | _ => part e
     (* behind a quantifier *)

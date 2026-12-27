@@ -1,6 +1,6 @@
 (* The quantifiers through Hilbert's epsilon (epsilon calculus):
      exists x. A(x)  <->  A(eps x. A)          forall x. A(x)  <->  A(eps x. ~A)
-   In MKTD1, eps is global choice on sets (EpsChoiceAx, axm_global_choice): when some set
+   In MKTD1A, eps is global choice on sets (EpsChoiceAx, axm_global_choice): when some set
    satisfies A, eps x. A is such a set; otherwise nothing is said. The laws therefore hold for
    quantifiers over sets, with the set guard on both sides. thm_exists_via_epsilon and
    thm_forall_via_epsilon state them once, for every formula phi (PLAN_9 step 8, #8239):

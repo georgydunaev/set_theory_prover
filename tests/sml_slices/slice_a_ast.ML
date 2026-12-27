@@ -2,7 +2,7 @@
   tests/sml_slices/slice_a_ast.ML
   Standalone polyc Test Entrypoint -- Slice A (00_preamble .. 02_globvars)
   Verifies:
-    - Core AST construction for MKTD1-system (MKTD1-framework, MKTD1-theory)
+    - Core AST construction for MKTD1A-system (MKTD1A-framework, MKTD1A-theory)
     - Off-by-One invariant (Class.Expression vs Nonstored Class, Fact 1)
     - Strict distinction between variable sorts (Fact 2)
     - Binder vs bound vs free occurrences and default Class variable sort in comprehension (Fact 3)

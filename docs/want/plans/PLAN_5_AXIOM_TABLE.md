@@ -6,7 +6,7 @@ to introduce new axioms? Is it a good idea? Is it easy to do? Think."
 
 ## The situation
 
-Every axiom of MKTD1 (comprehension, ε-induction, power set, heredity, limitation of size,
+Every axiom of MKTD1A (comprehension, ε-induction, power set, heredity, limitation of size,
 pairing, infinity, union, Tarski, global choice, the conditionals, σ/ζ, the cardinal order, the
 backup "V is a class-universe", ...) has
 

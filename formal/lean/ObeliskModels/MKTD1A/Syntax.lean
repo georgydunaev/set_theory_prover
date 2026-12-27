@@ -1,5 +1,5 @@
 /-!
-# MKTD1 syntax: sorts, metalevels and the sort-indexed expression family
+# MKTD1A syntax: sorts, metalevels and the sort-indexed expression family
 
 Lean counterpart of `docs/reference/models/mktd1_model.tex`, Section "Syntax".
 
@@ -15,7 +15,7 @@ constructor: binders, quotation, antiquotation, the conditional, reflection, hyg
 predicates). Binders use de Bruijn indices: `compr φ` binds index 0 of `φ`.
 -/
 
-namespace Obelisk.MKTD1
+namespace Obelisk.MKTD1A
 
 /-- Base sorts: domains of values (`mktd1_model.tex`, Definition "Sorts"). `Expr s` is the sort
 `s.Expression` of expressions denoting values of `s`. -/
@@ -177,4 +177,4 @@ theorem compr_holds_not_objectLevel (S : Expr (.expr (.base .stmt))) :
 
 end Expr
 
-end Obelisk.MKTD1
+end Obelisk.MKTD1A

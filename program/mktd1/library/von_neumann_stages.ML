@@ -177,7 +177,7 @@ in
          bwd rule (andI small (exI ex (app F k) (lift g pair)))) end
   (* [WHY] #8448: proved once; classFnSub built this derivation again for each of its uses
      (lem_stage_function_unique, lem_set_rank_function_unique,
-     lem_ordinal_iteration_solution_unique: 261731 symbols each, MKTD1_PROOF_REPETITIONS).
+     lem_ordinal_iteration_solution_unique: 261731 symbols each, MKTD1A_PROOF_REPETITIONS).
      H, F class functions, Dom H = D, H(t) = F(t) for every t in D  ==>  H c= F. *)
   (* the bound variable of the agreement premise: MP compares formulas with their bound names, so
      classFnSub states the premise with this one *)

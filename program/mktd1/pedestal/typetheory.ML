@@ -1,5 +1,5 @@
 (**
-  mktd1/pedestal/typetheory.ML -- the data types of the MKTD1 language: expressions, formulas,
+  mktd1/pedestal/typetheory.ML -- the data types of the MKTD1A language: expressions, formulas,
   statements, contexts and proof terms.
 
   Theories named in statements (FACTBOOK section 2): T, the base theory (MK with Tarski's axiom
@@ -2067,7 +2067,7 @@ Historical semantics note (superseded by FACTBOOK sections 4-6):
 ===============================================================
 The earlier note here identified types with sets/classes and replaced typing
 by membership, including "x in Class". That interpretation is not the active
-MKTD1 model. In the active interpretation:
+MKTD1A model. In the active interpretation:
 1. Class terms denote classes; types are predicates on classes. Class is the
    constant-true predicate, not an object-level class containing all classes.
 2. A typing judgement x : A is distinct from the object formula x in Y.

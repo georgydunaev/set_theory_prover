@@ -5,11 +5,11 @@
 # committing pedestal changes or regenerating obeliskproofassistant.github.io/generated/.
 #
 #   bash tools/verify_pedestals.sh          # standard gate, including bootstrap and regression checks
-#   bash tools/verify_pedestals.sh --full   # + full MKTD1 load (about 6-7 min); run detached:
+#   bash tools/verify_pedestals.sh --full   # + full MKTD1A load (about 6-7 min); run detached:
 #       nohup bash tools/verify_pedestals.sh --full > /tmp/verify.log 2>&1 &
 #
 # Fast mode:
-#   1. MKTD1 pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
+#   1. MKTD1A pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
 #   2. negative test: making (stmt, prf) : Thm outside the pedestal must be a type error
 #  2c. negative test: a formula bound as a Prf must be a type error
 #  2d. negative test: the retired proof constructors PCheat_prf, PS1_prf, PHenkin_prf (D9) do not exist
@@ -31,7 +31,7 @@
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: proofs of False of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
-# Full mode additionally loads program/mktd1/main/all.ML (every MKTD1 entry and proof; it runs
+# Full mode additionally loads program/mktd1/main/all.ML (every MKTD1A entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every index entry).
 #
 # On success writes a source-fingerprinted build/PEDESTAL_PASS.json. Exit status 0 = pass.
@@ -121,7 +121,7 @@ else
 fi
 
 # 1. pedestal layers 00-07
-step "1. MKTD1 pedestal layers 00-07 compile (sealed Thm)"
+step "1. MKTD1A pedestal layers 00-07 compile (sealed Thm)"
 for i in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules 06_definitions 07_theorems; do
   echo "val _ = PolyML.use \"mktd1/pedestal/${i}.ML\";"
 done > "${TMP}/k07.ML"
@@ -218,8 +218,8 @@ step "4. MKTD3 formation-rule slice"
 if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
    && all_passed slice_e "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
 
-# 4b. MKTD1 reflection-rule & Fm0 stratification slice (#8090)
-step "4b. MKTD1 reflection-rule & Fm0 stratification slice"
+# 4b. MKTD1A reflection-rule & Fm0 stratification slice (#8090)
+step "4b. MKTD1A reflection-rule & Fm0 stratification slice"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_f_reflection_rules.ML </dev/null > "${TMP}/f.log" 2>&1) \
    && all_passed slice_f "${TMP}/f.log"; then ok; else bad "${TMP}/f.log"; fi
 
@@ -229,7 +229,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
    && all_passed slice_g "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
 
 # 5. footprint report up to date
-step "4d. MKTD1 slice of refused proofs (audit 2026-11-26)"
+step "4d. MKTD1A slice of refused proofs (audit 2026-11-26)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_refusals.ML </dev/null > "${TMP}/h.log" 2>&1) \
    && all_passed slice_h "${TMP}/h.log"; then ok; else bad "${TMP}/h.log"; fi
 
@@ -244,7 +244,7 @@ SML
 if (cd "${PROG}" && timeout 120 poly -q --error-exit --maxheap 3300 --use "${TMP}/closed_axioms.ML" </dev/null > "${TMP}/closed_axioms.log" 2>&1) \
    && grep -q "^@@end" "${TMP}/closed_axioms.log" && ! grep -q "^@@FAIL" "${TMP}/closed_axioms.log"; then ok; else bad "${TMP}/closed_axioms.log"; fi
 
-step "4e. MKTD1 substitution properties, every binder kind"
+step "4e. MKTD1A substitution properties, every binder kind"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
    && all_passed slice_i "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi
 
@@ -256,7 +256,7 @@ step "4g. proof terms are proof terms (typed Prf, derive, every definition)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_k_proof_terms.ML </dev/null > "${TMP}/k.log" 2>&1) \
    && all_passed slice_k "${TMP}/k.log"; then ok; else bad "${TMP}/k.log"; fi
 
-step "4h. external soundness report 2026-11-28, MKTD1 (#8109)"
+step "4h. external soundness report 2026-11-28, MKTD1A (#8109)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null > "${TMP}/l.log" 2>&1) \
    && all_passed slice_l "${TMP}/l.log"; then ok; else bad "${TMP}/l.log"; fi
 
@@ -264,7 +264,7 @@ step "4i. external soundness report 2026-11-28, MKTD3 alpha (#8110)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd3_alpha.ML </dev/null > "${TMP}/m.log" 2>&1) \
    && all_passed slice_m "${TMP}/m.log"; then ok; else bad "${TMP}/m.log"; fi
 
-step "4j. second soundness audit 2026-11-28, MKTD1 (slice n)"
+step "4j. second soundness audit 2026-11-28, MKTD1A (slice n)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_n_audit_2026_11_28.ML </dev/null > "${TMP}/n.log" 2>&1) \
    && all_passed slice_n "${TMP}/n.log"; then ok; else bad "${TMP}/n.log"; fi
 
@@ -294,7 +294,7 @@ step "4p. MKTD3 class membership sethood guards (slice s)"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd3_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
    && all_passed slice_s "${TMP}/s.log"; then ok; else bad "${TMP}/s.log"; fi
 
-step "4q. MKTD1 membership definition guards (slice u)"
+step "4q. MKTD1A membership definition guards (slice u)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_u_membership_definitions.ML </dev/null > "${TMP}/u.log" 2>&1) \
    && all_passed slice_u "${TMP}/u.log"; then ok; else bad "${TMP}/u.log"; fi
 
@@ -317,15 +317,15 @@ step "4u. foundation elaboration and guarded power membership"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_x_nbg_foundation.ML </dev/null > "${TMP}/x.log" 2>&1) \
    && all_passed slice_x "${TMP}/x.log"; then ok; else bad "${TMP}/x.log"; fi
 
-step "4v. MKTD1 defined binders and rule BinderDef (slice y)"
+step "4v. MKTD1A defined binders and rule BinderDef (slice y)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_y_binder_definitions.ML </dev/null > "${TMP}/y.log" 2>&1) \
    && all_passed slice_y "${TMP}/y.log"; then ok; else bad "${TMP}/y.log"; fi
 
-step "4w. MKTD1 core and extensions of each rule (slice z, #8114)"
+step "4w. MKTD1A core and extensions of each rule (slice z, #8114)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_z_core_marking.ML </dev/null > "${TMP}/z.log" 2>&1) \
    && all_passed slice_z "${TMP}/z.log"; then ok; else bad "${TMP}/z.log"; fi
 
-step "4x. MKTD1 contexts are sets, D6 (slice aa, #8130)"
+step "4x. MKTD1A contexts are sets, D6 (slice aa, #8130)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_aa_contexts_as_sets.ML </dev/null > "${TMP}/aa.log" 2>&1) \
    && all_passed slice_aa "${TMP}/aa.log"; then ok; else bad "${TMP}/aa.log"; fi
 
@@ -385,7 +385,7 @@ step "4ag. fixed sums and dependent binary trees (slice ai)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ai_sum_tree.ML </dev/null > "${TMP}/ai.log" 2>&1) \
    && all_passed slice_ai "${TMP}/ai.log"; then ok; else bad "${TMP}/ai.log"; fi
 
-step "4ah. ODL and MKTD1 finite-proof correspondence (slice aj)"
+step "4ah. ODL and MKTD1A finite-proof correspondence (slice aj)"
 if remembered slice_aj_typed_checker; then :
 elif (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use program/site/record_reads.ML --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
    && all_passed slice_aj "${TMP}/aj.log"; then passed slice_aj_typed_checker; else failed "${TMP}/aj.log"; fi
@@ -412,7 +412,7 @@ step "4am. ODL reporting and execution share source semantics (slice an)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_an_odl_facade.ML </dev/null > "${TMP}/an.log" 2>&1) \
    && all_passed slice_an "${TMP}/an.log"; then ok; else bad "${TMP}/an.log"; fi
 
-step "4an. MKTD1 rules of the connectives of lists and left rules (slice ao, #8125)"
+step "4an. MKTD1A rules of the connectives of lists and left rules (slice ao, #8125)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && grep -q "^slice_ao: OK" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
 
@@ -440,8 +440,8 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py 
 step "5k. at most one kind marker per name"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_one_kind_marker.py > "${TMP}/markers.log" 2>&1; then ok; else bad "${TMP}/markers.log"; fi
 
-# [WHY] #8114: one axiom list for both systems; an MKTD1 pedestal axiom without a row fails here.
-step "5e. every MKTD1 pedestal axiom is paired with MKTD3 (#8114)"
+# [WHY] #8114: one axiom list for both systems; an MKTD1A pedestal axiom without a row fails here.
+step "5e. every MKTD1A pedestal axiom is paired with MKTD3 (#8114)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi
 
 # [WHY] #8125: every pedestal rule has a row in the evidence register; a new rule or slice changes it.
@@ -511,9 +511,9 @@ step "5j. formerly ungated quick tests (#8189)"
 if run_tests "${TMP}/fasttests.log" ${FAST_TESTS}; then ok; else bad "${TMP}/fasttests.log"; fi
 cat "${TMP}/fasttests.log.times"
 
-# full mode: whole MKTD1 entry registry
+# full mode: whole MKTD1A entry registry
 if [ "${MODE}" = "--full" ]; then
-  step "6. MKTD1 full library and guarded definition proofs (slow)"
+  step "6. MKTD1A full library and guarded definition proofs (slow)"
   cat > "${TMP}/full.ML" <<'SML'
 use "mktd1/main/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";

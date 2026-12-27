@@ -206,7 +206,7 @@ struct
       in "lem_" ^ snake stem ^ "_" ^ what end
 
     (* Library lemmas checked by verify, newest first ([WHY] the generated outline lists every
-       checked lemma; MKTD1_html_generator.ML, MKTD1_outline.html / .txt). *)
+       checked lemma; MKTD1A_html_generator.ML, MKTD1A_outline.html / .txt). *)
     val checked_lemmas : (string * Thm) list ref = ref []
     fun lemmas () : (string * Thm) list = List.rev (!checked_lemmas)
 

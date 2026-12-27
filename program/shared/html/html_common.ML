@@ -1,7 +1,7 @@
 (* ========================================================================= *)
 (* set_theory_prover/program/shared/html/html_common.ML                                  *)
 (* Shared SML HTML, Plain-Text, JSON Escaping & File I/O Helpers             *)
-(* Used by MKTD1_html_generator.ML, symbol_pages.ML,                        *)
+(* Used by MKTD1A_html_generator.ML, symbol_pages.ML,                        *)
 (* dependent_html_common.ML (MKTD2_html_generator.ML, MKTD3_html_generator.ML) *)
 (* and the export scripts export_MKTD{1,2,3}.ML.                             *)
 (*                                                                           *)
@@ -18,26 +18,26 @@ use "shared/html/symbol_systems.ML";
 use "shared/html/htmltags.ML";  (* the only place that spells HTML tags *)
 
 (* [WHY] A page or data file that belongs to one system carries the system
-   name as a prefix (MKTD1_outline.html, MKTD3_library.json), never as a postfix, so that the
+   name as a prefix (MKTD1A_outline.html, MKTD3_library.json), never as a postfix, so that the
    internal names are unambiguous. tools/publish_pages.py publishes a page MKTDn_x.html under
    the file MKTDn/MKTDn_x.html with the short URL MKTDn/x.html (a symlink); data files keep the
    full name in generated/. Every such name is built here. *)
 fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
-(* [WHY] Some pages named only MKTD1 and MKTD3. The systems are listed here
-   once, in order (ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE); every page links the
+(* [WHY] Some pages named only MKTD1A and MKTD3. The systems are listed here
+   once, in order (ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE); every page links the
    index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, which have no pedestal. *)
-val all_systems = [nameNBGT, nameMKTDS, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
+val all_systems = [nameNBGT, nameMKTDS, nameMKTD1A, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
   List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
     nameISABELLE,
     nameMETAMATH]));
 
-(* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these.
+(* [WHY] The list of all MKTD1A entries is named here once; every link and file name uses these.
    The page is an index of names (#8217). The logical address entries_page ^ "#" ^ name stands for
    the entry itself: tools/publish_pages.py resolves it to the section page that shows its row. *)
-val entries_stem = system_file nameMKTD1 "entries";
+val entries_stem = system_file nameMKTD1A "entries";
 val entries_page = entries_stem ^ ".html";
 
 (* [WHY] The look of the generated pages is css/obelisk_pages.css in the site repository
@@ -56,10 +56,7 @@ fun formula_display_assets rel_root =
    .mktd3 files (mktd3/theories/library_to_obt.ML). Their outline is the theory file itself, so they
    have no SYSTEM_outline.txt. *)
 fun outline_theory_file system = system ^ ".obt";
-(* [WHY] (operator, 2026-12-26) MKTD1 has two outlines, MKTD1A and MKTD1B. The first is the outline of the system, so only
-   its title and its downloads have the letter; the address of the page and the source file keep the name of the system. *)
-fun outline_name system = if system = nameMKTD1 then nameMKTD1A else system;
-fun outline_text_file system = system_file (outline_name system) "outline.txt";
+fun outline_text_file system = system_file (system) "outline.txt";
 val theory_file_systems = [nameZFCT, nameMKTD1B, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
   nameISABELLE,
   nameMETAMATH,
@@ -79,8 +76,9 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    both in the PDF lane, site paths, not under generated/.
    Links are logical names, relative to generated/. The other outlines (MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT,
    AnTT, HiObTT, CuAgda, ISABELLE, Metamath) have no source link until the operator names their formats. *)
-val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3];
-fun outline_source_format system = String.map Char.toLower system;
+val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1A, nameMKTD2, nameMKTD3];
+(* the files of MKTD1A have the extension .mktd1 (decision mktd1/two-outlines) *)
+fun outline_source_format system = if system = nameMKTD1A then "mktd1" else String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;
 val outline_mktd3_file = outline_source_file nameMKTD3;
 val outline_mktd2_file = outline_source_file nameMKTD2;
@@ -89,8 +87,8 @@ fun outline_formats system =
    then [(outline_source_format system, outline_source_file system)] else []) @
   (if has_theory_file system then [("obt", outline_theory_file system)] else []) @
   (if outline_is_theory_file system then [] else [("txt", outline_text_file system)]) @
-  [("html", "../outlines/" ^ outline_name system ^ ".html"),
-   ("pdf", "../outlines/" ^ outline_name system ^ ".pdf")];
+  [("html", "../outlines/" ^ system ^ ".html"),
+   ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
     htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
@@ -232,7 +230,7 @@ val generated_out_dir : string =
    resolves those URLs against the final assistant and page role.
    [WHY] The systems are rendered by independent processes. A generator that
    publishes its own pages writes to the shared site while another one runs, and MKTD2 and MKTD3
-   pages are routed with the report MKTD1 publishes. tools/export_site.sh therefore names the stage
+   pages are routed with the report MKTD1A publishes. tools/export_site.sh therefore names the stage
    (OBELISK_STAGE_DIR, one per system) and publishes all stages itself, in a fixed order, after
    every generator has finished. A generator run alone makes its stage and publishes it. *)
 val given_export_stage : string option =
@@ -277,12 +275,11 @@ val retired_outputs = [
   "mktd1_entries.md", "mktd1_entries.txt",
   "nbg_library.json", "nbg_library.md", "nbg_library.txt", "mktd2_library.json",
   (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
-  "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
+  "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
   "metatheory.txt", "symbols.txt",
   (* the MKTD3 library in one file, under the former name of its format (#8469) *)
   "MKTD3.nbg",
-  (* the outline of MKTD1 is called MKTD1A *)
-  "MKTD1_outline.txt"]
+  "MKTD1A_entries.txt"]
   (* a theory file without proofs, replaced by outline_text_file (2026-12-20) *)
   @ List.map outline_theory_file (List.filter (not o has_theory_file) all_systems)
   (* the outline text of a system whose outline is its theory file *)
@@ -290,7 +287,7 @@ val retired_outputs = [
 
 (* [WHY] The outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)
-val outline_mktd1_stem = system_file nameMKTD1 "outline";
+val outline_mktd1_stem = system_file nameMKTD1A "outline";
 val outline_mktd3_stem = system_file nameMKTD3 "outline";
 val outline_mktd2_stem = system_file nameMKTD2 "outline";
 (* The records of the dependent-type library (MKTD3) and of its strict part (MKTD2). *)
@@ -381,8 +378,8 @@ fun outline_intro system =
   let
     val file = TextIO.openIn outline_intros_file
     val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll file) before TextIO.closeIn file
-    fun section [] = raise Fail (outline_intros_file ^ " has no text for " ^ outline_name system)
-      | section (line :: rest) = if line = "@ " ^ outline_name system then body rest else section rest
+    fun section [] = raise Fail (outline_intros_file ^ " has no text for " ^ system)
+      | section (line :: rest) = if line = "@ " ^ system then body rest else section rest
     and body [] = []
       | body (line :: rest) = if line = "" orelse String.isPrefix "@ " line then [] else line :: body rest
   in section lines end;
@@ -401,7 +398,7 @@ fun outline_intro_html system =
    navigable when a reader opens an outline directly. *)
 fun outline_document (theory, rows) =
   let
-    val title = outline_name theory ^ " outline"
+    val title = theory ^ " outline"
     val standalone = htHeaderA [htAttr "class" "outline-heading"]
       (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
         (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
@@ -422,7 +419,7 @@ val st1 = ("t" ^ g_subscript_one);
 val st2 = ("t" ^ g_subscript_two);
 val s_code = (g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
 
-(* Symbol tables shared by MKTD1_html_generator.ML and dependent_html_common.ML (#8097): one entry per
+(* Symbol tables shared by MKTD1A_html_generator.ML and dependent_html_common.ML (#8097): one entry per
    symbol: (text, link, hover title, LaTeX).  Lookups take the first match, so order matters for
    the prefix-matched operators (longer patterns first). *)
 (* Protect constructor-owned tokens while legacy layout handles the surrounding
@@ -810,13 +807,13 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("eval",           "symbols/eval.html", "Metatheoretic formula valuation / truth evaluation (eval)", "\\mathsf{eval}"),
   ("let",            "symbols/let-binder.html", "Explicit let-binder let x = t in e", "\\mathsf{let}"),
   ("in",             "symbols/let-binder.html", "Scope keyword of the explicit let-binder", "\\mathsf{in}"),
-  ("Type",           "symbols/type-sort.html", (nameMKTD1 ^ " type sort and " ^ nameMKTD3 ^ " universe levels"), "\\mathsf{Type}"),
+  ("Type",           "symbols/type-sort.html", (nameMKTD1A ^ " type sort and " ^ nameMKTD3 ^ " universe levels"), "\\mathsf{Type}"),
   ("Ctx",            "symbols/ctx-sort.html", "Typing & Hypothesis Context sort (Ctx)", "\\mathsf{Ctx}"),
   ("Fm",             "symbols/fm-sort.html", "Object Formula syntactic sort (Fm = Bool.Expression)", "\\mathsf{Fm}"),
   ("Variable",       "symbols/variable-sort.html", "Syntactic variable identifier sort (Variable)", "\\mathsf{Variable}"),
   ("Expression",     "symbols/expression-sort.html", "Parameterized syntactic AST expression sort constructor (A.Expression)", "\\mathsf{Expression}"),
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
-  ("Theory",         "symbols/theory-sort.html", ("Object & Metatheory sort (Theory; " ^ nameMKTD1 ^ "-theory in " ^ nameMKTD1 ^ "-system, " ^ nameMKTD3 ^ "-theory in " ^ nameMKTD3 ^ "-system)"), "\\mathsf{Theory}"),
+  ("Theory",         "symbols/theory-sort.html", ("Object & Metatheory sort (Theory; " ^ nameMKTD1A ^ "-theory in " ^ nameMKTD1A ^ "-system, " ^ nameMKTD3 ^ "-theory in " ^ nameMKTD3 ^ "-system)"), "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
   ("Term",           "symbols/lcewip-sort.html", "Polymorphic Term sort (Term / Term.Expression", "\\mathsf{Term}"),
   ("LOE",            "symbols/lcewip-sort.html", "Large Object Expression sort (LOE", "\\mathsf{LOE}"),
@@ -921,17 +918,17 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_rightwards_arrow_with_hook,      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
   (g_math_double_struck_digit_one,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit)"), "\\mathbf{1}"),
   (g_math_double_struck_digit_zero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void)"), "\\mathbf{0}"),
-  ((g_leftwards_arrow ^ g_rightwards_arrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
-  (g_long_left_right_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
-  (g_left_right_double_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
-  ((g_em_dash ^ g_rightwards_arrow), "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (("-" ^ g_rightwards_arrow),     "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (g_long_rightwards_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (g_rightwards_double_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow / Rightarrow)"), "\\Rightarrow"),
-  (g_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Leftarrow)"), "\\Leftarrow"),
-  (g_long_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Longleftarrow)"), "\\Longleftarrow"),
-  ((g_em_dash ^ g_leftwards_arrow_from_bar), "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / longleftarrow)"), "\\longleftarrow"),
-  ((g_leftwards_arrow_from_bar ^ "-"),     "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / leftarrow-)"), "\\leftarrow"),
+  ((g_leftwards_arrow ^ g_rightwards_arrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
+  (g_long_left_right_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
+  (g_left_right_double_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
+  ((g_em_dash ^ g_rightwards_arrow), "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1A ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (("-" ^ g_rightwards_arrow),     "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1A ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (g_long_rightwards_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1A ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (g_rightwards_double_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1A ^ "-system: --&gt; / longrightarrow / Rightarrow)"), "\\Rightarrow"),
+  (g_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;-- / Leftarrow)"), "\\Leftarrow"),
+  (g_long_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;-- / Longleftarrow)"), "\\Longleftarrow"),
+  ((g_em_dash ^ g_leftwards_arrow_from_bar), "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;-- / longleftarrow)"), "\\longleftarrow"),
+  ((g_leftwards_arrow_from_bar ^ "-"),     "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;-- / leftarrow-)"), "\\leftarrow"),
   (g_left_right_arrow,      "symbols/type-iff.html", ("Type-level equivalence / bi-arrow (" ^ nameMKTD3 ^ "-system: &lt;-&gt; / leftrightarrow)"), "\\leftrightarrow"),
   (g_rightwards_arrow,      "symbols/func-arrow.html", ("Function space / type arrow (" ^ nameMKTD3 ^ "-system: -&gt; / rightarrow)"), "\\rightarrow"),
   (g_leftwards_arrow_from_bar,      "symbols/func-arrow.html", ("Leftward arrow (" ^ nameMKTD3 ^ "-system: &lt;- / leftarrow)"), "\\leftarrow"),
@@ -1102,14 +1099,14 @@ fun build_stamp_html (rel_root : string) : string =
    at the top of every generated page; this is the one place that spells it.  Its look is the
    CSS class "page-provenance" of each generator's stylesheet.
    [generator] is the generator path, [sources_html] the already formatted source list.
-   [changelog]: only MKTD1 has a changelog page (changelog.html, written by its generator); the
+   [changelog]: only MKTD1A has a changelog page (changelog.html, written by its generator); the
    pages of MKTD2 and MKTD3 linked it although it is not about them (2026-12-10). *)
 fun page_provenance_html {generator : string, sources_html : string, rel_root : string,
                           changelog : bool} : string =
   htDivA [htAttr "class" "page-provenance"]
     ("Generated by " ^ htCode generator ^ " from " ^ sources_html ^ ". " ^ htBr ^
      build_stamp_html rel_root ^
-     (if changelog then " &bull; " ^ htAA [htAttr "href" (rel_root ^ "changelog.html")] (nameMKTD1 ^ " changelog") else "") ^
+     (if changelog then " &bull; " ^ htAA [htAttr "href" (rel_root ^ "changelog.html")] (nameMKTD1A ^ " changelog") else "") ^
      " &bull; " ^ htAA [htAttr "href" (rel_root ^ "symbols.html")] "Notation Registry" ^
      " &bull; " ^ htAA [htAttr "href" (rel_root ^ "glossary.html")] "Glossary");
 
@@ -1486,7 +1483,7 @@ fun outline_rules_text path notes =
   in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
      String.concatWith "\n" (body lines) end;
 
-(* rules: the text of the first section (outline_rules_text; in MKTD1 pedestal_rules_text), or "" *)
+(* rules: the text of the first section (outline_rules_text; in MKTD1A pedestal_rules_text), or "" *)
 fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_text_file system,

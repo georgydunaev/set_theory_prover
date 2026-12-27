@@ -84,7 +84,7 @@ member definition Inter (A : Class) (z : Class) := (And (isSet z) (Pi (y : Class
 
 member definition BinInter (A B : Class) (z : Class) := (And (In z A) (In z B));
 
-# [WHY] #8114: the cardinality of K as in MKTD1 def_cardinality: the least ordinal that K is at most as large as, and ON if there is none.
+# [WHY] #8114: the cardinality of K as in MKTD1A def_cardinality: the least ordinal that K is at most as large as, and ON if there is none.
 definition Cardinality (K : Class) : Class := (BinInter ON (Inter (card_bounds K)));
 
 term theorem thm_cardinality_member_intro :

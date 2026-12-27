@@ -7,7 +7,7 @@
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
   python3 tools/repetitions.py --sources        # docs/generated/MKTD3_FACT_SOURCES.txt: the facts of
                                                 # the proof expressions with their .mktd3 counterparts
-  python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the state
+  python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1A_PROOF_REPETITIONS.txt, from the state
                                                 # of tools/heap_debug.sh if current, else from the sources
                                                 # (minutes: run detached)
 
@@ -44,7 +44,7 @@ NBG_MODULES = [
 ]
 SOURCES_MODULES = ["shared/libs/repetitions.ML",
                    "mktd3/theories/nbg_repetitions.ML", "mktd3/theories/fact_sources.ML"]
-MKTD1_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
+MKTD1A_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
 OBT_MODULES = ["obt/obt_type_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]
 THEORIES_OBT = os.path.join(REPO, "build", "MKTD3_THEORIES.obt")
 
@@ -90,7 +90,7 @@ def obt(path):
 
 
 def mktd1():
-    # [WHY] the MKTD1 library takes minutes to load: from the state saved by tools/heap_debug.sh when it
+    # [WHY] the MKTD1A library takes minutes to load: from the state saved by tools/heap_debug.sh when it
     # is current, else from the sources as heap_debug.sh save loads them
     state = subprocess.run(["bash", os.path.join(REPO, "tools", "heap_debug.sh"), "status"],
                            capture_output=True, text=True).stdout.strip()
@@ -98,7 +98,7 @@ def mktd1():
         load = ["--eval", f"val () = PolyML.SaveState.loadState {sml_string(state.split(': ', 1)[1])};"]
     else:
         load = ["--eval", 'val () = (use "shared/html/html_common.ML"; use "mktd1/main/all.ML");']
-    uses = " ".join(f"PolyML.use {sml_string(m)};" for m in MKTD1_MODULES)
+    uses = " ".join(f"PolyML.use {sml_string(m)};" for m in MKTD1A_MODULES)
     proc = subprocess.run(
         [polyml.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
         ["--eval", f"val () = ({uses} ());",
@@ -107,8 +107,8 @@ def mktd1():
                    handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
         cwd=polyml.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     write(proc.returncode, proc.stdout, proc.stderr,
-          os.path.join(REPO, "docs", "generated", "MKTD1_PROOF_REPETITIONS.txt"),
-          "The repeated proof fragments of the named theorems of the MKTD1 library (#8450).")
+          os.path.join(REPO, "docs", "generated", "MKTD1A_PROOF_REPETITIONS.txt"),
+          "The repeated proof fragments of the named theorems of the MKTD1A library (#8450).")
 
 
 def sources():
@@ -131,7 +131,7 @@ def main():
     parser.add_argument("--nbg", action="store_true", help="the .mktd3 library of MKTD3")
     parser.add_argument("--obt", metavar="FILE", help="a theory file")
     parser.add_argument("--sources", action="store_true", help="the facts MKTD3 proves outside its .mktd3 library")
-    parser.add_argument("--mktd1", action="store_true", help="the named theorems of the MKTD1 library")
+    parser.add_argument("--mktd1", action="store_true", help="the named theorems of the MKTD1A library")
     args = parser.parse_args()
     if args.mktd1:
         mktd1()

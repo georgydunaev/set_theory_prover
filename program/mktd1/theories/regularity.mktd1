@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Regularity for classes is equivalent to epsilon-induction over V, and follows from EpsIndAx.
 section "Regularity";
 abbrevFm IndAx := forall X. Pow(X) c= X --> V c= X;

@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd1/site/mktd1_proof_repetitions.ML
-  The repeated proof fragments of the named theorems of the MKTD1 library (#8450), by
+  The repeated proof fragments of the named theorems of the MKTD1A library (#8450), by
   shared/libs/repetitions.ML. Loaded after the library (a state of tools/heap_debug.sh), run by
   tools/repetitions.py --mktd1.
 

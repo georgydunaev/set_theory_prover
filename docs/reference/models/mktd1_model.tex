@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/mktd1_model.tex
-% Semantic models, restriction-R valuation, and soundness of MKTD1 (models only; syntax is in
+% Semantic models, restriction-R valuation, and soundness of MKTD1A (models only; syntax is in
 % docs/reference/syntaxes/mktd1_syntax.tex and derivation rules in docs/reference/rules/mktd1_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1A/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
@@ -37,7 +37,7 @@
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 \newcommand{\set}{\ \mathsf{set}}
 
-\title{Models of MKTD1}
+\title{Models of MKTD1A}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -48,24 +48,24 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the semantic models of MKTD1: admissible structures, well-definedness of
+This document specifies the semantic models of MKTD1A: admissible structures, well-definedness of
 reflective valuation under restriction~R, a concrete set-theoretic model $(V_\kappa,\mathcal P(V_\kappa))$
 in ZFC assuming an inaccessible cardinal that is a limit of inaccessible cardinals, soundness of
 derivations in the admissible fragment, and the resulting conditional relative-consistency
-argument. The expression grammar of MKTD1 is defined in
-\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and its derivation rules (together
+argument. The expression grammar of MKTD1A is defined in
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and its derivation rules (together
 with syntactic conservativity of definitions) in
-\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}}.
+\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}.
 \end{abstract}
 
-\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad
-\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1 syntax (PDF)} \quad
-\sitelink{rules/mktd1_rules.pdf}{MKTD1 rules (PDF)}
+\noindent\modellink{outline.html}{MKTD1A theorem outline} \quad
+\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1A syntax (PDF)} \quad
+\sitelink{rules/mktd1_rules.pdf}{MKTD1A rules (PDF)}
 
 \section{Admissible structures}\label{sec:semantics}
 
-We interpret the language of \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and check
-validity of the rules of \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}}.
+We interpret the language of \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and check
+validity of the rules of \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}.
 
 \begin{definition}[Admissible structure]
 An \emph{admissible structure} $M$ consists of four semantic components satisfying every axiom of
@@ -173,7 +173,7 @@ a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mat
 
 \paragraph{Lexicographic valuation $V(e,\rho)$.}
 Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
-of MKTD1}} that $m(e)$ counts occurrences of the nine reflective nodes ($\Holds$, $\mathsf{eval}$,
+of MKTD1A}} that $m(e)$ counts occurrences of the nine reflective nodes ($\Holds$, $\mathsf{eval}$,
 $\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
 $\mathsf{Enc}$), including those inside quotations, and $|e|$ counts total AST nodes. For every
 syntax-valued $u\in\mathcal L_R$ denoting a tree $t$ under an R-assignment $\rho$, environment
@@ -379,8 +379,8 @@ set-theoretic injection on $\mathcal P(V_\kappa)$, and the defined cardinality
 $\mathrm{On}^{M_\kappa}=\kappa$ when $|K|=\kappa$; in both cases $|K|^{M_\kappa}$ is in bijection
 with $K$ because $|V_\kappa|=\kappa$.
 
-\begin{proposition}[Satisfaction of MKTD1 axioms in $M_\kappa$]
-Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
+\begin{proposition}[Satisfaction of MKTD1A axioms in $M_\kappa$]
+Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
 \end{proposition}
 \begin{itemize}[nosep]
 \item \emph{Comprehension} ($\proofctor{ComprElimAx}$, $\proofctor{ComprIntroAx}$,
@@ -628,7 +628,7 @@ $(\F,[\,]\vdash\forall(\alpha{:}\Fm)\dots\,\Phi(\aq{\alpha},\aq{\beta},\aq{\gamm
 from its letters by $\neg,\wedge,\vee,\to,\leftrightarrow$ and $\bot$ only. For an R-assignment $\rho$
 and values of the bound letters, each $\aq{\alpha}$ has the value $V(\rho(\alpha),\rho)\in\{0,1\}$,
 and $\Phi$ is evaluated by the two-valued truth tables of its connectives; each $\Phi$ of the table in
-\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}} takes the value $1$ for all
+\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}} takes the value $1$ for all
 values of its letters, so the statement is valid. $\proofctor{A13}$ is $\top$, valid since
 $V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since the domain
 $\sem{\Class}$ of an admissible structure is non-empty.
@@ -700,7 +700,7 @@ leads to a contradiction is the content of the theorem, for derivations in $\mat
 
 \begin{corollary}[Conditional relative consistency]
 If ZFC with a strongly inaccessible limit of inaccessible cardinals is consistent, then no
-$\mathcal L_R$-derivation of MKTD1 derives $(\F,[\,]\vdash\q{\bot})$ or $(\T,[\,]\vdash\q{\bot})$.
+$\mathcal L_R$-derivation of MKTD1A derives $(\F,[\,]\vdash\q{\bot})$ or $(\T,[\,]\vdash\q{\bot})$.
 \end{corollary}
 \begin{proof}
 Under that hypothesis Section~\ref{sec:set-model} constructs the admissible structure $M_\kappa$, in

@@ -25,7 +25,7 @@ class LookupProvenanceTest(unittest.TestCase):
         (prover / "SOURCE_REVISION").write_text("1111111\n")
         docs = prover / "docs" / "generated"
         docs.mkdir(parents=True)
-        (docs / "EVIDENCE_REGISTER.txt").write_text("MKTD1 pedestal rules\nInT  [extension]\n  Tests: z\n")
+        (docs / "EVIDENCE_REGISTER.txt").write_text("MKTD1A pedestal rules\nInT  [extension]\n  Tests: z\n")
         (docs / "PROGRAM_FILES.md").write_text("")
         self.exports = root / "archive/generated"
         self.exports.mkdir(parents=True)

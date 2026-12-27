@@ -2,8 +2,8 @@
 \input{common.tex}
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
-\title{Limitation of Size in MKTD1}
-\papersummary{The size axiom of MKTD1 compares cardinal numbers; what it gives with and without Tarski's axiom, and which of the proofs about unions and tightness the pedestal has checked.}
+\title{Limitation of Size in MKTD1A}
+\papersummary{The size axiom of MKTD1A compares cardinal numbers; what it gives with and without Tarski's axiom, and which of the proofs about unions and tightness the pedestal has checked.}
 \begin{document}
 \sloppy
 \maketitle
@@ -14,9 +14,9 @@
 
 \section{The axiom}
 
-The axioms \code{axm\_size\_limitation\_elim} and \code{axm\_size\_limitation\_intro} are the two directions of $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$; the equivalence is the theorem \libthm{MKTD1}{thm_size_limitation}. Here $|X|$ is the least ordinal into which $X$ injects, or $\ab{ON}$ if there is none, and $A\prec B$ means that there is no injection of $B$ into $A$.
+The axioms \code{axm\_size\_limitation\_elim} and \code{axm\_size\_limitation\_intro} are the two directions of $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$; the equivalence is the theorem \libthm{MKTD1A}{thm_size_limitation}. Here $|X|$ is the least ordinal into which $X$ injects, or $\ab{ON}$ if there is none, and $A\prec B$ means that there is no injection of $B$ into $A$.
 This is the \emph{cardinal form} of \sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}}, cited as [U]. Its form for proper classes is
-\libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}: $X$ is proper iff $|X|=\ab{ON}$. Global choice is a separate axiom.
+\libthm{MKTD1A}{thm_proper_class_iff_cardinality_ordinals}: $X$ is proper iff $|X|=\ab{ON}$. Global choice is a separate axiom.
 
 The \emph{strong form} of von Neumann \cite{Neumann25} says that $V$ injects into every proper class. In \MKTDone{} it is equivalent to the statement that $V$ is tight
 (\code{def\_tight\_class}), by \pedestalthm{thm_universal_tightness_iff_proper_class_injections}. The tightness of $V$ is the theorem
@@ -24,7 +24,7 @@ The \emph{strong form} of von Neumann \cite{Neumann25} says that $V$ injects int
 
 \section{Unions}
 
-The union of a set is a set: \libthm{MKTD1}{thm_union}. The proof uses Tarski's axiom \cite{Tarski38}: a set $x$ is a member of a universe $u$ that is a set, $\bigcup x\subseteq u$ by transitivity, and a subclass of a set is a set.
+The union of a set is a set: \libthm{MKTD1A}{thm_union}. The proof uses Tarski's axiom \cite{Tarski38}: a set $x$ is a member of a universe $u$ that is a set, $\bigcup x\subseteq u$ by transitivity, and a subclass of a set is a set.
 This cannot be avoided, by the countermodel in [U]: the cardinal form does not prove it from the other class axioms.
 
 The strong form does, as L\'evy \cite{Levy68} proved, and by a proof with very few axioms. The pedestal has checked it: \pedestalthm{thm_tightness_implies_union}, file
@@ -44,6 +44,6 @@ The strong form alone would give unions by a proof with very few axioms.
 \end{enumerate}
 
 
-\paragraph{Replacement} is a theorem: the image of a set under a class function injects into the set, by sending each value to one of its arguments, and a class that injects into a set is a set, \libthm{MKTD1}{thm_set_from_injection_into_set}.
+\paragraph{Replacement} is a theorem: the image of a set under a class function injects into the set, by sending each value to one of its arguments, and a class that injects into a set is a set, \libthm{MKTD1A}{thm_set_from_injection_into_set}.
 \bibliography{references}
 \end{document}

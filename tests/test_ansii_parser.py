@@ -7,7 +7,7 @@ Tests `program/mktd1/ansii_parser.ML` under Poly/ML:
      (`isIndClass`, `injective`, `Inter`, `iota`, `in_var`).
   3. Off-by-One invariant (`Class.Expression`, `Class.Expre`, `Truth.Expression`, `Truth.Expre`, `Fm_Expre`)
      and default `Class` sort in quantifiers and class comprehensions `{x | phi(x)}`.
-  4. Round-trip printing and parsing to alpha-equivalent AST expressions across `MKTD1-theory`
+  4. Round-trip printing and parsing to alpha-equivalent AST expressions across `MKTD1A-theory`
      axioms, definitions, quantifiers, and binders (`forall`, `exists`, `exists!`, `!`, `{x | ...}`, `iota`, `eps`).
 """
 
@@ -67,7 +67,7 @@ val hasIdentInjective = List.exists (fn t => t = AnsiiParser.TOK_IDENT "injectiv
 val _ = assertTrue "tokenize distinguishes in/notin from identifiers containing 'in'"
           (hasTokIn andalso hasTokNotin andalso hasIdentInjective);
 
-(* 2. Round-trip printing and parsing of MKTD1-theory formulas and class expressions *)
+(* 2. Round-trip printing and parsing of MKTD1A-theory formulas and class expressions *)
 val vx = GlobVar.vx;
 val vy = GlobVar.vy;
 val vz = GlobVar.vz;
@@ -93,7 +93,7 @@ val fmNotInExpected = EInject (HP (TpNeg fmIn));
 val _ = assertTrue "parse (x notin A) desugars to ~(x in A)"
           (AnsiiParser.alphaEqTruth (fmNotInParsed, fmNotInExpected));
 
-(* Extensionality axiom schema in MKTD1-theory *)
+(* Extensionality axiom schema in MKTD1A-theory *)
 val fmExt =
   AnsiiParser.parseTruthExpression
     "forall(A:Class), forall(B:Class), ((forall(x:Class), ((x in A) <-> (x in B))) -> (A = B))";

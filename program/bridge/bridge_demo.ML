@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/bridge/bridge_demo.ML
-  Executable Entry Point for MKTD1: The MKTD1-prover
+  Executable Entry Point for MKTD1A: The MKTD1A-prover
   with Enriched Types (Fm, Ctx, Theory, Stmt, Prf, Class, Set, Bool),
   Decoupled Operators (Enc, Dec, Emb vs <|...|> and [|...|]),
   Dual Semantics of typetheory.ML, 7-Part Option B Theorem Anatomy,
@@ -26,8 +26,8 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print ("[" ^ nameMKTD1 ^ "-system SESSION]\n")
-      val _ = print ("  Core: " ^ nameMKTD1 ^ "-theory statements about classes + typed syntax\n")
+      val _ = print ("[" ^ nameMKTD1A ^ "-system SESSION]\n")
+      val _ = print ("  Core: " ^ nameMKTD1A ^ "-theory statements about classes + typed syntax\n")
       val _ = print "  Operators: <|...|>, [|...|] (Quotation) | Enc, Dec, Emb (Bridge)\n"
       val _ = print "======================================================================\n\n"
 
@@ -68,18 +68,18 @@ struct
       val _ = printLines (renderV1Anatomy defaultDisplayConfig thmRussellClosedAnatomy)
       val _ = print "\n"
 
-      (* 5. Verify all 23 Bridged NBG/MK Theorems in MKTD1 *)
+      (* 5. Verify all 23 Bridged NBG/MK Theorems in MKTD1A *)
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val _ = print ("----------------------------------------------------------------------\n")
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString (List.length axioms) ^
                      " canonical axiom schemata and " ^
                      Int.toString passed ^ " / " ^ Int.toString total ^
-                     (" bridged NBG/MK theorems in " ^ nameMKTD1 ^ " 7-part anatomy.\n"))
+                     (" bridged NBG/MK theorems in " ^ nameMKTD1A ^ " 7-part anatomy.\n"))
       val _ = print ("======================================================================\n")
     in
       if allOk andalso ArchitecturalHypotheses.allHypothesesHold () then ()
-      else raise Fail (nameMKTD1 ^ " verification failed!")
+      else raise Fail (nameMKTD1A ^ " verification failed!")
     end
 
 end;

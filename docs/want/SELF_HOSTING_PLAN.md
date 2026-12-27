@@ -33,7 +33,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 
 ## The route through ODL (proposal of 2026-12-03)
 
-The intended first target is the **MKTD1 proof checker implemented in MKTD3's
+The intended first target is the **MKTD1A proof checker implemented in MKTD3's
 executable dependent language (ODL)**. This is a hosted checker. Implementing
 MKTD3's own checker in ODL is a later self-hosting target. Implementing its
 compiler in ODL and compiling that compiler with an earlier implementation is
@@ -42,7 +42,7 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
 
 ## What exists and what does not
 
-- MKTD1 is implemented in SML, with a sealed theorem type and explicit proof
+- MKTD1A is implemented in SML, with a sealed theorem type and explicit proof
   constructors. Reflection, quotation and theory boundaries are essential parts
   of the eventual full target, not features silently omitted from its contract.
 - MKTD3 has syntax, inference/checking, evaluation and an ODL parser in SML.
@@ -110,7 +110,7 @@ settled. Track the obligations for the rest of the calculus separately.
   the chosen conversion and elimination rules, and preserve the distinction
   between Prop existentials and Type data. Reconcile genuine Sigma/Pi carriers
   with the set-theoretic interpretation before claiming a carrier bridge.
-- MKTD1: settle reflective evaluation/truth dependencies and admissible
+- MKTD1A: settle reflective evaluation/truth dependencies and admissible
   assignments; justify each admitted reflective schema. Keep the agreed
   object-level predicate and one-step explicit substitutions unless a concrete
   proof requires a change. The axiom-table refactor remains a separate proposal
@@ -128,22 +128,22 @@ elaboration fidelity (#8280),
 product carriers (#8296).
 
 Acceptance: the exact subset selected for hosting has a documented semantic
-contract and explicit assumptions. Full reflective MKTD1 is blocked on its
+contract and explicit assumptions. Full reflective MKTD1A is blocked on its
 corresponding semantic obligations, even if a propositional pilot is ready.
 
-## Stage 3: a small MKTD1 checker in ODL
+## Stage 3: a small MKTD1A checker in ODL
 
 The implicational pilot is implemented using fixed finite data. K and S map to
-MKTD1 A1 and A2; MP uses the same minor/major order. A 60-case differential suite
+MKTD1A A1 and A2; MP uses the same minor/major order. A 60-case differential suite
 checks accepted conclusions and rejected proof trees. The proof-producing ODL
 variant returns an error or a proof of the requested formula under every atom
 valuation. Its generic dependent type is checked with no postulates. This is a
-hosted fragment, not completion of the full MKTD1 target or the model obligations
+hosted fragment, not completion of the full MKTD1A target or the model obligations
 in Stage 2.
 
 First target: formulas built from atoms and implication; proof syntax for the
 selected existing propositional axiom schemas and modus ponens. Write down the
-exact correspondence to existing MKTD1 constructors before coding. The result
+exact correspondence to existing MKTD1A constructors before coding. The result
 must include the checked conclusion; callers compare it to their requested
 conclusion. A bare boolean on a proof file is insufficient.
 
@@ -164,12 +164,12 @@ Extend in reviewable increments: contexts and quantifiers; class terms and a
 closed axiom signature; conservative definitions and side conditions; then
 quotation/reflection with the model restrictions proved in Stage 2. Maintain a
 coverage matrix. Unsupported constructors must fail explicitly. Do not claim
-full MKTD1 compatibility while a constructor is missing or treated as an axiom.
+full MKTD1A compatibility while a constructor is missing or treated as an axiom.
 
 ## Stage 4: a second implementation of MKTD3 in ODL
 
 Port syntax operations, type formation, conversion and checking after the hosted
-MKTD1 pilot gives experience with the language. Run the ODL checker under the SML
+MKTD1A pilot gives experience with the language. Run the ODL checker under the SML
 interpreter and compare judgments, errors and resource outcomes. Keep SML as an
 independent reference. Include malformed contexts, variable capture, universe
 boundaries and definition cycles, not only the mathematical library.

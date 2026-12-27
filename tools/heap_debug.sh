@@ -4,7 +4,7 @@
 #   bash tools/heap_debug.sh save            # load html_common.ML + mktd1/main/all.ML once (under 1 min on a free machine),
 #                                            # save build/heap/mktd1.<fingerprint>.state
 #   bash tools/heap_debug.sh gen [FILE.ML..] # load the saved state, then use FILE.ML... (default:
-#                                            # MKTD1_html_generator.ML), skipping
+#                                            # MKTD1A_html_generator.ML), skipping
 #                                            # `use "mktd1/main/all.ML"`; output in build/heap/gen/
 #   bash tools/heap_debug.sh status          # is the saved state current?
 #
@@ -78,7 +78,7 @@ case "${1:-}" in
     shift
     f="$(state_file)"
     [ -f "${f}" ] || { echo "no current state; run: bash tools/heap_debug.sh save" >&2; exit 1; }
-    [ $# -gt 0 ] || set -- mktd1/site/MKTD1_html_generator.ML
+    [ $# -gt 0 ] || set -- mktd1/site/MKTD1A_html_generator.ML
     take_locks
     export OBELISK_GEN_DIR="${OBELISK_GEN_DIR:-${H}/gen}"
     mkdir -p "${OBELISK_GEN_DIR}"

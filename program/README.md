@@ -18,16 +18,16 @@ rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no pedestal)
 lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no pedestal)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no pedestal)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no pedestal)
-mktd1b/        MKTD1B, a second form of the class theory of MKTD1: site/ (its rules and theorems: obt/mktd1b.obt; no pedestal)
+mktd1b/        MKTD1B, a second form of the class theory of MKTD1A: site/ (its rules and theorems: obt/mktd1b.obt; no pedestal)
 hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no pedestal)
 cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no pedestal)
 isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no pedestal)
 metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no pedestal)
-mktd1/         MKTD1: pedestal/ (trusted base) tactics/ library/ main/ site/ outline.txt
+mktd1/         MKTD1A: pedestal/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: pedestal/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
                compiler/ site/ examples/
 mktd2/         MKTD2: the classification of MKTD3 records (no pedestal of its own), site/
-bridge/        the MKTD1-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
+bridge/        the MKTD1A-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
 site/          exports that span systems: certificates, the SML bundle
 experiments/   kept experiments, not part of the pedestals or the site
 all_obelisk_modules.ML   loads every module (smoke test)

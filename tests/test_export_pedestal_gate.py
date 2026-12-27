@@ -39,7 +39,7 @@ class ExportPedestalGateTests(unittest.TestCase):
             (self.program / folder).mkdir(parents=True)
         # The real html_common.ML loads the system names; the stub below does the same.
         for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "mktds/site/export_MKTDS.ML", "base/site/export_BASE.ML",
-                     "mktd1/site/export_MKTD1.ML", "mktd1b/site/export_MKTD1B.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
+                     "mktd1/site/export_MKTD1A.ML", "mktd1b/site/export_MKTD1B.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
                      "zfct/site/export_ZFCT.ML", "rocq/site/export_ROCQ.ML", "lean3/site/export_LEAN3.ML", "lean4/site/export_LEAN4.ML", "hott/site/export_HoTT.ML", "antt/site/export_AnTT.ML",
                      "hiobtt/site/export_HiObTT.ML", "cuagda/site/export_CuAgda.ML",
                      "isabelle/site/export_ISABELLE.ML",
@@ -67,7 +67,7 @@ fun resolve_generated_out_dir default =
     SOME s => if s = "" then default else s
   | NONE => default;
 ''')
-        (self.program / "mktd1/site/MKTD1_html_generator.ML").write_text('''
+        (self.program / "mktd1/site/MKTD1A_html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
 val fixtureDir = resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 val _ = write_file (OS.Path.concat (fixtureDir, "BUILD.json"))
@@ -204,7 +204,7 @@ val _ = write_file (OS.Path.concat
 
     # The systems are independent processes. [WHY] A stand-in for poly: only one
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
-    SYSTEMS = ["ZFCT", "NBGT", "MKTDS", "MKTD1", "MKTD1B", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+    SYSTEMS = ["ZFCT", "NBGT", "MKTDS", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
                "ISABELLE",
                "Metamath"]
 
@@ -228,7 +228,7 @@ val _ = write_file (OS.Path.concat
 
     PAGE = ("log('start'); time.sleep(0.4)\n"
             "open(f'{STAGE}/{SYSTEM}_index.html', 'w').write(f'<body>{SYSTEM}</body>')\nlog('end')\n"
-            "if SYSTEM == 'MKTD1': open(f'{STAGE}/theory_db.json', 'w').write('{}')\n"
+            "if SYSTEM == 'MKTD1A': open(f'{STAGE}/theory_db.json', 'w').write('{}')\n"
             "if SYSTEM in ('MKTD2', 'MKTD3'): open(f'{STAGE}/{SYSTEM}_library.json', 'w').write('{}')\n")
 
     @staticmethod
@@ -258,7 +258,7 @@ val _ = write_file (OS.Path.concat
         system that opens a file of another one is never skipped."""
         page = self.PAGE + ("open(os.environ['OBELISK_READS'], 'a').write(os.path.abspath("
                             "'mktd3/x.ML' if SYSTEM == 'LEAN4' else 'shared/libs/system_names.ML') + '\\n')\n"
-                            "if SYSTEM == 'MKTD1': open(f'{STAGE}/BUILD.json', 'w').write("
+                            "if SYSTEM == 'MKTD1A': open(f'{STAGE}/BUILD.json', 'w').write("
                             "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
 
         def rendered():

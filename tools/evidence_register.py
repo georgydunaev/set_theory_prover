@@ -3,7 +3,7 @@
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the pedestals themselves, so a new rule gets a row without editing this file:
-  MKTD1: every constructor of Thm.rule_principle (program/mktd1/pedestal/07_theorems.ML);
+  MKTD1A: every constructor of Thm.rule_principle (program/mktd1/pedestal/07_theorems.ML);
   MKTD3: every constructor of the Term datatype (program/mktd3/pedestal/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
@@ -11,7 +11,7 @@ Kinds of evidence (issue #8125):
   2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
   3 Self   - a statement about the rule proved inside Obelisk;
   4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
-             library files whose checked proofs call it (MKTD1: program/mktd1/library/*.ML, checked by
+             library files whose checked proofs call it (MKTD1A: program/mktd1/library/*.ML, checked by
              verify_pedestals.sh --full; MKTD3: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
 a kind says "none yet". The tables may name only existing rules (checked).
@@ -44,11 +44,11 @@ SECTION = re.compile(r"\\(?:section|subsection)\*?\{((?:[^{}]|\{[^{}]*\})*)\}")
 SOUNDNESS_TITLE = re.compile(r"sound|valid", re.I)
 OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
 
-LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
+LEAN1 = "formal/lean/ObeliskModels/MKTD1A/"
 LEAN2 = "formal/lean/ObeliskModels/MKTD3/"
 
-# Kind 1, MKTD1: pedestal rule -> rule of the Lean model (Sequent.lean `Derives`, MK.lean `MKAx`).
-LEAN_MKTD1 = {
+# Kind 1, MKTD1A: pedestal rule -> rule of the Lean model (Sequent.lean `Derives`, MK.lean `MKAx`).
+LEAN_MKTD1A = {
     "Ident": "Sequent.lean Derives.ident", "InCtx": "Sequent.lean Derives.ident",
     "Weak": "Sequent.lean Derives.weak", "Weakening": "Sequent.lean Derives.weak",
     "Cut": "Sequent.lean Derives.cut",
@@ -64,7 +64,7 @@ LEAN_MKTD1 = {
     "ComprIntroAx": "MK.lean MKAx.compr (object-level bodies only)",
     "EqElemAx": "Sequent.lean Derives.eqSubst",
 }
-LEAN_MKTD1_RESULT = "soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean)"
+LEAN_MKTD1A_RESULT = "soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean)"
 
 # Kind 1, MKTD3: Term constructor -> constructor of the Lean model (Syntax.lean `Tm`).
 LEAN_MKTD3 = {
@@ -77,9 +77,9 @@ LEAN_MKTD3_RESULT = "step?_sound, conv?_sound, infer_sound, check_sound (Check.l
 
 # Kind 2: rules whose proofs are re-checked by an independent checker.
 RECHECK = {
-    ("MKTD1", "A1"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
-    ("MKTD1", "A2"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
-    ("MKTD1", "MP"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
+    ("MKTD1A", "A1"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
+    ("MKTD1A", "A2"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
+    ("MKTD1A", "MP"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
 }
 
 # Kind 3: statements about the rule proved inside Obelisk.
@@ -91,7 +91,7 @@ SELF = {
 
 def paper(system, kind):
     """(path, text after begin{document}, comments removed) of a reference paper, or None."""
-    path = PAPERS / kind / ("%s_%s.tex" % (system.lower(), "rules" if kind == "rules" else "model"))
+    path = PAPERS / kind / ("%s_%s.tex" % ("mktd1" if system == "MKTD1A" else system.lower(), "rules" if kind == "rules" else "model"))
     if not path.exists():
         return None
     text = re.sub(r"(?<!\\)%.*", "", path.read_text(encoding="utf-8"))
@@ -243,14 +243,14 @@ def render():
     known1 = {n for n, _ in m1}
     known2 = set(m2)
     errors = []
-    for n in LEAN_MKTD1:
+    for n in LEAN_MKTD1A:
         if n not in known1:
-            errors.append("LEAN_MKTD1 names no MKTD1 rule: " + n)
+            errors.append("LEAN_MKTD1A names no MKTD1A rule: " + n)
     for n in LEAN_MKTD3:
         if n not in known2:
             errors.append("LEAN_MKTD3 names no MKTD3 constructor: " + n)
     for (sys_, n) in list(RECHECK) + list(SELF):
-        if n not in (known1 if sys_ == "MKTD1" else known2):
+        if n not in (known1 if sys_ == "MKTD1A" else known2):
             errors.append("RECHECK/SELF names no %s rule: %s" % (sys_, n))
 
     lines = [
@@ -268,7 +268,7 @@ def render():
         "that explicitly open DependentSyntax. See tools/verify_pedestals.sh for the gate selection.",
         "By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.",
         "",
-        "MKTD1 Lean results: " + LEAN_MKTD1_RESULT + ".",
+        "MKTD1A Lean results: " + LEAN_MKTD1A_RESULT + ".",
         "MKTD3 Lean results: " + LEAN_MKTD3_RESULT + ".",
         "",
     ]
@@ -304,7 +304,7 @@ def render():
 
     summary = ["GAP SUMMARY (generated): rows = pedestal rules; Spec/Model = named in the reference rules/models",
                "paper; Soundness = named in a section of the models paper about soundness or validity (for an",
-               "axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models",
+               "axiom of NBGT or BASE, or an MKTD1A constructor ending in Ax: named anywhere in the models",
                "paper, since it must hold in the model). A lower bound: an argument covering a group of",
                "rules at once (\"propositional rules hold by truth tables\") names none of them. A row",
                "\"not named\" is a place to read, not a proof that no argument exists.",
@@ -322,12 +322,12 @@ def render():
     rows1 = []
     for name, where in m1:
         pats = call_patterns(name)
-        lean = LEAN1 + LEAN_MKTD1[name] if name in LEAN_MKTD1 else ""
-        rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
-                      SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
-                      files_naming(pats[:1], lib1), paper_columns(name, "MKTD1", name.endswith("Ax"))))
-    system_of["MKTD1 pedestal rules (Thm.rule_principle)"] = "MKTD1"
-    block("MKTD1 pedestal rules (Thm.rule_principle)", rows1)
+        lean = LEAN1 + LEAN_MKTD1A[name] if name in LEAN_MKTD1A else ""
+        rows1.append((name, where, lean, RECHECK.get(("MKTD1A", name), ""),
+                      SELF.get(("MKTD1A", name), ""), slices_naming(pats, texts),
+                      files_naming(pats[:1], lib1), paper_columns(name, "MKTD1A", name.endswith("Ax"))))
+    system_of["MKTD1A pedestal rules (Thm.rule_principle)"] = "MKTD1A"
+    block("MKTD1A pedestal rules (Thm.rule_principle)", rows1)
 
     slice_names = {stem.split("_")[1]: dependent_syntax_names(src) for stem, src in texts.items()}
     library_names = {file: dependent_syntax_names(src) for file, src in lib2.items()}

@@ -4,7 +4,7 @@
 **Author:** Georgy Dunaev  
 **Project:** Obelisk Proof Assistant (`set_theory_prover`)  
 **Foundational Theory:** Morse–Kelley (MK) & Von Neumann–Bernays–Gödel (NBG) Class Theory  
-**Implementation:** Standard ML (Poly/ML), MKTD1 (`mktd1/main/all.ML`) & MKTD3 (`DependentTypeChecker`)  
+**Implementation:** Standard ML (Poly/ML), MKTD1A (`mktd1/main/all.ML`) & MKTD3 (`DependentTypeChecker`)  
 
 ---
 
@@ -14,21 +14,21 @@ In metaprogramming and formal reflection, four conceptually distinct operations 
 
 1. **Quotation (`‹e›`) and coding (`Enc`) are two operations.**
    The quotation `‹e›` is an expression that names the expression $e : A.\mathrm{Expression}$ (for example a formula
-   $\varphi : \mathrm{Fm}$); it lies one metalevel above $e$ (`MKTD1/symbols/quotation.html`). Coding is a function
+   $\varphi : \mathrm{Fm}$); it lies one metalevel above $e$ (`MKTD1A/symbols/quotation.html`). Coding is a function
    $\operatorname{Enc} : A.\mathrm{Expression} \to \mathrm{Class}$: $\operatorname{Enc}(e)$ is a hereditary set in
-   $\operatorname{Code}_A \subseteq V$ (`MKTD1/symbols/enc.html`). So `‹x ∈ y›` names a formula, and `Enc(‹x ∈ y›)` is a
+   $\operatorname{Code}_A \subseteq V$ (`MKTD1A/symbols/enc.html`). So `‹x ∈ y›` names a formula, and `Enc(‹x ∈ y›)` is a
    set, the code of that formula. Both act on **syntax**, not on arbitrary classes.
 2. **Syntactic Decoding (`Dec_A : Class → A.Expression` on valid codes $\operatorname{Code}_A \subseteq V$):**
-   Recovers the syntactic AST from a valid class code $c \in \operatorname{Code}_A$, satisfying the typed syntactic round-trip identity $\operatorname{Dec}_A(\operatorname{Enc}(e)) = e$ for every $e : A.\mathrm{Expression}$ (`MKTD1/symbols/dec.html`).
+   Recovers the syntactic AST from a valid class code $c \in \operatorname{Code}_A$, satisfying the typed syntactic round-trip identity $\operatorname{Dec}_A(\operatorname{Enc}(e)) = e$ for every $e : A.\mathrm{Expression}$ (`MKTD1A/symbols/dec.html`).
 3. **Antiquotation (`⟦u⟧`, constructor `EAnti`) and evaluation (`eval(u)`, constructor `EEval`):** The dual of quotation (NOTATION.txt).
    Quotation `‹φ›` (LaTeX `\langle\varphi\rangle`) goes one metalevel up; antiquotation `⟦u⟧`
-   (U+27E6/U+27E7, `MKTD1/symbols/antiquotation.html`) takes `u : A.Expression` one metalevel down.
+   (U+27E6/U+27E7, `MKTD1A/symbols/antiquotation.html`) takes `u : A.Expression` one metalevel down.
    Inside a quotation template ‹… ⟦u⟧ …› it splices the syntax tree $u$ (e.g.
    $\operatorname{Dec}_A(c)$) (LaTeX $[\![ u ]\!]$). Evaluation is a different constructor with its own
    notation, `eval(u)` (`EEval`). White square brackets have no other meaning, and angle brackets
    denote only quotation; the ordered pair is `(a, b)` (FACTBOOK §7).
 4. **Type-Indexed Expression Translation ($\mu_A$) vs. Assignment-Indexed Valuation ($\mu^{\mathrm{val}}_\rho$):**
-   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` and `axm_meta_generalisation` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1/symbols/mu-interpretation.html`, `MKTD1/symbols/eval.html`) via the explicit composite
+   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` and `axm_meta_generalisation` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1A/symbols/mu-interpretation.html`, `MKTD1A/symbols/eval.html`) via the explicit composite
    $$\operatorname{Eval}_{(A, \rho)}(c) \;=\; \operatorname{Val}_\rho\!\bigl(\mu_A(\operatorname{Dec}_A(c))\bigr).$$
 
 ---
@@ -90,8 +90,8 @@ Across the project documentation and symbol pages, the letter $\mu$ appears with
 | :--- | :--- | :--- | :--- |
 | **$\mu_A$** (Type-Indexed Translation) | Type / Conglomerate $A : \mathrm{Type}$ (e.g. $A = \mathrm{Variable}$) | $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Syntactic coercion/translation from $A$-expressions into class expressions (`130_classes_as_types.tex`; `axm_meta_generalisation`: $\mu_{\mathrm{Variable}} : \mathrm{Variable}.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$) |
 | **$\operatorname{Val}_\rho$** (Semantic Valuation) | Assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Val}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ | Tarski semantic evaluation of a class expression under assignment $\rho$ (`010_logic.tex`, `130_classes_as_types.tex`) |
-| **$\mu^{\mathrm{val}}_\rho$** (Written $\mu_A$ on symbol pages with $A = \rho$) | Assignment $A = \rho : \mathrm{Variable} \to \mathrm{Class}$ | $\mu^{\mathrm{val}}_\rho : A.\mathrm{Expression} \to \mathrm{Class}$ | Combined valuation shorthand $\mu^{\mathrm{val}}_\rho(e) := \operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1/symbols/mu-interpretation.html`) |
-| **$\operatorname{Eval}_{(A,\rho)}(c)$** (Written $\operatorname{eval}_A(c)$ on symbol pages) | Type $A : \mathrm{Type}$ and assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Eval}_{(A,\rho)} : \mathrm{Class} \to \mathrm{Class}$ | Composite code evaluation: $\operatorname{Eval}_{(A,\rho)}(c) := \operatorname{Val}_\rho(\mu_A(\operatorname{Dec}_A(c))) = \mu^{\mathrm{val}}_\rho(\operatorname{Dec}_A(c))$ (`MKTD1/symbols/eval.html`) |
+| **$\mu^{\mathrm{val}}_\rho$** (Written $\mu_A$ on symbol pages with $A = \rho$) | Assignment $A = \rho : \mathrm{Variable} \to \mathrm{Class}$ | $\mu^{\mathrm{val}}_\rho : A.\mathrm{Expression} \to \mathrm{Class}$ | Combined valuation shorthand $\mu^{\mathrm{val}}_\rho(e) := \operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1A/symbols/mu-interpretation.html`) |
+| **$\operatorname{Eval}_{(A,\rho)}(c)$** (Written $\operatorname{eval}_A(c)$ on symbol pages) | Type $A : \mathrm{Type}$ and assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Eval}_{(A,\rho)} : \mathrm{Class} \to \mathrm{Class}$ | Composite code evaluation: $\operatorname{Eval}_{(A,\rho)}(c) := \operatorname{Val}_\rho(\mu_A(\operatorname{Dec}_A(c))) = \mu^{\mathrm{val}}_\rho(\operatorname{Dec}_A(c))$ (`MKTD1A/symbols/eval.html`) |
 
 With this composite written explicitly:
 - For any expression $e : A.\mathrm{Expression}$, the semantic evaluation of its code $\operatorname{Enc}_A(e)$ satisfies the well-typed round-trip law:
@@ -128,7 +128,7 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
 ## 5. Classical semantics, computation and checking
 
 The classical mathematical signature and the executable pure ODL core coexist.
-MKTD1 quotation and rule instantiation are checked against explicit syntactic
+MKTD1A quotation and rule instantiation are checked against explicit syntactic
 side conditions. MKTD3 also computes by beta reduction and structural recursion;
 its checked programs can implement compilers and proof checkers.
 
@@ -145,7 +145,7 @@ syntax makes dependent conversion polynomial-time. The current bounded
 `DependentEval.convFuel` performs computational normalization and controlled
 definition exposure. Exhaustion does not count as equality or acceptance.
 [bootstrap/BOOTSTRAP.md](bootstrap/BOOTSTRAP.md) documents the executable path and its limits;
-MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
+MKTD1A reflection is not thereby implemented in the hosted implicational pilot.
 
 ---
 
@@ -179,5 +179,5 @@ val () = check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11;
 | **Syntactic Antiquotation (Splicing)** | $\langle u \rangle$ (inside $\text{‹}\dots\text{›}$) | $A.\mathrm{Expression} \to A.\mathrm{Expression}$ | Splices expression $u$ (e.g. $\operatorname{Dec}_A(c)$) into a surrounding quoted AST template |
 | **Type-Indexed Expression Translation** | $\mu_A(e)$ | $A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Translates typed $A$-expressions into class expressions (`130_classes_as_types.tex` `axm_meta_generalisation`) |
 | **Semantic Valuation** | $[\![ e ]\!]_\rho = \operatorname{Val}_\rho(e)$ | $\mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ (or $\mathrm{Fm} \to \mathrm{Bool}$) | Evaluates syntax in the model under assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$; not injective ($0+0 \neq 0$) |
-| **Assignment-Indexed Valuation** | $\mu^{\mathrm{val}}_\rho(e)$ (written $\mu_A(e)$ with $A=\rho$) | $A.\mathrm{Expression} \to \mathrm{Class}$ | Shorthand for $\operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1/symbols/mu-interpretation.html`) |
-| **Composite Code Evaluation** | $\operatorname{Eval}_{(A,\rho)}(c)$ (written $\operatorname{eval}_A(c)$) | $\mathrm{Class} \to \mathrm{Class}$ | $\operatorname{Val}_\rho(\mu_A(\operatorname{Dec}_A(c)))$; satisfies $\operatorname{Eval}_{(A,\rho)}(\operatorname{Enc}_A(e)) = \mu^{\mathrm{val}}_\rho(e)$ (`MKTD1/symbols/eval.html`) |
+| **Assignment-Indexed Valuation** | $\mu^{\mathrm{val}}_\rho(e)$ (written $\mu_A(e)$ with $A=\rho$) | $A.\mathrm{Expression} \to \mathrm{Class}$ | Shorthand for $\operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1A/symbols/mu-interpretation.html`) |
+| **Composite Code Evaluation** | $\operatorname{Eval}_{(A,\rho)}(c)$ (written $\operatorname{eval}_A(c)$) | $\mathrm{Class} \to \mathrm{Class}$ | $\operatorname{Val}_\rho(\mu_A(\operatorname{Dec}_A(c)))$; satisfies $\operatorname{Eval}_{(A,\rho)}(\operatorname{Enc}_A(e)) = \mu^{\mathrm{val}}_\rho(e)$ (`MKTD1A/symbols/eval.html`) |

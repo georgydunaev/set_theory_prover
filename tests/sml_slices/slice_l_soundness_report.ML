@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tests/sml_slices/slice_l_soundness_report.ML
-  Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8109), MKTD1.
+  Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8109), MKTD1A.
 
   The report derived (F, [] |- Bot) in the sealed pedestal with no unchecked assumption. Its two wrong steps:
     step 2  ForaR (x : Set) over a context [y = 0] that mentions the eigenvariable y;

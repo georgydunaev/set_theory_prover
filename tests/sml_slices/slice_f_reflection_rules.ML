@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tests/sml_slices/slice_f_reflection_rules.ML
-  MKTD1-system reflection-rule and Fm_0 stratification negative-test slice (GitLab #8090).
+  MKTD1A-system reflection-rule and Fm_0 stratification negative-test slice (GitLab #8090).
 
   Run from the repository root:
     poly -q --maxheap 2000 --use tests/sml_slices/slice_f_reflection_rules.ML </dev/null

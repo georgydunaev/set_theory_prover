@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # In a Kan complex that contracts to a point every sphere has a filler, and the free Kan complex on K contracts if K does.
 abbrevTerm Then (s t) := RelationComposition(s, t);
 abbrevTerm M := Substitutions;

@@ -1,7 +1,7 @@
-# PLAN 12: the MKTD1 library as source text (.mktd1)
+# PLAN 12: the MKTD1A library as source text (.mktd1)
 
 Design note; GitLab #8480 tracks it. The operator chose a source-level format (2026-12-20): the
-outline of MKTD1 links `MKTD1.mktd1` as MKTD3's links `MKTD3.mktd3`, and that file is the source
+outline of MKTD1A links `MKTD1A.mktd1` as MKTD3's links `MKTD3.mktd3`, and that file is the source
 of the library, written as proofs are written, not printed from the pedestal's proof objects.
 Builds on `PLAN_8_LEMMA_INPUT.md` (notation and proof steps) and `PLAN_11_THEORY_FILES.md`
 (a text file is the source of a theory; SML is the prover).
@@ -18,10 +18,10 @@ expands nothing the author did not write.
 
 ## The language
 
-A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKTD1 pedestal
+A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKTD1A pedestal
 (`program/mktd1/pedestal/`), as `.mktd3` files are checked by `DependentTypeChecker`.
 
-    theory MKTD1;
+    theory MKTD1A;
     use "logic.mktd1";
     section "Conditionals over types";
     abbrevFm Small (X) := X set;
@@ -74,6 +74,6 @@ report lists both sizes per file; a file over budget is a sign of unfolding: sto
    files cite its lemmas with `Mktd1Reader.theorem`, and deleting the SML file is asked for each
    file. The test compares the statements with those recorded from the SML file; after the deletion
    the size of the deleted SML file stays the budget. The sizes:
-   `docs/generated/MKTD1_SOURCE_SIZES.txt`. Facts that an SML helper computes for several calls become lemmas of a small shared file named by its subject, cited by name
+   `docs/generated/MKTD1A_SOURCE_SIZES.txt`. Facts that an SML helper computes for several calls become lemmas of a small shared file named by its subject, cited by name
    (`unordered_pair_members.mktd1`, `class_function_graphs.mktd1`, decision `mktd1/shared-lemmas`).
-4. `MKTD1.mktd1`, the files in one text as `MKTD3.mktd3` is written, and the outline link `mktd1`.
+4. `MKTD1A.mktd1`, the files in one text as `MKTD3.mktd3` is written, and the outline link `mktd1`.

@@ -57,5 +57,5 @@ all of them (argument on paper). With it `tarski` puts the set in a universe, so
 omega are sets (`empty_is_set`, `omega_is_set`).
 
 The independence of the
-axioms is not examined: the number is small, not proved minimal. No equivalence with MKTD1 is
+axioms is not examined: the number is small, not proved minimal. No equivalence with MKTD1A is
 proved. The model argument is on paper.

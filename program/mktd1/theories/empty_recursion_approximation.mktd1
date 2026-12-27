@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # The empty graph is a recursion approximation on zero for every generator.
 section "Empty recursion approximation";
 

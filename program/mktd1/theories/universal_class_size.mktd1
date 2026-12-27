@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Cantor's diagonal argument for the universal class. If g injected V into a set B, the subset D of B
 # holding y exactly when y is outside every x with g(x) = y would contain g(D) exactly when it does not.
 section "Size of the universal class";

@@ -1,4 +1,4 @@
-"""Notation in MKTD1 constructor schemata and in pedestal-printed example sequents."""
+"""Notation in MKTD1A constructor schemata and in pedestal-printed example sequents."""
 
 from html import escape
 import re

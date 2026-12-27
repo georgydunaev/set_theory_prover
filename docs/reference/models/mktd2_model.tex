@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/models/mktd2_model.tex
-% Semantic interpretation of MKTD2 inside MKTD1 (models only; syntax is in
+% Semantic interpretation of MKTD2 inside MKTD1A (models only; syntax is in
 % docs/reference/syntaxes/mktd2_syntax.tex and derivation rules in docs/reference/rules/mktd2_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -9,7 +9,7 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\sitelink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\indexentry}[1]{\sitelink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
@@ -37,11 +37,11 @@
 \maketitle
 
 \begin{abstract}
-This document presents the semantic model of MKTD2 inside MKTD1: every strict MKTD2 type is
-interpreted as a unary predicate on the classes of a model of MKTD1 (an MKTD1 formula with one free
+This document presents the semantic model of MKTD2 inside MKTD1A: every strict MKTD2 type is
+interpreted as a unary predicate on the classes of a model of MKTD1A (an MKTD1A formula with one free
 class variable), every term as a class term, every data function as a class-coded family
-(\indexentry{def_family}), and every typing judgement or schema as a statement or schema of MKTD1.
-Unlike MKTD3, modelling MKTD2 requires no external cardinals above a model of MKTD1. The syntax of
+(\indexentry{def_family}), and every typing judgement or schema as a statement or schema of MKTD1A.
+Unlike MKTD3, modelling MKTD2 requires no external cardinals above a model of MKTD1A. The syntax of
 MKTD2 is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}} and its
 derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}.
 \end{abstract}
@@ -49,28 +49,28 @@ derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rul
 \noindent\sitelink{MKTD2/outline.html}{MKTD2 theorem outline} \quad
 \sitelink{syntaxes/mktd2_syntax.pdf}{MKTD2 syntax (PDF)} \quad
 \sitelink{rules/mktd2_rules.pdf}{MKTD2 rules (PDF)} \quad
-\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+\sitelink{models/mktd1_model.pdf}{MKTD1A models (PDF)}
 
 \section{The class-predicate semantic principle}
 
 MKTD2 is designed around a single semantic invariant: \emph{every type denotes a definable predicate
-on the domain of classes of an MKTD1 model, and every inhabitant of a type is a class}. Unlike
+on the domain of classes of an MKTD1A model, and every inhabitant of a type is a class}. Unlike
 MKTD3 (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}), which interprets $\Class\to\Class$
 and $\mathsf{LargeType}_i$ using external inaccessible universes above the class domain, MKTD2 lives
-entirely inside the ontology of MKTD1:
+entirely inside the ontology of MKTD1A:
 \begin{itemize}[nosep]
 \item \emph{Why data functions are families.} An inhabitant of a function type can be a class only
       when it is encoded as a class of ordered pairs. Because members of a class are sets, the
       argument coordinates in a graph of pairs must be sets, while fibre values may be arbitrary
-      (even proper) classes encoded via tagged unions. In MKTD1 these objects are \emph{families}
+      (even proper) classes encoded via tagged unions. In MKTD1A these objects are \emph{families}
       (\indexentry{def_family}): pure graphs whose domain is a class of sets and whose values are
       classes. This semantic constraint explains rule~R1 ($C\vdash A\ \mathsf{setel}$ on data
       function domains).
 \item \emph{Why large types have no universe of types.} A type whose elements were arbitrary large
-      types would denote a predicate on class-predicates (third-order over sets), exceeding MKTD1
+      types would denote a predicate on class-predicates (third-order over sets), exceeding MKTD1A
       classes. Consequently ``$A$ is a type'' is interpreted at the judgement level rather than as
       membership in a class (rule~R5). By contrast, each small universe $\Small n$ has a set-sized
-      carrier---the $n$-th Tarski universe $U_n$ inside the MKTD1 model---and is therefore itself a
+      carrier---the $n$-th Tarski universe $U_n$ inside the MKTD1A model---and is therefore itself a
       class predicate $z\in U_n$ (rule~R6).
 \item \emph{Why pairs, sums, lists, trees, and W-types admit proper-class payloads.} The Dunaev
       ordered pair $(A,B)$ (\indexentry{def_dunaev_ordered_pair}) pairs arbitrary classes (proper
@@ -81,11 +81,11 @@ entirely inside the ontology of MKTD1:
       sets of finite positions or paths.
 \end{itemize}
 
-\section{Interpretation in MKTD1}
+\section{Interpretation in MKTD1A}
 
-Fix an admissible model $M$ of MKTD1 (\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}})
+Fix an admissible model $M$ of MKTD1A (\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}})
 with class domain $D = M$'s classes, and let $\rho$ map local variables of a strict context $C$ to
-classes in $D$. Each well-formed MKTD2 type $A$ is interpreted by an MKTD1 formula
+classes in $D$. Each well-formed MKTD2 type $A$ is interpreted by an MKTD1A formula
 $\sem{A}_\rho(z)$ with one distinguished free class variable $z$, each proposition $P:\Prop$
 additionally by its truth formula $\sem{P}^{\mathrm{tr}}_\rho$, and each term $t$ by a class
 denotation $\sem{t}_\rho\in D$.
@@ -98,7 +98,7 @@ cardinal).
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
 \toprule
-MKTD2 type $A$ & MKTD1 predicate $\sem{A}_\rho(z)$ \\
+MKTD2 type $A$ & MKTD1A predicate $\sem{A}_\rho(z)$ \\
 \midrule
 $\Class$ & $\top$ (every class satisfies $\Class$) \\
 $\Set$ & $z\ \mathsf{set}$ (\indexentry{def_is_set}) \\
@@ -118,7 +118,7 @@ $\Id_A(t,u)$ & $z=\emptyset \wedge (\sem{t}_\rho = \sem{u}_\rho)$ \\
 \end{tabular}
 \end{center}
 Whenever $C\vdash A\ \mathsf{setel}$, structural induction on the set-elementedness derivation
-shows that $\sem{A}_\rho(z)$ entails $z\ \mathsf{set}$ in MKTD1 (using sethood of Dunaev pairs of
+shows that $\sem{A}_\rho(z)$ entails $z\ \mathsf{set}$ in MKTD1A (using sethood of Dunaev pairs of
 sets, closure of sets under small-indexed function spaces, and smallness of $\W$-path trees over
 set-elemented labels and small arities). Thus $\{a\mid\sem{A}_\rho(a)\}$ collects all semantic
 inhabitants of $A$ without losing proper classes, validating the domain condition of
@@ -146,7 +146,7 @@ inhabitants of $A$ without losing proper classes, validating the domain conditio
 
 \paragraph{Judgements, schemata, and R7 symbols.}
 \begin{enumerate}[nosep]
-\item A typing judgement $x_1{:}A_1,\dots,x_k{:}A_k \vdash t : B$ translates to the MKTD1 formula
+\item A typing judgement $x_1{:}A_1,\dots,x_k{:}A_k \vdash t : B$ translates to the MKTD1A formula
       \[
       \forall x_1\dots\forall x_k\,\Bigl(\bigl(\sem{A_1}(x_1)\wedge\cdots\wedge\sem{A_k}(x_k)\bigr)
       \longrightarrow \sem{B}(\sem{t})\Bigr),
@@ -155,19 +155,19 @@ inhabitants of $A$ without losing proper classes, validating the domain conditio
       same context hypotheses.
 \item A constant symbol $c : \Pi(\vec x{:}\vec A).\,B$ (rule~R7, e.g.\ $\code{In}$, $\code{isSet}$,
       $\code{DOPair}$) is not interpreted as a class value; instead, each saturated application
-      $c\,\vec t$ translates directly to the corresponding MKTD1 predicate formula
+      $c\,\vec t$ translates directly to the corresponding MKTD1A predicate formula
       $c^M(\sem{\vec t})$ (when $B=\Prop$) or class-operator term $c^M(\sem{\vec t})$ (when $B$ is
       a data type).
 \item A top-level MKTD2 \emph{schema} with type parameters $X\ \mathsf{type}$ and symbol parameters
-      $P : \Class\to\Prop$ translates to an MKTD1 schema parameterized by type-annotation
+      $P : \Class\to\Prop$ translates to an MKTD1A schema parameterized by type-annotation
       metavariables $X{:}\mathsf{Type}$ and formula/term metavariables. Because no symbol-typed
       expression ever occurs as an unapplied value, no third-order object is ever formed in $M$.
 \end{enumerate}
 
-\section{Soundness obligations in MKTD1}
+\section{Soundness obligations in MKTD1A}
 
-Establishing a fully checked translation from MKTD2 into MKTD1 (\#8232) reduces to writing out the
-following eight MKTD1 verification arguments (stated here as the explicit semantic obligations of
+Establishing a fully checked translation from MKTD2 into MKTD1A (\#8232) reduces to writing out the
+following eight MKTD1A verification arguments (stated here as the explicit semantic obligations of
 the model; none is claimed as already mechanically translated):
 \begin{enumerate}[label=(\arabic*),nosep]
 \item \emph{Data $\beta$, $\eta$, and \code{pst\_funext\_small}:} $\beta$-conversion holds by
@@ -175,9 +175,9 @@ the model; none is claimed as already mechanically translated):
       hold by extensionality of families over equal domains and pointwise equal fibres.
 \item \emph{Classical logic and proof irrelevance:} \code{pst\_proof\_irrelevance} holds because
       every proof term denotes $\emptyset$; \code{pst\_dneg\_elim} and \code{pst\_peirce} hold
-      because MKTD1's sequent calculus is classical.
+      because MKTD1A's sequent calculus is classical.
 \item \emph{Impredicative $\Pi$ into $\Prop$ (R2):} $\sem{\Pi x{:}A.\,P}^{\mathrm{tr}}$ is a
-      first-order MKTD1 universal quantification over classes $\forall x\,(\sem{A}(x)\to\sem{P}^{\mathrm{tr}})$,
+      first-order MKTD1A universal quantification over classes $\forall x\,(\sem{A}(x)\to\sem{P}^{\mathrm{tr}})$,
       requiring no class comprehension over proper classes.
 \item \emph{Dependent sums and disjoint sums (R3):} $\fst(a,b)=a$, $\snd(a,b)=b$, and disjointness
       of tags $\emptyset\ne\{\emptyset\}$ follow for all classes (proper classes included) from
@@ -196,11 +196,11 @@ the model; none is claimed as already mechanically translated):
 \item \emph{Conversion and substitution:} capture-avoiding substitution satisfies
       $\sem{t[u/x]}_\rho = \sem{t}_{\rho[x\mapsto\sem{u}_\rho]}$, so definitionally equal MKTD2
       terms denote equal classes in $M$ and definitionally equal types define logically equivalent
-      MKTD1 predicates.
+      MKTD1A predicates.
 \item \emph{Symbol instantiation and schema prenexing (R7):} instantiating a symbol parameter or an
       inlined $\lambda$-head by a predicate/operator abstraction corresponds to metavariable
-      substitution in the translated MKTD1 schema, and commuting a symbol parameter past a data
-      binder not free in its domain is valid by the prenex quantifier law in MKTD1.
+      substitution in the translated MKTD1A schema, and commuting a symbol parameter past a data
+      binder not free in its domain is valid by the prenex quantifier law in MKTD1A.
 \end{enumerate}
 
 \paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}. Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.

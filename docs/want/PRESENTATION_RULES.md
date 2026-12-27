@@ -1,18 +1,18 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/`; data in `generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_{ZFCT,NBGT,MKTDS,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN3,LEAN4,HoTT,AnTT,HiObTT,CuAgda,ISABELLE,Metamath}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
+in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1A_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+`export_{ZFCT,NBGT,MKTDS,MKTD1A,MKTD2,MKTD3,BASE,ROCQ,LEAN3,LEAN4,HoTT,AnTT,HiObTT,CuAgda,ISABELLE,Metamath}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
 is in `../../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath have no pedestal here; a text about all of Obelisk names them too. ROCQ, LEAN3, LEAN4 and ISABELLE are the theories; Rocq, Lean and Isabelle are the programs. Metamath is the name of the language and of the system; its program is called metamath-exe.
+Name the system explicitly: NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1A, MKTD2, MKTD3”, “MKTD1A, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, and a page that shows one system at a time starts with MKTD1A (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath have no pedestal here; a text about all of Obelisk names them too. ROCQ, LEAN3, LEAN4 and ISABELLE are the theories; Rocq, Lean and Isabelle are the programs. Metamath is the name of the language and of the system; its program is called metamath-exe.
 
 ## One document, one part
 
-Every section of the site has at most these parts: Mathematics, ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
+Every section of the site has at most these parts: Mathematics, ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
 
 - Mathematics names theories, such as MK or NBG, and no system of Obelisk.
 - What a pedestal has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
@@ -35,7 +35,7 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
    or a reference. Sentences that only announce, motivate, summarise or reassure are deleted.
 4. **Short sentences.** One claim per sentence. A formula is preferred to a paraphrase of it.
 5. **One theory per statement.** A statement names the theory it is about (MK, NBG, NBGT, BASE,
-   MKTD1, MKTD2, MKTD3, or the metatheory). A statement about several theories names each and
+   MKTD1A, MKTD2, MKTD3, or the metatheory). A statement about several theories names each and
    says how they are related (fragment, extension, interpretation). No theory is left implicit;
    one that is not covered is named with "not" or "open".
 6. **Status is part of the statement:** proved here on paper, proved elsewhere (cited), checked
@@ -47,7 +47,7 @@ How a sentence speaks about formulas, statements and proofs: glossary, sentences
 documents (operator, 2026-12-26; decision `systems/prose-quotation`). Precision comes before natural style. The kinds
 are defined in FACTBOOK §6.
 
-1. **Quotation signs.** Prose may use ‹ › and ⟦ ⟧ with the mechanics they have in MKTD1. ‹x ∈ y› names a formula.
+1. **Quotation signs.** Prose may use ‹ › and ⟦ ⟧ with the mechanics they have in MKTD1A. ‹x ∈ y› names a formula.
    Inside the signs ⟦𝛗⟧ inserts the formula that the letter 𝛗 names, and a letter for a class stays as it is. The signs
    belong to the prose, so they may be used about a system that has no quotation of its own.
 2. **Name or sentence.** A letter 𝛗 : Fm is a name of a formula, ⟦𝛗⟧ is a sentence: "𝛗 has been derived", but "if ⟦𝛗⟧,
@@ -76,11 +76,11 @@ names the right kind.
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the glossary and the design decisions at `/glossary/<part>.html` and `/decisions/<part>.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1A/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the glossary and the design decisions at `/glossary/<part>.html` and `/decisions/<part>.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 
-- Everything in `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/` and `generated/` of the site is written by the SML generators.
+- Everything in `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with
@@ -118,7 +118,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `MKTD1/proofs/index.html`,
+- Index pages (`MKTD1A/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `MKTD1A/proofs/index.html`,
   `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
   statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
   tables of several entries. A link to an entry in a formula leads to its own page.
@@ -131,10 +131,10 @@ Give each published resource one URL. When moving or replacing it, update caller
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a
   theorem that another one already has.
-- Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
+- Every distinct symbol has its own page `MKTD1A/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
   `CIF … THEN … ELSE … FI`), which share one page, and letters used as variables
-  (`MKTD1/symbols/variables.html`, `MKTD1/symbols/formula-metavariables.html`).
+  (`MKTD1A/symbols/variables.html`, `MKTD1A/symbols/formula-metavariables.html`).
 - Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
 - Place each definition or declaration before its first use in the outline. Number rows consecutively in reading order. An outline formula links each declared symbol to its defining or declaring row. The theorem name links to its standalone page.
 - Status words such as "Verified" are printed only when they come from a pedestal check during
@@ -155,7 +155,7 @@ under the entry. No page adds a reason in prose.
   `georgydunaev.github.io/aboutme.html`, documented in the `.dev.md` file next to each page.
   Mathematical symbols (`∀ ∃ ∈ ⊆ ⟦ ⟧ ⊢ ⟹` and so on) are not emojis.
 - No arrows (`→ ← ↑ ↓`) in names, titles, buttons or link text. Inside formulas arrows are syntax.
-- Link text is a short name (`MKTD1`, `MKTD3`), not a definition.
+- Link text is a short name (`MKTD1A`, `MKTD3`), not a definition.
 
 ## Report freshness
 

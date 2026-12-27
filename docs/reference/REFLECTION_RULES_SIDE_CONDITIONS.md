@@ -1,6 +1,6 @@
 # Side conditions of the reflection rules `Omnis` and `Credo`
 
-What the MKTD1 pedestal (`program/mktd1/pedestal/`) checks when it applies the reflection rules, and why
+What the MKTD1A pedestal (`program/mktd1/pedestal/`) checks when it applies the reflection rules, and why
 each check is there. The rules themselves, and what they mean, are in
 `docs/reference/rules/mktd1_rules.tex` (section "Reflection, theory transfer, and unchecked postulates"); the stratification is in FACTBOOK section 3.
 A soundness argument on paper, not machine-checked, is in `docs/reference/models/mktd1_model.tex` (lemma

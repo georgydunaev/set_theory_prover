@@ -1,7 +1,7 @@
 (* program/mktd1/site/mktd1_used_by.ML: which lemmas and theorems of the library cite an entry in their own proof (UsedBy,
    shared/html/used_by.ML): the row "Used by" and the page of the most used entries.
    Rules of the pedestal have no row: nearly every proof uses them.
-   Loaded by MKTD1_html_generator.ML, after the files it loads before this one. *)
+   Loaded by MKTD1A_html_generator.ML, after the files it loads before this one. *)
 
 fun entry_proof_page name = "proofs/" ^ name ^ ".html";
 fun lemma_statement_page name = "theorems/" ^ name ^ ".html";

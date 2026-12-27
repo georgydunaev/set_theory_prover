@@ -234,7 +234,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             cwd=PROGRAM_DIR,
             text=True,
             capture_output=True,
-            # This integration case loads the entire MKTD1 proof library.
+            # This integration case loads the entire MKTD1A proof library.
             timeout=900,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")

@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Sethood and the membership law of the unordered pair of two sets; the singleton {a} is {a,a}.
 section "Unordered pairs";
 

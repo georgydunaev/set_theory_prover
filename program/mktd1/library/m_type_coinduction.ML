@@ -1,10 +1,10 @@
 (**
   program/mktd1/library/m_type_coinduction.ML
 
-  Coinduction for the MKTD1 M-type (GitLab #8201): a bisimulation on MType(B) relates only equal
+  Coinduction for the MKTD1A M-type (GitLab #8201): a bisimulation on MType(B) relates only equal
   trees. Untrusted library code; every step goes through ThmWithPrf.
 
-  Proof (foundations, section "Formal counterparts in MKTD1"): for a bisimulation R let K be the
+  Proof (foundations, section "Formal counterparts in MKTD1A"): for a bisimulation R let K be the
   class of keys k with (k, a) in t -> (k, a) in u for every pair (t, u) in R (one class per
   direction). K contains the empty word: both roots are the unique values at the empty key. K is
   closed under k -> <c, k>: a key <c, q> of t starts with an enabled letter <t(emp), i> (the key

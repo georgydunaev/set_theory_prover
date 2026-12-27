@@ -420,7 +420,7 @@ struct
                   val label = DefGen.lemma_name nm "congruence"
                   (* [WHY] #8448: the cache holds the named lemma (its proof a citation), so every
                      use cites lem_<def>_congruence; caching the built theorem copied its whole
-                     derivation into each use (lem_mark_congruence 35 times, MKTD1_PROOF_REPETITIONS). *)
+                     derivation into each use (lem_mark_congruence 35 times, MKTD1A_PROOF_REPETITIONS). *)
                   val named = case built of
                               SOME th => SOME (if List.exists (fn (l, _) => l = label) (DefGen.lemmas ())
                                                then Thm.name_theorem label th

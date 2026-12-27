@@ -1,7 +1,7 @@
 # PLAN 11: the outline as the source (theory files)
 
 Design note; the GitLab issues with label `theory-files` track its steps. Related:
-`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions:
+`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1A). Decisions:
 `mktd3/nbg-and-obt` and `mktd3/two-stages` in `docs/decided/decisions.txt`.
 
 ## The idea
@@ -16,7 +16,7 @@ printer, tactics, generators); the mathematics lives in text files.
 This is the Isabelle architecture: Isabelle is itself a generic LCF-style prover. Its
 pedestal (Pure, a logical framework) is written in ML; object logics (HOL, ZF, FOL) and their
 libraries are written in `.thy` theory files (language Isar). Obelisk would do the same with the
-SML pedestals as Pure and MKTD1/MKTD3 as object theories.
+SML pedestals as Pure and MKTD1A/MKTD3 as object theories.
 
 ## Name and place
 
@@ -60,9 +60,9 @@ as `.obt` files and reports what their own rules prove.
 
 ## Costs and risks
 
-- **Proofs written by SML programs.** Many MKTD1 proofs are forward-style SML using the kit
+- **Proofs written by SML programs.** Many MKTD1A proofs are forward-style SML using the kit
   (`program/mktd1/library/seq_kit_base.ML`), and some entries are produced by generator functions
-  (`program/mktd1/library/def_generators.ML`, local `let` helpers). MKTD1 needs a proof-step
+  (`program/mktd1/library/def_generators.ML`, local `let` helpers). MKTD1A needs a proof-step
   language (PLAN 8) before it can move.
 - **MKTD3 is the easy case.** Its proofs are already lambda terms (`proofProgram`), so a proof is
   a term in the file: `Thm name : stmt := term`. MKTD3 is the pilot. Entries whose proof term is
@@ -92,7 +92,7 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
    through `ProofExpressionToPedestal` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
-6. **MKTD1:** its library as source text is `PLAN_12_MKTD1_SOURCE.md`.
+6. **MKTD1A:** its library as source text is `PLAN_12_MKTD1A_SOURCE.md`.
 7. **NBGT and BASE** in the same way.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
    in MKTD3 for the self-metatheory.

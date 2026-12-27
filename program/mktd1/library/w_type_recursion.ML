@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/w_type_recursion.ML
 
-  Recursion on the MKTD1 W-type (GitLab #8126): every algebra a on a class X,
+  Recursion on the MKTD1A W-type (GitLab #8126): every algebra a on a class X,
       a((x, k)) in X  for x in Dom(B) and k in Arrow(B(x), X),
   has exactly one homomorphism H from WType(B) on the class WType(B): H maps WType(B) into X and
       H((x, f)) = a((x, k))  whenever k(b) = H(f(b)) for every b in B(x).

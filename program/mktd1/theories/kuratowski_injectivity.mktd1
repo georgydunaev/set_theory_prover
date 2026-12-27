@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # The Kuratowski pair opairK(a,b) = {{a,a},{a,b}} of two sets determines its components.
 section "Kuratowski pairs";
 

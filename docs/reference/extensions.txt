@@ -1,4 +1,4 @@
-THE CORE OF MKTD1 AND MKTD3 AND THE PRINCIPLES BEYOND IT
+THE CORE OF MKTD1A AND MKTD3 AND THE PRINCIPLES BEYOND IT
 
 This file says what the core is and lists the principles that Obelisk adds beyond it, with how
 far each is justified. FACTBOOK.md defines the notions. It is not about NBGT, which is

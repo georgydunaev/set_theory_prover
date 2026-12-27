@@ -23,7 +23,7 @@ local
   val (p, q) = (P.operand formula_p, P.operand formula_q)
   val all_p = P.operand (all x formula_p)
   fun derives e = judgement "" (P.operand e)
-  (* [WHY] (operator, 2026-12-26) a sequent inside a rule stands in parentheses, as in the outline of MKTD1 *)
+  (* [WHY] (operator, 2026-12-26) a sequent inside a rule stands in parentheses, as in the outline of MKTD1A *)
   fun inside judgement = "(" ^ judgement ^ ")"
   fun rule premises conclusion = "from " ^ String.concatWith " and " (List.map inside premises) ^ " infer " ^ inside conclusion
   val (falsity, r) = (P.operand (bot ()), "R")

@@ -1,7 +1,7 @@
 # PLAN 7: every slot of a sequent holds a formula object (D1 reconsidered)
 
 Operator decision, 2026-12-05 (`docs/decided/decisions.txt` @ mktd1/model-differences, D1 revised; ticket #8115).
-MKTD1 only: MKTD3 states typing judgements `t : A`, not sequents.
+MKTD1A only: MKTD3 states typing judgements `t : A`, not sequents.
 
 ## The principle
 
@@ -63,9 +63,9 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
 4. Tactics (08), entries (09), `mktd1/library/foundations.ML`, `def_generators.ML`, `entry_proofs.ML`,
    `let_subst.ML`: build quoted slots. 9100c43 is reversed: in 3.73, 4.02 and 4.03 the slot
    holds `𝛗` again, not `⟦𝛗⟧`.
-5. Printers (`03_printers.ML`, `MKTD1_html_generator.ML`): a slot prints as the quotation it is. The
+5. Printers (`03_printers.ML`, `MKTD1A_html_generator.ML`): a slot prints as the quotation it is. The
    glyphs `‹ ›` come from `shared/libs/notation.ML`; nothing new is spelled.
-6. FACTBOOK section 6 gets one sentence (the slots of a sequent are of type `Fm`). The MKTD1 model
+6. FACTBOOK section 6 gets one sentence (the slots of a sequent are of type `Fm`). The MKTD1A model
    article states the calculus on `Fm`-objects and moves D1 to "fixed" with this reason.
 
 ## Checks

@@ -102,7 +102,7 @@ inductive-declaration system or native code generator is claimed.
 `examples/bootstrap/propositional_checker.odl` implements K, S and modus ponens
 in ODL, validates prefix-encoded formulas, and compares the derived and requested
 conclusions. It uses a Church proof-tree interface and is a pilot, not the full
-MKTD1 pedestal or a sealed theorem API. The larger example uses an explicit budget:
+MKTD1A pedestal or a sealed theorem API. The larger example uses an explicit budget:
 
 ```sh
 OBELISK_ODL_FUEL=2000000 ./obelisk inspect examples/bootstrap/propositional_checker.odl accepted
@@ -161,8 +161,8 @@ The JSON format is `{ "version": 1, "goal": formula, "proof": proof }`:
 |---|---|
 | Atom | `["atom", nonnegative_integer]` |
 | Implication | `["imp", antecedent, consequent]` |
-| K / MKTD1 A1 | `["K", A, B]` |
-| S / MKTD1 A2 | `["S", A, B, C]` |
+| K / MKTD1A A1 | `["K", A, B]` |
+| S / MKTD1A A2 | `["S", A, B, C]` |
 | Modus ponens | `["MP", minor_proof, major_proof]` |
 
 The adapter only validates syntax and constructs ODL inputs. It implements no
@@ -173,9 +173,9 @@ indices at most 1024, and 60 seconds per invocation. Conversion has its own
 budget, so a valid input within these structural limits can still exhaust
 resources. Exhaustion is a failure, never an accepted proof.
 
-Slices ai/aj/ak cover the trusted data rules, 60 comparisons with MKTD1 and the
+Slices ai/aj/ak cover the trusted data rules, 60 comparisons with MKTD1A and the
 generic proof-producing definitions. Python tests cover the serialized boundary.
-This hosts the implicational fragment under SML; it neither replaces MKTD1's
+This hosts the implicational fragment under SML; it neither replaces MKTD1A's
 full pedestal nor compiles/checks the entire MKTD3 implementation itself.
 
 ## A compiler with a general checked correctness theorem

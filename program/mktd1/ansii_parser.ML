@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/mktd1/ansii_parser.ML
   Colorless ANSII Formula & Class Expression Lexer, Recursive-Descent Parser,
-  Formatter, and Alpha-Equivalence Engine for MKTD1-system (MKTD1-framework, MKTD1-theory).
+  Formatter, and Alpha-Equivalence Engine for MKTD1A-system (MKTD1A-framework, MKTD1A-theory).
 
   (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 
@@ -272,7 +272,7 @@ struct
       lex cs []
     end
 
-  (* Helper constructors for MKTD1-system AST *)
+  (* Helper constructors for MKTD1A-system AST *)
   fun mkVar (s: string) : Variable =
     case s of
       "alpha" => GlobVar.valpha

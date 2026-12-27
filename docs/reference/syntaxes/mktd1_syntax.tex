@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/mktd1_syntax.tex
-% Rigorous syntax specification of MKTD1 (syntax only; derivation rules are in
+% Rigorous syntax specification of MKTD1A (syntax only; derivation rules are in
 % docs/reference/rules/mktd1_rules.tex and semantic models in docs/reference/models/mktd1_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1A/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\code{#2}}
@@ -33,7 +33,7 @@
 \newcommand{\W}{\mathcal W}
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 
-\title{Syntax of MKTD1}
+\title{Syntax of MKTD1A}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -44,23 +44,23 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the formal syntax of MKTD1: its sort hierarchy closed under
+This document specifies the formal syntax of MKTD1A: its sort hierarchy closed under
 $s\mapsto\Expr{s}$, the raw expression grammar of class terms, formulas, type annotations,
 contexts, statements and theories, the uniform binder structure, quotation and antiquotation,
 explicit and implicit substitution and local binding, the syntactic stratification into
 object-level and reflective expressions, and the Standard ML abstract syntax tree representation.
-Derivation rules are specified in \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}}
-and semantic interpretations in \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
+Derivation rules are specified in \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}
+and semantic interpretations in \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \end{abstract}
 
-\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad
-\sitelink{rules/mktd1_rules.pdf}{MKTD1 rules (PDF)} \quad
-\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+\noindent\modellink{outline.html}{MKTD1A theorem outline} \quad
+\sitelink{rules/mktd1_rules.pdf}{MKTD1A rules (PDF)} \quad
+\sitelink{models/mktd1_model.pdf}{MKTD1A models (PDF)}
 
 \section{Sorts and metalevels}
 
 \begin{definition}[Base sorts, expression sorts, and metalevels]
-The set of \emph{base sorts} of the MKTD1 grammar is
+The set of \emph{base sorts} of the MKTD1A grammar is
 \[
 B = \{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
 \]
@@ -196,7 +196,7 @@ set of free variables of $e$. Two expressions are $\alpha$-equivalent if they di
 capture-avoiding renaming of binding sites together with their bound occurrences.
 
 \paragraph{Four constructs for substitution and local binding.}
-MKTD1 distinguishes two AST constructors from two meta-level syntactic operations:
+MKTD1A distinguishes two AST constructors from two meta-level syntactic operations:
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -241,7 +241,7 @@ inside quotations).
 
 \section{Standard ML AST correspondence}
 
-The MKTD1 syntax is implemented in \sourcefile{program/mktd1/pedestal/typetheory.ML}{program/mktd1/pedestal/typetheory.ML}
+The MKTD1A syntax is implemented in \sourcefile{program/mktd1/pedestal/typetheory.ML}{program/mktd1/pedestal/typetheory.ML}
 and \sourcefile{program/mktd1/pedestal/01_core_ast.ML}{program/mktd1/pedestal/01\_core\_ast.ML}, with free
 variables, structural context set-comparison and partial substitution in
 \sourcefile{program/mktd1/pedestal/04_subst.ML}{program/mktd1/pedestal/04\_subst.ML}.

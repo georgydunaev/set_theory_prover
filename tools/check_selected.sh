@@ -2,7 +2,7 @@
 # set_theory_prover/tools/check_selected.sh -- check a list of theorems, loading only what they use.
 #
 #   bash tools/check_selected.sh --mktd3 NAME...   # MKTD3 records / registered definitions
-#   bash tools/check_selected.sh --mktd1 NAME...   # MKTD1 library theorems, definitions, entries
+#   bash tools/check_selected.sh --mktd1 NAME...   # MKTD1A library theorems, definitions, entries
 #
 # It avoids the full load when only a few theorems changed.
 #   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
@@ -96,7 +96,7 @@ PY
     echo "${UPTO}" | sed -n 's/^UNKNOWN:/[check-selection] UNKNOWN /p'
     exit 1
   fi
-  echo "[check-selection] MKTD1: loading the library chain up to ${UPTO:-the index}"
+  echo "[check-selection] MKTD1A: loading the library chain up to ${UPTO:-the index}"
   (cd "${REPO}/program" && OBELISK_CHECK_ONLY="${NAMES}" OBELISK_CHECK_UPTO="${UPTO}" \
      timeout "${TIMEOUT}" poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null > "${LOG}" 2>&1)
   RC=$?

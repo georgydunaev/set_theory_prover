@@ -34,12 +34,6 @@ def source(site: Path, system: str) -> Path:
     return site / system / (system + "_outline.html")
 
 
-def outline_name(html: str, system: str) -> str:
-    """The name of the outline, in the title of its page: MKTD1A for the outline of MKTD1 (html_common.ML, outline_name)."""
-    title = re.search(r"<title>(\w+) outline</title>", html)
-    return title[1] if title else system
-
-
 def local(site: Path, page: str, href: str):
     """The file of the site that href on page names, or None for a link that leaves the site."""
     if ABSOLUTE.match(href) or href.startswith("//"):
@@ -85,7 +79,7 @@ def build(site: Path, system: str) -> bool:
     page = source(site, system).relative_to(site).as_posix()
     try:
         text = standalone(site, page)
-        target = site / "outlines" / (outline_name(text, system) + ".html")
+        target = site / "outlines" / (system + ".html")
         target.parent.mkdir(exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
         tmp.write_text(text, encoding="utf-8")

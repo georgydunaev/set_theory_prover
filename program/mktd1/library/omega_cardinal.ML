@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/omega_cardinal.ML
 
-  thm_omega_cardinal: isCard(omega), proved in MKTD1 (ticket TKT-8103).
+  thm_omega_cardinal: isCard(omega), proved in MKTD1A (ticket TKT-8103).
 
   [WHY] isCard(omega) <-> exists K. |K| = omega (def_is_cardinal), so it suffices to prove
   |omega| = omega, where |K| = ON n Inter{a | a in ON /\ K <= a} (def_cardinality).

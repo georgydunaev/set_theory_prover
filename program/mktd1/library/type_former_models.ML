@@ -1,14 +1,14 @@
 (**
   program/mktd1/library/type_former_models.ML
 
-  Class models of the dependent type formers Sigma, Pi and W in MKTD1 (core: MK + Tarski).
+  Class models of the dependent type formers Sigma, Pi and W in MKTD1A (core: MK + Tarski).
   Foundations book: foundations/130_classes_as_types.tex (subsections "Implementing Sigma-types",
   "Implementing Pi-types", "Implementing W-types") and 131_class_polynomial_trees.tex.
 
   [WHY] Before this file the library had only thm_sigma_model (the membership law of an unnamed comprehension
   class). It did not name the carrier class of a type former,
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
-  pedestal definition and every rule is a theorem whose proof term the MKTD1 pedestal checks
+  pedestal definition and every rule is a theorem whose proof term the MKTD1A pedestal checks
   (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
   index entry formula at load time.
 
@@ -54,7 +54,7 @@ local
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 in
 
-  (* MKTD1 families include isPureGraph as an explicit conjunct. *)
+  (* MKTD1A families include isPureGraph as an explicit conjunct. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("isPureGraph", false, [EInject (HLO (VClass t))])))
 
   (* #8158 graph extensionality under purity:
@@ -180,7 +180,7 @@ in
   val thm_pure_part_pairs = DefGen.verify "lem_pure_part_pairs" thm_pure_part_pairs  (* #8221: named where defined, so later uses cite it *)
 
   (* Normalization fixes a pure graph, hence it preserves every domain and
-     evaluation expression formed from an MKTD1 class function. *)
+     evaluation expression formed from an MKTD1A class function. *)
   val thm_pure_part_fixed =
     let
       val G = EVar vG and z = EVar vz

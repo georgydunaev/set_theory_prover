@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # set_theory_prover/scripts/run_polyc_slice_tests.sh
-# Standalone polyc Test Runner for the slices of the MKTD1 pedestal (Issue #61)
+# Standalone polyc Test Runner for the slices of the MKTD1A pedestal (Issue #61)
 #
 # Compiles ephemeral test binaries into a temporary directory under /tmp
 # (never committing compiled binaries to git per Fact 11), executes them

@@ -1,6 +1,6 @@
 """Every pedestal statement the book cites exists (foundations, macro \\pedestalstmt{NAME}).
 
-\\pedestalstmt{NAME} inputs foundations/generated/latex/NAME.tex, which the MKTD1 export writes for
+\\pedestalstmt{NAME} inputs foundations/generated/latex/NAME.tex, which the MKTD1A export writes for
 each index entry. A renamed entry left the book citing a name that no longer exists, and the
 book's PDF build stopped (2026-12-16, axm_right_in_sound and axm_size_limitation). This test
 fails at once instead: NAME must be an entry of program/mktd1/library/entries.ML and its

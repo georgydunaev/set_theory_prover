@@ -230,7 +230,7 @@ term theorem thm_class_map_total :
     (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))
   := (fn (f A B : Class) (m : (ClassMap f A B)) => (snd (snd (typed (class_map_unfolded f A B) m))));
 
-# The members of the product are the set functions f with FamIn f F, as in MKTD1.
+# The members of the product are the set functions f with FamIn f F, as in MKTD1A.
 term theorem thm_pigraph_characterization :
   (Pi (F f : Class) -> (Iff (In f (PiGraph F)) (And (isSet f) (And (isClassFunction f) (FamIn f F)))))
   := (fn (F f : Class) =>

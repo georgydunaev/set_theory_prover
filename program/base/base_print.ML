@@ -84,7 +84,7 @@ struct
             Option.map (fn binds => name ^ "(" ^ String.concatWith ", " (args env binds params) ^ ")")
                        (match 0 (body, p) (SOME []))) (List.rev abbrs)
         and binary env sign a b = "(" ^ operand env a ^ " " ^ sign ^ " " ^ operand env b ^ ")"
-        (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1, MKTD2 and MKTD3 (operator, 2026-12-26) *)
+        (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1A, MKTD2 and MKTD3 (operator, 2026-12-26) *)
         and operand env p =
           case (folded env p, p) of
             (NONE, In _) => "(" ^ plain env p ^ ")"

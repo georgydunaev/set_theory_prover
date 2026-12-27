@@ -1,20 +1,20 @@
 (**
   program/mktd1/site/mktd1_index_formats.ML
   Page header and footer; the whole index as Markdown and JSON (theory_db.json).
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 fun make_html_head (page_title: string, rel_root: string) =
-htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ "\n") ^ "\n" ^ htBodyOpen ^ "\n";
+htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1A\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ "\n") ^ "\n" ^ htBodyOpen ^ "\n";
 
 (* [WHY] what produced this page; shown at the top (html_common.ML, page_provenance_html) *)
 fun provenance_html (rel_root: string) =
-  page_provenance_html {generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML",
+  page_provenance_html {generator = "set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML",
                         sources_html = htCode "mktd1/main/all.ML" ^ " and " ^ htCode "mktd1/library/entries.ML",
                         rel_root = rel_root, changelog = true};
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ String.concat (map (fn (href, label) => htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ href)] label ^ "\n        ") (other_systems_nav nameMKTD1)) ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n" ^ (if show_toc then
+"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ String.concat (map (fn (href, label) => htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ href)] label ^ "\n        ") (other_systems_nav nameMKTD1A)) ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n" ^ (if show_toc then
 "      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
 else "") ^ "    ") ^ "\n  ") ^ "\n";
 
@@ -27,10 +27,10 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 
 (* [WHY] one title and subtitle for every edition of the list of entries (they were typed out
    four times) *)
-val entries_title_html = ("Obelisk &mdash; All Entries of " ^ nameMKTD1);
-val entries_title_plain = ("Obelisk " ^ g_em_dash ^ (" All Entries of " ^ nameMKTD1));
+val entries_title_html = ("Obelisk &mdash; All Entries of " ^ nameMKTD1A);
+val entries_title_plain = ("Obelisk " ^ g_em_dash ^ (" All Entries of " ^ nameMKTD1A));
 val entries_subtitle_html =
-  (("Every definition, axiom, inference rule and theorem of " ^ nameMKTD1 ^ ", generated by ") ^ htCode "mktd1/site/MKTD1_html_generator.ML" ^ " from the pedestal (" ^ htCode "program/mktd1/pedestal/" ^ ") and its library (" ^ htCode "program/mktd1/library/" ^ "). Each symbol in a formula links to its symbol page; the status of an entry says what the pedestal has checked.");
+  (("Every definition, axiom, inference rule and theorem of " ^ nameMKTD1A ^ ", generated by ") ^ htCode "mktd1/site/MKTD1A_html_generator.ML" ^ " from the pedestal (" ^ htCode "program/mktd1/pedestal/" ^ ") and its library (" ^ htCode "program/mktd1/library/" ^ "). Each symbol in a formula links to its symbol page; the status of an entry says what the pedestal has checked.");
 
 val html_header = make_html_header (
   entries_title_html,
@@ -131,7 +131,7 @@ fun render_markdown_index (doc_title: string, doc_subtitle: string, entries) =
           end
       end
   in
-    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system Formulas-as-Types Markdown:** [" ^ mktd3_library_stem ^ ".md](" ^ mktd3_library_stem ^ ".md)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **Plain-Text Specification:** [") ^ entries_stem ^ ".txt](" ^ entries_stem ^ ".txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
+    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1A\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system Formulas-as-Types Markdown:** [" ^ mktd3_library_stem ^ ".md](" ^ mktd3_library_stem ^ ".md)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **Plain-Text Specification:** [") ^ entries_stem ^ ".txt](" ^ entries_stem ^ ".txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
@@ -147,7 +147,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
-    fun linked_json markup = json_escape (scoped_symbol_links InMKTD1 false markup)
+    fun linked_json markup = json_escape (scoped_symbol_links InMKTD1A false markup)
     val html_formula = render_occurrences UnicodeView "" ename false formula
     val html_judg = linkify_unicode_html (ansi_to_html judg_str)
     val html_side = if ename = "rul_in_t" then transfer_condition_html "" else linkify_unicode_html (ansi_to_html side_cond)
@@ -220,10 +220,10 @@ fun render_json_db entries =
     ]
   in
     "{\n" ^
-    "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML from mktd1/main/all.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
-    "  \"generator\": \"set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\",\n" ^
+    "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML from mktd1/main/all.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
+    "  \"generator\": \"set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML\",\n" ^
     "  \"source\": \"set_theory_prover/program/mktd1/main/all.ML\",\n" ^
-    "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\",\n" ^
+    "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1A\",\n" ^
     "  \"entry_count\": " ^ Int.toString (List.length entries) ^ ",\n" ^
     "  \"sections\": [\n" ^
     String.concatWith ",\n" sections_json ^ "\n" ^

@@ -2,7 +2,7 @@
   program/mktd1/site/mktd1_entry_data.ML
   The index entries as data: numbers, statuses, rendered statements, pedestal witnesses, axioms and
   definitions used.
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 (* Generate deterministic ML label slug from entry title/number *)
@@ -614,9 +614,9 @@ fun section_info num_str =
   if String.isPrefix "1." num_str then
     ("sec-1", "1. Propositional Logic (" ^ sec1_range_html ^ ")", "Classical propositional calculus axioms (A01&ndash;A13), each one closed statement over formulas, and Modus Ponens.")
   else if String.isPrefix "2." num_str then
-    ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", ("Quantifier instantiation, uniqueness quantifiers, variable-binding abstraction rules, and non-empty discourse domain over Classes in " ^ nameMKTD1 ^ "-theory."))
+    ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", ("Quantifier instantiation, uniqueness quantifiers, variable-binding abstraction rules, and non-empty discourse domain over Classes in " ^ nameMKTD1A ^ "-theory."))
   else if String.isPrefix "3." num_str then
-    ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", ("Impredicative Morse-Kelley (" ^ nameMKTD1 ^ "-theory) class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection."))
+    ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", ("Impredicative Morse-Kelley (" ^ nameMKTD1A ^ "-theory) class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection."))
   else if String.isPrefix "4." num_str then
     ("sec-4", "4. Metalogical Laws (" ^ sec4_range_html ^ ")", "Explicit substitution, context encoding, co-necessitation, and reflected comprehension.")
   else

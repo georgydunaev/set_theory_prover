@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tests/sml_slices/slice_i_subst_properties.ML
-  MKTD1 pedestal audit (2026-11-26): properties of substitution and free variables for every
+  MKTD1A pedestal audit (2026-11-26): properties of substitution and free variables for every
   binder kind (forall, exists, at-most-one, exists-unique, comprehension, epsilon, iota,
   explicit substitution, explicit let).
 

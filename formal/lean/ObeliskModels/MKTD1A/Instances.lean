@@ -1,8 +1,8 @@
-import ObeliskModels.MKTD1.Syntax
+import ObeliskModels.MKTD1A.Syntax
 
-namespace Obelisk.MKTD1.Expr
+namespace Obelisk.MKTD1A.Expr
 
-/-- Syntax-code guard used for the variable/quotation fragment of MKTD1
+/-- Syntax-code guard used for the variable/quotation fragment of MKTD1A
 quantifier instances. Literal contexts apply the guard to each formula code. -/
 def allowedInstance : Expr (.expr s) → Bool
   | .var _ => true
@@ -36,4 +36,4 @@ theorem literalContext_admissible (ρ : Nat → Expr Frm) (hρ : ∀ n, (ρ n).o
     obtain ⟨es, hes, hos⟩ := ih hus
     exact ⟨e :: es, by simp [List.mapM_cons, he, hes], by simpa [ho] using hos⟩
 
-end Obelisk.MKTD1.Expr
+end Obelisk.MKTD1A.Expr

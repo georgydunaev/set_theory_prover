@@ -45,9 +45,9 @@ in
   val _ = w ("Postulates (ax_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
   val _ = w ""
   val _ = w ("Class-theory axioms postulated in " ^ nameMKTD3 ^ " (mktdAxiomTable; all in the core, docs/reference/extensions.txt):")
-  val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ (" = " ^ nameMKTD1 ^ " ") ^ m1 ^ ": " ^ note)) mktdAxiomTable
+  val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ (" = " ^ nameMKTD1A ^ " ") ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
-  val _ = w (nameMKTD1 ^ " pedestal axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
+  val _ = w (nameMKTD1A ^ " pedestal axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
   val _ = List.app (fn (r, c) => w ("  " ^ r ^ " -> " ^ c)) mktd1AxiomRules
   val _ = w ""
   val _ = w ("Other postulates of " ^ nameMKTD3 ^ " (mktd3PostulateTable; kind, then note):")
@@ -61,11 +61,11 @@ in
                  String.concatWith ", " (List.map #name us))
             end) used
   val _ = w ""
-  (* [WHY] #8114: a reader must see which MKTD3 results are theorems of MKTD1 outright. *)
+  (* [WHY] #8114: a reader must see which MKTD3 results are theorems of MKTD1A outright. *)
   val assumedUsers = List.map #1 (List.filter (fn (_, cs) => List.exists (fn c => kindOf c = "theorem") cs) postulatesOf)
   val _ = w ("Derived theorems that use only class-theory axioms, logic and the type Nat: " ^
              Int.toString (List.length derived - List.length assumedUsers) ^ " of " ^ Int.toString (List.length derived))
-  val _ = w (("Derived theorems that also use a theorem of " ^ nameMKTD1 ^ " assumed in " ^ nameMKTD3 ^ " (kind 'theorem'): ") ^
+  val _ = w (("Derived theorems that also use a theorem of " ^ nameMKTD1A ^ " assumed in " ^ nameMKTD3 ^ " (kind 'theorem'): ") ^
              Int.toString (List.length assumedUsers))
   val _ = List.app (fn th => w ("  " ^ #name th)) assumedUsers
   val _ = w ""

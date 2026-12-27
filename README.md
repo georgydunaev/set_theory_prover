@@ -1,6 +1,6 @@
 # set_theory_prover (Obelisk)
 
-Obelisk is a proof assistant for **MKTD1, MKTD2 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
+Obelisk is a proof assistant for **MKTD1A, MKTD2 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
 `docs/reference/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
 CakeML). The project website, generated from this repository, is
@@ -10,7 +10,7 @@ The repository also contains **NBGT**, a minimalistic proof checker for the fini
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
 checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
 metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms, definitions and
-theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
+theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE; all but MKTD2, a part of
 MKTD3, have a pedestal of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no pedestal and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
@@ -33,7 +33,7 @@ The systems use different judgments (see `FACTBOOK.md` §1):
   `program/base/base_pedestal.ML`.
 - **MKTDS**: natural deduction with metavariables, schemes and definitions. Pedestal:
   `program/mktds/mktds_pedestal.ML`.
-- **MKTD1**: a classical sequent calculus with explicit derivation trees. Pedestal:
+- **MKTD1A**: a classical sequent calculus with explicit derivation trees. Pedestal:
   `program/mktd1/pedestal/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
   Pedestal: `program/mktd3/pedestal/`.
@@ -66,11 +66,11 @@ typesets the PDFs with the outputs the tools print.
 ```bash
 # From the root of the set_theory_prover checkout
 bash tools/verify_pedestals.sh          # several minutes: pedestals, MKTD3 library and bootstrap regression slices
-bash tools/verify_pedestals.sh --full   # adds the full MKTD1 library and the slow regression suites
+bash tools/verify_pedestals.sh --full   # adds the full MKTD1A library and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:
-- `obeliskproofassistant.github.io/generated/theory_db.json`: MKTD1 entries with proof
+- `obeliskproofassistant.github.io/generated/theory_db.json`: MKTD1A entries with proof
   constructors, axioms used and definitions used.
 - `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
 
@@ -127,7 +127,7 @@ The combined file embeds its surface example and checks it through the pedestal;
 it also rejects failed selected arithmetic checks. These checks do not
 establish the soundness of the pedestal itself.
 
-## Conditional and partial definitions (MKTD1)
+## Conditional and partial definitions (MKTD1A)
 
 `GuardedDefinitions`, loaded by `mktd1/main/all.ML`, registers class-valued
 conditional and partial definitions through the existing definition checker.

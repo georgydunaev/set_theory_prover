@@ -13,7 +13,7 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 - `code_bot`, `code_imp` and `code_all` are the codes that the pedestal itself gives to ⊥, ⟶ and ∀ (`MKTDSPedestal.statement`); the test
   compares them. `code_neg(a)` is a ⟶ ⊥, not the code of the primitive symbol `Not`.
 - `[WHY]` Proofs are sets, by_axiom(a) and by_mp(u, v), and `isProofOf` is a least class. A selector has a proof as its value,
-  so "provable" alone (as `Provable` of MKTD1) is not enough.
+  so "provable" alone (as `Provable` of MKTD1A) is not enough.
 - `isProofOf` and `isInstance` demand that their arguments are sets: a pair with a proper class is equal to another pair.
 
 ## Selector proofs

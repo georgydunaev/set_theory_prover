@@ -3,7 +3,7 @@
 ## Design
 
 A minimal implementation of the finite axiomatization of NBG with Tarski's axiom, in Hilbert style
-after the MKTD1 outline: seven axiom schemas of logic and two rules; natural deduction is derived,
+after the MKTD1A outline: seven axiom schemas of logic and two rules; natural deduction is derived,
 outside the pedestal. Each axiom speaks about a term (the 14 function symbols and 24 axioms below)
 instead of saying "there exists". `isSingleValued` and `isOneToOne` quantify over sets: over all
 classes they were false for every f with some (x,x) in it, because (x,y) = (x,x) for a proper
@@ -19,7 +19,7 @@ class y, and replacement did not apply to such an f.
 | `site/NBGT_html_generator.ML`, `site/export_NBGT.ML` | the NBGT pages (index, outline, entries, one page per record) and NBGT_library.json, NBGT.obt, NBGT.nbgt | no |
 
 Test: `python3 tests/test_nbgt_pedestal.py` (runs `tests/nbgt_pedestal.ML`). It is not named
-`tests/pedestal_*.ML`, because those files are loaded after the MKTD1 pedestal.
+`tests/pedestal_*.ML`, because those files are loaded after the MKTD1A pedestal.
 
 `program/mktd3/nbg/` is a different thing: an older propositions-as-types compiler for `.mktd3` files, with
 class comprehension terms and an MK mode. The two share no code.
@@ -31,7 +31,7 @@ terms built from variables and the function symbols of `NBGTLanguage.functions`.
 connectives are their classical abbreviations. "x is a set" abbreviates "x is an element of some
 class". Free variables denote classes, so the domain is nonempty.
 
-Hilbert style, after the logic of the MKTD1 outline (`axm_prop_*`, `rul_modus_ponens`,
+Hilbert style, after the logic of the MKTD1A outline (`axm_prop_*`, `rul_modus_ponens`,
 `rul_generalisation`). A theorem `|- p` has no hypotheses. Axiom schemas of logic, each a pedestal
 function from formulas, a name and terms to one instance: `weakening` p -> (q -> p), `frege`
 (p -> (q -> r)) -> ((p -> q) -> (p -> r)), `double_negation` ((p -> Bot) -> Bot) -> p,
@@ -51,7 +51,7 @@ ponens) and `gen` (generalisation). Then the 24 axioms of the theory (`axiom`).
   make a step fail.
 - `[WHY]` The schemas take a formula, but they are schemas of logic. There is no axiom schema of the
   theory and no rule that turns a formula into a class. `nbgt_pedestal.ML` is predicative NBG: there is
-  no comprehension for formulas that quantify over classes, as MK has. No equivalence with MKTD1,
+  no comprehension for formulas that quantify over classes, as MK has. No equivalence with MKTD1A,
   MKTD2 or MKTD3 is claimed.
 
 ## Axioms
@@ -90,7 +90,7 @@ Choices:
   successor(x) is the union of {x,{x}}. These are term abbreviations, not symbols.
 - The article's lower-case (set) variables are written with the guard `isSet(x)`.
 - Replacement asks that f is single-valued, not that it contains only pairs.
-- Regularity is for sets. MKTD1 has induction over classes instead.
+- Regularity is for sets. MKTD1A has induction over classes instead.
 - Kept although Tarski's axiom makes them redundant (informal arguments, not proved here):
   infinity (omega is an element of a universe), power set and union. Tarski's axiom gives choice
   for each set; global choice is not claimed to be redundant.

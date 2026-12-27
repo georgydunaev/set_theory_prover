@@ -284,15 +284,15 @@ commit_push() {   # <repo> <paths...>
 committed() {   # what this run has pushed so far
   [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
 }
-# [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1/,
+# [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1A/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/, ISABELLE/, Metamath/; tools/publish_pages.py), the data files stay in generated/.
-ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD1B MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda ISABELLE Metamath"
+ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1A MKTD1B MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda ISABELLE Metamath"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t
   # The pages glossary/<part>.html and decisions/<part>.html are published outside
   # the system trees; tools/publish_pages.py lists them.
-  # [WHY] git add refuses all paths when one does not exist: the glossary page of a new system is written by MKTD1,
+  # [WHY] git add refuses all paths when one does not exist: the glossary page of a new system is written by MKTD1A,
   # the last to be rendered, and until then no system was published.
   # shellcheck disable=SC2046
   for t in "$@" $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths); do
