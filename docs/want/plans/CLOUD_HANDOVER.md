@@ -29,7 +29,8 @@ Delete this file before the branch is merged.
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
 | #33 | In work: it measures the size of D1, which decides about the rest of PLAN 10 |
-| #12 | In work |
+| #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
+| #11 | In work |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
