@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
 \title{The Inference of MKT Modelled inside MKT}
-\papersummary{Formulas and derivations of Morse-Kelley class theory with Tarski's axiom as sets of the same theory: codes, substitution, the class of provable formulas, the deduction theorem, and a proof inside MKT that Morse-Kelley without Tarski's axiom is consistent.}
+\papersummary{Formulas and derivations of Morse-Kelley class theory with Tarski's axiom as sets of the same theory: codes, substitution, the class of the provable codes, the deduction theorem, and a proof inside MKT that Morse-Kelley without Tarski's axiom is consistent.}
 \begin{document}
 \sloppy
 \maketitle
@@ -9,8 +9,8 @@
 \begin{abstract}
 \MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, in the form with class terms. We describe its formulas and
 its inference by sets, inside \MKT{} itself. A derivation is not needed as an object: the class $\ab{Prov}$ of provable codes is the
-least class that contains the codes of the axioms and is closed under the two rules. We prove that whatever \MKT{} proves it also proves
-to be in $\ab{Prov}$, that $\ab{Prov}$ satisfies modus ponens and the deduction theorem, and that every set universe gives a truth
+least class that contains the codes of the axioms and is closed under the two rules. We prove that for every formula that \MKT{} proves, it also proves that
+the code of the formula is in $\ab{Prov}$, that $\ab{Prov}$ satisfies modus ponens and the deduction theorem, and that every set universe gives a truth
 definition. It follows that \MKT{} proves the consistency of Morse--Kelley theory without Tarski's axiom. The proofs are on paper.
 \end{abstract}
 
@@ -43,7 +43,7 @@ $x,y\in u$ and $x,y\subseteq u$; by pairful $x\times y\subseteq u$. So $x\times 
 On $\omega=\{n\mid n\text{ is in every inductive class}\}$ there is induction for every formula. Write $0=\emptyset$ and $n+1=n\cup\{n\}$. Then $0\ne n+1$, and $n+1=m+1$ implies $n=m$: otherwise $n\in m$ and
 $m\in n$, against \code{regularity} for $\{n,m\}$. By induction every $n\in\omega$ is a transitive subset of $\omega$, and $i\in n+1$ iff $i\in n$ or $i=n$.
 
-\paragraph{Least classes.} Let $\Phi$ be finitely many closure conditions ``if $e_1,\dots,e_k\in Q$ [and $\theta$], then $h(e_1,\dots,e_k)\in Q$'' with $h(\vec e)$ a set. Put
+\paragraph{Least classes.} Let $\Phi$ be finitely many closure conditions of the form: if $e_1,\dots,e_k\in Q$ [and $\theta$], then $h(e_1,\dots,e_k)\in Q$; here $h(\vec e)$ is a set. Put
 \[
 \mathrm{lfp}(\Phi)=\{e\mid\forall Q\,(Q\text{ is closed under }\Phi\to e\in Q)\}.
 \]
@@ -81,7 +81,7 @@ with $\pair ev\in F$. Existence is clear. Uniqueness: let $e=c_k(\vec a)$ and $\
 $\vec b=\vec a$. By the induction hypothesis $w_i$ is the unique value at $a_i$. So $v=H_k(\vec a,\vec w)$ is determined. Uniqueness of the function $F$ is another induction.
 \end{proof}
 
-\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$, read ``$e$ is a term ($k=0$) or a formula ($k=1$) below $d$ binders'', that is closed under, for $n,d\in\omega$:
+\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$, (read: $e$ is the code of a term ($k=0$) or of a formula ($k=1$) below $d$ binders), that is closed under, for $n,d\in\omega$:
 \begin{itemize}[nosep]
 \item $\langle0,d,\dot x_n\rangle$; $\langle0,d,\dot\#_i\rangle$ if $i\in d$; $\langle1,d,\dot\bot\rangle$;
 \item from $\langle1,d+1,a\rangle$: $\langle0,d,\dot\{a\dot\}\rangle$ and $\langle1,d,\dot\forall a\rangle$; from $\langle0,d,a\rangle$: $\langle0,d,\dot\varepsilon a\rangle$;
@@ -131,7 +131,7 @@ the others & the codes of the closed axioms & --- \\
 \bottomrule
 \end{tabular}
 \end{center}
-That $b\in\ab{Fm}=\ab{Fm}_0$ in \code{quantified\_implication} is the side condition ``$x$ is not free in $b$'': $b$ has no index that the new quantifier could bind.
+That $b\in\ab{Fm}=\ab{Fm}_0$ in \code{quantified\_implication} is the side condition that $x$ is not free in $b$: $b$ has no index that the new quantifier could bind.
 
 \begin{definition}
 For a class $G\subseteq\ab{Fm}$ let $\ab{Prov}(G)$ be the least class that contains $\ab{Ax}\cup G$ and is closed under
@@ -244,13 +244,13 @@ $\ab{Con}_{\mathrm{MK}}$ be defined as in Section~\ref{sec:prov}.
 \MKT{} proves: if $u$ is a set with $\ab{isClassUniverse}(u)$ and $a\in\ab{Prov}_{\mathrm{MK}}$, then $\Pow u\models_{s,b}a$ for all $s,b$.
 \end{theorem}
 \begin{proof}
-Let $Q$ be the class of $a\in\ab{Fm}$ that hold for all $s,b$. By induction it is enough to show that $Q$ contains the axioms and is closed under the rules.
+Let $Q$ be the class of $a\in\ab{Fm}$ with $M\models_{s,b}a$ for all $s,b$. By induction it is enough to show that $Q$ contains the axioms and is closed under the rules.
 
 \emph{Rules.} \textsc{mp} is clear. \textsc{gen}: by Lemma~\ref{lem:val}(4), $\ab{Val}_{\ab{ab}_n(a)(0)}(s,m{::}b)=\ab{Val}_a(s[n\mapsto m],m{::}b)=1$ for all $m$.
 
 \emph{Logic.} The propositional axioms are clear. \code{instantiation} and \code{leibniz} follow from Lemma~\ref{lem:val}(1) and~(3), as $=$ is interpreted by equality. In \code{quantified\_implication} the value of $b\in\ab{Fm}$ does not depend on the new index, by Lemma~\ref{lem:val}(2). \code{refl} is clear.
 
-\emph{Comprehension.} For $m\in M$: ``$m$ is a set'' means in $M$ that $m\in m'$ for some $m'\in M=\Pow u$, i.e.\ $m\in u$ (take $m'=u$). The value of $\dot\{a\dot\}$ in the sequence $m{::}b$ is $\{m'\in u\mid\ab{Val}_a(s,m'{::}m{::}b)=1\}$. As $a\in\ab{Fm}_1$, $m{::}b$ may be replaced by $b$. So $m$ is in it iff $m\in u$ and
+\emph{Comprehension.} For $m\in M$: that $m$ is a set means in $M$ that $m\in m'$ for some $m'\in M=\Pow u$, i.e.\ $m\in u$ (take $m'=u$). The value of $\dot\{a\dot\}$ in the sequence $m{::}b$ is $\{m'\in u\mid\ab{Val}_a(s,m'{::}m{::}b)=1\}$. As $a\in\ab{Fm}_1$, $m{::}b$ may be replaced by $b$. So $m$ is in it iff $m\in u$ and
 $\ab{Val}_a(s,m{::}b)=1$, as required.
 
 \emph{The closed axioms.} Each is a concrete formula $\alpha$, and by finitely many recursion equations $M\models\ulcorner\alpha\urcorner$ is equivalent to the statement $\alpha^M$ in which the quantifiers range over $M$ and class terms are restricted to $u$. For $x,y\in u$ the unordered pair, the ordered pair, $x\cup\{x\}$ and $\bigcup x$ have the same value in $M$ as outside, because all their members are in $u$.
