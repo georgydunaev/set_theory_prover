@@ -1929,6 +1929,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_infinite_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_regular.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_powers.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cofinality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_power_laws.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_induction_cases.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";

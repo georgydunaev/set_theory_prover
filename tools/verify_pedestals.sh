@@ -520,6 +520,7 @@ use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
 use "../tests/discouraged_usage.ML";
 use "../tests/formula_lists.ML";
+use "../tests/recursion_without_choice.ML";
 (* #8220: every named theorem re-derives to the statement stored under its name *)
 val _ = let val ns = Thm.named_theorems ()
             fun ok n = let val th = Thm.named_theorem n
@@ -537,6 +538,7 @@ SML
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log" \
      && grep -q "^discouraged_usage: OK" "${TMP}/all.log" \
      && grep -q "^formula_lists: OK" "${TMP}/all.log" \
+     && grep -q "^recursion_without_choice: OK" "${TMP}/all.log" \
      && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"
   # shellcheck disable=SC2086

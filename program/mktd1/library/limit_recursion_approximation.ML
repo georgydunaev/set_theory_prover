@@ -1,5 +1,52 @@
-(* Glue the local values. At x choose an approximation on succ(x); coherence
-   makes its value independent of the chosen graph. *)
+(* The graph of an approximation on b, as a defined term: the union of all of them. There is at
+   most one (thm_approximation_unique), so the union is that one as soon as it exists:
+     forall G b. (exists f. ApproxOn(G, f, b)) --> ApproxOn(G, Union({f | ApproxOn(G, f, b)}), b)
+   [WHY] #8603: both gluing proofs below took eps f. ApproxOn(G, f, succ(b)) here, which needs
+   axm_global_choice; the union needs comprehension only. *)
+fun approximationsOn (G,b) =
+  let open GlobVar SeqKit in CKappa (ClassBound vf (fmApproxOn (G,EVar vf,b))) end
+fun approximationUnion (G,b) = EInject (CHUnion (approximationsOn (G,b)))
+val lem_union_of_approximations =
+  let
+    open GlobVar ThmWithPrf SeqKit
+    val G = EVar vG and b = EVar vb and f = EVar vf
+    val K = approximationsOn (G,b)
+    val t = approximationUnion (G,b)
+    val some = Ex vf (fmApproxOn (G,f,b))
+    val w = DefGen.fresh_var () and other = DefGen.fresh_var () and zv = DefGen.fresh_var ()
+    val z = EVar zv
+    fun iffRight th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
+    val unique = fwd (Thm.BinderDef "def_at_most_one" vf (fmApproxOn (G,f,b)) [other])
+                     (allE thm_approximation_unique [G,b])
+    val union = elem def_unary_union_cert [K] z
+    val ex = case iffRight union of
+        EInject (HP (TpConj [_,e])) => e | _ => err "union"
+    val body = exE_as w (hyp [some] some) (fn a =>
+      let
+        val g = a :: [some]
+        val approx = hyp g a
+        val facts = andE1 (fwd (unf def_approximation_on_cert [G,EVar w,b]) approx)
+        val function = andE1 (fwd (unf def_transfinite_approx_cert [G,EVar w]) facts)
+        val setW = andE2 (fwd (unf def_function_cert [EVar w]) function)
+        val inK = bwd (kappa_iff K (EVar w)) (andI setW approx)
+        val gt = In z t :: g
+        val u = DefGen.fresh_var ()
+        val below = subI t (EVar w) zv (exE_as u (andE2 (fwd union (hyp gt (In z t)))) (fn h =>
+          let
+            val gh = h :: gt
+            val info = hyp gh h
+            val approxU = andE2 (fwd (kappa_iff K (EVar u)) (andE1 info))
+            val same = use (allE (lift gh unique) [EVar u,EVar w]) (andI approxU (lift gh approx))
+          in rw same (In z (EVar w)) (andE2 info) end))
+        val gw = In z (EVar w) :: g
+        val inW = hyp gw (In z (EVar w))
+        val above = subI (EVar w) t zv
+          (bwd union (andI (in_set inW) (exI ex (EVar w) (andI (lift gw inK) inW))))
+      in andE2 (fwd (kappa_iff K t) (rw (eqI above below) (In t K) inK)) end)
+  in DefGen.verify "lem_union_of_approximations" (allI vG (allI vb (impI body))) end;
+
+(* Glue the local values. At x take the approximation on succ(x); coherence
+   makes its value independent of the graph. *)
 local
   open GlobVar ThmWithPrf SeqKit
   fun conjunct (EInject (HP (TpConj [a,b]))) = (a,b) | conjunct _ = err "conjunction"
@@ -33,28 +80,21 @@ local
   val transL = trans L (use (allE thm_in_on_to_ordinal [L]) (hyp base (In L on)))
   fun facts t proof = fwd (unf def_transfinite_approx_cert [G,t]) proof
   fun func t proof = fwd (unf def_function_cert [t]) (andE1 (facts t proof))
-  fun pred b = ClassBound j (atStage (succ b) f)
-  fun chosen b = CEps (pred b)
-  fun step b = value (chosen b) b
+  fun localGraph b = approximationUnion (G,succ b)
+  fun step b = value (localGraph b) b
   fun localAt member =
     let val (b,_) = dest_in (concl member)
         val gl = gl_of member
         val available = use (allE (hyp base cover) [b]) member
-        val choice = EpsChoiceAx (pred b)
-        val ex = #1 (dest_impl (concl choice))
-        val w = DefGen.fresh_var ()
-        val exists = exE_as w available (fn a =>
-          let val hw = hyp (a :: gl) a
-          in exI ex (EVar w) (andI (andE2 (func (EVar w) (stageApprox hw))) hw) end)
-        val selected = andE2 (fwd (kappa_iff (CKappa (pred b)) (chosen b)) (use choice exists))
+        val selected = use (allE (EqSubst.freshen lem_union_of_approximations) [G,succ b]) available
         val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
         val inside = bwd (elem def_binunion_cert [b,sng b] b)
           (andI (in_set member) (orI2 (In b b) singleton))
-    in (stageApprox selected,rw (eqSym (stageDom selected)) (In b (dom (chosen b))) inside) end
+    in (stageApprox selected,rw (eqSym (stageDom selected)) (In b (dom (localGraph b))) inside) end
   fun setStep m =
     let val (b,_) = dest_in (concl m)
         val (ap,inside) = localAt m
-        val t = chosen b
+        val t = localGraph b
         val sets = andE2 (fwd (unf def_class_function_cert [t]) (andE1 (func t ap)))
     in use (allE (fwd (unf def_set_valued_cert [t]) sets) [b]) inside end
   val vals = Fa i (Impl (In x L) (Eq (value h x) (step x)))
@@ -80,9 +120,9 @@ local
               val kL = subE (lift (gl_of m) subL) kb
               val kd = subE (lift (gl_of m) subD) kb
               val (ak,kk) = localAt kL
-              val both = bwd (elem def_bininter_cert [dom (chosen k),td] k)
+              val both = bwd (elem def_bininter_cert [dom (localGraph k),td] k)
                              (andI (in_set kb) (andI kk kd))
-              val agrees = use (use (use (allE coherence [G,chosen k,t,k]) ak) (lift (gl_of m) ap)) both
+              val agrees = use (use (use (allE coherence [G,localGraph k,t,k]) ak) (lift (gl_of m) ap)) both
               val eq = eqTrans (evalH kL) (andE2 (andE2 agrees))
               val pc = elim (use (allE agreement [p]) eq) (andE1 parts)
           in subI ra rc pv (bwd (elem def_domain_restriction_cert [c,b] p)
@@ -92,7 +132,7 @@ local
   val law = #2 (conjunct (#2 (conjunct (#2 (iff (concl rule))))))
   val (bv,zquant) = dest_fora law
   val (zv,body) = dest_fora zquant
-  (* The chosen approximation contains its index free. Use a fresh index
+  (* The local approximation contains its index free. Use a fresh index
      while unfolding its law, then quantify with the binder of the goal. *)
   val point = DefGen.fresh_var ()
   val b = EVar point and z = EVar zv
@@ -100,7 +140,7 @@ local
   val hh = hyp (premise :: ctx) premise
   val bL = rw hDom (In b L) (andE1 hh)
   val (ap,bd) = localAt bL
-  val t = chosen b
+  val t = localGraph b
   val rt = eRestrict (t,b)
   val localLaw = use (allE (andE2 (andE2 (facts t ap))) [b,rt]) (andI bd (eqRefl (gl_of hh) rt))
   val ordD = use (allE thm_in_on_to_ordinal [dom t]) (andE1 (andE2 (facts t ap)))
@@ -247,9 +287,8 @@ val thm_transfinite_recursion =
       (andE1 (fwd (unf def_ordinal_class_cert [b]) ordinal))
     fun facts t proof = fwd (unf def_transfinite_approx_cert [G, t]) proof
     fun func t proof = fwd (unf def_function_cert [t]) (andE1 (facts t proof))
-    fun pred b = ClassBound vf (fmApproxOn (G, EVar vf, succ b))
-    fun chosen b = CEps (pred b)
-    fun step b = value (chosen b) b
+    fun localGraph b = approximationUnion (G, succ b)
+    fun step b = value (localGraph b) b
     fun localAt member =
       let
         val (b, _) = dest_in (concl member)
@@ -257,26 +296,19 @@ val thm_transfinite_recursion =
         val succInOn = use (allE (lift gl onInd) [b]) member
         val available = use (allE (use (use (allE lem_ordinal_recursion_approximation [G])
                               (lift gl hCF)) (lift gl hTot)) [succ b]) succInOn
-        val choice = EpsChoiceAx (pred b)
-        val ex = #1 (dest_impl (concl choice))
-        val w = DefGen.fresh_var ()
-        val exists = exE_as w available (fn a =>
-          let val hw = hyp (a :: gl) a
-              val st = fwd (unf def_approximation_on_cert [G, EVar w, succ b]) hw
-          in exI ex (EVar w) (andI (andE2 (func (EVar w) (andE1 st))) hw) end)
-        val selected = andE2 (fwd (kappa_iff (CKappa (pred b)) (chosen b)) (use choice exists))
-        val stSel = fwd (unf def_approximation_on_cert [G, chosen b, succ b]) selected
+        val selected = use (allE (EqSubst.freshen lem_union_of_approximations) [G, succ b]) available
+        val stSel = fwd (unf def_approximation_on_cert [G, localGraph b, succ b]) selected
         val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
         val inside = bwd (elem def_binunion_cert [b, sng b] b)
           (andI (in_set member) (orI2 (In b b) singleton))
       in
-        (andE1 stSel, rw (eqSym (andE2 stSel)) (In b (dom (chosen b))) inside)
+        (andE1 stSel, rw (eqSym (andE2 stSel)) (In b (dom (localGraph b))) inside)
       end
     fun setStep m =
       let
         val (b, _) = dest_in (concl m)
         val (ap, inside) = localAt m
-        val t = chosen b
+        val t = localGraph b
         val sets = andE2 (fwd (unf def_class_function_cert [t]) (andE1 (func t ap)))
       in
         use (allE (fwd (unf def_set_valued_cert [t]) sets) [b]) inside
@@ -304,9 +336,9 @@ val thm_transfinite_recursion =
             val kOn = subE (lift (gl_of m) subOn) kb
             val kd = subE (lift (gl_of m) subD) kb
             val (ak, kk) = localAt kOn
-            val both = bwd (elem def_bininter_cert [dom (chosen k), td] k)
+            val both = bwd (elem def_bininter_cert [dom (localGraph k), td] k)
                            (andI (in_set kb) (andI kk kd))
-            val agrees = use (use (use (allE coherence [G, chosen k, t, k]) ak)
+            val agrees = use (use (use (allE coherence [G, localGraph k, t, k]) ak)
                                   (lift (gl_of m) ap)) both
             val eq = eqTrans (evalGraph kOn) (andE2 (andE2 agrees))
             val pc = elim (use (allE agreement [p]) eq) (andE1 parts)
@@ -328,7 +360,7 @@ val thm_transfinite_recursion =
     val hh = hyp gp prem
     val bOn = andE1 hh
     val (ap, bd) = localAt bOn
-    val t = chosen b
+    val t = localGraph b
     val rt = eRestrict (t, b)
     val localLaw = use (allE (andE2 (andE2 (facts t ap))) [b, rt]) (andI bd (eqRefl gp rt))
     val ordD = use (allE thm_in_on_to_ordinal [dom t]) (andE1 (andE2 (facts t ap)))
