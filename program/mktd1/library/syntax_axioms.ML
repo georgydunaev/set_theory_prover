@@ -37,6 +37,8 @@ local
       val step = rw (two low n) (Eq front (bits_before 2 high inner)) (eqRefl [] front)
     in DefGen.verify ("lem_bits_" ^ bits_digits 4 k) (allI vn (chain [unf (List.nth (bits_certs,k)) [n],step,two high inner])) end)
 in
+  (* |- Bits0111(n) = (set0,(set1,(set1,(set1,n)))), for the bits of k *)
+  fun bitsEqual k n = allE (List.nth (lem_bits,k)) [n]
   (* the code of the name that is s followed by the name with code n *)
   fun nameTermBefore n s = List.foldr (fn (c,n) => bits_in_front (ord c div 16) (bits_in_front (ord c mod 16) n)) n (String.explode s)
   (* the code of the name s *)
@@ -46,7 +48,7 @@ in
   fun nameMemberBefore rest s =
     let
       val (_,lengthen) = nameClosedE thm_name_codes_closed
-      fun by k n = eqSym (allE (List.nth (lem_bits,k)) [n])
+      fun by k n = eqSym (bitsEqual k n)
       fun add (c,rest) =
         let
           val (high,low) = (ord c div 16,ord c mod 16)
