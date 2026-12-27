@@ -195,8 +195,7 @@ term theorem thm_ordinals_inject_into_proper_class_of_ordinals :
              (thm_covered_class_card_less_eq (collapsed I) I (fn (y z : Class) => (Id Class z (collapse I y)))
                (fn (z : Class) (hz : (In z (collapsed I))) => (snd hz))
                (fn (y : Class) =>
-                 (typed (AtMostOne (fn (z : Class) => (Id Class z (collapse I y))))
-                   (fn (z u : Class) (p : (Id Class z (collapse I y))) (q : (Id Class u (collapse I y))) => (eq_trans z (collapse I y) u p (eq_sym u (collapse I y) q))))))))));
+                 (thm_equal_to_one_class (collapse I y))))))));
 
 term theorem thm_universal_class_injects_into_proper_class :
   (Pi (X : Class) (_ : (isProper X)) -> (CardLessEq V X))

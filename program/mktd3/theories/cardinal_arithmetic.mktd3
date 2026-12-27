@@ -291,8 +291,7 @@ term theorem thm_shifted_card :
          (thm_covered_class_card_less_eq (shifted a b) b (fn (c x : Class) => (Id Class x (OrdSum a c)))
            (fn (x : Class) (hx : (In x (shifted a b))) => (snd hx))
            (fn (c : Class) =>
-             (typed (AtMostOne (fn (x : Class) => (Id Class x (OrdSum a c))))
-               (fn (x y : Class) (p : (Id Class x (OrdSum a c))) (q : (Id Class y (OrdSum a c))) => (eq_trans x (OrdSum a c) y p (eq_sym y (OrdSum a c) q))))))));
+             (thm_equal_to_one_class (OrdSum a c))))));
 
 term theorem thm_shifted_subset :
   (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (Subclass (shifted a b) (OrdSum a b)))
@@ -382,9 +381,7 @@ term theorem thm_cardinality_of_ordinal_product :
                              (transport Class (fn (w : Class) => (Id Class x (OrdSum (OrdProduct a w) (DunaevPr1 (DOPair d c))))) c (DunaevPr2 (DOPair d c)) (eq_sym (DunaevPr2 (DOPair d c)) c (thm_dunaev_pr2_derived d c))
                                (transport Class (fn (w : Class) => (Id Class x (OrdSum (OrdProduct a c) w))) d (DunaevPr1 (DOPair d c)) (eq_sym (DunaevPr1 (DOPair d c)) d (thm_dunaev_pr1_derived d c)) (snd (snd hd)))))))))))
                (fn (p : Class) =>
-                 (typed (AtMostOne (fn (x : Class) => (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)))))
-                   (fn (x y : Class) (h : (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)))) (k : (Id Class y (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)))) =>
-                     (eq_trans x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)) y h (eq_sym y (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)) k)))))),
+                 (thm_equal_to_one_class (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))),
              (thm_card_less_eq_by_operation (Times a b) (OrdProduct a b) (fn (p : Class) => (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)))
                (fn (p : Class) (hp : (In p (Times a b))) =>
                  (thm_ordinal_product_pair_member a b (DunaevPr2 p) (DunaevPr1 p) ha hb (fst (snd (thm_times_member a b p hp))) (fst (thm_times_member a b p hp))))

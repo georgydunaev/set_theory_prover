@@ -11,6 +11,13 @@ definition ClassMap (F A B : Class) : Prop :=
         (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
       (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))));
 definition AtMostOne (P : (Pi (_ : Class) -> Prop)) : Prop := (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u));
+
+term theorem thm_equal_to_one_class :
+  (Pi (c : Class) -> (AtMostOne (fn (x : Class) => (Id Class x c))))
+  := (fn (c : Class) =>
+       (typed (AtMostOne (fn (x : Class) => (Id Class x c)))
+         (fn (x u : Class) (p : (Id Class x c)) (q : (Id Class u c)) => (eq_trans x c u p (eq_sym u c q)))));
+
 # Every y has at most one argument.
 definition isInjective (F : Class) : Prop := (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))));
 # A is at most as large as B: there is an injective function from A to B.
