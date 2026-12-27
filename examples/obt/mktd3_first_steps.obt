@@ -8,13 +8,30 @@
 Type prop
   Formation
     prop : type ;
+  Introduction
+    # No rule here: a type enters prop by its own Formation rule.
   Elimination
     (P : prop) |- P : type ;
+  Computation
+    # No rule: the Elimination rule leaves the term P as it is, so there is nothing to compute.
+  Uniqueness
+    # No rule: the Elimination rule leaves the term P as it is, so there is nothing to put together again.
 End ;
 
 Type Class
   Formation
     Class : type ;
+  Introduction
+    # No rule: Class is a primitive symbol. The symbols of the library whose type is Class, such as Kappa, make the
+    # classes, and a class is used through its elements.
+  Elimination
+    # No rule: Class is a primitive symbol. The symbols of the library whose type is Class, such as Kappa, make the
+    # classes, and a class is used through its elements.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: a Uniqueness rule puts an element together again from its parts, and without an Elimination rule it
+    # has none.
 End ;
 
 # for all, implies: B is a family of propositions.
@@ -136,6 +153,14 @@ Type In
   Formation
     (A : Class) (B : Class)
       |- (In A B) : prop ;
+  Introduction
+    # No rule: In has no definition; what holds of it is said by the axioms that mention it.
+  Elimination
+    # No rule: In has no definition; what holds of it is said by the axioms that mention it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
 End ;
 
 abbrevFm isSet (A : Class)
