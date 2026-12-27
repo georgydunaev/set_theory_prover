@@ -7,8 +7,9 @@ Delete this file before the branch is merged.
 ## Set up a container
 - `apt-get install -y polyml libpolyml-dev`; for the articles also
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
-- `/botworkspace/AGENTS.md`, the site repository and GitLab are not reachable from the cloud. So the full gate and the
-  site run were not done there; they are to be run on the operator's machine before a merge.
+- The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
+  Two faults are expected there: step 0b names files of the operator's workspace, and `test_publish_pages` fails for the
+  user root. So the certificate and the site run come from the operator's machine.
 - At most 3 agents and 2 Poly/ML jobs at once, each job with `--maxheap 3300` (operator: stay below 75% of every limit).
 
 ## State
@@ -20,7 +21,7 @@ Delete this file before the branch is merged.
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
 | #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
-| #30 | A first solution exists, only in the container of the first session (commit e671f81, not on GitHub). It runs the proof of the used scheme again instead of proving a metalemma, so it waits for the operator (decision `mktds/regress`) |
+| #30 | First item done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended). Open: one metalemma for all conditions of a scheme; proofs that share their parts |
 | #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Open: theory files, NBGT, BASE, MKTDS, more labels in MKTD1 |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
