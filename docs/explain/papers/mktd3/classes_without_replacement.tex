@@ -18,7 +18,7 @@
 The theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} have these versions in the library. Russell's class is proper: \libthm{MKTD3}{thm_russell_class_not_set}. It is stated without the class term: there is
 no set $R$ such that for all $x$, $x\in R$ iff $x$ is a set and $x\notin x$. The proof is a function
 that takes such an $R$ and returns an element of \emph{False}. It uses neither excluded middle nor the
-rule $\neg\neg\varphi\to\varphi$. Cantor: \libthm{MKTD3}{thm_cantor_no_surjection_power} is the diagonal step, and it holds for a class too. That a subclass of a set is a set is an axiom here.
+axiom $\neg\neg\varphi\to\varphi$. Cantor: \libthm{MKTD3}{thm_cantor_no_surjection_power} is the diagonal step, and it holds for a class too. That a subclass of a set is a set is an axiom here.
 
 Burali-Forti is \libthm{MKTD3}{thm_ordinals_proper}: \libthm{MKTD3}{thm_ordinals_is_ordinal} says that the class of ordinals
 satisfies the definition of an ordinal, and \libthm{MKTD3}{thm_no_class_in_itself} says that no class
@@ -53,7 +53,7 @@ comprehension, since every subset of $V_\lambda$ is a class of $M$.
 
 \emph{Tarski's axiom.} Let $x\in V_\lambda$. Then $x\in V_{\kappa_n}$ for some $n$, and
 $u=V_{\kappa_n}\in V_\lambda$. This $u$ is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). It is one in $M$ too: the subsets of $u$
-and the functions between them are subsets of $V_\lambda$, so they are classes of $M$, and the statements ``there is an injection from $u$ to $B$'' have
+and the functions between them are subsets of $V_\lambda$, so they are classes of $M$, and the statements that there is an injection from $u$ to $B$ have
 the same truth value in $M$.
 
 \emph{Replacement fails.} $F=\classof{\pair n{\kappa_n}}{n\in\omega}$ is a class of $M$ and a function. Its

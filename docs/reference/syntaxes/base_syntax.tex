@@ -66,7 +66,7 @@ number of arguments.
 \begin{remark}
 Neither substitution can capture a variable: bound variables are numbers and free ones are names.
 In particular a formula put for $F$ cannot refer to a binder of $\varphi$ except through the
-arguments of $F$. This replaces side conditions of the form ``$x$ is not free in $\varphi$''.
+arguments of $F$. This replaces side conditions of the form that $x$ is not free in $\varphi$.
 \end{remark}
 
 \section{Abbreviations}
@@ -114,7 +114,7 @@ For a set $x$ and a proper class $y$ this gives $\langle x,y\rangle=\langle x,x\
 $\ab{isSingleValued}$ and $\ab{isOneToOne}$ quantify over sets.
 
 \section{Files}
-BASE has no source format. Its theorems are SML programs over the pedestal, \code{program/base/}, and
+BASE has no source format. Its proofs are SML programs over the pedestal, \code{program/base/}, and
 \sitelink{generated/BASE_outline.txt}{\code{BASE\_outline.txt}} is a printed list of its statements, which no program reads. So there is no file syntax to define; the other systems have
 one: \sitelink{syntaxes/index.html}{the list of the formats}.
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. Bound variables written as numbers are those of de Bruijn \cite{deBruijn72}.
