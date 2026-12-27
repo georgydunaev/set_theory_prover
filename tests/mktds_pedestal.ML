@@ -139,6 +139,52 @@ local
   val _ = check "all_and has no condition, but metavariables"
     (null (K.conds (scheme "all_and")) andalso not (K.is_theorem (scheme "all_and")))
 
+  (* ---- a scheme uses a scheme ---- *)
+  structure U = MKTDSSchemes
+  structure R = MKTDSTheorems.Proofs
+  val (mz, mw) = (MV "z", MV "w")
+  fun both_ways name own a s plain =
+    let val th = U.theorem (U.instance own a s)
+    in check name (K.conds th = own andalso K.concl th = K.concl (K.with_conditions own (K.instantiate a (scheme plain)))) end
+  (* the condition: x is not free in all x. P *)
+  val _ = both_ways "a condition that always holds is not collected" [] (mk [] [("P", all mx P)]) R.vacuous_all "vacuous_all"
+  val _ = check "the pedestal alone collects it"
+    (not (null (K.conds (K.instantiate (mk [] [("P", all mx P)]) (scheme "vacuous_all")))))
+  val own = [NotFree (mx, P), NotFree (mx, Q)]
+  val _ = both_ways "the condition of P & Q follows from those of P and Q" own (mk [] [("P", conj P Q)]) R.vacuous_all "vacuous_all"
+  val _ = refused "a condition that does not follow" (fn () => U.instance [NotFree (mx, P)] (mk [] [("P", conj P Q)]) R.vacuous_all)
+  val _ = refused "a condition that is false" (fn () => U.instance [] (mk [("x", x)] [("P", conj P (mem vx vx))]) R.vacuous_all)
+  val _ = refused "capture in a scheme" (fn () => U.instance [Distinct (mx, mz)] (mk [] [("P", ex mz (conj P (mem (Var mx) (Var mz)))), ("T", Var mz)]) R.ex_intro)
+  (* class_member uses an axiom with a condition; w is bound in the formula *)
+  val own = [Distinct (mx, mw), Distinct (mx, MV "y"), NotFree (mw, T), FreeFor (T, mx, P)]
+  val formula = ("P", all mw (imp P (neg (mem (Var mx) (Var mw)))))
+  val th = U.theorem (U.instance own (mk [] [formula]) R.class_member)
+  val _ = check "class_member for a formula with a binder"
+    (List.all (fn c => member c own) (K.conds th) andalso null (K.hyps th) andalso
+     K.concl th = K.concl (K.with_conditions own (K.instantiate (mk [] [formula]) (scheme "class_member"))))
+  (* ex_elim of the library, proved from all_imp for not Q and not P; its condition is that x is not free in Q *)
+  local
+    open U
+    val (h, e, n) = (all mx (imp P Q), ex mx P, neg Q)
+    val moved = instance [NotFree (mx, Q)] (mk [] [("P", n), ("Q", neg P)]) R.all_imp
+    val none_of = allI mx (impI n (notI P (notE (assume n) (impE (allE (Var mx) (assume h)) (assume P)))))
+    val each = impE (impE moved none_of) (assume n)
+    val falsity = exE (assume e) (notE (allE (Var mx) each) (assume P))
+    val dn = axiom "double_negation" (mk [] [("P", Q)])
+  in
+    val again = impI h (impI e (impE dn (impI (imp Q (bot ())) (impE (impI n falsity) (notI Q (impE (assume (imp Q (bot ()))) (assume Q)))))))
+  end
+  val _ = check "ex_elim from all_imp has the statement and the condition of the library"
+    (K.concl (U.theorem again) = K.concl (scheme "ex_elim") andalso K.conds (U.theorem again) = K.conds (scheme "ex_elim")
+     andalso null (K.hyps (U.theorem again)))
+  (* leibniz decides its condition alone, so the instance is refused although the condition follows *)
+  val equal = U.impE (U.axiom "leibniz" (mk [("x", mx)] [("P", P), ("S", Var mx), ("T", T)])) (U.assume (eq (Var mx) T))
+  val _ = refused "leibniz: a condition that follows, but not without the conditions given" (fn () => U.instance [NotFree (mx, P)] none equal)
+  (* a use of a scheme that uses a scheme *)
+  val _ = both_ways "two levels of use" [Distinct (mx, mw), NotFree (mx, P)] (mk [] [("Q", all mw (conj P (ex mx Q)))]) again "ex_elim"
+  val _ = refused "two levels of use: a condition that does not follow" (fn () =>
+    U.instance [NotFree (mx, P)] (mk [] [("Q", Q)]) again)
+
   (* the prover succeeds exactly for the conditions that hold *)
   val seed = ref 0w12345 : Word.word ref
   fun random n =

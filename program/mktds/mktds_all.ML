@@ -3,6 +3,7 @@
 use "mktds/mktds_pedestal.ML";
 use "mktds/mktds_print.ML";
 use "mktds/mktds_deduction.ML";
+use "mktds/mktds_schemes.ML";
 use "base/base_pedestal.ML";
 use "mktds/mktds_base_recorder.ML";
 use "base/base_deduction.ML";

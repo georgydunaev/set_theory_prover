@@ -16,33 +16,40 @@ struct
     type use = string * cond list
     type entry = {name : string, meaning : string, uses : use list, theorem : thm}
 
-    val all_and =
-      let val h = all x (conj P Q) val th = allE (Var x) (assume h)
-      in impI h (andI (allI x (andE1 th)) (allI x (andE2 th))) end
-    val vacuous_all = with_conditions [NotFree (x, P)] (impI P (allI x (assume P)))
-    val all_imp =
-      let val h = all x (imp P Q)
-      in impI h (impI P (allI x (impE (allE (Var x) (assume h)) (assume P)))) end
-    val rename_all = let val h = all x P in impI h (allI y (allE (Var y) (assume h))) end
-    val ex_intro = let val p = at T x P in impI p (exI x P T (assume p)) end
-    val ex_elim =
-      let val (h, e) = (all x (imp P Q), ex x P)
-      in impI h (impI e (exE (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
-    val double_negation_intro =
-      let val n = neg P in impI P (notI n (notE (assume n) (assume P))) end
-    val class_member =
-      let
-        val m = mem T (class x P)
-        val right = conj (set T) (at T x P)
-        val r = assume right
-        (* all x. x in {x | P} --> isSet x; y is the bound variable in the definition of Set *)
-        val h = mem (Var x) (class x P)
-        val some = exI y (mem (Var x) (Var y)) (class x P) (with_conditions [Distinct (x, y)] (assume h))
-        val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "isSet" [x, y]))) some))
-        val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
-      in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end
+    (* the proofs of the schemes, for uses with metavariables (MKTDSSchemes.instance) *)
+    structure Proofs =
+    struct
+      local open MKTDSSchemes in
+        val all_and =
+          let val h = all x (conj P Q) val th = allE (Var x) (assume h)
+          in impI h (andI (allI x (andE1 th)) (allI x (andE2 th))) end
+        val vacuous_all = with_conditions [NotFree (x, P)] (impI P (allI x (assume P)))
+        val all_imp =
+          let val h = all x (imp P Q)
+          in impI h (impI P (allI x (impE (allE (Var x) (assume h)) (assume P)))) end
+        val rename_all = let val h = all x P in impI h (allI y (allE (Var y) (assume h))) end
+        val ex_intro = let val p = at T x P in impI p (exI x P T (assume p)) end
+        val ex_elim =
+          let val (h, e) = (all x (imp P Q), ex x P)
+          in impI h (impI e (exE (assume e) (impE (allE (Var x) (assume h)) (assume P)))) end
+        val double_negation_intro =
+          let val n = neg P in impI P (notI n (notE (assume n) (assume P))) end
+        val class_member =
+          let
+            val m = mem T (class x P)
+            val right = conj (set T) (at T x P)
+            val r = assume right
+            (* all x. x in {x | P} --> isSet x; y is the bound variable in the definition of Set *)
+            val h = mem (Var x) (class x P)
+            val some = exI y (mem (Var x) (Var y)) (class x P) (with_conditions [Distinct (x, y)] (assume h))
+            val sets = allI x (impI h (impE (iffE2 (allE (Var x) (definition "isSet" [x, y]))) some))
+            val elim = andI (impE (allE T sets) (assume m)) (impE (class_elim x P T) (assume m))
+          in iffI (impI m elim) (impI right (impEs (class_intro x P T) [andE1 r, andE2 r])) end
+      end
+    end
 
-    val schemes : scheme list = List.map (fn (n, m, th) => {name = n, meaning = m, theorem = th})
+    val schemes : scheme list = List.map (fn (n, m, p) => {name = n, meaning = m, theorem = MKTDSSchemes.theorem p})
+      let open Proofs in
       [("all_and", "a universal quantifier distributes over a conjunction", all_and),
        ("vacuous_all", "a formula in which x is not free may be quantified over x", vacuous_all),
        ("all_imp", "a premise in which x is not free moves out of the quantifier", all_imp),
@@ -50,7 +57,7 @@ struct
        ("ex_intro", "an instance gives the existential formula", ex_intro),
        ("ex_elim", "what follows from every instance follows from the existential formula", ex_elim),
        ("double_negation_intro", "a formula implies its double negation; compare the theorem double_negation_selected", double_negation_intro),
-       ("class_member", "the elements of {x | P} are the sets that satisfy P", class_member)]
+       ("class_member", "the elements of {x | P} are the sets that satisfy P", class_member)] end
 
     (* ---- the use of schemes ---- *)
     val used : use list ref = ref []
