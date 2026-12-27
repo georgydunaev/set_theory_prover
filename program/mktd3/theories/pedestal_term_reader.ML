@@ -13,6 +13,7 @@
       axiom NAME : TERM;   (a constant, and the theorem of the same name that it proves)
       term theorem NAME : TERM := TERM;
       term theorem NAME : TERM by TACTIC DEPTH;
+      discouraged NAME : REASON use A B allowed C D;   (a label, shared/libs/discouraged_usage.ML)
   TERM is the concrete syntax of DependentSyntax.Term read by TheoryReader, with its abbreviations
   and the ascription (typed T e), which is let val asT : T = e in asT end.
   Comments: # to the end of the line, and (* ... *). Invariants: pedestal_term_reader.ML.dev.md.
@@ -64,6 +65,7 @@ struct
     | Definition of { name: string, definition: DependentEval.Definition, file: string }
     | Constant of string * Term
     | Theorem of { name: string, statement: Term, proof: Term, file: string }
+    | Discouraged of string * DiscouragedUsage.Advice
 
   datatype ProofSource = ProofTokens of TheoryReader.Token vector | ByTactic of string * int
 
@@ -463,6 +465,15 @@ struct
                      handle DependentTypeChecker.TypeError m => fail p (n ^ ": " ^ m);
           (n, ty)
         end
+      val labels = ref ([] : (string * DiscouragedUsage.Advice) list)
+      fun discouraged p rest =
+        let
+          val (n, text) = nameAndRest p rest
+          val l = (n, DiscouragedUsage.readAdvice text
+                      handle DiscouragedUsage.DiscouragedError m => fail p ("discouraged " ^ n ^ ": " ^ m))
+          val () = DiscouragedUsage.checkLabel (!labels) l
+                   handle DiscouragedUsage.DiscouragedError m => fail p ("discouraged " ^ m)
+        in labels := l :: !labels; [Discouraged l] end
       fun define p form text =
         let val (n, d) = readDefinition p (!abbrevs) form text
         in context := DependentTypeChecker.define (!context) d
@@ -476,6 +487,7 @@ struct
           | ("axiom", rest) =>
               let val (n, st) = declare p rest
               in [Constant (n, st), Theorem { name = n, statement = st, proof = Const n, file = p }] end
+          | ("discouraged", rest) => discouraged p rest
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
@@ -504,7 +516,7 @@ struct
                               | NONE => fail p ("unknown declaration '" ^ w ^ "'")))
     in walkFiles path decl end
 
-  (* The declarations as the files write them, abbreviations not expanded. An abbreviation's type and
+  (* The declarations as the files write them, abbreviations not expanded, without the headings and labels. An abbreviation's type and
      body are read under fn (params) => ..., so that the parameters are variables. *)
   datatype SourceEntry =
       SourceAbbrev of { kind: Kind, name: string, params: string list, ty: Term option, term: Term }
@@ -557,7 +569,7 @@ struct
      declarations of path and of the files it uses, with only the theorems that keep accepts, the
      abbreviations and definitions that they use (directly or through others) and the headings that still
      have something under them. An abbreviation comes before its uses, so one pass from the end finds
-     them. Comments are left out. Whether the theorems belong to the theory is not decided here: the
+     them. Comments are left out, and so are the labels "discouraged", whose names may be missing here. Whether the theorems belong to the theory is not decided here: the
      generator that calls this checks it. *)
   fun subsetSource (theory : string) (path : string) (keep : string -> bool) : string =
     let
@@ -671,7 +683,8 @@ struct
         | (Definition { definition, ... }, ctx) => DependentTypeChecker.define ctx definition
         | (Constant (n, ty), ctx) => ctx @ [(n, ty)]
         | (Theorem { name, statement, ... }, ctx) => ctx @ [(name, statement)]
-        | (Section _, ctx) => ctx) start entries)
+        | (Section _, ctx) => ctx
+        | (Discouraged _, ctx) => ctx) start entries)
 
   (* Each theorem checked in the context start, the constants and the theorems before it.
      Returns the theorems, or raises TermLayerError naming the first that fails. *)
@@ -680,6 +693,7 @@ struct
     let
       fun go _ [] acc = List.rev acc
         | go ctx (Section _ :: rest) acc = go ctx rest acc
+        | go ctx (Discouraged _ :: rest) acc = go ctx rest acc
         | go ctx (Abbrev a :: rest) acc = (checkAbbreviation ctx a; go ctx rest acc)
         | go ctx (Definition { definition, file, ... } :: rest) acc =
             go (DependentTypeChecker.define ctx definition

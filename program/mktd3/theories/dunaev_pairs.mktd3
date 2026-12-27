@@ -20,6 +20,10 @@ term theorem thm_binary_union_set :
 # ---- Tags, marks and small facts about singletons ----
 # A Dunaev pair (A, B) is the union of the marks of A with tag {0} and of B with tag {0, {0}}; a mark has
 # a header {0, tag} and payloads {{{{a}}}, tag} for a in the class. dp_f1 .. dp_f8 tell the pieces apart.
+# Other proofs use the pair through these theorems and do not unfold its definition.
+discouraged DOPair : model-specific use thm_dunaev_pair_set thm_dunaev_pair_components_set
+    thm_dunaev_pr1_derived thm_dunaev_pr2_derived thm_dunaev_pair_injectivity
+  allowed def_dunaev_opair thm_rel_converse_edge thm_universe_pair_closed;
 
 abbrevTerm dp_tag1 : Class := (Singleton EmptySet);
 abbrevTerm dp_tag2 : Class := (UPair EmptySet (Singleton EmptySet));

@@ -71,11 +71,7 @@ in
   val _ = w ""
   val _ = w "Registered definitions unfolded by conversion (DependentEval.definitionTable),"
   val _ = w "with the theorem records whose check unfolds them:"
-  fun defsOf th =
-    (DependentEval.definitionsUsed := [];
-     ignore (verifyTheorem th);
-     !DependentEval.definitionsUsed)
-  val defUse = List.map (fn th => (#name th, defsOf th)) allTheorems
+  val defUse = List.map (fn th => (#name th, definitionsUnfolded th)) allTheorems
   val _ = List.app (fn d =>
             let
               val n = DependentEval.definitionName d

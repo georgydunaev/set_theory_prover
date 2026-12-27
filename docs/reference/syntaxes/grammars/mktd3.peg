@@ -5,6 +5,7 @@ skip    \(\*([^*]|\*+[^*)])*\*+\)
 MARK    :=|->|=>|[():;,*=]
 STRING  "[^"\n]*"
 NUM     [0-9]+
+REASON  [a-z]+(-[a-z]+)+
 WORD    [A-Za-z0-9_'%]+
 %syntax
 file        <- 'theory' 'MKTD3' ';' declaration* end
@@ -15,6 +16,7 @@ declaration <- 'use' STRING ';'
              / 'definition' name group* ':' ('Prop' / 'Class') ':=' open ';'
              / ('member' / 'pair') 'definition' name group+ ':=' open ';'
              / ('constant' / 'axiom') name ':' open ';'
+             / 'discouraged' name ':' (REASON / WORD) ('use' (!'allowed' name)+)? ('allowed' name+)? ';'
              / 'term' 'theorem' name ':' open (':=' open / 'by' tactic NUM) ';'
 tactic      <- 'routine' / 'classEquation'
 group       <- '(' name+ ':' term ')'

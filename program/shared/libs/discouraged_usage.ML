@@ -4,8 +4,9 @@
   (decision systems/discouraged-usage).
 
   A label stands beside its entry. In a library written in SML it is around the row of the entry (row) or after the
-  lemma (label); in a .mktd1 file it is the declaration "discouraged" (readAdvice). The entries named under use may cite
-  the labelled entry, and so may those under allowed; tests/discouraged_usage.ML refuses any other citation.
+  lemma (label); in a .mktd1 or .mktd3 file it is the declaration "discouraged" (readAdvice). The entries named under use
+  may cite the labelled entry, and so may those under allowed; tests/discouraged_usage.ML (MKTD1A) and
+  tests/discouraged_usage_mktd3.ML refuse any other citation.
   [WHY] A label is advice about proofs and no part of the logic: the pedestal does not know it, and a proof that
   uses a discouraged entry is as valid as any other.
 **)
@@ -55,7 +56,8 @@ struct
                              | w :: _ => refuse ("expected use or allowed, found " ^ w)
     in { reason = reason, use = use, allowed = allowed } end
 
-  (* the labels of a library written in SML, the last first *)
+  (* the labels of MKTD1A, the last first. [WHY] MKTD3 does not use the table: a program may read the same .mktd3 file
+     twice, so PedestalTermReader returns the labels among the entries. *)
   val table : (string * Advice) list ref = ref []
 
   fun labels () : (string * Advice) list = List.rev (!table)
@@ -69,16 +71,19 @@ struct
      another entry, so it must name one. *)
   fun needsInstead r = r <> Unchecked andalso r <> Demonstration
 
-  fun label (name : string) (a as { reason, use, allowed } : Advice) : unit =
+  (* refuses a label that is wrong by itself or that repeats a name of labels *)
+  fun checkLabel (labels : (string * Advice) list) (name : string, { reason, use, allowed } : Advice) : unit =
     let fun refuse m = raise DiscouragedError (name ^ ": " ^ m)
     in
-      if Option.isSome (advice name) then refuse "has a label already"
+      if List.exists (fn (n, _) => n = name) labels then refuse "has a label already"
       else if null use andalso needsInstead reason then refuse (reasonName reason ^ " needs an entry to use instead")
       else if member (use @ allowed) name then refuse "names itself"
       else case repeated (use @ allowed) of
                SOME x => refuse ("names " ^ x ^ " twice")
-             | NONE => table := (name, a) :: !table
+             | NONE => ()
     end
+
+  fun label (name : string) (a : Advice) : unit = (checkLabel (!table) (name, a); table := (name, a) :: !table)
 
   (* the row of an index entry, with its label *)
   fun row (a : Advice) (entry as (name, _)) = (label name a; entry)
