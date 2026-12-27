@@ -209,16 +209,7 @@ fi
 # change to commit, so it is built on every run, after mathematics/outline.html above.
 status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
 timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
-CORE=program/mktd1/pedestal/01_core_ast.ML
-C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
-if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then
-  # [WHY] 010_logic.tex lists ../set_theory_prover/program/CONTENT.ML (ignored, generated):
-  # the pedestal datatypes between the "TO PDF PART" markers, the rule of
-  # program/mktd1/site/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
-  # stale CONTENT.ML extracted from an archived experiment.
-  sed -n '/^(\*\*\* TO PDF PART BEGIN \*\*\*)/,/^(\*\*\* TO PDF PART END \*\*\*)/p' \
-    "${P}/set_theory_prover/${CORE}" > "${P}/set_theory_prover/program/CONTENT.ML"
-  [ -s "${P}/set_theory_prover/program/CONTENT.ML" ] || finish "FAIL no TO PDF PART markers in ${CORE}" 1
+if changed book foundations .; then
   status "RUNNING build foundations book (foundations ${F_SHA})"
   OUT="${RUN}/book"; mkdir -p "${OUT}"
   pass() { (cd "${P}/foundations" && timeout 300 pdflatex -interaction=nonstopmode \
@@ -230,7 +221,7 @@ if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; t
   grep -E "^! " "${OUT}/001_foundations.log" | sort | uniq -c | head -10
   cp "${OUT}/001_foundations.pdf" "${SITE}/foundations.pdf"
   rm -rf "${OUT}"
-  BUILT="${BUILT} book@${F_SHA}"; NEW_STAMPS+=("book ${F_SHA}" "bookcore ${C_SHA}")
+  BUILT="${BUILT} book@${F_SHA}"; NEW_STAMPS+=("book ${F_SHA}")
 fi
 
 [ -n "${BUILT}" ] || finish "SKIP PDFs: sources unchanged (set_theory_prover ${S_SHA}, foundations ${F_SHA})" 0

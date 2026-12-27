@@ -13,5 +13,4 @@ val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
 val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
 val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = PolyML.use "mktd1/main/09_entries.ML";
-val _ = PolyML.use "mktd1/site/10_pdf_generator.ML";
 val _ = PolyML.use "mktd1/main/11_meta_and_main.ML";

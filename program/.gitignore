@@ -1,5 +1,4 @@
 *.out
-CONTENT.ML
 generated_getters.ML
 *.pdf
 *.ps

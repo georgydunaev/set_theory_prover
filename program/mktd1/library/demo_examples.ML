@@ -189,9 +189,6 @@ fun main_DEMO() = (
   (* explicit forward proof *)
   let
     open GlobVar;
-    val inFile = "mktd1/pedestal/01_core_ast.ML";
-    val _ = copyContentBetweenMarkers inFile;
-
     val show_types_saved = !show_types;
     val _ = (show_types:=(!demo_show_types));
      

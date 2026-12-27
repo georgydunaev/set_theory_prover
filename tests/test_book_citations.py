@@ -47,5 +47,18 @@ class BookCitations(unittest.TestCase):
         self.assertEqual(missing, [], "no generated file in foundations/generated/latex")
 
 
+    def test_pictures_are_taken(self):
+        """Every \\outlinepicture of the book is one that tools/book_pictures.py takes, and its file exists."""
+        used = set()
+        for f in book_sources():
+            text = re.sub(r"(?<!\\)%.*", "", open(os.path.join(BOOK, f), encoding="utf-8", errors="replace").read())
+            used |= set(re.findall(r"\\outlinepicture\{[\d.]+\}\{(\w+)\}", text))
+        tool = open(os.path.join(ROOT, "tools", "book_pictures.py"), encoding="utf-8").read()
+        taken = set(re.findall(r'^    \("(\w+)", "MKTD', tool, re.M))
+        files = {n for n in taken if os.path.isfile(os.path.join(BOOK, "generated", "pictures", n + ".png"))}
+        self.assertEqual(used, taken, "the pictures used in the book and those that the tool takes")
+        self.assertEqual(files, taken, "no file in foundations/generated/pictures")
+
+
 if __name__ == "__main__":
     unittest.main()

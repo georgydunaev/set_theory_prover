@@ -355,6 +355,8 @@ check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obelis
 # export, it read those of the previous commit (#8529).
 check latex-identifiers python3 -B -m unittest discover -s "${S}/tests" -p test_generated_latex_identifiers.py
 check links python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py"
+# The pictures of the outlines in the book. If one cannot be taken, the book keeps its last picture.
+check book-pictures python3 "${S}/tools/book_pictures.py" "${T}/obeliskproofassistant.github.io" "${T}/foundations/generated/pictures"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
 # [WHY] Successful tests are not a requirement for generating, committing
