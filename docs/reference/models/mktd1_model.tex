@@ -387,7 +387,7 @@ Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
       \indexentry{axm_comprehension_elim}, \indexentry{axm_comprehension_intro}):
       $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\sem{\varphi}_{\rho[x:=a]}=1\}\subseteq V_\kappa$,
       whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$. The two axioms
-      are the two directions of the closed statement $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{x\mid\aq{\varphi}\}
+      are the two directions of the closed formula $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{x\mid\aq{\varphi}\}
       \leftrightarrow(x\set\wedge\aq{\varphi}))$, for every bound name $x$ other than $\varphi$.
       Under an R-assignment $\rho$ with $t=\rho(\varphi)\in\Fm_0$, the name $x$ does not change the
       value of $\varphi$, so $V(\aq{\varphi},\rho[x:=a])=V(t,\rho[x:=a])$ is defined for each
@@ -552,7 +552,7 @@ applies to the premises under $\sigma$. Two different formulas may become equal,
 $\proofctor{Cut}$, which removes all copies of the cut formula, and the rules that replace the first
 copy of a context formula may give another context. Put the active formula first by context change
 and then apply the rule. Each further copy that is removed or left over is the image of
-a formula that also stands in the context of the conclusion, or is the cut formula itself; context
+a formula that also stands in the context of the statement that is proved, or is the cut formula itself; context
 change restores the context of $S\sigma$.
 
 \emph{$\proofctor{ForaL}$, $\proofctor{ExisR}$.} Let the instance be $A[o/x]$, with $x$ not a variable
@@ -606,12 +606,12 @@ by $e_{\theta'}(\beta)$ with $\theta'(i)=e_\theta(\mathcal D_{i+1})$, and commut
 constructor; the expansion of a derivation $\mathcal D$ with no unbound slot is $e_\emptyset(\mathcal D)$.
 By induction on $\mathcal D$: if the pedestal derives $S$ from $\mathcal D$ in the slot environment
 $S_1,\dots,S_n$ and each $\theta(i)$ derives $S_{i+1}$, then $e_\theta(\mathcal D)$ derives $S$, and
-every node of $e_\theta(\mathcal D)$ outside the $\theta(i)$ has the rule and the conclusion of a node
+every node of $e_\theta(\mathcal D)$ outside the $\theta(i)$ has the rule and the statement of a node
 the pedestal derived from $\mathcal D$. For $\mathsf{Slot}(i)$ this is the assumption on $\theta(i)$;
 for $\mathsf{Alias}$ the hypothesis for the premises $\mathcal D_j$ (environment $S_1,\dots,S_n$)
 gives the hypothesis on $\theta'$, and the hypothesis for the body $\beta$ (environment the
-conclusions of the $\mathcal D_j$) gives the claim. Every other rule computes its conclusion from the
-conclusions of its premises and the data of the node, except the plainness guard of
+statements that the $\mathcal D_j$ prove) gives the claim. Every other rule computes its statement from the
+statements of its premises and the data of the node, except the plainness guard of
 $\proofctor{InT}$, which reads the premise proof: it refuses a premise with an unbound slot, so there
 $e_\theta$ is $e_\emptyset$, and every node of the expansion carries a rule constructor (and
 definition or citation name) of a node of the premise other than $\mathsf{Alias}$ and
@@ -653,7 +653,7 @@ $\proofctor{Thm}$ citations preserves plainness.
 
 Second, induction on general $\mathcal L_R$-derivations handles the remaining rules:
 \begin{itemize}[nosep]
-\item $\proofctor{InT}$: its premise $(\F,C\vdash u)$ has a plain derivation; relabelling the outer
+\item $\proofctor{InT}$: its premise is a plain derivation of $(\F,C\vdash u)$; relabelling the outer
       theory $\F$ to $\T$ at every node translates it into a plain $\T$-derivation, and validity is
       independent of the outer theory label.
 \item The second claim: a statement whose theory is not the constant $\F$ is concluded only by
@@ -661,14 +661,14 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
       the same theory, since axioms, definitions and postulates are stated in $\F$ and
       $\proofctor{Omnis}$ concludes in $\F$. $\proofctor{Credo}$ is treated below. A rule whose premises
       have plain derivations gives a plain derivation.
-\item $\proofctor{Omnis}$ from $S=(W,C\vdash u)$: let $\rho$ be an R-assignment and let $\sigma$ be its
+\item $\proofctor{Omnis}$ from a proof of $S=(W,C\vdash u)$: let $\rho$ be an R-assignment and let $\sigma$ be its
       restriction to the free code and theory variables of $S$. The guard of $\proofctor{Omnis}$
       admits no other free variable of a syntax sort. So $\Holds(S)$ has at $\rho$ the value of
       $\Holds(S\sigma)$. If the theory of $S\sigma$ is $\F$, the induction hypothesis gives validity of $S$,
       and $S\sigma$ is valid by Lemma~\ref{lem:splice}. If it is $\T$, then $W$ is not the constant $\F$,
       so $S$ has a plain derivation, and $S\sigma$ has one by Lemma~\ref{lem:instances}. In both cases
       $\Holds(S\sigma)=1$.
-\item $\proofctor{Credo}$ from $(\F,[\,]\vdash\Holds(S))$: the induction hypothesis gives
+\item $\proofctor{Credo}$ from a proof of $(\F,[\,]\vdash\Holds(S))$: the induction hypothesis gives
       $\Holds(S)=1$ at every $\rho$. For $S$ in $\F$ this is validity of $S$, by
       Lemma~\ref{lem:splice} if $S$ has free code variables. For any other theory the guard of
       $\proofctor{Credo}$ demands that $S$ has no free variable of a syntax sort. So $S$ is in $\T$, it
