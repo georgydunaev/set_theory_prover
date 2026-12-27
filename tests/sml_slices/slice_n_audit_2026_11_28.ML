@@ -1,7 +1,7 @@
 (**
   set_theory_prover/tests/sml_slices/slice_n_audit_2026_11_28.ML
   Second soundness audit (2026-11-28, after the external report #8108): proofs of False of the same
-  kinds as the reported bugs, each of which the MKTD1 pedestal must reject.
+  kinds as the reported bugs, each of which the MKTD1A pedestal must reject.
     - eigenvariable occurring in the context, for every kind of type (the #8109 bug was a
       freeness check that depended on the type);
     - eigenvariable of ExisL free in the conclusion;

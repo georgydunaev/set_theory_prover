@@ -2,7 +2,7 @@
 """PLAN 12 (#8480): each program/mktd1/theories/*.mktd1 file, read by
 program/mktd1/theories/mktd1_reader.ML, proves exactly the statements that the SML library file it
 translates (program/mktd1/library/<same stem>.ML) named, within the size budget; a wrong step is
-refused. Loads the MKTD1 library, which reads the .mktd1 files (mktd1/library/foundations.ML), from
+refused. Loads the MKTD1A library, which reads the .mktd1 files (mktd1/library/foundations.ML), from
 the heap of tools/heap_debug.sh (saved first when it is stale, which takes minutes).
 
 [WHY] The statements of the SML file are the specification: RECORDED holds them as
@@ -140,12 +140,12 @@ val _ = (Mktd1Reader.readEntries "BAD_RULE_FILE"; print "BAD-RULE-ACCEPTED\n")
         handle Mktd1Reader.Mktd1Error m => print ("BAD-RULE-REFUSED " ^ m ^ "\n");
 '''
 
-WRONG = """theory MKTD1;
+WRONG = """theory MKTD1A;
 lemma wrong : forall A B. CIF T THEN A ELSE B FI = B
 proof take A B; show CIF T THEN A ELSE B FI = B by use (if_true {T} [A, B]) top; qed;
 """
 
-DEF_RULE = """theory MKTD1;
+DEF_RULE = """theory MKTD1A;
 definition def_test_sub_self (X) : TestSubSelf(X) <--> X c= X;
 definition def_test_pair_self (X) : testPairSelf(X) = {X, X};
 definition def_test_mem_sub (A) elem z : z in TestMemSub(A) <--> z set /\\ z c= A;
@@ -166,11 +166,11 @@ proof
 qed;
 """
 
-BAD_DEF = """theory MKTD1;
+BAD_DEF = """theory MKTD1A;
 definition def_bad_unclosed (X) : BadUnclosed(X) <--> X = Y;
 """
 
-BAD_RULE = """theory MKTD1;
+BAD_RULE = """theory MKTD1A;
 rule rul_bad [A B] (h : A c= B) : B c= A
 proof
   show B c= A by h;
@@ -178,7 +178,7 @@ qed;
 """
 
 
-LABEL = """theory MKTD1;
+LABEL = """theory MKTD1A;
 discouraged def_test_label : model-specific use lem_test_a lem_test_b allowed lem_test_c;
 """
 
@@ -215,7 +215,7 @@ class TestMktd1Reader(unittest.TestCase):
             bad_labels = [os.path.join(tmp, f"bad_label_{i}.mktd1") for i in range(len(BAD_LABELS))]
             for path, text in zip(bad_labels, BAD_LABELS):
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"theory MKTD1;\ndiscouraged {text};\n")
+                    f.write(f"theory MKTD1A;\ndiscouraged {text};\n")
             script = os.path.join(tmp, "check.ML")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(
@@ -230,7 +230,7 @@ class TestMktd1Reader(unittest.TestCase):
                                  capture_output=True, text=True, timeout=900,
                                  env=dict(os.environ, OBELISK_GEN_DIR=tmp))
             self.assertEqual(res.returncode, 0, (res.stdout + res.stderr)[-3000:])
-            with open(os.path.join(tmp, "MKTD1_STATEMENTS.txt"), encoding="utf-8") as f:
+            with open(os.path.join(tmp, "MKTD1A_STATEMENTS.txt"), encoding="utf-8") as f:
                 proved = dict(line.rstrip("\n").split("  ", 1) for line in f)
         out = res.stdout + res.stderr
         for name in FILES:

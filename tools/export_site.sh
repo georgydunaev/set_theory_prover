@@ -3,23 +3,23 @@
 # system renders its pages, then the pages are published, the links validated and the reports
 # certified together.
 #
-#   bash tools/export_site.sh                 # MKTD1 loads the pedestal and library from source
-#   bash tools/export_site.sh --saved-heap    # MKTD1 starts from the heap of tools/heap_debug.sh, saved first when stale
+#   bash tools/export_site.sh                 # MKTD1A loads the pedestal and library from source
+#   bash tools/export_site.sh --saved-heap    # MKTD1A starts from the heap of tools/heap_debug.sh, saved first when stale
 #   bash tools/export_site.sh --only "ROCQ LEAN4"   # the named systems, no certificate
 #   bash tools/export_site.sh --changed       # without the systems whose inputs and published pages are as after
 #                                             # their last render (tools/render_inputs.py)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to ZFCT/, NBGT/, MKTDS/, MKTD1/, MKTD1B/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/, ISABELLE/, Metamath/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to ZFCT/, NBGT/, MKTDS/, MKTD1A/, MKTD1B/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, AnTT/, HiObTT/, CuAgda/, ISABELLE/, Metamath/ next to it (tools/publish_pages.py).
 # Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
 # so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type pedestal,
-# MKTD1 the full library, NBGT only its own small pedestal, ZFCT, MKTD1B, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath only the type checker of theory files.
+# MKTD1A the full library, NBGT only its own small pedestal, ZFCT, MKTD1B, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath only the type checker of theory files.
 # [WHY] The systems are decoupled and may run in parallel. Each process
 # writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
-# publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,
-# whose links to MKTD1 entries are routed with MKTD1's published report. A failed system does not
+# publishes the stages one after the other when all have finished, MKTD1A before MKTD2 and MKTD3,
+# whose links to MKTD1A entries are routed with MKTD1A's published report. A failed system does not
 # stop the others.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -29,12 +29,12 @@ P="${REPO}/program"
 SYSTEMS=(ZFCT MKTD1B NBGT MKTDS ROCQ LEAN3 LEAN4 HoTT AnTT HiObTT CuAgda
   ISABELLE
   Metamath
-  MKTD3 MKTD2 BASE MKTD1)
-declare -A MAXHEAP=([NBGT]=500 [MKTD1B]=500 [MKTDS]=2000 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN3]=500 [LEAN4]=500 [HoTT]=500 [AnTT]=500 [HiObTT]=500 [CuAgda]=500
+  MKTD3 MKTD2 BASE MKTD1A)
+declare -A MAXHEAP=([NBGT]=500 [MKTD1B]=500 [MKTDS]=2000 [BASE]=1500 [MKTD1A]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN3]=500 [LEAN4]=500 [HoTT]=500 [AnTT]=500 [HiObTT]=500 [CuAgda]=500
   [ISABELLE]=500
   [Metamath]=500)
 # [WHY] Each process has its own time limit (s); a system that hangs fails alone.
-declare -A LIMIT=([NBGT]=300 [MKTD1B]=300 [MKTDS]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN3]=300 [LEAN4]=300 [HoTT]=300 [AnTT]=300 [HiObTT]=300 [CuAgda]=300
+declare -A LIMIT=([NBGT]=300 [MKTD1B]=300 [MKTDS]=300 [BASE]=300 [MKTD1A]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN3]=300 [LEAN4]=300 [HoTT]=300 [AnTT]=300 [HiObTT]=300 [CuAgda]=300
   [ISABELLE]=300
   [Metamath]=300)
 SAVED_HEAP=""
@@ -81,9 +81,9 @@ parallel_budget() {
 # render SYSTEM: run its export script into its stage; every output line names the system
 render() {
   local system="$1" load=() rc=0
-  if [ "${system}" = MKTD1 ] && [ -n "${SAVED_HEAP}" ]; then
+  if [ "${system}" = MKTD1A ] && [ -n "${SAVED_HEAP}" ]; then
     # [WHY] The load of the library (every proof checked) is the same until the library changes, so it is
-    # saved once. It happens here, so that only MKTD1 waits for it, and only MKTD1 fails with it.
+    # saved once. It happens here, so that only MKTD1A waits for it, and only MKTD1A fails with it.
     local heap
     heap="$(bash "${REPO}/tools/heap_debug.sh" status)"
     case "${heap}" in current:*) ;; *)
@@ -101,11 +101,12 @@ render() {
     load=(--use site/record_reads.ML)
   fi
   mkdir "${STAGES}/${system}"
+  local folder="${system,,}"; [ "${system}" != MKTD1A ] || folder=mktd1   # program/mktd1/ (decision mktd1/two-outlines)
   # [WHY] --foreground: the process stays in the group that the caller's own timeout or --cancel stops
   (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" OBELISK_READS="${STAGES}/${system}.reads" timeout --foreground -k 10 "${LIMIT[${system}]}" \
      poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
-     --eval "val () = (PolyML.print_depth 0; use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
-               handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
+     --eval "val () = (PolyML.print_depth 0; use \"${folder}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
+               handle e => (print (\"${folder}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);") 2>&1 | sed -u "s/^/[${system}] /" || rc=$?
   [ "${rc}" != 124 ] || echo "[${system}] stopped at its limit of ${LIMIT[${system}]} s"
   # [WHY] (operator, 2026-12-20) MKTD3.obt is the theory file with the proofs, written from the .mktd3 files
@@ -175,14 +176,14 @@ fi
 rm -f "${CERT}"
 (cd "${P}" && python3 ../tools/pedestal_pass.py export-start "${START}")
 
-# [WHY] MKTD2 and MKTD3 count the entry addresses of MKTD1's published report among their inputs, so when MKTD1
+# [WHY] MKTD2 and MKTD3 count the entry addresses of MKTD1A's published report among their inputs, so when MKTD1A
 # moves an entry in this run, they are rendered in the next one.
 if [ -n "${CHANGED}" ]; then
   WANTED=()
   for system in "${SYSTEMS[@]}"; do
     if python3 "${REPO}/tools/render_inputs.py" current "${system}" "${GEN}"; then
       echo "[${system}] unchanged since its last render: skipped"
-      [ "${system}" != MKTD1 ] || python3 "${REPO}/tools/render_inputs.py" stamp "${GEN}"
+      [ "${system}" != MKTD1A ] || python3 "${REPO}/tools/render_inputs.py" stamp "${GEN}"
     else WANTED+=("${system}"); fi
   done
   SYSTEMS=("${WANTED[@]}")

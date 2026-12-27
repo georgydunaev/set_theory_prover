@@ -79,14 +79,14 @@ proofs makes A and A->B true, so B is true. Therefore the exact conclusion of
 any accepted constructor-generated proof tree is a tautology. This argument
 uses no assumption that a bare success flag supplied by a caller is trustworthy.
 
-K and S correspond to the existing MKTD1 propositional weakening and Frege
+K and S correspond to the existing MKTD1A propositional weakening and Frege
 schemas; modus ponens is the intended pilot rule. This is only an implicational
 fragment. It implements neither contexts/quantifiers, class theory, nor reflection.
 The Church proof interface has not been proved to characterize all inhabitants
 by a parametricity theorem. Result pairs are public data, not a sealed theorem
 type; only the checker call on a proof and requested conclusion is the pilot
 acceptance path. The file is an experimental ODL checker, not a replacement for
-MKTD1's sealed pedestal, and no global MKTD1/MKTD3 soundness claim follows from it.
+MKTD1A's sealed pedestal, and no global MKTD1A/MKTD3 soundness claim follows from it.
 
 ## Finite-data and certified checker
 
@@ -96,7 +96,7 @@ contain `Sum (Formula * Formula) (Formula * (Formula * Formula))`, distinguishin
 K and S arguments; a branch contains the minor and major MP proofs. Every
 inhabitant of this fixed inductive syntax is a finite constructor tree in the
 intended model. No Church parametricity assumption is used for this representation.
-K corresponds exactly to MKTD1 `Thm.A1`, S to `Thm.A2`, and branch checking to
+K corresponds exactly to MKTD1A `Thm.A1`, S to `Thm.A2`, and branch checking to
 `Thm.MP minor major`, all in the empty context and theory `Fau`. Slice aj checks
 60 shared proof trees, including invalid MP combinations and nested derivations.
 This is differential evidence, not a proof of the complete translation.
@@ -135,7 +135,7 @@ The boolean checker remains a comparison/reference implementation.
 
 This is soundness by a proof-carrying return type for an implicational fragment.
 It is not a completeness theorem, a machine-checked proof of the SML evaluator,
-a general proof of normalization, a proof of MKTD1's reflection, or a full
+a general proof of normalization, a proof of MKTD1A's reflection, or a full
 self-hosted pedestal. Public result constructors cannot make validity evidence without a
 term of the required proposition, but the external boundary still accepts only
 finite K/S/MP proof syntax. Resource failure never counts as success.

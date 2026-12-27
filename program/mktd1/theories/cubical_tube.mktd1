@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # A family d of paths on a box, a cube x at the start and a cube y at the end are the walls of a box with one more direction: a tube.
 section "Walls around a path";
 abbrevTerm Then (s t) := RelationComposition(s, t);

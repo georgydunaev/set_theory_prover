@@ -1,4 +1,4 @@
-# MKTD1 outline sections (read by program/mktd1/site/mktd1_outline.ML, write_outline; format in
+# MKTD1A outline sections (read by program/mktd1/site/mktd1_outline.ML, write_outline; format in
 # program/shared/html/outline_format.md). One "=" per level; every section is expanded on the page unless
 # marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
 # entry, a lemma like a theorem: a lemma stands before the theorems whose proofs cite it. The rows are

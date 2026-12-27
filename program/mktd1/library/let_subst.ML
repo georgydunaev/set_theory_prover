@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/let_subst.ML
 
-  The four let/substitution constructs of MKTD1 (operator decision 2026-11-26, FACTBOOK section 4):
+  The four let/substitution constructs of MKTD1A (operator decision 2026-11-26, FACTBOOK section 4):
 
     construct                notation             kind                     meaning
     explicit substitution    e(|t/x|)             node ESubst              SigmaAx:  phi(|t/x|) <-> phi[t/x]

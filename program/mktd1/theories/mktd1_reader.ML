@@ -1,8 +1,8 @@
 (**
   program/mktd1/theories/mktd1_reader.ML
-  PLAN 12 (#8480): the reader of .mktd1 files, the MKTD1 library as source text.
+  PLAN 12 (#8480): the reader of .mktd1 files, the MKTD1A library as source text.
   Declarations, each ending with ";":
-      theory MKTD1;
+      theory MKTD1A;
       use "file.mktd1";
       section "Title";   subsection "Title";
       abbrevFm NAME (x y) := FORMULA;      abbrevTerm NAME (x y) := CLASS;
@@ -918,9 +918,9 @@ struct
           in
             case pieces (stripComments (readFile p)) of
                 first :: rest => (case firstWord first of
-                                      ("theory", "MKTD1") => go rest
-                                    | ("theory", other) => fail p ("a .mktd1 file is of theory MKTD1, not " ^ other)
-                                    | _ => fail p "a .mktd1 file begins with 'theory MKTD1;'")
+                                      ("theory", "MKTD1A") => go rest
+                                    | ("theory", other) => fail p ("a .mktd1 file is of theory MKTD1A, not " ^ other)
+                                    | _ => fail p "a .mktd1 file begins with 'theory MKTD1A;'")
               | [] => fail p "an empty file"
           end
       (* abbrevFm NAME (x y) := BODY *)
@@ -942,8 +942,8 @@ struct
 
   (* a file of the library chain (mktd1/library/foundations.ML), read like
      CheckSelection.useIfNeeded loads an SML file: skipped after the file named by OBELISK_CHECK_UPTO *)
-  (* [WHY] the files read by useIfNeeded, in the order of the library chain: the MKTD1 site
-     generator writes them as one file, MKTD1.mktd1, the "mktd1" download of the outline (#8483) *)
+  (* [WHY] the files read by useIfNeeded, in the order of the library chain: the MKTD1A site
+     generator writes them as one file, MKTD1A.mktd1, the "mktd1" download of the outline (#8483) *)
   val chain : string list ref = ref []
   fun useIfNeeded (path : string) : unit =
     if !CheckSelection.passedUpto then print ("[check-selection] skipped " ^ path ^ "\n")

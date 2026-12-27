@@ -151,8 +151,8 @@ class TestFiles(unittest.TestCase):
                 ("obt", 'Thm t : (a := b;'), ("obt", "Type T End"), ("obt", "Thm t : a = b := c;"),
                 ("obt", "Type T Computation x : T; End;"), ("mktd3", "constant c : Class;"),
                 ("mktd3", "theory MKTD3; constant c : (Class);"), ("mktd2", "theory MKTD3;"),
-                ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1; lemma l : Top proof qed;"),
-                ("mktd1", "theory MKTD1; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
+                ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1A; lemma l : Top proof qed;"),
+                ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
                 ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;')):
             with self.subTest(grammar=name, text=text):
                 self.assertNotEqual(refusal(grammar(name), text), "")

@@ -10,7 +10,7 @@
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\modellink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\indexentry}[1]{\modellink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\code{#2}}
 
 \newtheorem{definition}{Definition}
@@ -58,7 +58,7 @@ soundness. The raw term grammar is defined in
 \noindent\modellink{MKTD3/outline.html}{MKTD3 theorem outline} \quad
 \sitelink{syntaxes/mktd3_syntax.pdf}{MKTD3 syntax (PDF)} \quad
 \sitelink{rules/mktd3_rules.pdf}{MKTD3 rules (PDF)} \quad
-\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+\sitelink{models/mktd1_model.pdf}{MKTD1A models (PDF)}
 
 \section{Two-hierarchy set-theoretic universe arrangement}
 
@@ -69,7 +69,7 @@ layers of inaccessible cardinals:
 \item \emph{Internal set-and-class domain:} a strongly inaccessible cardinal $\kappa$ such that the
       strongly inaccessible cardinals below $\kappa$ form an unbounded sequence
       $\mu_0 < \mu_1 < \cdots < \kappa$. As in $M_\kappa$ of
-      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}, sets are elements of $V_\kappa$ and
+      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}, sets are elements of $V_\kappa$ and
       classes are subsets $\mathcal P(V_\kappa)$, equipped with a choice function $c$ on non-empty
       subsets of $V_\kappa$.
 \item \emph{External universe hierarchy:} a strictly increasing sequence of strongly inaccessible
@@ -219,7 +219,7 @@ In particular, \modellink{MKTD3/symbols/dom-op.html}{\code{Dom}} and
 \modellink{MKTD3/symbols/valof-op.html}{\code{ValOf}} evaluate fibre lookup with off-domain default
 $V_\kappa$ (distinguishing an absent fibre from a represented empty fibre $\emptyset$), while
 \modellink{MKTD3/symbols/PiGraph.html}{\code{PiGraph}}$(B)$ interprets the pure, total,
-single-valued set-graph dependent product (matching MKTD1 \indexentry{def_dependent_product} on set
+single-valued set-graph dependent product (matching MKTD1A \indexentry{def_dependent_product} on set
 domains).
 
 \paragraph{Satisfaction of all postulates in \code{globalTheoremContext}.}
@@ -243,7 +243,7 @@ $\ast\in\mathrm{El}(1)$:
       \modellink{MKTD3/axioms/axm_tarski_universes.html}{\code{axm\_tarski\_universes}} and
       \modellink{MKTD3/axioms/axm_global_choice.html}{\code{axm\_global\_choice}} hold in
       $M_\kappa=(V_\kappa,\mathcal P(V_\kappa))$ by the same verification as in
-      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
+      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \item \emph{Limitation of size,}
       \modellink{MKTD3/axioms/axm_size_limitation.html}{\code{axm\_size\_limitation}}: in $M_\kappa$ the class
       $\modellink{MKTD3/symbols/card-op.html}{\code{Cardinality}}(V_\kappa)$ is $\kappa$, so the premise says
@@ -282,7 +282,7 @@ $\mathrm{El}(\llbracket\code{False}\rrbracket)=\mathrm{El}(0)=\emptyset$, no clo
 This model argument establishes semantic soundness of the mathematical typing rules in ZFC assuming
 $\kappa$ (inaccessible limit of inaccessibles) together with the external inaccessible sequence
 $\lambda_0<\lambda_1<\cdots$ above $\kappa$ (a stronger cardinal hypothesis than the single-$\kappa$
-assumption sufficient for MKTD1 and MKTD2). It does not prove full syntactic subject reduction or
+assumption sufficient for MKTD1A and MKTD2). It does not prove full syntactic subject reduction or
 strong normalization (which fails for unrestricted membership rewrites and remains open for the
 acyclic core via CIC translation, \#8156), nor does it provide a machine-checked proof that the SML
 implementation \sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{dependent\_typechecker.ML} and

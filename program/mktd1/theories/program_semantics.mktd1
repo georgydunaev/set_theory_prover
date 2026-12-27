@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Programs are trees of a W-type; Sem(S) sends each program to a relation on the class S of states: the pairs (s, t)
 # such that the program, started in s, can end in t (decision mktd1/program-semantics).
 section "Programs as trees";

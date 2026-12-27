@@ -105,7 +105,7 @@ fun functionGraph base D term setAt =
       pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
 
 (* [WHY] #8448: the last step of every injection, proved once (it unfolded def_card_less_eq and
-   def_class_map at each use: 32106 symbols, 58 times in MKTD1_PROOF_REPETITIONS).
+   def_class_map at each use: 32106 symbols, 58 times in MKTD1A_PROOF_REPETITIONS).
    G class function, Dom G = D, G[D] c= C, G injective  ==>  D <= C *)
 val lem_card_less_eq_from_injection =
   let

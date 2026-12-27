@@ -137,7 +137,7 @@ local
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^
-         "Tarski, the core that " ^ nameMKTD1 ^ ", " ^ nameMKTD2 ^ " and " ^ nameMKTD3 ^ " extend. It has " ^ Int.toString (List.length logic_axioms) ^
+         "Tarski, the core that " ^ nameMKTD1A ^ ", " ^ nameMKTD2 ^ " and " ^ nameMKTD3 ^ " extend. It has " ^ Int.toString (List.length logic_axioms) ^
          " axioms of logic, " ^ Int.toString (List.length axioms) ^ " axioms of the theory, " ^
          Int.toString (List.length inference_rules) ^ " inference rules and no axiom schema: each axiom is a single " ^
          "formula, and where a schema would vary over formulas it has a " ^

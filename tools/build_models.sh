@@ -2,7 +2,7 @@
 # Build the papers on the syntaxes (docs/reference/syntaxes/*_syntax.tex: the terms of a system; *_file_syntax.tex:
 # a source format, with its grammar from grammars/*.peg), derivation
 # rules (docs/reference/rules/*_rules.tex; and the axioms of ZFCT, zfct_axioms.tex), semantic models (docs/reference/models/*_model.tex) and categorical
-# semantics notes (docs/reference/models/*_categorical_semantics.tex) of ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath.
+# semantics notes (docs/reference/models/*_categorical_semantics.tex) of ZFCT, NBGT, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath.
 # With --papers: the papers docs/explain/papers/<part>/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,

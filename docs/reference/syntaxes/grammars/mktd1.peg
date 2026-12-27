@@ -5,7 +5,7 @@ MARK    :=|<-->|<->|-->|->|=<=|<=|!=|c=|u\+|n\+|/\\|\\/|exists!|[()\[\]{}|,:.;=<
 STRING  "[^"\n]*"
 NAME    [A-Za-z_](-[A-Za-z]|[A-Za-z0-9_'])*|[0-9]+
 %syntax
-file        <- 'theory' 'MKTD1' ';' declaration* end
+file        <- 'theory' 'MKTD1A' ';' declaration* end
 declaration <- 'use' STRING ';'
              / ('section' / 'subsection') STRING ';'
              / 'abbrevFm' NAME names? ':=' formula ';'

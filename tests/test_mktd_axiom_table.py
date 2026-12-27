@@ -1,9 +1,9 @@
-"""#8114: one axiom list for MKTD1 and MKTD3.
+"""#8114: one axiom list for MKTD1A and MKTD3.
 
-Every primitive axiom rule of the MKTD1 pedestal (Thm.rule_principle, constructors P<Name>Ax_prf)
+Every primitive axiom rule of the MKTD1A pedestal (Thm.rule_principle, constructors P<Name>Ax_prf)
 has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real pedestal rule; every
-class-theory axiom that MKTD3 postulates (mktdAxiomTable) is the counterpart of an MKTD1 pedestal axiom or
-is marked as proved in MKTD1. The MKTD3 side (every pst_ and axm_ postulate classified) is checked when
+class-theory axiom that MKTD3 postulates (mktdAxiomTable) is the counterpart of an MKTD1A pedestal axiom or
+is marked as proved in MKTD1A. The MKTD3 side (every pst_ and axm_ postulate classified) is checked when
 program/mktd3/library/verified_theorems.ML loads.
 """
 import re
@@ -34,16 +34,16 @@ class TestMktdAxiomTable(unittest.TestCase):
         rules = mktd1_axiom_rules()
         self.assertGreater(len(rules), 10)
         rows = set(re.findall(r'\("(\w+)",', sml_list("mktd1AxiomRules")))
-        self.assertEqual(sorted(rules - rows), [], "MKTD1 axiom rules missing from mktd1AxiomRules")
-        self.assertEqual(sorted(rows - rules), [], "mktd1AxiomRules rows that are no MKTD1 rule")
+        self.assertEqual(sorted(rules - rows), [], "MKTD1A axiom rules missing from mktd1AxiomRules")
+        self.assertEqual(sorted(rows - rules), [], "mktd1AxiomRules rows that are no MKTD1A rule")
 
     def test_every_mktd3_axiom_is_paired(self):
         counterparts = set(re.findall(r'\("\w+", "(ax_\w+)"\)', sml_list("mktd1AxiomRules")))
         table = sml_list("mktdAxiomTable")
         for name, note in re.findall(r'\("(ax_\w+)", "[^"]*", "([^"]*)"\)', table):
             with self.subTest(axiom=name):
-                self.assertTrue(name in counterparts or "MKTD1 proves it" in note,
-                                name + " has no MKTD1 pedestal axiom and is not marked as proved in MKTD1")
+                self.assertTrue(name in counterparts or "MKTD1A proves it" in note,
+                                name + " has no MKTD1A pedestal axiom and is not marked as proved in MKTD1A")
 
 
 if __name__ == "__main__":

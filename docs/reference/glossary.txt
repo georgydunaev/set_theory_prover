@@ -8,7 +8,7 @@
 #   [[id]] [[id|text]]     link to another entry: of the same part, or else of the only part that has id
 #   [[part/id|text]]       link to the entry of that part
 #   [[decisions:part/id]]  link to a design decision (docs/decided/decisions.txt)
-#   <<Entry|text>>         link to an MKTD1 entry page (Entry must be in entry_registry)
+#   <<Entry|text>>         link to an MKTD1A entry page (Entry must be in entry_registry)
 #   [site:path|text]       link to a file of the site, for example site:rules/base_rules.pdf
 #   [https://...|text]     external link
 #   lines starting with #  comments (not shown)
@@ -199,7 +199,7 @@ A proof of a [[serial-property|serial property]] in two parts: a selector, which
 Reference: [https://arxiv.org/abs/2403.12272|S. Artemov, Serial Properties, Selector Proofs, and the Provability of Consistency].
 
 @ math/cubical-set | Cubical set
-A collection of cubes of all dimensions (points, paths, squares, ...) together with the ways to move them: to take a face, to view a cube as constant in a new direction, to rename directions. In MKTD1 all of these are [[math/cube-substitution|substitutions]]: <<def_cubical_set>>.
+A collection of cubes of all dimensions (points, paths, squares, ...) together with the ways to move them: to take a face, to view a cube as constant in a new direction, to rename directions. In MKTD1A all of these are [[math/cube-substitution|substitutions]]: <<def_cubical_set>>.
 
 @ math/cube-substitution | Substitution of coordinates
 A map that sends every coordinate of a cube to a coordinate and leaves the ends 0 and 1 where they are: <<def_substitutions>>. Sending a direction to an end gives a face.
@@ -219,22 +219,22 @@ The whole surface of a cube: an [[math/open-box|open box]] without a missing wal
 @ math/contraction | Contraction
 A choice of a path from every cube to one point that agrees with faces, constant cubes and the other substitutions: <<def_contraction>>.
 
-# ---- MKTD1 ----
+# ---- MKTD1A ----
 
-@ mktd1/mktd1 | MKTD1
-A formal system whose [[core|core]] is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom of universes]]. The letters recall Morse, Kelley, Tarski and Dunaev. The name is used in three precise forms:
+@ mktd1/mktd1 | MKTD1A
+A formal system whose [[core|core]] is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom of universes]]. The letters recall Morse, Kelley, Tarski and Dunaev. The A tells it from MKTD1B, an experimental second form of the same class theory; MKTD1 without a letter means both forms together. The name is used in three precise forms:
 
-MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
+MKTD1A-framework: the rules of logic of MKTD1A (see [[framework]]).
 
-MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD1 axioms.
+MKTD1A-theory: all statements that can be derived in the MKTD1A-framework from the MKTD1A axioms.
 
-MKTD1-system: the program that checks such derivations: the [[pedestal]] in program/mktd1/pedestal/ and the theorem library in program/mktd1/library/, written in Standard ML. Synonym: MKTD1-prover.
+MKTD1A-system: the program that checks such derivations: the [[pedestal]] in program/mktd1/pedestal/ and the theorem library in program/mktd1/library/, written in Standard ML. Synonym: MKTD1A-prover.
 
 @ mktd1/core | Core and principles beyond it
 The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], together with its definition mechanisms: definitions (a new symbol defined by a formula, which proves nothing new), and let and substitution, which can be translated away. The [site:models/mktd1_model.pdf|model article] lists its axioms. A principle beyond the core is new syntax or a new rule that cannot be translated away, for example [[quotation|quotation]] and reflection on formulas, or choice among all classes. A principle is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other principles. The list is set_theory_prover/docs/reference/extensions.txt.
 
 @ mktd1/framework | Framework
-The logical part of MKTD1: the language, the form of its judgements and the rules of logic, without the axioms of class theory. It is a classical sequent calculus, and its language can quote its own formulas ([[quotation]]).
+The logical part of MKTD1A: the language, the form of its judgements and the rules of logic, without the axioms of class theory. It is a classical sequent calculus, and its language can quote its own formulas ([[quotation]]).
 
 @ mktd1/sequent | Sequent
 The judgement (𝒯, C ⊢ φ). It says that the formula φ is derivable in the [[theory-symbols|theory]] 𝒯 from the hypotheses C. A [[derivation]] is a proof of it. The statement is not a formula; Holds(𝒯, C ⊢ φ) is the formula which says that it is derivable.
@@ -243,7 +243,7 @@ The judgement (𝒯, C ⊢ φ). It says that the formula φ is derivable in the 
 The finite list C = [φ₁, …, φₙ] of hypotheses in a [[sequent]] (𝒯, C ⊢ φ). Its members are formulas. The rules compare contexts up to order and repetition.
 
 @ mktd1/class-notions | Set, class, pair, universe
-The notions of class theory are explained in the part Mathematics. Their statements in MKTD1 are the entries <<def_is_set|set>>, <<def_is_proper_class|proper class>>, <<def_universal_class|universal class V>>, <<def_kuratowski_pair|Kuratowski pair>>, <<def_dunaev_ordered_pair|Dunaev pair>>, <<def_class_lists|class list>> with its <<def_mark|coordinate markers>>, <<def_class_universe|class-universe>>, <<def_universe|universe>>, <<axm_tarski_universes|Tarski's axiom>> and <<axm_global_choice|global choice>>. The formula φ in global choice must be [[object-level]]. The ordered pair of MKTD1 is the [[math/dunaev-pair]].
+The notions of class theory are explained in the part Mathematics. Their statements in MKTD1A are the entries <<def_is_set|set>>, <<def_is_proper_class|proper class>>, <<def_universal_class|universal class V>>, <<def_kuratowski_pair|Kuratowski pair>>, <<def_dunaev_ordered_pair|Dunaev pair>>, <<def_class_lists|class list>> with its <<def_mark|coordinate markers>>, <<def_class_universe|class-universe>>, <<def_universe|universe>>, <<axm_tarski_universes|Tarski's axiom>> and <<axm_global_choice|global choice>>. The formula φ in global choice must be [[object-level]]. The ordered pair of MKTD1A is the [[math/dunaev-pair]].
 
 @ mktd1/application | Application
 F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In isVStageSequence(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
@@ -264,7 +264,7 @@ An additional requirement for applying a rule. It can concern an expression or t
 A tree of inference-rule applications whose root is the statement proved. The [[pedestal]] keeps the tree of every theorem and can check it again from the start.
 
 @ mktd1/theory-symbols | 𝒯, ℱ, 𝒲
-Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
+Names of theories that appear inside MKTD1A statements (𝒯, C ⊢ φ):
 
 𝒯 is the base theory: a program can list its axioms, and it is assumed to be consistent ([[foundational-assumption]]). ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
 
@@ -272,7 +272,7 @@ Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
 @ mktd1/foundational-assumption | Foundational assumption
-The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1 relative to that set theory, never in an absolute sense.
+The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1A relative to that set theory, never in an absolute sense.
 
 @ mktd1/base-sort | Base sort
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
@@ -285,7 +285,7 @@ A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
 @ mktd1/quotation | Quotation and antiquotation
-Quotation ‹φ› turns the formula φ into an object that other formulas can speak about. Antiquotation ⟦u⟧ is the inverse step: it is the formula that the expression u stands for, and inside a quotation it inserts that formula. Together they let MKTD1 state facts about its own formulas, such as [[holds|Holds]].
+Quotation ‹φ› turns the formula φ into an object that other formulas can speak about. Antiquotation ⟦u⟧ is the inverse step: it is the formula that the expression u stands for, and inside a quotation it inserts that formula. Together they let MKTD1A state facts about its own formulas, such as [[holds|Holds]].
 
 @ mktd1/holds | Holds
 Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) is derivable. It is a formula about a statement, not about classes.
@@ -301,10 +301,10 @@ Why: ℱ is the theory of the [[intended-model|intended model]], so it decides e
 This is an argument about ℱ, not a derivation inside the pedestal: the pedestal has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, was not adopted (decision mktd1/strata).
 
 @ mktd1/postulate | Unchecked postulate
-A statement the MKTD1 [[pedestal]] accepts as an [[axiom]] through its general definition mechanism. The pedestal checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
+A statement the MKTD1A [[pedestal]] accepts as an [[axiom]] through its general definition mechanism. The pedestal checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
 @ mktd1/entry | Entry
-One numbered item of the MKTD1 index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
+One numbered item of the MKTD1A index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
 
 @ mktd1/discouraged-usage | Discouraged usage
 A label of an entry that says that new proofs should not use it, why, and what to use instead. It is advice: a proof that uses such an entry is as valid as any other. The reason is one of these names.
@@ -318,9 +318,9 @@ more-assumptions: the entry to use instead is proved without choice, excluded mi
 derived-axiom: the entry is a theorem that repeats the axiom to use instead. restated: the formula of the entry is equivalent to that of the entry to use instead. demonstration: the entry shows a technique or a paradox and is not made for other proofs.
 
 @ mktd1/symbol | Symbol
-The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).
+The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1A, MKTD3 or both).
 
-Symbol of the theory: a predicate, operation or constant of MKTD1, such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
+Symbol of the theory: a predicate, operation or constant of MKTD1A, such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
 Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or ∀. Inference rules say what it means.
 
@@ -379,12 +379,12 @@ Verification: the [[status]]. It is left out when the status is the usual one: V
 # ---- MKTD2 ----
 
 @ mktd2/mktd2 | MKTD2
-A formal system for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside MKTD1 ([site:models/mktd2_model.pdf|Models of MKTD2]). Its core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]. A data function is a [[family]] on a class of sets, and there is no type of large types.
+A formal system for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside MKTD1A ([site:models/mktd2_model.pdf|Models of MKTD2]). Its core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]. A data function is a [[family]] on a class of sets, and there is no type of large types.
 
 It has no pedestal of its own. A record is in MKTD2 when the [[mktd3/pedestal|MKTD3 pedestal]] accepts it and the [[strict|strict check]] finds no violation of the [site:rules/mktd2_rules.pdf|rules R1–R7]. Every MKTD2 record is also an MKTD3 record.
 
 @ mktd2/type | Type
-"A is a type" is a judgement, not membership in a type of types. Each type is read in MKTD1 as a formula with one free class variable, that is, as a predicate on classes.
+"A is a type" is a judgement, not membership in a type of types. Each type is read in MKTD1A as a formula with one free class variable, that is, as a predicate on classes.
 
 @ mktd2/family | Family
 A function from a class of sets to classes, coded as one class (entry <<def_family>>). An element of a data function type Π(x : A). B is a family on the elements of A.
@@ -415,7 +415,7 @@ MKTD3-theory: all propositions that have a [[proof-term]] in the MKTD3-framework
 
 MKTD3-system: the program that checks such proof terms: the [[pedestal]] with the library program/mktd3/library/verified_theorems.ML. Synonym: MKTD3-prover.
 
-MKTD3 is never merged with MKTD1. A translation program compares their statements; it does not transfer proofs.
+MKTD3 is never merged with MKTD1A. A translation program compares their statements; it does not transfer proofs.
 
 @ mktd3/record-page | Reading the page of a theorem of MKTD2 or MKTD3
 The statement and the proof program are shown in Unicode and in ASCII. The type checker of the pedestal (DependentTypeChecker.check) has checked that the proof program has the statement as its type.

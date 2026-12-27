@@ -153,7 +153,7 @@ struct
 end;
 
 (* EXPERIMENT, not a trusted kernel (GitLab #8081): sealed Milner LCF
-   Theorem-Without-Proof prototype.  The trusted MKTD1 kernel is program/mktd1/kernel/. *)
+   Theorem-Without-Proof prototype.  The trusted MKTD1A kernel is program/mktd1/kernel/. *)
 structure ThmWithoutPrf :> sig
   type form = LCFKernel.form
   type thm

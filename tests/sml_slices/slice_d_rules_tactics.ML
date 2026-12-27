@@ -2,7 +2,7 @@
   tests/sml_slices/slice_d_rules_tactics.ML
   Standalone polyc Test Entrypoint -- Slice D (00_preamble .. 08_tactics)
   Verifies:
-    - Core MKTD1-system sequent rules (Ident, ImplR, Cut, AndR)
+    - Core MKTD1A-system sequent rules (Ident, ImplR, Cut, AndR)
     - Proof verification pipeline (Thm.checkPipeline)
     - Backward tactics (Ident_tac, ImplR_tac) and Validation reconstruction
     - Refusal of a code instance with a free reserved eigenvariable, at each sort

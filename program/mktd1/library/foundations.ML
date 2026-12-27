@@ -395,8 +395,8 @@ fun EI_rul () : Rule = (
     
 (* ========================================================================= *)
 (* Quantifier Inference Rules (Section 2: rul_forall_abstraction FA, rul_exists_abstraction EA, rul_generalisation Gen)        *)
-(* Context Freshness Formalization in MKTD1-system (MKTD1-theory):           *)
-(*   - In the MKTD1-system sequent pedestal (program/mktd1/pedestal/05_rules.ML),  *)
+(* Context Freshness Formalization in MKTD1A-system (MKTD1A-theory):           *)
+(*   - In the MKTD1A-system sequent pedestal (program/mktd1/pedestal/05_rules.ML),  *)
 (*     the primitive quantifier rules PForaR_prf (ForaR_Stmt_Expression) and *)
 (*     PExisL_prf (ExisL_Stmt_Expression) explicitly enforce the context     *)
 (*     freshness side condition not Ctx.IFV(v, Gamma) over the undischarged  *)
@@ -1450,7 +1450,7 @@ fun soundness_def_entry_show () = (
 
 (* ========================================================================= *)
 (* Decoupled Semantic Completeness (Omniscience, stm_semantic_completeness_of_full_theory) vs. Syntactic         *)
-(* Negation-Completeness (stm_negation_completeness_of_full_theory) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
+(* Negation-Completeness (stm_negation_completeness_of_full_theory) in MKTD1A-system (MKTD1A-theory) [Goal 4.1]:   *)
 (*   Note: Fixes a previous AI model's erroneous comment that had described  *)
 (*   syntactic negation-completeness on the semantic completeness formula    *)
 (*   by completely decoupling the two principles into separate entries:      *)

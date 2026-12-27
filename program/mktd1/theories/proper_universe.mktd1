@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Every set-sized subclass of a proper tight class belongs to it; induction equates the class to V.
 section "Proper tight classes and universes";
 

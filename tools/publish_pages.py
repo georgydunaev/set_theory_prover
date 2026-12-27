@@ -4,15 +4,15 @@ Renderers use logical URLs while building formulas and proof dependencies. This
 last export step resolves those URLs together.
 
 [WHY] The pages of each system live at the site root
-(https://obeliskproofassistant.github.io/MKTD1/entries.html), not under generated/;
+(https://obeliskproofassistant.github.io/MKTD1A/entries.html), not under generated/;
 generated/ keeps the data files (JSON, text, exports). Logical names are relative to
 generated/; physical paths here are relative to the site root (the parent of ROOT).
 
 [WHY] A page at the top of a system tree is stored under its full name
-(MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
-name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
+(MKTD1A/MKTD1A_outline.html, unambiguous for tools and agents) and published under its short
+name MKTD1A/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE or Metamath).
+repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE or Metamath).
 """
 import argparse
 from functools import cache
@@ -27,7 +27,7 @@ import tempfile
 
 from site_sections import DECISION_SECTIONS, SECTIONS
 
-ONE, TWO = "MKTD1", "MKTD3"
+ONE, TWO = "MKTD1A", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's pedestal and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
@@ -45,11 +45,11 @@ MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] The glossary and the design decisions have one page for each part
 # (mathematics, the proof assistants, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath), glossary/<part>.html and decisions/<part>.html at the site
-# root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
+# root. The MKTD1A generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind, sections in (("glossary", SECTIONS), ("decisions", DECISION_SECTIONS))
                 for part, _ in sections]
-TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S123]|MKTD1B|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[S23]|MKTD1[AB]|ZFCT|ROCQ|LEAN3|LEAN4|HoTT|AnTT|HiObTT|CuAgda|ISABELLE|Metamath)/([^/]+\.html)$')
 
 
 def stored(target):
@@ -71,8 +71,8 @@ def physical(target):
 
 class Layout:
     def __init__(self, report):
-        # [WHY] #8217: MKTD1/entries.html is an index of names. The generators write the address
-        # MKTD1_entries.html#<entry> for an entry; it leads to the page of the entry.
+        # [WHY] #8217: MKTD1A/entries.html is an index of names. The generators write the address
+        # MKTD1A_entries.html#<entry> for an entry; it leads to the page of the entry.
         self.entries = {row["name"] for row in report.get("entries", [])}
 
     @cache
@@ -95,7 +95,7 @@ class Layout:
                 base = file.removeprefix(prefix)
                 if base != file and SYMBOLS.get(base) == "InBoth":
                     return f"{owner}/symbols/{base}"
-            owner = {"InMKTD1": ONE, "InMKTD3": TWO}.get(SYMBOLS.get(file), assistant)
+            owner = {"InMKTD1A": ONE, "InMKTD3": TWO}.get(SYMBOLS.get(file), assistant)
             return f"{owner}/symbols/{file}"
         if folder == "proofs":
             kind = stem.partition("_")[0]
@@ -121,8 +121,8 @@ class Layout:
         if logical in SHARED_PAGES:
             return f"../{logical}"
         if logical in ("glossary.html", "decisions.html"):
-            # MKTD1B is a second form of the class theory of MKTD1, not a system: the glossary and decisions of MKTD1 are its own
-            return f"../{stem}/{'mktd1' if assistant == 'MKTD1B' else assistant.lower()}.html"
+            # MKTD1B is a second form of the class theory of MKTD1A, not a system: the glossary and decisions of MKTD1A are its own
+            return f"../{stem}/{'mktd1' if assistant in ('MKTD1A', 'MKTD1B') else assistant.lower()}.html"
         if logical == "index.html":
             return f"{assistant}/index.html"
         if logical == "symbols.html":
@@ -161,7 +161,7 @@ class Layout:
 def publish(owner, stage, root):
     root.mkdir(exist_ok=True, parents=True)
     site = root.parent
-    # MKTD2 and MKTD3 pages link to MKTD1 entries too; their stages use the published report.
+    # MKTD2 and MKTD3 pages link to MKTD1A entries too; their stages use the published report.
     report = next((p for p in (stage / "theory_db.json", root / "theory_db.json") if p.exists()), None)
     layout = Layout(json.loads(report.read_text()) if report else {})
     written = set()
@@ -218,11 +218,11 @@ def publish(owner, stage, root):
                 temp_link.unlink()
             os.symlink(want, temp_link)
             os.replace(temp_link, dest)
-    # MKTD1 also renders the shared notation pages and the application syntax page.
+    # MKTD1A also renders the shared notation pages and the application syntax page.
     # [WHY] Only the system trees and generated/ are ours: never prune hand-written pages.
     pages = [p for top in (*SYSTEMS, DATA) if (site / top).is_dir()
              for p in (site / top).rglob("*.html")]
-    # the data of the derivations of MKTD1 (program/mktd1/site/derivations.ML)
+    # the data of the derivations of MKTD1A (program/mktd1/site/derivations.ML)
     pages += (site / ONE / "proofs").glob("*.json")
     for path in pages:
         rel = path.relative_to(site).as_posix()

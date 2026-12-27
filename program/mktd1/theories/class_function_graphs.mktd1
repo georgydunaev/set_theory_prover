@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # A class of pairs of sets that gives each first component one second component is a class function,
 # and its value there is that second component.
 section "Class functions from their graphs";

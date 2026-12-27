@@ -9,8 +9,6 @@ import re
 from pathlib import Path
 from urllib.parse import urldefrag
 
-from outline_standalone import outline_name
-
 
 class Page(HTMLParser):
     def __init__(self, source):
@@ -97,7 +95,7 @@ def check(root, inventory):
         assert f"pr{position}(L)=pr(set{position})(L)" in rows[entry]["formula_unicode"], entry
         theorem = f"thm_dunaev_{name}_projection"
         assert f"pr{position}((A,B))={component}" in rows[theorem]["formula_unicode"], theorem
-        html = (site / f"MKTD1/definitions/{entry}.html").read_text()
+        html = (site / f"MKTD1A/definitions/{entry}.html").read_text()
         for view in ("unicode", "ansii"):
             blocks = re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', html, re.S)
             assert blocks, (entry, view)
@@ -114,11 +112,11 @@ def check(root, inventory):
         entry = "def_family_" + name
         over = entry + "_over"
         assert f"{head}(F,G)⟷((Dom(F)=Dom(G))∧{head}Over(F,G,(Dom(F)∩Dom(G))))" in rows[entry]["formula_unicode"], entry
-        assert [f"../MKTD1/definitions/{over}.html", head + "Over"] in Page(rows[entry]["formula_unicode_html"]).links, entry
+        assert [f"../MKTD1A/definitions/{over}.html", head + "Over"] in Page(rows[entry]["formula_unicode_html"]).links, entry
     assert "FamIn(f,F)" in rows["thm_dependent_product_characterization"]["formula_unicode"]
     assert "FamEq(f,g)" in rows["thm_dependent_product_extensionality"]["formula_unicode"]
     assert "FamEqOver(H,G,X)" in rows["thm_m_corecursion_unique"]["formula_unicode"]
-    family = (site / "MKTD1/definitions/def_family.html").read_text()
+    family = (site / "MKTD1A/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii"):
         blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
@@ -126,9 +124,9 @@ def check(root, inventory):
         assert len(blocks) == 2, ("def_family", view)
         for block in blocks:
             assert [dest, "isPureGraph"] in Page(block).links, ("def_family", view)
-    assert (site / "MKTD1/definitions/def_pure_graph.html").is_file()
-    stage = "../MKTD1/definitions/def_von_neumann_stage_laws.html"
-    application = "../MKTD1/symbols/valof-op.html"
+    assert (site / "MKTD1A/definitions/def_pure_graph.html").is_file()
+    stage = "../MKTD1A/definitions/def_von_neumann_stage_laws.html"
+    application = "../MKTD1A/symbols/valof-op.html"
     for name in ("def_von_neumann_stage_laws", "def_von_neumann_stage_graph"):
         page = Page(rows[name]["formula_unicode_html"])
         variables = [href for href, label in page.links if label == "V"]
@@ -142,15 +140,15 @@ def check(root, inventory):
             # V(A) and V(B) in V(A) = U {Y | exists B. B in A /\ Y = P(V(B))}
             assert len(uses) == 2 and all(page.parts[i + 1] == ("(", application) for i in uses), name
             assert any("(" in label and href is None for label, href in page.parts), name
-    pair = "../MKTD1/symbols/opair-op.html"
+    pair = "../MKTD1A/symbols/opair-op.html"
     assert {text for href, text in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
 
-    assert ["../MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links
+    assert ["../MKTD1A/symbols/universal-class-const.html", "V"] in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links
     assert len(Page(rows["rul_in_t"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
-    for path in [site / "MKTD1/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
-                 *sorted((site / "MKTD1/definitions").glob("*.html"))]:
+    for path in [site / "MKTD1A/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
+                 *sorted((site / "MKTD1A/definitions").glob("*.html"))]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
@@ -167,11 +165,11 @@ def check(root, inventory):
         if path.name == "outline.html":
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
-            plain = (root / f"{outline_name(source, path.parent.name)}_outline.txt").read_text()
+            plain = (root / f"{path.parent.name}_outline.txt").read_text()
             # [WHY] The typing colon is no symbol (predicate, function or constant symbol): no outline lists or links it.
             assert not re.search(r"^Judgement ", plain, re.M), path
             assert "typing-colon" not in source, path
-        if path.name == "outline.html" and path.parent.name == "MKTD1":
+        if path.name == "outline.html" and path.parent.name == "MKTD1A":
             for name, kind in (("Term", "Sort"), ("Expression", "Sort Schema"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var")):
                 assert re.search(rf"^{kind} +{name}(?: |$)", plain, re.M), (name, kind)
@@ -218,7 +216,7 @@ def check(root, inventory):
     assert any(href == "symbols/emptyset-const.html" and text.strip().isdigit() for href, text in outline_links)
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
-    pages = sorted(site.glob("MKTD[123]/symbols/*.html"))
+    pages = sorted(site.glob("MKTD[123]*/symbols/*.html"))
     records = []
     for path in pages:
         if path.name == "index.html":
@@ -240,14 +238,14 @@ def check(root, inventory):
         review = []
         if not references:
             review.append("no linked index entry")
-        if not any(occurrences[outline, path.name] for outline in ("MKTD1", "MKTD3")):
+        if not any(occurrences[outline, path.name] for outline in ("MKTD1A", "MKTD3")):
             review.append("no linked use in either outline")
-        records.append((str(path.relative_to(site)), description, occurrences["MKTD1", path.name],
+        records.append((str(path.relative_to(site)), description, occurrences["MKTD1A", path.name],
                         occurrences["MKTD3", path.name], " ".join(references), ", ".join(review)))
     if inventory:
         with inventory.open("w", newline="") as out:
             writer = csv.writer(out)
-            writer.writerow(("page", "explanation or declaration", "MKTD1 outline links", "MKTD3 outline links", "index references", "review signals"))
+            writer.writerow(("page", "explanation or declaration", "MKTD1A outline links", "MKTD3 outline links", "index references", "review signals"))
             writer.writerows(records)
     print(f"Checked role-specific links and {len(records)} symbol pages.")
 

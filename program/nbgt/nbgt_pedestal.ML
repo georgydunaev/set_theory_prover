@@ -231,7 +231,7 @@ end;
 
 (* Hilbert style: a theorem has no hypotheses. Seven logical axiom schemas (each a function from
    formulas, names and terms to an instance) and two rules, modus ponens and generalisation, after the
-   axioms and rules of logic of the MKTD1 outline. *)
+   axioms and rules of logic of the MKTD1A outline. *)
 signature NBGT_PEDESTAL =
 sig
   type thm                                                  (* |- p *)

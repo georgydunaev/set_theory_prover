@@ -12,12 +12,12 @@ For MKTD3 the search counts DependentSyntax-qualified names and bare names in sc
 that explicitly open DependentSyntax. See tools/verify_pedestals.sh for the gate selection.
 By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.
 
-MKTD1 Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean).
+MKTD1A Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean).
 MKTD3 Lean results: step?_sound, conv?_sound, infer_sound, check_sound (Check.lean).
 
 GAP SUMMARY (generated): rows = pedestal rules; Spec/Model = named in the reference rules/models
 paper; Soundness = named in a section of the models paper about soundness or validity (for an
-axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models
+axiom of NBGT or BASE, or an MKTD1A constructor ending in Ax: named anywhere in the models
 paper, since it must hold in the model). A lower bound: an argument covering a group of
 rules at once ("propositional rules hold by truth tables") names none of them. A row
 "not named" is a place to read, not a proof that no argument exists.
@@ -26,7 +26,7 @@ Named, not checked: read the section. Each system's rows follow.
 System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         27            27      0      3
 BASE      20        20         20            20      0      1
-MKTD1     63        63         60            59     23     31
+MKTD1A    63        63         60            59     23     31
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
@@ -516,13 +516,13 @@ inst_meta  [rule]
 
 Rows: 20; with Lean 0, Recheck 0, Self 0, Tests 1, Library 0.
 
-MKTD1 pedestal rules (Thm.rule_principle)
-=========================================
+MKTD1A pedestal rules (Thm.rule_principle)
+==========================================
 Omnis  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.omnis
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.omnis
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, k, n, z
@@ -531,7 +531,7 @@ Credo  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.credo
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, n, z
@@ -594,7 +594,7 @@ Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices l, n, z
@@ -603,7 +603,7 @@ Weak  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, h
@@ -612,7 +612,7 @@ InCtx  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao
@@ -729,7 +729,7 @@ A12  [core]
   Spec:    Logical and domain axioms
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.em
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
@@ -756,7 +756,7 @@ Ident  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
@@ -765,7 +765,7 @@ Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.cut
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, v
@@ -774,7 +774,7 @@ ConjL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL (two members only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.andL (two members only)
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
@@ -783,7 +783,7 @@ ConjR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR (two members only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.andR (two members only)
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
@@ -792,7 +792,7 @@ DisjR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or (two members only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.or (two members only)
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
@@ -801,7 +801,7 @@ DisjL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL (two members only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.orL (two members only)
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
@@ -810,7 +810,7 @@ ImplL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.impL
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
@@ -819,7 +819,7 @@ ImplR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.impR
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
@@ -828,7 +828,7 @@ NegL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.negL
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
@@ -837,7 +837,7 @@ NegR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.negR
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
@@ -846,7 +846,7 @@ ForaL  [core]
   Spec:    Logical and domain axioms; Quantifier rules and instance guards
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, d, f, g, h, l, n
@@ -855,7 +855,7 @@ ExisR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.exR
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, i, l
@@ -864,7 +864,7 @@ ForaR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allR
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
@@ -873,7 +873,7 @@ ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.exL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h, n
@@ -882,7 +882,7 @@ ComprElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
@@ -891,7 +891,7 @@ ComprIntroAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
+  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
@@ -918,7 +918,7 @@ EqElemAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
   Tests:   none yet

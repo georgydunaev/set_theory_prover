@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/seq_kit.ML
 
-  SeqKit: small derived-rule toolkit for MKTD1 sequent proofs in the library (natural-deduction
+  SeqKit: small derived-rule toolkit for MKTD1A sequent proofs in the library (natural-deduction
   style wrappers around the pedestal rules of mktd1/pedestal/05_rules.ML).  Untrusted convenience code:
   every function returns a Thm built only through ThmWithPrf, so the pedestal checks each step.
 

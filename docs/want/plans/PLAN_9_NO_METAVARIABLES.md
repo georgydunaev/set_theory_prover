@@ -1,18 +1,18 @@
-# PLAN 9: MKTD1 without metavariables
+# PLAN 9: MKTD1A without metavariables
 
-Operator decision, 2026-12-11: MKTD1 has no metavariables. Every letter of a schema becomes an
+Operator decision, 2026-12-11: MKTD1A has no metavariables. Every letter of a schema becomes an
 ordinary variable of the object language, of a syntax sort (`Fm`, `Class.Expression`, `Ctx`,
 `Variable`, `Theory`, `Type`). It is bound by a quantifier and instantiated by the ordinary
 quantifier rules. Its use as a formula, class or theory is written with antiquotation `⟦𝛂⟧`.
 MKTD3 already works this way ("in MKTD3 the parameters are ordinary bound variables",
-FACTBOOK §1). This plan brings MKTD1 to the same shape.
+FACTBOOK §1). This plan brings MKTD1A to the same shape.
 
 Status: in progress since 2026-12-11. Q1: no (operator). Q5: closed by the operator, MKTD2 is not
 changed. Q2, Q3, Q4, Q6: the recommended options (agent, on the operator's instruction).
 
 ## 0. Where we start (measured on 6b8a3f1, 2026-12-11)
 
-MKTD1 now has **four** mechanisms that do the work of metavariables:
+MKTD1A now has **four** mechanisms that do the work of metavariables:
 
 | # | Mechanism | Where | Instantiated by |
 |---|---|---|---|
@@ -246,7 +246,7 @@ discharges.
    `∀(𝛂 : Fm)`. Delete the "STRANGE / GOOD" `boxedA` remnants.
 4. Every entry that cites a converted schema is re-checked with
    `check_selected.sh --mktd1 NAME…`. A failure becomes a ticket (tests never block).
-5. Display: the "Judgements" row `(𝛂 : Fm)` and the "Schema of Types" row of MKTD1 pages disappear
+5. Display: the "Judgements" row `(𝛂 : Fm)` and the "Schema of Types" row of MKTD1A pages disappear
    for converted entries, because the letters are now bound. The binder is displayed
    `∀(𝛂 : Fm)` (`shared/libs/notation.ML` names the glyph; one change in one file).
 
@@ -276,12 +276,12 @@ it is open; nothing is called "proved" before then (principle 4).
 | `docs/reference/models/mktd1_categorical_semantics.tex` | Add a section "Code sorts". An object `Code_Fm₀` (a countable discrete object). `⟦𝛗⟧` is the generic predicate `Tr ⊆ Code_Fm₀ × C^X`, `{(c, ρ) | M ⊨ c[ρ]}`. Instantiation by `‹φ›` is pullback along the point `1 → Code_Fm₀` named by `φ`; S1 is its functoriality. `∀(𝛗 : Fm)` is the right adjoint to reindexing along `Code_Fm₀ × X → X`. Replace "Boundary at reflection" by this for the `Fm₀⁺` fragment. |
 | `FACTBOOK.md` §6 | "A letter has two sorts" stays, but a letter is now always bound. Delete the metavariable wording and the `ℰ` row; `𝒲` becomes a variable of sort `Theory`. |
 | `docs/explain/QUOTATION_AND_ANTIQUOTATION_IN_OBELISK.md` | Delete `eval` and `Dec`. The summary table's "⟨u⟩" for antiquotation and its type `A.Expression → A.Expression` are wrong; correct them. Better: replace the whole file with a short section in the syntax paper. |
-| `docs/reference/glossary.txt`, `docs/decided/decisions.txt`, `NOTATION.txt`, `docs/want/PRESENTATION_RULES.md` | Glossary: "metavariable" for MKTD1 is deleted (it stays only for MKTD2 "Thm Schema", §7). decisions.txt: record this decision. Rows "Judgements" and "Schema of Types" for letters. |
+| `docs/reference/glossary.txt`, `docs/decided/decisions.txt`, `NOTATION.txt`, `docs/want/PRESENTATION_RULES.md` | Glossary: "metavariable" for MKTD1A is deleted (it stays only for MKTD2 "Thm Schema", §7). decisions.txt: record this decision. Rows "Judgements" and "Schema of Types" for letters. |
 | `docs/reference/extensions.txt` | Status of the reflective schemata that become theorems. |
 
 ## 6. Site and generators
 
-1. `program/mktd1/site/MKTD1_html_generator.ML`: the outline loses the row "Metavar
+1. `program/mktd1/site/MKTD1A_html_generator.ML`: the outline loses the row "Metavar
    formula-metavariables" and the row "Param theory-wau". It gains the sorts `Fm` (codes) and
    `Theory` as binder annotations. Correct the signatures at their source, the symbol
    registry `mktd1/site/symbol_ontology_registry.ML`, not in the page:
@@ -294,7 +294,7 @@ it is open; nothing is called "proved" before then (principle 4).
    (no redirects, principle 5).
 3. Regenerate through `tools/regen_site_detached.sh` after the push. Never edit generated files.
 
-## 7. Outside MKTD1 (decide later)
+## 7. Outside MKTD1A (decide later)
 
 - MKTD2 labels records with metavariables "Thm Schema" (`mktd2/mktd2_classification.ML`).
   The same decision would make them closed Π-statements, as in MKTD3. That is a separate plan;
@@ -383,7 +383,7 @@ display changes (steps 7, 10, 11).
     `VDec` done 2026-12-13 (#8242). `EEval` waits for `axm_meta_instantiation` (step 10).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
 
-Full MKTD1 loads (about 9 minutes) run only detached: `nohup timeout 900 …`, one at a time,
+Full MKTD1A loads (about 9 minutes) run only detached: `nohup timeout 900 …`, one at a time,
 `poly -q --maxheap 3300`.
 
 ## 9. Checks (sources of tickets, not gates)
@@ -397,7 +397,7 @@ Full MKTD1 loads (about 9 minutes) run only detached: `nohup timeout 900 …`, o
   `theory_db.json`.
 - Size: the total size of proofs (`named_entry.size`) before and after step 8, recorded in the
   ticket for #8220.
-- Footprints: `docs/MKTD1_*`/`verify_pedestals.sh` reports. Every entry whose footprint loses an
+- Footprints: `docs/MKTD1A_*`/`verify_pedestals.sh` reports. Every entry whose footprint loses an
   unchecked postulate is listed in the commit message.
 
 ## 10. Open questions (each with a recommendation)

@@ -28,8 +28,8 @@ local
 in
   val _ = TypeTheoryPages.publish_theory
     {system = nameMKTD1B, file = "mktd1b.obt", generator = "set_theory_prover/program/mktd1b/site/MKTD1B_html_generator.ML",
-     subtitle = "the class theory of MKTD1 written with Type blocks, an experiment", articles = [], title = title, axioms = [], operations = [],
-     about = htP (nameMKTD1B ^ " is an experiment: the class theory of " ^ nameMKTD1 ^ " with proofs as terms and definitions that compute. Each connective, each defined symbol and each axiom is a rule in the block of a symbol. " ^
-                  "The " ^ htAA [htAttr "href" (system_file nameMKTD1 "outline.html")] (nameMKTD1A ^ " outline") ^ " has the traditional form, the sequent calculus. " ^
-                  "The rules of " ^ nameMKTD1B ^ " are assumptions: the pedestal of " ^ nameMKTD1 ^ " does not check them, and no proof says that both have the same theorems.")}
+     subtitle = "the class theory of MKTD1A written with Type blocks, an experiment", articles = [], title = title, axioms = [], operations = [],
+     about = htP (nameMKTD1B ^ " is an experiment: the class theory of " ^ nameMKTD1A ^ " with proofs as terms and definitions that compute. Each connective, each defined symbol and each axiom is a rule in the block of a symbol. " ^
+                  "The " ^ htAA [htAttr "href" (system_file nameMKTD1A "outline.html")] (nameMKTD1A ^ " outline") ^ " has the traditional form, the sequent calculus. " ^
+                  "The rules of " ^ nameMKTD1B ^ " are assumptions: the pedestal of " ^ nameMKTD1A ^ " does not check them, and no proof says that both have the same theorems.")}
 end;

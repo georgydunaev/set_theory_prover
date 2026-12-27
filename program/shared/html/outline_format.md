@@ -1,7 +1,7 @@
 # Outline sections
 
-`program/mktd1/outline.txt` defines the sections of the generated MKTD1 outline
-(`MKTD1/MKTD1_outline.html`; short name `MKTD1/outline.html`), read by `html_common.ML` (`read_outline_spec`,
+`program/mktd1/outline.txt` defines the sections of the generated MKTD1A outline
+(`MKTD1A/MKTD1A_outline.html`; short name `MKTD1A/outline.html`), read by `html_common.ML` (`read_outline_spec`,
 `outline_tree`). The MKTD2 and MKTD3 outlines take their sections from the `section` and `subsection` lines of
 `program/mktd3/theories/library.mktd3` and the files it uses (`read_nbg_outline_spec`), in the order of checking.
 The generators supply the rows.
@@ -20,14 +20,14 @@ Layout:
 - every section is expanded by default except "Congruence rules" and "Other lemmas";
 - the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
   ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
-  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `pedestal_rules` in `mktd1_outline.ML`);
-- after the rules come type declarations and constants. In MKTD1 the intervening "Variables and parameters"
+  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, `pedestal_rules` in `mktd1_outline.ML`);
+- after the rules come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec
   does not place (MKTD3: the pedestal type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
   List, Tree, W come first, from `pedestalFormers` in `mktd3_symbol_references.ML`;
   pedestal declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
-  the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is
+  the other constants Symb; MKTD1A: the sorts (kind Sort; a family of sorts such as Expression is
   Sort Schema), membership, class comprehension, and the primitive logical and syntactic notation,
   `mktd1_outline.ML`, `write_outline`);
 - a symbol (kind Symb, formerly Con) is declared with its type at the metalevel
@@ -54,9 +54,9 @@ Layout:
 Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;
 - an entry that is not placed appears in the section "Not yet sorted";
-- MKTD1: every axiom is placed under the top-level section `Axioms` or inside a structure;
-- MKTD1: no proof cites a later row, also not through a lemma that is not placed (`tests/test_outline_order.py`, not the generator);
-- MKTD1 lemmas: `lem_X_membership` follows `def_X` without being listed; congruence
+- MKTD1A: every axiom is placed under the top-level section `Axioms` or inside a structure;
+- MKTD1A: no proof cites a later row, also not through a lemma that is not placed (`tests/test_outline_order.py`, not the generator);
+- MKTD1A lemmas: `lem_X_membership` follows `def_X` without being listed; congruence
   lemmas (built only when a proof needs them) form the collapsed section "Congruence rules";
   other unlisted lemmas go to the collapsed section "Other lemmas".
 
@@ -64,18 +64,18 @@ Mark a section [closed] only if, like "Congruence rules", it is not read on its 
 
 The readers see consecutive positions in the final outline, including declarations and lemmas.
 Use stable names in references. A formula occurrence links to the declaring or defining row.
-A row name opens its standalone page. MKTD1 definitions are grouped by subject before the axioms
+A row name opens its standalone page. MKTD1A definitions are grouped by subject before the axioms
 and theorems that cite them. Keep each defining formula after its prerequisites.
 
-MKTD1 uses Def Schema for registered binder definitions parameterized by a formula body.
+MKTD1A uses Def Schema for registered binder definitions parameterized by a formula body.
 The schema can be presented by a single formula quantifying over formula syntax.
 
 ## Lines of a derivation
 
 An outline and the proofs in it are lines of a formal language (decision `mktd1/derivation-lines`). Text for the reader
 is a comment, a line or the end of a line that starts with `#`; what a form means is explained here, not on the pages.
-A derivation of the MKTD1 pedestal is published as data, `MKTD1/proofs/<NAME>.json`, and the page
-`MKTD1/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines, in this order:
+A derivation of the MKTD1A pedestal is published as data, `MKTD1A/proofs/<NAME>.json`, and the page
+`MKTD1A/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines, in this order:
 
 ```
 # unchecked postulates: NAME, ...        only if the proof uses some

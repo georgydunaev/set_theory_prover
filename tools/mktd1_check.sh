@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/mktd1_check.sh -- check your own MKTD1 proofs.
+# set_theory_prover/tools/mktd1_check.sh -- check your own MKTD1A proofs.
 #
 #   bash tools/mktd1_check.sh FILE.ML...
 #
@@ -10,7 +10,7 @@
 # Poly/ML error; exit 0 only if every file loaded without an error.
 #
 # The pedestal and the library are loaded from the heap that tools/heap_debug.sh saves (the full
-# MKTD1 load, every library proof checked while saving): the first run saves it (under 1 min, once per
+# MKTD1A load, every library proof checked while saving): the first run saves it (under 1 min, once per
 # change of program/), later runs take seconds. Tutorial: docs/explain/tutorials/mktd1_tutorial.tex.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -40,7 +40,7 @@ if [ -d /botworkspace/testing ]; then
   flock -w 1800 8 || { echo "testing/poly.lock busy (detached run)" >&2; exit 1; }
 fi
 set +e
-(cd "${REPO}/program" && timeout "${MKTD1_CHECK_TIMEOUT:-600}" poly -q --maxheap 3300 </dev/null --eval '
+(cd "${REPO}/program" && timeout "${MKTD1A_CHECK_TIMEOUT:-600}" poly -q --maxheap 3300 </dev/null --eval '
   val () = PolyML.SaveState.loadState "'"${state}"'";' --eval '
   val mktd1_before = List.length (DefGen.lemmas ());' --eval '
   val () = ('"${uses}"' List.app (fn (n, _) => print ("[mktd1] PASS " ^ n ^ "\n"))

@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/rules/mktd1_rules.tex
-% Rigorous specification of the derivation rules of MKTD1 (rules only; syntax is in
+% Rigorous specification of the derivation rules of MKTD1A (rules only; syntax is in
 % docs/reference/syntaxes/mktd1_syntax.tex and semantic models in docs/reference/models/mktd1_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1A/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
@@ -32,7 +32,7 @@
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 \newcommand{\set}{\ \mathsf{set}}
 
-\title{Derivation Rules of MKTD1}
+\title{Derivation Rules of MKTD1A}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -43,25 +43,25 @@
 \maketitle
 
 \begin{abstract}
-This document presents the derivation rules of MKTD1: its sequent judgement $(T,C\vdash\varphi)$,
+This document presents the derivation rules of MKTD1A: its sequent judgement $(T,C\vdash\varphi)$,
 structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
 with stratification and restriction-R instance guards, core Morse--Kelley and Tarski universe
 axioms, extension axioms, conservative definition and binder-definition rules (with syntactic
 eliminability of conditionals and syntactic conservativity of registered definitions), named
 theorem citations, and theory-transfer and reflection rules. The expression grammar is defined in
-\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and semantic structures in
-\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and semantic structures in
+\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \end{abstract}
 
-\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad
+\noindent\modellink{outline.html}{MKTD1A theorem outline} \quad
 \modellink{proofs/constructors.html}{Proof constructors} \quad
-\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1 syntax (PDF)} \quad
-\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1A syntax (PDF)} \quad
+\sitelink{models/mktd1_model.pdf}{MKTD1A models (PDF)}
 
 \section{Judgements, contexts, and proof trees}
 
 Expressions, sorts, slots and stratification predicates ($\Fm_0,\Class_0$) are those of
-\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}}. The primitive judgement of MKTD1 is
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}}. The primitive judgement of MKTD1A is
 sequent derivability of a statement
 \[
 (T,\ C \vdash u)\in E_{\Stmt},\qquad T\in E_{\mathsf{Theory}},\quad C=[u_1,\dots,u_n]\in E_{\Ctx},\quad u,u_i\in E_{\Fm}.
@@ -286,7 +286,7 @@ $\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\s
 \multicolumn{2}{@{}l}{\emph{Further rules. \code{Thm.rule\_principle} assigns $\proofctor{EpsClassAx}$, $\proofctor{EncAx}$, $\proofctor{ReflDec}$ to principles beyond the core}}\\
 \multicolumn{2}{@{}l}{\emph{(\code{docs/reference/extensions.txt}); the other four belong to the core.}}\\
 $\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
-$\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=(\mathrm{set}_{2},\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=(\mathrm{set}_{3},(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=(\mathrm{set}_{10},(\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)))$, \dots: one closed axiom of $\F$ for each former of $\Fm_0$ and $\Class_0$, with Dunaev pairs and the numerals $\mathrm{set}_{0},\dots,\mathrm{set}_{26}$ as tags; for $\bigwedge$ and $\bigvee$ one axiom for each number $n\ge1$ of members, $\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_1},\dots,\aq{\alpha_n}]})=(\mathrm{set}_{4},(\mathsf{Enc}(\alpha_1),\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_2},\dots,\aq{\alpha_n}]})))$, and one for the empty list; parameters: the literal name $x$ (not a letter of the axiom), the definition of the symbol. The table of codes is in \emph{Semantic Models of MKTD1} (\indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings; plan 10, \#8262) \\
+$\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=(\mathrm{set}_{2},\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=(\mathrm{set}_{3},(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=(\mathrm{set}_{10},(\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)))$, \dots: one closed axiom of $\F$ for each former of $\Fm_0$ and $\Class_0$, with Dunaev pairs and the numerals $\mathrm{set}_{0},\dots,\mathrm{set}_{26}$ as tags; for $\bigwedge$ and $\bigvee$ one axiom for each number $n\ge1$ of members, $\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_1},\dots,\aq{\alpha_n}]})=(\mathrm{set}_{4},(\mathsf{Enc}(\alpha_1),\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_2},\dots,\aq{\alpha_n}]})))$, and one for the empty list; parameters: the literal name $x$ (not a letter of the axiom), the definition of the symbol. The table of codes is in \emph{Semantic Models of MKTD1A} (\indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings; plan 10, \#8262) \\
 $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
 $\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
 $\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ \\
@@ -392,7 +392,7 @@ The proof does not extend to $\proofctor{Omnis}$. From a derivation of $u$ this 
 about the text of $u$, and the translated derivation gives the statement about the text of $u^*$, which
 is another statement if $u$ contains a defined symbol. For derivations with quotations we claim no
 conservativity here; their soundness is the subject of the models paper. More details are in
-\sitelink{papers/mktd1/equality_and_definitions.pdf}{\emph{Equality, Definitions and Constants in MKTD1}}.
+\sitelink{papers/mktd1/equality_and_definitions.pdf}{\emph{Equality, Definitions and Constants in MKTD1A}}.
 
 \paragraph{Named theorem citations ($\proofctor{Thm}$).}
 Calling \code{Thm.name\_theorem nm th} records an already checked theorem \code{th} in an internal

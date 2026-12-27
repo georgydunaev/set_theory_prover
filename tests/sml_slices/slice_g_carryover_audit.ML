@@ -6,10 +6,10 @@
     1. MKTD3 Pair unfolds to DOPair (not Kuratowski OPair) by its definition.
     2. MKTD3 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
        is derivable and type-checked by DependentTypeChecker.
-    3. MKTD1 incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
+    3. MKTD1A incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
        (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) return SOME/NONE
        cleanly without raising ERROR.
-    4. MKTD1 variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
+    4. MKTD1A variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
     5. TPTPTranslator.runSelfTest () and closed comprehension FOF instance export.
     6. LCFKernel (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
@@ -89,7 +89,7 @@ struct
       handle _ => false
     end
 
-  (* 3. MKTD1 Small_Obj_Expression_simSubst (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) *)
+  (* 3. MKTD1A Small_Obj_Expression_simSubst (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) *)
   val ok3 =
     let
       val vx = GlobVar.vx
@@ -139,7 +139,7 @@ struct
       Class_Expression_Variable_simSubst ssz_x gv_var = NONE
     end
 
-  (* 4. MKTD1 variable-capture tests on Truth_Expression_subst / simSubst / ForaL *)
+  (* 4. MKTD1A variable-capture tests on Truth_Expression_subst / simSubst / ForaL *)
   val ok4 =
     let
       val vx = GlobVar.vx
@@ -200,9 +200,9 @@ struct
   val cases = [
     ((nameMKTD3 ^ " Pair unfolds to DOPair"), ok1),
     ((nameMKTD3 ^ " choice(A) extensionality checked by DependentTypeChecker"), ok2),
-    ((nameMKTD1 ^ " SDpPrf and Huge.Col.Expression simSubst total"), ok3),
-    ((nameMKTD1 ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
-    ((nameMKTD1 ^ " variable-capture rejection in subst/simSubst/ForaL"), ok4),
+    ((nameMKTD1A ^ " SDpPrf and Huge.Col.Expression simSubst total"), ok3),
+    ((nameMKTD1A ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
+    ((nameMKTD1A ^ " variable-capture rejection in subst/simSubst/ForaL"), ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
     ("LCFKernel capture-avoiding spec & gen eigenvariable check", ok6)
   ]

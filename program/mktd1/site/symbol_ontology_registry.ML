@@ -91,7 +91,7 @@ struct
   fun mk_form_quaternary ((a1, t1), (a2, t2), (a3, t3), (a4, t4), expr: string, res_ty: string) : string =
     "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ ", " ^ mk_j (a3, t3) ^ ", " ^ mk_j (a4, t4) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
 
-  (* [WHY] Formation rules of the MKTD1 language are grammar: every premise and the conclusion
+  (* [WHY] Formation rules of the MKTD1A language are grammar: every premise and the conclusion
      are syntactic sorts (Class.Expression, Fm, Type.Expression, Variable). A binder takes the
      bound variable as a Variable premise, not as a hypothetical typing (x : Class) |- ... ,
      which would mix a semantic type with the syntactic sort Fm (FACTBOOK sections 4-5). *)
@@ -769,12 +769,12 @@ fun raw_pedestal_metadata slug =
          ("No " ^ g_em_dash ^ " 4-ary Polymorphic Functional Symbol"),
          ["thm_simple_conditional_true", "thm_simple_conditional_false"])
     | "conditionals-if-dep.html" =>
-        (("Book notation for dependent selection. The " ^ nameMKTD1 ^ " theorem uses the class conditional."),
+        (("Book notation for dependent selection. The " ^ nameMKTD1A ^ " theorem uses the class conditional."),
          ("1. Type family T" ^ g_latin_subscript_small_e ^ " : Bool " ^ g_rightwards_arrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_down_tack ^ ")" ^ g_math_right_white_square_bracket ^ "; 4. False branch t" ^ g_subscript_two ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_up_tack ^ ")" ^ g_math_right_white_square_bracket),
          ("No " ^ g_em_dash ^ " Dependent Conditional Functional Symbol"),
          ["thm_dependent_conditional_true", "thm_dependent_conditional_false"])
     | "let-binder.html" =>
-        ((nameMKTD1 ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]"),
+        ((nameMKTD1A ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]"),
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
          ("YES " ^ g_em_dash ^ " Explicit Let-Binder (let x = t in e; rule ZetaAx)"),
          [])
@@ -905,7 +905,7 @@ fun raw_pedestal_metadata slug =
          ["thm_class_comprehension", "def_is_set"])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
-         ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1 ^ " type annotation is a large type, a predicate on Class"),
+         ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1A ^ " type annotation is a large type, a predicate on Class"),
          ("No " ^ g_em_dash ^ " Primitive sort of all types (Type), not a universe and not a type"),
          ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
     | "bool-sort.html" =>
@@ -1275,7 +1275,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression.Expression"), (g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket), "A.Expression"))
         | "metalevel-brackets.html" =>
             ("FormMetaHygiene", mk_form_unary (("v", "Variable"), (g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket), "Variable"))
-        (* Class and Type have separate MKTD1 and MKTD3 explanations.
+        (* Class and Type have separate MKTD1A and MKTD3 explanations.
            Their shared reference pages have no single formation judgment. *)
         | "bool-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))

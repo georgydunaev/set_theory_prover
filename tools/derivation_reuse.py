@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rank the reused intermediate results of a derivation (#8221).
 
-The data of a derivation (obeliskproofassistant.github.io/MKTD1/proofs/NAME.json, written by
+The data of a derivation (obeliskproofassistant.github.io/MKTD1A/proofs/NAME.json, written by
 program/mktd1/site/derivations.ML) has each distinct sequent once; a premise is the number of a step or the name of a
 result. A step used at several premise positions is a candidate for a named lemma: naming it replaces each repeated
 copy of its subtree in the proof term by a one-node citation. The saving is (uses - 1) * (tree size), where

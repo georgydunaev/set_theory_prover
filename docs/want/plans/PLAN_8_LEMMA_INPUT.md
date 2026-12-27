@@ -1,7 +1,7 @@
 # PLAN 8: how a mathematician states and checks a lemma (design note, input side)
 
-Aim A and goal 8 of `GOALS.txt`. Points 1 and 2 are built for MKTD1 as the `.mktd1` format
-(`PLAN_12_MKTD1_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
+Aim A and goal 8 of `GOALS.txt`. Points 1 and 2 are built for MKTD1A as the `.mktd1` format
+(`PLAN_12_MKTD1A_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
 words. Points 3 and 4 and the experiment are open.
 
 ## Proposal
@@ -27,7 +27,7 @@ words. Points 3 and 4 and the experiment are open.
    name the members of the conditional; choose another letter". Exceptions such as `dest_iff`
    become "this step expects an equivalence, but the fact is <formula>".
 
-4. **Interactive session.** A session runs the real pedestal: Poly/ML with the MKTD1 library
+4. **Interactive session.** A session runs the real pedestal: Poly/ML with the MKTD1A library
    loaded once (a saved state, about 6 minutes to build, then seconds to start), reading lemma
    blocks from standard input and answering with the echo, the result of each step, and
    `checked` or the failure report. The site may later call such a session on a server; the

@@ -11,15 +11,15 @@
    connectives (conjunction or implications, order of the premises), in unfolded definitions, or in
    how the quantifiers are restricted to sets; an axiom may be a theorem elsewhere. A weaker or
    stronger statement does not belong to the row: NBGT's regularity (for sets only), the facts about
-   Kuratowski pairs (NBGT, BASE) next to those about Dunaev pairs (MKTD1, MKTD2, MKTD3).
+   Kuratowski pairs (NBGT, BASE) next to those about Dunaev pairs (MKTD1A, MKTD2, MKTD3).
    Definitions and rules of inference are not listed, and the theory ZFCT has no column.
 
    The names are checked when the pages are made (check_shared_theorems): each generator refuses a
-   name of its own column that it does not have. The outline anchors of MKTD1
+   name of its own column that it does not have. The outline anchors of MKTD1A
    come from its outline specification. *)
 
 val shared_theorems : (string * string * string * string) list = [
-  (* NBGT, BASE, MKTD1, MKTD2 and MKTD3 *)
+  (* NBGT, BASE, MKTD1A, MKTD2 and MKTD3 *)
   (* logic *)
   ("weakening", "weakening", "axm_prop_weakening", "thm_a01"),
   ("frege", "frege", "axm_prop_frege", "thm_a02"),
@@ -134,10 +134,10 @@ val shared_theorems : (string * string * string * string) list = [
 fun shared_names system (nbgt, base, mktd1, mktd23) =
   String.tokens Char.isSpace
     (if system = nameNBGT then nbgt else if system = nameBASE then base
-     else if system = nameMKTD1 then mktd1
+     else if system = nameMKTD1A then mktd1
      else if system = nameMKTD2 orelse system = nameMKTD3 then mktd23 else "");
 
-(* The anchors that an outline specification gives to its rows: (name, anchor). Only MKTD1's headings have
+(* The anchors that an outline specification gives to its rows: (name, anchor). Only MKTD1A's headings have
    a namespace; in the other systems the anchor of a row is its name.
    [WHY] So no system reads the files of another one for its links, and a change of one system leaves the pages of the
    others as they are (tools/render_inputs.py). *)
@@ -157,7 +157,7 @@ local
 in
   fun outline_anchor system name =
     let
-      val anchors = if system = nameMKTD1 then mktd1_anchors else []
+      val anchors = if system = nameMKTD1A then mktd1_anchors else []
     in case List.find (fn (n, _) => n = name) anchors of SOME (_, a) => a | NONE => name end
 end;
 

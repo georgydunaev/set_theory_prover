@@ -348,7 +348,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1 ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all."),
+  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1A ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all."),
   field_cmd         = Unit_id
 };
 
@@ -577,7 +577,7 @@ fun simple_if_then_else_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_simple_conditional_true")),
-  field_opt_comment = SOME ((("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in " ^ nameMKTD1 ^ " a type is a class and Bool is {") ^ g_down_tack ^ ", " ^ g_up_tack ^ "}, so its computation rules are those of the class conditional def_class_conditional. This is the rule for b = " ^ g_down_tack ^ " (the rule for b = " ^ g_up_tack ^ " is thm_simple_conditional_false), derived from rule IfDef (#8183).")),
+  field_opt_comment = SOME ((("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in " ^ nameMKTD1A ^ " a type is a class and Bool is {") ^ g_down_tack ^ ", " ^ g_up_tack ^ "}, so its computation rules are those of the class conditional def_class_conditional. This is the rule for b = " ^ g_down_tack ^ " (the rule for b = " ^ g_up_tack ^ " is thm_simple_conditional_false), derived from rule IfDef (#8183).")),
   field_cmd         = Unit_id
 };
 

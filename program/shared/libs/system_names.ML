@@ -2,7 +2,7 @@
    ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, written once.
 
    [WHY] (by #8229) The dependent-type system called MKTD2 until then became
-   MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1)
+   MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1A)
    follows. SML strings join these names instead of spelling a system, so a renaming is one
    change in this file (AGENTS.md principle 7). Loaded right after shared/libs/unicodedefs.ML by every
    loader. This file has no dependencies and may be loaded more than once. *)
@@ -10,9 +10,8 @@
 val nameNBGT = "NBGT";  (* finitely axiomatised NBG + Tarski, minimal (program/nbgt/) *)
 val nameBASE = "BASE";  (* Morse-Kelley + Tarski, single axioms with metavariables, minimal (program/base/) *)
 val nameMKTDS = "MKTDS";  (* Morse-Kelley + Tarski with schemes of axioms and theorems, no quotation (program/mktds/) *)
-val nameMKTD1 = "MKTD1";  (* Morse-Kelley + Tarski + Dunaev, sequent calculus with reflection *)
-val nameMKTD1A = "MKTD1A";  (* the outline of MKTD1 *)
-val nameMKTD1B = "MKTD1B";  (* the class theory of MKTD1 written with Type blocks, an experiment; no pedestal (program/obt/mktd1b.obt) *)
+val nameMKTD1A = "MKTD1A";  (* Morse-Kelley + Tarski + Dunaev, sequent calculus with reflection *)
+val nameMKTD1B = "MKTD1B";  (* the class theory of MKTD1A written with Type blocks, an experiment; no pedestal (program/obt/mktd1b.obt) *)
 val nameMKTD2 = "MKTD2";  (* strict dependent types: every type a predicate on classes *)
 val nameMKTD3 = "MKTD3";  (* liberal dependent types: large hierarchy LargeType i, Class -> Class *)
 val nameZFCT = "ZFCT";  (* the set theory ZFC + Tarski; a theory without a pedestal of its own (program/obt/zfct.obt) *)

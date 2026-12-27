@@ -13,13 +13,13 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
+## 1. ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
 
-**Proof assistants and their pedestals.** NBGT, MKTDS, MKTD1, MKTD3 and BASE have a pedestal each. MKTD2 has
+**Proof assistants and their pedestals.** NBGT, MKTDS, MKTD1A, MKTD3 and BASE have a pedestal each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1 (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
-names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
+names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
 (`mktd1_reader.ML`, `pedestal_term_reader.ML` `theoryOfPath`, `proof_expression_reader.ML` `theoryLevelNamed`).
 `NBGT.nbgt` and `ZFCT.zfct` are written by the generator of their system and are not read back. A theory
@@ -50,8 +50,8 @@ may contain metavariables for variables, class terms and formulas, and substitut
 - In a step by a rule, an axiom or a definition of a proof without metavariables the pedestal decides the side condition. The use of
   a theorem scheme leaves the side conditions of the instance open. Each is removed by a theorem of MKTDS, its **metalemma**: the
   condition as a formula about codes, which are sets (`MKTDSPedestal.statement`, `discharge`).
-- Bound variables have names, as in MKTD1. The axioms are those of BASE: with all definitions unfolded they are the same formulas
-  (`tests/mktds_pedestal.ML`). They are not the axiom list of MKTD1, and no equivalence with MKTD1 is claimed.
+- Bound variables have names, as in MKTD1A. The axioms are those of BASE: with all definitions unfolded they are the same formulas
+  (`tests/mktds_pedestal.ML`). They are not the axiom list of MKTD1A, and no equivalence with MKTD1A is claimed.
 Choices: `program/mktds/mktds_pedestal.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
@@ -62,7 +62,7 @@ metavariable by a formula (`program/base/base_pedestal.ML`: `BaseLanguage.logic_
 `BaseLanguage.axioms`, `BasePedestal`). The terms are variables, class terms `{x | p}` and the choice
 term; class comprehension is impredicative. Every other notion is an abbreviation, so a definition
 adds no principle. There is no antiquotation, and no metatheorem about BASE is formalised in BASE.
-No equivalence with MKTD1 is proved. Choices:
+No equivalence with MKTD1A is proved. Choices:
 `program/base/base_pedestal.ML.dev.md`.
 
 **ZFCT** (operator, 2026-12-17) is the set theory ZFC with Tarski's axiom, in classical first-order
@@ -90,7 +90,7 @@ for the programs Rocq and Lean.
 function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
 with it may be used in a system that has this uniqueness. The file has no higher inductive types.
 `program/obt/shott.obt` extends it with a directed interval (SHoTT, simplicial homotopy type theory); it is a theory file without pages on the site.
-Excluded middle contradicts its rules (`no_excluded_middle`), so nothing proved with them may be used in ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE.
+Excluded middle contradicts its rules (`no_excluded_middle`), so nothing proved with them may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 Its use and its price: `docs/explain/SIMPLICIAL_TYPE_THEORY.md`.
 
 **AnTT** (operator, 2026-12-19) is the type theory of Anthropic's proof assistant AnTT, a predicative Cartesian cubical type
@@ -123,11 +123,11 @@ theory are axioms of the database. The system is given by its rules (`docs/refer
 nothing binds a variable: that x does not matter in φ is said by the condition that they are disjoint, a premise in the file. The premises on
 disjoint variables are proved by terms, where the verifier of Metamath computes them; the article lists the other differences and what is left out.
 
-**The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
+**The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1A** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
 2026-12-09; it is kept as a deliberate exception to "every type is a predicate on classes" (it has
 `Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
-that it can be modelled inside MKTD1. It shares the MKTD3 pedestal: a record is in MKTD2 when the
+that it can be modelled inside MKTD1A. It shares the MKTD3 pedestal: a record is in MKTD2 when the
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
 (`docs/reference/rules/mktd2_rules.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
@@ -138,14 +138,14 @@ under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/generated/MKT
 the classification). The system names are
 written once, `program/shared/libs/system_names.ML`.
 
-**MKTD1 and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
+**MKTD1A and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 global choice and Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
 notation and new principles of its own, listed and classified in `docs/reference/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
-Use MKTD1 or MKTD3 for the relevant system, and name both when a statement applies to both.
+Use MKTD1A or MKTD3 for the relevant system, and name both when a statement applies to both.
 The systems share a mathematical domain and differ in their primitive judgment.
 
-| | MKTD1 | MKTD3 |
+| | MKTD1A | MKTD3 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
@@ -153,8 +153,8 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Trusted proof checker | `program/mktd1/pedestal/` (`structure ThmWithPrf :> THM_PEDESTAL`, `Thm` abstract) | `program/mktd3/pedestal/` (its files: section 13) |
 | Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
 
-Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
-implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
+Names: `MKTD1A-theory` / `MKTD3-theory` (the theories), `MKTD1A-system` / `MKTD3-system` (the
+implementations; `-prover` is a synonym), `MKTD1A-framework` / `MKTD3-framework` (the logical
 frameworks).
 
 The parts of MKTD3 and the names used for them (decision `mktd3/part-names`). A program is named
@@ -168,9 +168,9 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | MKTD3 pedestal (checker of MKTD3 pedestal terms) | decides whether a pedestal term has a type in a context | `DependentTypeChecker.check` (`program/mktd3/pedestal/dependent_typechecker.ML`) |
 | pedestal-term notation | the part of a `.mktd3` file whose proofs are pedestal terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/pedestal_term_reader.ML` |
 | proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/surface/proof_expression_reader.ML` |
-| type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
+| type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1A display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
 | translator from proof expressions to pedestal terms | a binder over sets becomes a binder over classes with an `isSet` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToPedestal` (`program/mktd3/surface/proof_expression_to_pedestal.ML`) |
-| translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
+| translator of statements between MKTD1A and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 pedestal accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
 | type checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a pedestal | `program/obt/obt_type_checker.ML` |
 | termination checker of theory files | says of a function of a `.obt` file that computing it certainly ends, or that this is not known; decides nothing about theorems | `program/obt/obt_termination.ML` |
@@ -239,7 +239,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   definitions, infer `(𝒯, Γ ⊢ φ)`. The pedestal states the axioms in ℱ and checks the whole proof
   of the premise; so every axiom and definition is available in 𝒯 as well.
 
-## 3. Primitive axioms and rules of MKTD1 (`mktd1/pedestal/05_rules.ML`, `06_definitions.ML`)
+## 3. Primitive axioms and rules of MKTD1A (`mktd1/pedestal/05_rules.ML`, `06_definitions.ML`)
 
 - Sequent rules: `Ident`, `Weak`, `Weakening`, `InCtx`, `Cut`, `ImplL`, `ImplR`, `MP`, `ConjL`,
   `ConjR`, `DisjL`, `DisjR` (conjunction and disjunction of a finite list of formulas; `φ ∧ ψ` is `⋀[φ, ψ]`), `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
@@ -248,7 +248,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx` (equal classes are members of the same classes),
   `PairSetAx`, `SizeLimElimAx` and `SizeLimIntroAx` (limitation of size, one axiom per direction),
   `OmegaSetAx`, `TarskiAx`
-  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe that contains ω; the "universes" of MKTD1,
+  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe that contains ω; the "universes" of MKTD1A,
   which `thm_class_universe_iff_grothendieck` identifies with the textbook notion),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (`axm_global_choice`, global choice:
@@ -301,7 +301,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   equality hooks do not control MP, Cut, DisjL, or quantifier-rule comparisons;
   proof reconstruction uses the same immutable checks.
 - **Conditional and partial class definitions.** `GuardedDefinitions`
-  (`program/mktd1/library/guarded_definitions.ML`) is a derived MKTD1 library API.
+  (`program/mktd1/library/guarded_definitions.ML`) is a derived MKTD1A library API.
   Conditional definitions specify a condition and two values. Partial definitions
   specify a domain and a value on that domain, with `V` as the totalized value
   outside it. The domain remains explicit: equality to `V` is not a test of
@@ -338,7 +338,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   Each slot states a theorem already proved, so an alias is an abbreviation, not a new rule.
   Aliases take parameters (classes, formulas, contexts), unlike named theorems, which are closed.
   Derivation pages show a use as one step that cites its premises, and link it to
-  `MKTD1/proofs/alias_<nm>.html`, which shows the body once (`MKTD1/proofs/aliases.html` lists them all).
+  `MKTD1A/proofs/alias_<nm>.html`, which shows the body once (`MKTD1A/proofs/aliases.html` lists them all).
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
   `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-preuniverse`, `class-universe`, `universe`) is predefined by the pedestal, together with every
   definition its definition uses (TKT-8105). These definitions are registered in
@@ -375,7 +375,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   their class versions. The implicit substitution `e[t/x]` and the implicit let
   `e where x = t` are carried out when the term is built and leave no node. Substitution changes
   the syntax and let binds a value; they agree on object-level formulas.
-- **Terms denote classes and types are predicates.** An object term denotes a class. An MKTD1 type
+- **Terms denote classes and types are predicates.** An object term denotes a class. An MKTD1A type
   annotation is a large type (§6a), a predicate on classes (`Class → Bool`). The default type is `Class`, the always-true predicate.
   Class comprehension `{x | φ}` binds a `Class` variable, never a `Set` variable. Sethood is a
   predicate: `(x set) ⟺ ∃u (x ∈ u)`.
@@ -394,7 +394,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 | type-expression metavariable | `A : Type.Expression` | type expressions (§6a, meaning 4), e.g. the `A` written in `∀(x : A) 𝛗` (`Huge_Col_Expression`) |
 | context metavariable | `Γ : Ctx` | hypothesis lists |
 
-**Formation rules are grammar.** A formation rule of the MKTD1 language states how an expression
+**Formation rules are grammar.** A formation rule of the MKTD1A language states how an expression
 is built, so its premises and its conclusion are all syntactic sorts: `Class.Expression`, `Fm`
 (= `Truth.Expression`), `Type.Expression`, `Variable`. For example `(x : Class.Expression),
 (Y : Class.Expression) ⟹ ((x ∈ Y) : Fm)`, and `(x : Variable), (𝛗 : Fm) ⟹ ({x | 𝛗} :
@@ -433,13 +433,13 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   Instances of comprehension and of quantifiers over an object-level formula may also contain
   `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
   (`docs/reference/models/mktd1_model.tex`, "Schematic formulas").
-- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
+- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1A
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
   truth value `b : Bool` is quoted, `‹b›`. The rules unquote a slot (`Fm_Unquote`) only where
   they build a formula from its parts.
-- **Kinds of things that a proof is made of** (MKTD1; `program/mktd1/pedestal/`):
+- **Kinds of things that a proof is made of** (MKTD1A; `program/mktd1/pedestal/`):
   - A *statement* is a sequent `(T, Γ ⊢ φ)`, SML type `Stmt.Expression`. It is not a formula; `Holds(T, Γ ⊢ φ)` is
     the formula which says that it is derivable.
   - A *proof* is a tree, SML type `Prf`. Its nodes are uses of rules, axioms, definitions and named theorems.
@@ -467,10 +467,10 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 
 | # | Name | What it is | Model |
 |---|---|---|---|
-| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
-| 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/reference/models/mktd3_model.tex`) |
+| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1A the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
+| 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1A every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/reference/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
-| 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
+| 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1A `Huge_Col_Expression` |
 
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
 (`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
@@ -506,7 +506,7 @@ reads them and the printers write them.
 | `⟶` | `-->` | object-level implication (`TpImpl`) |
 | `→` | `->` | MKTD3 function type |
 | `⟹` | `==>` | meta-level constructor arrow in formation rules (with `∷` and `↦`) |
-| `G : A → B` | | MKTD1 (`def_class_map`): `(G class-function) ∧ ((dom(G) = A) ∧ (ran(G) ⊆ B))`, where `dom(G) = {x \| G(x) set}` and `ran(G) = G[dom(G)]` hold set values only; `Dom(G)` also counts the arguments whose value is a proper class |
+| `G : A → B` | | MKTD1A (`def_class_map`): `(G class-function) ∧ ((dom(G) = A) ∧ (ran(G) ⊆ B))`, where `dom(G) = {x \| G(x) set}` and `ran(G) = G[dom(G)]` hold set values only; `Dom(G)` also counts the arguments whose value is a proper class |
 
 ## 9. SML constructor naming
 
@@ -521,7 +521,7 @@ For a stem such as `EmptySet` or `In`:
 
 ## 10. Points of view
 
-The same objects are described from several points of view: pure class ontology (MKTD1),
+The same objects are described from several points of view: pure class ontology (MKTD1A),
 conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
 `def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `mktd1/library/type_former_models.ML`
 and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
@@ -550,8 +550,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 
 ## 11. Cross-representation contract
 
-- `program/mktd1/pedestal/typetheory.ML` is MKTD1 syntax, not the MKTD3 term calculus.
-  MKTD1 types are interpreted by predicates on classes; the `Class` type is
+- `program/mktd1/pedestal/typetheory.ML` is MKTD1A syntax, not the MKTD3 term calculus.
+  MKTD1A types are interpreted by predicates on classes; the `Class` type is
   not a class with every class as a member. Typing and membership stay distinct.
 - MKTD3 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
   constructors of its own term grammar. `TSet`, written `SetSort`, and the library predicate
@@ -565,18 +565,18 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 - The two model articles describe intended interpretations and explicit
   departures. Their carrier assignments, passing pedestal checks and finite
   tests are not a completed soundness or relative-consistency proof.
-  Reflective semantic well-foundedness for MKTD1 remains a separate obligation
+  Reflective semantic well-foundedness for MKTD1A remains a separate obligation
   (#8161). For MKTD3 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
   for the rules of its reference calculus (#8155); that the type checker implements exactly those rules is
   not proved.
 - A checked bridge proves the elaborated target judgement. Agreement of
   source and target meanings requires its own argument; no proof transfer
-  between MKTD1 and MKTD3 is inferred merely from matching names or formulas.
+  between MKTD1A and MKTD3 is inferred merely from matching names or formulas.
 
 - Shared mathematical names do not override defining formulas: MKTD3 `isFunc`
   asserts single-valuedness of represented pairs, not sethood or graph purity.
-  The product of a family is `PiGraph`, the same notion as MKTD1 `def_dependent_product` / `Pi`: its members are
+  The product of a family is `PiGraph`, the same notion as MKTD1A `def_dependent_product` / `Pi`: its members are
   the set functions f with `FamIn f F` (`thm_pigraph_characterization`).
 
 - MKTD3 defines `Dom` by represented tagged pairs and `ValOf` by the
@@ -623,12 +623,12 @@ are transparent to conversion and retain their checked type annotations.
 Mathematical definition exposure is a separate bounded operation; absence of
 choice or LEM does not imply unrestricted delta normalization.
 
-The hosted K/S/MP fragment uses finite data and maps to MKTD1 A1/A2/MP. Its
+The hosted K/S/MP fragment uses finite data and maps to MKTD1A A1/A2/MP. Its
 certified ODL checker returns an error or a proof of the requested formula under
 every atom valuation. The finite-tree arithmetic compiler has a checked generic
 stack-preservation theorem for its typed Push/Add instruction target. These
 are relative MKTD3 results for specific ODL programs, not a proof of the SML
-runtime or global semantic consistency. The full MKTD1 and MKTD3 pedestals are
+runtime or global semantic consistency. The full MKTD1A and MKTD3 pedestals are
 implemented in SML, and no ODL program replaces a trusted component. Self-hosting is
 pursued with theory files, not with ODL (decision `mktd3/self-hosting`). See docs/want/SELF_HOSTING_PLAN.md and docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md.
 
@@ -638,7 +638,7 @@ What must be correct for an accepted proof to be a proof (GitLab #8116). Everyth
 here can only propose proofs; a bug in it can make a proof fail or be displayed wrongly, but
 cannot make a wrong statement accepted.
 
-**MKTD1.** A statement is accepted when a value of the abstract type `ThmWithPrf.Thm`
+**MKTD1A.** A statement is accepted when a value of the abstract type `ThmWithPrf.Thm`
 (`structure ThmWithPrf :> THM_PEDESTAL`) carries it. Trusted:
 - `program/mktd1/pedestal/typetheory.ML` (the syntax datatypes, loaded by `01_core_ast.ML`);
 - `program/mktd1/pedestal/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and

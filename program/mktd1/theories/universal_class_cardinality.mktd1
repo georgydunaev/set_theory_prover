@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # The cardinality of the universal class is ON, so ON is a cardinal class.
 section "Cardinality of the universal class";
 abbrevTerm SV := {a | a in ON /\ V <= a};

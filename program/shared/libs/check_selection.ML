@@ -6,7 +6,7 @@
   else is checked. Unset (the gate, the detached site run, every export): everything is
   checked, exactly as before. Driver: tools/check_selected.sh.
 
-  OBELISK_CHECK_UPTO="mktd1/library/<file>.ML" (set by the driver for MKTD1) stops the library chain of
+  OBELISK_CHECK_UPTO="mktd1/library/<file>.ML" (set by the driver for MKTD1A) stops the library chain of
   mktd1/library/foundations.ML after that file: the chain is linear, each file may use only earlier ones.
 
   [WHY] OS.Process.getEnv is read here only, so the rest of the program sees plain values

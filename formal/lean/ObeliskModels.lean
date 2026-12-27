@@ -1,7 +1,7 @@
-import ObeliskModels.MKTD1.Syntax
-import ObeliskModels.MKTD1.Instances
-import ObeliskModels.MKTD1.Sequent
-import ObeliskModels.MKTD1.MK
+import ObeliskModels.MKTD1A.Syntax
+import ObeliskModels.MKTD1A.Instances
+import ObeliskModels.MKTD1A.Sequent
+import ObeliskModels.MKTD1A.MK
 import ObeliskModels.MKTD3.Syntax
 import ObeliskModels.MKTD3.Typing
 import ObeliskModels.MKTD3.Preservation

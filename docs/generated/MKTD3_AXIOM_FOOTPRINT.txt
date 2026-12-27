@@ -8,18 +8,18 @@ Derived theorems using no postulate at all: 261 of 786
 Postulates (ax_/def_) declared in context: 15
 
 Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/reference/extensions.txt):
-  axm_extensionality = MKTD1 thm_extensionality: MKTD1 proves it; MKTD3 postulates it
-  axm_heredity = MKTD1 axm_heredity: axiom in both
-  axm_exponent = MKTD1 axm_exponent: axiom in both
-  axm_regularity = MKTD1 axm_regularity: axiom in both
-  axm_omega_set = MKTD1 axm_omega_is_set: axiom in both
-  axm_pair_set = MKTD1 axm_pair_set: axiom in both
-  axm_union_set = MKTD1 thm_union: MKTD3 postulates it; MKTD1 proves it from TarskiAx
-  axm_tarski_universes = MKTD1 axm_tarski_universes: axiom in both
-  axm_global_choice = MKTD1 axm_global_choice: MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
-  axm_size_limitation = MKTD1 SizeLimIntroAx: axiom in both
+  axm_extensionality = MKTD1A thm_extensionality: MKTD1A proves it; MKTD3 postulates it
+  axm_heredity = MKTD1A axm_heredity: axiom in both
+  axm_exponent = MKTD1A axm_exponent: axiom in both
+  axm_regularity = MKTD1A axm_regularity: axiom in both
+  axm_omega_set = MKTD1A axm_omega_is_set: axiom in both
+  axm_pair_set = MKTD1A axm_pair_set: axiom in both
+  axm_union_set = MKTD1A thm_union: MKTD3 postulates it; MKTD1A proves it from TarskiAx
+  axm_tarski_universes = MKTD1A axm_tarski_universes: axiom in both
+  axm_global_choice = MKTD1A axm_global_choice: MKTD1A states it for the binder epsilon, MKTD3 for the constant choice
+  axm_size_limitation = MKTD1A SizeLimIntroAx: axiom in both
 
-MKTD1 pedestal axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
+MKTD1A pedestal axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ComprElimAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
   ComprIntroAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
   EpsIndAx -> axm_regularity
@@ -40,7 +40,7 @@ MKTD1 pedestal axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ZetaClassAx -> logic: the let term and its reduction
 
 Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
-  pst_dneg_elim [logic]: double negation elimination (MKTD1 axm_prop_excluded_middle)
+  pst_dneg_elim [logic]: double negation elimination (MKTD1A axm_prop_excluded_middle)
   pst_peirce [logic]: Peirce's law
   pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
   pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a family with a set domain
@@ -64,7 +64,7 @@ Postulates used by Derived theorems (kind, count, then theorem names):
   axm_size_limitation [class-theory axiom] (154): thm_card_less_eq_set_is_set, thm_replacement, thm_map_on_set_is_set, thm_recursion_step, thm_recursion_below, thm_recursion_at_ordinal, thm_recursion_is_function_on_ordinals, thm_transfinite_recursion, thm_recursion_value_in_class, thm_applied_values_set, thm_iteration_step_bound, thm_iteration_is_function_on_ordinals, thm_iteration_in_class, thm_iteration_graph_pair, thm_iteration_pair_in_graph, thm_iteration_equation, thm_iteration_member, thm_iteration_start_subset, thm_iteration_below_subset, thm_iteration_zero, thm_iteration_monotone, thm_iteration_successor, thm_iteration_limit, thm_iteration_transfer, thm_ordinal_sum_is_ordinal, thm_ordinal_sum_zero, thm_ordinal_sum_successor, thm_ordinal_sum_limit, thm_ordinal_sum_left_subset, thm_ordinal_sum_strictly_monotone, thm_ordinal_sum_member, thm_ordinal_sum_right_monotone, thm_ordinal_sum_zero_left, thm_iteration_of_sum, thm_ordinal_sum_associative, thm_ordinal_sum_left_cancel, thm_ordinal_sum_left_monotone, thm_ordinal_sum_right_subset, thm_ordinal_subtraction, thm_ordinal_sum_one, thm_sum_in_omega, thm_finite_plus_omega, thm_ordinal_sum_not_commutative, thm_product_iterable, thm_ordinal_product_is_ordinal, thm_ordinal_product_zero, thm_ordinal_product_successor, thm_ordinal_product_limit, thm_ordinal_product_next_subset, thm_ordinal_product_right_monotone, thm_ordinal_product_member, thm_ordinal_product_pair_member, thm_ordinal_product_strictly_monotone, thm_ordinal_product_zero_left, thm_ordinal_product_one, thm_ordinal_product_one_left, thm_ordinal_product_distributive, thm_ordinal_product_associative, thm_ordinal_product_right_subset, thm_ordinal_division, thm_product_in_omega, thm_finite_times_omega, thm_ordinal_product_not_commutative, thm_ordinal_product_left_monotone, thm_ordinal_product_not_right_distributive, thm_power_iterable, thm_ordinal_power_is_ordinal, thm_ordinal_power_zero, thm_ordinal_power_positive, thm_ordinal_product_left_subset, thm_ordinal_power_successor, thm_ordinal_power_limit, thm_ordinal_power_next_subset, thm_ordinal_power_right_monotone, thm_ordinal_power_strictly_monotone, thm_ordinal_power_member, thm_ordinal_power_left_monotone, thm_ordinal_power_of_sum, thm_ordinal_power_of_product, thm_sum_is_normal, thm_product_is_normal, thm_power_is_normal, thm_normal_function_fixed_point, thm_epsilon_numbers_unbounded, thm_collapse_step_bound, thm_collapse_is_function, thm_collapse_member, thm_collapse_monotone, thm_collapse_transitive, thm_collapse_is_ordinal, thm_collapse_separates, thm_collapse_injective, thm_order_type, thm_cardinality_card_less_eq_set, thm_same_cardinality_card_less_eq, thm_sets_comparable, thm_cardinality_same_size, thm_same_cardinality_iff_same_size, thm_cardinality_less_iff, thm_cardinal_sum_associative, thm_cardinal_product_associative, thm_cardinal_product_distributive, thm_cardinal_power_of_sum, thm_cardinal_power_of_base_product, thm_cardinal_power_of_product, thm_cantor_cardinal_power, thm_shifted_card, thm_shifted_subset, thm_shifted_disjoint, thm_cardinality_of_ordinal_sum, thm_block_not_before, thm_block_place_unique, thm_ordinal_division_unique, thm_cardinality_of_ordinal_product, thm_square_is_ordinal, thm_blocks_iterable, thm_block_start_is_ordinal, thm_block_before, thm_block_start_member, thm_block_start_card, thm_block_start_finite, thm_one_plus_infinite, thm_infinite_successor_card, thm_inner_place_in_square, thm_pair_place_injective, thm_blocks_stay_below, thm_infinite_ordinal_square, thm_infinite_set_square, thm_infinite_cardinal_product, thm_infinite_cardinal_square, thm_infinite_cardinal_sum, thm_infinite_cardinal_power, thm_next_cardinal_below_power, thm_next_cardinal_in_on, thm_next_cardinal_is_cardinal, thm_cardinality_in_next_cardinal, thm_next_cardinal_at_most_power_of_two, thm_next_cardinal_infinite, thm_alephs_iterable, thm_aleph_infinite_cardinal, thm_aleph_zero, thm_aleph_successor, thm_aleph_limit, thm_aleph_strictly_monotone, thm_ordinal_subset_aleph, thm_every_infinite_cardinal_is_aleph, thm_cardinal_recursion, thm_pair_place_is_ordinal, thm_universal_class_card_less_eq_ordinals, thm_collapsed_class_is_ordinal, thm_ordinals_inject_into_proper_class_of_ordinals, thm_universal_class_injects_into_proper_class, thm_limitation_of_size, thm_universal_class_tight
 
 Derived theorems that use only class-theory axioms, logic and the type Nat: 786 of 786
-Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theorem'): 0
+Derived theorems that also use a theorem of MKTD1A assumed in MKTD3 (kind 'theorem'): 0
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:

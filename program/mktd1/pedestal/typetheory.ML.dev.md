@@ -17,7 +17,7 @@ Before writing or modifying any SML datatype, function signature, or test in `pr
    - Keep variable occurrences (`BoundVarOccurrence | FreeVarOccurrence`) strictly separate from a variable binder at a binding site (`VarPos_Binder`). A binder is not an occurrence; it introduces the scope and admits meaning-preserving capture-avoiding $\alpha$-renaming together with its bound occurrences.
 3. **Explicit 3-Argument Substitution & Hygiene (`{ with_what, instead_of, where_in }` / `TpFFI`, Fact 8)**:
    - Every substitution, $\alpha$-renaming, and free-for-instantiation function must explicitly take all 3 arguments: (1) *what* is being substituted (`with_what`), (2) *instead of which variable* (`instead_of`), and (3) *in which expression* (`where_in`). Never write under-specified 2-argument substitution helpers.
-4. **Strict Decoupling of `MKTD1` and `MKTD3` (Fact 14)**:
-   - Only `MKTD1` (`MKTD1-framework`, `MKTD1-system` / `MKTD1-prover`, `MKTD1-theory`) and `MKTD3` (`MKTD3-framework`, `MKTD3-system` / `MKTD3-prover`, `MKTD3-theory`) exist. Never invent merged tags like `SharedMKTD`.
+4. **Strict Decoupling of `MKTD1A` and `MKTD3` (Fact 14)**:
+   - Only `MKTD1A` (`MKTD1A-framework`, `MKTD1A-system` / `MKTD1A-prover`, `MKTD1A-theory`) and `MKTD3` (`MKTD3-framework`, `MKTD3-system` / `MKTD3-prover`, `MKTD3-theory`) exist. Never invent merged tags like `SharedMKTD`.
 5. **Exact Structural Equality in Tests (Never Shallow `Option.isSome` Checks)**:
    - In SML unit tests, always assert exact value equality against the expected AST (`result = SOME expected_ast` and `blocked = NONE`), never weak existence checks like `Option.isSome result`.

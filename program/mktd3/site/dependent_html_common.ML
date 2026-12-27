@@ -8,7 +8,7 @@
   IMPORTANT POLICY (CAPSLOCK RULE):
     - Formula texts MUST NEVER be changed by AI processes directly!
     - Everything inside `obeliskproofassistant.github.io/generated/` and the system trees
-      MKTD1/, MKTD2/, MKTD3/ is produced exclusively by running `.ML` scripts in
+      MKTD1A/, MKTD2/, MKTD3/ is produced exclusively by running `.ML` scripts in
       `set_theory_prover`.
     - All symbols and types inside formulas are made clickable
       ALGORITHMICALLY here, linking to their pedestal declarations and symbol pages.
@@ -55,7 +55,7 @@ val index = References.index;
 val declaration_page = References.declarationPage;
 
 (* [WHY] #8097: NBG-only entries first, then the shared table (html_common.ML).
-   "in" is membership in .mktd3 sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
+   "in" is membership in .mktd3 sources, but "let ... in" on the MKTD1A pages, so it is overridden here. *)
 val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("exists", References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
   ("forall", References.symbolPage "pi-binder", "Universal quantifier", "\\forall"),
@@ -93,7 +93,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("True", declaration_page "True", ("True in the " ^ nameMKTD3 ^ " context"), "\\top"),
   ("False", declaration_page "False", ("False in the " ^ nameMKTD3 ^ " context"), "\\bot"),
   ("Nat", declaration_page "Nat", ("Nat in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Nat}"),
-  (nameMKTD1, "symbols/theory-sort.html", ("Default " ^ nameMKTD1 ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1 ^ ")"), ("\\mathsf{" ^ nameMKTD1 ^ "}")),
+  (nameMKTD1A, "symbols/theory-sort.html", ("Default " ^ nameMKTD1A ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1A ^ ")"), ("\\mathsf{" ^ nameMKTD1A ^ "}")),
   (nameMKTD3, "symbols/theory-sort.html", ("Default " ^ nameMKTD3 ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD3 ^ ")"), ("\\mathsf{" ^ nameMKTD3 ^ "}")),
   ("Pi", "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
   ("Sigma", "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
@@ -110,7 +110,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
 ];
 fun belongs_to_mktd3 (_, href, _, _) =
   case List.find (fn (slug,_,_) => href = "symbols/" ^ slug) symbol_roles of
-      SOME (_,_,InMKTD1) => false
+      SOME (_,_,InMKTD1A) => false
     | _ => true;
 val word_symbols = List.filter belongs_to_mktd3 (nbg_extra_word_symbols @ shared_word_symbols);
 
@@ -788,7 +788,7 @@ fun render_nbg_sections grouped =
     String.concat (List.map render_one grouped)
   end;
 
-(* [WHY] #8114: the one axiom list of MKTD1 and MKTD3 on the website, generated from the tables in
+(* [WHY] #8114: the one axiom list of MKTD1A and MKTD3 on the website, generated from the tables in
    verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, mktd3PostulateTable); the same data as docs/generated/MKTD3_AXIOM_FOOTPRINT.txt. *)
 fun render_axiom_table_section () =
   let
@@ -797,18 +797,18 @@ fun render_axiom_table_section () =
     fun table hd rows =
       htDivA [htAttr "class" "table-container"]
         (htTableA [htAttr "class" "section-external-table"] (head hd ^ htTbody ("\n" ^ String.concat rows)))
-    val t1 = table [(nameMKTD1 ^ " pedestal axiom rule"), (nameMKTD3 ^ " counterpart")]
+    val t1 = table [(nameMKTD1A ^ " pedestal axiom rule"), (nameMKTD3 ^ " counterpart")]
       (List.map (fn (r, c) => row [htCode r, html_escape c]) VerifiedTheorems.mktd1AxiomRules)
-    val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1 ^ " entry"), "Relation"]
+    val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1A ^ " entry"), "Relation"]
       (List.map (fn (n, m1, note) => row [htCode n, html_escape m1, html_escape note]) VerifiedTheorems.mktdAxiomTable)
     val t3 = table [(nameMKTD3 ^ " postulate"), "Kind", "Note"]
       (List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd3PostulateTable)
   in
     "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "axiom-table"]
       ("\n    " ^ htDivA [htAttr "class" "section-header"]
-         (htH2 ("One axiom list for " ^ nameMKTD1 ^ " and " ^ nameMKTD3) ^
+         (htH2 ("One axiom list for " ^ nameMKTD1A ^ " and " ^ nameMKTD3) ^
           htPA [htAttr "class" "section-desc"]
-            (("Every primitive axiom rule of the " ^ nameMKTD1 ^ " pedestal with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1 ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1 ^ " pedestal axiom without a row."))) ^
+            (("Every primitive axiom rule of the " ^ nameMKTD1A ^ " pedestal with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1A ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1A ^ " pedestal axiom without a row."))) ^
        "\n    " ^ t1 ^ "\n    " ^ t2 ^ "\n    " ^ t3 ^ "\n  ") ^ "\n"
   end
 
@@ -886,7 +886,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 
 
 (* ---------------- MKTD3 outline ----------------
-   [WHY] Companion of the MKTD1 outline (MKTD1_html_generator.ML, MKTD1_outline.html): one compact list in the
+   [WHY] Companion of the MKTD1A outline (MKTD1A_html_generator.ML, MKTD1A_outline.html): one compact list in the
    look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
    then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
    MKTD3 rules carry no side conditions; the last column names the postulate's classification. *)

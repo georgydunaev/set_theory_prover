@@ -48,7 +48,7 @@ The part of the idea that is useful for programs exists without these costs: `AB
 1. **Excluded middle and the axiom of choice.** `no_excluded_middle` proves a contradiction from "every proposition is true or
    false": the decision whether t is `i0` would be a function from `I` to `Nat` that jumps, but `Nat` has only constant arrows.
    Choice implies excluded middle (Diaconescu; HoTT book, theorem 10.1.14), so it is lost too *(on paper)*. Therefore nothing
-   proved with these rules may be used in ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE.
+   proved with these rules may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 2. **Direction has to be proved.** Transport along an arrow needs `isCov`. Many families are not covariant: X -> `Nat` goes
    against the arrow, and X -> X goes neither way. Composition needs `isSegal`.
 3. **Programs stop computing.** The order of `I` and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.

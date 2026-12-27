@@ -1,7 +1,7 @@
 (**
   program/mktd1/site/mktd1_entry_rows.ML
   One index entry as an HTML table, and the sections made of such tables.
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 (* "In plain words" row of an entry page, from docs/reference/plain_words.txt (same format as the glossary:
@@ -36,7 +36,7 @@ fun alias_page name = "alias_" ^ name ^ ".html";
 fun model_proof ename =
   let
     val erasure =
-      ("Work in the admissible fragment R of the " ^ nameMKTD1 ^ " model. In a base-theory derivation, ") ^
+      ("Work in the admissible fragment R of the " ^ nameMKTD1A ^ " model. In a base-theory derivation, ") ^
       "replace each assertion of T-provability by truth. Induction on the derivation preserves " ^
       "derivability: the object-level axiom instances are unchanged, the propositional rules " ^
       "commute with replacement, and substitution in each admissible quantifier rule commutes " ^
@@ -75,7 +75,7 @@ fun model_proof ename =
     case argument of NONE => ""
     | SOME proof => htTr (htThA [htAttr "class" "field-name"] "Proof in the intended model" ^
         htTdA [htAttr "class" "field-value"] (htP proof ^
-          htAA [htAttr "href" "../../models/mktd1_model.pdf"] (nameMKTD1 ^ " model and its admissibility conditions")))
+          htAA [htAttr "href" "../../models/mktd1_model.pdf"] (nameMKTD1A ^ " model and its admissibility conditions")))
   end;
 
 (* Explanatory copy is authored here; the examples below use actual pedestal values. *)
@@ -106,9 +106,9 @@ fun render_proof_term_row base_href ename =
       let
         val premise_note =
           if ename = "thm_loeb" then
-            ("(* " ^ nameMKTD1 ^ " pedestal proof: Incompleteness" ^ nameMKTD1 ^ "Pedestal.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1A ^ " pedestal proof: Incompleteness" ^ nameMKTD1A ^ "Pedestal.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
           else if ename = "thm_second_incompleteness" then
-            ("(* " ^ nameMKTD1 ^ " pedestal proof: Incompleteness" ^ nameMKTD1 ^ "Pedestal.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1A ^ " pedestal proof: Incompleteness" ^ nameMKTD1A ^ "Pedestal.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
           else ""
       in
         case lookup_thm_pedestal_witness ename of
@@ -399,7 +399,7 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val proof_term_row = render_proof_term_row base_href ename
     val axioms_used_row = render_axioms_used_html_row base_href ename ^ Mktd1UsedBy.row rel_root ename
     val in_systems_row =
-      case systems_cell rel_root (same_statement nameMKTD1 ename) of
+      case systems_cell rel_root (same_statement nameMKTD1A ename) of
           NONE => ""
         | SOME cell => "            " ^ htTr (htThA [htAttr "class" "field-name"] in_systems_label ^
                                               htTdA [htAttr "class" "field-value"] cell) ^ "\n"

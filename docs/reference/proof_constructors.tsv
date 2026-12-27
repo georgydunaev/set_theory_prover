@@ -6,7 +6,7 @@
 #   S ⇒ S′: from a proof of the statement S the rule makes a proof of the statement S′. The proofs before ⇒ are the premises.
 #   stmt(E, p) is the statement that the proof p proves when Slot(i) proves E(i); it is derive_in E p of
 #   program/mktd1/pedestal/07_theorems.ML. In a proof outside the body of an alias the list E is empty.
-# A line "# = Title" begins a group. The MKTD1 outline begins with these groups (mktd1_outline.ML, pedestal_rules), without the group
+# A line "# = Title" begins a group. The MKTD1A outline begins with these groups (mktd1_outline.ML, pedestal_rules), without the group
 # Axioms, which must be the last: each of its rows is an axiom entry in the section Axioms of the outline.
 # = Structural rules
 Weakening	Add one assumption	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, [φ] ++ Γ ⊢ ψ)	The new context is `[φ]` concatenated with `Γ`.	From a proof of `(𝒲, [ψ] ⊢ ψ)` and the formula `φ` the rule makes a proof of `(𝒲, [φ, ψ] ⊢ ψ)`.

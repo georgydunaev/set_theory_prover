@@ -1,7 +1,7 @@
 (**
   program/mktd1/site/mktd1_symbol_words.ML
-  Words and operators of MKTD1 formulas that link to a symbol page (tables only).
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Words and operators of MKTD1A formulas that link to a symbol page (tables only).
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
 (* [WHY] one table for all generators (#8097): html_common.ML shared_word_symbols *)

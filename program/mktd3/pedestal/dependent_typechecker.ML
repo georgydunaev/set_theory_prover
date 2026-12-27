@@ -296,7 +296,7 @@ struct
     (* Fixed positive sums and trees live in Type, including Prop carriers. *)
     (* [WHY] W-types (#8226): the rules of foundations
        (130_classes_as_types.tex, "Rules of W-types and M-types"). The family B : A -> Type
-       is a term, so W binds nothing. Model: the least class closed under sup (MKTD1
+       is a term, so W binds nothing. Model: the least class closed under sup (MKTD1A
        def_w_type, thm_w_type_introduction / induction / inversion); for a set signature it is
        the union of the stages W_n. *)
     | TW (a, b) =>
@@ -697,7 +697,7 @@ struct
      Motives of recursors and W arities are parts of their formers, not data values: they are
      walked, but R1 does not apply to them. Returns the violations, empty when strict.
      R7: a symbol type Pi (x1 : A1) ... B with strict B (and each Ai strict
-     or itself a symbol type) is the type of an MKTD1 symbol. A term of such a type is never a
+     or itself a symbol type) is the type of an MKTD1A symbol. A term of such a type is never a
      value: it is applied until its type is strict, or it instantiates a symbol parameter. *)
   fun r1In signatureCtx ctx a what =
     if setElementedIn signatureCtx ctx a then []
@@ -903,7 +903,7 @@ struct
     fun strictViolations ctx t = (scoped ctx [t]; strictViolationsIn ctx ctx t)
     (* the same for a schema: returns its type and symbol parameters and the violations *)
     fun strictSchema ctx t = (scoped ctx [t]; strictSchemaIn ctx ctx t)
-    (* R7: the type of an MKTD1 symbol (a constant with class arguments, used only applied) *)
+    (* R7: the type of an MKTD1A symbol (a constant with class arguments, used only applied) *)
     fun symbolType ctx t = (scoped ctx [t]; symbolTypeIn ctx ctx t)
   end
 

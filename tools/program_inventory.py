@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory of program/**.ML (except the MKTD1 theory library): the role of each file and what actually loads it (#8119).
+"""Inventory of program/**.ML (except the MKTD1A theory library): the role of each file and what actually loads it (#8119).
 
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
 statements (comments skipped) from the real entry points: the gate (tools/verify_pedestals.sh),
@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "generated", "PROGRAM_FILES.md")
 # [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3) and zfct, rocq, lean, plus shared/,
-# obt/, bridge/, site/ and experiments/ (program/README.md). The MKTD1 theory library
+# obt/, bridge/, site/ and experiments/ (program/README.md). The MKTD1A theory library
 # (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
 UNLISTED = ("program/mktd1/library/",)
 
@@ -67,7 +67,7 @@ ROLES = {
     "base/base_relations.ML": ("library", "BASE products, relations and functions"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
-    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
+    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1A-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
@@ -76,7 +76,7 @@ ROLES = {
     "mktd3/pedestal/dependent_definitions.ML": ("pedestal", "MKTD3 pedestal: the registered definitions and their unfolding"),
     "mktd3/pedestal/dependent_eval.ML": ("pedestal", "MKTD3 pedestal: definitional equality"),
     "mktd3/pedestal/dependent_typechecker.ML": ("pedestal", "MKTD3 pedestal: the type checker"),
-    "mktd1/main/all.ML": ("pedestal", "loads the MKTD1 pedestal (mktd1/pedestal/) and library (mktd1/library/)"),
+    "mktd1/main/all.ML": ("pedestal", "loads the MKTD1A pedestal (mktd1/pedestal/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded
     "mktd3/library/library_base.ML": ("library", "types of the pedestal symbols, proof combinators and proof search"),
     "mktd3/library/verified_theorems.ML": ("library", "reads the MKTD3 records from mktd3/theories/library.mktd3"),
@@ -96,14 +96,14 @@ ROLES = {
     "mktd3/nbg/nbg_quat_ext.ML": ("library", "proof expressions: quotation schemas"),
     "mktd3/nbg/nbg_quat_stage3.ML": ("library", "proof expressions: quotation and antiquotation stage III"),
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1PedestalFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
     # untrusted front ends: their output is checked by a pedestal
-    "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1 pedestal (PLAN 12)"),
+    "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1A pedestal (PLAN 12)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),
     "mktd3/surface/proof_expression_reader.ML": ("front end", "reader of the proof-expression notation of .mktd3 files"),
     "mktd3/surface/proof_expression_to_pedestal.ML": ("front end", "translator from proof expressions to pedestal terms"),
     "mktd3/surface/proof_expression_tactics.ML": ("front end", "tactic combinators on ProofExpressions"),
-    "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
+    "bridge/variant_bridge.ML": ("front end", "translation between MKTD1A and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .mktd3 term layer"),
     "mktd3/theories/theory_source.ML": ("front end", "gives the texts of the .mktd3 files; the SML bundle has the texts in it instead"),
@@ -112,7 +112,7 @@ ROLES = {
     "mktd3/theories/nbg_repetitions.ML": ("generator", "the repeated patterns and proof fragments of the MKTD3 .mktd3 library (tools/repetitions.py)"),
     "obt/obt_repetitions.ML": ("generator", "the repeated patterns of a theory file (tools/repetitions.py)"),
     "mktd3/theories/fact_sources.ML": ("generator", "the facts MKTD3 proves outside its .mktd3 library, with their counterparts (tools/repetitions.py --sources)"),
-    "mktd1/site/mktd1_proof_repetitions.ML": ("generator", "the repeated proof fragments of the MKTD1 named theorems (tools/repetitions.py --mktd1)"),
+    "mktd1/site/mktd1_proof_repetitions.ML": ("generator", "the repeated proof fragments of the MKTD1A named theorems (tools/repetitions.py --mktd1)"),
     "mktd3/theories/library_to_obt.ML": ("generator", "writes the MKTD3 library as a theory file (.obt)"),
     "mktd3/theories/term_to_obt.ML": ("generator", "writes pedestal terms in the notation of theory files (.obt)"),
     "mktd3/theories/mktd3_to_obt.ML": ("generator", "writes a .mktd3 file as a theory file (.obt) with the rules it uses"),
@@ -132,7 +132,7 @@ ROLES = {
     "nbgt/site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
     "mktds/site/export_MKTDS.ML": ("generator", "MKTDS site export entry point (tools/export_site.sh)"),
     "mktds/site/MKTDS_html_generator.ML": ("generator", "the MKTDS pages and data files"),
-    "mktd1/site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
+    "mktd1/site/export_MKTD1A.ML": ("generator", "MKTD1A site export entry point (tools/export_site.sh)"),
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
@@ -163,20 +163,20 @@ ROLES = {
     "metamath/site/export_Metamath.ML": ("generator", "Metamath site export entry point (tools/export_site.sh)"),
     "metamath/site/Metamath_html_generator.ML": ("generator", "the Metamath pages and data files, from obt/metamath.obt"),
     "nbgt/site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
-    "mktd1/site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages: loads the mktd1_*.ML files and writes every page"),
-    "mktd1/site/mktd1_symbol_words.ML": ("generator", "MKTD1 pages: words that link to a symbol page"),
-    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1 pages: printed formulas as linked HTML (Unicode, ASCII)"),
-    "mktd1/site/mktd1_entry_data.ML": ("generator", "MKTD1 pages: index entries as data"),
+    "mktd1/site/MKTD1A_html_generator.ML": ("generator", "MKTD1A pages: loads the mktd1_*.ML files and writes every page"),
+    "mktd1/site/mktd1_symbol_words.ML": ("generator", "MKTD1A pages: words that link to a symbol page"),
+    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1A pages: printed formulas as linked HTML (Unicode, ASCII)"),
+    "mktd1/site/mktd1_entry_data.ML": ("generator", "MKTD1A pages: index entries as data"),
     "mktd1/site/mktd1_used_by.ML": ("generator", "MKTD1A pages: which lemmas and theorems cite an entry"),
-    "mktd1/site/mktd1_entry_rows.ML": ("generator", "MKTD1 pages: one entry as an HTML table"),
-    "mktd1/site/mktd1_index_formats.ML": ("generator", "MKTD1 pages: page header, Markdown and JSON index"),
-    "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1 pages: registered symbols, symbol index, glossary, decisions"),
-    "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1 pages: outline and library theorem pages"),
+    "mktd1/site/mktd1_entry_rows.ML": ("generator", "MKTD1A pages: one entry as an HTML table"),
+    "mktd1/site/mktd1_index_formats.ML": ("generator", "MKTD1A pages: page header, Markdown and JSON index"),
+    "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1A pages: registered symbols, symbol index, glossary, decisions"),
+    "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
     "mktd3/site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
     "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
-    "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
+    "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1A, MKTD3, both) of each symbol page"),
     "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared pedestal)"),
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/used_by.ML": ("generator", "the field Used by of an entry page and the page of the most used entries, for all systems"),
@@ -187,7 +187,7 @@ ROLES = {
     "mktd1/site/derivations.ML": ("generator", "names, addresses and data of the derivations that the site shows"),
     "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "mktd1/site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
-    "mktd1/site/latex_statements.ML": ("generator", "MKTD1 statements as plain LaTeX, for the book"),
+    "mktd1/site/latex_statements.ML": ("generator", "MKTD1A statements as plain LaTeX, for the book"),
     "site/export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
@@ -300,8 +300,8 @@ def entry_points():
     roots = {
         "gate": gate,
         "full gate": [os.path.join(PROG, "mktd1", "main", "all.ML")],
-        "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % (s.lower(), s))
-                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+        "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % ("mktd1" if s == "MKTD1A" else s.lower(), s))
+                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
                                   "ISABELLE",
                                   "Metamath")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
@@ -366,9 +366,9 @@ def main():
             "its output is checked by a pedestal), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the pedestals or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_pedestals.sh`), the full gate "
-            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD1B.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
+            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1A.ML`, `export_MKTD1B.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
             "and the scripts of `tests/`, `tools/` and `program/` that name a file; \"SML bundle\" means the file is copied into the single-file "
-            "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
+            "bundle `obelisk_unfolded.ML`. The MKTD1A theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")
     with open(OUT, "w") as fh:
         fh.write(head + "\n".join(rows) + "\n")

@@ -48,18 +48,18 @@ class PublishPagesTests(unittest.TestCase):
         self.assertFalse(stage.exists())
 
     def test_nbgt_page_keeps_the_other_trees_and_links_to_them(self):
-        other = self.site / "MKTD1/MKTD1_index.html"
+        other = self.site / "MKTD1A/MKTD1A_index.html"
         stale = self.site / "NBGT/old.html"
         for path in (other, stale):
             path.parent.mkdir()
             path.write_text("<body></body>")
-        stage = self.stage({"NBGT_index.html": '<body><a href="MKTD1_index.html">1</a>'
+        stage = self.stage({"NBGT_index.html": '<body><a href="MKTD1A_index.html">1</a>'
                                                '<a href="glossary.html">g</a></body>'})
         result = self.publish("NBGT", stage)
         self.assertEqual(result.returncode, 0, result.stderr)
         page = (self.site / "NBGT/index.html").read_text()
         self.assertIn('data-theory="NBGT"', page)
-        self.assertIn('href="../MKTD1/index.html"', page)
+        self.assertIn('href="../MKTD1A/index.html"', page)
         self.assertIn('href="../glossary/nbgt.html"', page)
         self.assertTrue(other.is_file())
         self.assertFalse(stale.exists())
@@ -82,16 +82,16 @@ class PublishPagesTests(unittest.TestCase):
 
     def test_links_to_entries_lead_to_the_page_of_the_entry(self):
         report = '{"entries": [{"name": "thm_a", "num": "3.07"}]}'
-        link = '<body><a href="MKTD1_entries.html#thm_a">a</a><a href="MKTD1_entries.html#sec-3">all</a></body>'
-        stage = self.stage({"theory_db.json": report, "MKTD1_entries.html": "<body>index</body>",
-                            "proofs/thm_a.html": '<body><a href="../MKTD1_entries.html#thm_a">a</a></body>',
+        link = '<body><a href="MKTD1A_entries.html#thm_a">a</a><a href="MKTD1A_entries.html#sec-3">all</a></body>'
+        stage = self.stage({"theory_db.json": report, "MKTD1A_entries.html": "<body>index</body>",
+                            "proofs/thm_a.html": '<body><a href="../MKTD1A_entries.html#thm_a">a</a></body>',
                             "metatheory.html": link})
-        stale = self.site / "MKTD1/sections/sec-3.html"
+        stale = self.site / "MKTD1A/sections/sec-3.html"
         stale.parent.mkdir(parents=True)
         stale.write_text("<body></body>")
-        result = self.publish("MKTD1", stage)
+        result = self.publish("MKTD1A", stage)
         self.assertEqual(result.returncode, 0, result.stderr)
-        tree = self.site / "MKTD1"
+        tree = self.site / "MKTD1A"
         self.assertIn('href="theorems/thm_a.html"', (tree / "metatheory.html").read_text())
         self.assertIn('href="entries.html#sec-3"', (tree / "metatheory.html").read_text())
         self.assertIn('href="thm_a.html"', (tree / "theorems/thm_a.html").read_text())
@@ -99,7 +99,7 @@ class PublishPagesTests(unittest.TestCase):
         # the other systems use the published report
         other = self.publish("MKTD2", self.stage({"MKTD2_index.html": link}))
         self.assertEqual(other.returncode, 0, other.stderr)
-        self.assertIn('href="../MKTD1/theorems/thm_a.html"', (self.site / "MKTD2/index.html").read_text())
+        self.assertIn('href="../MKTD1A/theorems/thm_a.html"', (self.site / "MKTD2/index.html").read_text())
 
     def test_failure_keeps_the_stage_and_names_a_retry_command(self):
         stage = self.stage({"MKTD3_index.html": "<body>index</body>"})

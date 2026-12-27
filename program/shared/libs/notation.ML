@@ -392,16 +392,16 @@ val s_top      = addws g_down_tack;
 val s_neg      =       g_not_sign;
 val s_fora     =       g_for_all;(*^s_en_quad*)
 val s_exis     =       g_there_exists;(*^s_en_quad*)
-(* MKTD1 ("for formulas"): one long arrow U+27F6, LaTeX \longrightarrow, ASCII --> (operator
+(* MKTD1A ("for formulas"): one long arrow U+27F6, LaTeX \longrightarrow, ASCII --> (operator
    2026-12-09: a single Unicode symbol instead of dash + arrow) *)
 val s_impl     = addws g_long_rightwards_arrow;
 (* MKTD3 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val s_func_arrow = addws g_rightwards_arrow; (*\226\134\146*)
 val s_type_arrow = s_func_arrow;
-(* MKTD1 ("for formulas"): one long arrow U+27F7, LaTeX \longleftrightarrow, ASCII <--> *)
+(* MKTD1A ("for formulas"): one long arrow U+27F7, LaTeX \longleftrightarrow, ASCII <--> *)
 val s_iff      = addws g_long_left_right_arrow;
 (* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
-   definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1. *)
+   definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1A. *)
 val s_type_iff  = addws g_left_right_arrow;
 (* MKTD3 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val s_unit_type = g_math_double_struck_digit_one;
@@ -418,7 +418,7 @@ val s_disj     = g_n_ary_logical_or;
 
 (* ========================================================================= *)
 (* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
-(*   1) Prover MKTD1 ("for formulas" - Sort Fm)                         *)
+(*   1) Prover MKTD1A ("for formulas" - Sort Fm)                         *)
 (*   2) Prover MKTD3 ("for types"    - Sort Type / Prop)                *)
 (*   3) Boolean Values    ("for Bool"     - Sort Bool)                       *)
 (* ========================================================================= *)
@@ -467,7 +467,7 @@ val s_pi       =       g_n_ary_product; (*\226\136\143*)
 val s_maps     = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
 
 (* [WHY] Two epsilons. s_eps_set (U+03B5, LaTeX \varepsilon) is the
-   choice binder of MKTD1, which chooses among sets (EpsChoiceAx). s_eps_class (U+03F5, LaTeX
+   choice binder of MKTD1A, which chooses among sets (EpsChoiceAx). s_eps_class (U+03F5, LaTeX
    \epsilon) is kept for a binder choosing among classes; no system has one yet. *)
 val s_eps_set   =       g_greek_small_epsilon;
 val s_eps_class =       g_greek_lunate_epsilon_symbol;

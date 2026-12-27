@@ -1,6 +1,6 @@
 (**
   program/mktd1/site/latex_statements.ML
-  The statement of every MKTD1 entry as plain LaTeX, for the book (foundations, \pedestalstmt; #8088).
+  The statement of every MKTD1A entry as plain LaTeX, for the book (foundations, \pedestalstmt; #8088).
   The pages of the site show no LaTeX.
 **)
 
@@ -163,7 +163,7 @@ struct
             "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (GitLab #8088)\n" ^
             "% Entry: " ^ ename ^ " (" ^ c_title ^ ")\n" ^
             "% Kind: " ^ c_status ^ " | Verification: " ^ c_proof ^ "\n" ^
-            "% Generator: set_theory_prover/program/mktd1/site/latex_statements.ML via export_MKTD1.ML\n" ^
+            "% Generator: set_theory_prover/program/mktd1/site/latex_statements.ML via export_MKTD1A.ML\n" ^
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
           val filename = ename ^ ".tex"
         in

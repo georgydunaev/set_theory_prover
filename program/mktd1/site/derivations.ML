@@ -1,6 +1,6 @@
 (**
   program/mktd1/site/derivations.ML
-  The derivations that this export publishes: their names, their addresses and their data. MKTD1/proofs/NAME.json is
+  The derivations that this export publishes: their names, their addresses and their data. MKTD1A/proofs/NAME.json is
   the data of one, and js/derivation.js of the site draws it on the page derivation.html?name=NAME.
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 
@@ -108,5 +108,5 @@ struct
     "{\n\"postulates\":" ^ list str postulates ^ ",\n\"contexts\":" ^ lines text contexts ^
     ",\n\"steps\":" ^ lines step steps ^ ",\n\"formulas\":" ^ lines text formulas ^ "\n}\n"
   (* the folder of the published site, so tools/publish_pages.py keeps the path *)
-  fun file r = nameMKTD1 ^ "/proofs/" ^ r ^ ".json"
+  fun file r = nameMKTD1A ^ "/proofs/" ^ r ^ ".json"
 end;

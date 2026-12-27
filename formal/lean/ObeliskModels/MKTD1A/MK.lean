@@ -1,7 +1,7 @@
-import ObeliskModels.MKTD1.Sequent
+import ObeliskModels.MKTD1A.Sequent
 
 /-!
-# MKTD1 instance: Morse–Kelley axioms, models, soundness and Russell
+# MKTD1A instance: Morse–Kelley axioms, models, soundness and Russell
 
 The class axioms are object-level formulas (`Fm.isObj`), so the class of models of a theory is
 defined by its axioms *without* reference to `Holds` (`mkMods`), and the general soundness
@@ -15,9 +15,9 @@ of FACTBOOK §3 (`PowSetAx`, `PairSetAx`, `SizeLimAx`, …) are further object-l
 enter the same way.
 -/
 
-namespace Obelisk.MKTD1.MK
+namespace Obelisk.MKTD1A.MK
 
-open _root_.Obelisk.MKTD1.Seq _root_.Obelisk.MKTD1.Seq.Fm
+open _root_.Obelisk.MKTD1A.Seq _root_.Obelisk.MKTD1A.Seq.Fm
 
 /-- `x_i set` ⟺ `∃u. x_i ∈ u`. -/
 def setOf (i : Nat) : Fm := .ex (.mem (i + 1) 0)
@@ -70,7 +70,7 @@ theorem mk_hAx : ∀ T φ, mkAx T φ → ∀ M, mkMods.{u} T M → ∀ ρ : Nat 
   intro T φ h M hM ρ
   exact (eval_objectLevel K₀ mkMods M φ (MKAx.isObj h) ρ).1 (hM φ h ρ)
 
-/-- **Soundness of MKTD1 for MK**, relative to the existence of one model of MK
+/-- **Soundness of MKTD1A for MK**, relative to the existence of one model of MK
 (the hypothesis that `𝓕` has a model). -/
 theorem mk_soundness (hF : ∃ M : Str.{u}, mkMods.{u} .fau M) {T Γ φ}
     (d : Derives mkAx T Γ φ) : Valid mkMods.{u} T Γ φ :=
@@ -94,4 +94,4 @@ theorem russell (M : Str.{u}) (hM : mkMods.{u} .fau M) :
   · exact (h1 hrr).2 hrr
   · exact hrr (h2 ⟨hset, hrr⟩)
 
-end Obelisk.MKTD1.MK
+end Obelisk.MKTD1A.MK

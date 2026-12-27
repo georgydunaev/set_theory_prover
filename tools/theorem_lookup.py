@@ -46,7 +46,7 @@ def export_metadata(directory):
 
 
 def exported_records(directory, metadata, digests):
-    for pedestal, file, key in (("MKTD1", "theory_db.json", "entries"),
+    for pedestal, file, key in (("MKTD1A", "theory_db.json", "entries"),
                               ("MKTD3", "MKTD3_library.json", "theorems")):
         path = directory / file
         raw = path.read_bytes()
@@ -67,7 +67,7 @@ def register_records():
     pedestal = None
     record = None
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
-        if line.startswith(("MKTD1 pedestal rules", "MKTD3 term formers")):
+        if line.startswith(("MKTD1A pedestal rules", "MKTD3 term formers")):
             pedestal = line.split()[0]
         elif pedestal and re.match(r'^\w+  \[', line):
             if record:

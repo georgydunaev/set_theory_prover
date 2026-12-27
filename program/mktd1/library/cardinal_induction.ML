@@ -1,6 +1,6 @@
 (* Cardinalities of classes, their order, and induction on cardinals.
 
-   In MKTD1 every class X has a cardinality |X|, a subclass of ON: |X| is in ON when X is a set
+   In MKTD1A every class X has a cardinality |X|, a subclass of ON: |X| is in ON when X is a set
    and |X| = ON when X is proper (thm_proper_class_iff_cardinality_ordinals).  By global choice X
    and |X| inject into each other, so for all classes
      X <~ Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.

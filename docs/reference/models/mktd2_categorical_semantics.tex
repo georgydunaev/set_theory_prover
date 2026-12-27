@@ -23,7 +23,7 @@
 
 MKTD2 is the part of MKTD3 in which every type is a predicate on classes
 (\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
-terms live when they are read in MKTD1, and shows where the rule ``data functions only over
+terms live when they are read in MKTD1A, and shows where the rule ``data functions only over
 set-elemented domains'' is needed. Claims that are not proved here are marked as obligations.
 
 \section{The syntactic category of strict contexts}
@@ -51,12 +51,12 @@ separate step, since the instance must satisfy R1 again.
 Under (S) the strict telescopes form a sub-CwF of the MKTD3 CwF, closed under extension by
 strict types.
 
-\section{The semantic category in MKTD1}
-Fix a model $M$ of MKTD1 whose domain $D$ consists of classes. An object is a
-\emph{predicate on classes}: an MKTD1 formula $\varphi(z)$ with one free class variable, up to
-provable equivalence. An arrow $\varphi\to\psi$ is a class term $u(z)$, built from the MKTD1
+\section{The semantic category in MKTD1A}
+Fix a model $M$ of MKTD1A whose domain $D$ consists of classes. An object is a
+\emph{predicate on classes}: an MKTD1A formula $\varphi(z)$ with one free class variable, up to
+provable equivalence. An arrow $\varphi\to\psi$ is a class term $u(z)$, built from the MKTD1A
 symbols, with $\vdash\varphi(z)\to\psi(u(z))$, up to $\vdash\varphi(z)\to u(z)=u'(z)$. This is
-the syntactic category of MKTD1's definable classes and definable operations; composition is
+the syntactic category of MKTD1A's definable classes and definable operations; composition is
 substitution of class terms.
 
 \paragraph{Contexts and context extension.} A context
@@ -95,7 +95,7 @@ not.
 A statement $\Pi(x{:}A).P$ into $\Prop$ is the formula
 $\forall a\,(\sem A(\gamma;a)\to\sem P(\gamma,a))$ with proof $\emptyset$, an object for every
 $A$ (rule R2). A symbol such as $\mathtt{isSet}:\Class\to\Prop$ (rule R7) is not an object either: it is
-a predicate symbol of MKTD1, used only applied.
+a predicate symbol of MKTD1A, used only applied.
 
 \paragraph{Small types.} $\Small n$ is read as $\{z\mid z\in U_n\}$ for the $n$-th Tarski
 universe (entries \texttt{axm\_tarski\_universes}, \texttt{def\_universe}). An element of it is a set, so a small type is set-elemented
@@ -112,7 +112,7 @@ reference calculus.
 \paragraph{Further reading.}
 \href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}
 gives rules R1--R7, \href{https://obeliskproofassistant.github.io/models/mktd2_model.pdf}{\emph{Models of MKTD2}}
-gives the interpretation table in MKTD1, and the
+gives the interpretation table in MKTD1A, and the
 \href{https://obeliskproofassistant.github.io/catmodels/mktd3_categorical_semantics.pdf}{MKTD3
 note} gives the category with families of the shared pedestal.
 \paragraph{Sources.} Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}.

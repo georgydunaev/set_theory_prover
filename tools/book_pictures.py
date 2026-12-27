@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 # name of the picture, system, heading of the section (its beginning), first row, last row
 PICTURES = (
-    ("mktd1a_class_axioms", "MKTD1", "Classes and sets", "axm_comprehension_elim", "axm_pair_set"),
+    ("mktd1a_class_axioms", "MKTD1A", "Classes and sets", "axm_comprehension_elim", "axm_pair_set"),
     ("mktd2_axioms", "MKTD2", "Axioms as declared in the pedestal", "axm_extensionality", "axm_size_limitation"),
     ("mktd2_postulates", "MKTD2", "Postulates", "pst_dneg_elim", "pst_funext_small"),
 )

@@ -1,20 +1,20 @@
 (* ========================================================================== *)
 (* File: program/mktd1/library/incompleteness.ML                                            *)
-(* Module: functor IncompletenessMKTD1PedestalFn                                *)
-(* Purpose: assembles the MKTD1 Thm values for axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness        *)
+(* Module: functor IncompletenessMKTD1APedestalFn                                *)
+(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness        *)
 (*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness rest on the       *)
 (*     unchecked postulates thm_loeb and thm_second_incompleteness (allowlist,   *)
 (*     mktd1/pedestal/06_definitions.ML).                                         *)
 (* ========================================================================== *)
 
 (* ========================================================================== *)
-(* Functor IncompletenessMKTD1PedestalFn:                                       *)
-(* Builds genuine MKTD1-system                                              *)
+(* Functor IncompletenessMKTD1APedestalFn:                                       *)
+(* Builds genuine MKTD1A-system                                              *)
 (* Truth.Expression formulas and ThmWithPrf.Thm certificates verified by      *)
 (* Thm.checkPipeline and Thm.slow_check in program/mktd1/pedestal/07_theorems.ML. *)
 (* ========================================================================== *)
 
-signature INCOMPLETENESS_MKTD1_PEDESTAL_INPUT =
+signature INCOMPLETENESS_MKTD1A_PEDESTAL_INPUT =
 sig
   type truth_expression
   type pedestal_thm
@@ -36,7 +36,7 @@ sig
   val build_sequent_4_05 : unit -> pedestal_thm
 end;
 
-functor IncompletenessMKTD1PedestalFn (K : INCOMPLETENESS_MKTD1_PEDESTAL_INPUT) =
+functor IncompletenessMKTD1APedestalFn (K : INCOMPLETENESS_MKTD1A_PEDESTAL_INPUT) =
 struct
   type truth_expression = K.truth_expression
   type pedestal_thm = K.pedestal_thm
@@ -73,5 +73,5 @@ struct
 
   val _ =
     if List.all K.verify_pedestal_thm all_pedestal_theorems then ()
-    else raise Fail ("Incompleteness" ^ nameMKTD1 ^ "PedestalFn: Thm.checkPipeline / Thm.slow_check failed")
+    else raise Fail ("Incompleteness" ^ nameMKTD1A ^ "PedestalFn: Thm.checkPipeline / Thm.slow_check failed")
 end;

@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # Tightness at V splits into Cantor's inequality for sets and the global assertion that every
 # proper class admits an injection from all sets.
 section "Tightness of the universal class";

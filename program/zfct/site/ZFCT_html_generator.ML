@@ -67,7 +67,7 @@ local
                                                                 else String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show (Meta (m, ys))
                                         | (xs, a) => String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show a) args)
       and binary sign a b = part a ^ " " ^ sign ^ " " ^ part b
-      (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1, MKTD2 and MKTD3 (operator, 2026-12-26) *)
+      (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1A, MKTD2 and MKTD3 (operator, 2026-12-26) *)
       and connected sign a b = operand a ^ " " ^ sign ^ " " ^ operand b
       and operand a = if relation a then "(" ^ show a ^ ")" else part a
       and relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]

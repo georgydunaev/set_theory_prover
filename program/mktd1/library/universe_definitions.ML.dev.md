@@ -1,7 +1,7 @@
 # Companion Sidecar (`program/mktd1/library/universe_definitions.ML.dev.md`)
 
 ## 1. Purpose & Invariants
-`program/mktd1/library/universe_definitions.ML` registers the conservative definitions that no pedestal axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_preuniverse`, `def_class_universe`, live in `mktd1/pedestal/06_definitions.ML`, TKT-8105) (`PedestalDefinitions.def_cert` / `PPedestalDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+`program/mktd1/library/universe_definitions.ML` registers the conservative definitions that no pedestal axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_preuniverse`, `def_class_universe`, live in `mktd1/pedestal/06_definitions.ML`, TKT-8105) (`PedestalDefinitions.def_cert` / `PPedestalDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1A-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Section index (search for the names; line numbers drift)
 - `thm_omega_cardinal` (isCard(ω), with the finite pigeonhole principle and the identity on ω) is
@@ -28,7 +28,7 @@
     * Steps 2 & 3 (`thm_transfinite_recursion_equation`): Proved via `thm_approx_is_set`, `thm_approx_sub_transfinite_rec`, and `ExisL`.
     * Step 4 (`thm_transfinite_recursion_uniqueness`): Proved via `EpsIndAx` on $K_4 = \{ B : \mathrm{Class} \mid B \in \mathrm{On} \to F(B) = H(B) \}$.
     * Application to $V_\alpha$ (`thm_von_neumann_hierarchy_by_recursion`): Combines `thm_von_neumann_step_g_empty` and `thm_von_neumann_step_g_on_stage` (via `thm_power_cong`).
-- **Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas**:
+- **Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1A-theory` & Set-Operation Lemmas**:
   - Certificate: `def_reduced_var_subst_cert` (`def_reduced_var_subst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
   - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_unary_inter_subclass_bininter`.
 - **Section 14 — Genuine Pedestal Proofs for Section 3 Ordinal, Induction, and Transitive Class Induction Theorems**:

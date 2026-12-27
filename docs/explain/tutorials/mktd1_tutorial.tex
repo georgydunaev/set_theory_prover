@@ -1,10 +1,10 @@
-% docs/explain/tutorials/mktd1_tutorial.tex -- a short practical tutorial for MKTD1 (pedestal-API proofs).
+% docs/explain/tutorials/mktd1_tutorial.tex -- a short practical tutorial for MKTD1A (pedestal-API proofs).
 % Build: bash tools/build_tutorials.sh   (PDF next to this file)
 % Every example is examples/tutorial/mktd1_*.ML; the outputs shown were produced by the
 % commands next to them (see the [WHY] note in tools/build_tutorials.sh).
 \documentclass[10pt,a4paper]{article}
 \input{tutorial_preamble}
-\title{MKTD1 in one hour\\\large Writing and checking proofs with Obelisk}
+\title{MKTD1A in one hour\\\large Writing and checking proofs with Obelisk}
 \date{}
 \begin{document}
 \maketitle
@@ -12,7 +12,7 @@
 
 \section*{What you get}
 Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
-foundation of mathematics). \textbf{MKTD1} is its classical sequent calculus. You write a
+foundation of mathematics). \textbf{MKTD1A} is its classical sequent calculus. You write a
 proof as a short Standard ML program that calls the \emph{pedestal}:
 \begin{itemize}[nosep]
 \item a theorem is a value of the abstract type \texttt{Thm}, a sequent
@@ -24,7 +24,7 @@ Isabelle);
 \texttt{DefGen.verify} replays that tree in an independent checker before the theorem is
 accepted.
 \end{itemize}
-If you can write a few lines of a functional language, you can write MKTD1 proofs: rules are
+If you can write a few lines of a functional language, you can write MKTD1A proofs: rules are
 functions from theorems to theorems.
 
 \section{Install}

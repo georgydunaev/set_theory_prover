@@ -11,19 +11,19 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Task | Command |
 |---|---|
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
-| Debug the site generators without reloading the MKTD1 pedestal and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per pedestal/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
+| Debug the site generators without reloading the MKTD1A pedestal and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per pedestal/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
 | Quick gate before committing pedestal or library changes | `bash tools/verify_pedestals.sh` |
-| Full MKTD1 load (every entry and proof) | `bash tools/verify_pedestals.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
+| Full MKTD1A load (every entry and proof) | `bash tools/verify_pedestals.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
 | Test BASE | `python3 tests/test_base_pedestal.py` |
-| Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
-| Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTDS\|MKTD1\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN3\|LEAN4\|HoTT\|AnTT\|HiObTT\|CuAgda\|ISABELLE\|Metamath` (several: `--only "ROCQ LEAN4"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
+| Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `ISABELLE/`, `Metamath/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
+| Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTDS\|MKTD1A\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN3\|LEAN4\|HoTT\|AnTT\|HiObTT\|CuAgda\|ISABELLE\|Metamath` (several: `--only "ROCQ LEAN4"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: the light systems (ZFCT, NBGT, ROCQ, LEAN3, LEAN4) exported and published, then the export of all systems, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) |
 | Regenerate the evidence register (docs/generated/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) |
 | Regenerate the MKTD3 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null` |
 | List the repeated patterns of the MKTD3 library and of its theory file (`docs/generated/MKTD3_REPETITIONS.txt`, `MKTD3_THEORIES_OBT_REPETITIONS.txt`); of another theory file | `python3 tools/repetitions.py`; `python3 tools/repetitions.py --obt FILE.obt` |
-| List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1 named theorems (`docs/generated/MKTD1_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
+| List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1A named theorems (`docs/generated/MKTD1A_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
 | List the proof expressions stated in SML with the `.mktd3` theorems that state the same (#8449, `docs/generated/MKTD3_FACT_SOURCES.txt`) | `python3 tools/repetitions.py --sources` |
 | Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [--all] [--detach]` |
 | Write all reports of `docs/generated/`: `tools/regen_site_detached.sh` starts it once a week, detached, and it pushes the changed reports | `python3 tools/write_reports.py --detach`; result: `testing/reports/status.txt` |
@@ -123,24 +123,24 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | Folder | Contents |
 |---|---|
 | `nbgt/`, `base/` | NBGT and BASE: pedestal, theorems, `site/` |
-| `mktd1/pedestal/` | MKTD1 trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
-| `mktd1/tactics/`, `mktd1/library/` | MKTD1 tactics; MKTD1 definitions, theorems, index entries (`foundations.ML` is the load chain) |
-| `mktd1/main/`, `mktd1/site/` | the MKTD1 loader (`all.ML`), entries, main and page generators |
+| `mktd1/pedestal/` | MKTD1A trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
+| `mktd1/tactics/`, `mktd1/library/` | MKTD1A tactics; MKTD1A definitions, theorems, index entries (`foundations.ML` is the load chain) |
+| `mktd1/main/`, `mktd1/site/` | the MKTD1A loader (`all.ML`), entries, main and page generators |
 | `mktd3/pedestal/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
 | `obt/` | the type checker of theory files, and the theory files without a pedestal |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
 | `mktd3/surface/`, `mktd3/nbg/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the library written with them in SML, the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
 | `mktd2/` | the MKTD2 classification of MKTD3 records (no pedestal of its own) and its pages |
-| `bridge/` | the MKTD1-MKTD3 bridge and its demonstrations |
+| `bridge/` | the MKTD1A-MKTD3 bridge and its demonstrations |
 | `shared/libs/`, `shared/html/` | system-free code: glyph names, notation roles, helpers; HTML tags, page frame, outline reader |
 | `site/` | pages that span systems: symbol pages, certificates and the SML bundle |
 | `experiments/` | kept experiments, not part of the pedestals or the site |
 
-- **MKTD1 trusted base:** everything in `program/mktd1/pedestal/`. `Thm` is abstract
+- **MKTD1A trusted base:** everything in `program/mktd1/pedestal/`. `Thm` is abstract
   (`structure ThmWithPrf :> THM_PEDESTAL`). A new inference rule means a new `Prf_p` constructor, a
   case in `derive`/`check`, and an entry in `signature THM_PEDESTAL`.
-- **MKTD1 library:** `program/mktd1/library/`. Theorems are built only through pedestal rules. An index
+- **MKTD1A library:** `program/mktd1/library/`. Theorems are built only through pedestal rules. An index
   entry (`mktd1/library/entries.ML`) holds a formula; the proof that backs it is linked in
   `mktd1/site/mktd1_entry_data.ML` (`lookup_thm_pedestal_witness`).
 - **MKTD3 trusted base:** the files of `program/mktd3/pedestal/` (listed in `FACTBOOK.md`, section 13;
@@ -152,18 +152,18 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
   constructs fail; the CLI index is not a certification report.
-- **Reference calculi:** the articles in `docs/reference/syntaxes/`, `docs/reference/rules/` and `docs/reference/models/` specify the syntax, derivation rules and semantic models of ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath, and the rules of HoTT, AnTT, HiObTT and CuAgda
+- **Reference calculi:** the articles in `docs/reference/syntaxes/`, `docs/reference/rules/` and `docs/reference/models/` specify the syntax, derivation rules and semantic models of ZFCT, NBGT, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath, and the rules of HoTT, AnTT, HiObTT and CuAgda
   (with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define
-  mathematics. One per system: `MKTD1_html_generator.ML` (its parts are `mktd1_*.ML`), `MKTD2_html_generator.ML`,
+  mathematics. One per system: `MKTD1A_html_generator.ML` (its parts are `mktd1_*.ML`), `MKTD2_html_generator.ML`,
   `MKTD3_html_generator.ML` (the last two share `dependent_html_common.ML`), each started by
   `export_MKTDn.ML` and published by `tools/publish_pages.py` (owner `MKTDn`).
 - **Names** (operator, 2026-12-09): a file that belongs to one system has the system as a prefix,
-  never a postfix (`MKTD1_outline.html`, `MKTD3_library.json`, `MKTD2_html_generator.ML`); the
+  never a postfix (`MKTD1A_outline.html`, `MKTD3_library.json`, `MKTD2_html_generator.ML`); the
   prefixed names are built in `program/shared/html/html_common.ML` (`system_file`). On the site a top page
-  is stored under its full name (`MKTD1/MKTD1_outline.html`) and published under a short name
-  that is a relative symlink next to it (`MKTD1/outline.html`); links use the short names.
+  is stored under its full name (`MKTD1A/MKTD1A_outline.html`) and published under a short name
+  that is a relative symlink next to it (`MKTD1A/outline.html`); links use the short names.
 - **Every file in `program/`**: role (pedestal, library, front end, generator, tool, experiment) and
   what loads it are in `docs/generated/PROGRAM_FILES.md`, generated by `python3 tools/program_inventory.py`
   (roles in its `ROLES` table; `--check` fails if a file has no role or nothing loads it).

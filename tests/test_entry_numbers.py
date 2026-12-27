@@ -1,4 +1,4 @@
-"""Stable references for MKTD1 entries across the prover, book and website."""
+"""Stable references for MKTD1A entries across the prover, book and website."""
 import re
 import subprocess
 import sys
@@ -27,7 +27,7 @@ class Forms(unittest.TestCase):
     def test_name_then_number(self):
         for text in ["def_a (3.10)", "`def_a` (entry 3.10)", "\\texttt{def\\_a} (3.10)",
                      "`def_a` `3.10`", "@ def_a | 3.10", "<<def_a|entry 3.10>>",
-                     '<a href="../MKTD1/definitions/def_a.html"><code>3.10</code></a>',
+                     '<a href="../MKTD1A/definitions/def_a.html"><code>3.10</code></a>',
                      "(def_a, 3.10)", "(`def_a`, `3.10`)", "`def_a` (`3.10`)",
                      "\\texttt{def\\_a} (\\texttt{3.10})", "(\\texttt{def\\_a}, \\texttt{3.10})"]:
             self.assertEqual(pairs(text), ([("3.10", "def_a")], []), text)

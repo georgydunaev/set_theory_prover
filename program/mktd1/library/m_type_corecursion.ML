@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/m_type_corecursion.ML
 
-  Corecursion into the MKTD1 M-type (GitLab #8201, step 3), by reachability in a coalgebra.
+  Corecursion into the MKTD1A M-type (GitLab #8201, step 3), by reachability in a coalgebra.
   Untrusted library code; every step goes through ThmWithPrf. Uniqueness of the map is
   thm_m_corecursion_unique (m_type_coinduction.ML).
 

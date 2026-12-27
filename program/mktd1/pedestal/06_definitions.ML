@@ -1024,7 +1024,7 @@ struct
      FBot would make the pedestal inconsistent).  The names allowed to use it are therefore
      fixed here, inside the pedestal: adding one is a reviewed pedestal change, never a side
      effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
-     MKTD1-theory; reports must not call the corresponding entries "verified". *)
+     MKTD1A-theory; reports must not call the corresponding entries "verified". *)
   val general_definition_allowlist : string list =
     [ (* conditional def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
          derived from rule IfDef (mktd1/theories/type_conditionals.mktd1) *)
@@ -2736,7 +2736,7 @@ fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B:
   then ()
   else ERROR (rule ^ ": phi, A, B must be object-level (Fm_0 / Class_0)");
 
-(** Rule: TarskiAx (axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (axm_tarski_universes, part of MKTD1A by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let

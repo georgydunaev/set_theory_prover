@@ -48,7 +48,7 @@ A theorem is a value of the abstract type \code{NBGTPedestal.thm} in
 \sourcefile{program/nbgt/nbgt_pedestal.ML}{program/nbgt/nbgt\_pedestal.ML}: a formula $\varphi$, read
 $\vdash\varphi$; a theorem has no hypotheses. The signature exports no constructor, so the only
 way to obtain a theorem is to call the functions below (the LCF design). The whole file is the
-trusted base; it loads nothing. The calculus follows the logic of the MKTD1 outline (its
+trusted base; it loads nothing. The calculus follows the logic of the MKTD1A outline (its
 propositional axioms, \rulename{rul\_modus\_ponens} and \rulename{rul\_generalisation}).
 
 \section{Axioms of logic}
@@ -166,7 +166,7 @@ proved in NBGT. The symbols \code{image}, \code{union} and \code{power} give cla
 argument (in NBG their existence is a theorem); the axioms \code{replacement}, \code{union} and
 \code{power\_set} say when they are sets. $\omega$ and $U(x)$ are fixed by an existence axiom and
 a minimality axiom, so with \code{extensionality} they are unique. NBGT does not have the full
-class comprehension of Morse--Kelley, and no equivalence with MKTD1, MKTD2 or MKTD3 is claimed.
+class comprehension of Morse--Kelley, and no equivalence with MKTD1A, MKTD2 or MKTD3 is claimed.
 \end{remark}
 \paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}.
 

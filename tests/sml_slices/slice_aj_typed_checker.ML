@@ -1,4 +1,4 @@
-(* Same finite proof trees are independently checked by ODL and MKTD1. *)
+(* Same finite proof trees are independently checked by ODL and MKTD1A. *)
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/pedestal/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
@@ -58,5 +58,5 @@ struct
   val outcomes = mapi agrees proofs
   val passed = List.length (List.filter (fn x => x) outcomes)
   val _ = print ("slice_aj: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length proofs) ^ " passed\n")
-  val _ = if passed = List.length proofs then () else raise Fail ("ODL/" ^ nameMKTD1 ^ " differential disagreement")
+  val _ = if passed = List.length proofs then () else raise Fail ("ODL/" ^ nameMKTD1A ^ " differential disagreement")
 end;

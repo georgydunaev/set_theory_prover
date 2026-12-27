@@ -51,7 +51,7 @@ theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
   pair(snd(h), fst(h));
 \end{lstlisting}
 A file begins with the name of its theory, which decides what the file may say: \texttt{NBGT},
-\texttt{BASE}, \texttt{MKTD1}, \texttt{MKTD2}, \texttt{MKTD3} or \texttt{ZFCT} (theorems about sets only). The MKTD3 pedestal
+\texttt{BASE}, \texttt{MKTD1A}, \texttt{MKTD2}, \texttt{MKTD3} or \texttt{ZFCT} (theorems about sets only). The MKTD3 pedestal
 checks the file whichever of them it names. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
 \texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
 proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. The second theorem is
@@ -167,7 +167,7 @@ statement and the axioms it uses, is browsable at
 \url{https://obeliskproofassistant.github.io}.
 
 \section*{Where to go next}
-MKTD1 is the same class theory written as a classical sequent calculus with explicit
+MKTD1A is the same class theory written as a classical sequent calculus with explicit
 derivation trees; its tutorial is \texttt{docs/explain/tutorials/mktd1\_tutorial.pdf}. The exact
 definitions of all symbols are in \texttt{FACTBOOK.md}.
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.

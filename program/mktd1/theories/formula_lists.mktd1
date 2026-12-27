@@ -1,4 +1,4 @@
-theory MKTD1;
+theory MKTD1A;
 # The conjunction of no formulas holds and the disjunction of no formulas does not.
 section "Conjunction and disjunction of the empty list";
 

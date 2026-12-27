@@ -39,8 +39,8 @@ Partly.
   `MKTDSSideConditions.metalemma` is a selector for it, and that it always succeeds is tested and not proved.
 
 MKTDS is still the system used here, for another reason: it codes syntax by sets in the theory itself, without quotation, so proofs can be sets and
-a selector can have them as values. In MKTD1, `Provable(D, p)` says that a sequent is in a least class, and there is no code of a derivation. For
-results on PA itself, or on the theory itself, MKTD1 is ahead: it has the codes of its own axioms and rules.
+a selector can have them as values. In MKTD1A, `Provable(D, p)` says that a sequent is in a least class, and there is no code of a derivation. For
+results on PA itself, or on the theory itself, MKTD1A is ahead: it has the codes of its own axioms and rules.
 
 The two levels side by side: the theorem scheme `double_negation_intro` is P ⟶ ¬¬P on level 1. The theorem `double_negation_selected`
 is the same series on level 2, with an explicit selector (Example 3 of the paper).

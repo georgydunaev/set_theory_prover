@@ -217,7 +217,7 @@ struct
       [is_set, subclass, single_valued, inductive, one_to_one, injects, transitive, hereditary, powerful,
        pairful, tight, class_universe]
 
-    (* The axioms of logic: Hilbert style, after the MKTD1 outline. Their free names hold for
+    (* The axioms of logic: Hilbert style, after the MKTD1A outline. Their free names hold for
        every value; their metavariables for every formula. *)
     val logic_axioms : (string * form) list =
       [("weakening", Imp (mP, Imp (mQ, mP))),

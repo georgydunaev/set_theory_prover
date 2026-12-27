@@ -14,7 +14,7 @@ set_theory_prover/program/mktd3/nbg/nbg_*.ML             # items of the NBG deve
 */archive/*
 */build/*
 obeliskproofassistant.github.io/generated/*
-obeliskproofassistant.github.io/MKTD[123]/*
+obeliskproofassistant.github.io/MKTD[123]*/*
 obeliskproofassistant.github.io/glossary/[bmn]*.html    # generated (one page for each part)
 obeliskproofassistant.github.io/decisions/[bmn]*.html   # generated (one page for each part)
 *_REPORT.txt

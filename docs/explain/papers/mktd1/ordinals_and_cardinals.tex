@@ -6,8 +6,8 @@
 \newcommand{\sinj}{\prec}
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
-\title{Ordinals and Cardinals in the MKTD1 Library}
-\papersummary{Which statements of the papers on ordinal and cardinal arithmetic the MKTD1 pedestal has checked, with the names of the theorems; also Cantor, Burali-Forti and transfinite recursion.}
+\title{Ordinals and Cardinals in the MKTD1A Library}
+\papersummary{Which statements of the papers on ordinal and cardinal arithmetic the MKTD1A pedestal has checked, with the names of the theorems; also Cantor, Burali-Forti and transfinite recursion.}
 \begin{document}
 \sloppy
 \maketitle
@@ -20,14 +20,14 @@ The papers \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmeti
 
 The two papers give the sources of each theorem. The main ones are Cantor \cite{Cantor97} for the ordinals, and Hessenberg \cite{Hessenberg06}, K\"onig \cite{Konig05} and Hausdorff \cite{Hausdorff04} for the cardinals; a textbook is \cite{Jech}.
 
-The library contains versions of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}}. Cantor's theorem is \pedestalthm{thm_cantor}. $\On$ is an ordinal class, \libthm{MKTD1}{thm_ordinals_is_ordinal}, and it is proper. That $\emptyset\subseteq A$ is \libthm{MKTD1}{thm_empty_set_is_subclass}.
+The library contains versions of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}}. Cantor's theorem is \pedestalthm{thm_cantor}. $\On$ is an ordinal class, \libthm{MKTD1A}{thm_ordinals_is_ordinal}, and it is proper. That $\emptyset\subseteq A$ is \libthm{MKTD1A}{thm_empty_set_is_subclass}.
 Regularity is here the axiom of $\in$-induction, $\Pow(K)\subseteq K\to V\subseteq K$; pairs are those of Dunaev, of which only injectivity and that a pair of sets is a set are used.
 
 \section{Ordinals}
 
 The definitions are \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
 \raw{def_successor}. The predicate $\ab{isLimitOrd}$ is also true of
-$\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1}{thm_transfinite_recursion}. The operations are in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}. The letters refer to the parts of the theorem on the operation in the paper.
+$\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1A}{thm_transfinite_recursion}. The operations are in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}. The letters refer to the parts of the theorem on the operation in the paper.
 
 \paragraph{Sum.} The sum is constructed by a general iteration along the ordinals, which
 takes (f) as the basic law: \pedestalthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
@@ -52,12 +52,12 @@ the recursion, for $\alpha\ge1$ where the limit clause requires it: \pedestalthm
 \pedestalthm{thm_ordinal_power_of_product}. The library defines $\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$, so $0^\beta=1$ for every $\beta$. With this convention (c) and (d) hold there
 for every base. Part (e) is proved on paper only, like the Cantor normal form and the order types.
 
-\paragraph{Universes.} A class universe is \raw{def_class_universe}. Its ordinals form a limit: \libthm{MKTD1}{thm_universe_inter_on_is_limit_ordinal}. It is closed under unions indexed by an element: \libthm{MKTD1}{thm_class_universe_indexed_union_closed}, and so under unions
+\paragraph{Universes.} A class universe is \raw{def_class_universe}. Its ordinals form a limit: \libthm{MKTD1A}{thm_universe_inter_on_is_limit_ordinal}. It is closed under unions indexed by an element: \libthm{MKTD1A}{thm_class_universe_indexed_union_closed}, and so under unions
 (\pedestalthm{thm_universe_union_closed_from_indexed_union} with \pedestalthm{thm_class_universe_iff_grothendieck}). The regularity of its cardinal is derived from this, without powers.
 
 \section{Cardinals}
 
-$V$ injects into $\On$: \libthm{MKTD1}{thm_universe_injects_into_ordinals}. Every set is in a von Neumann stage: \libthm{MKTD1}{thm_every_set_in_von_neumann_stage}. A class is proper iff its cardinality is $\On$: \libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}; the order of cardinals is compared in \libthm{MKTD1}{thm_card_less_order}; $V$ is not a cardinal: \libthm{MKTD1}{thm_universal_class_not_cardinal}.
+$V$ injects into $\On$: \libthm{MKTD1A}{thm_universe_injects_into_ordinals}. Every set is in a von Neumann stage: \libthm{MKTD1A}{thm_every_set_in_von_neumann_stage}. A class is proper iff its cardinality is $\On$: \libthm{MKTD1A}{thm_proper_class_iff_cardinality_ordinals}; the order of cardinals is compared in \libthm{MKTD1A}{thm_card_less_order}; $V$ is not a cardinal: \libthm{MKTD1A}{thm_universal_class_not_cardinal}.
 An induction for all formulas $\varphi$ can be stated as one sentence of \MKTDone, with a quantifier $\forall(\varphi:\ab{Fm})$.
 
 The definitions of size and cardinality are \raw{def_card_less_eq}, \raw{def_card_less}, \raw{def_cardinality} and \raw{def_is_cardinal}. The following theorems belong to the statements of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}:
@@ -79,7 +79,7 @@ One direction of the equivalence of Tarski's axiom with inaccessible cardinals a
 \item Strongly inaccessible cardinals and universes: if $\kappa$ is strongly inaccessible, then $V_\kappa$ is a class
 universe, \pedestalthm{thm_inaccessible_stage_is_class_universe}; if a class universe $U$ is a set, then $|U|$ is strongly
 inaccessible, \pedestalthm{thm_class_universe_cardinality_inaccessible}. Every class universe is a stage:
-\libthm{MKTD1}{thm_class_universe_eq_von_neumann_stage}.
+\libthm{MKTD1A}{thm_class_universe_eq_von_neumann_stage}.
 \item The square of an infinite cardinal: $a\times a\inj a$ for every ordinal $a\supseteq\omega$ is
 \pedestalthm{thm_infinite_ordinal_square}, and $|X\times X|=|X|$ for every class $X$ with $\omega\inj X$, proper
 classes included, is \pedestalthm{thm_infinite_class_square}. The machine proof ranks a pair by the maximum of its

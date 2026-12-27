@@ -1,4 +1,4 @@
-# MKTD1
+# MKTD1A
 
 The sequent-calculus system over MK + Tarski with typed syntax and quotation; defined in
 `../../FACTBOOK.md` sections 1-3.
@@ -10,7 +10,7 @@ The sequent-calculus system over MK + Tarski with typed syntax and quotation; de
 - `library/`: definitions, theorems and index entries; `foundations.ML` is the load chain,
   `order_sec*.txt` the order of the index.
 - `main/`: `all.ML` (loads pedestal, tactics and library), entries, main.
-- `site/`: the MKTD1 pages and the PDF extraction; `outline.txt`: the outline of the pages.
+- `site/`: the MKTD1A pages and the PDF extraction; `outline.txt`: the outline of the pages.
 - `ansii_parser.ML`: the ASCII formula parser.
 - Check: `bash tools/check_selected.sh --mktd1 NAME...`; full load:
   `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null`.

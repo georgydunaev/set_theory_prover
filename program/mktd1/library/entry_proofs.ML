@@ -2,7 +2,7 @@
   program/mktd1/library/entry_proofs.ML -- the proof term of every index entry, as a typed value.
 
   [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
-  string per entry (prf_constructor_table in MKTD1_html_generator.ML). A string is not type-checked:
+  string per entry (prf_constructor_table in MKTD1A_html_generator.ML). A string is not type-checked:
   about forty rows named the formula or class constructor being defined instead of a proof
   (def_is_proper_class showed "TpProper (X)", the predicate itself) or proof constructors the pedestal had
   retired (PTransDef_prf, PUniverseDef_prf, ...). Here every proof is a value of type Thm, so a
@@ -113,8 +113,8 @@ struct
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
     (* [WHY] these two rest on the unchecked postulates thm_loeb and thm_second_incompleteness
        (pedestal allowlist). *)
-    | "thm_loeb"                      => SOME IncompletenessMKTD1Pedestal.thm_5_01_loeb
-    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1Pedestal.thm_5_02_second_incompleteness
+    | "thm_loeb"                      => SOME IncompletenessMKTD1APedestal.thm_5_01_loeb
+    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness
       | _ => NONE
 
     (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the

@@ -167,7 +167,7 @@ Slices ag/ah exercise normalization/capture/resource boundaries, dependent
 ascriptions across module inlining, non-projectability of Prop existentials,
 list formation and recursion, the bytecode VM and the ODL implicational checker.
 These checks do not prove general normalization, canonicity, parametricity of
-Church proof encodings, or soundness of the entire MKTD1/MKTD3 implementation.
+Church proof encodings, or soundness of the entire MKTD1A/MKTD3 implementation.
 
 
 ## Fixed sums, trees and proof-producing hosting
@@ -183,7 +183,7 @@ Beta rules select the sum branch, or apply the tree branch to both children and
 recursive results. These are fixed positive types, not arbitrary schemas.
 
 Slice ai covers formation, dependent recursion and rejection boundaries. Slice
-aj compares finite K/S/MP trees with MKTD1. Slice ak checks generic ODL equality
+aj compares finite K/S/MP trees with MKTD1A. Slice ak checks generic ODL equality
 and validity evidence, independently checks the computed universal identity
 proof, and rejects invalid evidence. The JSON boundary calls the proof-producing
 checker; its successful payload has type Pi valuation. meaning valuation goal.

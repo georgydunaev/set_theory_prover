@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write docs/generated/MKTD1_SOURCE_SIZES.txt: for each .mktd1 file of program/mktd1/theories/, its size
+"""Write docs/generated/MKTD1A_SOURCE_SIZES.txt: for each .mktd1 file of program/mktd1/theories/, its size
 and the size of the SML library file it translates (program/mktd1/library/<same stem>.ML), PLAN 12.
 
 [WHY] The budget of PLAN 12: a .mktd1 text is not longer than the SML file it replaces; a file over it is a
-sign of unfolding (docs/want/plans/PLAN_12_MKTD1_SOURCE.md). Sizes come only from this generator.
+sign of unfolding (docs/want/plans/PLAN_12_MKTD1A_SOURCE.md). Sizes come only from this generator.
 [WHY] A translated SML file is deleted once its .mktd1 file is loaded in its place; its size at the
 deletion, in DELETED_SML, stays the budget of the .mktd1 file. A shared file of general lemmas has no SML
 file and no budget of its own (decision mktd1/shared-lemmas): it is counted in the total, with the files
@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
 LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
-OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
+OUT = os.path.join(ROOT, "docs", "generated", "MKTD1A_SOURCE_SIZES.txt")
 
 # bytes of the SML library files when they were deleted (each deletion approved by the operator),
 # or of the SML proof block moved out of a larger file (MOVED_FROM below)

@@ -14,7 +14,7 @@
 MKTD2 is MKTD3 with one more promise: \emph{every type is a predicate on classes}. An element
 of any type is a class; a function on data is a \emph{family}, a class-coded function whose
 arguments are sets; there is no type of all types. Because of this promise, every MKTD2 proof
-can be read in MKTD1, the sequent calculus of Obelisk. If you know the MKTD3 tutorial
+can be read in MKTD1A, the sequent calculus of Obelisk. If you know the MKTD3 tutorial
 (\texttt{docs/explain/tutorials/mktd3\_tutorial.pdf}), you already know the language: MKTD2 uses the
 same files, the same checker and the same library. It only adds a \emph{strict check}.
 
@@ -32,7 +32,7 @@ is an MKTD2 theorem. Without \texttt{--strict} the command is the MKTD3 check.
 
 \section{What the strict check refuses}
 The rules are short (\texttt{docs/reference/models/mktd2\_model.tex} gives them with their reading in
-MKTD1):
+MKTD1A):
 \begin{description}[nosep]
 \item[R1] A data function type \texttt{Pi (x : A). B} needs a domain whose elements are all
 sets: \texttt{SetSort}, \texttt{Nat}, \texttt{Prop}, a small type, or pairs, sums, lists and trees of
@@ -68,7 +68,7 @@ The MKTD2 records are browsable at \url{https://obeliskproofassistant.github.io}
 (Outlines, MKTD2).
 
 \section*{Where to go next}
-The rules and the interpretation of every MKTD2 type in MKTD1 are in
+The rules and the interpretation of every MKTD2 type in MKTD1A are in
 \texttt{docs/reference/models/mktd2\_model.pdf}; the design decisions are on the site under Decisions.
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.
 

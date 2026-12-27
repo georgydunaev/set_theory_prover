@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check stable MKTD1 entry references in maintained sources.
+"""Check stable MKTD1A entry references in maintained sources.
 
 Section catalogs compute positions from the order files. Cross-references
 use the entry name. This read-only audit also catches old links by position.
@@ -25,7 +25,7 @@ _NUM = r"(?<![\w/#])(?<!\d\.)(?<!item-)[1-5]\.\d{2,3}(?!\w|\.\d)"
 _NAME = r"(?:axm|def|thm|rul|stm)_[a-z0-9_]*[a-z0-9]"
 NUMBER = re.compile(_NUM)
 ANCHOR = re.compile(r"#item-(?:[1-5]\.\d{2,3}|NBG-\d+)")
-CITATION_PREFIX = re.compile(r"\b(?:entry|entries|MKTD1 theorem|MKTD1 definition)\s+[`(]*$", re.I)
+CITATION_PREFIX = re.compile(r"\b(?:entry|entries|MKTD1A theorem|MKTD1A definition)\s+[`(]*$", re.I)
 # [WHY] Only adjacent forms pair a number with a name: in a list ("`a` and `b` (5.01, 5.02)")
 # nearness alone cannot identify the intended reference.
 # Strong forms are taken first; a comma form ("`def_x`, `3.02`", "3.02, `def_x`") only pairs a

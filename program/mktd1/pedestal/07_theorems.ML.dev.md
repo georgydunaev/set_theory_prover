@@ -1,7 +1,7 @@
 # 07_theorems.ML: the abstract type of theorems
 
 - **`[WHY:NO_PARTIAL_STUBS]`**:
-  - Every `YThm` entry in `MKTD1-system` must be verified by `Thm.checkPipeline` and `Thm.slow_check`. Avoid partial stubs or unverified shortcuts.
+  - Every `YThm` entry in `MKTD1A-system` must be verified by `Thm.checkPipeline` and `Thm.slow_check`. Avoid partial stubs or unverified shortcuts.
 
 ## LCF seal and axiom base (#8080)
 - `mktd1/pedestal/07_theorems.ML`: `structure ThmWithPrf :> THM_PEDESTAL`. `Thm` is abstract; a tuple
