@@ -106,6 +106,12 @@ Give each published resource one URL. When moving or replacing it, update caller
   witness proves exactly `(ℱ, [] ⊢ formula)` of the entry (`check_witness` in `mktd1_entry_data.ML`);
   only such a witness is displayed as the entry's proof (proof term, axioms and definitions used).
 
+## Discouraged usage
+
+An entry whose use is discouraged (decision `systems/discouraged-usage`) shows the reason by its name, linked to the
+glossary, and links to the entries to use instead; the page of each of those links back. The outline shows it as a comment
+under the entry. No page adds a reason in prose.
+
 ## Text style (all projects)
 
 - No emojis in UI, headers, links, badges or documentation. The one exception is `‼` next to the

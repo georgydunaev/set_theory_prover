@@ -768,6 +768,31 @@ struct
               handle PedestalDefinitions.PedestalDefinitionError m => fail where_ m
     in () end
 
+  (* discouraged NAME : REASON use A B allowed C D *)
+  fun readDiscouraged (file : string) (rest : string) : unit =
+    let
+      val (name, more) = splitColon file rest
+      val where_ = file ^ ": discouraged " ^ name
+      val (reasonText, lists) = firstWord more
+      val reason = case DiscouragedUsage.reasonOf reasonText of
+                       SOME r => r
+                     | NONE => fail where_ ("unknown reason " ^ reasonText ^ "; the reasons are "
+                                            ^ String.concatWith ", " (List.map #1 DiscouragedUsage.reasons))
+      val words = String.tokens Char.isSpace lists
+      fun upToAllowed acc [] = (List.rev acc, [])
+        | upToAllowed acc ("allowed" :: []) = fail where_ "no entry after allowed"
+        | upToAllowed acc ("allowed" :: ws) = (List.rev acc, ws)
+        | upToAllowed acc (w :: ws) = upToAllowed (w :: acc) ws
+      val (use, allowed) = case words of
+                               "use" :: ws => (case upToAllowed [] ws of ([], _) => fail where_ "no entry after use" | r => r)
+                             | [] => ([], [])
+                             | "allowed" :: _ => upToAllowed [] words
+                             | w :: _ => fail where_ ("expected use or allowed, found " ^ w)
+    in
+      DiscouragedUsage.label name { reason = reason, use = use, allowed = allowed }
+      handle DiscouragedUsage.DiscouragedError m => fail file ("discouraged " ^ m)
+    end
+
   (* Collect pieces of a proof ... qed block up to its matching qed (handling nested blocks). *)
   fun collectRulePieces where_ (pieces0 : string list) : string list * string list =
     let
@@ -871,6 +896,8 @@ struct
                            readDefinition p (!abbrevs) rest :: go ds
                          else if kw = "defAlias" then
                            (readDefAlias p rest; go ds)
+                         else if kw = "discouraged" then
+                           (readDiscouraged p rest; go ds)
                          else if kw = "rule" then
                            let val (entry, after) = readRule p (!abbrevs) rest ds
                            in entry :: go after end

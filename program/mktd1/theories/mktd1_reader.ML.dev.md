@@ -65,6 +65,9 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   parameters; new symbol heads (`TpSymbol`, `CpSymbol`) are declared in `AnsiiParser`, and already
   registered `PedestalDefinitions` heads are synced into `AnsiiParser` when the reader loads and before each file
   of the library chain is read.
+- `discouraged NAME : REASON use A B allowed C D;` labels an entry whose use in new proofs is discouraged
+  (`DiscouragedUsage.label`, `library/discouraged_usage.ML`; decision `systems/discouraged-usage`). It stands after the
+  entry. `allowed` names the proofs that may cite it besides those of `use`; only `unchecked` and `demonstration` may do without `use`.
 - `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
