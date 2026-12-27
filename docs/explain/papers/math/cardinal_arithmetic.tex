@@ -29,7 +29,7 @@ with global choice; Tarski's axiom is used only in Section~\ref{sec:univ}.
 As in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]), a set is a
 class that is an element; $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
 $\alpha\subseteq\beta$ for ordinals; \emph{replacement} says that the image of a set under a class
-function is a set. An ordinal class is an ordinal or $\On$ [OA, Lemma 2.3].
+function is a set. An ordinal class is an ordinal or $\On$ [OA, Lemma 2.3]. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
 
 \begin{definition}
 Let $A,B,K$ be classes. $A\inj B$ if there is an injective class function from $A$ to $B$; $A\sinj B$ if
@@ -161,8 +161,8 @@ The assumption of Theorem~\ref{thm:strong} holds for each $\kappa$ in each of th
 \end{proof}
 
 The limit step cannot be left out. The class $K=\omega$ contains $0$ and is closed under
-$\kappa\mapsto\kappa^+$, but it does not contain the cardinal $\omega$. So the induction
-``$0$, and from $\kappa$ to the next cardinal'' proves a statement for the finite cardinals only.
+$\kappa\mapsto\kappa^+$, but it does not contain the cardinal $\omega$. So induction by $0$ and by the step
+from $\kappa$ to the next cardinal proves a statement for the finite cardinals only.
 
 \begin{definition}
 $\aleph_0=\omega$, $\aleph_{\alpha+1}=\aleph_\alpha^+$, $\aleph_\lambda=\sup_{\beta<\lambda}\aleph_\beta$
@@ -202,8 +202,8 @@ and not $y$, is what descends.
 
 \begin{theorem}[Induction that reaches the cardinal $\On$]\label{thm:all}
 Let $\varphi(X)$ be a formula about a class $X$ such that for every class $X$: if $\varphi(Y)$ for every
-class $Y\sinj X$, then $\varphi(X)$. Then $\varphi(X)$ for every class $X$. In the same way, if for every
-cardinal $C$ the truth of $\varphi$ at all cardinals $D\in C$ implies $\varphi(C)$, then $\varphi$ holds
+class $Y\sinj X$, then $\varphi(X)$. Then $\varphi(X)$ for every class $X$. In the same way, suppose that for every
+cardinal $C$: if $\varphi(D)$ for every cardinal $D\in C$, then $\varphi(C)$. Then $\varphi$ holds
 at every cardinal, $\On$ included.
 \end{theorem}
 \begin{proof}
@@ -343,8 +343,8 @@ $(\kappa^+)^\mu=\kappa^\mu\otimes\kappa^+$ for infinite $\kappa,\mu$. Consequent
 $\aleph_n^\mu=2^\mu\otimes\aleph_n$ for every $n\in\omega$ and every infinite $\mu$.
 \end{theorem}
 \begin{proof}
-``$\ge$'': both factors are at most $(\kappa^+)^\mu$, which is infinite, and
-Corollary~\ref{cor:max}(a) applies. ``$\le$'': if $\kappa^+\le\mu$, then $(\kappa^+)^\mu=2^\mu=\kappa^\mu$
+$(\ge)$: both factors are at most $(\kappa^+)^\mu$, which is infinite, and
+Corollary~\ref{cor:max}(a) applies. $(\le)$: if $\kappa^+\le\mu$, then $(\kappa^+)^\mu=2^\mu=\kappa^\mu$
 by Corollary~\ref{cor:max}(c). If $\mu\le\kappa$, let $f:\mu\to\kappa^+$. Since $\kappa^+$ is regular,
 $\sup\ran f<\kappa^+$, so $f$ is a function from $\mu$ to some $\delta<\kappa^+$. For each $\delta$ there
 are at most $|\delta|^\mu\le\kappa^\mu$ of these. By Corollary~\ref{cor:max}(b), for the infinite cardinal

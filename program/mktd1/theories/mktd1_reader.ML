@@ -778,23 +778,9 @@ struct
     let
       val (name, more) = splitColon file rest
       val where_ = file ^ ": discouraged " ^ name
-      val (reasonText, lists) = firstWord more
-      val reason = case DiscouragedUsage.reasonOf reasonText of
-                       SOME r => r
-                     | NONE => fail where_ ("unknown reason " ^ reasonText ^ "; the reasons are "
-                                            ^ String.concatWith ", " (List.map #1 DiscouragedUsage.reasons))
-      val words = String.tokens Char.isSpace lists
-      fun upToAllowed acc [] = (List.rev acc, [])
-        | upToAllowed acc ("allowed" :: []) = fail where_ "no entry after allowed"
-        | upToAllowed acc ("allowed" :: ws) = (List.rev acc, ws)
-        | upToAllowed acc (w :: ws) = upToAllowed (w :: acc) ws
-      val (use, allowed) = case words of
-                               "use" :: ws => (case upToAllowed [] ws of ([], _) => fail where_ "no entry after use" | r => r)
-                             | [] => ([], [])
-                             | "allowed" :: _ => upToAllowed [] words
-                             | w :: _ => fail where_ ("expected use or allowed, found " ^ w)
+      val advice = DiscouragedUsage.readAdvice more handle DiscouragedUsage.DiscouragedError m => fail where_ m
     in
-      DiscouragedUsage.label name { reason = reason, use = use, allowed = allowed }
+      DiscouragedUsage.label name advice
       handle DiscouragedUsage.DiscouragedError m => fail file ("discouraged " ^ m)
     end
 

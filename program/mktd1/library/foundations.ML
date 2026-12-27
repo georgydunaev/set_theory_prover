@@ -1856,7 +1856,6 @@ fun example_SecondIncompleteness () = (
 
 (* [WHY] useIfNeeded (shared/libs/check_selection.ML): the chain is linear; a selected check stops after
    the file named by OBELISK_CHECK_UPTO. Without it every file loads, as before. *)
-val _ = CheckSelection.useIfNeeded "mktd1/library/discouraged_usage.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
@@ -1929,6 +1928,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_infinite_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_regular.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_powers.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cofinality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_power_laws.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_induction_cases.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";

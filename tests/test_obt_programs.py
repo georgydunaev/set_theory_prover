@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The type checker and the compiler of theory files as executables (program/obt/programs/*.obt), against
-obt_type_checker.ML and obt_extract.ML. The compiler written as a theory file translates its own file."""
+obt_type_checker.ML, obt_extract.ML and obt_left_sides.ML. The compiler written as a theory file translates its own file."""
 
+import contextlib
+import io
 import os
 import shutil
 import subprocess
@@ -11,6 +13,8 @@ import unittest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_obt_extract import LEFT_SIDES  # noqa: E402
 from tools import file_commands as cli  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
@@ -62,6 +66,25 @@ class TestObtPrograms(unittest.TestCase):
         self.assertEqual(cli.cmd_extract_obt(OWN, None, target, quiet=True), 0)
         with open(target, encoding="utf-8") as f:
             self.assertEqual(self.output("compile", OWN), f.read())
+
+    def test_left_sides_are_refused_as_by_obelisk_extract(self):
+        """The same program, or the same messages, for computation rules that a program can decide and that it cannot."""
+        target = os.path.join(self.dir, "left_side.sml")
+        for text, words in LEFT_SIDES:
+            with self.subTest(text):
+                path, messages = self.path("left_side.obt", text), io.StringIO()
+                with contextlib.redirect_stderr(messages):
+                    status = cli.cmd_extract_obt(path, None, target, quiet=True)
+                output = self.output("compile", path)
+                if words is None:
+                    self.assertEqual(status, 0, messages.getvalue())
+                    with open(target, encoding="utf-8") as f:
+                        self.assertEqual(output, f.read())
+                else:
+                    self.assertEqual(status, 1)
+                    self.assertIn(words, output)
+                    refused = [line for line in messages.getvalue().splitlines() if line.startswith("obelisk extract: ")]
+                    self.assertEqual(output.splitlines(), [line.replace("obelisk extract: ", "error: ", 1) for line in refused])
 
 
 if __name__ == "__main__":

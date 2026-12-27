@@ -629,6 +629,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("SuccCard", "definitions/def_successor_cardinal.html", "The successor cardinal of a class: the ordinals that inject into it", "\\mathrm{SuccCard}"),
   ("isLimitCard", "definitions/def_limit_cardinal.html", "A limit cardinal: a nonempty cardinal that is not a successor cardinal", "\\mathrm{isLimitCard}"),
   ("Functions", "definitions/def_functions_class.html", "The class of functions from a class X to a class A", "\\mathrm{Functions}"),
+  ("Cofinality", "definitions/def_cofinality.html", "The cofinality of an ordinal", "\\mathrm{Cofinality}"),
   ("isIndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{isIndexedUnionClosed}"),
   ("isVStageSequence",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{isVStageSequence}"),
   ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant", "\\mathrm{VStageGraph}"),
@@ -1235,7 +1236,7 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
           val text = let val ins = TextIO.openIn (locate f) val c = TextIO.inputAll ins in TextIO.closeIn ins; c end
           fun line l =
             case words l of
-              "use" :: _ => file (dirOf f ^ quoted l)
+              "use" :: q :: _ => if String.isPrefix "\"" q then file (dirOf f ^ quoted l) else []   (* else the entries to use in a label *)
             | "section" :: _ => [OlsHeading (1, quoted l, true, NONE)]
             | "subsection" :: _ => [OlsHeading (2, quoted l, true, NONE)]
             | "term" :: "theorem" :: name :: _ => [OlsEntry name]

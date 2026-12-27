@@ -3184,7 +3184,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("For a formula without free variables it holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). For a formula with free variables it can fail (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3198,7 +3198,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; for a formula with free variables this can fail (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -3682,6 +3682,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_successor_cardinal", named_definition "The successor cardinal of a class: the ordinals that inject into it" def_successor_cardinal_cert),
   ("def_limit_cardinal", named_definition "A limit cardinal: a nonempty cardinal that is not a successor cardinal" def_limit_cardinal_cert),
   ("def_functions_class", named_definition "The class of functions from a class X to a class A" def_functions_class_cert),
+  ("def_cofinality", named_definition "The cofinality of an ordinal: the least ordinal that maps cofinally into it" def_cofinality_cert),
   ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" thm_successor_cardinal_ordinal),
   ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" thm_successor_cardinal_set),
   ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in ON" thm_successor_cardinal_in_on),
@@ -3892,6 +3893,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_functions_cardinality", checked_class_law "The functions from an infinite set X to A are as many as the subsets of X" thm_infinite_functions_cardinality),
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
+  ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
   ("thm_functions_monotone_values", checked_class_law "The cardinal power is monotone in the base" thm_functions_monotone_values),
   ("thm_functions_monotone_domain", checked_class_law "The cardinal power is monotone in the exponent" thm_functions_monotone_domain),
   ("thm_functions_size_cong", checked_class_law "The size of the class of functions depends only on the sizes of the two classes" thm_functions_size_cong),

@@ -15,7 +15,7 @@ This paper lists what the pedestal of \BASE{} has checked: that Russell's class 
 \section{Basic theorems}
 
 The theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold in \BASE. One of them is in the library: \page{BASE}{russell_class_is_proper}{Russell's class is proper}. In the source the sequent $\vdash R\in R\to\bot$ is built first
-(\raw{out}) and then used twice. The proof uses neither regularity nor the rule $\neg\neg\varphi\to\varphi$. That the empty class is empty is \libthm{BASE}{empty_is_empty}. A subclass of a set is a set, which is a theorem here and not an axiom; it follows from replacement.
+(\raw{out}) and then used twice. The proof uses neither regularity nor the axiom $\neg\neg\varphi\to\varphi$. That the empty class is empty is \libthm{BASE}{empty_is_empty}. A subclass of a set is a set, which is a theorem here and not an axiom; it follows from replacement.
 Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library. This does not say that \BASE{} cannot prove them: that paper proves them from axioms that \BASE{} has or proves.
 
 \section{Sets and pairs}

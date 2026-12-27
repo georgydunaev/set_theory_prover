@@ -8,6 +8,7 @@ use "program/mktd3/pedestal/dependent_definitions.ML";
 use "program/mktd3/pedestal/dependent_eval.ML";
 use "program/mktd3/pedestal/dependent_typechecker.ML";
 fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^ "/" ^ file;
+use "program/shared/libs/discouraged_usage.ML";
 use (mktd3Path "library" "library_base.ML");
 use (mktd3Path "theories" "theory_reader.ML");
 use (mktd3Path "theories" "theory_source.ML");
@@ -42,6 +43,7 @@ struct
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)
 
+  val label = "discouraged ReadL : model-specific\nuse ReadM\nallowed ReadN ReadO;\n"
   val readOnce = "term theorem read_once : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"
   val entry = PedestalTermReader.Theorem { name = "read_e", statement = Id (TClass, Const "EmptySet", Const "EmptySet"),
                                          proof = Refl (Const "EmptySet"), file = "none" }
@@ -122,7 +124,12 @@ struct
     ("assume refuses a name of the context", (ignore (assume ctx ("axm_example", TProp)); false) handle TypeError _ => true),
     ("a declaration refuses a name of the context", (ignore (checkDecl ctx (ValDecl ("axm_example", TNat, NatLit 0))); false) handle TypeError _ => true),
     ("a theorem with the name of a definition", fails "already used"
-      "definition ReadT : Class := EmptySet;\nterm theorem ReadT : (Id Class EmptySet EmptySet) := (refl EmptySet);\n")
+      "definition ReadT : Class := EmptySet;\nterm theorem ReadT : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"),
+    ("a label, twice read", reads label andalso reads label),
+    ("a second label of one name", fails "has a label already" (label ^ label)),
+    ("a label with an unknown reason", fails "unknown reason old" "discouraged ReadL : old use ReadM;\n"),
+    ("a label without an entry to use", fails "needs an entry" "discouraged ReadL : weaker;\n"),
+    ("a label with a wrong word", fails "expected use or allowed" "discouraged ReadL : weaker instead ReadM;\n")
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_aq FAILED: " ^ n ^ "\n")) checks

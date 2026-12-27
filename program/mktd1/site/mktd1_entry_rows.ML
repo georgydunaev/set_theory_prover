@@ -33,51 +33,6 @@ fun plain_words_row base_href (ename : string) : string =
 
 fun alias_page name = "alias_" ^ name ^ ".html";
 
-fun model_proof ename =
-  let
-    val erasure =
-      ("Work in the admissible fragment R of the " ^ nameMKTD1A ^ " model. In a base-theory derivation, ") ^
-      "replace each assertion of T-provability by truth. Induction on the derivation preserves " ^
-      "derivability: the object-level axiom instances are unchanged, the propositional rules " ^
-      "commute with replacement, and substitution in each admissible quantifier rule commutes " ^
-      "with replacing the entire assertion by a closed constant. Erasure introduces no free " ^
-      "variables. The rules Omnis and Credo and the unchecked reflective postulates are excluded " ^
-      "from base-theory derivations. "
-    val argument =
-      case ename of
-        "thm_loeb" => SOME (erasure ^
-          "Fix any formula p in the range of the formula quantifier under R. It is object-level, " ^
-          "so erasure fixes p. If T proves the formula that says: if p is provable, then p, erasing that " ^
-          "derivation gives a T-proof of the formula that says: if truth, then p. Apply modus ponens to it and to the proof of " ^
-          "truth to obtain a T-proof of p. This establishes the theorem for every such p. " ^
-          "The full theory F contains it by its definition as the theory of the intended model.")
-      | "thm_second_incompleteness" => SOME (erasure ^
-          "If T proved the negation of its own provability of falsity, erasing that derivation " ^
-          "would give a T-proof of the negation of truth. T also proves truth, so negation " ^
-          "elimination would give a T-proof of falsity. Taking the contrapositive gives the " ^
-          "displayed implication. It belongs to F by the definition of F.")
-      | "stm_semantic_completeness_of_full_theory" => SOME (
-          "Fix an admissible sentence whose evaluation in M is true. F is the theory of M, " ^
-          "so that sentence belongs to F and follows with empty context. With free parameters " ^
-          "the same argument uses validity under the assignments of the stated semantics.")
-      | "stm_negation_completeness_of_full_theory" => SOME (
-          "Fix a sentence of the intended classical model. If the sentence were false, its " ^
-          "negation would be true and would belong to F by the definition of F. Therefore, " ^
-          "if its negation does not belong to F, the sentence is true and belongs to F. " ^
-          "This conclusion requires sentences. For an open formula such as x = empty set, different assignments can give opposite truth values, so neither the formula nor its negation need be valid under all assignments.")
-      | "stm_base_subtheory_of_full" => SOME (
-          "Take a base-theory derivation from the given context. Under each admissible " ^
-          "assignment satisfying the context, its axioms hold in the intended model and " ^
-          "each inference preserves validity. Induction on that derivation gives the conclusion " ^
-          "under every such assignment, which is exactly consequence in F.")
-      | _ => NONE
-  in
-    case argument of NONE => ""
-    | SOME proof => htTr (htThA [htAttr "class" "field-name"] "Proof in the intended model" ^
-        htTdA [htAttr "class" "field-value"] (htP proof ^
-          htAA [htAttr "href" "../../models/mktd1_model.pdf"] (nameMKTD1A ^ " model and its admissibility conditions")))
-  end;
-
 (* Explanatory copy is authored here; the examples below use actual pedestal values. *)
 val in_context_rule = {constructor = "PInCtx_prf", page = "rule_PInCtx_prf.html",
   title = "Using a proof under additional assumptions",
@@ -130,7 +85,7 @@ fun render_proof_term_row base_href ename =
             (htAA [htAttr "href" ("../" ^ Derivations.address result)] "Every pedestal inference step")) ^ "\n"
   in
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code))) ^ "\n            ") ^ "\n" ^
-    derivation_row ^ model_proof ename
+    derivation_row
   end;
 
 val sInferBarSep = (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ");
@@ -205,7 +160,7 @@ fun verification_row base_href proof_status =
            (ansi_to_html proof_status ^ ". " ^ htAA [htAttr "href" glossary] "What the statuses mean" ^ ".")) ^ "\n"
     end;
 
-(* The label "usage discouraged" of an entry (library/discouraged_usage.ML), and on the page of an entry to use instead the
+(* The label "usage discouraged" of an entry (shared/libs/discouraged_usage.ML), and on the page of an entry to use instead the
    links back. *)
 fun discouraged_row base_href (ename : string) : string =
   let
@@ -224,7 +179,7 @@ fun discouraged_row base_href (ename : string) : string =
           NONE => ""
         | SOME {reason, use, allowed} =>
             row "Usage discouraged"
-              (htAA [htAttr "href" (root ^ "glossary.html#discouraged-usage")] (DiscouragedUsage.reasonName reason) ^
+              (htAA [htAttr "href" (root ^ "glossary/math.html#discouraged-usage")] (DiscouragedUsage.reasonName reason) ^
                named "Use instead" use ^ named "Uses that are allowed" allowed ^ ".")
     val better = List.mapPartial (fn (name, {use, ...} : DiscouragedUsage.Advice) =>
                    if DiscouragedUsage.member use ename then SOME name else NONE) (DiscouragedUsage.labels ())

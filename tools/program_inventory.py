@@ -269,7 +269,7 @@ def deps(path):
         return []
     names = USE.findall(text)
     # use (mktd3Path "theories" "theory_source.ML")
-    names += ["/".join((system, *parts)) for system, *parts in re.findall(r'\((mktd[0-9])Path\s+"([a-z_]+)"\s+"([A-Za-z0-9_]+\.ML)"\)', text)]
+    names += ["/".join((system, *parts)) for system, *parts in re.findall(r'\((mktd[0-9])Path\s+"([a-z_./]+)"\s+"([A-Za-z0-9_]+\.ML)"\)', text)]
     if path.endswith("all_obelisk_modules.ML"):
         names += re.findall(r'"([^"]+\.ML)"', text)
     # [WHY] A list of bare file names (verified_theorems.ML loads library_*.ML so) names files

@@ -1,4 +1,4 @@
-(* The labels "usage discouraged" (decision systems/discouraged-usage; program/mktd1/library/discouraged_usage.ML).
+(* The labels "usage discouraged" (decision systems/discouraged-usage; program/shared/libs/discouraged_usage.ML).
 
    After mktd1/main/all.ML: every label names entries that exist, no entry to use instead is discouraged itself, and a
    discouraged entry is cited only by the theorems that its label allows. [WHY] For a model-specific entry this means: the
