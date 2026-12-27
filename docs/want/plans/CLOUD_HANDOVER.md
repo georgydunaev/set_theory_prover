@@ -31,6 +31,7 @@ Delete this file before the branch is merged.
 | #33 | In work: it measures the size of D1, which decides about the rest of PLAN 10 |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #11 | In work |
+| #26, then #27 | Next. #27 decided by the operator on 2026-12-27: yes, as the issue recommends (one mechanism on syntax trees; a name is written before its first use), after #26 |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
