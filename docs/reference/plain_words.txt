@@ -1941,6 +1941,183 @@ The code of each context has a code term.
 @ thm_sequent_codes_have_code_terms
 The code of each sequent has a code term.
 
+@ def_name_codes_code
+The code of the class term for the class of the codes of names.
+
+@ def_variable_codes_code
+The code of the class term for the class of the codes of variables.
+
+@ def_term_codes_code
+The code of the class term for the class of the codes of terms.
+
+@ def_formula_codes_code
+The code of the class term for the class of the codes of formulas.
+
+@ def_argument_codes_code
+The code of the class term for the class of the codes of lists of terms.
+
+@ def_one_bit_longer_code
+The code of the class term for the pairs of a bit and a member of the class with the code t.
+
+@ def_closed_term_code
+The set t is the code of a term, and no name is free in t.
+
+@ def_inclusion_code
+The code of the formula that says: every member of the class with the code a is a member of the class with the code b.
+
+@ def_pair_step_code
+The code of the formula that says: the class with the code r contains every pair of a member of the class with the code a and a member of the class with the code b.
+
+@ def_unary_step_code
+The code of the formula that says: the class with the code r contains (k, p) for every member p of the class with the code a.
+
+@ def_binary_step_code
+The code of the formula that says: the class with the code r contains (k, (p, q)) for all members p and q of the classes with the codes a and b.
+
+@ def_ternary_step_at_code
+The code of the formula that says: if s, t and u are members of the classes with the codes a, b and c, then (k, (s, (t, u))) is a member of the class with the code r.
+
+@ def_ternary_step_code
+The code of the formula that says: the class with the code r contains (k, (p, (q, u))) for all members p, q and u of the classes with the codes a, b and c.
+
+@ def_bit_step_code
+The code of the formula that says: for every class N, the class OneBitLonger(N) contains the pairs of a bit and a member of N.
+
+@ def_derives_member
+For every code term t of c, the formula that says that t is a member of the class with the code r is provable from D.
+
+@ thm_code_term_closed
+A code term of a set is the code of a term in which no name is free.
+
+@ thm_derives_member_by_term
+If t is a code term of c and the formula that says that t is a member of the class with the code r is provable from D, then DerivesMember(D, c, r) holds.
+
+@ thm_derives_included
+If it is provable from D that c is a member of the class with the code a, and that every member of this class is a member of the class with the code b, then it is provable from D that c is a member of the class with the code b.
+
+@ thm_derives_pair
+If the memberships of c and h, and the formula with the code PairStepCode(a, b, r), are provable from D, then the membership of the pair (c, h) in the class with the code r is provable from D.
+
+@ thm_derives_unary
+If the membership of c and the formula with the code UnaryStepCode(t, a, r) are provable from D, where t is a code term of k, then the membership of (k, c) is provable from D.
+
+@ thm_derives_binary
+If the memberships of c and h and the formula with the code BinaryStepCode(t, a, b, r) are provable from D, where t is a code term of k, then the membership of (k, (c, h)) is provable from D.
+
+@ def_derives_ternary_step
+No name is free in the terms with the codes a, b, c and r, and the formula with the code TernaryStepCode(k, a, b, c, r) is provable from D.
+
+@ thm_derives_ternary
+If DerivesTernaryStep(D, t, a, b, c, r) holds and the memberships of d, h and m are provable from D, where t is a code term of k, then the membership of (k, (d, (h, m))) is provable from D.
+
+@ def_derives_name_steps
+The formulas that say that the empty set is the code of a name, and that eight more bits before the code of a name give the code of a name, are provable from D.
+
+@ thm_derives_one_bit_longer
+If the steps for names and the membership of n in the class with the code a are provable from D, then for each bit b the membership of (b, n) in the class with the code OneBitLongerCode(a) is provable from D.
+
+@ thm_derives_name_codes
+If the steps for names are provable from D and c is the code of a name, then it is provable from D that c is the code of a name.
+
+@ def_derives_variable_steps
+The steps for names are provable from D, and so is the formula that says that each code of a name gives the code of a variable.
+
+@ thm_derives_variable_codes
+If the steps for variables are provable from D and c is the code of a variable, then it is provable from D that c is the code of a variable.
+
+@ def_derives_negation_steps
+The formulas for the formation steps of falsity, truth, the empty conjunction, the empty disjunction and negations are provable from D.
+
+@ def_derives_connective_steps
+The formulas for the formation steps of implications, conjunctions, disjunctions and biconditionals are provable from D.
+
+@ def_derives_quantifier_steps
+The formulas for the formation steps of membership, formula variables and the two quantifiers are provable from D.
+
+@ def_derives_predicate_steps
+The formulas for the formation steps of predicate symbols, defined binders of formulas and conditional formulas are provable from D.
+
+@ def_derives_formula_binding_steps
+The formulas for the formation steps of explicit substitution and let in formulas are provable from D.
+
+@ def_derives_comprehension_steps
+The formulas for the formation steps of variables, comprehensions and the two epsilon terms are provable from D.
+
+@ def_derives_operator_steps
+The formulas for the formation steps of operator symbols, defined binders of terms and conditional terms are provable from D.
+
+@ def_derives_term_binding_steps
+The formulas for the formation steps of explicit substitution and let in terms are provable from D.
+
+@ def_derives_argument_steps
+The formulas for the formation steps of the empty list of terms and a list with one term more are provable from D.
+
+@ def_derives_syntax_steps
+The formulas for all formation steps of names, variables, terms, formulas and lists of terms are provable from D.
+
+@ thm_derives_term_codes
+If all formation steps are provable from D and c is the code of a term, then it is provable from D that c is the code of a term.
+
+@ thm_derives_formula_codes
+If all formation steps are provable from D and c is the code of a formula, then it is provable from D that c is the code of a formula.
+
+@ thm_derives_argument_codes
+If all formation steps are provable from D and c is the code of a list of terms, then it is provable from D that c is the code of a list of terms.
+
+@ def_bit_list_closed
+R contains the empty set, and with each n the pair of a bit and n.
+
+@ def_bit_lists
+The finite lists of bits: the least class that contains the empty set and, with each list, the list with one bit more in front.
+
+@ thm_bit_lists_closed
+The empty set is a list of bits, and a list of bits with one bit more in front is a list of bits.
+
+@ thm_bit_lists_induction
+A class that contains the empty set and, with each n, the pair of a bit and n, contains every list of bits.
+
+@ thm_name_codes_are_bit_lists
+The code of each name is a list of bits.
+
+@ def_pair_not_empty_code
+The code of the formula that says: no pair is equal to the empty set.
+
+@ def_empty_not_pair_code
+The code of the formula that says: the empty set is not equal to any pair.
+
+@ def_first_parts_differ_code
+The code of the formula that says: two pairs with different first parts are different.
+
+@ def_second_parts_differ_code
+The code of the formula that says: two pairs with different second parts are different.
+
+@ def_derives_pair_facts
+The formulas that say which pairs are different, and that the bits 0 and 1 are different, are provable from D.
+
+@ def_derives_unequal
+For every code term s of c and every code term t of d, the formula that says that s and t are not equal is provable from D.
+
+@ thm_derives_first_parts_unequal
+If the facts about pairs and the inequality of a and c are provable from D, then the inequality of the pairs (a, b) and (c, d) is provable from D.
+
+@ thm_derives_second_parts_unequal
+If the facts about pairs and the inequality of b and d are provable from D, then the inequality of the pairs (a, b) and (c, d) is provable from D.
+
+@ thm_derives_pair_not_empty
+If the facts about pairs are provable from D, then it is provable from D that the pair (a, b) is not equal to the empty set.
+
+@ thm_derives_empty_not_pair
+If the facts about pairs are provable from D, then it is provable from D that the empty set is not equal to the pair (a, b).
+
+@ thm_derives_bits_unequal
+If the facts about pairs are provable from D, then the inequality of two different bits is provable from D.
+
+@ thm_derives_bit_lists_unequal
+If the facts about pairs are provable from D, then the inequality of two different lists of bits is provable from D.
+
+@ thm_derives_names_unequal
+If the facts about pairs are provable from D, then the inequality of the codes of two different names is provable from D.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
