@@ -1,5 +1,5 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a pedestal
-   (ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   (ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.
@@ -130,10 +130,7 @@ in
   fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms, operations} =
     let
       val source = "program/obt/" ^ file
-      val blocks =
-        let val input = TextIO.openIn ("obt/" ^ file)
-            val text = TextIO.inputAll input
-        in TextIO.closeIn input; read text end
+      val blocks = read (theory_file_text ("obt/" ^ file))
       (* [WHY] The pages say "accepted", so a rejected block stops the export. *)
       val () = List.app (fn { block, part, problem, ... } : Verdict =>
         case problem of NONE => ()

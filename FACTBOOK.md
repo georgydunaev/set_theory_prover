@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
+## 1. ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
 
 **Proof assistants and their pedestals.** NBGT, MKTDS, MKTD1A, MKTD3 and BASE have a pedestal each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -89,7 +89,9 @@ for the programs Rocq and Lean.
 (`docs/reference/rules/hott_rules.tex`) and by the theory file `program/obt/hott.obt`. Its only axiom is univalence;
 function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
 with it may be used in a system that has this uniqueness. The file has no higher inductive types.
-`program/obt/shott.obt` extends it with a directed interval (SHoTT, simplicial homotopy type theory); it is a theory file without pages on the site.
+
+**SHoTT** (operator, 2026-12-27) is simplicial homotopy type theory, a directed type theory by Riehl and Shulman. It is given by its rules
+(`docs/reference/rules/shott_rules.tex`) and by the theory file `program/obt/shott.obt`, which uses `hott.obt` and adds a directed interval with its axioms.
 Excluded middle contradicts its rules (`no_excluded_middle`), so nothing proved with them may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 Its use and its price: `docs/explain/SIMPLICIAL_TYPE_THEORY.md`.
 

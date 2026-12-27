@@ -25,6 +25,7 @@ ALLOWED = {
     "lean3": {"shared", "obt"},
     "lean4": {"shared", "obt"},
     "hott": {"shared", "obt"},
+    "shott": {"shared", "obt"},
     "antt": {"shared", "obt"},
     "hiobtt": {"shared", "obt"},
     "cuagda": {"shared", "obt"},

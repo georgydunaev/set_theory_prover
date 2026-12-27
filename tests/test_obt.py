@@ -474,7 +474,7 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
+        for name in ("rocq", "lean3", "lean4", "hott", "shott", "antt", "hiobtt", "cuagda",
                      "isabelle",
                      "metamath"):
             source = re.sub(r"\d$", "", name)      # LEAN3 and LEAN4 have one source, lean_rules.tex
@@ -1045,7 +1045,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "antt", "hiobtt", "cuagda",
+        for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "shott", "antt", "hiobtt", "cuagda",
                      "isabelle",
                      "metamath", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")

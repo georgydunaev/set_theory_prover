@@ -17,6 +17,7 @@ zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no pedestal)
 rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no pedestal)
 lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no pedestal)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no pedestal)
+shott/         SHoTT: site/ (its rules, axioms and theorems: obt/shott.obt, which uses obt/hott.obt; no pedestal)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no pedestal)
 mktd1b/        MKTD1B, a second form of the class theory of MKTD1A: site/ (its rules and theorems: obt/mktd1b.obt; no pedestal)
 hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no pedestal)
@@ -44,7 +45,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktd1b/` | `shared/`, `obt/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean/`, `hott/`, `shott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |

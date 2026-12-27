@@ -27,10 +27,10 @@ fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Some pages named only MKTD1A and MKTD3. The systems are listed here
    once, in order (ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE); every page links the
-   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, which have no pedestal. *)
+   index pages of the others and of the theories ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath, which have no pedestal. *)
 val all_systems = [nameNBGT, nameMKTDS, nameMKTD1A, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
-  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
+  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameSHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
     nameISABELLE,
     nameMETAMATH]));
 
@@ -52,12 +52,12 @@ fun formula_display_assets rel_root =
 (* [WHY] (operator, 2026-12-20) Two downloads: SYSTEM.obt is a theory file with its proofs, which
    ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not
    checked. A system has the theory file when one exists (theory_file_systems): ZFCT, ROCQ, LEAN3, LEAN4,
-   HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath are written as theory files (program/obt/), and MKTD3 is written as one from its
+   HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath are written as theory files (program/obt/), and MKTD3 is written as one from its
    .mktd3 files (mktd3/theories/library_to_obt.ML). Their outline is the theory file itself, so they
    have no SYSTEM_outline.txt. *)
 fun outline_theory_file system = system ^ ".obt";
 fun outline_text_file system = system_file (system) "outline.txt";
-val theory_file_systems = [nameZFCT, nameMKTD1B, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
+val theory_file_systems = [nameZFCT, nameMKTD1B, nameROCQ, nameLEAN3, nameLEAN4, nameHOTT, nameSHOTT, nameANTT, nameHIOBTT, nameCUAGDA,
   nameISABELLE,
   nameMETAMATH,
   nameMKTD3];
@@ -1478,14 +1478,27 @@ val outline_tree_text = outline_tree_text_below 0;
    sections: the file that places the entries, if there is one. *)
 (* A theory file as parts of pages, coloured (tools/view_obt.py): "rules" gives its rule blocks with their
    comments, "Thm_NAME" the proof of a theorem. path: from program/. *)
+(* [WHY] A theory file may use others (SHoTT uses hott.obt). The pages and the download show one complete file, so everything
+   reads the text that tools/theory_files.py joins; for a file that uses none it is the file. *)
+fun theory_file_text path =
+  let
+    val out = OS.FileSys.tmpName ()
+    val ok = OS.Process.isSuccess (OS.Process.system ("python3 ../tools/theory_files.py " ^ path ^ " " ^ out))
+    val i = TextIO.openIn out
+    val text = TextIO.inputAll i before TextIO.closeIn i
+  in OS.FileSys.remove out; if ok then text else raise Fail ("the text of " ^ path ^ " was not written") end;
+
 fun theory_file_fragments path : string -> string option =
   let
     val dir = OS.FileSys.tmpName ()
     val _ = OS.FileSys.remove dir handle OS.SysErr _ => ()
     fun read file = let val i = TextIO.openIn file in TextIO.inputAll i before TextIO.closeIn i end
   in
-    if OS.Process.isSuccess (OS.Process.system ("python3 ../tools/view_obt.py " ^ path ^ " --fragments " ^ dir)) then ()
-    else raise Fail ("the fragments of " ^ path ^ " were not written");
+    let val whole = dir ^ ".obt"
+        val out = TextIO.openOut whole
+        val () = TextIO.output (out, theory_file_text path) before TextIO.closeOut out
+        val ok = OS.Process.isSuccess (OS.Process.system ("python3 ../tools/view_obt.py " ^ whole ^ " --fragments " ^ dir))
+    in OS.FileSys.remove whole; if ok then () else raise Fail ("the fragments of " ^ path ^ " were not written") end;
     fn name => let val file = dir ^ "/" ^ name ^ ".html"
                in if OS.FileSys.access (file, []) then SOME (read file) else NONE end
   end;

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.path.join(REPO, "build", "obt_verdicts")
@@ -106,3 +107,15 @@ def remember(key, blocks):
     with open(part, "w", encoding="utf-8") as f:
         json.dump(blocks, f)
     os.replace(part, target)
+
+
+if __name__ == "__main__":
+    # theory_files.py FILE.obt OUT: the file with the files it uses, as one text (html_common.ML, theory_file_text)
+    if len(sys.argv) != 3:
+        sys.exit("usage: theory_files.py FILE.obt OUT")
+    try:
+        joined = Files().whole(sys.argv[1])
+    except UseError as error:
+        sys.exit(str(error))
+    with open(sys.argv[2], "w", encoding="utf-8") as output:
+        output.write(joined)
