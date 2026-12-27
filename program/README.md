@@ -8,7 +8,7 @@ how to build and test is in `../PROJECT.dev.md`.
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
-               rocq.obt; lean3.obt; lean4.obt; hott.obt; antt.obt; hiobtt.obt; cuagda.obt;
+               rocq.obt; lean3.obt; lean4.obt; hott.obt; shott.obt; antt.obt; hiobtt.obt; cuagda.obt;
                isabelle.obt; metamath.obt
 nbgt/          NBGT: pedestal, theorems, site/
 mktds/         MKTDS: pedestal, theorem schemes, proofs of side conditions, site/; loads proofs of base/

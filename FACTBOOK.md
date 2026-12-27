@@ -89,6 +89,9 @@ for the programs Rocq and Lean.
 (`docs/reference/rules/hott_rules.tex`) and by the theory file `program/obt/hott.obt`. Its only axiom is univalence;
 function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
 with it may be used in a system that has this uniqueness. The file has no higher inductive types.
+`program/obt/shott.obt` extends it with a directed interval (SHoTT, simplicial homotopy type theory); it is a theory file without pages on the site.
+Excluded middle contradicts its rules (`no_excluded_middle`), so nothing proved with them may be used in ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE.
+Its use and its price: `docs/explain/SIMPLICIAL_TYPE_THEORY.md`.
 
 **AnTT** (operator, 2026-12-19) is the type theory of Anthropic's proof assistant AnTT, a predicative Cartesian cubical type
 theory, after its description in the repository `anthropics/rattle` (`antt/docs/kernel/theory.md`). It is given by its rules

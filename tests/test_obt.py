@@ -532,6 +532,42 @@ class TestHoTT(unittest.TestCase):
                 self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
+class TestSHoTT(unittest.TestCase):
+    """program/obt/shott.obt: HoTT with a directed interval; excluded middle contradicts it."""
+
+    # A graph is no category: "from every x there is exactly one edge", assumed of all graphs, fails for one point without edges.
+    ONE_EDGE_FROM_EVERY_POINT = """
+Axm one_edge (A : (U 0)) (E : (Pi (x : A) -> (Pi (y : A) -> (U 0)))) (x : A) : (isContr (Sigma (y : A) * ((E x) y))) ;
+Thm absurd : Empty
+  := (ind_Sigma (z. Empty) (y. e. e)
+       (center (Sigma (y : Unit) * Empty) (one_edge Unit (fn (x : Unit) => (fn (y : Unit) => Empty)) star))) ;
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        def read(name):
+            with open(os.path.join(REPO_DIR, "program", "obt", name), encoding="ascii") as f:
+                return f.read()
+        cls.own = read("shott.obt")
+        cls.text = read("hott.obt") + cls.own.replace('use "hott.obt";', "")
+
+    def problems(self, text):
+        return {b["block"]: b["problem"] for b in check(text)[1] if b["problem"]}
+
+    def test_the_file_is_accepted_with_these_axioms(self):
+        self.assertEqual(self.problems(self.text), {})
+        self.assertEqual(re.findall(r"^Axm (\w+)", self.own, re.M),
+                         ["leq_isProp", "leq_refl", "leq_trans", "leq_antisym", "leq_first", "leq_last", "ends_differ",
+                          "leq_total", "nat_discrete"])
+
+    def test_no_excluded_middle_needs_a_discrete_type(self):
+        """Without nat_discrete the interval could be a type with two points, and the proof is refused."""
+        self.assertEqual(set(self.problems(self.text.replace("Axm nat_discrete : (isDiscrete Nat) ;", ""))), {"no_excluded_middle"})
+
+    def test_one_edge_from_every_point_is_absurd(self):
+        self.assertEqual(self.problems(self.text + self.ONE_EDGE_FROM_EVERY_POINT), {})
+
+
 class TestAnTT(unittest.TestCase):
     """program/obt/antt.obt: paths are lines, and neither function extensionality nor ua needs an axiom."""
 
