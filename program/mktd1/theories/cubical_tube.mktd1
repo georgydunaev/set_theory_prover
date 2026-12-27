@@ -430,7 +430,7 @@ proof
   show Tube(A, n, q, u, d, k, l) in Arrow(OpenBox(Succ(n), q), X) /\ (forall r. r in OpenBox(Succ(n), q) --> (Tube(A, n, q, u, d, k, l))(r) = TubeValue(A, n, u, d, k, l, r)) by andI f g;
 qed;
 
-lemma thm_tube_contents : forall X A n q0 u d x y. TubeData(X, A, n, q0, u, d, x, y) --> BoxContents(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, y))
+lemma lem_tube_contents : forall X A n q0 u d x y. TubeData(X, A, n, q0, u, d, x, y) --> BoxContents(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, y))
 proof
   take X A n q0 u d x y; assume h : TubeData(X, A, n, q0, u, d, x, y);
   note f = use (lem_tube_function [X, A, n, q0, u, d, x, y]) h;

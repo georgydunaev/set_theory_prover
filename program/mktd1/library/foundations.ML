@@ -1955,6 +1955,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_free_maps.mktd
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_shift.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_tube.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_spheres.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_chain.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

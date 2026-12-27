@@ -38,7 +38,7 @@ proof
 qed;
 
 # A filler z of the tube is a filler of the family of paths, and its ends are the cubes x and y.
-lemma thm_tube_filler : forall X A n q0 u d x y z0. TubeData(X, A, n, q0, u, d, x, y) --> Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, y), z0) --> (forall r. r in OpenBox(n, u) --> A((z0, LiftedMap(r))) = d(r)) /\ (~((set2, set0) = q0) --> A((z0, AtEnd(set0))) = x) /\ (~((set2, set1) = q0) --> A((z0, AtEnd(set1))) = y)
+lemma lem_tube_filler : forall X A n q0 u d x y z0. TubeData(X, A, n, q0, u, d, x, y) --> Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, y), z0) --> (forall r. r in OpenBox(n, u) --> A((z0, LiftedMap(r))) = d(r)) /\ (~((set2, set0) = q0) --> A((z0, AtEnd(set0))) = x) /\ (~((set2, set1) = q0) --> A((z0, AtEnd(set1))) = y)
 proof
   take X A n q0 u d x y z0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume f : Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, y), z0);
   note l = fwd (unfold def_cubical_set [X, A]) (andE1 h);
@@ -218,11 +218,11 @@ proof
 qed;
 
 # A filler of the tube around a box of paths to a is a filler of this box, as a cube of paths.
-lemma thm_tube_filler_of_paths : forall X A a n q0 u d x z0. TubeData(X, A, n, q0, u, d, x, a) --> StillPoint(X, A, a) --> ~((set2, set1) = q0) --> Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, a), z0) --> Filler(PathsTo(X, A, a), PathAction(A), n, u, d, z0)
+lemma lem_tube_filler_of_paths : forall X A a n q0 u d x z0. TubeData(X, A, n, q0, u, d, x, a) --> StillPoint(X, A, a) --> ~((set2, set1) = q0) --> Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, a), z0) --> Filler(PathsTo(X, A, a), PathAction(A), n, u, d, z0)
 proof
   take X A a n q0 u d x z0; assume h : TubeData(X, A, n, q0, u, d, x, a); assume st : StillPoint(X, A, a); assume ne : ~((set2, set1) = q0); assume f : Filler(X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, a), z0);
   note fp = use (lem_filler_parts [X, A, Succ(n), q0, Tube(A, n, q0, u, d, x, a), z0]) f;
-  note t = use (use (thm_tube_filler [X, A, n, q0, u, d, x, a, z0]) h) f;
+  note t = use (use (lem_tube_filler [X, A, n, q0, u, d, x, a, z0]) h) f;
   note m = use (use (lem_path_member_intro [X, A, a, z0]) (andE1 fp)) (use (andE3 t) ne);
   note hn = andE2 h;
   have e1 : A((z0, LiftedMap(Cut(n)))) = z0 by rewrite [use (thm_lifted_cut [n]) hn] (andE2 (fwd (unfold def_has_size [A, Succ(n), z0]) (andE2 fp)));
@@ -378,10 +378,10 @@ proof
     show FitsEnd(X, A, n, NoWall, ImageOfBox(n, NoWall, b, k0), set0, a) by botE (negE q (refl [(set2, set0)]));
   qed;
   note td = andI c hn (andE2 nw) (andE2 fam) vac (andE3 fam);
-  note tc = use (thm_tube_contents [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a]) td;
+  note tc = use (lem_tube_contents [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a]) td;
   obtain z0 where f : Filler(X, A, Succ(n), (set2, set0), Tube(A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a), z0) by use (use (use (inst (andE2 kan) [Succ(n), (set2, set0), Tube(A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a)]) (use (lem_successor_size [n]) hn)) (andE1 nw)) tc;
   note fp = use (lem_filler_parts [X, A, Succ(n), (set2, set0), Tube(A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a), z0]) f;
-  note tf = use (use (thm_tube_filler [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) td) f;
+  note tf = use (use (lem_tube_filler [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) td) f;
   note em = use (use (inst (andE1 l) [z0, AtEnd(set0)]) (andE1 fp)) (andE1 (use (lem_end_facts [set0]) (andE1 lem_two_members)));
   have w : forall s. s in OpenBox(n, NoWall) --> A((A((z0, AtEnd(set0))), s)) = b(s) proof
     take s; assume m : s in OpenBox(n, NoWall);
@@ -424,10 +424,10 @@ proof
     show FitsEnd(F(K, A), D(A), n, w, d, set0, x) by fx;
   qed;
   note td = andI c hn (andE2 lw) (andE2 fam) fx2 (andE3 fam);
-  note tc = use (thm_tube_contents [F(K, A), D(A), n, LiftedWall(w), w, d, x, a]) td;
+  note tc = use (lem_tube_contents [F(K, A), D(A), n, LiftedWall(w), w, d, x, a]) td;
   note f = use (use (use (thm_free_filler [K, A, Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a)]) (use (lem_successor_size [n]) hn)) (andE1 lw)) tc;
-  note tf = use (use (thm_tube_filler [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n)))]) td) f;
-  note g = use (use (use (use (thm_tube_filler_of_paths [F(K, A), D(A), a, n, LiftedWall(w), w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n)))]) td) st) (inst (andE3 lw) [set1])) f;
+  note tf = use (use (lem_tube_filler [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n)))]) td) f;
+  note g = use (use (use (use (lem_tube_filler_of_paths [F(K, A), D(A), a, n, LiftedWall(w), w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n)))]) td) st) (inst (andE3 lw) [set1])) f;
   show Filler(Y(K, A, a), B(A), n, w, d, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n)))) /\ (D(A))((MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), n, LiftedWall(w), w, d, x, a), Cut(Succ(n))), AtEnd(set0))) = x by andI g (use (andE2 tf) (inst (andE3 lw) [set0]));
 qed;
 

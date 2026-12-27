@@ -332,7 +332,7 @@ proof
   show (set2, set1) in Walls(Three) /\ (forall r. r in OpenBox(Three, Wall) --> (set2, set0) in r) by andI (use (use (use (lem_wall_from_parts [Three, set2, set1]) b2) lem_two_not_in_two) (andE2 tw)) a;
 qed;
 
-lemma thm_chain_square : forall l p. GoodPath(l, p) --> GoodSquare(l, p, ChainSquare(l, p))
+lemma lem_chain_square : forall l p. GoodPath(l, p) --> GoodSquare(l, p, ChainSquare(l, p))
 proof
   take l p; assume h : GoodPath(l, p);
   note f = lem_free_chain_sets;
@@ -376,7 +376,7 @@ proof
   take l p k; assume h : GoodPath(l, p); assume hk : k in omega;
   note f = lem_free_chain_sets;
   note tw = lem_two_members;
-  note g = use (thm_chain_square [l, p]) h;
+  note g = use (lem_chain_square [l, p]) h;
   note yc = fwd (unfold def_cubical_set [Ys, Bs]) (andE3 f);
   note km = use (lem_end_in_substitutions [k]) hk;
   note m = use (use (inst (andE1 yc) [ChainSquare(l, p), AtEnd(k)]) (andE1 g)) km;
@@ -395,7 +395,7 @@ proof
   take l p; assume h : GoodPath(l, p);
   note f = lem_free_chain_sets;
   note one = andE2 lem_numerals_in_omega;
-  note g = use (thm_chain_square [l, p]) h;
+  note g = use (lem_chain_square [l, p]) h;
   note m = use (use (lem_square_start [l, p, set1]) h) one;
   have a : forall s. s in M --> (Bs)(((Bs)((ChainSquare(l, p), AtEnd(set1))), s)) = (Bs)((ChainSquare(l, p), AtEnd(set1))) proof
     take s; assume hs : s in M;
@@ -608,7 +608,7 @@ proof
     note so = use (lem_successor_in_omega [l]) hl;
     note c = use (use (use (lem_chain_member_intro [Succ(l), set0]) so) z) (andE1 lem_ends_differ);
     note e1 = andE1 (use (lem_chain_contraction [Succ(l), set0]) c);
-    note e2 = andE4 (use (thm_chain_square [Succ(l), (ChainPaths)(Succ(l))]) (andE1 (use (thm_chain_paths [Succ(l)]) so)));
+    note e2 = andE4 (use (lem_chain_square [Succ(l), (ChainPaths)(Succ(l))]) (andE1 (use (thm_chain_paths [Succ(l)]) so)));
     note e3 = eqTrans (andE2 cp) (unfold def_next_path [l, (ChainPaths)(l)]);
     have e4 : At(l, set1) = At(l, m) by rewrite [e] (refl [At(l, set1)]);
     show (ChainContraction)(ChainPoint(l, m)) = At(l, m) by rewrite [use (lem_chain_point_at_one [l, m]) e] (eqTrans e1 (eqTrans e2 (eqTrans e3 e4)));
@@ -646,7 +646,7 @@ proof
     obtain l k where e : x = (l, k) /\ (l in omega /\ k in omega /\ ~(k = set1)) by use (inst parts [x]) h;
     have m : (l, k) in Chain by rewrite [eqSym (andE1 e)] h;
     note at = use (use (lem_at_coordinate [s, k]) hs) (andE2 (andE2 e));
-    note sq = use (thm_chain_square [l, (ChainPaths)(l)]) (andE1 (use (thm_chain_paths [l]) (andE1 (andE2 e))));
+    note sq = use (lem_chain_square [l, (ChainPaths)(l)]) (andE1 (use (thm_chain_paths [l]) (andE1 (andE2 e))));
     note mv = use (use (use (use (use (use (thm_point_of_path_moved [Ys, Bs, ChainSquare(l, (ChainPaths)(l)), k, s, s(k)]) (andE3 f)) (andE1 sq)) (andE2 sq)) (andE2 (andE2 e))) hs) (andE1 at);
     note cp = use (use (lem_contraction_at_point [l, s(k)]) (andE1 (andE2 e))) (andE2 at);
     have g : (ChainContraction)((ChainAction)(((l, k), s))) = (Bs)(((ChainContraction)((l, k)), s)) by rewrite [use (use (lem_chain_action [l, k, s]) m) hs, andE1 (use (lem_chain_contraction [l, k]) m)] (eqTrans cp (eqSym mv));

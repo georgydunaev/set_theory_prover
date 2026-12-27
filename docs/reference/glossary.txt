@@ -211,7 +211,13 @@ The surface of a cube without one of its walls: <<def_open_box>>. A cube with th
 A [[math/cubical-set|cubical set]] in which every [[math/open-box|open box]] has a filler: <<def_kan_complex>>. Composition and inverses of paths are fillers.
 
 @ math/coherence | Coherence
-Two composites of the same cells are joined by a cell of the next dimension, and this holds again for these cells, in every dimension. For Kan complexes: two fillers of one [[math/open-box|open box]] are joined by a path that is constant on the box (<<thm_kan_coherence>>).
+Two composites of the same cells are joined by a cell of the next dimension, and this holds again for these cells, in every dimension. For Kan complexes: two fillers of one [[math/open-box|open box]] are joined by a path that is constant on the box (<<thm_kan_coherence>>). For composites of paths: two cubes with the same surface are joined by a path that is constant on it (<<thm_chain_coherence>>).
+
+@ math/sphere | Sphere (cubical)
+The whole surface of a cube: an [[math/open-box|open box]] without a missing wall (<<def_no_wall>>).
+
+@ math/contraction | Contraction
+A choice of a path from every cube to one point that agrees with faces, constant cubes and the other substitutions: <<def_contraction>>.
 
 # ---- MKTD1 ----
 

@@ -2354,3 +2354,75 @@ The function that gives the chosen filler of every box.
 
 @ def_point_action
 The cubical set with one cube, a point.
+
+@ def_shift_map
+The shift frees the direction 2, which becomes the direction of a path.
+
+@ def_prepend
+Every substitution consists of its value at the direction 2 and of the rest.
+
+@ def_lifted_map
+The substitution s acts on a cube of paths and leaves the direction of the paths alone.
+
+@ def_at_end
+AtEnd(0) gives the start of a path and AtEnd(1) its end.
+
+@ def_lifted_wall
+A wall of a cube is also a wall of a path of such cubes.
+
+@ def_no_wall
+An open box without a missing wall is the whole surface of a cube: a sphere.
+
+@ def_tube_value
+The value is the path over the rest of s if the rest lies on the box, and otherwise the cube x at the start or y at the end.
+
+@ def_tube
+The paths d stand on the walls of a box. With x at the start and y at the end they form a box with one more direction.
+
+@ def_still_point
+A point does not depend on any direction.
+
+@ def_paths_to
+A cube of paths to a is a cube with one more direction that is a at the end of it.
+
+@ def_path_action
+A substitution moves the directions of a cube of paths, but not the direction of the paths.
+
+@ def_image_of_box
+The map g is applied to every cube of the box.
+
+@ def_start_map
+The map that sends a path to the cube where it starts.
+
+@ def_contraction
+A cubical set contracts when all its cubes are joined to one point by paths that agree with the action.
+
+@ def_path_filler
+The filler of a tube, read as a cube of paths.
+
+@ def_path_fillers
+The function that gives the path filler of every box of paths.
+
+@ def_contracts_in_free
+The given cubes contract to a point when the added fillers may be used.
+
+@ def_chain
+The infinite chain 0, 1, 2, ... with one path from each number to the next. The end of a path is written as the start of the next one.
+
+@ def_chain_point
+At the coordinate 1 it is the start of the path l + 1.
+
+@ def_chain_action
+A substitution changes the coordinate on the path and leaves the path.
+
+@ def_chain_square
+The fourth side of the square is a path from l + 1 to 0.
+
+@ def_next_path
+It is the inverse of the path l followed by p.
+
+@ def_chain_paths
+It is defined step by step along the chain.
+
+@ def_chain_contraction
+The squares over the paths of the chain, taken together.
