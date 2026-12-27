@@ -322,14 +322,14 @@ qed;
 lemma thm_free_given_action : forall K A k s. CubicalSet(K, A) --> k in K --> s in M --> (FreeAction(A))((GivenCube(k), s)) = GivenCube(A((k, s)))
 proof
   take K A k s; assume c : CubicalSet(K, A); assume h : k in K; assume hs : s in M;
-  note v = use (use (inst (andE1 (fwd (unfold def_cubical_set [K, A]) c)) [k, s]) h) hs;
+  note v = use (use (inst (andE1 (fwd (unfold def_substitution_action [K, A]) (use (lem_cubical_action [K, A]) c))) [k, s]) h) hs;
   show (FreeAction(A))((GivenCube(k), s)) = GivenCube(A((k, s))) by use (use (use (lem_free_action_given [A, k, s]) (in_set h)) (in_set hs)) (in_set v);
 qed;
 
 lemma thm_free_cubical_set : forall K A. CubicalSet(K, A) --> CubicalSet(FreeKan(K, A), FreeAction(A))
 proof
   take K A; assume c : CubicalSet(K, A);
-  note l = fwd (unfold def_cubical_set [K, A]) c;
+  note l = fwd (unfold def_substitution_action [K, A]) (use (lem_cubical_action [K, A]) c);
   note io = lem_identity_in_substitutions;
   have p1 : forall x s. x in FreeKan(K, A) --> s in M --> (FreeAction(A))((x, s)) in FreeKan(K, A) proof
     take x s; assume hx : x in FreeKan(K, A); assume hs : s in M;
@@ -375,7 +375,7 @@ proof
       note a1 = use (use (use (thm_free_given_action [K, A, k, s]) c) (andE1 q)) hs;
       note a2 = use (use (use (thm_free_given_action [K, A, A((k, s)), t]) c) (use (use (inst (andE1 l) [k, s]) (andE1 q)) hs)) ht;
       note a3 = use (use (use (thm_free_given_action [K, A, k, Then(s, t)]) c) (andE1 q)) st;
-      have a4 : GivenCube(A((A((k, s)), t))) = GivenCube(A((k, Then(s, t)))) by rewrite [use (use (use (inst (andE3 l) [k, s, t]) (andE1 q)) hs) ht] (refl [GivenCube(A((A((k, s)), t)))]);
+      have a4 : GivenCube(A((A((k, s)), t))) = GivenCube(A((k, Then(s, t)))) by rewrite [use (use (use (inst (fwd (unfold def_moves_compose [K, A]) (andE3 l)) [k, s, t]) (andE1 q)) hs) ht] (refl [GivenCube(A((A((k, s)), t)))]);
       have a5 : (FreeAction(A))(((FreeAction(A))((GivenCube(k), s)), t)) = GivenCube(A((A((k, s)), t))) by rewrite [eqSym a1] a2;
       have g : (FreeAction(A))(((FreeAction(A))((GivenCube(k), s)), t)) = (FreeAction(A))((GivenCube(k), Then(s, t))) by eqTrans (eqTrans a5 a4) (eqSym a3);
       show (FreeAction(A))(((FreeAction(A))((x, s)), t)) = (FreeAction(A))((x, Then(s, t))) by rewrite [eqSym (andE2 q)] g;
@@ -398,7 +398,7 @@ proof
     have c1 : (exists k0. k0 in K /\ x = GivenCube(k0)) --> (exists n. HasSize(FreeAction(A), n, x)) proof
       assume e : exists k0. k0 in K /\ x = GivenCube(k0);
       obtain k where q : k in K /\ x = GivenCube(k) by e;
-      obtain m where hm : HasSize(A, m, k) by use (inst (andE4 l) [k]) (andE1 q);
+      obtain m where hm : HasSize(A, m, k) by use (use (lem_cube_has_size [K, A, k]) c) (andE1 q);
       note hp = fwd (unfold def_has_size [A, m, k]) hm;
       have g0 : GivenCube(A((k, Cut(m)))) = GivenCube(k) by rewrite [eqSym (andE2 hp)] (refl [GivenCube(k)]);
       have g : (FreeAction(A))((GivenCube(k), Cut(m))) = GivenCube(k) by eqTrans (use (use (use (thm_free_given_action [K, A, k, Cut(m)]) c) (andE1 q)) (use (lem_cut_in_substitutions [m]) (andE1 hp))) g0;
@@ -417,7 +417,7 @@ proof
     qed;
     show exists n. HasSize(FreeAction(A), n, x) by orE (use (thm_free_cases [K, A, x]) hx) c1 c2;
   qed;
-  show CubicalSet(FreeKan(K, A), FreeAction(A)) by use (use (use (use (lem_cubical_set_intro [FreeKan(K, A), FreeAction(A)]) p1) p2) p3) p4;
+  show CubicalSet(FreeKan(K, A), FreeAction(A)) by use (use (lem_cubical_set_intro [FreeKan(K, A), FreeAction(A)]) (use (use (use (lem_substitution_action_intro [FreeKan(K, A), FreeAction(A)]) p1) p2) (use (lem_moves_compose_intro [FreeKan(K, A), FreeAction(A)]) p3))) p4;
 qed;
 
 lemma lem_filler_is_new_cube : forall X A n w b. n in CubeSizes --> w in Walls(n) --> BoxContents(X, FreeAction(A), n, w, b) --> NewCube(X, A, n, w, b, Cut(n))
@@ -456,10 +456,11 @@ proof
 qed;
 
 # Coherence in the free Kan complex: every filler of a box is joined to the free one by a path that is constant on the box.
-lemma thm_free_coherence : forall K A n w b x. CubicalSet(K, A) --> n in CubeSizes /\ w in Walls(n) --> BoxContents(FreeKan(K, A), FreeAction(A), n, w, b) --> Filler(FreeKan(K, A), FreeAction(A), n, w, b, x) --> (exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z))
+lemma thm_free_coherence : forall K A n w b x. CubicalSet(K, A) --> BoxIn(FreeKan(K, A), FreeAction(A), n, w, b) --> Filler(FreeKan(K, A), FreeAction(A), n, w, b, x) --> (exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z))
 proof
-  take K A n w b x; assume c : CubicalSet(K, A); assume hn : n in CubeSizes /\ w in Walls(n); assume hb : BoxContents(FreeKan(K, A), FreeAction(A), n, w, b); assume hx : Filler(FreeKan(K, A), FreeAction(A), n, w, b, x);
-  note f = use (use (use (thm_free_filler [K, A, n, w, b]) (andE1 hn)) (andE2 hn)) hb;
-  obtain z where q : PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ Filler(FreeKan(K, A), FreeAction(A), Succ(n), w, Join(FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x), z) /\ HasWalls(FreeAction(A), n, w, b, z) by use (use (use (use (thm_kan_coherence [FreeKan(K, A), FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x]) (use (thm_free_kan_complex [K, A]) c)) hn) hb) (andI f hx);
+  take K A n w b x; assume c : CubicalSet(K, A); assume bo : BoxIn(FreeKan(K, A), FreeAction(A), n, w, b); assume hx : Filler(FreeKan(K, A), FreeAction(A), n, w, b, x);
+  note bi = fwd (unfold def_box_in [FreeKan(K, A), FreeAction(A), n, w, b]) bo;
+  note f = use (use (use (thm_free_filler [K, A, n, w, b]) (andE1 bi)) (andE2 bi)) (andE3 bi);
+  obtain z where q : PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ Filler(FreeKan(K, A), FreeAction(A), Succ(n), w, Join(FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x), z) /\ HasWalls(FreeAction(A), n, w, b, z) by use (use (use (thm_kan_coherence [FreeKan(K, A), FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x]) (use (thm_free_kan_complex [K, A]) c)) (andE2 bi)) (bwd (unfold def_two_fillers [FreeKan(K, A), FreeAction(A), n, w, b, MovedFiller(n, w, b, Cut(n)), x]) (andI (use (thm_free_cubical_set [K, A]) c) (andE1 bi) (andE3 bi) f hx));
   show exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z) by exI {exists z. PathOfCubes(FreeKan(K, A), FreeAction(A), n, MovedFiller(n, w, b, Cut(n)), x, z) /\ HasWalls(FreeAction(A), n, w, b, z)} [z] (andI (andE1 q) (andE3 q));
 qed;
