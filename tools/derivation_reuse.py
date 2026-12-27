@@ -26,7 +26,7 @@ def parse(path):
         premises = step.get("premises", [])
         local = [p for p in premises if isinstance(p, int)]
         theory, context, formula = step["sequent"]
-        sequent = "(%s,%s⊢%s)" % (text(theory), f"C{context}" if isinstance(context, int) else text(context),
+        sequent = "(%s,%s⊢%s)" % (text(theory), f"Γ{context}" if isinstance(context, int) else text(context),
                                   text(formula))
         steps[number] = (step.get("rule") or step["alias"], local, len(premises) - len(local), sequent)
     return steps

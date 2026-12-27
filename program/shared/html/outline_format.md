@@ -35,9 +35,9 @@ Layout:
   any, is the separate command after it (`Notation In infix "∈"`; the forms are in NOTATION.txt, section 6;
   in MKTD3 the form is read off the printer's output for the symbol applied to variables, which follows as an example); explanations and notes are comments, starting with `#`,
   shown in the colour halfway between the outline's green and gray;
-- the numbers stand in a column at the left edge, whatever the depth of the section (`.ol-num` in the site's
-  `css/obelisk_pages.css`; `NUMBERS` in `tools/outline_pdfs.py`); nested sections are indented by 2
-  characters to the right of it, with a line on the left;
+- the numbers stand in a column at the left edge (`.ol-num` in the site's `css/obelisk_pages.css`), one character wider
+  than the longest number of the page (`outline_number_width` in `html_common.ML`); a nested section has no indent: its
+  title, its notes and its rows start where those of the section around it start;
 - `Proof.` and, below an unfolded proof, `QED.` have no indent of their own: they start where the kind (`Lem`,
   `Thm`) of the row they belong to starts, which depends on the section the row is in;
 - the download of an outline is a text file, `generated/MKTD1A_outline.txt` and so on (`outline_text_file`,
@@ -79,8 +79,8 @@ A derivation of the MKTD1 pedestal is published as data, `MKTD1/proofs/<NAME>.js
 
 ```
 # unchecked postulates: NAME, ...        only if the proof uses some
-C1 = [FORMULA, ...]                      a context; it has a name if two or more steps have it
-5 RULE (thm_name, 4) : (THEORY,C1⊢FORMULA)
+Γ1 = [FORMULA, ...]                      a context; it has a name if two or more steps have it
+5 RULE (thm_name, 4) : (THEORY,Γ1⊢FORMULA)
 §1 = FORMULA                             a formula that occurs again, only on long pages
 ```
 

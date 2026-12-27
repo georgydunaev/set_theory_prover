@@ -41,8 +41,7 @@ MARGIN = 28.0
 COLUMNS = 170          # characters in a line before it wraps
 WRAP_INDENT = 2        # more than the indent of the wrapped line
 STYLES = ("obelisk_pages.css", "formula_display.css")     # in the order in which the page loads them
-INDENT = {"ol-sec": 2}     # of a block inside another one
-NUMBERS = 7                # the column of the numbers at the left edge, if the rows of the page are numbered
+NUMBERS = re.compile(r'<div class="outline" style="--numbers: (\d+)ch">')     # the column of the numbers at the left edge
 WORD = re.compile(r"[A-Za-z_][\w']+")
 
 
@@ -148,7 +147,7 @@ class Outline(HTMLParser):
         super().__init__()
         self.rules, self.proofs = rules, proofs
         self.stack = []          # (tag, attributes, colour, bold, variables, target)
-        self.lines, self.places, self.marks, self.indents = [[]], {}, [], [numbers]
+        self.lines, self.places, self.marks, self.margin = [[]], {}, [], numbers
         self.newline()
         self.reading = False
         self.entry = None        # the id of the entry that is being read
@@ -159,9 +158,9 @@ class Outline(HTMLParser):
         return [c for _, attrs, *_ in self.stack for c in attrs.get("class", "").split()]
 
     def newline(self, always: bool = False):
-        if always or len(self.lines[-1]) > sum(self.indents):
+        if always or len(self.lines[-1]) > self.margin:
             self.lines.append([])
-        self.lines[-1][:] = [[" ", None, False, None]] * sum(self.indents)
+        self.lines[-1][:] = [[" ", None, False, None]] * self.margin
 
     def write(self, text: str, target=None):
         _, _, shade, bold, _, inherited = self.stack[-1]
@@ -202,9 +201,6 @@ class Outline(HTMLParser):
         names = attrs.get("class", "").split()
         if tag == "details":
             self.newline()
-            nested = sum(t == "details" for t, *_ in self.stack) > 1
-            self.indents.append(sum(INDENT.get(n, 0) for n in names) if nested else 0)
-            self.newline()
         elif tag in ("summary", "div"):
             self.newline()
             if tag == "summary":
@@ -233,15 +229,13 @@ class Outline(HTMLParser):
         if tag == "main":
             self.reading = False
         if self.reading and tag in ("summary", "div", "details"):
-            if tag == "details":
-                self.indents.pop()
             self.newline()
 
     def handle_data(self, text):
         if not self.reading:
             return
         here = self.classes()
-        if "ol-num" in here:       # in its column, left of the indentation
+        if "ol-num" in here:       # in its column, left of the rows
             _, _, shade, bold, _, target = self.stack[-1]
             self.lines[-1][:len(text.strip())] = [[c, shade, bold, target] for c in text.strip()]
             return
@@ -262,8 +256,8 @@ class Outline(HTMLParser):
 
     def feed_part(self, text: str):
         part = Outline(self.rules, {})
-        part.stack, part.reading, part.lines, part.indents = [(t, {**a, "class": a.get("class", "").replace("ol-proof", "")}, "#e5e5e5",
-            False, v, None) for t, a, _, _, v, _ in self.stack if t != "a"], True, self.lines, []
+        part.stack, part.reading, part.lines, part.margin = [(t, {**a, "class": a.get("class", "").replace("ol-proof", "")}, "#e5e5e5",
+            False, v, None) for t, a, _, _, v, _ in self.stack if t != "a"], True, self.lines, 0
         part.places, part.plain = self.places, self.plain
         part.feed(text)
         part.close()
@@ -369,7 +363,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
         page = source.read_text(encoding="utf-8")
         name = outline_name(page, system)
         target = site / "outlines" / (name + ".pdf")
-        numbers = NUMBERS if 'class="ol-num"' in page else 0
+        numbers = int(NUMBERS.search(page)[1]) if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)
         outline.feed(page)
         outline.close()

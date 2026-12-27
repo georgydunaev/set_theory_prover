@@ -548,8 +548,6 @@ fun symbol_around (ps : string list) (args : string list) : string option =
 
 
 val s_context_variable = "C";
-(* the name of a formula on a derivation page: the sign and a number *)
-val s_formula_name = g_section_sign;
 
 val s_phi = g_math_bold_small_phi;
 

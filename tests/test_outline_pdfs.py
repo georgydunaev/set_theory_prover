@@ -55,16 +55,16 @@ class OutlinePdfs(unittest.TestCase):
         self.assertEqual(shade, {"\u2200": "#86decb", "x": "#e5e5e5", "y": "#b4e1f3", "z": "#e5e5e5"})
 
     def test_numbers_at_the_left_edge(self):
-        """The number of a row of an inner section stands in the first column, its text to the right of the section's indentation."""
+        """The number of a row stands in the first column, its text to the right of it, whatever the depth of the section."""
         row = ('<span id="{0}"><span class="ol-num">{1} </span><span class="ol-kind">Thm </span>'
                '<a class="ol-name" href="{0}.html">{0}</a>\n  x = x\n</span>')
         page = ('<main><div class="outline"><details class="ol-sec"><summary class="ol-head">A</summary>' + row.format("one", 7) +
                 '<details class="ol-sec"><summary class="ol-head">B</summary>' + row.format("two", 12) + "</details></details></div></main>")
-        outline = outline_pdfs.Outline(self.rules, {}, outline_pdfs.NUMBERS)
+        outline = outline_pdfs.Outline(self.rules, {}, 5)
         outline.feed(page)
         lines = ["".join(c[0] for c in line).rstrip() for line in outline.lines]
         self.assertEqual([line for line in lines if line],
-                         ["       A", "7      Thm one", "         x = x", "         B", "12       Thm two", "           x = x"])
+                         ["     A", "7    Thm one", "       x = x", "     B", "12   Thm two", "       x = x"])
 
     def test_links_stay_inside(self):
         with contextlib.redirect_stdout(io.StringIO()):

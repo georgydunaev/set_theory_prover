@@ -397,6 +397,25 @@ fun outline_intro_html system =
       (commentMark ^ " " ^ String.concatWith " " (List.map word (String.fields (fn c => c = #" ") s)))
   in String.concat (List.map (fn s => line s ^ "\n") (outline_intro system)) end;
 
+(* The width of the column of numbers: the longest number of the page and a space (operator, 2026-12-27). The numbers of
+   some systems are positions such as 1528, of others a section and a position, 6.194. *)
+fun outline_number_width rows =
+  let
+    val (start, close) = ("class=\"ol-num\">", htClose "span")
+    fun visible (s, inTag, n) =
+      case Substring.getc s of
+          NONE => n
+        | SOME (#"<", rest) => visible (rest, true, n)
+        | SOME (#">", rest) => visible (rest, false, n)
+        | SOME (c, rest) => visible (rest, inTag, if inTag orelse Char.isSpace c then n else n + 1)
+    fun longest (s, n) =
+      let val (_, found) = Substring.position start s
+      in if Substring.isEmpty found then n
+         else let val (number, rest) = Substring.position close (Substring.triml (size start) found)
+              in longest (rest, Int.max (n, visible (number, false, 0))) end
+      end
+  in longest (Substring.full rows, 0) + 1 end;
+
 (* The portal supplies the persistent toolbar. The same document remains
    navigable when a reader opens an outline directly. *)
 fun outline_document (theory, rows) =
@@ -411,7 +430,8 @@ fun outline_document (theory, rows) =
       htTitle title ^ pages_css_link "" ^ formula_display_assets ""
   in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
        (htHead head ^ htBodyA [htAttr "class" "outline-page"]
-         (standalone ^ htMain (htDivA [htAttr "class" "outline"] (outline_intro_html theory ^ rows)))) end;
+         (standalone ^ htMain (htDivA [htAttr "class" "outline", htAttr "style" ("--numbers: " ^ Int.toString (outline_number_width rows) ^ "ch")]
+                                   (outline_intro_html theory ^ rows)))) end;
 
 
 (* Names used in the tables below; the same values as shared/libs/unicodedefs.ML, repeated because

@@ -21,6 +21,7 @@ val g_latin_small_a_with_acute                   = "\195\161"; (* U+00E1 LATIN S
 val g_latin_small_o_with_diaeresis               = "\195\182"; (* U+00F6 LATIN SMALL LETTER O WITH DIAERESIS *)
 val g_latin_small_open_e                         = "\201\155"; (* U+025B LATIN SMALL LETTER OPEN E *)
 val g_greek_cap_gamma                            = "\206\147"; (* U+0393 GREEK CAPITAL LETTER GAMMA *)
+val g_greek_cap_delta                            = "\206\148"; (* U+0394 GREEK CAPITAL LETTER DELTA *)
 val g_greek_cap_lamda                            = "\206\155"; (* U+039B GREEK CAPITAL LETTER LAMDA *)
 val g_greek_cap_pi                               = "\206\160"; (* U+03A0 GREEK CAPITAL LETTER PI *)
 val g_greek_cap_sigma                            = "\206\163"; (* U+03A3 GREEK CAPITAL LETTER SIGMA *)

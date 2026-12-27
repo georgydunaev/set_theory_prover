@@ -11,22 +11,22 @@ NOTES = {
         "Reading an inference rule",
         "Before the sign `⇒` stand the statements that the premises prove. After it stands the statement that the "
         "rule proves. The premises are proofs, and a proof by the rule contains one proof for each of them.",
-        "`(𝒲, [A] ++ C ⊢ B) ⇒ (𝒲, C ⊢ ‹⟦A⟧ → ⟦B⟧›)` is read: from a proof of the first statement the rule makes a "
+        "`(𝒲, [φ] ++ Γ ⊢ ψ) ⇒ (𝒲, Γ ⊢ ‹⟦φ⟧ → ⟦ψ⟧›)` is read: from a proof of the first statement the rule makes a "
         "proof of the second statement. The sign `⇒` stands between two statements; the sign `→` is a part of a formula.",
     ),
     "context-operations": (
         "Contexts",
-        "A context is a list of formulas. `C ++ D` is `C` concatenated with `D`. "
-        "`D minus A` is the list `D` without the occurrences of the formula `A`.",
-        "If `C` is `[P, Q]` and `D` is `[R]`, then `C ++ D` is `[P, Q, R]`.",
+        "A context is a list of formulas. `Γ ++ Δ` is `Γ` concatenated with `Δ`. "
+        "`Δ minus φ` is the list `Δ` without the occurrences of the formula `φ`.",
+        "If `Γ` is `[φ, ψ]` and `Δ` is `[χ]`, then `Γ ++ Δ` is `[φ, ψ, χ]`.",
     ),
     "schema-letters": (
         "Letters for formulas",
-        "A letter such as `A` is a name of a formula. Where a statement has a place for a formula, the letter stands "
-        "alone. Inside a quotation `‹ ›` the sign `⟦A⟧` inserts the formula that `A` names. In one instance of a rule "
+        "A letter such as `φ` is a name of a formula. Where a statement has a place for a formula, the letter stands "
+        "alone. Inside a quotation `‹ ›` the sign `⟦φ⟧` inserts the formula that `φ` names. In one instance of a rule "
         "a letter names the same formula at all its occurrences.",
-        "If `A` names the formula `‹x ∈ y›`, then `‹¬⟦A⟧›` is the formula `‹¬(x ∈ y)›`, and "
-        "`(𝒲, [A] ⊢ A)` is the statement `(𝒲, [‹x ∈ y›] ⊢ ‹x ∈ y›)`.",
+        "If `φ` names the formula `‹x ∈ y›`, then `‹¬⟦φ⟧›` is the formula `‹¬(x ∈ y)›`, and "
+        "`(𝒲, [φ] ⊢ φ)` is the statement `(𝒲, [‹x ∈ y›] ⊢ ‹x ∈ y›)`.",
     ),
 }
 
@@ -105,10 +105,12 @@ def formula(text, stem="", *, printed=False):
         elif token.startswith("——"):
             role = "rule-inference"
         elif not role and re.fullmatch(r"[A-Za-z]|dg\d+", token):
-            role = ("schema-letters" if not printed and stem in FORMULA_RULES and token in "ABCPQR"
-                    else "variables")
-        if not printed and token in {"C", "D"} and (stem in FORMULA_RULES or stem in NOTES):
-            role = "ctx-sort"
+            role = "variables"
+        if not printed and (stem in FORMULA_RULES or stem in NOTES):
+            if token in {"φ", "ψ", "χ"}:
+                role = "schema-letters"
+            elif token in {"Γ", "Δ"}:
+                role = "ctx-sort"
         if printed and token in {"S", "T"}:
             role = "variables"
         label = escape(token)
