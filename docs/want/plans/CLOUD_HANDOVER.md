@@ -30,7 +30,7 @@ Delete this file before the branch is merged.
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
 | #33 | D1 works and is measured (`program/experiments/mktd1_proof_codes.ML`; figures in PLAN 10): 0.4 s for `thm_eq_refl`, but about 20 GB (estimate) for `thm_derivable_sequents_closed`. By the plan: stop before 4.10. Next: one lemma for each rule that takes the equation of the constant, and a shorter proof of `thm_syntax_codes_closed`; measure again before #34 to #38 |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
-| #11 | In work |
+| #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26, then #27 | #26 in work. #27 decided by the operator on 2026-12-27: yes, as the issue recommends (one mechanism on syntax trees; a name is written before its first use), after #26 |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
