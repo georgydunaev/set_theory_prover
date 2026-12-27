@@ -9,7 +9,7 @@ Design note; the GitLab issues with label `theory-files` track its steps. Relate
 Two stages (decision `mktd3/two-stages`). A text file is the single source of the
 theory: for MKTD3 a `.mktd3` file. Stage 1, the pedestal, checks it against the MKTD3 pedestal and writes a
 **theory file** (`.obt`). Stage 2, the type checker and printer, checks the `.obt` file by its own rules
-and prints the pages from what was checked. Theories without a pedestal (ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath) are written
+and prints the pages from what was checked. Theories without a pedestal (ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath) are written
 in `.obt` directly and use stage 2 alone. The SML program becomes the prover (pedestal, parser,
 printer, tactics, generators); the mathematics lives in text files.
 

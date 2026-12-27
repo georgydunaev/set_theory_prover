@@ -1,0 +1,137 @@
+% set_theory_prover/docs/reference/rules/shott_rules.tex
+% The rules of SHoTT, and their names in the theory file program/obt/shott.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of SHoTT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of SHoTT, simplicial homotopy type theory, a \emph{directed} type theory by Riehl and Shulman \cite{RiehlShulman17}. They follow
+Definition 2.1 of Gratzer, Weinberger and Buchholtz \cite{GratzerWeinbergerBuchholtz24}. The theory file
+\sitelink{generated/SHoTT.obt}{\code{program/obt/shott.obt}} states the rules with the names given here. It is a part of the theory: the last
+section says what is left out. The project has no pedestal for SHoTT, and the authors of the papers have not checked this article.
+\end{abstract}
+
+\section{What is added to HoTT}
+
+SHoTT has all rules of \sitelink{rules/hott_rules.pdf}{HoTT}, with univalence, and the file begins with them. In HoTT two elements are connected by
+\emph{paths}, $x=_A y$, and every path can be reversed. SHoTT adds \emph{arrows}, which have a direction. A type is read as a simplicial
+space, whose points are connected by both.
+
+\section{The directed interval}
+
+$\mathbb I$ (\code{I}) is a type of $\mathcal U_0$ with a first point $0$ (\code{i0}) and a last point $1$ (\code{i1}). $s\le t$ (\code{Leq}), written
+\code{(Leq s t)}, is a type of $\mathcal U_0$ for $s,t:\mathbb I$. A type $P$ is a proposition if any two of its elements are equal:
+$\ab{isProp}(P):=\Pi x{:}P.\,\Pi y{:}P.\;x=y$. The axioms say that $\mathbb I$ is a bounded total order.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+name & axiom, for all $r,s,t:\mathbb I$ \\
+\midrule
+\code{leq\_isProp} & $s\le t$ is a proposition \\
+\code{leq\_refl}, \code{leq\_trans} & $t\le t$; \quad if $r\le s$ and $s\le t$, then $r\le t$ \\
+\code{leq\_antisym} & if $s\le t$ and $t\le s$, then $s=t$ \\
+\code{leq\_first}, \code{leq\_last} & $0\le t$ and $t\le1$ \\
+\code{ends\_differ} & $0=1$ gives an element of the empty type \\
+\code{leq\_total} & a proposition $P$ that follows from $s\le t$ and from $t\le s$ holds \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last axiom says that $s\le t$ or $t\le s$. It gives elements of propositions only, so no function may choose between the two cases where
+both hold and the results differ.
+
+One more axiom, \code{nat\_discrete}, is about $\mathbb N$; see section~\ref{discrete}.
+
+\section{Arrows}
+
+An arrow from $x$ to $y$ is a function on $\mathbb I$ with these values at the ends:
+\[
+\ab{hom}_A(x,y)\;:=\;\Sigma f{:}\mathbb I\to A.\;(f(0)=x)\times(f(1)=y).
+\]
+The ends are given by paths. In \cite{RiehlShulman17} they hold by definition, because the interval is there in a layer of its own.
+Proved in the file:
+\begin{itemize}[nosep]
+\item Every path gives an arrow (\code{path\_to\_hom}).
+\item Every function $g:A\to B$ takes arrows from $x$ to $y$ to arrows from $g(x)$ to $g(y)$ (\code{map\_hom}): $f$ goes to $g\circ f$. So a function is a
+  functor, without a further proof.
+\item An arrow between functions gives an arrow between their values at every argument (\code{hom\_at}).
+\end{itemize}
+
+\section{Discrete types}\label{discrete}
+
+$A$ is \emph{discrete} (\code{isDiscrete}) if the function $A\to(\mathbb I\to A)$ that takes $a$ to the constant function $a$ is an equivalence. Then every arrow of $A$
+is constant up to a path. The axiom \code{nat\_discrete} says that $\mathbb N$ is discrete. In \cite{GratzerWeinbergerBuchholtz24} this is no axiom of its own; it
+follows from the axiom that $\mathbb I$ detects discreteness, which the file does not have.
+
+\section{Segal types}
+
+The triangle is $\Delta^2:=\Sigma s{:}\mathbb I.\,\Sigma t{:}\mathbb I.\;t\le s$. A function $w:\Delta^2\to A$ has the side $s\mapsto w(s,0)$, which ends where the side
+$t\mapsto w(1,t)$ begins, and the third side $t\mapsto w(t,t)$. \code{(Composable A)} is the type of two arrows, the second beginning where the first ends:
+$\Sigma f{:}\mathbb I\to A.\,\Sigma g{:}\mathbb I\to A.\;f(1)=g(0)$.
+
+$A$ is a \emph{Segal type} (\code{isSegal}) if the function \code{two\_sides}, which takes $w$ to its first two sides, is an equivalence
+$(\Delta^2\to A)\simeq\ab{Composable}(A)$. So two composable arrows are the sides of exactly one triangle, and its third side is their \code{composite}. Proved: it
+begins where the first arrow begins, and ends where the second ends (\code{composite\_begins}, \code{composite\_ends}). \code{isSegal} is a
+definition: some types have the property and others do not.
+
+\section{Covariant families}
+
+Let $C(x)$ be a family of types over $A$, $h:\mathbb I\to A$ and $u:C(h(0))$. A continuation of $u$ along $h$ is an element of
+\[
+\ab{Lift}(h,u)\;:=\;\Sigma s{:}(\Pi t{:}\mathbb I.\,C(h(t))).\;s(0)=u .
+\]
+$C$ is \emph{covariant} (\code{isCov}) if $\ab{Lift}(h,u)$ is contractible for all $h$ and $u$. Then \code{move} takes $u$ to the value at $1$ of its continuation: transport
+along an arrow, which in general has no inverse. Proved in the file:
+\begin{itemize}[nosep]
+\item If $C$ and $D$ are covariant and $g(x):C(x)\to D(x)$ for every $x$, then $\ab{move}_D(h,g(u))=g(\ab{move}_C(h,u))$ (\code{move\_natural}). So such a family of
+  functions is natural.
+\item The constant family of a discrete type is covariant (\code{const\_isCov}).
+\end{itemize}
+
+\section{Excluded middle is contradictory}
+
+\code{no\_excluded\_middle}: from an element of $P+(P\to\mathbf 0)$ for every proposition $P:\mathcal U_0$ the file constructs an element of $\mathbf 0$.
+\begin{enumerate}[nosep]
+\item For every $t:\mathbb I$ the proposition $t\le0$ would be decided. Let $d(t):\mathbb N$ be $0$ if it holds and $1$ if not.
+\item $d(0)=0$, because $0\le0$. And $d(1)=1$: from $1\le0$ and $0\le1$ follows $0=1$, which \code{ends\_differ} excludes.
+\item $\mathbb N$ is discrete, so $d(0)=d(1)$ (\code{discrete\_ends}). Hence $0=1$ in $\mathbb N$, which is absurd (\code{zero\_not\_one}).
+\end{enumerate}
+The axiom of choice implies excluded middle (Diaconescu; \cite{HoTT13}, theorem 10.1.14), so it contradicts the rules too; the file does not prove this. Therefore
+no theorem of SHoTT may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
+
+\section{What the file leaves out}
+
+\begin{itemize}[nosep]
+\item The modalities of \cite{GratzerWeinbergerBuchholtz24}, and the universe whose arrows are functions (directed univalence), which is constructed with them.
+\item The layer of shapes of \cite{RiehlShulman17}, with extension types whose boundary holds by definition.
+\item Rezk types, in which the arrows that have an inverse are the paths.
+\item That composition in a Segal type is associative and has units.
+\end{itemize}
+The order of $\mathbb I$ and univalence are axioms, so a term that uses them need not compute.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

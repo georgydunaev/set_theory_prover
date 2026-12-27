@@ -7,21 +7,13 @@ use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
 use "obt/obt_type_checker.ML";
 use "obt/site/type_theory_pages.ML";
+use "obt/site/hott_titles.ML";
 
 local
   fun title block =
-    case block of
-        "Level" => "Universe levels"
-      | "U" => "Universes"
-      | "Pi" => "Functions"
-      | "Sigma" => "Pairs"
-      | "Sum" => "Sums"
-      | "Empty" => "The empty type"
-      | "Unit" => "The type with one element"
-      | "Nat" => "Natural numbers"
-      | "Id" => "Paths"
-      | "univalence" => "The univalence axiom"
-      | _ => raise Fail ("HoTT generator: no title of the block " ^ block)
+    case hott_title block of
+        SOME t => t
+      | NONE => raise Fail ("HoTT generator: no title of the block " ^ block)
 in
   val _ = TypeTheoryPages.publish_theory
     {system = nameHOTT, file = "hott.obt", generator = "set_theory_prover/program/hott/site/HoTT_html_generator.ML",

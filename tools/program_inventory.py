@@ -136,11 +136,11 @@ ROLES = {
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
-    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath"),
+    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath"),
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "zfct/site/export_ZFCT.ML": ("generator", "ZFCT site export entry point (tools/export_site.sh)"),
     "zfct/site/ZFCT_html_generator.ML": ("generator", "the ZFCT pages and data files, from obt/zfct.obt"),
-    "obt/site/type_theory_pages.ML": ("generator", "the records of a type theory (ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE) or of Metamath, from its theory file"),
+    "obt/site/type_theory_pages.ML": ("generator", "the records of a type theory (ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE) or of Metamath, from its theory file"),
     "rocq/site/export_ROCQ.ML": ("generator", "ROCQ site export entry point (tools/export_site.sh)"),
     "rocq/site/ROCQ_html_generator.ML": ("generator", "the ROCQ pages and data files, from obt/rocq.obt"),
     "lean3/site/export_LEAN3.ML": ("generator", "LEAN3 site export entry point (tools/export_site.sh)"),
@@ -150,6 +150,9 @@ ROLES = {
     "obt/site/lean_pages.ML": ("generator", "what the pages of LEAN3 and LEAN4 share"),
     "hott/site/export_HoTT.ML": ("generator", "HoTT site export entry point (tools/export_site.sh)"),
     "hott/site/HoTT_html_generator.ML": ("generator", "the HoTT pages and data files, from obt/hott.obt"),
+    "shott/site/export_SHoTT.ML": ("generator", "SHoTT site export entry point (tools/export_site.sh)"),
+    "shott/site/SHoTT_html_generator.ML": ("generator", "the SHoTT pages and data files, from obt/shott.obt and obt/hott.obt"),
+    "obt/site/hott_titles.ML": ("generator", "the headings of the sections of obt/hott.obt, for the pages of HoTT and SHoTT"),
     "antt/site/export_AnTT.ML": ("generator", "AnTT site export entry point (tools/export_site.sh)"),
     "antt/site/AnTT_html_generator.ML": ("generator", "the AnTT pages and data files, from obt/antt.obt"),
     "mktd1b/site/export_MKTD1B.ML": ("generator", "MKTD1B site export entry point (tools/export_site.sh)"),
@@ -300,7 +303,7 @@ def entry_points():
         "gate": gate,
         "full gate": [os.path.join(PROG, "mktd1", "main", "all.ML")],
         "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % ("mktd1" if s == "MKTD1A" else s.lower(), s))
-                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "AnTT", "HiObTT", "CuAgda",
+                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "SHoTT", "AnTT", "HiObTT", "CuAgda",
                                   "ISABELLE",
                                   "Metamath")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
@@ -365,7 +368,7 @@ def main():
             "its output is checked by a pedestal), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the pedestals or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_pedestals.sh`), the full gate "
-            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1A.ML`, `export_MKTD1B.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
+            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1A.ML`, `export_MKTD1B.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN3.ML`, `export_LEAN4.ML`, `export_HoTT.ML`, `export_SHoTT.ML`, `export_AnTT.ML`, `export_HiObTT.ML`, `export_CuAgda.ML`, `export_ISABELLE.ML`, `export_Metamath.ML`), the master loader "
             "and the scripts of `tests/`, `tools/` and `program/` that name a file; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1A theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")

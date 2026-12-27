@@ -26,7 +26,7 @@ In every theory, when the definition reduces the complexity of statements: it na
 # ---- All systems (what holds for several systems) ----
 
 @ systems/no-pedestal | Which systems have a pedestal?
-NBGT, MKTDS, MKTD1A, MKTD3 and BASE; MKTD2 shares that of MKTD3 ([[mktd2/one-pedestal]]). Each of ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath is given by a theory file, program/obt/SYSTEM.obt with the name in small letters, which the type checker of theory files checks without any pedestal, by the rules the file declares (operator, 2026-12-16 to 2026-12-25). Each has an outline and an article on its rules; ZFCT, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath have articles on syntax, models and categorical semantics too. Only the system is of interest: its few theorems show the rules at work, no library is written, and theorems of MKTD1A are not proved again.
+NBGT, MKTDS, MKTD1A, MKTD3 and BASE; MKTD2 shares that of MKTD3 ([[mktd2/one-pedestal]]). Each of ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath is given by a theory file, program/obt/SYSTEM.obt with the name in small letters, which the type checker of theory files checks without any pedestal, by the rules the file declares (operator, 2026-12-16 to 2026-12-25). Each has an outline and an article on its rules; ZFCT, ROCQ, LEAN3, LEAN4, ISABELLE and Metamath have articles on syntax, models and categorical semantics too. Only the system is of interest: its few theorems show the rules at work, no library is written, and theorems of MKTD1A are not proved again.
 
 @ systems/pedestal | What is the trusted part of a system called?
 Its [[glossary:math/pedestal|pedestal]], in every system (operator, 2026-12-26, #8569). An obelisk stands on a pedestal, and the libraries are built on top of it. Context: the usual word is kernel; the operator wanted a name without other provers attached. Consequences: folders, files, SML names and pages say pedestal; the glossary says once that others say kernel. The kernel of a linear map and the kernels of other proof assistants keep their name.
@@ -292,7 +292,7 @@ The MKTD3 source with only the MKTD2 records (operator, 2026-12-20): the theorem
 @ mktd3/outline-downloads | Which downloads has an outline, which of them has the proofs, and which is checked?
 First the source in the system's own format, named after the system in lower case, as in [zfct|obt|html|pdf]: ZFCT.zfct, NBGT.nbgt, MKTD1A.mktd1, MKTD2.mktd2, MKTD3.mktd3 (operator, 2026-12-20, #8481, #8482, #8483). Then obt where the system has a theory file, txt where the outline is not the theory file, html and pdf (outline_formats in program/shared/html/html_common.ML).
 
-SYSTEM.obt is a theory file with its proofs, which ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not checked (operator, 2026-12-20). ZFCT, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath are written as theory files, which are also their outlines. MKTD3.obt is written from the .mktd3 files by program/mktd3/theories/library_to_obt.ML in the site export (tools/export_site.sh) and checked by obt_type_checker.ML in docs/generated/MKTD3_THEORIES_OBT.txt. The other systems have no theory file and download SYSTEM_outline.txt: statements without proofs under the name SYSTEM.obt would be a file that ./obelisk compile does not read, against [[two-stages]].
+SYSTEM.obt is a theory file with its proofs, which ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not checked (operator, 2026-12-20). ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath are written as theory files, which are also their outlines. MKTD3.obt is written from the .mktd3 files by program/mktd3/theories/library_to_obt.ML in the site export (tools/export_site.sh) and checked by obt_type_checker.ML in docs/generated/MKTD3_THEORIES_OBT.txt. The other systems have no theory file and download SYSTEM_outline.txt: statements without proofs under the name SYSTEM.obt would be a file that ./obelisk compile does not read, against [[two-stages]].
 
 The sources. ZFCT.zfct has the abbreviations, axioms and theorem statements of program/obt/zfct.obt in the ASCII notation of NOTATION.txt, without proofs; ZFCT has no pedestal. NBGT.nbgt has them for NBGT, and each theorem's proof as a sequence of named Hilbert steps that is replayed through NBGTPedestal. MKTD1A.mktd1 has the .mktd1 files that the library chain read (Mktd1Reader.chain), with a note that the rest of the library is still SML until PLAN 12 (#8480) is done. MKTD2.mktd2: [[mktd2/source-file]]. Each is headed by its theory, as in "theory NBGT;".
 
@@ -425,6 +425,17 @@ Because univalence contradicts the uniqueness of proofs of equality, so its rule
 
 @ hott/funext | Is function extensionality an axiom of HoTT, as in the HoTT book?
 No (operator, 2026-12-19): it is proved from univalence, the theorem funext. Consequence: univalence is the only axiom of the file, and tests/test_obt.py checks that the proof is refused without it. Proved is that functions with equal values are equal; the axiom of the book says in addition that the function from f = g to the equality of the values is an equivalence.
+
+# ---- SHoTT ----
+
+@ shott/own-system | Why is SHoTT a system of its own beside HoTT?
+Because its axioms contradict excluded middle, which is consistent with HoTT ([[shott/no-excluded-middle]]). Its pages, outline and article are published like those of the other theories (operator, 2026-12-27). Its file uses hott.obt instead of repeating it; the download SHoTT.obt has both parts, so that it can be checked alone.
+
+@ shott/no-excluded-middle | May a theorem of SHoTT be used in a class theory?
+No. The theorem no_excluded_middle proves a contradiction from excluded middle, which all the class theories have. Whether t is i0 would be decided for every t, a function from the interval to the numbers with two values, and the numbers have only constant arrows.
+
+@ shott/plain-interval | Is the interval a type like others, or in a layer of its own?
+A type. Riehl and Shulman keep the interval and its shapes in a layer of their own, where the order holds by definition. The file follows Gratzer, Weinberger and Buchholtz: I is a type, and its order is given by axioms. Consequence: the ends of an arrow are paths and not equations of the type checker, and a term that uses the axioms need not compute.
 
 # ---- AnTT ----
 

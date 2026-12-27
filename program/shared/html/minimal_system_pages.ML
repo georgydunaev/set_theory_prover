@@ -1,4 +1,4 @@
-(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath,
+(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE and Metamath,
    in the layout of the MKTD systems: index, outline (.html and .obt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
    Loaded by the generators of these systems, after shared/html/html_common.ML. The
@@ -50,7 +50,6 @@ struct
       (* a system with a theory file: the download is this file, which ./obelisk compile checks; its rule
          blocks stand first in the outline, and its proofs on the theorem pages, as they are written in the file *)
       val theory_file = if String.isSuffix ".obt" source then SOME (String.extract (source, size "program/", NONE)) else NONE
-      fun read_file path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end
       val fragments = Option.map theory_file_fragments theory_file
       fun fragment name = Option.mapPartial (fn get => get name) fragments
       fun proof_of (rc : record) = if #kind rc = "Thm" then fragment ("Thm_" ^ #name rc) else NONE
@@ -171,7 +170,7 @@ struct
       (* a theory file is the download with its proofs; otherwise the outline as text, without proofs *)
       val (download, download_text) =
         case theory_file of
-            SOME path => (outline_theory_file system, outline_intro_text system ^ "\n" ^ read_file path)
+            SOME path => (outline_theory_file system, outline_intro_text system ^ "\n" ^ theory_file_text path)
           | NONE => (outline_text_file system,
                      outline_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
                                    sections = NONE, kinds = String.concatWith " " kinds, rules = "", tree = tree})
