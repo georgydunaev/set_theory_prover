@@ -129,6 +129,13 @@ val _ = (ignore (Mktd1Reader.readEntries "DEF_RULE_FILE");
         handle e => print ("DEF-RULE-ERR " ^ exnMessage e ^ "\n");
 val _ = (Mktd1Reader.readEntries "BAD_DEF_FILE"; print "BAD-DEF-ACCEPTED\n")
         handle Mktd1Reader.Mktd1Error m => print ("BAD-DEF-REFUSED " ^ m ^ "\n");
+val _ = (Mktd1Reader.readEntries "LABEL_FILE";
+         case DiscouragedUsage.advice "def_test_label" of
+             SOME {reason = DiscouragedUsage.ModelSpecific, use = ["lem_test_a", "lem_test_b"], allowed = ["lem_test_c"]} => print "LABEL-OK\n"
+           | _ => print "LABEL-ERR\n")
+        handle e => print ("LABEL-ERR " ^ exnMessage e ^ "\n");
+val _ = List.app (fn f => (Mktd1Reader.readEntries f; print "BAD-LABEL-ACCEPTED\n")
+                    handle Mktd1Reader.Mktd1Error m => print ("BAD-LABEL-REFUSED " ^ m ^ "\n")) [BAD_LABEL_FILES];
 val _ = (Mktd1Reader.readEntries "BAD_RULE_FILE"; print "BAD-RULE-ACCEPTED\n")
         handle Mktd1Reader.Mktd1Error m => print ("BAD-RULE-REFUSED " ^ m ^ "\n");
 '''
@@ -171,6 +178,15 @@ qed;
 """
 
 
+LABEL = """theory MKTD1;
+discouraged def_test_label : model-specific use lem_test_a lem_test_b allowed lem_test_c;
+"""
+
+# a reason that does not exist, a reason without an entry to use, a label given twice, a word in the wrong place
+BAD_LABELS = ["def_test_1 : old-fashioned use lem_test_a", "def_test_2 : weaker", "def_test_label : weaker use lem_test_a",
+              "def_test_3 : weaker instead lem_test_a", "def_test_4 : unchecked allowed"]
+
+
 def lemma_names(path):
     with open(path, encoding="utf-8") as f:
         return re.findall(r"^lemma\s+([A-Za-z0-9_']+)\s*:", f.read(), re.M)
@@ -193,12 +209,21 @@ class TestMktd1Reader(unittest.TestCase):
             bad_rule = os.path.join(tmp, "bad_rule.mktd1")
             with open(bad_rule, "w", encoding="utf-8") as f:
                 f.write(BAD_RULE)
+            label = os.path.join(tmp, "label.mktd1")
+            with open(label, "w", encoding="utf-8") as f:
+                f.write(LABEL)
+            bad_labels = [os.path.join(tmp, f"bad_label_{i}.mktd1") for i in range(len(BAD_LABELS))]
+            for path, text in zip(bad_labels, BAD_LABELS):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(f"theory MKTD1;\ndiscouraged {text};\n")
             script = os.path.join(tmp, "check.ML")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(
                     SCRIPT.replace("WRONG_FILE", wrong)
                     .replace("DEF_RULE_FILE", def_rule)
                     .replace("BAD_DEF_FILE", bad_def)
+                    .replace("BAD_LABEL_FILES", ", ".join(f'"{path}"' for path in bad_labels))
+                    .replace("LABEL_FILE", label)
                     .replace("BAD_RULE_FILE", bad_rule)
                 )
             res = subprocess.run(["bash", "tools/heap_debug.sh", "gen", os.path.join(ROOT, "tools", "mktd1_statements.ML"), script], cwd=ROOT,
@@ -218,6 +243,8 @@ class TestMktd1Reader(unittest.TestCase):
         self.assertNotIn("DEF-RULE-ERR", out, out[-3000:])
         self.assertIn("BAD-DEF-REFUSED", out, out[-3000:])
         self.assertIn("BAD-RULE-REFUSED", out, out[-3000:])
+        self.assertIn("LABEL-OK", out, out[-3000:])
+        self.assertEqual(out.count("BAD-LABEL-REFUSED"), len(BAD_LABELS), out[-3000:])
 
     def test_same_names_as_the_recorded_statements(self):
         for name in (f for f in FILES if f not in SHARED):

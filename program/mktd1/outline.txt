@@ -462,6 +462,7 @@ thm_set2_pair
 thm_omega_inductive
 thm_numeral_tags_distinct
 thm_universal_class_inductive
+lem_dunaev_pair_in_powers
 lem_dunaev_pair_set
 thm_omega_transitive
 thm_omega_ordinal
@@ -641,7 +642,6 @@ thm_omega_closed_under_product
 lem_omega_finite_sub
 lem_on_omega_compare
 lem_omega_pigeonhole
-lem_dunaev_pair_in_powers
 lem_omega_lesseq_self
 lem_omega_card_eq
 thm_union_injects_into_sum

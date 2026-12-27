@@ -84,12 +84,21 @@ fun outline_evidence (num, kind) =
      | NONE => raise Fail ("Missing entry status for " ^ num))
   else "";
 
+(* the comment under a discouraged entry, "" for the others *)
+fun discouraged_comment name =
+  case DiscouragedUsage.advice name of
+      NONE => ""
+    | SOME {reason, use, ...} =>
+        "usage discouraged: " ^ DiscouragedUsage.reasonName reason ^
+        (if null use then "" else "; use instead: " ^ String.concatWith ", " use);
+
 fun outline_plain (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     outline_pad 7 num ^ outline_pad 4 kind ^ name ^
     (case outline_evidence (num, kind) of "" => "" | status => "   " ^ outline_comment_text status) ^ "\n" ^
     "         " ^ clean_plain_text fm ^ "\n" ^
-    (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n"))
+    (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n") ^
+    (case discouraged_comment name of "" => "" | c => "         " ^ outline_comment_text c ^ "\n"))
     rows);
 
 fun outline_html_rows (rows) : string =
@@ -106,6 +115,7 @@ fun outline_html_rows (rows) : string =
       "  " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
        else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n") ^
+      (case discouraged_comment name of "" => "" | c => "  " ^ outline_comment_html c ^ "\n") ^
       (if proved then outline_proof_line ("proofs/" ^ derivation_page name) else "")
     end) rows);
 
@@ -532,7 +542,7 @@ fun write_outline () : int =
             (render_occurrences view ("../" ^ entries_page) statement_key false statement))
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
-        val fields = field "Classification" "Library lemma" ^ reading ^
+        val fields = field "Classification" "Library lemma" ^ reading ^ discouraged_row "../" name ^
           formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^

@@ -285,6 +285,17 @@ A statement the MKTD1 [[pedestal]] accepts as an [[axiom]] through its general d
 @ mktd1/entry | Entry
 One numbered item of the MKTD1 index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
 
+@ mktd1/discouraged-usage | Discouraged usage
+A label of an entry that says that new proofs should not use it, why, and what to use instead. It is advice: a proof that uses such an entry is as valid as any other. The reason is one of these names.
+
+model-specific: the entry shows how a notion is built, such as the definition of the ordered pair. The entries to use instead hold for every construction of the notion that has them, so a proof that uses only these does not depend on the construction.
+
+weaker: the formula of the entry to use instead assumes less or concludes more. special-case: the entry is an instance of the entry to use instead. proof-step: the entry was made for the proof of the entry to use instead.
+
+more-assumptions: the entry to use instead is proved without choice, excluded middle or Tarski's axiom, and this one is not. unchecked: the entry is an [[postulate|unchecked postulate]].
+
+derived-axiom: the entry is a theorem that repeats the axiom to use instead. restated: the formula of the entry is equivalent to that of the entry to use instead. demonstration: the entry shows a technique or a paradox and is not made for other proofs.
+
 @ mktd1/symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).
 

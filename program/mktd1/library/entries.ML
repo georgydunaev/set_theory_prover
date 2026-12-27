@@ -3390,6 +3390,14 @@ fun entry_side_conditions (ename : string) : SideCond list =
       [FFI (EVar GlobVar.vt, EVar GlobVar.vA, EVar GlobVar.vv, EVar GlobVar.vphi)]
   | _ => [];
 
+(* What proofs use of the ordered pair instead of its construction (decision mktd1/pair-interface). *)
+val pairTheorems = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
+                    "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty", "lem_dunaev_pair_no_empty_member"];
+
+(* The pair with its definitions unfolded, a lemma that def_generators_apply.ML makes: only the theorems to use cite it. *)
+val () = DiscouragedUsage.label "lem_dunaev_ordered_pair_expanded"
+  { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems, allowed = [] };
+
 val entry_registry : (string * (unit -> Entry)) list = [
   (* Section 1: Propositional Logic *)
   ("axm_prop_weakening",             A01_axm_entry),
@@ -3506,7 +3514,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_singleton_set",              singleton_def_entry),
   ("def_unordered_pair",             upair_def_entry),
   ("def_natural_number_models",       nat_num_models_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_tagged_element_congruence", "lem_tagged_projection_set", "lem_tagged_projection_set_from_union"] }
   ("def_tagged_element", named_definition "Tagged element at a coordinate" def_tagged_element_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_mark_congruence"] }
   ("def_mark", mark_entry),
   ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
   ("def_class_injection", named_definition "Class injection: an injective class-function" def_class_injection_cert),
@@ -3516,6 +3528,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_map_by_image", checked_class_law "Class maps in terms of the domain and the image" (Mktd1Reader.theorem "thm_class_map_by_image")),
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "thm_tightness_implies_union", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -3556,9 +3570,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_tarski_universes",           tarski_axm_entry),
   ("thm_transitive_class_induction",  transitive_class_induction_thm_entry),
   ("rul_soundness_of_full_theory",     soundness_of_F_axm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("stm_semantic_completeness_of_full_theory", semantic_completeness_of_F_axm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("stm_negation_completeness_of_full_theory", negation_completeness_of_F_axm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("stm_base_subtheory_of_full",       in_T_then_in_F_axm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_dunaev_ordered_pair_congruence"] }
   ("def_dunaev_ordered_pair",         dunaev_opair_def_entry),
   ("thm_dunaev_first_projection",     dunaev_pr1_thm_entry),
   ("thm_dunaev_second_projection",    dunaev_pr2_thm_entry),
@@ -4104,7 +4123,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_reduced_var_subst_laws",       reduced_var_subst_laws_thm_entry),
 
   (* Section 5: Incompleteness-Related Statements *)
+  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("thm_loeb",                      loeb_thm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("thm_second_incompleteness",      second_incompleteness_thm_entry)
 ]
 (* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
