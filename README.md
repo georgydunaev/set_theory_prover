@@ -15,9 +15,10 @@ MKTD3, have a pedestal of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no pedestal and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
 Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`). **HoTT** is homotopy type
-theory, with function extensionality proved from univalence (`program/obt/hott.obt`), and **SHoTT** extends it with a directed interval (`program/obt/shott.obt`). **AnTT** is the cubical
+theory, with function extensionality proved from univalence (`program/obt/hott.obt`), and **DIHoTT** extends it with a directed interval (`program/obt/dihott.obt`). **AnTT** is the cubical
 type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`). **HiObTT** is higher observational type theory (`program/obt/hiobtt.obt`), and **CuAgda**
-the cubical type theory of Cubical Agda (`program/obt/cuagda.obt`).
+the cubical type theory of Cubical Agda (`program/obt/cuagda.obt`). **SimplexTT** is a directed type theory that a program of the project
+made from the category of simplexes (`program/obt/simplextt.obt`, `docs/explain/THEORY_FACTORY.md`).
 **ISABELLE** is the logic of the proof assistant Isabelle: the framework Pure with the object logic HOL (`program/obt/isabelle.obt`).
 **Metamath** is the language Metamath with the axioms of its database `set.mm` (`program/obt/metamath.obt`).
 

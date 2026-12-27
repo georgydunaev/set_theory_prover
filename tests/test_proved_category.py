@@ -134,7 +134,7 @@ class TestProvedCategory(unittest.TestCase):
         self.assertEqual(code, 0, out[-2000:])
 
     def test_the_theorems_over_all_simplexes(self):
-        code, out = obelisk("compile", os.path.join(REPO, "examples", "obt", "directed.obt"))
+        code, out = obelisk("compile", os.path.join(REPO, "program", "obt", "simplextt.obt"))
         self.assertEqual(code, 0, out)
         self.assertNotIn("axioms:", out)
 

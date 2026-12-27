@@ -1,0 +1,116 @@
+% set_theory_prover/docs/reference/rules/simplextt_rules.tex
+% The rules of SimplexTT, and their names in the theory file program/obt/simplextt.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of SimplexTT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of SimplexTT, a \emph{directed} type theory with a type for the simplex of every dimension. A program of this project, the theory
+factory, wrote them from the category of simplexes, whose laws are proved in the file. The theory file
+\sitelink{generated/SimplexTT.obt}{\code{program/obt/simplextt.obt}} states the rules with the names given here, without any axiom. The project has no
+pedestal for SimplexTT. Section~\ref{model} says what is proved about the model and what is argued on paper.
+\end{abstract}
+
+\section{The base}
+
+$A:\ab{type}$ says that $A$ is a type. There are dependent functions (\code{Pi}), equality $a=_A b$ (\code{Id}) with path induction, truth values (\code{Bool}), numbers
+(\code{Nat}), the type with one element (\code{Unit}) and the empty type (\code{Empty}), with their usual rules. There is no universe and no univalence.
+
+\section{The category of simplexes}
+
+An object is a number $n$; it stands for the simplex with the corners $0,\dots,n$. An arrow $m\to n$, an element of \code{(Hom m n)}, is a monotone map from the corners of the first
+to those of the second. Maps are data: \code{(Mono a b)} has the monotone maps from $a$ elements to $b$ elements, and each of them is written in exactly one way,
+from the smallest elements on.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llp{7.6cm}@{}}
+\toprule
+map & type & meaning \\
+\midrule
+\code{done} & \code{(Mono 0 0)} & the map of no elements \\
+\code{(skip f)} & \code{(Mono a (succ b))} & the smallest element of the target is no value; $f$ is the map to the others \\
+\code{(hit f)} & \code{(Mono (succ a) (succ b))} & the smallest element goes to the smallest; $f$ maps the others, to the same target \\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\ab{Hom}(m,n)=\ab{Mono}(m{+}1,n{+}1)$. The identities \code{(ident n)} and the composition \code{(comp a b c g f)}, which is $g\circ f$, are defined by recursion and compute. The
+laws of a category are theorems: \code{left\_id}, \code{right\_id}, \code{assoc}. The object $0$ is terminal: every object has exactly one arrow to it (\code{terminal\_unique}). Two
+auxiliary types, \code{Inhabited} and \code{Collapsed}, serve in these proofs.
+
+\section{The simplexes as types}
+
+\[
+\frac{n:\ab{Ob}}{\ab{y}(n):\ab{type}}\qquad\frac{f:\ab{Hom}(a,b)\quad x:\ab{y}(a)}{\ab{act}(f,x):\ab{y}(b)}\qquad
+\ab{act}(\ab{ident},x)\equiv x\qquad \ab{act}(g,\ab{act}(f,x))\equiv\ab{act}(g\circ f,x).
+\]
+In the file they are \code{(y n)} and \code{(act a b f x)}. The type $\ab{y}(n)$ has \emph{no} induction rule: in the model it has more elements than those that arrows make from the point.
+Only the simplex of dimension $0$ has exactly one element, \code{point}, and an induction rule:
+\[
+\ab{point}:\ab{y}(0)\qquad\frac{P(x)\ \ab{type}\ (x:\ab{y}(0))\quad p:P(\ab{point})\quad x:\ab{y}(0)}{\ab{point\_rec}(p,x):P(x)}\qquad \ab{point\_rec}(p,\ab{point})\equiv p .
+\]
+The first rule of \code{act} looks for the word \code{ident}. For an arrow that is equal to an identity only by a proof one applies the theorem \code{act\_ident}.
+
+\section{Arrows and triangles}
+
+The interval is $\ab{y}(1)$, with the ends \code{start} and \code{finish}. An \emph{arrow} of a type $A$ is a function $\ab{y}(1)\to A$, and a \emph{triangle} is a function $\ab{y}(2)\to A$. The arrow has a
+direction, from its value at \code{start} to its value at \code{finish}; the file has no operation that reverses it. Proved:
+\begin{itemize}[nosep]
+\item The three edges of a triangle meet in its corners, by computing (\code{meet\_at\_0}, \code{meet\_at\_1}, \code{meet\_at\_2}).
+\item In every dimension: the face without the corner $0$, followed by the map that takes the corners $0$ and $1$ together, is the identity (\code{fold\_face}). So every simplex of $A$ is a face
+  of one a dimension higher (\code{face\_of\_thick}).
+\item A function on $\ab{y}(0)$ is constant (\code{constant}).
+\end{itemize}
+Every function $A\to B$ takes arrows to arrows, by composition. Two arrows that meet need not be two sides of a triangle: composition is a property that a type may have
+(Segal types, see \sitelink{rules/dihott_rules.pdf}{DIHoTT}).
+
+\section{The model}\label{model}
+
+A \emph{presheaf} on a category gives a set for every object and a map for every arrow, in the opposite direction. The presheaves on the category of simplexes are the simplicial sets. They model
+dependent type theory \cite{Hofmann97}: a type is a simplicial set, $\ab{y}(n)$ is the simplex, whose elements at the stage $d$ are the arrows $d\to n$, and $\ab{act}(f,x)$ is $f\circ x$.
+
+\emph{Proved in the file}: with this reading the rules of \code{act} and \code{point\_rec} hold at every stage (\code{holds\_ident}, \code{holds\_comp}, \code{holds\_point}); $\ab{act}(f,\cdot)$ is a map of
+presheaves (\code{holds\_natural}); arrows that act alike are equal (\code{holds\_faithful}). These follow from theorems about every category, among them the lemma of Yoneda (\code{yoneda\_element},
+\code{yoneda\_map}).
+
+\emph{On paper}: the rules of the base hold in the presheaves on every category, and the rules of the types \code{Mono}, \code{Inhabited} and \code{Collapsed} are taken for granted. In this model the empty type has no
+element, so the theory is consistent. Excluded middle for all propositions fails in it, because the category has arrows without an inverse; the file does not contradict excluded middle.
+
+\emph{Not complete}: more holds in the simplicial sets than follows from the rules. For example, no rule says that of two points of the interval one is not after the other.
+
+\section{The factory}
+
+The factory, \code{tools/theory\_factory.py}, reads a category and writes a theory file. The category is given by objects, arrows and equations, or, as here, by a file with proofs of its laws; such a
+category may be infinite. For a finite category the factory lists all arrows and checks every rule in the model. Other examples in \code{program/obt/categories/} are one arrow, the graphs, a
+symmetry, the simplexes up to dimension $2$ and the natural numbers.
+
+\section{Differences from DIHoTT}
+
+\sitelink{rules/dihott_rules.pdf}{DIHoTT} adds an interval with an order to HoTT, by axioms, and its types are read as simplicial spaces. SimplexTT has all simplexes with rules that compute, its types are
+read as simplicial sets, and in the model two proofs of an equality are equal. No theorem is carried from one to the other.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

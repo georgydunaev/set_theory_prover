@@ -1,7 +1,11 @@
-# examples/obt/directed.obt
-# Arrows and simplexes of every dimension in any type A, over all simplexes (program/obt/categories/simplexes_theory.obt).
-# The type (y n) is the simplex with the corners 0, ..., n. A function from (y 1) to A is an arrow of A, from (y 2) a triangle.
-use "../../program/obt/categories/simplexes_theory.obt";
+# program/obt/simplextt.obt
+# SimplexTT: the type theory of the simplexes of every dimension, a directed type theory.
+# Check:  ./obelisk compile program/obt/simplextt.obt     Show:  ./obelisk view program/obt/simplextt.obt
+#
+# The rules are in categories/simplexes_theory.obt, which tools/theory_factory.py wrote from the category of simplexes. This file
+# has what they say about arrows and triangles in any type A. The type (y n) is the simplex with the corners 0, ..., n. A function
+# from (y 1) to A is an arrow of A, from (y 2) a triangle. There is no axiom.
+use "categories/simplexes_theory.obt";
 
 # ==== corners and edges ====
 

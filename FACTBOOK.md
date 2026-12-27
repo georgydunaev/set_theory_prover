@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath
+## 1. ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath
 
 **Proof assistants and their pedestals.** NBGT, MKTDS, MKTD1A, MKTD3 and BASE have a pedestal each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
-files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, SHoTT, AnTT, HiObTT, CuAgda, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -90,8 +90,8 @@ for the programs Rocq and Lean.
 function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
 with it may be used in a system that has this uniqueness. The file has no higher inductive types.
 
-**SHoTT** (operator, 2026-12-27) is simplicial homotopy type theory, a directed type theory by Riehl and Shulman. It is given by its rules
-(`docs/reference/rules/shott_rules.tex`) and by the theory file `program/obt/shott.obt`, which uses `hott.obt` and adds a directed interval with its axioms.
+**DIHoTT**, homotopy type theory with a directed interval (operator, 2026-12-27), is simplicial homotopy type theory, a directed type theory by Riehl and Shulman. It is given by its rules
+(`docs/reference/rules/dihott_rules.tex`) and by the theory file `program/obt/dihott.obt`, which uses `hott.obt` and adds a directed interval with its axioms.
 Excluded middle contradicts its rules (`no_excluded_middle`), so nothing proved with them may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 Its use and its price: `docs/explain/SIMPLICIAL_TYPE_THEORY.md`.
 
@@ -110,6 +110,11 @@ equivalent types are constructed in it.
 **CuAgda** (operator, 2026-12-25) is the cubical type theory of Cubical Agda, after the paper of Vezzosi, Mörtberg and Abel. It is given by its rules
 (`docs/reference/rules/cuagda_rules.tex`) and by the theory file `program/obt/cuagda.obt`, which has no axiom. Its interval has minimum, maximum and
 reversal, which the interval of AnTT does not have. Both files are a part of their theory; the articles list what is left out.
+
+**SimplexTT** (operator, 2026-12-27) is the type theory of the simplexes of every dimension, a directed type theory whose rules `tools/theory_factory.py`
+wrote from the category of simplexes. It is given by its rules (`docs/reference/rules/simplextt_rules.tex`) and by the theory file `program/obt/simplextt.obt`,
+which uses `program/obt/categories/simplexes_theory.obt` and has no axiom. The rules of the simplexes are proved to hold in the simplicial sets; for functions, equality
+and numbers this is argued on paper. It has no univalence. `docs/explain/THEORY_FACTORY.md` explains the factory.
 
 **ISABELLE** (operator, 2026-12-25) is the logic of the proof assistant Isabelle, release Isabelle2026: the framework Pure, intuitionistic
 higher-order logic with implication, universal quantification and equality, and in it the object logic HOL, given by types, constants and axioms,

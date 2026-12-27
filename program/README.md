@@ -8,7 +8,7 @@ how to build and test is in `../PROJECT.dev.md`.
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the type checker of theory files (.obt), independent of every system; std/: the standard library; zfct.obt;
-               rocq.obt; lean3.obt; lean4.obt; hott.obt; shott.obt; antt.obt; hiobtt.obt; cuagda.obt;
+               rocq.obt; lean3.obt; lean4.obt; hott.obt; dihott.obt; antt.obt; hiobtt.obt; cuagda.obt; simplextt.obt;
                isabelle.obt; metamath.obt; categories/: the input and output of tools/theory_factory.py
 nbgt/          NBGT: pedestal, theorems, site/
 mktds/         MKTDS: pedestal, theorem schemes, proofs of side conditions, site/; loads proofs of base/
@@ -17,11 +17,12 @@ zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no pedestal)
 rocq/          ROCQ: site/ (its rules and theorems: obt/rocq.obt; no pedestal)
 lean3/ lean4/  LEAN3 and LEAN4: site/ (their rules and theorems: obt/lean3.obt, obt/lean4.obt; no pedestal)
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no pedestal)
-shott/         SHoTT: site/ (its rules, axioms and theorems: obt/shott.obt, which uses obt/hott.obt; no pedestal)
+dihott/         DIHoTT: site/ (its rules, axioms and theorems: obt/dihott.obt, which uses obt/hott.obt; no pedestal)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no pedestal)
 mktd1b/        MKTD1B, a second form of the class theory of MKTD1A: site/ (its rules and theorems: obt/mktd1b.obt; no pedestal)
 hiobtt/        HiObTT: site/ (its rules and theorems: obt/hiobtt.obt; no pedestal)
 cuagda/        CuAgda: site/ (its rules and theorems: obt/cuagda.obt; no pedestal)
+simplextt/     SimplexTT: site/ (its rules and theorems: obt/simplextt.obt, which uses obt/categories/; no pedestal)
 isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no pedestal)
 metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no pedestal)
 mktd1/         MKTD1A: pedestal/ (trusted base) tactics/ library/ main/ site/ outline.txt
@@ -45,7 +46,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktd1b/` | `shared/`, `obt/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `shott/`, `antt/`, `hiobtt/`, `cuagda/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |

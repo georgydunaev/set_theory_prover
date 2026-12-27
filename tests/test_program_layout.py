@@ -25,10 +25,11 @@ ALLOWED = {
     "lean3": {"shared", "obt"},
     "lean4": {"shared", "obt"},
     "hott": {"shared", "obt"},
-    "shott": {"shared", "obt"},
+    "dihott": {"shared", "obt"},
     "antt": {"shared", "obt"},
     "hiobtt": {"shared", "obt"},
     "cuagda": {"shared", "obt"},
+    "simplextt": {"shared", "obt"},
     "isabelle": {"shared", "obt"},
     "metamath": {"shared", "obt"},
     "mktd3": {"shared", "mktd2"},          # mktd3/site labels MKTD2 records (see README)

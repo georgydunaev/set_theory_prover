@@ -1,5 +1,5 @@
-% set_theory_prover/docs/reference/rules/shott_rules.tex
-% The rules of SHoTT, and their names in the theory file program/obt/shott.obt (compared by tests/test_obt.py).
+% set_theory_prover/docs/reference/rules/dihott_rules.tex
+% The rules of DIHoTT, and their names in the theory file program/obt/dihott.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -18,7 +18,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[definition]{Remark}
 
-\title{Rules of SHoTT}
+\title{Rules of DIHoTT}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -28,16 +28,17 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of SHoTT, simplicial homotopy type theory, a \emph{directed} type theory by Riehl and Shulman \cite{RiehlShulman17}. They follow
+The rules of DIHoTT, homotopy type theory with a directed interval. This \emph{directed} type theory is by Riehl and Shulman \cite{RiehlShulman17}; the
+literature calls it simplicial type theory (STT) or sHoTT. They follow
 Definition 2.1 of Gratzer, Weinberger and Buchholtz \cite{GratzerWeinbergerBuchholtz24}. The theory file
-\sitelink{generated/SHoTT.obt}{\code{program/obt/shott.obt}} states the rules with the names given here. It is a part of the theory: the last
-section says what is left out. The project has no pedestal for SHoTT, and the authors of the papers have not checked this article.
+\sitelink{generated/DIHoTT.obt}{\code{program/obt/dihott.obt}} states the rules with the names given here. It is a part of the theory: the last
+section says what is left out. The project has no pedestal for DIHoTT, and the authors of the papers have not checked this article.
 \end{abstract}
 
 \section{What is added to HoTT}
 
-SHoTT has all rules of \sitelink{rules/hott_rules.pdf}{HoTT}, with univalence, and the file begins with them. In HoTT two elements are connected by
-\emph{paths}, $x=_A y$, and every path can be reversed. SHoTT adds \emph{arrows}, which have a direction. A type is read as a simplicial
+DIHoTT has all rules of \sitelink{rules/hott_rules.pdf}{HoTT}, with univalence, and the file begins with them. In HoTT two elements are connected by
+\emph{paths}, $x=_A y$, and every path can be reversed. DIHoTT adds \emph{arrows}, which have a direction. A type is read as a simplicial
 space, whose points are connected by both.
 
 \section{The directed interval}
@@ -45,6 +46,7 @@ space, whose points are connected by both.
 $\mathbb I$ (\code{I}) is a type of $\mathcal U_0$ with a first point $0$ (\code{i0}) and a last point $1$ (\code{i1}). $s\le t$ (\code{Leq}), written
 \code{(Leq s t)}, is a type of $\mathcal U_0$ for $s,t:\mathbb I$. A type $P$ is a proposition if any two of its elements are equal:
 $\ab{isProp}(P):=\Pi x{:}P.\,\Pi y{:}P.\;x=y$. The axioms say that $\mathbb I$ is a bounded total order.
+That is Definition 2.1 of \cite{GratzerWeinbergerBuchholtz24}; the main system of that paper asks only for a bounded distributive lattice with $0\neq1$.
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}ll@{}}
@@ -120,7 +122,7 @@ along an arrow, which in general has no inverse. Proved in the file:
 \item $\mathbb N$ is discrete, so $d(0)=d(1)$ (\code{discrete\_ends}). Hence $0=1$ in $\mathbb N$, which is absurd (\code{zero\_not\_one}).
 \end{enumerate}
 The axiom of choice implies excluded middle (Diaconescu; \cite{HoTT13}, theorem 10.1.14), so it contradicts the rules too; the file does not prove this. Therefore
-no theorem of SHoTT may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
+no theorem of DIHoTT may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 
 \section{What the file leaves out}
 

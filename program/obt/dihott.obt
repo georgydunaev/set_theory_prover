@@ -1,6 +1,6 @@
-# program/obt/shott.obt
-# SHoTT: simplicial homotopy type theory, as a theory file.
-# Check:  ./obelisk compile program/obt/shott.obt     Show:  ./obelisk view program/obt/shott.obt
+# program/obt/dihott.obt
+# DIHoTT: simplicial homotopy type theory, as a theory file.
+# Check:  ./obelisk compile program/obt/dihott.obt     Show:  ./obelisk view program/obt/dihott.obt
 #
 # HoTT with a directed interval I. A path (Id A x y) can be reversed; an arrow (hom A x y), a function on I, need not be.
 # The rules are the core of the theory as in Definition 2.1 of D. Gratzer, J. Weinberger and U. Buchholtz, "Directed

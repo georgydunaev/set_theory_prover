@@ -39,13 +39,13 @@ The proof is one induction on programs. For a new program nothing is left to pro
 3. Every program ends, since the only loops are `rec` and `fold`. A search without a bound cannot be written.
 4. A program is a term that `eval` runs, so it is slower than the same function written directly.
 
-In SHoTT (`SIMPLICIAL_TYPE_THEORY.md`) the price is excluded middle for the whole theory. Here it is paid by the programs only:
+In DIHoTT (`SIMPLICIAL_TYPE_THEORY.md`) the price is excluded middle for the whole theory. Here it is paid by the programs only:
 they cannot decide a question about `base`. The theory around them is unchanged, and excluded middle may be added to it.
 
-## Why it computes and SHoTT does not
+## Why it computes and DIHoTT does not
 
 The compiler turns each computation rule into a clause of a program. An axiom has a type and no computation rule, so there is
-nothing to run. SHoTT needs axioms for univalence and for the interval. These two files have none: relatedness (`Rel`) is
+nothing to run. DIHoTT needs axioms for univalence and for the interval. These two files have none: relatedness (`Rel`) is
 defined by recursion on types, and `respects` is proved by induction on programs.
 
 | Draft with directed axioms | Here |

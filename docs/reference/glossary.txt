@@ -591,33 +591,33 @@ Functions with equal values are equal. In HoTT it is the theorem funext, proved 
 @ hott/theory-file | Theory file
 The file program/obt/hott.obt, which states the rules of HoTT and the univalence axiom. The rules of such a file are assumptions; its theorems are checked by these rules alone.
 
-# ---- SHoTT ----
+# ---- DIHoTT ----
 
-@ shott/shott | SHoTT
-Simplicial homotopy type theory, a directed type theory: [[hott/hott|HoTT]] with a [[shott/interval|directed interval]]. Beside the path, which can be reversed, it has the [[shott/arrow|arrow]], which need not be. See the [site:rules/shott_rules.pdf|Rules of SHoTT].
+@ dihott/dihott | DIHoTT
+Homotopy type theory with a directed interval, usually called simplicial type theory (STT) or sHoTT: a directed type theory, which adds a [[dihott/interval|directed interval]] to [[hott/hott|HoTT]]. Beside the path, which can be reversed, it has the [[dihott/arrow|arrow]], which need not be. See the [site:rules/dihott_rules.pdf|Rules of DIHoTT].
 
-SHoTT has no pedestal in Obelisk. A part of it is written down in a [[shott/theory-file|theory file]].
+DIHoTT has no pedestal in Obelisk. A part of it is written down in a [[dihott/theory-file|theory file]].
 
-@ shott/interval | Directed interval
+@ dihott/interval | Directed interval
 The type I with a first point i0, a last point i1 and a total order, (Leq s t). There is no reversal, unlike in the [[cuagda/interval|interval of CuAgda]].
 
-@ shott/arrow | Arrow
-A function on the [[shott/interval|interval]] with given values at the two ends: an element of (hom A x y). Every path gives an arrow, and every function takes arrows to arrows.
+@ dihott/arrow | Arrow
+A function on the [[dihott/interval|interval]] with given values at the two ends: an element of (hom A x y). Every path gives an arrow, and every function takes arrows to arrows.
 
-@ shott/discrete | Discrete type
+@ dihott/discrete | Discrete type
 A type that has only constant arrows. The natural numbers are discrete by an axiom.
 
-@ shott/segal | Segal type
-A type in which two composable [[shott/arrow|arrows]] are two sides of exactly one triangle. The third side is their composite. A Segal type is thus a kind of category.
+@ dihott/segal | Segal type
+A type in which two composable [[dihott/arrow|arrows]] are two sides of exactly one triangle. The third side is their composite. A Segal type is thus a kind of category.
 
-@ shott/covariant | Covariant family
-A family of types in which an element over the beginning of an [[shott/arrow|arrow]] continues along the arrow in exactly one way. This gives transport along arrows, in one direction. Functions between covariant families commute with it, by the theorem move_natural.
+@ dihott/covariant | Covariant family
+A family of types in which an element over the beginning of an [[dihott/arrow|arrow]] continues along the arrow in exactly one way. This gives transport along arrows, in one direction. Functions between covariant families commute with it, by the theorem move_natural.
 
-@ shott/excluded-middle | Excluded middle
-In SHoTT it is contradictory: the theorem no_excluded_middle. So nothing proved in SHoTT may be used in a theory with excluded middle or with the axiom of choice.
+@ dihott/excluded-middle | Excluded middle
+In DIHoTT it is contradictory: the theorem no_excluded_middle. So nothing proved in DIHoTT may be used in a theory with excluded middle or with the axiom of choice.
 
-@ shott/theory-file | Theory file
-The file program/obt/shott.obt, which uses program/obt/hott.obt and adds the interval and its axioms. The rules of such a file are assumptions; its theorems are checked by these rules alone.
+@ dihott/theory-file | Theory file
+The file program/obt/dihott.obt, which uses program/obt/hott.obt and adds the interval and its axioms. The rules of such a file are assumptions; its theorems are checked by these rules alone.
 
 # ---- AnTT ----
 
@@ -714,6 +714,28 @@ In CuAgda it is a construction, not an axiom: an equivalence of A and B gives th
 
 @ cuagda/theory-file | Theory file
 The file program/obt/cuagda.obt, which states a part of the rules of Cubical Agda. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Agda.
+
+# ---- SimplexTT ----
+
+@ simplextt/simplextt | SimplexTT
+A directed type theory with a type for the [[simplextt/simplex|simplex]] of every dimension. The [[simplextt/factory|theory factory]] wrote its rules. See the [site:rules/simplextt_rules.pdf|Rules of SimplexTT].
+
+SimplexTT has no pedestal in Obelisk. It is written down in a [[simplextt/theory-file|theory file]] without axioms.
+
+@ simplextt/simplex | Simplex
+The type (y n), the simplex with the corners 0, ..., n: a point, an interval, a triangle, and so on. A monotone map between the corners gives a function between simplexes, by the operation act.
+
+@ simplextt/arrow | Arrow
+A function from the interval (y 1) to a type. Its ends are its values at start and finish. In [[dihott/arrow|DIHoTT]] an arrow has the paths to its ends as a part.
+
+@ simplextt/factory | Theory factory
+The program tools/theory_factory.py. It reads a category, given by objects, arrows and equations or with proofs of its laws, and writes a theory file whose rules hold in the [[simplextt/presheaf|presheaves]] on that category.
+
+@ simplextt/presheaf | Presheaf
+A set for every object of a category, with a map for every arrow, in the opposite direction. The presheaves on the category of simplexes are the simplicial sets, the model of SimplexTT.
+
+@ simplextt/theory-file | Theory file
+The file program/obt/simplextt.obt with the files that it uses. The rules of such a file are assumptions; for the rules of the simplexes, theorems of the file say that they hold in the model.
 
 # ---- ISABELLE ----
 

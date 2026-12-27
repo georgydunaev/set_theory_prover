@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
-MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "SHoTT", "AnTT", "HiObTT", "CuAgda",
+MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
            "ISABELLE",
            "Metamath")
 # the folder of MKTD1A is program/mktd1/ (decision mktd1/two-outlines)

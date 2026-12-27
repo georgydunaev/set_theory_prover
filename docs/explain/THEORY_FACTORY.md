@@ -3,7 +3,7 @@
 `tools/theory_factory.py` reads a small category, given by objects, arrows and equations or with proofs of its laws, and writes a theory file (`.obt`) whose
 rules hold in the presheaves on that category. Why this works, and what may come later:
 [the plan](../want/plans/PLAN_13_THEORY_FACTORY.md). Examples: `program/obt/categories/`. Theorems and a computation over them:
-`examples/obt/triangle.obt`, `examples/obt/symmetry.obt`, `examples/obt/directed.obt`.
+`examples/obt/triangle.obt`, `examples/obt/symmetry.obt`. The theory of all simplexes is published as the system SimplexTT (`program/obt/simplextt.obt`).
 
 ```sh
 python3 tools/theory_factory.py program/obt/categories/graph.cat --check
@@ -57,7 +57,7 @@ The theory has one family of types `(y c)` and one action `(act a b f x)`. If th
 element `point` and an induction rule.
 
 **A law that is proved does not compute.** The rule for identities looks for the word `ident`. For an arrow that only computes to an identity, and for
-laws that need induction, one applies a theorem (`act_ident`, and `fold_face` in `directed.obt` as an example). For the same reason the type checker
+laws that need induction, one applies a theorem (`act_ident`, and `fold_face` in `simplextt.obt` as an example). For the same reason the type checker
 warns that the two rules of `act` may disagree: in the model both answers are equal, by `left_id`.
 
 ## What comes out of a presentation

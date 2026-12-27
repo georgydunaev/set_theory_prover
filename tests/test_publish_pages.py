@@ -65,7 +65,7 @@ class PublishPagesTests(unittest.TestCase):
         self.assertFalse(stale.exists())
 
     def test_a_theory_without_a_pedestal_has_a_tree_of_its_own(self):
-        for system in ("ZFCT", "MKTD1B", "ROCQ", "LEAN3", "LEAN4", "HoTT", "SHoTT", "AnTT", "HiObTT", "CuAgda",
+        for system in ("ZFCT", "MKTD1B", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
                        "ISABELLE",
                        "Metamath"):
             with self.subTest(system=system):

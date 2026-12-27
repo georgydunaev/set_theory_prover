@@ -1,4 +1,4 @@
-(* program/obt/site/hott_titles.ML: the headings of the sections of program/obt/hott.obt, on the pages of HoTT and of SHoTT, whose
+(* program/obt/site/hott_titles.ML: the headings of the sections of program/obt/hott.obt, on the pages of HoTT and of DIHoTT, whose
    file uses it. NONE: no block of that file. *)
 
 fun hott_title block =

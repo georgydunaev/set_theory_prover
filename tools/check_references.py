@@ -97,7 +97,7 @@ def site_files(repo):
         # MKTD2/, MKTD3/); like generated/ they are not hand-written and were flagged by the hundred. outlines/ holds copies of their outlines,
         # glossary/ and decisions/ pages written from docs/, which are checked there.
         if dirpath == root:
-            dirs[:] = [d for d in dirs if d not in ("outlines", "glossary", "decisions", "NBGT", "BASE", "MKTDS", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "SHoTT", "AnTT", "HiObTT", "CuAgda",
+            dirs[:] = [d for d in dirs if d not in ("outlines", "glossary", "decisions", "NBGT", "BASE", "MKTDS", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
                                                    "ISABELLE",
                                                  "Metamath")]
         for f in files:

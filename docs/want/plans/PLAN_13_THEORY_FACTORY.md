@@ -70,7 +70,7 @@ Refused: a category without objects; an equation between arrows with different e
 
 1. The laws that say how elements of the representables meet, for example that of two points of the interval one is not after
    the other. They hold in every presheaf category (the inclusion of C is flat) and give the axioms of the interval in
-   `program/obt/shott.obt`. They speak of existence without a choice and do not compute as axioms.
+   `program/obt/dihott.obt`. They speak of existence without a choice and do not compute as axioms.
 2. The base HoTT, for presheaves of spaces.
 3. The model of functions, pairs and equality in presheaves, formalised in a system with function extensionality, such as MKTD3.
    For the types and the action of a category this is done: `program/obt/std/presheaf.obt`.

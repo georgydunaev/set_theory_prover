@@ -1,11 +1,13 @@
-# Simplicial homotopy type theory (SHoTT): what it is, what it is for, what it costs
+# DIHoTT, simplicial homotopy type theory: what it is, what it is for, what it costs
 
-The rules, definitions and proofs are in `program/obt/shott.obt`; `./obelisk compile program/obt/shott.obt` checks them.
+DIHoTT stands for homotopy type theory with a directed interval. The literature calls the theory simplicial type theory (STT) or sHoTT.
+
+The rules, definitions and proofs are in `program/obt/dihott.obt`; `./obelisk compile program/obt/dihott.obt` checks them.
 Names in `code` are names in that file. A claim marked *(on paper)* is not checked there.
 
 ## The idea
 
-HoTT has one notion of connection between two elements, the path, and every path can be reversed. SHoTT adds a second one,
+HoTT has one notion of connection between two elements, the path, and every path can be reversed. DIHoTT adds a second one,
 the arrow, which has a direction. There is a type `I` with a first point `i0` and a last point `i1`, and an arrow from x to y
 is a function f on `I` with f(i0) = x and f(i1) = y (`hom`).
 
@@ -32,7 +34,7 @@ version 2, or from one monoid to another. That needs a universe whose arrows are
 
 The example of Gratzer, Weinberger and Buchholtz: sum(map f xs) = f(sum xs) for every homomorphism f of monoids. Usually it is
 proved by induction on the list. In their theory it follows from the type of `sum`, because `Monoid` is there a type whose
-arrows are the homomorphisms *(on paper)*. **`shott.obt` cannot do this example**: the universe with directed univalence is
+arrows are the homomorphisms *(on paper)*. **`dihott.obt` cannot do this example**: the universe with directed univalence is
 constructed with modalities, which the file does not have.
 
 ## Is there a use case?
@@ -72,7 +74,7 @@ sets". Let the sphere S^n be the boundary of the simplex with n+2 vertices *(all
   retract of [1], so the functors on this category are equivalent to the simplicial sets.
 - With face maps alone one gets semisimplicial sets without their lowest level. This is a sound definition with little structure.
 
-A direction comes from the simplices themselves, and `I` is the simplex with two vertices. So SHoTT is the
+A direction comes from the simplices themselves, and `I` is the simplex with two vertices. So DIHoTT is the
 theory that this idea leads to.
 
 ## Sources

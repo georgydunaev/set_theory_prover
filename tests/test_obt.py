@@ -474,7 +474,7 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean3", "lean4", "hott", "shott", "antt", "hiobtt", "cuagda",
+        for name in ("rocq", "lean3", "lean4", "hott", "dihott", "antt", "hiobtt", "cuagda", "simplextt",
                      "isabelle",
                      "metamath"):
             source = re.sub(r"\d$", "", name)      # LEAN3 and LEAN4 have one source, lean_rules.tex
@@ -536,8 +536,8 @@ class TestHoTT(unittest.TestCase):
                 self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
-class TestSHoTT(unittest.TestCase):
-    """program/obt/shott.obt: HoTT with a directed interval; excluded middle contradicts it."""
+class TestDIHoTT(unittest.TestCase):
+    """program/obt/dihott.obt: HoTT with a directed interval; excluded middle contradicts it."""
 
     # A graph is no category: "from every x there is exactly one edge", assumed of all graphs, fails for one point without edges.
     ONE_EDGE_FROM_EVERY_POINT = """
@@ -552,7 +552,7 @@ Thm absurd : Empty
         def read(name):
             with open(os.path.join(REPO_DIR, "program", "obt", name), encoding="ascii") as f:
                 return f.read()
-        cls.own = read("shott.obt")
+        cls.own = read("dihott.obt")
         cls.text = read("hott.obt") + cls.own.replace('use "hott.obt";', "")
 
     def problems(self, text):
@@ -1045,7 +1045,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "shott", "antt", "hiobtt", "cuagda",
+        for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "dihott", "antt", "hiobtt", "cuagda", "simplextt",
                      "isabelle",
                      "metamath", "std/pairs"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
