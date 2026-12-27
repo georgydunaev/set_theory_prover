@@ -19,12 +19,9 @@ Schema limit_near_same (T : TopSpace) (S : TopSpace) (D : (Sets (pt T))) (P : (S
 
 # ---- 1/y for y near b ----
 
-abbrevFm Nonzero (K : OrderedField) (x : (rel (ring K))) := (Not (Id (rel (ring K)) x (rzero (ring K)))) ;
 # |b|/2
 abbrevTerm halfAbs (K : OrderedField) (b : (rel (ring K))) : (rel (ring K)) := (rmul (ring K) (fhalf K) (fabs K b)) ;
-Schema fabs_positive (K : OrderedField) (b : (rel (ring K))) (n : (Nonzero K b)) : (flt K (rzero (ring K)) (fabs K b)) :=
-  (fpos_of_nonneg K (fabs K b) (fabs_nonneg K b) (fn (e : (Id (rel (ring K)) (fabs K b) (rzero (ring K)))) => (n (fabs_definite K b e)))) ;
-Schema half_abs_pos (K : OrderedField) (b : (rel (ring K))) (n : (Nonzero K b)) : (flt K (rzero (ring K)) (halfAbs K b)) := (fhalf_of_pos K (fabs K b) (fabs_positive K b n)) ;
+Schema half_abs_pos (K : OrderedField) (b : (rel (ring K))) (n : (Nonzero K b)) : (flt K (rzero (ring K)) (halfAbs K b)) := (fhalf_of_pos K (fabs K b) (fabs_pos K b n)) ;
 
 # |y - b| < |b|/2 gives |b|/2 <= |y|
 Schema near_abs (K : OrderedField) (b : (rel (ring K))) (y : (rel (ring K))) (h : ((ball K b (halfAbs K b)) y)) : (fle K (halfAbs K b) (fabs K y)) :=
@@ -90,7 +87,7 @@ abbrevTerm inverseMap (K : OrderedField) : (FieldMap K) := (fn (y : (rel (ring K
 # the bound of |inverseSlope| for |y - b| < |b|/2
 abbrevTerm inverseBound (K : OrderedField) (b : (rel (ring K))) : (rel (ring K)) := (rmul (ring K) (finv K (halfAbs K b)) (fabs K (finv K b))) ;
 Schema inverse_bound_pos (K : OrderedField) (b : (rel (ring K))) (n : (Nonzero K b)) : (flt K (rzero (ring K)) (inverseBound K b)) :=
-  (fmul_pos K (finv K (halfAbs K b)) (fabs K (finv K b)) (finv_pos K (halfAbs K b) (half_abs_pos K b n)) (fabs_positive K (finv K b) (finv_ne_zero K b n))) ;
+  (fmul_pos K (finv K (halfAbs K b)) (fabs K (finv K b)) (finv_pos K (halfAbs K b) (half_abs_pos K b n)) (fabs_pos K (finv K b) (finv_ne_zero K b n))) ;
 
 Schema near_nonzero (K : OrderedField) (b : (rel (ring K))) (n : (Nonzero K b)) (y : (rel (ring K))) (h : ((ball K b (halfAbs K b)) y)) : (Nonzero K y) :=
   (nonzero_of_abs K (halfAbs K b) y (half_abs_pos K b n) (near_abs K b y h)) ;
