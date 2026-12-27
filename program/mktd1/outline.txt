@@ -179,6 +179,31 @@ def_program_step
 def_program_algebra
 def_program_semantics
 def_skip_program
+def_branch_signature
+def_labelled_trees
+def_tree_recursion
+def_states
+def_expression_labels
+def_expressions
+def_variable_expression
+def_numeral_expression
+def_sum_expression
+def_expression_step
+def_expression_algebra
+def_expression_value
+def_condition_labels
+def_conditions
+def_equality_condition
+def_negated_condition
+def_condition_step
+def_condition_algebra
+def_condition_value
+def_updated
+def_assignment_relation
+def_assignment_program
+def_true_states
+def_if_zero_program
+def_hoare_triple
 == Cubical sets and Kan complexes
 def_substitutions
 def_cube_sizes
@@ -781,6 +806,39 @@ thm_meaning_of_if
 thm_meaning_of_while
 thm_outcomes_of_if
 thm_while_unfolded
+== Expressions and conditions
+thm_variable_expression
+thm_numeral_expression
+thm_sum_expression
+thm_expression_value_in_omega
+thm_value_of_variable
+thm_value_of_numeral
+thm_value_of_sum
+thm_equality_condition
+thm_negated_condition
+thm_condition_value_is_truth_value
+thm_value_of_equality
+thm_value_of_negation
+== Assignments and tests
+thm_states_set
+thm_updated_state
+thm_updated_variable
+thm_other_variables_kept
+thm_assignment_program
+thm_meaning_of_assignment
+thm_assignment_result
+thm_true_states_power
+thm_true_states_of_equality
+thm_true_states_of_negation
+thm_if_zero_example
+thm_if_zero_example_values
+== Hoare triples
+thm_hoare_step
+thm_hoare_assignment
+thm_hoare_sequence
+thm_hoare_if
+thm_hoare_while
+thm_hoare_consequence
 
 = The free Kan complex {CubicalSets}
 == Substitutions of coordinates

@@ -295,6 +295,8 @@ qed;
 
 section "Example: if x = 0 then y := 1 else y := 2";
 
+definition def_if_zero_program (N x y) : IfZeroProgram(N, x, y) = IfProgram(TrueStates(N, EqualityCondition(VariableExpression(x), NumeralExpression(set0))), AssignmentProgram(N, y, NumeralExpression(set1)), AssignmentProgram(N, y, NumeralExpression(set2)));
+
 lemma lem_numeral_assignment : forall N y n s t. N set --> y in N --> n in omega --> s in States(N) --> ((s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) <--> t = Updated(s, y, n))
 proof
   take N y n s t; assume g : N set; assume i : y in N; assume j : n in omega; assume h : s in States(N);
@@ -314,7 +316,6 @@ qed;
 
 abbrevTerm IsZero (N x) := TrueStates(N, EqualityCondition(VariableExpression(x), NumeralExpression(set0)));
 abbrevTerm SetTo (N y n) := AssignmentProgram(N, y, NumeralExpression(n));
-abbrevTerm Example (N x y) := IfProgram(IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2));
 abbrevTerm NewValue (s x) := (CIF s(x) = set0 THEN set1 ELSE set2 FI);
 
 lemma lem_is_zero : forall N x s. x in N --> s in States(N) --> (s in IsZero(N, x) <--> s(x) = set0)
@@ -336,7 +337,7 @@ proof
 qed;
 
 # From every start state s the program ends in exactly one state.
-lemma thm_if_zero_example : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> ((s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)))
+lemma thm_if_zero_example : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)))
 proof
   take N x y s t; assume g : N set; assume i : x in N; assume j : y in N; assume h : s in States(N);
   note n = lem_numerals_in_omega;
@@ -344,12 +345,12 @@ proof
   note b = use (thm_true_states_power [N, EqualityCondition(VariableExpression(x), NumeralExpression(set0))]) g;
   note c1 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set1)]) g) j) (use (thm_numeral_expression [N, set1]) (andE2 n));
   note c2 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set2)]) g) j) (use (thm_numeral_expression [N, set2]) (andE3 n));
-  note m = use (use (use (use (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)]) o) b) c1) c2;
+  have m : (Sem(States(N)))(IfZeroProgram(N, x, y)) = RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by rewrite [eqSym (unfold def_if_zero_program [N, x, y])] (use (use (use (use (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)]) o) b) c1) c2);
   note a1 = use (use (use (use (lem_numeral_assignment [N, y, set1, s, t]) g) j) (andE2 n)) h;
   note a2 = use (use (use (use (lem_numeral_assignment [N, y, set2, s, t]) g) j) (andE3 n)) h;
   note z = use (use (lem_is_zero [N, x, s]) i) h;
   note r = lem_relation_choice_pair [IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2)), s, t];
-  have yes : s(x) = set0 --> ((s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
+  have yes : s(x) = set0 --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
     assume e : s(x) = set0;
     note q = use (if_true {s(x) = set0} [set1, set2]) e;
     have k : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) --> t = Updated(s, y, set1) proof
@@ -368,9 +369,9 @@ proof
       assume u : t = Updated(s, y, set1);
       show (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by bwd r (orI1 {~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2))} (andI (bwd z e) (bwd a1 u)));
     qed;
-    show (s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
   qed;
-  have no : ~(s(x) = set0) --> ((s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
+  have no : ~(s(x) = set0) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
     assume e : ~(s(x) = set0);
     note q = use (if_false {s(x) = set0} [set1, set2]) e;
     have f : s in IsZero(N, x) --> Bot proof
@@ -393,9 +394,9 @@ proof
       assume u : t = Updated(s, y, set2);
       show (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by bwd r (orI2 {s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1))} (andI (negI f) (bwd a2 u)));
     qed;
-    show (s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
   qed;
-  show (s, t) in (Sem(States(N)))(Example(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by cases yes no;
+  show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by cases yes no;
 qed;
 
 lemma lem_new_value_in_omega : forall s x. NewValue(s, x) in omega
@@ -413,9 +414,9 @@ proof
   show NewValue(s, x) in omega by cases a b;
 qed;
 
-lemma thm_if_zero_example_values : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> (s, t) in (Sem(States(N)))(Example(N, x, y)) --> t(y) = NewValue(s, x) /\ (forall z. z in N --> ~(z = y) --> t(z) = s(z))
+lemma thm_if_zero_example_values : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) --> t(y) = NewValue(s, x) /\ (forall z. z in N --> ~(z = y) --> t(z) = s(z))
 proof
-  take N x y s t; assume g : N set; assume i : x in N; assume j : y in N; assume h : s in States(N); assume m : (s, t) in (Sem(States(N)))(Example(N, x, y));
+  take N x y s t; assume g : N set; assume i : x in N; assume j : y in N; assume h : s in States(N); assume m : (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y));
   note e = fwd (use (use (use (use (thm_if_zero_example [N, x, y, s, t]) g) i) j) h) m;
   note v = lem_new_value_in_omega [s, x];
   have a : t(y) = NewValue(s, x) by rewrite [eqSym e] (use (use (use (use (thm_updated_variable [N, s, y, NewValue(s, x)]) g) h) j) v);

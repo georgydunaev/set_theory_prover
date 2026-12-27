@@ -100,31 +100,34 @@ proof
   show (TreeRecursion(L, X, a))(c) in X by use (use (lem_w_hom_value [BranchSignature(L), X, a, TreeRecursion(L, X, a), c]) (andE2 (andE2 (use (lem_tree_recursion [L, X, a]) h)))) m2;
 qed;
 
-lemma lem_tree_recursion_leaf : forall L X a l. IsStep(L, X, a) --> l in L --> LabelBranches(l) = set0 --> (TreeRecursion(L, X, a))((l, EmptySet)) = a((l, EmptySet))
+lemma lem_tree_recursion_hom : forall L X a. IsStep(L, X, a) --> WAlgHom(BranchSignature(L), X, a, TreeRecursion(L, X, a))
 proof
-  take L X a l; assume h : IsStep(L, X, a); assume i : l in L; assume e : LabelBranches(l) = set0;
-  note v = use (lem_branch_signature_value [L, l]) i;
-  note hom = andE2 (andE2 (use (lem_tree_recursion [L, X, a]) h));
-  show (TreeRecursion(L, X, a))((l, EmptySet)) = a((l, EmptySet)) by use (use (use (thm_w_recursion_no_branches [BranchSignature(L), X, a, TreeRecursion(L, X, a), l]) hom) (andE1 v)) (eqTrans (andE2 v) e);
+  take L X a; assume h : IsStep(L, X, a);
+  show WAlgHom(BranchSignature(L), X, a, TreeRecursion(L, X, a)) by andE2 (andE2 (use (lem_tree_recursion [L, X, a]) h));
 qed;
 
-lemma lem_tree_recursion_one_branch : forall L X a l c. IsStep(L, X, a) --> l in L --> LabelBranches(l) = set1 --> c in LabelledTrees(L) --> (TreeRecursion(L, X, a))((l, OneBranch(c))) = a((l, OneBranch((TreeRecursion(L, X, a))(c))))
+lemma lem_tree_recursion_leaf : forall L X a H l. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set0 --> H((l, EmptySet)) = a((l, EmptySet))
 proof
-  take L X a l c; assume h : IsStep(L, X, a); assume i : l in L; assume e : LabelBranches(l) = set1; assume m : c in LabelledTrees(L);
+  take L X a H l; assume h : WAlgHom(BranchSignature(L), X, a, H); assume i : l in L; assume e : LabelBranches(l) = set0;
   note v = use (lem_branch_signature_value [L, l]) i;
-  note hom = andE2 (andE2 (use (lem_tree_recursion [L, X, a]) h));
+  show H((l, EmptySet)) = a((l, EmptySet)) by use (use (use (thm_w_recursion_no_branches [BranchSignature(L), X, a, H, l]) h) (andE1 v)) (eqTrans (andE2 v) e);
+qed;
+
+lemma lem_tree_recursion_one_branch : forall L X a H l c. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set1 --> c in LabelledTrees(L) --> H((l, OneBranch(c))) = a((l, OneBranch(H(c))))
+proof
+  take L X a H l c; assume h : WAlgHom(BranchSignature(L), X, a, H); assume i : l in L; assume e : LabelBranches(l) = set1; assume m : c in LabelledTrees(L);
+  note v = use (lem_branch_signature_value [L, l]) i;
   have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
-  show (TreeRecursion(L, X, a))((l, OneBranch(c))) = a((l, OneBranch((TreeRecursion(L, X, a))(c)))) by use (use (use (use (thm_w_recursion_one_branch [BranchSignature(L), X, a, TreeRecursion(L, X, a), l, c]) hom) (andE1 v)) (eqTrans (andE2 v) e)) m2;
+  show H((l, OneBranch(c))) = a((l, OneBranch(H(c)))) by use (use (use (use (thm_w_recursion_one_branch [BranchSignature(L), X, a, H, l, c]) h) (andE1 v)) (eqTrans (andE2 v) e)) m2;
 qed;
 
-lemma lem_tree_recursion_two_branches : forall L X a l c d. IsStep(L, X, a) --> l in L --> LabelBranches(l) = set2 --> c in LabelledTrees(L) --> d in LabelledTrees(L) --> (TreeRecursion(L, X, a))((l, TwoBranches(c, d))) = a((l, TwoBranches((TreeRecursion(L, X, a))(c), (TreeRecursion(L, X, a))(d))))
+lemma lem_tree_recursion_two_branches : forall L X a H l c d. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set2 --> c in LabelledTrees(L) --> d in LabelledTrees(L) --> H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d))))
 proof
-  take L X a l c d; assume h : IsStep(L, X, a); assume i : l in L; assume e : LabelBranches(l) = set2; assume m : c in LabelledTrees(L); assume n : d in LabelledTrees(L);
+  take L X a H l c d; assume h : WAlgHom(BranchSignature(L), X, a, H); assume i : l in L; assume e : LabelBranches(l) = set2; assume m : c in LabelledTrees(L); assume n : d in LabelledTrees(L);
   note v = use (lem_branch_signature_value [L, l]) i;
-  note hom = andE2 (andE2 (use (lem_tree_recursion [L, X, a]) h));
   have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
   have n2 : d in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] n;
-  show (TreeRecursion(L, X, a))((l, TwoBranches(c, d))) = a((l, TwoBranches((TreeRecursion(L, X, a))(c), (TreeRecursion(L, X, a))(d)))) by use (use (use (use (use (thm_w_recursion_two_branches [BranchSignature(L), X, a, TreeRecursion(L, X, a), l, c, d]) hom) (andE1 v)) (eqTrans (andE2 v) e)) m2) n2;
+  show H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d)))) by use (use (use (use (use (thm_w_recursion_two_branches [BranchSignature(L), X, a, H, l, c, d]) h) (andE1 v)) (eqTrans (andE2 v) e)) m2) n2;
 qed;
 
 lemma lem_branch_members : set0 in set2 /\ set1 in set2 /\ set0 in set1
@@ -313,7 +316,7 @@ proof
   take N s q; assume h : s in States(N); assume i : (set0, q) in ExpressionLabels(N);
   note b = andE1 (lem_label_branches_values [q]);
   have j : EmptySet in Arrow(LabelBranches((set0, q)), omega) by rewrite [eqSym b] (lem_no_branches [omega]);
-  note r = use (use (use (lem_tree_recursion_leaf [ExpressionLabels(N), omega, ExpressionAlgebra(s), (set0, q)]) (use (lem_expression_algebra_is_step [N, s]) h)) i) b;
+  note r = use (use (use (lem_tree_recursion_leaf [ExpressionLabels(N), omega, ExpressionAlgebra(s), TreeRecursion(ExpressionLabels(N), omega, ExpressionAlgebra(s)), (set0, q)]) (use (lem_tree_recursion_hom [ExpressionLabels(N), omega, ExpressionAlgebra(s)]) (use (lem_expression_algebra_is_step [N, s]) h))) i) b;
   show (ExpressionValue(N, s))(((set0, q), EmptySet)) = ExpressionStep(s, (set0, q), EmptySet) by rewrite [eqSym (unfold def_expression_value [N, s])] (eqTrans r (use (use (use (lem_expression_algebra_at [N, s, (set0, q), EmptySet]) h) i) j));
 qed;
 
@@ -338,7 +341,7 @@ proof
   note b = andE2 (lem_label_branches_values [set0]);
   note t = use (use (lem_two_branches [omega, (ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)]) (use (use (thm_expression_value_in_omega [N, s, e]) h) i)) (use (use (thm_expression_value_in_omega [N, s, f]) h) j);
   have k : TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)) in Arrow(LabelBranches((set1, set0)), omega) by rewrite [eqSym b] (andE1 t);
-  have r : (ExpressionValue(N, s))(((set1, set0), TwoBranches(e, f))) = (ExpressionAlgebra(s))(((set1, set0), TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)))) by rewrite [eqSym x] (use (use (use (use (use (lem_tree_recursion_two_branches [ExpressionLabels(N), omega, ExpressionAlgebra(s), (set1, set0), e, f]) (use (lem_expression_algebra_is_step [N, s]) h)) (lem_sum_label [N])) b) i2) j2);
+  have r : (ExpressionValue(N, s))(((set1, set0), TwoBranches(e, f))) = (ExpressionAlgebra(s))(((set1, set0), TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)))) by rewrite [eqSym x] (use (use (use (use (use (lem_tree_recursion_two_branches [ExpressionLabels(N), omega, ExpressionAlgebra(s), TreeRecursion(ExpressionLabels(N), omega, ExpressionAlgebra(s)), (set1, set0), e, f]) (use (lem_tree_recursion_hom [ExpressionLabels(N), omega, ExpressionAlgebra(s)]) (use (lem_expression_algebra_is_step [N, s]) h))) (lem_sum_label [N])) b) i2) j2);
   note a = use (use (use (lem_expression_algebra_at [N, s, (set1, set0), TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f))]) h) (lem_sum_label [N])) k;
   have p : ExpressionStep(s, (set1, set0), TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f))) = OrdSum((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)) by rewrite [andE2 t, andE3 t] (lem_expression_step_sum [s, TwoBranches((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f))]);
   show (ExpressionValue(N, s))(SumExpression(e, f)) = OrdSum((ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)) by rewrite [eqSym (unfold def_sum_expression [e, f])] (eqTrans r (eqTrans a p));
@@ -519,7 +522,7 @@ proof
     show (ConditionAlgebra(N, s))((l, k)) in set2 by use (use (lem_condition_algebra_in_truth_values [N, s, l, k]) u) w;
   qed;
   note i = use (use (lem_equality_label [N, e, f]) h) k;
-  note r = use (use (use (lem_tree_recursion_leaf [ConditionLabels(N), set2, ConditionAlgebra(N, s), (set0, (e, f))]) st) i) (andE1 (lem_label_branches_values [(e, f)]));
+  note r = use (use (use (lem_tree_recursion_leaf [ConditionLabels(N), set2, ConditionAlgebra(N, s), TreeRecursion(ConditionLabels(N), set2, ConditionAlgebra(N, s)), (set0, (e, f))]) (use (lem_tree_recursion_hom [ConditionLabels(N), set2, ConditionAlgebra(N, s)]) st)) i) (andE1 (lem_label_branches_values [(e, f)]));
   note a = use (use (lem_condition_algebra_at [N, s, (set0, (e, f)), EmptySet]) i) (in_set (lem_no_branches [V]));
   have v : (ConditionValue(N, s))(EqualityCondition(e, f)) = (CIF (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) THEN set1 ELSE set0 FI) by rewrite [eqSym (unfold def_equality_condition [e, f]), eqSym (unfold def_condition_value [N, s])] (eqTrans r (eqTrans a (lem_condition_step_equality [N, s, e, f, EmptySet])));
   show (ConditionValue(N, s))(EqualityCondition(e, f)) = set1 <--> (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) by rewrite [eqSym v] (andE2 (lem_equality_value [(ExpressionValue(N, s))(e), (ExpressionValue(N, s))(f)]));
@@ -535,7 +538,7 @@ proof
   have h2 : b in LabelledTrees(ConditionLabels(N)) by rewrite [unfold def_conditions [N]] h;
   note x = eqSym (unfold def_condition_value [N, s]);
   note t = use (lem_one_branch [set2, (ConditionValue(N, s))(b)]) (use (thm_condition_value_is_truth_value [N, s, b]) h);
-  have r : (ConditionValue(N, s))(((set3, set0), OneBranch(b))) = (ConditionAlgebra(N, s))(((set3, set0), OneBranch((ConditionValue(N, s))(b)))) by rewrite [x] (use (use (use (use (lem_tree_recursion_one_branch [ConditionLabels(N), set2, ConditionAlgebra(N, s), (set3, set0), b]) st) (lem_negation_label [N])) (andE4 (lem_label_branches_values [set0]))) h2);
+  have r : (ConditionValue(N, s))(((set3, set0), OneBranch(b))) = (ConditionAlgebra(N, s))(((set3, set0), OneBranch((ConditionValue(N, s))(b)))) by rewrite [x] (use (use (use (use (lem_tree_recursion_one_branch [ConditionLabels(N), set2, ConditionAlgebra(N, s), TreeRecursion(ConditionLabels(N), set2, ConditionAlgebra(N, s)), (set3, set0), b]) (use (lem_tree_recursion_hom [ConditionLabels(N), set2, ConditionAlgebra(N, s)]) st)) (lem_negation_label [N])) (andE4 (lem_label_branches_values [set0]))) h2);
   note a = use (use (lem_condition_algebra_at [N, s, (set3, set0), OneBranch((ConditionValue(N, s))(b))]) (lem_negation_label [N])) (in_set (andE1 t));
   have p : ConditionStep(N, s, (set3, set0), OneBranch((ConditionValue(N, s))(b))) = OppositeValue((ConditionValue(N, s))(b)) by rewrite [andE2 t] (lem_condition_step_negation [N, s, OneBranch((ConditionValue(N, s))(b))]);
   have v : (ConditionValue(N, s))(NegatedCondition(b)) = OppositeValue((ConditionValue(N, s))(b)) by rewrite [eqSym (unfold def_negated_condition [b])] (eqTrans r (eqTrans a p));
