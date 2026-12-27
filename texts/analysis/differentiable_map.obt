@@ -6,8 +6,8 @@
 #   for each e > 0 there is a d > 0 with |r(y)| <= e |y - a| for all y with |y - a| < d                     (Frechet)
 # Everything holds for every ordered field K. Uniqueness needs nothing else. The chain rule needs that the derivatives are
 # bounded; on K^n that is a theorem (linear_bounded), so coordinate_derivative_chain has no such premise. The norm on
-# K^n is the sum of the |x_i|. Not treated: other norms on K^n, and that the continuity used here (NormContinuousAt) is the
-# continuity for the topology of (coordinateSpace K n). For f : K -> K, derivative_as_linear_map.obt compares with derivative.obt.
+# K^n is the sum of the |x_i|; it gives the topology of (coordinateSpace K n), by norm_topology.obt. Not treated: other norms on K^n.
+# For f : K -> K, derivative_as_linear_map.obt compares with derivative.obt.
 use "normed_product.obt";
 
 # ---- the definition ----
