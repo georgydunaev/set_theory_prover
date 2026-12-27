@@ -9,10 +9,17 @@ abbrevType Ob := Nat ;
 
 Type Hom
   Formation (m : Nat) (n : Nat) |- (Hom m n) : type ;
+  Introduction
+    # No rule of its own: (Hom m n) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Hom m n) stands for what the Computation rules give, and is used as that is.
   Computation
     (n : Nat) |- (Hom 0 n) =COMP= Unit : type ;
     (m : Nat) |- (Hom (succ m) 0) =COMP= Empty : type ;
     (m : Nat) (n : Nat) |- (Hom (succ m) (succ n)) =COMP= (Hom m n) : type ;
+  Uniqueness
+    # No rule of its own: (Hom m n) stands for what the Computation rules give, and what is unique there is unique
+    # here.
 End ;
 
 Schema one_arrow (m : Nat) : (Pi (n : Nat) -> (Pi (f : (Hom m n)) -> (Pi (g : (Hom m n)) -> (Id (Hom m n) f g))))

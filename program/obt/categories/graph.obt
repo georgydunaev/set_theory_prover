@@ -26,12 +26,29 @@ use "../std/list.obt";
 # ==== objects ====
 
 Type V
-  Formation V : type ;
-  Introduction V_point : V ;
-  Elimination (P(x : V) : type) (p : (P V_point)) (x : V) |- (V_rec P p x) : (P x) ;
-  Computation (P(x : V) : type) (p : (P V_point)) |- (V_rec P p V_point) =COMP= p : (P V_point) ;
+  Formation
+    V : type ;
+  Introduction
+    V_point : V ;
+  Elimination
+    (P(x : V) : type) (p : (P V_point)) (x : V) |- (V_rec P p x) : (P x) ;
+  Computation
+    (P(x : V) : type) (p : (P V_point)) |- (V_rec P p V_point) =COMP= p : (P V_point) ;
+  Uniqueness
+    # No rule: that every element is equal to V_point is the theorem V_only, below. The system does not compute with it.
 End ;
-Type E Formation E : type ; End ;
+Type E
+  Formation
+    E : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
 
 # ==== arrows ====
 

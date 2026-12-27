@@ -30,7 +30,10 @@ first: `(implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) (cons UChar8 (uch
 its line (both readers expand it into these tokens, so it has no term of its own); and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.
-A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule.
+A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule. In the files of this
+repository each block has all five, in the order Formation, Introduction, Elimination, Computation, Uniqueness, and an empty one has a
+comment with the reason (`tests/test_type_sections.py`). An Elimination section that begins with `(P : S) |- P : type` is
+checked directly after Formation, because the introduction rules of a universe may use its elements as types (`checkingOrder`).
 
 ## What is checked
 

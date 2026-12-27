@@ -24,7 +24,18 @@ use "../std/list.obt";
 
 # ==== objects ====
 
-Type G Formation G : type ; End ;
+Type G
+  Formation
+    G : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
 
 # ==== arrows ====
 

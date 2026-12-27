@@ -89,6 +89,30 @@ struct
   val citedTheoremNote = "# A theorem of the MKTD3 library, assumed in this file:\n"
   fun provedByLibrary c = List.exists (fn (n, _) => n = c) ProofExpressionToPedestal.citedTheorems
 
+  (* [WHY] (operator, 2026-12-27) A Type block has its five sections in one order, and an empty one says why it is empty.
+     The record has a field for each, so a block without one cannot be written. *)
+  datatype section = Rules of string list | NoRule of string
+  fun type_block c {formation, introduction, elimination, computation, uniqueness} =
+    let
+      fun shown (heading, Rules rs) = "  " ^ heading ^ "\n" ^ String.concat rs
+        | shown (heading, NoRule reason) = "  " ^ heading ^ "\n    # No rule" ^ reason ^ "\n"
+    in
+      "Type " ^ c ^ "\n" ^ String.concat (List.map shown
+        [("Formation", formation), ("Introduction", introduction), ("Elimination", elimination),
+         ("Computation", computation), ("Uniqueness", uniqueness)]) ^ "End ;\n"
+    end
+  (* a sort of the library: defined by equations, or known only by the axioms that mention it *)
+  fun sort_block c typing [] =
+        let val primitive = NoRule (": " ^ c ^ " has no definition; what holds of it is said by the axioms that mention it.")
+        in type_block c {formation = Rules [typing], introduction = primitive, elimination = primitive,
+             computation = NoRule ": a Computation rule says what an Elimination rule gives, and there is none.",
+             uniqueness = NoRule ": without an Elimination rule an element has no parts to be put together again from."} end
+    | sort_block c typing equations =
+        let fun as_defined use = NoRule (" of its own: " ^ c ^ " stands for what the Computation rules give, and " ^ use)
+        in type_block c {formation = Rules [typing], introduction = as_defined "is introduced as that is.",
+             elimination = as_defined "is used as that is.", computation = Rules equations,
+             uniqueness = as_defined "what is unique there is unique here."} end
+
   fun declaration (st : State) c : string =
       if isAxiom st c then (if provedByLibrary c then citedTheoremNote else "") ^ "Axm " ^ c ^ " :\n  " ^ pretty 2 (term st (#constants st) (constantType st c) NONE) ^ " ;\n"
       else case definition st c of SOME text => text | NONE =>
@@ -104,9 +128,8 @@ struct
           val es = List.map equation (equations st c)
         in
           (* a sort is a type, with its formation rule; an element of another type is a constant *)
-          (case result of TProp => "Type " ^ c ^ "\n  Formation\n" | Universe _ => "Type " ^ c ^ "\n  Formation\n"
-                        | SmallUniverse _ => "Type " ^ c ^ "\n  Formation\n" | _ => "Const " ^ c ^ "\n") ^ typing ^
-          (if null es then "" else "  Computation\n" ^ String.concat es) ^ "End ;\n"
+          (case result of TProp => sort_block c typing es | Universe _ => sort_block c typing es | SmallUniverse _ => sort_block c typing es
+                        | _ => "Const " ^ c ^ "\n" ^ typing ^ (if null es then "" else "  Computation\n" ^ String.concat es) ^ "End ;\n")
         end
 
   (* what a declaration mentions comes before it *)

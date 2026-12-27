@@ -622,6 +622,18 @@ struct
   (* kind: "rule" (assumed) or "theorem" (proved from the rules above it) *)
   type Verdict = { block : string, part : string, kind : string, problem : string option }
 
+  (* [WHY] A block has its sections in the order of the reader: Introduction before Elimination. The rule
+     ps (P : S) |- P : type of a universe S stands in Elimination, and the introduction rules may use an element of S as a
+     type: (A : (SmallType u)) (B(x : A) : ...). So an Elimination section that begins with such a rule is taken directly
+     after Formation. No rule changes by this, only the moment from which it can be used. *)
+  fun checkingOrder (sections : (string * Rule list) list) =
+    let
+      fun saysThatElementsAreTypes ({ subject = Meta (_, []), other = NONE, ty, ... } :: _ : Rule list) = same ty isType
+        | saysThatElementsAreTypes _ = false
+      val (first, others) = List.partition
+        (fn (s, rs) => s = "Formation" orelse (s = "Elimination" andalso saysThatElementsAreTypes rs)) sections
+    in first @ others end
+
   (* what the blocks add to a theory, and the verdicts on them *)
   fun checkFrom (theory : Theory) (blocks : Block list) : Theory * Verdict list =
     let
@@ -646,7 +658,7 @@ struct
                 in (i + 1, th', { block = name, part = section ^ " " ^ Int.toString i, kind = "rule", problem = problem } :: vs) end
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
-            in List.foldl sectionRules (theory, out) sections end)
+            in List.foldl sectionRules (theory, out) (checkingOrder sections) end)
         | block (ConstBlock (typings, computations), (theory, out)) =
             let
               val names = List.map #1 typings

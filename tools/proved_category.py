@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import textwrap
+from dataclasses import dataclass
 
 from theory_files import Files, UseError
 
@@ -121,11 +122,33 @@ Schema holds_faithful (a : Ob) (b : Ob) (f : (Hom a b)) (g : (Hom a b))
   := (action_faithful {CATEGORY} {RIGHT} a b f g (d. x. (e d x))) ;
 '''
 
+def type_block(head, *, formation, introduction, elimination, computation, uniqueness):
+    """A Type block. Every section is given: its rules, or NoRule with the reason why it has none. So a block cannot lack a section."""
+    lines = [f"Type {head}"]
+    for name, section in (("Formation", formation), ("Introduction", introduction), ("Elimination", elimination),
+                          ("Computation", computation), ("Uniqueness", uniqueness)):
+        lines += [f"  {name}", f"    # No rule: {section.reason}" if isinstance(section, NoRule) else f"    {section}"]
+    return "\n".join(lines) + "\nEnd ;\n"
+
+
+@dataclass(frozen=True)
+class NoRule:
+    reason: str
+
+
+def object_block(name, premises=""):
+    """A type of which only the formation is known."""
+    return type_block(name, formation=f"{premises}({name} c) : type ;" if premises else f"{name} : type ;",
+        introduction=NoRule("which elements there are depends on the presheaf. Arrows make elements from elements."),
+        elimination=NoRule("the type may have elements that no arrow makes, so there is no proof by cases."),
+        computation=NoRule("a Computation rule says what an Elimination rule gives, and there is none."),
+        uniqueness=NoRule("without an Elimination rule an element has no parts to be put together again from."))
+
+
 RULES = '''
 # ==== the theory ====
 
-Type y Formation (c : Ob) |- (y c) : type ; End ;
-
+{OBJECTS}
 Const act (a : Ob) (b : Ob) (f : (Hom a b)) (x : (y a)) |- (act a b f x) : (y b) ;
   Computation
     (a : Ob) (x : (y a)) |- (act a a (ident a) x) =COMP= x : (y a) ;
@@ -173,7 +196,7 @@ def write(path, directory):
             + comment("The type checker compares terms by the two rules of act. It may not see that two terms are equal when this needs a law of the "
                       "category that does not hold by computing; then the law is applied as a theorem.") + "\n")
     uses = "".join(f'use "{os.path.relpath(p, directory)}";\n' for p in (path, os.path.join(STD, "presheaf.obt")))
-    text = head + uses + THEORY + (POINT_HOLDS if some else "") + RULES
+    text = head + uses + THEORY + (POINT_HOLDS if some else "") + RULES.replace("{OBJECTS}", object_block("y", "(c : Ob) |- "))
     if some:
         text += '''
 # ==== the terminal object ====

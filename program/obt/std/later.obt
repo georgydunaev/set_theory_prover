@@ -11,9 +11,16 @@ use "unit.obt";
 
 Type Later (A(n : Nat) : type)
   Formation (n : Nat) |- (Later A n) : type ;
+  Introduction
+    # No rule of its own: (Later A n) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Later A n) stands for what the Computation rules give, and is used as that is.
   Computation
     (Later A 0) =COMP= Unit : type ;
     (n : Nat) |- (Later A (succ n)) =COMP= (A n) : type ;
+  Uniqueness
+    # No rule of its own: (Later A n) stands for what the Computation rules give, and what is unique there is unique
+    # here.
 End ;
 
 # what is known now is known later
@@ -63,9 +70,16 @@ Schema fix_natural (A(n : Nat) : type) (res(n : Nat) (x : (A (succ n))) : (A n))
 # a stream after n steps: its first n + 1 elements
 Type Stream (E : type)
   Formation (n : Nat) |- (Stream E n) : type ;
+  Introduction
+    # No rule of its own: (Stream E n) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Stream E n) stands for what the Computation rules give, and is used as that is.
   Computation
     (Stream E 0) =COMP= (Sigma (h : E) * Unit) : type ;
     (n : Nat) |- (Stream E (succ n)) =COMP= (Sigma (h : E) * (Stream E n)) : type ;
+  Uniqueness
+    # No rule of its own: (Stream E n) stands for what the Computation rules give, and what is unique there is
+    # unique here.
 End ;
 
 Const head (E : type) (n : Nat) (s : (Stream E n)) |- (head E n s) : E ;

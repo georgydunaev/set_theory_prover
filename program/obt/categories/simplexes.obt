@@ -23,6 +23,11 @@ Type Mono
     (h(a : Nat) (b : Nat) (f : (Mono a (succ b))) (i : (P a (succ b) f)) : (P (succ a) (succ b) (hit f)))
     (a : Nat) (b : Nat) (f : (Mono a b))
       |- (mono_rec P d s h f) : (P a b f) ;
+  Computation
+    # No rule: the recursor is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: the recursor is used only in proofs, and none of them needs an equation between an element and the
+    # one rebuilt from its parts.
 End ;
 
 Const id_map (n : Nat) |- (id_map n) : (Mono n n) ;
@@ -58,9 +63,17 @@ Schema id_then (a : Nat) (b : Nat) (f : (Mono a b)) : (Id (Mono a b) (then (id_m
 # a statement about maps to a target with an element, as a statement about all maps
 Type Inhabited (P(a : Nat) (b : Nat) (f : (Mono a (succ b))) : type)
   Formation (a : Nat) (b : Nat) (f : (Mono a b)) |- (Inhabited P a b f) : type ;
+  Introduction
+    # No rule of its own: (Inhabited P a b f) stands for what the Computation rules give, and is introduced as that
+    # is.
+  Elimination
+    # No rule of its own: (Inhabited P a b f) stands for what the Computation rules give, and is used as that is.
   Computation
     (a : Nat) (f : (Mono a 0)) |- (Inhabited P a 0 f) =COMP= Unit : type ;
     (a : Nat) (b : Nat) (f : (Mono a (succ b))) |- (Inhabited P a (succ b) f) =COMP= (P a b f) : type ;
+  Uniqueness
+    # No rule of its own: (Inhabited P a b f) stands for what the Computation rules give, and what is unique there
+    # is unique here.
 End ;
 
 # a map to a target with an element is a skip or a hit
@@ -126,10 +139,18 @@ End ;
 # maps to one element are equal to it, and so are the maps to no element after skip; nothing is said of other maps
 Type Collapsed
   Formation (a : Nat) (b : Nat) (f : (Mono a b)) |- (Collapsed a b f) : type ;
+  Introduction
+    # No rule of its own: (Collapsed a b f) stands for what the Computation rules give, and is introduced as that
+    # is.
+  Elimination
+    # No rule of its own: (Collapsed a b f) stands for what the Computation rules give, and is used as that is.
   Computation
     (a : Nat) (f : (Mono a 0)) |- (Collapsed a 0 f) =COMP= (Id (Mono a 1) (skip f) (collapse a)) : type ;
     (a : Nat) (f : (Mono a 1)) |- (Collapsed a 1 f) =COMP= (Id (Mono a 1) f (collapse a)) : type ;
     (a : Nat) (b : Nat) (f : (Mono a (succ (succ b)))) |- (Collapsed a (succ (succ b)) f) =COMP= Unit : type ;
+  Uniqueness
+    # No rule of its own: (Collapsed a b f) stands for what the Computation rules give, and what is unique there is
+    # unique here.
 End ;
 
 Schema collapsed (a : Nat) (b : Nat) (f : (Mono a b)) : (Collapsed a b f)

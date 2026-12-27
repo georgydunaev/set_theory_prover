@@ -462,7 +462,7 @@ class TestRocqAndLean(unittest.TestCase):
     def test_lean3_and_lean4_differ_only_where_they_say(self):
         """Each file is complete in itself; a rule that both have is written in the same way in both."""
         def blocks(name):
-            text = re.sub(r"(?m)^#.*\n", "", self.text(name))
+            text = re.sub(r"(?m)^\s*#.*\n", "", self.text(name))
             return {b.split()[1]: b.strip() for b in re.split(r"\n\s*\n", text) if b.split() and b.split()[0] in ("Type", "Const", "Axm")}
         three, four = blocks("lean3"), blocks("lean4")
         differ = {name for name in three.keys() | four.keys() if three.get(name) != four.get(name)}

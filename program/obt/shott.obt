@@ -22,11 +22,27 @@ Type I
   Introduction
     i0 : I ;
     i1 : I ;
+  Elimination
+    # No rule: a point of I need not be one of the two ends. The axiom leq_total allows a proof by the order of two
+    # points.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: a Uniqueness rule puts an element together again from its parts, and without an Elimination rule it
+    # has none.
 End ;
 
 Type Leq
   Formation
     (s : I) (t : I) |- (Leq s t) : (U 0) ;
+  Introduction
+    # No rule here: the axioms leq_refl, leq_trans, leq_first and leq_last say what is before what.
+  Elimination
+    # No rule here: a proof of (Leq s t) is used by the axioms, such as leq_antisym.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule here: that any two proofs of (Leq s t) are equal is the axiom leq_isProp.
 End ;
 
 # any two elements of A are equal

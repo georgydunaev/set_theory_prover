@@ -206,7 +206,7 @@ class TestFactory(unittest.TestCase):
                       ("  Computation\n    (x : E)", "  Computation\n    (x : V) |- (s x) =COMP= (t x) : E ;\n    (x : E)", "does not hold at the object V"),
                       ("and t (x : V) |- (t x) : E", "and t (x : E) |- (t x) : E", "the functions are not the arrows"),
                       ("(Id E (s (r (s (r x)))) (s (r x)))", "(Id E (s (r (s (r x)))) x)", "loop_twice does not hold"),
-                      ("Type E Formation E : type ; End ;", factory.terminal_block("E", dict(zip("xyphPA", "xyphPA"))), "E gets a point")],
+                      (factory.proved_category.object_block("E"), factory.terminal_block("E", dict(zip("xyphPA", "xyphPA"))), "E gets a point")],
             "involution": [("(g (g x)) =COMP= x", "(g (g x)) =COMP= (g x)", "does not hold at the object G")],
             "simplexes2": [("(s1_1 (d2_0 x)) =COMP= (d1_0 D0_point)", "(s1_1 (d2_0 x)) =COMP= (d1_1 D0_point)", "does not hold at the object D0"),
                            ("(s1_0 (d2_1 x)) =COMP= x", "(s1_0 (d2_2 x)) =COMP= x", "does not hold at the object D0 for the arrow d1_0"),

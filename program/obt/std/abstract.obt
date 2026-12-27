@@ -23,11 +23,23 @@ Type Ty
     (a : Ty) (b : Ty) |- (arr a b) : Ty ;
     (a : Ty) (b : Ty) |- (prod a b) : Ty ;
     (a : Ty) |- (list a) : Ty ;
+  Elimination
+    # No rule: a function takes a Ty apart by its own Computation rules, one for each constructor, so no recursor is
+    # needed.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: a Uniqueness rule puts an element together again from its parts, and without an Elimination rule it
+    # has none.
 End ;
 
 # the values of a type, when base is X
 Type Val (X : type)
   Formation (t : Ty) |- (Val X t) : type ;
+  Introduction
+    # No rule of its own: (Val X t) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Val X t) stands for what the Computation rules give, and is used as that is.
   Computation
     (Val X base) =COMP= X : type ;
     (Val X nat) =COMP= Nat : type ;
@@ -35,6 +47,9 @@ Type Val (X : type)
     (a : Ty) (b : Ty) |- (Val X (arr a b)) =COMP= (Pi (x : (Val X a)) -> (Val X b)) : type ;
     (a : Ty) (b : Ty) |- (Val X (prod a b)) =COMP= (Sigma (x : (Val X a)) * (Val X b)) : type ;
     (a : Ty) |- (Val X (list a)) =COMP= (List (Val X a)) : type ;
+  Uniqueness
+    # No rule of its own: (Val X t) stands for what the Computation rules give, and what is unique there is unique
+    # here.
 End ;
 
 # ==== programs ====
@@ -45,6 +60,14 @@ Type Ctx
   Introduction
     none : Ctx ;
     (a : Ty) (G : Ctx) |- (ext a G) : Ctx ;
+  Elimination
+    # No rule: a function takes a Ctx apart by its own Computation rules, one for each constructor, so no recursor
+    # is needed.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: a Uniqueness rule puts an element together again from its parts, and without an Elimination rule it
+    # has none.
 End ;
 
 # a variable: here is the last one, (there b v) skips one of type b
@@ -59,6 +82,11 @@ Type Var
     (s(G : Ctx) (t : Ty) (b : Ty) (v : (Var G t)) (i : (P G t v)) : (P (ext b G) t (there b v)))
     (G : Ctx) (t : Ty) (v : (Var G t))
       |- (var_rec P h s v) : (P G t v) ;
+  Computation
+    # No rule: the recursor is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: the recursor is used only in proofs, and none of them needs an equation between an element and the
+    # one rebuilt from its parts.
 End ;
 
 # the built-in functions; const and op are the only ones that know base
@@ -95,6 +123,11 @@ Type Prim (K : type) (O : type)
     (p13(a : Ty) (b : Ty) : (P (arr b (arr (arr a (arr b b)) (arr (list a) b))) (fold K O a b)))
     (t : Ty) (p : (Prim K O t))
       |- (prim_rec P p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p) : (P t p) ;
+  Computation
+    # No rule: the recursor is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: the recursor is used only in proofs, and none of them needs an equation between an element and the
+    # one rebuilt from its parts.
 End ;
 
 Type Tm (K : type) (O : type)
@@ -112,6 +145,11 @@ Type Tm (K : type) (O : type)
     (v4(G : Ctx) (a : Ty) (b : Ty) (f : (Tm K O G (arr a b))) (e : (Tm K O G a)) (i : (P G (arr a b) f)) (j : (P G a e)) : (P G b (call f e)))
     (G : Ctx) (t : Ty) (e : (Tm K O G t))
       |- (tm_rec P v1 v2 v3 v4 e) : (P G t e) ;
+  Computation
+    # No rule: the recursor is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: the recursor is used only in proofs, and none of them needs an equation between an element and the
+    # one rebuilt from its parts.
 End ;
 
 # ==== running a program ====
@@ -128,6 +166,9 @@ Type Env (X : type)
   Computation
     (G : Ctx) (r : (Env X G)) (a : Ty) (x : (Val X a)) |- (top (push a x r)) =COMP= x : (Val X a) ;
     (G : Ctx) (r : (Env X G)) (a : Ty) (x : (Val X a)) |- (rest (push a x r)) =COMP= r : (Env X G) ;
+  Uniqueness
+    # No rule: that an element of (Env X (ext a G)) is (push a (top r) (rest r)) is not needed in this file, and it
+    # would say nothing about (Env X none).
 End ;
 
 Const look (X : type) (G : Ctx) (t : Ty) (v : (Var G t)) (r : (Env X G)) |- (look X v r) : (Val X t) ;
@@ -191,17 +232,30 @@ abbrevTerm run (X : type) (K : type) (O : type) (c(k : K) : X) (b(o : O) (x : X)
 # lists of the same length with related elements
 Type RelList (A : type) (B : type) (R(x : A) (y : B) : type)
   Formation (l : (List A)) (m : (List B)) |- (RelList A B R l m) : type ;
+  Introduction
+    # No rule of its own: (RelList A B R l m) stands for what the Computation rules give, and is introduced as that
+    # is.
+  Elimination
+    # No rule of its own: (RelList A B R l m) stands for what the Computation rules give, and is used as that is.
   Computation
     (RelList A B R (nil A) (nil B)) =COMP= Unit : type ;
     (y : B) (m : (List B)) |- (RelList A B R (nil A) (cons B y m)) =COMP= Empty : type ;
     (x : A) (l : (List A)) |- (RelList A B R (cons A x l) (nil B)) =COMP= Empty : type ;
     (x : A) (l : (List A)) (y : B) (m : (List B))
       |- (RelList A B R (cons A x l) (cons B y m)) =COMP= (Sigma (p : (R x y)) * (RelList A B R l m)) : type ;
+  Uniqueness
+    # No rule of its own: (RelList A B R l m) stands for what the Computation rules give, and what is unique there
+    # is unique here.
 End ;
 
 # related values of the type t: at base by R, functions if they take related arguments to related values
 Type Rel (X : type) (Y : type) (R(x : X) (y : Y) : type)
   Formation (t : Ty) (x : (Val X t)) (y : (Val Y t)) |- (Rel X Y R t x y) : type ;
+  Introduction
+    # No rule of its own: (Rel X Y R t x y) stands for what the Computation rules give, and is introduced as that
+    # is.
+  Elimination
+    # No rule of its own: (Rel X Y R t x y) stands for what the Computation rules give, and is used as that is.
   Computation
     (x : X) (y : Y) |- (Rel X Y R base x y) =COMP= (R x y) : type ;
     (x : Nat) (y : Nat) |- (Rel X Y R nat x y) =COMP= (Id Nat x y) : type ;
@@ -214,14 +268,25 @@ Type Rel (X : type) (Y : type) (R(x : X) (y : Y) : type)
          =COMP= (Sigma (i : (Rel X Y R a (fst p) (fst q))) * (Rel X Y R b (snd p) (snd q))) : type ;
     (a : Ty) (l : (Val X (list a))) (m : (Val Y (list a)))
       |- (Rel X Y R (list a) l m) =COMP= (RelList (Val X a) (Val Y a) (x. y. (Rel X Y R a x y)) l m) : type ;
+  Uniqueness
+    # No rule of its own: (Rel X Y R t x y) stands for what the Computation rules give, and what is unique there is
+    # unique here.
 End ;
 
 Type RelEnv (X : type) (Y : type) (R(x : X) (y : Y) : type)
   Formation (G : Ctx) (r : (Env X G)) (s : (Env Y G)) |- (RelEnv X Y R G r s) : type ;
+  Introduction
+    # No rule of its own: (RelEnv X Y R G r s) stands for what the Computation rules give, and is introduced as that
+    # is.
+  Elimination
+    # No rule of its own: (RelEnv X Y R G r s) stands for what the Computation rules give, and is used as that is.
   Computation
     (r : (Env X none)) (s : (Env Y none)) |- (RelEnv X Y R none r s) =COMP= Unit : type ;
     (a : Ty) (G : Ctx) (r : (Env X (ext a G))) (s : (Env Y (ext a G)))
       |- (RelEnv X Y R (ext a G) r s) =COMP= (Sigma (i : (Rel X Y R a (top r) (top s))) * (RelEnv X Y R G (rest r) (rest s))) : type ;
+  Uniqueness
+    # No rule of its own: (RelEnv X Y R G r s) stands for what the Computation rules give, and what is unique there
+    # is unique here.
 End ;
 
 # ==== every program respects every relation ====

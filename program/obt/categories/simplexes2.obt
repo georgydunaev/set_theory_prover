@@ -26,13 +26,41 @@ use "../std/list.obt";
 # ==== objects ====
 
 Type D0
-  Formation D0 : type ;
-  Introduction D0_point : D0 ;
-  Elimination (P(x : D0) : type) (p : (P D0_point)) (x : D0) |- (D0_rec P p x) : (P x) ;
-  Computation (P(x : D0) : type) (p : (P D0_point)) |- (D0_rec P p D0_point) =COMP= p : (P D0_point) ;
+  Formation
+    D0 : type ;
+  Introduction
+    D0_point : D0 ;
+  Elimination
+    (P(x : D0) : type) (p : (P D0_point)) (x : D0) |- (D0_rec P p x) : (P x) ;
+  Computation
+    (P(x : D0) : type) (p : (P D0_point)) |- (D0_rec P p D0_point) =COMP= p : (P D0_point) ;
+  Uniqueness
+    # No rule: that every element is equal to D0_point is the theorem D0_only, below. The system does not compute with it.
 End ;
-Type D1 Formation D1 : type ; End ;
-Type D2 Formation D2 : type ; End ;
+Type D1
+  Formation
+    D1 : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
+Type D2
+  Formation
+    D2 : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
 
 # ==== arrows ====
 

@@ -537,13 +537,11 @@ def terminal_block(obj, names):
     """The rules of a type with one element."""
     x, p, P = names["x"], names["p"], names["P"]
     point, rec = obj + "_point", obj + "_rec"
-    return f"""Type {obj}
-  Formation {obj} : type ;
-  Introduction {point} : {obj} ;
-  Elimination ({P}({x} : {obj}) : type) ({p} : ({P} {point})) ({x} : {obj}) |- ({rec} {P} {p} {x}) : ({P} {x}) ;
-  Computation ({P}({x} : {obj}) : type) ({p} : ({P} {point})) |- ({rec} {P} {p} {point}) =COMP= {p} : ({P} {point}) ;
-End ;
-"""
+    motive = f"({P}({x} : {obj}) : type) ({p} : ({P} {point}))"
+    return proved_category.type_block(obj, formation=f"{obj} : type ;", introduction=f"{point} : {obj} ;",
+        elimination=f"{motive} ({x} : {obj}) |- ({rec} {P} {p} {x}) : ({P} {x}) ;",
+        computation=f"{motive} |- ({rec} {P} {p} {point}) =COMP= {p} : ({P} {point}) ;",
+        uniqueness=proved_category.NoRule(f"that every element is equal to {point} is the theorem {obj}_only, below. The system does not compute with it."))
 
 
 def terminal_theorems(obj, names):
@@ -610,7 +608,7 @@ def write_theory(category, paths, terms, checked, source, directory):
                        "A type without an induction rule may have elements that no arrow below makes. See docs/explain/THEORY_FACTORY.md.") + "\n")
     out += [f'use "{os.path.relpath(os.path.join(STD, name), directory)}";\n' for name in USED]
     out.append("\n# ==== objects ====\n\n")
-    out += [terminal_block(obj, names) if obj in terms.points else f"Type {obj} Formation {obj} : type ; End ;\n" for obj in category.objects]
+    out += [terminal_block(obj, names) if obj in terms.points else proved_category.object_block(obj) for obj in category.objects]
     if category.arrows:
         out.append("\n# ==== arrows ====\n\n")
         typings = [f"{g} ({x} : {a}) |- ({g} {x}) : {b} ;" for g, (a, b) in category.arrows.items()]
@@ -808,7 +806,7 @@ class Model:
         types = [b[1] for b in blocks if b[0] == "Type"]
         self.require(types == self.objects, "the types are not the objects")
         for block in blocks:
-            if block[0] == "Type" and block != ["Type", block[1], "Formation", block[1], ":", "type", ";", "End"]:
+            if block[0] == "Type" and block + [";"] != tokens(proved_category.object_block(block[1])):
                 self.require(block + [";"] == tokens(terminal_block(block[1], variables(self.category))), f"the rules of {block[1]} are not those of a type with one element")
                 terminals.append(block[1])
         consts = {t + "_point": {d: self.point(d, t) for d in self.objects} for t in terminals}

@@ -35,7 +35,18 @@ Schema holds_point (d : Ob) (P(x : (Hom d terminal)) : type) (p : (P (to_termina
 
 # ==== the theory ====
 
-Type y Formation (c : Ob) |- (y c) : type ; End ;
+Type y
+  Formation
+    (c : Ob) |- (y c) : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
 
 Const act (a : Ob) (b : Ob) (f : (Hom a b)) (x : (y a)) |- (act a b f x) : (y b) ;
   Computation

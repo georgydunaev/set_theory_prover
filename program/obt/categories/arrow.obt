@@ -25,12 +25,29 @@ use "../std/list.obt";
 
 # ==== objects ====
 
-Type zero Formation zero : type ; End ;
+Type zero
+  Formation
+    zero : type ;
+  Introduction
+    # No rule: which elements there are depends on the presheaf. Arrows make elements from elements.
+  Elimination
+    # No rule: the type may have elements that no arrow makes, so there is no proof by cases.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule an element has no parts to be put together again from.
+End ;
 Type one
-  Formation one : type ;
-  Introduction one_point : one ;
-  Elimination (P(x : one) : type) (p : (P one_point)) (x : one) |- (one_rec P p x) : (P x) ;
-  Computation (P(x : one) : type) (p : (P one_point)) |- (one_rec P p one_point) =COMP= p : (P one_point) ;
+  Formation
+    one : type ;
+  Introduction
+    one_point : one ;
+  Elimination
+    (P(x : one) : type) (p : (P one_point)) (x : one) |- (one_rec P p x) : (P x) ;
+  Computation
+    (P(x : one) : type) (p : (P one_point)) |- (one_rec P p one_point) =COMP= p : (P one_point) ;
+  Uniqueness
+    # No rule: that every element is equal to one_point is the theorem one_only, below. The system does not compute with it.
 End ;
 
 # ==== arrows ====
