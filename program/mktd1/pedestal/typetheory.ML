@@ -310,10 +310,11 @@ datatype
      proof; the citation concludes exactly that statement. *)
   | PThm_prf of string
   (* Proof aliases: PAlias_prf (name, premises, body) is one use of the derived
-     rule name (a proof abbreviation, defined once by an SML function, Thm.alias).  The body is the
-     rule's proof with its premises left as slots: PSlot_prf i stands for premise i of the nearest
-     enclosing alias.  The use concludes what the body concludes once slot i is given the conclusion
-     of premise i; the pedestal checks the body at every use.  Displays show the use as one step. *)
+     rule name (a proof abbreviation, defined once by an SML function, Thm.alias).  The premises and
+     the body are proofs.  In the body PSlot_prf i stands for the premise with the number i, counted
+     from 0, of the nearest enclosing alias.  The use proves the statement that the body proves when
+     PSlot_prf i proves the statement of the premise i (Thm.derive_in); the pedestal computes the
+     statement of the body at every use.  Displays show the use as one step. *)
   | PAlias_prf of string * 'Prf_EXPRESSION list * 'Prf_EXPRESSION
   | PSlot_prf of int
   (* PLAN_9 section 2.6 (#8238): the atom IFV, FFI or CtxIFV with literal arguments. The pedestal

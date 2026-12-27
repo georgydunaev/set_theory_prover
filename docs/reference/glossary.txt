@@ -26,7 +26,7 @@ A precise description of which expressions are statements and which statements a
 A statement that is accepted without proof. An axiom schema is a rule that gives one axiom for each formula, for example class comprehension in [[mk]].
 
 @ math/inference-rule | Inference rule
-An inference rule specifies which conclusion may be drawn from given premises. For example, modus ponens gives ψ from φ → ψ and φ.
+A rule that makes a proof of one formula from proofs of others. For example, modus ponens makes a proof of 𝛙 from a proof of ‹⟦𝛗⟧ → ⟦𝛙⟧› and a proof of 𝛗.
 
 @ math/derivation | Derivation
 A tree of applications of [[inference-rule|inference rules]] whose root is the statement proved and whose leaves are axioms or hypotheses.
@@ -43,7 +43,7 @@ Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikiped
 The parts of a proof checker that must be correct for an accepted proof to be correct: the [[pedestal]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of the file FACTBOOK.md of the prover.
 
 @ math/propositions-as-types | Propositions as types
-The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
+The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of the proposition ‹⟦A⟧ → ⟦B⟧› is a function that turns proofs of A into proofs of B.
 
 Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
 
@@ -150,7 +150,7 @@ A formula without hypotheses, ⊢ φ, that the [[pedestal]] has built from the a
 The file program/base/base_pedestal.ML, which loads nothing: the language, the axioms and four rules, which are modus ponens (mp), generalisation (gen), [[substitution]] of a term (inst_term) and of a formula (inst_meta). Natural deduction is derived from them outside the pedestal: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
 
 @ base/metavariable | Metavariable
-A letter that stands for a formula. F(t₁, …, tₙ) stands for a formula about the terms t₁, …, tₙ. One axiom with a metavariable takes the place of an axiom schema. "x is not free in P" needs no check: P has no argument, so a formula put for it cannot refer to x.
+A letter that stands for a formula. F(t₁, …, tₙ) stands for a formula about the terms t₁, …, tₙ. One axiom with a metavariable takes the place of an axiom schema. The condition that x is not free in P needs no check: P has no argument, so a formula put for it cannot refer to x.
 
 @ base/substitution | Substitution
 The rule inst_term puts a term for a free name, and the rule inst_meta puts a formula for a [[metavariable]]. Neither can capture a variable, because bound variables are numbers and free ones are names.
@@ -216,7 +216,7 @@ The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tar
 The logical part of MKTD1: the language, the form of its judgements and the rules of logic, without the axioms of class theory. It is a classical sequent calculus, and its language can quote its own formulas ([[quotation]]).
 
 @ mktd1/sequent | Sequent
-The judgement (𝒯, C ⊢ φ), read "in the [[theory-symbols|theory]] 𝒯, the formula φ follows from the hypotheses C". A [[derivation]] says which rules establish it.
+The judgement (𝒯, C ⊢ φ). It says that the formula φ is derivable in the [[theory-symbols|theory]] 𝒯 from the hypotheses C. A [[derivation]] is a proof of it. The statement is not a formula; Holds(𝒯, C ⊢ φ) is the formula which says that it is derivable.
 
 @ mktd1/context | Context
 The finite list C = [φ₁, …, φₙ] of hypotheses in a [[sequent]] (𝒯, C ⊢ φ). Its members are formulas. The rules compare contexts up to order and repetition.
@@ -234,7 +234,7 @@ The program in program/mktd1/pedestal/ that checks derivations. It follows the [
 A statement that is built into the [[pedestal]] and accepted without proof. Its entry has a status that begins with "Postulated" ([[status]]).
 
 @ mktd1/inference-rule | Inference rule
-An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (ℱ, C ⊢ φ) and the conclusion is (𝒯, C ⊢ φ). Both have the same [[context|hypotheses]] C and formula φ.
+A rule that makes a proof of one statement from proofs of other statements, its premises. In the outline, Rul marks an inference rule. <<rul_in_t|InT>> makes a proof of (𝒯, C ⊢ φ) from a proof of (ℱ, C ⊢ φ). The two statements have the same [[context|hypotheses]] C and the same formula φ.
 
 @ mktd1/side-condition | Side condition
 An additional requirement for applying a rule. It can concern an expression or the [[derivation|proof]] of a premise. <<rul_in_t|InT>> checks how the premise was proved. Two proofs of the same statement can therefore give different results when submitted to InT.
@@ -257,9 +257,9 @@ The assumption, stated and not proved, that a structure of the kind required for
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
 
 @ mktd1/metalevel | Metalevel
-How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the pedestal calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, antiquotation lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
+How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the pedestal calls it Truth.Expression). Expressions that name expressions are at metalevel 2. For example, the [[quotation]] ‹x ∈ y› is an expression of the sort Fm.Expression (metalevel 2), and it names the formula x ∈ y of the sort Fm (metalevel 1). Quotation raises the metalevel by one, antiquotation lowers it by one, and ⟦‹e›⟧ is e for every closed expression e.
 
-A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
+A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 is a name of a formula (judgement (𝛂 : Fm)); the letter as written is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula that it names. This is how an axiom schema takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
@@ -275,7 +275,7 @@ An object-level formula speaks only about classes: it contains no [[holds|Holds]
 @ mktd1/stratification | Stratification
 The pedestal rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
-Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in ℱ", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in ℱ", while G says the opposite. If ℱ proves not-G, then "G is provable in ℱ" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
+Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says that G is not provable in ℱ, by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) makes a proof that G is provable in ℱ, while G says the opposite. If ℱ proves ‹¬⟦G⟧›, then ℱ proves that G is provable in ℱ, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
 
 This is an argument about ℱ, not a derivation inside the pedestal: the pedestal has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, was not adopted (decision mktd1/strata).
 
@@ -409,7 +409,7 @@ An ordered list of typed declarations. In (x : A, h : P(x)), the type of h refer
 The sort of propositions. P : Prop says that P is a proposition. A further term p : P supplies a proof.
 
 @ mktd3/proof-term | Proof term
-A term p with p : P, where P is a proposition: p is a proof of P in the given [[context]]. For example, a function that takes proofs of P to proofs of Q proves that P implies Q.
+A term p with p : P, where P is a proposition: p is a proof of P in the given [[context]]. For example, a function that takes proofs of P to proofs of Q is a proof of the proposition P → Q.
 
 @ mktd3/pi | Dependent function type (Π)
 A term of type Π(x : A). B(x) takes an argument a of type A and returns a term of type B(a).
@@ -623,7 +623,7 @@ A relation R between A and B for which each a has exactly one b with R(a, b), an
 An equality of equalities with four corners and four sides. The symmetry sym exchanges the two directions of a square; path induction is proved with it.
 
 @ hiobtt/univalence | Univalence
-In HiObTT it is a construction, not an axiom: an equivalence f gives the [[hiobtt/correspondence|correspondence]] "f(a) is equal to b", and so an equality of types. Transport along it is f, by computing.
+In HiObTT it is a construction, not an axiom: an equivalence f gives the [[hiobtt/correspondence|correspondence]] in which a corresponds to b if f(a) is equal to b, and so an equality of types. Transport along it is f, by computing.
 
 @ hiobtt/theory-file | Theory file
 The file program/obt/hiobtt.obt, which states a part of the rules of HiObTT. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Narya.
@@ -670,7 +670,7 @@ ISABELLE has no pedestal in Obelisk. It is written down in a [[isabelle/theory-f
 The logic in which Isabelle states all rules: intuitionistic higher-order logic with implication ⟹, universal quantification ⋀ and equality ≡. Its propositions are the terms of the type prop.
 
 @ isabelle/object-logic | Object logic
-A logic declared in [[isabelle/pure|Pure]] by types, constants and axioms. A rule of it is a proposition of Pure: the rule "from P ⟶ Q and P follows Q" is the axiom (P ⟶ Q) ⟹ P ⟹ Q.
+A logic declared in [[isabelle/pure|Pure]] by types, constants and axioms. A rule of it is a proposition of Pure: the rule that makes a proof of Q from a proof of P ⟶ Q and a proof of P is the axiom (P ⟶ Q) ⟹ P ⟹ Q.
 
 @ isabelle/hol | HOL
 Higher-order logic: simple types, functions, and formulas as terms of the type bool. It is classical and has a choice operator and an infinite type.
@@ -707,7 +707,7 @@ The first symbol of an expression of Metamath. In [[metamath/set-mm|set.mm]] a v
 Expressions are put for all variables of an axiom or theorem at once, each of the [[metamath/typecode|typecode]] of its variable. It is allowed if it respects the conditions on [[metamath/disjoint-variables|disjoint variables]]. A variable may come under a quantifier: nothing is renamed.
 
 @ metamath/disjoint-variables | Disjoint variables
-The condition $d x y on two variables x and y of a theorem. The expressions put for them must have no variable in common, and any two variables, one of each, must be under such a condition again. $d x φ is stricter than "x is not free in φ": x must not occur in φ at all.
+The condition $d x y on two variables x and y of a theorem. The expressions put for them must have no variable in common, and any two variables, one of each, must be under such a condition again. $d x φ is stricter than the condition that x is not free in φ: x must not occur in φ at all.
 
 @ metamath/dummy | Dummy variable
 A variable that a proof uses and its statement does not mention. The [[metamath/theory-file|theory file]] has a rule for it: there is always one more variable, disjoint from a given list of expressions.

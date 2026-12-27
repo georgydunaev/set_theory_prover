@@ -27,7 +27,8 @@ sig
      This operation produces a statement, never a theorem certificate. *)
   val inference_conclusion : (Prf -> Stmt.Expression) -> Prf -> Stmt.Expression
   val derive : Prf -> Stmt.Expression
-  (* derive_in env p: derive with slot i bound to the i-th statement of env (a proof alias body) *)
+  (* derive_in env p: the statement that p proves when PSlot_prf i proves the statement with the number i,
+     counted from 0, in env; p is a proof alias body *)
   val derive_in : Stmt.Expression list -> Prf -> Stmt.Expression
   val check : Prf -> Thm
   val slow_check : Prf -> Thm
@@ -798,10 +799,10 @@ struct
   ;
 
 
-  (* env: the conclusions of the premises of the nearest enclosing alias, read by its slots *)
+  (* env: the statements that the premises of the nearest enclosing alias prove, read by its slots *)
   fun derive_in (env : Stmt.Expression list) (pp : Prf) : Stmt.Expression =
     let
-      (* [WHY] one table per env: the conclusion of a slot depends on the enclosing alias *)
+      (* [WHY] one table per env: the statement of a slot depends on the enclosing alias *)
       val conclusions = NodeMemo.new node_hash : (Prf, Stmt.Expression) NodeMemo.table
       fun go (q as Prf_id p) = NodeMemo.lookup conclusions q (fn () =>
         case p of
@@ -816,9 +817,9 @@ struct
   (* [WHY] A derived rule (an SML function building pedestal steps) was inlined at
      every use, so derivation pages listed hundreds of steps per script line, and a premise proof
      stored next to an expansion containing it would double the size at every nesting level.  The
-     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
-     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and the
-     body must derive the stated conclusion with slot i bound to the statement of premise i (#8206:
+     rule is therefore run on slot theorems: the slot theorem i is the statement of premise i with the proof
+     PSlot_prf i.  Soundness: that statement is already proved, by premise i, and the statement
+     computed for the body from the statements of the premises must be the one the rule returned (#8206:
      a slot kept from another alias would be read as a premise of this one). *)
   fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
     let val slots = List.tabulate (List.length premises,
