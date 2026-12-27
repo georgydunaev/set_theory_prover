@@ -84,6 +84,7 @@ to apply it to $A$ one writes \code{($c$)($A$)}. The replacement is one of words
 \code{definition $d$ ($\bar x$) : $A$ = $B$} & the operator at the head of $A$ is new, and $\forall\bar x.\,A=B$ is the definition $d$ \\
 \code{definition $d$ ($\bar x$) elem $z$ : $z$ in $A$ <--> $\varphi$} & the operator at the head of $A$ is new, defined by $\forall\bar x\,\forall z.\,(z\in A\leftrightarrow\varphi)$ \\
 \code{defAlias $a$ := $d$} & $a$ is a second name of the definition $d$ \\
+\code{discouraged $n$ : $r$ use $\bar m$ allowed $\bar k$} & new proofs should cite the entries $\bar m$ instead of $n$, for the reason $r$; the proofs of $\bar m$ and $\bar k$ may cite $n$. Validity does not depend on it \\
 \code{rule $r$ [$\bar x$] ($h_1$ : $\varphi_1$)\dots\ : $\psi$ $\beta$} & a derived rule: $\psi$ from $\varphi_1,\dots$, for all classes $\bar x$, proved by the block $\beta$ from the facts $h_i$ \\
 \code{lemma $n$ : $\varphi$ $\beta$} & $\varphi$, proved by the block $\beta$; later proofs cite it as $n$ \\
 \bottomrule
