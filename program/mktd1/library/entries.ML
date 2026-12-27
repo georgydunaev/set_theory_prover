@@ -3414,6 +3414,8 @@ fun checked_class_law title witness () : Entry =
   field_opt_comment = NONE,
   field_cmd = Unit_id
 };
+(* The same for a theorem that is a component of a structure of the library, cited by its name. *)
+fun named_class_law title name = checked_class_law title (ThmWithPrf.check (Prf_id (PThm_prf name)));
 
 (* [WHY] #8219: every pedestal axiom has an index entry; the statement is read from the pedestal rule
    itself, so the entry and PairSetAx cannot disagree. *)
@@ -3955,6 +3957,18 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_limit_ordinal", named_definition "Successor-closed ordinal class" def_limit_ord_cert),
   ("def_nonempty_limit_ordinal_class", named_definition "Nonempty successor-closed ordinal class" def_nonempty_limit_ord_cert),
   ("thm_empty_limit_ordinal", checked_class_law "The empty ordinal is a limit ordinal" (Mktd1Reader.theorem "thm_empty_limit_ordinal")),
+  ("thm_ordinal_member_or_includes", named_class_law "One of two ordinals is a member of the other or includes it"
+     "thm_ordinal_member_or_includes"),
+  ("thm_ordinal_subclass_of_member", named_class_law "An ordinal included in a member of c is a member of c"
+     "thm_ordinal_subclass_of_member"),
+  ("thm_ordinal_subclass_cases", named_class_law "An ordinal included in b is a member of b or is b"
+     "thm_ordinal_subclass_cases"),
+  ("thm_ordinal_successor_subclass", named_class_law "The successor of a member of an ordinal is a subclass of it"
+     "thm_ordinal_successor_subclass"),
+  ("thm_ordinal_successor_injective", named_class_law "Ordinals with equal successors are equal"
+     "thm_ordinal_successor_injective"),
+  ("thm_limit_ordinal_successor", named_class_law "A limit ordinal contains the successor of each member"
+     "thm_limit_ordinal_successor"),
   ("def_indexed_union_closed",        indexed_union_closed_def_entry),
   ("def_von_neumann_stage_laws",       v_stage_laws_def_entry),
   ("def_von_neumann_stage_graph",      v_stage_graph_def_entry),
@@ -3982,9 +3996,37 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" thm_power_member_subclass),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
   ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" (Mktd1Reader.theorem "thm_singleton_is_set")),
+  ("thm_member_subclass_of_union", named_class_law "A member of a class is a subclass of its union"
+     "thm_member_subclass_of_union"),
+  ("thm_left_subclass_of_binary_union", named_class_law "A class is a subclass of its union with a second class"
+     "thm_left_subclass_of_binary_union"),
+  ("thm_right_subclass_of_binary_union", named_class_law "A class is a subclass of the union of a first class with it"
+     "thm_right_subclass_of_binary_union"),
+  ("thm_binary_union_member_cases", named_class_law "An element of a union is in one of the two classes"
+     "thm_binary_union_member_cases"),
+  ("thm_in_own_successor", named_class_law "A set is a member of its successor"
+     "thm_in_own_successor"),
+  ("thm_subclass_of_successor", named_class_law "A class is a subclass of its successor"
+     "thm_subclass_of_successor"),
+  ("thm_successor_member_cases", named_class_law "A member of the successor of a is a member of a or is a"
+     "thm_successor_member_cases"),
   ("thm_inter_of_equals_left", checked_class_law "The intersection of two equal classes is the first" thm_inter_of_equals_left),
   ("thm_inter_of_equals_right", checked_class_law "The intersection of two equal classes is the second" thm_inter_of_equals_right),
   ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
+  ("thm_pure_graph_components", named_class_law "The components of a pair in a class of pairs are sets"
+     "thm_pure_graph_components"),
+  ("thm_class_function_value_is_set", named_class_law "The values of a class function are sets"
+     "thm_class_function_value_is_set"),
+  ("thm_class_function_pair_value", named_class_law "The second component of a pair in a class function is the value"
+     "thm_class_function_pair_value"),
+  ("thm_class_function_graph_pair", named_class_law "A class function contains the pair of an argument and its value"
+     "thm_class_function_graph_pair"),
+  ("thm_function_space_monotone", named_class_law "The function space is monotone in the codomain"
+     "thm_function_space_monotone"),
+  ("thm_function_space_value", named_class_law "The value of a function at an element of its domain"
+     "thm_function_space_value"),
+  ("thm_function_space_domain_is_set", named_class_law "The domain of a set function is a set"
+     "thm_function_space_domain_is_set"),
   ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
   ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),
   ("thm_recursion_graph_unique", checked_class_law "At most one global recursion solution on the ordinals" thm_recursion_graph_unique),
@@ -4003,6 +4045,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_von_neumann_stage_graph_is_class_function", checked_class_law "The canonical stage graph is a class function on the ordinals" thm_von_neumann_stage_graph_is_class_function),
   ("thm_von_neumann_stage_graph_laws", checked_class_law "The canonical stage graph satisfies the stage laws" thm_von_neumann_stage_graph_laws),
   ("thm_every_set_in_von_neumann_stage", checked_class_law "Every set is included in a stage of the cumulative hierarchy" thm_every_set_in_von_neumann_stage),
+  ("thm_subclass_of_earlier_stage", named_class_law "A set included in an earlier stage is a member of the stage"
+     "thm_subclass_of_earlier_stage"),
+  ("thm_von_neumann_stage_monotone", named_class_law "The von Neumann stages are monotone"
+     "thm_von_neumann_stage_monotone"),
   ("thm_set_rank_graph_is_class_function", checked_class_law "The canonical rank graph is a class function on all sets" thm_set_rank_graph_is_class_function),
   ("thm_set_rank_is_least_stage", checked_class_law "The rank of a set is the least ordinal whose stage includes the set" thm_set_rank_is_least_stage),
   ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
@@ -4027,6 +4073,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_size_comparable", checked_class_law "Any two classes are comparable in size (global choice)" thm_class_size_comparable),
   ("thm_class_less_iff_cardinality_member", checked_class_law "X < Y exactly when |X| is a member of |Y|" thm_class_less_iff_cardinality_member),
   ("thm_smaller_class_is_set", checked_class_law "A class smaller than some class is a set" thm_smaller_class_is_set),
+  ("thm_less_or_equal_then_less", named_class_law "A class that injects into a smaller class is smaller"
+     "thm_less_or_equal_then_less"),
+  ("thm_member_of_cardinal_is_smaller", named_class_law "A member of a cardinal has smaller cardinality than the cardinal"
+     "thm_member_of_cardinal_is_smaller"),
   ("thm_cardinal_induction", checked_class_law "Induction on cardinals" thm_cardinal_induction),
   ("thm_induction_on_set_size", checked_class_law "Induction on the size of sets" thm_induction_on_set_size),
   ("thm_least_size_member", checked_class_law "Every nonempty class has a member of least size" thm_least_size_member),
@@ -4280,11 +4330,17 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_product_associative", checked_class_law "Multiplication of cardinalities is associative" thm_class_product_associative),
   ("thm_class_injects_into_product", checked_class_law "A injects into its product with a nonempty class" thm_class_injects_into_product),
   ("thm_class_product_singleton", checked_class_law "One is neutral for multiplication of cardinalities" thm_class_product_singleton),
+  ("thm_product_with_singleton_tag", named_class_law "The second projection of an element of A x {a} is a"
+     "thm_product_with_singleton_tag"),
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
+  ("thm_class_sum_left_member", named_class_law "The left injection into a disjoint sum"
+     "thm_class_sum_left_member"),
+  ("thm_class_sum_right_member", named_class_law "The right injection into a disjoint sum"
+     "thm_class_sum_right_member"),
   ("thm_class_sum_cardinality_cong", checked_class_law "Addition is well defined on cardinalities" thm_class_sum_cardinality_cong),
   ("thm_class_sum_commutative", checked_class_law "Addition of cardinalities is commutative" thm_class_sum_commutative),
   ("thm_class_sum_associative", checked_class_law "Addition of cardinalities is associative" thm_class_sum_associative),
@@ -4462,6 +4518,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_product_in_on", checked_class_law "The product of two ordinals is an ordinal" thm_ordinal_product_in_on),
   ("thm_ordinal_product_one_step", checked_class_law "The members of a b: the members of a c + a for c < b" thm_ordinal_product_one_step),
   ("thm_ordinal_product_members", checked_class_law "The members of a b: a c + r for c < b and r < a" thm_ordinal_product_members),
+  ("thm_ordinal_product_member", named_class_law "For c < b and d < a the ordinal a * c + d is below a * b"
+     "thm_ordinal_product_member"),
   ("thm_ordinal_product_zero", checked_class_law "a 0 = 0" thm_ordinal_product_zero),
   ("thm_ordinal_zero_product", checked_class_law "0 a = 0" thm_ordinal_zero_product),
   ("thm_ordinal_product_successor", checked_class_law "a (b + 1) = a b + a" thm_ordinal_product_successor),
@@ -4473,6 +4531,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_product_left_monotone", checked_class_law "If a <= b, then a c <= b c" thm_ordinal_product_left_monotone),
   ("thm_ordinal_product_left_cancellation", checked_class_law "If a > 0 and a b = a c, then b = c" thm_ordinal_product_left_cancellation),
   ("thm_ordinal_product_contains_right", checked_class_law "If a > 0, then b <= a b" thm_ordinal_product_contains_right),
+  ("thm_ordinal_product_contains_left", named_class_law "A product with a nonzero right factor is at least its left factor"
+     "thm_ordinal_product_contains_left"),
+  ("thm_ordinal_product_positive", named_class_law "A product of nonzero ordinals is not zero"
+     "thm_ordinal_product_positive"),
   ("thm_ordinal_product_distributive", checked_class_law "a (b + c) = a b + a c" thm_ordinal_product_distributive),
   ("thm_ordinal_product_associative", checked_class_law "(a b) c = a (b c)" thm_ordinal_product_associative),
   ("thm_ordinal_product_is_limit", checked_class_law "a b is a limit if b is a limit" thm_ordinal_product_is_limit),
@@ -4480,6 +4542,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_division_unique", checked_class_law "Quotient and remainder are unique" thm_ordinal_division_unique),
   ("thm_ordinal_power_in_on", checked_class_law "The power of two ordinals is an ordinal" thm_ordinal_power_in_on),
   ("thm_ordinal_power_one_step", checked_class_law "The members of a^b: 0 and the members of a^c a for c < b" thm_ordinal_power_one_step),
+  ("thm_ordinal_power_positive", named_class_law "A power of ordinals is not zero"
+     "thm_ordinal_power_positive"),
   ("thm_ordinal_power_zero", checked_class_law "a^0 = 1" thm_ordinal_power_zero),
   ("thm_ordinal_power_successor", checked_class_law "If a > 0, then a^(b + 1) = a^b a" thm_ordinal_power_successor),
   ("thm_ordinal_power_one", checked_class_law "If a > 0, then a^1 = a" thm_ordinal_power_one),

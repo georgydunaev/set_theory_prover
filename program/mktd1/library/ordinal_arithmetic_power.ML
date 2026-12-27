@@ -53,23 +53,30 @@ in
         val (z1,ex) = dest_or (concl either)
     in orE either (base (hyp (z1::g) z1))
          (choose (hyp (ex::g) ex) (fn c => fn info => step c (andE1 info) (andE2 info))) end
+  val thm_ordinal_power_positive = DefGen.verify "thm_ordinal_power_positive"
+    (law2 (va,vb) (fn _ => fn (ma,mb) => powBase ma mb (lift (gl_of ma) (selfInSucc zeroSet))))
+  val thm_ordinal_product_positive = DefGen.verify "thm_ordinal_product_positive"
+    (lawIf [va,vb] (fn [a,b] => [In emp a,In emp b] | _ => err "law")
+      (fn _ => (fn [ma,mb] => (fn [pa,pb] =>
+          let val z0 = lift (gl_of pb) zeroOn
+          in eqIn (chain (by thm_ordinal_sum_zero [prodIn ma z0] []) (by thm_ordinal_product_zero [ma] []))
+                  (prodMember ma mb pb pa) end
+        | _ => err "law") | _ => err "law")))
   (* 0 in a ^ b *)
-  fun powPositive ma mb = let val g = longest [ma,mb] in powBase ma mb (lift g (selfInSucc zeroSet)) end
+  fun powPositive ma mb = by thm_ordinal_power_positive [ma,mb] []
   (* pa : 0 in a, pb : 0 in b ==> 0 in a * b *)
-  fun prodPositive ma mb pa pb =
-    let val g = longest [ma,mb,pa,pb]
-        val m = prodMember ma mb pb pa val z0 = lift g zeroOn
-    in eqIn (chain (by thm_ordinal_sum_zero [prodIn (lift g ma) z0] []) (by thm_ordinal_product_zero [lift g ma] [])) m end
+  fun prodPositive ma mb pa pb = by thm_ordinal_product_positive [ma,mb] [pa,pb]
   (* one c= a from 0 in a *)
   fun oneSub ma pos = succSub pos (lift (gl_of pos) ma)
   fun subset g X Y move = let val v = DefGen.fresh_var () val h = In (EVar v) X in subI X Y v (move (hyp (h::g) h)) end
+  val thm_ordinal_product_contains_left = DefGen.verify "thm_ordinal_product_contains_left"
+    (lawIf [va,vb] (fn [a,b] => [In emp b] | _ => err "law")
+      (fn [x,a] => (fn [mx,ma] => (fn [pos] =>
+          rw (by thm_ordinal_product_one [mx] []) (Sub x (ordProd (x,a)))
+             (by thm_ordinal_product_right_weakly_monotone [mx,lift (gl_of pos) oneOn,ma] [oneSub ma pos])
+        | _ => err "law") | _ => err "law") | _ => err "law"))
   (* 0 in a ==> x c= x * a *)
-  fun growsWeakly mx ma pos =
-    let val g = longest [mx,ma,pos]
-        val mx = lift g mx and ma = lift g ma and pos = lift g pos
-        val x = subject mx and a = subject ma
-        val sub = by thm_ordinal_product_right_weakly_monotone [mx,lift g oneOn,ma] [oneSub ma pos]
-    in rw (by thm_ordinal_product_one [mx] []) (Sub x (ordProd (x,a))) sub end
+  fun growsWeakly mx ma pos = by thm_ordinal_product_contains_left [mx,ma] [pos]
 end
 end;
 

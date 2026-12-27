@@ -41,16 +41,22 @@ in
         in rw (eqSym (at df h)) (In z K) (bwd rule (andI s h)) end)
     in DefGen.iff_intro ahead back end)
 
-  fun inl B m = (* m : a in A ==> (a,0) in A + B *)
-    let val (a,A) = dest_in (concl m)
-        val p = pairIn m (at (selfIn tag0Set) m)
-        val rule = freshAll lem_class_sum_members [A,B,pr (a,tag0)]
-    in bwd rule (orI1 (In (pr (a,tag0)) (prod (B,sng tag1))) p) end
-  fun inr A m =
-    let val (b,B) = dest_in (concl m)
-        val p = pairIn m (at (selfIn tag1Set) m)
-        val rule = freshAll lem_class_sum_members [A,B,pr (b,tag1)]
-    in bwd rule (orI2 (In (pr (b,tag1)) (prod (A,sng tag0))) p) end
+  val thm_class_sum_left_member = lawUnder "thm_class_sum_left_member" [vA,vB,vx]
+    (fn [A,B,a] => [In a A] | _ => err "class sum")
+    (fn [A,B,a] => (fn [m] =>
+        bwd (freshAll lem_class_sum_members [A,B,pr (a,tag0)])
+            (orI1 (In (pr (a,tag0)) (prod (B,sng tag1))) (pairIn m (at (selfIn tag0Set) m)))
+      | _ => err "class sum") | _ => err "class sum")
+  val thm_class_sum_right_member = lawUnder "thm_class_sum_right_member" [vA,vB,vx]
+    (fn [A,B,b] => [In b B] | _ => err "class sum")
+    (fn [A,B,b] => (fn [m] =>
+        bwd (freshAll lem_class_sum_members [A,B,pr (b,tag1)])
+            (orI2 (In (pr (b,tag1)) (prod (A,sng tag0))) (pairIn m (at (selfIn tag1Set) m)))
+      | _ => err "class sum") | _ => err "class sum")
+  fun inl B m =    (* m : a in A ==> (a,0) in A + B *)
+    let val (a,A) = dest_in (concl m) in citeLaw thm_class_sum_left_member [A,B,a] [m] end
+  fun inr A m =    (* m : b in B ==> (b,{0}) in A + B *)
+    let val (b,B) = dest_in (concl m) in citeLaw thm_class_sum_right_member [A,B,b] [m] end
 
   (* m : z in A + B;  left gets  pr1 z in A, pr2 z = 0;  right gets  pr1 z in B, pr2 z = {0};
      both get z = (pr1 z, pr2 z) *)
@@ -244,10 +250,13 @@ end;
 (* ---- Associativity; sums of sets ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps ClassProduct ClassSum
+  val thm_product_with_singleton_tag = lawUnder "thm_product_with_singleton_tag" [vA,va,vx]
+    (fn [K,t,x] => [In x (prod (K,sng t))] | _ => err "tag")
+    (fn [K,t,x] => (fn [m] => andE2 (fwd (elem def_singleton_cert [t] (CPr2 x)) (#second (projections m)))
+      | _ => err "tag") | _ => err "tag")
   (* m : x in K x {t}  ==>  pr2 x = t *)
   fun tagOf t m =
-    let val x = #1 (dest_in (concl m))
-    in andE2 (fwd (elem def_singleton_cert [t] (CPr2 x)) (#second (projections m))) end
+    let val (x,P) = dest_in (concl m) in citeLaw thm_product_with_singleton_tag [#1 (prodParts P),t,x] [m] end
   fun atTag setT K t = (* K <~ K x {t} *)
     #2 (sizeParts (use (freshAll thm_class_product_singleton [K,t]) setT))
   fun apart e0 e1 = (* t = 0, t = {0} ==> Bot *)

@@ -4,10 +4,12 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit OrdinalProductKit OrdinalPowerKit
   val verify = DefGen.verify
   fun limit t = EInject (HPLimitOrd t)
+  val thm_limit_ordinal_successor = lawUnder "thm_limit_ordinal_successor" [vb,vc]
+    (fn [b,c] => [limit b,In c b] | _ => err "limit")
+    (fn [b,c] => (fn [lim,m] => use (allE (andE2 (fwd (unf def_limit_ord_cert [b]) lim)) [c]) m
+      | _ => err "limit") | _ => err "limit")
   (* lim : b limit, m : c in b ==> succ c in b *)
-  fun next lim m =
-    let val g = longest [lim,m] val (c,b) = dest_in (concl m)
-    in use (allE (andE2 (fwd (unf def_limit_ord_cert [b]) (lift g lim))) [c]) (lift g m) end
+  fun next lim m = let val (c,b) = dest_in (concl m) in citeLaw thm_limit_ordinal_successor [b,c] [lim,m] end
   (* mt : t in ON, step m : succ z in t from m : z in t ==> t limit *)
   fun makeLimit mt step =
     let val t = subject mt val g = gl_of mt

@@ -742,27 +742,8 @@ local
     in bwd iff (andI (pairSet (conj 2 sh) (in_set (conj 1 sh)))
                  (exIn exFm [k, y] (andI (eqRefl (gl_of thR) (pr (k, y))) thR))) end
 
-  (* a in b, succ b = succ a  ==>  Bot *)
-  fun succLess onA onB lt eq =
-    let
-      val g = gl_of lt
-      val (a, b) = dest_in (concl lt)
-      val mem = rw (lift g eq) (In b (succ a)) (V.selfInSucc (in_set (lift g onB)))
-    in V.succCases a mem
-         (fn l => V.absurdSelf (O.transIn l (lift (gl_of l) lt) (lift (gl_of l) onB)))
-         (fn e => V.absurdSelf (rw e (In a a) (lift (gl_of e) lt)))
-    end
   (* gl |- m in omega,  gl |- n in omega,  gl |- succ n = succ m  ==>  gl |- m = n *)
-  fun succInj thM thN thEq =
-    let
-      val (m, _) = dest_in (concl thM) and (n, _) = dest_in (concl thN)
-      val onM = O.omToOn thM and onN = O.omToOn thN
-      val goal = Eq m n
-    in V.byCases (V.trichotomy onM onN)
-         (fn lt => botE (succLess onM onN lt thEq) goal)
-         (fn e => e)
-         (fn gt => botE (succLess onN onM gt (eqSym thEq)) goal)
-    end
+  fun succInj thM thN thEq = O.by O.thm_ordinal_successor_injective [O.omToOn thM, O.omToOn thN] [eqSym thEq]
   (* gl |- succ m = emp,  gl |- m in omega  ==>  gl |- Bot *)
   fun succNotEmp thM thEq =
     let val (m, _) = dest_in (concl thM)

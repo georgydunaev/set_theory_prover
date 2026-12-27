@@ -46,6 +46,26 @@ struct
     in_set_alias (fn [i] => let val (t, X) = dest_in (concl i) in use (allE in_imp_set_l [t, X]) i end
                    | _ => bad "in_set") [thIn]
 
+  (* A law proved once and cited: forall names. h1 --> h2 --> ... --> goal, where hyps gives the h of the
+     variables and proof proves the goal from them. It is proved at fresh variables, because the names may be
+     spelled like binders of the definitions unfolded in the proof. *)
+  fun lawUnder name names hyps proof =
+    let
+      val vs = map (fn _ => DefGen.fresh_var ()) names
+      val xs = map EVar vs
+      val hs = hyps xs
+      val g = List.rev hs
+      val closed = List.foldl (fn (_, t) => impI t) (proof xs (map (hyp g) hs)) hs
+      val th = List.foldr (fn (v, t) => allI v t) closed vs
+    in DefGen.verify name (List.foldr (fn (v, t) => allI v t) (allE th (map EVar names)) names) end
+  (* Such a law at the terms ts, with the facts of its hypotheses, in the longest of their contexts. *)
+  fun citeLaw th ts facts =
+    let val g = List.foldl (fn (m, l) => if length (gl_of m) > length l then gl_of m else l) [] facts
+    in List.foldl (fn (m, t) => use t (lift g m)) (allE (EqSubst.freshen th) ts) facts end
+  (* the statement that the certificate of a predicate defines, at the terms ts *)
+  fun predicateAt cert ts =
+    case concl (unf cert ts) of EInject (HP (TpIff (p, _))) => p | _ => err "predicateAt"
+
   (* ---------------- terms ---------------- *)
   val om = eOmega
   val on = EInject (CHOn)

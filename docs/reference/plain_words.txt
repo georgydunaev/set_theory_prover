@@ -429,6 +429,24 @@ A nonempty limit ordinal class is a limit ordinal class with at least one member
 @ thm_empty_limit_ordinal
 The empty ordinal is closed under successors of its elements.
 
+@ thm_ordinal_member_or_includes
+For ordinals a and b in ON, a is a member of b or b is a subclass of a.
+
+@ thm_ordinal_subclass_of_member
+For ordinals a, b and c in ON, if a is a subclass of b and b is a member of c, then a is a member of c.
+
+@ thm_ordinal_subclass_cases
+For ordinals a and b in ON, if a is a subclass of b, then a is a member of b or a = b.
+
+@ thm_ordinal_successor_subclass
+For ordinals b and c in ON, if b is a member of c, then the successor of b is a subclass of c.
+
+@ thm_ordinal_successor_injective
+If the ordinals a and b in ON have the same successor, then a = b.
+
+@ thm_limit_ordinal_successor
+If b is a limit ordinal and c is a member of b, then the successor of c is a member of b.
+
 @ def_indexed_union_closed
 U is closed under indexed unions when the union of values F(i), for i in an index set D in U, is again in U.
 
@@ -597,8 +615,50 @@ If a and b are sets, their unordered pair is a set. A class belongs to it exactl
 @ thm_singleton_is_set
 If a is a set, the class {a} is a set: it is the unordered pair of a with itself.
 
+@ thm_member_subclass_of_union
+If the set x is a member of the class K, then every element of x is an element of ⋃K.
+
+@ thm_left_subclass_of_binary_union
+Every element of a class a is an element of a ∪ b.
+
+@ thm_right_subclass_of_binary_union
+Every element of a class b is an element of a ∪ b.
+
+@ thm_binary_union_member_cases
+If x is an element of a ∪ b, then x is an element of a or an element of b.
+
+@ thm_in_own_successor
+Every set a is a member of its successor a ∪ {a}.
+
+@ thm_subclass_of_successor
+Every element of a class a is an element of a ∪ {a}.
+
+@ thm_successor_member_cases
+If x is an element of a ∪ {a}, then x is an element of a or x = a.
+
 @ thm_class_function_agreement
 Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
+
+@ thm_pure_graph_components
+Let X be a class whose elements are ordered pairs of sets. If (a, b) is in X, then a and b are sets.
+
+@ thm_class_function_value_is_set
+If F is a class function and x is in its domain, then F(x) is a set.
+
+@ thm_class_function_pair_value
+If F is a class function and the pair (x, y) is in F, then y = F(x).
+
+@ thm_class_function_graph_pair
+If F is a class function and x is in its domain, then the pair (x, F(x)) is in F.
+
+@ thm_function_space_monotone
+If X is a subclass of Y, then every set function from A to X is a set function from A to Y.
+
+@ thm_function_space_value
+Let f be a set function from A to X and let a be in A. Then the pair (a, f(a)) is in f and f(a) is in X.
+
+@ thm_function_space_domain_is_set
+If there is a set function from the class A to a class X, then A is a set.
 
 @ thm_approx_coherence_on_overlap
 Two set approximations for one generator have equal restrictions and equal values at each ordinal in both domains.
@@ -825,6 +885,12 @@ VStageGraph satisfies the stage laws: its value at each ordinal class is the uni
 @ thm_every_set_in_von_neumann_stage
 Every set is a subclass of the stage at some member of ON.
 
+@ thm_subclass_of_earlier_stage
+Let a be an ordinal in ON and b a member of a. Then every set x that is a subclass of the stage V(b) is a member of the stage V(a).
+
+@ thm_von_neumann_stage_monotone
+For ordinals a and b in ON, if a is a subclass of b, then the stage V(a) is a subclass of the stage V(b).
+
 @ thm_set_rank_graph_is_class_function
 SetRankGraph is a class function whose domain is the class of all sets.
 
@@ -899,6 +965,12 @@ X is strictly smaller than Y exactly when the cardinality of X is a member of th
 
 @ thm_smaller_class_is_set
 If X is strictly smaller than Y, then X is a set.
+
+@ thm_less_or_equal_then_less
+If X injects into Y and Y has smaller cardinality than K, then X has smaller cardinality than K.
+
+@ thm_member_of_cardinal_is_smaller
+If the ordinal K in ON is a cardinal and a is a member of K, then a has smaller cardinality than K.
 
 @ thm_cardinal_induction
 If a set cardinal has a property as soon as all smaller cardinals have it, then every set cardinal has the property.
@@ -1278,6 +1350,9 @@ If B has a member, then A injects into the product of A and B.
 @ thm_class_product_singleton
 If b is a set, then the product of A and the singleton of b has the cardinality of A.
 
+@ thm_product_with_singleton_tag
+If x is an element of the product A × {a}, then its second projection is a.
+
 @ thm_class_product_empty
 The product of any class and the empty set is the empty set.
 
@@ -1292,6 +1367,12 @@ If A and B are sets, then their disjoint sum is a set.
 
 @ thm_class_sum_monotone
 If A injects into C and B injects into D, then the sum of A and B injects into the sum of C and D.
+
+@ thm_class_sum_left_member
+If x is an element of A, then the pair (x, 0) is an element of the disjoint sum of A and B.
+
+@ thm_class_sum_right_member
+If x is an element of B, then the pair (x, {0}) is an element of the disjoint sum of A and B.
 
 @ thm_class_sum_cardinality_cong
 The cardinality of a disjoint sum depends only on the cardinalities of the summands.
@@ -2376,6 +2457,9 @@ For ordinals a and b, a set is in a b exactly when it is in a c + a for some c <
 @ thm_ordinal_product_members
 For ordinals a and b, the members of a b are the ordinals a c + r with c < b and r < a.
 
+@ thm_ordinal_product_member
+For ordinals a and b, if c is a member of b and d is a member of a, then a · c + d is a member of a · b.
+
 @ thm_ordinal_product_zero
 A product with 0 on the right is 0.
 
@@ -2409,6 +2493,12 @@ A common left factor that is not 0 can be cancelled.
 @ thm_ordinal_product_contains_right
 A product with a nonzero left factor is at least its right factor.
 
+@ thm_ordinal_product_contains_left
+For ordinals a and b in ON, if 0 is a member of b, then a is a subclass of a · b.
+
+@ thm_ordinal_product_positive
+For ordinals a and b in ON, if 0 is a member of a and of b, then 0 is a member of a · b.
+
 @ thm_ordinal_product_distributive
 Multiplication distributes over a sum on the right.
 
@@ -2429,6 +2519,9 @@ The power of two ordinals is an ordinal.
 
 @ thm_ordinal_power_one_step
 For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c a for some c < b.
+
+@ thm_ordinal_power_positive
+For ordinals a and b in ON, 0 is a member of the power of a with exponent b.
 
 @ thm_ordinal_power_zero
 Every ordinal to the power 0 is 1.

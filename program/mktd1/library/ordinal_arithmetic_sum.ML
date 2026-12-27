@@ -46,26 +46,31 @@ in
   fun emptyMember m goal = botE (negE (lift (gl_of m) (allE thm_not_in_emptyset [subject m])) m) goal
   val zeroOn = andE1 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
   val zeroSet = in_set zeroOn
+  val thm_ordinal_subclass_of_member = DefGen.verify "thm_ordinal_subclass_of_member"
+    (lawIf [va,vb,vc] (fn [a,b,c] => [Sub a b,In b c] | _ => err "law")
+      (fn [a,b,c] => (fn [onA,onB,onC] => (fn [sub,m] =>
+          byCases (trichotomy onA onB)
+            (fn lt => into (inside (lift (gl_of lt) m) (lift (gl_of lt) onC)) lt)
+            (fn eq => rw (eqSym eq) (In a c) (lift (gl_of eq) m))
+            (fn gt => botE (absurdSelf (into (lift (gl_of gt) sub) gt)) (In a c))
+        | _ => err "law") | _ => err "law") | _ => err "law"))
+  val thm_ordinal_subclass_cases = DefGen.verify "thm_ordinal_subclass_cases"
+    (lawIf [va,vb] (fn [a,b] => [Sub a b] | _ => err "law")
+      (fn [a,b] => (fn [onA,onB] => (fn [sub] =>
+          byCases (trichotomy onA onB)
+            (fn lt => orI1 (Eq a b) lt)
+            (fn eq => orI2 (In a b) eq)
+            (fn gt => botE (absurdSelf (into (lift (gl_of gt) sub) gt)) (Or (In a b) (Eq a b)))
+        | _ => err "law") | _ => err "law") | _ => err "law"))
   (* sub : a c= b, m : b in c, with a in ON, c in ON  ==>  a in c *)
   fun subIn onA onC sub m =
     let val g = longest [sub,m,onA,onC]
-        val sub = lift g sub and m = lift g m and onA = lift g onA and onC = lift g onC
-        val (a,b) = dest_sub (concl sub) and (_,c) = dest_in (concl m)
-        val onB = inOn m onC
-    in byCases (trichotomy onA onB)
-         (fn lt => into (inside (lift (gl_of lt) m) (lift (gl_of lt) onC)) lt)
-         (fn eq => rw (eqSym eq) (In a c) (lift (gl_of eq) m))
-         (fn gt => botE (absurdSelf (into (lift (gl_of gt) sub) gt)) (In a c)) end
+    in by thm_ordinal_subclass_of_member [onA,inOn (lift g m) onC,onC] [sub,m] end
   (* onA, onB, sub : a c= b  ==>  a in b \/ a = b, by cases *)
   fun subCases onA onB sub less equal =
-    let val g = longest [onA,onB,sub]
-        val onA = lift g onA and onB = lift g onB and sub = lift g sub
-        val (a,b) = dest_sub (concl sub)
-        val split = byCases (trichotomy onA onB)
-          (fn lt => orI1 (Eq a b) lt)
-          (fn eq => orI2 (In a b) eq)
-          (fn gt => botE (absurdSelf (into (lift (gl_of gt) sub) gt)) (Or (In a b) (Eq a b)))
-    in orE split (less (hyp (In a b :: g) (In a b))) (equal (hyp (Eq a b :: g) (Eq a b))) end
+    let val split = by thm_ordinal_subclass_cases [onA,onB] [sub]
+        val g = gl_of split val (l,e) = dest_or (concl split)
+    in orE split (less (hyp (l :: g) l)) (equal (hyp (e :: g) e)) end
   (* m : c in b, n : b in ON ==> c in ON; trans : c in d, d in b ==> c in b *)
   fun transIn m n onB = into (inside (lift (gl_of m) n) (lift (gl_of m) onB)) m
   fun comprehensive g A B there back = extensional g A B there back
@@ -116,14 +121,28 @@ in
   val omOn = thm_3_63_omega_in_on
   fun omToOn m = inOn m (lift (gl_of m) omOn)
   fun omIn m n = into (inside (lift (gl_of m) n) (lift (gl_of m) omOn)) m  (* m : c in n, n : n in omega *)
+  val thm_ordinal_successor_subclass = DefGen.verify "thm_ordinal_successor_subclass"
+    (lawIf [vb,vc] (fn [b,c] => [In b c] | _ => err "law")
+      (fn [b,c] => (fn [_,onC] => (fn [m] =>
+          let val v = DefGen.fresh_var () val x = EVar v
+              val g = In x (succ b) :: gl_of m
+          in subI (succ b) c v (succCases b (hyp g (In x (succ b)))
+               (fn l => transIn l m onC) (fn eq => rw (eqSym eq) (In x c) (lift (gl_of eq) m))) end
+        | _ => err "law") | _ => err "law") | _ => err "law"))
+  val thm_ordinal_successor_injective = DefGen.verify "thm_ordinal_successor_injective"
+    (lawIf [va,vb] (fn [a,b] => [Eq (succ a) (succ b)] | _ => err "law")
+      (fn [a,b] => (fn [onA,onB] => (fn [eq] =>
+          let
+            fun less onB lt eq = (* lt : a in b, eq : succ b = succ a ==> Bot *)
+              let val (a,b) = dest_in (concl lt)
+                  val m = rw (lift (gl_of lt) eq) (In b (succ a)) (selfInSucc (in_set (lift (gl_of lt) onB)))
+              in succCases a m (fn l => absurdSelf (transIn l lt onB))
+                               (fn e => absurdSelf (rw e (In a a) (lift (gl_of e) lt))) end
+          in byCases (trichotomy onA onB) (fn lt => botE (less onB lt (eqSym eq)) (Eq a b)) (fn e => e)
+               (fn gt => botE (less onA gt eq) (Eq a b)) end
+        | _ => err "law") | _ => err "law") | _ => err "law"))
   (* m : b in c, onC ==> succ b c= c, so succ b in ON *)
-  fun succSub m onC =
-    let val (b,c) = dest_in (concl m)
-        val v = DefGen.fresh_var ()
-        val x = EVar v
-        val g = In x (succ b) :: gl_of m
-    in subI (succ b) c v (succCases b (hyp g (In x (succ b)))
-         (fn l => transIn l m onC) (fn eq => rw (eqSym eq) (In x c) (lift (gl_of eq) m))) end
+  fun succSub m onC = by thm_ordinal_successor_subclass [inOn m (lift (gl_of m) onC),onC] [m]
   (* a in ON, b in ON, a in b ==> succ a in succ b *)
   fun succCongruence eq =   (* a = b ==> succ a = succ b *)
     let val (a,b) = dest_eq (concl eq) in rw eq (Eq (succ a) (succ b)) (eqRefl (gl_of eq) (succ a)) end
