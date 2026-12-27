@@ -34,6 +34,12 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_pedestals.sh` c
   being the last parameter, and `pair definition` does so for `DOPair x y`, the last two parameters. `DependentTypeChecker.define` checks it and adds it while the file is read, so a
   body uses earlier symbols only. Reading the file again gives the same definition and adds nothing. A
   definition's name is new, and no later constant or theorem has it.
+- `discouraged NAME : REASON use A B allowed C D;` labels a definition, constant or theorem whose use in new proofs is
+  discouraged (`program/shared/libs/discouraged_usage.ML`; decision `systems/discouraged-usage`). `allowed` names the proofs
+  that may use it besides those of `use`; only `unchecked` and `demonstration` may do without `use`. The reader checks the
+  label by itself and returns it as the entry `Discouraged`; no check of a theorem depends on it.
+  `tests/discouraged_usage_mktd3.ML` checks that the names exist and compares the label with
+  `VerifiedTheorems.citations`. `subsetSource` leaves the labels out, so `MKTD2.mktd2` has none.
 - An abbreviation is replaced by its body, with its arguments for its parameters, before the pedestal
   sees a term; a use gives at least as many arguments as it has parameters, and further ones are
   applied to the result. A body is expanded when it is defined, so it may use earlier

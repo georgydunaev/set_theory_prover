@@ -1236,7 +1236,7 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
           val text = let val ins = TextIO.openIn (locate f) val c = TextIO.inputAll ins in TextIO.closeIn ins; c end
           fun line l =
             case words l of
-              "use" :: _ => file (dirOf f ^ quoted l)
+              "use" :: q :: _ => if String.isPrefix "\"" q then file (dirOf f ^ quoted l) else []   (* else the entries to use in a label *)
             | "section" :: _ => [OlsHeading (1, quoted l, true, NONE)]
             | "subsection" :: _ => [OlsHeading (2, quoted l, true, NONE)]
             | "term" :: "theorem" :: name :: _ => [OlsEntry name]

@@ -4,10 +4,11 @@
 \subsection*{Conditions beyond the grammar}
 \begin{itemize}[leftmargin=*]
 \item The path of a \code{use} starts at the directory of the file; no file uses itself, directly or through others. A file reached twice is read once, at the first place.
-\item In \code{constant}, \code{axiom} and \code{term theorem} there is white space between the name and the colon.
+\item In \code{constant}, \code{axiom}, \code{discouraged} and \code{term theorem} there is white space between the name and the colon.
 \item The names of abbreviations are distinct, and so are the names of definitions, constants and theorems.
 \item The parameters of a definition are distinct. The last parameter of a \code{member definition} has the type \code{Class}, and so have the last two of a \code{pair definition}.
 \item If the type after the colon of a \code{definition} is \code{Class}, all its parameters have the type \code{Class}.
+\item In \code{discouraged} the word $r$ is one of the \sitelink{glossary/math.html\#discouraged-usage}{reasons}; no other \code{discouraged} is about $c$; the names in $\bar m$ and $\bar k$ are distinct and not $c$; and $\bar m$ may be missing only for the reasons \code{unchecked} and \code{demonstration}.
 \end{itemize}
 
 \subsection*{Meaning of a term}
@@ -49,6 +50,7 @@ type, \code{abbrevPrf} a proof of the stated formula.
 \code{axiom $c$ : $A$} & a constant $c$ of the type $A$, listed also as the theorem $c$ with the proof $c$ \\
 \code{term theorem $c$ : $A$ := $p$} & the theorem $c$ with the statement $A$ and the proof $p$ \\
 \code{term theorem $c$ : $A$ by $\tau$ $n$} & the theorem $c$ with the statement $A$ and the proof that the search $\tau$ of depth $n$ finds \\
+\code{discouraged $c$ : $r$ use $\bar m$ allowed $\bar k$} & new proofs should use $\bar m$ instead of the definition, constant or theorem $c$, for the reason $r$; the proofs of $\bar m$ and $\bar k$ may use $c$. Validity does not depend on it \\
 \code{section}, \code{subsection} & headings; no meaning in the theory \\
 \bottomrule
 \end{tabular}

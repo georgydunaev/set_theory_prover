@@ -17,10 +17,11 @@ Delete this file before the branch is merged.
 | #28 | Committed here. The paper compiles and the light tests pass. The full load of MKTD1A passes. Not checked yet: a run of the page generator. |
 | #41, #42, #43 | Done and reviewed; all changed articles compile |
 | #44, #45 | Done and reviewed; all changed articles compile |
-| #62 | In work: the two missing checks of left sides in `obt_type_checker.obt` |
+| #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
-| #63 | In work: recursion without choice |
-| #60 | In work: labels "usage discouraged" in the other systems |
+| #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
+| #30 | A first solution exists, only in the container of the first session (commit e671f81, not on GitHub). It runs the proof of the used scheme again instead of proving a metalemma, so it waits for the operator (decision `mktds/regress`) |
+| #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Open: theory files, NBGT, BASE, MKTDS, more labels in MKTD1 |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
