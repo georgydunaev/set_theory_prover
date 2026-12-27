@@ -73,5 +73,5 @@ Refused: a category without objects; an equation between arrows with different e
    `program/obt/dihott.obt`. They speak of existence without a choice and do not compute as axioms.
 2. The base HoTT, for presheaves of spaces.
 3. The model of functions, pairs and equality in presheaves, formalised in a system with function extensionality, such as MKTD3.
-   For the types and the action of a category this is done: `program/obt/std/presheaf.obt`.
+   For the types and the action of a category this is done: the theorems `holds_...` of each written file.
 4. Later (`program/obt/std/later.obt`) as a type former of the theory of the numbers, not only as a library.

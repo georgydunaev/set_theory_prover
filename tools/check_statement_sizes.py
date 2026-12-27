@@ -32,7 +32,19 @@ def size(statement):
         parts[-1] += line + "\n"
         if line.rstrip().endswith(" ;"):
             parts.append("")
-    return max(len(SYMBOL.findall(p)) for p in parts)
+    return max(len(SYMBOL.findall(q)) for p in parts for q in top_level(p))
+
+
+def top_level(statement):
+    """The parts of a statement between the "; " outside parentheses: a record has all equations of a definition in one line."""
+    parts, depth = [""], 0
+    for i, sign in enumerate(statement):
+        depth += (sign in "([{") - (sign in ")]}")
+        if sign == ";" and depth == 0 and statement[i + 1:i + 2] == " ":
+            parts.append("")
+        else:
+            parts[-1] += sign
+    return parts
 
 
 def outline_statements(text):

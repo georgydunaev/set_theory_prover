@@ -48,7 +48,7 @@ python3 tools/theory_factory.py program/obt/categories/simplexes.obt
 
 The written file begins with theorems `holds_...`: each rule of the theory, read in the presheaf model, follows from a law of the category. The
 type checker checks them, so a law that is not proved is found there. `holds_faithful` says that two arrows with the same action in the model are
-equal. The theorems behind them, for every category at once and with the lemma of Yoneda, are in `program/obt/std/presheaf.obt`.
+equal. The theorem `yoneda` is the lemma of Yoneda: every map of presheaves from `(y c)` comes from an element.
 
 Refused: axioms, constants without a rule, functions that miss a case or are not known to end, and a type with a constructor for another type.
 Assumed: the other rules of the types that the input declares. The comment of the written file names these types.

@@ -7,7 +7,7 @@ The file declares, with these names and these arguments:
   terminal, to_terminal a, terminal_unique a f            optional: a terminal object, the arrow to it, and that it is the only one
 
 The written file uses it. The type checker accepts the written file only if the proofs prove these laws: its theorems holds_...
-apply the theorems of std/presheaf.obt, which ask for them.
+follow from them.
 [WHY] A proof counts only if nothing in it is assumed: axioms, constants without a rule, functions that miss a case or are not
 known to end are refused, in the file and in every file that it uses outside of std/, and so are types with a constructor
 for another type. The other rules of the types that the file declares
@@ -98,28 +98,45 @@ def look(path):
     return names, types
 
 
-CATEGORY = "Ob (a. b. (Hom a b)) (a. (ident a)) (a. b. c. g. f. (comp a b c g f))"
-LEFT, RIGHT, ASSOC = "(a. b. f. (left_id a b f))", "(a. b. f. (right_id a b f))", "(a. b. c. d. h. g. f. (assoc a b c d h g f))"
-
-THEORY = f'''
+THEORY = '''
 # ==== why the rules hold ====
 # The model: y(c) has the arrows d -> c at the stage d, and (act a b f x) is the arrow f after x. Each theorem is a rule below, read
 # in the model at a stage d; its proof uses a law of the category.
 
 Schema holds_ident (a : Ob) (d : Ob) (x : (Hom d a)) : (Id (Hom d a) (comp d a a (ident a) x) x)
-  := (action_ident {CATEGORY} {LEFT} a d x) ;
+  := (left_id d a x) ;
 Schema holds_comp (a : Ob) (b : Ob) (c : Ob) (g : (Hom b c)) (f : (Hom a b)) (d : Ob) (x : (Hom d a))
   : (Id (Hom d c) (comp d b c g (comp d a b f x)) (comp d a c (comp a b c g f) x))
-  := (action_comp {CATEGORY} {ASSOC} a b c g f d x) ;
+  := (sym (Hom d c) (comp d a c (comp a b c g f) x) (comp d b c g (comp d a b f x)) (assoc d a b c g f x)) ;
 # (act a b f _) is a map of presheaves
 Schema holds_natural (a : Ob) (b : Ob) (f : (Hom a b)) (d : Ob) (e : Ob) (k : (Hom e d)) (x : (Hom d a))
   : (Id (Hom e b) (comp e d b (comp d a b f x) k) (comp e a b f (comp e d a x k)))
-  := (action_natural {CATEGORY} {ASSOC} a b f d e k x) ;
+  := (assoc e d a b f x k) ;
 # two arrows that act alike in the model are equal in the category
 Schema holds_faithful (a : Ob) (b : Ob) (f : (Hom a b)) (g : (Hom a b))
     (e(d : Ob) (x : (Hom d a)) : (Id (Hom d b) (comp d a b f x) (comp d a b g x)))
   : (Id (Hom a b) f g)
-  := (action_faithful {CATEGORY} {RIGHT} a b f g (d. x. (e d x))) ;
+  := (trans (Hom a b) f (comp a a b f (ident a)) g (sym (Hom a b) (comp a a b f (ident a)) f (right_id a b f))
+       (trans (Hom a b) (comp a a b f (ident a)) (comp a a b g (ident a)) g (e a (ident a)) (right_id a b g))) ;
+
+# ==== the lemma of Yoneda ====
+# A presheaf has a set (El d) at every stage d, and restrictions (res d e k) from (El d) to (El e) along k : e -> d. An element x of
+# (El c) gives a map of presheaves from y(c), which takes f : d -> c to (res c d f x).
+
+# the maps t of y(c) commute with restriction along k
+abbrevType Natural (El(d : Ob) : type) (res(d : Ob) (e : Ob) (k : (Hom e d)) (x : (El d)) : (El e))
+    (c : Ob) (t(d : Ob) (f : (Hom d c)) : (El d)) (d : Ob) (e : Ob) (k : (Hom e d)) (f : (Hom d c))
+  := (Id (El e) (t e (comp e d c f k)) (res d e k (t d f))) ;
+
+# so every map of presheaves t from y(c) is the map of an element, t at the identity
+Schema yoneda (El(d : Ob) : type) (res(d : Ob) (e : Ob) (k : (Hom e d)) (x : (El d)) : (El e))
+    (c : Ob) (t(d : Ob) (f : (Hom d c)) : (El d))
+    (natural(d : Ob) (e : Ob) (k : (Hom e d)) (f : (Hom d c)) : (Natural El res c t d e k f))
+    (d : Ob) (f : (Hom d c))
+  : (Id (El d) (t d f) (res c d f (t c (ident c))))
+  := (trans (El d) (t d f) (t d (comp d c c (ident c) f)) (res c d f (t c (ident c)))
+       (map_eq (Hom d c) (El d) (g. (t d g)) f (comp d c c (ident c) f) (sym (Hom d c) (comp d c c (ident c) f) f (left_id d c f)))
+       (natural c d f (ident c))) ;
 '''
 
 def type_block(head, *, formation, introduction, elimination, computation, uniqueness):
@@ -180,7 +197,7 @@ def write(path, directory):
     some = [n for n in TERMINAL if n in names]
     if some and len(some) < len(TERMINAL):
         raise NotProved(f"a terminal object needs {', '.join(TERMINAL)}; missing: {', '.join(n for n in TERMINAL if n not in names)}")
-    new = {"y", "act", "act_ident", "holds_ident", "holds_comp", "holds_natural", "holds_faithful"}
+    new = {"y", "act", "act_ident", "holds_ident", "holds_comp", "holds_natural", "holds_faithful", "Natural", "yoneda"}
     if some:
         new |= {"point", "point_rec", "point_only", "holds_point"}
     if names & new:
@@ -195,7 +212,7 @@ def write(path, directory):
             + comment(known) + comment(model)
             + comment("The type checker compares terms by the two rules of act. It may not see that two terms are equal when this needs a law of the "
                       "category that does not hold by computing; then the law is applied as a theorem.") + "\n")
-    uses = "".join(f'use "{os.path.relpath(p, directory)}";\n' for p in (path, os.path.join(STD, "presheaf.obt")))
+    uses = "".join(f'use "{os.path.relpath(p, directory)}";\n' for p in (path, os.path.join(STD, "functions.obt"), os.path.join(STD, "identity.obt")))
     text = head + uses + THEORY + (POINT_HOLDS if some else "") + RULES.replace("{OBJECTS}", object_block("y", "(c : Ob) |- "))
     if some:
         text += '''

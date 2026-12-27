@@ -92,8 +92,8 @@ A \emph{presheaf} on a category gives a set for every object and a map for every
 dependent type theory \cite{Hofmann97}: a type is a simplicial set, $\ab{y}(n)$ is the simplex, whose elements at the stage $d$ are the arrows $d\to n$, and $\ab{act}(f,x)$ is $f\circ x$.
 
 \emph{Proved in the file}: with this reading the rules of \code{act} and \code{point\_rec} hold at every stage (\code{holds\_ident}, \code{holds\_comp}, \code{holds\_point}); $\ab{act}(f,\cdot)$ is a map of
-presheaves (\code{holds\_natural}); arrows that act alike are equal (\code{holds\_faithful}). These follow from theorems about every category, among them the lemma of Yoneda (\code{yoneda\_element},
-\code{yoneda\_map}).
+presheaves (\code{holds\_natural}); arrows that act alike are equal (\code{holds\_faithful}). They follow
+from the laws of the category. The lemma of Yoneda is proved too (\code{yoneda}): every map of presheaves from $\ab{y}(c)$ is given by an element, its value at the identity.
 
 \emph{On paper}: the rules of the base hold in the presheaves on every category, and the rules of the types \code{Mono}, \code{Inhabited} and \code{Collapsed} are taken for granted. In this model the empty type has no
 element, so the theory is consistent. Excluded middle for all propositions fails in it, because the category has arrows without an inverse; the file does not contradict excluded middle.

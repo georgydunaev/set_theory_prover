@@ -31,6 +31,14 @@ class StatementSizes(unittest.TestCase):
         self.assertEqual(new, {("MKTD1A", "monster"): 161, ("ZFCT", "big"): 200})
         self.assertEqual(small, [("MKTD1A", "gone")])
 
+    def test_each_equation_of_a_record_counts_alone(self):
+        self.assertEqual(sizes.top_level("a : N \u22a2 f(a) \u2261 a : N; g(x; y) : N"), ["a : N \u22a2 f(a) \u2261 a : N", " g(x; y) : N"])
+        with tempfile.TemporaryDirectory() as folder:
+            records = [{"kind": "Def", "name": "f", "statement": "x " * 100 + "; " + "y " * 100},
+                       {"kind": "Def", "name": "g", "statement": "x " * 10 + "; " + "y " * 170}]
+            (Path(folder) / "ZFCT_library.json").write_text(json.dumps({"records": records}))
+            self.assertEqual(sizes.findings(sizes.statements(Path(folder)), set())[0].keys(), {("ZFCT", "g")})
+
     def test_median_is_that_of_the_theorems(self):
         rows = [(1, "Thm", "a"), (2, "Lem", "b"), (7, "Thm", "c"), (6, "Def", "d"), (9, "Axm", "e")]
         self.assertEqual(theorem_size_median.summary(rows), (3, 2, [(9, "Axm", "e"), (7, "Thm", "c")]))
