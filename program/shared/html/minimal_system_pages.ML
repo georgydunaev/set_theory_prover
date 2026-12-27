@@ -136,7 +136,7 @@ struct
       (* the outline: one section per kind, the rows in the layout of the MKTD outlines *)
       fun row (rc : record) : outline_row =
         {name = #name rc, kind = #kind rc,
-         html = htSpanA (htClass "ol-num") (pad 9 (#num rc)) ^
+         html = htSpanA (htClass "ol-num") (#num rc ^ " ") ^
                 htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
                 "  " ^ html_escape (#text rc) ^ "\n" ^

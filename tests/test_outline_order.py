@@ -49,6 +49,8 @@ class OutlineOrder(unittest.TestCase):
         self.assertEqual(later_citations(rows(outline), cited), [("thm_a", "thm_c"), ("thm_b", "thm_c")])
 
     def test_mktd1(self):
+        if not any(PROOFS.glob("*.json")):
+            self.skipTest("the site has no data of derivations yet: they are published by the next site run")
         if not PROOFS.is_dir():
             self.skipTest("the site repository is not beside this one")
         cited = {file.stem: {premise for step in json.loads(file.read_text(encoding="utf-8"))["steps"]

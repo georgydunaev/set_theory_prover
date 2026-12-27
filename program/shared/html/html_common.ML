@@ -1395,9 +1395,14 @@ fun outline_prepare {aliases, definitions, tree} =
           let val _ = next := !next + 1
               val n = Int.toString (!next)
               val (num, tail) = Substring.position htSpanClose (Substring.full (#html r))
-              val (tag, old) = Substring.splitl (fn c => c <> #">") num
-              val width = Substring.size old - 1
+              val (tag, _) = Substring.splitl (fn c => c <> #">") num
+              (* the column of the number in the text: a tree may be prepared twice, so it is read off the text itself *)
+              val width = size (#text r) - Substring.size
+                (Substring.dropl (fn c => c = #" ") (Substring.dropl Char.isDigit (Substring.full (#text r))))
               val number = n ^ CharVector.tabulate (Int.max (1, width - size n), fn _ => #" ")
+              (* [WHY] on the page the column has its width from the style (outline_number_width). Spaces that fill it up would lie over
+                 the kind and the name of the row and take the clicks on them. The one space separates them in copied text. *)
+              fun cell shown = shown ^ " "
               val (nameLink, afterName) = Substring.position htAClose tail
               val definition =
                 case List.find (fn (row, _) => row = #name r) definitions of
@@ -1405,12 +1410,12 @@ fun outline_prepare {aliases, definitions, tree} =
                   | NONE => NONE
               val (shownNumber, shownName) =
                 case definition of
-                    NONE => (number, Substring.string nameLink)
+                    NONE => (cell n, Substring.string nameLink)
                   | SOME (_, anchor) =>
                       let val own = outline_name_href r
                           val marker = "href=\"" ^ own ^ "\""
                           val (head, rest) = Substring.position marker nameLink
-                      in (htAA [htAttr "href" own] n ^ String.extract (number, size n, NONE),
+                      in (cell (htAA [htAttr "href" own] n),
                           Substring.string head ^ "href=\"#" ^ anchor ^ "\"" ^
                           Substring.string (Substring.triml (size marker) rest)) end
               val html = Substring.string tag ^ ">" ^ shownNumber ^ shownName ^
