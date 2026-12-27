@@ -9,7 +9,8 @@ Delete this file before the branch is merged.
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
   Two faults are expected there: step 0b names files of the operator's workspace, and `test_publish_pages` fails for the
-  user root. So the certificate and the site run come from the operator's machine.
+  user root. So the certificate and the site run come from the operator's machine. Full run of 2026-12-27 on 16d23002: all other
+  steps pass (36 minutes); tests that need Rocq or CakeML are skipped.
 - At most 3 agents and 2 Poly/ML jobs at once, each job with `--maxheap 3300` (operator: stay below 75% of every limit).
 
 ## State
@@ -23,10 +24,16 @@ Delete this file before the branch is merged.
 | #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
 | #30 | First item done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended). Open: one metalemma for all conditions of a scheme; proofs that share their parts |
 | #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Open: theory files, NBGT, BASE, MKTDS, more labels in MKTD1 |
+| #61 | Done; merged here. Together with it #30 uses the rules of lists |
+| #31 | The three articles are done, with the soundness proof on paper. Open: the format `.mktds`; the index pages of the site repository |
+| #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
+| #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
+| #33 | In work: it measures the size of D1, which decides about the rest of PLAN 10 |
+| #12 | In work |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
-- Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged here from the branch of the other session; #59 yes, not started; #40 postponed; #64 postponed to 2026-12-28.
+- Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged here from the branch of the other session; #59 yes, done; #40 postponed; #64 postponed to 2026-12-28.
 - Repaired, wait for one real site run: #25.
 - Long programmes, not started here: all others.
 - Pull request #2 comes from another session; it is not touched here.
