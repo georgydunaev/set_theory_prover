@@ -78,10 +78,6 @@ subsection "Kuratowski pairs";
 # which need only unordered pairs.
 abbrevTerm kpair (a b : Class) : Class := (UPair (UPair a a) (UPair a b));
 
-term theorem thm_upair_member_cases :
-  (Pi (a b z : Class) (_ : (In z (UPair a b))) -> (Or (Id Class z a) (Id Class z b)))
-  := (fn (a b z : Class) (h : (In z (UPair a b))) => (snd ((fst (def_upair a b z)) h)));
-
 term theorem thm_upair_self_member :
   (Pi (a z : Class) (_ : (In z (UPair a a))) -> (Id Class z a))
   := (fn (a z : Class) (h : (In z (UPair a a))) =>

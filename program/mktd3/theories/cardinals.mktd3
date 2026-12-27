@@ -466,6 +466,10 @@ term theorem thm_ordinals_is_cardinal :
   := (typed (isCard ON)
        (ex_intro Class (fn (K : Class) => (Id Class (Cardinality K) ON)) ON thm_cardinality_of_ordinals));
 
+term theorem thm_on_card :
+  (isCard ON)
+  := thm_ordinals_is_cardinal;
+
 term theorem thm_cardinality_is_ordinal :
   (Pi (K : Class) -> (isOrdClass (Cardinality K)))
   := (fn (K : Class) =>

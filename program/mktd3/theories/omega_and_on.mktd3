@@ -172,56 +172,6 @@ term theorem def_is_card :
   (Pi (C : Class) -> (Iff (isCard C) (Exists Class (fn (K : Class) => (Id Class (Cardinality K) C)))))
   := (fn (C : Class) => (def_iff (isCard C)));
 
-term theorem thm_on_card :
-  (isCard ON)
-  := ((snd (def_is_card ON))
-       (ex_intro Class (fn (x : Class) => (Id Class (Cardinality x) ON)) V
-         let val emptyFamily% : (Pi (a% : Class) -> (Not (In a% (card_bounds V)))) =
-           (fn (a% : Class) (ha% : (In a% (card_bounds V))) =>
-             let val elig% : (And (isSet a%) (And (In a% ON) (CardLessEq V a%))) = ha% in
-               let val setA% : (isSet a%) = (fst elig%) in
-                 ((typed (Exists Class (fn (x : Class) => (And (ClassMap x V a%) (isInjective x)))) (snd (snd elig%)))
-                   False
-                   (fn (f% : Class) (graph% : (And (ClassMap f% V a%) (isInjective f%))) =>
-                     (
-                       (snd
-                         (snd
-                           (typed
-                             (And (isFunc f%)
-                               (And
-                                 (Pi (p : Class) (_ : (In p f%)) ->
-                                   (Exists Class
-                                     (fn (x : Class) =>
-                                       (And (In x V) (Exists Class (fn (x1 : Class) => (And (In x1 a%) (Id Class p (DOPair x x1)))))))))
-                                 (Pi (x : Class) (_ : (In x V)) ->
-                                   (Exists Class (fn (x1 : Class) => (And (In x1 a%) (In (DOPair x x1) f%)))))))
-                             (fst graph%))))
-                       (cantor_diagonal a% f%)
-                       (typed (And (isSet (cantor_diagonal a% f%)) True)
-                         (
-                           (axm_heredity (cantor_diagonal a% f%) a%
-                             (
-                               (thm_cantor_diagonal_subset a% f%),
-                               setA%)),
-                           thm_true))
-                       False
-                       (fn (z% : Class) (output% : (And (In z% a%) (In (DOPair (cantor_diagonal a% f%) z%) f%))) =>
-                         (thm_cantor_diagonal_not_value a% f% z% (fst output%) (snd output%)
-                           (typed
-                             (Pi (x% u% : Class) (_ : (In (DOPair x% z%) f%)) (_ : (In (DOPair u% z%) f%)) -> (Id Class x% u%))
-                             ((typed (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) f%)))) (snd graph%)) z%))))))) end end)
-           in
-           (axm_extensionality (Cardinality V) ON
-             (fn (z% : Class) =>
-               (
-                 (fn (h% : (In z% (Cardinality V))) => (fst (typed (And (In z% ON) (In z% (Inter (card_bounds V)))) h%))),
-                 (fn (h% : (In z% ON)) =>
-                   (typed (And (In z% ON) (In z% (Inter (card_bounds V))))
-                     (h%,
-                       (typed (And (isSet z%) (Pi (a% : Class) (_ : (In a% (card_bounds V))) -> (In z% a%)))
-                         ((thm_member_is_set z% ON h%),
-                           (fn (a% : Class) (ha% : (In a% (card_bounds V))) => (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
-
 # The class {{0}} is a set and no ordinal: {0} is its member, and 0 in {{0}} would give 0 = {0}. The members of a
 # cardinality are ordinals, so {{0}} is a member of V and of no cardinality.
 abbrevTerm one_pair : Class := (UPair EmptySet EmptySet);
