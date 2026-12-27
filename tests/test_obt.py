@@ -602,6 +602,16 @@ class TestHiObTT(unittest.TestCase):
         "ap_of_the_successor": (
             "(Id (Id Nat (suc zero) (suc zero)) (ap Nat (x. Nat) (x. (suc x)) (eq Nat zero zero (refl Nat zero))) (refl Nat (suc zero)))"
             " := (refl (Id Nat (suc zero) (suc zero)) (refl Nat (suc zero)))", True),
+        # refl at a universe computes to refl_type, and a family, a function and an equality take it to refl as well
+        "ap_type_at_a_universe": (
+            "(Pi (A : (Pi (x : (U 0)) -> (U 0))) -> (Id (Id (U 0) (A Nat) (A Nat)) (ap_type (U 0) (x. (A x)) (cube (refl_type (U 0)) Nat Nat (refl_type Nat))) (refl_type (A Nat))))"
+            " := (fn (A : (Pi (x : (U 0)) -> (U 0))) => (refl (Id (U 0) (A Nat) (A Nat)) (refl_type (A Nat))))", True),
+        "ap_at_a_universe": (
+            "(Pi (A : (Pi (x : (U 0)) -> (U 0))) -> (Pi (f : (Pi (x : (U 0)) -> (A x))) -> (Id (Id (A Nat) (f Nat) (f Nat)) (ap (U 0) (x. (A x)) (x. (f x)) (cube (refl_type (U 0)) Nat Nat (refl_type Nat))) (refl (A Nat) (f Nat)))))"
+            " := (fn (A : (Pi (x : (U 0)) -> (U 0))) => (fn (f : (Pi (x : (U 0)) -> (A x))) => (refl (Id (A Nat) (f Nat) (f Nat)) (refl (A Nat) (f Nat)))))", True),
+        "ap_Id_at_a_universe": (
+            "(Id (Id (U 1) (Id (U 0) Nat Nat) (Id (U 0) Nat Nat)) (ap_Id (refl_type (U 0)) (cube (refl_type (U 0)) Nat Nat (refl_type Nat)) (cube (refl_type (U 0)) Nat Nat (refl_type Nat))) (refl_type (Id (U 0) Nat Nat)))"
+            " := (refl (Id (U 1) (Id (U 0) Nat Nat) (Id (U 0) Nat Nat)) (refl_type (Id (U 0) Nat Nat)))", True),
         # transport along refl computes at the numbers, along a type in general it does not
         "transport_at_nat": ("(Id Nat (trr (refl_type Nat) (suc zero)) (suc zero)) := (refl Nat (suc zero))", True),
         "transport_is_not_the_identity": (

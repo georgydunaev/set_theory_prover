@@ -131,8 +131,6 @@ class TestObtExtract(unittest.TestCase):
             ("Const f (A : type) (x : A) |- (f A x) : Nat ; Computation (x : Nat) |- (f Nat x) =COMP= 1 : Nat ; "
              "(x : Bool) |- (f Bool x) =COMP= 2 : Nat ; End ;", None),
             ("Const f (A : type) (x : (Box A)) |- (f x) : Nat ; Computation (A : type) (x : A) |- (f (box x)) =COMP= 1 : Nat ; End ;", None),
-            # a definition is not a form of a value
-            ("abbrevTerm one : Nat := (succ 0) ; " + f % ("Nat", "(f one) =COMP= 5 : Nat ;"), "looks for one, which is computed to its definition"),
             # an argument computes, to a value for which the rules say something else, nothing, or the same
             ("Const k (x : Nat) |- (k x) : Nat ; Computation (k 0) =COMP= 0 : Nat ; End ; "
              + f % ("Nat", "(n : Nat) |- (f (k n)) =COMP= (succ n) : Nat ;"), "an argument of (f (k 0)) computes"),

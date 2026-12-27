@@ -59,7 +59,10 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   be tested on a value;
 - a left side that is not a symbol, a variable in a pattern, a pattern under a binder;
 - a name with two definitions;
-- a left side for which the program would compute something else than the type checker (`obt_left_sides.ML`, next section).
+- a left side that looks for a defined name, as `(f one)` with `abbrevTerm one : Nat := (succ 0)`: [WHY] the value of `one` is
+  `(succ 0)`, so no value has the form `one`. Remedy: write the form itself;
+- by `./obelisk extract`, `run` and `compile -o`: a left side for which the program would compute something else than the type
+  checker (`obt_left_sides.ML`, next section).
 
 ## Left sides that a program cannot decide
 
@@ -70,8 +73,6 @@ computed arguments only. `ObtLeftSides.problems` finds the rules, among those th
   `Const f (A : type) (x : A)`. The program would use it for `(f true)` too. Method: the most general term with the form of the left
   side is made from the typing rules of its symbols, and the type checker has to find it equal to the right side.
   Remedy: give `f` the type as an argument, `(f Nat x)`.
-- A left side that looks for a defined name, as `(f one)` with `abbrevTerm one : Nat := (succ 0)`: the value of `one` is `(succ 0)`.
-  Remedy: write the form itself.
 - An argument on the left side that another rule computes, when the rules for the result do not give the same: `(f (k n)) = (succ n)` with
   `(k 0) = 0`. The type checker uses the rule for `f` first, the program computes `(k 0)` first. Forms that compute
   are allowed when both ways give the same, such as the remainders `(s (s (s n))) = n`.
@@ -79,7 +80,7 @@ computed arguments only. `ObtLeftSides.problems` finds the rules, among those th
 [WHY] The file is refused, and no other program is written: a value holds no types, and to look at a term before it is
 computed would need another way to compute. The type checker accepts these files, and its verdict stays.
 
-Not found: a rule of the third kind whose left side cannot be unified with the argument by `ObtWarnings.unify`, and a difference
+Not found: a rule of the second kind whose left side cannot be unified with the argument by `ObtWarnings.unify`, and a difference
 that only a computed argument of a premise shows. `obt_type_checker.obt` has no such search, so `program/obt/programs/compile.obt` translates
 these files as they are.
 

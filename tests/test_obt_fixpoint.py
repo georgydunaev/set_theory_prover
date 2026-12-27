@@ -42,6 +42,14 @@ CASES = [
     ('Type T Computation (n : Nat) |- n =COMP= n : Nat ; End ;', "not a symbol"),
     ('Type T Computation (C (y : Nat) : type) (m : Nat) |- (E (y. (C 0)) m) =COMP= m : Nat ; End ;', "not its bound names"),
     ('Type T Computation (m : Nat) |- (E (y. z. (pair y z)) m) =COMP= m : Nat ; End ;', "a pattern under a binder"),
+    # a definition is no form of a value: directly, inside a form, a theorem; an earlier error comes first; the other way round it is used
+    ('abbrevTerm one : Nat := (succ 0) ; Const f (n : Nat) |- (f n) : Nat ; Computation (f one) =COMP= 5 : Nat ; End ;',
+     "the left side of a rule for f looks for one, which is computed"),
+    ('Const f (n : Nat) |- (f n) : Nat ; Computation (f 0) =COMP= 0 : Nat ; (f (succ two)) =COMP= 5 : Nat ; End ; Thm two : Nat := 2 ;',
+     "rule for f looks for two"),
+    ('abbrevTerm one : Nat := (succ 0) ; Type T Computation (m : Nat) |- (E (y. z. (pair y z)) m) =COMP= m : Nat ; (E one m) =COMP= m : Nat ; End ;',
+     "a pattern under a binder"),
+    ('abbrevTerm one : Nat := (succ 0) ; Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (f (succ n)) =COMP= one : Nat ; End ;', None),
     # the rules of plus, with other names; the same in another order; with the names crossed; with another end
     (ADD + '(b : Nat) |- (g 0 b) =COMP= b : Nat ; (a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (g a b)) : Nat ; End ;', None),
     (ADD + '(a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (g a b)) : Nat ; (b : Nat) |- (g 0 b) =COMP= b : Nat ; End ;', None),

@@ -56,5 +56,6 @@ takes data, and the pedestal admits `transport` only into propositions, so its r
 
 The generated functions expect arguments that are not negative: ML's integers have more values
 than `Nat`. `main` checks its input; a caller of the source file has to do this. Recursion on a
-number n makes n calls, so large inputs need stack space. CakeML output has not been run: no CakeML
-compiler is installed here.
+number n makes n calls, so large inputs need stack space. `tests/test_odl_compiler.py` compares
+both outputs for the example modules with the ODL evaluator; the CakeML part needs the CakeML compiler
+(`CAKEML_DIR`, by default the one in `/botworkspace/installed/cakeml/`) and is skipped without it.
