@@ -64,8 +64,8 @@ val ac = subst "x" (eq a (v "x")) bc (* rewrite b to c in a = b *)
 val trans = allI "a" (allI "b" (allI "c"
               (impI (eq a b) (impI (eq b c) ac))))
 \end{lstlisting}
-\texttt{subst "x" p e th} takes an equation $e$ : $a = b$ and a theorem $th$ whose conclusion is
-$p$ with $a$ for $x$, and gives $p$ with $b$ for $x$. \texttt{impI} discharges a hypothesis,
+\texttt{subst "x" p e th} takes a theorem $e$ whose conclusion is $a = b$ and a theorem $th$ whose conclusion is
+$p$ with $a$ for $x$, and gives a theorem whose conclusion is $p$ with $b$ for $x$. \texttt{impI} discharges a hypothesis,
 \texttt{allI} generalises a name that no hypothesis mentions. The session also tries to
 generalise $a$ while $a = b$ is still a hypothesis, prints the axiom \texttt{pairing}, instantiates
 \texttt{global\_choice} at the term $\{a,b\}$ with \texttt{allE}, and prints one theorem of the
@@ -74,7 +74,7 @@ library. Run it:
 poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
 \end{lstlisting}
 \input{out_nbgt_session}
-The first line is the pedestal proof of $p\to p$. The second line still has its two hypotheses;
+The first line is the theorem $\vdash p\to p$ that the pedestal has built. The second line still has its two hypotheses;
 the third has none, so it is a theorem of NBGT.
 The refusal is the side condition of \texttt{allI}: without it, $a = b \vdash
 \forall a.\, a = b$ would follow. In the pedestal the same condition belongs to
