@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -52,6 +53,15 @@ class PeanoExportTests(unittest.TestCase):
         self.assertFalse(self.report["general_zf_recursion_theorem_verified"])
         for field in ("sha256_seal", "steps_hash", "inference_steps_count", "conclusion"):
             self.assertNotIn(field, self.report)
+
+    def test_readme_lists_every_published_file(self):
+        """GitHub #140. A file of a system is listed by its ending: SYSTEM_library.json."""
+        readme = (self.output / "README.md").read_text()
+        rows = "|".join(re.escape(name).replace("SYSTEM", r"\w+")
+                        for line in readme.splitlines() if line.startswith("| `") for name in re.findall(r"`([^` ]+)`", line.split(" | ")[0]))
+        site = ROOT.parent / "obeliskproofassistant.github.io/generated"
+        published = [f.relative_to(folder).as_posix() for folder in (site, self.output) for f in folder.rglob("*") if f.is_file()]
+        self.assertEqual([f for f in published if f != "README.md" and not re.fullmatch(rows, f)], [])
 
     def test_downloadable_bundle_compiles_and_checks(self):
         """In a folder with nothing else, and without the files of this repository (#8438)."""

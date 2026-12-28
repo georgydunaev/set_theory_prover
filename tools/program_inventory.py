@@ -218,7 +218,6 @@ ROLES = {
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
     "experiments/lcf.ML": ("experiment", "a separate LCF-style pedestal"),
-    "experiments/nat_prover.ML": ("experiment", "automated prover for natural numbers"),
     "experiments/resolution_prover.ML": ("experiment", "resolution prover"),
     "experiments/tableaux_prover.ML": ("experiment", "tableaux prover"),
     "experiments/tptp_translator.ML": ("experiment", "TPTP exporter"),
@@ -339,9 +338,9 @@ def entry_points():
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.
     bundle_src = strip_comments(open(os.path.join(PROG, "site/export_certificates_and_bundles.ML")).read())
-    m = re.search(r"ordered_unfolded_modules\s*:\s*string list\s*=\s*\[(.*?)\]", bundle_src, re.S)
+    m = re.search(r"ordered_unfolded_modules\s*:\s*string list\s*=\s*\w*\s*\[(.*?)\]", bundle_src, re.S)
     roots["SML bundle (export_certificates_and_bundles.ML)"] = [
-        os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
+        os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1))
         if os.path.exists(os.path.join(PROG, n))]
     # a file is named by its path from the repository, from program/ or from one of its folders, or by its name alone
     by_name = {}
