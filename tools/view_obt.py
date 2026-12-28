@@ -10,6 +10,7 @@ it; they belong to the viewer. On a page every name links to its declaration. Th
 does) and knows no type: a name is coloured as a type when the file has a formation rule for it.
 """
 import argparse
+import functools
 import html
 import os
 import re
@@ -104,8 +105,10 @@ def is_premise(code, i):
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
 
 
+@functools.lru_cache(maxsize=None)
 def declarations(text):
-    """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give."""
+    """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give.
+    [WHY] Remembered, because the pages of many files link to the names of the same used file; the caller changes nothing in it."""
     places, line, code = {}, 1, []
     for kind, word, role in read_tokens(text):
         if kind not in ("space", "comment"):

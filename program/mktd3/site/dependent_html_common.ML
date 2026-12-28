@@ -63,9 +63,6 @@ fun pad3 (n: int) : string =
   else if n < 100 then "0" ^ Int.toString n
   else Int.toString n;
 
-(* Typing colons (A:Prop), (x:Class), (p:(A /\ B)) must always be rendered as ':' and never replaced by membership *)
-fun wrap_dual_colons s = s;
-
 (* [WHY] VerifiedTheorems.axiomsUsed collects every Ax*, Plan* and Def* constant of the proof
    term.  Definitions are not axioms, so Def* constants are shown in their own
    "Definitions Used" row/line. *)
