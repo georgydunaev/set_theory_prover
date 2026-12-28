@@ -8,10 +8,8 @@ Delete this file when the issues in work are closed.
 - `apt-get install -y polyml libpolyml-dev`; for the articles also
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
-  Two faults are expected there: step 0b names files of the operator's workspace, and `test_publish_pages` fails for the
-  user root. So the certificate and the site run come from the operator's machine. Full run of 2026-12-27 on 16d23002: all other
-  steps pass (36 minutes); tests that need Rocq or CakeML are skipped.
-- At most 3 agents and 2 Poly/ML jobs at once, each job with `--maxheap 3300` (operator: stay below 75% of every limit).
+  Every step has to pass there too. The site run comes from the operator's machine. Tests that need Rocq or CakeML are skipped.
+- One large Poly/ML job at a time, with `--maxheap 3300`.
 
 ## State
 | Issues | State |
