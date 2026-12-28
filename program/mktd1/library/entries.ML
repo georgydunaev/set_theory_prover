@@ -1077,9 +1077,9 @@ fun mark_entry () : Entry =
   field_title       = "Coordinate marker of a class",
   field_yty         = YDef,
   (* [WHY] the formula comes from the pedestal definition def_mark_cert
-     (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
+     (mktd1/pedestal/06_definitions.ML); DShow exported only a placeholder text (#8123). *)
   field_data        = DFm (mark_def_entry_fm),
-  field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A as TaggedElement(a,n) and also contains {set0, n}. The Dunaev pair is (A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_dunaev_ordered_pair). Unlike the Kuratowski pair of sets (def_kuratowski_pair, a different symbol), it works for proper classes.")),
+  field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A as TaggedElement(a,n) and also contains {set0, n}, also when A is a proper class. The ordered pair is made of two marks: def_dunaev_ordered_pair.")),
   field_cmd         = Unit_id
 };
 
@@ -1099,7 +1099,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = SOME (("The first component is recovered by the tag 1 = {" ^ g_empty_set ^ "}, also when A and B are proper classes. With thm_dunaev_second_projection this gives injectivity of the pair: (A, B) = (C, D) " ^ g_long_rightwards_arrow ^ " ((A = C) " ^ g_logical_and ^ " (B = D)).")),
+  field_opt_comment = SOME (("The first component is recovered by the tag set1, also when A and B are proper classes. With thm_dunaev_second_projection this gives thm_dunaev_opair_injective.")),
   field_cmd         = Unit_id
 };
 
@@ -1109,7 +1109,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = SOME (("The second component is recovered by the tag 2 = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}, also when A and B are proper classes. With thm_dunaev_first_projection this gives injectivity of the pair.")),
+  field_opt_comment = SOME (("The second component is recovered by the tag set2; see thm_dunaev_first_projection.")),
   field_cmd         = Unit_id
 };
 
@@ -3400,9 +3400,9 @@ fun entry_side_conditions (ename : string) : SideCond list =
       [FFI (EVar GlobVar.vt, EVar GlobVar.vA, EVar GlobVar.vv, EVar GlobVar.vphi)]
   | _ => [];
 
-(* What proofs use of the ordered pair instead of its construction (decision mktd1/pair-interface). *)
+(* The named theorems behind DunaevPair (library/ordered_pairs.ML): what proofs use of the pair instead of its construction. *)
 val pairTheorems = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
-                    "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty", "lem_dunaev_pair_no_empty_member"];
+                    "lem_dunaev_pair_set", "lem_dunaev_pair_in_powers", "lem_dunaev_pair_not_empty", "lem_dunaev_pair_no_empty_member"];
 
 (* The pair with its definitions unfolded, a lemma that def_generators_apply.ML makes: only the theorems to use cite it. *)
 val () = DiscouragedUsage.label "lem_dunaev_ordered_pair_expanded"
@@ -3525,10 +3525,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_unordered_pair",             upair_def_entry),
   ("def_natural_number_models",       nat_num_models_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
-    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_tagged_element_congruence", "lem_tagged_projection_set", "lem_tagged_projection_set_from_union"] }
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_tagged_element_congruence", "lem_tagged_projection_set", "lem_tagged_projection_set_from_union",
+               "lem_tagged_projection_of_mark"] }
   ("def_tagged_element", named_definition "Tagged element at a coordinate" def_tagged_element_cert),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
-    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_mark_congruence"] }
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_mark_congruence", "lem_tagged_projection_of_mark"] }
   ("def_mark", mark_entry),
   ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
   ("def_class_injection", named_definition "Class injection: an injective class-function" def_class_injection_cert),
@@ -3539,7 +3540,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "thm_tightness_implies_union", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_tightness_implies_union", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
