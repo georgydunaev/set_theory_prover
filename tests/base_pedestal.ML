@@ -80,4 +80,6 @@ local
      andalso BasePrint.show_term (class "x" (mF x)) = "{x | F(x)}")
   val _ = check "print, a parameter is not a bound variable"
     (BasePrint.formula (ex "y" (mem y y)) <> BasePrint.formula (set y))
+  val _ = check "print, a name like LaTeX"
+    (MarkedNames.plain (BasePrint.formula (mem (v "\\Gamma_{12}") (v "A_{ij}"))) = g_greek_cap_gamma ^ "_{12} " ^ s_in ^ " A_{ij}")
 in end;

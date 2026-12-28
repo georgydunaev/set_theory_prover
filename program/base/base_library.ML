@@ -230,6 +230,8 @@ struct
 
     (* proved theorems: name, statement, pedestal theorem *)
     val table : (string * (fm * BasePedestal.thm option)) list ref = ref []
+    (* the lemmas given to the proof of each theorem, for the test of the labels (tests/base_labels.ML) *)
+    val citations : (string * string list) list ref = ref []
     val failures : string list ref = ref []
     (* while a library file is being written, a failed proof is reported and its users go on *)
     val developing = ref false
@@ -248,6 +250,7 @@ struct
     fun prove_with (tries : search list) name lemmas statement =
       let
         val used = List.map get (words lemmas)
+        val _ = citations := (name, words lemmas) :: !citations
         val start = Time.now ()
         fun search {unfold, opaque, depth, steps, directed} =
           (BaseSearch.directed := directed; BaseSearch.unfolding := words unfold; BaseSearch.opaque := words opaque; BaseSearch.max_steps := steps;

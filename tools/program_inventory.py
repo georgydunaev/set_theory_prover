@@ -138,7 +138,7 @@ ROLES = {
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
-    "shared/html/displayed_names.ML": ("generator", "names of variables written like LaTeX, in the text that a printer returns"),
+    "shared/html/displayed_names.ML": ("generator", "printed formulas with names of variables written like LaTeX, as HTML and as plain text"),
     "shared/html/discouraged_fields.ML": ("generator", "the label 'usage discouraged' on the pages and in the outline of a system"),
     "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE and Metamath"),
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
@@ -204,6 +204,7 @@ ROLES = {
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
+    "shared/libs/marked_names.ML": ("tool", "marks names of variables written like LaTeX in the text that a printer returns"),
     "shared/libs/display_name.ML": ("tool", "names of variables written like LaTeX, and how a reader sees them"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site

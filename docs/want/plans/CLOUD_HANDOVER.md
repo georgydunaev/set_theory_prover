@@ -21,7 +21,7 @@ Delete this file when the issues in work are closed.
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
 | #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
 | #30 | First item done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended). Open: one metalemma for all conditions of a scheme; proofs that share their parts |
-| #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Done: theory files. Open: NBGT, BASE, MKTDS, more labels in MKTD1 |
+| #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Done: theory files, NBGT, BASE. Open: MKTDS, more labels in MKTD1 |
 | #61 | Done; merged here. Together with it #30 uses the rules of lists |
 | #31 | The three articles are done, with the soundness proof on paper. Open: the format `.mktds`; the index pages of the site repository |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |

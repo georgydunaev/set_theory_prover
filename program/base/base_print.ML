@@ -1,5 +1,6 @@
 (* program/base/base_print.ML: terms and formulas of BASE as text, with the abbreviations folded back.
-   Load after base_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
+   Load after base_pedestal.ML, shared/libs/unicodedefs.ML, notation.ML and marked_names.ML. Untrusted: display only.
+   A name like \Gamma_{12} is marked (marked_names.ML).
    Design and axiom choices: base_pedestal.ML.dev.md. *)
 
 structure BasePrint =
@@ -74,7 +75,7 @@ struct
                              (match_term 0 (body, t) (SOME []))) (List.rev tabbrs), t) of
             (SOME s, _) => s
           | (NONE, Bound i) => List.nth (env, i)
-          | (NONE, Free x) => x
+          | (NONE, Free x) => MarkedNames.mark x
           | (NONE, App (g, ts)) => application g (List.map (term env) ts)
           | (NONE, Abs p) =>
               let val x = binder_name whole (List.length env)
@@ -105,7 +106,7 @@ struct
           case p of
             Bot => s_bot
           | Meta (m, ts) =>
-              m ^ (if List.null ts then "" else "(" ^ String.concatWith ", " (List.map (term env) ts) ^ ")")
+              MarkedNames.mark m ^ (if List.null ts then "" else "(" ^ String.concatWith ", " (List.map (term env) ts) ^ ")")
           | In (s, t) => term env s ^ " " ^ s_in ^ " " ^ term env t
           | Eq (s, t) => term env s ^ " = " ^ term env t
           | All _ => "(" ^ scope env p ^ ")"
@@ -149,10 +150,10 @@ struct
             | go earlier (a :: rest) = (left a, right earlier a) :: go (earlier @ [a]) rest
       in go [] end
     fun term_definitions_of tabbrs abbrs = definitions_with
-      (fn (a : term_abbreviation) => application (#name a) (#params a))
+      (fn (a : term_abbreviation) => application (#name a) (List.map MarkedNames.mark (#params a)))
       (fn earlier => fn a => #1 (printer earlier abbrs (Eq (#body a, #body a))) (#body a)) tabbrs
     fun definitions_of tabbrs abbrs = definitions_with
-      (fn (a : abbreviation) => #name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")")
+      (fn (a : abbreviation) => #name a ^ "(" ^ String.concatWith ", " (List.map MarkedNames.mark (#params a)) ^ ")")
       (fn earlier => fn a => #2 (printer tabbrs earlier (#body a)) (#body a)) abbrs
     fun theorem_with tabbrs abbrs th =
       let val p = BasePedestal.concl th in s_derives ^ " " ^ #2 (printer tabbrs abbrs p) p end

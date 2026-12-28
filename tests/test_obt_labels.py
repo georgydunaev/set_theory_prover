@@ -43,7 +43,7 @@ class TestObtLabels(unittest.TestCase):
         self.assertIn("obt_labels: OK", out, "\n".join(line for line in out.splitlines() if "FAILED" in line) or out[-3000:])
 
     def test_names_on_pages(self):
-        """program/shared/html/displayed_names.ML"""
+        """program/shared/libs/marked_names.ML, shared/html/displayed_names.ML"""
         program = (r'val m = DisplayedNames.mark; val s = "a < " ^ m "\\Gamma_1" ^ m "A_{ij}" ^ m "x_1" ^ m "\\pi_{12}"; '
                    r'val () = print ("OUT " ^ DisplayedNames.html s ^ "\nOUT " ^ DisplayedNames.plain s ^ "\n");')
         run = subprocess.run(["poly", "-q", "--error-exit"] + [a for f in ("libs/000_use_all_libs", "html/html_common", "html/displayed_names")
