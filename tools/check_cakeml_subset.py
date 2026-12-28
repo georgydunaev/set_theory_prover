@@ -3,9 +3,9 @@
 tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
 (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 
-Static analyzer inspecting Obelisk pedestal .ML files (`dependent_syntax.ML`,
-`dependent_eval.ML`, `verified_theorems.ML`, `proof_expressions.ML`,
-`nbg_set_algebra.ML`) for CakeML compatibility:
+Reads the modules of the bundle generated/export/obelisk_unfolded.ML, in the list of
+program/site/export_certificates_and_bundles.ML, and looks for what CakeML does not have. It is not a
+compiler: that it finds nothing does not show that CakeML accepts a module. It
 1. Detects non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`,
    `Posix.`, `PolyML.`, `SMLofNJ.`) outside comments while allowing pure Standard ML
    datatypes, functions, structures, and local `ref` budgets.
@@ -13,7 +13,6 @@ Static analyzer inspecting Obelisk pedestal .ML files (`dependent_syntax.ML`,
 3. Outputs a structured JSON compatibility report with `--json`.
 """
 
-import glob
 import argparse
 import json
 import os
@@ -24,33 +23,21 @@ from typing import Any, Dict, List, Optional
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
-DEFAULT_PEDESTAL_FILES = [
-    "mktd3/pedestal/dependent_syntax.ML",
-    "mktd3/pedestal/dependent_substitution.ML",
-    "mktd3/pedestal/dependent_reduction.ML",
-    "mktd3/pedestal/dependent_definitions.ML",
-    "mktd3/pedestal/dependent_eval.ML",
-    *sorted(os.path.relpath(f, PROGRAM_DIR) for f in glob.glob(os.path.join(PROGRAM_DIR, "mktd3/library_*.ML"))),
-    "mktd3/library/verified_theorems.ML",
-    "mktd3/surface/proof_expressions.ML",
-    "mktd3/library/nbg_set_algebra.ML",
-    "mktd3/library/nbg_functions.ML",
-    "mktd3/library/nbg_relational_algebra.ML",
-    "mktd3/library/nbg_function_spaces.ML",
-    "mktd3/library/nbg_quotients.ML",
-    "mktd3/library/nbg_orders.ML",
-    "mktd3/surface/proof_expression_tactics.ML",
-    "mktd3/library/nbg_regularity.ML",
-    "mktd3/library/nbg_power_theorems.ML",
-    "mktd3/library/nbg_ordinal_properties.ML",
-    "mktd3/library/nbg_choice_theorems.ML",
-    "mktd3/library/nbg_limitation_of_size.ML",
-    "experiments/lcf.ML",
-    "bridge/variant_bridge.ML",
-    "experiments/resolution_prover.ML",
-    "experiments/tableaux_prover.ML",
-    "experiments/tptp_translator.ML",
-]
+BUNDLE = os.path.join(PROGRAM_DIR, "site", "export_certificates_and_bundles.ML")
+# The bundle leaves out the lines with these words.
+LEFT_OUT = ("PolyML.use", "use (mktd3Path", "OS.Process.exit")
+
+
+def bundle_modules() -> List[str]:
+    """The modules of the bundle, without theory_source.ML: the bundle has the texts of the theory files in its place."""
+    with open(BUNDLE, encoding="utf-8") as f:
+        text = f.read()
+    names: List[str] = []
+    for start in ("val library_parts = [", "val ordered_unfolded_modules : string list = with_library_parts ["):
+        begin = text.index(start) + len(start)
+        names += re.findall(r'"([^"]+\.ML)"', text[begin:text.index("]", begin)])
+    return names
+
 
 FORBIDDEN_CONSTRUCTS = [
     ("Unsafe.", "Non-CakeML Unsafe structure access"),
@@ -165,12 +152,13 @@ def analyze_ml_source(source: str, filename: str = "<memory>") -> Dict[str, Any]
 
 def analyze_ml_file(filepath: str) -> Dict[str, Any]:
     with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-        src = f.read()
+        lines = f.readlines()
+    src = "".join("\n" if any(word in line for word in LEFT_OUT) else line for line in lines)
     return analyze_ml_source(src, filename=os.path.basename(filepath))
 
 
 def run_cakeml_linter(files: Optional[List[str]] = None) -> Dict[str, Any]:
-    target_files = files or [os.path.join(PROGRAM_DIR, f) for f in DEFAULT_PEDESTAL_FILES]
+    target_files = files or [os.path.join(PROGRAM_DIR, f) for f in bundle_modules()]
     results = []
     all_compatible = True
     total_violations = 0
