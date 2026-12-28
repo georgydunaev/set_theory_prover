@@ -205,6 +205,19 @@ fun mktd1_source_bundle () : string =
        "# library chain (mktd1/library/foundations.ML); the rest of the library is still SML."]
   in String.concatWith "\n" (header @ List.concat (List.map file (!Mktd1Reader.chain))) end;
 
+(* show () without the colours of shared/libs/colors.ML.
+   [WHY] A printer puts a colour around every sign, and the text of a derivation has none: writing the colours and removing
+   them again took more time than the text (GitHub #107). The signs with a colour of their own still have it. *)
+fun without_colours show =
+  let
+    val colours = [USUAL_COLOR, BOUND_OBJ_VAR_COLOR, FREE_OBJ_VAR_COLOR, BOUND_FM_VAR_COLOR, FREE_FM_VAR_COLOR, FM_VAR_COLOR,
+                   SMALL_TYPE_COLOR, LARGE_TYPE_COLOR, HUGE_TYPE_COLOR, TYPE_COLOR, PRED_SYMB_COLOR, FUNC_SYMB_COLOR,
+                   PRED_CONST_COLOR, FUNC_CONST_COLOR]
+    val saved = List.map ! colours
+    fun back () = ListPair.app op:= (colours, saved)
+    val _ = List.app (fn c => c := "") colours
+  in (show () before back ()) handle e => (back (); raise e) end;
+
 fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
@@ -225,7 +238,7 @@ fun write_outline () : int =
         | NONE => (HashArray.update (keys, text, text); text)
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
-    fun plain show = strip_ansi (with_show_types false show)
+    fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
     (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)
     fun shown_as key show = if DisplayName.may_occur key then plain (fn () => TreePrinter.names_shown show) else key
     fun shown show = shown_as (plain show) show
@@ -258,10 +271,23 @@ fun write_outline () : int =
                   text (fn () => Ctx.Expression.dStr dStr_init ctx),
                   text (fn () => Truth.Expression.Expression.dStr dStr_init fm))
         | _ => NONE
+    (* [WHY] The steps of a proof have the same few theories and contexts, so the texts printed last are kept. The trees are
+       compared, not their places in memory: the result is the same however a proof shares them. *)
+    fun recent print =
+      let val known = ref []
+          fun text tree =
+            case List.find (fn (other, _) => other = tree) (!known) of
+                SOME (_, t) => t
+              | NONE => let val t = plain (fn () => print dStr_init tree)
+                        in known := (tree, t) :: List.take (!known, Int.min (List.length (!known), 7)); t end
+      in text end
+    val theory_text = recent Theory.Expression.dStr
+    val context_text = recent Ctx.Expression.dStr
     fun sequent_key st =
-      case sequent_parts plain st of
-          SOME (t, c, f) => String.concatWith "\n" [t, c, f]
-        | NONE => plain (fn () => Stmt.Expression.dStr dStr_init st)
+      case st of
+          EInject (HA (ApStmt (thy, ctx, fm))) =>
+            String.concatWith "\n" [theory_text thy, context_text ctx, plain (fn () => Truth.Expression.Expression.dStr dStr_init fm)]
+        | _ => plain (fn () => Stmt.Expression.dStr dStr_init st)
     (* [WHY] A step whose sequent is the statement of another named result (an index theorem or a
        library lemma with a derivation page) is cited by that name and not expanded: each page
        shows its own proof down to the named results it uses, as a written proof would. *)
@@ -434,7 +460,7 @@ fun write_outline () : int =
                     formula = (fm, part (Substring.triml 1 f) (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
         val names = DerivationNames.table ()
-        fun grouped print = TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print)
+        fun grouped print = without_colours (fn () => TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print))
         (* [WHY] many steps have the same context; it is printed once *)
         val context_lines : (Ctx.Expression * DerivationNames.line) list HashArray.hash = HashArray.hash 1024
         fun context_line (ctx, text) =
@@ -446,12 +472,12 @@ fun write_outline () : int =
                        val line = DerivationNames.line
                                     (DerivationNames.add names (DerivationNames.Context, TreePrinter.ContextTree ctx, shown))
                    in HashArray.update (context_lines, text, (ctx, line) :: known); line end end
+        val kept_parts = List.map (fn i => (i, parts (Vector.sub (all, i)))) kept
         (* the conclusion is written without names: it is the statement of the result *)
-        fun sequent_lines i =
-          let val {theory, context as (_, c), formula = (fm, f)} = parts (Vector.sub (all, i))
-          in if i = root then List.map DerivationNames.line [theory, c, f]
+        fun sequent_lines (i, {theory, context as (_, c), formula = (fm, f)}) =
+          ( if i = root then List.map DerivationNames.line [theory, c, f]
              else [DerivationNames.line theory, context_line context,
-                   DerivationNames.line (grouped (fn () => Truth.Expression.Expression.dStr dStr_init fm))] end
+                   DerivationNames.line (grouped (fn () => Truth.Expression.Expression.dStr dStr_init fm))])
         fun number i = Array.sub (numbers, i)
         fun step_at (i, statement) : derivation_step =
           {result = result, place = Derivations.StepNumber (number i), statement = statement}
@@ -475,7 +501,7 @@ fun write_outline () : int =
           end
         val _ = List.app record kept
         (* the names are known after every text was added *)
-        val sequents = DerivationNames.written names (List.concat (List.map sequent_lines kept))
+        val sequents = DerivationNames.written names (List.concat (List.map sequent_lines kept_parts))
         fun step_lines (i :: rest, (n1, theory) :: (n2, context) :: (n3, formula) :: sequents) =
               let val {proof, premises, ...} : step = Vector.sub (all, i)
                   fun premise (Step k, _) = Derivations.Step (number k) | premise (Result r, _) = Derivations.Result r
@@ -490,10 +516,9 @@ fun write_outline () : int =
            compared with the rules, the premises and the printed sequents of the proof. *)
         val read = DerivationReader.read data handle DerivationReader.Refused why => raise Fail (name ^ ": " ^ why)
         val steps = List.mapPartial (fn Derivations.StepLine s => SOME s | _ => NONE) lines
-        val proved = ListPair.mapEq (fn (i, {rule, premises, ...}) =>
-              let val {theory, context = (_, c), formula = (_, f)} = parts (Vector.sub (all, i))
-              in {rule = Derivations.read_rule rule, premises = List.map Derivations.read_premise premises,
-                  theory = theory, context = c, formula = f} end) (kept, steps)
+        val proved = ListPair.mapEq (fn ((_, {theory, context = (_, c), formula = (_, f)}), {rule, premises, ...}) =>
+              {rule = Derivations.read_rule rule, premises = List.map Derivations.read_premise premises,
+               theory = theory, context = c, formula = f}) (kept_parts, steps)
         val _ = if #postulates read = postulates andalso #steps read = proved then ()
                 else raise Fail (name ^ ": the data of the derivation does not read back as its proof")
         val _ = read_back := !read_back + 1
