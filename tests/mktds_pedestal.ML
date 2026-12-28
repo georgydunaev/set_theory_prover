@@ -328,8 +328,8 @@ local
   local
     fun open_code e = let val (n, _, _) = MKTDSProver.opened PA.language (eq e e) in case n of Node (_, _, [l, _]) => l | _ => e end
     fun node s es = Node (s, [], es)
-    val (cx, zero_) = (code_of_term vx, node "pa_zero" [])
-    val whole = all x (eq (node "pa_plus" [node "pa_succ" [vx], node "pa_times" [vx, zero_]]) vx)
+    val (cx, zero_) = (code_of_term vx, node "0" [])
+    val whole = all x (eq (node "+" [node "S" [vx], node "*" [vx, zero_]]) vx)
     val x_name = case cx of Node (_, _, [n]) => n | _ => raise MKTDS "x_name"
     val coded = PA.forall x_name (PA.equal (PA.plus (PA.succ cx) (PA.times cx PA.pa_zero)) cx)
     val (empty_, one_) = (Node ("empty_class", [], []), Node ("bit0", [], [Node ("empty_class", [], [])]))

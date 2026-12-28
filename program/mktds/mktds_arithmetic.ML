@@ -30,9 +30,9 @@ struct
     local fun two sign = code_app (code_app (sy sign []) va) vb in
       val () = List.app define_term
         [("code_forall", ["y", "a"], code_bind vy (code_app (sy "universal_sign" []) va)),
-         ("succ_sign", [], sign "pa_succ" 1), ("plus_sign", [], sign "pa_plus" 2), ("times_sign", [], sign "pa_times" 2),
+         ("succ_sign", [], sign "S" 1), ("plus_sign", [], sign "+" 2), ("times_sign", [], sign "*" 2),
          ("equality_sign", [], sign "Eq" 2),
-         ("pa_zero", [], sign "pa_zero" 0),
+         ("pa_zero", [], sign "0" 0),
          ("pa_succ", ["a"], code_app (sy "succ_sign" []) va),
          ("pa_plus", ["a", "b"], two "plus_sign"),
          ("pa_times", ["a", "b"], two "times_sign"),
@@ -61,10 +61,11 @@ struct
     (* ---- the axioms: classes of formulas ---- *)
     fun substitution e c y t = sy "isSubstitution" [e, c, y, t]
     fun exs xs p = List.foldr (fn (x, p) => ex x p) p xs
-    fun equations s t =
-      [oneg (equal (succ s) pa_zero), oimp (equal (succ s) (succ t)) (equal s t),
-       equal (plus s pa_zero) s, equal (plus s (succ t)) (succ (plus s t)),
-       equal (times s pa_zero) pa_zero, equal (times s (succ t)) (plus (times s t) s)]
+    (* the pairs of axioms for S, + and *, for terms s and t *)
+    val equations =
+      [("successor_axioms", fn (s, t) => [oneg (equal (succ s) pa_zero), oimp (equal (succ s) (succ t)) (equal s t)]),
+       ("addition_axioms", fn (s, t) => [equal (plus s pa_zero) s, equal (plus s (succ t)) (succ (plus s t))]),
+       ("multiplication_axioms", fn (s, t) => [equal (times s pa_zero) pa_zero, equal (times s (succ t)) (plus (times s t) s)])]
     val schemes =
       [("instantiation_axioms", class x (exs [y, c, t, e] (conjs [mem vy names, mem vt terms, substitution ve vc vy vt,
           eq vx (oimp (forall vy vc) ve)]))),
@@ -74,10 +75,10 @@ struct
        ("reflexivity_axioms", class x (exs [t] (conj (mem vt terms) (eq vx (equal vt vt))))),
        ("replacement_axioms", class x (exs [y, c, s, t, a, b] (conjs [mem vy names, mem vs terms, mem vt terms,
           substitution va vc vy vs, substitution vb vc vy vt, eq vx (oimp (equal vs vt) (oimp va vb))]))),
-       ("arithmetic_axioms", class x (exs [s, t] (conjs [mem vs terms, mem vt terms,
-          Node ("Or", [], List.map (eq vx) (equations vs vt))]))),
        ("induction_axioms", class x (exs [y, c, a, e] (conjs [mem vy names, substitution va vc vy pa_zero, substitution ve vc vy (succ (variable vy)),
-          eq vx (oimp va (oimp (forall vy (oimp vc ve)) (forall vy vc)))])))]
+          eq vx (oimp va (oimp (forall vy (oimp vc ve)) (forall vy vc)))])))] @
+      List.map (fn (name, two) => (name, class x (exs [s, t] (conjs [mem vs terms, mem vt terms,
+        Node ("Or", [], List.map (eq vx) (two (vs, vt)))])))) equations
     val () = List.app (fn (s, body) => define_term (s, [], body)) schemes
     val scheme_names = "propositional_axioms" :: List.map #1 schemes
     val () = define_form ("isArithmeticClosed", ["r"], conjs
@@ -169,8 +170,8 @@ struct
             (List.map member_set [hy, hs, ht] @ substitution_sets ha @ substitution_sets hb) [y, c, s, t, a, b] [hy, hs, ht, ha, hb]
       | _ => raise MKTDS "replacement"
     fun reflexivity ht = let val t = element ht in axiom_proved "reflexivity_axioms" (equal t t) [member_set ht] [t] [ht] end
-    fun arithmetic k hs ht =     (* the equation k for the terms s and t *)
-      axiom_proved "arithmetic_axioms" (List.nth (equations (element hs) (element ht), k)) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
+    fun arithmetic (name, k) hs ht =     (* the member k of the pair of axioms with this name, for the terms s and t *)
+      axiom_proved name (List.nth (#2 (valOf (List.find (fn (s, _) => s = name) equations)) (element hs, element ht), k)) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
     fun induction_axiom hy h0 h1 = case (concl h0, concl h1) of
         (Node (_, _, [a, c, y, _]), Node (_, _, [e, _, _, _])) =>
           axiom_proved "induction_axioms" (oimp a (oimp (forall y (oimp c e)) (forall y c)))
@@ -261,8 +262,8 @@ struct
         val same = replacement z_name (plus_term zero_term x_term) x_term
                      (substituted (equal (plus pa_zero sx) (succ left)) context (element z_name) left)
                      (substituted at_succ context (element z_name) x)
-        val step = in_pa [] (oimp c at_succ) (Lam (c, App (App (Known same, Hyp c), Known (arithmetic 3 zero_term x_term))))
-      in in_pa [] (forall zero c) (App (App (Known (induction_axiom empty_name h0 h1), Known (arithmetic 2 zero_term zero_term)),
+        val step = in_pa [] (oimp c at_succ) (Lam (c, App (App (Known same, Hyp c), Known (arithmetic ("addition_axioms", 1) zero_term x_term))))
+      in in_pa [] (forall zero c) (App (App (Known (induction_axiom empty_name h0 h1), Known (arithmetic ("addition_axioms", 0) zero_term zero_term)),
                                          Known (generalised empty_name step))) end
   end
 end;
