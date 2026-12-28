@@ -183,15 +183,17 @@ term theorem thm_ordinal_subset_aleph :
 # The ordinals a with k <= aleph a.
 abbrevTerm reaching (k : Class) : Class := (Kappa (fn (a : Class) => (And (In a ON) (Subclass k (Aleph a)))));
 
+abbrevFm aleph_at (k a : Class) := (And (In a ON) (Id Class k (Aleph a)));
+
 term theorem thm_every_infinite_cardinal_is_aleph :
   (Pi (k : Class) (_ : (infinite_cardinal k)) -> (Exists Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a))))))
   := (fn (k : Class) (hk : (infinite_cardinal k)) =>
        (thm_least_ordinal (reaching k) (typed (Subclass (reaching k) ON) (fn (a : Class) (ha : (In a (reaching k))) => (fst (snd (typed (And (isSet a) (And (In a ON) (Subclass k (Aleph a)))) ha)))))
          (ex_intro Class (fn (a : Class) => (In a (reaching k))) k (typed (In k (reaching k)) ((fst (fst hk)), ((fst hk), (thm_ordinal_subset_aleph k (fst hk))))))
-         (Exists Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a)))))
-         (fn (m : Class) (hm : (And (In m (reaching k)) (Pi (y : Class) (_ : (In y (reaching k))) -> (Subclass m y)))) =>
+         (Exists Class (fn (a : Class) => (aleph_at k a)))
+         (fn (m : Class) (hm : (least_by_inclusion (reaching k) m)) =>
            ((fn (rm : (And (isSet m) (And (In m ON) (Subclass k (Aleph m))))) =>
-              (ex_intro Class (fn (a : Class) => (And (In a ON) (Id Class k (Aleph a)))) m
+              (ex_intro Class (fn (a : Class) => (aleph_at k a)) m
                 ((fst (snd rm)),
                   (thm_subset_antisym k (Aleph m)
                     ((snd (snd rm)),

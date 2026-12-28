@@ -151,7 +151,7 @@ term theorem thm_universal_class_card_less_eq_ordinals :
 subsection "The ordinals inject into every proper class";
 
 # The collapses of the members of I.
-abbrevTerm collapsed (I : Class) : Class := (Kappa (fn (z : Class) => (Exists Class (fn (y : Class) => (And (In y I) (Id Class z (collapse I y)))))));
+abbrevTerm collapsed (I : Class) : Class := (Kappa (fn (z : Class) => (Exists Class (fn (y : Class) => (collapse_of I z y)))));
 
 term theorem thm_collapsed_class_is_ordinal :
   (Pi (I : Class) (_ : (Subclass I ON)) -> (isOrdClass (collapsed I)))
@@ -163,15 +163,15 @@ term theorem thm_collapsed_class_is_ordinal :
                  (typed (Subclass w (collapsed I))
                    (fn (z : Class) (hz : (In z w)) =>
                      ((snd hw) (In z (collapsed I))
-                       (fn (y : Class) (hy : (And (In y I) (Id Class w (collapse I y)))) =>
+                       (fn (y : Class) (hy : (collapse_of I w y)) =>
                          ((fst (thm_collapse_member I y z (thm_subset_member I ON s y (fst hy)))) (in_equal z w (collapse I y) hz (snd hy)) (In z (collapsed I))
                            (fn (u : Class) (hu : (collapse_at I y z u)) =>
                              (typed (In z (collapsed I))
                                ((thm_member_is_set z w hz),
-                                 (ex_intro Class (fn (u : Class) => (And (In u I) (Id Class z (collapse I u)))) u ((fst hu), (snd (snd hu)))))))))))))),
+                                 (ex_intro Class (fn (u : Class) => (collapse_of I z u)) u ((fst hu), (snd (snd hu)))))))))))))),
              (fn (B : Class) (hB : (In B (collapsed I))) =>
                ((snd hB) (isTransClass B)
-                 (fn (y : Class) (hy : (And (In y I) (Id Class B (collapse I y)))) =>
+                 (fn (y : Class) (hy : (collapse_of I B y)) =>
                    (transport Class (fn (w : Class) => (isTransClass w)) (collapse I y) B (eq_sym B (collapse I y) (snd hy))
                      (thm_collapse_transitive I y (thm_subset_member I ON s y (fst hy)))))))))));
 
@@ -187,7 +187,7 @@ term theorem thm_ordinals_inject_into_proper_class_of_ordinals :
                    (fn (y : Class) (hy : (In y I)) =>
                      (typed (In (collapse I y) (collapsed I))
                        ((fst (thm_collapse_is_ordinal I y (thm_subset_member I ON s y hy))),
-                         (ex_intro Class (fn (u : Class) => (And (In u I) (Id Class (collapse I y) (collapse I u)))) y (hy, (refl (collapse I y)))))))
+                         (ex_intro Class (fn (u : Class) => (collapse_of I (collapse I y) u)) y (hy, (refl (collapse I y)))))))
                    (fn (y z : Class) (hy : (In y I)) (hz : (In z I)) (e : (Id Class (collapse I y) (collapse I z))) =>
                      (thm_collapse_separates I y z (thm_subset_member I ON s y hy) (thm_subset_member I ON s z hz) hy hz e)))))))
          (fn (e : (Id Class (collapsed I) ON)) =>
@@ -236,7 +236,7 @@ term theorem thm_class_map_is_class_function :
                                (ex_intro Class (fn (y : Class) => (And (In y V) (Id Class p (DOPair x y)))) y
                                  ((thm_every_set_in_v y (thm_member_is_set y B (fst hy))), (snd hy)))))))))),
                  (fn (x : Class) (hx : (In x (Dom F))) =>
-                   ((snd hx) (Exists Class (fn (y : Class) => (And (In y V) (In (DOPair x y) F))))
+                   ((snd hx) (has_value_in F x V)
                      (fn (y : Class) (h : (In (DOPair x y) F)) =>
                        (ex_intro Class (fn (y : Class) => (And (In y V) (In (DOPair x y) F))) y
                          ((thm_every_set_in_v y (thm_member_is_set y B (snd (thm_class_map_pair F A B x y m h)))), h)))))))))));

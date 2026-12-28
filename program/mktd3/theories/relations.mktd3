@@ -7,6 +7,9 @@ section "Relations as classes of Dunaev pairs, Cantor's theorem, fixed points";
 definition Image (F A : Class) : Class :=
   (Kappa (fn (y : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Id Class (ValOf F x) y))))));
 
+# x is in A and F has the value y at x.
+abbrevFm takes_to (F A y x : Class) := (And (In x A) (Id Class (ValOf F x) y));
+
 term theorem thm_image_of_singleton :
   (Pi (F x : Class) (_ : (isSet x)) -> (Id Class (Image F (Singleton x)) (Singleton (ValOf F x))))
   := (fn (F x : Class) (hx : (isSet x)) =>
@@ -19,10 +22,10 @@ term theorem thm_image_of_singleton :
                    (
                      (snd
                        (typed
-                         (And (isSet y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
+                         (And (isSet y) (Exists Class (fn (i : Class) => (takes_to F (Singleton x) y i))))
                          hy))
                      (Id Class (ValOf F x) y)
-                     (fn (i : Class) (hi : (And (In i (Singleton x)) (Id Class (ValOf F i) y))) =>
+                     (fn (i : Class) (hi : (takes_to F (Singleton x) y i)) =>
                        (transport Class (fn (k : Class) => (Id Class (ValOf F k) y)) i x
                          (thm_singleton_elem_eq x i (fst hi)) (snd hi)))))
                  in
@@ -30,12 +33,12 @@ term theorem thm_image_of_singleton :
                    (transport Class (fn (z : Class) => (isSet z)) y (ValOf F x) equal
                      (fst
                        (typed
-                         (And (isSet y) (Exists Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y)))))
+                         (And (isSet y) (Exists Class (fn (i : Class) => (takes_to F (Singleton x) y i))))
                          hy))),
                    equal) end),
              (fn (hy : (In y (Singleton (ValOf F x)))) =>
                ((ex_intro Class (fn (A : Class) => (In y A)) (Singleton (ValOf F x)) hy),
-                 (ex_intro Class (fn (i : Class) => (And (In i (Singleton x)) (Id Class (ValOf F i) y))) x
+                 (ex_intro Class (fn (i : Class) => (takes_to F (Singleton x) y i)) x
                    ((thm_singleton_self_in x hx), (eq_sym y (ValOf F x) (thm_singleton_elem_eq (ValOf F x) y hy))))))))));
 
 term theorem thm_union_singleton :

@@ -22,23 +22,26 @@ term theorem thm_choice_in_fiber :
          (fn (y : Class) (hy : (And (In y x) (R y z))) =>
            (thm_chosen_set_satisfies (fn (y : Class) => (And (In y x) (R y z))) y (thm_member_is_set y x (fst hy)) hy))));
 
+# y is the chosen member of x with R y z, for z in A.
+abbrevFm chosen_for (A x : Class) (R : (Pi (y z : Class) -> Prop)) (z y : Class) := (And (In z A) (Id Class y (choice (fiber x R z))));
+
 term theorem thm_covered_class_card_less_eq :
   (Pi (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (covers A x R)) (_ : (single_valued R)) ->
     (CardLessEq A x))
   := (fn (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (c : (covers A x R)) (f : (single_valued R)) =>
        (thm_card_less_eq_by_relation A x
-         (fn (z y : Class) => (And (In z A) (Id Class y (choice (fiber x R z)))))
+         (fn (z y : Class) => (chosen_for A x R z y))
          (fn (z : Class) (hz : (In z A)) =>
-           (ex_intro Class (fn (y : Class) => (And (In y x) (And (In z A) (Id Class y (choice (fiber x R z))))))
+           (ex_intro Class (fn (y : Class) => (And (In y x) (chosen_for A x R z y)))
              (choice (fiber x R z))
              ((fst (thm_choice_in_fiber A x R c z hz)), (hz, (refl (choice (fiber x R z)))))))
          (fn (z : Class) =>
-           (typed (AtMostOne (fn (y : Class) => (And (In z A) (Id Class y (choice (fiber x R z))))))
-             (fn (y u : Class) (p : (And (In z A) (Id Class y (choice (fiber x R z))))) (q : (And (In z A) (Id Class u (choice (fiber x R z))))) =>
+           (typed (AtMostOne (fn (y : Class) => (chosen_for A x R z y)))
+             (fn (y u : Class) (p : (chosen_for A x R z y)) (q : (chosen_for A x R z u)) =>
                (eq_trans y (choice (fiber x R z)) u (snd p) (eq_sym u (choice (fiber x R z)) (snd q))))))
          (fn (y : Class) =>
-           (typed (AtMostOne (fn (z : Class) => (And (In z A) (Id Class y (choice (fiber x R z))))))
-             (fn (z u : Class) (p : (And (In z A) (Id Class y (choice (fiber x R z))))) (q : (And (In u A) (Id Class y (choice (fiber x R u))))) =>
+           (typed (AtMostOne (fn (z : Class) => (chosen_for A x R z y)))
+             (fn (z u : Class) (p : (chosen_for A x R z y)) (q : (chosen_for A x R u y)) =>
                ((typed (Pi (v w : Class) (_ : (R y v)) (_ : (R y w)) -> (Id Class v w)) (f y)) z u
                  (transport Class (fn (w : Class) => (R w z)) (choice (fiber x R z)) y (eq_sym y (choice (fiber x R z)) (snd p))
                    (snd (thm_choice_in_fiber A x R c z (fst p))))
@@ -313,27 +316,30 @@ term theorem thm_universe_emptyset :
   := (fn (U a : Class) (pre : (isClassPreuniverse U)) (ha : (In a U)) =>
        (thm_universe_subset_member U EmptySet a pre (thm_emptyset_subset_all a) ha));
 
+# The members of A, tagged with n.
+abbrevTerm tagged_members (A n : Class) : Class := (Kappa (fn (z : Class) => (dp_tagged A n z)));
+
 term theorem thm_universe_mark_closed :
   (Pi (U a n : Class) (_ : (isClassPreuniverse U)) (_ : (In a U)) (_ : (In n U)) -> (In (Mark a n) U))
   := (fn (U a n : Class) (pre : (isClassPreuniverse U)) (ha : (In a U)) (hn : (In n U)) =>
        ((fn (tagged : (Pi (x : Class) (_ : (In x a)) -> (In (TaggedElement x n) U))) =>
           (typed (In (Mark a n) U)
             (thm_universe_binary_union_closed U (Singleton (UPair EmptySet n))
-              (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n)))))))
+              (tagged_members a n)
               pre
               (thm_universe_singleton_closed U (UPair EmptySet n) pre
                 (thm_class_preuniverse_pair_closed U pre EmptySet n ((thm_universe_emptyset U a pre ha), hn)))
               (thm_universe_covered_subclass_is_member U
-                (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n)))))))
+                (tagged_members a n)
                 a (fn (x z : Class) => (Id Class z (TaggedElement x n))) pre
-                (typed (Subclass (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n))))))) U)
-                  (fn (z : Class) (hz : (In z (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n))))))))) =>
+                (typed (Subclass (tagged_members a n) U)
+                  (fn (z : Class) (hz : (In z (tagged_members a n))) =>
                     ((snd hz) (In z U)
                       (fn (x : Class) (hx : (And (In x a) (Id Class z (TaggedElement x n)))) =>
                         (transport Class (fn (q : Class) => (In q U)) (TaggedElement x n) z (eq_sym z (TaggedElement x n) (snd hx))
                           (tagged x (fst hx)))))))
                 ha
-                (fn (z : Class) (hz : (In z (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x a) (Id Class z (TaggedElement x n))))))))) => (snd hz))
+                (fn (z : Class) (hz : (In z (tagged_members a n))) => (snd hz))
                 (fn (x : Class) =>
                   (thm_equal_to_one_class (TaggedElement x n)))))))
          (fn (x : Class) (hx : (In x a)) =>
@@ -391,12 +397,14 @@ term theorem thm_universe_map_is_member :
                            (thm_func_unique f (thm_class_map_func f b U m) x z y ((snd hz), (snd hy)))
                            (eq_sym q (DOPair x z) (fst hz)))))))))))));
 
+abbrevFm universe_with (a b U : Class) := (And (isUniverse U) (And (In a U) (In b U)));
+
 term theorem thm_sets_in_common_universe :
   (Pi (a b : Class) (_ : (isSet a)) (_ : (isSet b)) -> (Exists Class (fn (U : Class) => (And (isUniverse U) (And (In a U) (In b U))))))
   := (fn (a b : Class) (ha : (isSet a)) (hb : (isSet b)) =>
-       (axm_tarski_universes (UPair a b) (axm_pair_set a b (ha, hb)) (Exists Class (fn (U : Class) => (And (isUniverse U) (And (In a U) (In b U)))))
+       (axm_tarski_universes (UPair a b) (axm_pair_set a b (ha, hb)) (Exists Class (fn (U : Class) => (universe_with a b U)))
          (fn (U : Class) (hU : (And (isUniverse U) (In (UPair a b) U))) =>
-           (ex_intro Class (fn (U : Class) => (And (isUniverse U) (And (In a U) (In b U)))) U
+           (ex_intro Class (fn (U : Class) => (universe_with a b U)) U
              ((fst hU),
                ((thm_universe_member_member U (UPair a b) a (thm_universe_preuniverse U (fst hU)) (snd hU) (thm_upair_left_in a b ha)),
                  (thm_universe_member_member U (UPair a b) b (thm_universe_preuniverse U (fst hU)) (snd hU) (thm_upair_right_in a b hb))))))));
@@ -417,7 +425,7 @@ term theorem thm_class_map_weaken :
                              (ex_intro Class (fn (y : Class) => (And (In y C) (Id Class p (DOPair x y)))) y
                                ((thm_subset_member B C s y (fst hy)), (snd hy)))))))))),
                (fn (x : Class) (hx : (In x A)) =>
-                 (thm_class_map_total f A B m x hx (Exists Class (fn (y : Class) => (And (In y C) (In (DOPair x y) f))))
+                 (thm_class_map_total f A B m x hx (has_value_in f x C)
                    (fn (y : Class) (hy : (And (In y B) (In (DOPair x y) f))) =>
                      (ex_intro Class (fn (y : Class) => (And (In y C) (In (DOPair x y) f))) y
                        ((thm_subset_member B C s y (fst hy)), (snd hy)))))))))));
@@ -426,7 +434,7 @@ term theorem thm_map_between_sets_is_set :
   (Pi (f a B : Class) (_ : (isSet a)) (_ : (isSet B)) (_ : (ClassMap f a B)) -> (isSet f))
   := (fn (f a B : Class) (ha : (isSet a)) (hB : (isSet B)) (m : (ClassMap f a B)) =>
        (thm_sets_in_common_universe a B ha hB (isSet f)
-         (fn (U : Class) (hU : (And (isUniverse U) (And (In a U) (In B U)))) =>
+         (fn (U : Class) (hU : (universe_with a B U)) =>
            (thm_member_is_set f U
              (thm_universe_map_is_member U a f (thm_universe_preuniverse U (fst hU)) (fst (snd hU))
                (thm_class_map_weaken f a B U m

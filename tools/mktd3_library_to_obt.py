@@ -6,6 +6,8 @@
   python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the pedestal: build/MKTD3_THEORIES.obt
   python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report:
                                                     # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
+  python3 tools/mktd3_library_to_obt.py --theories --only NAME...  # writes the file, but checks the proofs of these theorems
+                                                    # alone, against the statements of the others; no report
 
 The .obt files are untracked; the reports are docs/generated/MKTD3_LIBRARY_OBT.txt and MKTD3_NBG_LIBRARIES_OBT.txt.
 A report lists the theorems that program/obt/obt_type_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
@@ -37,6 +39,14 @@ def record_library(target):
     """
 
 
+def only(text, names):
+    """The theory file `text` in which every theorem outside `names` is assumed. [WHY] The type checker uses only the
+    statement of a cited theorem, so the verdicts on `names` are those of the complete check."""
+    def assumed(m):
+        return m.group(0) if m.group(1) in names else f"Axm {m.group(1)} :{m.group(2)} ;\n\n"
+    return re.sub(r"^Thm (\S+) :(.*?)\n  := .*?;\n(?:\n|\Z)", assumed, text, flags=re.M | re.S)
+
+
 def nbg_libraries(target):
     rows = ", ".join(f'("{value}", fn () => {structure}.{value})'
                      for _, structure, value in polyml.proof_expression_proofs())
@@ -58,6 +68,8 @@ def theories_library(target):
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
         typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
     """
+
+
 def main():
     nbg = "--nbg" in sys.argv[1:]
     theories = "--theories" in sys.argv[1:]
@@ -85,6 +97,20 @@ def main():
     if write_only:
         print(f"{target}: written {next(line for line in lines if line.startswith('OBT_WRITTEN='))[12:]}, not written {len(left_out)}")
         return
+    if "--only" in sys.argv[1:]:
+        chosen = sys.argv[sys.argv.index("--only") + 1:]
+        with open(target, encoding="utf-8") as f:
+            part = only(f.read(), chosen)
+        target = os.path.join(REPO, "build", name + "_ONLY.obt")
+        with open(target, "w", encoding="utf-8") as f:
+            f.write(part)
+        problem = {b["block"]: b["problem"] or "PASS" for b in obt_verdicts(target, timeout=600) or []}
+        # A block that is not a chosen theorem is an abbreviation or a definition: a rejected one is reported too.
+        found = {n: problem.get(n, "no verdict") for n in chosen}
+        found.update({n: why for n, why in problem.items() if why != "PASS"})
+        for n, why in found.items():
+            print(f"{n}: {why}")
+        sys.exit(1 if any(why != "PASS" for why in found.values()) or left_out else 0)
     blocks = obt_verdicts(target, timeout=1500)
     if blocks is None:
         sys.exit("the check did not end")
