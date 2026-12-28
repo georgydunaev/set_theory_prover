@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_theory_towers.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_metalemma_verifier.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -50,7 +50,7 @@ struct
       (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
       List.map sml_entry
         let
-          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSTheoryTowers
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSTheoryTowers MKTDSMetalemmaVerifier
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -95,6 +95,17 @@ struct
            ("tower_is_directed", "the theories of the tower are directed", tower_is_directed),
            ("proof_in_tower", "a proof from the union of the tower is a proof from one of its theories", proof_in_tower),
            ("tower_is_consistent", "the union of a tower of consistent theories is consistent", tower_is_consistent),
+           ("quotation_of_name_unique", "a name has one quotation", quotation_of_name_unique),
+           ("names_have_quotations", "each name has a quotation", names_have_quotations),
+           ("codes_have_quotations", "each code has a quotation", codes_have_quotations),
+           ("not_free_parts", "what 'x is not free in a code' says of the parts of the code", not_free_parts),
+           ("free_for_parts", "what 't is free for x in a code' says of the parts of the code", free_for_parts),
+           ("different_names_verified", "a theory with the rules of codes proves that two different names are different", different_names_verified),
+           ("not_free_verified", "a theory with the rules of codes proves 'x is not free in c' for each name x and code c for which it holds",
+            not_free_verified),
+           ("free_for_verified", "a theory with the rules of codes proves 't is free for x in c' for all codes for which it holds",
+            free_for_verified),
+           demonstration ("consistent_theory_proves_rules", "a consistent theory with the rules of codes", consistent_theory_proves_rules),
            ("implication_induction", "induction on implications: no set is built from implications without end", implication_induction),
            ("truth_class_exists", "for each class w of atoms there is a class of the formulas that are true when w is", truth_class_exists),
            ("truth_class_is_sound", "what is proved from true formulas is true", truth_class_is_sound),

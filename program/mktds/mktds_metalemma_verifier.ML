@@ -416,5 +416,144 @@ struct
             | _ => raise MKTDS "case"]
         val th = code_induction (t, w, imp (free_for vq vx vw) (proves vd (goal vt))) cases hc
       in prove [d] base (allSetIs [p, q] (impI (concl hp) (allSetIs [s, x] (impI (concl h_name) (allSetIs [t, w] (impI (concl hc) th)))))) end
+
+    (* ---- every name and every code has a quotation ---- *)
+    fun quoted_by k x = ex t (conj (set vt) (mem (pair vt x) k))
+    local
+      val vx' = Var (V "@x")
+      (* the class of what has a quotation is closed: use th k gives the quotation of one of its members *)
+      fun total (closed_name, ys, k) hm cases =
+        let
+          val whole = class (V "@x") (quoted_by k vx')
+          fun out th use = obtain (impE (class_elim (V "@x") (quoted_by k vx') (A.element th)) th) (fn (q, h) => use (Var q, andE1 h, andE2 h))
+          val closed_ = close_def_with ys (sy closed_name [whole]) (andIs (cases (whole, out)))
+        in impE (class_elim (V "@x") (quoted_by k vx') (A.element hm)) (A.least_in hm closed_) end
+      fun enter k z sets (q, th) =          (* z in the class, from (q, z) in k *)
+        impEs (class_intro (V "@x") (quoted_by k vx') z) [is_set sets z, exI t (conj (set vt) (mem (pair vt z) k)) q (andI2 (is_set sets q) th)]
+      fun quotation th = case A.element th of Node (_, _, [q, z]) => (z, (q, th)) | _ => raise MKTDS "quotation"
+      fun entered k sets th = let val (z, qh) = quotation th in enter k z sets qh end
+    in
+      val names_have_quotations =
+        let
+          val hm = assume (mem vx A.names)
+          fun bit k (whole, out) =
+            let val h = assume (mem va whole)
+            in allInI a whole (out h (fn (q, sq, hq) => let val sets = [sq, A.member_set h] in entered name_quotations sets (next_name k sets hq) end)) end
+          val th = total ("isNameClosed", [a], name_quotations) hm (fn w => [entered name_quotations [] zero_quoted, bit 0 w, bit 1 w])
+        in allInI x A.names th end
+      val codes_have_quotations =
+        let
+          val hm = assume (mem vx codes)
+          val hy = assume (mem vy A.names)
+          fun of_name k = obtain (allInE names_have_quotations hy) (fn (q, h) =>
+            let val sets = [andE1 h, A.member_set hy]
+                val (s, f) = if k = 0 then ("code_var", A.variable) else ("code_const", code_const)
+            in entered quotations sets (clause quotations k (pair (quote s [Var q]) (f vy)) sets [Var q, vy] [andE2 h]) end)
+          fun cases (whole, out) =
+            let
+              val (ha, hb) = (assume (mem va whole), assume (mem vb whole))
+              val app = out ha (fn (p, sp, hp) => out hb (fn (q, sq, hq) =>
+                let val sets = [sp, sq, A.member_set ha, A.member_set hb]
+                in entered quotations sets (clause quotations 2 (pair (quote "code_app" [p, q]) (code_app va vb)) sets [p, va, q, vb] [hp, hq]) end))
+              val binder = obtain (allInE names_have_quotations hy) (fn (p, h) => out ha (fn (q, sq, hq) =>
+                let val sets = [andE1 h, sq, A.member_set hy, A.member_set ha]
+                in entered quotations sets (clause quotations 3 (pair (quote "code_bind" [Var p, q]) (code_bind vy va)) sets [Var p, vy, q, va] [andE2 h, hq]) end))
+              val ys = allInI y A.names
+            in [ys (of_name 0), ys (of_name 1), allInI a whole (allInI b whole app), ys (allInI a whole binder)] end
+        in allInI x codes (total ("isCodeClosed", [y, a, b], quotations) hm cases) end
+    end
+
+    (* ---- given conditions ----
+       |- the pair (quotation, c) is in the relation, for a name or a code c that is written out *)
+    fun quoted_name_theorem x = case x of
+        Node ("empty_class", _, _) => zero_quoted
+      | Node ("bit0", _, [y]) => next_name 0 [] (quoted_name_theorem y)
+      | Node ("bit1", _, [y]) => next_name 1 [] (quoted_name_theorem y)
+      | _ => raise MKTDS "quoted_name_theorem: no name"
+    fun quoted_code_theorem c =
+      let fun step i s f hs = let val vs = List.concat (List.map (fn h => let val (q, z) = ends h in [q, z] end) hs)
+                                  val (qs, zs) = ListPair.unzip (List.map ends hs)
+                              in clause quotations i (pair (quote s qs) (f zs)) [] vs hs end
+      in case c of
+          Node ("code_var", _, [y]) => step 0 "code_var" built_var [quoted_name_theorem y]
+        | Node ("code_const", _, [y]) => step 1 "code_const" (code_const o hd) [quoted_name_theorem y]
+        | Node ("code_app", _, [a, b]) => step 2 "code_app" built_app [quoted_code_theorem a, quoted_code_theorem b]
+        | Node ("code_bind", _, [y, a]) => step 3 "code_bind" built_bind [quoted_name_theorem y, quoted_code_theorem a]
+        | _ => raise MKTDS "quoted_code_theorem: no code" end
+    (* For a side condition without metavariables that holds: |- all d. base --> d proves the coded condition. The metalemma gives that
+       it holds, and the theorems above that d proves it: nothing is searched in d. *)
+    fun verified condition =
+      let
+        val lemma = MKTDSSideConditions.metalemma condition
+        fun use th h = let val (s, x) = ends h in impE (at_with [is_set [] s, is_set [] x] [s, x] th) h end
+        val th = case concl lemma of
+            Node ("NotFreeIn", _, [x, c]) => use (use (use_base not_free_verified vd) (quoted_name_theorem x)) (quoted_code_theorem c)
+          | Node ("FreeForIn", _, [e, x, c]) =>
+              use (use (use (use_base free_for_verified vd) (quoted_code_theorem e)) (quoted_name_theorem x)) (quoted_code_theorem c)
+          | Node ("Not", _, [Node ("Eq", _, [x, y])]) => use (use (use_base different_names_verified vd) (quoted_name_theorem x)) (quoted_name_theorem y)
+          | _ => raise MKTDS "verified"
+      in prove [d] base (impE th lemma) end
+
+    (* ---- an example of such a theory ----
+       The formulas that are true when every atom is true that is no equation: a consistent theory that proves the rules. *)
+    val consistent_theory_proves_rules =
+      let
+        val all_symbols = quotation_symbols @ A.language @ T.code_symbols
+        (* an equation of two codes with different signs in front gives Bot *)
+        fun clash sets e = case concl e of
+            Node (_, _, [Node ("pair", _, [t1, r1]), Node ("pair", _, [t2, r2])]) =>
+              let val (tags, rest) = pair_parts sets e
+              in if t1 <> t2 then T.tags_differ tags
+                 else case (r1, r2) of
+                     (Node ("pair", _, _), Node ("pair", _, _)) => clash sets (#1 (pair_parts sets rest))
+                   | _ => notE (MKTDSSideConditions.different r1 r2) rest end
+          | _ => raise MKTDS "clash"
+        fun apart sets s t = let val e = eq s t in notI e (clash sets (impE (#2 (opened all_symbols e)) (assume e))) end
+        fun no_implication sets f =
+          let val h = sy "isImplication" [f]
+          in notI h (obtain (open_def (assume h)) (fn (_, h) => obtain h (fn (_, h) => case parts 3 h of
+               [sa, sb, e] => clash (sa :: sb :: sets) (impE (#2 (opened all_symbols (concl e))) e) | _ => raise MKTDS "no_implication"))) end
+        val atoms_body = all s (all t (imps [set vs, set vt] (neg (eq vz (same vs vt)))))
+        val atoms = class z atoms_body
+        val vd' = Var (V "@d")
+        val ht = assume (sy "isTruthClass" [vd', atoms])
+        val atom_rule = List.last (parts 3 (open_def ht))
+        fun atom_facts sets f =
+          let
+            val sf = is_set sets f
+            val at_f = impE (at_with [sf] [f] atom_rule) (no_implication sets f)
+          in case f of
+               Node ("pa_eq", _, [u, v]) =>
+                 let val h = mem f atoms
+                     val no = notI h (notE (impEs (at [u, v] (impE (class_elim z atoms_body f) (assume h))) [is_set sets u, is_set sets v]) (refl f))
+                 in by [at_f, no] (neg (mem f vd')) end
+             | _ =>
+                 let val (ss, st) = (set vs, set vt)
+                     val yes = impEs (class_intro z atoms_body f) [sf, allIs [s, t] (impIs [ss, st] (apart (assume ss :: assume st :: sets) f (same vs vt)))]
+                 in by [at_f, yes, apart sets f code_bot] (mem f vd') end end
+        fun atoms_of f = case f of Node ("code_imp", _, [a, b]) => atoms_of a @ atoms_of b | _ => if f = code_bot then [] else [f]
+        fun true_ sets f = let val g = plain f
+                           in up_to_plain (mem f vd') (by (T.truth_facts ht sets [g] @ List.map (atom_facts sets) (atoms_of g)) (mem g vd')) end
+        fun proves_class k =
+          let
+            val h = assume (mem va (sy k []))
+            fun open_all th = case concl th of Node ("Ex", _, _) => obtain th (fn (_, th) => open_all th) | _ =>
+              let
+                val ps = parts (count (concl th)) th
+                val sets = List.map A.member_set (List.take (ps, length ps - 1))
+                fun one f = let val e = eq va f val m = true_ sets f
+                            in move (proves vd') (sym (assume e)) (impE (at_with [A.member_set m] [vd', f] proves_axiom) m) end
+              in case concl (List.last ps) of
+                   Node ("Or", _, es) => orE (proves vd' va) (List.last ps) (List.map (fn Node (_, _, [_, f]) => one f | _ => raise MKTDS "proves_class") es)
+                 | _ => raise MKTDS "proves_class" end
+          in allInI a (sy k []) (open_all (A.out_of h)) end
+        val knows_ = close_def_with [a] (knows vd') (andIs (List.map proves_class rule_classes))
+        val theory_ = T.is_theory vd' (fn f => fn sets => by (T.truth_facts ht sets [f]) (mem f vd'))
+        val reflexive = close_def_with [x] (sub vd' vd') (allInI x vd' (assume (mem vx vd')))
+        val consistent_ = let val h = proves vd' code_bot in close_def_with [] (consistent vd')
+              (notI h (notE (hd (parts 3 (open_def ht))) (impEs (at [vd', atoms, vd', code_bot] T.truth_class_is_sound) [ht, reflexive, assume h]))) end
+        fun q d = conjs [theory d, consistent d, knows d]
+        val th = exI d (q vd) vd' (andIs [theory_, consistent_, knows_])
+      in obtain (allE atoms T.truth_class_exists) (fn (t', h) => impE (allE (Var t') (allI (V "@d") (impI (concl ht) th))) h) end
   end
 end;

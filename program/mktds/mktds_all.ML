@@ -21,4 +21,5 @@ use "mktds/mktds_selector_proofs.ML";
 use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_arithmetic.ML";
 use "mktds/mktds_theory_towers.ML";
+use "mktds/mktds_metalemma_verifier.ML";
 use "mktds/mktds_theorems.ML";
