@@ -2740,7 +2740,7 @@ The code of the formula that says that z is a logical axiom, for the code t of t
 The code of the closed formula that says that every formula of this form is a logical axiom: if p, then if q, then p.
 
 @ def_implication_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p implies that q implies u, and p implies q, then p implies u.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives that q gives u, and p gives q, then p gives u.
 
 @ def_conjunction_axiom_step1_code
 The code of the closed formula that says that every formula of this form is a logical axiom: if p and q, then p.
@@ -2761,19 +2761,19 @@ The code of the closed formula that says that every formula of this form is a lo
 The code of the closed formula that says that every formula of this form is a logical axiom: if q, then p or q.
 
 @ def_disjunction_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p implies u and q implies u, then p or q implies u.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives u and q gives u, then p or q gives u.
 
 @ def_disjunction_axiom_step4_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the empty disjunction implies p.
+The code of the closed formula that says that every formula of this form is a logical axiom: the empty disjunction gives p.
 
 @ def_negation_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if not p, then p implies falsity.
+The code of the closed formula that says that every formula of this form is a logical axiom: if not p, then p gives falsity.
 
 @ def_negation_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p implies q and p implies not q, then not p.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and p gives not q, then not p.
 
 @ def_negation_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: falsity implies p.
+The code of the closed formula that says that every formula of this form is a logical axiom: falsity gives p.
 
 @ def_negation_axiom_step4_code
 The code of the closed formula that says that every formula of this form is a logical axiom: p or not p.
@@ -2782,13 +2782,13 @@ The code of the closed formula that says that every formula of this form is a lo
 The code of the closed formula that says that every formula of this form is a logical axiom: truth.
 
 @ def_biconditional_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then p implies q.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then p gives q.
 
 @ def_biconditional_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then q implies p.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then q gives p.
 
 @ def_biconditional_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p implies q and q implies p, then p is equivalent to q.
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and q gives p, then p is equivalent to q.
 
 @ def_comprehension_axiom_step1_code
 The code of the closed formula that says that every formula of this form is a logical axiom: a member of a comprehension has the property.
