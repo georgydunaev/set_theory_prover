@@ -144,7 +144,7 @@ fun embedded_theory_source () : string list =
   end;
 
 (* Share the checked report renderer; do not duplicate provenance claims. *)
-val render_recursion_theorem_cert_json = CertificateExporter.renderRecursionTheoremCertJson;
+val render_arithmetic_report = CertificateExporter.renderArithmeticReport;
 
 fun render_lean4_export () : string =
   let
@@ -286,7 +286,7 @@ val generated_files : (string * string) list = [
   (nameMKTD1A ^ "_entries.md, proofs.md, symbols.md, dependent_types.md, metatheory.md, " ^ nameMKTD3 ^ "_library.md", "indexes as Markdown"),
   (nameMKTD1A ^ "_constructor_examples.json", "for constructors of proofs, an entry that uses each"),
   ("notation.txt", "the notation"),
-  ("certificates/recursion_theorem_zf.cert.json", "a report of the checks of arithmetic and induction, with its assumptions (the name is old: it is not a proof of recursion in ZF)"),
+  ("certificates/mktd3_arithmetic.json", "11 theorems of arithmetic over the type Nat of " ^ nameMKTD3 ^ ", with the proof programs that its checker accepted"),
   ("export/ObeliskTheorems.lean", "examples in Lean 4, written from fixed templates; `lean export/ObeliskTheorems.lean` checks them"),
   ("export/obelisk_unfolded.ML", "the " ^ nameMKTD3 ^ " modules in one Standard ML file; `poly -q --error-exit < export/obelisk_unfolded.ML` checks it"),
   ("PEDESTAL_PASS.json", "the last passed run of the checks (tools/pedestal_pass.py)"),
@@ -309,7 +309,7 @@ val _ = (
   ensure_dir generated_out_dir;
   ensure_dir (generated_out_dir ^ "/certificates");
   ensure_dir (generated_out_dir ^ "/export");
-  write_generated_file "certificates/recursion_theorem_zf.cert.json" (render_recursion_theorem_cert_json ());
+  write_generated_file "certificates/mktd3_arithmetic.json" (render_arithmetic_report ());
   write_generated_file "export/ObeliskTheorems.lean" (render_lean4_export ());
   write_generated_file "export/obelisk_unfolded.ML" (render_unfolded_sml_bundle ());
   write_generated_file "README.md" (render_generated_readme ());
