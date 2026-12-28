@@ -88,7 +88,7 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
 
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_type_checker` (stage 2); a `.obt` file from stage 1 says which system
-   checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
+   checked each entry and which axioms its proof uses. Done (`program/obt/site/mktd3_pages.ML`).
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/library/nbg_*.ML`)
    through `ProofExpressionToPedestal` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.

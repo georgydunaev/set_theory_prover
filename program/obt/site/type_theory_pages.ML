@@ -189,13 +189,17 @@ in
             let val new = List.filter (fn n => isSome (HashArray.sub (under_headings, n)) andalso not (List.exists (fn m => m = n) found))
                                       (List.rev (ObtLabels.namesIn t))
             in used (List.rev new @ found) (todo @ List.map (fn n => #3 (valOf (HashArray.sub (under_headings, n)))) new) end
-      fun where_lines t = List.map (fn n => #definition N (valOf (HashArray.sub (under_headings, n)))) (used [] [t])
+      fun where_lines (t : Tm list) = List.map (fn n => #definition N (valOf (HashArray.sub (under_headings, n)))) (used [] t)
       fun where_field t = case where_lines t of [] => [] | lines => [("where", String.concat (List.map formula_cell lines))]
-      val shown_terms : Tm HashArray.hash = HashArray.hash 4096
-      val () = List.app (fn TheoremBlock (name, t, _) => HashArray.update (shown_terms, name, t)
-                          | SchemaBlock (name, _, t, _) => HashArray.update (shown_terms, name, t)
-                          | AxiomBlock (name, _, t) => HashArray.update (shown_terms, name, t)
-                          | AbbrevBlock (_, name, _, _, t) => HashArray.update (shown_terms, name, t)
+      (* the terms that an entry shows in the outline *)
+      fun types_of (premises : Premise list) = List.concat (List.map (fn { params, ty, ... } => List.map #2 params @ [ty]) premises)
+      val shown_terms : Tm list HashArray.hash = HashArray.hash 4096
+      fun shows (name, ts) = HashArray.update (shown_terms, name, ts)
+      val () = List.app (fn TheoremBlock (name, t, _) => shows (name, [t])
+                          | SchemaBlock (name, premises, t, _) => shows (name, types_of premises @ [t])
+                          | AxiomBlock (name, premises, t) => shows (name, types_of premises @ [t])
+                          | AbbrevBlock ("abbrevPrf", name, premises, SOME t, _) => shows (name, types_of premises @ [t])
+                          | AbbrevBlock (_, name, _, _, t) => shows (name, [t])
                           | _ => ()) blocks
       fun below name = case HashArray.sub (shown_terms, name) of NONE => [] | SOME t => where_lines t
 
@@ -231,7 +235,7 @@ in
               if is_axiom then ("Axm", "axioms", ("badge-axiom", "Axiom")) else ("Rul", "rules", ("badge-def", "Rule")))
           in
             {kind = kind, folder = folder, badge = badge, num = num, name = name,
-             fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text)] @ where_field st @
+             fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text)] @ where_field (types_of premises @ [st]) @
                       (case origin_fields name of [] => [("Status", assumed)] | fields => fields) @ [("Source", in_file)],
              text = text}
           end
@@ -243,7 +247,7 @@ in
         in
         {kind = kind, folder = folder, badge = badge, num = num, name = name,
          fields = parameters premises @
-                  [("Statement", formula_cell (shown_term statement))] @ where_field statement @
+                  [("Statement", formula_cell (shown_term statement))] @ where_field (types_of premises @ [statement]) @
                   (case origin_fields name of
                        [] => [("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                                         ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")]
@@ -271,9 +275,11 @@ in
            num = num, name = name,
            fields = parameters premises @
                     (case ty of SOME a => [(if proof then "Statement" else "Type", formula_cell (shown_term a))] | NONE => []) @
-                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @ (if proof then [] else where_field body) @
+                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @ where_field (case (proof, ty) of (true, SOME a) => types_of premises @ [a, body] | _ => [body]) @
                     origin_fields name @ [("Source", in_file)],
-           text = if proof then shown_term (Option.getOpt (ty, body)) else #definition N (name, premises, body)}
+           (* [WHY] The statement of a proof with parameters holds under them only: they stand before it. *)
+           text = if proof then (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
+                                shown_term (Option.getOpt (ty, body)) else #definition N (name, premises, body)}
         end
       fun definition_records (AbbrevBlock a) = [abbreviation_record a]
         | definition_records (ConstBlock (typings, computations)) =
