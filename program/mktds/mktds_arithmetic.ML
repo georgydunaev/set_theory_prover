@@ -232,18 +232,15 @@ struct
         val (su, _) = proof_sets hu
         val sets = [sn, sf, su, sc]
         val q = oimp (code_all vc) fn_
-        val ax = impE (at_with sets [vd, q] axiom_lemma) (impE (at_with sets [vc, fn_] (allInE (open_def axioms_) hn)) inst)
+        val ax = impE (at_with (is_set sets q :: sets) [vd, q] axiom_lemma) (impE (at_with sets [vc, fn_] (allInE (open_def axioms_) hn)) inst)
         val here = by_mp (by_axiom q) vu
-        val th = impEs (at_with sets [vd, by_axiom q, vu, code_all vc, fn_] mp_lemma) [ax, hu]
+        val th = impEs (at_with (is_set sets (by_axiom q) :: is_set sets (code_all vc) :: sets) [vd, by_axiom q, vu, code_all vc, fn_] mp_lemma) [ax, hu]
         val v = fresh ()
-        val (def, w, p) = class_of chosen
-        val s_is =
-          let val (k, y') = (V "@k", V "@y")
-              val body = eq (Var y') (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)
-              val at_pairs = S.value_of_pairs sets (k, y', body) (vn, here) (refl here) (fn _ => fn out => out)
-              val same = up_to [] (eq (class w p) (pairs_with k y' body)) (convert (eq (class w p) (pairs_with k y' body)) (refl (class w p)))
-              val to_def = trans def same
-          in swap (eq (value (Var v) vn) here) v (sym to_def) at_pairs end
+        val s_is =      (* the value of the class at n; the bound variables are named as pairs_with names them *)
+          let val (k, w) = (V "@k", V "@w")
+              val body = eq (Var w) (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)
+              val def = unfold [V "@pair", k, w] chosen
+          in swap (eq (value (Var v) vn) here) v (sym def) (S.value_of_pairs sets (k, w, body) (vn, here) (refl here) (fn _ => fn out => out)) end
         val z' = fresh ()
       in prove [f, u, c, i, d] hs (close_def_with [n] (sy "isSelector" [chosen, vf, vi, vd])
            (allInI n vi (swap (proof (Var z') fn_ vd) z' (sym s_is) th))) end
