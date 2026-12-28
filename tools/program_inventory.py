@@ -78,7 +78,6 @@ ROLES = {
     "base/base_relations.ML": ("library", "BASE products, relations and functions"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
-    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1A-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
@@ -335,7 +334,7 @@ def entry_points():
                                   "ISABELLE",
                                   "Metamath")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
-        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
+        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML",)],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.

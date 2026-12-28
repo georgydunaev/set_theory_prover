@@ -144,7 +144,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
 | `mktd3/surface/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
 | `mktd2/` | the MKTD2 classification of MKTD3 records (no pedestal of its own) and its pages |
-| `bridge/` | the MKTD1A-MKTD3 bridge and its demonstrations |
+| `bridge/` | the MKTD3 session, its proof programs and the translator of their statements to the notation of MKTD1A |
 | `shared/libs/`, `shared/html/` | system-free code: glyph names, notation roles, helpers; HTML tags, page frame, outline reader |
 | `site/` | pages that span systems: symbol pages, certificates and the SML bundle |
 | `experiments/` | kept experiments, not part of the pedestals or the site |

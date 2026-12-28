@@ -34,7 +34,7 @@ ALLOWED = {
     "metamath": {"shared", "obt"},
     "mktd3": {"shared", "mktd2", "obt"},   # the labels name MKTD2 records (see README); the pages are read from MKTD3.obt by the type checker
     "mktd2": {"shared", "mktd3"},          # MKTD2 is a classification of MKTD3 records
-    "bridge": {"shared", "mktd1", "mktd3"},
+    "bridge": {"shared", "mktd3"},
     "site": None,                          # cross-system pages: anything
     "experiments": {"shared", "mktd3", "obt"},
     "": None,                              # program/all_obelisk_modules.ML
