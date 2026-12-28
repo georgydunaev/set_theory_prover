@@ -95,6 +95,8 @@ term theorem thm_relation_graph_edge :
 # p is the pair (x, y), where (y, x) is in R.
 abbrevFm converse_edge (R p x y : Class) := (And (Id Class p (DOPair x y)) (In (DOPair y x) R));
 
+abbrevFm some_converse_edge (R p : Class) := (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R p x y)))));
+
 term theorem thm_rel_converse_edge :
   (Pi (R s t : Class) (_ : (isSet s)) (_ : (isSet t)) ->
     (Iff (In (DOPair s t) (RelConverse R)) (In (DOPair t s) R)))
@@ -106,9 +108,7 @@ term theorem thm_rel_converse_edge :
                (snd
                  (typed
                    (And (isSet (DOPair s t))
-                     (Exists Class
-                       (fn (x : Class) =>
-                         (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))))
+                     (some_converse_edge R (DOPair s t)))
                    h))
                (In (DOPair t s) R)
                (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y)))) =>
@@ -122,9 +122,7 @@ term theorem thm_rel_converse_edge :
              (typed (In (DOPair s t) (RelConverse R))
                (typed
                  (And (isSet (DOPair s t))
-                   (Exists Class
-                     (fn (x : Class) =>
-                       (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))))
+                   (some_converse_edge R (DOPair s t)))
                  ((thm_dunaev_pair_set s t (typed (And (isSet s) (isSet t)) (hs, ht))),
                    (ex_intro Class
                      (fn (x : Class) =>
@@ -167,7 +165,7 @@ term theorem thm_card_less_eq_by_relation :
                          (Pi (p : Class) (_ : (In p (relation_graph A B R))) ->
                            (pair_in A B p))
                          (Pi (x : Class) (_ : (In x A)) ->
-                           (Exists Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))))))
+                           (has_value_in (relation_graph A B R) x B)))
                        (
                          (fn (p : Class) (hp : (In p (relation_graph A B R))) =>
                            (
@@ -198,7 +196,7 @@ term theorem thm_card_less_eq_by_relation :
                                            (typed (And (In y B) (Id Class p (DOPair x y))) ((fst hy), (fst (snd hy))))))))))))),
                          (fn (x : Class) (hx : (In x A)) =>
                            (total x hx
-                             (Exists Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))))
+                             (has_value_in (relation_graph A B R) x B)
                              (fn (y : Class) (hy : (And (In y B) (R x y))) =>
                                (ex_intro Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))) y
                                  (typed (And (In y B) (In (DOPair x y) (relation_graph A B R)))
@@ -570,7 +568,7 @@ term theorem thm_cardinality_is_least_bound :
              (ex_intro Class (fn (x : Class) => (In x (card_bounds K))) a
                (thm_card_bound_intro K a (fst ha) (snd ha)))))
          (And (In (Cardinality K) ON) (CardLessEq K (Cardinality K)))
-         (fn (m : Class) (hm : (And (In m (card_bounds K)) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (Subclass m y)))) =>
+         (fn (m : Class) (hm : (least_by_inclusion (card_bounds K) m)) =>
            (transport Class (fn (q : Class) => (card_bound K q)) m (Cardinality K)
              (eq_sym (Cardinality K) m
                (axm_extensionality (Cardinality K) m
@@ -736,6 +734,8 @@ term theorem thm_cardinal_induction :
          (fn (a : Class) (ha : (In a ON)) (ih : (Pi (b : Class) (_ : (In b a)) (_ : (isCard b)) -> (P b))) (c : (isCard a)) =>
            (H a ha c ih))));
 
+abbrevFm least_by_cardinality (A m : Class) := (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (CardLessEq m y)));
+
 term theorem thm_least_cardinality_among_ordinals :
   (Pi (A : Class) (_ : (Subclass A ON)) (_ : (Exists Class (fn (x : Class) => (In x A)))) ->
     (Exists Class
@@ -743,12 +743,12 @@ term theorem thm_least_cardinality_among_ordinals :
   := (fn (A : Class) (s : (Subclass A ON)) (h : (Exists Class (fn (x : Class) => (In x A)))) =>
        (thm_least_ordinal A s h
          (Exists Class
-           (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (CardLessEq m y)))))
-         (fn (m : Class) (hm : (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)))) =>
+           (fn (m : Class) => (least_by_cardinality A m)))
+         (fn (m : Class) (hm : (least_by_inclusion A m)) =>
            (ex_intro Class
-             (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (CardLessEq m y))))
+             (fn (m : Class) => (least_by_cardinality A m))
              m
-             (typed (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (CardLessEq m y)))
+             (typed (least_by_cardinality A m)
                ((fst hm),
                  (fn (y : Class) (hy : (In y A)) => (thm_subclass_implies_card_less_eq m y ((snd hm) y hy)))))))));
 

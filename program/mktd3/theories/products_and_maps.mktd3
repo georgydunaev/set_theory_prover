@@ -172,7 +172,6 @@ term theorem thm_times_set :
            (thm_member_is_set (Times A B) U (thm_universe_times_closed U A B (thm_universe_preuniverse U (fst hU)) (fst (snd hU)) (snd (snd hU)))))));
 
 subsection "Unions of disjoint classes";
-abbrevFm disjoint (A B : Class) := (Pi (x : Class) (_ : (In x A)) -> (Not (In x B)));
 # y is f x for x in A, and g x for the other x in B.
 abbrevFm glued_first (f A x y : Class) := (And (In x A) (Id Class y (ValOf f x)));
 abbrevFm glued_second (g A B x y : Class) := (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x))));
@@ -423,7 +422,6 @@ term theorem thm_operation_maps_equal :
          (thm_operation_map_value A B k ik x hx)));
 
 # A function is given by its values.
-abbrevFm same_values (A f g : Class) := (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf f x) (ValOf g x)));
 
 term theorem thm_map_pair_moves :
   (Pi (f g A B C x y : Class) (_ : (ClassMap f A B)) (_ : (ClassMap g A C)) (_ : (same_values A f g)) (_ : (In (DOPair x y) f)) -> (In (DOPair x y) g))

@@ -56,7 +56,7 @@ term theorem thm_rel_converse_pair :
 term theorem thm_rel_converse_pairs_only :
   (Pi (R : Class) -> (pairs_only (RelConverse R)))
   := (fn (R p : Class) (h : (In p (RelConverse R))) =>
-       ((snd (typed (And (isSet p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R p x y)))))) h)) (is_pair p)
+       ((snd (typed (And (isSet p) (some_converse_edge R p)) h)) (is_pair p)
          (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R p x y)))) =>
            (hx (is_pair p)
              (fn (y : Class) (hy : (converse_edge R p x y)) =>
@@ -238,9 +238,9 @@ term theorem thm_composition_of_class_maps :
                                  (ex_intro Class (fn (b : Class) => (And (In b C) (Id Class p (DOPair x b)))) y
                                    ((snd (thm_class_map_pair G B C v y mG (snd hv))), (fst hy)))))))))))),
                (fn (x : Class) (hx : (In x A)) =>
-                 (thm_class_map_total F A B mF x hx (Exists Class (fn (z : Class) => (And (In z C) (In (DOPair x z) (RelCompose F G)))))
+                 (thm_class_map_total F A B mF x hx (has_value_in (RelCompose F G) x C)
                    (fn (y : Class) (hy : (And (In y B) (In (DOPair x y) F))) =>
-                     (thm_class_map_total G B C mG y (fst hy) (Exists Class (fn (z : Class) => (And (In z C) (In (DOPair x z) (RelCompose F G)))))
+                     (thm_class_map_total G B C mG y (fst hy) (has_value_in (RelCompose F G) x C)
                        (fn (z : Class) (hz : (And (In z C) (In (DOPair y z) G))) =>
                          (ex_intro Class (fn (z : Class) => (And (In z C) (In (DOPair x z) (RelCompose F G)))) z
                            ((fst hz),
@@ -294,7 +294,7 @@ term theorem thm_inverse_of_bijection :
            (typed (class_map_unfolded (RelConverse F) B A)
              (((snd (thm_converse_function_iff_injective F)) j),
                ((fn (p : Class) (hp : (In p (RelConverse F))) =>
-                   ((snd (typed (And (isSet p) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge F p x y)))))) hp)) (pair_in B A p)
+                   ((snd (typed (And (isSet p) (some_converse_edge F p)) hp)) (pair_in B A p)
                      (fn (y : Class) (hy : (Exists Class (fn (x : Class) => (converse_edge F p y x)))) =>
                        (hy (pair_in B A p)
                          (fn (x : Class) (hx : (converse_edge F p y x)) =>
@@ -303,7 +303,7 @@ term theorem thm_inverse_of_bijection :
                                 ((snd c), (ex_intro Class (fn (b : Class) => (And (In b A) (Id Class p (DOPair y b)))) x ((fst c), (fst hx))))))
                              (thm_class_map_pair F A B x y m (snd hx)))))))),
                  (fn (y : Class) (hy : (In y B)) =>
-                   (o y hy (Exists Class (fn (x : Class) => (And (In x A) (In (DOPair y x) (RelConverse F)))))
+                   (o y hy (has_value_in (RelConverse F) y A)
                      (fn (x : Class) (hx : (In (DOPair x y) F)) =>
                        (ex_intro Class (fn (x : Class) => (And (In x A) (In (DOPair y x) (RelConverse F)))) x
                          ((fst (thm_class_map_pair F A B x y m hx)), ((snd (thm_rel_converse_pair F y x)) hx)))))))))),

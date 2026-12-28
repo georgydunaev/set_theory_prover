@@ -147,6 +147,9 @@ term theorem thm_collapse_injective :
        (thm_collapse_separates I y z (on_below x y ox (ms_restrict I x y s hy)) (on_below x z ox (ms_restrict I x z s hz)) hy hz e));
 
 # The order type of a class I of ordinals below x: an ordinal with as many members as I.
+# z is the collapse of the member y of I.
+abbrevFm collapse_of (I z y : Class) := (And (In y I) (Id Class z (collapse I y)));
+
 term theorem thm_order_type :
   (Pi (I x : Class) (_ : (In x ON)) (_ : (Subclass I x)) -> (And (CardLessEq I (collapse I x)) (CardLessEq (collapse I x) I)))
   := (fn (I x : Class) (ox : (In x ON)) (s : (Subclass I x)) =>
@@ -155,9 +158,9 @@ term theorem thm_order_type :
            (fn (y z : Class) (hy : (In y I)) (hz : (In z I)) (e : (Id Class (collapse I y) (collapse I z))) => (thm_collapse_injective I x y z ox s hy hz e))),
          (thm_covered_class_card_less_eq (collapse I x) I (fn (y z : Class) => (Id Class z (collapse I y)))
            (fn (z : Class) (hz : (In z (collapse I x))) =>
-             ((fst (thm_collapse_member I x z ox)) hz (Exists Class (fn (y : Class) => (And (In y I) (Id Class z (collapse I y)))))
+             ((fst (thm_collapse_member I x z ox)) hz (Exists Class (fn (y : Class) => (collapse_of I z y)))
                (fn (y : Class) (hy : (collapse_at I x z y)) =>
-                 (ex_intro Class (fn (y : Class) => (And (In y I) (Id Class z (collapse I y)))) y ((fst hy), (snd (snd hy)))))))
+                 (ex_intro Class (fn (y : Class) => (collapse_of I z y)) y ((fst hy), (snd (snd hy)))))))
            (fn (y : Class) =>
              (thm_equal_to_one_class (collapse I y))))));
 
