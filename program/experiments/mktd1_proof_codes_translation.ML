@@ -66,51 +66,21 @@ local
   fun definitionOf t = case t of
       EInject (HC (CpSymbol (s,_,[]))) => Option.map #2 (List.find (fn (z,_) => z = s) (Array.sub (constants,slotOf s)))
     | _ => NONE
-  (* th, with its conclusion changed to goal, which differs from it only by the definitions of constants *)
-  fun adapt goal th =
-    if concl th = goal then th else
-    let
-      fun term context t u th =
-        if t = u then th else
-        case (definitionOf t,definitionOf u) of
-          (SOME (e,raw),NONE) => term context raw u (rw (at e th) (context raw) th)
-        | (_,SOME (e,raw)) => let val th = term context t raw th in rw (eqSym (at e th)) (context u) th end
-        | (NONE,NONE) =>
-            (case (t,u) of
-               (EInject h,EInject k) =>
-                 (case (destCHOPair h,destCHOPair k,h,k) of
-                    (SOME (a,b),SOME (c,d),_,_) => term (fn z => context (pr (c,z))) b d (term (fn z => context (pr (z,b))) a c th)
-                  | (_,_,HC (CpSymbol (s,i,vals)),HC (CpSymbol (_,_,vals'))) =>
-                      arguments (fn vs => context (EInject (HC (CpSymbol (s,i,vs))))) [] vals vals' th
-                  | _ => no "two codes that differ")
-             | _ => no "two codes that differ")
-      and arguments context done (v :: vs) (w :: ws) th = (case (v,w) of
-            (EInject (HLO (VClass t)),EInject (HLO (VClass u))) =>
-              arguments context (done @ [w]) vs ws (term (fn z => context (done @ [lo z] @ vs)) t u th)
-          | _ => no "two codes that differ")
-        | arguments _ _ _ _ th = th
-      fun formula context f g th = case (f,g) of
-          (EInject (HP (TpIn (t,K))),EInject (HP (TpIn (u,L)))) => term (fn z => context (In u z)) K L (term (fn z => context (In z K)) t u th)
-        | (EInject (HP (TpNeg f)),EInject (HP (TpNeg g))) => formula (context o Neg) f g th
-        | (EInject (HP (TpSymbol (s,i,vals))),EInject (HP (TpSymbol (_,_,vals')))) =>
-            arguments (fn vs => context (EInject (HP (TpSymbol (s,i,vs))))) [] vals vals' th
-        | _ => no "two statements that differ"
-    in formula (fn f => f) (concl th) goal th end
-  (* the lemma at the terms ts and the facts, each changed to the premise that it is for, with the conclusion goal *)
-  fun apply goal lemma ts facts =
-    let val th = if null ts then lemma else allE lemma ts
-    in adapt goal (if null facts then th else
-         let fun premises 1 f = [f] | premises n f = (case f of EInject (HP (TpConj [a,b])) => a :: premises (n - 1) b | _ => no "premises")
-             val (h,_) = dest_impl (concl th)
-         in use th (joinAnd (ListPair.map (fn (p,f) => adapt p f) (premises (length facts) h,facts))) end) end
+  val adapt = SyntaxNamedCodeKit.adapt definitionOf
+  (* the lemma for the facts, with the conclusion goal, of which the codes are constants *)
+  val applyRule = SyntaxNamedCodeKit.apply definitionOf
+  fun apply goal lemma ts facts = if concl lemma = goal then lemma else applyRule goal (SyntaxNamedCodeKit.ruleOf lemma) ts facts
 
+  fun definition c = case definitionOf c of SOME d => d | NONE => no "a name without a constant"
   val nameTerms = table 4096 : Class.Expression table
   fun nameTerm s = remember nameTerms [nameNumber s] (fn () => codeConstant (SyntaxNameKit.nameTerm s))
   val nameFacts = table 4096 : Thm table
-  fun nameFact s = remember nameFacts [nameNumber s] (fn () => adapt (In (nameTerm s) nameCodes) (SyntaxNameKit.nameMember s))
+  fun nameFact s = remember nameFacts [nameNumber s] (fn () => 
+    let val (e,raw) = definition (nameTerm s) in use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s)) end)
   val differences = table 4096 : Thm table
-  fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t]
-    (fn () => adapt (Neg (Eq (nameTerm s) (nameTerm t))) (SyntaxCodeSubstitutionKit.namesDiffer (SyntaxNameKit.nameTerm s) (SyntaxNameKit.nameTerm t)))
+  fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t] (fn () =>
+    let val (a,b) = (nameTerm s,nameTerm t) val ((e,m),(f,n)) = (definition a,definition b)
+    in use (allE SyntaxNameStepKit.lem_name_constants_differ [a,b,m,n]) (joinAnd [e,f,SyntaxNameStepKit.namesDiffer (s,t)]) end)
 
   val trees = table 65536 : tree table
   val treeCount = ref 0
@@ -136,7 +106,9 @@ local
                  fun ofPart (_,Name' _) = []
                    | ofPart (i,Tree t) = if binds domain i then List.filter (fn z => SOME z <> bound) (freeOf t) else freeOf t
              in List.foldl union [] (map ofPart (indexed parts)) end end
-        val code = if not coded then emp else codeConstant (fill (map (fn Name' s => nameTerm s | Tree t => codeOf t) parts) (Vector.sub (shapes,step)))
+        val code = if not coded then emp else
+          let val raw = fill (map (fn Name' s => nameTerm s | Tree t => codeOf t) parts) (Vector.sub (shapes,step))
+          in if raw = emp then emp else codeConstant raw end
       in Node {id = !treeCount,step = step,parts = parts,code = code,free = free,coded = coded,sort = ref NONE} end)
   val place = stepOf
   val (sNeg,sImpl,sAnd,sAnd0,sOr,sOr0,sIff,sIn,sAll,sEx,sPred,sBot,sTop) =
@@ -210,12 +182,11 @@ local
       else if bound = SOME y then apply goal (valOf binderNotFree) (map partCode parts) (map partFact parts @ trees true)
       else apply goal rule (map partCode parts @ [nameTerm y]) (nameFact y :: map partFact parts @ trees false)
     end)
-  val withoutFree = EqSubst.freshen thm_substitution_not_free
   val images = table 16384 : (tree * Thm) table
   (* the tree t with s for x, and the fact that the two codes are in SubstitutionPairs(x,s) *)
   fun substitute x s (t as Node {id,step,parts,...}) : tree * Thm =
     let fun image q = In (pr (codeOf t,codeOf q)) (substitutionPairs (nameTerm x,codeOf s)) in remember images [nameNumber x,idOf s,id] (fn () =>
-    if not (isFree x t) then (t,use (allE withoutFree [nameTerm x,codeOf s,codeOf t]) (notFree x t)) else
+    if not (isFree x t) then (t,apply (image t) thm_substitution_not_free [nameTerm x,codeOf s,codeOf t] [notFree x t]) else
     let val st as {domain,...} = Vector.sub (steps,step) in
       if isVariable st then (s,apply (image s) R.lem_code_substitution_variable [nameTerm x,codeOf s] [nameFact x,sortFact s]) else
       let
@@ -331,9 +302,10 @@ local
     | _ => p)
   val instances = table 16384 : node table
   fun variable s = EInject (HLO (VClass (EVar (vari s))))
-  (* a name that is not used otherwise, for the new name y of a rule *)
+  (* a name that is not used otherwise, for the new name y of a rule.
+     [WHY] A short one with another first letter: the inequality of two names costs a step for each half letter up to the first difference. *)
   val renamed = ref 0
-  fun another y = (renamed := !renamed + 1; stringOf y ^ "_" ^ Int.toString (!renamed))
+  fun another () = (renamed := !renamed + 1; "_" ^ Int.toString (!renamed))
   (* the node with a for y. A rule below that has y as its own new name does not speak of this y; a rule whose new name is free in a
      gets another one, since the pedestal would refuse the instance. *)
   fun instantiate a y n =
@@ -350,7 +322,7 @@ local
       and binder make (n as Proof {rule,below,...}) z ofName =
         if z = y then n
         else if ofClass andalso isFree (stringOf z) value then
-          let val s = another z in make [] (inRule a y (Prf_id (ofName (vari s)))) (map (go o instantiate (variable s) z) below) end
+          let val s = another () in make [] (inRule a y (Prf_id (ofName (vari s)))) (map (go o instantiate (variable s) z) below) end
         else make [] (inRule a y rule) (map go below)
     in go n end
 
@@ -372,10 +344,9 @@ local
     (contextId g = contextId h orelse (case h of More {rest,...} => within g rest | Empty' => false))
   fun freeInContext _ Empty' = false | freeInContext y (More {first,rest,...}) = isFree y first orelse freeInContext y rest
   val freeContexts = table 4096 : Thm table
-  val longerContext = EqSubst.freshen thm_not_free_in_longer_context
   fun notFreeInContext y g = remember freeContexts [nameNumber y,contextId g] (fn () => case g of
       Empty' => freshAll thm_not_free_in_empty_context [nameTerm y]
-    | More {first,rest,code,...} => apply (SyntaxQuantifierKit.notFreeInContext (nameTerm y,code)) longerContext
+    | More {first,rest,code,...} => apply (SyntaxQuantifierKit.notFreeInContext (nameTerm y,code)) thm_not_free_in_longer_context
                                       [nameTerm y,codeOf first,contextCode rest] [notFree y first,notFreeInContext y rest])
   type derivation = {context : context, formula : tree, sequent : Thm}
   datatype value = Derived of derivation | Schema of Large.Obj.Expression -> value
@@ -402,8 +373,16 @@ in
      keep nm th : th, the sequent for the theorem nm, with its name. ReflDec, Omnis, Credo and the axioms of Enc have no code and are refused. *)
   fun translate {D,member : Truth.Expression * Class.Expression -> Thm,keep : string -> Thm -> Thm} =
   let
+    val suffix = case D of EInject (HC (CpSymbol (s,_,[]))) => s | _ => no "a class of axioms without a name"
     fun sequentAt (g,p) = In (pr (contextCode g,codeOf p)) (derivableSequents D)
-    fun rule goal name lemma ts facts = (tally name; apply (sequentAt goal) lemma (D :: ts) facts)
+    val rules = ref ([] : (string * SyntaxNamedCodeKit.rule) list)
+    (* the named form of a rule for this D *)
+    fun ruleAt lemma =
+      let val nm = SyntaxNamedCodeKit.nameOf lemma in case List.find (fn (n,_) => n = nm) (!rules) of
+          SOME (_,r) => r
+        | NONE => let val r = SyntaxNamedCodeKit.specialised (nm ^ "_for_" ^ suffix) D (SyntaxNamedCodeKit.ruleOf lemma)
+                  in rules := (nm,r) :: !rules; r end end
+    fun rule goal name lemma ts facts = (tally name; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
     fun into g (d as {context,formula,sequent} : derivation) : derivation =
       if contextId context = contextId g then d else
       case (context,g) of
@@ -442,8 +421,7 @@ in
     fun orLater p rest d = step "or_second" R.lem_translated_or_second [p,rest] (compound sOr [p,rest]) [d]
     fun exFalso q d = step "falsity" R.lem_translated_falsity [q] q [d]
     fun axiomFact lemma letters formula : derivation =
-      {context = Empty',formula = formula,sequent = case letters of [] => (tally "axiom"; adapt (sequentAt (Empty',formula)) (allE lemma [D]))
-         | _ => rule (Empty',formula) "axiom" lemma (map codeOf letters) (map sortFact letters)}
+      {context = Empty',formula = formula,sequent = rule (Empty',formula) "axiom" lemma (map codeOf letters) (map sortFact letters)}
     (* the axiom number k of the group i, whose letters are read off from the formula *)
     fun connective (i,k) (f : tree) =
       let

@@ -1,3 +1,282 @@
+(* Rules for codes that are constants.
+
+   A rule of SyntaxProofRuleKit speaks of written codes,  p in F /\ q in F --> <impl,<p,q>> in F.  Its named form has a letter for each written
+   code and the equation of the letter as a premise,  c = <impl,<p,q>> /\ p in F /\ q in F --> c in F.
+   [WHY] A constant for a code has such an equation as its definition. With the written form each use rewrites the constants into their
+   definitions and back, about 400 nodes for each use of a rule; the named form is used with one instance and one detachment, and no rewriting. *)
+structure SyntaxNamedCodeKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit
+  fun no s = err ("SyntaxNamedCodeKit: " ^ s)
+  (* the shape and the sorts of the code with this tag; NONE for a pair that is a list or a context *)
+  fun stepAt t = List.find (fn {shape = SyntaxCodeKit.Pair (SyntaxCodeKit.Tag k,_),...} => SyntaxCodeKit.num k = t | _ => false) SyntaxCodeKit.syntaxSteps
+in
+  (* th, with its conclusion changed to goal, which differs from it only by the definitions of constants;
+     definitionOf t: for a constant or a letter t the equation  t = written code  and the written code *)
+  fun adapt definitionOf goal th =
+    if concl th = goal then th else
+    let
+      fun term context t u th =
+        if t = u then th else
+        case (definitionOf t,definitionOf u) of
+          (SOME (e,raw),NONE) => term context raw u (rw (at e th) (context raw) th)
+        | (_,SOME (e,raw)) => let val th = term context t raw th in rw (eqSym (at e th)) (context u) th end
+        | (NONE,NONE) =>
+            (case (t,u) of
+               (EInject h,EInject k) =>
+                 (case (destCHOPair h,destCHOPair k,h,k) of
+                    (SOME (a,b),SOME (c,d),_,_) => term (fn z => context (pr (c,z))) b d (term (fn z => context (pr (z,b))) a c th)
+                  | (_,_,HC (CpSymbol (s,i,vals)),HC (CpSymbol (_,_,vals'))) =>
+                      arguments (fn vs => context (EInject (HC (CpSymbol (s,i,vs))))) [] vals vals' th
+                  | _ => no "two codes that differ")
+             | _ => no "two codes that differ")
+      and arguments context done (v :: vs) (w :: ws) th = (case (v,w) of
+            (EInject (HLO (VClass t)),EInject (HLO (VClass u))) =>
+              arguments context (done @ [w]) vs ws (term (fn z => context (done @ [lo z] @ vs)) t u th)
+          | _ => no "two codes that differ")
+        | arguments _ _ _ _ th = th
+      fun formula context f g th = case (f,g) of
+          (EInject (HP (TpIn (t,K))),EInject (HP (TpIn (u,L)))) => term (fn z => context (In u z)) K L (term (fn z => context (In z K)) t u th)
+        | (EInject (HP (TpNeg f)),EInject (HP (TpNeg g))) => formula (context o Neg) f g th
+        | (EInject (HP (TpSymbol (s,i,vals))),EInject (HP (TpSymbol (_,_,vals')))) =>
+            arguments (fn vs => context (EInject (HP (TpSymbol (s,i,vs))))) [] vals vals' th
+        | _ => no "two statements that differ"
+    in formula (fn f => f) (concl th) goal th end
+
+  (* law: |- forall letters, names. equations /\ premises --> conclusion;  written: how many letters it has before the names *)
+  type rule = {law : Thm,first : int,equations : (Class.Expression * Class.Expression) list,premises : Truth.Expression list,
+               conclusion : Truth.Expression,quantified : (Variable * Truth.Expression) list}
+  fun split f = case f of EInject (HP (TpConj fs)) => List.concat (map split fs) | _ => [f]
+  fun strip f = case f of
+      EInject (HP (TpFora _)) => let val (v,g) = dest_fora f val (l,h) = strip g in ((v,g) :: l,h) end | _ => ([],f)
+  fun parts th first count =
+    let val (quantified,body) = strip (concl th) val (h,c) = dest_impl body
+        val hs = (case h of EInject (HP (TpConj hs)) => hs | _ => no "premises")
+    in {law = th,first = first,equations = map (fn EInject (HP h) => (case eqParts (EInject (HP h)) of SOME e => e | NONE => no "an equation")
+                                                 | _ => no "an equation") (List.take (hs,count)),
+        premises = List.drop (hs,count),conclusion = c,quantified = quantified} : rule end
+  (* the named form of the theorem th : forall letters. premises --> conclusion  (or without premises) *)
+  fun named name th : rule =
+    let
+      val (quantified,body) = strip (concl th)
+      val letters = map #1 quantified
+      val (ps,c) = case body of EInject (HP (TpImpl (h,c))) => (split h,c) | _ => ([],body)
+      val codes = ref ([] : (Class.Expression * Class.Expression * Variable) list)
+      fun letterAt i = vari ("c" ^ Int.toString i)
+      (* the letter for the written code t. The outer code is entered first, so that its equation gives the values of the inner letters. *)
+      fun letter t = case List.find (fn (u,_,_) => u = t) (!codes) of
+          SOME (_,_,v) => EVar v
+        | NONE =>
+            let val v = letterAt (length (!codes) + 1)
+                val _ = codes := !codes @ [(t,t,v)]
+                val short = inner t
+            in codes := map (fn (u,r,w) => if u = t then (u,short,w) else (u,r,w)) (!codes); EVar v end
+      (* a name is not a pair; the code of a bound variable is a part of the code of its binder *)
+      and inner t = case t of
+          EInject h => (case destCHOPair h of
+              SOME (a,b) =>
+                (case stepAt a of
+                   NONE => pr (component a,component b)
+                 | SOME (st as {domain,...}) =>
+                     let fun walk (SyntaxCodeKit.Part i,t) = if List.nth (domain,i) = SyntaxCodeKit.Var then t else component t
+                           | walk (SyntaxCodeKit.Pair (a,b),t as EInject h) =
+                               (case destCHOPair h of SOME (c,d) => pr (walk (a,c),walk (b,d)) | NONE => t)
+                           | walk (_,t) = t
+                     in if SyntaxRelationKit.isVariable st then t else walk (SyntaxRelationKit.byName st,t) end)
+            | NONE => t)
+        | _ => t
+      and component t = case t of EInject _ => if t = emp then t else letter t | _ => t
+      fun place t = case t of
+          EInject h => (case (destCHOPair h,h) of
+              (SOME _,_) => letter t
+            | (_,HC (CpSymbol (s,i,vals))) => EInject (HC (CpSymbol (s,i,map argument vals)))
+            | _ => t)
+        | _ => t
+      and argument v = case v of EInject (HLO (VClass t)) => lo (place t) | _ => v
+      (* a pair of codes in a class of pairs stays a pair *)
+      fun formula f = case f of
+          EInject (HP (TpIn (t as EInject h,K as EInject (HC (CpSymbol (_,_,_ :: _)))))) =>
+            (case destCHOPair h of SOME (a,b) => In (if paired K then pr (place a,place b) else letter t) (place K) | NONE => In t (place K))
+        | EInject (HP (TpIn (t,K))) => In (place t) (place K)
+        | EInject (HP (TpNeg f)) => Neg (formula f)
+        | EInject (HP (TpSymbol (s,i,vals))) => EInject (HP (TpSymbol (s,i,map argument vals)))
+        | _ => no "a premise of another form"
+      and paired K = case K of
+          EInject (HC (CpSymbol (s,_,_))) => List.exists (fn z => z = s) ["SubstitutionPairs","DerivableSequents"] | _ => false
+      val c' = formula c val ps' = map formula ps
+      val equations = map (fn (_,r,v) => (EVar v,r)) (!codes)
+      val names = map (fn (_,_,v) => v) (!codes)
+      val hypotheses = map (fn (a,b) => Eq a b) equations @ ps'
+      val k = length letters
+      val _ = if null hypotheses then no "a rule without premises" else ()
+      val hypothesis = EInject (HP (TpConj hypotheses))
+      val th' = law name (letters @ names) (fn ts =>
+        let
+          val vs = ListPair.map (fn (v,t) => (v,t)) (letters @ names,ts)
+          fun at' f = List.foldl (fn ((v,t),f) => case Truth_Expression_subst (lo t) Nat.zero v f of SOME g => g | NONE => no "an instance") f vs
+        in suppose [] (at' hypothesis) (fn h =>
+             let
+               val facts = List.tabulate (length hypotheses,fn i => conjE (i + 1) h)
+               val eqs = map (fn e => let val (a,b) = dest_eq (concl e) in (a,(e,b)) end) (List.take (facts,length equations))
+               val instance = allE th (List.take (ts,k))
+               fun definitionOf t = Option.map #2 (List.find (fn (a,_) => a = t) eqs)
+               fun premises [f] g = adapt definitionOf g f
+                 | premises (f :: fs) (EInject (HP (TpConj [a,b]))) = andI (adapt definitionOf a f) (premises fs b)
+                 | premises _ _ = no "premises"
+               val result = if null ps then at instance h else
+                 let val (p,_) = dest_impl (concl instance) in use instance (premises (List.drop (facts,length equations)) p) end
+             in adapt definitionOf (at' c') result end) end)
+    in parts th' k (length equations) end
+  fun nameOf th = case ThmWithPrf.prf th of Prf_id (PThm_prf nm) => nm | _ => no "a rule that is no named theorem"
+  val rules = ref ([] : (string * rule) list)
+  (* the named form of a named theorem, made once *)
+  fun ruleOf th =
+    let val nm = nameOf th in case List.find (fn (n,_) => n = nm) (!rules) of
+        SOME (_,r) => r
+      | NONE => let val r = named (nm ^ "_named") th in rules := (nm,r) :: !rules; r end end
+  (* the rule for one value of its first letter. [WHY] D is the same in the whole translation: one instance less in each use *)
+  fun specialised name t ({law,first,equations,...} : rule) : rule =
+    parts (ThmWithPrf.name_theorem name (allE law [t])) (first - 1) (length equations)
+
+  (* f with the closed term t for v; a part of f without v stays the same object.
+     [WHY] The pedestal's substitution copies the whole formula. A use of a rule stores its body once for each letter, and these copies
+     were seven eighths of the memory of a result. The pedestal compares the instance with its own, so this function is not trusted. *)
+  local
+    exception Same
+    exception Other
+    fun list _ [] = raise Same
+      | list f (x :: xs) = (case SOME (f x) handle Same => NONE of
+            SOME y => y :: (list f xs handle Same => xs) | NONE => x :: list f xs)
+    fun two make f (a,b) = (case SOME (f a) handle Same => NONE of
+          SOME c => make c (f b handle Same => b) | NONE => make a (f b))
+  in
+    fun instanceAt v t f =
+      let
+        fun class u = case u of
+            EVar w => if w = v then t else raise Same
+          | EInject (HC (CpSymbol (s,i,vals))) => EInject (HC (CpSymbol (s,i,list value vals)))
+          | _ => raise Other
+        and value (EInject (HLO (VClass u))) = EInject (HLO (VClass (class u))) | value _ = raise Other
+        fun formula f = case f of
+            EInject (HP (TpIn (a,b))) => two In class (a,b)
+          | EInject (HP (TpNeg p)) => Neg (formula p)
+          | EInject (HP (TpConj ps)) => EInject (HP (TpConj (list formula ps)))
+          | EInject (HP (TpImpl (p,q))) => two Impl formula (p,q)
+          | EInject (HP (TpSymbol (s,i,vals))) => EInject (HP (TpSymbol (s,i,list value vals)))
+          | EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (w,g))))) => EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (w,formula g)))))
+          | _ => raise Other
+      in formula f handle Same => f
+           | Other => (case Truth_Expression_subst (lo t) Nat.zero v f of SOME g => g | NONE => no "an instance") end
+  end
+  (* the rule with the values ts of its letters and the facts for its premises; the values of the names are found from the goal and the facts.
+     [WHY] In rules of the calculus, not with allE and use: a proof alias and a cut for each letter would double the nodes. *)
+  fun apply definitionOf goal ({law,first,equations,premises,conclusion,quantified} : rule) ts facts =
+    let
+      val names = List.drop (map #1 quantified,first)
+      val values = ref ([] : (Variable * Class.Expression) list)
+      fun isName v = List.exists (fn w => w = v) names
+      fun known v = List.find (fn (w,_) => w = v) (!values)
+      fun term (p,t) = case (p,t) of
+          (EVar v,_) => if isName v andalso not (Option.isSome (known v)) then values := (v,t) :: !values else ()
+        | (EInject (HC (CpSymbol (_,_,ps))),EInject (HC (CpSymbol (_,_,ts)))) => ListPair.app argument (ps,ts)
+        | (EInject h,EInject k) => (case (destCHOPair h,destCHOPair k) of
+              (SOME (a,b),SOME (c,d)) => (term (a,c); term (b,d)) | _ => ())
+        | _ => ()
+      and argument (EInject (HLO (VClass p)),EInject (HLO (VClass t))) = term (p,t) | argument _ = ()
+      fun formula (p,f) = case (p,f) of
+          (EInject (HP (TpIn (a,b))),EInject (HP (TpIn (c,d)))) => (term (a,c); term (b,d))
+        | (EInject (HP (TpNeg p)),EInject (HP (TpNeg f))) => formula (p,f)
+        | (EInject (HP (TpSymbol (_,_,ps))),EInject (HP (TpSymbol (_,_,ts)))) => ListPair.app argument (ps,ts)
+        | _ => ()
+      val _ = if null equations then () else (formula (conclusion,goal); ListPair.app formula (premises,map concl facts))
+      fun value v = case known v of SOME (_,t) => t | NONE => no "a name without a value"
+      val definitions = map (fn (EVar v,raw) => (case definitionOf (value v) of
+            SOME (e,t) => (term (raw,t); e) | NONE => no "a code that is no constant") | _ => no "an equation") equations
+      val all = ts @ map value names
+      (* the bodies of the quantifiers, each with the values before it *)
+      fun go (f,[]) = let val (A,B) = dest_impl f val given = map concl (definitions @ facts)
+              val _ = if A = EInject (HP (TpConj given)) then () else no ("a fact that is no premise of " ^ nameOf law)
+            in ImplL (ConjR (definitions @ facts)) (Ident Fau B) end
+        | go (f,t :: ts) =
+            let val (v,body) = dest_fora f
+                val g = instanceAt v t body
+            in ForaL (mk_quote body) (lo t) v (go (g,ts)) end
+      val th = Cut law (go (concl law,all))
+    in if concl th = goal then th else no "another conclusion" end
+end
+end;
+
+(* Names: that the code of a name is in NameCodes, and that two of them differ, with one lemma for each letter or half letter.
+   [WHY] SyntaxCodeSubstitutionKit.namesDiffer opens both codes bit by bit, about 1200 nodes for a pair of names. Here the names "x_12" and "x_13"
+   use the inequality of "12" and "13", which other pairs use too. *)
+structure SyntaxNameStepKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxNameKit SyntaxRelationKit
+  val (vm,vn,va,vb) = (vari "m",vari "n",vari "a",vari "b")
+  val injective = EqSubst.freshen thm_dunaev_opair_injective
+  val differentBits = use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)
+  fun remember table (key : string) compute = case List.find (fn (k,_) => k = key) (!table) of
+      SOME (_,v : Thm) => v | NONE => let val v = compute () in table := (key,v) :: !table; v end
+  val lemmas = ref ([] : (string * Thm) list)
+  fun lemma name compute = remember lemmas name (fn () => compute name)
+  fun pairOf t = case t of EInject h => (case destCHOPair h of SOME ab => ab | NONE => err "pairOf") | _ => err "pairOf"
+  (* e : Bits_j(m) = Bits_k(n)  ==>  the equation of the written codes *)
+  fun opened (j,m) (k,n) e = eqTrans (eqSym (at (bitsEqual j m) e)) (eqTrans e (at (bitsEqual k n) e))
+  (* the bits that are left ==> Bot, or  m = n  after the last *)
+  fun along [] e = e
+    | along ((a,b) :: bits) e =
+        let val (s,t) = dest_eq (concl e) val ((p,r),(q,u)) = (pairOf s,pairOf t) val same = use (allE injective [p,r,q,u]) e
+        in if a = b then along bits (andE2 same)
+           else negE (at differentBits e) (if a = 0 then andE1 same else eqSym (andE1 same)) end
+  fun bits j k = ListPair.zip (four_bits j,four_bits k)
+  val name = Int.toString
+  (* m differs from n ==> Bits_k(m) differs from Bits_k(n) *)
+  fun sameStep k = lemma ("lem_name_step_" ^ name k) (fn nm => law2 nm (vm,vn) (fn m => fn n => suppose [] (Neg (Eq m n)) (fn h =>
+    let val f = Eq (bits_in_front k m) (bits_in_front k n)
+    in negI (let val e = hyp (f :: gl_of h) f in negE (at h e) (along (bits k k) (opened (k,m) (k,n) e)) end) end)))
+  fun differentStep j k = lemma ("lem_name_step_" ^ name j ^ "_" ^ name k) (fn nm => law2 nm (vm,vn) (fn m => fn n =>
+    negI (along (bits j k) (opened (j,m) (k,n) (Ident Fau (Eq (bits_in_front j m) (bits_in_front k n)))))))
+  fun lastStep k = lemma ("lem_name_not_empty_" ^ name k) (fn nm => law1 nm vm (fn m =>
+    let val e = Ident Fau (Eq (bits_in_front k m) emp)
+        val e = eqTrans (eqSym (at (bitsEqual k m) e)) e val (a,b) = pairOf (#1 (dest_eq (concl e)))
+    in negI (negE (at (freshAll lem_dunaev_pair_not_empty [a,b]) e) e) end))
+  val turned = law2 "lem_name_differs_turned" (vm,vn) (fn m => fn n => suppose [] (Neg (Eq m n)) (fn h =>
+    let val f = Eq n m in negI (let val e = hyp (f :: gl_of h) f in negE (at h e) (eqSym e) end) end))
+  fun letterStep c = lemma ("lem_name_letter_" ^ name (ord c)) (fn nm => law1 nm vm (fn m => suppose [] (In m nameCodes) (fn h =>
+    nameMemberBefore h (str c))))
+  fun nibbles s = List.concat (map (fn c => [ord c div 16,ord c mod 16]) (String.explode s))
+  val term = List.foldr (fn (k,n) => bits_in_front k n) emp
+  val differences = Array.array (4096,[]) : (string * Thm) list Array.array
+  val members = ref ([] : (string * Thm) list)
+  fun shared key compute =
+    let val i = CharVector.foldl (fn (c,h) => (h * 31 + ord c) mod 4096) 0 key val cell = ref (Array.sub (differences,i))
+    in case List.find (fn (k,_) => k = key) (!cell) of SOME (_,v) => v
+       | NONE => let val v = compute () in Array.update (differences,i,(key,v) :: Array.sub (differences,i)); v end end
+  fun key ks = String.implode (map (fn k => chr (65 + k)) ks)
+  fun differ (js,ks) = shared (key js ^ "/" ^ key ks) (fn () => case (js,ks) of
+      (j :: js,k :: ks) => if j = k then mp (allE_raw (sameStep j) [term js,term ks]) (differ (js,ks)) else allE_raw (differentStep j k) [term js,term ks]
+    | (j :: js,[]) => allE_raw (lastStep j) [term js]
+    | ([],_ :: _) => mp (allE_raw turned [term ks,emp]) (differ (ks,[]))
+    | ([],[]) => err "namesDiffer: the names are equal")
+in
+  (* |- ~ code of s = code of t *)
+  fun namesDiffer (s,t) = differ (nibbles s,nibbles t)
+  (* |- code of s in NameCodes *)
+  fun nameMember "" = nameMemberBefore emptyName ""
+    | nameMember s = remember members s (fn () =>
+        let val rest = String.extract (s,1,NONE) in mp (allE_raw (letterStep (String.sub (s,0))) [nameTerm rest]) (nameMember rest) end)
+  (* the same facts for constants a and b for the codes *)
+  val lem_name_constant = law2 "lem_name_constant" (va,vm) (fn a => fn m => suppose [] (And (Eq a m) (In m nameCodes)) (fn h =>
+    rw (eqSym (andE1 h)) (In a nameCodes) (andE2 h)))
+  val lem_name_constants_differ = law "lem_name_constants_differ" [va,vb,vm,vn] (fn [a,b,m,n] =>
+      suppose [] (conjAll [Eq a m,Eq b n,Neg (Eq m n)]) (fn h => case splitAnd 3 h of
+        [e,f,d] => rw (eqSym f) (Neg (Eq a b)) (rw (eqSym e) (Neg (Eq a n)) d) | _ => err "names")
+    | _ => err "names")
+end
+end;
+
 (* The rules that the translation of proofs uses, GitLab #8555 (plan 10, step 4.5).
 
    lem_code_formation_<i>, lem_code_not_free_<i>, lem_code_binder_not_free_<i>, lem_code_substitution_<i>
