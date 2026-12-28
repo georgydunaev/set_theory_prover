@@ -176,5 +176,5 @@ name of an entry becomes a link by itself.
 
 Run `python3 tools/check_references.py` from set_theory_prover after export.
 It first compares the reports and their source fingerprint with the current checkout, then checks index references.
-The certificate `PEDESTAL_PASS.json` names the last commit that passed the weekly full run (operator, 2026-12-28), so it
+The certificate `PEDESTAL_PASS.json` names the last commit that passed the full site run (operator, 2026-12-28), so it
 may be older than the pages. This records build provenance, not a proof of semantic soundness.
