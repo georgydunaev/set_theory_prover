@@ -26,4 +26,5 @@ use "mktds/mktds_metalemma_verifier.ML";
 use "mktds/mktds_arithmetic_bounds.ML";
 use "mktds/mktds_arithmetic_laws.ML";
 use "mktds/mktds_arithmetic_sets.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
 use "mktds/mktds_theorems.ML";

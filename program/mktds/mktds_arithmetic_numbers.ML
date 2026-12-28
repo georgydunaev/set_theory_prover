@@ -257,5 +257,25 @@ struct
         val h = assume (has vx vk)
         val th = tree_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
       in impI (concl hc) (allSetIs [x, k] (impI (concl h) th)) end
+
+    (* ---- the names of proofs: the relation m of isProofPredicate(p, m, d) ----
+       proof_names holds (k, (u, a)) if k is the number of the tree (u, a) *)
+    val proof_names = sy "proof_names" []
+    val () = define_term ("proof_names", [], class z (ex k (ex y (conjs [set vk, set vy, eq vz (pair vk vy), has vy vk]))))
+    val each_pair_has_a_name =       (* u, a trees: some numeral is the name of (u, a) *)
+      let
+        val (hu, ha) = (assume (mem vu trees), assume (mem va trees))
+        val t = pair vu va
+        val ht = tree [hu, ha] t
+        val th = members (allInE trees_have_numbers ht, fn (hk, h) =>
+          let
+            val k' = A.element hk
+            val sets = List.map A.member_set [hk, ht]
+            val facts = h :: refl (pair k' t) :: sets
+            fun some p [] = by facts p
+              | some (Node ("Ex", [y], [r])) (w :: ws) = exI y r w (some (put [] w y r) ws)
+              | some _ _ = raise MKTDS "each_pair_has_a_name"
+          in exInI k (mem (pair vk t) proof_names) hk (A.into_class (pair k' t, proof_names) (is_set sets (pair k' t)) (fn goal => some goal [k', t])) end)
+      in allInI u trees (allInI a trees th) end
   end
 end;
