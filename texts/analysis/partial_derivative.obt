@@ -11,7 +11,7 @@
 #
 # [WHY] The coordinates are numbered from the last one: number 0 is the last coordinate, because K^(n+1) = K^n x K. For a number
 # i >= n, which names no coordinate of K^n, coordinate and axis are 0; so no theorem needs the premise i < n.
-# NOT claimed: that a map with partial derivatives is differentiable. That needs more, for example continuous partial derivatives.
+# A map with partial derivatives need not be differentiable. If they are continuous it is: from_partials.obt.
 use "derivative_as_linear_map.obt";
 
 # ---- coordinates and unit vectors ----
