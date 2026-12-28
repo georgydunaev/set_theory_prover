@@ -28,7 +28,7 @@ Delete this file before the branch is merged.
 | #31 | The three articles are done, with the soundness proof on paper. Open: the format `.mktds`; the index pages of the site repository |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
-| #33 | D1 works and is measured (`program/experiments/mktd1_proof_codes.ML`; figures in PLAN 10): 0.4 s for `thm_eq_refl`, but about 20 GB (estimate) for `thm_derivable_sequents_closed`. By the plan: stop before 4.10. Next: one lemma for each rule that takes the equation of the constant, and a shorter proof of `thm_syntax_codes_closed`; measure again before #34 to #38 |
+| #33 | The question is answered: yes. D1 for `thm_derivable_sequents_closed` is proved in one process in 6.6 minutes with 3.5 GB (PLAN 10, second measurement; `program/experiments/mktd1_proof_codes.ML`). So the size no longer blocks steps 4.6 to 4.10. Order: #29, #35, #34 and #36, #37, #38, then #7 and #8. For large theorems the code stands as a constant; that it equals Enc of the formula is written out only below 1000 nodes |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
