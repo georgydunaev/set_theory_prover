@@ -34,7 +34,9 @@ Layout:
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
   any, is the separate command after it (`Notation In infix "∈"`; the forms are in NOTATION.txt, section 6;
   in MKTD3 the form is read off the printer's output for the symbol applied to variables, which follows as an example); explanations and notes are comments, starting with `#`,
-  shown in the colour halfway between the outline's green and gray;
+  shown in the colour halfway between the outline's green and gray. In MKTD1A a comment may have links, to rows of the
+  outline too (`LinkedComment` in `mktd1_entry_rows.ML`; `docs/want/PRESENTATION_RULES.md`, "Comments"); the text file
+  shows their labels;
 - the numbers stand in a column at the left edge (`.ol-num` in the site's `css/obelisk_pages.css`), one character wider
   than the longest number of the page (`outline_number_width` in `html_common.ML`); a nested section has no indent: its
   title, its notes and its rows start where those of the section around it start;
