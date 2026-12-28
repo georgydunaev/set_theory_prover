@@ -3,105 +3,81 @@
 #   a smooth atlas is contained in a largest one, the maximal smooth atlas: the family of all charts that are compatible with it.
 #
 # How to read the names:
-#   A, U, V, f, g      a family of charts f(a) : U(a) -> V(a) with inverses g(a), as in smooth_atlas.obt; B, U', V', f', g' another one
-#   ChartData          one chart: its domain, its open image, the map and its inverse
-#   IsCompatible       a chart is compatible with an atlas: the changes of charts are smooth in both directions
+#   A, c               a family of charts c(a), as in smooth_atlas.obt; B, d another one
+#   e                  one chart
+#   IsCompatible       a chart is compatible with an atlas: its image is open and the changes of charts are smooth in both directions
 #   CompatibleChart    the type of all charts compatible with the atlas; it numbers the charts of the maximal atlas
 #
 # [WHY] That the maximal atlas is a smooth atlas needs changes of charts between two charts that are only compared with the given one. This is a
 # composition of smooth maps through R^n, so the space of the charts is K^n there (smooth_between_after).
 use "smooth_atlas.obt";
 
-# ---- one chart ----
-
-abbrevType ChartData (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) := (Sigma (U : (Sets M)) * (Sigma (V : (Sets (el (vecs E)))) * (Sigma (f : (ChartMap M (normSpace K E) U V)) * (ChartInverse M (normSpace K E) U V)))) ;
-abbrevTerm chartData (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (V : (Sets (el (vecs E)))) (f : (ChartMap M (normSpace K E) U V)) (g : (ChartInverse M (normSpace K E) U V)) : (ChartData K M E) :=
-  (pair (U. (Sigma (V : (Sets (el (vecs E)))) * (Sigma (f : (ChartMap M (normSpace K E) U V)) * (ChartInverse M (normSpace K E) U V)))) U
-    (pair (V. (Sigma (f : (ChartMap M (normSpace K E) U V)) * (ChartInverse M (normSpace K E) U V))) V
-      (pair (f. (ChartInverse M (normSpace K E) U V)) f g))) ;
-abbrevTerm domainOf (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (c : (ChartData K M E)) : (Sets M) := (fst c) ;
-abbrevTerm codomainOf (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (c : (ChartData K M E)) : (Sets (el (vecs E))) := (fst (snd c)) ;
-abbrevTerm mapOf (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (c : (ChartData K M E)) : (ChartMap M (normSpace K E) (domainOf K M E c) (codomainOf K M E c)) := (fst (snd (snd c))) ;
-abbrevTerm inverseOf (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (c : (ChartData K M E)) : (ChartInverse M (normSpace K E) (domainOf K M E c) (codomainOf K M E c)) := (snd (snd (snd c))) ;
-abbrevTerm readingOf (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (c : (ChartData K M E)) : (Reading K M E (domainOf K M E c)) := (reading K M E (domainOf K M E c) (codomainOf K M E c) (mapOf K M E c)) ;
-
-# ---- charts that are compatible with an atlas ----
-
-abbrevFm IsCompatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (c : (ChartData K M E)) :=
-  (Both (Bijection M (normSpace K E) (domainOf K M E c) (codomainOf K M E c) (mapOf K M E c) (inverseOf K M E c)) (Both (IsNormOpen K E (codomainOf K M E c))
-    (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E OnePoint (o. (domainOf K M E c)) (o. (readingOf K M E c))))) ;
-abbrevType CompatibleChart (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) := (Sigma (c : (ChartData K M E)) * (IsCompatible K M E A U V f g c)) ;
+abbrevFm IsCompatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (e : (Chart M (normSpace K E))) := (Both (IsNormOpen K E (codomainOf e)) (SameSmoothness K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) E OnePoint (o. (domainOf e)) (o. (reading K M E e)))) ;
+abbrevType CompatibleChart (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) := (Sigma (e : (Chart M (normSpace K E))) * (IsCompatible K M E A c e)) ;
 
 # A and B have the same smooth maps: the charts of B are compatible with A.
-Schema chart_compatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b)))
-    (i : (AreBijections K M E B U' V' f' g')) (v : (OpenCodomains K E B V')) (h : (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E B U' (b. (reading K M E (U' b) (V' b) (f' b))))) (b : B) : (IsCompatible K M E A U V f g (chartData K M E (U' b) (V' b) (f' b) (g' b))) :=
-  (both (Bijection M (normSpace K E) (domainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b))) (codomainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b))) (mapOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b))) (inverseOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (Both (IsNormOpen K E (codomainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E OnePoint (o. (domainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (o. (readingOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))))) (i b)
-    (both (IsNormOpen K E (codomainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E OnePoint (o. (domainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (o. (readingOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b))))) (v b)
-      (both (SmoothBetween K M E A U (a. (reading K M E (U a) (V a) (f a))) M E OnePoint (o. (domainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (o. (readingOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (m. m)) (SmoothBetween K M E OnePoint (o. (domainOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) (o. (readingOf K M E (chartData K M E (U' b) (V' b) (f' b) (g' b)))) M E A U (a. (reading K M E (U a) (V a) (f a))) (m. m))
-        (fn (a : A) => (fn (o : OnePoint) => (((fst h) a) b)))
-        (fn (o : OnePoint) => (fn (a : A) => (((snd h) b) a)))))) ;
+Schema chart_compatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (B : type) (d(b : B) : (Chart M (normSpace K E))) (v : (OpenCodomains K M E B d)) (h : (SameSmoothness K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) E B (b. (domainOf (d b))) (b. (reading K M E (d b))))) (b : B) : (IsCompatible K M E A c (d b)) :=
+  (both (IsNormOpen K E (codomainOf (d b))) (SameSmoothness K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) E OnePoint (o. (domainOf (d b))) (o. (reading K M E (d b)))) (v b)
+    (both (SmoothBetween K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) M E OnePoint (o. (domainOf (d b))) (o. (reading K M E (d b))) (m. m)) (SmoothBetween K M E OnePoint (o. (domainOf (d b))) (o. (reading K M E (d b))) M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) (m. m))
+      (fn (a : A) => (fn (o : OnePoint) => (((fst h) a) b)))
+      (fn (o : OnePoint) => (fn (a : A) => (((snd h) b) a))))) ;
 
 # the chart a of a smooth atlas A, as an element of the maximal atlas
-Schema own_chart_compatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) (a : A) : (IsCompatible K M E A U V f g (chartData K M E (U a) (V a) (f a) (g a))) :=
-  (chart_compatible K M E A U V f g A U V f g (fst h) (fst (snd h)) (same_smoothness_refl K M E A U (a. (reading K M E (U a) (V a) (f a))) (snd (snd h))) a) ;
-abbrevTerm ownChart (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) (a : A) : (CompatibleChart K M E A U V f g) :=
-  (pair (c. (IsCompatible K M E A U V f g c)) (chartData K M E (U a) (V a) (f a) (g a)) (own_chart_compatible K M E A U V f g h a)) ;
+Schema own_chart_compatible (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (h : (SmoothChartAtlas K M E A c)) (a : A) : (IsCompatible K M E A c (c a)) :=
+  (chart_compatible K M E A c A c (fst h) (same_smoothness_refl K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) (snd h)) a) ;
+abbrevTerm ownChart (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (h : (SmoothChartAtlas K M E A c)) (a : A) : (CompatibleChart K M E A c) := (pair (e. (IsCompatible K M E A c e)) (c a) (own_chart_compatible K M E A c h a)) ;
 
 # ---- the maximal atlas ----
 
 # It has the same smooth maps as A.
-Schema maximal_same_smoothness (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) : (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E (CompatibleChart K M E A U V f g) (c. (domainOf K M E (fst c))) (c. (readingOf K M E (fst c)))) :=
-  (both (SmoothBetween K M E A U (a. (reading K M E (U a) (V a) (f a))) M E (CompatibleChart K M E A U V f g) (c. (domainOf K M E (fst c))) (c. (readingOf K M E (fst c))) (m. m)) (SmoothBetween K M E (CompatibleChart K M E A U V f g) (c. (domainOf K M E (fst c))) (c. (readingOf K M E (fst c))) M E A U (a. (reading K M E (U a) (V a) (f a))) (m. m))
-    (fn (a : A) => (fn (c : (CompatibleChart K M E A U V f g)) => (((fst (snd (snd (snd c)))) a) (nil False))))
-    (fn (c : (CompatibleChart K M E A U V f g)) => (fn (a : A) => (((snd (snd (snd (snd c)))) (nil False)) a)))) ;
+Schema maximal_same_smoothness (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) : (SameSmoothness K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) E (CompatibleChart K M E A c) (x. (domainOf (fst x))) (x. (reading K M E (fst x)))) :=
+  (both (SmoothBetween K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) M E (CompatibleChart K M E A c) (x. (domainOf (fst x))) (x. (reading K M E (fst x))) (m. m)) (SmoothBetween K M E (CompatibleChart K M E A c) (x. (domainOf (fst x))) (x. (reading K M E (fst x))) M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) (m. m))
+    (fn (a : A) => (fn (x : (CompatibleChart K M E A c)) => (((fst (snd (snd x))) a) (nil False))))
+    (fn (x : (CompatibleChart K M E A c)) => (fn (a : A) => (((snd (snd (snd x))) (nil False)) a)))) ;
 
-Schema maximal_covers (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) : (Covers M (CompatibleChart K M E A U V f g) (c. (domainOf K M E (fst c)))) :=
-  (fn (m : M) => (exists_elim (a. u. (exists_intro (c. ((domainOf K M E (fst c)) m)) (ownChart K M E A U V f g h a) u)) ((fst (snd (snd h))) m))) ;
+Schema maximal_covers (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (h : (SmoothChartAtlas K M E A c)) : (Covers M (CompatibleChart K M E A c) (x. (domainOf (fst x)))) :=
+  (fn (m : M) => (exists_elim (a. u. (exists_intro (x. ((domainOf (fst x)) m)) (ownChart K M E A c h a) u)) ((fst (snd h)) m))) ;
 
 # It is a smooth atlas: a change between two compatible charts goes through the charts of A.
-Schema maximal_smooth_atlas (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs (normedPower K n))))) (f(a : A) : (ChartMap M (normSpace K (normedPower K n)) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K (normedPower K n)) (U a) (V a))) (h : (SmoothChartAtlas K M (normedPower K n) A U V f g)) : (SmoothChartAtlas K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (codomainOf K M (normedPower K n) (fst c))) (c. (mapOf K M (normedPower K n) (fst c))) (c. (inverseOf K M (normedPower K n) (fst c)))) :=
-  (both (AreBijections K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (codomainOf K M (normedPower K n) (fst c))) (c. (mapOf K M (normedPower K n) (fst c))) (c. (inverseOf K M (normedPower K n) (fst c)))) (Both (OpenCodomains K (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (codomainOf K M (normedPower K n) (fst c)))) (SmoothAtlas K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c)))))
-    (fn (c : (CompatibleChart K M (normedPower K n) A U V f g)) => (fst (snd c)))
-    (both (OpenCodomains K (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (codomainOf K M (normedPower K n) (fst c)))) (SmoothAtlas K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c))))
-      (fn (c : (CompatibleChart K M (normedPower K n) A U V f g)) => (fst (snd (snd c))))
-      (both (Covers M (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c)))) (SmoothBetween K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c))) M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c))) (m. m))
-        (maximal_covers K M (normedPower K n) A U V f g h)
-        (smooth_between_after K M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c))) M n A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) M (normedPower K n) (CompatibleChart K M (normedPower K n) A U V f g) (c. (domainOf K M (normedPower K n) (fst c))) (c. (readingOf K M (normedPower K n) (fst c))) (fst (snd (snd h))) (m. m) (m. m)
-          (snd (maximal_same_smoothness K M (normedPower K n) A U V f g)) (fst (maximal_same_smoothness K M (normedPower K n) A U V f g)))))) ;
+Schema maximal_smooth_atlas (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (c(a : A) : (Chart M (normSpace K (normedPower K n)))) (h : (SmoothChartAtlas K M (normedPower K n) A c)) : (SmoothChartAtlas K M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (fst x))) :=
+  (both (OpenCodomains K M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (fst x))) (SmoothAtlas K M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x))) (x. (reading K M (normedPower K n) (fst x))))
+    (fn (x : (CompatibleChart K M (normedPower K n) A c)) => (fst (snd x)))
+    (both (Covers M (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x)))) (SmoothBetween K M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x))) (x. (reading K M (normedPower K n) (fst x))) M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x))) (x. (reading K M (normedPower K n) (fst x))) (m. m))
+      (maximal_covers K M (normedPower K n) A c h)
+      (smooth_between_after K M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x))) (x. (reading K M (normedPower K n) (fst x))) M n A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) M (normedPower K n) (CompatibleChart K M (normedPower K n) A c) (x. (domainOf (fst x))) (x. (reading K M (normedPower K n) (fst x))) (fst (snd h)) (m. m) (m. m)
+        (snd (maximal_same_smoothness K M (normedPower K n) A c)) (fst (maximal_same_smoothness K M (normedPower K n) A c))))) ;
 
 # Atlases with the same smooth maps have the same compatible charts, so the same maximal atlas.
-Schema compatible_with_other (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs (normedPower K n))))) (f(a : A) : (ChartMap M (normSpace K (normedPower K n)) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K (normedPower K n)) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs (normedPower K n))))) (f'(b : B) : (ChartMap M (normSpace K (normedPower K n)) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K (normedPower K n)) (U' b) (V' b)))
-    (cover : (Covers M A U)) (h : (SameSmoothness K M (normedPower K n) A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))))) (c : (ChartData K M (normedPower K n))) (k : (IsCompatible K M (normedPower K n) A U V f g c)) : (IsCompatible K M (normedPower K n) B U' V' f' g' c) :=
-  (both (Bijection M (normSpace K (normedPower K n)) (domainOf K M (normedPower K n) c) (codomainOf K M (normedPower K n) c) (mapOf K M (normedPower K n) c) (inverseOf K M (normedPower K n) c)) (Both (IsNormOpen K (normedPower K n) (codomainOf K M (normedPower K n) c)) (SameSmoothness K M (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))) (normedPower K n) OnePoint (o. (domainOf K M (normedPower K n) c)) (o. (readingOf K M (normedPower K n) c)))) (fst k)
-    (both (IsNormOpen K (normedPower K n) (codomainOf K M (normedPower K n) c)) (SameSmoothness K M (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))) (normedPower K n) OnePoint (o. (domainOf K M (normedPower K n) c)) (o. (readingOf K M (normedPower K n) c))) (fst (snd k))
-      (same_smoothness_trans K M (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))) n A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) (normedPower K n) OnePoint (o. (domainOf K M (normedPower K n) c)) (o. (readingOf K M (normedPower K n) c)) cover (same_smoothness_sym K M (normedPower K n) A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))) h) (snd (snd k))))) ;
-Schema same_maximal_atlas (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs (normedPower K n))))) (f(a : A) : (ChartMap M (normSpace K (normedPower K n)) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K (normedPower K n)) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs (normedPower K n))))) (f'(b : B) : (ChartMap M (normSpace K (normedPower K n)) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K (normedPower K n)) (U' b) (V' b)))
-    (cover : (Covers M A U)) (cover' : (Covers M B U')) (h : (SameSmoothness K M (normedPower K n) A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))))) (c : (ChartData K M (normedPower K n))) : (Iff (IsCompatible K M (normedPower K n) A U V f g c) (IsCompatible K M (normedPower K n) B U' V' f' g' c)) :=
-  (both (Forall (k : (IsCompatible K M (normedPower K n) A U V f g c)) -> (IsCompatible K M (normedPower K n) B U' V' f' g' c)) (Forall (k : (IsCompatible K M (normedPower K n) B U' V' f' g' c)) -> (IsCompatible K M (normedPower K n) A U V f g c))
-    (fn (k : (IsCompatible K M (normedPower K n) A U V f g c)) => (compatible_with_other K M n A U V f g B U' V' f' g' cover h c k))
-    (fn (k : (IsCompatible K M (normedPower K n) B U' V' f' g' c)) => (compatible_with_other K M n B U' V' f' g' A U V f g cover' (same_smoothness_sym K M (normedPower K n) A U (a. (reading K M (normedPower K n) (U a) (V a) (f a))) (normedPower K n) B U' (b. (reading K M (normedPower K n) (U' b) (V' b) (f' b))) h) c k))) ;
+Schema compatible_with_other (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (c(a : A) : (Chart M (normSpace K (normedPower K n)))) (B : type) (d(b : B) : (Chart M (normSpace K (normedPower K n))))
+    (cover : (Covers M A (a. (domainOf (c a))))) (h : (SameSmoothness K M (normedPower K n) A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))))) (e : (Chart M (normSpace K (normedPower K n)))) (k : (IsCompatible K M (normedPower K n) A c e)) : (IsCompatible K M (normedPower K n) B d e) :=
+  (both (IsNormOpen K (normedPower K n) (codomainOf e)) (SameSmoothness K M (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))) (normedPower K n) OnePoint (o. (domainOf e)) (o. (reading K M (normedPower K n) e))) (fst k)
+    (same_smoothness_trans K M (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))) n A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) (normedPower K n) OnePoint (o. (domainOf e)) (o. (reading K M (normedPower K n) e)) cover (same_smoothness_sym K M (normedPower K n) A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))) h) (snd k))) ;
+Schema same_maximal_atlas (K : OrderedField) (M : (LargeType 0)) (n : Nat) (A : type) (c(a : A) : (Chart M (normSpace K (normedPower K n)))) (B : type) (d(b : B) : (Chart M (normSpace K (normedPower K n))))
+    (cover : (Covers M A (a. (domainOf (c a))))) (cover' : (Covers M B (b. (domainOf (d b))))) (h : (SameSmoothness K M (normedPower K n) A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))))) (e : (Chart M (normSpace K (normedPower K n)))) : (Iff (IsCompatible K M (normedPower K n) A c e) (IsCompatible K M (normedPower K n) B d e)) :=
+  (both (Forall (k : (IsCompatible K M (normedPower K n) A c e)) -> (IsCompatible K M (normedPower K n) B d e)) (Forall (k : (IsCompatible K M (normedPower K n) B d e)) -> (IsCompatible K M (normedPower K n) A c e))
+    (fn (k : (IsCompatible K M (normedPower K n) A c e)) => (compatible_with_other K M n A c B d cover h e k))
+    (fn (k : (IsCompatible K M (normedPower K n) B d e)) => (compatible_with_other K M n B d A c cover' (same_smoothness_sym K M (normedPower K n) A (a. (domainOf (c a))) (a. (reading K M (normedPower K n) (c a))) (normedPower K n) B (b. (domainOf (d b))) (b. (reading K M (normedPower K n) (d b))) h) e k))) ;
 
 # ---- it is the largest ----
 
-# every chart of A is a chart of B
-abbrevFm ContainsAtlas (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b))) := (Forall (a : A) -> (Exists (b : B) * (Id (ChartData K M E) (chartData K M E (U' b) (V' b) (f' b) (g' b)) (chartData K M E (U a) (V a) (f a) (g a))))) ;
-# the change from the chart c to each chart of B is smooth, and conversely
-abbrevFm SmoothFrom (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b))) (c : (ChartData K M E)) := (SmoothBetween K M E OnePoint (o. (domainOf K M E c)) (o. (readingOf K M E c)) M E B U' (b. (reading K M E (U' b) (V' b) (f' b))) (m. m)) ;
-abbrevFm SmoothTo (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b))) (c : (ChartData K M E)) := (SmoothBetween K M E B U' (b. (reading K M E (U' b) (V' b) (f' b))) M E OnePoint (o. (domainOf K M E c)) (o. (readingOf K M E c)) (m. m)) ;
+# every chart of A is a chart of B: equal records, so the proofs that the maps are inverse are compared too; ProofIrrelevance makes them equal
+abbrevFm ContainsAtlas (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (B : type) (d(b : B) : (Chart M (normSpace K E))) := (Forall (a : A) -> (Exists (b : B) * (Id (Chart M (normSpace K E)) (d b) (c a)))) ;
+# the change from the chart e to each chart of B is smooth, and conversely
+abbrevFm SmoothFrom (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (B : type) (d(b : B) : (Chart M (normSpace K E))) (e : (Chart M (normSpace K E))) := (SmoothBetween K M E OnePoint (o. (domainOf e)) (o. (reading K M E e)) M E B (b. (domainOf (d b))) (b. (reading K M E (d b))) (m. m)) ;
+abbrevFm SmoothTo (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (B : type) (d(b : B) : (Chart M (normSpace K E))) (e : (Chart M (normSpace K E))) := (SmoothBetween K M E B (b. (domainOf (d b))) (b. (reading K M E (d b))) M E OnePoint (o. (domainOf e)) (o. (reading K M E e)) (m. m)) ;
 
 # the maximal atlas contains A
-Schema maximal_contains (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) : (ContainsAtlas K M E A U V f g (CompatibleChart K M E A U V f g) (c. (domainOf K M E (fst c))) (c. (codomainOf K M E (fst c))) (c. (mapOf K M E (fst c))) (c. (inverseOf K M E (fst c)))) :=
-  (fn (a : A) => (exists_intro (c. (Id (ChartData K M E) (chartData K M E (domainOf K M E (fst c)) (codomainOf K M E (fst c)) (mapOf K M E (fst c)) (inverseOf K M E (fst c))) (chartData K M E (U a) (V a) (f a) (g a)))) (ownChart K M E A U V f g h a) (refl (chartData K M E (U a) (V a) (f a) (g a))))) ;
+Schema maximal_contains (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (h : (SmoothChartAtlas K M E A c)) : (ContainsAtlas K M E A c (CompatibleChart K M E A c) (x. (fst x))) :=
+  (fn (a : A) => (exists_intro (x. (Id (Chart M (normSpace K E)) (fst x) (c a))) (ownChart K M E A c h a) (refl (c a)))) ;
 
-Schema larger_atlas_same (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b)))
-    (h' : (SmoothChartAtlas K M E B U' V' f' g')) (j : (ContainsAtlas K M E A U V f g B U' V' f' g')) : (SameSmoothness K M E A U (a. (reading K M E (U a) (V a) (f a))) E B U' (b. (reading K M E (U' b) (V' b) (f' b)))) :=
-  (both (SmoothBetween K M E A U (a. (reading K M E (U a) (V a) (f a))) M E B U' (b. (reading K M E (U' b) (V' b) (f' b))) (m. m)) (SmoothBetween K M E B U' (b. (reading K M E (U' b) (V' b) (f' b))) M E A U (a. (reading K M E (U a) (V a) (f a))) (m. m))
-    (fn (a : A) => (exists_elim (b. e. ((transport (ChartData K M E) (c. (SmoothFrom K M E B U' V' f' g' c)) (chartData K M E (U' b) (V' b) (f' b) (g' b)) (chartData K M E (U a) (V a) (f a) (g a)) e
-      (fn (o : OnePoint) => ((snd (snd (snd h'))) b))) (nil False))) (j a)))
-    (fn (b' : B) => (fn (a : A) => (exists_elim (b. e. (((transport (ChartData K M E) (c. (SmoothTo K M E B U' V' f' g' c)) (chartData K M E (U' b) (V' b) (f' b) (g' b)) (chartData K M E (U a) (V a) (f a) (g a)) e
-      (fn (b' : B) => (fn (o : OnePoint) => (((snd (snd (snd h'))) b') b)))) b') (nil False))) (j a))))) ;
+Schema larger_atlas_same (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (B : type) (d(b : B) : (Chart M (normSpace K E)))
+    (h' : (SmoothChartAtlas K M E B d)) (j : (ContainsAtlas K M E A c B d)) : (SameSmoothness K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) E B (b. (domainOf (d b))) (b. (reading K M E (d b)))) :=
+  (both (SmoothBetween K M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) M E B (b. (domainOf (d b))) (b. (reading K M E (d b))) (m. m)) (SmoothBetween K M E B (b. (domainOf (d b))) (b. (reading K M E (d b))) M E A (a. (domainOf (c a))) (a. (reading K M E (c a))) (m. m))
+    (fn (a : A) => (exists_elim (b. e. ((transport (Chart M (normSpace K E)) (r. (SmoothFrom K M E B d r)) (d b) (c a) e
+      (fn (o : OnePoint) => ((snd (snd h')) b))) (nil False))) (j a)))
+    (fn (b' : B) => (fn (a : A) => (exists_elim (b. e. (((transport (Chart M (normSpace K E)) (r. (SmoothTo K M E B d r)) (d b) (c a) e
+      (fn (b' : B) => (fn (o : OnePoint) => (((snd (snd h')) b') b)))) b') (nil False))) (j a))))) ;
 
 # A smooth atlas that contains A has only charts of the maximal atlas.
-Schema maximal_is_largest (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (B : type) (U'(b : B) : (Sets M)) (V'(b : B) : (Sets (el (vecs E)))) (f'(b : B) : (ChartMap M (normSpace K E) (U' b) (V' b))) (g'(b : B) : (ChartInverse M (normSpace K E) (U' b) (V' b)))
-    (h' : (SmoothChartAtlas K M E B U' V' f' g')) (j : (ContainsAtlas K M E A U V f g B U' V' f' g')) (b : B) : (IsCompatible K M E A U V f g (chartData K M E (U' b) (V' b) (f' b) (g' b))) :=
-  (chart_compatible K M E A U V f g B U' V' f' g' (fst h') (fst (snd h')) (larger_atlas_same K M E A U V f g B U' V' f' g' h' j) b) ;
+Schema maximal_is_largest (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (B : type) (d(b : B) : (Chart M (normSpace K E))) (h' : (SmoothChartAtlas K M E B d)) (j : (ContainsAtlas K M E A c B d)) (b : B) : (IsCompatible K M E A c (d b)) :=
+  (chart_compatible K M E A c B d (fst h') (larger_atlas_same K M E A c B d h' j) b) ;
