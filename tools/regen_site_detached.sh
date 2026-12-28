@@ -244,17 +244,18 @@ SHORT="${SRC}"
 # [WHY] 2026-12-05: a --full gate ran out of 30 min in step 7 (run 20261205-152531, "Terminated").
 # [WHY] 2026-12-13: the fast gate ran out of 15 min in step 5j, no step had failed (run 20261213-073643).
 GATE_LIMIT=1800; [ "${MODE}" = "--full" ] && GATE_LIMIT=3600
+WEEKLY=""; [ "${MODE}" = "--full" ] && WEEKLY=1   # else the gate asks for the reason of a --full run
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
   echo "[$(date +%H:%M:%S)] memory ${MEM_MAX}: gate runs alongside the export"
-  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
+  OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
   GATE_PID=$!
 fi
 run_gate() {   # sets GATE_OK, or GATE_NOTE: the failed steps or the reason, and whether the time limit stopped it
   local rc=0
   if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}" || rc=$?; else
-    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
+    OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
   GATE_OK=""; GATE_NOTE=""
   [ "${rc}" -eq 0 ] && GATE_OK=1
   [ "${rc}" -eq 0 ] || GATE_NOTE="$(python3 "${RUN}/run_progress.py" --gate-failure "${RUN}")"
