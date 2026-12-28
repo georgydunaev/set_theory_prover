@@ -356,23 +356,27 @@ term theorem thm_universe_inter_on_not_member :
                    ((thm_member_is_set (BinInter U ON) U h),
                      (thm_universe_inter_on_is_ordinal U t)))))))));
 
+# A preuniverse has each of its subclasses into which it does not inject as a member.
+term theorem thm_universe_smaller_subclass_is_member :
+  (Pi (U A : Class) (_ : (isClassPreuniverse U)) (_ : (Subclass A U)) (_ : (Not (CardLessEq U A))) -> (In A U))
+  := (fn (U A : Class) (pre : (isClassPreuniverse U)) (s : (Subclass A U)) (l : (Not (CardLessEq U A))) =>
+       (pst_dneg_elim (In A U)
+         (fn (n : (Not (In A U))) =>
+           ((fst
+              ((typed
+                 (Pi (B : Class) (_ : (Subclass B U)) ->
+                   (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
+                 (thm_preuniverse_tight U pre)) A s))
+             n
+             (typed (CardLess A U) l)))));
+
 term theorem thm_universe_card_less_eq_its_ordinals :
   (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (CardLessEq U (BinInter U ON)))
   := (fn (U : Class) (pre : (isClassPreuniverse U)) =>
        (pst_dneg_elim (CardLessEq U (BinInter U ON))
          (fn (n : (Not (CardLessEq U (BinInter U ON)))) =>
-           (
-             (fst
-               (
-                 (typed
-                   (Pi (B : Class) (_ : (Subclass B U)) ->
-                     (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U)))
-                       (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                   (thm_preuniverse_tight U pre))
-                 (BinInter U ON)
-                 (thm_inter_subset_left U ON)))
-             (thm_universe_inter_on_not_member U (thm_preuniverse_trans U pre))
-             (typed (CardLess (BinInter U ON) U) n)))));
+           (thm_universe_inter_on_not_member U (thm_preuniverse_trans U pre)
+             (thm_universe_smaller_subclass_is_member U (BinInter U ON) pre (thm_inter_subset_left U ON) n)))));
 
 term theorem thm_ordinals_not_card_less_eq_ordinal :
   (Pi (a : Class) (_ : (In a ON)) -> (Not (CardLessEq ON a)))
