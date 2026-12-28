@@ -232,7 +232,7 @@ Schema split_kernel (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (M : 
 # Definition 7.2.8: P is an orthogonal projection, its range is orthogonal to its kernel; projection.obt starts from this.
 Schema split_orthogonal (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H))
     (mul : (Scaling K K)) (g : (Form H K)) (ip : (InnerProduct H K conj scale mul g)) (M : (Subset H))
-    (Ms : (Subspace H K scale M)) (P : (Map H H)) (sp : (Splits H K g M P)) (x : (el H)) (w : (el H))
+    (P : (Map H H)) (sp : (Splits H K g M P)) (x : (el H)) (w : (el H))
     (e : (Id (el H) (P w) (gzero H)))
     : (Id (el K) ((g (P x)) w) (gzero K)) :=
   (orthogonal_flip H K conj scale mul g ip w (P x) (((split_kernel H K g M P sp w e) (P x)) (fst (sp x)))) ;

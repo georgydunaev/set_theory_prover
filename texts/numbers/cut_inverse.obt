@@ -29,7 +29,7 @@ Schema flt_mul_of_quot (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K
     (fquot_mul K z y h))
       (fmul_lt_left K x (fquot K z y) y h k)) ;
 
-Schema fnear_one_part (K : OrderedField) (p : (rel (ring K))) (d : (rel (ring K))) (a : (rel (ring K))) (n : (fle K (rzero (ring K)) p)) (l : (flt K p (rone (ring K)))) (e : (Id (rel (ring K)) (radd (ring K) p d) (rone (ring K)))) (h : (flt K (rzero (ring K)) (rmul (ring K) a d)))
+Schema fnear_one_part (K : OrderedField) (p : (rel (ring K))) (d : (rel (ring K))) (a : (rel (ring K))) (l : (flt K p (rone (ring K)))) (e : (Id (rel (ring K)) (radd (ring K) p d) (rone (ring K)))) (h : (flt K (rzero (ring K)) (rmul (ring K) a d)))
     : (flt K (rmul (ring K) p (radd (ring K) a (rmul (ring K) a d))) a) :=
   (flt_eq K (radd (ring K) (rmul (ring K) p a) (rmul (ring K) (rmul (ring K) a d) p)) (rmul (ring K) p (radd (ring K) a (rmul (ring K) a d))) (radd (ring K) (rmul (ring K) p a) (rmul (ring K) (rmul (ring K) a d) (rone (ring K)))) a
       (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) p a) (rmul (ring K) (rmul (ring K) a d) p)) (radd (ring K) (rmul (ring K) p a) (rmul (ring K) p (rmul (ring K) a d))) (rmul (ring K) p (radd (ring K) a (rmul (ring K) a d)))
@@ -56,7 +56,7 @@ Schema fnear_one (K : OrderedField) (p : (rel (ring K))) (c : (rel (ring K))) (a
       (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a) a) (radd (ring K) a (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a)) (radd (ring K) a (rmul (ring K) a (rsub (ring K) (rone (ring K)) p)))
     (gcomm (additive (ring K)) (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a) a)
     (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) a u)) (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a) (rmul (ring K) a (rsub (ring K) (rone (ring K)) p)) (rmul_comm (ring K) (rsub (ring K) (rone (ring K)) p) a)))
-      (fle_add K (rmul (ring K) (rsub (ring K) (rone (ring K)) p) c) (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a) a (fmul_le K c a (rsub (ring K) (rone (ring K)) p) (fsub_nonneg K p (rone (ring K)) (fst l)) k)))) (fnear_one_part K p (rsub (ring K) (rone (ring K)) p) a n l (fadd_sub K (rone (ring K)) p) (fmul_pos K a (rsub (ring K) (rone (ring K)) p) (flt_le_trans K (rzero (ring K)) c a h k) (fsub_pos K p (rone (ring K)) l)))) ;
+      (fle_add K (rmul (ring K) (rsub (ring K) (rone (ring K)) p) c) (rmul (ring K) (rsub (ring K) (rone (ring K)) p) a) a (fmul_le K c a (rsub (ring K) (rone (ring K)) p) (fsub_nonneg K p (rone (ring K)) (fst l)) k)))) (fnear_one_part K p (rsub (ring K) (rone (ring K)) p) a l (fadd_sub K (rone (ring K)) p) (fmul_pos K a (rsub (ring K) (rone (ring K)) p) (flt_le_trans K (rzero (ring K)) c a h k) (fsub_pos K p (rone (ring K)) l)))) ;
 
 # 1/2 < 1
 Schema fhalf_lt_one (K : OrderedField)

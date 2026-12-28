@@ -59,7 +59,7 @@ Schema image_cauchy (K : OrderedField) (X : type) (d : (SquaredDistance K X)) (Y
     (both (EachNested K Y (ImageSets K X Y p A)) (SomeSmall K Y d' (ImageSets K X Y p A)) (fn (d1 : (rel (ring K))) => (fn (e : (rel (ring K))) => (fn (h : (fle K d1 e)) => (fn (y : Y) => (fn (a : (((ImageSets K X Y p A) d1) y)) => (exists_elim (x. u. (exists_intro (x'. (Both ((A e) x') (Id Y (p x') y))) x (both ((A e) x) (Id Y (p x) y) ((((((fst (snd c)) d1) e) h) x) (fst u)) (snd u)))) a)))))) (image_small K X d Y d' p n A (snd (snd c))))) ;
 
 # a point of A(c) whose image is near p x
-Schema image_near (K : OrderedField) (X : type) (d : (SquaredDistance K X)) (Y : type) (d' : (SquaredDistance K Y)) (p : (Pi (x : X) -> Y)) (A : (SetFamily K X)) (c : (rel (ring K))) (e : (rel (ring K))) (q : (Positive K e)) (x : X) (h : (InClosure K Y d' ((ImageSets K X Y p A) c) (p x)))
+Schema image_near (K : OrderedField) (X : type) (Y : type) (d' : (SquaredDistance K Y)) (p : (Pi (x : X) -> Y)) (A : (SetFamily K X)) (c : (rel (ring K))) (e : (rel (ring K))) (q : (Positive K e)) (x : X) (h : (InClosure K Y d' ((ImageSets K X Y p A) c) (p x)))
     : (Exists (z : X) * (Both ((A c) z) (fle K ((d' (p z)) (p x)) e))) :=
   (exists_elim (y'. a. (exists_elim (z. u. (exists_intro (z. (Both ((A c) z) (fle K ((d' (p z)) (p x)) e))) z (both ((A c) z) (fle K ((d' (p z)) (p x)) e) (fst u) (fle_eq K ((d' y') (p x)) ((d' (p z)) (p x)) e e (eq_map Y (rel (ring K)) (h'. ((d' h') (p x))) y' (p z) (eq_sym Y (p z) y' (snd u))) (refl e) (snd a))))) (fst a))) ((h e) q)) ;
 
@@ -118,8 +118,8 @@ Schema product_complete (K : OrderedField) (X : type) (d : (SquaredDistance K X)
   (fn (A : (SetFamily K X)) => (fn (c : (CauchySets K X d A)) => (exists_elim (y. a. (exists_elim (z. b. (exists_elim (x. i. (exists_intro (x. (InAllClosures K X d A x)) x (joined_common K X d (PulledBack K X Y dy p) (PulledBack K X Z dz q) s
       (fn (x : X) => (fn (y : X) => (((fst ly) (p x)) (p y)))) (fn (x : X) => (fn (y : X) => (((fst lz) (q x)) (q y))))
       (fn (x : X) => (fn (y : X) => (fn (z : X) => ((((snd lz) (q x)) (q y)) (q z))))) A c x
-      (fn (c0 : (rel (ring K))) => (fn (r : (Positive K c0)) => (fn (e : (rel (ring K))) => (fn (r' : (Positive K e)) => (image_near K X d Y dy p A c0 e r' x (transport Y (h'. (InClosure K Y dy ((ImageSets K X Y p A) c0) h')) y (p x) (eq_sym Y (p x) y (fst i)) ((a c0) r)))))))
-      (fn (c0 : (rel (ring K))) => (fn (r : (Positive K c0)) => (fn (e : (rel (ring K))) => (fn (r' : (Positive K e)) => (image_near K X d Z dz q A c0 e r' x (transport Z (h'. (InClosure K Z dz ((ImageSets K X Z q A) c0) h')) z (q x) (eq_sym Z (q x) z (snd i)) ((b c0) r)))))))))) ((j y) z))) 
+      (fn (c0 : (rel (ring K))) => (fn (r : (Positive K c0)) => (fn (e : (rel (ring K))) => (fn (r' : (Positive K e)) => (image_near K X Y dy p A c0 e r' x (transport Y (h'. (InClosure K Y dy ((ImageSets K X Y p A) c0) h')) y (p x) (eq_sym Y (p x) y (fst i)) ((a c0) r)))))))
+      (fn (c0 : (rel (ring K))) => (fn (r : (Positive K c0)) => (fn (e : (rel (ring K))) => (fn (r' : (Positive K e)) => (image_near K X Z dz q A c0 e r' x (transport Z (h'. (InClosure K Z dz ((ImageSets K X Z q A) c0) h')) z (q x) (eq_sym Z (q x) z (snd i)) ((b c0) r)))))))))) ((j y) z))) 
     ((cz (ImageSets K X Z q A)) (image_cauchy K X d Z dz q (fn (x : X) => (fn (y : X) => (second_le_sum K X d (PulledBack K X Y dy p) (PulledBack K X Z dz q) s (fn (x : X) => (fn (y : X) => (((fst ly) (p x)) (p y)))) x y))) A c)))) 
     ((cy (ImageSets K X Y p A)) (image_cauchy K X d Y dy p (fn (x : X) => (fn (y : X) => (first_le_sum K X d (PulledBack K X Y dy p) (PulledBack K X Z dz q) s (fn (x : X) => (fn (y : X) => (((fst lz) (q x)) (q y)))) x y))) A c))))) ;
 

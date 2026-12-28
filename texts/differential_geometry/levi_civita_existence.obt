@@ -32,8 +32,6 @@ abbrevTerm christoffel (I : type) (R : AbelianGroup) (half(x : (el R)) : (el R))
 # symmetric in the two lower indices: the connection is torsion-free
 Schema christoffel_torsion_free (I : type) (R : AbelianGroup)
     (half(x : (el R)) : (el R))
-    (half_add(x : (el R)) (y : (el R)) : (Id (el R) (half (gadd R x y)) (gadd R (half x) (half y))))
-    (half_double(x : (el R)) : (Id (el R) (half (gadd R x x)) x))
     (D(k : I) (i : I) (j : I) : (el R))
     (symmetric(k : I) (i : I) (j : I) : (Id (el R) (D k i j) (D k j i)))
     (k : I) (i : I) (j : I)

@@ -41,7 +41,6 @@ Schema projection_left (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y :
 
 # (7.1), second equation
 Schema projection_right (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_right(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g x (gadd H y z)) (gadd K (g x y) (g x z))))
     (P(x : (el H)) : (el H)) (P_add(x : (el H)) (y : (el H)) : (Id (el H) (P (gadd H x y)) (gadd H (P x) (P y))))
     (P_idem(x : (el H)) : (Id (el H) (P (P x)) (P x)))
     (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
@@ -66,7 +65,7 @@ Schema projection_symmetric (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H))
     : (Id (el K) (g (P x) y) (g x (P y))) :=
   (eq_trans (el K) (g (P x) y) (g (P x) (P y)) (g x (P y))
     (projection_left H K g g_add_right P P_add P_idem P_orth x y)
-    (eq_sym (el K) (g x (P y)) (g (P x) (P y)) (projection_right H K g g_add_right P P_add P_idem P_orth g_add_left g_zero x y))) ;
+    (eq_sym (el K) (g x (P y)) (g (P x) (P y)) (projection_right H K g P P_add P_idem P_orth g_add_left g_zero x y))) ;
 
 # Corollary 7.2.9: Q x = x - P x is a projection ...
 Schema complement_idempotent (H : AbelianGroup) (P(x : (el H)) : (el H)) (P_add(x : (el H)) (y : (el H)) : (Id (el H) (P (gadd H x y)) (gadd H (P x) (P y))))
@@ -81,11 +80,9 @@ Schema complement_idempotent (H : AbelianGroup) (P(x : (el H)) : (el H)) (P_add(
 
 # ... and an orthogonal one
 Schema complement_orthogonal (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_right(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g x (gadd H y z)) (gadd K (g x y) (g x z))))
     (P(x : (el H)) : (el H)) (P_add(x : (el H)) (y : (el H)) : (Id (el H) (P (gadd H x y)) (gadd H (P x) (P y))))
     (P_idem(x : (el H)) : (Id (el H) (P (P x)) (P x)))
     (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
-    (g_add_left(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g (gadd H x y) z) (gadd K (g x z) (g y z))))
     (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) (g x y) (gzero K))) : (Id (el K) (g y x) (gzero K)))
     (x : (el H)) (w : (el H)) (e : (Id (el H) (gadd H w (gneg H (P w))) (gzero H)))
     : (Id (el K) (g (gadd H x (gneg H (P x))) w) (gzero K)) :=
