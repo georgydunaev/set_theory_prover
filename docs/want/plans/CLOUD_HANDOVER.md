@@ -32,7 +32,7 @@ Delete this file before the branch is merged.
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
-| #27 | In work. #27 decided by the operator on 2026-12-27: yes, as the issue recommends (one mechanism on syntax trees; a name is written before its first use), after #26 |
+| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. **Before the next publication** apply `docs/want/plans/derivation_names_site.patch` in the site repository in the same step: its present JavaScript cannot draw the new data. Open: names with parameters |
 
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
