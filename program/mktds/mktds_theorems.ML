@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_metalemma_verifier.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_sets.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -51,7 +51,7 @@ struct
       List.map sml_entry
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
-               MKTDSMetalemmaVerifier
+               MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -90,11 +90,28 @@ struct
            ("arithmetic_has_instances", "PA proves each instance of a universal formula at a numeral from the formula", arithmetic_has_instances),
            ("arithmetic_proves_zero_plus", "a proof by induction in PA: for all x, 0 + x = x", arithmetic_proves_zero_plus),
            ("closed_terms_are_terms", "a closed term is a term of Peano arithmetic", closed_terms_are_terms),
-           ("closed_terms_have_no_variables", "the open variable is not free in a closed term", closed_terms_have_no_variables),
+           ("closed_terms_have_no_variables", "no variable is free in a closed term", closed_terms_have_no_variables),
            ("numerals_are_closed", "the numerals are closed terms", numerals_are_closed),
            ("closed_terms_have_values", "for each closed term t, PA proves t = k for some numeral k", closed_terms_have_values),
            ("different_numerals_refuted", "PA refutes each equation between two different numerals", different_numerals_refuted),
            ("arithmetic_decides_equations", "PA proves or refutes each equation between closed terms", arithmetic_decides_equations),
+           ("substitution_of_itself", "a variable put for itself changes nothing", substitution_of_itself),
+           ("closed_terms_can_be_put", "a closed term can be put for each variable in each code", closed_terms_can_be_put),
+           ("substitution_keeps_absence", "a variable that is not free in c and t is not free in c with t put for a variable",
+            substitution_keeps_absence),
+           ("bounded_all_proved", "PA proves 'for all y up to t, c' if it proves each instance of c up to t", bounded_all_proved),
+           ("bounded_all_refuted", "PA refutes 'for all y up to t, c' if it refutes one instance of c up to t", bounded_all_refuted),
+           ("bounded_all_decided", "PA decides 'for all y up to t, c' if it decides the instances of c at the numerals", bounded_all_decided),
+           ("plus_associates", "PA proves the law (a + b) + n = a + (b + n) for closed terms", plus_associates),
+           ("plus_commutes", "PA proves the law a + n = n + a for closed terms", plus_commutes),
+           ("times_associates", "PA proves the law (a * b) * n = a * (b * n) for closed terms", times_associates),
+           ("times_commutes", "PA proves the law a * n = n * a for closed terms", times_commutes),
+           ("times_plus", "PA proves the law a * (b + n) = a * b + a * n for closed terms", times_plus),
+           ("plus_cancels", "if PA proves a + b = a + c, it proves b = c", plus_cancels),
+           ("numerals_compare", "of two numerals, one is the other plus a numeral, by a proof in PA", numerals_compare),
+           ("product_is_invertible", "a product of numbers that are invertible modulo m is invertible modulo m", product_is_invertible),
+           ("divisor_is_not_invertible", "if m > 1 divides a and a is invertible modulo m, PA proves falsity", divisor_is_not_invertible),
+           ("finite_sets_have_names", "two numbers name the members up to n of a class, by divisibility, if PA is consistent", finite_sets_have_names),
            ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
            ("tower_begins", "the tower of theories begins with d", tower_begins),
            ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),

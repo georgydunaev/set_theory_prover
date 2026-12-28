@@ -47,7 +47,7 @@ def export_metadata(directory):
 
 def exported_records(directory, metadata, digests):
     for pedestal, file, key in (("MKTD1A", "theory_db.json", "entries"),
-                              ("MKTD3", "MKTD3_library.json", "theorems")):
+                              ("MKTD3", "MKTD3_library.json", "records")):
         path = directory / file
         raw = path.read_bytes()
         if digests is not None and hashlib.sha256(raw).hexdigest() != digests.get(file):
@@ -55,10 +55,10 @@ def exported_records(directory, metadata, digests):
         data = json.loads(raw)
         for row in data[key]:
             fields = ("name", "num", "id", "legacy_id", "title", "kind",
-                      "status", "statement_unicode", "formula_unicode", "side_condition_unicode",
-                      "axioms_used", "defs_used", "principles_used", "verification", "checker")
+                      "status", "statement", "statement_unicode", "formula_unicode", "side_condition_unicode",
+                      "axioms_used", "checked_by", "defs_used", "principles_used", "verification", "checker")
             yield {**{k: row[k] for k in fields if k in row}, "pedestal": pedestal,
-                   "source": f"{path}#{row['id']}", "generator_input": data.get("source"),
+                   "source": f"{path}#{row.get('id', row['num'])}", "generator_input": data.get("source"),
                    **metadata}
 
 

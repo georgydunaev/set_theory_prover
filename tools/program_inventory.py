@@ -55,6 +55,9 @@ ROLES = {
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
     "mktds/mktds_arithmetic.ML": ("library", "MKTDS Peano arithmetic as a coded theory: language, axioms, instances"),
     "mktds/mktds_arithmetic_equations.ML": ("library", "MKTDS Peano arithmetic decides each equation between closed terms"),
+    "mktds/mktds_arithmetic_bounds.ML": ("library", "MKTDS Peano arithmetic decides a bounded quantifier if it decides the instances"),
+    "mktds/mktds_arithmetic_laws.ML": ("library", "MKTDS Peano arithmetic proves the laws of + and * for closed terms; a procedure uses them"),
+    "mktds/mktds_arithmetic_sets.ML": ("library", "MKTDS each finite set of numerals is named by two numbers, by divisibility"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
@@ -188,7 +191,9 @@ ROLES = {
     "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1A pages: registered symbols, symbol index, glossary, decisions"),
     "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
-    "mktd3/site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
+    "mktd3/site/MKTD3_html_generator.ML": ("generator", "the former MKTD3 pages, replaced by obt/site/mktd3_pages.ML"),
+    "obt/site/mktd3_pages.ML": ("generator", "the MKTD3 pages: the notation of MKTD3 for obt/site/type_theory_pages.ML"),
+    "shared/html/marked_signs.ML": ("generator", "a printed formula whose signs carry their ASCII form and the entry that explains them"),
     "mktd3/site/formula_signs.ML": ("generator", "a term of MKTD2 or MKTD3 as a list of signs with their Unicode form, ASCII form and link"),
     "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
@@ -240,6 +245,10 @@ FOLDER_ROLES = (("/pedestal/", "pedestal"), ("/library/", "library"), ("/tactics
                 ("shared/html/", "generator"), ("shared/libs/", "tool"), ("bridge/", "front end"),
                 ("/surface/", "front end"), ("/odl/", "front end"), ("/compiler/", "tool"),
                 ("experiments/", "experiment"), ("/examples/", "tool"))
+
+
+# Files that nothing loads any more and whose deletion waits for the operator, with the issue.
+WAITING = {"mktd3/site/MKTD3_html_generator.ML": "#9"}
 
 
 def folder_role(name):
@@ -378,7 +387,7 @@ def main():
             problems.append(name + ": an experiment outside program/experiments/")
         if role == "?":
             problems.append(name + ": no role in ROLES")
-        if not by:
+        if not by and name not in WAITING:
             problems.append(name + ": loaded by nothing")
         rows.append("| `%s` | %s | %s | %s |" % (name, role, what, "; ".join(by) or "nothing"))
     if "--check" in sys.argv:

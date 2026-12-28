@@ -152,7 +152,7 @@ struct
     (* |- isSubstitution(e, c, y, t) for given codes: the terms are opened, and e is compared up to the names in language *)
     fun substituted_with facts sets e c y t =
       up_to language (substitution e c y t) (S.substitution_theorem_with facts sets y (raw_term t) (raw_term c))
-    val substituted = substituted_with [] []
+    val substituted = substituted_with ([], []) []
     fun substitution_sets th = let val ps = parts 3 (open_def th) in [hd ps, List.nth (ps, 1)] end
 
     (* hy: y in names, ht: t in pa_terms, hs: isSubstitution(e, c, y, t) |- PA proves (all y. c) --> e *)

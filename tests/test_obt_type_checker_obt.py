@@ -365,6 +365,9 @@ ERRORS = [
     "discouraged a : weaker use (b) ;",
     "discouraged a demonstration ;",
     "discouraged a : weaker",
+    "Axm a : b ; checked a : MKTD3 axioms a ; Thm c : b := a ; checked c : MKTD3 ;",
+    "checked a : MKTD3 axioms (a) ;",
+    "checked a MKTD3 ;",
 ]
 
 
