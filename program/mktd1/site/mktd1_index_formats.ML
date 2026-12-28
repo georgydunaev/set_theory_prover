@@ -199,7 +199,10 @@ fun render_json_db entries =
     fun render_sec_json (sec_id, prefix, range_str) =
       let
         val (_, sec_title, sec_desc) = section_info (prefix ^ "01")
-        val sec_items = List.map entry_to_json (filter_sec prefix)
+        (* [WHY] A section lists the names of its entries; the entries themselves are in the field "entries" of the
+           file. Written in both places they were half of its 10 MB. *)
+        fun name_json (((num, _, _, _, _, _), _), _) =
+          "        \"" ^ json_escape (lookup_entry_name (clean_plain_text num)) ^ "\""
       in
         "    {\n" ^
         "      \"id\": \"" ^ json_escape sec_id ^ "\",\n" ^
@@ -207,7 +210,7 @@ fun render_json_db entries =
         "      \"range\": \"" ^ json_escape range_str ^ "\",\n" ^
         "      \"description\": \"" ^ json_escape (str_replace "&ndash;" "-" sec_desc) ^ "\",\n" ^
         "      \"entries\": [\n" ^
-        String.concatWith ",\n" sec_items ^ "\n" ^
+        String.concatWith ",\n" (List.map name_json (filter_sec prefix)) ^ "\n" ^
         "      ]\n" ^
         "    }"
       end
