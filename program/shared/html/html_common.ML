@@ -2,7 +2,7 @@
 (* set_theory_prover/program/shared/html/html_common.ML                                  *)
 (* Shared SML HTML, Plain-Text, JSON Escaping & File I/O Helpers             *)
 (* Used by MKTD1A_html_generator.ML, symbol_pages.ML,                        *)
-(* dependent_html_common.ML (MKTD2_html_generator.ML, MKTD3_html_generator.ML) *)
+(* dependent_html_common.ML (MKTD2_html_generator.ML)                       *)
 (* and the export scripts export_MKTD{1,2,3}.ML.                             *)
 (*                                                                           *)
 (* [WHY] De-duplicates string replacement, ANSI/HTML stripping, whitespace   *)
@@ -78,7 +78,6 @@ val outline_source_systems = [nameZFCT, nameNBGT, nameMKTDS, nameMKTD1A, nameMKT
 (* the files of MKTD1A have the extension .mktd1 (decision mktd1/two-outlines) *)
 fun outline_source_format system = if system = nameMKTD1A then "mktd1" else String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;
-val outline_mktd3_file = outline_source_file nameMKTD3;
 val outline_mktd2_file = outline_source_file nameMKTD2;
 fun outline_formats system =
   (if List.exists (fn s => s = system) outline_source_systems
