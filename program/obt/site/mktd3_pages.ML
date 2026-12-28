@@ -4,12 +4,8 @@
    program/obt/obt_type_checker.ML has accepted it.
 
    The notation is that of the MKTD2 pages, which are printed from the terms of the pedestal (mktd3/site/formula_signs.ML).
-   Loaded by mktd3/site/export_MKTD3.ML. *)
+   Loaded by mktd3/site/export_MKTD3.ML, after html_common.ML, minimal_system_pages.ML and obt_type_checker.ML. *)
 
-use "shared/libs/000_use_all_libs.ML";
-use "shared/html/html_common.ML";
-use "shared/html/minimal_system_pages.ML";
-use "obt/obt_type_checker.ML";
 use "obt/site/type_theory_pages.ML";
 
 structure MKTD3Pages =

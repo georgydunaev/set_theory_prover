@@ -7,6 +7,10 @@
 
 use "shared/html/export_common.ML";
 val _ = exportBanner ("Exporting " ^ nameMKTD3 ^ " (from its theory file)");
+use "shared/libs/000_use_all_libs.ML";
+use "shared/html/html_common.ML";
+use "shared/html/minimal_system_pages.ML";
+use "obt/obt_type_checker.ML";
 use "obt/site/mktd3_pages.ML";
 val _ = MKTD3Pages.publish (valOf (OS.Process.getEnv "OBELISK_STAGE_DIR"));
 val _ = exportMark (nameMKTD3 ^ " pages done");

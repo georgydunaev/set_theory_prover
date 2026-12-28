@@ -103,6 +103,8 @@ val _ = write_file (OS.Path.concat
         """The program that prints the pages of MKTD3 from its theory file."""
         path = self.program / "obt/site/mktd3_pages.ML"
         path.parent.mkdir(parents=True, exist_ok=True)
+        for name in ("shared/libs/000_use_all_libs.ML", "shared/html/minimal_system_pages.ML", "obt/obt_type_checker.ML"):
+            (self.program / name).write_text("val _ = ();\n")
         path.write_text(f"structure MKTD3Pages = struct fun publish (_ : string) = {body} end;\n")
 
     def commit(self):
