@@ -123,10 +123,12 @@ struct
         htSectionA [htAttr "class" "entries-section", htAttr "id" id]
           (htDivA (htClass "section-header") (htH2 title ^ htPA (htClass "section-desc") desc) ^ "\n" ^ body) ^ "\n"
       fun is_statement (rc : record) = #kind rc = "Axm" orelse #kind rc = "Thm"
+      (* an axiom, a theorem, or a scheme of one *)
+      fun is_shareable (rc : record) = is_statement rc orelse #kind rc = "AxmSch" orelse #kind rc = "ThmSch"
       val () = check_shared_theorems system
-                 (fn n => List.exists (fn rc => is_statement rc andalso #name rc = n) all_records)
+                 (fn n => List.exists (fn rc => is_shareable rc andalso #name rc = n) all_records)
       fun in_systems root (rc : record) =
-        if not (is_statement rc) then []
+        if not (is_shareable rc) then []
         else case systems_cell root (case (same_statement system (#name rc), also_in (#name rc)) of
                                          ([], []) => []
                                        | ([], others) => List.map (fn s => (s, #name rc)) (system :: others)

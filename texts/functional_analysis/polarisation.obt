@@ -55,9 +55,9 @@ Schema polar_sum (H : AbelianGroup) (K : AbelianGroup) (iH : (Map H H)) (iK : (M
     : (Id (el K) (Polar H K g x y) (gadd K (double K ((g x) y)) (double K ((g y) x)))) :=
   (eq_trans (el K) (gadd K ((g (gadd H x y)) (gadd H x y)) (gneg K ((g (gadd H x (gneg H y))) (gadd H x (gneg H y))))) (gadd K (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) (gneg K (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y))))) (gadd K (gadd K ((g x) y) ((g x) y)) (gadd K ((g y) x) ((g y) x)))
     (group_add_eq K ((g (gadd H x y)) (gadd H x y)) (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) (gneg K ((g (gadd H x (gneg H y))) (gadd H x (gneg H y)))) (gneg K (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y))))
-      (square_of_sum H K (r. s. ((g r) s)) (r. s. m. ((((fst gs) r) s) m)) (r. s. m. ((((fst (snd gs)) r) s) m)) x y)
+      (square_of_sum H K g (fst gs) (fst (snd gs)) x y)
       (eq_map (el K) (el K) (t. (gneg K t)) ((g (gadd H x (gneg H y))) (gadd H x (gneg H y))) (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y)))
-        (square_of_difference H K (r. s. ((g r) s)) (r. s. m. ((((fst gs) r) s) m)) (r. s. m. ((((fst (snd gs)) r) s) m)) x y)))
+        (square_of_difference H K g (fst gs) (fst (snd gs)) x y)))
     (eq_trans (el K) (gadd K (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) (gneg K (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y))))) (gadd K (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) (gadd K (gadd K ((g x) y) (gneg K ((g x) x))) (gadd K ((g y) x) (gneg K ((g y) y))))) (gadd K (gadd K ((g x) y) ((g x) y)) (gadd K ((g y) x) ((g y) x)))
       (eq_map (el K) (el K) (t. (gadd K (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) t)) (gneg K (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y)))) (gadd K (gadd K ((g x) y) (gneg K ((g x) x))) (gadd K ((g y) x) (gneg K ((g y) y))))
         (eq_trans (el K) (gneg K (gadd K (gadd K ((g x) x) (gneg K ((g x) y))) (gadd K (gneg K ((g y) x)) ((g y) y)))) (gadd K (gneg K (gadd K ((g x) x) (gneg K ((g x) y)))) (gneg K (gadd K (gneg K ((g y) x)) ((g y) y)))) (gadd K (gadd K ((g x) y) (gneg K ((g x) x))) (gadd K ((g y) x) (gneg K ((g y) y))))
@@ -237,7 +237,7 @@ Schema normal_from_norms (H : AbelianGroup) (K : AbelianGroup) (iH : (Map H H)) 
     (Sl : (Linear H iH S)) (T : (Map H H)) (Tl : (Linear H iH T)) (ST : (Adjoint H K g S T)) (e : (SameNorms H K g S T))
     : (Commute H S T) :=
   (fn (x : (el H)) =>
-    (normal_from_inner_products H K (r. s. ((g r) s)) (r. (T r)) (r. (S r)) (r. s. ((ST r) s)) (r. s. (((adjoint_symmetric H K conj g gh S T ST) r) s)) (r. s. m. ((((fst (fst gsd)) r) s) m)) (r. h. (((snd gsd) r) h))
+    (normal_from_inner_products H K g T S ST (adjoint_symmetric H K conj g gh S T ST) (fst (fst gsd)) (snd gsd)
       (x. y. (form_determined H K iH iK ks (Pulled H H K g T T) (pulled_sesquilinear H H K iH iH iK g (fst gsd) T Tl T Tl) (Pulled H H K g S S) (pulled_sesquilinear H H K iH iH iK g (fst gsd) S Sl S Sl) (x. (e x)) x y))
       x)) ;
 
@@ -255,7 +255,7 @@ Schema cross_terms (H : AbelianGroup) (K : AbelianGroup) (iH : (Map H H)) (iK : 
           (group_medial K ((g x) x) ((g x) y) ((g y) y) ((g y) x))))
       (eq_trans (el K) (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y))) ((g (gadd H x y)) (gadd H x y)) (gadd K (gadd K ((g x) x) ((g y) y)) (gzero K))
         (eq_sym (el K) ((g (gadd H x y)) (gadd H x y)) (gadd K (gadd K ((g x) x) ((g x) y)) (gadd K ((g y) x) ((g y) y)))
-          (square_of_sum H K (r. s. ((g r) s)) (r. s. m. ((((fst gs) r) s) m)) (r. s. m. ((((fst (snd gs)) r) s) m)) x y))
+          (square_of_sum H K g (fst gs) (fst (snd gs)) x y))
         (eq_trans (el K) ((g (gadd H x y)) (gadd H x y)) (gadd K ((g x) x) ((g y) y)) (gadd K (gadd K ((g x) x) ((g y) y)) (gzero K))
           e
           (eq_sym (el K) (gadd K (gadd K ((g x) x) ((g y) y)) (gzero K)) (gadd K ((g x) x) ((g y) y))

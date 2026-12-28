@@ -20,6 +20,8 @@ Checks, for every file scanned:
   5. (the report itself, D1, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
      conclusion, holds a letter stored @Fm in an entry's pedestal_ast_unicode: every slot holds an
      object of type Fm, so a letter there is stored @Fm.Expression.
+  6. (the book and the hand-written pages of the two sites) a snake_case name of an entry or lemma (lem_) has a page on the
+     site. A name that exists only in the code tells a reader nothing. The documents of this repository may name code.
 
 Usage:  python3 tools/check_references.py [--quiet]   exit 1 if anything is flagged
 """
@@ -70,6 +72,16 @@ def code_identifiers():
         if f.endswith(".mktd3"):
             ids.update(BARE.findall(open(os.path.join(REPO_DIR, "examples", f), encoding="utf-8", errors="replace").read()))
     return ids
+
+
+PAGE_NAME = re.compile(r"\b((?:def|axm|thm|rul|stm|lem)_[a-z0-9]+(?:_[a-z0-9]+)*)\b")
+
+
+def published_names():
+    """The names that have a page: the file names of the pages of the systems with entry names of this form."""
+    site = os.path.join(WS, "obeliskproofassistant.github.io")
+    return {f[:-len(".html")] for system in ("MKTD1A", "MKTD1B", "MKTD2", "MKTD3")
+            for _, _, files in os.walk(os.path.join(site, system)) for f in files if f.endswith(".html")}
 
 
 def book_files():
@@ -128,7 +140,8 @@ def strip_comments(text, path):
     return text
 
 
-def check_file(path, byname, known, book_chapter=False):
+def check_file(path, byname, known, book_chapter=False, published=None):
+    """published: the names with a page, for a text whose readers do not see the code (check 6)."""
     raw = open(path, encoding="utf-8", errors="replace").read()
     text = re.sub(r"\\allowbreak\s*", "", strip_comments(raw, path).replace("\\_", "_"))
     issues = []
@@ -140,6 +153,11 @@ def check_file(path, byname, known, book_chapter=False):
         n = m.group(1)
         if n not in byname and n not in NOT_ENTRIES and n not in known:
             issues.append((line_of(m.start()), "unknown name " + n + " (not an entry, not in the code)"))
+    if published is not None:
+        for m in PAGE_NAME.finditer(text):
+            n = m.group(1)
+            if n not in published and n not in byname and (n in known or n.startswith("lem_")):
+                issues.append((line_of(m.start()), "%s has no page on the site: it exists only in the code, if at all" % n))
     pairs = [(m.group(1), m.group(2), m.start()) for m in NUM_NAME.finditer(text)]
     pairs += [(m.group(2), m.group(1), m.start()) for m in NAME_NUM.finditer(text)]
     for num, n, pos in pairs:
@@ -237,6 +255,7 @@ def main():
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d
     byname = {e["name"]: e for e in es}
     known = code_identifiers()
+    published = published_names()
     groups = [
         ("foundations (book)", book_files()),
         ("obeliskproofassistant.github.io (hand-written pages)", site_files("obeliskproofassistant.github.io")),
@@ -251,8 +270,9 @@ def main():
             print("  " + msg)
     for label, files in groups:
         book = label.startswith("foundations")
+        public = not label.startswith("set_theory_prover")
         found = [(f, check_file(f, byname, known,
-                                book and not f.endswith("001_foundations.tex"))) for f in files]
+                                book and not f.endswith("001_foundations.tex"), published if public else None)) for f in files]
         found = [(f, i) for f, i in found if i]
         n = sum(len(i) for _, i in found)
         total += n
