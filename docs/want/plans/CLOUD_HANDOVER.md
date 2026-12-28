@@ -79,9 +79,8 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it). The new statements were measured on their printed form: at most 143 symbols.
 
 ### Open issues without a branch
-- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #22, #14, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
+- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
 - Partly done, see the table above: #27 (open until the first publication of the site), #28, #33.
-- #58: `tools/theorem_size_median.py` stops with KeyError 'MKTD1B' on the published data.
 - Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
 
 ### Decisions

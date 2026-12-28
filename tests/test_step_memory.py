@@ -115,6 +115,19 @@ class StepMemory(unittest.TestCase):
         self.step_one("10 " + self.opened("read.ML"))
         self.assertFalse(self.changes("read.ML", "read.ML"))
 
+    def test_a_compiled_python_module_stands_for_its_source(self):
+        self.put("lib/helper.py", "")
+        self.put("lib/__pycache__/helper.cpython-313.pyc", "")
+        self.step_one("10 " + self.opened("read.ML"), "10 " + self.opened("lib/__pycache__/helper.cpython-313.pyc"))
+        self.assertTrue(self.changes("lib/helper.py"))
+
+    def test_a_trace_without_marks_is_one_step(self):
+        (self.tmp / "trace").write_text("\n".join([
+            "10 " + self.opened("read.ML"), "10 vfork() = 11", "11 " + self.opened("other.ML"),
+            "11 " + self.opened("written.txt", "O_WRONLY|O_CREAT")]) + "\n")
+        opened = memory.reads(self.tmp / "trace", "page")[0]["page"]
+        self.assertEqual(set(memory.used(opened, memory.Tree())[0]), {"read.ML", "other.ML"})
+
     def test_a_run_leaves_its_times(self):
         self.step_one()
         file, = (self.repo.parent / "shared/operations").glob("*.tsv")
