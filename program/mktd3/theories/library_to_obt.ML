@@ -43,30 +43,34 @@ struct
       val cited = List.filter (not o isOwn o #1) (List.map (fn r : Theorem => (#name r, (#expand folding) (#statement r))) records)
       val constants = own @ cited
       val abbrevNames = List.map #1 (#abbrevs folding)
-      val st : State = { constants = constants, used = ref (keywords @ abbrevNames @ List.map #1 constants), needed = ref [],
-                         abbrevs = #abbrevs folding, expand = #expand folding }
+      val (used, needed) = (ref (keywords @ abbrevNames @ List.map #1 constants), ref [])
+      fun st part : State = { constants = part, used = used, needed = needed, abbrevs = #abbrevs folding, expand = #expand folding }
       val X = #expand folding
+      (* the term t in the notation of the file, below the local variables ctx *)
+      fun shown column ctx t expected =
+        withPart constants (List.map X (t :: List.map #2 ctx @ (case expected of SOME a => [a] | NONE => [])))
+          (fn part => pretty column (term (st part) (ctx @ part) t expected))
       val leftOut = ref ([] : (string * string) list)
       fun attempt name f = SOME (f ()) handle e as NotTranslated _ => (leftOut := (name, reason e) :: !leftOut; NONE)
                                             | e as K.TypeError _ => (leftOut := (name, reason e) :: !leftOut; NONE)
       (* an axiom is a record whose proof is its own name: declared below as Axm *)
       fun theorem (r : Theorem) =
-        if #proof r = Const (#name r) then (need st (#name r); NONE)
+        if #proof r = Const (#name r) then (need (st constants) (#name r); NONE)
         else attempt (#name r) (fn () =>
-          "Thm " ^ #name r ^ " :\n  " ^ pretty 2 (term st constants (#statement r) NONE) ^ "\n  := " ^
-          pretty 5 (term st constants (#proof r) (SOME (X (#statement r)))) ^ " ;\n")
+          "Thm " ^ #name r ^ " :\n  " ^ shown 2 [] (#statement r) NONE ^ "\n  := " ^
+          shown 5 [] (#proof r) (SOME (X (#statement r))) ^ " ;\n")
       (* each parameter becomes a premise without parameters, as TermToObt writes its arguments *)
       fun abbreviation { word, name, params, ty, body } =
         attempt name (fn () =>
           let
             fun premise ((x, a), (ctx, out)) =
-              ((x, X a) :: ctx, out @ ["(" ^ x ^ " : " ^ pretty 6 (term st ctx a NONE) ^ ")"])
-            val (ctx, premises) = List.foldl premise (constants, []) params
+              ((x, X a) :: ctx, out @ ["(" ^ x ^ " : " ^ shown 6 ctx a NONE ^ ")"])
+            val (ctx, premises) = List.foldl premise ([], []) params
             val expected = case ty of SOME a => SOME (X a) | NONE => if word = "abbrevFm" then SOME TProp else NONE
           in
             word ^ " " ^ name ^ String.concat (List.map (fn t => "\n    " ^ t) premises) ^
-            (case ty of SOME a => " :\n  " ^ pretty 2 (term st ctx a NONE) | NONE => "") ^
-            "\n  := " ^ pretty 5 (term st ctx body expected) ^ " ;\n"
+            (case ty of SOME a => " :\n  " ^ shown 2 ctx a NONE | NONE => "") ^
+            "\n  := " ^ shown 5 ctx body expected ^ " ;\n"
           end)
       val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a) items
       val types = readFile typesFile
@@ -76,11 +80,11 @@ struct
         if member c done orelse member c known then (done, out)
         else
           let
-            val inner : State = { constants = constants, used = #used st, needed = ref [], abbrevs = [], expand = fn t => t }
+            val inner : State = { constants = constants, used = used, needed = ref [], abbrevs = [], expand = fn t => t }
             val text = attempt c (fn () => declaration inner c)
             val (done', out') = List.foldl visit (c :: done, out) (List.rev (!(#needed inner)))
           in (done', case text of SOME s => out' @ [s] | NONE => out') end
-      val (_, declared) = List.foldl visit ([], []) (List.rev (!(#needed st)))
+      val (_, declared) = List.foldl visit ([], []) (List.rev (!needed))
       val os = TextIO.openOut target
       val _ = (TextIO.output (os, String.concatWith "\n"
                  ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." ::
