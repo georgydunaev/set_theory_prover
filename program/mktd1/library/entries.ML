@@ -976,7 +976,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
   field_cmd         = Unit_id
 };
 

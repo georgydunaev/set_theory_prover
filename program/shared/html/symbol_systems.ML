@@ -23,7 +23,6 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("antiquotation.html", [RoleMeta], InMKTD1A),
   ("metalevel-brackets.html", [RoleNotation], InMKTD1A),
   ("enc.html", [RoleMeta], InMKTD1A),
-  ("dec.html", [RoleMeta], InMKTD1A),
   ("emb.html", [RoleMeta], InMKTD1A),
   ("mu-interpretation.html", [RoleMetatheory], InNeither),
   ("eval.html", [RoleMeta], InMKTD1A),

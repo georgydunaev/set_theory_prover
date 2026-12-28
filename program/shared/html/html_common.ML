@@ -1065,7 +1065,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("LOE",            "symbols/lcewip-sort.html", "Large Object Expression sort (LOE", "\\mathsf{LOE}"),
   ("LCEWIP",         "symbols/lcewip-sort.html", "Polymorphic Term Expression sort (Term.Expression, formerly LCEWIP)", "\\mathsf{Term.Expression}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol", "\\mathsf{Enc}"),
-  ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
   ("Fm.FV",          "symbols/fv-op.html", "Formula Free Variables functional symbol (Fm.FV : Fm -> Class.Expression", "\\mathrm{Fm.FV}"),
   ("Ctx.FV",         "symbols/fv-op.html", "Context Free Variables functional symbol (Ctx.FV : Ctx.Expression -> Class.Expression", "\\mathrm{Ctx.FV}"),
