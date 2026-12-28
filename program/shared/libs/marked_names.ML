@@ -11,7 +11,7 @@
 
 structure MarkedNames =
 struct
-  val (first, last) = (#"\001", #"\002")
+  val (first, last) = (Char.chr 1, Char.chr 2)
   (* for a printer: the name of a variable *)
   fun mark x = if DisplayName.is_new x then String.str first ^ x ^ String.str last else x
 

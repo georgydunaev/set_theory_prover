@@ -18,11 +18,11 @@ FACTOR = 3
 
 
 def by_system(measured):
-    """{system: [(size, kind, name)]}, in the order of the site"""
+    """{system: [(size, kind, name)]}, in the order of the site; behind them MKTD1B, which has data but no section of its own"""
     found = {title: [] for _, title in SECTIONS}
     for system, kind, name, n in measured:
         if kind in STATEMENTS:
-            found[system].append((n, kind, name))
+            found.setdefault(system, []).append((n, kind, name))
     return {system: rows for system, rows in found.items() if rows}
 
 

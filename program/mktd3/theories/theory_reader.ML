@@ -46,6 +46,14 @@ struct
       fun at i = String.sub (text, i)
       fun skipLine i = if i >= n orelse at i = #"\n" then i else skipLine (i + 1)
       fun word i j = if j < n andalso isNameChar (at j) then word i (j + 1) else j
+      (* the end of a name of a variable like \Gamma_1 or A_{ij}, from the place j in it; DisplayName.check decides whether it is well formed *)
+      fun newName j =
+        if j >= n then j
+        else if isNameChar (at j) then newName (j + 1)
+        else if at j = #"{" andalso at (j - 1) = #"_" then
+          let fun close k = if k < n andalso isNameChar (at k) then close (k + 1) else if k < n andalso at k = #"}" then k + 1 else k
+          in newName (close (j + 1)) end
+        else j
       fun go i lineStart acc =
         if i >= n then Vector.fromList (List.rev acc)
         else
@@ -67,6 +75,11 @@ struct
               else go (i + 1) false (Equals :: acc)
             else if c = #"-" andalso i + 1 < n andalso at (i + 1) = #">" then
               go (i + 2) false (Arrow :: acc)
+            else if c = #"\\" orelse (isNameChar c andalso newName i > word i i) then
+              let
+                val j = newName (i + 1)
+                val s = String.substring (text, i, j - i)
+              in go j false (Word (DisplayName.check s handle DisplayName.Malformed m => raise TheoryReadError m) :: acc) end
             else if isNameChar c then
               let
                 val j = word i i

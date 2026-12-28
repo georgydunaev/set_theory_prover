@@ -323,6 +323,38 @@ local
   val _ = check "instances of both kinds were tried"
     (List.exists (fn (t, e) => holds [] (FreeFor (t, open_x, e))) instances andalso
      List.exists (fn (t, e) => not (holds [] (FreeFor (t, open_x, e)))) instances)
+  (* coded Peano arithmetic: its language has the codes of the pedestal, and substitution is checked *)
+  structure PA = MKTDSArithmetic
+  local
+    fun open_code e = let val (n, _, _) = MKTDSProver.opened PA.language (eq e e) in case n of Node (_, _, [l, _]) => l | _ => e end
+    fun node s es = Node (s, [], es)
+    val (cx, zero_) = (code_of_term vx, node "0" [])
+    val whole = all x (eq (node "+" [node "S" [vx], node "*" [vx, zero_]]) vx)
+    val x_name = case cx of Node (_, _, [n]) => n | _ => raise MKTDS "x_name"
+    val coded = PA.forall x_name (PA.equal (PA.plus (PA.succ cx) (PA.times cx PA.pa_zero)) cx)
+    val (empty_, one_) = (Node ("empty_class", [], []), Node ("bit0", [], [Node ("empty_class", [], [])]))
+    val (v0, v1) = (PA.variable empty_, PA.variable one_)
+  in
+    val _ = check "the code of a formula of arithmetic" (open_code coded = open_code (C.pedestal_code whole))
+    val _ = check "substitution in arithmetic" (null (K.hyps (PA.substituted (PA.forall one_ (PA.equal PA.pa_zero v1)) (PA.forall one_ (PA.equal v0 v1)) empty_ PA.pa_zero)))
+    val _ = refused "substitution in arithmetic: a wrong result" (fn () => PA.substituted (PA.equal v0 PA.pa_zero) (PA.equal v0 v0) empty_ PA.pa_zero)
+    val _ = refused "substitution in arithmetic: a caught variable" (fn () => PA.substituted (PA.forall one_ (PA.equal v1 v1)) (PA.forall one_ (PA.equal v0 v1)) empty_ v1)
+    val _ = refused "a wrong axiom of arithmetic" (fn () => PA.axiom_proved "reflexivity_axioms" (PA.equal PA.pa_zero v0) [] [PA.pa_zero] [PA.zero_term])
+  end
+  (* the verifier: for a condition that holds, the formula that is proved is the code of the statement of the condition *)
+  structure MV = MKTDSMetalemmaVerifier
+  local
+    fun open_all e = let val (n, _, _) = MKTDSProver.opened (MV.quotation_symbols @ PA.language @ ["code_neg"]) (eq e e)
+                     in case n of Node (_, _, [l, _]) => l | _ => e end
+    fun coded c = C.pedestal_code (case K.statement c of Node ("Not", _, [p]) => imp p (bot ()) | p => p)
+    fun agrees c = case K.concl (MV.verified c) of
+        Node (_, _, [Node (_, _, [_, Node (_, _, [_, Node ("Proves", _, [_, f])])])]) => null (K.hyps (MV.verified c)) andalso open_all f = open_all (coded c)
+      | _ => false
+    val some = [Distinct (x, y), NotFree (x, all x (mem vx vy)), NotFree (x, eq vy vy), FreeFor (vy, x, all z (mem vx vz)), FreeFor (vx, y, all y (eq vy vx))]
+  in
+    val _ = check "the verifier proves the code of the condition" (List.all agrees some)
+    val _ = refused "the verifier: a false condition" (fn () => MV.verified (NotFree (x, mem vx vy)))
+  end
   (* derivations inside a coded theory: wrong ones give no theorem *)
   val (fa, fb) = (Var (V "a"), Var (V "b"))
   val d = Var (V "d")

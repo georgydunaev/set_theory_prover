@@ -67,7 +67,8 @@ struct
                  else if Char.isAlpha (String.sub (letters, 0)) orelse String.sub (letters, 0) = #"_" then letters
                  else "x" ^ letters
       fun go n = let val y = base ^ Int.toString n in if member y used then go (n + 1) else y end
-    in if member base used then go 1 else base end
+      (* a name like \Gamma_1 stays; if it is used already, its letters and digits get a number as every other name does *)
+    in if DisplayName.is_new x andalso not (member x used) then x else if member base used then go 1 else base end
 
   (* ---- terms ---- *)
 
@@ -77,6 +78,22 @@ struct
      (decision mktd3/no-repetition). Without abbreviations: [] and fn t => t. *)
   type State = { constants : K.Context, used : string list ref, needed : string list ref,
                  abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
+
+  (* write c for the part c of the context `all` that the terms use, directly or through its types and the definitions.
+     [WHY] The type checker looks through its whole context at each question about a type, and `term` asks one for nearly
+     every subterm: with all constants of the library, nine tenths of the export of the MKTD3 pages went there (#22). An
+     entry that is missing can only make it refuse, never answer differently; then `write` gets the whole context. *)
+  fun withPart (all : K.Context) (terms : Term list) (write : K.Context -> 'a) : 'a =
+    let
+      fun behind c =
+        List.concat (List.map (E.constsOf o #2) (List.filter (fn (n, _) => n = c) all)) @
+        List.concat (List.map (E.constsOf o E.definitionBody) (List.filter (fn d => E.definitionHead d = c) (E.definitionTable ())))
+      fun close seen [] = List.filter (fn (n, _) => member n seen) all
+        | close seen (c :: rest) = if member c seen then close seen rest else close (c :: seen) (behind c @ rest)
+    in
+      write (close [] (List.concat (List.map E.constsOf terms)))
+      handle NotTranslated _ => write all | K.TypeError _ => write all
+    end
 
   fun need (st : State) name = if member name (!(#needed st)) then () else #needed st := name :: !(#needed st)
   fun constantType (st : State) c =

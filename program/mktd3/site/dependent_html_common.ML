@@ -25,7 +25,6 @@ use "mktd3/pedestal/dependent_eval.ML";
 use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
-use "shared/libs/display_name.ML";
 use "shared/html/discouraged_fields.ML";
 use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
@@ -124,7 +123,7 @@ local
 in
   fun used_by name = UsedBy.cell (uses ()) link name
   (* the labels "usage discouraged" of the entries of the system *)
-  fun labels () = List.filter (is_shown o #1) VerifiedTheorems.discouraged
+  fun labels () = List.filter (fn (name, _) => is_shown name orelse MKTD2Classification.declarationInMKTD2 name) VerifiedTheorems.discouraged
   fun discouraged_fields name = DiscouragedFields.fields (labels ()) "" link name
   fun discouraged_text name = case DiscouragedFields.outline_text (labels ()) name of "" => "" | c => "  " ^ c ^ "\n"
   fun discouraged_html name = case DiscouragedFields.outline_html (labels ()) link name of "" => "" | c => "  " ^ c ^ "\n"
@@ -681,8 +680,10 @@ val obt_proof_limit = 20000
 fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
   let
     val constants = VerifiedTheorems.citationContext th
-    val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t}
-    val text = TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th)))
+    val used = ref (TermToObt.keywords @ List.map #1 constants)
+    val text = TermToObt.withPart constants [#proofProgram th, #statement th] (fn part =>
+      let val state = {constants = part, used = used, needed = ref [], abbrevs = [], expand = fn t => t}
+      in TermToObt.pretty 0 (TermToObt.term state part (#proofProgram th) (SOME (#statement th))) end)
     (* also the characters of a name like \Gamma_{12}; nothing else in the text has them *)
     fun isWord c = Char.isAlphaNum c orelse Char.contains "_'\\{}" c
     fun link word =

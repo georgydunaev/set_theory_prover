@@ -1,0 +1,115 @@
+# texts/differential_geometry/smooth_atlas.obt
+# C. Baer, Differential Geometry (lecture notes, University of Potsdam, version of July 6, 2023), section 1.2:
+#   a smooth atlas determines the topology of the manifold, and smooth maps are continuous.
+#
+# The charts are bijections f(a) : U(a) -> V(a) with the inverses g(a), as in chart_topology.obt, and V(a) is open in E. The chart as a map to E is
+# reading(f(a)). Smooth maps and smooth atlases are those of smooth_between.obt. The premise irr is explained in topological_manifold.obt.
+use "smooth_between.obt";
+
+abbrevTerm reading (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (V : (Sets (el (vecs E)))) (f : (ChartMap M (normSpace K E) U V)) : (Reading K M E U) := (fn (s : (Part M U)) => (fst (f s))) ;
+abbrevTerm pulledBack (M : (LargeType 0)) (N : (LargeType 0)) (phi(m : M) : N) (Z : (Sets N)) : (Sets M) := (fn (m : M) => (Z (phi m))) ;
+
+# ---- one pair of charts ----
+
+# phi has a local form at s. If f'(Z and U') is open and phi(s) is in Z and U', then f(phi^-1(Z)) is open near f(s).
+Schema form_pulls_back (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (V : (Sets (el (vecs E)))) (f : (ChartMap M (normSpace K E) U V)) (g : (ChartInverse M (normSpace K E) U V)) (fg : (RightInverse M (normSpace K E) U V f g)) (oV : (IsNormOpen K E V)) (N : (LargeType 0)) (F : (NormedSpace K)) (U' : (Sets N)) (V' : (Sets (el (vecs F)))) (f' : (ChartMap N (normSpace K F) U' V')) (g' : (ChartInverse N (normSpace K F) U' V')) (gf' : (LeftInverse N (normSpace K F) U' V' f' g')) (phi(m : M) : N) (Z : (Sets N)) (oZ : (IsNormOpen K F (chartImage N (normSpace K F) U' V' f' Z)))
+    (s : (Part M U)) (z : (Z (phi (fst s)))) (l : (HasLocalForm K M E U (reading K M E U V f) N F U' (reading K N F U' V' f') phi s))
+    : (Inside (el (vecs E)) (normOpens K E) (chartImage M (normSpace K E) U V f (pulledBack M N phi Z)) (fst (f s))) :=
+  (exists_elim (W. i. (exists_elim (h. j.
+    (inside (el (vecs E)) (normOpens K E) (chartImage M (normSpace K E) U V f (pulledBack M N phi Z)) (fst (f s)) (meet (el (vecs E)) (partSentInto K E F W h (chartImage N (normSpace K F) U' V' f' Z)) V)
+      (open_meet (normSpace K E) (partSentInto K E F W h (chartImage N (normSpace K F) U' V' f' Z)) V
+        (part_sent_open K E F W (fst (fst j)) h (smooth_continuous_on K E F W h (fst (snd j))) (chartImage N (normSpace K F) U' V' f' Z) oZ) oV)
+      (both ((partSentInto K E F W h (chartImage N (normSpace K F) U' V' f' Z)) (fst (f s))) (V (fst (f s)))
+        (both (W (fst (f s))) ((chartImage N (normSpace K F) U' V' f' Z) (h (fst (f s)))) (snd (fst j))
+          (exists_elim (k. e. (in_image N (normSpace K F) U' V' f' Z (h (fst (f s))) (part N U' (phi (fst s)) k) z (eq_sym (el (vecs F)) (h (fst (f s))) (fst (f' (part N U' (phi (fst s)) k))) e)))
+            (((snd (snd j)) s) (snd (fst j)))))
+        (snd (f s)))
+      (fn (e : (el (vecs E))) => (fn (w : ((meet (el (vecs E)) (partSentInto K E F W h (chartImage N (normSpace K F) U' V' f' Z)) V) e)) =>
+        (in_image M (normSpace K E) U V f (pulledBack M N phi Z) e (g (point (normSpace K E) V e (snd w)))
+          (exists_elim (k. r.
+            (image_reflects irr N (normSpace K F) U' V' f' g' gf' Z (part N U' (phi (fst (g (point (normSpace K E) V e (snd w))))) k)
+              (transport (el (vecs F)) (v. ((chartImage N (normSpace K F) U' V' f' Z) v)) (h (fst (f (g (point (normSpace K E) V e (snd w)))))) (fst (f' (part N U' (phi (fst (g (point (normSpace K E) V e (snd w))))) k))) r
+                (transport (el (vecs E)) (v. ((chartImage N (normSpace K F) U' V' f' Z) (h v))) e (fst (f (g (point (normSpace K E) V e (snd w))))) (eq_sym (el (vecs E)) (fst (f (g (point (normSpace K E) V e (snd w))))) e (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e (snd w)))) (point (normSpace K E) V e (snd w)) (fg (point (normSpace K E) V e (snd w))))) (snd (fst w))))))
+            (((snd (snd j)) (g (point (normSpace K E) V e (snd w)))) (transport (el (vecs E)) (v. (W v)) e (fst (f (g (point (normSpace K E) V e (snd w))))) (eq_sym (el (vecs E)) (fst (f (g (point (normSpace K E) V e (snd w))))) e (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e (snd w)))) (point (normSpace K E) V e (snd w)) (fg (point (normSpace K E) V e (snd w))))) (fst (fst w)))))
+          (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e (snd w)))) (point (normSpace K E) V e (snd w)) (fg (point (normSpace K E) V e (snd w))))))))) i)) l) ;
+
+# ---- all charts ----
+
+abbrevFm OpenCodomains (K : OrderedField) (E : (NormedSpace K)) (A : type) (V(a : A) : (Sets (el (vecs E)))) := (Forall (a : A) -> (IsNormOpen K E (V a))) ;
+abbrevFm AreBijections (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) := (Forall (a : A) -> (Bijection M (normSpace K E) (U a) (V a) (f a) (g a))) ;
+abbrevFm SmoothInCharts (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (N : (LargeType 0)) (F : (NormedSpace K)) (B : type) (U'(b : B) : (Sets N)) (V'(b : B) : (Sets (el (vecs F)))) (f'(b : B) : (ChartMap N (normSpace K F) (U' b) (V' b))) (g'(b : B) : (ChartInverse N (normSpace K F) (U' b) (V' b))) (phi(m : M) : N) := (SmoothBetween K M E A U (a. (reading K M E (U a) (V a) (f a))) N F B U' (b. (reading K N F (U' b) (V' b) (f' b))) phi) ;
+
+# phi is smooth. If each point of Z lies in a U'(b) with f'(b)(Z and U'(b)) open, phi^-1(Z) is open in the topology of the charts of M.
+Schema smooth_pulls_back (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (N : (LargeType 0)) (F : (NormedSpace K)) (B : type) (U'(b : B) : (Sets N)) (V'(b : B) : (Sets (el (vecs F)))) (f'(b : B) : (ChartMap N (normSpace K F) (U' b) (V' b))) (g'(b : B) : (ChartInverse N (normSpace K F) (U' b) (V' b))) (bij : (AreBijections K M E A U V f g)) (oV : (OpenCodomains K E A V)) (bij' : (AreBijections K N F B U' V' f' g')) (phi(m : M) : N) (h : (SmoothInCharts K M E A U V f g N F B U' V' f' g' phi)) (Z : (Sets N))
+    (near(q : N) (z : (Z q)) : (Exists (b : B) * (Both ((U' b) q) (IsNormOpen K F (chartImage N (normSpace K F) (U' b) (V' b) (f' b) Z))))) : ((chartOpens M (normSpace K E) A U V f) (pulledBack M N phi Z)) :=
+  (fn (a : A) => (open_local (normSpace K E) (chartImage M (normSpace K E) (U a) (V a) (f a) (pulledBack M N phi Z)) (e. i. (exists_elim (s. q. (exists_elim (b. k.
+    (transport (el (vecs E)) (v. (Inside (el (vecs E)) (normOpens K E) (chartImage M (normSpace K E) (U a) (V a) (f a) (pulledBack M N phi Z)) v)) (fst ((f a) s)) e (snd q)
+      (form_pulls_back irr K M E (U a) (V a) (f a) (g a) (snd (bij a)) (oV a) N F (U' b) (V' b) (f' b) (g' b) (fst (bij' b)) phi Z (snd k) s (fst q) ((((h a) b) s) (fst k)))))
+    (near (phi (fst s)) (fst q)))) i)))) ;
+
+Schema smooth_pulls_back_open (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (N : (LargeType 0)) (F : (NormedSpace K)) (B : type) (U'(b : B) : (Sets N)) (V'(b : B) : (Sets (el (vecs F)))) (f'(b : B) : (ChartMap N (normSpace K F) (U' b) (V' b))) (g'(b : B) : (ChartInverse N (normSpace K F) (U' b) (V' b))) (bij : (AreBijections K M E A U V f g)) (oV : (OpenCodomains K E A V)) (bij' : (AreBijections K N F B U' V' f' g')) (cover : (Covers N B U')) (phi(m : M) : N) (h : (SmoothInCharts K M E A U V f g N F B U' V' f' g' phi)) (Z : (Sets N))
+    (o : ((chartOpens N (normSpace K F) B U' V' f') Z)) : ((chartOpens M (normSpace K E) A U V f) (pulledBack M N phi Z)) :=
+  (smooth_pulls_back irr K M E A U V f g N F B U' V' f' g' bij oV bij' phi h Z (q. z. (exists_elim (b. u. (exists_intro (b. (Both ((U' b) q) (IsNormOpen K F (chartImage N (normSpace K F) (U' b) (V' b) (f' b) Z)))) b
+    (both ((U' b) q) (IsNormOpen K F (chartImage N (normSpace K F) (U' b) (V' b) (f' b) Z)) u (o b)))) (cover q)))) ;
+
+# A smooth map is continuous, for the topologies that the charts give.
+Schema smooth_continuous (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (N : (LargeType 0)) (F : (NormedSpace K)) (B : type) (U'(b : B) : (Sets N)) (V'(b : B) : (Sets (el (vecs F)))) (f'(b : B) : (ChartMap N (normSpace K F) (U' b) (V' b))) (g'(b : B) : (ChartInverse N (normSpace K F) (U' b) (V' b))) (bij : (AreBijections K M E A U V f g)) (oV : (OpenCodomains K E A V)) (bij' : (AreBijections K N F B U' V' f' g')) (cover : (Covers N B U')) (phi(m : M) : N) (h : (SmoothInCharts K M E A U V f g N F B U' V' f' g' phi))
+    (laws : (IsTopology M (chartOpens M (normSpace K E) A U V f))) (laws' : (IsTopology N (chartOpens N (normSpace K F) B U' V' f')))
+    : (Continuous (mkTopSpace M (chartOpens M (normSpace K E) A U V f) laws) (mkTopSpace N (chartOpens N (normSpace K F) B U' V' f') laws') (fn (m : M) => (phi m))) :=
+  (fn (Z : (Sets N)) => (fn (o : ((chartOpens N (normSpace K F) B U' V' f') Z)) => (smooth_pulls_back_open irr K M E A U V f g N F B U' V' f' g' bij oV bij' cover phi h Z o))) ;
+
+# ---- the topology of a smooth atlas ----
+
+# the part of U that f sends into Z, an open set of E, has an open image: Z and V
+Schema chart_preimage_image (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (V : (Sets (el (vecs E)))) (f : (ChartMap M (normSpace K E) U V)) (g : (ChartInverse M (normSpace K E) U V)) (fg : (RightInverse M (normSpace K E) U V f g)) (oV : (IsNormOpen K E V)) (Z : (Sets (el (vecs E)))) (oZ : (IsNormOpen K E Z)) : (IsNormOpen K E (chartImage M (normSpace K E) U V f (chartPreimage M (normSpace K E) U V f Z))) :=
+  (open_same (normSpace K E) (meet (el (vecs E)) Z V) (chartImage M (normSpace K E) U V f (chartPreimage M (normSpace K E) U V f Z)) (open_meet (normSpace K E) Z V oZ oV)
+    (fn (e : (el (vecs E))) => (fn (w : ((meet (el (vecs E)) Z V) e)) => (in_image M (normSpace K E) U V f (chartPreimage M (normSpace K E) U V f Z) e (g (point (normSpace K E) V e (snd w)))
+      (exists_intro (k. (Z (fst (f (part M U (fst (g (point (normSpace K E) V e (snd w)))) k))))) (snd (g (point (normSpace K E) V e (snd w))))
+        (transport (el (vecs E)) (v. (Z v)) e (fst (f (g (point (normSpace K E) V e (snd w))))) (eq_sym (el (vecs E)) (fst (f (g (point (normSpace K E) V e (snd w))))) e (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e (snd w)))) (point (normSpace K E) V e (snd w)) (fg (point (normSpace K E) V e (snd w))))) (fst w)))
+      (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e (snd w)))) (point (normSpace K E) V e (snd w)) (fg (point (normSpace K E) V e (snd w)))))))
+    (fn (e : (el (vecs E))) => (fn (i : ((chartImage M (normSpace K E) U V f (chartPreimage M (normSpace K E) U V f Z)) e)) =>
+      (exists_elim (s. q. (transport (el (vecs E)) (v. ((meet (el (vecs E)) Z V) v)) (fst (f s)) e (snd q)
+        (both (Z (fst (f s))) (V (fst (f s))) (chart_value_irrelevant irr M (normSpace K E) U V f Z (fst s) (fst q) (snd s)) (snd (f s))))) i)))) ;
+# f(U) = V
+Schema chart_domain_image (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (V : (Sets (el (vecs E)))) (f : (ChartMap M (normSpace K E) U V)) (g : (ChartInverse M (normSpace K E) U V)) (fg : (RightInverse M (normSpace K E) U V f g)) (oV : (IsNormOpen K E V)) : (IsNormOpen K E (chartImage M (normSpace K E) U V f U)) :=
+  (open_same (normSpace K E) V (chartImage M (normSpace K E) U V f U) oV
+    (fn (e : (el (vecs E))) => (fn (w : (V e)) => (in_image M (normSpace K E) U V f U e (g (point (normSpace K E) V e w)) (snd (g (point (normSpace K E) V e w)))
+      (eq_map (Points (normSpace K E) V) (el (vecs E)) (t. (fst t)) (f (g (point (normSpace K E) V e w))) (point (normSpace K E) V e w) (fg (point (normSpace K E) V e w))))))
+    (fn (e : (el (vecs E))) => (fn (i : ((chartImage M (normSpace K E) U V f U) e)) => (image_in_codomain M (normSpace K E) U V f U e i)))) ;
+
+abbrevFm SmoothChartAtlas (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) := (Both (AreBijections K M E A U V f g) (Both (OpenCodomains K E A V) (SmoothAtlas K M E A U (a. (reading K M E (U a) (V a) (f a)))))) ;
+
+# f(a)(U(a) and U(b)) is open
+Schema smooth_overlap (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) (a : A) (b : A) : (Open (normSpace K E) (chartImage M (normSpace K E) (U a) (V a) (f a) (U b))) :=
+  ((smooth_pulls_back irr K M E A U V f g M E A U V f g (fst h) (fst (snd h)) (fst h) (m. m) (snd (snd (snd h))) (U b) (q. z.
+    (exists_intro (b'. (Both ((U b') q) (IsNormOpen K E (chartImage M (normSpace K E) (U b') (V b') (f b') (U b))))) b
+      (both ((U b) q) (IsNormOpen K E (chartImage M (normSpace K E) (U b) (V b) (f b) (U b))) z (chart_domain_image K M E (U b) (V b) (f b) (g b) (snd ((fst h) b)) ((fst (snd h)) b)))))) a) ;
+# so is the image under f(a) of the part of U(b) that f(b) sends into an open set Z
+Schema smooth_preimage_image (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) (a : A) (b : A) (Z : (Sets (el (vecs E)))) (oZ : (IsNormOpen K E Z))
+    : (Open (normSpace K E) (chartImage M (normSpace K E) (U a) (V a) (f a) (chartPreimage M (normSpace K E) (U b) (V b) (f b) Z))) :=
+  ((smooth_pulls_back irr K M E A U V f g M E A U V f g (fst h) (fst (snd h)) (fst h) (m. m) (snd (snd (snd h))) (chartPreimage M (normSpace K E) (U b) (V b) (f b) Z) (q. z.
+    (exists_intro (b'. (Both ((U b') q) (IsNormOpen K E (chartImage M (normSpace K E) (U b') (V b') (f b') (chartPreimage M (normSpace K E) (U b) (V b) (f b) Z))))) b
+      (both ((U b) q) (IsNormOpen K E (chartImage M (normSpace K E) (U b) (V b) (f b) (chartPreimage M (normSpace K E) (U b) (V b) (f b) Z))) (exists_elim (u. v. u) z)
+        (chart_preimage_image irr K M E (U b) (V b) (f b) (g b) (snd ((fst h) b)) ((fst (snd h)) b) Z oZ))))) a) ;
+
+# A change of charts U -> U' is continuous if the images of the sets f'^-1(Z) under f are open.
+Schema transition_from_images (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace) (U : (Sets M)) (V : (Sets (pt E))) (f : (ChartMap M E U V)) (g : (ChartInverse M E U V)) (gf : (LeftInverse M E U V f g)) (fg : (RightInverse M E U V f g))
+    (U' : (Sets M)) (V' : (Sets (pt E))) (f' : (ChartMap M E U' V')) (h : (Forall (Z : (Sets (pt E))) -> (Forall (oZ : (Open E Z)) -> (Open E (chartImage M E U V f (chartPreimage M E U' V' f' Z))))))
+    : (TransitionContinuous irr M E U V f g gf U' V' f') :=
+  (fn (Z : (Sets (pt E))) => (fn (oZ : (Open E Z)) =>
+    (trace E (chartImage M E U V f U') (chartImage M E U V f (chartPreimage M E U' V' f' Z)) (fn (t : (Points E (chartImage M E U V f U'))) => (Z (fst (f' (overlapPoint irr M E U V f g gf U' t))))) ((h Z) oZ)
+      (t. w. (in_image M E U V f (chartPreimage M E U' V' f' Z) (fst t) (g (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))))
+        (exists_intro (k. (Z (fst (f' (part M U' (fst (g (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))))) k))))) (image_inverse irr M E U V f g gf U' (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))) (snd t)) w)
+        (eq_map (Points E V) (pt E) (r. (fst r)) (f (g (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))))) (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))) (fg (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t)))))))
+      (t. u. (exists_elim (s. i. (chart_value_irrelevant irr M E U' V' f' Z (fst (g (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t)))))
+        (transport (Part M U) (r. ((chartPreimage M E U' V' f' Z) (fst r))) s (g (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t)))) (chart_back irr M E U V f g gf s (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))) (snd i)) (fst i))
+        (image_inverse irr M E U V f g gf U' (point E V (fst t) (image_in_codomain M E U V f U' (fst t) (snd t))) (snd t)))) u))))) ;
+Schema smooth_transition (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g)) (a : A) (b : A)
+    : (TransitionContinuous irr M (normSpace K E) (U a) (V a) (f a) (g a) (fst ((fst h) a)) (U b) (V b) (f b)) :=
+  (transition_from_images irr M (normSpace K E) (U a) (V a) (f a) (g a) (fst ((fst h) a)) (snd ((fst h) a)) (U b) (V b) (f b)
+    (fn (Z : (Sets (el (vecs E)))) => (fn (oZ : (IsNormOpen K E Z)) => (smooth_preimage_image irr K M E A U V f g h a b Z oZ)))) ;
+
+# Exactly one topology makes the U(a) open and the f(a) homeomorphisms: Theorem 1.1.10 for a smooth atlas.
+Schema smooth_atlas_topology (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (V(a : A) : (Sets (el (vecs E)))) (f(a : A) : (ChartMap M (normSpace K E) (U a) (V a))) (g(a : A) : (ChartInverse M (normSpace K E) (U a) (V a))) (h : (SmoothChartAtlas K M E A U V f g))
+    : (Exists (O : (Sets (Sets M))) * (Exists (laws : (IsTopology M O)) * (UniqueFitting M O laws (normSpace K E) A U V f g))) :=
+  (chart_topology_unique irr M (normSpace K E) A U V f g (a. ((fst h) a)) (m. ((fst (snd (snd h))) m)) (a. b. (smooth_overlap irr K M E A U V f g h a b)) (a. b. (smooth_transition irr K M E A U V f g h a b))) ;

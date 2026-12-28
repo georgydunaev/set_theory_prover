@@ -11,7 +11,7 @@
 # How this differs from the notes: bounds are squared, |S y|^2 <= c |y|^2 with c >= 0. |S*| = |S| says that S and S* have the same bounds, and
 # |S* S| = |S|^2 that k >= 0 is a bound of S if and only if k^2 is one of S* S. H1 need not be complete: only the completeness of E is used.
 # Premises: (HilbertSpace E) and excluded middle, for the vector S* x; UniqueChoice, for the function S*. The other theorems have none of them.
-# Not treated for two spaces: |S S*| = |S|^2 and (i).
+# For two spaces, |S S*| = |S|^2 and (i) are in adjoint_between_range.obt.
 use "bounded_form.obt";
 use "../common/ordered_field_estimates.obt";
 

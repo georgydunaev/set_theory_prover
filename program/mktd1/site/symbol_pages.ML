@@ -1009,11 +1009,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "def_reduced_var_subst", rel_entry "thm_reduced_var_subst_laws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("implicit-substitution.html", "Local Substitution let")])
 ];
 
-(* Pedestal AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Symbol Pages *)
 use "mktd1/site/symbol_ontology_registry.ML";
-
-fun symbol_page_pedestal_metadata slug =
-  SymbolOntologyRegistry.project_pedestal_metadata slug;
 
 fun find_matching_pedestal_entries [] = []
   | find_matching_pedestal_entries wanted_titles =
@@ -1055,116 +1051,6 @@ fun clean_symbol_page_title (t: string) : string =
       | NONE => t
   end;
 
-(* Formation-rule combinators: defined once in SymbolOntologyRegistry (symbol_ontology_registry.ML),
-   which documents the convention: rules of the MKTD1A language are grammar over syntactic sorts. *)
-val sBar = SymbolOntologyRegistry.sBar;
-val sTurn = SymbolOntologyRegistry.sTurn;
-val mk_j = SymbolOntologyRegistry.mk_j;
-val mk_hyp_j = SymbolOntologyRegistry.mk_hyp_j;
-val mk_form_nullary = SymbolOntologyRegistry.mk_form_nullary;
-val mk_form_unary = SymbolOntologyRegistry.mk_form_unary;
-val mk_form_binary = SymbolOntologyRegistry.mk_form_binary;
-val mk_form_ternary = SymbolOntologyRegistry.mk_form_ternary;
-val mk_form_quaternary = SymbolOntologyRegistry.mk_form_quaternary;
-val mk_form_class_binder = SymbolOntologyRegistry.mk_form_class_binder;
-val mk_form_quantifier = SymbolOntologyRegistry.mk_form_quantifier;
-val mk_form_typed_binder = SymbolOntologyRegistry.mk_form_typed_binder;
-
-(* Algorithmic cleanup of Binder Status so it never duplicates or contradicts Metatype / Signature *)
-fun strip_duplicate_sig_from_binder_status (s: string) : string =
-  let
-    val len = String.size s
-    fun find_sub pat i =
-      let val plen = String.size pat
-      in
-        if i + plen > len then NONE
-        else if String.substring(s, i, plen) = pat then SOME i
-        else find_sub pat (i + 1)
-      end
-  in
-    case find_sub " (Syntactic Signature:" 0 of
-        SOME idx => String.substring(s, 0, idx)
-      | NONE =>
-          (case find_sub ", Syntactic Signature:" 0 of
-               SOME idx =>
-                 let
-                   val prefix = String.substring(s, 0, idx)
-                 in
-                   if String.isSubstring "(" prefix andalso not (String.isSubstring ")" prefix)
-                   then prefix ^ ")"
-                   else prefix
-                 end
-             | NONE => s)
-  end;
-
-val formation_rule_index : (string * string * string * string * string) list = [
-  ("FormQuantifier", "F.01", "Quantifier Formula Formation Rule",
-   mk_form_quantifier ("A", "Type.Expression", "x", g_math_bold_small_phi, "Fm", ("(" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"),
-   ("Quantifier formation rule (grammar): from a type expression A : Type.Expression (default Class), a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the quantified formula (" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (" ^ g_there_exists ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (!(x : A)" ^ g_math_bold_small_phi ^ "), or (" ^ g_there_exists ^ "!(x : A)" ^ g_math_bold_small_phi ^ ") is well-formed of sort Fm (= Truth.Expression).")),
-  ("FormClassComprehension", "F.02", "Class Comprehension Term Formation Rule",
-   mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("{x : Class | " ^ g_math_bold_small_phi ^ "}"), "Class.Expression"),
-   ("Class-comprehension formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the comprehension term {x : Class | " ^ g_math_bold_small_phi ^ "} is a class expression (Class.Expression); x ranges over the default type Class, never Set.")),
-  ("FormDescriptionBinder", "F.03", "Description & Choice Term-Binder Formation Rule",
-   mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"),
-   ("Description and choice formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the definite description (" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") or choice term (" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") is a class expression (Class.Expression).")),
-  ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
-   mk_form_typed_binder ("A", "Type", "x", "B(x)", "Type", ("(" ^ g_greek_cap_pi ^ "(x : A), B(x))"), "Type"),
-   ("HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (" ^ g_greek_cap_pi ^ "(x : A), B(x)) : Type and dependent sum (" ^ g_greek_cap_sigma ^ "(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models " ^ g_greek_cap_pi ^ "(B) : Class and " ^ g_greek_cap_sigma ^ "(B) : Class).")),
-  ("FormLet", "F.05", "Explicit Let-Binder Formation Rule",
-   mk_form_ternary (("x", "Variable"), ("t", "Class.Expression"), ("e", "B.Expression"), "(let x = t in e)", "B.Expression"),
-   "Explicit let formation rule (grammar): from a variable x : Variable, a class expression t and a body e : B.Expression, the let-expression (let x = t in e) is a B.Expression (ELet); x is bound in e and not in t. Its meaning is given by the rule ZetaAx."),
-  ("FormNullaryFormulaConst", "F.06", "0-ary Propositional Formula Constant Formation Rule",
-   mk_form_nullary (g_down_tack, "Fm"),
-   ("HoTT-style 0-ary formula constant formation rule: with zero premises above the horizontal inference bar, the canonical propositional constants " ^ g_down_tack ^ " (verum) and " ^ g_up_tack ^ " (falsum) are well-formed formulas of sort Fm (= Bool.Expression).")),
-  ("FormUnaryConnective", "F.07", "Unary Logical Connective Formation Rule",
-   mk_form_unary ((g_math_bold_small_alpha, "Fm"), ("(" ^ g_not_sign ^ g_math_bold_small_alpha ^ ")"), "Fm"),
-   ("Unary logical connective formation rule: from a well-formed formula " ^ g_math_bold_small_alpha ^ " : Fm, construct the negated formula (" ^ g_not_sign ^ g_math_bold_small_alpha ^ ") : Fm.")),
-  ("FormBinaryConnective", "F.08", "Binary Logical Connective Formation Rule",
-   mk_form_binary ((g_math_bold_small_alpha, "Fm"), (g_math_bold_small_beta, "Fm"), ("(" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ")"), "Fm"),
-   ("Binary logical connective formation rule: from well-formed formulas " ^ g_math_bold_small_alpha ^ " : Fm and " ^ g_math_bold_small_beta ^ " : Fm, construct the compound formula (" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_and ^ " " ^ g_math_bold_small_beta ^ "), or (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_or ^ " " ^ g_math_bold_small_beta ^ ") of sort Fm.")),
-  ("FormNullaryClassConst", "F.09", "0-ary Class Constant Formation Rule",
-   mk_form_nullary (g_empty_set, "Class.Expression"),
-   ("HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (" ^ g_empty_set ^ ", " ^ g_math_script_cap_v ^ ", ON, " ^ g_greek_small_omega ^ ", 0, 1, 2, 3, VStageGraph, SetRankGraph) is a class expression (Class.Expression).")),
-  ("FormUnaryClassOp", "F.10", "Unary Class Functional Symbol Formation Rule",
-   mk_form_unary (("K", "Class.Expression"), (g_math_script_cap_p ^ "(K)"), "Class.Expression"),
-   ("Unary class functional symbol formation rule: from a class expression K : Class.Expression, construct the unary class expression " ^ g_math_script_cap_p ^ "(K), (" ^ g_n_ary_union ^ "K), (" ^ g_n_ary_intersection ^ "K), Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) : Class.Expression.")),
-  ("FormBinaryClassOp", "F.11", "Binary Class Functional Symbol Formation Rule",
-   mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ g_union ^ " B)"), "Class.Expression"),
-   ("Binary class functional symbol formation rule: from class expressions A, B : Class.Expression, construct the binary class expression (A " ^ g_union ^ " B), (A " ^ g_intersection ^ " B), A(B), A[B], {A, B}, (A, B), opairK(A, B), mark(A, B), or Restrict(A, B) : Class.Expression.")),
-  ("FormTernaryClassOp", "F.12", "Ternary & Conditional Functional Symbol Formation Rule",
-   mk_form_ternary ((g_math_bold_small_psi, "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), ("(CIF " ^ g_math_bold_small_psi ^ " THEN A ELSE B FI)"), "Class.Expression"),
-   ("Ternary class functional symbol formation rule: from a condition " ^ g_math_bold_small_psi ^ " : Fm and branches A, B : Class.Expression (or three class expressions t, x, v : Class.Expression for SubstVar), construct a class expression (Class.Expression).")),
-  ("FormUnaryClassPred", "F.13", "Unary Class Predicate Symbol Formation Rule",
-   mk_form_unary (("X", "Class.Expression"), "(X set)", "Fm"),
-   "Unary class predicate formation rule: from a class expression X : Class.Expression, construct the atomic or defined unary predicate formula (X set), (X proper), isTransClass(X), isOrdClass(X), isIndClass(X), isCard(X), (X universe), etc. of sort Fm."),
-  ("FormBinaryClassPred", "F.14", "Binary Class Predicate Symbol Formation Rule",
-   mk_form_binary (("x", "Class.Expression"), ("Y", "Class.Expression"), ("(x " ^ g_element_of ^ " Y)"), "Fm"),
-   ("Binary class predicate formation rule: from class expressions x, Y : Class.Expression, construct the relational formula (x " ^ g_element_of ^ " Y), (x " ^ g_not_an_element_of ^ " Y), (x = Y), (x " ^ g_not_equal_to ^ " Y), (x " ^ g_subset_of_or_equal_to ^ " Y), (x " ^ s_less_eq ^ " Y), (x " ^ g_precedes ^ " Y), etc. of sort Fm.")),
-  ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule",
-   mk_form_binary (("A", "Type"), ("B", "Type"), ("(A " ^ g_rightwards_arrow ^ " B)"), "Type"),
-   ("HoTT Book type and sort formation rule: governs foundational sorts (Class, Bool, Prop, Type, Unit, Void, Fm, Stmt, Ctx, Theory, Prf, Variable) and type constructors (A " ^ g_rightwards_arrow ^ " B, A " ^ g_multiplication_sign ^ " B, A " ^ g_left_right_arrow ^ " B, A.Expression).")),
-  ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
-   mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), (g_math_bold_small_phi, "Fm"), ("Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ")"), "Fm"),
-   ("Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, " ^ g_math_bold_small_phi ^ " : Fm), construct the metatheoretic formula Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ") : Fm, Fm.IFV(v, " ^ g_math_bold_small_phi ^ ") : Fm, NFV(X, x, " ^ g_math_bold_small_beta ^ ") : Fm, (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") : Fm, or coding term Enc(u) : Class.")),
-  ("FormExplicitSubstitution", "F.17", "Explicit Substitution Formation Rule",
-   mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), ("e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket), "B.Expression"),
-   ("Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ " is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx.")),
-  ("FormEval", "F.18", "Evaluation Formation and Typing Rule",
-   mk_form_unary (("u", "A.Expression"), "eval(u)", "A"),
-   "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment.")
-];
-
-fun lookup_formation_index form_id =
-  case List.find (fn (id, _, _, _, _) => id = form_id) formation_rule_index of
-      SOME r => r
-    | NONE => raise Fail ("Unknown formation rule: " ^ form_id);
-
-fun symbol_formation_rule_info slug =
-  SymbolOntologyRegistry.project_formation_rule_info lookup_formation_index slug;
-
-val _ = SymbolOntologyRegistry.verify_symbol_ontology_consistency
-  (List.filter SymbolOntologyRegistry.has_documented_projection (List.map #1 personal_symbol_pages));
-
 fun formation_rule_metalevel_badge form_id =
   if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     (htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] (("Typing rule (judgements t : A), not grammar of the " ^ nameMKTD1A ^ " language")))
@@ -1173,28 +1059,14 @@ fun formation_rule_metalevel_badge form_id =
   else
     (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds an expression"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Builds an expression (a class term or a formula)"));
 
-(* [WHY] A formation rule is a text written by hand, "(premises, bar, conclusion)": no syntax tree stands behind it, so its links
-   come from the words of the text (mktd1_linked_text.ML). The statements of the entries are printed from trees
-   (mktd1_tree_printer.ML). *)
-fun written_rule_html linkify text =
-  let
-    val bar = " " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " "
-    fun html s = linkify ("../" ^ entries_page) (ansi_to_html s)
-    val (premises, rest) = Substring.position bar (Substring.full text)
-    fun inside s = Substring.string (Substring.triml 1 s)
-  in
-    if Substring.isEmpty rest then html text
-    else
-      let val above = trim_spaces (inside premises)
-          val below = Substring.string (Substring.trimr 1 (Substring.triml (size bar) rest))
-      in TreePrinter.rule_open ^ (if above = "" then "&nbsp;" else html above) ^ TreePrinter.rule_bar ^ html below ^
-         TreePrinter.rule_close end
-  end;
+fun rule_html view rule =
+  render_captured view ("../" ^ entries_page) "" (SymbolOntologyRegistry.captured rule);
 
-fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
+fun render_formation_rule_page (r : SymbolOntologyRegistry.formation_rule) =
   let
-    val html_formula = written_rule_html linkify_unicode_html_base form_rule_uni
-    val ansii_formula = written_rule_html linkify_ansii_html_base form_rule_uni
+    val (form_id, form_num, form_title, form_desc) = (#id r, #number r, #title r, #text r)
+    val html_formula = rule_html TreePrinter.Unicode (#rule r)
+    val ansii_formula = rule_html TreePrinter.Ascii (#rule r)
     val ml_badge_html = formation_rule_metalevel_badge form_id
     val hdr = page_start (form_id ^ " (" ^ form_num ^ "): " ^ html_escape form_title, "../")
     val row_html =
@@ -1205,17 +1077,17 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
     hdr ^ body ^ html_footer_sub
   end;
 
-fun render_detailed_symbol_page (slug, sym_uni, raw_title, category, sig_str, summary, body_html, example_uni, related_links) =
+fun render_detailed_symbol_page (row : SymbolOntologyRegistry.row) (slug, sym_uni, raw_title, category, sig_str, summary, body_html, example_uni, related_links) =
   let
     val title = clean_symbol_page_title raw_title
     val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
-    val (form_id, _, form_title, sym_form_rule_uni, _) = symbol_formation_rule_info slug
-    val form_uni_linked = written_rule_html linkify_unicode_html_base sym_form_rule_uni
-    val form_ansii_linked = written_rule_html linkify_ansii_html_base sym_form_rule_uni
+    val form_id = #form row
+    val form_title = #title (SymbolOntologyRegistry.formation_rule form_id)
+    val form_uni_linked = rule_html TreePrinter.Unicode (#rule row)
+    val form_ansii_linked = rule_html TreePrinter.Ascii (#rule row)
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = page_start (html_escape sym_uni ^ " &mdash; " ^ title, "../")
-    val (ast_ctor, ctor_args, raw_binder_status, wanted_titles) = symbol_page_pedestal_metadata slug
-    val binder_status = strip_duplicate_sig_from_binder_status raw_binder_status
+    val (ast_ctor, ctor_args, binder_status, wanted_titles) = (#constructor row, #arguments row, #binder row, #laws row)
     val effective_titles =
       case wanted_titles of
           _ :: _ => wanted_titles
@@ -1263,9 +1135,9 @@ fun render_personal_symbol_page page =
   let val (slug, _, title, _, _, summary, body, _, links) = page
       val system = case #2 (symbol_role_info slug) of InBoth => InMKTD1A | sys => sys
       fun related (href,label) = htLi (htAA [htAttr "href" href] label)
-  in if has_laws slug andalso slug <> "valof-op.html" andalso slug <> "opair-op.html" andalso
-        SymbolOntologyRegistry.has_documented_projection slug then render_detailed_symbol_page page
-     else page_start (clean_symbol_page_title title ^ " &mdash; " ^ system_text system, "../") ^
+  in case SymbolOntologyRegistry.find slug of
+       SOME row => render_detailed_symbol_page row page
+     | NONE => page_start (clean_symbol_page_title title ^ " &mdash; " ^ system_text system, "../") ^
           htSectionA [htAttr "class" "entries-section"]
             (htP summary ^ body ^
              (if List.null links then "" else htUl (String.concat (List.map related links)))) ^
@@ -1318,13 +1190,8 @@ fun generate_all_personal_symbol_pages () =
   let
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/symbols") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
-    val _ = List.app (fn f_rec =>
-      let
-        val (form_id, _, _, _, _) = f_rec
-        val f_html = render_formation_rule_page f_rec
-      in
-        write_both ("proofs/" ^ form_id ^ ".html") f_html
-      end) formation_rule_index
+    val _ = List.app (fn r : SymbolOntologyRegistry.formation_rule =>
+      write_both ("proofs/" ^ #id r ^ ".html") (render_formation_rule_page r)) SymbolOntologyRegistry.formation_rules
     val _ = write_both "symbols/index.html" (theory_html InMKTD1A true (render_personal_symbols_index InMKTD1A))
     val _ = List.app (fn page =>
       let val (slug, glyph, _, _, _, _, _, _, _) = page

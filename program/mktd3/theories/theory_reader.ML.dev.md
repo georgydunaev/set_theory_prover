@@ -19,7 +19,8 @@ inner   ::= "Pi" group { group } "->" term
 group   ::= "(" NAME { NAME } ":" term ")"   (one binder per name, nested from the left)
 ```
 
-A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A line that starts with `#` is a
+A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A variable may have a name like
+`\Gamma_1` or `A_{ij}` (`program/shared/libs/display_name.ML`); `pedestal_term_reader.ML` refuses it for a declared name. A line that starts with `#` is a
 comment. The names `Prop`, `Class`, `Nat`, `SetSort` are the sorts; `Set` is
 the constant `Set` (the predicate "is a set").
 

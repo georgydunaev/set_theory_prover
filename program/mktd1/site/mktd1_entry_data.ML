@@ -192,9 +192,7 @@ in
   fun rule_text (premises, conclusion) =
     let val show = Truth.Expression.dStr dStr_init
     in if null premises then show conclusion
-       else mark RuleOpen "(" ^ String.concatWith (mark RuleComma ", ") (List.map show premises) ^
-            mark RuleBar (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ") ^
-            show conclusion ^ mark RuleClose ")" end
+       else rule (List.map show premises, show conclusion) end
 
   type entry_texts = {formula : captured, schema : captured, judgements : captured, side : captured}
   fun no_marks text : captured = (text, Vector.fromList [])

@@ -26,20 +26,20 @@ Delete this file when the issues in work are closed.
 | #31 | Done: the three articles, with the soundness proof on paper; the format `.mktds` (`program/mktds/mktds_reader.ML`, `library.mktds`, article `mktds_file_syntax.tex`). `tools/build_models.sh --publish` adds the articles to the index pages of the site together with their PDFs (`docs/want/plans/mktds_articles_site.patch`); delete the patch after that |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
-| #33 | The question is answered: yes. D1 for `thm_derivable_sequents_closed` is proved in one process in 6.6 minutes with 3.5 GB (PLAN 10, second measurement; `program/experiments/mktd1_proof_codes.ML`). So the size no longer blocks steps 4.6 to 4.10. #35, #34, #36 and #37 are done (`syntax_code_relations.ML`, `syntax_code_contexts.ML`, `syntax_code_axioms.ML`, `syntax_code_provability.ML` in `program/mktd1/library/`). #7, the diagonal lemma, is done too (`syntax_code_diagonal.ML`). Open: #38, then #8. For large theorems the code stands as a constant; that it equals Enc of the formula is written out only below 1000 nodes |
+| #33 to #38, #7 | Done: PLAN 10, section 5, with the figures |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). Settled (see Decisions): `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Theory files, NBGT, BASE and MKTD3 too (PR 79, 88, 90); closed |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
-| #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
+| #26 | Done: formulas, LaTeX, links and the formation rules come from syntax trees (`program/mktd1/site/mktd1_tree_printer.ML`); the symbol pages take their data from one table with a row for each symbol (`program/mktd1/site/symbol_ontology_registry.ML`) |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
 
 ## State of 2026-12-28, 15:36 UTC
-The operator asked to push everything and to start no new work; work under way goes on (#38). This section says what is open and how to go on.
+The operator asked to push everything and to start no new work; work under way goes on. This section says what is open and how to go on.
 
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #38, #33 | See below; merged to main with this text, so main has all of it | See below | `--changed` passed on the commit of PR 82, with the MKTD1A library. The experiment files of #38 are not a part of any gate step |
+| `claude/project-thread-il82xh` | #8, #28 | In work after #38 and #33 | See below | See the pull requests |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -55,33 +55,17 @@ deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` w
 **Just finished:** #13 and #10 (PR 81, merged 15:31 UTC, closed). `--changed` passed on the branch at c709cdf4; it was not repeated on the merge with PR 82 and 83, nor was
 the library checked as a whole as theory files or rendered. If `--changed` fails on main, look there first.
 
-### #38, the list of T: how to go on
-- Not proved yet: `thm_closure_of_the_list` and `thm_provable_is_provable_from_list`. The program is written; its last part `assemble` has never been executed.
-- `bash tools/heap_debug.sh save` once, then `bash program/experiments/mktd1_closure_list.sh 150` again and again. Each call saves what it proved in `build/heap/closure/`, and the
-  next one goes on from there. When it says "left 0": the same with `assemble`. There are 290 pieces of work: 107 cited theorems, then 183 closed formulas.
-- The states existed only on the disk of the container: the first 30 pieces of work take about three minutes to prove again, so they were not kept.
-- Saving takes seconds only with `program/experiments/save_child_quickly.ML`, which the script loads (the reason is written there).
-- To watch: the state for the first 95 seconds of proving has 447 MB, but the one for the first 30 seconds 142 MB. An earlier run needed 3.9 GB for the 107 cited theorems and 40 formulas (987 s).
-  If memory runs out, empty the tables `memo`, `schemas` and `instances` of `mktd1_proof_codes_translation.ML` after each named theorem: they are only caches.
-- After that: #33 (for a theorem of 1000 proof nodes or more, state the result with the code that `Enc` gives, not with a constant), `DerivesDiagonalSteps` for the same list
-  (the premise of `thm_diagonal_lemma`, #7), then #6.
-- **#8** is not started. The bridge axiom needs the two proofs for Q6 and Q7 of PLAN 10 first, read by a second reader. The open parts of #28 belong to it. Then #5.
-- Not run for #7: the page export of MKTD1A (the next site run does it). The new statements were measured on their printed form: at most 143 symbols.
+### #38, #33 (done) and what follows
+- `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about ten minutes in three pieces and 12 GB of
+  memory. To repeat it: `bash tools/heap_debug.sh save` once, `CLOSURE_MAXHEAP=11000 bash program/experiments/mktd1_closure_list.sh 200` until it says "left 0", then the same with `assemble`. The stored pieces (3 GB) are only on the disk of the container.
+- `DerivesDiagonalSteps` for the same list, the premise of `thm_diagonal_lemma`, is not proved. The list already has the axioms for it.
+- **#8:** the bridge axiom needs the two proofs for Q6 and Q7 of PLAN 10 first, read by a second reader. The open parts of #28 belong to it. Then #5.
+- Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #22, #14, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
-- Partly done, see the table above: #26, #27 (open until the first publication of the site), #28, #33.
-- #58: `tools/theorem_size_median.py` stops with KeyError 'MKTD1B' on the published data.
+- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
+- Partly done, see the table above: #27 (open until the first publication of the site), #28.
 - Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
-
-### #26, the rest: read, nothing changed, no branch
-1. `written_rule_html` in `program/mktd1/site/symbol_pages.ML` passes the text of a formation rule to `linkify_unicode_html_base` and `linkify_ansii_html_base` (`mktd1_linked_text.ML`), and is the only caller of these two scanners.
-2. `symbol_ontology_registry.ML` has two tables of handwritten texts, `raw_pedestal_metadata` (130 symbols) and `raw_formation_rule_info` (121); `lookup_symbol_spec` makes its record from them. `formation_rule_index` (18 rules) is still in `symbol_pages.ML`.
-
-Proposed, not tried: write each rule as premises and a conclusion built from pedestal trees, print it with `TreePrinter.capture` and the marks RuleOpen, RuleComma, RuleBar, RuleClose as `rule_text` in `mktd1_entry_data.ML` does,
-and show it with `render_captured`. Notation without a tree (Pi, the type arrow, simple_if) gets its marks from `TreePrinter.sign` and `part`. Then one table with one row per symbol, and delete the scanners. Keep `ansi_to_html`,
-`unicode_str_to_ansii`, `word_to_ansii` and `unicode_op_to_ansii`, which others use. `tests/test_ansii_parser.py` and `tools/check_symbol_ctors.py` read these files. Expect small differences in the text of the rules, such as (x:Class) for (x : Class);
-explain them in the issue. No test or gate ran, and there is no page export to compare with yet.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.

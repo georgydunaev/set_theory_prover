@@ -3,6 +3,9 @@
 - **`[WHY:OPAQUE_PEDESTAL_DEFINITIONS]`**:
   - `PedestalDefinitions :> PEDESTAL_DEFINITIONS` validates that definitions have no unbound RHS variables, only symbols that have a definition already, and exact parameter matching before emitting `PPedestalDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
 
+- `enter` is the only writer of the list of definitions and of its three indexes (by name, by predicate symbol, by class symbol); the comment there says why an index cannot
+  admit a wrong definition.
+
 ## Definition identity and origin
 
 - Predicate-head identity includes `TpEq` independently of its parameter names. Equality's

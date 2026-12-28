@@ -8,7 +8,7 @@ use "program/mktd3/pedestal/dependent_definitions.ML";
 use "program/mktd3/pedestal/dependent_eval.ML";
 use "program/mktd3/pedestal/dependent_typechecker.ML";
 fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^ "/" ^ file;
-use "program/shared/libs/discouraged_usage.ML";
+use "program/shared/libs/discouraged_usage.ML"; use "program/shared/libs/display_name.ML";
 use (mktd3Path "library" "library_base.ML");
 use (mktd3Path "theories" "theory_reader.ML");
 use (mktd3Path "theories" "theory_source.ML");
@@ -95,6 +95,17 @@ struct
        "term theorem read_meet : (Pi (A B z : Class) (h : (In z (ReadMeet A B))) -> (In z A))\n" ^
        "  := (fn (A B z : Class) (h : (In z (ReadMeet A B))) => (fst h));\n")),
     ("parameters keep their order", List.exists (fn d => d = DefMember ("ReadMeet", 2, both (member z a) (member z (Var "%2")))) (definitionTable ())),
+    (* names of variables like \Gamma_1 (decision systems/display-names) *)
+    ("names like LaTeX", reads
+      ("definition ReadGreek (\\Gamma_1 A_{ij} : Class) : Class := UPair \\Gamma_1 A_{ij};\n" ^
+       "abbrevFm same_greek (\\pi : Class) := (Id Class \\pi \\pi);\n" ^
+       "term theorem read_greek : (Pi (\\Gamma_{12} : Class) -> (same_greek \\Gamma_{12})) := (fn (\\Gamma_{12} : Class) => (refl \\Gamma_{12}));\n")),
+    ("the name is the text of the file", (case TheoryReader.tokenize "A_{ij} \\Gamma_1 A_1" of
+       v => Vector.foldr (op ::) [] v = [TheoryReader.Word "A_{ij}", TheoryReader.Word "\\Gamma_1", TheoryReader.Word "A_1"])),
+    ("a constant with such a name", fails "for variables only" "constant \\Gamma_1 : Class;\n"),
+    ("a definition with such a name", fails "for variables only" "definition A_{ij} : Class := EmptySet;\n"),
+    ("a malformed name", fails "without braces" "definition ReadBad (\\Gamma_{1} : Class) : Class := EmptySet;\n"),
+    ("an open brace", fails "A_{i" "definition ReadBad (A_{i : Class) : Class := EmptySet;\n"),
     ("a definition used before it is made", fails "Unknown constant: ReadLate"
       "definition ReadEarly : Class := ReadLate;\ndefinition ReadLate : Class := EmptySet;\n"),
     ("a type other than Prop and Class", fails "Prop or Class" "definition ReadNat : Nat := 0;\n"),

@@ -80,43 +80,43 @@ Schema group_pair_eq (G : AbelianGroup) (H : AbelianGroup) (x : (el G)) (y : (el
     : (Id (PairOf G H) (mkPair G H x y) (mkPair G H x' y')) :=
   (eq_map2 (el G) (el H) (PairOf G H) (r. s'. (mkPair G H r s')) x x' y y' e d) ;
 
-abbrevTerm pairAdd (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) (y : (PairOf G H)) : (PairOf G H) := (mkPair G H (gadd G (fst x) (fst y)) (gadd H (snd x) (snd y))) ;
-abbrevTerm pairNeg (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) : (PairOf G H) := (mkPair G H (gneg G (fst x)) (gneg H (snd x))) ;
+abbrevTerm groupPairAdd (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) (y : (PairOf G H)) : (PairOf G H) := (mkPair G H (gadd G (fst x) (fst y)) (gadd H (snd x) (snd y))) ;
+abbrevTerm groupPairNeg (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) : (PairOf G H) := (mkPair G H (gneg G (fst x)) (gneg H (snd x))) ;
 
 Schema pair_add_comm (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) (y : (PairOf G H))
-    : (Id (PairOf G H) (pairAdd G H x y) (pairAdd G H y x)) :=
+    : (Id (PairOf G H) (groupPairAdd G H x y) (groupPairAdd G H y x)) :=
   (group_pair_eq G H (gadd G (fst x) (fst y)) (gadd H (snd x) (snd y)) (gadd G (fst y) (fst x)) (gadd H (snd y) (snd x))
     (eq_sym (el G) (gadd G (fst y) (fst x)) (gadd G (fst x) (fst y)) (gcomm G (fst y) (fst x)))
     (eq_sym (el H) (gadd H (snd y) (snd x)) (gadd H (snd x) (snd y)) (gcomm H (snd y) (snd x)))) ;
 
-Schema pair_add_assoc (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) (y : (PairOf G H)) (z : (PairOf G H))
-    : (Id (PairOf G H) (pairAdd G H (pairAdd G H x y) z) (pairAdd G H x (pairAdd G H y z))) :=
+Schema group_pair_add_assoc (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H)) (y : (PairOf G H)) (z : (PairOf G H))
+    : (Id (PairOf G H) (groupPairAdd G H (groupPairAdd G H x y) z) (groupPairAdd G H x (groupPairAdd G H y z))) :=
   (group_pair_eq G H (gadd G (gadd G (fst x) (fst y)) (fst z)) (gadd H (gadd H (snd x) (snd y)) (snd z)) (gadd G (fst x) (gadd G (fst y) (fst z))) (gadd H (snd x) (gadd H (snd y) (snd z)))
     (gassoc G (fst x) (fst y) (fst z))
     (gassoc H (snd x) (snd y) (snd z))) ;
 
 Schema pair_add_zero (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H))
-    : (Id (PairOf G H) (pairAdd G H (mkPair G H (gzero G) (gzero H)) x) x) :=
+    : (Id (PairOf G H) (groupPairAdd G H (mkPair G H (gzero G) (gzero H)) x) x) :=
   (group_pair_eq G H (gadd G (gzero G) (fst x)) (gadd H (gzero H) (snd x)) (fst x) (snd x)
     (gzero_left G (fst x))
     (gzero_left H (snd x))) ;
 
 Schema pair_add_neg (G : AbelianGroup) (H : AbelianGroup) (x : (PairOf G H))
-    : (Id (PairOf G H) (pairAdd G H (pairNeg G H x) x) (mkPair G H (gzero G) (gzero H))) :=
+    : (Id (PairOf G H) (groupPairAdd G H (groupPairNeg G H x) x) (mkPair G H (gzero G) (gzero H))) :=
   (group_pair_eq G H (gadd G (gneg G (fst x)) (fst x)) (gadd H (gneg H (snd x)) (snd x)) (gzero G) (gzero H)
     (gneg_left G (fst x))
     (gneg_left H (snd x))) ;
 
 Schema pair_group_laws (G : AbelianGroup) (H : AbelianGroup)
-    : (GroupLaws (PairOf G H) (x. y. (pairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (pairNeg G H x))) :=
-  (group_laws_intro (PairOf G H) (x. y. (pairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (pairNeg G H x))
+    : (GroupLaws (PairOf G H) (x. y. (groupPairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (groupPairNeg G H x))) :=
+  (group_laws_intro (PairOf G H) (x. y. (groupPairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (groupPairNeg G H x))
     (fn (x : (PairOf G H)) => (fn (y : (PairOf G H)) => (pair_add_comm G H x y)))
-    (fn (x : (PairOf G H)) => (fn (y : (PairOf G H)) => (fn (z : (PairOf G H)) => (pair_add_assoc G H x y z))))
+    (fn (x : (PairOf G H)) => (fn (y : (PairOf G H)) => (fn (z : (PairOf G H)) => (group_pair_add_assoc G H x y z))))
     (fn (x : (PairOf G H)) => (pair_add_zero G H x))
     (fn (x : (PairOf G H)) => (pair_add_neg G H x))) ;
 
 abbrevTerm PairGroup (G : AbelianGroup) (H : AbelianGroup) : AbelianGroup :=
-  (mkAbelianGroup (PairOf G H) (x. y. (pairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (pairNeg G H x)) (pair_group_laws G H)) ;
+  (mkAbelianGroup (PairOf G H) (x. y. (groupPairAdd G H x y)) (mkPair G H (gzero G) (gzero H)) (x. (groupPairNeg G H x)) (pair_group_laws G H)) ;
 
 # ---- one more coordinate: H x K ----
 abbrevTerm Extended (Z : ComplexField) (H : AbelianGroup) : AbelianGroup := (PairGroup H (Scalars Z)) ;

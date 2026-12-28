@@ -131,9 +131,11 @@ def plan(tmp):
     (tmp / "before.json").write_text(json.dumps({n: tree.content(n) for n in tree.names(".")}))
 
 
-def reads(trace):
-    """(what each step opened: path -> was it written, the steps that passed)."""
+def reads(trace, whole=None):
+    """(what each step opened: path -> was it written, the steps that passed); WHOLE: the trace is one step of this name."""
     label, opened, passed, early, half = {}, {}, set(), {}, {}
+    if whole:
+        opened[whole] = {}
     call = re.compile(r'openat\([^"]*"((?:[^"\\]|\\.)*)"(?:\.\.\.)?, ([A-Z_|]+)')
     child = re.compile(r"(?:clone3?|v?fork)(?:\(| resumed).* = (\d+)")
     result = re.compile(r" = \d+<(/.*)>$")
@@ -169,7 +171,8 @@ def reads(trace):
         for line in lines:
             pid, _, text = line.rstrip("\n").partition(" ")
             text = text.lstrip()
-            first = first or pid
+            if first is None:
+                first, label[pid] = pid, whole
             if text.startswith("+++"):
                 label.pop(pid, None)    # the number may be given to another process
             elif pid in label or pid == first:
@@ -177,6 +180,27 @@ def reads(trace):
             else:                       # a child can appear before its parent's clone has returned
                 early.setdefault(pid, []).append(text)
     return opened, passed
+
+
+def source(name):
+    """[WHY] Python opens the compiled module instead of its source, when it has one; what it depends on is the source."""
+    return re.sub(r"(^|/)__pycache__/([^/.]+)\.[^/]*\.pyc$", r"\1\2.py", name)
+
+
+def used(opened, tree):
+    """(files, folders) with their digests, of what one step opened: what git ignores or the step wrote is left out."""
+    files, folders = {}, {}
+    for path, written in opened.items():
+        name = source(os.path.relpath(path, REPO))
+        if written or name.startswith("../.."):
+            continue
+        if os.path.isdir(path):
+            if name != ".." and not name.startswith("build/") and tree.names(tree.root(name)) and ".git" not in name.split("/") \
+                    and (name if name != "." else "") not in SEARCHED:
+                folders[name] = tree.folder(name)
+        elif tree.has(name):
+            files[name] = tree.content(name)
+    return files, folders
 
 
 def record(tmp, mode, reason):
@@ -189,18 +213,8 @@ def record(tmp, mode, reason):
     tree, texts, tools = Tree(), blocks(), versions()
     opened, passed = reads(tmp / "trace")
     for step in sorted(passed):
-        files, folders, steady = {}, {}, True
-        for path, written in opened[step].items():
-            name = os.path.relpath(path, REPO)
-            if written or name.startswith("../.."):
-                continue
-            if os.path.isdir(path):
-                if name != ".." and not name.startswith("build/") and tree.names(tree.root(name)) and ".git" not in name.split("/") \
-                        and (name if name != "." else "") not in SEARCHED:
-                    folders[name] = tree.folder(name)
-            elif tree.has(name):
-                files[name] = tree.content(name)
-                steady = steady and (name.startswith("..") or before.get(name) == files[name])
+        files, folders = used(opened[step], tree)
+        steady = all(name.startswith("..") or before.get(name) == content for name, content in files.items())
         if not files or not steady:
             continue
         new = {"commit": commit, "date": now.isoformat(timespec="seconds"), "tools": tools, "text": texts.get(step, ""),

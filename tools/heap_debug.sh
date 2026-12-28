@@ -65,10 +65,14 @@ case "${1:-}" in
     f="$(state_file)"
     [ -f "${f}" ] && { echo "already current: ${f}"; exit 0; }
     take_locks
-    rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.reads
-    # the files that the load opens, for tools/render_inputs.py
+    rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.trace
+    # the files that the load opens, for tools/render_inputs.py; the options are those of tools/export_site.sh
     # [WHY] shareCommonData: 40 seconds, and the state has 0.5 GB instead of 2.4 GB
-    (cd "${P}" && OBELISK_READS="${f}.reads" poly -q --maxheap 3300 </dev/null --use site/record_reads.ML --eval '
+    trace=()
+    if strace -f -qq --seccomp-bpf -e trace=none true 2>/dev/null; then
+      trace=(strace -f -q -y -s 4096 --seccomp-bpf -e signal=none -e trace=openat,clone,?clone3,?fork,?vfork -o "${f}.trace")
+    fi
+    (cd "${P}" && "${trace[@]}" poly -q --maxheap 3300 </dev/null --eval '
       (use "shared/html/html_common.ML"; use "mktd1/main/all.ML";
        PolyML.shareCommonData PolyML.rootFunction;
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)

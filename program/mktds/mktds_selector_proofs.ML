@@ -41,7 +41,8 @@ struct
 
     (* ---- definitions ----
        A series f of formulas over a class i of indices. A selector s for f gives for each n in i a proof s(n) of f(n).
-       isInstance(e, c, t): e is c with the term t put for the variable with the empty name, and nothing is caught.
+       isSubstitution(e, c, x, t): e is c with the term t put for the variable with the name x, and nothing is caught.
+       isInstance(e, c, t): the same for the variable with the empty name.
        p is a formula of d with this variable, and m says what terms name: (t, (u, a)) in m if t names the pair of u and a.
        p is a proof predicate if d decides p(t) correctly: it proves p(t) if u is a proof of a, else it refutes p(t).
        The indices are terms (numerals). A verifier is a formula "all x. c" where c(n) is p(t) for a name t of the pair of s(n) and f(n):
@@ -51,14 +52,16 @@ struct
        ("isSelector", ["s", "f", "i", "d"], all_in n vi (proof (value vs vn) (value vf vn) vd)),
        ("isApplicationClosed", ["r"],
            all_sets [a, b, c, e] (imps [mem (pair va vb) vr, mem (pair vc ve) vr] (mem (pair (code_app va vc) (code_app vb ve)) vr))),
-       ("isBindingClosed", ["r", "t"],
-           all_sets [y, a, b] (imps [neg (eq vy zero), not_free_in vy vt, mem (pair va vb) vr]
+       ("isBindingClosed", ["r", "x", "t"],
+           all_sets [y, a, b] (imps [neg (eq vy vx), not_free_in vy vt, mem (pair va vb) vr]
               (mem (pair (code_bind vy va) (code_bind vy vb)) vr))),
-       ("isInstanceClosed", ["r", "t"], conjs
-          [mem (pair open_variable vt) vr,
-           all_set a (imp (not_free_in zero va) (mem (pair va va) vr)),
-           sy "isApplicationClosed" [vr], sy "isBindingClosed" [vr, vt]]),
-       ("isInstance", ["e", "c", "t"], conjs [set ve, set vc, all r (imp (sy "isInstanceClosed" [vr, vt]) (mem (pair vc ve) vr))]),
+       ("isSubstitutionClosed", ["r", "x", "t"], conjs
+          [mem (pair (sy "code_var" [vx]) vt) vr,
+           all_set a (imp (not_free_in vx va) (mem (pair va va) vr)),
+           sy "isApplicationClosed" [vr], sy "isBindingClosed" [vr, vx, vt]]),
+       ("isSubstitution", ["e", "c", "x", "t"],
+           conjs [set ve, set vc, all r (imp (sy "isSubstitutionClosed" [vr, vx, vt]) (mem (pair vc ve) vr))]),
+       ("isInstance", ["e", "c", "t"], sy "isSubstitution" [ve, vc, zero, vt]),
        ("hasInstances", ["d", "i"], all_in n vi (all_sets [c, e] (imp (instance ve vc vn) (proves vd (oimp (code_all vc) ve))))),
        ("isProofPredicate", ["p", "m", "d"], all_sets [t, u, a, e] (imps [mem (pair vt (pair vu va)) vm, instance ve vp vt]
           (conj (imp (proof vu va vd) (proves vd ve)) (imp (neg (proof vu va vd)) (proves vd (oneg ve)))))),
@@ -187,33 +190,41 @@ struct
     (* from Proves(d, a) and Proves(d, not a): Proves(d, c) *)
     fun explosion sets d yes no c = derive sets d c (App (Classical c, Lam (oneg c, App (Known no, Known yes))))
     (* ---- instances of open formulas ---- *)
-    fun closed_instance r t = sy "isInstanceClosed" [r, t]
-    fun instance_intro sets (e, c, t) member =     (* member: from |- isInstanceClosed(r, t) to |- (c, e) in r *)
-      let val r = fresh () val h = closed_instance (Var r) t
-      in close_def_with [r] (instance e c t) (andIs [is_set sets e, is_set sets c, allI r (impI h (member (assume h)))]) end
-    (* For a term t and an expression c as the pedestal codes them: |- isInstance(e, c, t), where e is c with t for the
-       open variable. The proof follows c; raises MKTDS if a binder catches a variable of t. *)
-    fun instance_theorem t c =
+    fun open_instance th = open_def (open_def th)
+    fun instance_from th = case concl th of
+        Node ("isSubstitution", _, [e, c, _, t]) => close_def_with [] (instance e c t) th | _ => raise MKTDS "instance_from"
+    (* member: from |- isSubstitutionClosed(r, y, t) to |- (c, e) in r *)
+    fun substitution_intro sets (e, c, y, t) member =
+      let val r = fresh () val h = sy "isSubstitutionClosed" [Var r, y, t]
+      in close_def_with [r] (sy "isSubstitution" [e, c, y, t]) (andIs [is_set sets e, is_set sets c, allI r (impI h (member (assume h)))]) end
+    fun instance_intro sets (e, c, t) member = instance_from (substitution_intro sets (e, c, zero, t) member)
+    (* For a term t and an expression c as the pedestal codes them: |- isSubstitution(e, c, x, t), where e is c with t for the
+       variable of the name x. The proof follows c; raises MKTDS if a binder catches a variable of t. *)
+    (* The code c may have variables that stand for codes: facts says of which names they are free, sets that they are sets. *)
+    fun substitution_theorem_with facts sets x t c =
       let
+        val {different, not_free, absent, ...} = MKTDSSideConditions.prover (facts @ sets)
         fun result c =
-          if MKTDSSideConditions.absent zero c then c
+          if absent x c then c
           else case c of
             Node ("code_var", _, _) => t
           | Node (s, _, [y, a]) => if s = "code_bind" then code_bind y (result a) else Node (s, [], [result y, result a])
-          | _ => raise MKTDS "instance_theorem: no code"
+          | _ => raise MKTDS "substitution_theorem: no code"
         fun member rules c =
-          if MKTDSSideConditions.absent zero c then impE (at_with [is_set [] c] [c] (List.nth (rules, 1))) (MKTDSSideConditions.not_free zero c)
+          if absent x c then impE (at_with [is_set sets c] [c] (List.nth (rules, 1))) (not_free x c)
           else case c of
             Node ("code_var", _, _) => hd rules
           | Node ("code_app", _, [a, b]) =>
               let val ts = [a, result a, b, result b]
-              in impEs (at_with (List.map (is_set []) ts) ts (open_def (List.nth (rules, 2)))) [member rules a, member rules b] end
+              in impEs (at_with (List.map (is_set sets) ts) ts (open_def (List.nth (rules, 2)))) [member rules a, member rules b] end
           | Node ("code_bind", _, [y, a]) =>
               let val ts = [y, a, result a]
-              in impEs (at_with (List.map (is_set []) ts) ts (open_def (List.nth (rules, 3))))
-                   [MKTDSSideConditions.different y zero, MKTDSSideConditions.not_free y t, member rules a] end
-          | _ => raise MKTDS "instance_theorem: no code"
-      in instance_intro [] (result c, c, t) (fn h => member (parts 4 (open_def h)) c) end
+              in impEs (at_with (List.map (is_set sets) ts) ts (open_def (List.nth (rules, 3))))
+                   [different y x, not_free y t, member rules a] end
+          | _ => raise MKTDS "substitution_theorem: no code"
+      in substitution_intro sets (result c, c, x, t) (fn h => member (parts 4 (open_def h)) c) end
+    val substitution_theorem = substitution_theorem_with [] []
+    fun instance_theorem t c = instance_from (substitution_theorem zero t c)
 
     val given_selector = [theory vd, instances vd vi, predicate vp vm vd, selector_proof vs vu vf vi vp vm vd]
     val variables = [s, u, f, i, p, m, d]
@@ -234,7 +245,7 @@ struct
            in obtain (allInE each hn) (fn (t, ht) => obtain ht (fn (e, he) =>
                 let
                   val [st, named, of_c, of_p] = parts 4 he
-                  val se = andE1 (open_def of_c)
+                  val se = andE1 (open_instance of_c)
                   val e_proved = at_with [sc, se] [Var c, Var e] (member (assume (instances vd vi)))
                   val e_proved = derive [se, sc] vd (Var e) (App (Known (impE e_proved of_c), Known proved))
                   val decided = impEs (at_with [st, ss, sf, se] [Var t, sn, fn_, Var e] (open_def (assume (predicate vp vm vd)))) [named, of_p]
@@ -390,6 +401,17 @@ struct
         val (h, k) = (mem (pair vt (pair vu va)) vm, instance ve vp vt)
         val th = impE (andE2 (impEs (at [vt, vu, va, ve] (open_def (assume (hd hs)))) [assume h, assume k])) no
       in prove [a, p, m, d] (set va :: hs) (allSetIs [t, u, e] (impIs [h, k] th)) end
+
+    (* Proposition 3(i) in one statement. p is the open formula "x is a proof of b(Bot)", and m names pairs (u, b(Bot)). If d does not
+       prove b(Bot), it does not prove b(not p), but it proves each instance of not p: "u is no proof of b(Bot)" for each named u. *)
+    val inconsistency_scheme_only_instances =
+      let
+        val no = neg (derives_ falsity_box)
+        val hs = base @ [fixed_points vb vd, proof_formula vp falsity_box vb vd, predicate vp vm vd, no]
+        val [ht, ho, hf, he, hp, hn] = List.map assume hs
+        val not_scheme = impEs (at [vp, vb, vd] unprovability_of_inconsistency_not_provable) [ht, ho, hf, he, hn]
+        val each = impEs (at [falsity_box, vp, vm, vd] unprovable_is_instance_provable) [boxed (code_bot, bot_set), hp, hn]
+      in prove [p, m, b, d] hs (andI2 not_scheme each) end
 
     (* ---- Example 4: unions ----
        A proof from a union of theories is a proof from one of them, if each two of them are contained in one. *)
