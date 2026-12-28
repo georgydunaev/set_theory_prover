@@ -1,9 +1,9 @@
 (**
   set_theory_prover/program/mktd3/site/dependent_html_common.ML
-  Rendering shared by the generators of the two dependent-type systems, MKTD3
-  (MKTD3_html_generator.ML) and its strict part MKTD2 (MKTD2_html_generator.ML): linked
-  Unicode and ASCII terms, record rows, outline rows, the page frame. It writes nothing;
-  each generator calls new_stage, writes with write_both and publishes its own stage.
+  Rendering for MKTD2_html_generator.ML, which writes the pages of MKTD2 and those of the symbols of the
+  shared pedestal (MKTD3/symbols/): linked Unicode and ASCII terms, record rows, outline rows, the page
+  frame. It writes nothing; the generator calls new_stage, writes with write_both and publishes its stage.
+  The other pages of MKTD3 are printed by obt/site/mktd3_pages.ML.
 
   IMPORTANT POLICY (CAPSLOCK RULE):
     - Formula texts MUST NEVER be changed by AI processes directly!
@@ -49,7 +49,7 @@ val stage_dir = ref "";
 fun new_stage () = stage_dir := page_export_stage ();
 (* The system whose pages are being written (nameMKTD3 or nameMKTD2) and its generator file. *)
 val page_system = ref nameMKTD3;
-val page_generator = ref "mktd3/site/MKTD3_html_generator.ML";
+val page_generator = ref "mktd2/site/MKTD2_html_generator.ML";
 
 structure References = MKTD3References;
 val index = References.index;
@@ -66,20 +66,6 @@ fun pad3 (n: int) : string =
 (* Typing colons (A:Prop), (x:Class), (p:(A /\ B)) must always be rendered as ':' and never replaced by membership *)
 fun wrap_dual_colons s = s;
 
-fun nbg_section_for_id (id: int) =
-  if id <= 19 then
-    ("nbg-sec-1", "1. Propositional &amp; Constructive Logic (NBG-001&ndash;NBG-019)",
-     "Lambda-term proofs of propositional axiom schemas and foundational combinators.")
-  else if id <= 30 then
-    ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
-     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ g_latin_small_o_with_diaeresis ^ ("f identity type theorems in " ^ nameMKTD3 ^ "-theory.")))
-  else if id <= 64 then
-    ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
-     "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
-  else
-    ("nbg-sec-4", "4. Extended Set-Theoretic Algebra, Families &amp; Dependent Projections (NBG-065&ndash;NBG-239)",
-     "Derived theorems for unions, intersections, singletons, unordered pairs, Sigma/Pi projections, and Dunaev beta-laws.");
-
 (* [WHY] VerifiedTheorems.axiomsUsed collects every Ax*, Plan* and Def* constant of the proof
    term.  Definitions are not axioms, so Def* constants are shown in their own
    "Definitions Used" row/line. *)
@@ -91,14 +77,8 @@ fun nbg_names_html (empty: string) (xs: string list) : string =
       [] => htSpanA [htAttr "class" "text-muted"] empty
     | _ => String.concatWith ", " (List.map (fn a => htCode (html_escape a)) xs);
 
-fun nbg_names_plain (empty: string) (xs: string list) : string =
-  case xs of [] => empty | _ => String.concatWith ", " xs;
-
 fun render_nbg_axioms_used (th: VerifiedTheorems.TheoremRecord) =
   nbg_names_html "(none &mdash; pure &lambda;-term)" (#1 (nbg_axioms_and_defs_used th));
-
-fun render_nbg_axioms_used_plain (th: VerifiedTheorems.TheoremRecord) =
-  nbg_names_plain "(none -- pure lambda-term)" (#1 (nbg_axioms_and_defs_used th));
 
 (* the row "Used by" and the page of the most used records; MKTD2 has only its own records *)
 local
@@ -131,9 +111,6 @@ in
     UsedBy.ranking (uses ()) link [("Theorems", of_kind VerifiedTheorems.Derived),
       ("Axioms", of_kind VerifiedTheorems.Axiomatic @ other_axioms ()), ("Definitions", of_kind VerifiedTheorems.Definitional)]
 end;
-
-fun render_nbg_defs_used_plain (th: VerifiedTheorems.TheoremRecord) =
-  nbg_names_plain "(none)" (#2 (nbg_axioms_and_defs_used th));
 
 fun nbg_kind_badge (th: VerifiedTheorems.TheoremRecord) =
   case VerifiedTheorems.proofKind th of
@@ -246,30 +223,6 @@ fun render_nbg_sections grouped =
     String.concat (List.map render_one grouped)
   end;
 
-(* [WHY] #8114: the one axiom list of MKTD1A and MKTD3 on the website, generated from the tables in
-   verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, mktd3PostulateTable); the same data as docs/generated/MKTD3_AXIOM_FOOTPRINT.txt. *)
-fun render_axiom_table_section () =
-  let
-    fun row cells = "        " ^ htTr (String.concat (List.map (fn c => htTd c) cells)) ^ "\n"
-    fun head cells = htThead (htTr (String.concat (List.map (fn c => htTh c) cells)))
-    fun table hd rows =
-      htDivA [htAttr "class" "table-container"]
-        (htTableA [htAttr "class" "section-external-table"] (head hd ^ htTbody ("\n" ^ String.concat rows)))
-    val t1 = table [(nameMKTD1A ^ " pedestal axiom rule"), (nameMKTD3 ^ " counterpart")]
-      (List.map (fn (r, c) => row [htCode r, html_escape c]) VerifiedTheorems.mktd1AxiomRules)
-    val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1A ^ " entry"), "Relation"]
-      (List.map (fn (n, m1, note) => row [htCode n, html_escape m1, html_escape note]) VerifiedTheorems.mktdAxiomTable)
-    val t3 = table [(nameMKTD3 ^ " postulate"), "Kind", "Note"]
-      (List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd3PostulateTable)
-  in
-    "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "axiom-table"]
-      ("\n    " ^ htDivA [htAttr "class" "section-header"]
-         (htH2 ("One axiom list for " ^ nameMKTD1A ^ " and " ^ nameMKTD3) ^
-          htPA [htAttr "class" "section-desc"]
-            (("Every primitive axiom rule of the " ^ nameMKTD1A ^ " pedestal with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1A ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1A ^ " pedestal axiom without a row."))) ^
-       "\n    " ^ t1 ^ "\n    " ^ t2 ^ "\n    " ^ t3 ^ "\n  ") ^ "\n"
-  end
-
 fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
   let
     val id = #id th
@@ -297,51 +250,6 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     "      \"statement_ast\": \"" ^ json_escape (DependentSyntax.termToString (#statement th)) ^ "\"\n" ^
     "    }"
   end;
-
-fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
-  let
-    val id = #id th
-    val num_str = "NBG-" ^ pad3 id
-    val name = #name th
-    val stmt_uni = term_to_unicode (#statement th)
-    val stmt_ansii = term_to_ansii (#statement th)
-    val prog_uni =
-      if name = "thm_a03" then
-        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode a03EtaProgram
-      else
-        term_to_unicode (#proofProgram th)
-    val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
-  in
-    "### " ^ num_str ^ " `" ^ name ^ "` (" ^ kind_str ^ ")\n\n" ^
-    "- **Identifier:** `" ^ name ^ "` (`" ^ num_str ^ "`, kind: `" ^ kind_str ^ "`)\n" ^
-    "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
-    "- **Statement (ASCII):** `" ^ stmt_ansii ^ "`\n" ^
-    "- **Proof Term:** `" ^ prog_uni ^ "`\n" ^
-    "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n" ^
-    "- **Definitions Used:** `" ^ render_nbg_defs_used_plain th ^ "`\n\n"
-  end;
-
-fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
-  let
-    val id = #id th
-    val num_str = "NBG-" ^ pad3 id
-    val name = #name th
-    val stmt_uni = term_to_unicode (#statement th)
-    val prog_uni =
-      if name = "thm_a03" then
-        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode a03EtaProgram
-      else
-        term_to_unicode (#proofProgram th)
-    val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
-  in
-    "[" ^ num_str ^ " / " ^ name ^ "] (" ^ kind_str ^ ")\n" ^
-    "  Name:        " ^ name ^ "\n" ^
-    "  Statement:   " ^ stmt_uni ^ "\n" ^
-    "  Proof Term:  " ^ prog_uni ^ "\n" ^
-    "  Axioms Used: " ^ render_nbg_axioms_used_plain th ^ "\n" ^
-    "  Definitions Used: " ^ render_nbg_defs_used_plain th ^ "\n\n"
-  end;
-
 
 (* ---------------- MKTD3 outline ----------------
    [WHY] Companion of the MKTD1A outline (MKTD1A_html_generator.ML, MKTD1A_outline.html): one compact list in the
@@ -591,39 +499,9 @@ fun write_both rel_path content =
          (theory_html InMKTD3 false content)
      else content);
 
-(* [WHY] The library as one .mktd3 file, the "mktd3" download of the outlines: each line
-   use "f.mktd3"; is replaced by the file f (its own use lines first), a file at most once, under one
-   "theory MKTD3;" line. The line "# ---- f ----" stands right before the lines of f itself, after the
-   files f uses, so that the file begins with the first definitions. MKTD3_html_generator.ML reads the
-   result back and compares it with the checked records. *)
-fun nbg_bundle (path : string) : string =
-  let
-    val dir = OS.Path.dir path
-    val seen = ref ([] : string list)
-    fun lines file =
-      let val ins = TextIO.openIn (OS.Path.concat (dir, file))
-          val text = TextIO.inputAll ins before TextIO.closeIn ins
-      in String.fields (fn c => c = #"\n") text end
-    fun used line =
-      case String.tokens (fn c => c = #"\"") line of
-          [u, f, ";"] => if String.isPrefix "use" (String.concat (String.tokens Char.isSpace u)) andalso
-                            String.isSuffix ".mktd3" f then SOME f else NONE
-        | _ => NONE
-    fun file f =
-      if List.exists (fn g => g = f) (!seen) then []
-      else
-        let val _ = seen := f :: !seen
-            val ls = lines f
-            val uses = List.concat (List.map file (List.mapPartial used ls))
-        in uses @ ["# ---- " ^ f ^ " ----"] @ List.filter (not o Option.isSome o used) ls end
-    val header = "theory MKTD3;\n# The MKTD3 library in one file, with every proof; MKTD3.obt is the same as a theory file,\n" ^
-                 "# MKTD3_outline.txt the outline without proofs."
-    fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
-  in String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file path))) end;
-
 (* [WHY] #8233: the page of a pedestal declaration (postulate or axiom), written by the generator of
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
-   References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
+   References.declarationHref. *)
 fun formula prefix t =
   let val {unicode, ascii} = FormulaSigns.both_forms (FormulaSigns.formula t)
   in htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ unicode) ^

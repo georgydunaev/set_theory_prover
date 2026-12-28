@@ -192,11 +192,10 @@ ROLES = {
     "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1A pages: registered symbols, symbol index, glossary, decisions"),
     "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
-    "mktd3/site/MKTD3_html_generator.ML": ("generator", "the former MKTD3 pages, replaced by obt/site/mktd3_pages.ML"),
     "obt/site/mktd3_pages.ML": ("generator", "the MKTD3 pages: the notation of MKTD3 for obt/site/type_theory_pages.ML"),
     "shared/html/marked_signs.ML": ("generator", "a printed formula whose signs carry their ASCII form and the entry that explains them"),
     "mktd3/site/formula_signs.ML": ("generator", "a term of MKTD2 or MKTD3 as a list of signs with their Unicode form, ASCII form and link"),
-    "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
+    "mktd3/site/dependent_html_common.ML": ("generator", "rendering of the MKTD2 pages and of the pedestal symbol pages of MKTD3"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
     "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1A, MKTD3, both) of each symbol page"),
     "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared pedestal)"),
@@ -246,10 +245,6 @@ FOLDER_ROLES = (("/pedestal/", "pedestal"), ("/library/", "library"), ("/tactics
                 ("shared/html/", "generator"), ("shared/libs/", "tool"), ("bridge/", "front end"),
                 ("/surface/", "front end"), ("/odl/", "front end"), ("/compiler/", "tool"),
                 ("experiments/", "experiment"), ("/examples/", "tool"))
-
-
-# Files that nothing loads any more and whose deletion waits for the operator, with the issue.
-WAITING = {"mktd3/site/MKTD3_html_generator.ML": "#9"}
 
 
 def folder_role(name):
@@ -388,7 +383,7 @@ def main():
             problems.append(name + ": an experiment outside program/experiments/")
         if role == "?":
             problems.append(name + ": no role in ROLES")
-        if not by and name not in WAITING:
+        if not by:
             problems.append(name + ": loaded by nothing")
         rows.append("| `%s` | %s | %s | %s |" % (name, role, what, "; ".join(by) or "nothing"))
     if "--check" in sys.argv:

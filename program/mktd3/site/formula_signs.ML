@@ -243,4 +243,3 @@ struct
 end;
 
 val term_to_unicode = FormulaSigns.unicode o FormulaSigns.formula;
-val term_to_ansii = FormulaSigns.ascii o FormulaSigns.formula;
