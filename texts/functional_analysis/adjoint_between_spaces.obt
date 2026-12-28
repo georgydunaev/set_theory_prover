@@ -71,14 +71,14 @@ abbrevFm AdjointMap (E : InnerProductSpace) (H : AbelianGroup) (g : (Form H (Cx 
 Schema adjoint_map_additive (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) : (Additive H (vectors E) T) :=
   (fn (x : (el H)) => (fn (x' : (el H)) => (adjoint_between_unique E H g S (gadd H x x') (T (gadd H x x')) (gadd (vectors E) (T x) (T x')) (t (gadd H x x'))
     (fn (y : (Vector E)) => (eq_trans (el (Cx E)) (ip E (gadd (vectors E) (T x) (T x')) y) (gadd (Cx E) (ip E (T x) y) (ip E (T x') y)) ((g (gadd H x x')) (S y))
-      ((((fst (fst (space_laws E))) (T x)) (T x')) y)
+      (ip_add_left E (T x) (T x') y)
       (eq_trans (el (Cx E)) (gadd (Cx E) (ip E (T x) y) (ip E (T x') y)) (gadd (Cx E) ((g x) (S y)) ((g x') (S y))) ((g (gadd H x x')) (S y))
       (eq_map2 (el (Cx E)) (el (Cx E)) (el (Cx E)) (r. s. (gadd (Cx E) r s)) (ip E (T x) y) ((g x) (S y)) (ip E (T x') y) ((g x') (S y)) ((t x) y) ((t x') y))
       (eq_sym (el (Cx E)) ((g (gadd H x x')) (S y)) (gadd (Cx E) ((g x) (S y)) ((g x') (S y))) ((((fst (fst laws)) x) x') (S y))))))))) ;
 Schema adjoint_map_multiples (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) : (KeepsMultiples (Cx E) H (vectors E) scale (scale_of E) T) :=
   (fn (c : (el (Cx E))) => (fn (x : (el H)) => (adjoint_between_unique E H g S ((scale c) x) (T ((scale c) x)) (smul E c (T x)) (t ((scale c) x))
     (fn (y : (Vector E)) => (eq_trans (el (Cx E)) (ip E (smul E c (T x)) y) (ctimes E (cbar E c) (ip E (T x) y)) ((g ((scale c) x)) (S y))
-      ((((fst (snd (snd (fst (space_laws E))))) c) (T x)) y)
+      (ip_scale_left E c (T x) y)
       (eq_trans (el (Cx E)) (ctimes E (cbar E c) (ip E (T x) y)) (ctimes E (cbar E c) ((g x) (S y))) ((g ((scale c) x)) (S y))
       (eq_map (el (Cx E)) (el (Cx E)) (t. (ctimes E (cbar E c) t)) (ip E (T x) y) ((g x) (S y)) ((t x) y))
       (eq_sym (el (Cx E)) ((g ((scale c) x)) (S y)) (ctimes E (cbar E c) ((g x) (S y))) ((((fst (snd (snd (fst laws)))) c) x) (S y))))))))) ;
@@ -108,7 +108,7 @@ Schema adjoint_map_back (E : InnerProductSpace) (H : AbelianGroup) (scale : (Sca
       (((fst (snd (snd (snd (snd (fst laws)))))) (S y)) x)
       (eq_trans (el (Cx E)) (cbar E ((g x) (S y))) (cbar E (ip E (T x) y)) (ip E y (T x))
       (eq_map (el (Cx E)) (el (Cx E)) (t. (cbar E t)) ((g x) (S y)) (ip E (T x) y) (eq_sym (el (Cx E)) (ip E (T x) y) ((g x) (S y)) ((t x) y)))
-      (eq_sym (el (Cx E)) (ip E y (T x)) (cbar E (ip E (T x) y)) (((fst (snd (snd (snd (snd (fst (space_laws E))))))) y) (T x))))) ;
+      (eq_sym (el (Cx E)) (ip E y (T x)) (cbar E (ip E (T x) y)) (ip_hermitian E y (T x))))) ;
 
 # |S y|^4 = |<S* S y, y>|^2 <= |S* S y|^2 |y|^2
 Schema image_square (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) (y : (Vector E)) : (le E (rtimes E (q (S y)) (q (S y))) (rtimes E (nsq E (T (S y))) (nsq E y))) :=
@@ -132,9 +132,9 @@ Schema cancel_square (K : OrderedField) (a : (rel (ring K))) (c : (rel (ring K))
 # (g), the other half: every bound of S* is one of S
 Schema adjoint_map_bound_back (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) (c : (el (Rx E))) (b : (BoundedFrom E H q T c)) : (BoundedInto E H q S c) :=
   (both (le E (gzero (Rx E)) c) (Forall (y : (Vector E)) -> (le E (q (S y)) (rtimes E c (nsq E y)))) (fst b)
-    (fn (y : (Vector E)) => (cancel_square (RealField E) (q (S y)) c (nsq E y) (fmul_nonneg (RealField E) c (nsq E y) (fst b) (snd ((snd (space_laws E)) y)))
+    (fn (y : (Vector E)) => (cancel_square (RealField E) (q (S y)) c (nsq E y) (fmul_nonneg (RealField E) c (nsq E y) (fst b) (square_nonneg E y))
       (fle_trans (RealField E) (rtimes E (q (S y)) (q (S y))) (rtimes E (nsq E (T (S y))) (nsq E y)) (rtimes E (rtimes E c (q (S y))) (nsq E y)) (image_square E H scale g q laws S T t y)
-        (fmul_le_both (RealField E) (nsq E (T (S y))) (rtimes E c (q (S y))) (nsq E y) (nsq E y) (snd ((snd (space_laws E)) (T (S y)))) ((snd b) (S y)) (snd ((snd (space_laws E)) y)) (fle_refl (RealField E) (nsq E y))))))) ;
+        (fmul_le_both (RealField E) (nsq E (T (S y))) (rtimes E c (q (S y))) (nsq E y) (nsq E y) (square_nonneg E (T (S y))) ((snd b) (S y)) (square_nonneg E y) (fle_refl (RealField E) (nsq E y))))))) ;
 
 # (h): k is a bound of S if and only if k^2 is one of S* S
 abbrevTerm starProduct (E : InnerProductSpace) (H : AbelianGroup) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) : (Operator E) := (fn (y : (Vector E)) => (T (S y))) ;
@@ -146,8 +146,8 @@ Schema star_bound (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (
 
 Schema star_bound_back (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) (k : (el (Rx E))) (p : (le E (gzero (Rx E)) k)) (b : (OperatorBoundedBy E (starProduct E H S T) (rtimes E k k))) : (BoundedInto E H q S k) :=
   (both (le E (gzero (Rx E)) k) (Forall (y : (Vector E)) -> (le E (q (S y)) (rtimes E k (nsq E y)))) p
-    (fn (y : (Vector E)) => (fle_of_square_le (RealField E) (q (S y)) (rtimes E k (nsq E y)) (fmul_nonneg (RealField E) k (nsq E y) p (snd ((snd (space_laws E)) y)))
+    (fn (y : (Vector E)) => (fle_of_square_le (RealField E) (q (S y)) (rtimes E k (nsq E y)) (fmul_nonneg (RealField E) k (nsq E y) p (square_nonneg E y))
       (fle_eq (RealField E) (rtimes E (q (S y)) (q (S y))) (rtimes E (q (S y)) (q (S y))) (rtimes E (rtimes E (rtimes E k k) (nsq E y)) (nsq E y)) (rtimes E (rtimes E k (nsq E y)) (rtimes E k (nsq E y))) (refl (rtimes E (q (S y)) (q (S y))))
         (eq_trans (el (Rx E)) (rtimes E (rtimes E (rtimes E k k) (nsq E y)) (nsq E y)) (rtimes E (rtimes E k k) (rtimes E (nsq E y) (nsq E y))) (rtimes E (rtimes E k (nsq E y)) (rtimes E k (nsq E y))) (rmul_assoc (ring (RealField E)) (rtimes E k k) (nsq E y) (nsq E y)) (ring_mul_medial (ring (RealField E)) k k (nsq E y) (nsq E y)))
         (fle_trans (RealField E) (rtimes E (q (S y)) (q (S y))) (rtimes E (nsq E (T (S y))) (nsq E y)) (rtimes E (rtimes E (rtimes E k k) (nsq E y)) (nsq E y)) (image_square E H scale g q laws S T t y)
-          (fmul_le_both (RealField E) (nsq E (T (S y))) (rtimes E (rtimes E k k) (nsq E y)) (nsq E y) (nsq E y) (snd ((snd (space_laws E)) (T (S y)))) ((snd b) y) (snd ((snd (space_laws E)) y)) (fle_refl (RealField E) (nsq E y)))))))) ;
+          (fmul_le_both (RealField E) (nsq E (T (S y))) (rtimes E (rtimes E k k) (nsq E y)) (nsq E y) (nsq E y) (square_nonneg E (T (S y))) ((snd b) y) (square_nonneg E y) (fle_refl (RealField E) (nsq E y)))))))) ;
