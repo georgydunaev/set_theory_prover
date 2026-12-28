@@ -3866,9 +3866,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_tail", def_m_tail_entry),
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
+    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_w_type_introduction", "thm_w_type_induction", "thm_w_type_inversion"],
+    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_inversion", "thm_w_type_recursion", "thm_w_type_recursion_unique", "lem_w_type_congruence", "lem_w_type_membership"] }
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),
@@ -3902,7 +3906,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -3989,8 +3993,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_transfinite_approximation",  transfinite_approx_def_entry),
   ("def_transfinite_recursion_graph", transfinite_rec_graph_def_entry),
   ("def_von_neumann_step_generator",   von_neumann_step_g_def_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_approx_coherence_on_overlap"] }
   ("thm_transfinite_approx_coherence", transfinite_approx_coherence_thm_entry),
   ("thm_transfinite_recursion_equation", transfinite_recursion_equation_thm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_recursion_values_unique"] }
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
@@ -4055,7 +4063,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
   ("thm_set_rank_emptyset", checked_class_law "The rank of the empty set is 0" thm_set_rank_emptyset),
   ("thm_set_rank_singleton", checked_class_law "The rank of a singleton is the successor of the rank of its element" thm_set_rank_singleton),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = ["thm_set_rank_two"] }
   ("thm_set_rank_one", checked_class_law "The rank of the singleton of the empty set is 1" thm_set_rank_one),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = [] }
   ("thm_set_rank_two", checked_class_law "The rank of the singleton of the singleton of the empty set is 2" thm_set_rank_two),
   ("thm_class_universe_indexed_union_closed", checked_class_law "Every class-universe is closed under indexed unions" thm_class_universe_indexed_union_closed),
   ("thm_class_universe_eq_von_neumann_stage", checked_class_law "Every class-universe is the stage at its class of ordinals" thm_class_universe_eq_von_neumann_stage),
@@ -4335,6 +4347,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
      "thm_product_with_singleton_tag"),
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_class_sum_left_member", "thm_class_sum_right_member", "lem_class_sum_members"],
+    allowed = [] }
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
@@ -4356,8 +4370,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_class_sum", checked_class_law "An infinite class absorbs a smaller summand" thm_infinite_class_sum),
   ("thm_infinite_class_union", checked_class_law "An infinite class absorbs the union with a smaller class" thm_infinite_class_union),
   ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" thm_infinite_union_bound),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_infinite_union_bound"],
+    allowed = [] }
   ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" thm_countable_union),
   ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" thm_successor_cardinal_regular),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_functions_extensional"],
+    allowed = [] }
   ("thm_functions_agreeing_sub", checked_class_law "Class functions that agree on their domain: one inclusion" thm_functions_agreeing_sub),
   ("thm_functions_extensional", checked_class_law "Functions from X to A with the same values are equal" thm_functions_extensional),
   ("thm_power_class_injects_into_functions", checked_class_law "There are at least as many functions from X to A as subsets of X" thm_power_class_injects_into_functions),
@@ -4700,10 +4718,17 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),
   ("def_ordinal_successor_map", named_definition "The successor map on the ordinals" def_ordinal_successor_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_sum_in_on", "thm_ordinal_sum_members"],
+    allowed = ["lem_ordinal_sum_congruence"] }
   ("def_ordinal_sum", named_definition "The sum of two ordinals" def_ordinal_sum_cert),
   ("def_ordinal_product_map", named_definition "The map that adds a to an ordinal" def_ordinal_product_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_product_in_on", "thm_ordinal_product_members"],
+    allowed = ["thm_ordinal_product_one_step", "lem_ordinal_product_congruence"] }
   ("def_ordinal_product", named_definition "The product of two ordinals" def_ordinal_product_cert),
   ("def_ordinal_power_map", named_definition "The map that multiplies an ordinal by a" def_ordinal_power_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_power_in_on", "thm_ordinal_power_zero", "thm_ordinal_power_successor",
+                                                                 "thm_ordinal_power_limit"],
+    allowed = ["lem_ordinal_power_expanded", "lem_ordinal_power_congruence"] }
   ("def_ordinal_power", named_definition "The power of two ordinals" def_ordinal_power_cert),
   ("thm_ordinal_iteration_solution", checked_class_law "The iteration of S from a set solves its recursion" thm_ordinal_iteration_solution),
   ("thm_ordinal_iteration_in_on", checked_class_law "An iteration of a map on the ordinals has ordinal values" thm_ordinal_iteration_in_on),
