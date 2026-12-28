@@ -1,11 +1,12 @@
 (* ========================================================================= *)
-(* set_theory_prover/program/mktd3/site/export_MKTD3.ML: the MKTD3 site export.         *)
-(* Pages under MKTD3/; data files MKTD3_library.*, MKTD3.obt.        *)
-(* Usage: cd set_theory_prover/program && poly -q --maxheap 1500 --use mktd3/site/export_MKTD3.ML *)
-(* All exports with the report certificate: bash tools/export_site.sh        *)
+(* set_theory_prover/program/mktd3/site/export_MKTD3.ML: the MKTD3 site export: the pages under MKTD3/ and the data files MKTD3_library.json, *)
+(* MKTD3.obt and MKTD3.mktd3. Stage 2 of decision mktd3/two-stages: it prints the theory file MKTD3.obt that stage 1,                       *)
+(* tools/mktd3_library_to_obt.py --theories --write, has written in the folder OBELISK_STAGE_DIR.                                       *)
+(* All exports with the report certificate, and both stages: bash tools/export_site.sh --only MKTD3                                       *)
 (* ========================================================================= *)
 
 use "shared/html/export_common.ML";
-val _ = exportBanner ("Exporting " ^ nameMKTD3 ^ " (dependent-type pedestal, pages)");
-use "mktd3/site/MKTD3_html_generator.ML";
+val _ = exportBanner ("Exporting " ^ nameMKTD3 ^ " (from its theory file)");
+use "obt/site/mktd3_pages.ML";
+val _ = MKTD3Pages.publish (valOf (OS.Process.getEnv "OBELISK_STAGE_DIR"));
 val _ = exportMark (nameMKTD3 ^ " pages done");

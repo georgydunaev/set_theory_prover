@@ -77,7 +77,7 @@ in
       val table = HashArray.hash 4096 : (bool * string list) HashArray.hash   (* is an axiom; what the block cites *)
       fun declare (name, is_axiom, cited) = HashArray.update (table, name, (is_axiom, cited))
       val () = List.app (fn AxiomBlock (name, _, _) => declare (name, true, [])
-                          | AbbrevBlock (_, name, _, _, _) => declare (name, false, [])
+                          | AbbrevBlock (_, name, _, _, body) => declare (name, false, namesIn body)
                           | ConstBlock (typings, _) => List.app (fn (name, _) => declare (name, false, [])) typings
                           | TypeBlock (name, _) => declare (name, false, [])
                           | TheoremBlock (name, _, _) => declare (name, false, [])
