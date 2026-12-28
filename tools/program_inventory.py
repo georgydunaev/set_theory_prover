@@ -29,6 +29,7 @@ ROLES = {
     # theory files (program/obt/obt_type_checker.ML.dev.md)
     "obt/obt_type_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
+    "obt/obt_labels.ML": ("tool", "the labels 'discouraged' of a theory file, and the names that its proofs cite"),
     "obt/obt_extract.ML": ("tool", "writes a theory file as an SML program"),
     "obt/obt_runtime.ML": ("tool", "the values of the programs that obt_extract.ML writes"),
     "obt/obt_console.ML": ("tool", "runs the program of a theory file in a terminal"),
@@ -137,6 +138,8 @@ ROLES = {
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
+    "shared/html/displayed_names.ML": ("generator", "names of variables written like LaTeX, in the text that a printer returns"),
+    "shared/html/discouraged_fields.ML": ("generator", "the label 'usage discouraged' on the pages and in the outline of a system"),
     "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE and Metamath"),
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "zfct/site/export_ZFCT.ML": ("generator", "ZFCT site export entry point (tools/export_site.sh)"),

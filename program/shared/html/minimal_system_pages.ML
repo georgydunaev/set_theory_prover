@@ -5,15 +5,18 @@
    record pages are written at their published addresses <system>/<kind>/<name>.html
    (tools/publish_pages.py). *)
 
+use "shared/html/displayed_names.ML";
+use "shared/html/discouraged_fields.ML";
+
 structure MinimalSystemPages =
 struct
   fun pad n s = if String.size s >= n then s ^ " " else StringCvt.padRight #" " n s
   val shown = htCode o html_escape
   (* one record: kind label (outline column), folder, badge, number, name, fields (label, html),
-     statement in plain text *)
+     statement in plain text. A formula may have names marked by DisplayedNames.mark *)
   type record = {kind : string, folder : string, badge : string * string, num : string,
                  name : string, fields : (string * string) list, text : string}
-  fun formula_cell text = htDivA (htClass "formula-unicode") (html_escape text)
+  fun formula_cell text = htDivA (htClass "formula-unicode") (DisplayedNames.html text)
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
      system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
   fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
@@ -34,8 +37,10 @@ struct
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records);
-     citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
-  fun publish {system, generator, source, source_text : string option, subtitle, about, articles,
+     citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML)
+     labels: the entries whose use is discouraged (discouraged_fields.ML); publish is for a system without labels *)
+  fun publish_labelled (labels : DiscouragedFields.labels)
+              {system, generator, source, source_text : string option, subtitle, about, articles,
                citations : (string * string list) list, sections : (string * record list) list} =
     let
       val page_of = system_file system
@@ -107,6 +112,9 @@ struct
       fun used_by root (rc : record) =
         if #count uses (#name rc) > 0 orelse (is_statement rc andalso List.exists (fn k => k = #kind rc) recorded)
         then [(UsedBy.label, UsedBy.cell uses (record_link root) (#name rc))] else []
+      val () = List.app (fn (name, _) =>
+        if List.exists (fn rc : record => #name rc = name) all_records then ()
+        else raise Fail (source ^ ": the label of " ^ name ^ " names no entry of the pages")) labels
       fun record_table root (rc : record) =
         let
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") value)
@@ -115,6 +123,7 @@ struct
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
                 ("Identifier", shown (#name rc)),
                 ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc @
+               DiscouragedFields.fields labels root (record_link root) (#name rc) @
                (case proof_of rc of
                     SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => []) @
                used_by root rc))))
@@ -137,9 +146,11 @@ struct
         {name = #name rc, kind = #kind rc, number = {shown = #num rc, href = NONE},
          html = htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
-                "  " ^ html_escape (#text rc) ^ "\n" ^
+                "  " ^ DisplayedNames.html (#text rc) ^ "\n" ^
+                (case DiscouragedFields.outline_html labels (record_link "") (#name rc) of "" => "" | c => "  " ^ c ^ "\n") ^
                 (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
-         text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ #text rc ^ "\n"}
+         text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ DisplayedNames.plain (#text rc) ^ "\n" ^
+                (case DiscouragedFields.outline_text labels (#name rc) of "" => "" | c => "  " ^ c ^ "\n")}
       val tree = List.map (fn (title, rs) =>
         OlSection {title = title, expanded = true, namespace = NONE,
                    children = List.map (fn rc => OlItem (row rc)) rs}) sections
@@ -175,7 +186,7 @@ struct
                                    sections = NONE, kinds = String.concatWith " " kinds, rules = "", tree = tree})
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
-        "\", \"statement\": \"" ^ json_escape (#text rc) ^ "\"}"
+        "\", \"statement\": \"" ^ json_escape (DisplayedNames.plain (#text rc)) ^ "\"}"
       val library_json =
         "{\n" ^
         "  \"_provenance\": \"AUTO-GENERATED by " ^ generator ^ " from " ^ source ^ ". DO NOT EDIT BY AI OR HAND.\",\n" ^
@@ -207,4 +218,5 @@ struct
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end
+  fun publish what = publish_labelled [] what
 end;
