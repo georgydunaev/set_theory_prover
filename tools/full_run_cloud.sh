@@ -40,7 +40,9 @@ if [ "${1:-}" != --now ] && [ -n "$(find "${DONE}" -mtime -13 2>/dev/null)" ]; t
   echo "not due: the last full run was on $(cat "${DONE}")"; exit 4
 fi
 
-PACKAGES=(polyml libpolyml-dev strace gcc biber lmodern texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
+# coq: tests/test_base_rocq.py checks the theorems of BASE in Rocq. No package has CakeML: the gate names the tests that
+# did not run without it, and --wait prints their names.
+PACKAGES=(polyml libpolyml-dev strace gcc coq biber lmodern texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
           texlive-science texlive-bibtex-extra texlive-plain-generic)
 if ! dpkg -s "${PACKAGES[@]}" >/dev/null 2>&1; then
   export DEBIAN_FRONTEND=noninteractive

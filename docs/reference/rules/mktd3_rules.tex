@@ -288,7 +288,7 @@ on every membership rewrite (\code{DefMember}, \code{DefMemberTyped}, \code{DefP
 \code{membershipGuardViolation} (with $\omega$ the single listed exception). With membership
 rewrites enabled, unrestricted reduction does not terminate: for
 $K = \modellink{MKTD3/symbols/Kappa.html}{\code{Kappa}}(\lambda x{:}\Class.\,\code{In}\,x\,x)$,
-$\code{In}\,K\,K$ unfolds to $\code{Set}\,K \wedge \code{In}\,K\,K$
+$\code{In}\,K\,K$ unfolds to $\code{isSet}\,K \wedge \code{In}\,K\,K$
 (\code{docs/reference/bootstrap/COMPUTATION\_CONTRACT.md}). The implementation (\code{normalizeFuel}, \code{conv})
 therefore shares a finite fuel budget (default $20\,000$ visits) across head normalization, $\eta$,
 and bounded definition exposure, matching common subterms first and raising an exception on
@@ -304,7 +304,7 @@ so no entry of $C$ contains it. Let $C'$ be the extended signature, and let $A$ 
       the same rule, because the rules are closed under substitution of a term for a constant of its type. The result is a
       derivation of $C\vdash t[\lambda\vec x.\,\delta/c]:A$. So $C'$ proves no statement about the old symbols that $C$ does
       not prove: the extension is conservative.
-\item \emph{Membership definitions}, $z\in c\,\vec x\conv\delta$. If $\delta$ is $\code{Set}\,z\wedge\psi$, replace $c$ by
+\item \emph{Membership definitions}, $z\in c\,\vec x\conv\delta$. If $\delta$ is $\code{isSet}\,z\wedge\psi$, replace $c$ by
       $\lambda\vec x.\,\code{Kappa}(\lambda z.\,\psi)$: the new conversion is the one of \code{Kappa}, and the argument above applies.
       For the other shapes that \code{membershipGuardViolation} accepts, such as $z\in X\wedge\psi$, the class
       $\code{Kappa}(\lambda z.\,\delta)$ has the same members, but this equivalence is a theorem and not a conversion. There the
@@ -360,7 +360,7 @@ axioms of the files \code{program/mktd3/theories/*.mktd3} in their order), which
 \paragraph{Syntactic implementation boundaries.}
 Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
 inference for pairs are intentional simplifications (M6). The definitions of \code{pedestalDefinitions} that the guard and the
-pair definitions know by name (\code{Set}, \code{Or}, \code{DOPair} and the symbols of its body) stay in the trusted source.
+pair definitions know by name (\code{isSet}, \code{Or}, \code{DOPair} and the symbols of its body) stay in the trusted source.
 One rule-level boundary remains open: \textbf{M7}, proving source-to-target statement fidelity for the untrusted
 \code{.mktd3} elaborator (\code{ProofExpressions}, \#8141), whose output proof terms must always pass
 \code{DependentTypeChecker.check}.
