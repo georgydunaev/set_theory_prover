@@ -35,6 +35,7 @@ local
   open ThmWithPrf
   open SeqKit
   open TypeFormerModels
+  open DunaevPairRules
   exception MTypeCorecursionError of string
   fun err s = raise MTypeCorecursionError s
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
@@ -42,9 +43,6 @@ local
   fun dom t = EInject (CHDom t)
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
-  fun dest_pair t =
-    case t of EInject h__ => (case destCHOPair h__ of SOME pq => pq | NONE => err "dest_pair")
-            | _ => err "dest_pair"
   fun root t = app (t, emp)
   fun mType Bc = mSymbol "MType" [Bc]
   fun dest_set f = case setPart f of SOME t => t | NONE => err "dest_set"
@@ -66,24 +64,9 @@ local
              exEn (n - 1) (hyp (h :: gl_of th) h) (fn ws => fn body => k (EVar w :: ws) body))
         end
 
-  val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
-  val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
-  (* gl |- (a, b) = (c, d)  ==>  gl |- a = c /\ b = d *)
-  fun pairInj thEq =
-    let val (l, r) = dest_eq (concl thEq)
-        val (a, b) = dest_pair l and (c, d) = dest_pair r
-    in use (allE opair_inj_l [a, b, c, d]) thEq end
-  fun pairSet thA thB =
-    use (allE pair_set_l [dest_set (concl thA), dest_set (concl thB)]) (andI thA thB)
-
   val omegaInductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
   val setEmp0 = in_set (andE1 omegaInductive)
   fun setEmp gl = lift gl setEmp0
-
-  (* gl |- emp = (c, q)  ==>  gl |- Bot *)
-  fun pairNotEmpty thEq =
-    let val (c, q) = dest_pair (#2 (dest_eq (concl thEq)))
-    in negE (lift (gl_of thEq) (allE (EqSubst.freshen lem_dunaev_pair_not_empty) [c, q])) (eqSym thEq) end
 
   val mpaths = mSymbol "MPaths" []
   (* gl |- emp in MPaths *)
@@ -111,7 +94,7 @@ local
       val hc = hyp gc cl
       val qX = use (allE (andE2 (fwd (elem def_m_paths [] q) (lift gc thQ))) [EVar xv]) hc
       val cqX = use (allE (andE2 hc) [c, q]) (andI (lift gc thC) qX)
-      val setCQ = pairSet thC (in_set thQ)
+      val setCQ = pairIsSet thC (in_set thQ)
     in bwd (lift gl iff) (andI setCQ (allI xv (impI cqX))) end
 
   (* ---- the coalgebra ---- *)
@@ -124,15 +107,15 @@ local
   (* (x, (p, (y, n))): the word p of length n leads from x to y *)
   fun tr (x, p, y, n) = pr (x, pr (p, pr (y, n)))
   fun dest_tr t =
-    let val (x, r1) = dest_pair t
-        val (p, r2) = dest_pair r1
-        val (y, n) = dest_pair r2
+    let val (x, r1) = pairParts t
+        val (p, r2) = pairParts r1
+        val (y, n) = pairParts r2
     in (x, p, y, n) end
   (* gl |- (x, (p, (y, n))) = (x', (p', (y', n')))  ==>  the four component equations *)
   fun trInj thEq =
-    let val i1 = pairInj thEq
-        val i2 = pairInj (andE2 i1)
-        val i3 = pairInj (andE2 i2)
+    let val i1 = equalParts thEq
+        val i2 = equalParts (andE2 i1)
+        val i3 = equalParts (andE2 i2)
     in (andE1 i1, andE1 i2, andE1 i3, andE2 i3) end
   (* bound in the statement of the theorem, so they have names to read *)
   val coalg =
@@ -146,8 +129,8 @@ local
   fun coalgAt thX = use (allE (lift (gl_of thX) hCoalg) [#1 (dest_in (concl thX))]) thX
   fun setLab thX = in_set (andE1 (coalgAt thX))
   fun nextIn thX thB = use (allE (andE2 (coalgAt thX)) [#1 (dest_in (concl thB))]) thB
-  fun setWord thX thB thQ = pairSet (pairSet (setLab thX) (in_set thB)) thQ
-  fun setTr thX thP thY thN = pairSet thX (pairSet thP (pairSet thY thN))
+  fun setWord thX thB thQ = pairIsSet (pairIsSet (setLab thX) (in_set thB)) thQ
+  fun setTr thX thP thY thN = pairIsSet thX (pairIsSet thP (pairIsSet thY thN))
   (* omega: emp in omega, n in omega -> succ(n) in omega *)
   fun empOmega gl = lift gl (andE1 omegaInductive)
   fun succOmega thN = use (allE (andE2 omegaInductive) [#1 (dest_in (concl thN))]) thN
@@ -291,7 +274,7 @@ local
                val sh' = andE2 body
                val yX = rw (eqSym yy) (In y X) (conj 1 sh')
                val qPaths = rw (eqSym qp) (In q mpaths) (conj 3 sh')
-               val wPaths = mpathsCons (pairSet (setLab (L thX)) (in_set (L thB))) qPaths
+               val wPaths = mpathsCons (pairIsSet (setLab (L thX)) (in_set (L thB))) qPaths
                val sn = succ n
                val sc = exIn (stepCase x w y sn) [b, q, n]
                           (andI (L thB) (andI (L thQ) (andI (L thN) (andI (eqRefl g w)
@@ -384,7 +367,7 @@ local
              in
                orE (last 5 sh)
                  (andE1 (andE2 (hyp gb hb)))
-                 (exEn 3 (hyp gs hs) (fn _ => fn body => botE (pairNotEmpty (conj 3 body)) target))
+                 (exEn 3 (hyp gs hs) (fn _ => fn body => botE (emptyIsNoPair (conj 3 body)) target))
              end)
          in intoFn (setTr (in_set thX) (setEmp gl) (in_set thX) (setEmp gl)) u end)
       (fn thX => fn thB => fn thQ => fn thY => fn thN => fn thPrev =>
@@ -407,13 +390,13 @@ local
                val gs = hs :: g
              in
                orE (last 5 sh)
-                 (botE (pairNotEmpty (eqSym (andE1 (hyp gb hb)))) target)
+                 (botE (emptyIsNoPair (eqSym (andE1 (hyp gb hb)))) target)
                  (exEn 3 (hyp gs hs) (fn [b', q', m'] => fn body =>
                     let
                       val g2 = gl_of body
                       val L = lift g2
-                      val inj = pairInj (conj 3 body)
-                      val bb = andE2 (pairInj (andE1 inj))
+                      val inj = equalParts (conj 3 body)
+                      val bb = andE2 (equalParts (andE1 inj))
                       val qq = andE2 inj
                       val r1 = rw (eqSym bb) (In (tr (nxt x b, q', y', m')) Reach) (last 5 body)
                       val r2 = rw (eqSym qq) (In (tr (nxt x b, q, y', m')) Reach) r1
@@ -567,7 +550,7 @@ local
                 let
                   val g3 = gl_of body2
                   val L3 = lift g3
-                  val inj = pairInj (andE2 body2)
+                  val inj = equalParts (andE2 body2)
                   val r0 = rw (eqSym (andE1 inj)) (In (tr (x, pr (c, q'), y', n')) Reach) (andE1 body2)
                   val sh = inversion r0
                   val target = In z Ty
@@ -577,12 +560,12 @@ local
                   val gs = hs :: g3
                 in
                   orE (last 5 sh)
-                    (botE (pairNotEmpty (eqSym (andE1 (hyp gl' hl)))) target)
+                    (botE (emptyIsNoPair (eqSym (andE1 (hyp gl' hl)))) target)
                     (exEn 3 (hyp gs hs) (fn [b2, q2, m2] => fn body3 =>
                        let
                          val L4 = lift (gl_of body3)
-                         val inj3 = pairInj (conj 3 body3)
-                         val bb = andE2 (pairInj (andE1 inj3))
+                         val inj3 = equalParts (conj 3 body3)
+                         val bb = andE2 (equalParts (andE1 inj3))
                          val qq = andE2 inj3
                          val r1 = rw (eqSym bb) (In (tr (nxt x b, q2, y', m2)) Reach) (last 5 body3)
                          val r2 = rw (eqSym qq) (In (tr (y, q', y', m2)) Reach) r1
@@ -616,7 +599,7 @@ local
               val iff = elem def_m_tail [Tx, c] zz
               val (_, rhs) = dest_iff (concl iff)
               val (_, exFm) = dest_and rhs
-              val memT = bwd iff (andI (pairSet setK (setLab thY'))
+              val memT = bwd iff (andI (pairIsSet setK (setLab thY'))
                            (exIn exFm [k, lab y'] (andI (eqRefl g2 zz) m)))
             in rw (eqSym (andE2 body)) (In z Mt) memT end
             | _ => err "tailEq sub2"))
@@ -724,8 +707,6 @@ local
         (andE1 (coalgAt thX))
   fun pr1 u = CPr1 u
   fun pr2 u = CPr2 u
-  fun pr1Eq gl (a, b) = lift gl (allE (EqSubst.freshen thm_dunaev_first_projection) [a, b])
-  fun pr2Eq gl (a, b) = lift gl (allE (EqSubst.freshen thm_dunaev_second_projection) [a, b])
   open TermRangeKit
   fun setRange thI f = let val K = rangeClass (dest_set (concl thI)) f in (K, rangeSet thI K f) end
 
@@ -739,30 +720,11 @@ local
         val sh = inversion thR
         val iff = kappa_iff (words (x, n)) (pr (k, y))
         val exFm = #2 (dest_and (#2 (dest_iff (concl iff))))
-    in bwd iff (andI (pairSet (conj 2 sh) (in_set (conj 1 sh)))
+    in bwd iff (andI (pairIsSet (conj 2 sh) (in_set (conj 1 sh)))
                  (exIn exFm [k, y] (andI (eqRefl (gl_of thR) (pr (k, y))) thR))) end
 
-  (* a in b, succ b = succ a  ==>  Bot *)
-  fun succLess onA onB lt eq =
-    let
-      val g = gl_of lt
-      val (a, b) = dest_in (concl lt)
-      val mem = rw (lift g eq) (In b (succ a)) (V.selfInSucc (in_set (lift g onB)))
-    in V.succCases a mem
-         (fn l => V.absurdSelf (O.transIn l (lift (gl_of l) lt) (lift (gl_of l) onB)))
-         (fn e => V.absurdSelf (rw e (In a a) (lift (gl_of e) lt)))
-    end
   (* gl |- m in omega,  gl |- n in omega,  gl |- succ n = succ m  ==>  gl |- m = n *)
-  fun succInj thM thN thEq =
-    let
-      val (m, _) = dest_in (concl thM) and (n, _) = dest_in (concl thN)
-      val onM = O.omToOn thM and onN = O.omToOn thN
-      val goal = Eq m n
-    in V.byCases (V.trichotomy onM onN)
-         (fn lt => botE (succLess onM onN lt thEq) goal)
-         (fn e => e)
-         (fn gt => botE (succLess onN onM gt (eqSym thEq)) goal)
-    end
+  fun succInj thM thN thEq = O.by O.thm_ordinal_successor_injective [O.omToOn thM, O.omToOn thN] [eqSym thEq]
   (* gl |- succ m = emp,  gl |- m in omega  ==>  gl |- Bot *)
   fun succNotEmp thM thEq =
     let val (m, _) = dest_in (concl thM)
@@ -852,8 +814,8 @@ local
                 val inW = intoWords r
                 val thB = conj 0 st'
                 val e0 = rw (conj 3 st') (Eq (pr (word x b q, y)) z) (L (andE1 body))
-                val e1 = rw (eqSym (pr1Eq gs (q, y))) (Eq (pr (word x b (pr1 (pr (q, y))), y)) z) e0
-                val e2 = rw (eqSym (pr2Eq gs (q, y))) (Eq (extend b (pr (q, y))) z) e1
+                val e1 = rw (eqSym (lift gs (firstOf (q, y)))) (Eq (pr (word x b (pr1 (pr (q, y))), y)) z) e0
+                val e2 = rw (eqSym (lift gs (secondOf (q, y)))) (Eq (extend b (pr (q, y))) z) e1
                 val inExt = intoRange (ext b) (in_set (L (hyp (hz :: g) hz))) inW e2
               in V.unionIntro (valueInRange Img (setExt thB) thB) inExt end
               | _ => err "wordsStep"))
@@ -896,8 +858,8 @@ local
               val thN = conj 4 (inversion r)
               val inU = V.unionIntro (valueInRange Img (setWordsAt thN) thN) (intoWords r)
               val e0 = eqSym (andE2 body)
-              val e1 = rw (eqSym (pr1Eq gb (k, y))) (Eq (pr (pr1 (pr (k, y)), lab y)) e) e0
-              val e2 = rw (eqSym (pr2Eq gb (k, y))) (Eq (node (pr (k, y))) e) e1
+              val e1 = rw (eqSym (lift gb (firstOf (k, y)))) (Eq (pr (pr1 (pr (k, y)), lab y)) e) e0
+              val e2 = rw (eqSym (lift gb (secondOf (k, y)))) (Eq (node (pr (k, y))) e) e1
             in exI target (pr (k, y)) (andI inU e2) end
             | _ => err "thSmall")
         end

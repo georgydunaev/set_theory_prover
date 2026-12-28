@@ -15,6 +15,7 @@
 # How to read the other parameters: see limits.obt.
 use "hilbert_space.obt";
 use "orthogonality.obt";
+use "../common/ordered_field_estimates.obt";
 
 # ---- middle points ----
 # m + m = x + y
@@ -78,11 +79,6 @@ Schema excess_estimate (K : OrderedField) (s : (rel (ring K))) (n : (rel (ring K
     (fle_add_both K s s (fdoubles K d d) (fdoubles K n n) (fle_refl K s) (fdoubles_le K d d n n h h))
     (fle_of_eq K (radd (ring K) s (fdoubles K n n)) (radd (ring K) (fdoubles K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) b (rneg (ring K) d))) (fdoubles K d d)) (eq_trans (rel (ring K)) (radd (ring K) s (fdoubles K n n)) (fdoubles K a b) (radd (ring K) (fdoubles K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) b (rneg (ring K) d))) (fdoubles K d d)) e (eq_sym (rel (ring K)) (radd (ring K) (fdoubles K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) b (rneg (ring K) d))) (fdoubles K d d)) (fdoubles K a b) (eq_trans (rel (ring K)) (radd (ring K) (fdoubles K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) b (rneg (ring K) d))) (fdoubles K d d)) (fdoubles K (radd (ring K) (radd (ring K) a (rneg (ring K) d)) d) (radd (ring K) (radd (ring K) b (rneg (ring K) d)) d)) (fdoubles K a b) (fdoubles_add K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) b (rneg (ring K) d)) d d) (eq_map2 (rel (ring K)) (rel (ring K)) (rel (ring K)) (u. v. (fdoubles K u v)) (radd (ring K) (radd (ring K) a (rneg (ring K) d)) d) a (radd (ring K) (radd (ring K) b (rneg (ring K) d)) d) b (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) a (rneg (ring K) d)) d) (radd (ring K) a (rzero (ring K))) a (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) a (rneg (ring K) d)) d) (radd (ring K) a (radd (ring K) (rneg (ring K) d) d)) (radd (ring K) a (rzero (ring K))) (gassoc (additive (ring K)) a (rneg (ring K) d) d) (eq_map (rel (ring K)) (rel (ring K)) (h'. (radd (ring K) a h')) (radd (ring K) (rneg (ring K) d) d) (rzero (ring K)) (gneg_left (additive (ring K)) d))) (group_zero_right (additive (ring K)) a)) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) b (rneg (ring K) d)) d) (radd (ring K) b (rzero (ring K))) b (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) b (rneg (ring K) d)) d) (radd (ring K) b (radd (ring K) (rneg (ring K) d) d)) (radd (ring K) b (rzero (ring K))) (gassoc (additive (ring K)) b (rneg (ring K) d) d) (eq_map (rel (ring K)) (rel (ring K)) (h'. (radd (ring K) b h')) (radd (ring K) (rneg (ring K) d) d) (rzero (ring K)) (gneg_left (additive (ring K)) d))) (group_zero_right (additive (ring K)) b))))))))) ;
 
-# a <= d + q gives a - d <= q
-Schema fsub_le (K : OrderedField) (a : (rel (ring K))) (d : (rel (ring K))) (q : (rel (ring K))) (h : (fle K a (radd (ring K) d q)))
-    : (fle K (radd (ring K) a (rneg (ring K) d)) q) :=
-  (fle_eq K (radd (ring K) a (rneg (ring K) d)) (radd (ring K) a (rneg (ring K) d)) (radd (ring K) (radd (ring K) d q) (rneg (ring K) d)) q (refl (radd (ring K) a (rneg (ring K) d))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) d q) (rneg (ring K) d)) (radd (ring K) d (radd (ring K) (rneg (ring K) d) q)) q (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) d q) (rneg (ring K) d)) (radd (ring K) d (radd (ring K) q (rneg (ring K) d))) (radd (ring K) d (radd (ring K) (rneg (ring K) d) q)) (gassoc (additive (ring K)) d q (rneg (ring K) d)) (eq_map (rel (ring K)) (rel (ring K)) (h'. (radd (ring K) d h')) (radd (ring K) q (rneg (ring K) d)) (radd (ring K) (rneg (ring K) d) q) (gcomm (additive (ring K)) q (rneg (ring K) d)))) (ring_add_neg_cancel (ring K) d q)) (fle_add K a (radd (ring K) d q) (rneg (ring K) d) h)) ;
-
 # |x0 - y|^2 <= d + e
 abbrevFm Within (E : InnerProductSpace) (x0 : (Vector E)) (d : (el (Rx E))) (e : (el (Rx E))) (y : (Vector E)) := (le E (dsq E x0 y) (gadd (Rx E) d e)) ;
 
@@ -92,7 +88,7 @@ Schema almost_nearest_near (E : InnerProductSpace) (x0 : (Vector E)) (y : (Vecto
     : (le E (dsq E z y) e) :=
   (fquarter_sum (RealField E) (dsq E z y) (gadd (Rx E) (dsq E x0 y) (gneg (Rx E) d)) (gadd (Rx E) (dsq E x0 z) (gneg (Rx E) d)) e
     (excess_estimate (RealField E) (dsq E z y) (dsq E x0 m) (dsq E x0 y) (dsq E x0 z) d (median_identity E x0 y z m i) l)
-    (fsub_le (RealField E) (dsq E x0 y) d (quarter E e) h) (fsub_le (RealField E) (dsq E x0 z) d (quarter E e) k)) ;
+    (fsub_le_of_le_add (RealField E) (dsq E x0 y) d (quarter E e) h) (fsub_le_of_le_add (RealField E) (dsq E x0 z) d (quarter E e) k)) ;
 
 # ---- the nearest point ----
 # r is the squared distance of x0 from an element of A

@@ -2,14 +2,17 @@
 """The fixpoint of docs/want/SELF_HOSTING_PLAN.md: the program that obt_extract.ML writes from
 program/obt/obt_type_checker.obt writes, from the same file, the same program. The extractor in that file
 (extract) also gives the text or the error of obt_extract.ML on every .obt file of the repository
-and on texts that it refuses or that are easy to get wrong."""
+and on texts that it refuses or that are easy to get wrong, and the search for left sides that a program cannot decide (leftProblems)
+finds in all of them what obt_left_sides.ML finds."""
 
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_obt_type_checker_obt import OBT_DIR, REPO_DIR, run, whole_files
+from test_obt_extract import LEFT_SIDES  # noqa: E402
+from test_obt_type_checker_obt import OBT_DIR, REPO_DIR, run, whole_files  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
 
 EXTRACT = r"""
 val plain = codeName;
@@ -28,6 +31,23 @@ fun compare (label, terms, text) =
   let val a = ours terms text val b = theirs terms text
   in print ((if a = b then "SAME " else "DIFFER ") ^ label ^ " " ^ hd (String.fields (fn c => c = #"\n") (String.substring (b, 0, Int.min (size b, 90)))) ^ "\n") end;
 fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end;
+"""
+
+PROBLEMS = r"""
+PolyML.use "OBT_DIR/obt_files.ML";
+PolyML.use "OBT_DIR/obt_warnings.ML";
+PolyML.use "OBT_DIR/obt_left_sides.ML";
+fun ourProblems text =
+  case Self.s_read [now (name text)] of
+      C ("ok", [_, bs]) =>
+        (case Self.s_leftProblems [bs] of
+             C ("ansProblems", [ms]) => List.map codeName (items (force ms))
+           | v => ["ANSWER " ^ show v])
+    | v => ["READ " ^ show v];
+fun theirProblems text = List.map (fn { function, problem } => function ^ ": " ^ problem) (ObtLeftSides.problems [] (T.read text));
+fun compareProblems text =
+  let val a = ourProblems text val b = theirProblems text
+  in print ((if a = b then "SAME " else "DIFFER ours: " ^ String.concatWith "; " a ^ " theirs: ") ^ String.concatWith "; " b ^ "\n") end;
 """
 
 # texts that the reader or the extractor refuses, with a part of the message, or None where there is a program
@@ -98,6 +118,31 @@ val _ = print (if mine = "TEXT " ^ code then "FIXPOINT\n" else "NO FIXPOINT\n");
         for line, (text, message) in zip(lines[len(files):], CASES):
             self.assertTrue(line.startswith("SAME text TEXT") if message is None
                             else line.startswith("SAME text ERROR") and message in line, (text, line))
+
+    def problems(self, texts):
+        """what both searches find in each text (an SML expression): the messages, joined"""
+        texts = list(texts)
+        out = run(EXTRACT + PROBLEMS + "".join("val _ = compareProblems (%s);\n" % t for t in texts), timeout=300)
+        lines = [l for l in out.splitlines() if l.startswith(("SAME ", "DIFFER "))]
+        self.assertEqual([l for l in lines if l.startswith("DIFFER")], [], out[-3000:])
+        self.assertEqual(len(lines), len(texts), out[-3000:])
+        return [l[len("SAME "):] for l in lines]
+
+    def test_left_sides(self):
+        for found, (text, words) in zip(self.problems(sml_string(text) for text, _ in LEFT_SIDES), LEFT_SIDES):
+            with self.subTest(text):
+                if words is None:
+                    self.assertEqual(found, "")
+                else:
+                    self.assertIn(words, found)
+
+    def test_left_sides_of_the_files(self):
+        files = whole_files()
+        found = dict(zip(map(os.path.basename, files), self.problems(f'file "{f}"' for f in files)))
+        # [WHY] The search is compared on files with problems too, and it finds none in the files that are compiled.
+        self.assertIn("an argument of (ap_type ", found["hiobtt.obt"])
+        for name in ("obt_type_checker.obt", "hello.obt", "calculator.obt", "programs.obt"):
+            self.assertEqual(found[name], "", name)
 
 
 if __name__ == "__main__":

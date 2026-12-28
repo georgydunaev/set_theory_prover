@@ -1,34 +1,36 @@
-(* The disjoint sum of two classes, A + B = (A x {0}) u (B x {{0}}); its size is the sum of the
+(* The disjoint sum of two classes, A + B = (A x {set0}) u (B x {set1}); its size is the sum of the
    cardinalities.  The laws of addition and distributivity hold for all classes. *)
 structure ClassSum = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct
 in
-  val tag0 = emp
-  val tag1 = sng emp
+  val tag0 = set_numeral 0
+  val tag1 = set_numeral 1
   fun bu (a,b) = EInject (CHBinUnion (a,b))
   fun csum (A,B) = EInject (HC (CpSymbol ("ClassSum", false, [lo A, lo B])))
   val def_class_sum_cert = PedestalDefinitions.new_class_definition {
     name = "def_class_sum", params = [vA,vB], extra_bound = [],
     lhs = fn [A,B] => csum (A,B) | _ => err "ClassSum arity",
-    rhs = fn [A,B] => (fn [] => bu (prod (A,sng emp),prod (B,sng (sng emp)))
+    rhs = fn [A,B] => (fn [] => bu (prod (A,sng tag0),prod (B,sng tag1))
       | _ => err "ClassSum binders") | _ => err "ClassSum arguments"
   }
   fun sumParts c = case c of
       EInject (HC (CpSymbol ("ClassSum",_,[EInject (HLO (VClass A)),EInject (HLO (VClass B))]))) => (A,B)
     | _ => err "not a class sum"
 
-  val tag0Set = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-  val tag1Set = singletonSet tag0Set
+  val zero = unf def_set0_cert []                                                    (* |- set0 = 0 *)
+  val tag0Set = in_set (rw (eqSym zero) (In tag0 om) (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive)))
   fun selfIn s = let val b = valOf (setPart (concl s))
                  in bwd (elem def_singleton_cert [b] b) (andI s (eqRefl (gl_of s) b)) end
-  (* 0 = {0} is impossible *)
+  val zeroInOne = rw (eqSym thm_set1_singleton) (In tag0 tag1) (selfIn tag0Set)
+  val tag1Set = in_set (rw (eqSym thm_set1_singleton) (In tag1 (sng (sng tag0))) (selfIn (singletonSet tag0Set)))
+  (* set0 = set1 is impossible *)
   val tagsDiffer = DefGen.verify "lem_sum_tags_differ"
     (let val h = Eq tag0 tag1
-         val m = rw (eqSym (hyp [h] h)) (In emp emp) (lift [h] (selfIn tag0Set))
-     in negI (negE (lift [h] (freshAll thm_not_in_emptyset [emp])) m) end)
+         val m = rw (lift [h] zero) (In tag0 emp) (rw (eqSym (hyp [h] h)) (In tag0 tag0) (lift [h] zeroInOne))
+     in negI (negE (lift [h] (freshAll thm_not_in_emptyset [tag0])) m) end)
 
-  (* z in A + B  iff  z in A x {0} or z in B x {{0}} *)
+  (* z in A + B  iff  z in A x {set0} or z in B x {set1} *)
   val lem_class_sum_members = law3 "lem_class_sum_members" (vA,vB,vz) (fn A => fn B => fn z =>
     let
       val df = unf def_class_sum_cert [A,B]
@@ -41,18 +43,24 @@ in
         in rw (eqSym (at df h)) (In z K) (bwd rule (andI s h)) end)
     in DefGen.iff_intro ahead back end)
 
-  fun inl B m = (* m : a in A ==> (a,0) in A + B *)
-    let val (a,A) = dest_in (concl m)
-        val p = pairIn m (at (selfIn tag0Set) m)
-        val rule = freshAll lem_class_sum_members [A,B,pr (a,tag0)]
-    in bwd rule (orI1 (In (pr (a,tag0)) (prod (B,sng tag1))) p) end
-  fun inr A m =
-    let val (b,B) = dest_in (concl m)
-        val p = pairIn m (at (selfIn tag1Set) m)
-        val rule = freshAll lem_class_sum_members [A,B,pr (b,tag1)]
-    in bwd rule (orI2 (In (pr (b,tag1)) (prod (A,sng tag0))) p) end
+  val thm_class_sum_left_member = lawUnder "thm_class_sum_left_member" [vA,vB,vx]
+    (fn [A,B,a] => [In a A] | _ => err "class sum")
+    (fn [A,B,a] => (fn [m] =>
+        bwd (freshAll lem_class_sum_members [A,B,pr (a,tag0)])
+            (orI1 (In (pr (a,tag0)) (prod (B,sng tag1))) (pairIn m (at (selfIn tag0Set) m)))
+      | _ => err "class sum") | _ => err "class sum")
+  val thm_class_sum_right_member = lawUnder "thm_class_sum_right_member" [vA,vB,vx]
+    (fn [A,B,b] => [In b B] | _ => err "class sum")
+    (fn [A,B,b] => (fn [m] =>
+        bwd (freshAll lem_class_sum_members [A,B,pr (b,tag1)])
+            (orI2 (In (pr (b,tag1)) (prod (A,sng tag0))) (pairIn m (at (selfIn tag1Set) m)))
+      | _ => err "class sum") | _ => err "class sum")
+  fun inl B m =    (* m : a in A ==> (a,set0) in A + B *)
+    let val (a,A) = dest_in (concl m) in citeLaw thm_class_sum_left_member [A,B,a] [m] end
+  fun inr A m =    (* m : b in B ==> (b,set1) in A + B *)
+    let val (b,B) = dest_in (concl m) in citeLaw thm_class_sum_right_member [A,B,b] [m] end
 
-  (* m : z in A + B;  left gets  pr1 z in A, pr2 z = 0;  right gets  pr1 z in B, pr2 z = {0};
+  (* m : z in A + B;  left gets  pr1 z in A, pr2 z = set0;  right gets  pr1 z in B, pr2 z = set1;
      both get z = (pr1 z, pr2 z) *)
   fun sumCases m left right =
     let
@@ -79,7 +87,7 @@ in
     let
       fun phi z = Eq (CPr2 z) tag0
       fun term z = iff_ (phi z) (f (CPr1 z)) (g (CPr1 z))
-      fun notZero e = (* e : t = {0} ==> ~ t = 0 *)
+      fun notZero e = (* e : t = set1 ==> ~ t = set0 *)
         let val t = #1 (dest_eq (concl e))
             val h = Eq t tag0
             val gh = h :: gl_of e
@@ -107,7 +115,7 @@ in
                (fn j => let val e = eqTrans (eqSym (at (valueR u i) (#tag j))) (eqTrans (at same (#tag j)) (valueR v j))
                         in sameWhole i j (cancelG (at (#first i) e) (#first j) e) end)))
     end
-  (* (a,0) = (b,{0})  ==>  Bot *)
+  (* (a,set0) = (b,set1)  ==>  Bot *)
   fun tagClash same = negE (at tagsDiffer same) (#2 (pairSplit same))
 end
 end;
@@ -243,14 +251,17 @@ end;
 
 (* ---- Associativity; sums of sets ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps ClassProduct ClassSum
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct ClassSum
+  val thm_product_with_singleton_tag = lawUnder "thm_product_with_singleton_tag" [vA,va,vx]
+    (fn [K,t,x] => [In x (prod (K,sng t))] | _ => err "tag")
+    (fn [K,t,x] => (fn [m] => andE2 (fwd (elem def_singleton_cert [t] (CPr2 x)) (#second (projections m)))
+      | _ => err "tag") | _ => err "tag")
   (* m : x in K x {t}  ==>  pr2 x = t *)
   fun tagOf t m =
-    let val x = #1 (dest_in (concl m))
-    in andE2 (fwd (elem def_singleton_cert [t] (CPr2 x)) (#second (projections m))) end
+    let val (x,P) = dest_in (concl m) in citeLaw thm_product_with_singleton_tag [#1 (prodParts P),t,x] [m] end
   fun atTag setT K t = (* K <~ K x {t} *)
     #2 (sizeParts (use (freshAll thm_class_product_singleton [K,t]) setT))
-  fun apart e0 e1 = (* t = 0, t = {0} ==> Bot *)
+  fun apart e0 e1 = (* t = set0, t = set1 ==> Bot *)
     negE (at tagsDiffer e1) (eqTrans (eqSym (at e0 e1)) e1)
   fun inUnion A B x = elem def_binunion_cert [A,B] x
 in

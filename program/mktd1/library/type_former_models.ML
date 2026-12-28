@@ -32,6 +32,7 @@ local
   open GlobVar
   open ThmWithPrf
   open SeqKit
+  open DunaevPairRules
 
   exception TypeFormerModelsError of string
   fun err s = raise TypeFormerModelsError s
@@ -48,10 +49,6 @@ local
       | NONE => err "substv"
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
-  fun dest_pair t = case t of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "dest_pair") | _ => err "dest_pair"
-
-  val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
-  val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 in
 
   (* MKTD1A families include isPureGraph as an explicit conjunct. *)
@@ -171,7 +168,7 @@ in
       val fmB = Ex vb (And (EInject (HPSet x)) (And (EInject (HPSet (EVar vb))) (Eq pxy (pr (x, EVar vb)))))
       val witness =
         exI fmA x (exI fmB y (andI (lift gl2 hx) (andI (lift gl2 hy) (eqRefl gl2 pxy))))
-      val setP = use (allE pair_set_l [x, y]) (andI (lift gl2 hx) (lift gl2 hy))
+      val setP = pairIsSet (lift gl2 hx) (lift gl2 hy)
       val inK = bwd (kappa_iff K pxy) (andI setP (andI (hyp gl2 (In pxy G)) witness))
       val toP = impI (rw (eqSym thEq) (In pxy P) inK)
     in
@@ -238,15 +235,12 @@ in
     let
       val A = EVar vA
       val B = EVar vB
-      val e1 = allE thm_dunaev_first_projection [A, B]
-      val e2 = allE thm_dunaev_second_projection [A, B]
+      val e1 = allE DunaevPair.first_of_pair [A, B]
+      val e2 = allE DunaevPair.second_of_pair [A, B]
     in
       allI vA (allI vB (andI e1 e2))
     end
   val thm_projections_of_pair = DefGen.verify "lem_projections_of_pair" thm_projections_of_pair  (* #8221: named where defined, so later uses cite it *)
-  val pr_pair_l = EqSubst.freshen thm_projections_of_pair
-  fun pr1_pair a b = andE1 (allE pr_pair_l [a, b])
-  fun pr2_pair a b = andE2 (allE pr_pair_l [a, b])
 
   (* ================= Sigma ================= *)
   fun sigma_body B s a b =
@@ -262,6 +256,13 @@ in
                         | _ => err "def_dependent_sum: bound")
              | _ => err "def_dependent_sum: params"
     }
+
+  (* two nested existentials: k receives the two new variables and the body *)
+  fun exEn2 th k =
+    let val w1 = DefGen.fresh_var () val w2 = DefGen.fresh_var ()
+    in exE_as w1 th (fn h1 =>
+         let val g1 = h1 :: gl_of th
+         in exE_as w2 (hyp g1 h1) (fn h2 => k (w1, w2) (hyp (h2 :: g1) h2)) end) end
 
   (* gl |- p in Sigma(B)   ==>   for fresh a b:  k (p = (a,b) /\ a in Dom B /\ b in B(a)) *)
   fun sigma_elim thIn k =
@@ -297,7 +298,7 @@ in
         let
           val g1 = [L]
           val th_L = hyp g1 L
-          val th_pset = use (allE pair_set_l [x, y]) (andI (in_set (andE1 th_L)) (in_set (andE2 th_L)))
+          val th_pset = pairIsSet (in_set (andE1 th_L)) (in_set (andE2 th_L))
           val th_k = kappa_iff K pxy
           val (_, rk) = dest_iff (concl th_k)
           val (_, phi_s) = dest_and rk
@@ -316,8 +317,8 @@ in
             val th_a = andE1 (andE2 th_h)
             val th_b = andE2 (andE2 th_h)
             val (_, pab) = dest_eq (concl th_eq)
-            val (ta, tb) = dest_pair pab
-            val th_inj = use (allE opair_inj_l [x, y, ta, tb]) th_eq
+            val (ta, tb) = pairParts pab
+            val th_inj = equalParts th_eq
             val th_xa = andE1 th_inj
             val th_yb = andE2 th_inj
             val th_x = rw (eqSym th_xa) (In x (dom B)) th_a
@@ -346,10 +347,10 @@ in
           let
             val th_eq = andE1 th_h                       (* p = (a, b) *)
             val (_, pab) = dest_eq (concl th_eq)
-            val (ta, tb) = dest_pair pab
+            val (ta, tb) = pairParts pab
             val gl = gl_of th_h
-            val th_p1 = eqTrans (rw th_eq (Eq P1 (CPr1 pab)) (eqRefl gl P1)) (lift gl (pr1_pair ta tb))
-            val th_p2 = eqTrans (rw th_eq (Eq P2 (CPr2 pab)) (eqRefl gl P2)) (lift gl (pr2_pair ta tb))
+            val th_p1 = firstFrom th_eq
+            val th_p2 = secondFrom th_eq
             val th_a = rw (eqSym th_p1) (In P1 (dom B)) (andE1 (andE2 th_h))
             val th_b0 = rw (eqSym th_p2) (In P2 (app (B, ta))) (andE2 (andE2 th_h))
             val th_b = rw (eqSym th_p1) (In P2 (app (B, P1))) th_b0
@@ -480,7 +481,7 @@ in
   fun eval_by_sv th_xb th_bset th_sv =
     let
       val (pxb, f) = dest_in (concl th_xb)
-      val (x, b) = dest_pair pxb
+      val (x, b) = pairParts pxb
       val gl = gl_of th_xb
       val thE = allE eval_l [f, x, b]
       (* [WHY] formula equality is syntactic: generalise over the target's own binder name *)
@@ -522,7 +523,7 @@ in
   fun eval_at th_xb amo th_bset =
     let
       val (pxb, f) = dest_in (concl th_xb)
-      val (x, b) = dest_pair pxb
+      val (x, b) = pairParts pxb
       val gl = gl_of th_xb
       val thE = allE eval_l [f, x, b]
       val (z, _) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl thE)))))))
@@ -537,7 +538,7 @@ in
   fun val_union th_pair =
     let
       val (pxs, F) = dest_in (concl th_pair)
-      val (x, s) = dest_pair pxs
+      val (x, s) = pairParts pxs
       val gl = gl_of th_pair
       val th_val = lift gl (unf def_value_at_arg_cert [F, x])
       val (c, eThen, eElse) =
@@ -555,7 +556,7 @@ in
     let
       val (c, s) = dest_in (concl th_cs)
       val (_, F) = dest_in (concl th_pair)
-      val (x, _) = dest_pair (#1 (dest_in (concl th_pair)))
+      val (x, _) = pairParts (#1 (dest_in (concl th_pair)))
       val th_sK = bwd (kappa_iff K s) (andI th_sset th_pair)
       val th_k = kappa_iff UK c
       val (_, rk) = dest_iff (concl th_k)
@@ -588,31 +589,21 @@ in
         end)
     end
 
-  (* gl |- isPureGraph(X),  gl |- (p, q) in X  ==>  k g (p set) (q set) *)
+  val thm_pure_graph_components = lawUnder "thm_pure_graph_components" [GlobVar.vX, GlobVar.va, GlobVar.vb]
+    (fn [X, p, q] => [predicateAt def_pure_graph_cert [X], In (pr (p, q)) X] | _ => err "pure graph")
+    (fn [X, p, q] => (fn [thPure, thPair] =>
+        exEn2 (use (allE (fwd (unf def_pure_graph_cert [X]) thPure) [pr (p, q)]) thPair) (fn (w1, w2) => fn hh =>
+          let val inj = equalParts (andE2 (andE2 hh))
+          in andI (rw (eqSym (andE1 inj)) (EInject (HPSet p)) (andE1 hh))
+                  (rw (eqSym (andE2 inj)) (EInject (HPSet q)) (andE1 (andE2 hh))) end)
+      | _ => err "pure graph") | _ => err "pure graph")
+  (* gl |- isPureGraph(X),  gl |- (p, q) in X  ==>  k gl (p set) (q set) *)
   fun pure_comps thPure thPair k =
     let
       val (pq, X) = dest_in (concl thPair)
-      val (p, q) = dest_pair pq
-      val gl = gl_of thPair
-      val thEx = use (allE (fwd (unf def_pure_graph_cert [X]) thPure) [pq]) thPair
-      val w1 = DefGen.fresh_var ()
-      val w2 = DefGen.fresh_var ()
-    in
-      exE_as w1 thEx (fn h1 =>
-        let val g1 = h1 :: gl
-        in
-          exE_as w2 (hyp g1 h1) (fn h2 =>
-            let
-              val g2 = h2 :: g1
-              val hh = hyp g2 h2
-              val inj = use (allE opair_inj_l [p, q, EVar w1, EVar w2]) (andE2 (andE2 hh))
-              val setP = rw (eqSym (andE1 inj)) (EInject (HPSet p)) (andE1 hh)
-              val setQ = rw (eqSym (andE2 inj)) (EInject (HPSet q)) (andE1 (andE2 hh))
-            in
-              k g2 setP setQ
-            end)
-        end)
-    end
+      val (p, q) = pairParts pq
+      val both = citeLaw thm_pure_graph_components [X, p, q] [thPure, thPair]
+    in k (gl_of both) (andE1 both) (andE2 both) end
 
   fun properIff t = allE (Thm.ProperClassDef (vK)) [t]
 
@@ -622,7 +613,7 @@ in
       let
         val L = lift g
         val thP = L thPair
-        val (a, b) = dest_pair (#1 (dest_in (concl thPair)))
+        val (a, b) = pairParts (#1 (dest_in (concl thPair)))
         val thDomIff = elem def_big_domain_cert [X] a
         val (_, drhs) = dest_iff (concl thDomIff)
         val (_, exfm) = dest_and drhs
@@ -758,8 +749,7 @@ in
               val (_, body) = dest_iff (concl domIff)
               val aX = domain X (exI (#2 (dest_and body)) b zIn)
               val setXa = use (allE (fwd (unf def_set_valued_cert [X]) (lift g (andE2 xf))) [a]) aX
-              val p1 = eqTrans (rw samePair (Eq (CPr1 z) (CPr1 (pr (a,b)))) (eqRefl g (CPr1 z)))
-                               (lift g (pr1_pair a b))
+              val p1 = firstFrom samePair
               val xy = rw p1 (Eq (app (X,a)) (app (Y,a))) (lift g equal)
               val setYa = rw xy (EInject (HPSet (app (Y,a)))) setXa
               fun unique T fam aT setVal = eu_parts (use (use (allE
@@ -1038,7 +1028,7 @@ in
           let
             val g2 = h :: gl
             val th_xy = hyp g2 h
-            val (_, yt) = dest_pair (#1 (dest_in h))
+            val (_, yt) = pairParts (#1 (dest_in h))
             val th_sp = bwd (allE sigma_pair_l [B, x, yt]) (subE (lift g2 th_sub) th_xy)
             val th_yB = andE2 th_sp
             val th_eval = eval_by_sv th_xy (in_set th_yB) (lift g2 th_sv)
@@ -1135,49 +1125,37 @@ in
              | _ => err "def_function_space: params"
     }
 
+  val thm_function_space_monotone = lawUnder "thm_function_space_monotone" [GlobVar.vA, GlobVar.vX, GlobVar.vY]
+    (fn [A, X, Y] => [EInject (HPSub (X, Y))] | _ => err "function space")
+    (fn [A, X, Y] => (fn [sub] =>
+        let
+          val fv = DefGen.fresh_var ()
+          val f = EVar fv
+          val h = In f (arrowT (A, X))
+          val gl = h :: gl_of sub
+          val member = fwd (elem def_arrow_cert [A, X] f) (hyp gl h)
+          val iffY = elem def_arrow_cert [A, Y] f
+          val pairsY = #1 (dest_and (#2 (dest_and (#2 (dest_iff (concl iffY))))))
+          val (zv, implY) = dest_fora pairsY
+          val (_, exY) = dest_impl implY
+          val z = EVar zv
+          val g1 = In z f :: gl
+          val pairs = exEn2 (use (allE (lift g1 (andE1 (andE2 member))) [z]) (hyp g1 (In z f))) (fn (u, v) => fn body =>
+            let
+              val moved = andI (andE1 body) (andI (andE1 (andE2 body)) (subE (lift (gl_of body) sub) (andE2 (andE2 body))))
+              val (w, inner) = dest_ex exY
+            in exI exY (EVar u) (exI (substv u w inner) (EVar v) moved) end)
+        in subI (arrowT (A, X)) (arrowT (A, Y)) fv
+             (bwd iffY (andI (andE1 member) (andI (allI zv (impI pairs)) (andE2 (andE2 member))))) end
+      | _ => err "function space") | _ => err "function space")
   (* gl |- X c= Y,  gl |- f in Arrow(A, X)  ==>  gl |- f in Arrow(A, Y) *)
   fun arrow_mono th_XY th_f =
     let
       val (X, Y) = dest_sub (concl th_XY)
-      val (f, AX) = dest_in (concl th_f)
-      val A = case AX of EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), _]))) => a
-                       | _ => err "arrow_mono"
-      val gl = gl_of th_f
-      val th_m = fwd (elem def_arrow_cert [A, X] f) th_f
-      val th_PX = andE1 (andE2 th_m)
-      val th_rest = andE2 (andE2 th_m)
-      val iffY = elem def_arrow_cert [A, Y] f
-      val (_, rY) = dest_iff (concl iffY)
-      val PY = #1 (dest_and (#2 (dest_and rY)))
-      val (zv, implY) = dest_fora PY
-      val (_, exY) = dest_impl implY
-      val z = EVar zv
-      val g1 = In z f :: gl
-      val th_ex = use (allE (lift g1 th_PX) [z]) (hyp g1 (In z f))
-      val w1 = DefGen.fresh_var ()
-      val w2 = DefGen.fresh_var ()
-      val th =
-        exE_as w1 th_ex (fn h1 =>
-          let val g2 = h1 :: g1 in
-            exE_as w2 (hyp g2 h1) (fn h2 =>
-              let
-                val g3 = h2 :: g2
-                val th_h = hyp g3 h2
-                val th_eq = andE1 th_h
-                val th_u = andE1 (andE2 th_h)
-                val th_vY = subE (lift g3 th_XY) (andE2 (andE2 th_h))
-                val (_, puv) = dest_eq (concl th_eq)
-                val (tu, tv) = dest_pair puv
-                val (uv, ex2) = dest_ex exY
-                val ex2u = substv w1 uv ex2
-              in
-                exI exY (EVar w1) (exI ex2u (EVar w2) (andI th_eq (andI th_u th_vY)))
-              end)
-          end)
-      val th_PY = allI zv (impI th)
-    in
-      bwd iffY (andI (andE1 th_m) (andI th_PY th_rest))
-    end
+      val A = case #2 (dest_in (concl th_f)) of
+                  EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), _]))) => a
+                | _ => err "arrow_mono"
+    in subE (lift (gl_of th_f) (citeLaw thm_function_space_monotone [A, X, Y] [th_XY])) th_f end
 
   (* ================= W ================= *)
   fun wT B = EInject (HC (CpSymbol ("WType", false, [lo B])))
@@ -1234,7 +1212,7 @@ in
       val th_a = andE1 (hyp gl H)
       val th_f = andE2 (hyp gl H)
       val paf = pr (a, f)
-      val th_set = use (allE pair_set_l [a, f]) (andI (in_set th_a) (in_set th_f))
+      val th_set = pairIsSet (in_set th_a) (in_set th_f)
       val iffW = elem def_w_cert [B] paf
       val (_, rW) = dest_iff (concl iffW)
       val phi = #2 (dest_and rW)

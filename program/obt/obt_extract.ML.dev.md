@@ -81,8 +81,8 @@ computed arguments only. `ObtLeftSides.problems` finds the rules, among those th
 computed would need another way to compute. The type checker accepts these files, and its verdict stays.
 
 Not found: a rule of the second kind whose left side cannot be unified with the argument by `ObtWarnings.unify`, and a difference
-that only a computed argument of a premise shows. `obt_type_checker.obt` has no such search, so `program/obt/programs/compile.obt` translates
-these files as they are.
+that only a computed argument of a premise shows. `leftProblems` of `obt_type_checker.obt` is the same search, and
+`program/obt/programs/compile.obt` refuses the same files with the same messages (`tests/test_obt_programs.py`).
 
 ## Differences from the type checker
 

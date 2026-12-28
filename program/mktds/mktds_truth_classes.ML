@@ -37,7 +37,7 @@ struct
         val (left, right) = pair_parts [] outer
         val (_, inner) = pair_parts [] left
         val (_, same) = pair_parts [] inner
-      in allSetIs [a, b, c, d] (impI h (andI same right)) end
+      in allSetIs [a, b, c, d] (impI h (andI2 same right)) end
     (* {∅} is not {{∅}}, so Bot is no implication *)
     val bot_no_implication =
       let
@@ -135,7 +135,7 @@ struct
               let
                 val sw = impE (at [w, u] member_is_set) hw
                 val goal = mem w (without m)
-                val not_bad = notI (mem w bad) (notE none (exI (V "x") (conj (mem (Var (V "x")) u) (mem (Var (V "x")) bad)) w (andI hw (assume (mem w bad)))))
+                val not_bad = notI (mem w bad) (notE none (exI (V "x") (conj (mem (Var (V "x")) u) (mem (Var (V "x")) bad)) w (andI2 hw (assume (mem w bad)))))
                 val tt = V "t"
                 val all_t = allI tt (impI (trans_class vt) (impI (mem w vt) (raa_not (mem m vt)
                       (notE (assume (neg goal)) (enter m w sw vt [assume (trans_class vt), assume (neg (mem m vt)), assume (mem w vt)])))))
@@ -158,7 +158,7 @@ struct
                     val v = fresh ()
                     val case1 = elements_below a0 sa na (Var l) (swap (mem (Var l) (Var v)) v (assume (eq (Var k) u)) hl)
                     val case2 = allInE (open_def (allInE (open_def (closed_down a0)) (assume (mem (Var k) (without a0))))) hl
-                    val th = into_larger (Var l) sl (orI2 (eq (Var l) u) (orE (impE (class_elim y larger_body (Var k)) hk) case1 case2))
+                    val th = into_larger (Var l) sl (orI2 (eq (Var l) u) (orE2 (impE (class_elim y larger_body (Var k)) hk) case1 case2))
                 in close_def_with [k] (trans_class larger) (allInI k larger (close_def_with [l] (sub (Var k) larger) (allInI l (Var k) th))) end
               val a_in = impEs (allE larger ta) [trans_larger, into_larger u su (orI1 (mem u (without a0)) (refl u))]
               val a_is_u = by [impE (class_elim y larger_body a0) a_in, missing a0] (eq a0 u)
@@ -174,7 +174,7 @@ struct
                          val (h1, h2) = implication_parts (closed_down m) sets (Var l, Var r) (fn w => fn hw =>
                                           elements_below m sm hm w (swap (mem w (Var v)) v a_is_u (swap (mem w (Var v)) v (sym e) hw)))
                      in notE (missing m) (pick (h1, h2)) end)
-                in allSetIs [l, r] (impI (concl e) (andI (part #1 (Var l) (hd sets)) (part #2 (Var r) (List.nth (sets, 1))))) end
+                in allSetIs [l, r] (impI (concl e) (andI2 (part #1 (Var l) (hd sets)) (part #2 (Var r) (List.nth (sets, 1))))) end
               val st = allSetE hstep sa
               val th = case concl st of
                   Node (_, _, [Node ("AllSet", [a1], [Node ("AllSet", [b1], [_])]), _]) =>
@@ -229,7 +229,7 @@ struct
               let val e = eq (pair u j) (pair t i)
                   val (e1, e2) = pair_parts [st, su] (assume e)
               in impEs (class_intro z body (pair u j)) [is_set [su] (pair u j),
-                   andI th (notI e (if differs e2 then bits e2 else blocked e1))] end
+                   andI2 th (notI e (if differs e2 then bits e2 else blocked e1))] end
             fun atom_rule truth value j =
               let val (h1, h2) = (atom va, truth va)
               in allSetI a (impIs [h1, h2] (into (hd sets) (va, j) (value [hd sets] va (assume h1) (assume h2))
@@ -364,7 +364,7 @@ struct
           let
             val [sa, sb, sc, cases] = parts 4 h
             fun one_case f = swap (mem (Var v) t) v (sym (assume (eq vx f))) (up_to_plain (mem f t) (member (plain f) [sa, sb, sc]))
-          in orE cases (one_case (axiom_k a b)) (orE (assume (disj (eq vx (axiom_s a b c)) (eq vx (axiom_dn a))))
+          in orE2 cases (one_case (axiom_k a b)) (orE2 (assume (disj (eq vx (axiom_s a b c)) (eq vx (axiom_dn a))))
                (one_case (axiom_s a b c)) (one_case (axiom_dn a))) end)
       in close_def_with [] (theory t) (close_def_with [x] (sub propositional t) (allInI x propositional th)) end
 
@@ -377,7 +377,7 @@ struct
       val top = oimp code_bot code_bot
       val top_set = is_set [] top
       fun truths w0 w1 = [assume (truth v0 w0), assume (truth v1 w1)]
-      fun in_both sets f (h0, h1) = impEs (class_intro z (conj (mem vz v0) (mem vz v1)) f) [is_set sets f, andI h0 h1]
+      fun in_both sets f (h0, h1) = impEs (class_intro z (conj (mem vz v0) (mem vz v1)) f) [is_set sets f, andI2 h0 h1]
       fun from_both th = case concl th of Node (_, _, [f, _]) => impE (class_elim z (conj (mem vz v0) (mem vz v1)) f) th | _ => raise MKTDS "from_both"
       (* Proves(both, f), if by finds f true in t0 and t1 from the facts *)
       fun provable hts sets facts f =
@@ -395,7 +395,7 @@ struct
              Node (_, _, [_, f]) =>
                let val g = plain f
                    fun one (t, w) = impE (sound t w) h
-                   val th' = allI a (impI (proves both va) (andI (one (v0, w0)) (one (v1, w1))))
+                   val th' = allI a (impI (proves both va) (andI2 (one (v0, w0)) (one (v1, w1))))
                in impE (allE g th') (up_to_plain (proves both g) th) end
            | _ => raise MKTDS "closed_both" end
       fun theory_both hts = is_theory both (fn f => fn sets =>
@@ -449,7 +449,7 @@ struct
                 fun one u = let val e = assume (eq vc u) val z = fresh ()
                                 val h' = swap (proves both (oimp top (Var z))) z e (assume h)
                             in swap (proves both (oimp (box f) (Var z))) z (sym e) (shown [] (known [] h') (oimp (box f) u)) end
-            in allI c (impIs [c_cases, h] (orE (assume c_cases) (one code_bot) (one (box code_bot)))) end
+            in allI c (impIs [c_cases, h] (orE2 (assume c_cases) (one code_bot) (one (box code_bot)))) end
           val formula_th = close_def_with [c] (sy "isProofFormula" [top, f, b, both]) (andIs
             [top_set, shown [] [] (oimp top (box f)), shown [] [] (oimp top (box top)), shown [] [] (oimp (oneg top) (box (oneg top))), quantifier])
           val last_th = last_part (box, fn th => known [] th)
@@ -711,7 +711,7 @@ struct
                 val refuted = moved (fn w => proves d (oneg w)) (sym (andE1 (assume c))) refuted
               in by [none, at_t (fn w => proves d (oneg w)) refuted] goal end
           in close_def_with [t, u, a, e] (sy "isProofPredicate" [open_variable, m_class, d])
-               (allSetIs [t, u, a, e] (impIs [h, k] (orE named good bad))) end
+               (allSetIs [t, u, a, e] (impIs [h, k] (orE2 named good bad))) end
         val verifier_d =
           let
             val (t, vt) = (V "t", Var (V "t"))
@@ -728,7 +728,7 @@ struct
         val selector_ = close_def_with [vv'] (sy "isSelectorProof" [s_class, proof_v, f_class, d, open_variable, m_class, d])
           (andIs [series_of s_class s_is, series_of f_class f_is,
              exI vv' (conj (sy "isVerifier" [Var vv', s_class, f_class, d, open_variable, m_class]) (proof proof_v (Var vv') d)) v
-               (andI verifier_d (impE (at_with [sv] [d, v] axiom_lemma) v_in))])
+               (andI2 verifier_d (impE (at_with [sv] [d, v] axiom_lemma) v_in))])
         val xs = List.map V ["s", "u", "f", "i", "p", "m", "d"]
         fun statement [s, u, f, i, p, m, d] = conjs
               [theory d, consistent d, sy "hasInstances" [d, i], sy "isProofPredicate" [p, m, d], sy "isSelectorProof" [s, u, f, i, p, m, d]]

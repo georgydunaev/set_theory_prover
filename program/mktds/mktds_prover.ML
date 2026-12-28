@@ -9,13 +9,12 @@
 structure MKTDSProver =
 struct
   local open MKTDSLanguage MKTDSPedestal MKTDSDeduction in
-    fun disj p q = sy "Or" [p, q]
     fun all_set x p = bi "AllSet" x [p]
     fun all_in x a p = bi "AllIn" x [a, p]
     fun ex_in x a p = bi "ExIn" x [a, p]
     fun all_sets xs p = List.foldr (fn (x, p) => all_set x p) p xs
     fun conjs [p] = p | conjs (p :: ps) = conj p (conjs ps) | conjs [] = raise MKTDS "conjs"
-    fun andIs [th] = th | andIs (th :: ths) = andI th (andIs ths) | andIs [] = raise MKTDS "andIs"
+    fun andIs [th] = th | andIs (th :: ths) = andI2 th (andIs ths) | andIs [] = raise MKTDS "andIs"
     (* the n parts of a conjunction *)
     fun parts 1 th = [th] | parts n th = andE1 th :: parts (n - 1) (andE2 th)
 
@@ -40,9 +39,9 @@ struct
           in
             case p of
               Node ("Bot", _, _) => th
-            | Node ("And", _, _) => todo (andE1 th :: andE2 th :: rest)
+            | Node ("And", _, _) => todo (andEs th @ rest)
             | Node ("Iff", _, _) => todo (iffE1 th :: iffE2 th :: rest)
-            | Node ("Or", _, [a, b]) => split (fn () => orE th (todo (assume a :: rest)) (todo (assume b :: rest)))
+            | Node ("Or", _, ps) => split (fn () => orE (bot ()) th (List.map (fn a => todo (assume a :: rest)) ps))
             | Node ("Imp", _, [a, b]) =>
                 split (fn () =>
                   let val no = todo (assume (neg a) :: rest)
@@ -56,14 +55,17 @@ struct
                  | Node ("Imp", _, [a, b]) =>
                      todo (raa_not a (notE th (impI a (raa_not b (notE (assume (neg a)) (assume a))))) ::
                            notI b (notE th (impI a (assume b))) :: rest)
-                 | Node ("Or", _, [a, b]) => todo (notI a (notE th (orI1 b (assume a))) :: notI b (notE th (orI2 a (assume b))) :: rest)
-                 | Node ("And", _, [a, b]) =>
+                 | Node ("Or", _, ps) =>
+                     todo (List.map (fn (i, a) => notI a (notE th (into i ps (assume a)))) (numbered ps) @ rest)
+                 | Node ("And", _, ps) =>
                      split (fn () =>
-                       let val no = todo (assume (neg a) :: rest)
-                       in if List.exists (fn h => h = neg a) (hyps no) then
-                            let val ha = raa_not a no
-                            in todo (notI b (notE th (andI ha (assume b))) :: rest) end
-                          else no end)
+                       (* each member is proved, unless its negation is not needed for falsity *)
+                       let
+                         fun all_of proved [] = notE th (andI (List.rev proved))
+                           | all_of proved (a :: more) =
+                               let val no = todo (assume (neg a) :: rest)
+                               in if List.exists (fn h => h = neg a) (hyps no) then all_of (raa_not a no :: proved) more else no end
+                       in all_of [] ps end)
                  | Node ("Iff", _, [a, b]) =>
                      split (fn () =>
                        let fun way (a, b) = impI a (raa_not b (todo (assume a :: assume (neg b) :: rest)))

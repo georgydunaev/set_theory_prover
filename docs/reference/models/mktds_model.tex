@@ -1,0 +1,288 @@
+% set_theory_prover/docs/reference/models/mktds_model.tex
+% Source of truth: program/mktds/mktds_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{Models of MKTDS}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We prove on paper that every theorem of MKTDS is true in the model of BASE, the classes over $V_\kappa$.
+The proof has two steps. A theorem scheme is reduced to its ground instances, which are derived in a calculus $\mathcal T$ without
+schemes; this step contains the proof that discharging a side condition is safe. Then $\mathcal T$ is sound in the
+model. The first step needs neither the model nor the consistency of $\mathcal T$. Nothing here is machine-checked. Language:
+\sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}; axioms and rules:
+\sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules of MKTDS}}.
+\end{abstract}
+
+\section{Ground expressions and their values}
+
+The list of definitions can grow. We fix the list as it is at the end; an earlier theorem speaks about the same symbols.
+\emph{Free}, \emph{captured}, \emph{free for} and the literal $e[t/x]$ are defined for ground expressions in
+\emph{Syntax of MKTDS}.
+
+Let $\kappa$, $M=V_{\kappa+1}$ and the well-order of $V_\kappa$ be as in
+\sitelink{models/base_model.pdf}{\emph{Models of BASE}}. A \emph{valuation} $\rho$ maps every name to an element of $M$. A ground
+term has a value $[\![t]\!]_\rho\in M$, a ground formula has a truth value $[\![\varphi]\!]_\rho$.
+
+\begin{definition}\label{def:value}
+$[\![x]\!]_\rho=\rho(x)$. For a symbol $s$ that binds nothing,
+$[\![s(e_1,\dots,e_n)]\!]_\rho=\hat s([\![e_1]\!]_\rho,\dots,[\![e_n]\!]_\rho)$. For a symbol that binds $x$,
+\[
+[\![s\,x\,(e_1,\dots,e_n)]\!]_\rho=\hat s\big(m\mapsto[\![e_1]\!]_{\rho[x\mapsto m]},\dots,m\mapsto[\![e_n]\!]_{\rho[x\mapsto m]}\big),
+\]
+where $m$ ranges over $M$. For the primitive symbols:
+\begin{itemize}[nosep]
+\item $\hat s$ is the truth table for $\bot$, $\neg$, $\to$ and $\leftrightarrow$; $\bigwedge$ takes a list of truth values to: each member is true; $\bigvee$ takes it to: some member is true. So $\bigwedge[\,]$ is true and $\bigvee[\,]$ is false. $\hat s$ is membership for $\in$, identity for $=$;
+\item $\{x\mid\cdot\}$ takes $f$ to $\{m\in V_\kappa: f(m)\}$; $\varepsilon$ takes $a\neq\emptyset$ to the least element of $a$ in the well-order, and $\emptyset$ to $\emptyset$;
+\item $\forall$, $\exists$, $\exists!$ take $f$ to: $f(m)$ is true for every, for some, for exactly one $m\in M$; $\forall_S$ takes $f$ to: $f(m)$ is true for every $m\in V_\kappa$;
+\item $\forall{\in}$ takes $g,f$ to: for every $m\in M$ with $m\in g(m)$, $f(m)$ is true; $\exists{\in}$ takes $g,f$ to: there is an $m\in M$ such that $m\in g(m)$ and $f(m)$ is true.
+\end{itemize}
+For a defined symbol $s$, $\hat s(d_1,\dots,d_n)$ is the value of its body when the argument $A_i$ has the value $d_i$. This is a recursion on
+the list of definitions, because the body contains earlier symbols only.
+\end{definition}
+
+In the value of the body, the metavariable $A_i$ has the value $d_i$, and a bound \code{MV} gets its value from its binder; every variable of
+the body is bound, so nothing else is needed.
+
+\begin{lemma}\label{lem:subst}
+Let $e$, $t$ be ground.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\rho$ and $\rho'$ agree on the names that are free in $e$, then $[\![e]\!]_\rho=[\![e]\!]_{\rho'}$.
+\item If $t$ is free for $x$ in $e$, then $[\![e[t/x]]\!]_\rho=[\![e]\!]_{\rho[x\mapsto[\![t]\!]_\rho]}$.
+\item If $x$ is not free in $e$, then $e[t/x]$ is $e$, and $t$ is free for $x$ in $e$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By induction on $e$, for all $\rho$. (a) and (c) follow from the definitions. (b): the case of a variable is clear. Let $e$ be
+$s\,\vec y\,(\vec e)$. If $x$ is not free in $e$, use (c) and (a). Otherwise $x$ is not in $\vec y$ and is free in some
+$e_i$. No $y$ in $\vec y$ is free in $t$, since $t$ is not captured. So $[\![t]\!]_{\rho[\vec y\mapsto\vec m]}=[\![t]\!]_\rho$ by (a), and
+$t$ is free for $x$ in each $e_i$. By induction
+$[\![e_i[t/x]]\!]_{\rho[\vec y\mapsto\vec m]}=[\![e_i]\!]_{\rho[\vec y\mapsto\vec m][x\mapsto[\![t]\!]_\rho]}$, and the two changes of $\rho$
+can be exchanged, because $x$ is not in $\vec y$.
+\end{proof}
+
+\section{The calculus \texorpdfstring{$\mathcal T$}{T} of ground formulas}
+
+\begin{definition}
+$H\vdash_{\mathcal T}p$, for a finite set $H$ of ground formulas and a ground formula $p$, is generated by:
+the ground instances of the axioms whose side conditions hold; the defining sentences (\code{definition}) for different names; and the
+rules of the connectives and quantifiers, from \code{assume} to \code{exInE}, for ground formulas, whenever their side conditions hold.
+\end{definition}
+
+$\mathcal T$ has no scheme, no assignment and no \code{discharge}. Two facts are used below. \emph{Weakening}: from $H\vdash_{\mathcal T}q$, \code{impI} gives
+$H\setminus p\vdash_{\mathcal T}p\to q$, and \code{impE} with $p\vdash_{\mathcal T}p$ gives $H,p\vdash_{\mathcal T}q$. \emph{Falsity}: from $H\vdash_{\mathcal T}\bot$,
+\code{impI} gives $H\vdash_{\mathcal T}(p\to\bot)\to\bot$ after weakening, and \code{double\_negation} gives $H\vdash_{\mathcal T}p$.
+
+\begin{theorem}[Soundness of $\mathcal T$]\label{thm:T}
+If $H\vdash_{\mathcal T}p$ and every formula of $H$ is true at $\rho$, then $p$ is true at $\rho$.
+\end{theorem}
+\begin{proof}
+By induction on the derivation, for all $\rho$. Lemma~\ref{lem:subst} is used without mention.
+
+\emph{Connectives.} \code{assume} is clear, and \code{impE}, \code{notE} and the rules of $\leftrightarrow$ are read off the truth tables. In \code{impI} and \code{notI}, if $p$ is true, all of $H$ is true, because $H\setminus p$ is. The four rules of lists:
+\begin{itemize}[nosep]
+\item \code{andI}: all of $H_1,\dots,H_n$ is true, so each $p_i$ is true, and so is $\bigwedge[p_1,\dots,p_n]$. For $n=0$ the conclusion $\bigwedge[\,]$ is true at every $\rho$.
+\item \code{andE}: each member of a true conjunction is true, and $p_i$ is a member, because $1\le i\le n$.
+\item \code{orI}: $p_i$ is a true member of $\bigvee[p_1,\dots,p_n]$. The rule gives no empty disjunction.
+\item \code{orE}: $\bigvee[p_1,\dots,p_n]$ is true, so some $p_i$ is true. $K_i\setminus p_i$ is true, so all of $K_i$ is true, and by the premise $K_i\vdash r$ the formula $r$ is true. For $n=0$ the formula $\bigvee[\,]$ is false at $\rho$, so not all of $H$ is true at $\rho$, and there is nothing to prove.
+\end{itemize}
+
+\emph{Quantifiers.} We write $\rho_m$ for $\rho[x\mapsto m]$ and $d$ for $[\![t]\!]_\rho$.
+\begin{itemize}[nosep]
+\item \code{allI}: $x$ is not free in $H$, so $H$ is true at each $\rho_m$, and so is $p$.
+\item \code{allE}: $p$ is true at $\rho_d$, and $t$ is free for $x$ in $p$, so $p[t/x]$ is true at $\rho$. \code{exI}: the same step in the other direction.
+\item \code{exE}: $p$ is true at some $\rho_m$. $K\setminus p$ is true at $\rho_m$, because $x$ is not free in it. So $q$ is true at $\rho_m$, and at $\rho$, because $x$ is not free in $q$.
+\item \code{exUniqueI}: $p$ is true at $\rho_d$. If $p$ is true at $\rho_m$, then $K$ is true at $\rho_m$, so $m=[\![t]\!]_{\rho_m}=d$, because $x$ is not free in $t$. \code{exUniqueE1} is clear.
+\item \code{exUniqueE2}: $p$ is true at $\rho[x\mapsto[\![s]\!]_\rho]$ and at $\rho_d$, so the two values are equal.
+\item \code{allSetI}, \code{allSetE}: $\ab{isSet}(t)$ is true at $\rho$ iff $d\in V_\kappa$: an element of a member of $M$ is in $V_\kappa$, and for $d\in V_\kappa$ the class $\{d\}$ is in $M$. Then argue as for \code{allI} and \code{allE}, with $m\in V_\kappa$.
+\item \code{allInI}, \code{allInE}, \code{exInI}, \code{exInE}: $x$ is not free in $a$, so $[\![a]\!]_{\rho_m}=[\![a]\!]_\rho$, and $\hat s$ quantifies over the elements of $[\![a]\!]_\rho$. Then argue as for \code{allI}, \code{allE}, \code{exI} and \code{exE}. In \code{exInE}, $m\in[\![a]\!]_\rho$ makes the hypothesis $x\in a$ true at $\rho_m$.
+\end{itemize}
+
+\emph{Definitions.} Let $s$ have the body $c$, and let $b$ be $c$ with the names $y_i$ for $A_i$ and names $z_j$ for the bound variables, all
+different. We claim: $[\![b]\!]_\rho$ is the value of $c$ when $A_i$ has the value $\rho(y_i)$. This is shown for every part $c'$ of $c$ by
+induction, where a bound variable $v_j$ whose binder is outside $c'$ has the value $\rho(z_j)$. In the step under a binder $v_j$, $\rho$ changes at $z_j$ only,
+which is different from every $y_i$ and from the names of the other bound variables. So both sides of the defining sentence have the same value at every $\rho$.
+
+\emph{Axioms.} \code{double\_negation} is a tautology, \code{refl} is clear. \code{leibniz}: if $[\![S]\!]_\rho=[\![T]\!]_\rho$, then by
+Lemma~\ref{lem:subst}(b) both $P[S/x]$ and $P[T/x]$ have the truth value of $P$ at $\rho[x\mapsto[\![S]\!]_\rho]$. The two axioms of comprehension: with $d=[\![T]\!]_\rho$, the
+formula $T\in\{x\mid P\}$ is true iff $d\in V_\kappa$ and $P$ is true at $\rho_d$, that is, iff $\ab{isSet}(T)$ and $P[T/x]$ are true. The other axioms have the truth
+conditions of the axioms of BASE with the same names, because the values of the defined symbols are the values of their expansions in BASE. They are true in $M$ by the proof in
+\sitelink{models/base_model.pdf}{\emph{Models of BASE}}.
+\end{proof}
+
+\section{Side conditions and their statements}
+
+Now we show that $\mathcal T$ proves the statement of a side condition that holds, and refutes the statement of one that does not hold.
+
+As in \emph{Syntax of MKTDS}, $\nu(x)$ is the code of the name $x$, and $\ulcorner e\urcorner$ is the code of the ground expression $e$.
+A \emph{code term} is $\ab{code\_var}(\nu(x))$ or $\ab{code\_const}(\nu(x))$ for a name $x$, or
+$\ab{code\_app}(c,c')$ or $\ab{code\_bind}(\nu(y),c)$ for code terms $c$, $c'$ and a name $y$. A code term is a ground term without variables, and
+the code of a ground expression is a code term. The parts of a code term are the code term itself, and the parts of $c$ and $c'$.
+We define, for a name $x$ and an expression $t$:
+\begin{itemize}[nosep]
+\item $x$ is free in $\ab{code\_var}(\nu(y))$ iff $x=y$, and in no $\ab{code\_const}(\nu(y))$; it is free in $\ab{code\_app}(c,c')$ iff it is free in $c$ or in $c'$, and in
+$\ab{code\_bind}(\nu(y),c)$ iff $x\neq y$ and $x$ is free in $c$.
+\item $t$ is captured for $x$ in no $\ab{code\_var}$ and no $\ab{code\_const}$; it is captured in $\ab{code\_app}(c,c')$ iff it is captured in $c$ or in $c'$, and in
+$\ab{code\_bind}(\nu(y),c)$ iff $x\neq y$ and either it is captured in $c$, or $x$ is free in $c$ and $y$ is free in $t$.
+\end{itemize}
+By induction on $e$, $x$ is free in $e$ iff it is free in the code of $e$, and $t$ is captured for $x$ in $e$ iff it is captured in the code of $e$: $\ab{code\_app}$ collects the arguments, whatever their number, and
+$\ab{code\_bind}$ is put around all of them. The code of $\bigwedge[\,]$ is a $\ab{code\_const}$, in which no name is free. A symbol binds at most one variable. If $t$ is captured for $x$ in $c$, then $x$ is free in $c$, by induction on $c$.
+
+\begin{lemma}\label{lem:codes}
+$\mathcal T$ proves: every code of a name and every code term is a set; codes of different names are different;
+the values of $\ab{code\_var}$, $\ab{code\_const}$, $\ab{code\_app}$ and $\ab{code\_bind}$ at sets are different from each other, and each of the four is injective on sets.
+\end{lemma}
+\begin{proof}
+$\mathcal T$ proves that $\emptyset$ is a set, that $\{a\}$ and $\langle a,b\rangle$ are sets if $a$ and $b$ are, that $\langle a,b\rangle\neq\emptyset$ for a set $a$, and that pairs of sets are injective.
+These are the usual proofs from the axioms; they are written out for BASE in \code{base\_pairs.ML}, and \code{mktds\_side\_conditions.ML} has the statements for MKTDS.
+A singleton of a set is not empty, and singletons of sets are injective, so the sets $0$, $1$, $2$, $3$ are different.
+The claims about the four symbols follow, because their first components are $0$, $1$, $2$, $3$. Now names. Different names have different lists of bits, because each character gives eight bits. So one list is a proper beginning of the other, or there is a first
+bit at which the lists differ. Peel off the common beginning by injectivity of pairs. In the first case
+$\emptyset$ would be a pair, in the second $0=1$.
+\end{proof}
+
+\begin{theorem}[Statements of side conditions]\label{thm:statement}
+Let $c$ be a ground side condition with the statement $q$. If $c$ holds, then $\vdash_{\mathcal T}q$. If $c$ does not hold, then $\vdash_{\mathcal T}\neg q$.
+\end{theorem}
+\begin{proof}
+All terms in $q$ are without variables, so each side condition of a step below holds. A defining sentence is used with names for its variables that are
+different, and \code{leibniz} replaces a defined symbol by its body.
+
+\emph{Distinct.} If $x\neq y$, use Lemma~\ref{lem:codes}. Otherwise $q$ is $\neg\,\nu(x)=\nu(x)$, which \code{refl} refutes.
+
+\emph{NotFree.} We show for each code term $c$: $\mathcal T$ proves $\ab{NotFreeIn}(\nu(x),c)$ if $x$ is not free in $c$, and refutes it otherwise.
+Let $x$ be not free in $c$. Assume $N_1,\dots,N_5$ for a variable $r$ and prove $c\in r$ by induction on $c$. For $\ab{code\_var}(\nu(y))$ use $N_1$ and
+Lemma~\ref{lem:codes}, for $\ab{code\_const}$ use $N_2$, for $\ab{code\_app}$ use $N_3$. For $\ab{code\_bind}(\nu(y),c')$ use $N_4$ if $x=y$; otherwise $x$ is not free in $c'$, and use $N_5$.
+
+Let $x$ be free in $c$. Let $d_1,\dots,d_n$ be the parts of $c$ in which $x$ is free, and
+\[
+R=\{v\mid\neg(v=d_1\vee\dots\vee v=d_n)\}.
+\]
+Then $c$ is one of the $d_i$ and a set, so $\mathcal T$ proves $\neg\,c\in R$. It is enough that $\mathcal T$ proves $N_1,\dots,N_5$ for $R$. In each case the
+code in question is a set, so assume that it is equal to some $d_i$, for one $i$ after the other, and derive a contradiction. By Lemma~\ref{lem:codes} only those $d_i$ matter that are built with the same symbol.
+\begin{itemize}[nosep]
+\item $N_1$: $d_i$ is $\ab{code\_var}(\nu(x))$, so $y=\nu(x)$, against $\neg\,\nu(x)=y$.
+\item $N_2$: $x$ is free in no $\ab{code\_const}$, so no $d_i$ is built with it.
+\item $N_3$: $d_i$ is $\ab{code\_app}(f,g)$ and $y=f$, $z=g$ ($y$, $z$ are in $R$, so they are sets). $x$ is free in $f$ or in $g$, so $f$ or $g$ is one of $d_1,\dots,d_n$, against $y\in R$ and $z\in R$.
+\item $N_4$: $d_i$ is $\ab{code\_bind}(\nu(y'),g)$ with $y'\neq x$, but $\nu(x)=\nu(y')$, against Lemma~\ref{lem:codes}.
+\item $N_5$: $d_i$ is $\ab{code\_bind}(\nu(y'),g)$ and $z=g$. $x$ is free in $g$, so $g$ is one of $d_1,\dots,d_n$, against $z\in R$.
+\end{itemize}
+
+\emph{FreeFor.} We show for each code term $c$: $\mathcal T$ proves $\ab{FreeForIn}(\ulcorner t\urcorner,\nu(x),c)$ if $t$ is not captured for $x$ in $c$, and refutes it otherwise. Let $t$ be not captured. Assume $F_1,\dots,F_4$ for $r$ and use
+induction on $c$. If $x$ is not free in $c$, use $F_1$ and the part on \emph{NotFree}. Otherwise $c$ is no $\ab{code\_const}$. For $\ab{code\_var}$ use $F_2$, for $\ab{code\_app}$ use $F_3$. For $\ab{code\_bind}(\nu(y),c')$, $x$ is free in $c'$ and
+$x\neq y$, so $y$ is not free in $t$ and $t$ is not captured in $c'$; use $F_4$ and the part on \emph{NotFree} for $y$ and $\ulcorner t\urcorner$.
+
+Let $t$ be captured for $x$ in $c$. Let $d_1,\dots,d_n$ be the parts of $c$ in which $t$ is captured, and $R$ as above. Again $\mathcal T$ proves $\neg\,c\in R$, and we prove $F_1,\dots,F_4$ for $R$.
+\begin{itemize}[nosep]
+\item $F_1$: let $\ab{NotFreeIn}(\nu(x),y)$ and $y=d_i$. Then $x$ is free in $d_i$, so $\mathcal T$ refutes $\ab{NotFreeIn}(\nu(x),d_i)$ by the part on \emph{NotFree}.
+\item $F_2$: no $d_i$ is built with $\ab{code\_var}$. \quad $F_3$: as $N_3$, with ``captured'' for ``free''.
+\item $F_4$: $d_i$ is $\ab{code\_bind}(\nu(y'),g)$, and $y=\nu(y')$, $z=g$. If $t$ is captured in $g$, then $g$ is one of $d_1,\dots,d_n$, against $z\in R$. Otherwise $y'$ is free in
+$t$, so $\mathcal T$ refutes $\ab{NotFreeIn}(\nu(y'),\ulcorner t\urcorner)$, which is $\ab{NotFreeIn}(y,\ulcorner t\urcorner)$ after \code{leibniz}.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{Schemes}
+
+A metavariable has no value in $M$: it stands for an expression, and side conditions speak about that expression. So a scheme is
+interpreted by its ground instances.
+
+\begin{definition}
+A \emph{ground assignment} $\sigma$ maps each \code{MV} to a name, and each pair of a \code{Meta} name and a sort to a ground expression of that sort. $e^\sigma$ is the ground expression with
+$\sigma$ put in and with the literal $e^\sigma[t^\sigma/x^\sigma]$ for $e\langle t/x\rangle$; $c^\sigma$ is defined likewise for a side condition $c$. We say that $\sigma$ \emph{satisfies} $C$ if $c^\sigma$ holds for each $c$ in $C$.
+\end{definition}
+
+The sort is a part of the argument of $\sigma$, because two premises of a rule may use one name with two sorts, when the conclusion does not contain both. Within one theorem a name has one sort (\code{make}).
+
+\begin{lemma}\label{lem:rest}
+Let $\sigma$ satisfy $K$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\sigma$ satisfies the list $\code{rest}\;K\;c$, then $c^\sigma$ holds.
+\item $(\code{put}\;K\;t\;x\;e)^\sigma=e^\sigma[t^\sigma/x^\sigma]$ and $(\code{evaluate}\;K\;e)^\sigma=e^\sigma$.
+\item If $a$ is an assignment that gives each metavariable of $e$ an expression of its sort, there is a ground assignment $\sigma a$, which does not depend on $e$, with $(\code{assign}\;a\;e)^\sigma=e^{\sigma a}$. The same is true of \code{assign\_cond}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If \code{same} says that two variables differ, their values under $\sigma$ differ: they are different names, or $K$ says it.
+
+(a) By induction along the computation of \code{rest}, by the lines of the table in \emph{Derivation Rules of MKTDS}. If $c$ is in $K$ or stays, there is nothing to prove. The lines for \code{Distinct} and \code{NotFree} are the
+definition of \emph{free}. $t$ is captured in no variable. If $t$ is $x$, then $t^\sigma$ is not captured: a capture needs a node that does not bind $x^\sigma$ but binds a name that is free in $t^\sigma$, and only $x^\sigma$ is free in it.
+If $x$ is in $\vec y$ or not free in $e$, use the definition or Lemma~\ref{lem:subst}(c). In the last line for a node, no name in $\vec y^\sigma$ is free in $t^\sigma$, and $t^\sigma$ is captured in no $e_i^\sigma$; so it is not captured in the node.
+
+(b) By induction on $e$. Each case of \code{put} is a case of the definition of $e[t/x]$, with (a) and Lemma~\ref{lem:subst}(c) where $x$ is not free, and $e[x/x]=e$. Where nothing is decided, $e\langle t/x\rangle$ stays, and its value under $\sigma$ is $e^\sigma[t^\sigma/x^\sigma]$ by definition. The second equation follows by induction.
+
+(c) $\sigma a$ maps a metavariable to $u^\sigma$ if $a$ puts $u$ for it, and to its value under $\sigma$ otherwise. Use induction on $e$, and for the evaluation in \code{assign\_cond} use (b) with $K$ empty.
+\end{proof}
+
+\begin{theorem}[Schemes]\label{thm:schemes}
+Let $C;\,H\vdash p$ be a value of type \code{MKTDSPedestal.thm}, and let $\sigma$ be a ground assignment that satisfies $C$. Then $H^\sigma\vdash_{\mathcal T}p^\sigma$.
+\end{theorem}
+\begin{proof}
+The type is abstract, so we use induction on the number of steps by which the value was made.
+
+\emph{Rules.} Let $\sigma$ satisfy the side conditions of the conclusion. Those of each premise are among them, so the induction hypothesis gives the premises under $\sigma$. By
+Lemma~\ref{lem:rest}(a) the side conditions of the rule hold under $\sigma$. By Lemma~\ref{lem:rest}(b), $p[t/x]$ in a premise or in the conclusion is $p^\sigma[t^\sigma/x^\sigma]$. In \code{allE}, \code{put} takes the side conditions of
+the premise only; $\sigma$ satisfies them. So the rule of $\mathcal T$ applies. For \code{andI} and \code{orE} this is said of each of the $n$ premises; the length of a list does not change under $\sigma$, because a metavariable stands for one formula. A hypothesis that differs from the removed one can become equal to it under $\sigma$. Then $\mathcal T$ removes it too, and weakening puts it back.
+
+\emph{Axioms and definitions.} The same: what is left of their side conditions is satisfied, so by Lemma~\ref{lem:rest}(a) the side conditions hold for the ground instance, which is an axiom or a defining sentence of $\mathcal T$.
+
+\emph{\code{with\_conditions}.} $\sigma$ satisfies $C$ and the new side conditions, and by Lemma~\ref{lem:rest}(b) the evaluation changes no $H^\sigma$ and no $p^\sigma$.
+
+\emph{\code{instantiate}.} By Lemma~\ref{lem:rest}(b),(c), $\sigma$ satisfies the side conditions of the result iff $\sigma a$ satisfies $C$, and the instance under $\sigma$ is $H^{\sigma a}\vdash p^{\sigma a}$. Use the induction hypothesis for $\sigma a$.
+
+\emph{\code{discharge}.} Let $\vdash q$ be the theorem that is used, and let $D$ be the side conditions that are removed. Each is ground and has the statement $q$. The induction hypothesis gives $\vdash_{\mathcal T}q$. If every member of $D$ holds, $\sigma$ satisfies all
+side conditions of the scheme, and the induction hypothesis gives the claim. If some member does not hold, then $\vdash_{\mathcal T}\neg q$ by Theorem~\ref{thm:statement}. So $\vdash_{\mathcal T}\bot$, and
+$\mathcal T$ proves every ground formula, by \emph{falsity} and weakening; the claim is one of them.
+\end{proof}
+
+\section{What follows}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $H\vdash p$ is a theorem of MKTDS, then $H\vdash_{\mathcal T}p$. So schemes and \code{discharge} add no strength.
+\item If $\mathcal T$ is consistent and \code{discharge} removes a side condition, then that side condition holds.
+\item A theorem of MKTDS without hypotheses is true in $M$ at every valuation. If ZFC with the cardinal $\kappa$ is consistent, the pedestal cannot make $\vdash\bot$, and no false side condition can be discharged.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) A theorem has no side condition, and $H$, $p$ are ground, so $H^\sigma=H$ and $p^\sigma=p$ for every $\sigma$; use Theorem~\ref{thm:schemes}. (b) By (a), $\mathcal T$ proves the statement of the side condition. If this does not hold, $\mathcal T$ refutes it by Theorem~\ref{thm:statement}. (c) By (a) and Theorem~\ref{thm:T}, $\mathcal T$ is consistent if $M$ exists; use (b).
+\end{proof}
+
+\begin{remark}[\code{rest} can leave more than is needed]\label{rem:exact}
+Lemma~\ref{lem:rest}(a) has one direction, and the other one is false for schemes. Let $x$ and $y$ be two \code{MV}, and let $K$ say that $y$ is not free in $T$. Of the side condition ``$T$ is free for $x$ in $\forall y.\,P$'', \code{rest} leaves ``$T$ is
+free for $x$ in $P$''. Put the name $v$ for both $x$ and $y$, the variable $w$ for $T$, and $\forall w.\,v\in v$ for $P$. Then $K$ holds, and the first side condition holds, because $x$ is not free in $\forall v.\,P$; the second does not hold. So the scheme lacks an instance that it could have. This does no harm to
+soundness, and a comment in the pedestal that calls the side conditions that are left exact is wrong in this case. For a ground side condition with nothing known, \code{rest} decides exactly.
+\end{remark}
+
+\begin{remark}[Definitions]
+Each defining sentence fixes the value of its symbol, so $M$ is expanded in exactly one way by a new definition, and by Theorem~\ref{thm:T}, if $M$ exists, no definition makes MKTDS inconsistent. We do not prove here that $\mathcal T$ with a definition derives no new formula of the old language.
+\end{remark}
+
+\begin{remark}[What the proof does not cover]
+The proof is about the functions as they are written above and in \emph{Derivation Rules of MKTDS}. That the SML program computes them, and that Standard ML keeps the type abstract, is read off the source and is not proved.
+The derivations in $\mathcal T$ of Lemma~\ref{lem:codes} and Theorem~\ref{thm:statement} are described and not written out. The program writes out only those of side conditions that hold, in \code{mktds\_side\_conditions.ML}.
+\end{remark}
+\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -429,6 +429,24 @@ A nonempty limit ordinal class is a limit ordinal class with at least one member
 @ thm_empty_limit_ordinal
 The empty ordinal is closed under successors of its elements.
 
+@ thm_ordinal_member_or_includes
+For ordinals a and b in ON, a is a member of b or b is a subclass of a.
+
+@ thm_ordinal_subclass_of_member
+For ordinals a, b and c in ON, if a is a subclass of b and b is a member of c, then a is a member of c.
+
+@ thm_ordinal_subclass_cases
+For ordinals a and b in ON, if a is a subclass of b, then a is a member of b or a = b.
+
+@ thm_ordinal_successor_subclass
+For ordinals b and c in ON, if b is a member of c, then the successor of b is a subclass of c.
+
+@ thm_ordinal_successor_injective
+If the ordinals a and b in ON have the same successor, then a = b.
+
+@ thm_limit_ordinal_successor
+If b is a limit ordinal and c is a member of b, then the successor of c is a member of b.
+
 @ def_indexed_union_closed
 U is closed under indexed unions when the union of values F(i), for i in an index set D in U, is again in U.
 
@@ -597,8 +615,50 @@ If a and b are sets, their unordered pair is a set. A class belongs to it exactl
 @ thm_singleton_is_set
 If a is a set, the class {a} is a set: it is the unordered pair of a with itself.
 
+@ thm_member_subclass_of_union
+If the set x is a member of the class K, then every element of x is an element of ⋃K.
+
+@ thm_left_subclass_of_binary_union
+Every element of a class a is an element of a ∪ b.
+
+@ thm_right_subclass_of_binary_union
+Every element of a class b is an element of a ∪ b.
+
+@ thm_binary_union_member_cases
+If x is an element of a ∪ b, then x is an element of a or an element of b.
+
+@ thm_in_own_successor
+Every set a is a member of its successor a ∪ {a}.
+
+@ thm_subclass_of_successor
+Every element of a class a is an element of a ∪ {a}.
+
+@ thm_successor_member_cases
+If x is an element of a ∪ {a}, then x is an element of a or x = a.
+
 @ thm_class_function_agreement
 Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
+
+@ thm_pure_graph_components
+Let X be a class whose elements are ordered pairs of sets. If (a, b) is in X, then a and b are sets.
+
+@ thm_class_function_value_is_set
+If F is a class function and x is in its domain, then F(x) is a set.
+
+@ thm_class_function_pair_value
+If F is a class function and the pair (x, y) is in F, then y = F(x).
+
+@ thm_class_function_graph_pair
+If F is a class function and x is in its domain, then the pair (x, F(x)) is in F.
+
+@ thm_function_space_monotone
+If X is a subclass of Y, then every set function from A to X is a set function from A to Y.
+
+@ thm_function_space_value
+Let f be a set function from A to X and let a be in A. Then the pair (a, f(a)) is in f and f(a) is in X.
+
+@ thm_function_space_domain_is_set
+If there is a set function from the class A to a class X, then A is a set.
 
 @ thm_approx_coherence_on_overlap
 Two set approximations for one generator have equal restrictions and equal values at each ordinal in both domains.
@@ -825,6 +885,12 @@ VStageGraph satisfies the stage laws: its value at each ordinal class is the uni
 @ thm_every_set_in_von_neumann_stage
 Every set is a subclass of the stage at some member of ON.
 
+@ thm_subclass_of_earlier_stage
+Let a be an ordinal in ON and b a member of a. Then every set x that is a subclass of the stage V(b) is a member of the stage V(a).
+
+@ thm_von_neumann_stage_monotone
+For ordinals a and b in ON, if a is a subclass of b, then the stage V(a) is a subclass of the stage V(b).
+
 @ thm_set_rank_graph_is_class_function
 SetRankGraph is a class function whose domain is the class of all sets.
 
@@ -900,6 +966,12 @@ X is strictly smaller than Y exactly when the cardinality of X is a member of th
 @ thm_smaller_class_is_set
 If X is strictly smaller than Y, then X is a set.
 
+@ thm_less_or_equal_then_less
+If X injects into Y and Y has smaller cardinality than K, then X has smaller cardinality than K.
+
+@ thm_member_of_cardinal_is_smaller
+If the ordinal K in ON is a cardinal and a is a member of K, then a has smaller cardinality than K.
+
 @ thm_cardinal_induction
 If a set cardinal has a property as soon as all smaller cardinals have it, then every set cardinal has the property.
 
@@ -938,6 +1010,9 @@ If X and Y have the same cardinality, then their power classes have the same car
 
 @ def_functions_class
 The class of functions from X to A: the functions f whose domain is X and with f(x) in A for every x in X. For sets X and A its size is the cardinal power of the size of A to the size of X.
+
+@ def_cofinality
+The cofinality of an ordinal a is the least ordinal b with a function from b to a whose values are cofinal in a: every x in a is contained in one of the values.
 
 @ def_successor_cardinal
 The successor cardinal of X is the class of all ordinals that inject into X.
@@ -1083,6 +1158,171 @@ The outcomes of if b then c else d from the state s are the class conditional CI
 @ thm_while_unfolded
 The program while b do c means the same as: if b then (c; while b do c) else do nothing. The two programs are different trees.
 
+@ def_branch_signature
+The signature lists every label in L together with its branches.
+
+@ def_labelled_trees
+The well-founded trees in which every node has a label in L and one subtree for each branch of its label.
+
+@ def_tree_recursion
+The function on the trees with labels in L that is given by recursion: its value at a tree is computed by a from the label and the values at the subtrees. The definition takes what all such functions have in common; if a gives values in X, there is exactly one.
+
+@ def_states
+A state gives a natural number to each name of a variable in N.
+
+@ def_expression_labels
+A label says which construct stands at a node of an expression: a variable x in N, a natural number n, or a sum.
+
+@ def_expressions
+Expressions are trees built from variables in N and natural numbers with sums.
+
+@ def_variable_expression
+The expression that consists of the variable x.
+
+@ def_numeral_expression
+The expression that consists of the natural number n.
+
+@ def_sum_expression
+The expression e + f: a tree with the two subtrees e and f.
+
+@ def_expression_step
+In the state s a variable x has the value s(x), a number has itself as value, and a sum has the ordinal sum of the values of its parts.
+
+@ def_expression_algebra
+The algebra collects the step of every construct into one function, as recursion on trees needs it.
+
+@ def_expression_value
+ExpressionValue(N, s)(e) is the natural number that e has as value in the state s. It is defined by recursion on e.
+
+@ def_condition_labels
+A label says which construct stands at a node of a condition: an equation between two expressions, or a negation.
+
+@ def_conditions
+Conditions are trees built from equations between expressions with negations. They are syntax and not sets of states.
+
+@ def_equality_condition
+The condition e = f, as in x = 0. It is a tree with a label and no branches; the two expressions stand in the label.
+
+@ def_negated_condition
+The condition not b: a tree with the subtree b.
+
+@ def_condition_step
+The truth values are set1 for true and set0 for false. An equation is true when its two sides have the same value in the state s; a negation is true when its part is not.
+
+@ def_condition_algebra
+The algebra collects the step of every construct into one function, as recursion on trees needs it.
+
+@ def_condition_value
+ConditionValue(N, s)(b) is set1 if the condition b is true in the state s, and set0 if it is false. It is defined by recursion on b.
+
+@ def_updated
+Updated(s, x, n) gives n to the variable x and leaves the other values of s as they are.
+
+@ def_assignment_relation
+The pairs of a state s and the state that differs from s only in the value of x, which is the value of e in s.
+
+@ def_assignment_program
+The program x := e, as in y := 1. It is the atomic step with the relation of the assignment.
+
+@ def_true_states
+The set of the states in which b is true. It turns the syntax b into the set of states that IfProgram and WhileProgram need.
+
+@ def_if_zero_program
+The program: if x = 0 then y := 1 else y := 2. The variables x and y may be the same.
+
+@ def_hoare_triple
+The triple {P} c {Q} for partial correctness: if c is started in a state in P and ends, then it ends in a state in Q. It does not say that c ends.
+
+@ thm_variable_expression
+For every x in N the variable x is an expression.
+
+@ thm_numeral_expression
+Every natural number gives an expression.
+
+@ thm_sum_expression
+If e and f are expressions, then so is e + f.
+
+@ thm_expression_value_in_omega
+In every state each expression has a natural number as value.
+
+@ thm_value_of_variable
+The value of the variable x in the state s is s(x).
+
+@ thm_value_of_numeral
+The value of a number n is n in every state.
+
+@ thm_value_of_sum
+The value of e + f is the sum of the value of e and the value of f.
+
+@ thm_equality_condition
+If e and f are expressions, then e = f is a condition.
+
+@ thm_negated_condition
+If b is a condition, then so is not b.
+
+@ thm_condition_value_is_truth_value
+The truth value of a condition is set0 or set1.
+
+@ thm_value_of_equality
+The condition e = f is true in s exactly when e and f have the same value in s.
+
+@ thm_value_of_negation
+The condition not b is true in s exactly when b is not true in s.
+
+@ thm_states_set
+If the names of variables form a set, then so do the states.
+
+@ thm_updated_state
+If s is a state, x a variable and n a natural number, then Updated(s, x, n) is a state.
+
+@ thm_updated_variable
+After the change the variable x has the value n.
+
+@ thm_other_variables_kept
+A variable y other than x has the same value in Updated(s, x, n) as in s.
+
+@ thm_assignment_program
+If x is a variable and e an expression, then x := e is a program on the states.
+
+@ thm_meaning_of_assignment
+The program x := e leads from s to t exactly when s is a state and t is s with the value of e in s for x.
+
+@ thm_assignment_result
+After x := e the variable x has the value that e had before, and every other variable has the value that it had before.
+
+@ thm_true_states_power
+The states in which b is true form a set of states, so b can be the condition of an if or a while.
+
+@ thm_true_states_of_equality
+A state is in the set of e = f exactly when e and f have the same value in it.
+
+@ thm_true_states_of_negation
+A state is in the set of not b exactly when it is not in the set of b.
+
+@ thm_if_zero_example
+From every state s the program ends in exactly one state: s with the value 1 for y if s(x) = 0, and s with the value 2 for y otherwise.
+
+@ thm_if_zero_example_values
+At the end y has the value 1 if x had the value 0 at the start, and the value 2 otherwise. Every other variable keeps its value.
+
+@ thm_hoare_step
+The triple {P} r {Q} holds for an atomic step r if r leads from the states in P only to states in Q.
+
+@ thm_hoare_assignment
+The triple {P} x := e {Q} holds when P is the class of the states that the assignment sends into Q.
+
+@ thm_hoare_sequence
+If c leads from P to R and d leads from R to Q, then c followed by d leads from P to Q.
+
+@ thm_hoare_if
+If c leads from the states of P in b to Q, and d leads from the other states of P to Q, then if b then c else d leads from P to Q.
+
+@ thm_hoare_while
+If c, started in a state of P in b, ends only in P, then while b do c, started in P, ends only in states of P outside b. P is the invariant of the loop.
+
+@ thm_hoare_consequence
+A triple stays true when the class before the program gets smaller and the class after it gets larger.
+
 @ def_class_product
 The product of A and B is the class of all ordered pairs (a, b) with a in A and b in B.
 
@@ -1110,6 +1350,9 @@ If B has a member, then A injects into the product of A and B.
 @ thm_class_product_singleton
 If b is a set, then the product of A and the singleton of b has the cardinality of A.
 
+@ thm_product_with_singleton_tag
+If x is an element of the product A × {a}, then its second projection is a.
+
 @ thm_class_product_empty
 The product of any class and the empty set is the empty set.
 
@@ -1117,13 +1360,19 @@ The product of any class and the empty set is the empty set.
 If A is proper and B has a member, then the product of A and B is proper.
 
 @ def_class_sum
-The sum of A and B is the union of the pairs (a, 0) with a in A and the pairs (b, {0}) with b in B.
+The sum of A and B is the union of the pairs (a, set0) with a in A and the pairs (b, set1) with b in B.
 
 @ thm_class_sum_set
 If A and B are sets, then their disjoint sum is a set.
 
 @ thm_class_sum_monotone
 If A injects into C and B injects into D, then the sum of A and B injects into the sum of C and D.
+
+@ thm_class_sum_left_member
+If x is an element of A, then the pair (x, set0) is an element of the disjoint sum of A and B.
+
+@ thm_class_sum_right_member
+If x is an element of B, then the pair (x, set1) is an element of the disjoint sum of A and B.
 
 @ thm_class_sum_cardinality_cong
 The cardinality of a disjoint sum depends only on the cardinalities of the summands.
@@ -1193,6 +1442,9 @@ Let F and G have the same domain, which is a set, and let F(i) be strictly small
 
 @ thm_koenig_cofinality
 Let S be a set whose union contains A, and let every member of S be strictly smaller than A. Then A is strictly smaller than the class of functions from S to A.
+
+@ thm_cofinality
+For every ordinal a in ON, the cofinality of a is an ordinal contained in a, and some function from it to a has values that are cofinal in a.
 
 @ thm_functions_monotone_values
 Let X be a set and let A inject into B. Then the class of functions from X to A injects into the class of functions from X to B.
@@ -1935,6 +2187,183 @@ The code of each context has a code term.
 @ thm_sequent_codes_have_code_terms
 The code of each sequent has a code term.
 
+@ def_name_codes_code
+The code of the class term for the class of the codes of names.
+
+@ def_variable_codes_code
+The code of the class term for the class of the codes of variables.
+
+@ def_term_codes_code
+The code of the class term for the class of the codes of terms.
+
+@ def_formula_codes_code
+The code of the class term for the class of the codes of formulas.
+
+@ def_argument_codes_code
+The code of the class term for the class of the codes of lists of terms.
+
+@ def_one_bit_longer_code
+The code of the class term for the pairs of a bit and a member of the class with the code t.
+
+@ def_closed_term_code
+The set t is the code of a term, and no name is free in t.
+
+@ def_inclusion_code
+The code of the formula that says: every member of the class with the code a is a member of the class with the code b.
+
+@ def_pair_step_code
+The code of the formula that says: the class with the code r contains every pair of a member of the class with the code a and a member of the class with the code b.
+
+@ def_unary_step_code
+The code of the formula that says: the class with the code r contains (k, p) for every member p of the class with the code a.
+
+@ def_binary_step_code
+The code of the formula that says: the class with the code r contains (k, (p, q)) for all members p and q of the classes with the codes a and b.
+
+@ def_ternary_step_at_code
+The code of the formula that says: if s, t and u are members of the classes with the codes a, b and c, then (k, (s, (t, u))) is a member of the class with the code r.
+
+@ def_ternary_step_code
+The code of the formula that says: the class with the code r contains (k, (p, (q, u))) for all members p, q and u of the classes with the codes a, b and c.
+
+@ def_bit_step_code
+The code of the formula that says: for every class N, the class OneBitLonger(N) contains the pairs of a bit and a member of N.
+
+@ def_derives_member
+For every code term t of c, the formula that says that t is a member of the class with the code r is provable from D.
+
+@ thm_code_term_closed
+A code term of a set is the code of a term in which no name is free.
+
+@ thm_derives_member_by_term
+If t is a code term of c and the formula that says that t is a member of the class with the code r is provable from D, then DerivesMember(D, c, r) holds.
+
+@ thm_derives_included
+If it is provable from D that c is a member of the class with the code a, and that every member of this class is a member of the class with the code b, then it is provable from D that c is a member of the class with the code b.
+
+@ thm_derives_pair
+If the memberships of c and h, and the formula with the code PairStepCode(a, b, r), are provable from D, then the membership of the pair (c, h) in the class with the code r is provable from D.
+
+@ thm_derives_unary
+If the membership of c and the formula with the code UnaryStepCode(t, a, r) are provable from D, where t is a code term of k, then the membership of (k, c) is provable from D.
+
+@ thm_derives_binary
+If the memberships of c and h and the formula with the code BinaryStepCode(t, a, b, r) are provable from D, where t is a code term of k, then the membership of (k, (c, h)) is provable from D.
+
+@ def_derives_ternary_step
+No name is free in the terms with the codes a, b, c and r, and the formula with the code TernaryStepCode(k, a, b, c, r) is provable from D.
+
+@ thm_derives_ternary
+If DerivesTernaryStep(D, t, a, b, c, r) holds and the memberships of d, h and m are provable from D, where t is a code term of k, then the membership of (k, (d, (h, m))) is provable from D.
+
+@ def_derives_name_steps
+The formulas that say that the empty set is the code of a name, and that eight more bits before the code of a name give the code of a name, are provable from D.
+
+@ thm_derives_one_bit_longer
+If the steps for names and the membership of n in the class with the code a are provable from D, then for each bit b the membership of (b, n) in the class with the code OneBitLongerCode(a) is provable from D.
+
+@ thm_derives_name_codes
+If the steps for names are provable from D and c is the code of a name, then it is provable from D that c is the code of a name.
+
+@ def_derives_variable_steps
+The steps for names are provable from D, and so is the formula that says that each code of a name gives the code of a variable.
+
+@ thm_derives_variable_codes
+If the steps for variables are provable from D and c is the code of a variable, then it is provable from D that c is the code of a variable.
+
+@ def_derives_negation_steps
+The formulas for the formation steps of falsity, truth, the empty conjunction, the empty disjunction and negations are provable from D.
+
+@ def_derives_connective_steps
+The formulas for the formation steps of implications, conjunctions, disjunctions and biconditionals are provable from D.
+
+@ def_derives_quantifier_steps
+The formulas for the formation steps of membership, formula variables and the two quantifiers are provable from D.
+
+@ def_derives_predicate_steps
+The formulas for the formation steps of predicate symbols, defined binders of formulas and conditional formulas are provable from D.
+
+@ def_derives_formula_binding_steps
+The formulas for the formation steps of explicit substitution and let in formulas are provable from D.
+
+@ def_derives_comprehension_steps
+The formulas for the formation steps of variables, comprehensions and the two epsilon terms are provable from D.
+
+@ def_derives_operator_steps
+The formulas for the formation steps of operator symbols, defined binders of terms and conditional terms are provable from D.
+
+@ def_derives_term_binding_steps
+The formulas for the formation steps of explicit substitution and let in terms are provable from D.
+
+@ def_derives_argument_steps
+The formulas for the formation steps of the empty list of terms and a list with one term more are provable from D.
+
+@ def_derives_syntax_steps
+The formulas for all formation steps of names, variables, terms, formulas and lists of terms are provable from D.
+
+@ thm_derives_term_codes
+If all formation steps are provable from D and c is the code of a term, then it is provable from D that c is the code of a term.
+
+@ thm_derives_formula_codes
+If all formation steps are provable from D and c is the code of a formula, then it is provable from D that c is the code of a formula.
+
+@ thm_derives_argument_codes
+If all formation steps are provable from D and c is the code of a list of terms, then it is provable from D that c is the code of a list of terms.
+
+@ def_bit_list_closed
+R contains the empty set, and with each n the pair of a bit and n.
+
+@ def_bit_lists
+The finite lists of bits: the least class that contains the empty set and, with each list, the list with one bit more in front.
+
+@ thm_bit_lists_closed
+The empty set is a list of bits, and a list of bits with one bit more in front is a list of bits.
+
+@ thm_bit_lists_induction
+A class that contains the empty set and, with each n, the pair of a bit and n, contains every list of bits.
+
+@ thm_name_codes_are_bit_lists
+The code of each name is a list of bits.
+
+@ def_pair_not_empty_code
+The code of the formula that says: no pair is equal to the empty set.
+
+@ def_empty_not_pair_code
+The code of the formula that says: the empty set is not equal to any pair.
+
+@ def_first_parts_differ_code
+The code of the formula that says: two pairs with different first parts are different.
+
+@ def_second_parts_differ_code
+The code of the formula that says: two pairs with different second parts are different.
+
+@ def_derives_pair_facts
+The formulas that say which pairs are different, and that the bits 0 and 1 are different, are provable from D.
+
+@ def_derives_unequal
+For every code term s of c and every code term t of d, the formula that says that s and t are not equal is provable from D.
+
+@ thm_derives_first_parts_unequal
+If the facts about pairs and the inequality of a and c are provable from D, then the inequality of the pairs (a, b) and (c, d) is provable from D.
+
+@ thm_derives_second_parts_unequal
+If the facts about pairs and the inequality of b and d are provable from D, then the inequality of the pairs (a, b) and (c, d) is provable from D.
+
+@ thm_derives_pair_not_empty
+If the facts about pairs are provable from D, then it is provable from D that the pair (a, b) is not equal to the empty set.
+
+@ thm_derives_empty_not_pair
+If the facts about pairs are provable from D, then it is provable from D that the empty set is not equal to the pair (a, b).
+
+@ thm_derives_bits_unequal
+If the facts about pairs are provable from D, then the inequality of two different bits is provable from D.
+
+@ thm_derives_bit_lists_unequal
+If the facts about pairs are provable from D, then the inequality of two different lists of bits is provable from D.
+
+@ thm_derives_names_unequal
+If the facts about pairs are provable from D, then the inequality of the codes of two different names is provable from D.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
@@ -2028,6 +2457,9 @@ For ordinals a and b, a set is in a b exactly when it is in a c + a for some c <
 @ thm_ordinal_product_members
 For ordinals a and b, the members of a b are the ordinals a c + r with c < b and r < a.
 
+@ thm_ordinal_product_member
+For ordinals a and b, if c is a member of b and d is a member of a, then a · c + d is a member of a · b.
+
 @ thm_ordinal_product_zero
 A product with 0 on the right is 0.
 
@@ -2061,6 +2493,12 @@ A common left factor that is not 0 can be cancelled.
 @ thm_ordinal_product_contains_right
 A product with a nonzero left factor is at least its right factor.
 
+@ thm_ordinal_product_contains_left
+For ordinals a and b in ON, if 0 is a member of b, then a is a subclass of a · b.
+
+@ thm_ordinal_product_positive
+For ordinals a and b in ON, if 0 is a member of a and of b, then 0 is a member of a · b.
+
 @ thm_ordinal_product_distributive
 Multiplication distributes over a sum on the right.
 
@@ -2081,6 +2519,9 @@ The power of two ordinals is an ordinal.
 
 @ thm_ordinal_power_one_step
 For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c a for some c < b.
+
+@ thm_ordinal_power_positive
+For ordinals a and b in ON, 0 is a member of the power of a with exponent b.
 
 @ thm_ordinal_power_zero
 Every ordinal to the power 0 is 1.

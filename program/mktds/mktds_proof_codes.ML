@@ -151,7 +151,7 @@ struct
         val first = allSetI a (impI h (on_axiom va (assume h)))
         val (p, q) = (mem (pair vu (oimp va vb)) r, mem (pair vv va) r)
         val second = allSetIs [u, v, a, b] (impIs [p, q] (on_mp (vu, vv, va, vb) (assume p) (assume q)))
-      in close_def_with [a, u, v, b] (closed r d) (andI first second) end
+      in close_def_with [a, u, v, b] (closed r d) (andI2 first second) end
     fun closed_parts th = let val th = open_def th in (andE1 th, andE2 th) end
 
     fun proof_intro u a d sets th_for =       (* th_for r (closed r d |- closed r d) proves pair(u, a) in r *)

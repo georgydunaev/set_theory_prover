@@ -44,6 +44,7 @@ ROLES = {
     "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
+    "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that a side condition holds"),
@@ -170,7 +171,8 @@ ROLES = {
     "nbgt/site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
     "mktd1/site/MKTD1A_html_generator.ML": ("generator", "MKTD1A pages: loads the mktd1_*.ML files and writes every page"),
     "mktd1/site/mktd1_symbol_words.ML": ("generator", "MKTD1A pages: words that link to a symbol page"),
-    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1A pages: printed formulas as linked HTML (Unicode, ASCII)"),
+    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1A pages: links in formulas written by hand; the ASCII form of a sign"),
+    "mktd1/site/mktd1_tree_printer.ML": ("generator", "MKTD1A pages and book: a syntax tree as Unicode, ASCII and LaTeX with links"),
     "mktd1/site/mktd1_entry_data.ML": ("generator", "MKTD1A pages: index entries as data"),
     "mktd1/site/mktd1_used_by.ML": ("generator", "MKTD1A pages: which lemmas and theorems cite an entry"),
     "mktd1/site/mktd1_entry_rows.ML": ("generator", "MKTD1A pages: one entry as an HTML table"),
@@ -187,9 +189,10 @@ ROLES = {
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/used_by.ML": ("generator", "the field Used by of an entry page and the page of the most used entries, for all systems"),
     "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
-    "shared/html/formula_names.ML": ("generator", "names for the subformulas that occur again on a derivation page"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
+    "mktd1/site/derivation_names.ML": ("generator", "names for the contexts, formulas and terms that occur again in a derivation"),
+    "mktd1/site/derivation_reader.ML": ("generator", "reads the data of a derivation and writes its names out"),
     "mktd1/site/derivations.ML": ("generator", "names, addresses and data of the derivations that the site shows"),
     "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "mktd1/site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
@@ -198,6 +201,7 @@ ROLES = {
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
+    "shared/libs/display_name.ML": ("tool", "names of variables written like LaTeX, and how a reader sees them"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
     "experiments/lcf.ML": ("experiment", "a separate LCF-style pedestal"),
@@ -207,6 +211,9 @@ ROLES = {
     "experiments/tptp_translator.ML": ("experiment", "TPTP exporter"),
     "experiments/unification.ML": ("experiment", "first-order unification"),
     "experiments/subsumption.ML": ("experiment", "clause subsumption"),
+    "experiments/mktd1_proof_codes.ML": ("experiment", "D1 of plan 10: time and size of the proof that a theorem is derivable on codes"),
+    "experiments/mktd1_proof_codes_rules.ML": ("experiment", "the lemmas for it, one for each rule and each former"),
+    "experiments/mktd1_proof_codes_translation.ML": ("experiment", "the program from a proof in T to the proof for its code"),
     "experiments/hol_definitions.ML": ("experiment", "HOL-style definitional extension"),
     "experiments/hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
 }
@@ -268,7 +275,7 @@ def deps(path):
         return []
     names = USE.findall(text)
     # use (mktd3Path "theories" "theory_source.ML")
-    names += ["/".join((system, *parts)) for system, *parts in re.findall(r'\((mktd[0-9])Path\s+"([a-z_]+)"\s+"([A-Za-z0-9_]+\.ML)"\)', text)]
+    names += ["/".join((system, *parts)) for system, *parts in re.findall(r'\((mktd[0-9])Path\s+"([a-z_./]+)"\s+"([A-Za-z0-9_]+\.ML)"\)', text)]
     if path.endswith("all_obelisk_modules.ML"):
         names += re.findall(r'"([^"]+\.ML)"', text)
     # [WHY] A list of bare file names (verified_theorems.ML loads library_*.ML so) names files

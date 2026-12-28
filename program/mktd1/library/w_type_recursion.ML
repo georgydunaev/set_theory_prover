@@ -19,7 +19,7 @@
 structure WTypeRecursion =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit TypeFormerModels TermRangeKit
+  open GlobVar ThmWithPrf SeqKit TypeFormerModels TermRangeKit DunaevPairRules
   exception WTypeRecursionError of string
   fun err s = raise WTypeRecursionError s
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
@@ -27,8 +27,6 @@ local
   fun dom t = EInject (CHDom t)
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
-  fun dest_pair t =
-    case t of EInject h => (case destCHOPair h of SOME pq => pq | NONE => err "dest_pair") | _ => err "dest_pair"
   fun dest_arrow (EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), EInject (HLO (VClass x))])))) = (a, x)
     | dest_arrow _ = err "dest_arrow"
   fun fresh () = DefGen.fresh_var ()
@@ -45,14 +43,6 @@ local
   fun generalize v k = let val w = fresh () in allI v (allE (allI w (k (EVar w))) [EVar v]) end
   (* the body of exists-conjunct of a comprehension z in K <-> z set /\ phi *)
   fun condition iff = #2 (dest_and (#2 (dest_iff (concl iff))))
-  val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
-  val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
-  fun pairInj thEq =
-    let val (l, r) = dest_eq (concl thEq)
-        val (a, b) = dest_pair l and (c, d) = dest_pair r
-    in use (allE opair_inj_l [a, b, c, d]) thEq end
-  fun pairSet thA thB =
-    use (allE pair_set_l [valOf (setPart (concl thA)), valOf (setPart (concl thB))]) (andI thA thB)
   (* Equality of set parameters transports a formula through its comprehension. *)
   fun transport property eq setLeft fact =
     let val (left, right) = dest_eq (concl eq)
@@ -74,7 +64,7 @@ local
     in allI fv (allI xv (allI bv (impI (eval_by_sv (andE1 th) (andE1 (andE2 th)) single)))) end
   fun valueAt thP setB single =
     let val (p, f) = dest_in (concl thP)
-        val (x, b) = dest_pair p
+        val (x, b) = pairParts p
     in use (allE evaluation [f, x, b]) (andI thP (andI setB single)) end
 
   (* ---- set functions: gl |- f in Arrow(A, X) ---- *)
@@ -93,22 +83,24 @@ local
              val value = valueAt pairIn (in_set (andE2 (andE2 body))) (L single)
          in k (andE1 body) (andE1 (andE2 body)) (andE2 (andE2 body)) value end
          | _ => err "arrowElim") end
+  val thm_function_space_value = lawUnder "thm_function_space_value" [GlobVar.vA, GlobVar.vX, GlobVar.vf, GlobVar.va]
+    (fn [A, X, f, b] => [In f (arrowT (A, X)), In b A] | _ => err "function space")
+    (fn [A, X, f, b] => (fn [thF, thB] =>
+        exEn 1 (use (allE (#total (arrowParts thF)) [b]) thB) (fn [y] => fn hy =>
+          arrowElim thF hy (fn eq => fn _ => fn vX => fn value =>
+            let
+              val inj = equalParts eq                                   (* b = u /\ y = v *)
+              val (u, v) = pairParts (#2 (dest_eq (concl eq)))
+              val fb = rw (eqSym (andE1 inj)) (Eq (app (f, b)) v) value
+              val vfb = eqSym fb
+              val p1 = rw (andE2 inj) (In (pr (b, v)) f) (lift (gl_of eq) hy)
+            in andI (rw vfb (In (pr (b, app (f, b))) f) p1) (rw vfb (In (app (f, b)) X) vX) end)
+          | _ => err "function space")
+      | _ => err "function space") | _ => err "function space")
   (* b in A  ==>  ((b, f(b)) in f, f(b) in X) *)
   fun arrowAt thF thB =
-    let
-      val b = subject thB
-      val {f, X, total, ...} = arrowParts (lift (gl_of thB) thF)
-      val both = exEn 1 (use (allE total [b]) thB) (fn [y] => fn hy =>
-        arrowElim thF hy (fn eq => fn _ => fn vX => fn value =>
-          let
-            val inj = pairInj eq                                   (* b = u /\ y = v *)
-            val (u, v) = dest_pair (#2 (dest_eq (concl eq)))
-            val g = gl_of eq
-            val fb = rw (eqSym (andE1 inj)) (Eq (app (f, b)) v) value
-            val vfb = eqSym fb
-            val p1 = rw (andE2 inj) (In (pr (b, v)) f) (lift g hy)
-          in andI (rw vfb (In (pr (b, app (f, b))) f) p1) (rw vfb (In (app (f, b)) X) vX) end)
-        | _ => err "arrowAt")
+    let val {f, A, X, ...} = arrowParts thF
+        val both = citeLaw thm_function_space_value [A, X, f, subject thB] [thF, thB]
     in (andE1 both, andE2 both) end
   (* f, g in Arrow(A, X);  agree : b in A ==> f(b) = g(b)  ==>  f = g *)
   fun arrowExt thF thG agree =
@@ -122,7 +114,7 @@ local
         in subI f g zv (arrowElim thF thZ (fn eq => fn uA => fn _ => fn value =>
              let
                val gz = gl_of eq
-               val (u, v) = dest_pair (#2 (dest_eq (concl eq)))
+               val (u, v) = pairParts (#2 (dest_eq (concl eq)))
                val vEq = eqTrans (eqSym (agree uA)) value           (* g(u) = v *)
                val (inG, _) = arrowAt (lift gz thG) uA
                val inG' = rw vEq (In (pr (u, v)) g) inG
@@ -136,12 +128,12 @@ local
       fun node b = pr (b, term b)
       val K = rangeClass A node
       val setK = rangeSet setA K node
-      fun nodeIn thB = valueInRange K (pairSet (in_set thB) (in_set (inX thB))) thB
+      fun nodeIn thB = valueInRange K (pairIsSet (in_set thB) (in_set (inX thB))) thB
       (* (b, y) in K  ==>  term(b) = y *)
       fun valueOf thP =
         exEn 1 (unpack K thP) (fn [w] => fn body =>
-          let val inj = pairInj (andE2 body)
-              val (_, y) = dest_pair (subject thP)
+          let val inj = equalParts (andE2 body)
+              val (_, y) = pairParts (subject thP)
           in transport (fn t => Eq (term t) y) (andE1 inj) (in_set (andE1 body)) (andE2 inj) end
           | _ => err "valueOf")
       val iff = elem def_arrow_cert [A, X] K
@@ -167,17 +159,21 @@ local
     in {k = K, arrow = thK, value = fn thB =>
           let val {single, ...} = arrowParts (lift (gl_of thB) thK)
           in valueAt (nodeIn thB) (in_set (inX thB)) single end} end
+  val thm_function_space_domain_is_set = lawUnder "thm_function_space_domain_is_set" [GlobVar.vA, GlobVar.vX, GlobVar.vf]
+    (fn [A, X, f] => [In f (arrowT (A, X))] | _ => err "function space")
+    (fn [A, X, f] => (fn [thF] =>
+        let
+          val rv = fresh ()
+          fun reps m =
+            let val b = subject m
+                val (inF, _) = arrowAt thF m
+            in exI (Ex rv (And (In (EVar rv) f) (Eq (CPr1 (EVar rv)) b))) (pr (b, app (f, b)))
+                 (andI inF (lift (gl_of m) (firstOf (b, app (f, b))))) end
+        in setOfRange (in_set thF) A CPr1 reps end
+      | _ => err "function space") | _ => err "function space")
   (* f in Arrow(A, X)  ==>  A set *)
   fun arrowDomainSet thF =
-    let
-      val {f, A, set, ...} = arrowParts thF
-      val rv = fresh ()
-      fun reps m =
-        let val b = subject m
-            val (inF, _) = arrowAt thF m
-        in exI (Ex rv (And (In (EVar rv) f) (Eq (CPr1 (EVar rv)) b))) (pr (b, app (f, b)))
-             (andI inF (lift (gl_of m) (pr1_pair b (app (f, b))))) end
-    in setOfRange set A CPr1 reps end
+    let val {f, A, X, ...} = arrowParts thF in citeLaw thm_function_space_domain_is_set [A, X, f] [thF] end
 
   (* ---- the algebra ---- *)
   val Bf = fresh () and Xf = fresh () and af = fresh ()
@@ -225,7 +221,7 @@ local
       val inC = use (allE (andE2 (fwd (kappa_iff Rec (subject prev)) prev)) [C]) (lift gb hc)
       val L = lift gc
       val res = use (allE hc [x, f, k]) (andI (L thX) (andI (L thF) (andI (L thK) (allI cbv (impI inC)))))
-    in bwd iff (andI (pairSet (in_set (wIntro thX thF)) (in_set (algAt thX thK))) (allI cv (impI res))) end
+    in bwd iff (andI (pairIsSet (in_set (wIntro thX thF)) (in_set (algAt thX thK))) (allI cv (impI res))) end
 
   (* z in Rec  ==>  exists x f k. z = ((x, f), a((x, k))) /\ premise(Rec, x, f, k) *)
   val izv = fresh () and ixv = fresh () and ifv = fresh () and ikv = fresh ()
@@ -254,9 +250,9 @@ local
   (* (w, y) in Rec  ==>  y in X *)
   fun valueInX thR =
     exEn 3 (inversion thR) (fn [x, f, k] => fn body =>
-      let val (_, y) = dest_pair (subject thR)
+      let val (_, y) = pairParts (subject thR)
           val (thX, _, thK, _) = parts (andE2 body)
-      in rw (eqSym (andE2 (pairInj (andE1 body)))) (In y X) (algAt thX thK) end
+      in rw (eqSym (andE2 (equalParts (andE1 body)))) (In y X) (algAt thX thK) end
       | _ => err "valueInX")
 
   (* the value of w in Rec, as a choice term *)
@@ -285,7 +281,7 @@ local
   fun uniqEq thU th1 th2 =
     exEn 1 (andE2 (uniqParts thU)) (fn [_] => fn body =>
       let val L = lift (gl_of body)
-          fun eq th = use (allE (andE2 body) [#2 (dest_pair (subject th))]) (L th)
+          fun eq th = use (allE (andE2 body) [#2 (pairParts (subject th))]) (L th)
       in eqTrans (eq th1) (eqSym (eq th2)) end
       | _ => err "uniqEq")
   val uniqSub = let val v = fresh () val h = In (EVar v) Uniq in subI Uniq W v (andE1 (uniqParts (hyp [h] h))) end
@@ -324,8 +320,8 @@ local
         let
           val g1 = gl_of body
           val L = lift g1
-          val inj = pairInj (andE1 body)
-          val xf = pairInj (andE1 inj)                                (* x = x' /\ f = f' *)
+          val inj = equalParts (andE1 body)
+          val xf = equalParts (andE1 inj)                                (* x = x' /\ f = f' *)
           val (_, _, thK', br) = parts (andE2 body)
           val toX = eqSym (andE1 xf) and toF = eqSym (andE2 xf)
           val thK2 = rw toX (In k' (arrowT (arity x, X))) thK'

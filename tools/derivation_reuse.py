@@ -18,17 +18,23 @@ def parse(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
-    def text(pieces):
-        return "".join(p if isinstance(p, str) else f"§{p}" for p in pieces)     # a string is its own characters
+    names, steps = [], {}
+    count = {"context": 0, "formula": 0, "term": 0}
 
-    steps = {}
-    for number, step in enumerate(data["steps"], 1):
-        premises = step.get("premises", [])
+    def text(t):     # a string is its own characters, a number k the k-th name, as the page shows it
+        return "".join(p if isinstance(p, str) else names[abs(p) - 1] for p in ([t] if isinstance(t, str) else t))
+
+    for line in data["lines"]:
+        if "sequent" not in line:
+            sort = next(iter(line))
+            count[sort] += 1
+            names.append({"context": "Γ", "formula": "§", "term": "¶"}[sort] + str(count[sort]))
+            continue
+        premises = line.get("premises", [])
         local = [p for p in premises if isinstance(p, int)]
-        theory, context, formula = step["sequent"]
-        sequent = "(%s,%s⊢%s)" % (text(theory), f"Γ{context}" if isinstance(context, int) else text(context),
-                                  text(formula))
-        steps[number] = (step.get("rule") or step["alias"], local, len(premises) - len(local), sequent)
+        theory, context, formula = map(text, line["sequent"])
+        steps[len(steps) + 1] = (line.get("rule") or line["alias"], local, len(premises) - len(local),
+                                 f"({theory},{context}⊢{formula})")
     return steps
 
 

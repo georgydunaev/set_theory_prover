@@ -43,6 +43,17 @@ Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikiped
 @ math/trusted-base | Trusted computing base
 The parts of a proof checker that must be correct for an accepted proof to be correct: the [[pedestal]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of the file FACTBOOK.md of the prover.
 
+@ math/discouraged-usage | Discouraged usage
+A label of a definition, an [[axiom]] or a theorem, here called an entry. The label says that new proofs should not use the entry, why, and what to use instead. It is advice: a proof that uses such an entry is as valid as any other. The reason is one of these names.
+
+model-specific: the entry shows how a notion is built, such as the definition of the ordered pair. The entries to use instead hold for every construction of the notion that has them, so a proof that uses only these does not depend on the construction.
+
+weaker: the formula of the entry to use instead assumes less or concludes more. special-case: the entry is an instance of the entry to use instead. proof-step: the entry was made for the proof of the entry to use instead.
+
+more-assumptions: the entry to use instead is proved without choice, excluded middle or Tarski's axiom, and this one is not. unchecked: the entry stands in the place of a theorem, but no [[derivation]] of it was checked.
+
+derived-axiom: the entry is a theorem that repeats the axiom to use instead. restated: the formula of the entry is equivalent to that of the entry to use instead. demonstration: the entry shows a technique or a paradox and is not made for other proofs.
+
 @ math/propositions-as-types | Propositions as types
 The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of the proposition ‹⟦A⟧ → ⟦B⟧› is a function that turns proofs of A into proofs of B.
 
@@ -306,17 +317,6 @@ A statement the MKTD1A [[pedestal]] accepts as an [[axiom]] through its general 
 
 @ mktd1/entry | Entry
 One numbered item of the MKTD1A index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
-
-@ mktd1/discouraged-usage | Discouraged usage
-A label of an entry that says that new proofs should not use it, why, and what to use instead. It is advice: a proof that uses such an entry is as valid as any other. The reason is one of these names.
-
-model-specific: the entry shows how a notion is built, such as the definition of the ordered pair. The entries to use instead hold for every construction of the notion that has them, so a proof that uses only these does not depend on the construction.
-
-weaker: the formula of the entry to use instead assumes less or concludes more. special-case: the entry is an instance of the entry to use instead. proof-step: the entry was made for the proof of the entry to use instead.
-
-more-assumptions: the entry to use instead is proved without choice, excluded middle or Tarski's axiom, and this one is not. unchecked: the entry is an [[postulate|unchecked postulate]].
-
-derived-axiom: the entry is a theorem that repeats the axiom to use instead. restated: the formula of the entry is equivalent to that of the entry to use instead. demonstration: the entry shows a technique or a paradox and is not made for other proofs.
 
 @ mktd1/symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1A, MKTD3 or both).

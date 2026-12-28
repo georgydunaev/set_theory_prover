@@ -75,10 +75,10 @@ If $\vdash\varphi$ is a value of type \code{BasePedestal.thm}, then $s\models\va
 assignment $s$.
 \end{theorem}
 \begin{proof}
-The type is abstract, so it is enough to consider the axioms and the four rules. The premise of a
-rule holds for \emph{every} assignment. \textsc{mp} is the truth table of $\to$. \textsc{gen} changes
+The type is abstract, so it is enough to consider the axioms and the four rules. What a premise of a
+rule proves holds for \emph{every} assignment. \textsc{mp} is the truth table of $\to$. \textsc{gen} changes
 $s$ at $x$. \textsc{inst\_term} and \textsc{inst\_meta} are Lemma~\ref{lem:subst}: the conclusion at
-$s$ is the premise at a changed assignment.
+$s$ is the formula of the premise at a changed assignment.
 
 \emph{Logic.} \code{weakening}, \code{frege} and \code{double\_negation} are tautologies, \code{refl}
 and \code{leibniz} hold because $=$ is identity, and \code{instantiation} holds because $s(y)\in M$. In

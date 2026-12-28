@@ -36,8 +36,9 @@ fun write_symbol_references () =
         val (kind,s,n) = key
         fun uses name =
           case List.find (fn (id,_) => id=name) (!entry_occurrences) of
-              SOME (_,(_,items)) =>
-                Vector.exists (fn (PrintOccurrence.Named k,_) => k=key | _ => false) items
+              SOME (_, {formula = (_, items), schema = (_, typed), ...}) =>
+                let val names = Vector.exists (fn (TreePrinter.Occurrence (PrintOccurrence.Named k), _) => k = key | _ => false)
+                in names items orelse names typed end
             | NONE => false
         val entries = List.filter (uses o #1) entry_registry
         fun entry_item (name,_) =
@@ -57,12 +58,10 @@ fun write_symbol_references () =
               NONE => []
             | SOME fm =>
                 let
-                  val marked = capture_occurrences (fn () =>
-                    (with_show_types false (fn () => Truth.Expression.dStr dStr_init fm), ""))
-                  val _ = entry_occurrences := (path,marked) :: !entry_occurrences
+                  val _ = remember_statement path (fn () => Truth.Expression.dStr dStr_init fm)
                 in
                   [htH2 "Defining formula",
-                   htPre (render_occurrences UnicodeView ("../" ^ entries_page) path false "")]
+                   htPre (render_formula TreePrinter.Unicode ("../" ^ entries_page) path)]
                 end
         val index =
           if null entries then []

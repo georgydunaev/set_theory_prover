@@ -416,7 +416,7 @@ Abbreviations, accepted (387)
   abbrevFm member_pair
   abbrevTerm membership_on
 
-Proved (833)
+Proved (836)
 
   thm_a01
   thm_a02
@@ -528,6 +528,9 @@ Proved (833)
   thm_inter_subset_right
   thm_union_subset_left
   thm_union_subset_right
+  thm_union_exchange
+  thm_inter_exchange
+  thm_upair_exchange
   thm_inter_idem_subset
   thm_union_idem_subset
   thm_inter_set_left

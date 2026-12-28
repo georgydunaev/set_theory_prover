@@ -229,10 +229,76 @@ struct
   (* s : Subset a b and h : z in a give z in b *)
   fun useSubset a b s z h = App (App (unfolded (Subset a b) s, z), h)
   (* [WHY] The search cites the named facts instead of proving them again in each proof: thm_a06 and
-     thm_a07 (a or b from a, from b) of logic.mktd3, thm_member_is_set (an element is a set) of
-     set_axioms.mktd3; every file with a tactic proof comes after both. *)
-  fun citeOrIntro a b left t = apply (Const (if left then "thm_a06" else "thm_a07")) [a, b, t]
+     thm_a07 (a or b from a, from b) and thm_true of logic.mktd3, thm_member_is_set (an element is a set)
+     and thm_every_set_in_v of set_axioms.mktd3, and the inclusions of membership.mktd3: a class in a
+     union and in V, and a union, intersection or pair in the same with its two classes exchanged; every
+     file with a tactic proof comes after these. *)
   fun citeMemberIsSet z a h = apply (Const "thm_member_is_set") [z, a, h]
+  (* t : a (left) or t : b gives goal, which is a or b by definition *)
+  fun citeOrIntro goal a b left t =
+    case goal of
+      App (App (Const "In", z), u as App (App (Const "BinUnion", x), y)) =>
+        if left then useSubset x u (apply (Const "thm_union_subset_left") [x, y]) z t
+        else useSubset y u (apply (Const "thm_union_subset_right") [x, y]) z t
+    | _ => asT goal (apply (Const (if left then "thm_a06" else "thm_a07")) [a, b, t])
+  (* the first result among the attempts *)
+  fun firstOf [] = NONE
+    | firstOf (f :: fs) = (case f () of SOME p => SOME p | NONE => firstOf fs)
+  (* p : z in a, where goal is z in V, or z in a with the two arguments of a exchanged *)
+  fun citeInclusion goal (p, statement) =
+    let
+      fun exchanged operation lemma =
+        case (statement, goal) of
+          (App (App (Const "In", z), c as App (App (Const f, x), y)),
+           App (App (Const "In", z'), d as App (App (Const f', y'), x'))) =>
+            if f = operation andalso f' = operation andalso z = z' andalso x = x' andalso y = y'
+            then SOME (useSubset c d (apply (Const lemma) [x, y]) z p) else NONE
+        | _ => NONE
+      fun inV () =
+        case (statement, goal) of
+          (App (App (Const "In", z), a), App (App (Const "In", z'), v as Const "V")) =>
+            if z = z' then SOME (useSubset a v (apply (Const "thm_subset_v") [a]) z p) else NONE
+        | _ => NONE
+    in
+      firstOf [fn () => exchanged "BinUnion" "thm_union_exchange", fn () => exchanged "BinInter" "thm_inter_exchange",
+               fn () => exchanged "UPair" "thm_upair_exchange", inV]
+    end
+
+  fun withoutCasts (Let ("asT", _, t, Var "asT")) = withoutCasts t
+    | withoutCasts t = t
+
+  (* The proof with fewer steps: (fn (h : a) => b) q becomes b with q for h, unless a longer q would be
+     repeated, and fn (h : a) => f h becomes f.
+     [WHY] The search splits a hypothesis such as (a and b -> c) into functions of one hypothesis each,
+     and their applications to proofs at hand would be written out in every proof. The type a stays as a
+     cast of q, because a projection or an application needs its argument at the type as written. *)
+  fun shortened (proof : Term) : Term =
+    let
+      fun isShort (Var _) = true
+        | isShort (Const _) = true
+        | isShort (Fst t) = isShort (withoutCasts t)
+        | isShort (Snd t) = isShort (withoutCasts t)
+        | isShort _ = false
+      fun uses x t =
+        let val n = ref 0
+        in ignore (mapTerm (fn Var y => (if x = y then n := !n + 1 else (); NONE) | _ => NONE) t); !n end
+      fun go t =
+        mapTerm (fn App (f, q) => SOME (applied (go f) (go q))
+                  | Lam (x, a, b) => SOME (abstracted x a (go b))
+                  | _ => NONE) t
+      and applied f q =
+        case withoutCasts f of
+          Lam (x, a, b) =>
+            if isShort (withoutCasts q) orelse uses x b <= 1 then go (subst x (asT a q) b) else App (f, q)
+        | _ => App (f, q)
+      and abstracted x a b =
+        case withoutCasts b of
+          App (f, q) =>
+            if withoutCasts q = Var x andalso not (List.exists (fn y => y = x) (freeVars f)) then f
+            else Lam (x, a, b)
+        | _ => Lam (x, a, b)
+    in go proof end
+
   (* equal members: p proves forall z. z in x <-> z in y *)
   fun byExtensionality x y p = apply (Const "axm_extensionality") [x, y, p]
 
@@ -277,8 +343,6 @@ struct
     let
       val counter = ref 0
       fun new base = (counter := !counter + 1; base ^ "_" ^ Int.toString (!counter))
-      fun firstOf [] = NONE
-        | firstOf (f :: fs) = (case f () of SOME p => SOME p | NONE => firstOf fs)
       fun pick _ _ [] = NONE
         | pick seen f (h :: hs) = (case f h (List.rev seen @ hs) of SOME p => SOME p | NONE => pick (h :: seen) f hs)
       fun open' ty p = asT (unfoldStatement ty) p
@@ -291,17 +355,22 @@ struct
         case List.find (fn (_, t) => shapeOf keep t = IsFalse) hs of
           SOME (p, _) => SOME (if g = Const "False" then p else exFalso g p)
         | NONE =>
+        case firstOf (List.map (fn h => fn () => citeInclusion g h) hs) of
+          SOME p => SOME p
+        | NONE =>
+        case disjunctAtHand hs g of
+          SOME p => SOME p
+        | NONE =>
         case pick [] (splitHyp n cs g) hs of
           SOME r => r
         | NONE =>
         case shapeOf keep g of
-          IsTrue => SOME TrueIntro
+          IsTrue => SOME (Const "thm_true")
         | IsAnd (a, b) =>
-            (case go n cs hs a of
-               NONE => NONE
-             | SOME p => (case go n cs hs b of
-                            NONE => NONE
-                          | SOME q => SOME (asT g (asT (And a b) (Pair (p, q))))))
+            (case (go n cs hs a, g) of
+               (NONE, _) => NONE
+             | (SOME p, App (App (Const "In", z), Const "V")) => SOME (apply (Const "thm_every_set_in_v") [z, p])
+             | (SOME p, _) => Option.map (fn q => asT g (asT (And a b) (Pair (p, q)))) (go n cs hs b))
         | IsImpl (a, b) =>
             let val h = new "h"
             in Option.map (fn p => asT g (Lam (h, a, p))) (go n cs ((Var h, a) :: hs) b) end
@@ -311,6 +380,15 @@ struct
                  (go n (if s = TClass then Var x' :: cs else cs) hs (eval [] (subst x (Var x') b)))
             end
         | shape => firstOf (goalSteps n cs hs g shape @ hypSteps n cs hs g)
+      (* [WHY] A disjunction with a side at hand is proved before a hypothesis is split, or each case of
+         the split would repeat its proof. *)
+      and disjunctAtHand hs g =
+        case shapeOf keep g of
+          IsOr (a, b) =>
+            firstOf (List.map (fn (side, left) => fn () =>
+              Option.map (fn (p, _) => citeOrIntro g a b left p) (List.find (fn (_, t) => alphaEq t side) hs))
+              [(a, true), (b, false)])
+        | _ => NONE
       (* invertible steps on a hypothesis; SOME r ends the search with r *)
       and splitHyp n cs g (p, t) rest =
         case shapeOf keep t of
@@ -345,7 +423,7 @@ struct
                     IsOr (a1, a2) =>
                       let
                         val h = new "h"
-                        fun through left a' = (Lam (h, a', App (open' t p, asT a (citeOrIntro a1 a2 left (Var h)))), Impl a' b)
+                        fun through left a' = (Lam (h, a', App (open' t p, citeOrIntro a a1 a2 left (Var h))), Impl a' b)
                       in SOME (go n cs (through true a1 :: through false a2 :: rest) g) end
                   | IsAnd (a1, a2) =>
                       let
@@ -359,8 +437,8 @@ struct
       and goalSteps n cs hs g shape =
         case shape of
           IsOr (a, b) =>
-            [fn () => Option.map (fn p => asT g (citeOrIntro a b true p)) (go (n - 1) cs hs a),
-             fn () => Option.map (fn p => asT g (citeOrIntro a b false p)) (go (n - 1) cs hs b)]
+            [fn () => Option.map (fn p => citeOrIntro g a b true p) (go (n - 1) cs hs a),
+             fn () => Option.map (fn p => citeOrIntro g a b false p) (go (n - 1) cs hs b)]
         | IsExists (x, s, b) =>
             if s = TClass then
               List.map (fn c => fn () =>
@@ -396,7 +474,7 @@ struct
 
   fun proveWith keep depth classes hyps goal =
     case search keep depth classes hyps goal of
-      SOME p => asT goal p
+      SOME p => asT goal (shortened p)
     | NONE => raise Fail ("no proof found: " ^ termToString goal)
   val keepAtoms = ["isSet", "Id"]
   fun routine depth goal = proveWith keepAtoms depth [] [] goal

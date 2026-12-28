@@ -23,8 +23,8 @@
 
 MKTD2 is the part of MKTD3 in which every type is a predicate on classes
 (\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
-terms live when they are read in MKTD1A, and shows where the rule ``data functions only over
-set-elemented domains'' is needed. Claims that are not proved here are marked as obligations.
+terms live when they are read in MKTD1A, and shows where rule R1, that a data function has
+a set-elemented domain, is needed. Claims that are not proved here are marked as obligations.
 
 \section{The syntactic category of strict contexts}
 Categories with families (CwF) are Definition 3 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
@@ -92,7 +92,7 @@ $\Class\to\Class$ are definable operations, that is, arrows of the semantic cate
 class represents all of them: they are not objects. MKTD3 keeps them on purpose; MKTD2 does
 not.
 
-A statement $\Pi(x{:}A).P$ into $\Prop$ is the formula
+A proposition $\Pi(x{:}A).P$ into $\Prop$ is the formula
 $\forall a\,(\sem A(\gamma;a)\to\sem P(\gamma,a))$ with proof $\emptyset$, an object for every
 $A$ (rule R2). A symbol such as $\mathtt{isSet}:\Class\to\Prop$ (rule R7) is not an object either: it is
 a predicate symbol of MKTD1A, used only applied.

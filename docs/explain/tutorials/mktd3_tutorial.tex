@@ -53,8 +53,8 @@ theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
 A file begins with the name of its theory, which decides what the file may say: \texttt{NBGT},
 \texttt{BASE}, \texttt{MKTD1A}, \texttt{MKTD2}, \texttt{MKTD3} or \texttt{ZFCT} (theorems about sets only). The MKTD3 pedestal
 checks the file whichever of them it names. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
-\texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
-proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. The second theorem is
+\texttt{Lam (z:Class) => \ldots} proves a formula \texttt{forall (z:Class). \ldots}, \texttt{fn (h : P) => \ldots}
+proves an implication \texttt{P -> \ldots} and names the assumption \texttt{h}. The second theorem is
 written in the short form: the names before the colon stand both for the \texttt{forall} and
 \texttt{->} of the formula and for the \texttt{Lam} and \texttt{fn} of the proof. Check the file:
 \begin{lstlisting}[style=shell]
@@ -82,7 +82,7 @@ the declaration promised another.
 \texttt{\{ x | P \}} & the class of all \emph{sets} $x$ with $P$\\
 \texttt{[A, B]\_D}, \texttt{pr1(..)}, \texttt{pr2(..)} & ordered pair (for any classes) and its projections\\
 \texttt{P -> Q}, \texttt{P /\textbackslash{} Q}, \texttt{P \textbackslash/ Q} & implication, and, or\\
-\texttt{Bot}, \texttt{Top}, \texttt{P -> Bot} & false, true, ``not $P$''\\
+\texttt{Bot}, \texttt{Top}, \texttt{P -> Bot} & false, true, negation of $P$\\
 \texttt{forall (x:Class). P}, \texttt{exists (x:Class). P} & quantifiers (also \texttt{x:Set})\\
 \end{tabular}}
 

@@ -12,18 +12,23 @@ in
         val ex = fwd (prodRule g ma mb (subject m)) (lift g m)
     in choose ex (fn c => fn info => choose (andE2 info) (fn r => fn rInfo =>
          k c (lift (gl_of rInfo) (andE1 info)) r (andE1 rInfo) (andE2 rInfo))) end
+  val thm_ordinal_product_member = DefGen.verify "thm_ordinal_product_member"
+    (lawIf [va,vb,vc,vd] (fn [a,b,c,d] => [In c b,In d a] | _ => err "law")
+      (fn [a,b,c,r] => (fn [ma,mb,_,_] => (fn [cIn,rIn] =>
+          let val g = gl_of rIn
+              val z = ordSum (ordProd (a,c),r)
+              val rule = prodRule g ma mb z
+              val ex = rhsOf rule
+              val (_,innerEx) = conj (#2 (dest_ex ex))
+              val (rv,_) = dest_ex innerEx
+              val inner = Ex rv (And (In (EVar rv) a) (Eq z (ordSum (ordProd (a,c),EVar rv))))
+          in bwd rule (exI ex c (andI cIn (exI inner r (andI rIn (eqRefl g z))))) end
+        | _ => err "law") | _ => err "law") | _ => err "law"))
   (* cIn : c in b, rIn : r in a ==> (a * c) + r in a * b *)
   fun prodMember ma mb cIn rIn =
     let val g = longest [ma,mb,cIn,rIn]
-        val a = subject ma and c = subject cIn and r = subject rIn
-        val z = ordSum (ordProd (a,c),r)
-        val rule = prodRule g ma mb z
-        val ex = rhsOf rule
-        val (cv,body) = dest_ex ex
-        val (_,innerEx) = conj body
-        val inner = let val (rv,_) = dest_ex innerEx
-          in Ex rv (And (In (EVar rv) a) (Eq z (ordSum (ordProd (a,c),EVar rv)))) end
-    in bwd rule (exI ex c (andI (lift g cIn) (exI inner r (andI (lift g rIn) (eqRefl g z))))) end
+        val cIn = lift g cIn and rIn = lift g rIn
+    in by thm_ordinal_product_member [ma,mb,inOn cIn (lift g mb),inOn rIn (lift g ma)] [cIn,rIn] end
   fun assocSum ma mb mc = by thm_ordinal_sum_associative [ma,mb,mc] []
   fun laws3 names extra p = lawIf names extra
     (fn xs => fn ms => fn es => case (xs,ms) of ([a,b,c],[ma,mb,mc]) =>

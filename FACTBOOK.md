@@ -44,7 +44,7 @@ may contain metavariables for variables, class terms and formulas, and substitut
 - A **theorem scheme** consists of side conditions, hypotheses and a conclusion: each instance whose side conditions hold is a
   theorem. A **theorem** has no metavariables and no open side condition. Axiom schemes likewise.
 - The languages of terms and formulas contain all symbols. The connectives and quantifiers (also ∃!, "for all sets x", ∀x ∈ A and ∃x ∈ A)
-  are primitive and have introduction and elimination rules. One sentence defines a constant, function symbol or predicate symbol
+  are primitive and have introduction and elimination rules. ∧ and ∨ take any finite list of formulas, also an empty one. One sentence defines a constant, function symbol or predicate symbol
   (`MKTDSPedestal.definition`). There are no definition schemes.
 - There are three side conditions: x and y are different; x is not free in e; t is free for x in e.
 - In a step by a rule, an axiom or a definition of a proof without metavariables the pedestal decides the side condition. The use of

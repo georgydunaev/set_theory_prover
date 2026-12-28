@@ -7,7 +7,7 @@
 
 (* A member of ON is a subclass of ON: ON is transitive. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
   val thm_on_member_subclass = DefGen.verify "thm_on_member_subclass"
     (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
@@ -15,7 +15,7 @@ end;
 
 (* A member of an ordinal in ON is a subclass of it: an ordinal is transitive. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
   val a = EVar va
   val b = EVar vb
   val g = [In b a, In a on]
@@ -30,7 +30,7 @@ end;
 structure VonNeumannStageKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
   val stageGraph = eVStageGraph
   fun app f x = EInject (CHValOf (f,x))
@@ -92,12 +92,20 @@ in
     let val (x,p) = dest_in (concl m)
         val d = case p of EInject h => valOf (destCHPower h) | _ => err "power"
     in andE2 (fwd (elem def_power_class_cert [d] x) m) end
+  val thm_member_subclass_of_union = lawUnder "thm_member_subclass_of_union" [vK,vx]
+    (fn [K,y] => [In y K] | _ => err "union")
+    (fn [K,y] => (fn [m] =>
+        let val v = DefGen.fresh_var () val x = EVar v
+            val g = In x y :: gl_of m val n = hyp g (In x y)
+            val rule = elem def_unary_union_cert [K] x
+        in subI y (EInject (CHUnion K)) v
+             (bwd rule (andI (in_set n) (exI (#2 (conj (rhsOf rule))) y (andI (lift g m) n)))) end
+      | _ => err "union") | _ => err "union")
+  (* sub : A c= B,  m : t in A  ==>  t in B  in the longer context *)
+  fun intoLonger sub m = let val h = both sub m in subE (andE1 h) (andE2 h) end
   (* m : y in K,  n : x in y  ==>  x in U K *)
   fun unionIntro m n =
-    let val (y,K) = dest_in (concl m) and (x,_) = dest_in (concl n)
-        val rule = elem def_unary_union_cert [K] x
-        val ex = #2 (conj (rhsOf rule))
-    in bwd rule (both (in_set n) (exI ex y (both m n))) end
+    let val (y,K) = dest_in (concl m) in intoLonger (citeLaw thm_member_subclass_of_union [K,y] [m]) n end
   (* m : x in U K ==> k y (y in K /\ x in y) *)
   fun unionElim m k =
     let val (x,u) = dest_in (concl m)
@@ -126,43 +134,72 @@ in
         val gr = rest :: g
     in orE th (left (hyp (l :: g) l))
               (orE (hyp gr rest) (equal (hyp (e :: gr) e)) (right (hyp (r :: gr) r))) end
+  val thm_ordinal_member_or_includes = lawUnder "thm_ordinal_member_or_includes" [va,vb]
+    (fn [a,b] => [In a on,In b on] | _ => err "ordinals")
+    (fn [a,b] => (fn [ma,mb] =>
+        byCases (trichotomy ma mb) (fn l => orI1 (Sub b a) l) (fn e => orI2 (In a b) (eq_sub2 e))
+          (fn r => orI2 (In a b) (inside r (lift (gl_of r) ma)))
+      | _ => err "ordinals") | _ => err "ordinals")
   val onInductive = andE2 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
   fun succOn m = use (allE onInductive [#1 (dest_in (concl m))]) m
+  val thm_in_own_successor = lawUnder "thm_in_own_successor" [va]
+    (fn [a] => [EInject (HPSet a)] | _ => err "successor")
+    (fn [a] => (fn [s] =>
+        let val single = bwd (elem def_singleton_cert [a] a) (andI s (eqRefl (gl_of s) a))
+        in bwd (elem def_binunion_cert [a,sng a] a) (andI s (orI2 (In a a) single)) end
+      | _ => err "successor") | _ => err "successor")
+  val thm_subclass_of_successor = lawUnder "thm_subclass_of_successor" [va] (fn _ => [])
+    (fn [a] => (fn _ =>
+        let val v = DefGen.fresh_var () val x = EVar v val m = hyp [In x a] (In x a)
+        in subI a (succ a) v (bwd (elem def_binunion_cert [a,sng a] x) (andI (in_set m) (orI1 (In x (sng a)) m))) end)
+      | _ => err "successor")
+  val thm_successor_member_cases = lawUnder "thm_successor_member_cases" [va,vx]
+    (fn [a,x] => [In x (succ a)] | _ => err "successor")
+    (fn [a,x] => (fn [m] =>
+        let val g = gl_of m
+            val either = andE2 (fwd (elem def_binunion_cert [a,sng a] x) m)
+            val (l,r) = dest_or (concl either)
+        in orE either (orI1 (Eq x a) (hyp (l :: g) l))
+             (orI2 (In x a) (andE2 (fwd (elem def_singleton_cert [a] x) (hyp (r :: g) r)))) end
+      | _ => err "successor") | _ => err "successor")
   (* s : a set  ==>  a in succ a *)
-  fun selfInSucc s =
-    let val a = valOf (setPart (concl s))
-        val single = bwd (elem def_singleton_cert [a] a) (andI s (eqRefl (gl_of s) a))
-    in bwd (elem def_binunion_cert [a,sng a] a) (andI s (orI2 (In a a) single)) end
+  fun selfInSucc s = citeLaw thm_in_own_successor [valOf (setPart (concl s))] [s]
   (* m : x in a  ==>  x in succ a *)
-  fun oldInSucc m =
-    let val (x,a) = dest_in (concl m)
-    in bwd (elem def_binunion_cert [a,sng a] x) (andI (in_set m) (orI1 (In x (sng a)) m)) end
+  fun oldInSucc m = into (citeLaw thm_subclass_of_successor [#2 (dest_in (concl m))] []) m
   (* m : x in succ a  ==>  x in a \/ x = a *)
   fun succCases a m left equal =
-    let val (x,_) = dest_in (concl m)
+    let val either = citeLaw thm_successor_member_cases [a,#1 (dest_in (concl m))] [m]
         val g = gl_of m
-        val either = andE2 (fwd (elem def_binunion_cert [a,sng a] x) m)
         val (l,r) = dest_or (concl either)
-    in orE either (left (hyp (l :: g) l))
-         (equal (andE2 (fwd (elem def_singleton_cert [a] x) (hyp (r :: g) r)))) end
+    in orE either (left (hyp (l :: g) l)) (equal (hyp (r :: g) r)) end
 
   (* Class functions.  cf : F is a class function. *)
-  fun valueIsSet F cf m =
-    use (allE (fwd (unf def_set_valued_cert [F]) (andE2 (fwd (unf def_class_function_cert [F]) cf)))
-              [#1 (dest_in (concl m))]) m
+  val thm_class_function_value_is_set = lawUnder "thm_class_function_value_is_set" [vF,vx]
+    (fn [F,x] => [predicateAt def_class_function_cert [F],In x (EInject (CHDom F))] | _ => err "class function")
+    (fn [F,x] => (fn [cf,m] =>
+        use (allE (fwd (unf def_set_valued_cert [F]) (andE2 (fwd (unf def_class_function_cert [F]) cf))) [x]) m
+      | _ => err "class function") | _ => err "class function")
+  val thm_class_function_pair_value = lawUnder "thm_class_function_pair_value" [vF,vx,vy]
+    (fn [F,x,y] => [predicateAt def_class_function_cert [F],In (pr (x,y)) F] | _ => err "class function")
+    (fn [F,x,y] => (fn [cf,m] =>
+        let val eq = use (allE (use (allE classFunctionMemberPair [F]) cf) [pr (x,y)]) m
+            val p1 = firstOf (x,y)
+            val eq' = rw p1 (Eq (pr (x,y)) (pr (x,app F x))) eq
+        in andE2 (equalParts eq') end
+      | _ => err "class function") | _ => err "class function")
+  val thm_class_function_graph_pair = lawUnder "thm_class_function_graph_pair" [vF,vx]
+    (fn [F,x] => [predicateAt def_class_function_cert [F],In x (EInject (CHDom F))] | _ => err "class function")
+    (fn [F,x] => (fn [cf,m] =>
+        choose (andE2 (fwd (elem def_big_domain_cert [F] x) m)) (fn y => fn xy =>
+          rw (citeLaw thm_class_function_pair_value [F,x,y] [cf,xy]) (In (pr (x,app F x)) F) xy)
+      | _ => err "class function") | _ => err "class function")
+  fun valueIsSet F cf m = citeLaw thm_class_function_value_is_set [F,#1 (dest_in (concl m))] [cf,m]
   (* m : (t,u) in F  ==>  u = F(t) *)
   fun pairValue F cf m =
-    let val (p,_) = dest_in (concl m)
-        val (t,u) = case p of EInject h => valOf (destCHOPair h) | _ => err "ordered pair"
-        val eq = use (allE (use (allE classFunctionMemberPair [F]) cf) [p]) m
-        val p1 = allE thm_dunaev_first_projection [t,u]
-        val eq' = rw p1 (Eq p (pr (t,app F t))) eq
-    in andE2 (use (allE thm_dunaev_opair_injective [t,u,t,app F t]) eq') end
+    let val (t,u) = pairParts (#1 (dest_in (concl m)))
+    in citeLaw thm_class_function_pair_value [F,t,u] [cf,m] end
   (* m : t in Dom F  ==>  (t,F(t)) in F *)
-  fun pairIn F cf m =
-    let val (t,_) = dest_in (concl m)
-    in choose (andE2 (fwd (elem def_big_domain_cert [F] t) m)) (fn b => fn tb =>
-         rw (pairValue F cf tb) (In (pr (t,app F t)) F) tb) end
+  fun pairIn F cf m = citeLaw thm_class_function_graph_pair [F,#1 (dest_in (concl m))] [cf,m]
   (* m : p in F  ==>  pr1 p in Dom F *)
   fun firstInDomain F cf m =
     let val (p,_) = dest_in (concl m)
@@ -261,7 +298,7 @@ end
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
 
   val stepSet =
     let
@@ -291,7 +328,7 @@ local
     let val (t,_) = dest_in (concl mA)
         val p = pr (t,app F t)
         val pF = pairIn F cf mDom
-        val p1 = allE thm_dunaev_first_projection [t,app F t]
+        val p1 = firstOf (t,app F t)
         val first = rw (eqSym p1) (In (CPr1 p) a) mA
     in bwd (elem def_domain_restriction_cert [F,a] p) (andI (in_set pF) (andI pF first)) end
 
@@ -306,7 +343,7 @@ local
       val g1 = In t (dom R) :: g
       val down = choose (andE2 (fwd rule (hyp g1 (In t (dom R))))) (fn u => fn tu =>
         let val parts = andE2 (fwd (elem def_domain_restriction_cert [F,a] (pr (t,u))) tu)
-        in rw (allE thm_dunaev_first_projection [t,u]) (In t a) (andE2 parts) end)
+        in rw (firstOf (t,u)) (In t a) (andE2 parts) end)
       val g2 = In t a :: g
       val m = hyp g2 (In t a)
       val member = inRestriction (lift g2 (andE1 facts)) m (into (andE2 facts) m)
@@ -402,7 +439,7 @@ end;
 
 (* Existence of the stage function on ON. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun setAt m = use (freshAll lem_von_neumann_step_set [#1 (dest_in (concl m))]) (in_set m)
   val {graph,cf,value,inDomain,fromDomain,...} = classFunctionGraph [] eSets eVonNeumannStepG setAt
   val dv = DefGen.fresh_var ()
@@ -447,7 +484,7 @@ end;
 
 (* Facts about any stage function H. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   val hv = DefGen.fresh_var ()
   val H = EVar hv
   val g0 = [stageFunction H]
@@ -567,7 +604,7 @@ end;
 (* The canonical graph is the stage function: it contains H because H is contained in every
    class function satisfying the laws, and it is contained in H because H satisfies them. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   val hv = DefGen.fresh_var ()
   val core = exE_as hv lem_von_neumann_stage_function_exists (fn h =>
     let

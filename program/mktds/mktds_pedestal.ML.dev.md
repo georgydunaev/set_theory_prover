@@ -9,6 +9,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_pedestal.ML` | language, side conditions, definitions, axioms, rules, the use of theorem schemes, the formula of a side condition | yes, all of it; it loads nothing |
 | `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
+| `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_side_conditions.ML` | proves metalemmas | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
@@ -28,12 +29,16 @@ Without metavariables and with C empty this is an ordinary theorem (`is_theorem`
   variables, substitution and the side conditions have one clause for all symbols, defined ones included, and the codes have one constructor for binding.
 - `[WHY]` Substitution is literal: it does not rename. That nothing is captured is the condition `FreeFor`, and each rule that
   substitutes demands it. In a scheme, `Sub` stays until the conditions known decide it (`with_conditions`).
-- `[WHY]` `rest` replaces a condition only by equivalent ones, and refuses a condition without metavariables that is false.
+- `[WHY]` `rest` replaces a condition by conditions that imply it. For a scheme they can be stronger (remark in
+  `docs/reference/models/mktds_model.tex`), so an instance can be missing, but none is wrong. It refuses a condition without metavariables that is false.
 - `[WHY]` `instantiate` decides nothing. An open condition is removed only by `discharge`, with a theorem without hypotheses,
   metavariables and open conditions.
 - `[WHY]` The connectives and quantifiers are primitive symbols with rules, not abbreviations: a scheme of definitions is not needed.
   Each rule holds if the symbol is read as its usual abbreviation by ⊥, ⟶ and ∀, so the rules add no strength (an argument on
   paper). They are enough: `MKTDSDeduction.reduction` proves each symbol equivalent to that reading.
+- `[WHY]` And and Or take a finite list of formulas (decision mktds/list-connectives). `orE` gets its conclusion as an argument, because the
+  empty disjunction has no case that shows it. The code of a node applies the code of its symbol to one argument after the other, so
+  lists of different lengths have different codes.
 - `[WHY]` A constant, a function symbol or a predicate symbol is defined by one sentence, a theorem without metavariables and side
   conditions (`definition`); `allE` gives its instances. Its arguments are the only free variables of the body, so it can be eliminated.
 - `[WHY]` The bound variables of a defining sentence may be named freely. Otherwise a proof would first rename them, which is a
@@ -53,8 +58,26 @@ that is closed under the ways to build a code without x free; `FreeForIn (t, x, 
   `FreeForIn` and `Distinct` likewise. A consistent theory proves no false side condition.
 - The use of a theorem scheme adds no strength: the proof of the scheme, with the instance put in, is a proof by the rules alone.
 
+## A scheme that uses a scheme
+
+`MKTDSSchemes.instance known a s` is the instance `a` of the scheme `s`, where `known` are the side conditions of the using scheme. The
+result has only the conditions `known`, each replaced by its parts. If a condition of the proof does not follow, `MKTDS` is raised and
+names it. `MKTDSTheorems.Proofs` has the proofs of the schemes of the library. A result can be used in a further scheme.
+
+- `[WHY]` The proof of `s` is run again for the instance, with `known` given from the start. The pedestal cannot remove a condition with
+  metavariables from a finished theorem: `discharge` wants a condition without metavariables, and no other rule removes one. But a
+  rule adds no condition that follows from those already there.
+- So `s` must be a proof made with the rules of `MKTDSSchemes`, not only a `thm`.
+- No metalemma is proved here. The conditions inside the proof are decided by the pedestal, as in every step by a rule. The conditions of
+  the result are proved by metalemmas when an instance without metavariables is used (`discharge_all`).
+- `axiom` decides its conditions without `known`. The two axioms of comprehension are therefore taken at `x` and instantiated by `allE`.
+  For `leibniz` this is not possible: if t is free for x in P only because x is not free in P, the condition stays and the instance is refused.
+- The rule that is missing in the pedestal for a finished `thm`: remove a condition c if `rest` finds that it follows from the other
+  conditions of the theorem. With it no proof would have to be run again, and the limit at `leibniz` would go away. It is not added: it
+  changes the trusted file, and a use of a scheme would then drop a condition without a metalemma.
+
 ## Not done
 
-- Metalemmas with metavariables. A scheme that uses a scheme keeps the side conditions of the instance as its own.
-- Metalemmas for all conditions of a theorem scheme at once.
+- Metalemmas with metavariables, as theorems. `statement` has no formula for a condition with a metavariable.
+- Metalemmas for all conditions of a theorem scheme at once, and metalemmas that share the parts of their proofs.
 - A source format, and papers on the syntax, the rules and a model.

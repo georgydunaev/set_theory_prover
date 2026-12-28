@@ -16,7 +16,7 @@
 #  2b. negative test: new_general_definition with body FBot outside the pedestal allowlist
 #  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
 #      name and a second statement under a taken name are rejected
-#   3. MKTD3 chain loads: all theorem records, context well-formedness,
+#   3. MKTD3 chain loads: all theorem records, context well-formedness, labels "usage discouraged",
 #      proof_expressions, variant_bridge
 #   3b. MKTD3 assistant (program/bridge/assistant.ML): .mktd3 programs, bridge, TProp cross-check
 #   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)
@@ -189,7 +189,7 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/notprf.ML" 
 elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log"; then ok; else bad "${TMP}/notprf.log"; fi
 
 # 3. MKTD3 chain
-step "3. MKTD3 chain (all records, context, postulates, bridge)"
+step "3. MKTD3 chain (records, context, labels, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
 use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML"; use "mktd3/pedestal/dependent_substitution.ML"; use "mktd3/pedestal/dependent_reduction.ML"; use "mktd3/pedestal/dependent_definitions.ML"; use "mktd3/pedestal/dependent_eval.ML"; use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML"; use "mktd3/surface/proof_expressions.ML"; use "bridge/variant_bridge.ML";
@@ -197,8 +197,10 @@ use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
           [] => print "DEMO_TYPES_OK\n"
         | bad => raise Fail ("demo_types.ML statements are not propositions: " ^ String.concatWith "; " bad);
+use "../tests/discouraged_usage_mktd3.ML";
 EOF
-if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1) && grep -q DEMO_TYPES_OK "${TMP}/m2.log"; then ok; else bad "${TMP}/m2.log"; fi
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1) && grep -q DEMO_TYPES_OK "${TMP}/m2.log" \
+   && grep -q "^discouraged_usage_mktd3: OK" "${TMP}/m2.log"; then ok; else bad "${TMP}/m2.log"; fi
 
 # 3b. MKTD3 assistant: .mktd3 programs, bridge proof programs and the cross-check of every
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
@@ -477,7 +479,7 @@ SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_space
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
   test_true_vs_false_mk_statements
   test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_obt_cakeml test_sml_modules
-  test_mktd1_reader test_proved_category test_theory_factory"
+  test_mktd1_reader test_display_names test_proved_category test_theory_factory"
 # [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
 # memory allows it (the limit that also lets the gate run beside the export), else one.
 TEST_LANES=1
@@ -521,6 +523,8 @@ use "../examples/guarded_definitions.ML";
 use "../tests/discouraged_usage.ML";
 use "../tests/ordered_pairs.ML";
 use "../tests/formula_lists.ML";
+use "../tests/recursion_without_choice.ML";
+use "experiments/mktd1_proof_codes.ML";   (* D1 of plan 10 for thm_eq_refl, the smallest case *)
 (* #8220: every named theorem re-derives to the statement stored under its name *)
 val _ = let val ns = Thm.named_theorems ()
             fun ok n = let val th = Thm.named_theorem n
@@ -539,6 +543,8 @@ SML
      && grep -q "^discouraged_usage: OK" "${TMP}/all.log" \
      && grep -q "^ordered_pairs: OK" "${TMP}/all.log" \
      && grep -q "^formula_lists: OK" "${TMP}/all.log" \
+     && grep -q "^recursion_without_choice: OK" "${TMP}/all.log" \
+     && grep -q "^#  done: " "${TMP}/all.log" \
      && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"
   # shellcheck disable=SC2086

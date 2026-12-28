@@ -35,6 +35,7 @@ fun mktd3Path (dir : string) (file : string) : string =
          ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/"] of
     SOME d => d ^ file
   | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
+val _ = use (mktd3Path "../shared/libs" "discouraged_usage.ML");
 val _ = use (mktd3Path "library" "library_base.ML");
 val _ = use (mktd3Path "theories" "theory_reader.ML");
 val _ = use (mktd3Path "theories" "theory_source.ML");
@@ -360,6 +361,24 @@ struct
         name = #name th,
         error = msg
       }
+
+  (* the definitions that the check of a record unfolds *)
+  fun definitionsUnfolded (th: TheoremRecord) : string list =
+    (DependentEval.definitionsUsed := [];
+     ignore (verifyTheorem th);
+     !DependentEval.definitionsUsed)
+
+  (* The labels "usage discouraged" of the library (decision systems/discouraged-usage) *)
+  val discouraged : (string * DiscouragedUsage.Advice) list =
+    List.mapPartial (fn PedestalTermReader.Discouraged l => SOME l | _ => NONE) libraryEntries
+
+  (* What a record uses itself, not through another record: the constants and records that its proof names, and the
+     definitions that its check unfolds.
+     [WHY] A proof about pairs names DOPair, but it depends on the construction of the pair only where DOPair is unfolded. *)
+  fun citations (th: TheoremRecord) : string list =
+    let val defined = List.map DependentEval.definitionName (DependentEval.definitionTable ())
+    in List.filter (fn c => c <> #name th andalso not (nameIn defined c)) (DependentEval.constsOf (#proofProgram th))
+       @ definitionsUnfolded th end
 
   (* Verify every MKTD3-theory theorem record against its declared type *)
   fun verifyAll () : VerificationResult list =

@@ -41,6 +41,8 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   is an SML function of the library that proves a schema; it is named, never expanded in the text.
   The procedures that take hypothetical proofs (`orE`, `cases`, `negI`, `classical`) take them as
   implications, proved by blocks.
+- A variable may have a name like `\Gamma_1` or `A_{ij}` (`shared/libs/display_name.ML`, #8606). It is one word here and in
+  the lexer; a malformed one is refused. The name in the syntax tree is the string of the file.
 - Formulas are read by `mktd1/ansii_parser.ML` after two expansions: abbreviations
   (`abbrevFm`, `abbrevTerm`, replaced by their bodies in parentheses) and `forall x y.` into
   `forall x. forall y.`. The parser takes one variable per quantifier and `CIF ... FI` without
@@ -67,7 +69,7 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   registered `PedestalDefinitions` heads are synced into `AnsiiParser` when the reader loads and before each file
   of the library chain is read.
 - `discouraged NAME : REASON use A B allowed C D;` labels an entry whose use in new proofs is discouraged
-  (`DiscouragedUsage.label`, `program/mktd1/library/discouraged_usage.ML`; decision `systems/discouraged-usage`). It stands after the
+  (`DiscouragedUsage.label`, `program/shared/libs/discouraged_usage.ML`; decision `systems/discouraged-usage`). It stands after the
   entry. `allowed` names the proofs that may cite it besides those of `use`; only `unchecked` and `demonstration` may do without `use`.
 - `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses

@@ -120,6 +120,7 @@ def_ordinal_power
 def_successor_cardinal
 def_limit_cardinal
 def_functions_class
+def_cofinality
 == Closure properties and universes
 def_hereditary_class
 def_powerful_class
@@ -178,6 +179,31 @@ def_program_step
 def_program_algebra
 def_program_semantics
 def_skip_program
+def_branch_signature
+def_labelled_trees
+def_tree_recursion
+def_states
+def_expression_labels
+def_expressions
+def_variable_expression
+def_numeral_expression
+def_sum_expression
+def_expression_step
+def_expression_algebra
+def_expression_value
+def_condition_labels
+def_conditions
+def_equality_condition
+def_negated_condition
+def_condition_step
+def_condition_algebra
+def_condition_value
+def_updated
+def_assignment_relation
+def_assignment_program
+def_true_states
+def_if_zero_program
+def_hoare_triple
 == Cubical sets and Kan complexes
 def_substitutions
 def_cube_sizes
@@ -515,6 +541,13 @@ thm_inter_of_equals_right
 thm_inter_of_equals_left
 thm_unordered_set_pair
 thm_singleton_is_set
+thm_member_subclass_of_union
+thm_left_subclass_of_binary_union
+thm_right_subclass_of_binary_union
+thm_binary_union_member_cases
+thm_in_own_successor
+thm_subclass_of_successor
+thm_successor_member_cases
 thm_union
 thm_simple_conditional_true
 thm_simple_conditional_false
@@ -535,6 +568,12 @@ thm_ordinals_is_ordinal
 lem_ordinal_member_is_subclass
 thm_burali_forti_on_proper
 thm_empty_limit_ordinal
+thm_ordinal_member_or_includes
+thm_ordinal_subclass_of_member
+thm_ordinal_subclass_cases
+thm_ordinal_successor_subclass
+thm_ordinal_successor_injective
+thm_limit_ordinal_successor
 thm_ordinals_inductive
 == Natural numbers {Nat}
 thm_set1_singleton
@@ -553,6 +592,13 @@ thm_family_evaluation
 thm_evaluation_at_unique_pair
 lem_class_function_sub
 thm_class_function_agreement
+thm_pure_graph_components
+thm_class_function_value_is_set
+thm_class_function_pair_value
+thm_class_function_graph_pair
+thm_function_space_monotone
+thm_function_space_value
+thm_function_space_domain_is_set
 thm_set_by_ordinal_injection_bounds
 thm_set_image
 thm_set_restriction
@@ -597,6 +643,7 @@ thm_ordinal_subtraction
 thm_ordinal_product_in_on
 thm_ordinal_product_one_step
 thm_ordinal_product_members
+thm_ordinal_product_member
 thm_ordinal_product_zero
 thm_ordinal_zero_product
 thm_ordinal_product_successor
@@ -608,6 +655,8 @@ thm_ordinal_product_right_monotone
 thm_ordinal_product_left_monotone
 thm_ordinal_product_left_cancellation
 thm_ordinal_product_contains_right
+thm_ordinal_product_contains_left
+thm_ordinal_product_positive
 thm_ordinal_product_distributive
 thm_ordinal_product_associative
 thm_ordinal_product_is_limit
@@ -615,6 +664,7 @@ thm_ordinal_division
 thm_ordinal_division_unique
 thm_ordinal_power_in_on
 thm_ordinal_power_one_step
+thm_ordinal_power_positive
 thm_ordinal_power_zero
 thm_ordinal_power_successor
 thm_ordinal_power_one
@@ -677,6 +727,8 @@ lem_cardinality_sub_comparable
 thm_class_size_comparable
 thm_class_less_iff_cardinality_member
 thm_smaller_class_is_set
+thm_less_or_equal_then_less
+thm_member_of_cardinal_is_smaller
 thm_cardinal_induction
 thm_induction_on_set_size
 thm_least_size_member
@@ -706,10 +758,13 @@ thm_class_product_commutative
 thm_class_product_associative
 thm_class_injects_into_product
 thm_class_product_singleton
+thm_product_with_singleton_tag
 thm_class_product_empty
 thm_class_product_proper
 thm_class_sum_set
 thm_class_sum_monotone
+thm_class_sum_left_member
+thm_class_sum_right_member
 thm_class_sum_cardinality_cong
 thm_class_sum_commutative
 thm_class_sum_associative
@@ -740,6 +795,7 @@ thm_functions_inject_into_power_of_square
 thm_infinite_functions_cardinality
 thm_koenig
 thm_koenig_cofinality
+thm_cofinality
 thm_functions_monotone_values
 thm_functions_monotone_domain
 thm_functions_size_cong
@@ -779,6 +835,39 @@ thm_meaning_of_if
 thm_meaning_of_while
 thm_outcomes_of_if
 thm_while_unfolded
+== Expressions and conditions
+thm_variable_expression
+thm_numeral_expression
+thm_sum_expression
+thm_expression_value_in_omega
+thm_value_of_variable
+thm_value_of_numeral
+thm_value_of_sum
+thm_equality_condition
+thm_negated_condition
+thm_condition_value_is_truth_value
+thm_value_of_equality
+thm_value_of_negation
+== Assignments and tests
+thm_states_set
+thm_updated_state
+thm_updated_variable
+thm_other_variables_kept
+thm_assignment_program
+thm_meaning_of_assignment
+thm_assignment_result
+thm_true_states_power
+thm_true_states_of_equality
+thm_true_states_of_negation
+thm_if_zero_example
+thm_if_zero_example_values
+== Hoare triples
+thm_hoare_step
+thm_hoare_assignment
+thm_hoare_sequence
+thm_hoare_if
+thm_hoare_while
+thm_hoare_consequence
 
 = The free Kan complex {CubicalSets}
 == Substitutions of coordinates
@@ -866,6 +955,8 @@ lem_stage_function_unique
 thm_von_neumann_stage_graph_is_class_function
 thm_von_neumann_stage_graph_laws
 thm_every_set_in_von_neumann_stage
+thm_subclass_of_earlier_stage
+thm_von_neumann_stage_monotone
 lem_set_rank_function_exists
 lem_set_rank_function_unique
 thm_set_rank_graph_is_class_function
@@ -965,6 +1056,65 @@ thm_variable_codes_have_code_terms
 thm_syntax_codes_have_code_terms
 thm_context_codes_have_code_terms
 thm_sequent_codes_have_code_terms
+def_name_codes_code
+def_variable_codes_code
+def_term_codes_code
+def_formula_codes_code
+def_argument_codes_code
+def_one_bit_longer_code
+def_closed_term_code
+def_inclusion_code
+def_pair_step_code
+def_unary_step_code
+def_binary_step_code
+def_ternary_step_at_code
+def_ternary_step_code
+def_bit_step_code
+def_derives_member
+thm_code_term_closed
+thm_derives_member_by_term
+thm_derives_included
+thm_derives_pair
+thm_derives_unary
+thm_derives_binary
+def_derives_ternary_step
+thm_derives_ternary
+def_derives_name_steps
+thm_derives_one_bit_longer
+thm_derives_name_codes
+def_derives_variable_steps
+thm_derives_variable_codes
+def_derives_negation_steps
+def_derives_connective_steps
+def_derives_quantifier_steps
+def_derives_predicate_steps
+def_derives_formula_binding_steps
+def_derives_comprehension_steps
+def_derives_operator_steps
+def_derives_term_binding_steps
+def_derives_argument_steps
+def_derives_syntax_steps
+thm_derives_term_codes
+thm_derives_formula_codes
+thm_derives_argument_codes
+def_bit_list_closed
+def_bit_lists
+thm_bit_lists_closed
+thm_bit_lists_induction
+thm_name_codes_are_bit_lists
+def_pair_not_empty_code
+def_empty_not_pair_code
+def_first_parts_differ_code
+def_second_parts_differ_code
+def_derives_pair_facts
+def_derives_unequal
+thm_derives_first_parts_unequal
+thm_derives_second_parts_unequal
+thm_derives_pair_not_empty
+thm_derives_empty_not_pair
+thm_derives_bits_unequal
+thm_derives_bit_lists_unequal
+thm_derives_names_unequal
 
 = Metatheory
 thm_reduced_var_subst_laws

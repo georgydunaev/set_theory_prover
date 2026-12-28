@@ -386,6 +386,7 @@ struct
       def_successor_cardinal_cert,
       def_limit_cardinal_cert,
       def_functions_class_cert,
+      def_cofinality_cert,
       def_indexed_union_closed_cert,
       def_v_stage_laws_cert,
       def_v_stage_graph_cert,

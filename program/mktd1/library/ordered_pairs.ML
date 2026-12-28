@@ -257,8 +257,7 @@ end;
 
 structure DunaevPairRules = PairRules (DunaevPair);
 
-(* [WHY] The names of the files that do not cite DunaevPair yet. *)
-val thm_dunaev_first_projection = DunaevPair.first_of_pair;
-val thm_dunaev_second_projection = DunaevPair.second_of_pair;
+(* [WHY] For syntax_code_substitution.ML, syntax_code_inequality.ML and syntax_code_sorts.ML, which do not cite
+   DunaevPair yet; delete these names with their last use. *)
 val thm_dunaev_opair_injective = DunaevPair.injective;
 val thm_dunaev_pair_set = DunaevPair.pair_set;
