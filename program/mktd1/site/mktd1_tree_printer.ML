@@ -20,6 +20,7 @@ struct
     | Occurrence of PrintOccurrence.role
     | Letter of string                                        (* a free variable that is no class variable: its sort *)
     | RuleOpen | RuleComma | RuleBar | RuleClose              (* the parts of a rule: premises above, conclusion below *)
+    | NoPremise                                               (* the empty place above the line *)
   type captured = string * (mark * string) vector
 
   val emit : (mark * string -> string) option ref = ref NONE
@@ -322,7 +323,7 @@ struct
 
   (* a rule: the premises above the line, the conclusion below it *)
   fun rule (premises, conclusion) =
-    mark RuleOpen "(" ^ String.concatWith (mark RuleComma ", ") premises ^
+    mark RuleOpen "(" ^ (if null premises then mark NoPremise "" else String.concatWith (mark RuleComma ", ") premises) ^
     mark RuleBar (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ") ^
     conclusion ^ mark RuleClose ")"
 
@@ -475,6 +476,7 @@ struct
             Sign (_, _, "") => latex_text text
           | Sign (_, _, latex) => let val (a, _, b) = blanks text in a ^ latex ^ " " ^ b end
           | RuleOpen => cut ^ "o" | RuleComma => cut ^ "c" | RuleBar => cut ^ "b" | RuleClose => cut ^ "e"
+          | NoPremise => ""
           | Occurrence (PrintOccurrence.Named _) => latex_text text
           | _ => DisplayName.latex latex_text text
       val shown = OccurrenceText.expand items token (map_text (String.translate latex_char o strip_ansi) body)
@@ -523,6 +525,7 @@ struct
           | Occurrence (role as PrintOccurrence.Named _) => occurrence role text (letter text)
           | Occurrence role => occurrence role text (name text)
           | RuleOpen => rule_open | RuleComma => text | RuleBar => rule_bar | RuleClose => rule_close
+          | NoPremise => "&nbsp;"
     in OccurrenceText.expand items token (ansi_to_html body) end
 
 end;

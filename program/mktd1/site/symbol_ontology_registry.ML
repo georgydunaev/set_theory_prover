@@ -68,9 +68,9 @@ struct
   fun class_binder head : rule =
     ([is_variable vx, is_formula vphi], (term (EInject (head (bound_formula vx TClass))), class_sort))
 
-  (* [WHY] The pedestal has no constructor for the notation below: the side condition NFV and freshness, Dec and Emb, the
-     judgement that something is a sort, and the types and conditionals of the book. Its pieces are marked here, by the
-     table of symbols; no text is read to find them. *)
+  (* [WHY] The pedestal does not print the notation below: the side condition NFV and freshness, Dec and Emb, the judgement
+     that something is a sort, and the types and conditionals of the book; of Holds(S) it prints only S. Its pieces are
+     marked here, by the table of symbols; no text is read to find them. *)
   fun word s : piece = fn () => TreePrinter.sign s
   fun applied symbol (arguments : piece list) : piece =
     fn () => TreePrinter.sign symbol ^ "(" ^ String.concatWith "," (List.map (fn p => p ()) arguments) ^ ")"
@@ -573,7 +573,7 @@ struct
      binder = "No " ^ g_em_dash ^ " 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)",
      laws = ["rul_forall_abstraction", "rul_exists_abstraction"]},
     {slug = "turnstile-derivability.html", form = "FormMetaHygiene",
-     rule = ([(fn () => Stmt.Expression.dStr dStr_init (EVar vS), sort (addexpr TStmt))], formula (HPHolds (EVar vS))),
+     rule = ([(statement (EVar vS), sort (addexpr TStmt))], (applied "Holds" [statement (EVar vS)], formula_sort)),
      constructor = "TpHolds of 'Stmt_EXPRESSION [Truth_p, typetheory.ML]",
      arguments = "Statement expression S : Stmt.Expression",
      binder = "No " ^ g_em_dash ^ " Unary derivability predicate (Stmt.Expression " ^ g_rightwards_arrow ^ " Fm)",
@@ -797,9 +797,9 @@ struct
     {id = "FormQuantifier", number = "F.01", title = "Quantifier Formula Formation Rule", rule = rule_of "forall-binder.html",
      text = "Quantifier formation rule (grammar): from a type expression A : Type.Expression (default Class), a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the quantified formula (" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (" ^ g_there_exists ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (!(x : A)" ^ g_math_bold_small_phi ^ "), or (" ^ g_there_exists ^ "!(x : A)" ^ g_math_bold_small_phi ^ ") is well-formed of sort Fm (= Truth.Expression)."},
     {id = "FormClassComprehension", number = "F.02", title = "Class Comprehension Term Formation Rule", rule = rule_of "class-comprehension.html",
-     text = "Class-comprehension formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the comprehension term {x : Class | " ^ g_math_bold_small_phi ^ "} is a class expression (Class.Expression); x ranges over the default type Class, never Set."},
+     text = "Class-comprehension formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the comprehension term {x | " ^ g_math_bold_small_phi ^ "} is a class expression (Class.Expression); x ranges over the default type Class, never Set."},
     {id = "FormDescriptionBinder", number = "F.03", title = "Description & Choice Term-Binder Formation Rule", rule = rule_of "iota-binder.html",
-     text = "Description and choice formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the definite description (" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") or choice term (" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") is a class expression (Class.Expression)."},
+     text = "Description and choice formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the definite description " ^ g_greek_small_iota ^ "x." ^ g_math_bold_small_phi ^ " or choice term " ^ g_greek_small_epsilon ^ "x." ^ g_math_bold_small_phi ^ " is a class expression (Class.Expression)."},
     {id = "FormDependentBinder", number = "F.04", title = "Lambda, Dependent Sum & Dependent Product Formation Rule", rule = dependent_binder_rule,
      text = "HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (" ^ g_greek_cap_pi ^ "(x : A), B(x)) : Type and dependent sum (" ^ g_greek_cap_sigma ^ "(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models " ^ g_greek_cap_pi ^ "(B) : Class and " ^ g_greek_cap_sigma ^ "(B) : Class)."},
     {id = "FormLet", number = "F.05", title = "Explicit Let-Binder Formation Rule", rule = rule_of "let-binder.html",
@@ -811,7 +811,7 @@ struct
     {id = "FormBinaryConnective", number = "F.08", title = "Binary Logical Connective Formation Rule", rule = rule_of "impl-conn.html",
      text = "Binary logical connective formation rule: from well-formed formulas " ^ g_math_bold_small_alpha ^ " : Fm and " ^ g_math_bold_small_beta ^ " : Fm, construct the compound formula (" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_and ^ " " ^ g_math_bold_small_beta ^ "), or (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_or ^ " " ^ g_math_bold_small_beta ^ ") of sort Fm."},
     {id = "FormNullaryClassConst", number = "F.09", title = "0-ary Class Constant Formation Rule", rule = rule_of "emptyset-const.html",
-     text = "HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (" ^ g_empty_set ^ ", " ^ g_math_script_cap_v ^ ", ON, " ^ g_greek_small_omega ^ ", 0, 1, 2, 3, VStageGraph, SetRankGraph) is a class expression (Class.Expression)."},
+     text = "HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (" ^ g_empty_set ^ ", V, ON, " ^ g_greek_small_omega ^ ", set0, set1, set2, set3, VStageGraph, SetRankGraph) is a class expression (Class.Expression)."},
     {id = "FormUnaryClassOp", number = "F.10", title = "Unary Class Functional Symbol Formation Rule", rule = rule_of "power-op.html",
      text = "Unary class functional symbol formation rule: from a class expression K : Class.Expression, construct the unary class expression " ^ g_math_script_cap_p ^ "(K), (" ^ g_n_ary_union ^ "K), (" ^ g_n_ary_intersection ^ "K), Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) : Class.Expression."},
     {id = "FormBinaryClassOp", number = "F.11", title = "Binary Class Functional Symbol Formation Rule", rule = rule_of "binunion-op.html",
