@@ -11,7 +11,7 @@
 structure SyntaxInequalityKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
   val (vc,vd,vs,vt,vR) = (vari "c",vari "d",vari "s",vari "t",vari "R")
   fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
@@ -71,7 +71,7 @@ val def_derives_pair_facts_cert = SyntaxInequalityKit.pairFactsDef;
 val def_derives_unequal_cert = SyntaxInequalityKit.derivesUnequalDef;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
        SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxInequalityKit
   val (va,vb,vc,vd,vs,vt,vR) = (vari "a",vari "b",vari "c",vari "d",vari "s",vari "t",vari "R")
   val elemIff = elem def_bit_lists_cert []
@@ -119,7 +119,7 @@ in
         suppose gl (And (isCodeTerm (c,s)) (isCodeTerm (d,t))) (fn h => prove (andE1 h) (andE2 h)))))
     fun unequalAt (D,c,d) fact first second =
       use (allE (at (fwd (unf def_derives_unequal_cert [D,c,d]) fact) first) [termOf first,termOf second]) (both first second)
-    and termOf m = case subject m of EInject h => #2 (valOf (destCHOPair h)) | _ => err "a pair"
+    and termOf m = #2 (pairParts (subject m))
     (* number i of pairFacts, where the code of a formula with a quantifier is replaced by its definition *)
     fun fact D i steps =
       let val th = List.nth (splitAnd (length pairFacts) (fwd (unf def_derives_pair_facts_cert [D]) steps),i)
@@ -251,10 +251,9 @@ val _ = List.app (ignore o ThmWithPrf.InT)
 (* [WHY] The premises DerivesSyntaxSteps(D) and DerivesPairFacts(D) speak about codes that are defined by their shape. This proves the
    closed formula of each of them in T, and checks that the code in the premise is the code of this formula by the rule EncAx. *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit
        SyntaxMemberKit SyntaxInequalityKit
   val names = map vari ["p","q","u"]
-  val injective = EqSubst.freshen thm_dunaev_opair_injective
   (* tagCode 0 is the code term of the empty set, so the tag 0 is written as the empty set *)
   fun atTags (Tag 0) = Empty | atTags (Pair (a,b)) = Pair (atTags a,atTags b) | atTags s = s
   fun all vs th = List.foldr (fn (v,t) => allI v t) th vs
@@ -282,7 +281,7 @@ local
   val vN = vari "N"
   val zeroInTwo = rw zero (In emp (num 2)) (memberOfNumeral 0 2)
   val bitStep = all [vN,p,q] (suppositions [In P (num 2),In Q (EVar vN)] (fn [b,n] => NameClosureKit.longerI (b,n) | _ => err "bitStep"))
-  val notEmpty = freshAll lem_dunaev_pair_not_empty [P,Q]
+  val notEmpty = freshAll DunaevPair.not_empty [P,Q]
   val differentBits = rw zero (Neg (Eq emp (num 1))) (use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1))
   fun turned th = let val (a,b) = dest_eq (case concl th of EInject (HP (TpNeg f)) => f | _ => err "turned")
                   in negI (negE (lift [Eq b a] th) (eqSym (Ident Fau (Eq b a)))) end
@@ -290,7 +289,7 @@ local
     let val equal = Eq (pr (P,Q)) (pr (U,V))
     in all [p,q,u,v] (suppositions [Neg (Eq a c)] (fn facts =>
          let val e = hyp (equal :: gl_of (hd facts)) equal
-             val parts = use (allE injective [P,Q,U,V]) e
+             val parts = equalParts e
          in negI (negE (at (hd facts) e) (pick parts)) end)) end
   val variableTheorem = all [p] (suppositions [In P nameCodes] (fn facts => use (freshAll lem_variable_code [P]) (hd facts)))
   fun check (th,code) =

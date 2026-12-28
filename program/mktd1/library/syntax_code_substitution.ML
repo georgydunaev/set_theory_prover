@@ -19,11 +19,11 @@ struct
          SOME (_,th) => th
        | NONE => let val th = prove key in known := (key,th) :: !known; th end end
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxNameKit SyntaxQuantifierKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxNameKit
+       SyntaxQuantifierKit
   exception NoMatch
-  val injective = EqSubst.freshen thm_dunaev_opair_injective
   fun subject m = #1 (dest_in (concl m))
-  fun parts t = case t of EInject h => (case destCHOPair h of SOME ab => ab | NONE => raise NoMatch) | _ => raise NoMatch
+  fun parts t = pairParts t handle NotAPair => raise NoMatch
   (* the first four bits of the code of a name, and the rest *)
   fun nibble t = case t of
       EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass n))]))) =>
@@ -37,18 +37,16 @@ local
   fun absurdNames e =
     let
       val (s,t) = dest_eq (concl e)
-      fun ofPair e = negE (at (freshAll lem_dunaev_pair_not_empty (let val (a,b) = parts (#1 (dest_eq (concl e))) in [a,b] end)) e) e
       fun along [] e = absurdNames e
         | along ((a,b) :: bits) e =
-            let val ((p,r),(q,u)) = (parts (#1 (dest_eq (concl e))),parts (#2 (dest_eq (concl e))))
-                val same = use (allE injective [p,r,q,u]) e
+            let val same = equalParts e
             in if a = b then along bits (andE2 same)
                else negE (at differentBits e) (if a = 0 then andE1 same else eqSym (andE1 same)) end
       fun opened (k,n) = at (bitsEqual k n) e
     in case (nibble s,nibble t) of
          (SOME a,SOME b) => along (ListPair.zip (four_bits (#1 a),four_bits (#1 b))) (eqTrans (eqSym (opened a)) (eqTrans e (opened b)))
-       | (SOME a,NONE) => ofPair (eqTrans (eqSym (opened a)) e)
-       | (NONE,SOME b) => ofPair (eqSym (eqTrans e (opened b)))
+       | (SOME a,NONE) => emptyIsNoPair (eqSym (eqTrans (eqSym (opened a)) e))
+       | (NONE,SOME b) => emptyIsNoPair (eqTrans e (opened b))
        | _ => err "namesDiffer: the names are equal" end
   (* the parts of a code of this shape, by their places *)
   fun read (Part i,t) = [(i,t)]
@@ -89,6 +87,8 @@ local
   val notFreeRulesAt = remembered (fn y => rulesOf (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y))
                          : Class.Expression -> int -> Class.Expression list -> Thm list -> Thm
 in
+  (* the name with this code *)
+  val stringOfName = string
   (* |- ~ m = n, for the codes m and n of two given names *)
   fun namesDiffer m n = differentNames (string m,string n)
   fun nameFact n = memberName (string n)
@@ -208,6 +208,16 @@ in
         in (formed i [yName,pF],formed i [yName,qF],
             rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place [y,p,q] [yName,pF,qF,scope]) end
     | _ => err "quantifierImage"
+  (* the same for the variable with the name x, whose image is s, and for the variable with another name *)
+  local
+    val (i,place,_) = valOf (List.find (fn (_,_,st : step) => isVariable st andalso #result st = Term) steps)
+    fun rule (x,s) = rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s))
+  in
+    fun variableImage sTerm xName =
+      let val x = subject xName in (formed i [xName],sTerm,rule (x,subject sTerm) place [] [xName,sTerm]) end
+    fun otherVariableImage (x,s) nName different =
+      let val m = formed i [nName] in (m,m,rule (x,s) (place + 1) [subject nName] [nName,different]) end
+  end
   (* the same for a known term: it is its own image *)
   fun knownImage (x,s) (t : value) =
     let val c = subject (#isTerm t) in (#isTerm t,#isTerm t,use (freshAll thm_substitution_not_free [x,s,c]) (closedFact t x)) end

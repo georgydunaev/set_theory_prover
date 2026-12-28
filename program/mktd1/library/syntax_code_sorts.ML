@@ -13,7 +13,7 @@
 structure SyntaxSortKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit
        SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
   val (va,vb,vc,vk,vr,vt) = (vari "a",vari "b",vari "c",vari "k",vari "r",vari "t")
   fun symbolString t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
@@ -130,7 +130,7 @@ val def_derives_variable_steps_cert = SyntaxSortKit.variableStepsDef;
 structure SyntaxInstanceKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxQuantifierKit SyntaxCodeSubstitutionKit SyntaxSortKit SyntaxImageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxQuantifierKit SyntaxCodeSubstitutionKit SyntaxSortKit SyntaxImageKit
 in
   (* c : isClosedTermCode(t) *)
   fun closedValue c : value =
@@ -151,7 +151,7 @@ end;
 
 (* ---- closed class terms ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
   val (vc,vt) = (vari "c",vari "t")
 in
   val thm_code_term_closed = law2 "thm_code_term_closed" (vc,vt) (fn c => fn t =>
@@ -172,16 +172,16 @@ end;
 structure SyntaxMemberKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit
        SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
   val (va,vb,vc,vk,vr,vt,vh,vm) = (vari "a",vari "b",vari "c",vari "k",vari "r",vari "t",vari "h",vari "m")
   fun isCodeTerm ct = In (pr ct) codeTermPairs
   (* m : (c,t) in CodeTermPairs *)
-  fun read m = case #1 (dest_in (concl m)) of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+  fun read m = pairParts (#1 (dest_in (concl m)))
   fun closedTerm m = closedValue (use (let val (c,t) = read m in freshAll thm_code_term_closed [c,t] end) m)
   (* t from  m : t is a code term of the pair (a,b):  k (first, second, t = PairCode(...)) *)
   fun takeApart m k =
-    let val (c,t) = read m val (a,b) = case c of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+    let val (c,t) = read m val (a,b) = pairParts c
     in choose (use (freshAll thm_code_term_of_pair [a,b,t]) m) (fn _ => fn ex => choose ex (fn _ => fn fact =>
          case splitAnd 3 fact of [eq,first,second] => k (first,second,eq) | _ => err "takeApart")) end
   (* first, second : t and u are code terms of c ==> t = u *)
@@ -320,8 +320,6 @@ in
   fun derivedClass (D,r) = CKappa (ClassBound member (derivesMember (D,EVar member,r)))
   fun intoClass (D,r) setC th = let val c = valOf (setPart (concl setC)) in bwd (kappa_iff (derivedClass (D,r)) c) (andI (lift (gl_of th) setC) th) end
   fun outOfClass (D,r) m = andE2 (fwd (kappa_iff (derivedClass (D,r)) (#1 (dest_in (concl m)))) m)
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
-  fun pairIsSet a b = use (allE pairSet [valOf (setPart (concl a)),valOf (setPart (concl b))]) (both a b)
   val thm_derives_name_codes = law2 "thm_derives_name_codes" (vD,vc) (fn D => fn c =>
     suppose [] (derivesNameSteps D) (fn steps => suppose (gl_of steps) (In c nameCodes) (fn m =>
       let
@@ -427,7 +425,7 @@ val def_derives_argument_steps_cert = List.nth (SyntaxStepKit.groupDefs,8);
 val def_derives_syntax_steps_cert = SyntaxStepKit.syntaxStepsDef;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxStepKit SyntaxMemberKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxStepKit SyntaxMemberKit
   val vc = vari "c"
   fun subject m = #1 (dest_in (concl m))
   fun closedLemma Name = lem_name_codes_code_closed

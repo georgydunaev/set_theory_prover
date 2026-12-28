@@ -115,7 +115,7 @@ end;
 structure SyntaxRelationCodeKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxStepKit SyntaxStepShapeKit
   val (vk,vt,vu) = (vari "k",vari "t",vari "u")
   fun classSymbol t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
@@ -267,7 +267,7 @@ end;
 structure SyntaxRelationStepKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
        SyntaxStepShapeKit SyntaxRelationCodeKit
   val instance = SeqKitBase.alias_rule "closed_formula_instance"
     ("D |- (the closed formula: for all x1..xn, if p1 then ... if pm then q),  D |- p1[t1..tn],  ...,  D |- pm[t1..tn],  " ^
@@ -302,15 +302,15 @@ end;
 structure SyntaxRelationMemberKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
        SyntaxStepKit SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxInequalityKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationStepKit
   fun relationParts f = case f of EInject (HP (TpSymbol (_,_,vals))) => map (fn EInject (HLO (VClass t)) => t | _ => err "relationParts") vals
     | _ => err "relationParts"
 in
   fun subject m = #1 (dest_in (concl m))
   (* m : (c,t) in CodeTermPairs *)
-  fun codeTermOf m = case subject m of EInject h => (case destCHOPair h of SOME (_,t) => t | NONE => err "a pair") | _ => err "a pair"
-  fun setOfCodeTerm m = case subject m of EInject h => (case destCHOPair h of SOME (c,_) => c | NONE => err "a pair") | _ => err "a pair"
+  fun codeTermOf m = #2 (pairParts (subject m))
+  fun setOfCodeTerm m = #1 (pairParts (subject m))
   (* fact : DerivesMember(D,(p,q),r) ==> Provable(D,<PairCode(t,u) is a member of r>), for the code terms t of p and u of q *)
   fun pairAt fact first second =
     memberAt fact (ruleAt pairPlace [setOfCodeTerm first,setOfCodeTerm second,codeTermOf first,codeTermOf second] [first,second])
@@ -427,7 +427,7 @@ end;
 
 (* ---- T derives the true facts of NotFreeCodes(x) ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit SyntaxProvabilityKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit SyntaxProvabilityKit
        SyntaxSortKit SyntaxStepKit SyntaxMemberKit SyntaxInequalityKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit
   val (vc,vt) = (vari "c",vari "t")
   val letters = List.take (letterNames,3)
@@ -500,7 +500,7 @@ end;
 
 (* ---- T derives the true facts of SubstitutionPairs(x,s) ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit SyntaxProvabilityKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit SyntaxProvabilityKit
        SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxInequalityKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit
   val (vs,vt,vu,vz) = (vari "s",vari "t",vari "u",vari "z")
   val (X,S) = (~1,~2)                                                                 (* the letters for x and s in a shape *)
@@ -629,7 +629,7 @@ val _ = List.app (ignore o ThmWithPrf.InT) [thm_derives_not_free_codes,thm_deriv
 structure SyntaxPremiseKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxEncodingKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxEncodingKit
        SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit
   fun scopeFormulaAt ts = #at scopeSubstitution ts
   fun flat premises = List.concat (map (fn One f => [f] | Related (r,a,p,q) => [In p a,In q a,In (pr (p,q)) r] | Free (r,a,p) => [In p a,In p r]) premises)
@@ -663,7 +663,7 @@ end
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxEncodingKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxEncodingKit
        SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit
   fun classes st = map (sortClass leastClasses) (treeSorts st)
   fun tagWritten st (w : (Class.Expression,Truth.Expression) writing) = Option.map (#tag w) (tagIn st)

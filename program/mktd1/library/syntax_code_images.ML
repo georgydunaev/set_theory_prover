@@ -7,12 +7,13 @@
 structure SyntaxImageKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxCodeSubstitutionKit
-  val vK = vari "K"
+  val (vK,vt) = (vari "K",vari "t")
   fun subject m = #1 (dest_in (concl m))
   fun arguments vals = map (fn EInject (HLO (VClass t)) => t | _ => err "a code with an argument that is no class term") vals
   fun sideOf eq = #2 (dest_eq (concl eq))
+  fun isRefl eq = let val (a,b) = dest_eq (concl eq) in a = b end
   fun classOf sort = sortClass leastClasses sort
   fun codeImage (x,s,K,a,b) = EInject (HP (TpSymbol ("CodeImage",false,map lo [x,s,K,a,b])))
 in
@@ -51,29 +52,21 @@ in
     let
       val table = ref (fn _ => err "written")
       fun go t =
-        case t of
-          EInject h =>
-            (case destCHOPair h of
-               SOME (a,b) =>
-                 let val (first,second) = (!table a,!table b) val (c,d) = (sideOf first,sideOf second)
-                 in if c = a andalso d = b then eqRefl [] t else use (use (freshAll lem_dunaev_pair_equal [a,b,c,d]) first) second end
-             | NONE =>
-                 (case symbolOf t of
-                    SOME (s,ts) => let val def = valOf (lookup codeDefinitions s) ts in eqTrans def (!table (sideOf def)) end
-                  | NONE => eqRefl [] t))
-        | _ => eqRefl [] t
+        let val (first,second) = pairParts t val (first,second) = (!table first,!table second)
+        in if isRefl first andalso isRefl second then eqRefl [] t
+           else use (use (freshAll lem_dunaev_pair_equal [#1 (dest_eq (concl first)),#1 (dest_eq (concl second)),sideOf first,sideOf second]) first) second end
+        handle NotAPair => (case symbolOf t of
+            SOME (s,ts) => let val def = valOf (lookup codeDefinitions s) ts in eqTrans def (!table (sideOf def)) end
+          | NONE => eqRefl [] t)
       val () = table := remembered go
     in !table t end
   (* The form of a code that is a pair with the tag of the quantifier, a code v of a variable, and p:  |- the code = UniversalCode(name,p) *)
   local
-    fun nameOf v = case dest_eq (concl (written v)) of
-        (_,EInject h) => (case destCHOPair h of SOME (tag,n) => if tag = num (tagOf "variable") then SOME n else NONE | NONE => NONE)
-      | _ => NONE
+    fun nameOf v =
+      let val (tag,n) = pairParts (sideOf (written v)) in if tag = num (tagOf "variable") then SOME n else NONE end
+      handle NotAPair => NONE
     val swapped = remembered (fn (v,n) => forAll 1 (fn [p] =>
-        let val (k,w) = (num (tagOf "forall"),sideOf (written v))
-        in eqTrans (use (use (freshAll lem_dunaev_pair_equal [k,pr (v,p),k,pr (w,p)]) (eqRefl [] k))
-                      (use (use (freshAll lem_dunaev_pair_equal [v,p,w,p]) (written v)) (eqRefl [] p)))
-             (eqSym (unf def_universal_code_cert [n,p])) end
+        eqTrans (equalPairs (eqRefl [] (num (tagOf "forall"))) (equalPairs (written v) (eqRefl [] p))) (eqSym (unf def_universal_code_cert [n,p]))
       | _ => err "universalForm")) : Class.Expression * Class.Expression -> Thm
   in
     fun universalForm cert ts = case ts of
@@ -100,8 +93,10 @@ in
   (* any class term s, about which nothing is known *)
   fun anyValue s : value = {isTerm = Ident Fau (In s termCodes),notFree = fn _ => NONE}
   fun snake symbol = String.translate (fn c => if Char.isUpper c then "_" ^ str (Char.toLower c) else str c) symbol
-  (* for all x, s, a1, ..., b1, ...: if b1, ... are the images of a1, ..., then f(b1,...) is the image of f(a1,...).
-     [WHY] A symbol with more than three arguments has no named lemma: its statement would exceed the limit of 160 symbols. *)
+  (* the laws below for one symbol.  [WHY] Named lemmas: the instance of a formula with eight quantifiers uses them some hundred times, and
+     the pedestal reads the proof of an unnamed law again at each use.  Only the law of a symbol with more than four arguments has no name:
+     its statement would exceed the limit of 160 symbols. *)
+  (* for all x, s, a1, ..., b1, ...: if b1, ... are the images of a1, ..., then f(b1,...) is the image of f(a1,...) *)
   val uniformImage = remembered (fn symbol =>
     let
       val (sorts,result) = valOf (lookup uniformCodes symbol)
@@ -118,18 +113,29 @@ in
                    val facts as (_,second,_) = substituteBy known [] (anyValue s) x result (sideOf eqA)
                  in if subject second = sideOf eqB then moved (x,s,classOf result) eqA eqB facts else err ("the image of " ^ symbol) end) end
         | prove _ = err symbol
-    in if n > 3 then forAll (2 + 2 * n) prove
-       else law ("lem" ^ snake symbol ^ "_image") ([vx,vs] @ List.take (map vari ["a","b","c"],n) @ List.take (map vari ["u","v","w"],n)) prove end)
+    in if n > 4 then forAll (2 + 2 * n) prove
+       else law ("lem" ^ snake symbol ^ "_image") ([vx,vs] @ List.take (map vari ["a","b","c","d"],n) @ List.take (map vari ["u","v","w","p"],n)) prove end)
        : string -> Thm
-  (* for all x and s, a code without variables is its own image *)
-  val constantImage = remembered (fn (sort,t) => forAll 2 (fn [x,s] =>
-      let val eq = written t in moved (x,s,classOf sort) eq eq (substituteBy (fn _ => NONE) [] (anyValue s) x sort (sideOf eq)) end
-    | _ => err "constantImage")) : sort * Class.Expression -> Thm
-  (* for all s, another variable is its own image *)
-  val variableImage = remembered (fn (x,n) => forAll 1 (fn [s] =>
-      let val eq = written (codeSymbol "VariableCode" [n])
-      in moved (x,s,termCodes) eq eq (substituteBy (fn _ => NONE) [] (anyValue s) x Term (sideOf eq)) end
-    | _ => err "variableImage")) : Class.Expression * Class.Expression -> Thm
+  (* for all x and s, a code without variables is its own image; named, if it is a numeral or a symbol without arguments *)
+  val constantImage = remembered (fn (sort,t) =>
+      let fun prove [x,s] = let val eq = written t in moved (x,s,classOf sort) eq eq (substituteBy (fn _ => NONE) [] (anyValue s) x sort (sideOf eq)) end
+            | prove _ = err "constantImage"
+      in case symbolOf t of
+           SOME (symbol,[]) => law ("lem" ^ snake symbol ^ "_image") [vx,vs] prove
+         | SOME ("NumeralCode",[n]) => law ("lem_numeral_code_" ^ stringOfName n ^ "_image") [vx,vs] prove
+         | _ => forAll 2 prove end) : sort * Class.Expression -> Thm
+  val lem_variable_code_image = law "lem_variable_code_image" [vx,vs] (fn [x,s] =>
+      suppose [] (And (In x nameCodes) (In s termCodes)) (fn h =>
+        moved (x,s,termCodes) (unf def_variable_code_cert [x]) (eqRefl [] s) (SyntaxCodeSubstitutionKit.variableImage (andE2 h) (andE1 h)))
+    | _ => err "lem_variable_code_image")
+  val lem_other_variable_code_image = law "lem_other_variable_code_image" [vx,vs,vy] (fn [x,s,y] =>
+      suppose [] (And (In y nameCodes) (Neg (Eq y x))) (fn h =>
+        let val eq = unf def_variable_code_cert [y] in moved (x,s,termCodes) eq eq (otherVariableImage (x,s) (andE1 h) (andE2 h)) end)
+    | _ => err "lem_other_variable_code_image")
+  val lem_closed_code_image = law "lem_closed_code_image" [vx,vs,vt] (fn [x,s,t] =>
+      suppose [] (And (In t termCodes) (In t (notFreeCodes x))) (fn h =>
+        imageI (x,s,termCodes) (andE1 h,andE1 h,use (freshAll thm_substitution_not_free [x,s,t]) (andE2 h)))
+    | _ => err "lem_closed_code_image")
   (* below the quantifier for another name y, which is not free in s *)
   val lem_universal_code_image = law "lem_universal_code_image" [vx,vs,vy,vp,vq] (fn [x,s,y,p,q] =>
       suppose [] (conjAll [In y nameCodes,Neg (Eq y x),In s (notFreeCodes y),codeImage (x,s,formulaCodes,p,q)]) (fn h =>
@@ -147,14 +153,13 @@ in
       val table = ref (fn _ => err "images")
       fun go (sort,t) =
         case isKnown known (sort,t) of
-          SOME v => imageI (x,s,classOf sort) (knownImage (x,s) v)
+          SOME v => use (freshAll lem_closed_code_image [x,s,t]) (both (#isTerm v) (closedFact v x))
         | NONE =>
             (case symbolOf t of
                NONE => err "images: a code that is not written with symbols"
              | SOME ("VariableCode",[n]) =>
-                 if n = x then
-                   let val eq = written t in moved (x,s,termCodes) eq (eqRefl [] s) (substituteBy (fn _ => NONE) [] value x Term (sideOf eq)) end
-                 else allE (variableImage (x,n)) [s]
+                 if n = x then use (freshAll lem_variable_code_image [x,s]) (both (nameFact x) (#isTerm value))
+                 else use (freshAll lem_other_variable_code_image [x,s,n]) (both (nameFact n) (namesDiffer n x))
              | SOME ("UniversalCode",[y,p]) =>
                  let val image = !table (Formula,p)
                  in use (freshAll lem_universal_code_image [x,s,y,p,target image])
@@ -173,12 +178,19 @@ in
       val () = table := remembered go
     in !table end
   (* for all a1, ... of the right sorts, f(a1,...) has its sort *)
-  val uniformSort = remembered (fn symbol =>
+  val knownSorts = [("MembershipCode",thm_membership_code_is_formula),("EqualityCode",thm_equality_code_is_formula),
+    ("ImplicationCode",thm_implication_code_is_formula),("NegationCode",thm_negation_code_is_formula)]
+  val uniformSort = remembered (fn symbol => case List.find (fn (s,_) => s = symbol) knownSorts of SOME (_,th) => th | NONE =>
     let val (sorts,result) = valOf (lookup uniformCodes symbol)
-    in forAll (length sorts) (fn ts => suppose [] (conjAll (ListPair.map (fn (t,sort) => In t (classOf sort)) (ts,sorts))) (fn h =>
-         let val facts = splitAnd (length sorts) h val eq = written (codeSymbol symbol ts)
-         in rw (eqSym eq) (In (codeSymbol symbol ts) (classOf result))
-              (codeFactBy (fn (_,c) => List.find (fn f => subject f = c) facts) (result,sideOf eq)) end)) end) : string -> Thm
+    in law ("lem" ^ snake symbol ^ "_has_sort") (List.take (map vari ["a","b","c","d","e","k"],length sorts)) (fn ts =>
+         suppose [] (conjAll (ListPair.map (fn (t,sort) => In t (classOf sort)) (ts,sorts))) (fn h =>
+           let val facts = splitAnd (length sorts) h val eq = written (codeSymbol symbol ts)
+           in rw (eqSym eq) (In (codeSymbol symbol ts) (classOf result))
+                (codeFactBy (fn (_,c) => List.find (fn f => subject f = c) facts) (result,sideOf eq)) end)) end) : string -> Thm
+  (* a code that is a symbol without arguments has its sort *)
+  val constantSort = remembered (fn (sort,symbol) =>
+    let val t = codeSymbol symbol [] val eq = written t
+    in DefGen.verify ("lem" ^ snake symbol ^ "_has_sort") (rw (eqSym eq) (In t (classOf sort)) (codeFact (sort,sideOf eq))) end) : sort * string -> Thm
   (* |- t in its class, for a code t of this sort *)
   fun sortFact known =
     let
@@ -187,6 +199,7 @@ in
       fun go (sort,t) =
         case (isKnown known (sort,t),symbolOf t) of
           (SOME v,_) => #isTerm v
+        | (NONE,SOME (symbol,[])) => constantSort (sort,symbol)
         | (NONE,SOME (symbol,ts as _ :: _)) =>
             (case lookup uniformCodes symbol of
                SOME (sorts,_) => use (freshAll (uniformSort symbol) ts) (joinAnd (ListPair.map (!table) (sorts,ts)))

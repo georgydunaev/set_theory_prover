@@ -2410,7 +2410,7 @@ The code of the pair of the tag of variables and t. It says how the variable wit
 The code of the name of the symbol ScopeSubstitution.
 
 @ def_scope_code
-The code of the formula that says how a substitution of s for x acts on the part p in the scope of the name y, for the codes of its seven class terms.
+The code of the formula that says how a substitution of s for x acts on the part p in the scope of the name y, for the codes of its class terms.
 
 @ def_if_related_code
 The code of the formula "if p and q are members of a and (p, q) is in SubstitutionPairs(x, s), then u", with the letters x and s.

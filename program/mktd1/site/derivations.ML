@@ -43,21 +43,21 @@ end;
 structure Derivations :> DERIVATIONS =
 struct
   type result = string
-  (* [WHY] A lemma that is the pedestal witness of an index entry is that entry; it is listed
-     once, as the entry. #8220: a lemma verified twice is recorded the second time as the citation of its
+  (* [WHY] A lemma with the statement of a theorem of the index is that entry; it is listed once, as the entry.
+     A lemma with the statement of a definition (lem_dunaev_pair_marks) is listed: a definition has no derivation
+     page, and proofs cite the lemma. #8220: a lemma verified twice is recorded the second time as the citation of its
      own name; its pages show the lemma with its own proof. *)
-  val lemmas =
-    let
-      val entry_stmts =
-        List.mapPartial (fn (n, _) => Option.map Thm.Stmt_Expression (EntryProofs.witness n)) entry_registry
-      fun isEntry th = let val st = Thm.Stmt_Expression th in List.exists (fn st' => st' = st) entry_stmts end
-    in List.filter (not o isEntry o #2) (List.map (fn (l, th) => (l, EntryProofs.own_proof th)) (DefGen.lemmas ())) end
-  val all =
+  val theorems =
     List.mapPartial (fn ((num, _, status, _, _, _), _) =>
         if String.isPrefix "Theorem" (clean_plain_text status) then
           let val n = lookup_entry_name (clean_plain_text num) in Option.map (fn th => (n, th)) (EntryProofs.witness n) end
         else NONE) all_pedestal_entries
-    @ lemmas
+  val lemmas =
+    let
+      val statements = List.map (Thm.Stmt_Expression o #2) theorems
+      fun isEntry th = let val st = Thm.Stmt_Expression th in List.exists (fn st' => st' = st) statements end
+    in List.filter (not o isEntry o #2) (List.map (fn (l, th) => (l, EntryProofs.own_proof th)) (DefGen.lemmas ())) end
+  val all = theorems @ lemmas
   val table : result HashArray.hash = HashArray.hash 2048
   val _ = List.app (fn (n, _) =>
             case HashArray.sub (table, n) of
