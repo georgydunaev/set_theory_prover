@@ -124,7 +124,7 @@ local
 in
   fun used_by name = UsedBy.cell (uses ()) link name
   (* the labels "usage discouraged" of the entries of the system *)
-  fun labels () = List.filter (is_shown o #1) VerifiedTheorems.discouraged
+  fun labels () = List.filter (fn (name, _) => is_shown name orelse MKTD2Classification.declarationInMKTD2 name) VerifiedTheorems.discouraged
   fun discouraged_fields name = DiscouragedFields.fields (labels ()) "" link name
   fun discouraged_text name = case DiscouragedFields.outline_text (labels ()) name of "" => "" | c => "  " ^ c ^ "\n"
   fun discouraged_html name = case DiscouragedFields.outline_html (labels ()) link name of "" => "" | c => "  " ^ c ^ "\n"
