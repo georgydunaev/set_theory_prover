@@ -1,5 +1,5 @@
 theory MKTD1A;
-# The Kuratowski pair opairK(a,b) = {{a,a},{a,b}} of two sets determines its components.
+# KuratowskiPair of mktd1/library/ordered_pairs.ML: the definition, and that the pair of two sets determines them.
 section "Kuratowski pairs";
 
 definition def_kuratowski_pair (a b) : opairK(a, b) = {{a, a}, {a, b}};

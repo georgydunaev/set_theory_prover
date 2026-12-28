@@ -1956,7 +1956,8 @@ val def_set0_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 0);
 val def_set1_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 1);
 val def_set2_cert : PedestalDefinitions.def_cert = List.nth (numeral_certs, 2);
 
-(* The payload at coordinate n. The header of mark(A,n) is separate. *)
+(* Tags and the Dunaev pair, up to def_dunaev_opair_cert: explained in mktd1/library/ordered_pairs.ML.
+   def_tagged_element is one element with its tag n; mark(A,n) has a header beside these. *)
 fun tagged_element (a, n) =
   EInject (HC (CpSymbol ("TaggedElement", false,
     List.map (fn t => EInject (HLO (VClass t))) [a, n])));
@@ -1972,8 +1973,7 @@ val def_tagged_element_cert = let open GlobVar in
   }
 end;
 
-(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
-   (the tag layer of the Dunaev pair; it works for proper classes A) *)
+(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})} *)
 fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])));
 
