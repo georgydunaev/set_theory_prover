@@ -232,5 +232,77 @@ struct
           in App (at_z, App (Known (A.arithmetic ("successor_axioms", 1) sum_term (E.term_of cm)), moved)) end)
         val th = third_name (fn names_ => E.numeral_induction (n, claim) (use_zero names_) (use_succ names_))
       in allIs [y, z, c] (impIs given_names th) end
+
+    val e' = e                                        (* the variable e; below, e is also an equation *)
+    val ht = assume (mem vt E.closed_terms)
+    val from_names = List.map assume given_names
+    val with_names = name_sets @ [A.member_set ht]
+    fun unfolded q th = up_to ["bounded_all"] q th
+    (* the same for a closed term t as the bound, and with both quantifiers *)
+    val bounded_all_proved =
+      let
+        val h = all_proved vt
+        val th = third_name (fn (hw, no_y, no_z) => obtain (allInE E.closed_terms_have_values ht) (fn (_, hv) =>
+          let
+            val (hn, e) = (andE1 hv, andE2 hv)                     (* PA |- t = n *)
+            val n = A.element hn
+            val cn = E.closed_numeral hn
+            val for_n =
+              let
+                val (hk, hb, hs) = (assume (mem vk numerals), assume (below n), assume (sub_ ve vc vy vk))
+                val ck = E.closed_numeral hk
+                val some = obtain hb (fn (_, h) =>
+                  let val (hl, e1) = (andE1 h, andE2 h) val cl = E.closed_numeral hl
+                      val back = E.symmetric [ht, cn] (ht, cn) e
+                  in exInI l (shows (equal (plus vk vl) vt)) hl (E.transitive [ck, cl, cn, ht] (E.plus_closed ck cl, cn, ht) e1 back) end)
+                val th = impEs (allE ve (allInE (open_def_with [k, e', l] (assume h)) hk)) [some, hs]
+              in close_def_with [k, e', l] (all_proved n) (allInI k numerals (allI e' (impIs [below n, sub_ ve vc vy vk] th))) end
+            val known = impE (allInE (impEs (at_with name_sets [vy, vz, vc] open_bound) from_names) hn) for_n
+            val sets = A.member_set hw :: A.member_set hn :: with_names
+            val facts = [no_y, no_z, apart, absent] @ no_variables cn sets @ no_variables ht sets
+            val same = put_with facts [] sets (body z_ n, body z_ n, vz, z_)
+            val w_ = A.element hw
+            fun context u = equal (plus x_ z_) u
+            fun put_in u = put_with facts [] sets (context u, context (variable w_), w_, u)
+            val rule = A.replacement hw (E.term_of ht) (E.term_of cn) (put_in vt) (put_in n)
+            val h1 = equal (plus x_ z_) vt
+            val inner = A.in_pa sets (body z_ vt) (Lam (h1, App (App (Known (instance_of hz term_z same), Known known),
+                          App (App (Known rule, Known e), Hyp h1))))
+          in unfolded (shows (bounded vt)) (A.generalised hy (A.generalised hz inner)) end))
+      in allIs [y, z, c, t] (impIs (given_names @ [concl ht, h]) th) end
+    (* one instance that PA refutes *)
+    val bounded_all_refuted =
+      let
+        val hs_ = [mem vk numerals, mem vl numerals, shows (equal (plus vk vl) vt), sub_ ve vc vy vk, shows (oneg ve)]
+        val [hk, hl, sum, s1, no] = List.map assume hs_
+        val (ck, cl) = (E.closed_numeral hk, E.closed_numeral hl)
+        val sets = hd (parts 3 (open_def s1)) :: List.map A.member_set [hk, hl] @ with_names
+        val facts = [apart, absent] @ List.concat (List.map (fn h => no_variables h sets) [ck, cl, ht])
+        val absent_e = impEs (at_with sets [vy, vz, vk, ve, vc] substitution_keeps_absence) [E.not_free_in (A.member_set hz) ck, s1, absent]
+        val step1 = oimp (equal (plus vk z_) vt) ve
+        val first_ = put_with facts [s1] sets (A.forall vz step1, A.forall vz (body z_ vt), vy, vk)
+        val second = put_with (absent_e :: facts) [] sets (oimp (equal (plus vk vl) vt) ve, step1, vz, vl)
+        val whole = A.forall vy (A.forall vz (body z_ vt))
+        val th = A.in_pa sets (oneg whole) (Lam (whole, App (Known no, App (App (Known (instance_of hz (E.term_of cl) second),
+                   App (Known (instance_of hy (E.term_of ck) first_), Hyp whole)), Known sum))))
+      in allIs [y, z, c, t] (impIs (given_names @ [concl ht]) (allIs [k, l, e'] (impIs hs_ (unfolded (shows (oneg (bounded vt))) th)))) end
+    (* PA decides the formula with a bounded quantifier, if it decides each instance at a numeral. *)
+    val bounded_all_decided =
+      let
+        val h = sy "instancesDecided" [vy, vc]
+        val goal = disj (shows (bounded vt)) (shows (oneg (bounded vt)))
+        val open_goal = assume (neg goal)
+        fun instance_ th = impEs (at [vy, vz, vc, vt] th) (from_names @ [ht])
+        val each =
+          let
+            val (hk, hb, hs) = (assume (mem vk numerals), assume (below vt), assume (sub_ ve vc vy vk))
+            val decided = impE (allE ve (allInE (open_def_with [k, e'] (assume h)) hk)) hs
+            val no = shows (oneg ve)
+            val refuted = obtain hb (fn (l', hl) => impEs (at [vk, Var l', ve] (instance_ bounded_all_refuted)) [hk, andE1 hl, andE2 hl, hs, assume no])
+            val absurd = raa (shows ve) (notE open_goal (orI2 (shows (bounded vt)) refuted))
+          in close_def_with [k, e', l] (all_proved vt) (allInI k numerals (allI e' (impIs [below vt, sub_ ve vc vy vk] (orE2 decided (assume (shows ve)) absurd)))) end
+        val yes = impE (instance_ bounded_all_proved) each
+        val th = raa_not goal (notE open_goal (orI1 (shows (oneg (bounded vt))) yes))
+      in allIs [y, z, c, t] (impIs (given_names @ [concl ht, h]) th) end
   end
 end;
