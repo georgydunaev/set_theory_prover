@@ -242,6 +242,39 @@ local
   val _ = refused "two levels of use: a condition that does not follow" (fn () =>
     U.instance [NotFree (mx, P)] (mk [] [("Q", Q)]) again)
 
+  (* ---- metalemmas of several conditions, and of conditions with metavariables ---- *)
+  fun statements cs = ands (List.map K.statement cs)
+  val _ = check "one metalemma for all conditions of an instance"
+    (let val lemma = S.metalemma_of_all (K.conds good)
+     in length (K.conds good) > 1 andalso K.is_theorem lemma andalso null (K.hyps lemma) andalso
+        K.concl lemma = statements (K.conds good) andalso K.is_theorem (S.discharge_by lemma good) end)
+  val _ = refused "one metalemma: a condition is false" (fn () => S.metalemma_of_all (K.conds bad))
+  val _ = check "a metalemma of other conditions removes nothing"
+    (K.conds (S.discharge_by (S.metalemma_of_all [Distinct (x, y)]) good) = K.conds good)
+  (* the conditions of a scheme that uses class_member for the formula "for all w, P implies that x is not in w" *)
+  val given = [Distinct (mx, mw), Distinct (mx, MV "y"), Distinct (mw, MV "y"), NotFree (mw, T), NotFree (MV "y", T), FreeFor (T, mx, P)]
+  val using = K.instantiate (mk [] [formula]) (scheme "class_member")
+  val general = S.metalemma_scheme given (K.conds using)
+  val _ = check "the conditions of a used scheme follow by one metalemma with metavariables"
+    (K.is_theorem (#theorem general) andalso null (K.hyps (#theorem general)))
+  val a_use = mk [("x", x), ("y", y), ("w", V "w")] [("P", ex z (mem vx vz)), ("T", class x (eq vx vz))]
+  val _ = refused "a condition given is false for the instance" (fn () => S.at_instance general a_use)
+  val a_use = mk [("x", x), ("y", y), ("w", V "w")] [("P", ex z (mem vx vz)), ("T", class x (eq vx vx))]
+  val used = K.instantiate a_use using
+  val _ = check "it gives the metalemma of an instance"
+    (K.concl (S.at_instance general a_use) = statements (List.map (assign_cond a_use) (K.conds using)) andalso
+     not (null (K.conds used)) andalso K.is_theorem (S.discharge_by (S.at_instance general a_use) used))
+  fun follows given c = (ignore (S.metalemma_scheme given [c]); true) handle MKTDS _ => false
+  val _ = check "metavariables: what follows"
+    (follows [] (NotFree (mx, all mx P)) andalso follows [NotFree (mx, P), NotFree (mx, Q)] (NotFree (mx, conj P Q)) andalso
+     follows [Distinct (MV "y", mx)] (NotFree (mx, set (Var (MV "y")))) andalso follows [NotFree (mx, P)] (FreeFor (T, mx, P)) andalso
+     follows [NotFree (MV "P", P)] (NotFree (MV "P", neg P)))
+  val _ = check "metavariables: what does not follow"
+    (not (List.exists (fn (given, c) => follows given c)
+       [([], NotFree (mx, P)), ([NotFree (mx, P)], NotFree (mx, conj P Q)), ([], Distinct (mx, MV "y")), ([], Distinct (mx, y)),
+        ([], NotFree (mx, set (Var mx))), ([], NotFree (mx, set (Var (MV "y")))), ([], NotFree (mx, all (MV "y") (eq vx vx))),
+        ([], FreeFor (T, mx, P)), ([FreeFor (T, mx, P)], FreeFor (T, mx, ex mw P))]))
+
   (* the prover succeeds exactly for the conditions that hold *)
   val seed = ref 0w12345 : Word.word ref
   fun random n =

@@ -20,7 +20,7 @@ Delete this file when the issues in work are closed.
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
 | #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
-| #30 | First item done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended). Open: one metalemma for all conditions of a scheme; proofs that share their parts |
+| #30 | Done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended); one metalemma for all conditions, shared parts of proofs, and metalemmas with metavariables (`program/mktds/mktds_side_conditions.ML`) |
 | #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. Open: theory files, NBGT, BASE, MKTDS, more labels in MKTD1 |
 | #61 | Done; merged here. Together with it #30 uses the rules of lists |
 | #31 | The three articles are done, with the soundness proof on paper. Open: the format `.mktds`; the index pages of the site repository |
