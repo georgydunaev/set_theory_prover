@@ -8,7 +8,7 @@ Delete this file when the issues in work are closed.
 - `apt-get install -y polyml libpolyml-dev strace`; for the articles also
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
-  Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. Tests that need Rocq or CakeML are skipped.
+  Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. It installs Rocq (`coq`). Tests that need CakeML do not run, and the gate names them.
 - One large Poly/ML job at a time, with `--maxheap 3300`.
 
 ## State

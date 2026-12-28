@@ -80,6 +80,7 @@ if [ "${1:-}" = "--status" ]; then
   if [ -f "${RUNS}/LATEST_PDF" ]; then
     pr="$(cat "${RUNS}/LATEST_PDF")"; echo "PDF lane: $(cat "${pr}/status.txt" 2>/dev/null)  (page: ${T}/progress_pdf.html)"
   fi
+  grep -h "^not run: " "${run}/gate.log" 2>/dev/null   # tests that skipped themselves
   echo "history:"; tail -5 "${RUNS}/history.log" 2>/dev/null
   exit 0
 fi
@@ -97,6 +98,7 @@ if [ "${1:-}" = "--wait" ]; then
   sweep_dead
   echo "run: ${run}"; cat "${run}/status.txt"
   grep -hE "FAIL$" "${run}/log.txt" "${run}/gate.log" 2>/dev/null | head -20
+  grep -h "^not run: " "${run}/gate.log" 2>/dev/null   # tests that skipped themselves
   grep -qE "^(PASS|SKIP)" "${run}/status.txt"
   exit $?   # "PUBLISHED ..., gate FAIL" exits 1: the gate failure is to be fixed at once
 fi
@@ -401,6 +403,8 @@ bash "${T}/set_theory_prover/tools/publish_pdfs_detached.sh" ${FULL:+--outlines}
 status "RUNNING gate (${GATE_MODE}) on ${SHORT}; published:$(committed)"
 run_gate
 exec 8>&-
+NOT_RUN="$(grep -c "^not run: " "${RUN}/gate.log")"
+[ "${NOT_RUN}" = 0 ] || EXTRA="${EXTRA} (${NOT_RUN} tests did not run: gate.log)"
 # [WHY] (operator, 2026-12-19) the large texts (texts/) are outside the gate and checked completely
 # at least once a week, detached: they neither delay nor fail this run.
 [ ! -d "${S}/texts" ] || python3 "${S}/tools/check_texts.py" --detach --if-older 6

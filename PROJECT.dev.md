@@ -50,7 +50,9 @@ where the memory limit is at least 8 GiB, so a test writes to temporary director
 files of `tests/sml_slices/` at a time (operator, 2026-12-28), elsewhere one. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
 `test_sml_modules.py` and one test of `test_file_commands.py` need `gcc`, which
-`mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
+`mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host. A test that lacks a program skips itself.
+The gate does not fail then: it names each such test with its reason, does not remember it as passed, and says so in its
+last line (`tools/skipped_tests.py`).
 
 **What runs again** (operator, 2026-12-21 and 2026-12-28). Pushing a branch waits for no check. Before a merge,
 `--changed` does again only what a change can affect:
