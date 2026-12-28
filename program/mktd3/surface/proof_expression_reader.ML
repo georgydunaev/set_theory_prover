@@ -163,9 +163,9 @@ struct
     | "U" => TokUnion
     | "Succ" => TokSucc
     | "Top" => TokTop
-    | "Unit" => TokTop
+    | "True" => TokTop
     | "Bot" => TokBot
-    | "Void" => TokBot
+    | "False" => TokBot
     | "Pi" => TokForall
     | "Sigma" => TokExists
     | "Holds" => TokHolds

@@ -989,22 +989,26 @@ struct
      [WHY] The symbol is new: no entry of ctx and no other definition has its name, so nothing already checked speaks of
      it. The body is checked in ctx, without the symbol, so it uses earlier symbols only and unfolding ends.
      Reading a file again gives the same definition, which is accepted and not added a second time. *)
-  fun define (ctx: Context) (d: Definition) : Context =
-    let
-      val c = definitionHead d
-      val ty = definitionType d
-      fun known () = (ignore (infer ctx (Const c)); true) handle TypeError _ => false
-      val _ = declarationName c
-      val _ = if Option.isSome (falseRule c) orelse c = "In" orelse List.exists (fn (n, _) => n = c) ctx orelse known ()
-              then raise TypeError ("definition " ^ c ^ ": the name is already used") else ()
-      val _ = checkDefinition ctx d
-    in
-      (case definitionsOf c of
-         [] => appendDefinition d
-       | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
-       | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
-      ctx @ [(c, ty)]
-    end
+  local
+    val appendDefinition = takeAppendDefinition ()
+  in
+    fun define (ctx: Context) (d: Definition) : Context =
+      let
+        val c = definitionHead d
+        val ty = definitionType d
+        fun known () = (ignore (infer ctx (Const c)); true) handle TypeError _ => false
+        val _ = declarationName c
+        val _ = if Option.isSome (falseRule c) orelse c = "In" orelse List.exists (fn (n, _) => n = c) ctx orelse known ()
+                then raise TypeError ("definition " ^ c ^ ": the name is already used") else ()
+        val _ = checkDefinition ctx d
+      in
+        (case definitionsOf c of
+           [] => appendDefinition d
+         | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
+         | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
+        ctx @ [(c, ty)]
+      end
+  end
 
   (* Well-formedness of a whole context, read as a telescope in declaration
      order (the head of the list is declared first): every declared type must be

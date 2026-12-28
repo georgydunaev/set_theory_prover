@@ -14,9 +14,8 @@
   Theorem 10: Zero is Not Successor: succ n = 0 -> False
   Theorem 11: Well-Founded Induction Principle on Omega (Peano Axiom 5)
 
-  Checked as typed proof programs via DependentTypeChecker under the explicit
-  helper assumptions in verificationContext. This is not a proof of the general
-  recursion theorem in ZF.
+  Checked as typed proof programs by DependentTypeChecker, without assumptions: the context
+  declares only the proposition False.
 **)
 
 structure PeanoInductiveRecursion =
@@ -26,7 +25,6 @@ struct
   open DependentEval
   open DependentTypeChecker
 
-  
   val tyNat  = TNat
   val tyProp = TProp
 
@@ -54,6 +52,13 @@ struct
       Lam ("_", tyNat, Lam ("prev", tyNat, Add (Var "prev") b)),
       a
     )
+
+  (* Congruence, symmetry and transitivity of the equality of numbers: transport of a proof along an equation.
+     f must not contain the variable z free, nor x the variable w. *)
+  fun NatFn x body = Lam (x, tyNat, body)
+  fun natCong f x y e = Transport (tyNat, NatFn "z" (NatEq (f x) (f (Var "z"))), x, y, e, Refl (f x))
+  fun natSym x y e = Transport (tyNat, NatFn "z" (NatEq (Var "z") x), x, y, e, Refl x)
+  fun natTrans x y z e1 e2 = Transport (tyNat, NatFn "w" (NatEq x (Var "w")), y, z, e2, e1)
 
   (* -------------------------------------------------------------------------
      Theorem 1: Base Step of Addition: (0 + m) = m
@@ -98,7 +103,7 @@ struct
         (* Step case: ih : k + 0 = k  |-  succ k + 0 = succ k *)
         Lam ("k", tyNat,
           Lam ("ih", NatEq (Add (Var "k") (NatLit 0)) (Var "k"),
-            App (App (Const "pst_nat_congruence_succ", Var "k"), Var "ih"))),
+            natCong Succ (Add (Var "k") (NatLit 0)) (Var "k") (Var "ih"))),
         Var "n"
       ))
 
@@ -122,7 +127,7 @@ struct
           Refl (Succ (Var "m")),
           Lam ("k", tyNat,
             Lam ("ih", NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))),
-              App (App (App (Const "pst_nat_congruence_succ_right", Var "m"), Var "k"), Var "ih"))),
+              natCong Succ (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))) (Var "ih"))),
           Var "n"
         )))
 
@@ -133,15 +138,26 @@ struct
   val add_comm_prop =
     NatPi "n" (NatPi "m" (NatEq (Add (Var "n") (Var "m")) (Add (Var "m") (Var "n"))))
 
+  (* the step: succ k + m = succ (k + m) = succ (m + k) = m + succ k *)
+  val add_comm_step =
+    let
+      val km = Add (Var "k") (Var "m")
+      val mk = Add (Var "m") (Var "k")
+      val m_succ_k = Add (Var "m") (Succ (Var "k"))
+    in
+      natTrans (Succ km) (Succ mk) m_succ_k (natCong Succ km mk (Var "ih"))
+        (natSym m_succ_k (Succ mk) (App (App (add_succ_right_proof, Var "m"), Var "k")))
+    end
+
   val add_comm_proof =
     Lam ("n", tyNat,
       Lam ("m", tyNat,
         NatRec (
           Lam ("k", tyNat, NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k"))),
-          App (Const "pst_nat_add_zero_comm", Var "m"),
+          natSym (Add (Var "m") (NatLit 0)) (Var "m") (App (add_zero_right_proof, Var "m")),
           Lam ("k", tyNat,
             Lam ("ih", NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")),
-              App (App (App (Const "pst_nat_add_succ_comm", Var "k"), Var "m"), Var "ih"))),
+              add_comm_step)),
           Var "n"
         )))
 
@@ -186,12 +202,13 @@ struct
         Refl (NatLit 0),
         Lam ("k", tyNat,
           Lam ("ih", NatEq (Mul (Var "k") (NatLit 0)) (NatLit 0),
-            App (App (Const "pst_nat_mul_zero_step", Var "k"), Var "ih"))),
+            natCong (fn t => Add t (NatLit 0)) (Mul (Var "k") (NatLit 0)) (NatLit 0) (Var "ih"))),
         Var "n"
       ))
 
   (* -------------------------------------------------------------------------
      Theorem 9: Successor Injectivity: succ n = succ m -> n = m
+     Proof: Congruence for the predecessor.
      ------------------------------------------------------------------------- *)
   val succ_inj_prop =
     NatPi "n" (NatPi "m" (
@@ -199,14 +216,17 @@ struct
                  (NatEq (Var "n") (Var "m"))
     ))
 
+  fun Pred t = NatRec (NatFn "_" tyNat, NatLit 0, NatFn "k" (NatFn "prev" (Var "k")), t)
+
   val succ_inj_proof =
     Lam ("n", tyNat,
       Lam ("m", tyNat,
         Lam ("h", NatEq (Succ (Var "n")) (Succ (Var "m")),
-          App (App (App (Const "pst_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
+          natCong Pred (Succ (Var "n")) (Succ (Var "m")) (Var "h"))))
 
   (* -------------------------------------------------------------------------
      Theorem 10: Zero is Not Successor: forall n. succ n = 0 -> False
+     Proof: Transport along the family that is False at 0 and 0 = 0 at every successor.
      ------------------------------------------------------------------------- *)
   val zero_not_succ_prop =
     NatPi "n" (
@@ -217,7 +237,9 @@ struct
   val zero_not_succ_proof =
     Lam ("n", tyNat,
       Lam ("h", NatEq (Succ (Var "n")) (NatLit 0),
-        App (App (Const "pst_peano_zero_not_succ", Var "n"), Var "h")))
+        Transport (tyNat,
+          NatFn "z" (NatRec (NatFn "_" tyProp, Const "False", NatFn "k" (Lam ("prev", tyProp, NatEq (NatLit 0) (NatLit 0))), Var "z")),
+          Succ (Var "n"), NatLit 0, Var "h", Refl (NatLit 0))))
 
   (* -------------------------------------------------------------------------
      Theorem 11: Well-Founded Mathematical Induction Principle (Peano Axiom 5)
@@ -245,22 +267,7 @@ struct
               NatRec (Var "P", Var "base", Var "step", Var "n")))))
     end
 
-  (* [WHY] Every parameter of an assumed lemma must be explicitly quantified.
-     A free m in the signature used to be captured by the proof lambda. *)
-  val verificationContext = [
-        ("pst_nat_congruence_succ", NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (NatLit 0)) (Var "k"))
-                                                          (NatEq (Succ (Add (Var "k") (NatLit 0))) (Succ (Var "k"))))),
-        ("pst_nat_congruence_succ_right", NatPi "m" (NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))))
-                                                                (NatEq (Succ (Add (Var "k") (Succ (Var "m")))) (Succ (Succ (Add (Var "k") (Var "m")))))))),
-        ("pst_nat_add_zero_comm", NatPi "m" (NatEq (Add (NatLit 0) (Var "m")) (Add (Var "m") (NatLit 0)))),
-        ("pst_nat_add_succ_comm", NatPi "k" (NatPi "m" (PropPi "ih" (NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")))
-                                                                   (NatEq (Add (Succ (Var "k")) (Var "m")) (Add (Var "m") (Succ (Var "k"))))))),
-        ("pst_nat_mul_zero_step", NatPi "k" (PropPi "ih" (NatEq (Mul (Var "k") (NatLit 0)) (NatLit 0))
-                                                        (NatEq (Mul (Succ (Var "k")) (NatLit 0)) (NatLit 0)))),
-        ("pst_peano_succ_inj", NatPi "n" (NatPi "m" (PropPi "h" (NatEq (Succ (Var "n")) (Succ (Var "m"))) (NatEq (Var "n") (Var "m"))))),
-        ("pst_peano_zero_not_succ", NatPi "n" (PropPi "h" (NatEq (Succ (Var "n")) (NatLit 0)) (Const "False"))),
-        ("False", tyProp)
-      ]
+  val verificationContext = [("False", tyProp)]
 
   val theorems = [
     ("add_zero", add_zero_prop, add_zero_proof),
@@ -278,12 +285,9 @@ struct
 
   fun runVerification () =
     let
-      val _ = case illFormedContextEntries (List.rev verificationContext) of
-          [] => ()
-        | (name, reason) :: _ => raise TypeError ("Peano signature " ^ name ^ ": " ^ reason)
       val _ = List.app (fn (_, statement, proof) => check verificationContext proof statement) theorems
     in
-      print "[PASS] All 11 Dedekind-Peano Arithmetic & Inductive Recursion Theorems Verified in Pedestal!\n"
+      print "[PASS] The MKTD3 pedestal checked 11 theorems of arithmetic, without assumptions.\n"
     end
 
 end;

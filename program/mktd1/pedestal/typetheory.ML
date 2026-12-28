@@ -5,7 +5,7 @@
   Theories named in statements (FACTBOOK section 2): T, the base theory (MK with Tarski's axiom
   axm_tarski_universes; its axioms can be listed by a program); F, the theory of the intended model M, i.e. all
   sentences true in M (complete, not r.e.). The rules Credo (rul_soundness_of_full_theory) and Omnis (rul_omnis) connect
-  derivability in F with Holds; stm_semantic_completeness_of_full_theory-stm_base_subtheory_of_full are metatheorems about F. Formulas of stratum 0
+  derivability in F with Holds; stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory, stm_base_subtheory_of_full are metatheorems about F. Formulas of stratum 0
   (Fm_0) speak only about classes; reflective formulas speak about syntax or derivability
   (FACTBOOK section 6). [WHY] An unsourced consistency-strength chain stood here until
   2026-11-28; it was removed (no unchecked claims).

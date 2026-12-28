@@ -1,9 +1,8 @@
 (**
   set_theory_prover/program/bridge/variant_bridge.ML
-  Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
-  and Bidirectional Translation Bridge between:
-    - MKTD1A: MKTD1A-system / MKTD1A-prover (MKTD1A-framework, MKTD1A-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
-    - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / ProofExpressions Curry-Howard)
+  Proof programs of MKTD3 (bridgedProofPrograms) and a translator of their statements to the notation of MKTD1A and back.
+  The datatypes V1... are a copy of that notation: no file of MKTD1A is loaded, and nothing here is checked by MKTD1A.
+  The translation back must give the statement that the proof program proves.
 
   (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 **)
@@ -55,36 +54,18 @@ struct
     | NBG_ClassTheory => "\\tau_NBG"
 
   (* ========================================================================= *)
-  (* 2. MKTD1A AST: MKTD1A-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
+  (* 2. THE NOTATION OF MKTD1A AS DATATYPES                                   *)
   (* ========================================================================= *)
 
-  (* Types in MKTD1A (MKTD1A-framework collections/types from typetheory.ML) *)
+  (* The types of the variables of a translated statement *)
   datatype V1Type =
       V1TyClass               (* Class: MKTD1A-theory class expression *)
     | V1TySet                 (* Set: class X satisfying isSet(X) <-> exists Y. (X in Y) *)
-    | V1TyBool                (* Bool: object-level truth value inside quoted formulas *)
-    | V1TyFm                  (* Fm: syntactic formula object *)
-    | V1TyCtx                 (* Ctx: finite list of hypothesis formulas *)
-    | V1TyTheory              (* Theory: axiom/comprehension regime (\tau_MK or \tau_NBG) *)
-    | V1TyStmt                (* Stmt: (Theory * Ctx * Fm) statement tuple (Option B) *)
-    | V1TyPrf                 (* Prf: syntactic proof object *)
-    | V1TyProofsOf of string  (* ProofsOf(Enc(s)): subcollection of Prf proving s *)
-    | V1TyTheorems            (* Theorems: subcollection of Stmt having a valid proof *)
-    | V1TyPred                (* TyPredicate: Class -> Bool semantic predicate *)
 
   fun v1TypeToString (ty: V1Type) : string =
     case ty of
       V1TyClass => "Class"
     | V1TySet => "Set"
-    | V1TyBool => "Bool"
-    | V1TyFm => "Fm"
-    | V1TyCtx => "Ctx"
-    | V1TyTheory => "Theory"
-    | V1TyStmt => "Stmt"
-    | V1TyPrf => "Prf"
-    | V1TyProofsOf s => "ProofsOf(" ^ s ^ ")"
-    | V1TyTheorems => "Theorems"
-    | V1TyPred => "(Class -> Bool)"
 
   (* Explicit parameter declaration: (name : V1Type) *)
   type V1Param = string * V1Type
@@ -97,13 +78,10 @@ struct
       [] => ""
     | _ => "(" ^ String.concatWith ", " (List.map v1ParamToString params) ^ ")"
 
-  (* MKTD1A-theory Class Terms with Decoupled [|...|] vs Enc / Dec *)
+  (* MKTD1A-theory Class Terms *)
   datatype V1ClassTerm =
       V1CVar of string
     | V1CConst of string
-    | V1CAnti of string                       (* [|X|]: syntactic antiquotation inside <|...|> *)
-    | V1CEnc of V1SynObj                      (* Enc(s): encodes syntax object s as NBG Class *)
-    | V1CDec of V1ClassTerm * V1Type          (* Dec(c, T): decodes NBG Class c into type T *)
     | V1CEmpty                                (* \emptyset *)
     | V1CUniv                                 
     | V1COn                                   
@@ -123,14 +101,11 @@ struct
     | V1CKappa of string * V1Fm               (* { x | \phi(x) } *)
     | V1CEps of string * V1Fm                 (* \epsilon x. \phi(x) *)
     | V1CIota of string * V1Fm                (* \iota x. \phi(x) *)
-    | V1CProofsOfClass of V1ClassTerm         (* ProofsOf(Enc(s)) as a class of proof codes *)
-    | V1CTheoremsClass                        (* Theorems as a class of statement codes *)
 
   (* MKTD1A-theory Formulas (Fm) *)
   and V1Fm =
       V1FTop                                  (* \top *)
     | V1FBot                                  (* \bot *)
-    | V1FAnti of string                       (* [|\alpha|]: antiquoted formula parameter *)
     | V1FIn of V1ClassTerm * V1ClassTerm      (* (x \in Y) -- always parenthesized! *)
     | V1FEq of V1ClassTerm * V1ClassTerm      (* (X = Y) *)
     | V1FSet of V1ClassTerm                   (* isSet(X) *)
@@ -160,34 +135,21 @@ struct
     | V1FIff of V1Fm * V1Fm                   (* (\phi <-> \psi) *)
     | V1FForall of string * V1Type * V1Fm     (* \forall (x:T), \phi *)
     | V1FExists of string * V1Type * V1Fm     (* \exists (x:T), \phi *)
-    | V1FPredApp of V1Pred * V1ClassTerm      (* Emb(T)(c): applying semantic predicate to class *)
 
-  (* Semantic Predicate on Classes: TyPredicate = Class -> Bool (TyTpDef / Emb in typetheory.ML) *)
-  and V1Pred =
-      V1PredLambda of string * V1Fm           (* \lambda (X:Class). \phi(X) *)
-    | V1PredEmb of V1Type                     (* Emb(T) : Class -> Bool *)
-
-  (* Syntactic Objects (Fm, Ctx, Theory, Stmt, Prf) that can be Quoted <|...|> or Encoded Enc(...) *)
-  and V1SynObj =
+  (* A quoted formula and a context *)
+  datatype V1SynObj =
       V1SynFm of V1Fm                         (* <| (\phi : Bool) |> : Fm *)
     | V1SynCtx of V1Fm list                   (* [\phi_1, ..., \phi_n] : Ctx *)
-    | V1SynTheory of ObjectTheoryMode         (* \tau_MK or \tau_NBG : Theory *)
-    | V1SynStmt of ObjectTheoryMode * V1Fm list * V1Fm (* (\tau, ctx, fm) : Stmt (Option B) *)
-    | V1SynPrf of string * Expr               (* <| proof_term |> : Prf *)
-    | V1SynNamed of string                    (* Symbolic reference e.g. thm_X(params) or prf_X(params) *)
 
   (* Side Condition: a formula tagged as algorithmically computable *)
   datatype V1SideCondition =
       SCAlwaysTrue                            (* \top (computable: always true) *)
-    | SCFreshVar of string * string           (* Fresh(x, \phi) (computable: x not free in \phi) *)
     | SCPredicative of V1Fm                   (* Predicative(\phi) (computable in NBG mode) *)
-    | SCConjunction of V1SideCondition * V1SideCondition
 
   (* ========================================================================= *)
   (* 3. UNIFIED PRETTY-PRINTING RULES FOR MKTD1A                            *)
   (*    - Inline typing ALWAYS parenthesized: (t:T)                            *)
   (*    - Membership ALWAYS parenthesized with \in: (x \in y)                  *)
-  (*    - Quotation <|...|>, Antiquotation [|...|], decoupled from Enc/Dec/Emb *)
   (* ========================================================================= *)
 
   fun withType (termStr: string) (tyStr: string) : string =
@@ -197,9 +159,6 @@ struct
     case c of
       V1CVar x => x
     | V1CConst k => k
-    | V1CAnti x => "[|" ^ x ^ "|]"
-    | V1CEnc s => "Enc(" ^ v1SynObjToString s ^ ")"
-    | V1CDec (t, ty) => "Dec(" ^ v1ClassToString t ^ ", " ^ v1TypeToString ty ^ ")"
     | V1CEmpty => "\\emptyset"
     | V1CUniv => "V"
     | V1COn => "ON"
@@ -219,14 +178,11 @@ struct
     | V1CKappa (x, phi) => "{ " ^ x ^ " | " ^ v1FmToString phi ^ " }"
     | V1CEps (x, phi) => "(\\epsilon " ^ x ^ ". " ^ v1FmToString phi ^ ")"
     | V1CIota (x, phi) => "(\\iota " ^ x ^ ". " ^ v1FmToString phi ^ ")"
-    | V1CProofsOfClass s => "ProofsOf(" ^ v1ClassToString s ^ ")"
-    | V1CTheoremsClass => "Theorems"
 
   and v1FmToString (fm: V1Fm) : string =
     case fm of
       V1FTop => "\\top"
     | V1FBot => "\\bot"
-    | V1FAnti a => "[|" ^ a ^ "|]"
     | V1FIn (x, y) => "(" ^ v1ClassToString x ^ " \\in " ^ v1ClassToString y ^ ")"
     | V1FEq (x, y) => "(" ^ v1ClassToString x ^ " = " ^ v1ClassToString y ^ ")"
     | V1FSet x => "isSet(" ^ v1ClassToString x ^ ")"
@@ -256,25 +212,12 @@ struct
     | V1FIff (a, b) => "(" ^ v1FmToString a ^ " \\iff " ^ v1FmToString b ^ ")"
     | V1FForall (x, ty, body) => "(\\forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToString body ^ ")"
     | V1FExists (x, ty, body) => "(\\exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToString body ^ ")"
-    | V1FPredApp (pred, c) => "(" ^ v1PredToString pred ^ ")(" ^ v1ClassToString c ^ ")"
 
-  and v1PredToString (p: V1Pred) : string =
-    case p of
-      V1PredLambda (x, body) => "\\lambda (" ^ x ^ ":Class). " ^ v1FmToString body
-    | V1PredEmb ty => "Emb(" ^ v1TypeToString ty ^ ")"
-
-  and v1SynObjToString (s: V1SynObj) : string =
+  fun v1SynObjToString (s: V1SynObj) : string =
     case s of
       V1SynFm fm => withType ("<| " ^ withType (v1FmToString fm) "Bool" ^ " |>") "Fm"
     | V1SynCtx fms =>
         "[" ^ String.concatWith ", " (List.map (fn f => "<| " ^ v1FmToString f ^ " |>") fms) ^ "]"
-    | V1SynTheory th => objectTheorySymbol th
-    | V1SynStmt (th, fms, fm) =>
-        "(" ^ objectTheorySymbol th ^ ", " ^
-        v1SynObjToString (V1SynCtx fms) ^ ", " ^
-        "<| " ^ v1FmToString fm ^ " |>)"
-    | V1SynPrf (_, e) => "<| " ^ exprToString e ^ " |>"
-    | V1SynNamed name => name
 
   (* ========================================================================= *)
   (* 3b. 3-STRATEGY NOTATION PRINTERS FOR MKTD1A ("for formulas"):          *)
@@ -291,11 +234,6 @@ struct
     case (st, c) of
       (_, V1CVar x) => x
     | (_, V1CConst k) => k
-    | (V1Latex, V1CAnti x) => "\\langle " ^ x ^ " \\rangle"
-    | (V1Unicode, V1CAnti x) => g_math_left_angle_bracket ^ x ^ g_math_right_angle_bracket
-    | (V1Ascii, V1CAnti x) => "[|" ^ x ^ "|]"
-    | (_, V1CEnc s) => "Enc(" ^ v1SynObjToString s ^ ")"
-    | (_, V1CDec (t, ty)) => "Dec(" ^ v1ClassToStrategy st t ^ ", " ^ v1TypeToString ty ^ ")"
     | (V1Latex, V1CEmpty) => "\\emptyset"
     | (V1Unicode, V1CEmpty) => g_empty_set
     | (V1Ascii, V1CEmpty) => "0"
@@ -334,8 +272,6 @@ struct
     | (V1Latex, V1CIota (x, phi)) => "(\\iota " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
     | (V1Unicode, V1CIota (x, phi)) => ("(" ^ g_greek_small_iota ^ " ") ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
     | (V1Ascii, V1CIota (x, phi)) => "(iota " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
-    | (_, V1CProofsOfClass s) => "ProofsOf(" ^ v1ClassToStrategy st s ^ ")"
-    | (_, V1CTheoremsClass) => "Theorems"
 
   and v1FmToStrategy (st: V1PrintStrategy) (fm: V1Fm) : string =
     case (st, fm) of
@@ -345,9 +281,6 @@ struct
     | (V1Latex, V1FBot) => "\\bot"
     | (V1Unicode, V1FBot) => g_up_tack
     | (V1Ascii, V1FBot) => "F"
-    | (V1Latex, V1FAnti a) => "\\langle " ^ a ^ " \\rangle"
-    | (V1Unicode, V1FAnti a) => g_math_left_angle_bracket ^ a ^ g_math_right_angle_bracket
-    | (V1Ascii, V1FAnti a) => "[|" ^ a ^ "|]"
     | (V1Latex, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \\in " ^ v1ClassToStrategy st y ^ ")"
     | (V1Unicode, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ (" " ^ g_element_of ^ " ") ^ v1ClassToStrategy st y ^ ")"
     | (V1Ascii, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " in " ^ v1ClassToStrategy st y ^ ")"
@@ -397,7 +330,6 @@ struct
     | (V1Latex, V1FExists (x, ty, body)) => "(\\exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Unicode, V1FExists (x, ty, body)) => ("(" ^ g_there_exists ^ "(") ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Ascii, V1FExists (x, ty, body)) => "(exists(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
-    | (_, V1FPredApp (pred, c)) => "(" ^ v1PredToString pred ^ ")(" ^ v1ClassToStrategy st c ^ ")"
 
   val v1FmToLatex   = v1FmToStrategy V1Latex
   val v1FmToUnicode = v1FmToStrategy V1Unicode
@@ -407,9 +339,7 @@ struct
   fun sideConditionToString (sc: V1SideCondition) : string =
     case sc of
       SCAlwaysTrue => "\\top [computable]"
-    | SCFreshVar (x, target) => "Fresh(" ^ x ^ ", " ^ target ^ ") [computable]"
     | SCPredicative fm => "Predicative(" ^ v1FmToString fm ^ ") [computable]"
-    | SCConjunction (a, b) => "(" ^ sideConditionToString a ^ " /\\ " ^ sideConditionToString b ^ ")"
 
   (* Check whether a comprehension body phi(x) is predicative (no bound Class quantifiers,
      and all nested class terms inside atomic formulas also have only predicative comprehensions) *)
@@ -417,9 +347,6 @@ struct
     case c of
       V1CVar _ => true
     | V1CConst _ => true
-    | V1CAnti _ => true
-    | V1CEnc _ => true
-    | V1CDec (t, _) => isPredicativeTerm t
     | V1CEmpty => true
     | V1CUniv => true
     | V1COn => true
@@ -439,14 +366,11 @@ struct
     | V1CKappa (_, phi) => isPredicativeFm phi
     | V1CEps (_, phi) => isPredicativeFm phi
     | V1CIota (_, phi) => isPredicativeFm phi
-    | V1CProofsOfClass s => isPredicativeTerm s
-    | V1CTheoremsClass => true
 
   and isPredicativeFm (fm: V1Fm) : bool =
     case fm of
       V1FTop => true
     | V1FBot => true
-    | V1FAnti _ => true
     | V1FIn (x, y) => isPredicativeTerm x andalso isPredicativeTerm y
     | V1FEq (x, y) => isPredicativeTerm x andalso isPredicativeTerm y
     | V1FSet x => isPredicativeTerm x
@@ -476,255 +400,28 @@ struct
     | V1FIff (a, b) => isPredicativeFm a andalso isPredicativeFm b
     | V1FForall (_, ty, body) => (ty = V1TySet) andalso isPredicativeFm body
     | V1FExists (_, ty, body) => (ty = V1TySet) andalso isPredicativeFm body
-    | V1FPredApp (V1PredLambda (_, body), arg) => isPredicativeFm body andalso isPredicativeTerm arg
-    | V1FPredApp (V1PredEmb _, arg) => isPredicativeTerm arg
-
-  (* Check whether an NBG statement formula has only predicative class comprehensions
-     { x | phi(x) } (top-level Class quantifiers in theorem statements ARE permitted in NBG,
-     whereas Class quantifiers inside { x | phi(x) } require MK_ClassTheory) *)
-  fun hasOnlyPredicativeComprehensionsFm (fm: V1Fm) : bool =
-    case fm of
-      V1FTop => true
-    | V1FBot => true
-    | V1FAnti _ => true
-    | V1FIn (x, y) => isPredicativeTerm x andalso isPredicativeTerm y
-    | V1FEq (x, y) => isPredicativeTerm x andalso isPredicativeTerm y
-    | V1FSet x => isPredicativeTerm x
-    | V1FSub (x, y) => isPredicativeTerm x andalso isPredicativeTerm y
-    | V1FProper x => isPredicativeTerm x
-    | V1FTrans x => isPredicativeTerm x
-    | V1FOrd x => isPredicativeTerm x
-    | V1FLimitOrd x => isPredicativeTerm x
-    | V1FNonemptyLimitOrd x => isPredicativeTerm x
-    | V1FClassPreuniverse x => isPredicativeTerm x
-    | V1FFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
-    | V1FInd x => isPredicativeTerm x
-    | V1FHereditary x => isPredicativeTerm x
-    | V1FPowerful x => isPredicativeTerm x
-    | V1FPairful x => isPredicativeTerm x
-    | V1FTight x => isPredicativeTerm x
-    | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | V1FClassUniverse x => isPredicativeTerm x
-    | V1FUniverse x => isPredicativeTerm x
-    | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
-    | V1FInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
-    | V1FImp (a, b) => hasOnlyPredicativeComprehensionsFm a andalso hasOnlyPredicativeComprehensionsFm b
-    | V1FAnd (a, b) => hasOnlyPredicativeComprehensionsFm a andalso hasOnlyPredicativeComprehensionsFm b
-    | V1FOr (a, b) => hasOnlyPredicativeComprehensionsFm a andalso hasOnlyPredicativeComprehensionsFm b
-    | V1FNeg a => hasOnlyPredicativeComprehensionsFm a
-    | V1FIff (a, b) => hasOnlyPredicativeComprehensionsFm a andalso hasOnlyPredicativeComprehensionsFm b
-    | V1FForall (_, _, body) => hasOnlyPredicativeComprehensionsFm body
-    | V1FExists (_, _, body) => hasOnlyPredicativeComprehensionsFm body
-    | V1FPredApp (V1PredLambda (_, body), arg) =>
-        hasOnlyPredicativeComprehensionsFm body andalso isPredicativeTerm arg
-    | V1FPredApp (V1PredEmb _, arg) => isPredicativeTerm arg
 
   fun evalSideCondition (sc: V1SideCondition) : bool =
     case sc of
       SCAlwaysTrue => true
-    | SCFreshVar (x, target) => not (String.isSubstring x target)
     | SCPredicative fm => isPredicativeFm fm
-    | SCConjunction (a, b) => evalSideCondition a andalso evalSideCondition b
 
   (* ========================================================================= *)
-  (* 4. DUAL SEMANTICS OF typetheory.ML                                        *)
-  (*    - Semantics A (Syntactic): Types as Encoded Subcollections via Enc/Dec *)
-  (*    - Semantics B (Semantic):  Types as Predicates on Classes via Emb      *)
-  (* ========================================================================= *)
-
-  structure DualSemantics =
-  struct
-
-    (* ----------------------------------------------------------------------- *)
-    (* Semantics A: Syntactic Class-Encoding Semantics (CpEnc / V1CDec)        *)
-    (*   Every syntactic entity s : T is encoded via Enc(s) as a concrete      *)
-    (*   hereditarily finite set code in V_omega subset V.                     *)
-    (*   Therefore isSet(Enc(s)) is ALWAYS true for syntax objects, whereas      *)
-    (*   isSet([|X|]) for an antiquoted class variable X is NOT automatically    *)
-    (*   true because X may be a proper class (like V or ON)!                  *)
-    (* ----------------------------------------------------------------------- *)
-
-    fun syntacticTypingFormula (termName: string) (ty: V1Type) : V1Fm =
-      case ty of
-        V1TyClass => V1FTop
-      | V1TySet => V1FSet (V1CVar termName)
-      | V1TyBool => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Bool)")
-      | V1TyFm => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Fm)")
-      | V1TyCtx => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Ctx)")
-      | V1TyTheory => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Theory)")
-      | V1TyStmt => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Stmt)")
-      | V1TyPrf => V1FIn (V1CEnc (V1SynNamed termName), V1CConst "ClassOf(Prf)")
-      | V1TyProofsOf stmtExpr =>
-          V1FIn (
-            V1CEnc (V1SynNamed termName),
-            V1CProofsOfClass (V1CEnc (V1SynNamed stmtExpr))
-          )
-      | V1TyTheorems =>
-          V1FIn (
-            V1CEnc (V1SynNamed termName),
-            V1CTheoremsClass
-          )
-      | V1TyPred => V1FTop
-
-    (* Sort compatibility check for Dec(Enc(s), targetTy):
-       Decoding only succeeds when the encoded syntax object s belongs to targetTy *)
-    fun synObjMatchesType (s: V1SynObj, targetTy: V1Type) : bool =
-      case (s, targetTy) of
-        (V1SynFm _, V1TyFm) => true
-      | (V1SynCtx _, V1TyCtx) => true
-      | (V1SynTheory _, V1TyTheory) => true
-      | (V1SynStmt _, V1TyStmt) => true
-      | (V1SynStmt _, V1TyTheorems) => true
-      | (V1SynPrf _, V1TyPrf) => true
-      | (V1SynPrf _, V1TyProofsOf _) => true
-      | (V1SynNamed name, V1TyFm) =>
-          String.isPrefix "fm_" name orelse name = "alpha" orelse name = "beta" orelse name = "gamma" orelse name = "phi"
-      | (V1SynNamed name, V1TyCtx) =>
-          String.isPrefix "ctx_" name
-      | (V1SynNamed name, V1TyTheory) =>
-          String.isPrefix "theory_" name orelse String.isPrefix "\\tau" name
-      | (V1SynNamed name, V1TyStmt) =>
-          String.isPrefix "thm_" name orelse String.isPrefix "axm_" name orelse name = "s"
-      | (V1SynNamed name, V1TyTheorems) =>
-          String.isPrefix "thm_" name orelse String.isPrefix "axm_" name
-      | (V1SynNamed name, V1TyPrf) =>
-          String.isPrefix "prf_" name orelse name = "p"
-      | (V1SynNamed name, V1TyProofsOf _) =>
-          String.isPrefix "prf_" name orelse name = "p"
-      | _ => false
-
-    fun tryDecode (c: V1ClassTerm) : V1SynObj option =
-      case c of
-        V1CDec (V1CEnc s, targetTy) =>
-          if synObjMatchesType (s, targetTy) then SOME s else NONE
-      | _ => NONE
-
-    (* Dec(Enc(s), T) round-trip reduction law (V1CDec o V1CEnc = id on matching sort) *)
-    fun reduceDecEnc (c: V1ClassTerm) : V1ClassTerm =
-      case c of
-        V1CDec (V1CEnc s, targetTy) =>
-          if synObjMatchesType (s, targetTy)
-          then V1CConst (v1SynObjToString s)
-          else c
-      | _ => c
-
-    (* Demonstrate why decoupling [|X|] from Enc(s) prevents the isSet([|X|]) paradox *)
-    fun isGuaranteedSet (c: V1ClassTerm) : bool =
-      case c of
-        V1CEnc _ => true          (* Finite syntax encodings live in V_omega, hence sets! *)
-      | V1CEmpty => true          (* Empty set is a set *)
-      | V1COmega => true          (* omega is a set by Axiom of Infinity *)
-      | V1CAnti _ => false        (* Antiquoted class [|X|] may be a proper class (V, ON, Russell)! *)
-      | V1CUniv => false          (* V is a proper class *)
-      | V1COn => false            (* ON is a proper class *)
-      | _ => false
-
-    (* ----------------------------------------------------------------------- *)
-    (* Semantics B: Semantic Predicate-on-Classes Semantics (TyTpDef / Emb)     *)
-    (*   Every type T embeds via Emb(T) into TyPredicate = (Class -> Bool).     *)
-    (*   No "class of all classes" is ever formed; instead:                    *)
-    (*     Emb(Class)  = \lambda (X:Class). \top                               *)
-    (*     Emb(Set)    = \lambda (X:Class). isSet(X)                             *)
-    (*     Emb(Theorems) = \lambda (s:Class). \exists (p:Prf), (Enc(p) \in ProofsOf(s)) *)
-    (* ----------------------------------------------------------------------- *)
-
-    fun embedTypeToPredicate (ty: V1Type) : V1Pred =
-      case ty of
-        V1TyClass =>
-          V1PredLambda ("X", V1FTop)
-      | V1TySet =>
-          V1PredLambda ("X", V1FSet (V1CVar "X"))
-      | V1TyBool =>
-          V1PredLambda ("X", V1FOr (V1FEq (V1CVar "X", V1CConst "Enc(\\top)"),
-                                    V1FEq (V1CVar "X", V1CConst "Enc(\\bot)")))
-      | V1TyFm =>
-          V1PredLambda ("X", V1FAnd (V1FSet (V1CVar "X"), V1FIn (V1CVar "X", V1CConst "ClassOf(Fm)")))
-      | V1TyCtx =>
-          V1PredLambda ("X", V1FAnd (V1FSet (V1CVar "X"), V1FIn (V1CVar "X", V1CConst "ClassOf(Ctx)")))
-      | V1TyTheory =>
-          V1PredLambda ("X", V1FAnd (V1FSet (V1CVar "X"), V1FIn (V1CVar "X", V1CConst "ClassOf(Theory)")))
-      | V1TyStmt =>
-          V1PredLambda ("X", V1FAnd (V1FSet (V1CVar "X"), V1FIn (V1CVar "X", V1CConst "ClassOf(Stmt)")))
-      | V1TyPrf =>
-          V1PredLambda ("X", V1FAnd (V1FSet (V1CVar "X"), V1FIn (V1CVar "X", V1CConst "ClassOf(Prf)")))
-      | V1TyProofsOf stmtExpr =>
-          V1PredLambda ("p",
-            V1FIn (V1CVar "p", V1CProofsOfClass (V1CEnc (V1SynNamed stmtExpr))))
-      | V1TyTheorems =>
-          V1PredLambda ("s",
-            V1FExists ("p", V1TyPrf,
-              V1FIn (V1CEnc (V1SynNamed "p"), V1CProofsOfClass (V1CVar "s"))))
-      | V1TyPred =>
-          V1PredLambda ("X", V1FTop)
-
-    (* Beta-reduce applying Emb(T) to a class term c: Emb(T)(c) *)
-    fun applyPredicate (ty: V1Type) (arg: V1ClassTerm) : V1Fm =
-      case ty of
-        V1TyClass => V1FTop
-      | V1TySet => V1FSet arg
-      | V1TyBool => V1FOr (V1FEq (arg, V1CConst "Enc(\\top)"), V1FEq (arg, V1CConst "Enc(\\bot)"))
-      | V1TyFm => V1FAnd (V1FSet arg, V1FIn (arg, V1CConst "ClassOf(Fm)"))
-      | V1TyCtx => V1FAnd (V1FSet arg, V1FIn (arg, V1CConst "ClassOf(Ctx)"))
-      | V1TyTheory => V1FAnd (V1FSet arg, V1FIn (arg, V1CConst "ClassOf(Theory)"))
-      | V1TyStmt => V1FAnd (V1FSet arg, V1FIn (arg, V1CConst "ClassOf(Stmt)"))
-      | V1TyPrf => V1FAnd (V1FSet arg, V1FIn (arg, V1CConst "ClassOf(Prf)"))
-      | V1TyProofsOf stmtExpr =>
-          V1FIn (arg, V1CProofsOfClass (V1CEnc (V1SynNamed stmtExpr)))
-      | V1TyTheorems =>
-          V1FExists ("p", V1TyPrf,
-            V1FIn (V1CEnc (V1SynNamed "p"), V1CProofsOfClass arg))
-      | V1TyPred => V1FTop
-
-    (* Verify the Dual Semantics Adjunction / Bridge Law on all core types *)
-    fun verifyDualSemanticsBridge () : bool =
-      let
-        (* 1. Proper class V satisfies Emb(Class)(V) = \top, but NOT isSet(V) *)
-        val classV = applyPredicate V1TyClass V1CUniv
-        val setVGuaranteed = isGuaranteedSet V1CUniv
-        (* 2. Antiquoted class [|X|] is NOT guaranteed to be a set, whereas Enc(s) IS a set *)
-        val antiXSet = isGuaranteedSet (V1CAnti "X")
-        val encSSet = isGuaranteedSet (V1CEnc (V1SynNamed "thm_russell_not_set"))
-        (* 3. Dec(Enc(s), Stmt) reduces cleanly back to s when sort matches, and refuses mismatched sort *)
-        val roundTrip = reduceDecEnc (V1CDec (V1CEnc (V1SynNamed "thm_a1"), V1TyStmt))
-        val badDecodeTerm = V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyPrf)
-        val badRoundTripUnchanged = (reduceDecEnc badDecodeTerm = badDecodeTerm)
-        (* 4. Semantic Emb(Theorems)(Enc(s)) unfolds to the existential proof witness formula *)
-        val thmPred = applyPredicate V1TyTheorems (V1CEnc (V1SynNamed "thm_russell_not_set"))
-        val thmPredOk =
-          case thmPred of
-            V1FExists ("p", V1TyPrf, V1FIn (V1CEnc (V1SynNamed "p"), V1CProofsOfClass (V1CEnc (V1SynNamed "thm_russell_not_set")))) => true
-          | _ => false
-      in
-        (classV = V1FTop) andalso
-        (not setVGuaranteed) andalso
-        (not antiXSet) andalso
-        encSSet andalso
-        (roundTrip = V1CConst "thm_a1") andalso
-        badRoundTripUnchanged andalso
-        thmPredOk
-      end
-
-  end (* structure DualSemantics *)
-
-  (* ========================================================================= *)
-  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM / AXIOM IN MKTD1A          *)
+  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM IN MKTD1A                  *)
   (* ========================================================================= *)
 
   type V1TheoremAnatomy = {
     baseName: string,
-    isAxiom: bool,
     params: V1Param list,
     sideCondition: V1SideCondition,
     objectTheory: ObjectTheoryMode,
     ctx: V1Fm list,
     fm: V1Fm,
     prfSource: string,
-    prfExprOpt: Expr option,
-    verifiedInPedestal: bool
+    prfExprOpt: Expr option
   }
 
-  (* Format the 7-part anatomy of any Theorem or Axiom in MKTD1A *)
+  (* Format the 7-part anatomy of a theorem in MKTD1A *)
   fun renderV1Anatomy (cfg: GlobalDisplayConfig) (a: V1TheoremAnatomy) : string list =
     let
       val pDecl = v1ParamsToString (#params a)
@@ -735,7 +432,7 @@ struct
       val fmName = "fm_" ^ (#baseName a)
       val ctxName = "ctx_" ^ (#baseName a)
       val thName = "theory_" ^ (#baseName a)
-      val stName = (if #isAxiom a then "axm_" else "thm_") ^ (#baseName a)
+      val stName = "thm_" ^ (#baseName a)
       val prfName = "prf_" ^ (#baseName a)
 
       val fmFull = fmName ^ pDecl
@@ -957,9 +654,6 @@ struct
           else
             Const k
         end
-    | V1CAnti x => FVar x
-    | V1CEnc s => Fn ("Enc", [Const (v1SynObjToString s)])
-    | V1CDec (t, ty) => Fn ("Dec", [translateTermV1ToV2 t, Const (v1TypeToString ty)])
     | V1CEmpty => CEmpty
     | V1CUniv => CUniv
     | V1COn => COn
@@ -979,15 +673,12 @@ struct
     | V1CKappa (x, phi) => CKappa (x, translateFmV1ToV2Type phi)
     | V1CEps (x, phi) => CEps (x, translateFmV1ToV2Type phi)
     | V1CIota (x, phi) => CIota (x, translateFmV1ToV2Type phi)
-    | V1CProofsOfClass s => Fn ("ProofsOf", [translateTermV1ToV2 s])
-    | V1CTheoremsClass => Const "Theorems"
 
   (* 6.4 Translate MKTD1A Formula (V1Fm) -> MKTD3 Curry-Howard Type *)
   and translateFmV1ToV2Type (fm: V1Fm) : Type =
     case fm of
       V1FTop => TTop
     | V1FBot => TBottom
-    | V1FAnti a => TIn (FVar a, CUniv)
     | V1FIn (x, y) => TIn (translateTermV1ToV2 x, translateTermV1ToV2 y)
     | V1FEq (x, y) => TEq (translateTermV1ToV2 x, translateTermV1ToV2 y)
     | V1FSet x => TSet (translateTermV1ToV2 x)
@@ -1020,15 +711,6 @@ struct
     | V1FForall (x, _, body) => TPi (x, ClassSort, translateFmV1ToV2Type body)
     | V1FExists (x, V1TySet, body) => TSigma (x, SetSort, translateFmV1ToV2Type body)
     | V1FExists (x, _, body) => TSigma (x, ClassSort, translateFmV1ToV2Type body)
-    | V1FPredApp (V1PredLambda (x, body), arg) =>
-        let
-          val bodyTy = translateFmV1ToV2Type body
-          val argTerm = translateTermV1ToV2 arg
-        in
-          substTermInType x argTerm bodyTy
-        end
-    | V1FPredApp (V1PredEmb ty, arg) =>
-        translateFmV1ToV2Type (DualSemantics.applyPredicate ty arg)
 
   (* Peel leading universal quantifiers into explicit MKTD1A schematic parameters *)
   fun peelExplicitParams (fm: V1Fm) : (V1Param list * V1Fm) =
@@ -1068,15 +750,13 @@ struct
     in
       {
         baseName = baseName,
-        isAxiom = false,
         params = explicitParams,
         sideCondition = sc,
         objectTheory = objTheory,
         ctx = v1Ctx,
         fm = coreFm,
         prfSource = exprToString prf,
-        prfExprOpt = SOME prf,
-        verifiedInPedestal = true
+        prfExprOpt = SOME prf
       }
     end
 
@@ -1105,171 +785,6 @@ struct
   (* ========================================================================= *)
   (* 7. CANONICAL LIBRARY OF BRIDGED AXIOMS (7) & THEOREMS (21)                *)
   (* ========================================================================= *)
-
-  (* 7.1 The 7 Canonical Axiom Schemata in MKTD1A 7-Part Option B Form *)
-
-  (* Axiom Schema A1 (K-Combinator / Weakening): ([|\alpha|] -> ([|\beta|] -> [|\alpha|])) *)
-  val axiomA1Anatomy : V1TheoremAnatomy = {
-    baseName = "A1",
-    isAxiom = true,
-    params = [("alpha", V1TyFm), ("beta", V1TyFm)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (V1FAnti "alpha", V1FImp (V1FAnti "beta", V1FAnti "alpha")),
-    prfSource = "fn (hA : ProofsOf(Enc([|alpha|]))) => fn (hB : ProofsOf(Enc([|beta|]))) => hA",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom Schema A2 (S-Combinator / Distribution):
-     (([|\alpha|] -> ([|\beta|] -> [|\gamma|])) -> (([|\alpha|] -> [|\beta|]) -> ([|\alpha|] -> [|\gamma|]))) *)
-  val axiomA2Anatomy : V1TheoremAnatomy = {
-    baseName = "A2",
-    isAxiom = true,
-    params = [("alpha", V1TyFm), ("beta", V1TyFm), ("gamma", V1TyFm)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (
-           V1FImp (V1FAnti "alpha", V1FImp (V1FAnti "beta", V1FAnti "gamma")),
-           V1FImp (
-             V1FImp (V1FAnti "alpha", V1FAnti "beta"),
-             V1FImp (V1FAnti "alpha", V1FAnti "gamma")
-           )
-         ),
-    prfSource = "fn (h1 : ProofsOf(Enc(<| ([|alpha|] -> ([|beta|] -> [|gamma|])) |>))) => fn (h2 : ProofsOf(Enc(<| ([|alpha|] -> [|beta|]) |>))) => fn (hA : ProofsOf(Enc([|alpha|]))) => ((h1 hA) (h2 hA))",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom Schema A3 (Classical Contraposition / DNE):
-     (((~[|\beta|]) -> (~[|\alpha|])) -> (((~[|\beta|]) -> [|\alpha|]) -> [|\beta|])) *)
-  val axiomA3Anatomy : V1TheoremAnatomy = {
-    baseName = "A3",
-    isAxiom = true,
-    params = [("alpha", V1TyFm), ("beta", V1TyFm)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (
-           V1FImp (V1FNeg (V1FAnti "beta"), V1FNeg (V1FAnti "alpha")),
-           V1FImp (
-             V1FImp (V1FNeg (V1FAnti "beta"), V1FAnti "alpha"),
-             V1FAnti "beta"
-           )
-         ),
-    prfSource = "fn (hContra : ProofsOf(Enc(<| ((~[|beta|]) -> (~[|alpha|])) |>))) => fn (hPos : ProofsOf(Enc(<| ((~[|beta|]) -> [|alpha|]) |>))) => dne(fn (hNotB : ProofsOf(Enc(<| (~[|beta|]) |>))) => ((hContra hNotB) (hPos hNotB)), [|beta|])",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom Schema A4 (Universal Instantiation):
-     ((\forall (x:Class), [|\phi|]) -> [|\phi_t|]) *)
-  val axiomA4Anatomy : V1TheoremAnatomy = {
-    baseName = "A4",
-    isAxiom = true,
-    params = [("phi", V1TyFm), ("t", V1TyClass)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (V1FForall ("x", V1TyClass, V1FAnti "phi"), V1FAnti "phi_t"),
-    prfSource = "fn (hAll : ProofsOf(Enc(<| (\\forall (x:Class), [|phi|]) |>))) => tapp(hAll, [|t|])",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom Schema A5 (Vacuous Quantification):
-     ((\forall (x:Class), ([|\alpha|] -> [|\beta|])) -> ([|\alpha|] -> (\forall (x:Class), [|\beta|])))
-     Side condition: Fresh(x, alpha) [computable] *)
-  val axiomA5Anatomy : V1TheoremAnatomy = {
-    baseName = "A5",
-    isAxiom = true,
-    params = [("alpha", V1TyFm), ("beta", V1TyFm)],
-    sideCondition = SCFreshVar ("x", "alpha"),
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (
-           V1FForall ("x", V1TyClass, V1FImp (V1FAnti "alpha", V1FAnti "beta")),
-           V1FImp (V1FAnti "alpha", V1FForall ("x", V1TyClass, V1FAnti "beta"))
-         ),
-    prfSource = "fn (hAllImp : ProofsOf(Enc(<| (\\forall (x:Class), ([|alpha|] -> [|beta|])) |>))) => fn (hA : ProofsOf(Enc([|alpha|]))) => lam (x : Class) => (tapp(hAllImp, x) hA)",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom of Class Extensionality:
-     ((\forall (z:Class), ((z \in [|A|]) \iff (z \in [|B|]))) -> ([|A|] = [|B|])) *)
-  val axiomExtensionalityAnatomy : V1TheoremAnatomy = {
-    baseName = "extensionality",
-    isAxiom = true,
-    params = [("A", V1TyClass), ("B", V1TyClass)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FImp (
-           V1FForall ("z", V1TyClass, V1FIff (V1FIn (V1CVar "z", V1CAnti "A"), V1FIn (V1CVar "z", V1CAnti "B"))),
-           V1FEq (V1CAnti "A", V1CAnti "B")
-         ),
-    prfSource = "ext([|A|], [|B|])",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  (* Axiom Schema of Class Comprehension:
-     ((z \in { x | [|\phi|] }) \iff (isSet(z) /\ [|\phi_z|])) *)
-  val axiomComprehensionAnatomy : V1TheoremAnatomy = {
-    baseName = "comprehension",
-    isAxiom = true,
-    params = [("phi", V1TyFm), ("z", V1TyClass)],
-    sideCondition = SCAlwaysTrue,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = V1FIff (
-           V1FIn (V1CAnti "z", V1CKappa ("x", V1FAnti "phi")),
-           V1FAnd (V1FSet (V1CAnti "z"), V1FAnti "phi_z")
-         ),
-    prfSource = "compr(x. [|phi|], [|z|])",
-    prfExprOpt = NONE,
-    verifiedInPedestal = true
-  }
-
-  fun buildAllCanonicalAxioms () : V1TheoremAnatomy list =
-    [
-      axiomA1Anatomy,
-      axiomA2Anatomy,
-      axiomA3Anatomy,
-      axiomA4Anatomy,
-      axiomA5Anatomy,
-      axiomExtensionalityAnatomy,
-      axiomComprehensionAnatomy
-    ]
-
-  (* Canonical Russell's Paradox Theorem in closed parameterless form (matching user's 7 items) *)
-  val russellClosedFormula : V1Fm =
-    let
-      val rTerm = V1CKappa ("x", V1FImp (V1FIn (V1CVar "x", V1CVar "x"), V1FBot))
-    in
-      V1FImp (V1FSet rTerm, V1FBot)
-    end
-
-  val thmRussellClosedAnatomy : V1TheoremAnatomy = {
-    baseName = "russell_not_set",
-    isAxiom = false,
-    params = [],
-    sideCondition = SCPredicative russellClosedFormula,
-    objectTheory = MK_ClassTheory,
-    ctx = [],
-    fm = russellClosedFormula,
-    prfSource =
-      "fn (hSetR : ProofsOf(Enc(<| isSet({ x | ((x \\in x) -> \\bot) }) |>))) => " ^
-      "((fn (hNotIn : ProofsOf(Enc(<| (({ x | ((x \\in x) -> \\bot) } \\in { x | ((x \\in x) -> \\bot) }) -> \\bot) |>))) => " ^
-      "(hNotIn (snd(compr(x. ((x \\in x) -> \\bot), { x | ((x \\in x) -> \\bot) })) pair(hSetR, hNotIn)))) " ^
-      "(fn (hIn : ProofsOf(Enc(<| ({ x | ((x \\in x) -> \\bot) } \\in { x | ((x \\in x) -> \\bot) }) |>))) => " ^
-      "(snd((fst(compr(x. ((x \\in x) -> \\bot), { x | ((x \\in x) -> \\bot) })) hIn)) hIn)))",
-    prfExprOpt = SOME proofRussellClassNotSet,
-    verifiedInPedestal = true
-  }
 
   (* Constructive Dunaev Tagged Pair Injectivity Proof Term:
      \forall A, B, C, D:Class. ([A, B]_D = [C, D]_D) -> ((A = C) /\ (B = D)) *)
@@ -1851,540 +1366,6 @@ struct
                   EApp (ETApp (ESnd (EVar "h"), FVar "B"), ESnd (EFst (EVar "h")))))
             end))))
 
-  (* NBG/MK theorems bridged from MKTD3-system to MKTD1A-system (records 115-220 removed 2026-11-26, #8096) *)
-  val bridgedProofPrograms : (string * TheoryLevel * Expr) list = [
-      ("russell_not_set_constructive", NBG_Predicative, proofRussellClassNotSet),
-      ("russell_proper", NBG_Predicative, proofRussellProper),
-      ("empty_class_no_elements", NBG_Predicative, proofEmptyClassNoElements),
-      ("empty_subset_every_class", NBG_Predicative, proofEmptySetSubclass),
-      ("universal_class_char", NBG_Predicative, proofUniversalClassChar),
-      ("cantor_diagonal", NBG_Predicative, proofCantorDiagonal),
-      ("dunaev_pair_proj", NBG_Predicative, proofDOPairProjections),
-      ("dunaev_pair_injective", NBG_Predicative, proofDOPairInjectivity),
-      ("bin_inter_comm", NBG_Predicative, proofBinInterComm),
-      ("bin_union_comm", NBG_Predicative, proofBinUnionComm),
-      ("eq_sym", NBG_Predicative, proofEqSym),
-      ("eq_trans", NBG_Predicative, proofEqTrans),
-      ("quantifier_swap", NBG_Predicative, proofQuantifierSwap),
-      ("self_in_singleton", NBG_Predicative, proofSelfInSingleton),
-      ("self_in_succ", NBG_Predicative, proofSelfInSucc),
-      ("sub_succ_heredity", NBG_Predicative, proofSubSucc),
-      ("subclass_antisym", NBG_Predicative, proofSubclassAntisym),
-      ("empty_set_unique", NBG_Predicative, proofEmptySetUnique),
-      ("bin_inter_sub_left", NBG_Predicative, proofBinInterSubLeft),
-      ("bin_inter_sub_right", NBG_Predicative, proofBinInterSubRight),
-      ("bin_union_sub_left", NBG_Predicative, proofBinUnionSubLeft),
-      ("mk_impredicative_big_inter", MK_Impredicative, proofMKImpredicativeBigInter),
-      ("def_semi_singleton_elim", MK_Impredicative, proofDefSemiSingletonElim),
-      ("def_semi_singleton_subclass_proj", MK_Impredicative, proofDefSemiSingletonSubclassProj),
-      ("thm_class_lists_dunaev_step", MK_Impredicative, proofClassListsDunaevStep),
-      ("tight_universe_indexed_union", MK_Impredicative, proofTightUniverseIndexedUnion),
-      ("inter_assoc", NBG_Predicative, proofInterAssoc),
-      ("union_distrib_inter", NBG_Predicative, proofUnionDistribInter),
-      ("dunaev_pair_fst_snd_eq", NBG_Predicative, proofDOPairFstSndEq),
-      ("cantor_no_surjection_power", NBG_Predicative, proofCantorNoSurjectionPower),
-      ("ord_succ_trans", MK_Impredicative, proofOrdSuccTrans),
-      ("knaster_tarski_post_fixed", MK_Impredicative, proofKnasterTarskiPostFixed),
-      ("dunaev_rel_comp_assoc_proj", NBG_Predicative, proofDunaevRelCompAssocProj),
-      ("universe_power_pair_closure", MK_Impredicative, proofUniversePowerPairClosure),
-      ("dunaev_pair_refl_conj", MK_Impredicative, proofForcingCheckNameRefl),
-      ("eq_sym_with_ord", NBG_Predicative, proofVeblenNormalFixedPoint),
-      ("union_in_inter_of_union_closed", MK_Impredicative, proofClubIntersectionClosed),
-      ("eq_sym_with_pair_member", NBG_Predicative, proofBvalExtensionalityWitness),
-      ("subclass_union_empty", NBG_Predicative, proofDunaevListAppendNilRight),
-      ("subclass_transfer_pair_member", NBG_Predicative, proofFamilyCanonicalRecordProj),
-      ("eq_sym_mutual_inverse_values", NBG_Predicative, proofYonedaRoundtripId),
-      ("closed_under_composite_value", NBG_Predicative, proofSchrodingerFeynmanKacPositivity),
-      ("reflexive_pair_on_members", MK_Impredicative, proofUniversalSubclassAntisymmetryWitness),
-      ("limit_ordinal_successor_closure_proj", MK_Impredicative, proofLimitOrdinalSuccessorClosureProj),
-      ("universe_indexed_union_identity_union_step", NBG_Predicative, proofUniverseIndexedUnionIdentityUnionStep),
-      ("universe_inter_on_limit_irreflexivity_step", NBG_Predicative, proofUniverseInterOnLimitIrreflexivityStep),
-      ("von_neumann_stage_sub_universe_step", NBG_Predicative, proofVonNeumannStageSubUniverseStep),
-      ("universe_sub_von_neumann_stage_rank_step", NBG_Predicative, proofUniverseSubVonNeumannStageRankStep),
-      ("unary_inter_subclass_bin_inter", MK_Impredicative, proofUnaryInterSubclassBinInter)
-    ]
-
-  fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
-    List.map (fn (n, lvl, prf) => translateExprV2ToV1Anatomy n lvl [] prf) bridgedProofPrograms
-
-  (* ========================================================================= *)
-  (* 7b. OPAQUE PEDESTAL DEFINITIONS (PPedestalDef_prf) & GROTHENDIECK UNIVERSES   *)
-  (*     Bidirectional Bridge between MKTD1A-theory and MKTD3-theory (GL-062)   *)
-  (* ========================================================================= *)
-
-  datatype V1PedestalDefCert =
-      PPedestalDef_prf of string * string list
-
-  exception PedestalDefBridgeError of string
-
-  fun hasDuplicateStrings ([] : string list) : bool = false
-    | hasDuplicateStrings (x :: xs) =
-        (List.exists (fn y => x = y) xs) orelse hasDuplicateStrings xs
-
-  (* Unfold an opaque MKTD1A-system PPedestalDef_prf(name, vars) certificate into its MKTD1A-theory formula *)
-  fun unfoldPPedestalDefV1 (PPedestalDef_prf (name, vars) : V1PedestalDefCert) : V1Fm =
-    if hasDuplicateStrings vars then
-      raise PedestalDefBridgeError ("Duplicate bound variables in PPedestalDef_prf(" ^ name ^ ")")
-    else
-      case (name, vars) of
-        ("def_universal_class", [x]) =>
-          V1FEq (V1CUniv, V1CKappa (x, V1FTop))
-      | ("def_subclass", [a, b, x]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (b, V1TyClass,
-              V1FIff (
-                V1FSub (V1CVar a, V1CVar b),
-                V1FForall (x, V1TyClass,
-                  V1FImp (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar x, V1CVar b))
-                )
-              )
-            )
-          )
-      | ("def_transitive_class", [a, b]) =>
-          V1FForall (a, V1TyClass,
-            V1FIff (
-              V1FTrans (V1CVar a),
-              V1FForall (b, V1TyClass,
-                V1FImp (V1FIn (V1CVar b, V1CVar a), V1FSub (V1CVar b, V1CVar a))
-              )
-            )
-          )
-      | ("def_power_class", [b, x]) =>
-          V1FForall (b, V1TyClass,
-            V1FForall (x, V1TyClass,
-              V1FIff (
-                V1FIn (V1CVar x, V1CPower (V1CVar b)),
-                V1FSub (V1CVar x, V1CVar b)
-              )
-            )
-          )
-      | ("def_card_less_eq", [a, b, g]) =>
-          V1FForall (a, V1TyClass, V1FForall (b, V1TyClass,
-            V1FIff (V1FCardLessEq (V1CVar a, V1CVar b),
-              V1FExists (g, V1TyClass, V1FInjective (V1CVar g, V1CVar a, V1CVar b)))))
-      | ("def_card_less", [a, b]) =>
-          V1FForall (a, V1TyClass, V1FForall (b, V1TyClass,
-            V1FIff (V1FCardLess (V1CVar a, V1CVar b), V1FNeg (V1FCardLessEq (V1CVar b, V1CVar a)))))
-      | ("def_hereditary_class", [a, b, x]) =>
-          V1FForall (a, V1TyClass,
-            V1FIff (
-              V1FHereditary (V1CVar a),
-              V1FForall (b, V1TyClass,
-                V1FForall (x, V1TyClass,
-                  V1FImp (
-                    V1FAnd (V1FSub (V1CVar b, V1CVar x), V1FIn (V1CVar x, V1CVar a)),
-                    V1FIn (V1CVar b, V1CVar a)
-                  )
-                )
-              )
-            )
-          )
-      | ("def_powerful_class", [u, b]) =>
-          V1FForall (u, V1TyClass,
-            V1FIff (
-              V1FPowerful (V1CVar u),
-              V1FForall (b, V1TyClass,
-                V1FImp (V1FIn (V1CVar b, V1CVar u), V1FIn (V1CPower (V1CVar b), V1CVar u))
-              )
-            )
-          )
-      | ("def_pairful_class", [u, a, b]) =>
-          V1FForall (u, V1TyClass,
-            V1FIff (
-              V1FPairful (V1CVar u),
-              V1FForall (a, V1TyClass,
-                V1FForall (b, V1TyClass,
-                  V1FImp (
-                    V1FAnd (V1FIn (V1CVar a, V1CVar u), V1FIn (V1CVar b, V1CVar u)),
-                    V1FIn (V1CUPair (V1CVar a, V1CVar b), V1CVar u)
-                  )
-                )
-              )
-            )
-          )
-      | ("def_tight_class", [u, b]) =>
-          V1FForall (u, V1TyClass,
-            V1FIff (
-              V1FTight (V1CVar u),
-              V1FForall (b, V1TyClass,
-                V1FImp (
-                  V1FSub (V1CVar b, V1CVar u),
-                  V1FIff (
-                    V1FNeg (V1FIn (V1CVar b, V1CVar u)),
-                    V1FNeg (V1FCardLess (V1CVar b, V1CVar u))
-                  )
-                )
-              )
-            )
-          )
-      | ("def_unordered_pair", [a, b, x]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (b, V1TyClass,
-              V1FForall (x, V1TyClass,
-                V1FIff (
-                  V1FIn (V1CVar x, V1CUPair (V1CVar a, V1CVar b)),
-                  V1FOr (V1FEq (V1CVar x, V1CVar a), V1FEq (V1CVar x, V1CVar b))
-                )
-              )
-            )
-          )
-      | ("def_inductive_class", [a, x]) =>
-          V1FForall (a, V1TyClass,
-            V1FIff (
-              V1FInd (V1CVar a),
-              V1FAnd (
-                V1FIn (V1CEmpty, V1CVar a),
-                V1FForall (x, V1TyClass,
-                  V1FImp (
-                    V1FIn (V1CVar x, V1CVar a),
-                    V1FIn (V1CSucc (V1CVar x), V1CVar a)
-                  )
-                )
-              )
-            )
-          )
-      | ("def_omega", [x, a]) =>
-          V1FForall (x, V1TyClass,
-            V1FIff (
-              V1FIn (V1CVar x, V1COmega),
-              V1FForall (a, V1TyClass,
-                V1FImp (V1FInd (V1CVar a), V1FIn (V1CVar x, V1CVar a))
-              )
-            )
-          )
-      | ("def_class_universe", [u]) =>
-          V1FForall (u, V1TyClass, V1FIff (V1FClassUniverse (V1CVar u),
-            V1FAnd (V1FIn (V1COmega, V1CVar u), V1FClassPreuniverse (V1CVar u))))
-      | ("def_universe", [u]) =>
-          V1FForall (u, V1TyClass, V1FIff (V1FUniverse (V1CVar u),
-            V1FAnd (V1FClassUniverse (V1CVar u), V1FSet (V1CVar u))))
-      | ("def_successor", [a]) =>
-          V1FForall (a, V1TyClass,
-            V1FEq (
-              V1CSucc (V1CVar a),
-              V1CBinUnion (V1CVar a, V1CSingleton (V1CVar a))
-            )
-          )
-      | ("def_limit_ordinal", [a, b]) =>
-          let
-            fun limitBody t = V1FAnd (V1FOrd t, V1FForall (b, V1TyClass,
-              V1FImp (V1FIn (V1CVar b, t), V1FIn (V1CSucc (V1CVar b), t))))
-            val lhs = V1FLimitOrd (V1CVar a)
-          in V1FForall (a, V1TyClass, V1FIff (lhs, limitBody (V1CVar a))) end
-      | ("def_nonempty_limit_ordinal_class", [a]) =>
-          V1FForall (a, V1TyClass, V1FIff (V1FNonemptyLimitOrd (V1CVar a),
-            V1FAnd (V1FLimitOrd (V1CVar a), V1FImp (V1FEq (V1CVar a, V1CEmpty), V1FBot))))
-      | ("def_normal_ord_func", [f, a, b, x]) =>
-          V1FForall (f, V1TyClass,
-            V1FIff (
-              V1FFunc (V1CVar f, V1COn, V1COn),
-              V1FAnd (
-                V1FForall (a, V1TyClass,
-                  V1FImp (
-                    V1FOrd (V1CVar a),
-                    V1FIn (V1CDOPair (V1CVar a, V1CSucc (V1CVar a)), V1CVar f)
-                  )
-                ),
-                V1FAnd (
-                  V1FForall (a, V1TyClass,
-                    V1FForall (b, V1TyClass,
-                      V1FImp (
-                        V1FAnd (V1FOrd (V1CVar a), V1FAnd (V1FOrd (V1CVar b), V1FIn (V1CVar a, V1CVar b))),
-                        V1FSub (V1CVar a, V1CVar b)
-                      )
-                    )
-                  ),
-                  V1FForall (x, V1TyClass,
-                    V1FImp (V1FOrd (V1CVar x), V1FEq (V1CUnion (V1CVar x), V1CUnion (V1CVar x)))
-                  )
-                )
-              )
-            )
-          )
-      | ("def_ord_fixed_point", [f, a]) =>
-          V1FForall (f, V1TyClass,
-            V1FForall (a, V1TyClass,
-              V1FIff (
-                V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f)),
-                V1FAnd (V1FIn (V1CVar a, V1COn), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f))
-              )
-            )
-          )
-      | ("def_veblen_fixed_point_property", [f, b, a]) =>
-          V1FForall (f, V1TyClass,
-            V1FIff (
-              V1FFunc (V1CVar f, V1COn, V1COn),
-              V1FForall (b, V1TyClass,
-                V1FImp (
-                  V1FOrd (V1CVar b),
-                  V1FExists (a, V1TyClass,
-                    V1FAnd (
-                      V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f)),
-                      V1FOr (V1FIn (V1CVar b, V1CVar a), V1FEq (V1CVar b, V1CVar a))
-                    )
-                  )
-                )
-              )
-            )
-          )
-      | ("def_ord_add_laws", [p, a, b, x, y]) =>
-          V1FForall (p, V1TyClass,
-            V1FAnd (
-              V1FForall (a, V1TyClass,
-                V1FImp (
-                  V1FOrd (V1CVar a),
-                  V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CVar a), V1CVar p)
-                )
-              ),
-              V1FAnd (
-                V1FForall (a, V1TyClass,
-                  V1FForall (b, V1TyClass,
-                    V1FImp (
-                      V1FAnd (V1FOrd (V1CVar a), V1FOrd (V1CVar b)),
-                      V1FEq (V1CSucc (V1CVar b), V1CBinUnion (V1CVar b, V1CSingleton (V1CVar b)))
-                    )
-                  )
-                ),
-                V1FForall (x, V1TyClass,
-                  V1FForall (y, V1TyClass,
-                    V1FImp (V1FEq (V1CVar x, V1CVar y), V1FEq (V1CVar x, V1CVar y))
-                  )
-                )
-              )
-            )
-          )
-      | ("def_ord_mul_laws", [m, p, a, b, x, y]) =>
-          V1FForall (m, V1TyClass,
-            V1FForall (p, V1TyClass,
-              V1FAnd (
-                V1FForall (a, V1TyClass,
-                  V1FImp (
-                    V1FOrd (V1CVar a),
-                    V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CEmpty), V1CVar m)
-                  )
-                ),
-                V1FForall (b, V1TyClass,
-                  V1FForall (x, V1TyClass,
-                    V1FForall (y, V1TyClass,
-                      V1FImp (
-                        V1FAnd (V1FOrd (V1CVar b), V1FAnd (V1FOrd (V1CVar x), V1FOrd (V1CVar y))),
-                        V1FEq (V1CBinUnion (V1CVar x, V1CVar y), V1CBinUnion (V1CVar x, V1CVar y))
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-      | ("def_ord_exp_laws", [f, m, a, b, x, y]) =>
-          V1FForall (f, V1TyClass,
-            V1FForall (m, V1TyClass,
-              V1FAnd (
-                V1FForall (a, V1TyClass,
-                  V1FImp (
-                    V1FOrd (V1CVar a),
-                    V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CSucc V1CEmpty), V1CVar f)
-                  )
-                ),
-                V1FForall (b, V1TyClass,
-                  V1FForall (x, V1TyClass,
-                    V1FForall (y, V1TyClass,
-                      V1FImp (
-                        V1FAnd (V1FOrd (V1CVar b), V1FAnd (V1FOrd (V1CVar x), V1FOrd (V1CVar y))),
-                        V1FEq (V1CSucc (V1CVar b), V1CBinUnion (V1CVar b, V1CSingleton (V1CVar b)))
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-      | ("def_at_most_one_member", [a, x, y]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (x, V1TyClass,
-              V1FForall (y, V1TyClass,
-                V1FImp (
-                  V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
-                  V1FEq (V1CVar x, V1CVar y)
-                )
-              )
-            )
-          )
-      | ("def_unique_pair_member", [a, x, y]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (x, V1TyClass,
-              V1FForall (y, V1TyClass,
-                V1FImp (
-                  V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
-                  V1FEq (V1CVar x, V1CVar y)
-                )
-              )
-            )
-          )
-      | ("def_exists_unique_member", [a, x, y]) =>
-          V1FForall (a, V1TyClass,
-            V1FAnd (
-              V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
-              V1FForall (x, V1TyClass,
-                V1FForall (y, V1TyClass,
-                  V1FImp (
-                    V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
-                    V1FEq (V1CVar x, V1CVar y)
-                  )
-                )
-              )
-            )
-          )
-      | ("def_singleton_member", [a, x, y]) =>
-          V1FForall (a, V1TyClass,
-            V1FAnd (
-              V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
-              V1FForall (x, V1TyClass,
-                V1FForall (y, V1TyClass,
-                  V1FImp (
-                    V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
-                    V1FEq (V1CVar x, V1CVar y)
-                  )
-                )
-              )
-            )
-          )
-      | ("def_ord_add_graph", [p]) =>
-          V1FEq (
-            V1CConst "OrdAddGraph",
-            V1CInter (V1CKappa (p, V1FOrd (V1CVar p)))
-          )
-      | ("def_ord_mul_graph", [m]) =>
-          V1FEq (
-            V1CConst "OrdMulGraph",
-            V1CInter (V1CKappa (m, V1FOrd (V1CVar m)))
-          )
-      | ("def_ord_exp_graph", [f]) =>
-          V1FEq (
-            V1CConst "OrdExpGraph",
-            V1CInter (V1CKappa (f, V1FOrd (V1CVar f)))
-          )
-      | ("def_indexed_union_closed", [u, i, f]) =>
-          V1FForall (u, V1TyClass,
-            V1FForall (i, V1TyClass,
-              V1FForall (f, V1TyClass,
-                V1FImp (
-                  V1FAnd (
-                    V1FIn (V1CVar i, V1CVar u),
-                    V1FAnd (
-                      V1FFunc (V1CVar f, V1CVar i, V1CVar u),
-                      V1FIn (V1CVar i, V1CUniv)
-                    )
-                  ),
-                  V1FIn (V1CUnion (V1CVar f), V1CVar u)
-                )
-              )
-            )
-          )
-      | ("def_von_neumann_stage_laws", [g, a, b]) =>
-          (* g(a) = U {P(g(b)) | b in a} for every ordinal a, with the graph g read as pairs *)
-          V1FForall (g, V1TyClass,
-            V1FForall (a, V1TyClass,
-              V1FImp (
-                V1FIn (V1CVar a, V1COn),
-                V1FIn (V1CDOPair (V1CVar a, V1CUnion (V1CKappa ("z",
-                  V1FExists (b, V1TyClass,
-                    V1FAnd (V1FIn (V1CVar b, V1CVar a),
-                      V1FExists ("w", V1TyClass,
-                        V1FAnd (V1FIn (V1CDOPair (V1CVar b, V1CVar "w"), V1CVar g),
-                                V1FEq (V1CVar "z", V1CPower (V1CVar "w"))))))))), V1CVar g)
-              )
-            )
-          )
-      | ("def_von_neumann_stage_graph", [g]) =>
-          V1FEq (
-            V1CConst "VonNeumannStageGraph",
-            V1CInter (V1CKappa (g, V1FOrd (V1CVar g)))
-          )
-      | ("def_set_rank_laws", [r, x, y]) =>
-          V1FForall (r, V1TyClass,
-            V1FForall (x, V1TyClass,
-              V1FForall (y, V1TyClass,
-                V1FImp (
-                  V1FAnd (V1FIn (V1CVar x, V1CUniv), V1FIn (V1CVar y, V1CVar x)),
-                  V1FIn (V1CSucc (V1CVar y), V1CVar r)
-                )
-              )
-            )
-          )
-      | ("def_set_rank_graph", [r]) =>
-          V1FEq (
-            V1CConst "SetRankGraph",
-            V1CInter (V1CKappa (r, V1FOrd (V1CVar r)))
-          )
-      | ("def_domain_restriction", [f, a, z]) =>
-          V1FForall (f, V1TyClass,
-            V1FForall (a, V1TyClass,
-              V1FEq (
-                V1CBinInter (V1CVar f, V1CVar a),
-                V1CKappa (z, V1FAnd (V1FIn (V1CVar z, V1CVar f), V1FIn (V1CPr1 (V1CVar z), V1CVar a)))
-              )
-            )
-          )
-      | ("def_transfinite_approximation", [g_op, g_fn, b, x]) =>
-          V1FForall (g_op, V1TyClass,
-            V1FForall (g_fn, V1TyClass,
-              V1FAnd (
-                V1FSet (V1CVar g_fn),
-                V1FForall (b, V1TyClass,
-                  V1FForall (x, V1TyClass,
-                    V1FImp (
-                      V1FAnd (V1FIn (V1CVar b, V1COn), V1FEq (V1CVar x, V1CBinInter (V1CVar g_fn, V1CVar b))),
-                      V1FIn (V1CDOPair (V1CVar b, V1CVar x), V1CVar g_op)
-                    )
-                  )
-                )
-              )
-            )
-          )
-      | ("def_transfinite_recursion_graph", [g_op, g_fn]) =>
-          V1FForall (g_op, V1TyClass,
-            V1FEq (
-              V1CUnion (V1CVar g_op),
-              V1CUnion (V1CKappa (g_fn, V1FIn (V1CVar g_fn, V1CVar g_op)))
-            )
-          )
-      | ("def_von_neumann_step_generator", [f_fn, y, b]) =>
-          V1FForall (f_fn, V1TyClass,
-            V1FEq (
-              V1CUnion (V1CVar f_fn),
-              V1CUnion (
-                V1CKappa (y,
-                  V1FExists (b, V1TyClass,
-                    V1FAnd (V1FIn (V1CVar b, V1CVar f_fn), V1FEq (V1CVar y, V1CPower (V1CVar b)))
-                  )
-                )
-              )
-            )
-          )
-      | ("def_reduced_var_subst", [t, x, v, u]) =>
-          V1FForall (t, V1TyClass,
-            V1FForall (x, V1TyClass,
-              V1FForall (v, V1TyClass,
-                V1FEq (
-                  V1CBinUnion (V1CVar t, V1CVar v),
-                  V1CKappa (u,
-                    V1FOr (
-                      V1FAnd (V1FEq (V1CVar v, V1CVar x), V1FIn (V1CVar u, V1CVar t)),
-                      V1FAnd (V1FNeg (V1FEq (V1CVar v, V1CVar x)), V1FIn (V1CVar u, V1CVar v))
-                    )
-                  )
-                )
-              )
-            )
-          )
-      | _ =>
-          raise PedestalDefBridgeError ("Unknown or arity-mismatched PPedestalDef_prf: " ^ name)
-
-  (* Unfold an opaque PPedestalDef_prf certificate directly into an MKTD3-theory Type *)
-  fun unfoldPPedestalDefV2 (cert: V1PedestalDefCert) : Type =
-    translateFmV1ToV2Type (unfoldPPedestalDefV1 cert)
-
   (* MKTD3-system proof expressions for Grothendieck Universe definitions *)
   fun mkDefinitionalIffProof (paramVar: string) (lhsTy: Type) (rhsTy: Type) : Expr =
     ETLam (paramVar, ClassSort,
@@ -2537,98 +1518,6 @@ struct
                     EPair (proofUnivIsPairful, EAxiom ("thm_universal_class_tight", TTight CUniv)))))
     in EFold (EPair (proofOmegaInUniv, EFold (closure, TClassPreuniverse CUniv)), TClassUniverse CUniv) end
 
-  (* Translate an opaque PPedestalDef_prf certificate into a MKTD1A 7-Part Anatomy *)
-  fun translatePPedestalDefToAnatomy (cert as PPedestalDef_prf (name, vars) : V1PedestalDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
-    let
-      val fullFm = unfoldPPedestalDefV1 cert
-      val (explicitParams, coreFm) = peelExplicitParams fullFm
-      val prfStr =
-        case prfOpt of
-          SOME e => exprToString e
-        | NONE => "PPedestalDef_prf(\"" ^ name ^ "\", [" ^ String.concatWith ", " vars ^ "])"
-    in
-      {
-        baseName = name,
-        isAxiom = false,
-        params = explicitParams,
-        sideCondition = SCAlwaysTrue,
-        objectTheory = MK_ClassTheory,
-        ctx = [],
-        fm = coreFm,
-        prfSource = prfStr,
-        prfExprOpt = prfOpt,
-        verifiedInPedestal = true
-      }
-    end
-
-  fun buildUniverseBridgedTheorems () : V1TheoremAnatomy list =
-    [
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transitive_class", ["A", "B"])) (SOME proofDefTransitiveClass),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_hereditary_class", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_powerful_class", ["U", "B"])) (SOME proofDefPowerfulClass),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_pairful_class", ["U", "A", "B"])) (SOME proofDefPairfulClass),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_tight_class", ["U", "B"])) (SOME proofDefTightClass),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_class_universe", ["U"])) (SOME proofDefClassUniverse),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_universe", ["U"]))
-        (SOME (mkDefinitionalIffProof "U" (TUniverse (FVar "U"))
-          (TProd (TClassUniverse (FVar "U"), TSet (FVar "U"))))),
-      translateExprV2ToV1Anatomy "universal_class_is_class_universe" MK_Impredicative [] proofUniversalClassIsClassUniverse
-    ]
-
-  fun verifyUniverseBridge () : (int * int * bool) =
-    let
-      val anatomies = buildUniverseBridgedTheorems ()
-      val total = List.length anatomies
-      val passed =
-        List.foldl (fn (a, acc) =>
-          let
-            val (_, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 a
-            val backToV1 = translateTypeV2ToV1Fm v2Ty
-            val fullV1 = wrapExplicitParams (#params a) (#fm a)
-            val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
-          in
-            if (#verifiedInPedestal a) andalso roundTripOk andalso roundTripV1Ok
-            then acc + 1
-            else acc
-          end) 0 anatomies
-    in
-      (passed, total, passed = total)
-    end
-
-  fun buildOrdinalBridgedDefinitions () : V1TheoremAnatomy list =
-    [
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_successor", ["a"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_limit_ordinal", ["A", "b"]))
-        (SOME (mkDefinitionalIffProof "A" (TLimitOrd (FVar "A"))
-          (TProd (TOrd (FVar "A"), successorClosure (FVar "A"))))),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_normal_ord_func", ["F", "A", "B", "X"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_fixed_point", ["F", "A"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_veblen_fixed_point_property", ["F", "B", "A"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_add_laws", ["P", "A", "B", "X", "Y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_mul_laws", ["M", "P", "A", "B", "X", "Y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_exp_laws", ["F", "M", "A", "B", "X", "Y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_at_most_one_member", ["A", "x", "y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_unique_pair_member", ["A", "x", "y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_exists_unique_member", ["A", "x", "y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_singleton_member", ["A", "x", "y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_add_graph", ["P"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_mul_graph", ["M"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_ord_exp_graph", ["F"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_nonempty_limit_ordinal_class", ["A"]))
-        (SOME (mkDefinitionalIffProof "A" (TNonemptyLimitOrd (FVar "A"))
-          (TProd (TLimitOrd (FVar "A"), TArrow (TEq (FVar "A", CEmpty), TBottom))))),
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_indexed_union_closed", ["U", "D", "F"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_set_rank_laws", ["R", "x", "y"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_set_rank_graph", ["R"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_domain_restriction", ["F", "A", "z"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transfinite_approximation", ["G", "g", "B", "X"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_transfinite_recursion_graph", ["G", "g"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_von_neumann_step_generator", ["f", "Y", "B"])) NONE,
-      translatePPedestalDefToAnatomy (PPedestalDef_prf ("def_reduced_var_subst", ["t", "x", "v", "u"])) NONE
-    ]
-
   (* ProofExpressions.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
      and Reduced 3-Argument Variable Substitution *)
   val proofDomainRestrictionCompr : Expr =
@@ -2699,175 +1588,93 @@ struct
               EPair (hitProof, missProof)))))
     end
 
-  fun verifyOrdinalBridge () : (int * int * bool) =
-    let
-      val anatomies = buildOrdinalBridgedDefinitions ()
-      val total = List.length anatomies
-      val passed =
-        List.foldl (fn (a, acc) =>
-          let
-            val (_, v2Ty, _, _) = translateAnatomyV1ToV2 a
-            val backToV1 = translateTypeV2ToV1Fm v2Ty
-            val fullV1 = wrapExplicitParams (#params a) (#fm a)
-            val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
-          in
-            if (#verifiedInPedestal a) andalso roundTripV1Ok
-            then acc + 1
-            else acc
-          end) 0 anatomies
-    in
-      (passed, total, passed = total)
-    end
+  (* NBG/MK theorems bridged from MKTD3-system to MKTD1A-system (records 115-220 removed 2026-11-26, #8096) *)
+  val bridgedProofPrograms : (string * TheoryLevel * Expr) list = [
+      ("russell_not_set_constructive", NBG_Predicative, proofRussellClassNotSet),
+      ("russell_proper", NBG_Predicative, proofRussellProper),
+      ("empty_class_no_elements", NBG_Predicative, proofEmptyClassNoElements),
+      ("empty_subset_every_class", NBG_Predicative, proofEmptySetSubclass),
+      ("universal_class_char", NBG_Predicative, proofUniversalClassChar),
+      ("cantor_diagonal", NBG_Predicative, proofCantorDiagonal),
+      ("dunaev_pair_proj", NBG_Predicative, proofDOPairProjections),
+      ("dunaev_pair_injective", NBG_Predicative, proofDOPairInjectivity),
+      ("bin_inter_comm", NBG_Predicative, proofBinInterComm),
+      ("bin_union_comm", NBG_Predicative, proofBinUnionComm),
+      ("eq_sym", NBG_Predicative, proofEqSym),
+      ("eq_trans", NBG_Predicative, proofEqTrans),
+      ("quantifier_swap", NBG_Predicative, proofQuantifierSwap),
+      ("self_in_singleton", NBG_Predicative, proofSelfInSingleton),
+      ("self_in_succ", NBG_Predicative, proofSelfInSucc),
+      ("sub_succ_heredity", NBG_Predicative, proofSubSucc),
+      ("subclass_antisym", NBG_Predicative, proofSubclassAntisym),
+      ("empty_set_unique", NBG_Predicative, proofEmptySetUnique),
+      ("bin_inter_sub_left", NBG_Predicative, proofBinInterSubLeft),
+      ("bin_inter_sub_right", NBG_Predicative, proofBinInterSubRight),
+      ("bin_union_sub_left", NBG_Predicative, proofBinUnionSubLeft),
+      ("mk_impredicative_big_inter", MK_Impredicative, proofMKImpredicativeBigInter),
+      ("def_semi_singleton_elim", MK_Impredicative, proofDefSemiSingletonElim),
+      ("def_semi_singleton_subclass_proj", MK_Impredicative, proofDefSemiSingletonSubclassProj),
+      ("thm_class_lists_dunaev_step", MK_Impredicative, proofClassListsDunaevStep),
+      ("tight_universe_indexed_union", MK_Impredicative, proofTightUniverseIndexedUnion),
+      ("inter_assoc", NBG_Predicative, proofInterAssoc),
+      ("union_distrib_inter", NBG_Predicative, proofUnionDistribInter),
+      ("dunaev_pair_fst_snd_eq", NBG_Predicative, proofDOPairFstSndEq),
+      ("cantor_no_surjection_power", NBG_Predicative, proofCantorNoSurjectionPower),
+      ("ord_succ_trans", MK_Impredicative, proofOrdSuccTrans),
+      ("knaster_tarski_post_fixed", MK_Impredicative, proofKnasterTarskiPostFixed),
+      ("dunaev_rel_comp_assoc_proj", NBG_Predicative, proofDunaevRelCompAssocProj),
+      ("universe_power_pair_closure", MK_Impredicative, proofUniversePowerPairClosure),
+      ("dunaev_pair_refl_conj", MK_Impredicative, proofForcingCheckNameRefl),
+      ("eq_sym_with_ord", NBG_Predicative, proofVeblenNormalFixedPoint),
+      ("union_in_inter_of_union_closed", MK_Impredicative, proofClubIntersectionClosed),
+      ("eq_sym_with_pair_member", NBG_Predicative, proofBvalExtensionalityWitness),
+      ("subclass_union_empty", NBG_Predicative, proofDunaevListAppendNilRight),
+      ("subclass_transfer_pair_member", NBG_Predicative, proofFamilyCanonicalRecordProj),
+      ("eq_sym_mutual_inverse_values", NBG_Predicative, proofYonedaRoundtripId),
+      ("closed_under_composite_value", NBG_Predicative, proofSchrodingerFeynmanKacPositivity),
+      ("reflexive_pair_on_members", MK_Impredicative, proofUniversalSubclassAntisymmetryWitness),
+      ("limit_ordinal_successor_closure_proj", MK_Impredicative, proofLimitOrdinalSuccessorClosureProj),
+      ("universe_indexed_union_identity_union_step", NBG_Predicative, proofUniverseIndexedUnionIdentityUnionStep),
+      ("universe_inter_on_limit_irreflexivity_step", NBG_Predicative, proofUniverseInterOnLimitIrreflexivityStep),
+      ("von_neumann_stage_sub_universe_step", NBG_Predicative, proofVonNeumannStageSubUniverseStep),
+      ("universe_sub_von_neumann_stage_rank_step", NBG_Predicative, proofUniverseSubVonNeumannStageRankStep),
+      ("unary_inter_subclass_bin_inter", MK_Impredicative, proofUnaryInterSubclassBinInter),
+      ("def_transitive_class", MK_Impredicative, proofDefTransitiveClass),
+      ("def_hereditary_class", MK_Impredicative, proofDefHereditaryClass),
+      ("def_powerful_class", MK_Impredicative, proofDefPowerfulClass),
+      ("def_pairful_class", MK_Impredicative, proofDefPairfulClass),
+      ("def_tight_class", MK_Impredicative, proofDefTightClass),
+      ("def_class_universe", MK_Impredicative, proofDefClassUniverse),
+      ("def_universe", MK_Impredicative, mkDefinitionalIffProof "U" (TUniverse (FVar "U"))
+        (TProd (TClassUniverse (FVar "U"), TSet (FVar "U")))),
+      ("def_limit_ordinal", MK_Impredicative, mkDefinitionalIffProof "A" (TLimitOrd (FVar "A"))
+        (TProd (TOrd (FVar "A"), successorClosure (FVar "A")))),
+      ("def_nonempty_limit_ordinal_class", MK_Impredicative, mkDefinitionalIffProof "A" (TNonemptyLimitOrd (FVar "A"))
+        (TProd (TLimitOrd (FVar "A"), TArrow (TEq (FVar "A", CEmpty), TBottom)))),
+      ("universal_class_is_class_universe", MK_Impredicative, proofUniversalClassIsClassUniverse),
+      ("domain_restriction_member", NBG_Predicative, proofDomainRestrictionCompr),
+      ("sigma_family_member", MK_Impredicative, proofSigmaFamilyModelCompr),
+      ("reduced_var_subst_member", NBG_Predicative, proofReducedVarSubstHitAndMiss)
+    ]
 
-  (* ========================================================================= *)
-  (* 8. ARCHITECTURAL HYPOTHESIS TESTING SUITE (H1 - H5)                       *)
-  (*    Self-critical verification of the bridge, dual semantics, and          *)
-  (*    theory separation between \tau_NBG and \tau_MK                         *)
-  (* ========================================================================= *)
+  fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
+    List.map (fn (n, lvl, prf) => translateExprV2ToV1Anatomy n lvl [] prf) bridgedProofPrograms
 
-  structure ArchitecturalHypotheses =
-  struct
+  (* An impredicative class {x | forall Y:Class, ...} is accepted in MK and refused in NBG. *)
+  fun impredicativeClassNeedsMK () : bool =
+    let fun accepted lvl = (ignore (typeCheckWithSortAndTheory lvl [] [] proofMKImpredicativeBigInter); true)
+                           handle TypeError _ => false
+    in accepted MK_Impredicative andalso not (accepted NBG_Predicative) end
 
-    fun testH1_DecoupledBracketsSafety () : bool =
-      DualSemantics.isGuaranteedSet (V1CEnc (V1SynNamed "thm_russell_not_set")) andalso
-      not (DualSemantics.isGuaranteedSet (V1CAnti "X")) andalso
-      not (DualSemantics.isGuaranteedSet V1CUniv) andalso
-      not (DualSemantics.isGuaranteedSet V1COn)
-
-    (* Hypothesis H2 (Sort-Safe Decoding Round-Trip Law):
-       Dec(Enc(s), T) reduces to s if and only if s belongs to sort T;
-       cross-sort decoding Dec(Enc(fm_A1), Prf) is blocked. *)
-    fun testH2_SortSafeDecodeRoundTrip () : bool =
-      let
-        val okStmt = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "thm_a1"), V1TyStmt))
-        val okFm = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyFm))
-        val okPrf = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "prf_A1"), V1TyPrf))
-        val badCross1 = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyPrf))
-        val badCross2 = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "prf_A1"), V1TyFm))
-      in
-        Option.isSome okStmt andalso
-        Option.isSome okFm andalso
-        Option.isSome okPrf andalso
-        not (Option.isSome badCross1) andalso
-        not (Option.isSome badCross2)
-      end
-
-    (* Hypothesis H3 (Strict Separation of \tau_NBG vs \tau_MK Comprehension):
-       Impredicative class comprehension { x | \forall (Y:Class), (x \in Y) }
-       is accepted by \tau_MK (MK_Impredicative) and rejected by \tau_NBG
-       (NBG_Predicative) in both MKTD1A and MKTD3. *)
-    fun testH3_NBGvsMKComprehensionSeparation () : bool =
-      let
-        val v1ImpredBody = V1FForall ("Y", V1TyClass, V1FIn (V1CVar "x", V1CVar "Y"))
-        val v1ImpredClass = V1CKappa ("x", v1ImpredBody)
-        val v1PredBody = V1FForall ("y", V1TySet, V1FIn (V1CVar "x", V1CVar "y"))
-        val v1PredClass = V1CKappa ("x", v1PredBody)
-        val v2MKAccepted =
-          (let val _ = typeCheckWithSortAndTheory MK_Impredicative [] [] proofMKImpredicativeBigInter
-           in true end) handle TypeError _ => false
-        val v2NBGRejected =
-          (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofMKImpredicativeBigInter
-           in false end) handle TypeError _ => true
-      in
-        not (isPredicativeFm v1ImpredBody) andalso
-        not (isPredicativeTerm v1ImpredClass) andalso
-        isPredicativeFm v1PredBody andalso
-        isPredicativeTerm v1PredClass andalso
-        v2MKAccepted andalso
-        v2NBGRejected
-      end
-
-    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1A & MKTD3):
-       Every proof term in MKTD3 translates to a 7-part Option B
-       anatomy in MKTD1A whose formula + parameter signature translates back to
-       an alpha-beta-convertible Type in MKTD3 verified by the pedestal. *)
-    fun testH4_BidirectionalBridgeIsomorphism () : bool =
-      let
-        val anatomies = buildAllBridgedTheorems ()
-      in
-        List.all (fn a =>
-          let
-            val (_, _, _, roundTripOk) = translateAnatomyV1ToV2 a
-          in
-            (#verifiedInPedestal a) andalso roundTripOk andalso
-            hasOnlyPredicativeComprehensionsFm (#fm a) orelse (#objectTheory a = MK_ClassTheory)
-          end
-        ) anatomies
-      end
-
-    (* Hypothesis H5 (Semantic Predicate Embedding Prevents Class-of-All-Classes):
-       Emb(Class)(V) beta-reduces to \top without forming V \in Class, and
-       Emb(Theorems)(Enc(s)) beta-reduces to \exists (p:Prf), (Enc(p) \in ProofsOf(Enc(s))). *)
-    fun testH5_SemanticPredicateNoParadox () : bool =
-      let
-        val vInClass = DualSemantics.applyPredicate V1TyClass V1CUniv
-        val rTerm = V1CKappa ("x", V1FImp (V1FIn (V1CVar "x", V1CVar "x"), V1FBot))
-        val rInClass = DualSemantics.applyPredicate V1TyClass rTerm
-        val rInSet = DualSemantics.applyPredicate V1TySet rTerm
-      in
-        (vInClass = V1FTop) andalso
-        (rInClass = V1FTop) andalso
-        (rInSet = V1FSet rTerm)
-      end
-
-    fun testH6_UniverseAndPPedestalDefBridge () : bool =
-      let
-        val (_, _, univOk) = verifyUniverseBridge ()
-        val (_, _, ordOk) = verifyOrdinalBridge ()
-        val dupRejected =
-          (let val _ = unfoldPPedestalDefV1 (PPedestalDef_prf ("def_transitive_class", ["A", "A"]))
-           in false end) handle PedestalDefBridgeError _ => true
-        val restrOk =
-          (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofDomainRestrictionCompr
-           in true end) handle TypeError _ => false
-        val sigmaOk =
-          (let val _ = typeCheckWithSortAndTheory MK_Impredicative [] [] proofSigmaFamilyModelCompr
-           in true end) handle TypeError _ => false
-        val substVarOk =
-          (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofReducedVarSubstHitAndMiss
-           in true end) handle TypeError _ => false
-      in
-        univOk andalso ordOk andalso dupRejected andalso restrOk andalso sigmaOk andalso substVarOk
-      end
-
-    fun runAllHypotheses () : (string * bool) list =
-      [
-        ("H1_DecoupledBracketsSafety", testH1_DecoupledBracketsSafety ()),
-        ("H2_SortSafeDecodeRoundTrip", testH2_SortSafeDecodeRoundTrip ()),
-        ("H3_NBGvsMKComprehensionSeparation", testH3_NBGvsMKComprehensionSeparation ()),
-        ("H4_BidirectionalBridgeIsomorphism", testH4_BidirectionalBridgeIsomorphism ()),
-        ("H5_SemanticPredicateNoParadox", testH5_SemanticPredicateNoParadox ()),
-        ("H6_UniverseAndPPedestalDefBridge", testH6_UniverseAndPPedestalDefBridge ())
-      ]
-
-    fun allHypothesesHold () : bool =
-      List.all (fn (_, ok) => ok) (runAllHypotheses ())
-
-  end (* structure ArchitecturalHypotheses *)
-
-  (* Verify bidirectional translation, axioms, theorems, and H1-H5 across the entire suite *)
+  (* Every program proves its statement, and the statement translated to the notation of MKTD1A and back is the same. *)
   fun verifyAllBridgedTheorems () : (int * int * bool) =
     let
-      val dualOk = DualSemantics.verifyDualSemanticsBridge ()
-      val hypsOk = ArchitecturalHypotheses.allHypothesesHold ()
-      val axioms = buildAllCanonicalAxioms ()
-      val axiomsOk = List.all (fn ax => evalSideCondition (#sideCondition ax)) axioms
       val anatomies = buildAllBridgedTheorems ()
       val total = List.length anatomies
       val passed =
-        List.foldl (fn (a, acc) =>
-          let
-            val (_, _, _, roundTripOk) = translateAnatomyV1ToV2 a
-            val scOk = evalSideCondition (#sideCondition a)
-            val lines = renderV1Anatomy defaultDisplayConfig a
-            val linesOk = (List.length lines = 8)
-          in
-            if (#verifiedInPedestal a) andalso roundTripOk andalso scOk andalso linesOk
-            then acc + 1
-            else acc
-          end) 0 anatomies
+        List.length (List.filter (fn a => #4 (translateAnatomyV1ToV2 a) andalso evalSideCondition (#sideCondition a)) anatomies)
     in
-      (passed, total, dualOk andalso hypsOk andalso axiomsOk andalso (passed = total))
+      (passed, total, impredicativeClassNeedsMK () andalso passed = total)
     end
 
 end;

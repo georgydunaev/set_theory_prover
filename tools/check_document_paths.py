@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Every path in backquotes in a .md or .txt document names a file that exists (#8516).
+"""Every path in backquotes in a .md or .txt document names a file that exists (#8516), and so does every relative link
+of a .md document, read from the folder of the document as a browser reads it (GitHub #126).
 
 Looked at: a path with a folder and a known extension, in the hand-written documents of this
 repository, the book and the site. It may be relative to the document, to one of the three
@@ -15,11 +16,15 @@ import os
 import re
 import subprocess
 import sys
+from urllib.parse import unquote
 
 from workspace_paths import REPO_DIR, sibling, workspace_dir
 
 EXTENSIONS = "ML|md|txt|py|sh|tex|html|json|obt|mktd1|mktd3|v|thy|lean|css|js|tsv|pdf"
 PATH = re.compile(r"`((?:[\w.\-]+/)+[\w.\-]+\.(?:" + EXTENSIONS + r"))(?::\d+(?:-\d+)?)?`")
+LINK = re.compile(r"\]\(([^()\s#]+)(?:#[^()\s]*)?\)")
+CODE = re.compile(r"`[^`]*`")
+ADDRESS = re.compile(r"[a-z][a-z+.\-]*:|/")   # https:, mailto: and paths from the root of a server
 SKIPPED = re.compile(r"(^|/)(REMOVED_|CHANGELOG)|^(archive|generated|docs/generated|docs/decided)/")
 # Written by a build or a program, so absent in a fresh checkout; or not a path of ours.
 NOT_IN_GIT = {"build/PEDESTAL_PASS.json"}
@@ -47,7 +52,14 @@ def main():
                 continue
             documents += 1
             with open(document, encoding="utf-8") as f:
+                fenced = False
                 for number, line in enumerate(f, 1):
+                    fenced ^= line.lstrip().startswith("```")
+                    if name.endswith(".md") and not fenced:
+                        for link in LINK.findall(CODE.sub("`", line)):
+                            if not ADDRESS.match(link) and not os.path.exists(os.path.join(os.path.dirname(document), unquote(link))):
+                                wrong += 1
+                                print(f"{os.path.basename(repository)}/{name}:{number}: a link to no file {link}")
                     for path in PATH.findall(line):
                         if path in NOT_IN_GIT | FOREIGN:
                             continue
@@ -59,7 +71,7 @@ def main():
                             else:
                                 wrong += 1
                                 print(f"{place}: no file {path}")
-    print(f"{documents} documents, {wrong} wrong paths, {unseen} not checked")
+    print(f"{documents} documents, {wrong} wrong paths and links, {unseen} not checked")
     return 1 if wrong else 0
 
 
