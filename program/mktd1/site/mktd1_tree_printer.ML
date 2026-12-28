@@ -73,7 +73,7 @@ struct
     colcover_hlp (part (stored "Left") "[") (part (stored "Right") "]") (sign "@") (SOME (ref BIBlue)) (!show_types)
       text (fn () => Huge.Col.Expression.dStr (flagoff (mkfree dsz)) ty)
   fun of_kind k = EInject (HHI (OpConstructor k))
-  (* the variable with its type at a binder, and with its stored type in the schema of types *)
+  (* the variable with its type at a binder, and with its stored type in the formula with sorts *)
   fun variable is_binder dsz (tyv as TyVariable_id (v, ty)) =
     let val dsz = mkfree dsz
         val name = with_sort (sort_name ty) (fn () => withtyp_variable_dStr is_binder (SOME tyv) dsz v)
