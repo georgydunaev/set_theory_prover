@@ -5,8 +5,8 @@
 # identity; with it the equations of Remark 7.4.10 need only be known for x = y, and the two descriptions of an orthogonal
 # sum in Remark 7.2.5 (a) agree.
 #
-# Not treated: that a norm with the parallelogram identity comes from an inner product (the other half of 7.1.11), and the
-# polarisation identity of a real space; operator_from_quadratic_form is false there, as a rotation of the plane by 90
+# Not treated: that a norm with the parallelogram identity comes from an inner product (the other half of 7.1.11; for real
+# scalars it is in parallelogram_norm.obt), and the polarisation identity of a real space; operator_from_quadratic_form is false there, as a rotation of the plane by 90
 # degrees shows. Norms are not formalised: |x|^2 is written <x, x>. How to read the parameters:
 #   H, H2, K      the vector spaces and the complex numbers, as abelian groups
 #   iH, iK        multiplication by the imaginary unit i in H and in K; other scalars are not needed
