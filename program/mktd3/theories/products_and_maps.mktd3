@@ -35,6 +35,14 @@ term theorem thm_times_member :
                    (eq_sym (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y))
                    (eq_sym (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y)))))))));
 
+term theorem thm_times_pair_members :
+  (Pi (A B x y : Class) (_ : (In (DOPair x y) (Times A B))) -> (And (In x A) (In y B)))
+  := (fn (A B x y : Class) (h : (In (DOPair x y) (Times A B))) =>
+       ((fn (s : (splits A B (DOPair x y))) =>
+          ((transport Class (fn (w : Class) => (In w A)) (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y) (fst s)),
+            (transport Class (fn (w : Class) => (In w B)) (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y) (fst (snd s)))))
+         (thm_times_member A B (DOPair x y) h)));
+
 term theorem thm_pairs_with_equal_parts :
   (Pi (A B C D p q : Class) (_ : (In p (Times A B))) (_ : (In q (Times C D))) (_ : (Id Class (DunaevPr1 p) (DunaevPr1 q))) (_ : (Id Class (DunaevPr2 p) (DunaevPr2 q))) -> (Id Class p q))
   := (fn (A B C D p q : Class) (hp : (In p (Times A B))) (hq : (In q (Times C D))) (e1 : (Id Class (DunaevPr1 p) (DunaevPr1 q))) (e2 : (Id Class (DunaevPr2 p) (DunaevPr2 q))) =>

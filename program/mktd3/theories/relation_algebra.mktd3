@@ -63,6 +63,46 @@ term theorem thm_rel_converse_pairs_only :
                (ex_intro Class (fn (a : Class) => (pair_starting p a)) x
                  (ex_intro Class (fn (b : Class) => (Id Class p (DOPair x b))) y (fst hy))))))));
 
+subsection "The restriction of a relation, and the members related to a class";
+
+term theorem thm_restriction_pair :
+  (Pi (R A x y : Class) -> (Iff (In (DOPair x y) (Restrict R A)) (And (In (DOPair x y) R) (In x A))))
+  := (fn (R A x y : Class) =>
+       ((fn (h : (In (DOPair x y) (Restrict R A))) =>
+           ((fn (k : (And (In (DOPair x y) R) (In (DunaevPr1 (DOPair x y)) A))) =>
+              ((fst k), (transport Class (fn (w : Class) => (In w A)) (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y) (snd k))))
+             ((fst (thm_domain_restriction_elem_iff R A (DOPair x y))) h))),
+         (fn (h : (And (In (DOPair x y) R) (In x A))) =>
+           ((snd (thm_domain_restriction_elem_iff R A (DOPair x y)))
+             ((fst h),
+               (transport Class (fn (w : Class) => (In w A)) x (DunaevPr1 (DOPair x y))
+                 (eq_sym (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y)) (snd h)))))));
+
+# The y with x R y for some x in A. [WHY] Image is about the values of a function; for a relation that is no function they differ.
+abbrevFm related_from (R A y x : Class) := (And (In x A) (In (DOPair x y) R));
+abbrevTerm related_to (R A : Class) : Class := (Kappa (fn (y : Class) => (Exists Class (fn (x : Class) => (related_from R A y x)))));
+
+term theorem thm_related_to_member :
+  (Pi (R A y : Class) -> (Iff (In y (related_to R A)) (Exists Class (fn (x : Class) => (related_from R A y x)))))
+  := (fn (R A y : Class) =>
+       ((fn (h : (In y (related_to R A))) => (snd h)),
+         (fn (h : (Exists Class (fn (x : Class) => (related_from R A y x)))) =>
+           (typed (In y (related_to R A))
+             ((h (isSet y)
+                 (fn (x : Class) (hx : (related_from R A y x)) =>
+                   (snd (thm_dunaev_pair_components_set x y (thm_member_is_set (DOPair x y) R (snd hx)))))),
+               h)))));
+
+term theorem thm_related_to_monotone :
+  (Pi (R A B : Class) (_ : (Subclass A B)) -> (Subclass (related_to R A) (related_to R B)))
+  := (fn (R A B : Class) (s : (Subclass A B)) =>
+       (typed (Subclass (related_to R A) (related_to R B))
+         (fn (y : Class) (h : (In y (related_to R A))) =>
+           ((snd (thm_related_to_member R B y))
+             ((snd h) (Exists Class (fn (x : Class) => (related_from R B y x)))
+               (fn (x : Class) (hx : (related_from R A y x)) =>
+                 (ex_intro Class (fn (x : Class) => (related_from R B y x)) x ((thm_subset_member A B s x (fst hx)), (snd hx)))))))));
+
 subsection "Equations between relations";
 
 term theorem thm_rel_converse_involutive :
@@ -289,6 +329,17 @@ term theorem thm_identity_pair :
          (fn (h : (And (In x A) (Id Class y x))) =>
            (transport Class (fn (w : Class) => (In (DOPair x w) (identity_on A))) x y (eq_sym y x (snd h))
              (thm_operation_map_pair A A (fn (x : Class) => x) (fn (x : Class) (hx : (In x A)) => hx) x (fst h))))));
+
+term theorem thm_identity_is_bijection :
+  (Pi (A : Class) -> (And (ClassMap (identity_on A) A A) (And (isInjective (identity_on A)) (onto (identity_on A) A))))
+  := (fn (A : Class) =>
+       ((thm_identity_is_class_map A),
+         ((typed (isInjective (identity_on A))
+             (typed (injective_unfolded (identity_on A))
+               (fn (y x u : Class) (hx : (In (DOPair x y) (identity_on A))) (hu : (In (DOPair u y) (identity_on A))) =>
+                 (eq_trans x y u (eq_sym y x (snd ((fst (thm_identity_pair A x y)) hx))) (snd ((fst (thm_identity_pair A u y)) hu)))))),
+           (fn (y : Class) (hy : (In y A)) =>
+             (ex_intro Class (fn (x : Class) => (In (DOPair x y) (identity_on A))) y ((snd (thm_identity_pair A y y)) (hy, (refl y))))))));
 
 term theorem thm_compose_identity_left :
   (Pi (F A B : Class) (_ : (ClassMap F A B)) -> (Id Class (RelCompose (identity_on A) F) F))

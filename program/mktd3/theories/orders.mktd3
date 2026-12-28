@@ -63,6 +63,11 @@ term theorem thm_converse_of_linear_order :
                       (or_inr (In (DOPair x y) (RelConverse R)) (In (DOPair y x) (RelConverse R)) ((snd (thm_rel_converse_pair R y x)) r)))))))))
          (typed (And (PartialOrder A R) (total_on A R)) h)));
 
+term theorem thm_subclass_of_linear_order_is_chain :
+  (Pi (A R C : Class) (_ : (LinearOrder A R)) (_ : (Subclass C A)) -> (total_on C R))
+  := (fn (A R C : Class) (h : (LinearOrder A R)) (s : (Subclass C A)) (x y : Class) (hx : (In x C)) (hy : (In y C)) =>
+       ((snd (typed (And (PartialOrder A R) (total_on A R)) h)) x y (thm_subset_member C A s x hx) (thm_subset_member C A s y hy)));
+
 subsection "Least members, minimal members and suprema";
 
 abbrevFm least_in (R S m : Class) := (And (In m S) (Pi (x : Class) (_ : (In x S)) -> (In (DOPair m x) R)));
@@ -101,6 +106,10 @@ term theorem thm_greatest_member_is_supremum :
   := (fn (A R S m : Class) (s : (Subclass S A)) (hm : (greatest_in R S m)) =>
        ((typed (In m (upper_bounds A R S)) ((thm_member_is_set m S (fst hm)), ((thm_subset_member S A s m (fst hm)), (snd hm)))),
          (fn (u : Class) (hu : (In u (upper_bounds A R S))) => ((snd (snd hu)) m (fst hm)))));
+
+term theorem thm_supremum_unique :
+  (Pi (A R S s t : Class) (_ : (PartialOrder A R)) (_ : (supremum A R S s)) (_ : (supremum A R S t)) -> (Id Class s t))
+  := (fn (A R S s t : Class) (h : (PartialOrder A R)) => (thm_least_member_unique A R (upper_bounds A R S) s t h));
 
 subsection "Strict orders";
 
@@ -198,6 +207,24 @@ term theorem thm_initial_segment_monotone :
          (fn (z : Class) (hz : (In z (initial_segment R x))) =>
            (typed (In z (initial_segment R y))
              ((fst hz), ((snd (snd (typed (strict_order_unfolded A R) h))) z x y (snd hz) l))))));
+
+term theorem thm_initial_segment_subset :
+  (Pi (A R x : Class) (_ : (StrictOrder A R)) -> (Subclass (initial_segment R x) A))
+  := (fn (A R x : Class) (h : (StrictOrder A R)) =>
+       (typed (Subclass (initial_segment R x) A)
+         (fn (y : Class) (hy : (In y (initial_segment R x))) => (fst ((fst (typed (strict_order_unfolded A R) h)) y x (snd hy))))));
+
+term theorem thm_initial_segment_downward_closed :
+  (Pi (A R x y z : Class) (_ : (StrictOrder A R)) (_ : (In y (initial_segment R x))) (_ : (In (DOPair z y) R)) -> (In z (initial_segment R x)))
+  := (fn (A R x y z : Class) (h : (StrictOrder A R)) (hy : (In y (initial_segment R x))) (l : (In (DOPair z y) R)) =>
+       (typed (In z (initial_segment R x))
+         ((fst (thm_dunaev_pair_components_set z y (thm_member_is_set (DOPair z y) R l))),
+           ((snd (snd (typed (strict_order_unfolded A R) h))) z y x l (snd hy)))));
+
+term theorem thm_not_in_own_initial_segment :
+  (Pi (A R x : Class) (_ : (StrictOrder A R)) -> (Not (In x (initial_segment R x))))
+  := (fn (A R x : Class) (h : (StrictOrder A R)) (hx : (In x (initial_segment R x))) =>
+       ((fst (snd (typed (strict_order_unfolded A R) h))) x (snd hx)));
 
 term theorem thm_initial_segment_determines_member :
   (Pi (A R x y : Class) (_ : (WellOrder A R)) (_ : (In x A)) (_ : (In y A)) (_ : (Id Class (initial_segment R x) (initial_segment R y))) -> (Id Class x y))
