@@ -1,0 +1,106 @@
+# texts/analysis/smooth_coordinates.obt
+# The classes C^k (smooth_map.obt) in coordinates, for maps K^n -> K^m over an ordered field K.
+#
+#   class_component, class_from_components    f is C^k exactly if each coordinate f_j is
+#   class_partials, class_from_partials       f is C^(k+1) exactly if it is differentiable at each point and all its partial
+#                                             derivatives are C^k functions
+# So on K^n the classes are the usual ones. NOT claimed: that a map with continuous partial derivatives is differentiable; class_from_partials
+# has the derivative as a premise.
+use "smooth_map.obt";
+
+# ---- the coordinates of a map ----
+
+# x |-> f_j(x)
+abbrevTerm componentOf (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Fun K E (normedPower K m))) (j : Nat) : (Fun K E (fieldNormed K)) := (fn (x : (el (vecs E))) => (coordinate K m j (f x))) ;
+
+Schema coordinate_bounded_linear (K : OrderedField) (m : Nat) (j : Nat) : (BoundedLinear K (normedPower K m) (fieldNormed K) (coordinateMap K m j)) :=
+  (both (IsLinear K (normedPower K m) (fieldNormed K) (coordinateMap K m j)) (Bounded K (normedPower K m) (fieldNormed K) (coordinateMap K m j)) (coordinate_linear K m j) (((linear_bounded K m (fieldNormed K)) (coordinateMap K m j)) (coordinate_linear K m j))) ;
+Schema class_component (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (k : Nat) (f : (Fun K E (normedPower K m))) (h : (IsC K E (normedPower K m) k f)) (j : Nat) : (IsC K E (fieldNormed K) k (componentOf K E m f j)) :=
+  (class_linear_after K E (normedPower K m) (fieldNormed K) k (coordinateMap K m j) (coordinate_bounded_linear K m j) f h) ;
+
+abbrevFm ComponentsAre (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (k : Nat) (f : (Fun K E (normedPower K m))) := (Forall (j : Nat) -> (IsC K E (fieldNormed K) k (componentOf K E m f j))) ;
+abbrevFm FromComponents (K : OrderedField) (E : (NormedSpace K)) (k : Nat) (m : Nat) := (Forall (f : (Fun K E (normedPower K m))) -> (Forall (h : (ComponentsAre K E m k f)) -> (IsC K E (normedPower K m) k f))) ;
+Schema from_components_zero (K : OrderedField) (E : (NormedSpace K)) (k : Nat) : (FromComponents K E k 0) :=
+  (fn (f : (Fun K E (normedPower K 0))) => (fn (h : (ComponentsAre K E 0 k f)) =>
+    (class_same K E (normedPower K 0) k (constantMap K E (normedPower K 0) (nil False)) f (fn (x : (el (vecs E))) => (one_point_eq (nil False) (f x))) (class_constant K E (normedPower K 0) k (nil False))))) ;
+# f(x) = (first part of f(x), last coordinate of f(x))
+Schema class_from_parts (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (H : (NormedSpace K)) (k : Nat) (f : (Fun K E (normedProduct K F H))) (h : (IsC K E F k (firstPart K E F H f))) (l : (IsC K E H k (secondPart K E F H f))) : (IsC K E (normedProduct K F H) k f) :=
+  (class_same K E (normedProduct K F H) k (pairMap K E F H (firstPart K E F H f) (secondPart K E F H f)) f
+    (fn (x : (el (vecs E))) => (sum_pair_eq (vecs F) (vecs H) (vpair K F H (fst (f x)) (snd (f x))) (f x) (refl (fst (f x))) (refl (snd (f x))))) (class_pair K E F H k (firstPart K E F H f) (secondPart K E F H f) h l)) ;
+Schema components_first (K : OrderedField) (E : (NormedSpace K)) (k : Nat) (m : Nat) (f : (Fun K E (normedPower K (succ m)))) (h : (ComponentsAre K E (succ m) k f)) : (ComponentsAre K E m k (firstPart K E (normedPower K m) (fieldNormed K) f)) := (fn (j : Nat) => (h (succ j))) ;
+Schema components_last (K : OrderedField) (E : (NormedSpace K)) (k : Nat) (m : Nat) (f : (Fun K E (normedPower K (succ m)))) (h : (ComponentsAre K E (succ m) k f)) : (IsC K E (fieldNormed K) k (secondPart K E (normedPower K m) (fieldNormed K) f)) := (h 0) ;
+Schema from_components_next (K : OrderedField) (E : (NormedSpace K)) (k : Nat) (m : Nat) (r : (FromComponents K E k m)) : (FromComponents K E k (succ m)) :=
+  (fn (f : (Fun K E (normedPower K (succ m)))) => (fn (h : (ComponentsAre K E (succ m) k f)) =>
+    (class_from_parts K E (normedPower K m) (fieldNormed K) k f ((r (firstPart K E (normedPower K m) (fieldNormed K) f)) (components_first K E k m f h)) (components_last K E k m f h)))) ;
+Schema class_from_components (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (k : Nat) (f : (Fun K E (normedPower K m))) (h : (ComponentsAre K E m k f)) : (IsC K E (normedPower K m) k f) :=
+  (((nat_rec (j. (FromComponents K E k j)) (from_components_zero K E k) (j. r. (from_components_next K E k j r)) m) f) h) ;
+
+# ---- finite sums ----
+
+abbrevTerm MapFamily (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) : (LargeType 0) := (Pi (i : Nat) -> (Fun K E F)) ;
+abbrevTerm sumOfMaps (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (n : Nat) (c : (MapFamily K E F)) : (Fun K E F) := (fn (x : (el (vecs E))) => (sumOver (vecs F) n (fn (i : Nat) => ((c i) x)))) ;
+abbrevFm SumsAre (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (k : Nat) (n : Nat) := (Forall (c : (MapFamily K E F)) -> (Forall (h : (Forall (i : Nat) -> (IsC K E F k (c i)))) -> (IsC K E F k (sumOfMaps K E F n c)))) ;
+Schema sums_next (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (k : Nat) (n : Nat) (r : (SumsAre K E F k n)) : (SumsAre K E F k (succ n)) :=
+  (fn (c : (MapFamily K E F)) => (fn (h : (Forall (i : Nat) -> (IsC K E F k (c i)))) =>
+    (class_sum K E F k (sumOfMaps K E F n (fn (i : Nat) => (c (succ i)))) (c 0) ((r (fn (i : Nat) => (c (succ i)))) (fn (i : Nat) => (h (succ i)))) (h 0)))) ;
+Schema class_sum_over (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (k : Nat) (n : Nat) (c : (MapFamily K E F)) (h : (Forall (i : Nat) -> (IsC K E F k (c i)))) : (IsC K E F k (sumOfMaps K E F n c)) :=
+  (((nat_rec (j. (SumsAre K E F k j)) (fn (c : (MapFamily K E F)) => (fn (h : (Forall (i : Nat) -> (IsC K E F k (c i)))) => (class_constant K E F k (gzero (vecs F))))) (j. r. (sums_next K E F k j r)) n) c) h) ;
+
+# ---- partial derivatives ----
+
+# g i j is the partial derivative of f_j in the direction e_i, at each point
+abbrevTerm PartialFamily (K : OrderedField) (n : Nat) : (LargeType 0) := (Pi (i : Nat) -> (Pi (j : Nat) -> (Fun K (normedPower K n) (fieldNormed K)))) ;
+abbrevFm ArePartials (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) (g : (PartialFamily K n)) :=
+  (Forall (a : (Coordinates K n)) -> (Forall (i : Nat) -> (Forall (j : Nat) -> (PartialDerivative K n m f a i j (((g i) j) a))))) ;
+abbrevFm PartialsAre (K : OrderedField) (n : Nat) (k : Nat) (g : (PartialFamily K n)) := (Forall (i : Nat) -> (Forall (j : Nat) -> (IsC K (normedPower K n) (fieldNormed K) k ((g i) j)))) ;
+abbrevTerm CoordinateField (K : OrderedField) (n : Nat) (m : Nat) : (LargeType 0) := (MapField K (normedPower K n) (normedPower K n) (normedPower K m)) ;
+abbrevFm IsCoordinateDerivative (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) (D : (CoordinateField K n m)) := (Forall (a : (Coordinates K n)) -> (CoordinateDerivative K n m f a (D a))) ;
+abbrevFm Differentiable (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) := (Exists (D : (CoordinateField K n m)) * (IsCoordinateDerivative K n m f D)) ;
+
+# the entries of the matrix of D(a), as functions of a
+abbrevTerm entries (K : OrderedField) (n : Nat) (m : Nat) (D : (CoordinateField K n m)) : (PartialFamily K n) := (fn (i : Nat) => (fn (j : Nat) => (fn (a : (Coordinates K n)) => (jacobianEntry K n m (D a) j i)))) ;
+
+Schema class_partials (K : OrderedField) (n : Nat) (m : Nat) (k : Nat) (f : (CoordinateMap K n m)) (h : (IsC K (normedPower K n) (normedPower K m) (succ k) f))
+    : (Both (Differentiable K n m f) (Exists (g : (PartialFamily K n)) * (Both (ArePartials K n m f g) (PartialsAre K n k g)))) :=
+  (exists_elim (D. d. (both (Differentiable K n m f) (Exists (g : (PartialFamily K n)) * (Both (ArePartials K n m f g) (PartialsAre K n k g)))
+    (exists_intro (D. (IsCoordinateDerivative K n m f D)) D (fn (a : (Coordinates K n)) => (fst ((fst d) a))))
+    (exists_intro (g. (Both (ArePartials K n m f g) (PartialsAre K n k g))) (entries K n m D) (both (ArePartials K n m f (entries K n m D)) (PartialsAre K n k (entries K n m D))
+      (fn (a : (Coordinates K n)) => (fn (i : Nat) => (fn (j : Nat) => (derivative_partials K n m f a (D a) (fst ((fst d) a)) i j))))
+      (fn (i : Nat) => (fn (j : Nat) => (class_component K (normedPower K n) m k (along K (normedPower K n) (normedPower K n) (normedPower K m) D (axis K n i)) ((snd d) (axis K n i)) j))))))) h) ;
+
+# D(a)(v)_j is the sum of the v_i (entry j i)
+abbrevTerm rowTerms (K : OrderedField) (n : Nat) (m : Nat) (D : (CoordinateField K n m)) (v : (Coordinates K n)) (j : Nat) : (MapFamily K (normedPower K n) (fieldNormed K)) :=
+  (fn (i : Nat) => (timesMap K (normedPower K n) (fieldNormed K) (constantMap K (normedPower K n) (fieldNormed K) (coordinate K n i v)) (((entries K n m D) i) j))) ;
+Schema row_terms_class (K : OrderedField) (n : Nat) (m : Nat) (k : Nat) (D : (CoordinateField K n m)) (p : (PartialsAre K n k (entries K n m D))) (v : (Coordinates K n)) (j : Nat)
+    : (IsC K (normedPower K n) (fieldNormed K) k (sumOfMaps K (normedPower K n) (fieldNormed K) n (rowTerms K n m D v j))) :=
+  (class_sum_over K (normedPower K n) (fieldNormed K) k n (rowTerms K n m D v j) (fn (i : Nat) =>
+    (class_times K (normedPower K n) (fieldNormed K) k (constantMap K (normedPower K n) (fieldNormed K) (coordinate K n i v)) (((entries K n m D) i) j) (class_constant K (normedPower K n) (fieldNormed K) k (coordinate K n i v)) ((p i) j)))) ;
+Schema along_class (K : OrderedField) (n : Nat) (m : Nat) (k : Nat) (f : (CoordinateMap K n m)) (D : (CoordinateField K n m)) (d : (IsCoordinateDerivative K n m f D)) (p : (PartialsAre K n k (entries K n m D))) (v : (Coordinates K n))
+    : (IsC K (normedPower K n) (normedPower K m) k (along K (normedPower K n) (normedPower K n) (normedPower K m) D v)) :=
+  (class_from_components K (normedPower K n) m k (along K (normedPower K n) (normedPower K n) (normedPower K m) D v) (fn (j : Nat) =>
+    (class_same K (normedPower K n) (fieldNormed K) k (sumOfMaps K (normedPower K n) (fieldNormed K) n (rowTerms K n m D v j)) (componentOf K (normedPower K n) m (along K (normedPower K n) (normedPower K n) (normedPower K m) D v) j)
+      (fn (a : (Coordinates K n)) => (eq_sym (rel (ring K)) (coordinate K m j ((D a) v)) (rowTimes K n m (D a) j v) (derivative_from_entries K n m (D a) (fst (d a)) j v)))
+      (row_terms_class K n m k D p v j)))) ;
+
+Schema class_from_entries (K : OrderedField) (n : Nat) (m : Nat) (k : Nat) (f : (CoordinateMap K n m)) (D : (CoordinateField K n m)) (d : (IsCoordinateDerivative K n m f D)) (p : (PartialsAre K n k (entries K n m D)))
+    : (IsC K (normedPower K n) (normedPower K m) (succ k) f) :=
+  (class_next K (normedPower K n) (normedPower K m) k f D
+    (fn (a : (Coordinates K n)) => (both (CoordinateDerivative K n m f a (D a)) (Bounded K (normedPower K n) (normedPower K m) (D a)) (d a) (((linear_bounded K n (normedPower K m)) (D a)) (fst (d a)))))
+    (fn (v : (Coordinates K n)) => (along_class K n m k f D d p v))) ;
+
+# A differentiable map with partial derivatives of class C^k is C^(k+1).
+Schema class_from_partials (K : OrderedField) (n : Nat) (m : Nat) (k : Nat) (f : (CoordinateMap K n m)) (d : (Differentiable K n m f)) (g : (PartialFamily K n)) (q : (ArePartials K n m f g)) (p : (PartialsAre K n k g))
+    : (IsC K (normedPower K n) (normedPower K m) (succ k) f) :=
+  (exists_elim (D. d. (class_from_entries K n m k f D d (fn (i : Nat) => (fn (j : Nat) =>
+    (class_same K (normedPower K n) (fieldNormed K) k ((g i) j) (((entries K n m D) i) j) (fn (a : (Coordinates K n)) => (partial_is_entry K n m f a (D a) (d a) i j (((g i) j) a) (((q a) i) j))) ((p i) j)))))) d) ;
+
+# ---- smooth maps K^n -> K^m ----
+
+abbrevFm SmoothCoordinates (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) := (IsSmooth K (normedPower K n) (normedPower K m) f) ;
+Schema smooth_component (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) (h : (SmoothCoordinates K n m f)) (j : Nat) : (IsSmooth K (normedPower K n) (fieldNormed K) (component K n m f j)) :=
+  (fn (k : Nat) => (class_component K (normedPower K n) m k f (h k) j)) ;
+Schema smooth_from_components (K : OrderedField) (n : Nat) (m : Nat) (f : (CoordinateMap K n m)) (h : (Forall (j : Nat) -> (IsSmooth K (normedPower K n) (fieldNormed K) (component K n m f j)))) : (SmoothCoordinates K n m f) :=
+  (fn (k : Nat) => (class_from_components K (normedPower K n) m k f (fn (j : Nat) => ((h j) k)))) ;
+Schema smooth_coordinate (K : OrderedField) (n : Nat) (i : Nat) : (IsSmooth K (normedPower K n) (fieldNormed K) (coordinateMap K n i)) := (smooth_linear K (normedPower K n) (fieldNormed K) (coordinateMap K n i) (coordinate_bounded_linear K n i)) ;
+Schema smooth_coordinate_after (K : OrderedField) (n : Nat) (m : Nat) (p : Nat) (g : (CoordinateMap K m p)) (f : (CoordinateMap K n m)) (h : (SmoothCoordinates K m p g)) (l : (SmoothCoordinates K n m f)) : (SmoothCoordinates K n p (coordinateAfter K n m p g f)) :=
+  (smooth_compose_power K (normedPower K n) (normedPower K p) m g f h l) ;

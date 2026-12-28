@@ -403,7 +403,9 @@ struct
         in in_both sets f (by known (mem f v0), by known (mem f v1)) end)
     in
       (* b: the pairs (a, y) with values a y; facts sets a: isSet a gives what is known about value(b, a) in t0 and t1 *)
-      fun example (w0, w1) values facts goal_formula last_part =
+      (* e, a formula true in both, is the "proof formula"; e_facts ht: what is known about it if it is an atom.
+         more (b, d, e): one more thing that the example satisfies, proved by last_part *)
+      fun example (w0, w1) values facts goal_formula (e, e_facts) more last_part =
         let
           val hts = truths w0 w1
           val b = pairs_with (V "@x") (V "@y") (values (Var (V "@x")) (Var (V "@y")))
@@ -418,7 +420,7 @@ struct
                 in (sets, k @ truth_all hts sets f @ more @ l) end
             | all_boxes sets (Node ("code_imp", _, [f, g]) :: rest) = all_boxes sets (f :: g :: rest)
             | all_boxes sets (_ :: rest) = all_boxes sets rest
-          and truth_all hts sets f = List.concat (List.map (fn ht => truth_facts ht sets [f]) hts)
+          and truth_all hts sets f = List.concat (List.map (fn ht => e_facts ht @ truth_facts ht sets [f]) hts)
           fun shown sets extra f = let val (sets, k) = all_boxes sets [plain f] in provable hts sets (extra @ k) f end
           fun known sets th =       (* the facts that Proves(both, f) gives *)
             case concl th of
@@ -441,26 +443,26 @@ struct
                fun body g = conjs [set g, proves both (oimp g (oimp (box g) va)), proves both (oimp (oimp (box g) va) g)]
              in exI g (body vg) point (andIs [is_set sets point, shown sets [] (oimp point (oimp (box point) va)),
                                               shown sets [] (oimp (oimp (box point) va) point)]) end))
-          (* e = (Bot --> Bot) *)
+          (* the formula e *)
           val f = goal_formula box
           val c_cases = disj (eq vc code_bot) (eq vc (box code_bot))
           val quantifier =
-            let val h = proves both (oimp top vc)
-                fun one u = let val e = assume (eq vc u) val z = fresh ()
-                                val h' = swap (proves both (oimp top (Var z))) z e (assume h)
-                            in swap (proves both (oimp (box f) (Var z))) z (sym e) (shown [] (known [] h') (oimp (box f) u)) end
+            let val h = proves both (oimp e vc)
+                fun one u = let val same = assume (eq vc u) val z = fresh ()
+                                val h' = swap (proves both (oimp e (Var z))) z same (assume h)
+                            in swap (proves both (oimp (box f) (Var z))) z (sym same) (shown [] (known [] h') (oimp (box f) u)) end
             in allI c (impIs [c_cases, h] (orE2 (assume c_cases) (one code_bot) (one (box code_bot)))) end
-          val formula_th = close_def_with [c] (sy "isProofFormula" [top, f, b, both]) (andIs
-            [top_set, shown [] [] (oimp top (box f)), shown [] [] (oimp top (box top)), shown [] [] (oimp (oneg top) (box (oneg top))), quantifier])
-          val last_th = last_part (box, fn th => known [] th)
+          val formula_th = close_def_with [c] (sy "isProofFormula" [e, f, b, both]) (andIs
+            [is_set [] e, shown [] [] (oimp e (box f)), shown [] [] (oimp e (box e)), shown [] [] (oimp (oneg e) (box (oneg e))), quantifier])
+          val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] []}
           val parts_ = andIs [theory_both hts, operator_th, fixed, formula_th, last_th]
           val (bb, dd, ee) = (V "b", V "d", V "e")
           fun statement (b, d, e) = conjs
             [theory d, sy "isProvabilityOperator" [b, d], sy "hasFixedPoints" [b, d],
-             sy "isProofFormula" [e, goal_formula (value b), b, d], neg (proves d (goal_formula (value b)))]
+             sy "isProofFormula" [e, goal_formula (value b), b, d], more (b, d, e)]
           val (x1, x2, x3) = (Var bb, Var dd, Var ee)
           val th = exI bb (ex dd (ex ee (statement (x1, x2, x3)))) b
-                     (exI dd (ex ee (statement (b, x2, x3))) both (exI ee (statement (b, both, x3)) top parts_))
+                     (exI dd (ex ee (statement (b, x2, x3))) both (exI ee (statement (b, both, x3)) e parts_))
           fun with_truth t w th = obtain (allE w truth_class_exists) (fn (t', h) =>
             impE (allE (Var t') (allI t (impI (truth (Var t) w) th))) h)
         in with_truth t0 w0 (with_truth t1 w1 th) end
@@ -479,11 +481,13 @@ struct
             val k = List.concat (List.map (fn ht => truth_facts ht [] [example_top]) hts)
             fun true_in ht = case concl ht of Node (_, _, [t, _]) => move (fn u => mem u t) (by k (mem example_top t)) | _ => raise MKTDS "facts"
           in (move set (is_set [] example_top), List.map true_in hts) end
-      in example (zero, zero) values facts (fn _ => code_bot)
-           (fn (_, known) => let val h = proves example_both code_bot in notI h (by (known (assume h)) (bot ())) end) end
+      in example (zero, zero) values facts (fn _ => code_bot) (example_top, fn _ => []) (fn (_, d, _) => neg (proves d code_bot))
+           (fn {known, ...} => let val h = proves example_both code_bot in notI h (by (known (assume h)) (bot ())) end) end
     (* t0 makes the atom ∅ true, t1 does not; b(a) is a formula true in both if a is true in t0, else ∅.
        As in a Kripke model with two worlds: t1 sees t0, and t0 sees nothing. *)
-    val inconsistency_example =
+    fun not_falsity_box (b, d) = neg (proves d (value b code_bot))
+    (* w0 and w1 are the atoms that t0 and t1 make true: ∅ is in w0 and not in w1 *)
+    fun two_worlds (w0, w1) (q_in_w0, q_not_in_w1) e more last_part =
       let
         val q = example_atom
         val spec_in = V "@t0"
@@ -501,13 +505,7 @@ struct
                               val u = definiens e
                               val not_empty = case u of Node (_, _, [s, t]) => impE (at [s, t] MKTDSSideConditions.pair_is_not_empty) (is_set [sa, sb] s) | _ => raise MKTDS "q_atom"
                           in notE not_empty (sym e) end))) end
-        val w1 = zero val w0 = one zero
         fun atom_in ht = case parts 3 (open_def ht) of [_, _, r] => impE (allSetE r (is_set [] q)) q_atom | _ => raise MKTDS "atom_in"
-        val q_in_w0 = impE (allE zero S.self_member) (is_set [] zero)
-        val q_not_in_w1 =
-          let val h = mem q zero
-              val def = unfold [V "@w"] zero
-          in case definiens def of Node (_, [y], [p]) => notI h (impE (class_elim y p q) (swap (mem q (Var z)) z def (assume h))) | _ => raise MKTDS "empty" end
         fun facts hts (b, f, sf) =
           let
             val v = value b f
@@ -527,8 +525,14 @@ struct
             val in1 = by [impI c (move (fn u => mem u v1) yes (by k (mem example_top v1))), impI (neg c) (move (fn u => neg (mem u v1)) no q1)]
                         (iff (mem v v1) c)
           in (v_set, [in0, in1]) end
-      in example (w0, w1) values facts (fn box => box code_bot)
-           (fn (box, known) => let val h = proves example_both (box code_bot) in notI h (by (known (assume h)) (bot ())) end) end
+        fun no_proof {box, known, ...} = let val h = proves example_both (box code_bot) in notI h (by (known (assume h)) (bot ())) end
+      in example (w0, w1) values facts (fn box => box code_bot) e more (fn known => last_part (no_proof known) known) end
+    val zero_in_one_zero = impE (allE zero S.self_member) (is_set [] zero)
+    val zero_not_in_zero =
+      let val h = mem zero zero val z = fresh () val def = unfold [V "@w"] zero
+      in case definiens def of Node (_, [y], [p]) => notI h (impE (class_elim y p zero) (swap (mem zero (Var z)) z def (assume h))) | _ => raise MKTDS "empty" end
+    val inconsistency_example = two_worlds (one zero, zero) (zero_in_one_zero, zero_not_in_zero) (example_top, fn _ => [])
+      (fn (b, d, _) => not_falsity_box (b, d)) (fn no => fn _ => no)
     (* propositional logic does not prove falsity *)
     val propositional_logic_consistent =
       let
@@ -615,13 +619,76 @@ struct
           in allSetI a (impI n (into sets (va, va) (impI q (raa (eq va (Var l))
                (notE open_variable_is_free (swap (sy "NotFreeIn" [zero, Var v]) v (assume q) (assume n))))))) end
         val third = close_def_with [a, b, c, e] (sy "isApplicationClosed" [whole]) (allSetIs [a, b, c, e] (impIs [inside va vb, inside vc ve] (never sets (code_app va vc, code_app vb ve))))
-        val fourth = close_def_with [y, a, b] (sy "isBindingClosed" [whole, Var l]) (allSetIs [y, a, b] (impIs [neg (eq vy zero), sy "NotFreeIn" [vy, Var l], inside va vb]
+        val fourth = close_def_with [y, a, b] (sy "isBindingClosed" [whole, zero, Var l]) (allSetIs [y, a, b] (impIs [neg (eq vy zero), sy "NotFreeIn" [vy, Var l], inside va vb]
                                            (never sets (code_bind vy va, code_bind vy vb))))
-        val closed_ = close_def_with [a] (sy "isInstanceClosed" [whole, Var l]) (andIs [first, second, third, fourth])
-        val [se, _, all_r] = parts 3 (open_def (assume h))
+        val closed_ = close_def_with [a] (sy "isSubstitutionClosed" [whole, zero, Var l]) (andIs [first, second, third, fourth])
+        val [se, _, all_r] = parts 3 (S.open_instance (assume h))
         val out = impE (#2 (in_pairs [se] spec (open_variable, Var k))) (impE (allE whole all_r) closed_)
         val th = allIs [k, l] (impIs [h, set (Var l)] (impE out (refl open_variable)))
       in allIs [e, V "t"] (at [ve, Var (V "t")] th) end
+
+    (* An example for both halves of Proposition 3(i): the worlds of inconsistency_example, with the open variable e as an atom
+       true in both. The one index is Bot, and Bot names the pair of ∅, which is no proof, and b(Bot). *)
+    val inconsistency_scheme_example =
+      let
+        fun code_is_not_empty c =       (* not c = ∅, for a code c: a pair *)
+          let val h = eq c zero val (_, f, _) = opened code_symbols h val same = impE f (assume h)
+          in case concl same of
+               Node (_, _, [Node ("pair", _, [r, s]), _]) => notI h (notE (impE (at [r, s] MKTDSSideConditions.pair_is_not_empty) (is_set [] r)) same)
+             | _ => raise MKTDS "code_is_not_empty" end
+        val e = open_variable
+        val se = is_set [] e
+        val (w0, w1) = (sy "upair" [zero, e], one e)
+        fun member u (r, s) =      (* u in {r, s}, where u is r or s *)
+          let val def = unfold [V "@w"] (sy "upair" [r, s]) val z = fresh ()
+          in case definiens def of
+               Node (_, [y], [p]) => swap (mem u (Var z)) z (sym def) (impEs (class_intro y p u) [is_set [] u, by [refl u] (put [] u y p)])
+             | _ => raise MKTDS "member" end
+        val not_in_w1 = let val h = mem zero w1 in notI h (notE (code_is_not_empty e) (sym (in_one (assume h)))) end
+        val e_no_implication = let val h = sy "isImplication" [e] in notI h (obtain (open_def (assume h)) (fn (_, h) => obtain h (fn (_, h) =>
+              let val [sa, sb, same] = parts 3 h in codes_differ [sa, sb] same end))) end
+        fun e_true ht = case concl ht of
+            Node (_, _, [t, w]) =>
+              let val in_w = if w = w1 then own e se else member e (zero, e)
+              in [by [impE (allSetE (List.last (parts 3 (open_def ht))) se) e_no_implication, in_w, differ [] e code_bot] (mem e t)] end
+          | _ => raise MKTDS "e_true"
+        val [m, t, u] = List.map V ["m", "t", "u"]
+        val (r, vr) = (V "r", Var (V "r"))
+        fun names_one bb e m (t, u, r) = conj (mem (pair t (pair u bb)) m) (sy "isInstance" [r, e, t])
+        fun named b e m = ex t (ex u (ex r (names_one (value b code_bot) e m (Var t, Var u, vr))))
+        fun one_name (b, d, e) m = conj (sy "isProofPredicate" [e, m, d]) (named b e m)
+        fun more (b, d, e) = conj (not_falsity_box (b, d)) (ex m (one_name (b, d, e) (Var m)))
+        fun last_part no {b, box, box_set, shown, ...} =
+          let
+            val d = example_both
+            val falsity_box = box code_bot
+            val (x', y') = (V "@x", V "@y")
+            fun names_of t w = conj (eq t code_bot) (eq w (pair zero falsity_box))
+            val spec = (x', y', names_of (Var x') (Var y'))
+            val names = pairs_with (#1 spec) (#2 spec) (#3 spec)
+            val w = pair zero falsity_box
+            val here = impE (#1 (in_pairs [box_set] spec (code_bot, w))) (andI2 (refl code_bot) (refl w))
+            val itself = S.instance_intro [bot_set] (code_bot, e, code_bot) (fn h => hd (parts 4 (open_def h)))
+            fun q (t, u, r) = names_one falsity_box e names (t, u, r)
+            val some_name = exI t (ex u (ex r (q (Var t, Var u, vr)))) code_bot (exI u (ex r (q (code_bot, Var u, vr))) zero
+                              (exI r (q (code_bot, zero, vr)) code_bot (andI2 here itself)))
+            val [a, k] = List.map V ["a", "e"]
+            val (vt, vu, va, vk) = (Var t, Var u, Var a, Var k)
+            val sets = List.map (fn v => assume (set v)) [vt, vu, va, vk]
+            val (h1, h2) = (mem (pair vt (pair vu va)) names, sy "isInstance" [vk, e, vt])
+            val predicate =
+              let
+                val pr = proof vu va d
+                val z = fresh ()
+                val at_name = impE (#2 (in_pairs (box_set :: sets) spec (vt, pair vu va))) (assume h1)
+                val u_is = #1 (pair_parts (box_set :: sets) (andE2 at_name))
+                val none = notI pr (notE (at [va, d] S.proof_is_nonempty) (swap (proof (Var z) va d) z u_is (assume pr)))
+                val k_is = trans (impEs (at [vk, vt] instance_of_open_variable) [assume h2, hd sets]) (andE1 at_name)      (* k = Bot *)
+                val refuted = swap (proves d (oneg (Var z))) z (sym k_is) (shown (oneg code_bot))
+              in allSetIs [t, u, a, k] (impIs [h1, h2] (by [none, refuted] (conj (imp pr (proves d vk)) (imp (neg pr) (proves d (oneg vk)))))) end
+            val predicate = close_def_with [t, u, a, k] (sy "isProofPredicate" [e, names, d]) predicate
+          in andI2 no (exI m (one_name (b, d, e) (Var m)) names (andI2 predicate some_name)) end
+      in two_worlds (w0, w1) (member zero (zero, e), not_in_w1) (e, e_true) more last_part end
 
     val selector_proof_example =
       let

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_truth_classes.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_theory_towers.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -50,7 +50,7 @@ struct
       (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
       List.map sml_entry
         let
-          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSTheoryTowers
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -77,6 +77,24 @@ struct
            ("unprovability_of_inconsistency_not_provable",
             "if d does not prove b(Bot), d does not prove that for each x the formula 'x is no proof of b(Bot)' is provable",
             unprovability_of_inconsistency_not_provable),
+           ("inconsistency_scheme_only_instances",
+            "if d does not prove b(Bot), it proves of each named u that u is no proof of b(Bot), but not that for each x the formula 'x is no proof of b(Bot)' is provable",
+            inconsistency_scheme_only_instances),
+           ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
+            strong_proof_gives_selector),
+           ("numerals_are_terms", "the numerals are terms of Peano arithmetic", numerals_are_terms),
+           ("arithmetic_is_theory", "coded Peano arithmetic contains propositional logic", arithmetic_is_theory),
+           ("arithmetic_generalisation", "the rule of generalisation: if PA proves a, it proves 'for all y, a'", arithmetic_generalisation),
+           ("arithmetic_has_instance_axioms", "PA has the instantiation axioms for its terms", arithmetic_has_instance_axioms),
+           ("arithmetic_has_instances", "PA proves each instance of a universal formula at a numeral from the formula", arithmetic_has_instances),
+           ("arithmetic_proves_zero_plus", "a proof by induction in PA: for all x, 0 + x = x", arithmetic_proves_zero_plus),
+           ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
+           ("tower_begins", "the tower of theories begins with d", tower_begins),
+           ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),
+           ("tower_grows", "each theory of the tower is contained in the later ones", tower_grows),
+           ("tower_is_directed", "the theories of the tower are directed", tower_is_directed),
+           ("proof_in_tower", "a proof from the union of the tower is a proof from one of its theories", proof_in_tower),
+           ("tower_is_consistent", "the union of a tower of consistent theories is consistent", tower_is_consistent),
            ("implication_induction", "induction on implications: no set is built from implications without end", implication_induction),
            ("truth_class_exists", "for each class w of atoms there is a class of the formulas that are true when w is", truth_class_exists),
            ("truth_class_is_sound", "what is proved from true formulas is true", truth_class_is_sound),
@@ -86,7 +104,9 @@ struct
            demonstration ("consistency_example", "a consistent theory that satisfies the hypotheses of consistency_scheme_not_strongly_provable",
             consistency_example),
            demonstration ("inconsistency_example", "a theory that satisfies the hypotheses of unprovability_of_inconsistency_not_provable",
-            inconsistency_example)]
+            inconsistency_example),
+           demonstration ("inconsistency_scheme_example", "a theory with a name of a pair, that satisfies the hypotheses of inconsistency_scheme_only_instances",
+            inconsistency_scheme_example)]
         end
   end
 end;
