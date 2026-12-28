@@ -74,9 +74,9 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not
    "outline.html"; tools/outline_standalone.py), pdf the outline page typeset (tools/outline_pdfs.py);
    both in the PDF lane, site paths, not under generated/.
-   Links are logical names, relative to generated/. The other outlines (MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT,
+   Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN3, LEAN4, HoTT,
    AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath) have no source link until the operator names their formats. *)
-val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1A, nameMKTD2, nameMKTD3];
+val outline_source_systems = [nameZFCT, nameNBGT, nameMKTDS, nameMKTD1A, nameMKTD2, nameMKTD3];
 (* the files of MKTD1A have the extension .mktd1 (decision mktd1/two-outlines) *)
 fun outline_source_format system = if system = nameMKTD1A then "mktd1" else String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;
