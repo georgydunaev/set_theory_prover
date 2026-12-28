@@ -75,6 +75,15 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - #58: `tools/theorem_size_median.py` stops with KeyError 'MKTD1B' on the published data.
 - Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
 
+### #26, the rest: read, nothing changed, no branch
+1. `written_rule_html` in `program/mktd1/site/symbol_pages.ML` passes the text of a formation rule to `linkify_unicode_html_base` and `linkify_ansii_html_base` (`mktd1_linked_text.ML`), and is the only caller of these two scanners.
+2. `symbol_ontology_registry.ML` has two tables of handwritten texts, `raw_pedestal_metadata` (130 symbols) and `raw_formation_rule_info` (121); `lookup_symbol_spec` makes its record from them. `formation_rule_index` (18 rules) is still in `symbol_pages.ML`.
+
+Proposed, not tried: write each rule as premises and a conclusion built from pedestal trees, print it with `TreePrinter.capture` and the marks RuleOpen, RuleComma, RuleBar, RuleClose as `rule_text` in `mktd1_entry_data.ML` does,
+and show it with `render_captured`. Notation without a tree (Pi, the type arrow, simple_if) gets its marks from `TreePrinter.sign` and `part`. Then one table with one row per symbol, and delete the scanners. Keep `ansi_to_html`,
+`unicode_str_to_ansii`, `word_to_ansii` and `unicode_op_to_ansii`, which others use. `tests/test_ansii_parser.py` and `tools/check_symbol_ctors.py` read these files. Expect small differences in the text of the rules, such as (x:Class) for (x : Class);
+explain them in the issue. No test or gate ran, and there is no page export to compare with yet.
+
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
 Of the operator, 2026-12-28:
