@@ -23,7 +23,7 @@ repeated inside one. Views: the `.mktd3` proofs (`NbgRepetitions.proofReport`,
   application is no pattern of its own; it counts no symbol. In a theory file a symbol with its
   arguments is one node; a premise variable with arguments counts no symbol.
 - Listed: every pattern of `minSymbols` (6) or more symbols occurring twice or more, except one whose
-  every occurrence is a direct part of the same listed larger pattern, which naming the larger one
+  every occurrence is a part of the same listed larger pattern, at any depth, which naming the larger one
   removes. Rows are ordered by symbols times (occurrences - 1), the most text first.
 - Equal patterns get one number from their key and the numbers of their children, so the run is
   linear in the size of the theory; the table is portable SML (no `HashArray`, no `ListMergeSort`) and

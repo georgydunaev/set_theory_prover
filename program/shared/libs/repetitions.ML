@@ -92,17 +92,14 @@ struct
       val all = List.concat (List.tabulate (buckets, fn b => Array.sub (infos, b)))
       val candidates =
         List.filter (fn (_, i : Info) => !(#counted i) andalso #symbols i >= minSymbols andalso List.length (!(#places i)) >= 2) all
-      (* larger patterns first, so that a parent is decided before its children *)
-      val ordered = sort (fn ((_, a : Info), (_, b : Info)) => #symbols a > #symbols b) candidates
-      val listed = ref ([] : int list)
-      fun isListed n = List.exists (fn m => m = n) (!listed)
-      val _ = List.app
-                (fn (n, i : Info) =>
-                   case !(#parents i) of
-                       SOME q :: rest =>
-                         if isListed q andalso List.all (fn p => p = SOME q) rest then () else listed := n :: !listed
-                     | _ => listed := n :: !listed) ordered
-      val listedRows = List.filter (fn (n, _) => isListed n) ordered
+      (* [WHY] A parent that repeats is itself listed or lies in a listed one, so its part is not listed again. *)
+      fun repeats n = case info n of SOME i => List.length (!(#places i)) >= 2 | NONE => false
+      fun isListed (i : Info) =
+        case !(#parents i) of
+            SOME q :: rest => not (repeats q andalso List.all (fn p => p = SOME q) rest)
+          | _ => true
+      val listedRows = sort (fn ((_, a : Info), (_, b : Info)) => #symbols a > #symbols b)
+                         (List.filter (fn (_, i) => isListed i) candidates)
     in
       List.map (fn (_, i : Info) => { symbols = #symbols i, example = #example i (), places = List.rev (!(#places i)) })
         listedRows
