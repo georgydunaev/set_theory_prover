@@ -47,7 +47,7 @@ ROLES = {
     "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
-    "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that a side condition holds"),
+    "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that side conditions hold"),
     "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
     "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
