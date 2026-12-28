@@ -4,8 +4,44 @@
   Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
+(* The markup of the glossary (docs/reference/glossary.txt) in the comments of the outline and in the texts of the entry
+   pages. A bare [[id]] is an entry of the MKTD1A glossary; an unknown target stops the export.
+   [WHY] A comment that would repeat what stands elsewhere links to it instead (docs/want/PRESENTATION_RULES.md, "Comments"). *)
+structure LinkedComment =
+struct
+  val sources = GlossaryPage.load_sources "../docs"
+
+  (* [WHY] A congruence lemma that is built on demand (library/def_generators_apply.ML) may not be loaded, and then has no page. *)
+  fun has_page name = List.exists (fn (n, _) => n = name) entry_registry orelse List.exists (fn (n, _) => n = name) (DefGen.lemmas ())
+
+  (* The logical address of an entry or lemma, which is also that of its name in the outline: outline_prepare turns it
+     into the address of the row there. root: from the page to the top of the generated pages. *)
+  fun address root name =
+    root ^ (if List.exists (fn (n, _) => n = name) entry_registry then entry_proof_page name else lemma_statement_page name)
+
+  fun read root (link, text) =
+    GlossaryPage.read_markup
+      {sources = sources, kind = "glossary", part = "mktd1", link = link, text = text,
+       addresses = {part_page = fn (kind, part) => root ^ kind ^ "/" ^ part ^ ".html",
+                    index_entry = fn name => if has_page name then SOME (address root name) else NONE,
+                    site_root = root ^ "../"}}
+
+  fun html root = read root (GlossaryPage.html_link, GlossaryPage.esc)
+  (* the text without links, for the text file of the outline *)
+  val plain = read "" (#2, fn s => s)
+
+  (* A comment in the outline, as outline_comment_html and outline_comment_text (html_common.ML) write one without links.
+     where_ names the comment in the message about an unknown target. *)
+  fun outline_html where_ s = htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ html "" where_ s)
+  fun outline_text where_ s = outline_comment_text (plain where_ s)
+
+  (* own: the entry on whose page the html stands, which needs no link to itself *)
+  fun link_names root own =
+    GlossaryPage.link_names (fn w => if w <> own andalso has_page w then SOME (address root w) else NONE)
+end;
+
 (* "In plain words" row of an entry page, from docs/reference/plain_words.txt (same format as the glossary:
-   "@ EntryName", then one sentence).  [WHY] a reader who does not read the formal
+   "@ EntryName", then one sentence, which may have links).  [WHY] a reader who does not read the formal
    notation gets one plain sentence; the formula stays the exact statement.  Unknown entry names
    stop the export, so the file cannot drift from the registry. *)
 val plain_words_table : (string * string) list =
@@ -18,11 +54,14 @@ val plain_words_table : (string * string) list =
       else raise Fail ("docs/reference/plain_words.txt: unknown entry " ^ id)) es
   end;
 
+(* from a page to the top of the generated pages *)
+fun page_root base_href = if String.isPrefix "../" base_href then "../" else "";
+
 fun plain_words_row base_href (ename : string) : string =
   case List.find (fn (n, _) => n = ename) plain_words_table of
       NONE => ""
     | SOME (_, t) =>
-        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("In plain words") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (GlossaryPage.esc t ^
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("In plain words") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (LinkedComment.html (page_root base_href) ("plain_words.txt, " ^ ename) t ^
                  (if ename = "rul_in_t" then
                     let val root = if String.isPrefix "../" base_href then "../" else ""
                         fun term (id, label) = htAA [htAttr "href" (root ^ "glossary.html#" ^ id)] label
@@ -104,12 +143,10 @@ fun verification_row base_href proof_status =
    links back. *)
 fun discouraged_row base_href (ename : string) : string =
   let
-    val root = if String.isPrefix "../" base_href then "../" else ""
-    (* [WHY] A congruence lemma that is built on demand (library/def_generators_apply.ML) may not be loaded, and then has no page. *)
-    fun has_page name = List.exists (fn (n, _) => n = name) entry_registry orelse List.exists (fn (n, _) => n = name) (DefGen.lemmas ())
+    val root = page_root base_href
     fun link name =
       let val shown = htCode (html_escape name)
-      in if has_page name then htAA [htAttr "href" (root ^ entry_proof_page name)] shown else shown end
+      in if LinkedComment.has_page name then htAA [htAttr "href" (root ^ entry_proof_page name)] shown else shown end
     fun links names = String.concatWith ", " (List.map link names)
     fun named what names = if null names then "" else ". " ^ what ^ ": " ^ links names
     fun row label value =
@@ -273,7 +310,7 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val comment_row =
       if clean_comment = "" then ""
       else
-        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Pedestal Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Pedestal Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (LinkedComment.link_names (page_root base_href) ename html_comment) ^ "\n            ") ^ "\n"
     (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, schema of
        types), then the proof (proof term, derivation, proof in the model, pedestal note), then what
        the proof uses, then where it is and how it was checked. *)

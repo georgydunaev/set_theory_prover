@@ -1,8 +1,8 @@
 # Handover: work on the open GitHub issues (started 2026-12-27)
 
-For a session, of any account, that continues this work. It needs only this branch,
-`claude/repo-issues-strategy-m91a7v`, and write access to the repository. Issue numbers are those of GitHub.
-Delete this file before the branch is merged.
+For a session, of any account, that continues this work. It needs only `main` and write access to the repository:
+the branch `claude/repo-issues-strategy-m91a7v`, where this work began, is merged. Issue numbers are those of GitHub.
+Delete this file when the issues in work are closed.
 
 ## Set up a container
 - `apt-get install -y polyml libpolyml-dev`; for the articles also
@@ -35,9 +35,9 @@ Delete this file before the branch is merged.
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. **Before the next publication** apply `docs/want/plans/derivation_names_site.patch` in the site repository in the same step: its present JavaScript cannot draw the new data. Open: names with parameters |
 
-What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
+What is "in work" is in the history only when a commit names its ticket. Otherwise start it again.
 
-- Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged here from the branch of the other session; #59 yes, done; #40 postponed.
+- Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged from the branch of the other session; #59 yes, done; #40 postponed.
 - Decided by the operator on 2026-12-28: #64 yes, for new names only (existing names stay, since a name is part of a statement and of its code). Also: ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
 - Repaired, wait for one real site run: #25.
 - Long programmes, not started here: all others.

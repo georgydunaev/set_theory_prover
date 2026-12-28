@@ -73,13 +73,34 @@ fun outline_evidence (num, kind) =
      | NONE => raise Fail ("Missing entry status for " ^ num))
   else "";
 
-(* the comment under a discouraged entry, "" for the others *)
+val outline_spec = read_outline_spec "mktd1/outline.txt";
+
+(* The first entry of the outline whose label names the same entries to use instead, if that is not name itself.
+   [WHY] The definitions that make the ordered pair have one list of six theorems. It stands once, and the others link to
+   it. The labels of unplaced lemmas come last, as those lemmas do in the outline. *)
+fun same_advice_above name use =
+  let
+    val placed = List.mapPartial (fn OlsEntry e => SOME e | OlsHeading _ => NONE) outline_spec
+    fun same e = case DiscouragedUsage.advice e of SOME a => #use a = use | NONE => false
+  in case List.find same (placed @ List.map #1 (DiscouragedUsage.labels ())) of
+         SOME e => if e = name then NONE else SOME e
+       | NONE => NONE
+  end;
+
+(* the comment under a discouraged entry, "" for the others; with the markup of LinkedComment *)
 fun discouraged_comment name =
   case DiscouragedUsage.advice name of
       NONE => ""
     | SOME {reason, use, ...} =>
-        "usage discouraged: " ^ DiscouragedUsage.reasonName reason ^
-        (if null use then "" else "; use instead: " ^ String.concatWith ", " use);
+        let
+          fun link e = if LinkedComment.has_page e then "<<" ^ e ^ ">>" else e
+          (* one name is no longer than the reference to it *)
+          val home = if length use > 1 then same_advice_above name use else NONE
+          val instead = case (use, home) of
+              ([], _) => ""
+            | (_, SOME e) => "; use instead: the same as for " ^ link e
+            | _ => "; use instead: " ^ String.concatWith ", " (List.map link use)
+        in "usage discouraged: [[discouraged-usage|" ^ DiscouragedUsage.reasonName reason ^ "]]" ^ instead end;
 
 fun outline_plain (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
@@ -87,7 +108,7 @@ fun outline_plain (rows) : string =
     (case outline_evidence (num, kind) of "" => "" | status => "   " ^ outline_comment_text status) ^ "\n" ^
     "  " ^ clean_plain_text fm ^ "\n" ^
     (if clean_plain_text side = "" then "" else "  side condition: " ^ clean_plain_text side ^ "\n") ^
-    (case discouraged_comment name of "" => "" | c => "  " ^ outline_comment_text c ^ "\n"))
+    (case discouraged_comment name of "" => "" | c => "  " ^ LinkedComment.outline_text name c ^ "\n"))
     rows);
 
 fun outline_html_rows (rows) : string =
@@ -103,7 +124,7 @@ fun outline_html_rows (rows) : string =
       "  " ^ render_formula TreePrinter.Unicode "" name ^ "\n" ^
       (if clean_plain_text side = "" then ""
        else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured TreePrinter.Unicode "" name (#side (texts_of name)))) ^ "\n") ^
-      (case discouraged_comment name of "" => "" | c => "  " ^ outline_comment_html c ^ "\n") ^
+      (case discouraged_comment name of "" => "" | c => "  " ^ LinkedComment.outline_html name c ^ "\n") ^
       (if proved then outline_proof_line (Derivations.address (Derivations.the name)) else "")
     end) rows);
 
@@ -156,15 +177,15 @@ val pedestal_rules_notes =
    "Double square brackets around a letter insert the expression that the letter names into the quotation around them.",
    "stmt(E, p) is the statement that the proof p proves when Slot(i) proves the statement E(i). Outside the body of an alias the list E is empty.",
    "The axioms of the pedestal are in the section Axioms.",
-   "Every formula, term and context given to a rule must satisfy restriction R (docs/reference/models/mktd1_model.tex)."]
+   "Every formula, term and context given to a rule must satisfy restriction R ([site:models/mktd1_model.pdf|model of " ^ nameMKTD1A ^ "])."]
   end;
 fun pedestal_rules_html rules =
   htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
     (htSummaryA [htAttr "class" "ol-head"] pedestal_rules_title ^
-     String.concat (List.map (fn n => outline_comment_html n ^ "\n") pedestal_rules_notes) ^ outline_tree_html rules);
+     String.concat (List.map (fn n => LinkedComment.outline_html pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^ outline_tree_html rules);
 fun pedestal_rules_text rules =
   "\n# = " ^ pedestal_rules_title ^ "\n\n" ^
-  String.concat (List.map (fn n => outline_comment_text n ^ "\n") pedestal_rules_notes) ^
+  String.concat (List.map (fn n => LinkedComment.outline_text pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^
   outline_tree_text_below 1 rules;
 
 (* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
@@ -542,7 +563,7 @@ fun write_outline () : int =
        (program/mktd1/outline.txt). A membership lemma lem_X_membership belongs to its
        definition def_X and follows it; congruence lemmas form the collapsed section "Congruence rules"; the
        spec places the other lemmas. Every axiom sits in "Axioms". *)
-    val spec = read_outline_spec "mktd1/outline.txt"
+    val spec = outline_spec
     fun one (r as (_, kind, name, _, _)) =
       unnumbered_row {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows

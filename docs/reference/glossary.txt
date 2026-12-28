@@ -12,6 +12,7 @@
 #   [site:path|text]       link to a file of the site, for example site:rules/base_rules.pdf
 #   [https://...|text]     external link
 #   lines starting with #  comments (not shown)
+# The same markup is used in docs/reference/plain_words.txt and in comments of the MKTD1A outline.
 #
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
 # Obelisk or found in a cited reference. Short sentences. An entry is about one part: a word
