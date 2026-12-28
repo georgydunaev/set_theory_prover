@@ -4,7 +4,7 @@
 #   (NearlyLinear K E F U f M c)   |f(x') - f(x) - M(x' - x)| <= c |x' - x| for x, x' in U
 #   (nearly_linear_growth)         then |x' - x| <= 2 b |f(x') - f(x)|, if |A(w)| <= b |w| and b c <= 1/2
 #   (nearly_linear_solution)       and f(x) = y has a solution in each closed ball of radius s around a in U, for b |y - f(a)| <= s/2
-#   (nearby_map_onto), (nearby_map_growth)   both for a linear map L with |L(v) - M(v)| <= c |v|. So L has an inverse.
+#   (nearby_map_onto), (nearby_map_injective)   both for a linear map L with |L(v) - M(v)| <= c |v|. So L has an inverse.
 # The solution is the fixed point of x |-> x + A(y - f(x)) (fixed_point.obt).
 use "inverse_derivative.obt";
 use "complete_spaces.obt";
