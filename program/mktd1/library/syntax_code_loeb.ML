@@ -38,7 +38,7 @@ in
         let val d = #derivation k fun formula c = One (#member w (c,#formulas (#contexts d))) fun given c = #provable d (a,c)
         in {premises = [formula p,formula q],result = #implies w (given (#code d ("ImplicationCode",[p,q])),#implies w (given p,given q))} end
     | _ => err "insideRule"
-  val reflectionLetters = ["l","k","p","t"]
+  val reflectionLetters = ["u","v","p","q"]
   (* n and m are the names Provable and ContextMembers *)
   fun reflectionRule (w : ('c,'f) writing) (k : ('c,'f) loebWriting) (n,m) ts = case ts of
       [l,c,p,t] =>
@@ -72,6 +72,14 @@ in
                           (provable (D,reflectionStepCode (EVar n,EVar m))))),
              provable (D,derivesClosureCode (membersCode k))] end
       | _ => err "DerivesLoebSteps binders") | _ => err "DerivesLoebSteps arguments" }
+
+  (* |- t = t', where the codes of the formula Provable and of the class term ContextMembers are written with pairs; names n is |- n = n', or NONE *)
+  fun withoutProvableCode names = writtenBy (fn c => case (names c,c) of
+      (SOME eq,_) => SOME eq
+    | (NONE,EInject (HC (CpSymbol (symbol,_,vals)))) =>
+        Option.map (fn cert => unf cert (map (fn EInject (HLO (VClass t)) => t | _ => err "a code") vals))
+          (if symbol = "ProvableCode" then SOME provableCodeDef else if symbol = "ContextMembersCode" then SOME membersCodeDef else NONE)
+    | _ => NONE)
 end
 end;
 val def_derives_closure_code_cert = SyntaxLoebKit.derivesClosureCodeDef;
@@ -81,7 +89,7 @@ val def_derives_loeb_steps_cert = SyntaxLoebKit.loebStepsDef;
 
 (* ---- the two closed formulas are proved in T, and their codes are the codes in the premise ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxNameKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxNameKit SyntaxSchemaKit
        SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit
        SyntaxContextCodeKit SyntaxAxiomKit SyntaxRuleKit SyntaxQuantifierKit SyntaxProvabilityCodeKit SyntaxDiagonalKit SyntaxDiagonalProofKit SyntaxLoebKit
   fun pairsOf t = #2 (dest_eq (concl (withPairs t)))
@@ -111,9 +119,8 @@ in
                let
                  val th = use (use (freshAll thm_provable_is_provable [l,k,p,t]) closure) (both kT pT)
                  (* the code ProvableCode(ContextMembersCode(k),t), written with pairs and with the written names *)
-                 val eq = writtenBy (fn c => if c = provableName then SOME eqN else if c = membersName then SOME eqM else case symbolOf c of
-                              SOME (symbol,ts) => if symbol = "ProvableCode" orelse symbol = "ContextMembersCode" then SOME (unf (certOf symbol) ts) else NONE
-                            | NONE => NONE) (provableCode (membersCode k,t))
+                 val eq = withoutProvableCode (fn c => if c = provableName then SOME eqN else if c = membersName then SOME eqM else NONE)
+                            (provableCode (membersCode k,t))
                  val D = contextMembers l
                in rw (lift (gl_of th) eq) (Impl (provable (D,p)) (provable (D,#2 (dest_eq (concl eq))))) th end
            | _ => err "reflection")) end
@@ -161,7 +168,7 @@ local
           val gl = gl_of cT
           val sorted = #sorted (SyntaxDerivedFactKit.deriving gl D (under gl closure)) formula
           val (p,q) = (setOfCodeTerm pT,setOfCodeTerm qT)
-        in partsOfTerm [pT,qT] (implicationShape,withPairs (implies (p,q))) cT (fn (gl,_,eq) =>
+        in partsOfTerm [pT,qT] (implicationShape,unf def_implication_code_cert [p,q]) cT (fn (gl,_,eq) =>
              let
                fun up th = under gl th
                val th = insideAt (D,[],[M,codeTermOf pT,codeTermOf qT]) (map up [closedM,closedByTerm pT,closedByTerm qT]) (up inside)
@@ -172,9 +179,7 @@ local
       fun reflect pT kTT pTT uT =
         let
           val u = setOfCodeTerm uT
-          val whole = writtenBy (fn c => case symbolOf c of
-              SOME (symbol,ts) => if symbol = "ProvableCode" orelse symbol = "ContextMembersCode" then SOME (unf (certOf symbol) ts) else NONE
-            | NONE => NONE) u
+          val whole = withoutProvableCode (fn _ => NONE) u
         in partsOfTerm [nT,mT,kTT,pTT] (provableShape,whole) uT (fn (gl,_,eq) =>
              let
                fun up th = under gl th
@@ -221,7 +226,7 @@ in
               val i = SyntaxClosureKit.stepNumber "impl" [formula,formula]
               val th = apply (notFreeClosure Y) (freshAll thm_not_free_codes_closed [Y]) (notFreeCodes Y) i [u,p]
                          [back formulaCodes uF,pF,back (notFreeCodes Y) uFree,freeY]
-            in rw (lift gl (eqSym (withPairs R))) (In R (notFreeCodes Y)) th end
+            in rw (lift gl (eqSym (unf def_implication_code_cert [given (var X),p]))) (In R (notFreeCodes Y)) th end
           val diagonalSteps = List.nth (apart 5 (unf loebStepsDef [l,k]) steps,1)
           val lemma = use (freshAll thm_diagonal_lemma [D,X,R]) (joinAnd [diagonalSteps,lift gl (S.namesDiffer X Y),instanceOf vxT,freeR])
         in choose lemma (fn _ => fn ex => choose ex (fn _ => fn fact =>
@@ -240,12 +245,15 @@ in
         let
           val gl = gl_of aT
           fun up th = lift gl th
-          val (steps,kT,pF,pT,qF,qT,uF,gF,aF,nT,mT) = (up steps,up kT,up pF,up pT,up qF,up qT,up uF,up gF,up aF,up nT,up mT)
+          val (steps,pF,qF,uF,gF) = (up steps,up pF,up qF,up uF,up gF)
+          val (kT,pT,qT,nT,mT,kTT,qTT,uT,gT) = (up kT,up pT,up qT,up nT,up mT,up kTT,up qTT,up uT,up gT)
           val {necessitation,detachment,reflect,...} = conditions (l,k) steps kT (nT,mT)
-          fun sort t = sorted [up (#isTerm mV),isTerm qT,isTerm pT,isTerm uT,isTerm gT,isTerm aT,pF,qF] t
+          fun sort t = sorted [up (#isTerm mV),isTerm qT,isTerm pT,isTerm uT,isTerm gT,isTerm aT,pF,qF,
+                                use (freshAll thm_biconditional_code_is_formula [q,g]) (both qF gF)] t
           fun derived th = let val (_,p) = provableParts th in {context = [],formula = sort p,sequent = fwd (provableIff (D,p)) (up th)} : C.derivation end
           fun concluded ({formula,sequent,...} : C.derivation) = bwd (provableIff (D,subject formula)) sequent
-          fun mp d1 d2 = let val (_,c) = pairParts (#2 (pairParts (#2 (dest_eq (concl (withPairs (subject (#formula d1)))))))) in C.detach D (sort c) d1 d2 end
+          fun mp (d1 : C.derivation) d2 = case symbolOf (subject (#formula d1)) of
+              SOME (_,[_,c]) => C.detach D (sort c) d1 d2 | _ => err "Loeb: no implication"
           (* q iff "q is provable" --> p *)
           val same = use (allE (up equivalence) [g]) (instanceOf (isTerm qT))
           fun direction i =
