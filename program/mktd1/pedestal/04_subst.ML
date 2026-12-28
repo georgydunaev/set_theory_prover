@@ -627,30 +627,6 @@ fun Ctx_Expression_isFree (ifz:isFree.state) es =
 
 Ctx.Expression.isFree_ref := Ctx_Expression_isFree;
 
-
-fun
-
- Restr_isFree (ifz:isFree.state) (r:Restr) : bool = (** It is not used. **)
-let
-  val (bovar : BoundVars) = (#field_bovar ifz)
-  val (x:TyVariable) = (#field_x ifz)
-  val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
-  val vty = x
-in
-   case vty of
-     TyVariable_id (nalvl, ty) => (
-   case r of
-     RSubst (wlvl,va) => Large_Obj_Expression_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
-   )
-end
-;
-
-fun      Stmt_Expression_Expression_isFree ifz t = Expression_isFree      Stmt_Expression_isFree ifz t
-;
-
-fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
-;
-
 (* [WHY] A second, identical definition of Truth_Expression_Expression_isFree stood here and
    shadowed the wired one above (#8095); it was removed. *)
 
@@ -676,8 +652,6 @@ in
   (disj_list (map (fn v => a_isFree (isFree_cons bovar v (aqtcnt:Nat.t)) t) bulk))
 end
 ;
-val Class_Expression_bulk_isFree = A_bulk_isFree Class.Expression.isFree;
-
 
 (*
 \209\131 \209\130\208\181\209\128\208\188\208\176 \208\188\208\189\208\190\208\179\208\190 \208\191\208\181\209\128\208\181\208\188\208\181\208\189\208\189\209\139\209\133, \209\131 \208\176\208\186\208\186\209\131\208\188\209\131\208\187\209\143\209\130\208\190\209\128\208\176 \209\130\208\190\208\182\208\181.
@@ -855,85 +829,9 @@ in
 end
 end
 ;
-(*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
-(*(X:Huge.Col.Expression(*Type*)) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
-fun Expression_simSubst
-  (cs:''a CongSpec)
-  A_simSubst
-  (ssz:simSubst.state)
-  (at:''a expression)
-  : (''a expression) option = (
-let
-  val a        = (#field_a         cs): Huge.Col.Expression
-  val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
-  val conve    = (#field_conve     cs): Large.Obj.Expression        -> ''a
-  val ko       = (#field_ko        cs): Variable     -> ''a
-in
-let
-  val acc    = (#field_acc    ssz)
-  val rl     = (#field_rl     ssz)
-  val aqtcnt = (#field_aqtcnt ssz)
-  fun inner_may_occur att =
-    List.exists
-      (fn RSubst (v, va) =>
-         (* inside the quotation layer, any quoted content counts as a possible occurrence;
-            a variable directly under the antiquotation is compared by name *)
-         sion_isFree (fn _ => fn _ => true)
-           (isFree_cons acc (TyVariable_id (v, typeof va)) aqtcnt) att)
-      rl
-in
-  case at of
-    (* [EVar] here is a variable whose values are of the *outer* element
-       type.  Substituting it would require a simultaneous-substitution
-       function for that type, which is not available inside this generic
-       traversal.  It is left untouched (TKT-006). *)
-    EVar v         => SOME (EVar v)
-  | EInject     a  => Option.map EInject (A_simSubst ssz a)
-  (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
-     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
-     substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
-     when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
-  | EAnti      att => if inner_may_occur att then NONE else SOME (EAnti att)
-  | EEval      att => if inner_may_occur att then NONE else SOME (EEval att)
-  | ELOS        va  => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
-  | ESubst (ct, va, v) =>
-      (* [WHY] v is bound in ct: substitute in ct under bound_state, as the class and
-         formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
-      Option.mymap2
-        (fn c => fn obj => ESubst (c, obj, v))
-        (Expression_simSubst cs A_simSubst (bound_state (TyVariable_id (v, TClass)) ssz) ct)
-        (Large.Obj.Expression.simSubst ssz va)
-  | ELet (ct, va, v) =>
-      (* [WHY] v is bound in ct: substitute in ct under bound_state, as the class and
-         formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
-      Option.mymap2
-        (fn c => fn obj => ELet (c, obj, v))
-        (Expression_simSubst cs A_simSubst (bound_state (TyVariable_id (v, TClass)) ssz) ct)
-        (Large.Obj.Expression.simSubst ssz va)
-  | EIf (p, t1, t2) =>
-      Option.mymap3
-        (fn q => fn a => fn b => EIf (q, a, b))
-        (Truth.Expression.simSubst ssz p)
-        (Expression_simSubst cs A_simSubst ssz t1)
-        (Expression_simSubst cs A_simSubst ssz t2)
-end
-end
-);
-
 
 val Class_Expression_Variable_simSubst =
   Variable_simSubst Class_Expression_spec;(*OpClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);*)
-
-val  Truth_Expression_Variable_simSubst =
-  Variable_simSubst Truth_Expression_spec;(*TTruth Truth.Expression.isFree (Value2VTruth_Expression dStr_init) (FVar);*)
-
-(* and so on... *)
-
-
-fun
-  va1_class (unary_f:Truth.Expression->Class.Expression) (ssz:simSubst.state) (f:Truth.Expression) : Class.Expression option =
-    Option.map unary_f (Truth.Expression.simSubst (ssz:simSubst.state) f)
-;
 
 fun
   va1 (unary_f(*:Truth.Expression->Truth.Expression*)) (ssz:simSubst.state) (f:Truth.Expression) (*: Truth.Expression option*) =
@@ -1432,27 +1330,6 @@ fun
 ;
 
 fun
-  Ctx_simSubst (ssz:simSubst.state) (gamma:Ctx) : Ctx option = (
-    case gamma of
-      XCtx l =>
-        (Option.map XCtx
-        (Option.sequenceOptions (List.map (Truth.Expression.Expression.simSubst  (ssz:simSubst.state)) l))
-        )
-  )
-;
-
-fun
-  Restr_simSubst (ssz:simSubst.state) (r : Restr) : Restr option =
-  case r of
-    RSubst (v,uval) => (Option.map (fn e => RSubst e)) (
-    Option.mymap2 (fn e1 => fn e2 => (e1,e2))
-    (SOME v)
-    (* (ClassVariable_simSubst  (ssz:simSubst.state) v) *)
-    (Large.Obj.Expression.simSubst  (ssz:simSubst.state) uval)
-    )
-;
-
-fun
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
     case tGamma of
       EInject (HX (XCtx l)) =>
@@ -1467,12 +1344,6 @@ fun
   Restr_Expression_simSubst  (ssz:simSubst.state) (tR:Restr.Expression) : Restr.Expression option =
     (* [WHY] #8206: substitution is not implemented here, so an active one is refused, not dropped *)
     if null (#field_rl ssz) then SOME tR else NONE
-;
-
-fun
-  Stmt_Expression_Expression_simSubst  (ssz:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
-    (* [WHY] #8206: substitution is not implemented here, so an active one is refused, not dropped *)
-    if null (#field_rl ssz) then SOME tS else NONE
 ;
 
 fun

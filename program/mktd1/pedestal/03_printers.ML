@@ -9,90 +9,7 @@
 val fst = (fn (x,_)=>x);
 val snd = (fn (_,y)=>y);
 
-
-fun Variable_toString dsz w = Variable.dStr dsz w;
-
-
-fun Variable_toColoredString _ dsz w = Variable.dStr dsz w;
-
-(*
-CEInject (CHVar v)
-|->
-CEVar v
-*)
-
-fun Class_Expression_to_Variable (t:Class.Expression) : Variable option =
-  case t of
-    EVar v  => SOME (v)
-  | _       => NONE
-;
-
-
 fun Variable_eq x y = (x=y);
-
-fun List_in (x:TyVariable) (l:BoundVars) : bool = (
-  case x of
-    TyVariable_id (v,ty) => (
-  case l of
-    []     => false
-  | he::ta => if (he = x) then true else (List_in x ta)
-));
-
-
-fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
-  case x of
-    (EInject (HSI (SYpConstructor smty))) => (
-  case smty of
-    UCtx        => FREE_OBJ_VAR_COLOR 
-  | UTheory     => FREE_OBJ_VAR_COLOR
-  | UPrf        => FREE_OBJ_VAR_COLOR
-  | URestr      => FREE_OBJ_VAR_COLOR
-  | UStmt       => FREE_OBJ_VAR_COLOR
-(**)
-  | UTruth      => FREE_FM_VAR_COLOR
-(**)
-  | _           => FREE_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Small_Type_color_freevar"
-);
-
-fun Large_Type_color_freevar (x:Huge_Col_Expre sion) = (
-  case x of
-    (EInject (HHI ty)) => (
-  case ty of
-    OpClass          => FREE_OBJ_VAR_COLOR
-  | OpSet            => FREE_OBJ_VAR_COLOR
-  | OpFamily         => FREE_OBJ_VAR_COLOR
-  | OpConstructor UTruth => FREE_FM_VAR_COLOR
-  | _                => FREE_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Large_Type_color_freevar"
-);
-
-fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
-  case x of
-    (EInject (HSI smty)) => (
-  case smty of
-(*
-  | SYpTruth       => BOUND_FM_VAR_COLOR
-*)
-    _            => BOUND_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Small_Type_color_boundvar"
-);
-
-fun Large_Type_color_boundvar (e:Huge_Col_Expre sion) =
-  case e of
-    EInject (HHI ty) => (
-      case ty of
-        OpClass         => BOUND_OBJ_VAR_COLOR
-      | OpSet           => BOUND_OBJ_VAR_COLOR
-      | OpFamily        => BOUND_OBJ_VAR_COLOR
-      | OpConstructor UTruth => BOUND_FM_VAR_COLOR
-      | _               => BOUND_OBJ_VAR_COLOR
-    )
-  | _ => BOUND_OBJ_VAR_COLOR
-;
 
 (*-----------------------------*)
 
@@ -105,42 +22,6 @@ fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (
 
 (*-----------------------------*)
 
-fun   VariabOc_toString dsz vy =   Variable.dStr dsz vy;
-
-
-val Class_Expression_dStr_ref =
-  ref (fn (dsz:dStr.state) => fn (t:Class.Expression) => "[CMetaType case is not yet defined]");
-
-
-
-
-(****)
-
-(****)
-
-fun isSmall (e:Huge_Col_Expre sion) : bool =
-  case e of
-    EInject (HHI ty) => (
-      case ty of
-        _ => false
-    )
-  | _ => false
-;
-
-fun type2color (lty:Huge_Col_Expre sion) =
-  if (isSmall lty) then SMALL_TYPE_COLOR else TYPE_COLOR;
-
-(*
-Printing the application of a syntactic functional symbol or of a semantical function-like entity:
-*)
-fun fofx (f:string) (x:string) : string =
-  f ^ "(" ^ x ^ ")"
-;
-
-fun colfofx col (f:string) (x:string) : string =
-  fofx (Colorise col f) x
-;
-
 fun Small_Type_Expression_pp (_:dStr.state) (_ : Small_Col_Expre sion expre sion) : string =
   "Small_Type_Expression_pp:WIP";
 
@@ -152,38 +33,6 @@ fun Small_Type_pp (_:dStr.state) (e:Small_Col_Expre sion) : string =
         _ => "(Small_Type?)"
     )
   | _ => "(Small_Type?)"
-(** with term-to-type shift: **)
-and
-  Huge_Col_Expre_pp
-    (dsz:dStr.state)
-    (lih:Huge_Col_Expre) : string =
-  case lih of
-    (HHI x) => (
-  case x of
-    OpConstructor UTruth  => "Truth"
-  | OpClass  => "Class"
-  | OpSet    => "Set" (*this type has b*)
-  | OpFamily => "Family"
-  | _        => "(Huge.Col.Expression(*Type*)?)"
-  )
-and
-  Large_Type_pp dsz li =
-    case li of
-      EVar       v   => (Variable_toColoredString (TYPE_COLOR) dsz (*(#field_cur dsz):Nat.t*) v )
-    | EInject lih =>
-    (*if true then*)
-        (Huge_Col_Expre_pp dsz (*cntinc st*) lih)^""^"Term"
-
-  (*
-  ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
-  *)
-    | EAnti att => (ERROR "WIP: Large_TypeTerm_pp: EAnti")
-    | EEval att => (ERROR "WIP: Large_TypeTerm_pp: EEval")
-    | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
-    | ESubst _  => (ERROR "WIP: Large_TypeTerm_pp: ESubst")
-    | ELet _    => (ERROR "WIP: Large_TypeTerm_pp: ELet")
-    | EIf _     => (ERROR "WIP: Large_TypeTerm_pp: EIf")
-  (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
 
 (*(s:udStr.state)*)
@@ -1009,10 +858,6 @@ fun Colorise_Pred_Const s = (
   Colorise PRED_CONST_COLOR s
 );
 
-fun Colorise_Func_Const s = (
-  Colorise FUNC_CONST_COLOR s
-);
-
 fun Colorise_Pred_Symb s = (
   Colorise PRED_SYMB_COLOR s
 );
@@ -1652,7 +1497,6 @@ val tag_Variable : Variable Universal.tag = Universal.tag ();
 val tag_Class : Class.Expression Universal.tag = Universal.tag ();
 val tag_Truth_Expression : Truth.Expression Universal.tag = Universal.tag ();
 
-val tvar  = Universal.tagInject tag_Variable;
 val class = Universal.tagInject tag_Class    ; 
 val fm    = Universal.tagInject tag_Truth_Expression;
 
