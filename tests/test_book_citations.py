@@ -9,11 +9,16 @@ generated file must exist.
 import os
 import re
 import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(os.path.dirname(ROOT), "foundations")
 ENTRIES = os.path.join(ROOT, "program", "mktd1", "library", "entries.ML")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from check_references import check_file  # noqa: E402
+
 CITE = re.compile(r"\\pedestalstmt\{([A-Za-z0-9_]+)\}")
 
 
@@ -31,6 +36,18 @@ def citations():
         for name in CITE.findall(text):
             cited.setdefault(name, f)
     return cited
+
+
+class NamesWithoutPage(unittest.TestCase):
+    def test_a_name_that_exists_only_in_the_code_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "chapter.tex")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\\texttt{thm\\_in\\_code}\n\\texttt{lem\\_absent} and \\texttt{lem\\_shown}, DefGen\n% thm_in_code\n")
+            known = {"thm_in_code", "DefGen"}
+            found = check_file(path, {}, known, published={"lem_shown"})
+            self.assertEqual([(1, "thm_in_code"), (2, "lem_absent")], [(line, text.split()[0]) for line, text in found])
+            self.assertEqual([], check_file(path, {}, known))   # a document of this repository may name code
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(BOOK, ".git")), "foundations is not next to this repository")
