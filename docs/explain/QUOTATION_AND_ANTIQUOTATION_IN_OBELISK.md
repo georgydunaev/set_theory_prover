@@ -138,13 +138,13 @@ normal form; it does not prevent every program containing classical declarations
 from computing. The inert-extension argument applies to a calculus already
 known to normalize for open terms. It is not a normalization theorem for the
 whole current checker. Unrestricted mathematical definition exposure can repeat
-even without choice or LEM; see [bootstrap/COMPUTATION_CONTRACT.md](bootstrap/COMPUTATION_CONTRACT.md).
+even without choice or LEM; see [COMPUTATION_CONTRACT.md](../reference/bootstrap/COMPUTATION_CONTRACT.md).
 
 Neither omitting code generation from the reporting facade nor using explicit
 syntax makes dependent conversion polynomial-time. The current bounded
 `DependentEval.convFuel` performs computational normalization and controlled
 definition exposure. Exhaustion does not count as equality or acceptance.
-[bootstrap/BOOTSTRAP.md](bootstrap/BOOTSTRAP.md) documents the executable path and its limits;
+[BOOTSTRAP.md](../reference/bootstrap/BOOTSTRAP.md) documents the executable path and its limits;
 MKTD1A reflection is not thereby implemented in the hosted implicational pilot.
 
 ---
