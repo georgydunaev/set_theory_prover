@@ -107,7 +107,8 @@ numerals name the pairs (u, a) where u is a proof of a, and the odd ones the oth
 argument on paper.) The paper means the usual numbering, so m has to be fixed first, by a definition that follows the way proofs are built.
 
 1. PA decides each equation between closed terms: done, `arithmetic_decides_equations`.
-2. PA decides each closed formula whose quantifiers are bounded by terms.
+2. PA decides each closed formula whose quantifiers are bounded by terms. The step for one quantifier is done, `bounded_all_decided`. What is
+   left is one theorem for all such formulas, by induction on the formula; for a given formula p the step is used once for each quantifier.
 3. Numbers for formulas and proofs: a pairing function that is a term up to an equation, and sequences. This defines m.
 4. A formula p with bounded quantifiers that is true of a number exactly if it is the number of a proof and its last formula.
 5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2 and 4.
