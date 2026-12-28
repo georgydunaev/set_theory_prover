@@ -74,7 +74,7 @@ Schema complement_idempotent (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProject
   (eq_trans (el H) (gadd H (gadd H x (gneg H (P x))) (gneg H (P (gadd H x (gneg H (P x)))))) (gadd H (gadd H x (gneg H (P x))) (gneg H (gzero H))) (gadd H x (gneg H (P x)))
     (eq_map (el H) (el H) (u. (gadd H (gadd H x (gneg H (P x))) (gneg H u))) (P (gadd H x (gneg H (P x)))) (gzero H) (projection_kernel H P Pp x))
     (eq_trans (el H) (gadd H (gadd H x (gneg H (P x))) (gneg H (gzero H))) (gadd H (gadd H x (gneg H (P x))) (gzero H)) (gadd H x (gneg H (P x)))
-      (eq_map (el H) (el H) (u. (gadd H (gadd H x (gneg H (P x))) u)) (gneg H (gzero H)) (gzero H) (eq_trans (el H) (gneg H (gzero H)) (gadd H (gneg H (gzero H)) (gzero H)) (gzero H) (eq_sym (el H) (gadd H (gneg H (gzero H)) (gzero H)) (gneg H (gzero H)) (group_zero_right H (gneg H (gzero H)))) (gneg_left H (gzero H))))
+      (eq_map (el H) (el H) (u. (gadd H (gadd H x (gneg H (P x))) u)) (gneg H (gzero H)) (gzero H) (group_neg_zero H))
       (group_zero_right H (gadd H x (gneg H (P x)))))) ;
 
 # ... and an orthogonal one
@@ -171,7 +171,7 @@ Schema difference_idempotent (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProject
           (eq_map (el H) (el H) (u. (gadd H (P x) (gneg H u))) (P (P x)) (P x) ((snd Pp) x))
           (group_neg_right H (P x))))))
       (eq_trans (el H) (gadd H (gadd H (Q x) (gneg H (P x))) (gneg H (gzero H))) (gadd H (gadd H (Q x) (gneg H (P x))) (gzero H)) (gadd H (Q x) (gneg H (P x)))
-        (eq_map (el H) (el H) (u. (gadd H (gadd H (Q x) (gneg H (P x))) u)) (gneg H (gzero H)) (gzero H) (eq_trans (el H) (gneg H (gzero H)) (gadd H (gneg H (gzero H)) (gzero H)) (gzero H) (eq_sym (el H) (gadd H (gneg H (gzero H)) (gzero H)) (gneg H (gzero H)) (group_zero_right H (gneg H (gzero H)))) (gneg_left H (gzero H))))
+        (eq_map (el H) (el H) (u. (gadd H (gadd H (Q x) (gneg H (P x))) u)) (gneg H (gzero H)) (gzero H) (group_neg_zero H))
         (group_zero_right H (gadd H (Q x) (gneg H (P x))))))) ;
 
 # (iv) says for P and Q: Q P x + P Q x = P x + P x
@@ -203,7 +203,7 @@ Schema difference_idempotent_converse (H : AbelianGroup)
   (halve (Q (P x)) (P x)
     (eq_trans (el H) (gadd H (Q (P x)) (Q (P x))) (gadd H (Q (P x)) (P (Q x))) (gadd H (P x) (P x))
     (eq_map (el H) (el H) (u. (gadd H (Q (P x)) u)) (Q (P x)) (P (Q x)) (group_cancel H (P (Q (P x))) (Q (P x)) (P (Q x)) (eq_trans (el H) (gadd H (P (Q (P x))) (Q (P x))) (gadd H (Q (P x)) (P (Q (P x)))) (gadd H (P (Q (P x))) (P (Q x)))
-    (eq_sym (el H) (gadd H (Q (P x)) (P (Q (P x)))) (gadd H (P (Q (P x))) (Q (P x))) (gcomm H (Q (P x)) (P (Q (P x)))))
+    (gcomm H (P (Q (P x))) (Q (P x)))
     (eq_trans (el H) (gadd H (Q (P x)) (P (Q (P x)))) (gadd H (P x) (P x)) (gadd H (P (Q (P x))) (P (Q x)))
     (eq_trans (el H) (gadd H (Q (P x)) (P (Q (P x)))) (gadd H (Q (P (P x))) (P (Q (P x)))) (gadd H (P x) (P x))
     (eq_map (el H) (el H) (u. (gadd H (Q u) (P (Q (P x))))) (P x) (P (P x)) (eq_sym (el H) (P (P x)) (P x) ((snd Pp) x)))

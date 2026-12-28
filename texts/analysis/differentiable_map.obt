@@ -345,17 +345,11 @@ Schema sum_linear (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K))
       (group_add_eq (vecs F) (L (scaled E c x)) (scaled F c (L x)) (M (scaled E c x)) (scaled F c (M x)) (((snd h) c) x) (((snd k) c) x))
       (eq_sym (el (vecs F)) (scaled F c (gadd (vecs F) (L x) (M x))) (gadd (vecs F) (scaled F c (L x)) (scaled F c (M x))) (scaled_add K F c (L x) (M x))))))) ;
 
-# (p + q) - (r + s) = (p - r) + (q - s)
-Schema group_sub_medial (G : AbelianGroup) (p : (el G)) (q : (el G)) (r : (el G)) (s : (el G))
-    : (Id (el G) (gadd G (gadd G p q) (gneg G (gadd G r s))) (gadd G (gadd G p (gneg G r)) (gadd G q (gneg G s)))) :=
-  (eq_trans (el G) (gadd G (gadd G p q) (gneg G (gadd G r s))) (gadd G (gadd G p q) (gadd G (gneg G r) (gneg G s))) (gadd G (gadd G p (gneg G r)) (gadd G q (gneg G s)))
-    (eq_map (el G) (el G) (t. (gadd G (gadd G p q) t)) (gneg G (gadd G r s)) (gadd G (gneg G r) (gneg G s)) (group_neg_add G r s)) (group_medial G p q (gneg G r) (gneg G s))) ;
-
 Schema sum_remainder (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (g : (Fun K E F)) (a : (el (vecs E))) (L : (Fun K E F)) (M : (Fun K E F)) (y : (el (vecs E)))
     : (Id (el (vecs F)) (remainder K E F (mapSum K E F f g) a (mapSum K E F L M) y) (gadd (vecs F) (remainder K E F f a L y) (remainder K E F g a M y))) :=
   (eq_trans (el (vecs F)) (remainder K E F (mapSum K E F f g) a (mapSum K E F L M) y) (nsub K F (gadd (vecs F) (nsub K F (f y) (f a)) (nsub K F (g y) (g a))) (gadd (vecs F) (L (nsub K E y a)) (M (nsub K E y a)))) (gadd (vecs F) (remainder K E F f a L y) (remainder K E F g a M y))
-    (eq_map (el (vecs F)) (el (vecs F)) (t. (nsub K F t (gadd (vecs F) (L (nsub K E y a)) (M (nsub K E y a))))) (nsub K F (gadd (vecs F) (f y) (g y)) (gadd (vecs F) (f a) (g a))) (gadd (vecs F) (nsub K F (f y) (f a)) (nsub K F (g y) (g a))) (group_sub_medial (vecs F) (f y) (g y) (f a) (g a)))
-    (group_sub_medial (vecs F) (nsub K F (f y) (f a)) (nsub K F (g y) (g a)) (L (nsub K E y a)) (M (nsub K E y a)))) ;
+    (eq_map (el (vecs F)) (el (vecs F)) (t. (nsub K F t (gadd (vecs F) (L (nsub K E y a)) (M (nsub K E y a))))) (nsub K F (gadd (vecs F) (f y) (g y)) (gadd (vecs F) (f a) (g a))) (gadd (vecs F) (nsub K F (f y) (f a)) (nsub K F (g y) (g a))) (group_sum_sub (vecs F) (f y) (g y) (f a) (g a)))
+    (group_sum_sub (vecs F) (nsub K F (f y) (f a)) (nsub K F (g y) (g a)) (L (nsub K E y a)) (M (nsub K E y a)))) ;
 
 abbrevFm SumAt (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (g : (Fun K E F)) (a : (el (vecs E))) (L : (Fun K E F)) (M : (Fun K E F)) (e : (rel (ring K))) (y : (el (vecs E))) :=
   (RemainderAt K E F (mapSum K E F f g) a (mapSum K E F L M) e y) ;
