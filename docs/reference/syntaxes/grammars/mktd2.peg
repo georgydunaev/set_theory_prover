@@ -6,6 +6,7 @@ MARK    :=|->|=>|[():;,*=]
 STRING  "[^"\n]*"
 NUM     [0-9]+
 REASON  [a-z]+(-[a-z]+)+
+NEWNAME (\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'%{])
 WORD    [A-Za-z0-9_'%]+
 %syntax
 file        <- 'theory' 'MKTD2' ';' declaration* end
@@ -19,11 +20,11 @@ declaration <- 'use' STRING ';'
              / 'discouraged' name ':' (REASON / WORD) ('use' (!'allowed' name)+)? ('allowed' name+)? ';'
              / 'term' 'theorem' name ':' open (':=' open / 'by' tactic NUM) ';'
 tactic      <- 'routine' / 'classEquation'
-group       <- '(' name+ ':' term ')'
+group       <- '(' variable+ ':' term ')'
 open        <- &'let' term / inside / atom
 term        <- ('LargeType' / 'SmallType') NUM / atom
-atom        <- NUM / let / 'Prop' / 'Class' / 'Nat' / 'SetSort' / '(' inside ')' / name
-let         <- 'let' 'val' name ':' term '=' term 'in' term 'end'
+atom        <- NUM / let / 'Prop' / 'Class' / 'Nat' / 'SetSort' / '(' inside ')' / variable
+let         <- 'let' 'val' variable ':' term '=' term 'in' term 'end'
 inside      <- 'Pi' group+ '->' term / 'Sigma' group+ '*' term / 'fn' group+ '=>' term
              / form / term ',' term / term term+
 form        <- ('Tree' / 'List' / 'nil' / 'succ' / 'fst' / 'snd' / 'refl') term
@@ -32,6 +33,7 @@ form        <- ('Tree' / 'List' / 'nil' / 'succ' / 'fst' / 'snd' / 'refl') term
              / ('sup' / 'nat_rec') term term term term
              / ('wrec' / 'tree_rec' / 'list_rec') term term term term term
              / ('sum_rec' / 'transport') term term term term term term
+variable    <- NEWNAME / name
 name        <- !reserved WORD
 reserved    <- 'Pi' / 'Sigma' / 'fn' / 'Prop' / 'Class' / 'Nat' / 'SetSort' / 'LargeType' / 'SmallType'
              / 'let' / 'val' / 'in' / 'end' / 'Thm' / 'by'

@@ -67,7 +67,8 @@ struct
                  else if Char.isAlpha (String.sub (letters, 0)) orelse String.sub (letters, 0) = #"_" then letters
                  else "x" ^ letters
       fun go n = let val y = base ^ Int.toString n in if member y used then go (n + 1) else y end
-    in if member base used then go 1 else base end
+      (* a name like \Gamma_1 stays; if it is used already, its letters and digits get a number as every other name does *)
+    in if DisplayName.is_new x andalso not (member x used) then x else if member base used then go 1 else base end
 
   (* ---- terms ---- *)
 

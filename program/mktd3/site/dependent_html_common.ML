@@ -25,7 +25,6 @@ use "mktd3/pedestal/dependent_eval.ML";
 use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
-use "shared/libs/display_name.ML";
 use "shared/html/discouraged_fields.ML";
 use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
