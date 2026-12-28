@@ -31,9 +31,10 @@ fun write_symbol_references () =
     fun list_block items =
       htUl ("\n" ^ String.concatWith "\n" items ^ "\n")
 
-    fun page key path status formula =
+    (* name: the registered definition of the symbol, if it has one *)
+    fun page key name path status formula =
       let
-        val (kind,s,n) = key
+        val (_,s,n) = key
         fun uses name =
           case List.find (fn (id,_) => id=name) (!entry_occurrences) of
               SOME (_, {formula = (_, items), schema = (_, typed), ...}) =>
@@ -47,12 +48,9 @@ fun write_symbol_references () =
         val header = page_start (html_escape s, "../")
         val summary = htP (symbol_category key ^ " of arity " ^ Int.toString n ^ ". " ^ status)
         val explanation =
-          if s = "isPureGraph" andalso kind = PrintOccurrence.Predicate then
-            [htP ("Every member of the graph is an ordered pair of sets. " ^
-                  "For example, the empty graph satisfies isPureGraph because it has no members. " ^
-                  "So does a graph whose only member is the ordered pair (a, b), " ^
-                  "whenever a and b are sets.")]
-          else []
+          case List.find (fn (id, _) => SOME id = name) plain_words_table of
+              SOME (id, words) => [htP ("In plain words: " ^ LinkedComment.html "../" ("plain_words.txt, " ^ id) words)]
+            | NONE => []
         val definition =
           case formula of
               NONE => []
@@ -75,7 +73,7 @@ fun write_symbol_references () =
       in
         if List.exists (fn (id,_) => id=name) entry_registry then ()
         else if PedestalDefinitions.is_binder_definition name then
-          page key path "Registered binder definition."
+          page key (SOME name) path "Registered binder definition."
             (SOME (PedestalDefinitions.binder_canonical_formula name))
         else
           let
@@ -84,11 +82,11 @@ fun write_symbol_references () =
               case PedestalDefinitions.def_unchecked_assumption cert of
                   NONE => "Checked definition."
                 | SOME dep => "Assumes " ^ html_escape dep ^ "."
-          in page key path status (SOME (PedestalDefinitions.def_formula cert)) end
+          in page key (SOME name) path status (SOME (PedestalDefinitions.def_formula cert)) end
       end
     val _ = List.app registered symbol_definitions
     val _ = List.app (fn (key,path) =>
-      page key path "This symbol has no registered defining formula." NONE) (!observed_symbols)
+      page key NONE path "This symbol has no registered defining formula." NONE) (!observed_symbols)
 
     fun item (key as (_,s,_),name) =
       htLi (htAA [htAttr "href" ("../" ^ registered_reference name)] (html_escape s) ^

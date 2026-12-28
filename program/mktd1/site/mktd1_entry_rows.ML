@@ -42,16 +42,18 @@ end;
 
 (* "In plain words" row of an entry page, from docs/reference/plain_words.txt (same format as the glossary:
    "@ EntryName", then one sentence, which may have links).  [WHY] a reader who does not read the formal
-   notation gets one plain sentence; the formula stays the exact statement.  Unknown entry names
-   stop the export, so the file cannot drift from the registry. *)
+   notation gets one plain sentence; the formula stays the exact statement.  An unknown name and a missing
+   sentence stop the export, so the file cannot drift from the registry. *)
 val plain_words_table : (string * string) list =
   let
-    val names = List.map (fn (n, _) => n) entry_registry
-    val es = GlossaryPage.parse (GlossaryPage.read_lines "../docs/reference/plain_words.txt")
+    val entries = List.map (fn (n, _) => n) entry_registry
+    (* the definitions that the outline shows although they are no index entries; their page is a symbol reference *)
+    val definitions = List.mapPartial
+      (fn OlsEntry n => if String.isPrefix "def_" n andalso not (List.exists (fn m => m = n) entries) then SOME n else NONE
+        | _ => NONE) (read_outline_spec "mktd1/outline.txt")
   in
-    List.map (fn {id, paras, ...} =>
-      if List.exists (fn n => n = id) names then (id, String.concatWith " " paras)
-      else raise Fail ("docs/reference/plain_words.txt: unknown entry " ^ id)) es
+    GlossaryPage.complete_rows "docs/reference/plain_words.txt" (entries @ definitions)
+      (GlossaryPage.parse (GlossaryPage.read_lines "../docs/reference/plain_words.txt"))
   end;
 
 (* from a page to the top of the generated pages *)
