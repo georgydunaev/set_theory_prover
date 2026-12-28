@@ -152,7 +152,16 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 An entry whose use is discouraged (decision `systems/discouraged-usage`) shows the reason by its name, linked to the
 glossary, and links to the entries to use instead; the page of each of those links back. The outline shows it as a comment
-under the entry. No page adds a reason in prose.
+under the entry, with the same links; a list of entries that a row above has already is not repeated, and the comment links to
+that row. No page adds a reason in prose.
+
+## Comments
+
+An explanation is written once. A comment that needs it links to it: to a row of the outline or the page of an entry
+(`<<thm_union>>`), a glossary entry (`[[discouraged-usage]]`), a design decision (`[[decisions:mktd1/pair-interface]]`) or a file of the site.
+The markup is that of the glossary (top of `docs/reference/glossary.txt`), and an unknown target stops the export. It can be
+used in the sentences "in plain words" and in the comments that `mktd1_outline.ML` writes. In a note of `entries.ML` the
+name of an entry becomes a link by itself.
 
 ## Text style (all projects)
 

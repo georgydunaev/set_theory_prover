@@ -1,7 +1,7 @@
 """tools/publish_pages.py on small stages: short names, ownership, and failure with a retained stage."""
 import os
 from pathlib import Path
-import stat
+import resource
 import subprocess
 import sys
 import tempfile
@@ -27,9 +27,9 @@ class PublishPagesTests(unittest.TestCase):
             (stage / name).write_text(text)
         return stage
 
-    def publish(self, owner, stage):
+    def publish(self, owner, stage, **options):
         return subprocess.run([sys.executable, str(TOOL), owner, str(stage), str(self.root)],
-                              capture_output=True, text=True, timeout=time_limit.SECONDS)
+                              capture_output=True, text=True, timeout=time_limit.SECONDS, **options)
 
     def test_top_page_is_stored_under_its_full_name_with_a_short_symlink(self):
         stage = self.stage({"MKTD2_outline.html": '<body><a href="MKTD2_index.html">i</a></body>',
@@ -103,15 +103,15 @@ class PublishPagesTests(unittest.TestCase):
 
     def test_failure_keeps_the_stage_and_names_a_retry_command(self):
         stage = self.stage({"MKTD3_index.html": "<body>index</body>"})
-        self.site.chmod(stat.S_IRUSR | stat.S_IXUSR)  # no space to prepare the pages
-        self.addCleanup(self.site.chmod, stat.S_IRWXU)
-        result = self.publish("MKTD3", stage)
+        # [WHY] A file size limit of 0 stands for a full disk: every write fails. A folder without write
+        # permission does not stop root, the user of a cloud session.
+        result = self.publish("MKTD3", stage,
+                              preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0)))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("retained stage: " + str(stage), result.stderr)
         self.assertIn("retry: python3", result.stderr)
         self.assertTrue((stage / "MKTD3_index.html").is_file())
         self.assertFalse((self.site / "MKTD3").exists())
-        self.site.chmod(stat.S_IRWXU)
         retry = self.publish("MKTD3", stage)
         self.assertEqual(retry.returncode, 0, retry.stderr)
         self.assertTrue((self.site / "MKTD3/index.html").is_symlink())
