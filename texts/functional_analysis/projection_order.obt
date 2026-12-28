@@ -9,7 +9,6 @@
 use "cauchy_schwarz.obt";
 use "projection.obt";
 
-abbrevFm Idempotent (H : AbelianGroup) (P : (Map H H)) := (Forall (x : (el H)) -> (Id (el H) (P (P x)) (P x))) ;
 abbrevFm RangeOrthogonalToKernel (E : InnerProductSpace) (P : (Operator E)) :=
   (Forall (x : (Vector E)) -> (Forall (w : (Vector E)) -> (Forall (e : (Id (Vector E) (P w) (gzero (vectors E)))) -> (Id (el (Cx E)) (ip E (P x) w) (gzero (Cx E)))))) ;
 abbrevFm OrthogonalProjection (E : InnerProductSpace) (P : (Operator E)) :=
@@ -27,7 +26,7 @@ abbrevFm SmallerForm (E : InnerProductSpace) (P : (Operator E)) (Q : (Operator E
 Schema projection_form (E : InnerProductSpace) (P : (Operator E)) (Pp : (OrthogonalProjection E P)) (x : (Vector E))
     : (Id (el (Cx E)) (ip E (P x) x) (creal E (nsq E (P x)))) :=
   (eq_trans (el (Cx E)) (ip E (P x) x) (ip E (P x) (P x)) (creal E (nsq E (P x)))
-    (projection_left (vectors E) (Cx E) (r. s. (ip E r s)) (r. s. m. ((((fst (snd (fst (space_laws E)))) r) s) m)) (r. (P r)) (r. s. (((fst Pp) r) s)) (r. ((fst (snd Pp)) r)) (r. s. h. ((((snd (snd Pp)) r) s) h)) x x)
+    (projection_left (vectors E) (Cx E) (r. s. (ip E r s)) (r. s. m. ((((fst (snd (fst (space_laws E)))) r) s) m)) P (both (Additive (vectors E) (vectors E) P) (Idempotent (vectors E) P) (fst Pp) (fst (snd Pp))) (r. s. h. ((((snd (snd Pp)) r) s) h)) x x)
     (eq_sym (el (Cx E)) (creal E (nsq E (P x))) (ip E (P x) (P x)) (fst ((snd (space_laws E)) (P x))))) ;
 
 # |x|^2 = |P x|^2 + |x - P x|^2, so |P x|^2 <= |x|^2.
@@ -37,7 +36,7 @@ Schema projection_split (E : InnerProductSpace) (P : (Operator E)) (Pp : (Orthog
     (eq_map (el (vectors E)) (el (Rx E)) (t. (nsq E t)) x (gadd (vectors E) (P x) (gadd (vectors E) x (gneg (vectors E) (P x))))
       (eq_sym (el (vectors E)) (gadd (vectors E) (P x) (gadd (vectors E) x (gneg (vectors E) (P x)))) x
         (group_add_sub (vectors E) (P x) x)))
-    (square_pythagoras E (P x) (gadd (vectors E) x (gneg (vectors E) (P x))) ((((snd (snd Pp)) x) (gadd (vectors E) x (gneg (vectors E) (P x)))) (projection_kernel (vectors E) (r. (P r)) (r. s. (((fst Pp) r) s)) (r. ((fst (snd Pp)) r)) x)))) ;
+    (square_pythagoras E (P x) (gadd (vectors E) x (gneg (vectors E) (P x))) ((((snd (snd Pp)) x) (gadd (vectors E) x (gneg (vectors E) (P x)))) (projection_kernel (vectors E) P (both (Additive (vectors E) (vectors E) P) (Idempotent (vectors E) P) (fst Pp) (fst (snd Pp))) x)))) ;
 Schema projection_contracts (E : InnerProductSpace) (P : (Operator E)) (Pp : (OrthogonalProjection E P)) (x : (Vector E))
     : (le E (nsq E (P x)) (nsq E x)) :=
   (fle_eq (RealField E) (nsq E (P x)) (nsq E (P x)) (gadd (Rx E) (nsq E (P x)) (nsq E (gadd (vectors E) x (gneg (vectors E) (P x))))) (nsq E x)
