@@ -23,4 +23,5 @@ use "mktds/mktds_arithmetic.ML";
 use "mktds/mktds_arithmetic_equations.ML";
 use "mktds/mktds_theory_towers.ML";
 use "mktds/mktds_metalemma_verifier.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
 use "mktds/mktds_theorems.ML";
