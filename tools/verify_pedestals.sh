@@ -519,6 +519,7 @@ use "mktd1/main/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
 use "../tests/discouraged_usage.ML";
+use "../tests/ordered_pairs.ML";
 use "../tests/formula_lists.ML";
 (* #8220: every named theorem re-derives to the statement stored under its name *)
 val _ = let val ns = Thm.named_theorems ()
@@ -536,6 +537,7 @@ SML
      && all_passed slice_t "${TMP}/all.log" \
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log" \
      && grep -q "^discouraged_usage: OK" "${TMP}/all.log" \
+     && grep -q "^ordered_pairs: OK" "${TMP}/all.log" \
      && grep -q "^formula_lists: OK" "${TMP}/all.log" \
      && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"

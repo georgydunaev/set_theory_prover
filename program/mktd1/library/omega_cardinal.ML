@@ -491,7 +491,7 @@ local
     end
   val th_l3 = DefGen.verify "lem_omega_pigeonhole" th_l3  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4a: (d, e) lies in four powers of a class that contains d and e ---------------- *)
-  (* [WHY] (d, e) = mark(d, 1) u mark(e, 2) (def_dunaev_ordered_pair), and every member of mark(d, n) is
+  (* [WHY] (d, e) is made of two marks (def_dunaev_ordered_pair), and every member of mark(d, n) is
      {0, n} or {{{{a}}}, n} with a in d; all of them lie in P(P(P(P(w)))).  With heredity this gives that (d, e) is
      a set; at a finite stage it gives that V_omega is closed under pairs (thm_hf_pair_closed). *)
   val power_iff_l = EqSubst.freshen thm_in_power_iff

@@ -494,7 +494,7 @@ reads them and the printers write them.
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `mktd1/library/universe_definitions.ML`; its only AST node is
+  `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `mktd1/pedestal/06_definitions.ML`; its only AST node is
   `CpSymbol ("DOPair", …)`) works for
   arbitrary classes, including proper classes. The coordinate operator `pr(s)(L)` is defined by
   `def_tagged_projection`. Its specializations at one and two are `def_first_projection` and
@@ -503,6 +503,9 @@ reads them and the printers write them.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
   proper classes (AST node `CpSymbol ("opairK", …)`, `def_kuratowski_pair` in `mktd1/theories/kuratowski_injectivity.mktd1`). The two pairs are
   different symbols and are never identified. Two theorems use it; everything else, the codes of syntax included, uses the Dunaev pair.
+- **Interface**: `program/mktd1/library/ordered_pairs.ML` states the laws of tags and of both pairs as SML signatures
+  (`TAGGED_ELEMENT`, `SET_ORDERED_PAIR`, `CLASS_ORDERED_PAIR`), and the structures `TaggedElement`, `KuratowskiPair`
+  and `DunaevPair` give the theorems.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
 

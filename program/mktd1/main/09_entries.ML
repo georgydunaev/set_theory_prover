@@ -643,10 +643,6 @@ in
 
 (*note: Family can represent a "CONSTRUCTION", i.e. it has some arguments...*)
 
-(** old ordered pair definition
- (x,y) = {{x},{x,y}}        (* :Class.Expression*Class.Expression->Prf *) (* Kuratowski is good for sets, but is inadequate for classes *)
-**)
-
 (** old, but okey definition. It is not necessary anymore, since epsilon operator is more general.
  (THE x : phi) = (union { x | phi /\ !x:phi }) (* If necessary, f(x) can be defined as (THE y : (x,y) in f), but it doesn't work for F(x). So don't multiply entities. *)
 

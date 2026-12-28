@@ -7744,8 +7744,8 @@ val (
     val th_3_64_iscard = is_cardinal_def_thm ()
 
     (* ---------------------------------------------------------------------- *)
-    (* 11. thm_dunaev_first_projection, thm_dunaev_second_projection,     *)
-    (*     Dunaev Ordered Pair Injectivity, and thm_sigma_model            *)
+    (* 11. The laws of the Dunaev pair (stated in ordered_pairs.ML) and   *)
+    (*     thm_sigma_model                                                *)
     (*     Proved from first principles via 3-fold singleton tag separation   *)
     (*     (0 != 1, 0 != 2, 1 != 2, {{{a}}} != 0, 1, 2, and singleton/pair    *)
     (*     injectivity, matching Theorem thm:dunaev_kleene_star_disjointness) *)
@@ -8577,8 +8577,7 @@ val (
         else raise Fail "Statement-exactness check failed for thm_dunaev_first_projection or thm_dunaev_second_projection"
       end
 
-    (* Derive Dunaev Ordered Pair Injectivity from thm_dunaev_first_projection and thm_dunaev_second_projection:
-       forall A B C D, (((A, B) = (C, D)) -> ((A = C) /\ (B = D))) *)
+    (* thm_dunaev_opair_injective, from the two projections *)
     val th_eq_trans_PQR =
       close_forall_direct vP
         (close_forall_direct vQ

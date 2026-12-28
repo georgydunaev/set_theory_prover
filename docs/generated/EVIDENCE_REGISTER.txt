@@ -1048,7 +1048,7 @@ Thm  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_substitution.ML, syntax_relations.ML, universe_definitions.ML
+  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_substitution.ML, syntax_relations.ML, universe_definitions.ML
 Alias  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Soundness and conditional relative consistency
