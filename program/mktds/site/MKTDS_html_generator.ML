@@ -193,7 +193,7 @@ local
          "and a theorem with this formula removes it. In a step by a rule or an axiom the pedestal decides the condition itself.") ^
     htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
 in
-  val _ = publish {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
+  val _ = publish_labelled (!MKTDSTheorems.labels) {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.entries,
                    sections = [("Inference rules", rule_records), ("Side conditions", condition_records),
