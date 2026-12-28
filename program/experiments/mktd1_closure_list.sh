@@ -20,17 +20,17 @@ run() {   # run STATE CODE
     --eval "val () = ($2; OS.Process.exit OS.Process.success) handle e => (print (\"failed: \" ^ exnMessage e ^ \"\\n\"); OS.Process.exit OS.Process.failure);" </dev/null
 }
 save() {  # the code that saves piece number $1 as a child of the loaded state number $2
-  echo "PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", $2)"
+  echo "use \"experiments/save_child_quickly.ML\"; PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", $2)"
 }
 if [ -z "${N}" ]; then
   BASE="$(ls -t "${REPO}"/build/heap/mktd1.*.state | head -1)"
-  run "${BASE}" 'use "experiments/mktd1_closure_list.ML"; '"$(save 0 1)" | grep -E '^#|rror|failed' || true
+  run "${BASE}" 'use "experiments/mktd1_closure_list.ML"; '"$(save 0 1)" | grep --line-buffered -E '^#|rror|failed' || true
   N=-1
 elif [ "${WHAT}" = assemble ]; then
-  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.assemble ())" | grep -E '^#|rror|failed'
+  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.assemble ())" | grep --line-buffered -E '^#|rror|failed'
   exit 0
 else
-  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.advance ${WHAT}); $(save $((N + 1)) $((N + 2)))" | grep -E '^#|rror|failed' || true
+  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.advance ${WHAT}); $(save $((N + 1)) $((N + 2)))" | grep --line-buffered -E '^#|rror|failed' || true
 fi
 # a state that was not written to its end never gets the name of a piece
 [ -s "${DIR}/piece.$((N + 1)).tmp" ] || { echo "no new state" >&2; exit 1; }
