@@ -38,7 +38,15 @@ in
   fun succIn m = use (allE (andE2 omegaClosed) [#1 (dest_in (concl m))]) m               (* n in omega ==> succ n in omega *)
   (* th says goal with the right side of the definition of setk instead of setk *)
   fun toNumeral k goal th = rw (eqSym (Thm.PedestalDef (List.nth (numeral_certs,k)) [])) goal th
-  fun numeralInOmega k = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+  (* [WHY] One object for each k: a proof that needs many numerals contains the way up to the largest one once (#8555). *)
+  local
+    val known = ref ([] : (int * Thm) list)
+  in
+    fun numeralInOmega k = case List.find (fn (i,_) => i = k) (!known) of
+        SOME (_,th) => th
+      | NONE => let val th = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+                in known := (k,th) :: !known; th end
+  end
   (* the empty set and the numerals are sets, as members of omega: the way over V_omega cites many more theorems (#8552) *)
   val emptySet = in_set (andE1 omegaClosed)
   fun numeralSet k = in_set (numeralInOmega k)
@@ -470,7 +478,7 @@ end;
 
 (* ---- the classes of codes ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit SyntaxClosureKit
+  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit ClosureKit SyntaxClosureKit
   fun parts th = case concl th of EInject (HP (TpConj [_,_])) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
   fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
@@ -550,33 +558,6 @@ in
              rw (eqSym (andE2 fact)) (In (EVar v) hf)
                 (inHf [into lem_name_codes_in_hf (andE1 fact)] variableShape))) end)
 
-  (* SyntaxClosed holds of the three least classes, so each formation step gives a code *)
-  val thm_syntax_codes_closed = DefGen.verify "thm_syntax_codes_closed"
-    (let
-       val (T,F,L) = leastClasses
-       fun certOf Term = def_term_codes_cert | certOf Formula = def_formula_codes_cert
-         | certOf Arguments = def_argument_codes_cert | certOf _ = err "least class"
-       fun leaveSort Name _ c m = at m c
-         | leaveSort Var _ c m = at m c
-         | leaveSort sort (T,F,L) c m =
-             use (allE (andE2 (fwd (elem (certOf sort) [] (#1 (dest_in (concl m)))) (at m c))) [T,F,L]) c
-       fun prove (i,st as {domain,shape,result} : step) =
-         proveStep [] names3 (sortClass leastClasses) st (fn facts =>
-           let
-             val gl = if null facts then [] else gl_of (hd facts)
-             val setX = isSet (setsOf facts) shape
-             val x = valOf (setPart (concl setX))
-             val (tv,fv,lv) = (DefGen.fresh_var (),DefGen.fresh_var (),DefGen.fresh_var ())
-             val classes = (EVar tv,EVar fv,EVar lv)
-             val inside = suppose gl (syntaxClosed classes) (fn c =>
-               stepAt (syntaxStep classes c i)
-                      (ListPair.map (fn (s,m) => leaveSort s classes c m) (domain,facts)))
-             val all = allI vT (allI vF (allI vL
-                         (allE (allI tv (allI fv (allI lv inside))) [EVar vT,EVar vF,EVar vL])))
-           in bwd (elem (certOf result) [] x) (andI (lift gl setX) all) end)
-       val numbered = ListPair.zip (List.tabulate (length syntaxSteps,fn i => i),syntaxSteps)
-     in syntaxClosedI (T,F,L) (map prove numbered) end)
-
   (* induction on codes: classes closed under the formation steps contain the codes *)
   val thm_syntax_code_induction = law3 "thm_syntax_code_induction" (vT,vF,vL) (fn T => fn F => fn L =>
     suppose [] (syntaxClosed (T,F,L)) (fn c =>
@@ -586,6 +567,99 @@ in
             in subI least target v (use (allE (andE2 (fwd (elem cert [] (EVar v)) m)) [T,F,L]) (at c m)) end
       in andI (andI (sub (def_term_codes_cert,termCodes,T)) (sub (def_formula_codes_cert,formulaCodes,F)))
               (sub (def_argument_codes_cert,argumentCodes,L)) end))
+
+  (* The three least classes are closed under the formation steps.
+     [WHY] One lemma for each number of parts and class of the result, and the clauses of SyntaxClosed(T,F,L) taken apart once. A written proof
+     for each of the 36 steps had 69818 nodes, and the size counts: plan 10 proves in T that this proof is a proof (GitLab #8555). *)
+  local
+    val (vk,vR) = (vari "k",vari "R")
+    val letters = map vari ["p","q","r"]
+    fun certOf Term = def_term_codes_cert | certOf Formula = def_formula_codes_cert
+      | certOf Arguments = def_argument_codes_cert | certOf _ = err "least class"
+    val variables = (EVar vT,EVar vF,EVar vL)
+    fun everyClosed f = Fa vT (Fa vF (Fa vL (Impl (syntaxClosed variables) f)))
+    fun forAll vs th = List.foldr (fn (v,t) => allI v t) th vs
+    val everyClosedI = forAll [vT,vF,vL]
+    val shapes = [Pair (Part 0,Part 1),Pair (Part 0,Pair (Part 1,Part 2)),Pair (Part 0,Pair (Part 1,Pair (Part 2,Part 3)))]
+    val kinds = [(unaryClosed,"unary"),(binaryClosed,"binary"),(ternaryClosed,"ternary")]
+    fun closedFor n args = #at (#1 (List.nth (kinds,n - 1))) args
+    (* KindClosed(k,As,R) from  k [p in A1,...] : <k,<p,...>> in R *)
+    fun kindClosedI gl n args prove =
+      let val vs = List.take (letters,n)
+          val premise = conjAll (ListPair.map (fn (v,A) => In (EVar v) A) (vs,tl args))
+      in bwd (unf (#cert (#1 (List.nth (kinds,n - 1)))) args) (forAll vs (suppose gl premise (fn h => prove (splitAnd n h)))) end
+    fun kindClosedE n args th facts =
+      let val rule = fwd (unf (#cert (#1 (List.nth (kinds,n - 1)))) args) th
+      in use (allE (at rule (hd facts)) (map (#1 o dest_in o concl) facts)) (joinAnd facts) end
+    (* smaller classes of parts *)
+    fun monotone n = law ("lem_" ^ #2 (List.nth (kinds,n - 1)) ^ "_closed_for_smaller_classes")
+        (vk :: vR :: List.take ([vA,vB,vC],n) @ List.take (map vari ["X","Y","Z"],n)) (fn k :: R :: classes =>
+      let val (As,Xs) = (List.take (classes,n),List.drop (classes,n))
+      in suppose [] (conjAll (closedFor n (k :: As @ [R]) :: ListPair.map (fn (X,A) => Sub X A) (Xs,As))) (fn h =>
+           let val rule :: subs = splitAnd (n + 1) h
+           in kindClosedI (gl_of h) n (k :: Xs @ [R]) (fn facts =>
+                kindClosedE n (k :: As @ [R]) rule (ListPair.map (fn (sub,m) => into sub m) (subs,facts))) end) end
+      | _ => err "monotone")
+    (* x is in the least class when it is a set and in the class of every closed triple *)
+    fun inLeast sort = law1 ("lem_" ^ symbolOf sort ^ "_code_from_all_closed_classes") vx (fn x =>
+      suppose [] (And (Set x) (everyClosed (In x (sortClass variables sort)))) (fn h => bwd (elem (certOf sort) [] x) h))
+    and symbolOf Term = "term" | symbolOf Formula = "formula" | symbolOf _ = "argument"
+    val leastMember = map (fn sort => (sort,inLeast sort)) [Term,Formula,Arguments]
+    fun memberFor sort = #2 (valOf (List.find (fn (s,_) => s = sort) leastMember))
+    fun everyClosedE all c = use (allE (at all c) [EVar vT,EVar vF,EVar vL]) c
+    fun least (n,sort) = law ("lem_" ^ #2 (List.nth (kinds,n - 1)) ^ "_closed_for_" ^ symbolOf sort ^ "_codes") (vk :: List.take ([vA,vB,vC],n))
+        (fn args as (k :: _) =>
+      let val R = sortClass variables sort
+      in suppose [] (And (Set k) (everyClosed (closedFor n (args @ [R])))) (fn h =>
+           kindClosedI (gl_of h) n (args @ [sortClass leastClasses sort]) (fn facts =>
+             let val setX = isSet (at (andE1 h) (hd facts) :: setsOf facts) (List.nth (shapes,n - 1)) val x = valOf (setPart (concl setX))
+             in use (allE (memberFor sort) [x]) (andI setX (everyClosedI (suppose (gl_of setX) (syntaxClosed variables) (fn c =>
+                  kindClosedE n (args @ [R]) (everyClosedE (andE2 h) c) (map (fn m => at m c) facts))))) end)) end
+      | _ => err "least")
+    val monotoneLaws = map monotone [1,2,3]
+    val leastLaws = map (fn key => (key,least key)) [(1,Term),(1,Formula),(2,Term),(2,Formula),(3,Term),(3,Formula)]
+    (* the clauses for every closed triple (T,F,L), with their numbers; every part of SyntaxClosed(T,F,L) is taken apart once *)
+    val closedTriple = Ident Fau (syntaxClosed variables)
+    fun leaves th clause = case clause of
+        Group (p,args,clauses) =>
+          List.concat (ListPair.map (fn (t,c) => leaves t c) (splitAnd (length clauses) (fwd (unf (#cert p) args) th),clauses))
+      | Named (_,_,i) => [(i,th)]
+      | Rule (_,i) => [(i,th)]
+    val clauses = leaves closedTriple (syntaxClause variables)
+    val inclusions = splitAnd 3 (let val th = use (allE thm_syntax_code_induction [EVar vT,EVar vF,EVar vL]) closedTriple
+                                 in both (andE1 (andE1 th)) (both (andE2 (andE1 th)) (andE2 th)) end)
+    fun inclusion sort = case sort of
+        Term => hd inclusions | Formula => List.nth (inclusions,1) | Arguments => List.nth (inclusions,2)
+      | _ => subRefl (gl_of closedTriple) (sortClass leastClasses sort)
+    val smaller = map (fn s => (s,inclusion s)) [Term,Formula,Arguments,Name,Var]
+    fun smallerFor s = #2 (valOf (List.find (fn (t,_) => t = s) smaller))
+    (* th, a fact for a closed triple, where c is this hypothesis among others *)
+    fun under c th = use (at (impI th) c) c
+    fun stepOf i = List.nth (syntaxSteps,i)
+    fun clauseAt i = #2 (valOf (List.find (fn (j,_) => i = j) clauses))
+    (* |- the clause number i for the least classes *)
+    fun leastClause (Named (_,k :: _,i)) =
+          let val {domain,result,...} = stepOf i val n = length domain
+              val old = map (sortClass variables) domain and new = map (sortClass leastClasses) domain
+              val th = use (allE (List.nth (monotoneLaws,n - 1)) (k :: sortClass variables result :: old @ new))
+                           (joinAnd (clauseAt i :: map smallerFor domain))
+          in use (allE (#2 (valOf (List.find (fn (key,_) => key = (n,result)) leastLaws))) (k :: new))
+               (andI (case #shape (stepOf i) of Pair (Tag k,_) => numeralSet k | _ => err "leastClause") (everyClosedI (impI th))) end
+      | leastClause (Rule (f,i)) =
+          let val {domain,shape,result} = stepOf i val vs = List.take (lettersOf f,length domain)
+              fun member facts =
+                let val setX = isSet (setsOf facts) shape val x = valOf (setPart (concl setX))
+                in use (allE (memberFor result) [x]) (andI setX (everyClosedI (suppose (gl_of setX) (syntaxClosed variables) (fn c =>
+                     let val smallerFacts = ListPair.map (fn (s,m) => into (under c (smallerFor s)) (at m c)) (domain,facts)
+                     in stepAt (under c (clauseAt i)) smallerFacts end)))) end
+          in if null vs then member [] else
+             forAll vs (suppose [] (conjAll (ListPair.map (fn (v,s) => In (EVar v) (sortClass leastClasses s)) (vs,domain)))
+               (fn h => member (splitAnd (length vs) h))) end
+      | leastClause (Group (p,args,clauses)) = bwd (unf (#cert p) args) (joinAnd (map leastClause clauses))
+      | leastClause _ = err "leastClause"
+  in
+    val thm_syntax_codes_closed = DefGen.verify "thm_syntax_codes_closed" (leastClause (syntaxClause leastClasses))
+  end
 
   val thm_syntax_codes_in_hf = DefGen.verify "thm_syntax_codes_in_hf"
     (let
