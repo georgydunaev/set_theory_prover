@@ -70,16 +70,16 @@ struct
     fun rewritten hs env u =
       case List.find (fn th => #1 (sides th) = u) env of
         SOME th => th
-      | NONE => 
+      | NONE =>
           let
-            fun two lemma f (s, t) =
+            fun two lemma (s, t) =
               let val (e1, e2) = (rewritten hs env s, rewritten hs env t)
                   val ((_, s'), (_, t')) = (sides e1, sides e2)
               in if s = s' andalso t = t' then reflexive hs u else law_at lemma hs [s, s', t, t'] [e1, e2] end
           in case u of
                Node ("pa_succ", _, [s]) => let val e = rewritten hs env s in law_at succ_equal hs [s, #2 (sides e)] [e] end
-             | Node ("pa_plus", _, [s, t]) => two plus_equal plus (s, t)
-             | Node ("pa_times", _, [s, t]) => two times_equal times (s, t)
+             | Node ("pa_plus", _, [s, t]) => two plus_equal (s, t)
+             | Node ("pa_times", _, [s, t]) => two times_equal (s, t)
              | _ => reflexive hs u
           end
 
@@ -169,48 +169,51 @@ struct
         fun after ([], _) = false | after (_, []) = true
           | after (i :: p, j :: q) = i > j orelse (i = j andalso after (p, q))
         fun key p = List.map position (atoms_of p)
-        val (use, reflexive, chain, rewritten) = (fn law => use law hs, reflexive hs, chain hs, rewritten hs)
+        val (use, reflexive, chain) = (fn law => use law hs, reflexive hs, chain hs)
+        (* s = s' and t = t' at both parts; rewritten would also change s where it occurs in t *)
+        fun at_both lemma (e1, e2) = let val ((s, s'), (t, t')) = (sides e1, sides e2) in law_at lemma hs [s, s', t, t'] [e1, e2] end
+        val added = at_both plus_equal
         val back = fn law => back law hs
         fun right th = #2 (sides th)
         (* s . t for normal s and t, where e is the empty one *)
-        fun merge (f, later, empty_left, empty_right, associates, left) =
+        fun merge (equal_parts, later, empty_left, empty_right, associates, left) =
           let
             fun go (s, t) =
-              if s = #1 (sides (List.hd [reflexive s])) andalso empty s then use empty_left [t]
+              if empty s then use empty_left [t]
               else if empty t then use empty_right [s]
               else
                 let val ((x, p), (y, q)) = (split s, split t)
                 in if later (x, y)
-                   then let val e = go (s, q) in chain [use left [s, y, q], rewritten [e] (f y (f s q))] end
-                   else let val e = go (p, t) in chain [use associates [x, p, t], rewritten [e] (f x (f p t))] end end
+                   then let val e = go (s, q) in chain [use left [s, y, q], at_both equal_parts (reflexive y, e)] end
+                   else let val e = go (p, t) in chain [use associates [x, p, t], at_both equal_parts (reflexive x, e)] end end
             and empty s = (case s of Node ("pa_zero", _, _) => true | Node ("pa_succ", _, [Node ("pa_zero", _, _)]) => true | _ => false)
             and split s = (case s of Node (_, _, [x, p]) => (x, p) | _ => raise MKTDS "split")
           in go end
-        val product = merge (times, fn (x, y) => position x > position y, one_times, times_one, times_associates, times_left)
-        val sum = merge (plus, fn (p, q) => after (key p, key q), zero_plus, plus_zero, plus_associates, plus_left)
+        val product = merge (times_equal, fn (x, y) => position x > position y, one_times, times_one, times_associates, times_left)
+        val sum = merge (plus_equal, fn (p, q) => after (key p, key q), zero_plus, plus_zero, plus_associates, plus_left)
         fun scaled (m, s) = case s of      (* m * s for a product m and a sum s *)
             Node ("pa_plus", _, [p, r]) =>
               let val (e1, e2) = (product (m, p), scaled (m, r))
-                  val e = chain [use times_plus [m, p, r], rewritten [e1, e2] (plus (times m p) (times m r))]
+                  val e = chain [use times_plus [m, p, r], added (e1, e2)]
               in chain [e, whole_sum (right e1) (right e2)] end
           | _ => use times_zero [m]
         and whole_sum m s =     (* the product m is put into the sum s *)
-          chain [rewritten [back plus_zero [m]] (plus m s) , sum (plus m zero, s)]
+          chain [added (back plus_zero [m], reflexive s), sum (plus m zero, s)]
         fun multiplied (s, t) = case s of
             Node ("pa_plus", _, [m, r]) =>
               let val (e1, e2) = (scaled (m, t), multiplied (r, t))
-              in chain [use plus_times [m, r, t], rewritten [e1, e2] (plus (times m t) (times r t)), sum (right e1, right e2)] end
+              in chain [use plus_times [m, r, t], added (e1, e2), sum (right e1, right e2)] end
           | _ => use zero_times [t]
-        fun two f combine (s, t) =
-          let val (e1, e2) = (go s, go t) in chain [rewritten [e1, e2] (f s t), combine (right e1, right e2)] end
+        fun two lemma combine (s, t) =
+          let val (e1, e2) = (go s, go t) in chain [at_both lemma (e1, e2), combine (right e1, right e2)] end
         and go u =
           if List.exists (fn h => A.element h = u) hs
           then let val e = back times_one [u] in chain [e, back plus_zero [right e]] end
           else case u of
               Node ("pa_zero", _, _) => reflexive u
-            | Node ("pa_succ", _, [s]) => let val e = go s in chain [use succ_is_plus [s], rewritten [e] (plus one s), whole_sum one (right e)] end
-            | Node ("pa_plus", _, [s, t]) => two plus sum (s, t)
-            | Node ("pa_times", _, [s, t]) => two times multiplied (s, t)
+            | Node ("pa_succ", _, [s]) => let val e = go s in chain [use succ_is_plus [s], added (reflexive one, e), whole_sum one (right e)] end
+            | Node ("pa_plus", _, [s, t]) => two plus_equal sum (s, t)
+            | Node ("pa_times", _, [s, t]) => two times_equal multiplied (s, t)
             | _ => raise MKTDS "normal: no theorem for a part"
       in go u end
     (* |- PA proves s = t, if this follows from the laws; hs: |- u in closed_terms for the atoms u *)
