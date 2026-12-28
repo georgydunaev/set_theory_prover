@@ -244,6 +244,10 @@ FOLDER_ROLES = (("/pedestal/", "pedestal"), ("/library/", "library"), ("/tactics
                 ("experiments/", "experiment"), ("/examples/", "tool"))
 
 
+# Files that nothing loads any more and whose deletion waits for the operator, with the issue.
+WAITING = {"mktd3/site/MKTD3_html_generator.ML": "#9"}
+
+
 def folder_role(name):
     for part, role in FOLDER_ROLES:
         if ("/" + name).find("/" + part.lstrip("/")) >= 0 if part.startswith("/") else name.startswith(part):
@@ -380,7 +384,7 @@ def main():
             problems.append(name + ": an experiment outside program/experiments/")
         if role == "?":
             problems.append(name + ": no role in ROLES")
-        if not by:
+        if not by and name not in WAITING:
             problems.append(name + ": loaded by nothing")
         rows.append("| `%s` | %s | %s | %s |" % (name, role, what, "; ".join(by) or "nothing"))
     if "--check" in sys.argv:
