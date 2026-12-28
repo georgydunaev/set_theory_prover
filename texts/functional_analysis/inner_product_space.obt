@@ -87,3 +87,6 @@ Schema modulus_product (E : InnerProductSpace) (z : (el (Cx E))) : (Id (el (Cx E
   (fst ((snd (snd (snd (snd (snd (complex_laws (field_of E))))))) z)) ;
 Schema modulus_nonneg (E : InnerProductSpace) (z : (el (Cx E))) : (le E (gzero (Rx E)) (csq E z)) :=
   (snd ((snd (snd (snd (snd (snd (complex_laws (field_of E))))))) z)) ;
+# 0 as a complex number is 0
+Schema creal_zero (E : InnerProductSpace) : (Id (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E))) :=
+  (group_hom_zero (Rx E) (Cx E) (a. (creal E a)) (a. b. (creal_add E a b))) ;

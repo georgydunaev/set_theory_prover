@@ -64,7 +64,7 @@ Schema vectors_large (E : InnerProductSpace) (B : (Form (vectors E) (Cx E))) (c 
 # |0|^2 = 0
 Schema modulus_zero (E : InnerProductSpace)
     : (Id (el (Rx E)) (csq E (gzero (Cx E))) (gzero (Rx E))) :=
-  (creal_injective E (csq E (gzero (Cx E))) (gzero (Rx E)) (eq_trans (el (Cx E)) (creal E (csq E (gzero (Cx E)))) (ctimes E (cbar E (gzero (Cx E))) (gzero (Cx E))) (creal E (gzero (Rx E))) (modulus_product E (gzero (Cx E))) (eq_trans (el (Cx E)) (ctimes E (cbar E (gzero (Cx E))) (gzero (Cx E))) (gzero (Cx E)) (creal E (gzero (Rx E))) (ring_mul_zero (cf_ring (field_of E)) (cbar E (gzero (Cx E)))) (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E)) (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s)) ))))) ;
+  (creal_injective E (csq E (gzero (Cx E))) (gzero (Rx E)) (eq_trans (el (Cx E)) (creal E (csq E (gzero (Cx E)))) (ctimes E (cbar E (gzero (Cx E))) (gzero (Cx E))) (creal E (gzero (Rx E))) (modulus_product E (gzero (Cx E))) (eq_trans (el (Cx E)) (ctimes E (cbar E (gzero (Cx E))) (gzero (Cx E))) (gzero (Cx E)) (creal E (gzero (Rx E))) (ring_mul_zero (cf_ring (field_of E)) (cbar E (gzero (Cx E)))) (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E)) (creal_zero E))))) ;
 
 # B(x, x) = 0 only for x = 0
 Schema coercive_definite (E : InnerProductSpace) (B : (Form (vectors E) (Cx E))) (c : (el (Rx E))) (k : (Coercive E B c)) (x : (Vector E)) (e : (Id (el (Cx E)) ((B x) x) (gzero (Cx E))))

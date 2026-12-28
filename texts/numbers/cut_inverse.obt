@@ -177,9 +177,7 @@ Schema cut_inv_zero (em : ExcludedMiddle) (K : OrderedField) (T : prop) (h : (Eq
 Schema inv_mul_member (em : ExcludedMiddle) (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (x : (Cut K T)) (q : (rel (ring K))) (b : (rel (ring K))) (s : (Mem K T (cutInv em K T h x) q)) (t : (Mem K T x b))
     : (Mem K T (cutOne K T h) (rmul (ring K) q b)) :=
   (or_elim (Id (rel (ring K)) q (rzero (ring K))) (HasInvWitness K T x q) (Mem K T (cutOne K T h) (rmul (ring K) q b))
-    (e. (mem_eq K T (cutOne K T h) (rzero (ring K)) (rmul (ring K) q b) (eq_sym (rel (ring K)) (rmul (ring K) q b) (rzero (ring K)) (eq_trans (rel (ring K)) (rmul (ring K) q b) (rmul (ring K) (rzero (ring K)) b) (rzero (ring K))
-    (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) u b)) q (rzero (ring K)) e)
-    (ring_zero_mul (ring K) b))) (mem_zero K T (cutOne K T h))))
+    (e. (mem_eq K T (cutOne K T h) (rzero (ring K)) (rmul (ring K) q b) (eq_sym (rel (ring K)) (rmul (ring K) q b) (rzero (ring K)) (ring_zero_factor (ring K) q b e)) (mem_zero K T (cutOne K T h))))
     (m. (exists_elim (a. m. (exists_elim (r. w. (in_below K T h (rone (ring K)) (rmul (ring K) q b) (below_intro K (rone (ring K)) (rmul (ring K) q b) (fmul_nonneg K q b (mem_nonneg K T (cutInv em K T h x) q s) (mem_nonneg K T x b t))
       (fle_lt_trans K (rmul (ring K) q b) (rmul (ring K) q r) (rone (ring K)) (fmul_le K b r q (mem_nonneg K T (cutInv em K T h x) q s) (fst (inv_witness_lt K T x q a r b w t))) (snd (snd w)))))) m)) m))
     (snd (inv_out em K T h x q s))) ;

@@ -101,7 +101,7 @@ Schema square_neg (E : InnerProductSpace) (x : (Vector E))
 
 Schema square_zero (E : InnerProductSpace)
     : (Id (el (Rx E)) (nsq E (gzero (vectors E))) (gzero (Rx E))) :=
-  (creal_injective E (nsq E (gzero (vectors E))) (gzero (Rx E)) (eq_trans (el (Cx E)) (creal E (nsq E (gzero (vectors E)))) (ip E (gzero (vectors E)) (gzero (vectors E))) (creal E (gzero (Rx E))) (square_real E (gzero (vectors E))) (eq_trans (el (Cx E)) (ip E (gzero (vectors E)) (gzero (vectors E))) (gzero (Cx E)) (creal E (gzero (Rx E))) (group_hom_zero (vectors E) (Cx E) (r. (ip E (gzero (vectors E)) r)) (r. s. (ip_add_right E (gzero (vectors E)) r s)) ) (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E)) (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s)) ))))) ;
+  (creal_injective E (nsq E (gzero (vectors E))) (gzero (Rx E)) (eq_trans (el (Cx E)) (creal E (nsq E (gzero (vectors E)))) (ip E (gzero (vectors E)) (gzero (vectors E))) (creal E (gzero (Rx E))) (square_real E (gzero (vectors E))) (eq_trans (el (Cx E)) (ip E (gzero (vectors E)) (gzero (vectors E))) (gzero (Cx E)) (creal E (gzero (Rx E))) (group_hom_zero (vectors E) (Cx E) (r. (ip E (gzero (vectors E)) r)) (r. s. (ip_add_right E (gzero (vectors E)) r s)) ) (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E)) (creal_zero E))))) ;
 
 # |a|^2 = a a for a real number a
 Schema modulus_of_real (E : InnerProductSpace) (a : (el (Rx E)))

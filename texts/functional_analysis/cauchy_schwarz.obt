@@ -120,7 +120,7 @@ Schema square_definite (E : InnerProductSpace) (x : (Vector E)) (e : (Id (el (Rx
       (eq_sym (el (Cx E)) (creal E (nsq E x)) (ip E x x) (square_real E x))
       (eq_trans (el (Cx E)) (creal E (nsq E x)) (creal E (gzero (Rx E))) (gzero (Cx E))
         (eq_map (el (Rx E)) (el (Cx E)) (t. (creal E t)) (nsq E x) (gzero (Rx E)) e)
-        (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s)))))) ;
+        (creal_zero E)))) ;
 
 # Proposition 7.1.5: |<x, y>|^2 <= |x|^2 |y|^2
 Schema cauchy_schwarz (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E))
@@ -139,7 +139,7 @@ Schema cauchy_schwarz (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E))
                 (eq_trans (el (Cx E)) (ctimes E (cbar E (ip E x y)) (gzero (Cx E))) (gzero (Cx E)) (creal E (gzero (Rx E)))
                   (ring_mul_zero (cf_ring (field_of E)) (cbar E (ip E x y)))
                   (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E))
-                    (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s)))))))))
+                    (creal_zero E)))))))
         (refl (rtimes E (nsq E x) (nsq E y)))
         (fmul_nonneg (RealField E) (nsq E x) (nsq E y) (square_nonneg E x) (square_nonneg E y))))
     (n.
@@ -150,6 +150,17 @@ Schema cauchy_schwarz (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E))
             (residual_square E x y)
             (square_nonneg E (gadd (vectors E) (smul E (creal E (nsq E x)) y) (gneg (vectors E) (smul E (ip E x y) x))))))))
     (feq_or_ne (RealField E) (nsq E x) (gzero (Rx E)))) ;
+
+# the same with norms: |<x, y>|^2 is at most (|x| |y|)^2
+Schema cauchy_schwarz_norms (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (NormOf E n)) (x : (Vector E)) (y : (Vector E))
+    : (le E (csq E (ip E x y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))) :=
+  (fle_eq (RealField E) (csq E (ip E x y)) (csq E (ip E x y)) (rtimes E (nsq E x) (nsq E y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
+    (refl (csq E (ip E x y)))
+    (eq_sym (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (nsq E x) (nsq E y))
+      (eq_trans (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n x)) (rtimes E (n y) (n y))) (rtimes E (nsq E x) (nsq E y))
+        (ring_mul_medial (ring (RealField E)) (n x) (n y) (n x) (n y))
+        (ring_mul_eq (ring (RealField E)) (rtimes E (n x) (n x)) (nsq E x) (rtimes E (n y) (n y)) (nsq E y) (fst (nq x)) (fst (nq y)))))
+    (cauchy_schwarz E x y)) ;
 
 # Equality gives |x|^2 y = <x, y> x, so x and y are linearly dependent; and it holds if y = a x.
 Schema cauchy_schwarz_equality (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E))
@@ -336,43 +347,11 @@ Schema cross_le (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (No
           (ring_four (ring (RealField E)) (rtimes E (n x) (n y)) (rtimes E (n x) (n y))))
         (fle_add_both (RealField E) (gadd (Rx E) (csq E (ip E x y)) (csq E (ip E x y))) (gadd (Rx E) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))) (gadd (Rx E) (csq E (ip E x y)) (csq E (ip E x y))) (gadd (Rx E) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))))
           (fle_add_both (RealField E) (csq E (ip E x y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (csq E (ip E x y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-            (fle_eq (RealField E) (csq E (ip E x y)) (csq E (ip E x y)) (rtimes E (nsq E x) (nsq E y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-              (refl (csq E (ip E x y)))
-              (eq_sym (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (nsq E x) (nsq E y))
-                (eq_trans (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n x)) (rtimes E (n y) (n y))) (rtimes E (nsq E x) (nsq E y))
-                  (ring_mul_medial (ring (RealField E)) (n x) (n y) (n x) (n y))
-                  (ring_mul_eq (ring (RealField E)) (rtimes E (n x) (n x)) (nsq E x) (rtimes E (n y) (n y)) (nsq E y)
-                    (fst (nq x))
-                    (fst (nq y)))))
-              (cauchy_schwarz E x y))
-            (fle_eq (RealField E) (csq E (ip E x y)) (csq E (ip E x y)) (rtimes E (nsq E x) (nsq E y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-              (refl (csq E (ip E x y)))
-              (eq_sym (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (nsq E x) (nsq E y))
-                (eq_trans (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n x)) (rtimes E (n y) (n y))) (rtimes E (nsq E x) (nsq E y))
-                  (ring_mul_medial (ring (RealField E)) (n x) (n y) (n x) (n y))
-                  (ring_mul_eq (ring (RealField E)) (rtimes E (n x) (n x)) (nsq E x) (rtimes E (n y) (n y)) (nsq E y)
-                    (fst (nq x))
-                    (fst (nq y)))))
-              (cauchy_schwarz E x y)))
+            (cauchy_schwarz_norms E n nq x y)
+            (cauchy_schwarz_norms E n nq x y))
           (fle_add_both (RealField E) (csq E (ip E x y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (csq E (ip E x y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-            (fle_eq (RealField E) (csq E (ip E x y)) (csq E (ip E x y)) (rtimes E (nsq E x) (nsq E y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-              (refl (csq E (ip E x y)))
-              (eq_sym (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (nsq E x) (nsq E y))
-                (eq_trans (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n x)) (rtimes E (n y) (n y))) (rtimes E (nsq E x) (nsq E y))
-                  (ring_mul_medial (ring (RealField E)) (n x) (n y) (n x) (n y))
-                  (ring_mul_eq (ring (RealField E)) (rtimes E (n x) (n x)) (nsq E x) (rtimes E (n y) (n y)) (nsq E y)
-                    (fst (nq x))
-                    (fst (nq y)))))
-              (cauchy_schwarz E x y))
-            (fle_eq (RealField E) (csq E (ip E x y)) (csq E (ip E x y)) (rtimes E (nsq E x) (nsq E y)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y)))
-              (refl (csq E (ip E x y)))
-              (eq_sym (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (nsq E x) (nsq E y))
-                (eq_trans (el (Rx E)) (rtimes E (rtimes E (n x) (n y)) (rtimes E (n x) (n y))) (rtimes E (rtimes E (n x) (n x)) (rtimes E (n y) (n y))) (rtimes E (nsq E x) (nsq E y))
-                  (ring_mul_medial (ring (RealField E)) (n x) (n y) (n x) (n y))
-                  (ring_mul_eq (ring (RealField E)) (rtimes E (n x) (n x)) (nsq E x) (rtimes E (n y) (n y)) (nsq E y)
-                    (fst (nq x))
-                    (fst (nq y)))))
-              (cauchy_schwarz E x y))))))) ;
+            (cauchy_schwarz_norms E n nq x y)
+            (cauchy_schwarz_norms E n nq x y)))))) ;
 Schema triangle_inequality (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (NormOf E n)) (x : (Vector E))
     (y : (Vector E))
     : (le E (n (gadd (vectors E) x y)) (gadd (Rx E) (n x) (n y))) :=

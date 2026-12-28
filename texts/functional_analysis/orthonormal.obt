@@ -62,7 +62,7 @@ Schema combination_square (E : InnerProductSpace) (I : type) (e : (Family E I)) 
           (eq_trans (el (Cx E)) (ip E (gzero (vectors E)) (gzero (vectors E))) (gzero (Cx E)) (creal E (gzero (Rx E)))
             (group_hom_zero (vectors E) (Cx E) (r. (ip E r (gzero (vectors E)))) (r. s. (ip_add_left E r s (gzero (vectors E)))))
             (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E))
-              (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s))))))))
+              (creal_zero E))))))
     (b. t. h.
       (fn (d : (Distinct I (cons I b t))) =>
         (eq_trans (el (Rx E)) (nsq E (gadd (vectors E) (smul E (c b) (e b)) (Combination E I e c t))) (gadd (Rx E) (nsq E (smul E (c b) (e b))) (nsq E (Combination E I e c t))) (gadd (Rx E) (csq E (c b)) (SquareSum E I c t))
@@ -90,7 +90,7 @@ Schema combination_form (E : InnerProductSpace) (I : type) (e : (Family E I)) (x
     (eq_trans (el (Cx E)) (ip E (gzero (vectors E)) x) (gzero (Cx E)) (creal E (gzero (Rx E)))
       (group_hom_zero (vectors E) (Cx E) (r. (ip E r x)) (r. s. (ip_add_left E r s x)))
       (eq_sym (el (Cx E)) (creal E (gzero (Rx E))) (gzero (Cx E))
-        (group_hom_zero (Rx E) (Cx E) (r. (creal E r)) (r. s. (creal_add E r s)))))
+        (creal_zero E)))
     (b. t. h.
       (eq_trans (el (Cx E)) (ip E (gadd (vectors E) (smul E (ip E (e b) x) (e b)) (Combination E I e (Coordinates E I e x) t)) x) (gadd (Cx E) (ip E (smul E (ip E (e b) x) (e b)) x) (ip E (Combination E I e (Coordinates E I e x) t) x)) (creal E (gadd (Rx E) (csq E (ip E (e b) x)) (SquareSum E I (Coordinates E I e x) t)))
         (ip_add_left E (smul E (ip E (e b) x) (e b)) (Combination E I e (Coordinates E I e x) t) x)
