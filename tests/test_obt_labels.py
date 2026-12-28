@@ -42,6 +42,16 @@ class TestObtLabels(unittest.TestCase):
         out = run.stdout + run.stderr
         self.assertIn("obt_labels: OK", out, "\n".join(line for line in out.splitlines() if "FAILED" in line) or out[-3000:])
 
+    def test_names_on_pages(self):
+        """program/shared/html/displayed_names.ML"""
+        program = (r'val m = DisplayedNames.mark; val s = "a < " ^ m "\\Gamma_1" ^ m "A_{ij}" ^ m "x_1" ^ m "\\pi_{12}"; '
+                   r'val () = print ("OUT " ^ DisplayedNames.html s ^ "\nOUT " ^ DisplayedNames.plain s ^ "\n");')
+        run = subprocess.run(["poly", "-q", "--error-exit"] + [a for f in ("libs/000_use_all_libs", "html/html_common", "html/displayed_names")
+                                                               for a in ("--use", f"shared/{f}.ML")] + ["--eval", program],
+                             cwd=os.path.join(REPO, "program"), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)
+        self.assertEqual(re.findall("^OUT (.*)", run.stdout, re.M), ["a &lt; Γ<sub>1</sub>A<sub>ij</sub>x_1π<sub>12</sub>", "a < Γ_1A_{ij}x_1π_{12}"],
+                         run.stdout[-2000:] + run.stderr)
+
     def test_view(self):
         text = "Thm t : (Pi (\\Gamma_1 : Nat) -> (f A_{ij} \\Gamma_1)) := x ;\ndiscouraged t : special-case use u ;\n"
         self.assertEqual("".join(t for t, _ in view_obt.lines_of(text, True)[0]), "Thm t : (Π (Γ_1 : Nat) → (f A_{ij} Γ_1)) ≔ x ;")
