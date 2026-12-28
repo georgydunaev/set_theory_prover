@@ -106,7 +106,7 @@ ROLES = {
     "mktd3/library/nbg_quat_ext.ML": ("library", "proof expressions: quotation schemas"),
     "mktd3/library/nbg_quat_stage3.ML": ("library", "proof expressions: quotation and antiquotation stage III"),
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation-axm_meta_conecessitation"),
     # untrusted front ends: their output is checked by a pedestal
     "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1A pedestal (PLAN 12)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),

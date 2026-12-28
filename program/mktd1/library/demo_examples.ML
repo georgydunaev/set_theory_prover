@@ -140,14 +140,6 @@ fun example_AllIncompletenessRelated () = (
 
     (**********************)
 
-    val _ = example_Loeb ();
-    val _ = loeb_thm_entry_cmd ();
-
-    (**********************)
-
-    val _ = example_SecondIncompleteness ();
-    val _ = second_incompleteness_thm_entry_cmd ();
-
   in
     ()
   end

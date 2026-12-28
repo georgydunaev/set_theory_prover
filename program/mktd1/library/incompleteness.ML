@@ -1,10 +1,9 @@
 (* ========================================================================== *)
 (* File: program/mktd1/library/incompleteness.ML                                            *)
 (* Module: functor IncompletenessMKTD1APedestalFn                                *)
-(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness        *)
-(*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness rest on the       *)
-(*     unchecked postulates thm_loeb and thm_second_incompleteness (allowlist,   *)
-(*     mktd1/pedestal/06_definitions.ML).                                         *)
+(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation-axm_meta_conecessitation *)
+(*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness are not here: they are proved in        *)
+(*     syntax_code_loeb.ML.                                                                                                   *)
 (* ========================================================================== *)
 
 (* ========================================================================== *)
@@ -22,13 +21,9 @@ sig
   val fm_4_01 : unit -> truth_expression
   val fm_4_02 : unit -> truth_expression
   val fm_4_03 : unit -> truth_expression
-  val fm_5_01 : unit -> truth_expression
-  val fm_5_02 : unit -> truth_expression
   val build_thm_4_01 : unit -> pedestal_thm
   val build_thm_4_02 : unit -> pedestal_thm
   val build_thm_4_03 : unit -> pedestal_thm
-  val build_thm_5_01 : unit -> pedestal_thm
-  val build_thm_5_02 : unit -> pedestal_thm
   val build_sequent_4_01 : unit -> pedestal_thm
   val build_sequent_4_02 : unit -> pedestal_thm
   val build_sequent_4_03 : unit -> pedestal_thm
@@ -48,8 +43,6 @@ struct
   val thm_4_01_finiteness : pedestal_thm = thm_4_01_meta_instantiation
   val thm_4_02_meta_generalisation : pedestal_thm = K.build_thm_4_02 ()
   val thm_4_03_meta_conecessitation : pedestal_thm = K.build_thm_4_03 ()
-  val thm_5_01_loeb : pedestal_thm = K.build_thm_5_01 ()
-  val thm_5_02_second_incompleteness : pedestal_thm = K.build_thm_5_02 ()
 
   val sequent_4_01_instantiation : pedestal_thm = K.build_sequent_4_01 ()
   val sequent_4_02_generalisation : pedestal_thm = K.build_sequent_4_02 ()
@@ -62,8 +55,6 @@ struct
     thm_4_01_meta_instantiation,
     thm_4_02_meta_generalisation,
     thm_4_03_meta_conecessitation,
-    thm_5_01_loeb,
-    thm_5_02_second_incompleteness,
     sequent_4_01_instantiation,
     sequent_4_02_generalisation,
     sequent_4_03_conecessitation,

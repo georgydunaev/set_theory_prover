@@ -1421,14 +1421,15 @@ fun soundness_def_entry_show () = (
 (*   1. Semantic Completeness / Omniscience (Entry stm_semantic_completeness_of_full_theory                      *)
 (*      stm_semantic_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
-(*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
+(*        forall (phi:Fm) without free variables, eval(phi) ==> (F, [] |- phi) *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry stm_negation_completeness_of_full_theory                          *)
 (*      stm_negation_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisNeg_prf):                                                      *)
-(*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
+(*        forall (phi:Fm) without free variables,                            *)
+(*          not (F, [] |- not phi) ==> (F, [] |- phi)                        *)
 (*      Asserts syntactic negation-completeness of the full theory F: if     *)
 (*      the negation of sentence phi is not derivable in F from [], then     *)
 (*      phi itself is derivable in F from [].                                *)
@@ -1442,6 +1443,13 @@ fun soundness_def_entry_show () = (
 (*      together with classical semantic bivalence (eval_M(phi) or           *)
 (*      eval_M(not phi)) implies syntactic negation-completeness (stm_negation_completeness_of_full_theory).     *)
 (* ========================================================================= *)
+
+(* No variable is free in the formula phi: for all v : Variable, not Fm.IFV(v, phi).
+   [WHY] The next two statements are false without it: x = {} is true at one value of x and false at others, so neither it nor its
+   negation is derivable in F (docs/reference/models/mktd1_model.tex, "Three statements about F"; GitHub #28). *)
+fun no_free_variable phi : Truth.Expression =
+  Fora (TyVariable_id (GlobVar.vv,TVariable))
+    (EInject (HP (TpNeg (EInject (HP (TpIFV (EVar GlobVar.vv,EInject (HLT (VFm (EVar phi))))))))));
 
 fun semantic_completeness_of_F_axm_entry_fm () = (
   let
@@ -1471,13 +1479,7 @@ fun semantic_completeness_of_F_axm_entry_fm () = (
     
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vphi,TTruth_Expression)) 
-      (EInject (HP (TpImpl
-      (
-        ant
-      ,
-        kon
-      )
-      )))
+      (Impl (no_free_variable vphi) (Impl ant kon))
       )
     );
   in
@@ -1527,13 +1529,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
 
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vphi,TTruth_Expression)) 
-      (EInject (HP (TpImpl
-      (
-        not_f_derives_neg_phi
-      ,
-        f_derives_phi
-      )
-      )))
+      (Impl (no_free_variable vphi) (Impl not_f_derives_neg_phi f_derives_phi))
       )
     );
 
@@ -1710,114 +1706,6 @@ fun example_theories () = (
 );
 
 
-fun loeb_thm_entry_fm () : Truth.Expression =
-  let
-    open GlobVar
-    val newefphi = (EVar vphi) : Truth.Expression expression
-    fun Loeb (efphi:Truth.Expression expression) : Truth.Expression =
-      let
-        val stm1 = Stmt_Expression Tau ectx (mk_anti efphi)
-        val f001 = Holds stm1
-        val fphi : Truth.Expression = mk_anti (efphi)
-        val f002 = Impl f001 fphi
-        val f003 = Holds (Stmt_Expression Tau ectx (f002))
-        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi))
-        val f005 = Impl f003 f004
-        (* [WHY] #8194, 2026-12-05: stated in F, not in the parameter E. E has no clause in the
-           model (docs/reference/models/mktd1_model.tex), and read as T the statement is false, since T has
-           no derivability conditions for Holds(T, .). In F it is true: it says that Loeb's
-           theorem holds for T. *)
-        val f006 = Holds (Stmt_Expression Fau ectx (f005))
-      in
-        f006
-      end
-  in
-    Fora (TyVariable_id (vphi,TFm)) (Loeb newefphi)
-  end;
-
-fun second_incompleteness_thm_entry_fm () : Truth.Expression =
-  let
-    val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, Fm_EQuote Bot))))
-    )
-    val f002 = Neg f001
-    val f003 = Holds (Stmt_Expression Tau ectx (f002))
-    val f004 = Holds (Stmt_Expression Tau ectx (Bot) )
-    val f005 = Impl (Neg f004) (Neg f003)
-    (* [WHY] #8194, 2026-12-05: stated in F, as thm_loeb. *)
-    val f006 = Holds (Stmt_Expression Fau ectx (f005))
-  in
-    f006
-  end;
-
-fun example_Loeb () = (
-  let
-    open GlobVar;
-    val show_types_saved = !show_types;
-    val _ = (show_types:=false);
-
-
-
-    val newefphi = (EVar vphi): Truth.Expression expression;
-
-
-    fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)
-      let
-        val stm1 = Stmt_Expression Tau ectx (mk_anti efphi) (* D1: plain conclusion *);
-        val _ = Stmt.Expression.dStr dStr_init stm1;
-        val f001 = Holds stm1;
-
-        val fphi : Truth.Expression = mk_anti (efphi);
-        val f002 = Impl f001 fphi;
-        val f003 = Holds (Stmt_Expression Tau ectx (f002));
-        (**
-        Idea:
-        type depends on metalevel
-        every type of every variable(?) becomes a class,
-        **)
-        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi)) ;
-        val f005 = Impl f003 f004;
-
-        val f006 = Holds (Stmt_Expression Fau ectx (f005));
-      in
-        f006
-      end
-    );  
-
-    val _ = newsubsection_adv YThm (
-      s_loeb ^ "'s theorem"
-    );
-
-    val f007 = Fora (TyVariable_id (vphi,TFm)) (Loeb newefphi);
-    val _ = Truth.Expression.show f007;
-    val _ = print_endl ("");
-    val _ = (show_types:=show_types_saved);
-  in
-    ()
-  end
-);
-
-
-fun example_SecondIncompleteness () = (
-  let
-    val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, Fm_EQuote Bot))))
-    );
-    val f002 = Neg f001;
-    val f003 = Holds (Stmt_Expression Tau ectx (f002));
-    val f004 = Holds (Stmt_Expression Tau ectx (Bot) );
-    val f005 = Impl (Neg f004) (Neg f003);
-    val f006 = Holds (Stmt_Expression Fau ectx (f005));
-
-    val _ = newsubsection_adv YThm (
-      s_goedel^"'s second incompleteness theorem"
-    );
-    val _ = Truth.Expression.show f006;
-  in
-    ()
-  end
-);
-
 (* [WHY] useIfNeeded (shared/libs/check_selection.ML): the chain is linear; a selected check stops after
    the file named by OBELISK_CHECK_UPTO. Without it every file loads, as before. *)
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
@@ -1923,6 +1811,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_axioms.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_provability.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_substitution_unique.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_diagonal.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_loeb.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_substitutions.mktd1";

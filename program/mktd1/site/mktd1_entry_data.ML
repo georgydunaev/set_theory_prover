@@ -535,8 +535,7 @@ in
 end;
 
 (* [WHY] An unchecked postulate enters a proof as a pedestal definition named after itself; listing
-   it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
-   thm_loeb there). The certificate, not the name, says whether a definition is a postulate. *)
+   it under "Definitions Used" hid that the proof rests on it. The certificate, not the name, says whether a definition is a postulate. *)
 fun is_unchecked_postulate (nm: string) : bool =
   PedestalDefinitions.is_registered nm andalso
   Option.isSome (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm));

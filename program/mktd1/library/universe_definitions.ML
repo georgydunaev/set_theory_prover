@@ -2008,28 +2008,10 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Pedestal Certificates  *)
+(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) Pedestal Certificates  *)
 (*     and Multi-Step Sequent Derivations via IncompletenessMKTD1APedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
-
-val thm_loeb_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "thm_loeb",
-      bound_vars = [vphi],
-      body = fn _ => loeb_thm_entry_fm ()
-    }
-  end;
-
-val thm_second_incompleteness_cert : PedestalDefinitions.def_cert =
-  PedestalDefinitions.new_general_definition {
-    name = "thm_second_incompleteness",
-    bound_vars = [],
-    body = fn _ => second_incompleteness_thm_entry_fm ()
-  };
 
 structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
   struct
@@ -2048,8 +2030,6 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
     val fm_4_01 = instantiation_def_entry_fm
     val fm_4_02 = generalisation_def_entry_fm
     val fm_4_03 = conecessitation_def_entry_fm
-    val fm_5_01 = loeb_thm_entry_fm
-    val fm_5_02 = second_incompleteness_thm_entry_fm
 
     fun build_thm_4_01 () =
       let open GlobVar in
@@ -2071,14 +2051,6 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
           vGamma, vphi
         ]
       end
-
-    fun build_thm_5_01 () =
-      let open GlobVar in
-        Thm.PedestalDef thm_loeb_cert [vphi]
-      end
-
-    fun build_thm_5_02 () =
-      Thm.PedestalDef thm_second_incompleteness_cert []
 
     (* Multi-step 07_theorems.ML sequent derivations *)
     fun build_sequent_4_01 () =
@@ -2125,14 +2097,10 @@ val thm_4_01_finiteness : Thm = IncompletenessMKTD1APedestal.thm_4_01_finiteness
 val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1APedestal.thm_4_01_meta_instantiation;
 val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1APedestal.thm_4_02_meta_generalisation;
 val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1APedestal.thm_4_03_meta_conecessitation;
-val thm_5_01_loeb : Thm = IncompletenessMKTD1APedestal.thm_5_01_loeb;
-val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness;
 
 val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
 val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
-val opt_prf_5_01 : Thm option = SOME thm_5_01_loeb;
-val opt_prf_5_02 : Thm option = SOME thm_5_02_second_incompleteness;
 
 fun verify_meta_or_incompleteness_opt_prf (SOME th : Thm option) : unit =
       let
@@ -2154,12 +2122,6 @@ fun generalisation_def_entry_cmd () =
 
 fun conecessitation_def_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_4_03;
-
-fun loeb_thm_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_5_01;
-
-fun second_incompleteness_thm_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_5_02;
 
 
 (* -------------------------------------------------------------------------- *)

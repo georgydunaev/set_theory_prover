@@ -1030,6 +1030,10 @@ thm_diagonal_pair
 thm_diagonal_unique
 thm_derives_code_term_pairs
 thm_diagonal_lemma
+def_derives_closure_code
+def_detachment_inside_step_code
+def_reflection_step_code
+def_derives_loeb_steps
 def_ordinal_iteration_step
 def_ordinal_iteration_solution
 def_ordinal_iteration

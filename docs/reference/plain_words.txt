@@ -400,10 +400,10 @@ If K is transitive and every subset of A that is an element of K lies in A, then
 If it has been derived in ℱ from the empty context that a statement is derivable, then the statement may be derived.
 
 @ stm_semantic_completeness_of_full_theory
-Every formula 𝛗 that is true in the intended model is derivable in ℱ from the empty context.
+Every formula 𝛗 without free variables that is true in the intended model is derivable in ℱ from the empty context.
 
 @ stm_negation_completeness_of_full_theory
-For every formula 𝛗: if ‹¬⟦𝛗⟧› is not derivable in ℱ from the empty context, then 𝛗 is derivable in ℱ from the empty context.
+For every formula 𝛗 without free variables: if ‹¬⟦𝛗⟧› is not derivable in ℱ from the empty context, then 𝛗 is derivable in ℱ from the empty context.
 
 @ stm_base_subtheory_of_full
 For every context C and every formula 𝛗: if 𝛗 is derivable in 𝒯 from C, then 𝛗 is derivable in ℱ from C.
@@ -595,10 +595,10 @@ SubstVar(t, x, v) is t if v = x, and it is v otherwise. It is the substitution o
 The two defining cases of SubstVar hold.
 
 @ thm_loeb
-Löb's theorem, stated in ℱ. For every formula 𝛗: if the formula ‹(𝒯, [] ⊢ 𝛗) ⟶ ⟦𝛗⟧› is derivable in 𝒯, then 𝛗 is derivable in 𝒯.
+Löb's theorem. Let the formulas that its proof needs be provable from the list l, and let p be a formula in which x and y are not free. If it is provable from l that p holds if p is provable from l, then p is provable from l.
 
 @ thm_second_incompleteness
-Gödel's second incompleteness theorem, stated in ℱ: if ‹⊥› is not derivable in 𝒯, then the formula ‹¬(𝒯, [] ⊢ ‹⊥›)›, which says this, is not derivable in 𝒯.
+Gödel's second incompleteness theorem. Let the formulas that its proof needs be provable from the list l. If it is provable from l that falsity is not provable from l, then falsity is provable from l.
 
 @ axm_global_choice
 If some set has a property, the choice symbol names one such set.
@@ -2966,6 +2966,18 @@ If the facts about code terms are provable from D, then for each member z of Cod
 
 @ thm_diagonal_lemma
 If the formulas for the diagonal lemma are provable from D, p is a formula in which the variable x can be put for itself, x is not the name y, and y is not free in p, then there is a formula q with a code term t such that for every instance r of p at t the equivalence of q and r is provable from D.
+
+@ def_derives_closure_code
+The code of the formula DerivesClosure(D), for the code t of the class term D.
+
+@ def_detachment_inside_step_code
+The code of the closed formula that says: if p and the implication from p to q are provable from a, then q is provable from a.
+
+@ def_reflection_step_code
+The code of the closed formula that says: if DerivesClosure holds for the members of a list, then what is provable from them is provably provable from them. Here n and m are the code terms of the names Provable and ContextMembers.
+
+@ def_derives_loeb_steps
+From the members of the list l these are provable: the formulas for the third derivability condition and for the diagonal lemma, detachment for Provable, the third condition itself, and DerivesClosure for the list with the code term k.
 
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.

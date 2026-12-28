@@ -466,10 +466,9 @@ $\F$. No non-logical axiom is stated in a theory variable.
 \code{PedestalDefinitions.new\_general\_definition} emits a closed statement without a conservativity
 check and is restricted by \code{general\_definition\_allowlist}
 (\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
-the reflective conditional schema \indexentry{def_class_conditional}, the reflective metatheoretic
+the reflective conditional schema \indexentry{def_class_conditional} and the reflective metatheoretic
 schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
-\indexentry{axm_meta_conecessitation}, and the
-reflected statements \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}. Every proof
+\indexentry{axm_meta_conecessitation}. Every proof
 depending on an allow-listed entry carries that dependency in \code{Thm.unchecked\_assumptions}.
 
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.

@@ -23,9 +23,9 @@ struct
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Top}))
   (* A harmless body isolates provenance from the mathematical postulate itself.
-     thm_loeb is allowlisted but not yet registered by the core-only loader. *)
+     axm_meta_conecessitation is allowlisted but not yet registered by the core-only loader. *)
   val postulate = PedestalDefinitions.new_general_definition {
-    name = "thm_loeb", bound_vars = [], body = fn _ => Top}
+    name = "axm_meta_conecessitation", bound_vars = [], body = fn _ => Top}
   val alias1 = PedestalDefinitions.register_alias "UncheckedAlias" postulate
   val alias2 = PedestalDefinitions.register_alias "UncheckedAliasTwice" alias1
   val checked_alias = PedestalDefinitions.register_alias "CheckedAlias" def_set_cert
@@ -33,7 +33,7 @@ struct
   val p1 = Thm.PedestalDefByName "UncheckedAlias" []
   val p2 = Thm.PedestalDefByName "UncheckedAliasTwice" []
   fun refused f = (f (); false) handle excErr msg =>
-    msg = "InT: this proof cites unchecked postulate thm_loeb"
+    msg = "InT: this proof cites unchecked postulate axm_meta_conecessitation"
   fun refusesTransfer th =
     refused (fn () => ignore (Thm.InT th)) andalso
     refused (fn () => ignore (Thm.slow_check (InT_prf (Thm.prf th))))
@@ -41,12 +41,12 @@ struct
     ("renamed equality redefinition", eq_redefinition_rejected),
     ("swapped equality redefinition", eq_swapped_rejected),
     ("InT rejects direct, aliased and nested uses by canonical name",
-      List.all refusesTransfer [Thm.PedestalDefByName "thm_loeb" [], p2, Thm.AndR p1 p2]),
-    ("direct postulate provenance", Thm.unchecked_assumptions (proof "thm_loeb" []) = ["thm_loeb"]),
-    ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["thm_loeb"]),
-    ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["thm_loeb"]),
+      List.all refusesTransfer [Thm.PedestalDefByName "axm_meta_conecessitation" [], p2, Thm.AndR p1 p2]),
+    ("direct postulate provenance", Thm.unchecked_assumptions (proof "axm_meta_conecessitation" []) = ["axm_meta_conecessitation"]),
+    ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["axm_meta_conecessitation"]),
+    ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["axm_meta_conecessitation"]),
     ("composed provenance is canonical and deduplicated",
-      Thm.unchecked_assumptions (Thm.prf (Thm.AndR p1 p2)) = ["thm_loeb"]),
+      Thm.unchecked_assumptions (Thm.prf (Thm.AndR p1 p2)) = ["axm_meta_conecessitation"]),
     ("checked alias is not a postulate",
       List.null (Thm.unchecked_assumptions (proof "CheckedAlias" (PedestalDefinitions.def_vars checked_alias)))),
     ("alias preserves formula", PedestalDefinitions.def_formula alias2 = PedestalDefinitions.def_formula postulate),

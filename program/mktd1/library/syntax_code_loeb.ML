@@ -5,8 +5,8 @@
    ReflectionStepCode(n,m)          the code of the closed formula D3: what is provable from the list l is provably provable from it, if DerivesClosure
                                     holds for l; here n and m are the code terms of the names Provable and ContextMembers,
    DerivesLoebSteps(l,k)            these formulas, those of D3 and of the diagonal lemma, and DerivesClosure for the list with the code term k, are provable from l.
-   thm_loeb_for_provable            if "p is provable, so p" is provable from l, then p is provable from l,
-   thm_second_incompleteness_for_provable   if the consistency of l is provable from l, then l is inconsistent.
+   thm_loeb            if "p is provable, so p" is provable from l, then p is provable from l,
+   thm_second_incompleteness   if the consistency of l is provable from l, then l is inconsistent.
    [WHY] These are theorems of T about codes: T proves Löb's theorem for each list l that satisfies the premises, and no axiom about Holds is used.
    [WHY] The formula p has neither x nor y free: x is the letter of the diagonal lemma here, and y the one inside it. A formula with these letters
    has to be renamed first; for closed formulas, where the theorem is used, this is no restriction. *)
@@ -196,7 +196,7 @@ local
   (* p has neither x nor y free *)
   fun premises (l,k,p,t) = [derivesLoebSteps (l,k),isCodeTerm (l,k),In p formulaCodes,isCodeTerm (p,t),In p (notFreeCodes X),In p (notFreeCodes Y)]
 in
-  val thm_loeb_for_provable = law "thm_loeb_for_provable" [vl,vk,vp,vt] (fn [l,k,p,t] =>
+  val thm_loeb = law "thm_loeb" [vl,vk,vp,vt] (fn [l,k,p,t] =>
       suppose [] (conjAll (premises (l,k,p,t))) (fn h =>
       suppose (gl_of h) (provable (contextMembers l,implies (provableCode (membersCode k,t),p))) (fn h' =>
         let val D = contextMembers l and M = membersCode k fun given t = provableCode (M,t)
@@ -273,10 +273,10 @@ in
           val gD = C.discharge D (mp (under (derived h')) p')
           val qD = mp backward gD
         in concluded (mp gD (derived (necessitation qT (concluded qD)))) end))))) end)) end)) end))
-    | _ => err "thm_loeb_for_provable")
+    | _ => err "thm_loeb")
 
   (* the case p = falsity *)
-  val thm_second_incompleteness_for_provable = law "thm_second_incompleteness_for_provable" [vl,vk,vt] (fn [l,k,t] =>
+  val thm_second_incompleteness = law "thm_second_incompleteness" [vl,vk,vt] (fn [l,k,t] =>
       suppose [] (conjAll [derivesLoebSteps (l,k),isCodeTerm (l,k),isCodeTerm (falsityCode,t)]) (fn h =>
       suppose (gl_of h) (provable (contextMembers l,negationCode (provableCode (membersCode k,t)))) (fn h' =>
         let
@@ -297,9 +297,9 @@ in
           val ax = axiomAt D (logical z (bwd iff (member (rhsOf iff) (schemaAxiom def_negation_axiom_cert z [u,truthCode,truthCode] [uF,truth,truth]))))
           val iF = use (freshAll thm_implication_code_is_formula [u,falsityCode]) (both uF fF)
           val th = C.detach D iF ax {context = [],formula = nF,sequent = fwd (provableIff (D,negationCode u)) h'}
-        in use (use (freshAll thm_loeb_for_provable [l,k,falsityCode,t]) (joinAnd [steps,kT,fF,fT,free X,free Y]))
+        in use (use (freshAll thm_loeb [l,k,falsityCode,t]) (joinAnd [steps,kT,fF,fT,free X,free Y]))
              (bwd (provableIff (D,implies (u,falsityCode))) (#sequent th)) end))
-    | _ => err "thm_second_incompleteness_for_provable")
+    | _ => err "thm_second_incompleteness")
 end;
 
-val _ = List.app (ignore o ThmWithPrf.InT) [thm_loeb_for_provable,thm_second_incompleteness_for_provable];
+val _ = List.app (ignore o ThmWithPrf.InT) [thm_loeb,thm_second_incompleteness];

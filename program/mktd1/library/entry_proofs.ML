@@ -111,10 +111,6 @@ struct
     | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
     | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
-    (* [WHY] these two rest on the unchecked postulates thm_loeb and thm_second_incompleteness
-       (pedestal allowlist). *)
-    | "thm_loeb"                      => SOME IncompletenessMKTD1APedestal.thm_5_01_loeb
-    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness
       | _ => NONE
 
     (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the

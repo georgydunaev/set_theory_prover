@@ -39,7 +39,7 @@ sig
   val axioms_used : Prf -> string list
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
-     general definitions on PedestalDefinitions.general_definition_allowlist (thm_loeb, thm_second_incompleteness, ...).
+     general definitions on PedestalDefinitions.general_definition_allowlist (axm_meta_conecessitation, ...).
      Computed from the proof inside the sealed Thm, so no code outside the pedestal can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
@@ -540,7 +540,7 @@ struct
 
   (* [WHY] D7: T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
-     Credo, and the general definitions that are unchecked assumptions (thm_loeb, thm_second_incompleteness, ...), are
+     Credo, and the general definitions that are unchecked assumptions (axm_meta_conecessitation, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
   fun InT_guard (pp : Prf) : unit =

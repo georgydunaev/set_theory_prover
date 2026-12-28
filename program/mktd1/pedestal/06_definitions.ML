@@ -1065,10 +1065,9 @@ struct
       (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/theories/family_models.mktd1). *)
       (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
          content is thm_class_comprehension_at_class, a theorem (mktd1/library/epsilon_quantifiers.ML) *)
-      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
+      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"
       (* the definitions of the binders AtMostOne and ExistsUnique are instances of the rule BinderDef *)
-      (* thm_loeb / thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
-      "thm_loeb", "thm_second_incompleteness" ]
+      (* thm_loeb and thm_second_incompleteness left this list on 2026-12-28: they are theorems of T about codes (mktd1/library/syntax_code_loeb.ML) *) ]
 
   fun new_general_definition {name, bound_vars, body} : def_cert =
     let

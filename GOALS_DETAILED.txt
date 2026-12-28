@@ -238,8 +238,8 @@ Specific targets, in order.
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
      (mktd1/library/grothendieck_universe.ML); the universes are those that contain omega.
-  d. Long term: prove thm_loeb and thm_second_incompleteness in the pedestal. This needs coding of syntax inside the theory,
-     starting from the small case of SubstVar.
+  d. Prove thm_loeb and thm_second_incompleteness in the pedestal. Done 2026-12-28 as theorems of 𝒯 about codes, from the premise
+     DerivesLoebSteps(l, k) (mktd1/library/syntax_code_loeb.ML). Open: prove this premise for one list l (GitHub #111).
 
 How to tell it is achieved.
   - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list
