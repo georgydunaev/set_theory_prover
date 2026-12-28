@@ -6,6 +6,7 @@
 #   (scaleMap K F)          (t, v) |-> t v, a map K x F -> F; its derivative at (t, v) is (s, w) |-> s v + t w
 #   (timesMap K E F s f)    x |-> s(x) f(x) for s : E -> K and f : E -> F
 use "partial_derivative.obt";
+use "norm_topology.obt";
 
 # ---- continuous maps ----
 
@@ -24,21 +25,27 @@ Schema continuous_after (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpa
 Schema group_sub_eq (G : AbelianGroup) (u : (el G)) (u' : (el G)) (v : (el G)) (v' : (el G)) (e : (Id (el G) u u')) (d : (Id (el G) v v')) : (Id (el G) (gadd G u (gneg G v)) (gadd G u' (gneg G v'))) :=
   (group_add_eq G u u' (gneg G v) (gneg G v') e (group_neg_eq G v v' d)) ;
 
-# [WHY] Function extensionality is not assumed, so a property of f is carried over to a map with the same values by a proof.
-abbrevFm SameValues (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (g : (Fun K E F)) := (Forall (x : (el (vecs E))) -> (Id (el (vecs F)) (f x) (g x))) ;
-Schema continuous_same (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (g : (Fun K E F)) (same : (SameValues K E F f g)) (a : (el (vecs E))) (h : (NormContinuousAt K E F f a)) : (NormContinuousAt K E F g a) :=
-  (fn (e : (rel (ring K))) => (fn (p : (flt K (rzero (ring K)) e)) => (exists_elim (d. i.
-    (norm_within_intro K E F g a e d (fst i) (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) d)) =>
+# [WHY] Function extensionality is not assumed, and a map matters only on an open set W here (smooth_map.obt). So a property of f at a point of W is
+# carried over to a map with the same values on W by a proof.
+abbrevFm IsNormOpen (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) := ((normOpens K E) W) ;
+abbrevFm SameOn (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (W : (Sets (el (vecs E)))) (f : (Fun K E F)) (g : (Fun K E F)) := (Forall (x : (el (vecs E))) -> (Forall (w : (W x)) -> (Id (el (vecs F)) (f x) (g x)))) ;
+Schema same_difference (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (W : (Sets (el (vecs E)))) (f : (Fun K E F)) (g : (Fun K E F)) (same : (SameOn K E F W f g)) (y : (el (vecs E))) (a : (el (vecs E))) (v : (W y)) (w : (W a)) : (Id (el (vecs F)) (nsub K F (f y) (f a)) (nsub K F (g y) (g a))) :=
+  (group_sub_eq (vecs F) (f y) (g y) (f a) (g a) ((same y) v) ((same a) w)) ;
+Schema continuous_same (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (f : (Fun K E F)) (g : (Fun K E F)) (same : (SameOn K E F W f g)) (a : (el (vecs E))) (w : (W a)) (h : (NormContinuousAt K E F f a)) : (NormContinuousAt K E F g a) :=
+  (fn (e : (rel (ring K))) => (fn (p : (flt K (rzero (ring K)) e)) => (exists_elim (d. i. (exists_elim (r. j. (exists_elim (m. l.
+    (norm_within_intro K E F g a e m (fst l) (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) m)) =>
       (flt_eq K (norm F (nsub K F (f y) (f a))) (norm F (nsub K F (g y) (g a))) e e
-        (norm_eq K F (nsub K F (f y) (f a)) (nsub K F (g y) (g a)) (group_sub_eq (vecs F) (f y) (g y) (f a) (g a) (same y) (same a))) (refl e) (((snd i) y) t))))))
-    ((h e) p)))) ;
-Schema derivative_same (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (g : (Fun K E F)) (same : (SameValues K E F f g)) (a : (el (vecs E))) (L : (Fun K E F)) (h : (IsDerivative K E F f a L)) : (IsDerivative K E F g a L) :=
-  (both (IsLinear K E F L) (SmallRemainder K E F g a L) (fst h) (fn (e : (rel (ring K))) => (fn (p : (flt K (rzero (ring K)) e)) => (exists_elim (d. i.
-    (exists_intro (d. (Both (flt K (rzero (ring K)) d) (RemainderWithin K E F g a L e d))) d (both (flt K (rzero (ring K)) d) (RemainderWithin K E F g a L e d) (fst i)
-      (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) d)) =>
+        (norm_eq K F (nsub K F (f y) (f a)) (nsub K F (g y) (g a)) (same_difference K E F W f g same y a (((snd j) y) (flt_le_trans K (norm E (nsub K E y a)) m r t (snd (snd l)))) w)) (refl e)
+        (((snd i) y) (flt_le_trans K (norm E (nsub K E y a)) m d t (fst (snd l)))))))))
+    (smaller_above K d r (rzero (ring K)) (fst i) (fst j)))) ((o a) w))) ((h e) p)))) ;
+Schema derivative_same (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (f : (Fun K E F)) (g : (Fun K E F)) (same : (SameOn K E F W f g)) (a : (el (vecs E))) (w : (W a)) (L : (Fun K E F)) (h : (IsDerivative K E F f a L)) : (IsDerivative K E F g a L) :=
+  (both (IsLinear K E F L) (SmallRemainder K E F g a L) (fst h) (fn (e : (rel (ring K))) => (fn (p : (flt K (rzero (ring K)) e)) => (exists_elim (d. i. (exists_elim (r. j. (exists_elim (m. l.
+    (exists_intro (d. (Both (flt K (rzero (ring K)) d) (RemainderWithin K E F g a L e d))) m (both (flt K (rzero (ring K)) m) (RemainderWithin K E F g a L e m) (fst l)
+      (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) m)) =>
         (transport (el (vecs F)) (z. (fle K (norm F (nsub K F z (L (nsub K E y a)))) (rmul (ring K) e (norm E (nsub K E y a))))) (nsub K F (f y) (f a)) (nsub K F (g y) (g a))
-          (group_sub_eq (vecs F) (f y) (g y) (f a) (g a) (same y) (same a)) (((snd i) y) t)))))))
-    (((snd h) e) p))))) ;
+          (same_difference K E F W f g same y a (((snd j) y) (flt_le_trans K (norm E (nsub K E y a)) m r t (snd (snd l)))) w)
+          (((snd i) y) (flt_le_trans K (norm E (nsub K E y a)) m d t (fst (snd l))))))))))
+    (smaller_above K d r (rzero (ring K)) (fst i) (fst j)))) ((o a) w))) (((snd h) e) p))))) ;
 
 Schema linear_continuous (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (L : (Fun K E F)) (h : (IsLinear K E F L)) (b : (Bounded K E F L)) : (IsContinuousMap K E F L) :=
   (fn (a : (el (vecs E))) => (map_derivative_continuous K E F L a L (map_derivative_linear K E F L h a) b)) ;
