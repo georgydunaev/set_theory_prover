@@ -4,7 +4,7 @@ tests/test_hol_definitions.py — Verification Suite for:
   1. Item 11: Typing colon ':' notation (A:Prop), (x:Class), (p:Bool) across both variants.
   2. Item 12: thm_a03 eta-equivalence:
        (λ(A:Prop). (λ(B:Prop). (λ(p:(A ∧ B)). fst(p)))) ≡ (λ(A:Prop). (λ(B:Prop). fst))
-  3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/hol_definitions.ML`)
+  3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/experiments/hol_definitions.ML`)
      with 8 conservative definitions not hardcoded in the core AST.
   4. Item 14: `TpSymbol` pretty-printing (`Truth_Expre_dStr`) and simultaneous substitution
      (`Truth_Expre_simSubst`) in `program/mktd1/main/all.ML`.
