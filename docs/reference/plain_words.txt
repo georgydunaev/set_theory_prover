@@ -2014,7 +2014,7 @@ If x is the code of a name and p is the code of a formula, then ClassEpsilonCode
 If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaSubstitutionCode(x, s, p) is the code of the formula ‹⟦𝛗⟧⦇⟦e₁⟧/⦃v⦄⦈›.
 
 @ thm_formula_substitution_code_is_formula
-If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
 
 @ def_term_substitution_code
 If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermSubstitutionCode(x, s, t) is the code of the class term ‹⟦e₂⟧⦇⟦e₁⟧/⦃v⦄⦈›.
@@ -2026,7 +2026,7 @@ If x is the code of a name, and s and t are codes of class terms, then TermSubst
 If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaLetCode(x, s, p) is the code of the formula ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦𝛗⟧›.
 
 @ thm_formula_let_code_is_formula
-If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
 
 @ def_term_let_code
 If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermLetCode(x, s, t) is the code of the class term ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦e₂⟧›.
@@ -2071,7 +2071,7 @@ z is the code of an instance of the axiom about the term ‹ε⦃v⦄.⟦𝛗⟧
 z is the code of an axiom that states the equivalence of an explicit substitution in a formula and its result.
 
 @ def_term_substitution_axiom
-z is the code of an axiom that states the equality of an explicit substitution in a class term e₁nd its result.
+z is the code of an axiom that states the equality of an explicit substitution in a class term and its result.
 
 @ def_formula_let_axiom
 z is the code of an axiom that states what a formula with let means.
