@@ -174,7 +174,9 @@ struct
     val open_bound =
       let
         fun claim n = imp (all_proved n) (shows (A.forall vz (body z_ n)))
-        fun cases (hw, no_y, no_z) parts_ hn step_case =     (* parts_: |- m in closed_terms for the variables m in n; step_case: PA |- S(y + z) = n --> c, as a derivation from its premise *)
+        (* parts_: |- m in closed_terms for the variables m in n; step_case: PA |- S(y + z) = n --> c, as a derivation from its
+           premise *)
+        fun cases (hw, no_y, no_z) parts_ hn step_case =
           let
             val cn = E.closed_numeral hn
             val n = A.element hn
