@@ -26,12 +26,19 @@ Delete this file when the issues in work are closed.
 | #31 | Done: the three articles, with the soundness proof on paper; the format `.mktds` (`program/mktds/mktds_reader.ML`, `library.mktds`, article `mktds_file_syntax.tex`). `tools/build_models.sh --publish` adds the articles to the index pages of the site together with their PDFs (`docs/want/plans/mktds_articles_site.patch`); delete the patch after that |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
-| #33 | The question is answered: yes. D1 for `thm_derivable_sequents_closed` is proved in one process in 6.6 minutes with 3.5 GB (PLAN 10, second measurement; `program/experiments/mktd1_proof_codes.ML`). So the size no longer blocks steps 4.6 to 4.10. #35, #34, #36 and #37 are done (`syntax_code_relations.ML`, `syntax_code_contexts.ML`, `syntax_code_axioms.ML`, `syntax_code_provability.ML` in `program/mktd1/library/`). Order: #38, then #7 and #8. For large theorems the code stands as a constant; that it equals Enc of the formula is written out only below 1000 nodes |
+| #33 | The question is answered: yes. D1 for `thm_derivable_sequents_closed` is proved in one process in 6.6 minutes with 3.5 GB (PLAN 10, second measurement; `program/experiments/mktd1_proof_codes.ML`). So the size no longer blocks steps 4.6 to 4.10. #35, #34, #36 and #37 are done (`syntax_code_relations.ML`, `syntax_code_contexts.ML`, `syntax_code_axioms.ML`, `syntax_code_provability.ML` in `program/mktd1/library/`). #7, the diagonal lemma, is done too (`syntax_code_diagonal.ML`). Open: #38, then #8. For large theorems the code stands as a constant; that it equals Enc of the formula is written out only below 1000 nodes |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). For the operator to confirm: `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Open: the theory files and printers of the other systems |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
+
+## In work (2026-12-28, 15:25 UTC)
+- **#7, diagonal lemma:** done. Not run for it: the page export (the next site run does it).
+- **#38, the list of T.** `thm_closure_of_the_list` is NOT proved yet. The work is done in pieces of a few minutes: `bash tools/heap_debug.sh save` once, then
+  `bash program/experiments/mktd1_closure_list.sh` again and again; each call saves what it proved (`build/heap/closure/`), and the next one goes on from there. When it says
+  "left 0": the same with `assemble`. In all 290 pieces of work (107 cited theorems, 183 closed formulas), about an hour of computing.
+- **#8** is not started. The bridge axiom needs the two proofs for Q6 and Q7 of PLAN 10 first, read by a second reader.
 
 What is "in work" is in the history only when a commit names its ticket. Otherwise start it again.
 

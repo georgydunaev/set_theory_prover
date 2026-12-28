@@ -17,8 +17,7 @@ three with their induction. `program/mktd1/library/syntax_encoding.ML`
 proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
 and, for `φ` without code variables, `Fml(Enc(φ))`. Step 3 (#8264): `program/mktd1/library/syntax_derivations.ML` has
 `ContextMemberPairs`, `ContextInclusion`, `PropositionalRules`, `QuantifierRules` and `PropositionalAxiom`; `syntax_axioms.ML` has the other axiom schemata and `LogicalAxiom`; `syntax_provability.ML` has
-`DerivableSequents(D)` with closure, induction and monotonicity, and `Provable(D, p)`, the `Prov_T(D, c)` of this plan. Not proved: that a substitution in a code has at most one result;
-the diagonal lemma (step 5) needs it. Each step is one
+`DerivableSequents(D)` with closure, induction and monotonicity, and `Provable(D, p)`, the `Prov_T(D, c)` of this plan. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 
 ## 1. Target shape
@@ -91,7 +90,11 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    [WHY] The code of a name has 8 bits for each character, so the code of one axiom with a symbol, written out, is far above 160
    symbols. EncAx writes a name with `Bits0000`, ..., `Bits1111`, two for each character: step 4 must state "D contains the codes of these axioms" by names for the codes of the symbols and of the parts.
 4. **Derivability conditions**: section 5.
-5. **Diagonal lemma** in T: representability of `Sub(c, n)` on codes, then the fixed point.
+5. **Diagonal lemma** in T (done, GitHub #7): `thm_diagonal_lemma` in `program/mktd1/library/syntax_code_diagonal.ML`, for every D with
+   `DerivesDiagonalSteps(D)` and every formula p, not only for a given one. No function `Sub(c, n)` is used: the relation `DiagonalPairs(y)` has the pairs of a code c and
+   the result of putting the code term of c for y in c, and its second part is unique by `thm_substitution_pairs_unique` (`syntax_substitution_unique.ML`)
+   and `thm_code_term_unique`. The premise on p, that x can be put for itself, excludes a formula variable with the name x. `DerivesDiagonalSteps(D)` has the premises of 4.7
+   about substitution, the facts about code terms, and three closed formulas; a list l as in 4.10 has to supply them.
 6. **Löb and Gödel II** as pedestal theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
    `thm_loeb` and `thm_second_incompleteness` derived from them, the two postulates deleted from
    `general_definition_allowlist`, and the model article's property (ii) argument replaced.
