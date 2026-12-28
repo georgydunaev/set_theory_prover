@@ -1919,6 +1919,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_sorts.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_inequality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_relations.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_contexts.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_axioms.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_substitutions.mktd1";
