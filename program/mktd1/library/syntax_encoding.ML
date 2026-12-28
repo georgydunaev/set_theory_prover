@@ -8,14 +8,11 @@
    would need an induction over the sort Fm, which the calculus does not have.
    Statements of F only: Enc is reflective. *)
 val lem_dunaev_pair_equal =
-  let open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit
+  let open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit
   in DefGen.verify "lem_dunaev_pair_equal"
     (List.foldr (fn (v,t) => allI v t)
       (suppose [] (Eq (EVar va) (EVar vc)) (fn first => suppose (gl_of first) (Eq (EVar vb) (EVar vd)) (fn second =>
-        let val first = at first second
-            val pairAB = pr (EVar va,EVar vb)
-            val same = rw first (Eq pairAB (pr (EVar vc,EVar vb))) (eqRefl (gl_of second) pairAB)
-        in rw second (Eq pairAB (pr (EVar vc,EVar vd))) same end))) [va,vb,vc,vd])
+        equalPairs first second))) [va,vb,vc,vd])
   end;
 
 structure SyntaxEncodingKit =

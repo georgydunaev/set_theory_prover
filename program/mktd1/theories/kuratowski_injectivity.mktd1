@@ -1,5 +1,5 @@
 theory MKTD1A;
-# KuratowskiPair of mktd1/library/ordered_pairs.ML: the definition, and that the pair of two sets is a set and determines them.
+# KuratowskiPair of mktd1/library/ordered_pairs.ML: the definition, and that the pair of two sets determines them.
 section "Kuratowski pairs";
 
 definition def_kuratowski_pair (a b) : opairK(a, b) = {{a, a}, {a, b}};
@@ -42,12 +42,4 @@ proof
     show b = d by orE dao da db;
   qed;
   show a = c /\ b = d by andI ac (orE bo bc (id {b = d}));
-qed;
-
-lemma lem_kuratowski_pair_set : forall a b. a set /\ b set --> opairK(a, b) set
-proof
-  take a b; assume h : a set /\ b set;
-  note l = andE1 (use (thm_unordered_set_pair [a, a]) (andI (andE1 h) (andE1 h)));
-  note r = andE1 (use (thm_unordered_set_pair [a, b]) h);
-  show opairK(a, b) set by rewrite [eqSym (unfold def_kuratowski_pair [a, b])] (andE1 (use (thm_unordered_set_pair [{a, a}, {a, b}]) (andI l r)));
 qed;

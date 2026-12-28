@@ -48,10 +48,8 @@ in
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
   val vR = vari "R" and vg = vari "g" and vh = vari "h" and vk = vari "k" and vq = vari "q" and vp = vari "p"
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
-  fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   val closure = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
   val elemIff = elem def_context_member_pairs_cert []
   fun inclusion (g,h) = unf def_context_inclusion_cert [g,h]
@@ -69,7 +67,7 @@ in
     (leastClosed (List.take (letterNames,3)) contextMemberRules (contextMemberClosed,closure,elemIff,contextMemberPairs,vR)
       (fn i => fn _ => fn facts =>
         let fun s k = in_set (List.nth (facts,k))
-        in if i = 0 then pairOf (s 0) (pairOf (s 0) (s 1)) else pairOf (s 0) (pairOf (s 1) (s 2)) end))
+        in if i = 0 then pairIsSet (s 0) (pairIsSet (s 0) (s 1)) else pairIsSet (s 0) (pairIsSet (s 1) (s 2)) end))
 
   val thm_context_member_pairs_induction = law1 "thm_context_member_pairs_induction" vR (fn W =>
     suppose [] (contextMemberClosed W) (leastInduction elemIff contextMemberPairs W))
@@ -92,7 +90,6 @@ in
   (* a member of the longer list q, g is q or a member of g; the empty list has no member.
      [WHY] Both by one induction: the pairs <p,g> with a list g that is not empty, and with p in one of its two places. *)
   local
-    val injective = EqSubst.freshen thm_dunaev_opair_injective
     fun placed (z,p,q,g) = And (Eq z (pr (p,pr (q,g)))) (Or (Eq p q) (inContext p g))
     fun someList (z,p,q) = Ex vg (placed (z,p,q,EVar vg))
     fun someFirst (z,p) = Ex vq (someList (z,p,EVar vq))
@@ -117,8 +114,8 @@ in
       suppose [] (inContext p (pr (q,g))) (fn m => byPlace m (fn ts => fn h =>
         let
           val [p',q',g'] = ts
-          val outer = use (allE injective [p,pr (q,g),p',pr (q',g')]) (andE1 h)
-          val inner = use (allE injective [q,g,q',g']) (andE2 outer)
+          val outer = equalParts (andE1 h)
+          val inner = equalParts (andE2 outer)
           val (first,later) = dest_or (concl (andE2 h))
           fun under f k = k (hyp (f :: gl_of h) f)
         in orE (andE2 h)
@@ -129,8 +126,8 @@ in
       negI (byPlace (Ident Fau (inContext p emp)) (fn ts => fn h =>
         let
           val [p',q',g'] = ts
-          val e = andE2 (use (allE injective [p,emp,p',pr (q',g')]) (andE1 h))
-        in negE (at (freshAll lem_dunaev_pair_not_empty [q',g']) e) (eqSym e) end)))
+          val e = andE2 (equalParts (andE1 h))
+        in emptyIsNoPair e end)))
   end
 end;
 
@@ -568,14 +565,14 @@ val _ = List.app (ignore o ThmWithPrf.InT)
 
 (* the premise NotFreeInContext(y,g) of the rules with a new name, along the list g *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
   fun freeIff (y,g) = unf def_not_free_in_context_cert [y,g]
   fun notFreeI gl (y,g) prove =
     let val v = DefGen.fresh_var ()
         val body = suppose gl (inContext (EVar v) g) prove
         val (x,_) = dest_fora (rhsOf (freeIff (y,g)))
     in bwd (freeIff (y,g)) (allI x (allE (allI v body) [EVar x])) end
-  fun member m = #1 (valOf (destCHOPair (case #1 (dest_in (concl m)) of EInject h => h | _ => err "a pair")))
+  fun member m = #1 (pairParts (#1 (dest_in (concl m))))
 in
   val thm_not_free_in_empty_context = law1 "thm_not_free_in_empty_context" vy (fn y =>
     notFreeI [] (y,emp) (fn m =>

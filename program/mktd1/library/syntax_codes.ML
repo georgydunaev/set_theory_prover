@@ -354,7 +354,7 @@ end;
 
 (* ---- V_omega ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit OrdinalIterationKit StageMemberKit SyntaxCodeKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit VonNeumannStageKit OrdinalIterationKit StageMemberKit SyntaxCodeKit
   val subject = OrdinalArithmeticKit.subject
   val omOn = OrdinalArithmeticKit.omOn
   fun onOf nIn = inOn nIn (at omOn nIn)
@@ -405,8 +405,8 @@ in
       common (andE1 h) (andE2 h) (fn nIn => fn subA => fn subB =>
         let val nIn = at nIn subB
             val (_,S) = dest_sub (concl subB)
-            val setPair = use (freshAll thm_dunaev_pair_set [a,b]) (both (at (in_set (andE1 h)) subB) (at (in_set (andE2 h)) subB))
-            val low = use (freshAll lem_dunaev_pair_in_powers [a,b,S]) (both (at subA subB) subB)
+            val setPair = pairIsSet (at (in_set (andE1 h)) subB) (at (in_set (andE2 h)) subB)
+            val low = use (freshAll DunaevPair.in_powers [a,b,S]) (both (at subA subB) subB)
             val (nIn,high) = climb (climb (climb (climb (nIn,subRefl (gl_of subB) S))))
         in intoHf nIn (subTrans low high) setPair end)))
 
@@ -421,8 +421,7 @@ end;
 structure NameClosureKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit VonNeumannStageKit SyntaxCodeKit
   fun subjectOf m = #1 (dest_in (concl m))
   fun argument closed = case concl closed of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass N))]))) => N | _ => err "isNameClosed"
@@ -436,7 +435,7 @@ in
         val body = #2 (conj (rhsOf rule))
         val (v,inner) = dest_ex body
         val atB = case Truth_Expression_subst (lo b) Nat.zero v inner of SOME f => f | NONE => err "lem_one_bit_longer_member"
-        val setZ = use (allE pairSet [b,n]) (both (in_set (andE1 h)) (in_set (andE2 h)))
+        val setZ = pairIsSet (in_set (andE1 h)) (in_set (andE2 h))
       in bwd rule (andI setZ (exI body b (exI atB n (andI h (eqRefl (gl_of h) z))))) end))
   (* b in 2, n in M ==> (b,n) in OneBitLonger(M)
      [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
@@ -486,7 +485,7 @@ local
         and part f = case f of EInject (HP (TpIn ab)) => ab | _ => (valOf (setPart f),emp)
     in go shape end
   val inHf = build (EqSubst.freshen thm_hf_pair_closed) (numeralInHf,thm_hf_empty_member)
-  val isSet = build (EqSubst.freshen thm_dunaev_pair_set) (numeralSet,emptySet)
+  val isSet = build (EqSubst.freshen DunaevPair.pair_set) (numeralSet,emptySet)
   (* prove a formation step at the classes classOf, from the facts x_i in classOf(domain i) *)
   fun proveStep gl names classOf ({domain,...} : step) k =
     let
@@ -603,7 +602,7 @@ end;
    Omnis, Credo or an axiom of F only. *)
 val _ = List.app (ignore o ThmWithPrf.InT)
   [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_pair_closed,
-   lem_dunaev_pair_not_empty,thm_dunaev_opair_injective,
+   DunaevPair.not_empty,DunaevPair.injective,
    NameClosureKit.lem_one_bit_longer_member,thm_name_codes_closed,thm_name_codes_induction,
    lem_variable_code,lem_variable_codes_in_hf,
    thm_syntax_codes_closed,thm_syntax_code_induction,thm_syntax_codes_in_hf];
