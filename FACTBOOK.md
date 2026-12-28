@@ -34,8 +34,8 @@ symbols for the classes the axioms provide (pair, complement, choice, universe, 
 finite list of axioms of the theory about terms built from them, without a schema
 (`program/nbgt/nbgt_pedestal.ML`: `NBGTLanguage.axioms`, `NBGTPedestal`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
-the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
-the compiler of the `.mktd3` language (below).
+the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/surface/`,
+the reader and translator of `.mktd3` proof expressions, or with the proof expressions of `program/mktd3/library/nbg_*.ML`.
 Axiom sources and choices: `program/nbgt/nbgt_pedestal.ML.dev.md`.
 
 **MKTDS** (operator, 2026-12-24; S for schematic) is the core of the MKTD systems, Morse–Kelley class theory with global choice

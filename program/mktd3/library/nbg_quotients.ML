@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_quotients.ML
+  set_theory_prover/program/mktd3/library/nbg_quotients.ML
   Morse-Kelley Class Equivalence Relations, Quotients & Homomorphism Theorems.
   Architected & Implemented by Antigravity (Tickets TKT-038, TKT-039, TKT-040).
 

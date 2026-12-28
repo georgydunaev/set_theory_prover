@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGSetAlgebra (program/mktd3/nbg/nbg_set_algebra.ML).
+Unit test suite verifying NBGSetAlgebra (program/mktd3/library/nbg_set_algebra.ML).
 Implements Ticket TKT-025.
 """
 
@@ -22,7 +22,7 @@ class TestNBGSetAlgebra(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_set_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_set_algebra.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGSetAlgebra;

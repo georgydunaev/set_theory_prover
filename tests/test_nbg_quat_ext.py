@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGQuatExt (program/mktd3/nbg/nbg_quat_ext.ML)
+Unit test suite verifying NBGQuatExt (program/mktd3/library/nbg_quat_ext.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-630).
 """
 
@@ -23,8 +23,8 @@ class TestNBGQuatExt(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quat_stage3.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quat_ext.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quat_stage3.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quat_ext.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGQuatStage3;

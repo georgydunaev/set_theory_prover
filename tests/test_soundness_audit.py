@@ -142,7 +142,7 @@ val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
 
         sml_test_script = """
 PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/surface/proof_expressions.ML";
-PolyML.use "mktd3/nbg/nbg_quat_stage3.ML";
+PolyML.use "mktd3/library/nbg_quat_stage3.ML";
 
 open ProofExpressions;
 open NBGQuatStage3;

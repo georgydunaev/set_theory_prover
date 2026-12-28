@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGFunctions (program/mktd3/nbg/nbg_functions.ML)
+Unit test suite verifying NBGFunctions (program/mktd3/library/nbg_functions.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-627).
 """
 
@@ -22,7 +22,7 @@ class TestNBGFunctions(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGFunctions;
