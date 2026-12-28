@@ -65,12 +65,17 @@ struct
       val () = define_form ("isNameQuotationClosed", ["r"],
         conjs [inr (pair quoted_zero zero), bit ("bit0", bit0), bit ("bit1", bit1)])
       val () = define_term ("name_quotations", [], least "isNameQuotationClosed")
-      val () = define_form ("isQuotationClosed", ["r"], conjs
-        [one_name ("code_var", A.variable), one_name ("code_const", code_const),
-         all_sets [s, a, t, b] (imps [inr (pair vs va), inr (pair vt vb)] (inr (pair (quote "code_app" [vs, vt]) (code_app va vb)))),
-         all_sets [s, y, t, a] (imps [is_name vs vy, inr (pair vt va)] (inr (pair (quote "code_bind" [vs, vt]) (code_bind vy va))))])
+      val () = List.app define_form
+        [("isApplicationQuoted", ["r"],
+            all_sets [s, a, t, b] (imps [inr (pair vs va), inr (pair vt vb)] (inr (pair (quote "code_app" [vs, vt]) (code_app va vb))))),
+         ("isBindingQuoted", ["r"],
+            all_sets [s, y, t, a] (imps [is_name vs vy, inr (pair vt va)] (inr (pair (quote "code_bind" [vs, vt]) (code_bind vy va))))),
+         ("isQuotationClosed", ["r"], conjs [one_name ("code_var", A.variable), one_name ("code_const", code_const),
+            sy "isApplicationQuoted" [vr], sy "isBindingQuoted" [vr]])]
       val () = define_term ("quotations", [], least "isQuotationClosed")
     end
+    fun is_clause e = case e of Node ("isApplicationQuoted", _, _) => true | Node ("isBindingQuoted", _, _) => true | _ => false
+    fun opened_clause th = if is_clause (concl th) then open_def th else th
     val () = define_form ("isCodeClosed", ["r"], conjs
       [all_in y A.names (inr (A.variable vy)), all_in y A.names (inr (code_const vy)),
        all_in a vr (all_in b vr (inr (code_app va vb))), all_in y A.names (all_in a vr (inr (code_bind vy va)))])
@@ -88,7 +93,8 @@ struct
         val ys = body_variables goal
         fun members (Node ("And", _, [p, q])) = p :: members q | members p = [p]
         fun walk i goal vs hs =
-          case goal of
+          if is_clause goal then let val ys = body_variables goal in close_def_with ys goal (walk i (definiens (unfold ys goal)) vs hs) end
+          else case goal of
             Node ("AllSet", [y], [g]) => allSetI y (walk i g (vs @ [Var y]) hs)
           | Node ("Imp", _, [h, g]) => impI h (walk i g vs (hs @ [h]))
           | Node ("In", _, [z as Node ("pair", _, [a, b]), _]) =>
@@ -101,7 +107,7 @@ struct
                   | _ => raise MKTDS "pair_induction"
                 val facts = List.map fact hs
                 val member = A.in_least (z, K) (is_set sets z) (fn (cs, lift) =>
-                  impEs (at_with sets vs (List.nth (cs, i))) (List.map (fn (m, SOME _) => lift m | (m, NONE) => m) facts))
+                  impEs (at_with sets vs (opened_clause (List.nth (cs, i)))) (List.map (fn (m, SOME _) => lift m | (m, NONE) => m) facts))
               in impE (#1 (in_pairs sets spec (a, b))) (andI2 member (List.nth (cases, i) (vs, sets, facts))) end
           | _ => raise MKTDS "pair_induction"
         val gs = members (definiens (unfold ys goal))
@@ -112,7 +118,7 @@ struct
     val code_induction = pair_induction ("isQuotationClosed", quotations)
     (* the clause i of a relation, used for theorems: vs the terms for its variables *)
     fun clause K i z sets vs ths =
-      A.in_least (z, K) (is_set sets z) (fn (cs, lift) => impEs (at_with (List.map (is_set sets) vs) vs (List.nth (cs, i)))
+      A.in_least (z, K) (is_set sets z) (fn (cs, lift) => impEs (at_with (List.map (is_set sets) vs) vs (opened_clause (List.nth (cs, i))))
         (List.map (fn th => case concl th of Node (_, _, [_, k]) => if k = K then lift th else th | _ => th) ths))
 
     (* ---- what a coded theory has to prove ---- *)
@@ -123,56 +129,55 @@ struct
     fun q_not_free s t = quote "NotFreeIn" [s, t]
     fun q_free_for w s t = quote "FreeForIn" [w, s, t]
     val (q0, q1) = (fn t => quote "bit0" [t], fn t => quote "bit1" [t])
-    fun name_rules (s, t) =
-      [differs (q0 s) quoted_zero, differs quoted_zero (q0 s), differs (q1 s) quoted_zero, differs quoted_zero (q1 s),
-       differs (q0 s) (q1 t), differs (q1 s) (q0 t),
-       oimp (differs s t) (differs (q0 s) (q0 t)), oimp (differs s t) (differs (q1 s) (q1 t))]
-    (* s and w are quoted names, t and v quoted codes *)
-    fun not_free_rules (s, w, t, v) =
-      [oimp (differs s w) (q_not_free s (quote "code_var" [w])), q_not_free s (quote "code_const" [w]),
-       oimp (q_not_free s t) (oimp (q_not_free s v) (q_not_free s (quote "code_app" [t, v]))),
-       q_not_free s (quote "code_bind" [s, t]), oimp (q_not_free s t) (q_not_free s (quote "code_bind" [w, t]))]
-    (* p too is a quoted code *)
-    fun free_for_rules (s, w, t, v, p) =
-      [oimp (q_not_free s t) (q_free_for p s t), q_free_for p s (quote "code_var" [w]),
-       oimp (q_free_for p s t) (oimp (q_free_for p s v) (q_free_for p s (quote "code_app" [t, v]))),
-       oimp (q_not_free w p) (oimp (q_free_for p s t) (q_free_for p s (quote "code_bind" [w, t])))]
+    (* the rules: for each class its name, how many quoted names and quoted codes a formula is about, and the formulas *)
+    fun wrong _ = raise MKTDS "rules"
+    val rule_table =
+      [("empty_name_rules", (2, 0), fn ([s, _], _) => [differs (q0 s) quoted_zero, differs quoted_zero (q0 s), differs (q1 s) quoted_zero, differs quoted_zero (q1 s)]
+         | _ => wrong ()),
+       ("bit_rules", (2, 0), fn ([s, t], _) => [differs (q0 s) (q1 t), differs (q1 s) (q0 t),
+         oimp (differs s t) (differs (q0 s) (q0 t)), oimp (differs s t) (differs (q1 s) (q1 t))] | _ => wrong ()),
+       ("not_free_leaf_rules", (2, 0), fn ([s, w], _) =>
+         [oimp (differs s w) (q_not_free s (quote "code_var" [w])), q_not_free s (quote "code_const" [w])] | _ => wrong ()),
+       ("not_free_rules", (2, 2), fn ([s, w], [t, v]) =>
+         [oimp (q_not_free s t) (oimp (q_not_free s v) (q_not_free s (quote "code_app" [t, v]))),
+          q_not_free s (quote "code_bind" [s, t]), oimp (q_not_free s t) (q_not_free s (quote "code_bind" [w, t]))] | _ => wrong ()),
+       ("free_for_leaf_rules", (2, 2), fn ([s, w], [t, p]) =>
+         [oimp (q_not_free s t) (q_free_for p s t), q_free_for p s (quote "code_var" [w])] | _ => wrong ()),
+       ("free_for_rules", (2, 3), fn ([s, w], [t, v, p]) =>
+         [oimp (q_free_for p s t) (oimp (q_free_for p s v) (q_free_for p s (quote "code_app" [t, v]))),
+          oimp (q_not_free w p) (oimp (q_free_for p s t) (q_free_for p s (quote "code_bind" [w, t])))] | _ => wrong ())]
     fun one_of fs = Node ("Or", [], List.map (eq vx) fs)
     fun some_of xs p = List.foldr (fn (x, p) => ex x p) p xs
     val () = List.app define_term
       [("name_terms", [], class t (ex x (is_name vt vx))),
-       ("code_terms", [], class t (ex x (is_code vt vx))),
-       ("name_rules", [], class x (some_of [s, t] (conjs [mem vs name_terms, mem vt name_terms, one_of (name_rules (vs, vt))]))),
-       ("not_free_rules", [], class x (some_of [s, w, t, v] (conjs
-          [mem vs name_terms, mem vw name_terms, mem vt code_terms, mem vv code_terms, one_of (not_free_rules (vs, vw, vt, vv))]))),
-       ("free_for_rules", [], class x (some_of [s, w, t, v, p] (conjs
-          [mem vs name_terms, mem vw name_terms, mem vt code_terms, mem vv code_terms, mem vp code_terms,
-           one_of (free_for_rules (vs, vw, vt, vv, vp))])))]
-    val rule_classes = ["name_rules", "not_free_rules", "free_for_rules"]
+       ("code_terms", [], class t (ex x (is_code vt vx)))]
+    val () = List.app (fn (name, (n, k), formulas) =>
+      let val (xs, ys) = (List.take ([s, w], n), List.take ([t, v, p], k))
+          val (ns, cs) = (List.map Var xs, List.map Var ys)
+      in define_term (name, [], class x (some_of (xs @ ys) (conjs
+           (List.map (fn n => mem n name_terms) ns @ List.map (fn c => mem c code_terms) cs @ [one_of (formulas (ns, cs))])))) end) rule_table
+    val rule_classes = List.map #1 rule_table
     fun knows d = sy "provesCodeRules" [d]
     val () = define_form ("provesCodeRules", ["d"], conjs (List.map (fn k => all_in a (sy k []) (proves vd va)) rule_classes))
 
     val base = [theory vd, knows vd]
-    val rules = parts 3 (open_def (assume (knows vd)))
+    val rules = parts (length rule_classes) (open_def (assume (knows vd)))
     fun some_term sets h = case concl h of       (* the pair (t, c) is a quotation  |- t in name_terms, or code_terms *)
         Node (_, _, [Node (_, _, [t, c]), Node (k, _, _)]) =>
           A.into_class (t, if k = "quotations" then code_terms else name_terms) (is_set sets t) (fn goal => case goal of
             Node ("Ex", [y], [r]) => exI y r c h | _ => raise MKTDS "some_term")
       | _ => raise MKTDS "some_term"
-    (* |- Proves(d, rule number i), for terms ts that are quotations by the theorems hs *)
-    fun rule (class_, k, formulas) i sets hs =
+    (* |- Proves(d, f), for the formula number i of the class, about the names and codes that are quoted by the theorems hs and cs *)
+    fun rule name i sets (hs, cs) =
       let
-        val ms = List.map (some_term sets) hs
-        val f = List.nth (formulas (List.map A.element ms), i)
+        val ((_, _, formulas), known) = valOf (List.find (fn ((n, _, _), _) => n = name) (ListPair.zip (rule_table, rules)))
+        val (ns, ks) = (List.map (some_term sets) hs, List.map (some_term sets) cs)
+        val ms = ns @ ks
+        val f = List.nth (formulas (List.map A.element ns, List.map A.element ks), i)
         fun some p [] = by (refl f :: ms) p
           | some (Node ("Ex", [y], [r])) (m :: rest) = exI y r (A.element m) (some (put [] (A.element m) y r) rest)
           | some _ _ = raise MKTDS "rule"
-      in allInE (List.nth (rules, k)) (A.into_class (f, sy class_ []) (is_set sets f) (fn goal => some goal ms)) end
-    fun name_rule i sets (hs, ht) = rule ("name_rules", 0, fn [s, t] => name_rules (s, t) | _ => raise MKTDS "rule") i sets [hs, ht]
-    fun not_free_rule i sets (hs, hw, ht, hv) =
-      rule ("not_free_rules", 1, fn [s, w, t, v] => not_free_rules (s, w, t, v) | _ => raise MKTDS "rule") i sets [hs, hw, ht, hv]
-    fun free_for_rule i sets (hs, hw, ht, hv, hp) =
-      rule ("free_for_rules", 2, fn [s, w, t, v, p] => free_for_rules (s, w, t, v, p) | _ => raise MKTDS "rule") i sets [hs, hw, ht, hv, hp]
+      in allInE known (A.into_class (f, sy name []) (is_set sets f) (fn goal => some goal ms)) end
     fun inside_d sets q ths = derive sets vd q (List.foldl (fn (th, f) => App (f, Known th)) (Known (hd ths)) (tl ths))
 
     (* ---- names: different names have quotations that d proves to be different ----
@@ -228,17 +233,18 @@ struct
         val th = double_induction (fn (s, x) => fn (t, y) => imp (neg (eq x y)) (proves vd (differs s t))) (fn (i, j) => fn sets => fn (hs, ht, known) =>
           let val h = neg (eq (name_of i hs) (name_of j ht))
               val goal = proves vd (differs (quote_of i hs) (quote_of j ht))
-              fun fact k hs ht = up_to_plain goal (name_rule k sets (hs, ht))
+              fun fact name k hs ht = up_to_plain goal (rule name k sets ([hs, ht], []))
               val (x0, y0) = (#2 (ends hs), #2 (ends ht))
               val th = case (i, j) of
                   (0, 0) => raa goal (notE (assume h) (refl zero))
-                | (1, 0) => fact 0 hs ht | (0, 1) => fact 1 ht hs | (2, 0) => fact 2 hs ht | (0, 2) => fact 3 ht hs
-                | (1, 2) => fact 4 hs ht | (2, 1) => fact 5 hs ht
+                | (1, 0) => fact "empty_name_rules" 0 hs ht | (0, 1) => fact "empty_name_rules" 1 ht hs
+                | (2, 0) => fact "empty_name_rules" 2 hs ht | (0, 2) => fact "empty_name_rules" 3 ht hs
+                | (1, 2) => fact "bit_rules" 0 hs ht | (2, 1) => fact "bit_rules" 1 hs ht
                 | _ =>
                     let val f = #1 (with_bit i)
                         val e = eq x0 y0
                         val no = notI e (notE (assume h) (move (fn u => eq (f x0) (f u)) (assume e) (refl (f x0))))
-                    in inside_d sets (differs (quote_of i hs) (quote_of j ht)) [name_rule (if i = 1 then 6 else 7) sets (hs, ht), impE (valOf known) no] end
+                    in inside_d sets (differs (quote_of i hs) (quote_of j ht)) [rule "bit_rules" (i + 1) sets ([hs, ht], []), impE (valOf known) no] end
           in impI h th end)
       in prove [d] base th end
 
@@ -341,7 +347,6 @@ struct
       in allI t (allSetI x (allI w (least_parts (free_for vt vx) (shape_of free_for_forms) cases))) end
 
     (* ---- the verification ---- *)
-    val some_code = clause quotations 1 (pair (quote "code_const" [quoted_zero]) (code_const zero)) [] [quoted_zero, zero] [zero_quoted]
     val name_sets = [assume (set vs), assume (set vx)]
     fun use_base lemma d = impEs (allE d lemma) (List.map assume base)
     (* all d. ... for all quoted names (s, x) and quoted codes (t, w): NotFreeIn(x, w) --> d proves "NotFreeIn(s, t)" *)
@@ -357,22 +362,22 @@ struct
              let val sets = sets @ name_sets val h = not_free vx (A.variable y0)
                  val no = parts_at 0 built_var sets [y0] (assume h)
                  val apart = impEs (at_with sets [t0, y0] (impE (at_with sets [vs, vx] (use_base different_names_verified vd)) h_name)) [m, no]
-             in impI h (inside_d sets (goal (quote "code_var" [t0])) [not_free_rule 0 sets (h_name, m, some_code, some_code), apart]) end
+             in impI h (inside_d sets (goal (quote "code_var" [t0])) [rule "not_free_leaf_rules" 0 sets ([h_name, m], []), apart]) end
             | _ => raise MKTDS "case",
-           fn ([t0, y0], sets, [(m, _)]) => impI (not_free vx (code_const y0)) (not_free_rule 1 (sets @ name_sets) (h_name, m, some_code, some_code))
+           fn ([t0, y0], sets, [(m, _)]) => impI (not_free vx (code_const y0)) (rule "not_free_leaf_rules" 1 (sets @ name_sets) ([h_name, m], []))
             | _ => raise MKTDS "case",
            fn ([s1, a1, t1, b1], sets, [(m1, k1), (m2, k2)]) =>
              let val sets = sets @ name_sets val h = not_free vx (code_app a1 b1)
                  val both = parts_at 1 built_app sets [a1, b1] (assume h)
              in impI h (inside_d sets (goal (quote "code_app" [s1, t1]))
-                  [not_free_rule 2 sets (h_name, h_name, m1, m2), known k1 (andE1 both), known k2 (andE2 both)]) end
+                  [rule "not_free_rules" 0 sets ([h_name, h_name], [m1, m2]), known k1 (andE1 both), known k2 (andE2 both)]) end
             | _ => raise MKTDS "case",
            fn ([s1, y1, t1, a1], sets, [(m1, _), (m2, k)]) =>
              let val sets = sets @ name_sets val h = not_free vx (code_bind y1 a1)
                  val (e, no) = (eq vx y1, not_free vx a1)
                  val one = impEs (at_with sets [s1, y1] (impE (at_with sets [vs, vx] quotation_of_name_unique) h_name)) [m1, assume e]
-                 val if_same = move (fn u => proves vd (goal (quote "code_bind" [u, t1]))) one (not_free_rule 3 sets (h_name, m1, m2, m2))
-                 val if_other = inside_d sets (goal (quote "code_bind" [s1, t1])) [not_free_rule 4 sets (h_name, m1, m2, m2), known k (assume no)]
+                 val if_same = move (fn u => proves vd (goal (quote "code_bind" [u, t1]))) one (rule "not_free_rules" 1 sets ([h_name, m1], [m2, m2]))
+                 val if_other = inside_d sets (goal (quote "code_bind" [s1, t1])) [rule "not_free_rules" 2 sets ([h_name, m1], [m2, m2]), known k (assume no)]
              in impI h (orE2 (parts_at 2 built_bind sets [y1, a1] (assume h)) if_same if_other) end
             | _ => raise MKTDS "case"]
         val th = code_induction (t, w, p vt vw) cases hc
@@ -390,18 +395,18 @@ struct
         fun known k h = impE (valOf k) h
         val cases =
           [fn ([_, y0], sets, [(m, _)]) =>
-             impI (free_for vq vx (A.variable y0)) (free_for_rule 1 (sets @ outer) (h_name, m, some_code, some_code, hp)) | _ => raise MKTDS "case",
+             impI (free_for vq vx (A.variable y0)) (rule "free_for_leaf_rules" 1 (sets @ outer) ([h_name, m], [hp, hp])) | _ => raise MKTDS "case",
            fn ([t0, y0], sets, [(m, _)]) =>
              let val sets = sets @ outer
                  val me = clause quotations 1 (pair (quote "code_const" [t0]) (code_const y0)) sets [t0, y0] [m]
              in impI (free_for vq vx (code_const y0)) (inside_d sets (goal (quote "code_const" [t0]))
-                  [free_for_rule 0 sets (h_name, h_name, me, me, hp), not_free_rule 1 sets (h_name, m, some_code, some_code)]) end
+                  [rule "free_for_leaf_rules" 0 sets ([h_name, h_name], [me, hp]), rule "not_free_leaf_rules" 1 sets ([h_name, m], [])]) end
             | _ => raise MKTDS "case",
            fn ([s1, a1, t1, b1], sets, [(m1, k1), (m2, k2)]) =>
              let val sets = sets @ outer val h = free_for vq vx (code_app a1 b1)
                  val both = parts_at 0 built_app sets [a1, b1] (assume h)
              in impI h (inside_d sets (goal (quote "code_app" [s1, t1]))
-                  [free_for_rule 2 sets (h_name, h_name, m1, m2, hp), known k1 (andE1 both), known k2 (andE2 both)]) end
+                  [rule "free_for_rules" 0 sets ([h_name, h_name], [m1, m2, hp]), known k1 (andE1 both), known k2 (andE2 both)]) end
             | _ => raise MKTDS "case",
            fn ([s1, y1, t1, a1], sets, [(m1, _), (m2, k)]) =>
              let val sets = sets @ outer val (u, c) = (quote "code_bind" [s1, t1], code_bind y1 a1)
@@ -409,8 +414,8 @@ struct
                  val me = clause quotations 3 (pair u c) sets [s1, y1, t1, a1] [m1, m2]
                  val (no, both) = (not_free vx c, conj (not_free y1 vq) (free_for vq vx a1))
                  val sets' = is_set sets u :: is_set sets c :: sets
-                 val if_absent = inside_d sets (goal u) [free_for_rule 0 sets (h_name, h_name, me, me, hp), absent sets' (h_name, me) (assume no)]
-                 val if_free = inside_d sets (goal u) [free_for_rule 3 sets (h_name, m1, m2, m2, hp),
+                 val if_absent = inside_d sets (goal u) [rule "free_for_leaf_rules" 0 sets ([h_name, h_name], [me, hp]), absent sets' (h_name, me) (assume no)]
+                 val if_free = inside_d sets (goal u) [rule "free_for_rules" 1 sets ([h_name, m1], [m2, m2, hp]),
                                  absent sets (m1, hp) (andE1 (assume both)), known k (andE2 (assume both))]
              in impI h (orE2 (parts_at 1 built_bind sets [y1, a1] (assume h)) if_absent if_free) end
             | _ => raise MKTDS "case"]
