@@ -2586,6 +2586,261 @@ All formulas for "x is not free" and for substitution are provable from D.
 @ thm_derives_substitution_pairs
 If these formulas are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
 
+@ def_context_members
+= ContextMembers(l): the class of the formulas that are in the context l.
+
+@ def_context_codes_code
+The code of the class term for the class of the codes of contexts.
+
+@ def_context_member_pairs_code
+The code of the class term for the class of the pairs of a formula and a context that contains it.
+
+@ def_context_members_code
+The code of the class term for the formulas of the context l, for the code t of the class term l.
+
+@ def_context_inclusion_code
+The code of the formula that says that every formula of the context g is in the context h, for the codes s and t of the class terms g and h.
+
+@ def_not_free_in_context_code
+The code of the formula that says that x is not free in the context g, for the codes s and t of the class terms x and g.
+
+@ def_first_member_step_code
+The code of the closed formula that says that p is in the context that begins with p.
+
+@ def_later_member_step_code
+The code of the closed formula that says that a formula in a context is also in the context with one formula more.
+
+@ def_empty_inclusion_step_code
+The code of the closed formula that says that every formula of the empty context is in the context q.
+
+@ def_longer_inclusion_step_code
+The code of the closed formula that says: if p is in u and every formula of q is in u, then every formula of the context of p and q is in u.
+
+@ def_empty_not_free_step_code
+The code of the closed formula that says that x is not free in the empty context.
+
+@ def_longer_not_free_step_code
+The code of the closed formula that says: if x is not free in p and not free in the context q, then x is not free in the context of p and q.
+
+@ def_member_of_step_code
+The code of the closed formula that says that p is in the class of the formulas of q, if p is in the context q.
+
+@ def_derives_context_steps
+The formulas that say how contexts are formed and what is in them, and the formulas about names that are not free, are provable from D.
+
+@ def_derives_inclusion
+For all code terms s of g and t of h, the formula that says that every formula of the context s is in the context t is provable from D.
+
+@ def_derives_not_free_in_context
+For all code terms s of y and t of g, the formula that says that s is not free in the context t is provable from D.
+
+@ thm_empty_context_inclusion
+Every formula of the empty context is in h.
+
+@ thm_longer_context_inclusion
+If p is in h, and every formula of the context g is in h, then every formula of the context of p and g is in h.
+
+@ thm_derives_context_codes
+If the formulas about contexts are provable from D, and g is the code of a context, then it is provable from D that g is one.
+
+@ thm_derives_context_member_pairs
+If the formulas about contexts are provable from D, and c is a pair of a formula and a context that contains it, then it is provable from D that c is such a pair.
+
+@ thm_derives_context_members
+If the formulas about contexts are provable from D, t is a code term of l, and p is a formula of the context l, then it is provable from D that p is in the class of the formulas of l.
+
+@ thm_derives_context_inclusion
+If the formulas about contexts are provable from D, g is a context, and every formula of g is in h, then this inclusion is provable from D for all code terms of g and h.
+
+@ thm_derives_not_free_in_context
+If the formulas about contexts are provable from D, y is a name, g is a context, and y is not free in g, then this is provable from D for all code terms of y and g.
+
+@ def_universal_code_term
+The code of the class term that is the code of the formula with the universal quantifier, written with pairs, for the codes of its parts.
+
+@ def_implication_code_term
+The code of the class term that is the code of the implication, written with pairs, for the codes of its parts.
+
+@ def_conjunction_code_term
+The code of the class term that is the code of the conjunction, written with pairs, for the codes of its parts.
+
+@ def_empty_conjunction_code_term
+The code of the class term that is the code of the empty conjunction, written with pairs.
+
+@ def_disjunction_code_term
+The code of the class term that is the code of the disjunction, written with pairs, for the codes of its parts.
+
+@ def_empty_disjunction_code_term
+The code of the class term that is the code of the empty disjunction, written with pairs.
+
+@ def_negation_code_term
+The code of the class term that is the code of the negation, written with pairs, for the codes of its parts.
+
+@ def_falsity_code_term
+The code of the class term that is the code of falsity, written with pairs.
+
+@ def_truth_code_term
+The code of the class term that is the code of truth, written with pairs.
+
+@ def_biconditional_code_term
+The code of the class term that is the code of the biconditional, written with pairs, for the codes of its parts.
+
+@ def_membership_code_term
+The code of the class term that is the code of the membership, written with pairs, for the codes of its parts.
+
+@ def_variable_code_term
+The code of the class term that is the code of the variable, written with pairs, for the codes of its parts.
+
+@ def_comprehension_code_term
+The code of the class term that is the code of the comprehension, written with pairs, for the codes of its parts.
+
+@ def_sethood_code_term
+The code of the class term that is the code of the formula that says that a class term is a set, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+
+@ def_existential_code_term
+The code of the class term that is the code of the formula with the existential quantifier, written with pairs, for the codes of its parts.
+
+@ def_epsilon_code_term
+The code of the class term that is the code of the epsilon term for sets, written with pairs, for the codes of its parts.
+
+@ def_formula_substitution_code_term
+The code of the class term that is the code of the explicit substitution in a formula, written with pairs, for the codes of its parts.
+
+@ def_class_epsilon_code_term
+The code of the class term that is the code of the epsilon term for classes, written with pairs, for the codes of its parts.
+
+@ def_equality_code_term
+The code of the class term that is the code of the equality, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+
+@ def_term_substitution_code_term
+The code of the class term that is the code of the explicit substitution in a class term, written with pairs, for the codes of its parts.
+
+@ def_formula_let_code_term
+The code of the class term that is the code of the let expression that is a formula, written with pairs, for the codes of its parts.
+
+@ def_term_let_code_term
+The code of the class term that is the code of the let expression that is a class term, written with pairs, for the codes of its parts.
+
+@ def_conditional_code_term
+The code of the class term that is the code of the conditional class term, written with pairs, for the codes of its parts.
+
+@ def_at_most_one_code_term
+The code of the class term that is the code of the formula that says that there is at most one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+
+@ def_exists_unique_code_term
+The code of the class term that is the code of the formula that says that there is exactly one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+
+@ def_description_code_term
+The code of the class term that is the code of the class term for the only set with a property, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+
+@ def_logical_axiom_code
+The code of the formula that says that z is a logical axiom, for the code t of the class term z.
+
+@ def_implication_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p, then if q, then p.
+
+@ def_implication_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives that q gives u, and p gives q, then p gives u.
+
+@ def_conjunction_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p and q, then p.
+
+@ def_conjunction_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p and q, then q.
+
+@ def_conjunction_axiom_step3_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p, then if q, then p and q.
+
+@ def_conjunction_axiom_step4_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the empty conjunction.
+
+@ def_disjunction_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p, then p or q.
+
+@ def_disjunction_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if q, then p or q.
+
+@ def_disjunction_axiom_step3_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives u and q gives u, then p or q gives u.
+
+@ def_disjunction_axiom_step4_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the empty disjunction gives p.
+
+@ def_negation_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if not p, then p gives falsity.
+
+@ def_negation_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and p gives not q, then not p.
+
+@ def_negation_axiom_step3_code
+The code of the closed formula that says that every formula of this form is a logical axiom: falsity gives p.
+
+@ def_negation_axiom_step4_code
+The code of the closed formula that says that every formula of this form is a logical axiom: p or not p.
+
+@ def_negation_axiom_step5_code
+The code of the closed formula that says that every formula of this form is a logical axiom: truth.
+
+@ def_biconditional_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then p gives q.
+
+@ def_biconditional_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then q gives p.
+
+@ def_biconditional_axiom_step3_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and q gives p, then p is equivalent to q.
+
+@ def_comprehension_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: a member of a comprehension has the property.
+
+@ def_comprehension_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: a set with the property is a member of the comprehension.
+
+@ def_choice_axiom_step1_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if some set has the property, then the epsilon term is one.
+
+@ def_choice_axiom_step2_code
+The code of the closed formula that says that every formula of this form is a logical axiom: if some class has the property, then the epsilon term for classes has it.
+
+@ def_formula_substitution_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a formula is substitution.
+
+@ def_term_substitution_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a class term is substitution.
+
+@ def_formula_let_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in formulas.
+
+@ def_term_let_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in class terms.
+
+@ def_conditional_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the conditional class term.
+
+@ def_at_most_one_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is at most one.
+
+@ def_exists_unique_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is exactly one.
+
+@ def_description_axiom_step_code
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the class term for the only set with a property.
+
+@ def_derives_connective_axiom_steps
+The 18 formulas that say that the forms of the axioms for the connectives are logical axioms are provable from D.
+
+@ def_derives_schema_steps
+The 12 formulas that say that the forms of the other logical axioms are logical axioms are provable from D, where a, b, c, d and e stand for the names of the five symbols in them.
+
+@ def_derives_axiom_steps
+The formulas about substitution and the formulas about all forms of the logical axioms are provable from D.
+
+@ def_derives_axiom
+For every code term t of z, the formula that says that t is a logical axiom is provable from D.
+
+@ thm_derives_logical_axioms
+If the formulas about the logical axioms are provable from D, and z is a logical axiom, then it is provable from D that z is one.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

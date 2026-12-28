@@ -46,20 +46,20 @@ in
   fun forAll n prove =
     let val vs = List.tabulate (n,fn _ => DefGen.fresh_var ())
     in List.foldr (fn (v,th) => allI v th) (prove (map EVar vs)) vs end
-  (* |- t = t', where every symbol of codeDefinitions is replaced by its definition in t', down to names and variables.
+  (* |- t = t', where t' has pairs only down to the terms u without a form: definition u is |- u = the next form of u, or NONE.
      [WHY] By the equality of the parts, not by rewriting in the whole term: that costs the size of the whole for each symbol. *)
-  fun written t =
+  fun writtenBy definition t =
     let
-      val table = ref (fn _ => err "written")
+      val table = ref (fn _ => err "writtenBy")
       fun go t =
         let val (first,second) = pairParts t val (first,second) = (!table first,!table second)
         in if isRefl first andalso isRefl second then eqRefl [] t
            else use (use (freshAll lem_dunaev_pair_equal [#1 (dest_eq (concl first)),#1 (dest_eq (concl second)),sideOf first,sideOf second]) first) second end
-        handle NotAPair => (case symbolOf t of
-            SOME (s,ts) => let val def = valOf (lookup codeDefinitions s) ts in eqTrans def (!table (sideOf def)) end
-          | NONE => eqRefl [] t)
+        handle NotAPair => (case definition t of SOME def => eqTrans def (!table (sideOf def)) | NONE => eqRefl [] t)
       val () = table := remembered go
     in !table t end
+  (* the same for the symbols of codeDefinitions: t' has the names and the variables of t *)
+  val written = writtenBy (fn t => Option.map (fn (s,ts) => valOf (lookup codeDefinitions s) ts) (symbolOf t))
   (* The form of a code that is a pair with the tag of the quantifier, a code v of a variable, and p:  |- the code = UniversalCode(name,p) *)
   local
     fun nameOf v =

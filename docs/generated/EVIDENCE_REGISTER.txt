@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
