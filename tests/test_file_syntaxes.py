@@ -127,7 +127,7 @@ class TestFiles(unittest.TestCase):
 
     def test_obt_names_and_labels(self):
         self.assertEqual(refusal(grammar("obt"), r"Thm t : (f (\Gamma. \pi_1. A_{ij}. \omega_{12}. a_b'. (g A_{ij}))) := b;"
-                                 "discouraged t : special-case use a b allowed c; discouraged b : demonstration;"), "")
+                                 "discouraged t : special-case use a b allowed c; discouraged b : demonstration; checked t : MKTD3 axioms a b; checked b : MKTD3;"), "")
 
     def test_mktd1(self):
         self.derives(grammar("mktd1"), tracked("mktd1"))
@@ -159,7 +159,7 @@ class TestFiles(unittest.TestCase):
     def test_refusals(self):
         for name, text in (
                 ("obt", 'Thm t : (a := b;'), ("obt", "Type T End"), ("obt", "Thm t : a = b := c;"),
-                ("obt", "Type T Computation x : T; End;"), ("obt", "discouraged t demonstration;"), ("obt", "discouraged t : weaker use;"),
+                ("obt", "Type T Computation x : T; End;"), ("obt", "discouraged t demonstration;"), ("obt", "discouraged t : weaker use;"), ("obt", "checked t : MKTD3 axioms;"),
                 ("obt", r"Thm t : (f (\Gamma_{1}. a)) := b;"), ("obt", "Thm t : (f (A_{}. a)) := b;"), ("obt", "Thm t : (f (A_{i}b. a)) := b;"), ("mktd3", "constant c : Class;"),
                 ("mktd3", "theory MKTD3; constant c : (Class);"), ("mktd2", "theory MKTD3;"),
                 ("mktd3", r"theory MKTD3; constant \Gamma_1 : Class;"), ("mktd3", "theory MKTD3; abbrevFm f (A_{i}b : Class) := Prop;"),
