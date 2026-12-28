@@ -405,7 +405,7 @@ val s_iff      = addws g_long_left_right_arrow;
 (* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
    definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1A. *)
 val s_type_iff  = addws g_left_right_arrow;
-(* MKTD3 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
+(* MKTD3 ("for types"): the propositions True U+1D7D9 (\mathbf{1} / True) and False U+1D7D8 (\mathbf{0} / False) *)
 val s_unit_type = g_math_double_struck_digit_one;
 val s_void_type = g_math_double_struck_digit_zero;
 val s_times    = addws g_multiplication_sign;
@@ -444,8 +444,8 @@ val v1FormulaSymbols = {
 };
 
 val v2TypeSymbols = {
-  unitTy = { latex = "\\mathbf{1}",      unicode = g_math_double_struck_digit_one, ascii = "Unit" },
-  voidTy = { latex = "\\mathbf{0}",      unicode = g_math_double_struck_digit_zero, ascii = "Void" },
+  unitTy = { latex = "\\mathbf{1}",      unicode = g_math_double_struck_digit_one, ascii = "True" },
+  voidTy = { latex = "\\mathbf{0}",      unicode = g_math_double_struck_digit_zero, ascii = "False" },
   arrow  = { latex = "\\rightarrow",     unicode = g_rightwards_arrow,     ascii = "->" },
   iffTy  = { latex = "\\leftrightarrow", unicode = g_left_right_arrow,     ascii = "<->" },
   prod   = { latex = "\\times",          unicode = g_multiplication_sign,         ascii = "*" },

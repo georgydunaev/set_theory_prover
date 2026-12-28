@@ -27,9 +27,7 @@ Schema distance_sum (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K)))
   (fle_lt_trans K (distance K (radd (ring K) x y) (radd (ring K) u v)) (radd (ring K) (distance K x u) (distance K y v)) e
     (fle_eq K (fabs K (radd (ring K) (rsub (ring K) u x) (rsub (ring K) v y))) (distance K (radd (ring K) x y) (radd (ring K) u v)) (radd (ring K) (distance K x u) (distance K y v)) (radd (ring K) (distance K x u) (distance K y v))
       (eq_map (rel (ring K)) (rel (ring K)) (w. (fabs K w)) (radd (ring K) (rsub (ring K) u x) (rsub (ring K) v y)) (rsub (ring K) (radd (ring K) u v) (radd (ring K) x y))
-        (eq_trans (rel (ring K)) (radd (ring K) (rsub (ring K) u x) (rsub (ring K) v y)) (radd (ring K) (radd (ring K) u v) (radd (ring K) (rneg (ring K) x) (rneg (ring K) y))) (rsub (ring K) (radd (ring K) u v) (radd (ring K) x y))
-          (group_medial (additive (ring K)) u (rneg (ring K) x) v (rneg (ring K) y))
-          (eq_map (rel (ring K)) (rel (ring K)) (w. (radd (ring K) (radd (ring K) u v) w)) (radd (ring K) (rneg (ring K) x) (rneg (ring K) y)) (rneg (ring K) (radd (ring K) x y)) (eq_sym (rel (ring K)) (rneg (ring K) (radd (ring K) x y)) (radd (ring K) (rneg (ring K) x) (rneg (ring K) y)) (group_neg_add (additive (ring K)) x y)))))
+        (eq_sym (rel (ring K)) (rsub (ring K) (radd (ring K) u v) (radd (ring K) x y)) (radd (ring K) (rsub (ring K) u x) (rsub (ring K) v y)) (group_sum_sub (additive (ring K)) u v x y)))
       (refl (radd (ring K) (distance K x u) (distance K y v)))
       (fabs_triangle K (rsub (ring K) u x) (rsub (ring K) v y)))
     (flt_eq K (radd (ring K) (distance K x u) (distance K y v)) (radd (ring K) (distance K x u) (distance K y v)) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e
