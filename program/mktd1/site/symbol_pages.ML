@@ -1173,10 +1173,28 @@ fun formation_rule_metalevel_badge form_id =
   else
     (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds an expression"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Builds an expression (a class term or a formula)"));
 
+(* [WHY] A formation rule is a text written by hand, "(premises, bar, conclusion)": no syntax tree stands behind it, so its links
+   come from the words of the text (mktd1_linked_text.ML). The statements of the entries are printed from trees
+   (mktd1_tree_printer.ML). *)
+fun written_rule_html linkify text =
+  let
+    val bar = " " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " "
+    fun html s = linkify ("../" ^ entries_page) (ansi_to_html s)
+    val (premises, rest) = Substring.position bar (Substring.full text)
+    fun inside s = Substring.string (Substring.triml 1 s)
+  in
+    if Substring.isEmpty rest then html text
+    else
+      let val above = trim_spaces (inside premises)
+          val below = Substring.string (Substring.trimr 1 (Substring.triml (size bar) rest))
+      in TreePrinter.rule_open ^ (if above = "" then "&nbsp;" else html above) ^ TreePrinter.rule_bar ^ html below ^
+         TreePrinter.rule_close end
+  end;
+
 fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
   let
-    val html_formula = format_unicode_html_base ("../" ^ entries_page) form_rule_uni
-    val ansii_formula = format_ansii_html_base ("../" ^ entries_page) form_rule_uni
+    val html_formula = written_rule_html linkify_unicode_html_base form_rule_uni
+    val ansii_formula = written_rule_html linkify_ansii_html_base form_rule_uni
     val ml_badge_html = formation_rule_metalevel_badge form_id
     val hdr = page_start (form_id ^ " (" ^ form_num ^ "): " ^ html_escape form_title, "../")
     val row_html =
@@ -1192,8 +1210,8 @@ fun render_detailed_symbol_page (slug, sym_uni, raw_title, category, sig_str, su
     val title = clean_symbol_page_title raw_title
     val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
     val (form_id, _, form_title, sym_form_rule_uni, _) = symbol_formation_rule_info slug
-    val form_uni_linked = format_unicode_html_base ("../" ^ entries_page) sym_form_rule_uni
-    val form_ansii_linked = format_ansii_html_base ("../" ^ entries_page) sym_form_rule_uni
+    val form_uni_linked = written_rule_html linkify_unicode_html_base sym_form_rule_uni
+    val form_ansii_linked = written_rule_html linkify_ansii_html_base sym_form_rule_uni
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = page_start (html_escape sym_uni ^ " &mdash; " ^ title, "../")
     val (ast_ctor, ctor_args, raw_binder_status, wanted_titles) = symbol_page_pedestal_metadata slug

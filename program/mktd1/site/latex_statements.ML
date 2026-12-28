@@ -7,139 +7,6 @@
 structure LatexStatements =
 struct
 
-  (* Convert a raw dStr/formula string into pure unlinked LaTeX (#8088) *)
-  fun to_latex_plain (s: string) : string =
-    let
-      val len = String.size s
-      fun match_prefix pref i =
-        let val plen = String.size pref
-        in i + plen <= len andalso String.substring(s, i, plen) = pref end
-      fun skip_esc i =
-        if i >= len then i
-        else if String.sub(s, i) = #"m" then i + 1
-        else skip_esc (i + 1)
-      fun read_ident j =
-        if j >= len then j
-        else
-          let val c = String.sub(s, j)
-          in
-            if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
-            else j
-          end
-      fun loop i bstack sstack in_blue acc =
-        if i >= len then String.concat (List.rev acc)
-        else if match_prefix (g_esc ^ "[0m") i then
-          loop (i + 4) bstack sstack false acc
-        else if String.sub(s, i) = c_esc then
-          let
-            val is_b = match_prefix (g_esc ^ "[1;34m") i orelse match_prefix (g_esc ^ "[0;34m") i orelse
-                       match_prefix (g_esc ^ "[0;94m") i orelse match_prefix (g_esc ^ "[1;94m") i
-          in
-            loop (skip_esc (i + 1)) bstack sstack is_b acc
-          end
-        else if String.sub(s, i) = #"\r" then
-          loop (i + 1) bstack sstack in_blue acc
-        else
-          let val c = String.sub(s, i)
-          in
-            if c = #"{" then
-              let
-                val bkind = scan_brace_kind s (i + 1) len 0 false false
-                val (_, _, open_ltx, _, _) = brace_kind_meta bkind
-              in
-                loop (i + 1) (bkind :: bstack) sstack in_blue ((open_ltx ^ " ") :: acc)
-              end
-            else if c = #"}" then
-              let
-                val (bkind, rest_stack) =
-                  case bstack of
-                      k :: r => (k, r)
-                    | [] => (BraceComprehension, [])
-                val (_, _, _, _, close_ltx) = brace_kind_meta bkind
-              in
-                loop (i + 1) rest_stack sstack in_blue ((close_ltx ^ " ") :: acc)
-              end
-            else if c = #"|" then
-              loop (i + 1) bstack sstack in_blue (" \\mid " :: acc)
-            else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
-              loop (i + 2) bstack sstack in_blue ("[\\,] " :: acc)
-            else if c = #"[" then
-              let
-                val is_img = if in_blue then false else check_is_image s i
-                val skind = scan_square_kind s (i + 1) len 0 false false false is_img
-                val final_skind = if in_blue then SquareStoredType else skind
-                val (_, _, open_ltx, _, _) = square_kind_meta final_skind
-              in
-                loop (i + 1) bstack (final_skind :: sstack) in_blue ((open_ltx ^ " ") :: acc)
-              end
-            else if c = #"]" then
-              let
-                val (skind, rest_sstack) =
-                  case sstack of
-                      k :: r => (k, r)
-                    | [] => (SquareDelim, [])
-                val (_, _, _, _, close_ltx) = square_kind_meta skind
-              in
-                loop (i + 1) bstack rest_sstack in_blue ((close_ltx ^ " ") :: acc)
-              end
-            else if Char.isAlpha c orelse c = #"_" then
-              case match_hyphenated s i hyphenated_words of
-                  SOME (hlen, hw) =>
-                    (case lookup_word_symbol hw of
-                         SOME (_, _, ltx) => loop (i + hlen) bstack sstack in_blue ((ltx ^ " ") :: acc)
-                       | NONE => loop (i + hlen) bstack sstack in_blue ((hw ^ " ") :: acc))
-                | NONE =>
-                    let
-                      val next_i = read_ident (i + 1)
-                      val word = String.substring(s, i, next_i - i)
-                    in
-                      case lookup_word_symbol word of
-                          SOME (_, _, ltx) => loop next_i bstack sstack in_blue ((ltx ^ " ") :: acc)
-                        | NONE =>
-                            let val escaped_word = str_replace "_" "\\_" word
-                            in loop next_i bstack sstack in_blue ((escaped_word ^ " ") :: acc) end
-                    end
-            else
-                    case match_prefix_list s i utf8_operators of
-                        SOME (plen, _, _, _, ltx) =>
-                          loop (i + plen) bstack sstack in_blue ((ltx ^ " ") :: acc)
-                      | NONE =>
-                          let
-                            val ltx_char =
-                              case c of
-                                  #"{" => "\\{"
-                                | #"}" => "\\}"
-                                | #"_" => "\\_"
-                                | #"|" => " \\mid "
-                                | #"&" => "\\&"
-                                | #"%" => "\\%"
-                                | #"#" => "\\#"
-                                | #" " => " "
-                                | #"\n" => "\n"
-                                | #"\t" => "\t"
-                                | _    => String.str c
-                          in
-                            loop (i + 1) bstack sstack in_blue (ltx_char :: acc)
-                          end
-          end
-    in
-      trim_spaces (loop 0 [] [] false [])
-    end
-
-  fun format_latex_plain (raw_s: string) : string =
-    case split_infer_bar raw_s of
-        NONE => to_latex_plain raw_s
-      | SOME (prem_raw, concl_raw) =>
-          let
-            val prem_trimmed = trim_spaces prem_raw
-            val prem_ltx =
-              if prem_trimmed = "" then "\\quad"
-              else str_replace ", " " \\quad " (to_latex_plain prem_raw)
-            val concl_ltx = to_latex_plain concl_raw
-          in
-            "\\dfrac{" ^ prem_ltx ^ "}{" ^ concl_ltx ^ "}"
-          end
-
   (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \pedestalstmt.
      [WHY] Only the book reads them (the site keeps no copy), so they go to
      foundations/generated/latex; with an overridden output directory (heap debugging, tests)
@@ -152,12 +19,12 @@ struct
           | NONE => ("../../foundations/generated", "../../foundations/generated/latex")
       val _ = (OS.FileSys.mkDir gen_dir handle _ => ())
       val _ = (OS.FileSys.mkDir ltx_dir handle _ => ())
-      fun emit_one (((_, title, status, formula, _, _), proof_status), (_, ename, _, _, _)) =
+      fun emit_one (((_, title, status, _, _, _), proof_status), (_, ename, _, _, _)) =
         let
           val c_title = clean_plain_text title
           val c_status = clean_plain_text status
           val c_proof = clean_plain_text proof_status
-          val ltx_stmt = format_latex_plain formula
+          val ltx_stmt = TreePrinter.latex (#formula (texts_of ename))
           val _ = if ltx_stmt = "" then raise Fail ("no LaTeX statement for " ^ ename) else ()
           val tex_content =
             "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (GitLab #8088)\n" ^

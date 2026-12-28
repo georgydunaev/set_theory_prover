@@ -1,6 +1,7 @@
 (**
   program/mktd1/site/mktd1_linked_text.ML
-  Printed formulas as linked HTML: Unicode and ASCII views.
+  Links in formulas that are written by hand (the formation rules of the symbol pages), found from the words of the text,
+  and the ASCII form of a sign. Statements with a syntax tree are printed by mktd1_tree_printer.ML.
   Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 **)
 
@@ -474,8 +475,6 @@ fun linkify_unicode_html_base base_href s =
     loop 0 [] [] [] false []
   end;
 
-val linkify_unicode_html = linkify_unicode_html_base "";
-
 fun is_ansii_binary_infix_op pat =
   pat = g_logical_and (* /\ *)
   orelse pat = g_logical_or (* \/ *)
@@ -929,4 +928,3 @@ fun linkify_ansii_html_base base_href s =
     loop 0 [] [] [] false []
   end;
 
-val linkify_ansii_html = linkify_ansii_html_base "";
