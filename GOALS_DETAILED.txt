@@ -258,7 +258,7 @@ Meaning. Output: every checked statement can be read in ordinary notation and pa
 paper. Input, later: a mathematician writes statements and proofs in a notation close to the
 textbook and gets error messages in mathematical words.
 
-Where we are. Entry pages show Unicode, LaTeX and ASCII forms and a plain-words row; the book
+Where we are. Entry pages show Unicode and ASCII forms and a plain-words row; the book
 includes the generated LaTeX statements. The printer still flattens the syntax tree to a string
 and scans it again (#8097). There is a parser (program/mktd1/ansii_parser.ML) but no documented input
 language.
