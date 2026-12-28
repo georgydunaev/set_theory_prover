@@ -540,12 +540,9 @@ and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_cha
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).
 
-Despite its name, `generated/certificates/recursion_theorem_zf.cert.json` is an
-arithmetic and induction check report. Its statements and proof programs come
-from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
-`verificationContext`. It does not certify the general ZF recursion theorem.
-The report lists actual helper assumptions and has no fabricated step counts or
-cryptographic seals. Both bundle-export entry points share its renderer.
+`generated/certificates/mktd3_arithmetic.json` is a report on 11 theorems of arithmetic over the type `Nat` of MKTD3.
+Its statements and proof programs come from `PeanoInductiveRecursion.theorems`; the type checker accepts them in a
+context that declares only `False`, so they rest on no assumption.
 
 
 ### Canonical hierarchy graph definitions

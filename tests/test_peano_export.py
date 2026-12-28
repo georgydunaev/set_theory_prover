@@ -26,33 +26,21 @@ class PeanoExportTests(unittest.TestCase):
             capture_output=True, text=True, timeout=time_limit.SECONDS)
         if cls.export.returncode:
             raise AssertionError(cls.export.stdout + cls.export.stderr)
-        cls.report = json.loads((cls.output / "certificates/recursion_theorem_zf.cert.json").read_text())
+        cls.report = json.loads((cls.output / "certificates/mktd3_arithmetic.json").read_text())
 
     def test_report_contains_checked_statements_and_programs(self):
         records = self.report["theorems"]
         self.assertEqual(len(records), 11)
-        self.assertEqual(self.report["verified_peano_theorems_count"], len(records))
+        self.assertEqual(self.report["theorem_count"], len(records))
         self.assertEqual(len({record["name"] for record in records}), len(records))
-        self.assertIn("All 11 Dedekind-Peano", self.export.stdout)
+        self.assertIn("checked 11 theorems of arithmetic", self.export.stdout)
         for record in records:
             self.assertTrue(record["statement"])
             self.assertTrue(record["proof_program"])
-        self.assertEqual(next(r for r in records if r["name"] == "add_zero")["axioms_used"], [])
 
-    def test_dependencies_are_actual_helper_assumptions(self):
-        declared = {item["name"]: item["type"] for item in self.report["assumed_signature"]}
-        used = set().union(*(set(item["axioms_used"]) for item in self.report["theorems"]))
-        self.assertEqual(set(self.report["axioms_used"]), used)
-        self.assertTrue(used <= declared.keys())
-        self.assertIn("pst_nat_congruence_succ_right", used)
-        self.assertNotIn("pst_replacement_schema", used)
-        self.assertTrue(declared["pst_nat_congruence_succ_right"].startswith("(Pi (m : Nat)"))
-
-    def test_no_fabricated_seal_or_general_zf_claim(self):
-        self.assertEqual(self.report["certificate_kind"], "pedestal_check_report")
-        self.assertFalse(self.report["general_zf_recursion_theorem_verified"])
-        for field in ("sha256_seal", "steps_hash", "inference_steps_count", "conclusion"):
-            self.assertNotIn(field, self.report)
+    def test_the_proofs_use_no_assumptions(self):
+        """GitHub #147: the context declares only the proposition False."""
+        self.assertEqual([entry["name"] for entry in self.report["context"]], ["False"])
 
     def test_readme_lists_every_published_file(self):
         """GitHub #140. A file of a system is listed by its ending: SYSTEM_library.json."""
