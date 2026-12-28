@@ -50,9 +50,13 @@ in
   }
 end;
 
+(* Proofs that a class is closed under the nine rules (rulesI), and uses of this; step 4.9 has one such proof more. *)
+structure SyntaxRuleProofKit =
+struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxProvabilityKit
+in
   fun subject m = #1 (dest_in (concl m))
   fun byLaw th ts facts = use (allE th ts) (joinAnd facts)
   (* a rule with the definition of its symbol: its letters, the rule, and symbol(W) <-> the rule holds of W *)
@@ -112,6 +116,12 @@ local
        | 7 => pairIsSet (s 0) (quantified thm_existential_code_is_formula (instanceParts (t 1) (t 2) (t 3) (t 4) (f 1)))
        | _ => pairIsSet (s 0) (s 1)                                                  (* choice of a name: g, r *)
     end
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+       SyntaxAxiomKit SyntaxProvabilityKit SyntaxRuleProofKit
 in
   val thm_derivable_sequents_closed = law1 "thm_derivable_sequents_closed" vD (fn D =>
     let val least = derivableSequents D in
