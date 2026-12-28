@@ -679,9 +679,23 @@ fun write_declaration (d: References.declaration) =
 val obt_proof_limit = 20000
 fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
   let
-    val constants = VerifiedTheorems.citationContext th
-    val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t}
-    val text = TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th)))
+    val all = VerifiedTheorems.citationContext th
+    (* the entries of `all` that the proof uses, directly or through the types and definitions of others *)
+    fun behind seen [] = List.filter (fn (n, _) => List.exists (fn m => m = n) seen) all
+      | behind seen (c :: rest) =
+          if List.exists (fn m => m = c) seen then behind seen rest
+          else behind (c :: seen)
+                 (List.concat (List.map (DependentEval.constsOf o #2) (List.filter (fn (n, _) => n = c) all)) @
+                  List.concat (List.map (DependentEval.constsOf o DependentEval.definitionBody)
+                    (List.filter (fn d => DependentEval.definitionHead d = c) (DependentEval.definitionTable ()))) @ rest)
+    fun written constants =
+      let val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 all), needed = ref [], abbrevs = [], expand = fn t => t}
+      in TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th))) end
+    (* [WHY] The type checker looks through its whole context at each question about a type, and the translation asks one for
+       nearly every subterm: with all constants, nine tenths of the time of the export went there (#22). An entry that is
+       missing can only make it refuse, never answer differently, and then all are given. *)
+    val text = written (behind [] (DependentEval.constsOf (#proofProgram th) @ DependentEval.constsOf (#statement th)))
+      handle TermToObt.NotTranslated _ => written all | DependentTypeChecker.TypeError _ => written all
     (* also the characters of a name like \Gamma_{12}; nothing else in the text has them *)
     fun isWord c = Char.isAlphaNum c orelse Char.contains "_'\\{}" c
     fun link word =
