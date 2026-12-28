@@ -55,8 +55,7 @@ fun outline_rows () =
                         Truth.Expression.dStr dStr_init c
                     | _ => Stmt.Expression.dStr dStr_init se) handle _ => "")
         val fm = print ()
-        val marked = capture_occurrences (fn () => (print (), ""))
-        val _ = entry_occurrences := (label,marked) :: !entry_occurrences
+        val _ = remember_statement label print
       in
         ("L." ^ Int.toString i, "Lem", label, fm, "")
       end
@@ -102,9 +101,9 @@ fun outline_html_rows (rows) : string =
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (if outline_evidence (num, kind) = "" orelse proved then ""
        else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
-      "  " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
+      "  " ^ render_formula TreePrinter.Unicode "" name ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n") ^
+       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured TreePrinter.Unicode "" name (#side (texts_of name)))) ^ "\n") ^
       (case discouraged_comment name of "" => "" | c => "  " ^ outline_comment_html c ^ "\n") ^
       (if proved then outline_proof_line (Derivations.address (Derivations.the name)) else "")
     end) rows);
@@ -495,12 +494,9 @@ fun write_outline () : int =
     fun write_lemma (name, th) =
       let
         val header = page_start (html_escape name, "../")
-        val statement = with_show_types false (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
         val key = name ^ "-statement"
-        val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
-                       Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)), ""))
-        val _ = entry_occurrences := (key,marked) :: !entry_occurrences
-        val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement) ^
+        val _ = remember_statement key (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
+        val body = htPreA [htAttr "class" "outline"] (render_formula TreePrinter.Unicode ("../" ^ entries_page) key) ^
                    htH2 "Proof" ^ htP (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "All pedestal inference steps") ^
                    htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
         val statement_key = case Thm.Stmt_Expression th of
@@ -512,12 +508,12 @@ fun write_outline () : int =
                                       htTdA [htAttr "class" "field-value"] value)
         fun formula label view cls =
           field label (htDivA [htAttr "class" cls]
-            (render_occurrences view ("../" ^ entries_page) statement_key false statement))
+            (render_formula view ("../" ^ entries_page) statement_key))
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
         val fields = field "Classification" "Library lemma" ^ reading ^ discouraged_row "../" name ^
-          formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
-          formula "Formula (ASCII)" AsciiView "formula-ansii" ^
+          formula "Formula (Unicode)" TreePrinter.Unicode "formula-unicode" ^
+          formula "Formula (ASCII)" TreePrinter.Ascii "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "Every pedestal inference step") ^
           Mktd1UsedBy.row "../" name
@@ -591,7 +587,7 @@ fun write_outline () : int =
              List.exists (fn (_,_,entry,_,_) => entry = name) entryRows then NONE
           else let val fm = PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert name)
                    fun printFm () = with_show_types false (fn () => Truth.Expression.dStr dStr_init fm)
-                   val _ = entry_occurrences := (name, capture_occurrences (fn () => (printFm (), ""))) :: !entry_occurrences
+                   val _ = remember_statement name printFm
                in SOME (one ("", "Def", name, printFm (), "")) end
       | registeredRow _ = NONE
     val definitions = List.mapPartial registeredRow spec

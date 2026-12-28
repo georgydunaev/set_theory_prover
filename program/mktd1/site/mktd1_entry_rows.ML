@@ -88,66 +88,6 @@ fun render_proof_term_row base_href ename =
     derivation_row
   end;
 
-val sInferBarSep = (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ");
-
-fun split_infer_bar (s: string) : (string * string) option =
-  let
-    val sep_len = String.size sInferBarSep
-    val s_len = String.size s
-    fun find_idx i =
-      if i + sep_len > s_len then NONE
-      else if String.substring(s, i, sep_len) = sInferBarSep then SOME i
-      else find_idx (i + 1)
-  in
-    case find_idx 0 of
-        NONE => NONE
-      | SOME idx =>
-          let
-            val left0 = String.substring(s, 0, idx)
-            val right0 = String.extract(s, idx + sep_len, NONE)
-            val left1 =
-              if String.size left0 > 0 andalso String.sub(left0, 0) = #"(" then
-                String.extract(left0, 1, NONE)
-              else left0
-            val right1 =
-              if String.size right0 > 0 andalso String.sub(right0, String.size right0 - 1) = #")" then
-                String.substring(right0, 0, String.size right0 - 1)
-              else right0
-          in
-            SOME (left1, right1)
-          end
-  end;
-
-fun format_unicode_html_base base_href raw_s =
-  case split_infer_bar raw_s of
-      NONE => linkify_unicode_html_base base_href (ansi_to_html raw_s)
-    | SOME (prem_raw, concl_raw) =>
-        let
-          val prem_trimmed = trim_spaces prem_raw
-          val prem_html =
-            if prem_trimmed = "" then "&nbsp;"
-            else linkify_unicode_html_base base_href (ansi_to_html prem_raw)
-          val concl_html = linkify_unicode_html_base base_href (ansi_to_html concl_raw)
-        in
-          htSpanA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] (htSpanA [htAttr "class" "infer-num"] prem_html ^ htSpanA [htAttr "class" "infer-bar", htAttr "role" "separator", htAttr "aria-label" "inference line"] "" ^ htSpanA [htAttr "class" "infer-den"] concl_html)
-        end;
-
-fun format_ansii_html_base base_href raw_s =
-  case split_infer_bar raw_s of
-      NONE => linkify_ansii_html_base base_href (ansi_to_html raw_s)
-    | SOME (prem_raw, concl_raw) =>
-        let
-          val prem_trimmed = trim_spaces prem_raw
-          val prem_html =
-            if prem_trimmed = "" then "&nbsp;"
-            else linkify_ansii_html_base base_href (ansi_to_html prem_raw)
-          val concl_html = linkify_ansii_html_base base_href (ansi_to_html concl_raw)
-        in
-          htSpanA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] (htSpanA [htAttr "class" "infer-num"] prem_html ^ htSpanA [htAttr "class" "infer-bar", htAttr "role" "separator", htAttr "aria-label" "inference line"] "" ^ htSpanA [htAttr "class" "infer-den"] concl_html)
-        end;
-
-val format_unicode_html = format_unicode_html_base "";
-
 (* The row "Verification" stands only where the status is not the usual one of a checked entry: the glossary says once
    what a page without the row means (@ mktd1/status, @ mktd1/entry-page). Every other status is shown, so a postulate
    or an entry without a linked proof cannot be taken for a proved one. *)
@@ -193,7 +133,6 @@ fun transfer_condition_html base_href =
        htAA [htAttr "href" (root ^ entry_proof_page name)] (html_escape label))
   end;
 
-datatype occurrence_format = UnicodeView | AsciiView;
 val formula_instance = ref 0;
 
 (* Use the same typed key in the printer and the reference generator. *)
@@ -252,44 +191,30 @@ fun reference_page (key as (kind,s,n)) =
                             else observed_symbols := (key,page) :: !observed_symbols
                 in page end));
 
-fun render_occurrences view base name schema fallback =
-  let val format = case view of UnicodeView => format_unicode_html_base
-                     | AsciiView => format_ansii_html_base
-      val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
+(* One captured text as HTML. Bound variables link to their binders; a named symbol links to its page. *)
+fun render_captured view base name captured =
+  let val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
       val _ = formula_instance := !formula_instance + 1
-      val linked = ref ([] : PrintOccurrence.symbol list)
-      fun token (role,text) =
-        let val label = case view of AsciiView => html_escape (unicode_str_to_ansii text)
-                          | UnicodeView => html_escape text
-            fun link href = htAA [htAttr "href" href, htAttr "class" "sym-link"] label
-        in case role of
-            PrintOccurrence.Free =>
-              if text = "X" then
-                let val href = resolve_sym_href base "symbols/variables.html"
-                    val tip = if name = "rul_forall_abstraction" orelse name = "rul_exists_abstraction"
-                              then "X specifies the type over which x ranges" else "Free variable X"
-                in htAA [htAttr "href" href, htAttr "class" "sym-link", htAttr "title" tip] label end
-              else label
-          | PrintOccurrence.Declaration id =>
-              htSpanA [htAttr "id" (prefix ^ Int.toString id)] label
-          | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id)
-          | PrintOccurrence.Named key =>
-              (linked := key :: !linked; link (resolve_sym_href base (reference_page key)))
-        end
-  in case List.find (fn (key,_) => key = name) (!entry_occurrences) of
-      NONE => format base fallback
-    | SOME (_,((formula,typed),items)) =>
-        let val raw = if schema then typed else formula
-            val expected = ref []
-            fun collect (PrintOccurrence.Named k,_) = (expected := k :: !expected; "")
-              | collect _ = ""
-            val _ = OccurrenceText.expand items collect raw
-            val rendered = OccurrenceText.expand items token (format base raw)
-            val label = case view of UnicodeView => "Unicode" | AsciiView => "ASCII"
-        in if !linked = !expected then rendered else
-             raise Fail ("Symbol links lost in " ^ name ^ " (" ^ label ^ "): " ^
-               String.concatWith ", " (map (fn (_,symbol,_) => symbol) (!expected))) end
-  end;
+      fun link href label = htAA [htAttr "href" href, htAttr "class" "sym-link"] label
+      fun occurrence role text label =
+        case role of
+            PrintOccurrence.Free => label
+          | PrintOccurrence.Declaration id => htSpanA [htAttr "id" (prefix ^ Int.toString id)] label
+          | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id) label
+          | PrintOccurrence.Named key => link (resolve_sym_href base (reference_page key)) label
+      (* in the two rules of abstraction X is the type of the bound variable *)
+      fun titled (m as (TreePrinter.Letter "variable", "X")) =
+            if name = "rul_forall_abstraction" orelse name = "rul_exists_abstraction"
+            then (TreePrinter.Sign ("symbols/variables.html", "X specifies the type over which x ranges", ""), "X") else m
+        | titled m = m
+      val (body, items) = captured
+  in TreePrinter.html view base occurrence (body, Vector.map titled items) end;
+
+fun texts_of name =
+  case List.find (fn (key, _) => key = name) (!entry_occurrences) of
+      SOME (_, texts) => texts
+    | NONE => raise Fail ("no printed statement of the name " ^ name);
+fun render_formula view base name = render_captured view base name (#formula (texts_of name));
 
 val outline_positions = HashArray.hash 512 : string HashArray.hash;
 fun outline_position name = valOf (HashArray.sub (outline_positions, name));
@@ -298,6 +223,8 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
   let
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
+    val texts = texts_of ename
+    fun render view = render_captured view base_href ename
     val displayNum = outline_position ename
     val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
@@ -305,18 +232,17 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val ml_label = title_to_ml_label title
     val clean_status = html_escape (clean_plain_text status)
     val b_class = badge_class status
-    val html_formula = render_occurrences UnicodeView base_href ename false formula
-    val ansii_formula = render_occurrences AsciiView base_href ename false formula
-    val raw_ast = lookup_typed_ast_raw clean_num
-    val clean_ast = clean_plain_text raw_ast
-    val html_ast = render_occurrences UnicodeView base_href ename true raw_ast
-    val ansii_ast = render_occurrences AsciiView base_href ename true raw_ast
+    val html_formula = render TreePrinter.Unicode (#formula texts)
+    val ansii_formula = render TreePrinter.Ascii (#formula texts)
+    val clean_ast = lookup_typed_ast clean_num
+    val html_ast = render TreePrinter.Unicode (#schema texts)
+    val ansii_ast = render TreePrinter.Ascii (#schema texts)
     val clean_judg = clean_plain_text judg_str
-    val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
-    val ansii_judg = linkify_ansii_html_base base_href (ansi_to_html judg_str)
+    val html_judg = render TreePrinter.Unicode (#judgements texts)
+    val ansii_judg = render TreePrinter.Ascii (#judgements texts)
     val clean_side = clean_plain_text side_cond
-    val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
-    val ansii_side = linkify_ansii_html_base base_href (ansi_to_html side_cond)
+    val html_side = render TreePrinter.Unicode (#side texts)
+    val ansii_side = render TreePrinter.Ascii (#side texts)
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""

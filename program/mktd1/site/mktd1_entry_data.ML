@@ -118,9 +118,6 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
     res
   end;
 
-(* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
-fun wrap_binder_colons s = s;
-
 (* If a side condition is trivial (true / \Top / top / T), it is a direct equivalent
    of an absent side condition, so it may not be displayed in ASCII or Unicode. *)
 val doNotDisplayTrivialSideConditions = ref true;
@@ -134,185 +131,94 @@ fun is_trivial_side_condition (sc: string) : bool =
     orelse s = "\\top" orelse s = "\\Top"
   end;
 
-(* Algorithmically separate Typing Judgements [(x:Name), (phi:Fm)] from Propositional Side Conditions *)
-fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (string * string) =
-  let
-    fun add_uniq x acc =
-      let val cx = clean_plain_text x
-      in
-        if cx = "" orelse List.exists (fn y => clean_plain_text y = cx) acc then acc
-        else acc @ [x]
-      end
-    fun step (sc, (jacc, pacc)) =
-      case sc of
-          varIsOf tupl2 =>
-            (add_uniq (varIsOf_fu tupl2) jacc, pacc)
-        | termIsOf tupl2 =>
-            (add_uniq (termIsOf_fu tupl2) jacc, pacc)
-        | FFI (evt, evX, evx, evphi) =>
-            let
-              val str_t   = Class.Expression.Expression.dStr dStr_init evt
-              val str_X   = Huge.Col.Expression.dStr dStr_init evX
-              val str_x   = Variable.Expression.dStr dStr_init evx
-              val str_phi = Truth.Expression.Expression.dStr dStr_init evphi
-              val js = [
-                termIsOfstr (str_t, str_X ^ ".Expression"),
-                termIsOfstr (str_X, "Type"),
-                varIsOfstr (str_x, "Variable"),
-                termIsOfstr (str_phi, "Fm")
-              ]
-              val jacc' = List.foldl (fn (j, a) => add_uniq j a) jacc js
-            in
-              (jacc', pacc @ [FFI_fu (evt, evX, evx, evphi)])
-            end
-        | NFV (evX, evx, evbeta) =>
-            let
-              val str_X     = Huge.Col.Expression.dStr dStr_init evX
-              val str_x     = Variable.Expression.dStr dStr_init evx
-              val str_alpha = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
-              val str_beta  = Truth.Expression.Expression.dStr dStr_init evbeta
-              val js = [
-                termIsOfstr (str_X, "Type"),
-                varIsOfstr (str_x, "Variable"),
-                termIsOfstr (str_alpha, "Fm"),
-                termIsOfstr (str_beta, "Fm")
-              ]
-              val jacc' = List.foldl (fn (j, a) => add_uniq j a) jacc js
-            in
-              (jacc', pacc @ [NFV_fu (evX, evx, evbeta)])
-            end
-        | CondFm _ => (jacc, pacc @ [SideCond_dStr sc])
-        | TransferableProof => (jacc, pacc @ [SideCond_dStr sc])
-    val (j_from_scl, p_from_scl) = List.foldl step ([], []) scl
-    val j_final =
-      if not (List.null j_from_scl) then j_from_scl
-      else if rname = "MP" then
-        let
-          val str_a = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
-          val str_b = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.vbeta)
-        in
-          [termIsOfstr (str_a, "Fm"), termIsOfstr (str_b, "Fm")]
-        end
-      else if rname = "Gen" then
-        let
-          val str_x = Variable.Expression.dStr dStr_init (EVar GlobVar.vx)
-          val str_X = Huge.Col.Expression.dStr dStr_init (EVar GlobVar.vX)
-          val str_a = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
-        in
-          [varIsOfstr (str_x, "Variable"), termIsOfstr (str_X, "Type"), termIsOfstr (str_a, "Fm")]
-        end
-      else []
-    val judgements_str =
-      if List.null j_final then ""
-      else "[" ^ String.concatWith ", " j_final ^ "]"
-    val prop_side_str =
-      if List.null p_from_scl then g_down_tack
-      else String.concatWith (" " ^ g_logical_and ^ " ") p_from_scl
-  in
-    (judgements_str, prop_side_str)
-  end;
+(* The texts of an entry. Each function below prints the same trees of the pedestal, so the formula, the judgements, the side
+   condition and the schema of types cannot diverge; inside TreePrinter.capture the texts carry the marks of the trees. *)
+local
+  open TreePrinter
+  val quoted_formula = Truth.Expression.Expression.dStr dStr_init
+  val collection = Huge.Col.Expression.dStr dStr_init
+  val variable = Variable.Expression.dStr dStr_init
+  fun of_sort word = fn text => termIsOfstr (text, word)
+  fun is_formula f = of_sort (sign "Fm") (quoted_formula f)
+  fun is_variable x = varIsOfstr (variable x, sign "Variable")
+  fun is_type t = of_sort (sign "Type") (collection t)
+  fun has_type t c = of_sort (collection c ^ "." ^ sign "Expression") (Class.Expression.Expression.dStr dStr_init t)
+  fun judgements (varIsOf (x, c)) = [fn () => varIsOf_fu (x, c)]
+    | judgements (termIsOf (t, c)) = [fn () => termIsOf_fu (t, c)]
+    | judgements (FFI (t, c, x, f)) = [fn () => has_type t c, fn () => is_type c, fn () => is_variable x, fn () => is_formula f]
+    | judgements (NFV (c, x, f)) =
+        [fn () => is_type c, fn () => is_variable x, fn () => is_formula (EVar GlobVar.valpha), fn () => is_formula f]
+    | judgements (CondFm _) = []
+    | judgements TransferableProof = []
+  (* one judgement once, in the order of the side conditions *)
+  fun without_repetition js =
+    #2 (List.foldl (fn (j, (keys, kept)) =>
+          let val key = clean_plain_text (unmarked j)
+          in if key = "" orelse List.exists (fn k => k = key) keys then (keys, kept) else (key :: keys, kept @ [j]) end) ([], []) js)
+  fun bracketed [] = ""
+    | bracketed js = "[" ^ String.concatWith ", " js ^ "]"
+in
+  (* The side conditions of the pedestal's type SideCond; the texts are those of SideCond_dStr. *)
+  fun side_condition_text sc =
+    case sc of
+        FFI (t, c, x, f) => sideconbrackets (sign "Fm.FFI" ^ "(" ^ has_type t c ^ "," ^ variable x ^ "," ^ quoted_formula f ^ ")")
+      | NFV (c, x, f) => sideconbrackets (sign "NFV" ^ "(" ^ collection c ^ "," ^ variable x ^ "," ^ is_formula f ^ ")")
+      | TransferableProof => part ("", "", "") (SideCond_dStr sc)   (* a sentence, no formula *)
+      | _ => SideCond_dStr sc
+  fun conjunction_text texts = String.concatWith (sign (" " ^ g_logical_and ^ " ")) texts
 
-fun extract_fm_free_judgements (raw_fm: string) : string =
-  let
-    val c_fm = clean_plain_text raw_fm
-    val candidates = [
-      (g_math_bold_small_alpha, ("(" ^ g_math_bold_small_alpha ^ ":"), ("(" ^ g_math_bold_small_alpha ^ ":Fm)")),
-      (g_math_bold_small_beta, ("(" ^ g_math_bold_small_beta ^ ":"), ("(" ^ g_math_bold_small_beta ^ ":Fm)")),
-      (g_math_bold_small_gamma, ("(" ^ g_math_bold_small_gamma ^ ":"), ("(" ^ g_math_bold_small_gamma ^ ":Fm)")),
-      (g_math_bold_small_phi, ("(" ^ g_math_bold_small_phi ^ ":"), ("(" ^ g_math_bold_small_phi ^ ":Fm)")),
-      (g_math_bold_small_psi, ("(" ^ g_math_bold_small_psi ^ ":"), ("(" ^ g_math_bold_small_psi ^ ":Fm)")),
-      ((g_left_white_curly_bracket ^ "x" ^ g_right_white_curly_bracket), "(x:", "(x:Name)"),
-      ((g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket), "(v:", "(v:Name)")
-    ]
-    val found =
-      List.foldl (fn ((tok, bnd, jstr), acc) =>
-        if String.isSubstring tok c_fm andalso not (String.isSubstring bnd c_fm) then
-          acc @ [jstr]
-        else acc
-      ) [] candidates
-  in
-    if List.null found then ""
-    else "[" ^ String.concatWith ", " found ^ "]"
-  end;
+  fun rule_judgements (rname, scl : SideCond list) =
+    let val js = without_repetition (List.concat (List.map judgements scl))
+    in bracketed (List.map (fn j => j ())
+         (if not (null js) then js
+          else if rname = "MP" then [fn () => is_formula (EVar GlobVar.valpha), fn () => is_formula (EVar GlobVar.vbeta)]
+          else if rname = "Gen" then
+            [fn () => is_variable (EVar GlobVar.vx), fn () => is_type (EVar GlobVar.vX), fn () => is_formula (EVar GlobVar.valpha)]
+          else [])) end
+  fun rule_side_condition (scl : SideCond list) =
+    let val parts = List.mapPartial (fn sc => case sc of varIsOf _ => NONE | termIsOf _ => NONE
+                                                       | _ => SOME (side_condition_text sc)) scl
+    in if null parts then g_down_tack else conjunction_text parts end
 
-(* Single formula-retrieving function from the SML pedestal AST (foundations.ML / entries.ML).
-   Retrieves the display formula (show_types=false), the typing judgements list, the propositional side condition,
-   and the explicit typed SML Pedestal AST (show_types=true) from the exact same pedestal term so they can never diverge. *)
-fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (string * string * string * string) =
-  case d of
-      DFm fm_fn =>
-        let
-          val fm_term = fm_fn ()
-          val raw = with_show_types false (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
-          val raw_ast = with_show_types true (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
-          val j_raw = extract_fm_free_judgements raw
-        in
-          (wrap_binder_colons raw, j_raw, "", wrap_binder_colons raw_ast)
-        end
-    | DRul rul_fn =>
-        let
-          val (rname, scl, fml, concl) = (rul_fn ()) handle _ => ("rule", [], [], A01_axm_fm ())
-          fun render_rul_math () =
-            let
-              val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
-              val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-              val premise_part = if fml_str = "" then "" else fml_str ^ (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ")
-            in
-              if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
-            end
-          val math_raw = with_show_types false render_rul_math
-          val math_ast = with_show_types true render_rul_math
-          val judg_raw = with_show_types false (fn () => #1 (extract_rule_judgements_and_side (rname, scl)))
-          val scl_raw  = with_show_types false (fn () => #2 (extract_rule_judgements_and_side (rname, scl)))
-        in
-          (wrap_binder_colons math_raw, wrap_binder_colons judg_raw, wrap_binder_colons scl_raw, wrap_binder_colons math_ast)
-        end
-    | DShow _ =>
-        let
-          fun yel v = (g_esc ^ "[0;93m") ^ v ^ (g_esc ^ "[0m")
-          fun red v = (g_esc ^ "[0;91m") ^ v ^ (g_esc ^ "[0m")
-        in
-          if String.isSubstring "simple_if" title then
-            let
-              val te = s_lw_square ^ s_te ^ s_rw_square
-              val s_ast = s_fora ^ "(" ^ s_te ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ s_func_arrow ^ "(" ^ te ^ s_func_arrow ^ "(" ^ te ^ s_func_arrow ^ te ^ ")))" ^ s_and ^ s_fora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ s_fora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ s_and ^ "(simple_if(" ^ te ^ ",false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
-              val yTe = yel s_te
-              val yt1 = yel st1
-              val yt2 = yel st2
-              val yte = s_lw_square ^ yTe ^ s_rw_square
-              val s_col = s_fora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ s_func_arrow ^ "(" ^ yte ^ s_func_arrow ^ "(" ^ yte ^ s_func_arrow ^ yte ^ ")))" ^ s_and ^ s_fora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ s_fora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ s_and ^ "(simple_if(" ^ yte ^ ",false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
-            in
-              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
-            end
-          else if String.isSubstring "if_dep" title orelse String.isSubstring s_if_dep title orelse String.isSubstring "dependent conditional" title then
-            let
-              val te_t = s_lw_square ^ s_te ^ "(true)" ^ s_rw_square
-              val te_f = s_lw_square ^ s_te ^ "(false)" ^ s_rw_square
-              val te_b = s_lw_square ^ s_te ^ "(b)" ^ s_rw_square
-              val s_ast = s_fora ^ "(" ^ s_te ^ ":Bool" ^ s_func_arrow ^ "Type), ((" ^ s_if_dep ^ (":" ^ g_greek_cap_pi ^ "(b:Bool),(") ^ te_t ^ s_func_arrow ^ "(" ^ te_f ^ s_func_arrow ^ te_b ^ ")))" ^ s_and ^ s_fora ^ "(b:Bool)" ^ s_fora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ s_fora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ s_if_dep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ s_and ^ "((" ^ s_if_dep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ s_and ^ "(" ^ s_if_dep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
-              val yTe = yel s_te
-              val yb  = yel "b"
-              val yt1 = yel st1
-              val yt2 = yel st2
-              val yte_t = s_lw_square ^ yTe ^ "(true)" ^ s_rw_square
-              val yte_f = s_lw_square ^ yTe ^ "(false)" ^ s_rw_square
-              val yte_b = s_lw_square ^ yTe ^ "(" ^ yb ^ ")" ^ s_rw_square
-              val s_col = s_fora ^ "(" ^ yTe ^ ":Bool" ^ s_func_arrow ^ "Type), ((" ^ s_if_dep ^ (":" ^ g_greek_cap_pi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ s_func_arrow ^ "(" ^ yte_f ^ s_func_arrow ^ yte_b ^ ")))" ^ s_and ^ s_fora ^ "(" ^ yb ^ ":Bool)" ^ s_fora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ s_fora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ s_if_dep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ s_and ^ "((" ^ s_if_dep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ s_and ^ "(" ^ s_if_dep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
-            in
-              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
-            end
-          else
-            ("(Evaluated Pedestal Rule Definition)", "", "", "(Evaluated Pedestal Rule Definition)")
-        end
-    | DEmp => ("(Axiomatic Foundation)", "", "", "(Axiomatic Foundation)");
+  (* the judgements about the schema letters of a formula, read from the marks of its tree *)
+  fun letter_judgements ((_, items) : captured) =
+    let fun free (sort, letter) = Vector.exists (fn (Letter s, text) => s = sort andalso text = letter | _ => false) items
+        fun judgement sort word letter = "(" ^ mark (Letter sort) letter ^ ":" ^ sign word ^ ")"
+        fun among sort word letters = List.mapPartial (fn l => if free (sort, l) then SOME (judgement sort word l) else NONE) letters
+    in bracketed (among "formula variable" "Fm"
+                    [g_math_bold_small_alpha, g_math_bold_small_beta, g_math_bold_small_gamma, g_math_bold_small_phi, g_math_bold_small_psi] @
+                  among "variable-name variable" "Name" ["x", "v"]) end
 
-fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
-  let val (fm, _, sc, ast) = extract_formula_judgements_side_and_ast (title, d)
-  in (fm, sc, ast) end;
+  fun rule_text (premises, conclusion) =
+    let val show = Truth.Expression.dStr dStr_init
+    in if null premises then show conclusion
+       else mark RuleOpen "(" ^ String.concatWith (mark RuleComma ", ") (List.map show premises) ^
+            mark RuleBar (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ") ^
+            show conclusion ^ mark RuleClose ")" end
 
-fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
-  let val (fm, sc, _) = extract_formula_side_and_ast (title, d)
-  in (fm, sc) end;
+  type entry_texts = {formula : captured, schema : captured, judgements : captured, side : captured}
+  fun no_marks text : captured = (text, Vector.fromList [])
+  fun capture_untyped print = capture (fn () => with_show_types false print)
+  (* extra: the side conditions of the entry beside those of a rule *)
+  fun entry_texts (d : Entry_Data, extra : SideCond list) : entry_texts =
+    let fun side own = capture_untyped (fn () =>
+              let val own = own ()
+              in conjunction_text ((if is_trivial_side_condition own then [] else [own]) @ List.map side_condition_text extra) end)
+        fun views print = (capture_untyped print, capture (fn () => with_show_types true print))
+        fun stated text = {formula = no_marks text, schema = no_marks text, judgements = no_marks "", side = side (fn () => "")}
+    in case d of
+          DFm f =>
+            let val fm = f ()
+                val (formula, schema) = views (fn () => Truth.Expression.dStr dStr_init fm)
+            in {formula = formula, schema = schema, judgements = capture (fn () => letter_judgements formula), side = side (fn () => "")} end
+        | DRul r =>
+            let val (rname, scl, premises, conclusion) = r ()
+                val (formula, schema) = views (fn () => rule_text (premises, conclusion))
+            in {formula = formula, schema = schema, judgements = capture_untyped (fn () => rule_judgements (rname, scl)),
+                side = side (fn () => rule_side_condition scl)} end
+        | DShow _ => stated "(Evaluated Pedestal Rule Definition)"
+        | DEmp => stated "(Axiomatic Foundation)" end
+end;
 
 fun extract_comment_str (title: string, opt_c: string option) : string =
   let
@@ -332,19 +238,14 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
     else cmd_note
   end;
 
-val entry_occurrences = ref ([] : (string * ((string * string) *
-    (PrintOccurrence.role * string) vector)) list);
+(* The texts of every printed statement, by its name. *)
+val entry_occurrences = ref ([] : (string * entry_texts) list);
 
-fun capture_occurrences print =
-  OccurrenceText.capture (fn emit =>
-    let val saved = !PrintOccurrence.writer
-        val _ = PrintOccurrence.writer := SOME (fn role => fn text => emit (role,text))
-    in (print () before PrintOccurrence.writer := saved)
-       handle e => (PrintOccurrence.writer := saved; raise e) end);
+fun remember_statement name print =
+  let val shown = capture_untyped print
+  in entry_occurrences := (name, {formula = shown, schema = shown, judgements = no_marks "", side = no_marks ""}) :: !entry_occurrences end;
 
-fun capture_entry title data = capture_occurrences (fn () =>
-  let val (formula, _, _, schema) = extract_formula_judgements_side_and_ast (title,data)
-  in (formula,schema) end);
+fun plain_of ((body, items) : TreePrinter.captured) = OccurrenceText.expand items #2 body;
 
 fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> Entry)) list) =
   let
@@ -358,12 +259,10 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val yty = #field_yty e
             val status = sort_to_status ename yty
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
-            val (fm_str, judg_str, sc_rul, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
-            val _ = entry_occurrences := (ename, capture_entry clean_t (#field_data e)) :: !entry_occurrences
-            val sc_extra = List.map (fn sc => with_show_types false (fn () => SideCond_dStr sc))
-                                    (entry_side_conditions ename)
-            val sc_str = String.concatWith (" " ^ g_logical_and ^ " ")
-                           ((if is_trivial_side_condition sc_rul then [] else [sc_rul]) @ sc_extra)
+            val texts = entry_texts (#field_data e, entry_side_conditions ename)
+            val _ = entry_occurrences := (ename, texts) :: !entry_occurrences
+            val (fm_str, judg_str) = (plain_of (#formula texts), plain_of (#judgements texts))
+            val (sc_str, ast_str) = (plain_of (#side texts), plain_of (#schema texts))
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
             (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str, ast_str))
@@ -387,14 +286,6 @@ fun lookup_typed_ast (num_key: string) : string =
   let
     fun find [] = ""
       | find ((k, _, _, v, _) :: rest) = if k = num_key then v else find rest
-  in
-    find all_pedestal_meta
-  end;
-
-fun lookup_typed_ast_raw (num_key: string) : string =
-  let
-    fun find [] = ""
-      | find ((k, _, _, _, raw_v) :: rest) = if k = num_key then raw_v else find rest
   in
     find all_pedestal_meta
   end;
