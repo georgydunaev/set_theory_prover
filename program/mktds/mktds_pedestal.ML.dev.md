@@ -14,6 +14,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
 | `mktds_theorems.ML` | the library: `library.mktds` and the theorems proved in Standard ML | no |
