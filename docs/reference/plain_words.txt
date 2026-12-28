@@ -2586,6 +2586,75 @@ All formulas for "x is not free" and for substitution are provable from D.
 @ thm_derives_substitution_pairs
 If these formulas are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
 
+@ def_context_members
+= ContextMembers(l): the class of the formulas that are in the context l.
+
+@ def_context_codes_code
+The code of the class term for the class of the codes of contexts.
+
+@ def_context_member_pairs_code
+The code of the class term for the class of the pairs of a formula and a context that contains it.
+
+@ def_context_members_code
+The code of the class term for the formulas of the context l, for the code t of the class term l.
+
+@ def_context_inclusion_code
+The code of the formula that says that every formula of the context g is in the context h, for the codes s and t of the class terms g and h.
+
+@ def_not_free_in_context_code
+The code of the formula that says that x is not free in the context g, for the codes s and t of the class terms x and g.
+
+@ def_first_member_step_code
+The code of the closed formula that says that p is in the context that begins with p.
+
+@ def_later_member_step_code
+The code of the closed formula that says that a formula in a context is also in the context with one formula more.
+
+@ def_empty_inclusion_step_code
+The code of the closed formula that says that every formula of the empty context is in the context q.
+
+@ def_longer_inclusion_step_code
+The code of the closed formula that says: if p is in u and every formula of q is in u, then every formula of the context of p and q is in u.
+
+@ def_empty_not_free_step_code
+The code of the closed formula that says that x is not free in the empty context.
+
+@ def_longer_not_free_step_code
+The code of the closed formula that says: if x is not free in p and not free in the context q, then x is not free in the context of p and q.
+
+@ def_member_of_step_code
+The code of the closed formula that says that p is in the class of the formulas of q, if p is in the context q.
+
+@ def_derives_context_steps
+The formulas that say how contexts are formed and what is in them, and the formulas about names that are not free, are provable from D.
+
+@ def_derives_inclusion
+For all code terms s of g and t of h, the formula that says that every formula of the context s is in the context t is provable from D.
+
+@ def_derives_not_free_in_context
+For all code terms s of y and t of g, the formula that says that s is not free in the context t is provable from D.
+
+@ thm_empty_context_inclusion
+Every formula of the empty context is in h.
+
+@ thm_longer_context_inclusion
+If p is in h, and every formula of the context g is in h, then every formula of the context of p and g is in h.
+
+@ thm_derives_context_codes
+If the formulas about contexts are provable from D, and g is the code of a context, then it is provable from D that g is one.
+
+@ thm_derives_context_member_pairs
+If the formulas about contexts are provable from D, and c is a pair of a formula and a context that contains it, then it is provable from D that c is such a pair.
+
+@ thm_derives_context_members
+If the formulas about contexts are provable from D, t is a code term of l, and p is a formula of the context l, then it is provable from D that p is in the class of the formulas of l.
+
+@ thm_derives_context_inclusion
+If the formulas about contexts are provable from D, g is a context, and every formula of g is in h, then this inclusion is provable from D for all code terms of g and h.
+
+@ thm_derives_not_free_in_context
+If the formulas about contexts are provable from D, y is a name, g is a context, and y is not free in g, then this is provable from D for all code terms of y and g.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
