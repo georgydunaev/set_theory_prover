@@ -503,10 +503,12 @@ SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_space
   test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_obt_cakeml test_sml_modules
   test_mktd1_reader test_display_names test_proved_category test_theory_factory"
 # [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
-# memory allows it (the limit that also lets the gate run beside the export), else one.
+# memory allows it (the limit that also lets the gate run beside the export, which leaves 3300 MiB for the gate), else
+# one. A machine of the cloud has no memory.max: its limit is its memory.
 TEST_LANES=1
-MEMORY_LIMIT="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo 0)"
-if [ "${MEMORY_LIMIT}" = max ] || [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
+MEMORY_LIMIT="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
+[ "${MEMORY_LIMIT}" != max ] || MEMORY_LIMIT=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 1024 ))
+if [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
 run_test() {  # run_test <test>: writes <test>.log and <test>.result (seconds, ok or FAILED)
   local t="$1" t0=${SECONDS} verdict=ok
   mark begin "${t}"

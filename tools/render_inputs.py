@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Which systems must be rendered again? A system whose inputs and whose published pages are as they were
-after its last render is skipped by tools/export_site.sh --changed.
+"""Which systems must be rendered again? A system is skipped by tools/export_site.sh --changed while every file that its
+last render read, and each of its published pages, is as it was.
 
-    render_inputs.py current SYSTEM GEN          exit 0 when the published pages of SYSTEM are current
-    render_inputs.py record  SYSTEM GEN READ     after publishing: remember inputs and pages; READ is the list
-                                                 of files that the render opened (program/site/record_reads.ML)
-    render_inputs.py stamp   GEN                 BUILD.json names HEAD, when MKTD1A (which writes it) was skipped
+    render_inputs.py current SYSTEM GEN                exit 0 when the published pages of SYSTEM are current
+    render_inputs.py record  SYSTEM GEN BEGUN TRACE... after publishing: remember what the render read and its pages. The
+                                                       TRACEs are written by strace; BEGUN is a file made when it began
+    render_inputs.py stamp   GEN                       BUILD.json names HEAD, when MKTD1A (which writes it) was skipped
 
-Inputs are ALL tracked files except the excluded ones, so a file that nobody thought of causes a needless render and never
-an old page. `record` refuses when the render did open an excluded file: the exclusion is then wrong.
-The memory is build/render/<SYSTEM>.json; without it the system is rendered.
+The traces are read as those of the gate (tools/step_memory.py), so what a Python helper of the generators opens counts
+too, and nobody has to say which files belong to which system. Without a trace the system is rendered every time.
+The memory is the folder pages/ in that of the gate; it holds for every clone, because it is compared by content.
 """
-import hashlib
 import json
 from datetime import datetime, timezone
 import os
@@ -19,56 +18,22 @@ from pathlib import Path
 import subprocess
 import sys
 
+import step_memory
+
 REPO = Path(__file__).resolve().parents[1]
-MINIMAL = ("ZFCT", "MKTD1B", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
-           "ISABELLE",
-           "Metamath")
-# the folder of MKTD1A is program/mktd1/ (decision mktd1/two-outlines)
-OWN = {s: f"program/{'mktd1' if s == 'MKTD1A' else s.lower()}/" for s in (*MINIMAL, "MKTD1A", "MKTD2", "MKTD3")}
-# No system reads these: tests, reports, plans, texts, the PDFs' sources.
-NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", "docs/reference/rules/",
-          "docs/reference/syntaxes/", "docs/reference/models/", "examples/", "program/bridge/",
-          "FACTBOOK.md", "AGENTS.md", "PROJECT.dev.md", "README.md", "GOALS", "program/experiments/")
-# The MKTD1A generator writes the pages of the decisions and the glossary of all systems.
-ONLY_MKTD1A = ("docs/decided/", "docs/reference/glossary")
-# MKTD2 is MKTD3's pedestal and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
-# MKTDS proves theorems of BASE again from their recorded proofs.
-READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/"),
-              "MKTDS": ("program/base/",)}
-# Every page may link to MKTD1A's outline rows (shared/html/shared_theorems.ML).
-EVERYBODY = ("program/mktd1/outline.txt",)
+# The script that starts every render; the shell that reads it is outside the traces.
+STARTED_BY = "tools/export_site.sh"
 # The addresses of MKTD1A's entries come from its published report (tools/publish_pages.py).
 REPORT = "theory_db.json"
 
 
-def excluded(system, path):
-    if path in EVERYBODY or path.startswith((OWN[system], *READS_ALSO.get(system, ()))):
-        return False
-    if system != "MKTD1A" and path.startswith(ONLY_MKTD1A):
-        return True
-    return path.startswith((*NOBODY, *(d for s, d in OWN.items() if s != system))) or path.endswith(".dev.md")
-
-
-def digest(items):
-    h = hashlib.sha256()
-    for item in items:
-        data = item if isinstance(item, bytes) else str(item).encode()
-        h.update(len(data).to_bytes(8, "big") + data)
-    return h.hexdigest()
-
-
-def inputs(system, gen):
-    """The tracked files as they are in the working tree, with their content."""
-    names = subprocess.check_output(["git", "-C", str(REPO), "ls-files", "-z"]).decode().split("\0")
-    parts = []
-    for name in sorted(n for n in names if n and not excluded(system, n)):
-        path = REPO / name
-        parts += [name, path.read_bytes() if path.is_file() else b"missing"]
-    if system in ("MKTD2", "MKTD3"):
-        report = gen / REPORT
-        rows = json.loads(report.read_text()).get("entries", []) if report.exists() else []
-        parts += [json.dumps([row["name"], row["num"]]) for row in rows]
-    return digest(parts)
+def addresses(system, gen):
+    """[WHY] The report also holds what changes with every commit, so only the rows that a link needs are compared."""
+    report = gen / REPORT
+    if system not in ("MKTD2", "MKTD3") or not report.exists():
+        return ""
+    rows = json.loads(report.read_text()).get("entries", [])
+    return step_memory.digest(json.dumps([[row["name"], row["num"]] for row in rows]).encode())
 
 
 def pages(system, gen):
@@ -77,51 +42,73 @@ def pages(system, gen):
     files = [p for p in folder.rglob("*") if p.is_file()] + list(gen.glob(f"{system}[_.]*"))
     if system == "MKTD1A":
         files += [p for p in (gen / REPORT,) if p.exists()]
-    parts = []
-    for path in sorted(files):
-        parts += [os.path.relpath(path, gen), path.read_bytes()]
-    return digest(parts) if files else "none"
+    lines = [f"{os.path.relpath(path, gen)} {step_memory.digest(path.read_bytes())}\n" for path in sorted(files)]
+    return step_memory.digest("".join(lines).encode()) if lines else "none"
 
 
 def memory(system):
-    return REPO / "build/render" / f"{system}.json"
+    return step_memory.memory() / "pages" / f"{system}.json"
+
+
+def is_current(system, gen):
+    try:
+        known = json.loads(memory(system).read_text())
+    except (OSError, ValueError):
+        return False
+    if system == "MKTD1A" and not (gen / "BUILD.json").exists():
+        return False
+    return (step_memory.holds(known, system, step_memory.Tree(), {}, step_memory.versions())
+            and known["addresses"] == addresses(system, gen) and known["pages"] == pages(system, gen))
+
+
+def record(system, gen, begun, traces):
+    """Returns why the render cannot be remembered, or nothing."""
+    memory(system).unlink(missing_ok=True)
+    if not all(trace.is_file() for trace in traces):
+        return "strace did not record what it read"
+    opened = {str(REPO / STARTED_BY): False}
+    for trace in traces:
+        for path, written in step_memory.reads(trace, system)[0][system].items():
+            # [WHY] The published pages are compared as a whole (`pages`, `addresses`).
+            if not Path(path).is_relative_to(gen.parent) or Path(path).is_relative_to(REPO):
+                opened[path] = opened.get(path, False) or written
+    files, folders = step_memory.used(opened, step_memory.Tree())
+    start = begun.stat().st_mtime_ns
+    edited = sorted(n for n in files if not (REPO / n).is_file() or (REPO / n).stat().st_mtime_ns > start)
+    if edited:
+        return f"changed while it was rendered: {', '.join(edited[:5])}"
+    step_memory.write(memory(system), json.dumps(
+        {"commit": step_memory.head(), "tools": step_memory.versions(), "text": "", "files": files, "folders": folders,
+         "addresses": addresses(system, gen), "pages": pages(system, gen)}) + "\n")
+    return None
+
+
+def stamp(gen):
+    path = gen / "BUILD.json"
+    commit, epoch = subprocess.check_output(
+        ["git", "-C", str(REPO), "log", "-1", "--format=%H %ct", "HEAD"], text=True).split()
+    when = datetime.fromtimestamp(int(epoch), timezone.utc)
+    build = json.loads(path.read_text())
+    build.update(commit=commit[:7], datetime_iso=when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 datetime_display=when.strftime("%Y-%m-%d %H:%M:%S UTC"), date_ymd=when.strftime("%Y-%m-%d"))
+    path.write_text(json.dumps(build, indent=2) + "\n")
 
 
 def main():
-    command, *args = sys.argv[1:]
+    command, *args = sys.argv[1:] or [""]
     if command == "stamp":
-        path = Path(args[0]) / "BUILD.json"
-        commit, epoch = subprocess.check_output(
-            ["git", "-C", str(REPO), "log", "-1", "--format=%H %ct", "HEAD"], text=True).split()
-        when = datetime.fromtimestamp(int(epoch), timezone.utc)
-        build = json.loads(path.read_text())
-        build.update(commit=commit[:7], datetime_iso=when.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                     datetime_display=when.strftime("%Y-%m-%d %H:%M:%S UTC"), date_ymd=when.strftime("%Y-%m-%d"))
-        path.write_text(json.dumps(build, indent=2) + "\n")
-        return 0
-    system, gen = args[0], Path(args[1]).resolve()
-    if command == "current":
-        try:
-            known = json.loads(memory(system).read_text())
-        except (OSError, ValueError):
+        stamp(Path(args[0]))
+    elif command == "current":
+        return 0 if is_current(args[0], Path(args[1]).resolve()) else 1
+    elif command == "record":
+        problem = record(args[0], Path(args[1]).resolve(), Path(args[2]), [Path(a) for a in args[3:]])
+        if problem:
+            print(f"render_inputs: {args[0]} is rendered every time: {problem}", file=sys.stderr)
             return 1
-        if system == "MKTD1A" and not (gen / "BUILD.json").exists():
-            return 1
-        return 0 if known == {"inputs": inputs(system, gen), "pages": pages(system, gen)} else 1
-    if command == "record":
-        memory(system).unlink(missing_ok=True)
-        read = Path(args[2]).read_text().splitlines()
-        inside = {os.path.relpath(os.path.realpath(p), REPO) for p in read if not p.startswith("SYSTEM ")}
-        wrong = sorted(p for p in inside if not p.startswith("..") and excluded(system, p))
-        if not read or wrong:
-            print(f"render_inputs: {system} reads excluded files, so it is rendered every time: "
-                  f"{', '.join(wrong[:5]) or 'no reads recorded'}", file=sys.stderr)
-            return 1
-        memory(system).parent.mkdir(parents=True, exist_ok=True)
-        memory(system).write_text(json.dumps({"inputs": inputs(system, gen), "pages": pages(system, gen)}) + "\n")
-        return 0
-    print(__doc__, file=sys.stderr)
-    return 2
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":
