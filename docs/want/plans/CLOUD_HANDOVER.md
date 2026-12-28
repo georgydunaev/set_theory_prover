@@ -33,8 +33,8 @@ Delete this file when the issues in work are closed.
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
 
-## The stop of 2026-12-28, 15:30 UTC
-The operator stopped all work: everything unfinished is pushed, nothing new was started. This section says how to go on.
+## State of 2026-12-28, 15:36 UTC
+The operator asked to push everything and to start no new work; work under way goes on (#38, and the open points of PR 79). This section says what is open and how to go on.
 
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
@@ -52,11 +52,11 @@ deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` w
 **obeliskproofassistant.github.io:** no open pull request; every branch is fully merged: `claude/project-thread-3ahs8e`, `claude/project-thread-kjuthz`, `formula-signs-check`, `outline-html-download`,
 `outline-obt`, `outline-position`, `remove-web-prover`, `six-sections`, `sprint-papers-sets`, `worktree-repl-console`, `worktree-rocq-lean`, `worktree-win98-scrollbar`, `zfct-outline`.
 
-**Finished at the stop:** #13 and #10 (PR 81, merged 15:31 UTC, closed). `--changed` passed on the branch at c709cdf4; it was not repeated on the merge with PR 82 and 83, nor was
+**Just finished:** #13 and #10 (PR 81, merged 15:31 UTC, closed). `--changed` passed on the branch at c709cdf4; it was not repeated on the merge with PR 82 and 83, nor was
 the library checked as a whole as theory files or rendered. If `--changed` fails on main, look there first.
 
 ### PR 79 (#60, #64): merged by the operator at 15:34 UTC with open points
-**Gate step 5c fails on main** until point 1 is repaired; the repair waits for the operator's word.
+**Gate step 5c fails on main** until point 1 is repaired.
 1. `tests/test_unicode_in_source.py` refuses the two character escapes `first`, `last` in `program/shared/libs/marked_names.ML`: name them in `unicodedefs.ML` or write them another way.
 2. In `docs/decided/decisions.txt` the rows systems/discouraged-usage and systems/display-names now hold their text twice, once from each side of the merge. Keep the first paragraph of each and
    add to it what only the second one says: that MKTDS has labels and only the proofs in `library.mktds` record what they cite; that the formulas of `.mktds` files accept the new names.
