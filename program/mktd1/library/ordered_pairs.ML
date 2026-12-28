@@ -183,9 +183,9 @@ struct
   val definition = def_dunaev_opair_cert
   val first_definition = def_pr1_cert
   val second_definition = def_pr2_cert
-  val first_of_pair = thm_dunaev_first_projection
-  val second_of_pair = thm_dunaev_second_projection
-  val injective = thm_dunaev_opair_injective
+  val first_of_pair = Mktd1Reader.theorem "thm_dunaev_first_projection"
+  val second_of_pair = Mktd1Reader.theorem "thm_dunaev_second_projection"
+  val injective = Mktd1Reader.theorem "thm_dunaev_opair_injective"
   val pair_set = lem_dunaev_pair_set
   val set_iff = Mktd1Reader.theorem "lem_dunaev_pair_set_iff"
   val not_empty = lem_dunaev_pair_not_empty
@@ -256,3 +256,9 @@ struct
 end;
 
 structure DunaevPairRules = PairRules (DunaevPair);
+
+(* [WHY] The names of the files that do not cite DunaevPair yet. *)
+val thm_dunaev_first_projection = DunaevPair.first_of_pair;
+val thm_dunaev_second_projection = DunaevPair.second_of_pair;
+val thm_dunaev_opair_injective = DunaevPair.injective;
+val thm_dunaev_pair_set = DunaevPair.pair_set;

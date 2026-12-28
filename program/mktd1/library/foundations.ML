@@ -987,42 +987,6 @@ fun classlist_entry_show () = (
 (* eOmega/eOn/eSets/eEmptySet are defined in the pedestal (06_definitions.ML, TKT-8105). *)
 
 
-fun dunaev_pr1_expanded_fm () : Truth.Expression = (
-  let
-    open GlobVar
-    val c0 = EInject (CHEmptySet)
-    val c1 = EInject (CHSingleton c0)
-    fun sng t = EInject (CHSingleton t)
-    fun up (t1, t2) = EInject (CHUPair (t1, t2))
-    val pairAB = EInject (CHOPair (EVar vA, EVar vB))
-    val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar va))), c1), pairAB)))
-    val pr1_pair = EInject (HC (CpKappa (mkka va cofo)))
-  in
-    Fora (TyVariable_id (vA, TClass))
-      (Fora (TyVariable_id (vB, TClass))
-        (EInject (HPEq (pr1_pair, EVar vA))))
-  end
-);
-
-fun dunaev_pr2_expanded_fm () : Truth.Expression = (
-  let
-    open GlobVar
-    val c0 = EInject (CHEmptySet)
-    val c1 = EInject (CHSingleton c0)
-    val c2 = EInject (CHUPair (c0, c1))
-    fun sng t = EInject (CHSingleton t)
-    fun up (t1, t2) = EInject (CHUPair (t1, t2))
-    val pairAB = EInject (CHOPair (EVar vA, EVar vB))
-    val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar vb))), c2), pairAB)))
-    val pr2_pair = EInject (HC (CpKappa (mkka vb cofo)))
-  in
-    Fora (TyVariable_id (vA, TClass))
-      (Fora (TyVariable_id (vB, TClass))
-        (EInject (HPEq (pr2_pair, EVar vB))))
-  end
-);
-
-
 fun binary_union_def_entry_cmd () = (
   let
     val _ = print_endl ("");
@@ -1890,8 +1854,8 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/unordered_set_pair.mkt
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/unordered_pair_members.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/kuratowski_injectivity.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/dunaev_pair_laws.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/dunaev_pair_parts.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/projection_sets.mktd1";
-val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/pair_interface_laws.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/ordered_pairs.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/union_from_tightness.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/regularity.mktd1";

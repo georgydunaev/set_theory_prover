@@ -4,6 +4,7 @@
   Laws of the Dunaev pair proved from its definition (def_dunaev_ordered_pair). They are stated, and cited by other
   files, in mktd1/library/ordered_pairs.ML.
 
+    lem_dunaev_pair_marks            (A, B) = mark(A, set1) u+ mark(B, set2), the definition as a law
     lem_dunaev_pair_in_powers        a pair lies in four powers of a class that contains both parts
     lem_dunaev_pair_not_empty        a pair is not empty
     lem_dunaev_pair_no_empty_member  no member of a pair is empty
@@ -83,6 +84,9 @@ local
   val c2 = up (c0, c1)
 
 in
+  (* [WHY] unf writes the marks and tags out (EqSubst.expand_on_unfold, mktd1/library/numerals.ML), so the proofs in
+     mktd1/theories/dunaev_pair_parts.mktd1 cite the definition in this form. *)
+  val lem_dunaev_pair_marks = DefGen.verify "lem_dunaev_pair_marks" (Thm.PedestalDef def_dunaev_opair_cert [vA, vB])
   val lem_dunaev_pair_in_powers =
     let
       val d = EVar vd
@@ -218,5 +222,3 @@ in
     end
 end;
 
-(* [WHY] The second name is for the files that do not yet cite DunaevPair (mktd1/library/ordered_pairs.ML). *)
-val thm_dunaev_pair_set = lem_dunaev_pair_set;
