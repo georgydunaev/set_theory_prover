@@ -248,8 +248,24 @@ val _ = List.app (ignore o ThmWithPrf.InT)
       thm_derives_first_parts_unequal,thm_derives_second_parts_unequal,thm_derives_pair_not_empty,thm_derives_empty_not_pair,
       thm_derives_bits_unequal,thm_derives_bit_lists_unequal,thm_derives_names_unequal] end;
 
-(* [WHY] The premises DerivesSyntaxSteps(D) and DerivesPairFacts(D) speak about codes that are defined by their shape. This proves the
-   closed formula of each of them in T, and checks that the code in the premise is the code of this formula by the rule EncAx. *)
+(* The closed formulas whose codes are in the premises of step 4 (DerivesSyntaxSteps, ..., DerivesClosure), each with its proof in T.
+   [WHY] The premises speak about codes that are defined by their shape. check code th checks that the code in a premise is the code of the
+   theorem th by the rule EncAx. It keeps both: step 4.10 (program/experiments/mktd1_closure_list.ML) proves the premises from these proofs. *)
+structure SyntaxClosedFormulaKit =
+struct
+local
+  open ThmWithPrf SeqKit SyntaxCodeKit SyntaxEncodingKit SyntaxImageKit
+in
+  val proved = ref ([] : (Class.Expression * Thm) list)                                                                 (* the last one first *)
+  fun check code th =
+    let val _ = ThmWithPrf.InT th
+        val coded = #2 (dest_eq (concl (evaluate (encFormula (concl th)))))
+    in if null (gl_of th) andalso coded = #2 (dest_eq (concl (written code))) then proved := (code,th) :: !proved
+       else err "a premise is not the code of its formula" end
+end
+end;
+
+(* The premises DerivesSyntaxSteps(D) and DerivesPairFacts(D). *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit
        SyntaxMemberKit SyntaxInequalityKit
@@ -292,14 +308,9 @@ local
              val parts = equalParts e
          in negI (negE (at (hd facts) e) (pick parts)) end)) end
   val variableTheorem = all [p] (suppositions [In P nameCodes] (fn facts => use (freshAll lem_variable_code [P]) (hd facts)))
-  fun check (th,code) =
-    let val _ = ThmWithPrf.InT th
-        val coded = #2 (dest_eq (concl (evaluate (encFormula (concl th)))))
-        val stated = #2 (dest_eq (concl (written code)))
-    in if null (gl_of th) andalso coded = stated then () else err "syntax_code_inequality.ML: a premise is not the code of its formula" end
   fun definedBy cert = #2 (dest_eq (concl (unf cert [])))
 in
-  val _ = List.app check
+  val _ = List.app (fn (th,code) => SyntaxClosedFormulaKit.check code th)
     (ListPair.zip (List.tabulate (length syntaxSteps,stepTheorem),map stepCode syntaxSteps)
      @ ListPair.zip ([andE1 nameClosure,zeroInTwo,memberOfNumeral 1 2,bitStep,inclusion (andE2 nameClosure)],nameSteps)
      @ [(variableTheorem,variableStep),
