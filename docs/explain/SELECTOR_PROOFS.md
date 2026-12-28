@@ -64,7 +64,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
-| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations` | its proof predicate is not defined in PA yet; see section 7 |
+| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names` | its proof predicate is not defined in PA yet; see section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
@@ -107,8 +107,14 @@ numerals name the pairs (u, a) where u is a proof of a, and the odd ones the oth
 argument on paper.) The paper means the usual numbering, so m has to be fixed first, by a definition that follows the way proofs are built.
 
 1. PA decides each equation between closed terms: done, `arithmetic_decides_equations`.
-2. PA decides each closed formula whose quantifiers are bounded by terms. The step for one quantifier is done, `bounded_all_decided`. What is
-   left is one theorem for all such formulas, by induction on the formula; for a given formula p the step is used once for each quantifier.
-3. Numbers for formulas and proofs: a pairing function that is a term up to an equation, and sequences. This defines m.
-4. A formula p with bounded quantifiers that is true of a number exactly if it is the number of a proof and its last formula.
-5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2 and 4.
+2. PA decides each closed formula whose quantifiers are bounded by terms. The step for one quantifier is done, `bounded_all_decided`; for a
+   given formula p it is used once for each quantifier.
+3. Numbers for formulas and proofs.
+   - A finite set of numbers is named by two numbers, by Gödel's method with divisibility: done, `finite_sets_have_names`.
+   - Left: a pairing function on numbers, the number of a code and of a proof. This defines m.
+4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula. A *certificate* is a finite set of
+   tuples "this is a formula", "this is the result of that substitution", "this is a proof of that", in which each tuple follows from
+   others by one rule. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.) A certificate can be much
+   larger than the proof, so the quantifier over certificates has no bound by a term. Rosser's method helps: p says "some certificate
+   answers yes, and no smaller one answers no". PA decides that for each number, since each question has a certificate for one answer.
+5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2, 4 and the fact that each question has a certificate.

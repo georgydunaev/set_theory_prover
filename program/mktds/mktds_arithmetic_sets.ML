@@ -79,7 +79,8 @@ struct
                   (impI (concl (given zero)) (into_sum vk (succ m) E.zero_numeral (L.chain hs [L.law_at L.plus_zero hs [vk] [], L.symmetric hs (given zero),
                      L.calculate hs (plus m one) (succ m)])))
                   (fn h => let val r = A.element h val hs = number_closed h :: hs
-                           in impI (concl (given (succ r))) (into_less vk (succ m) h (L.chain hs [L.calculate hs (plus (succ m) (succ r)) (plus m (succ (succ r))), given (succ r)])) end)
+                           in impI (concl (given (succ r))) (into_less vk (succ m) h
+                             (L.chain hs [L.calculate hs (plus (succ m) (succ r)) (plus m (succ (succ r))), given (succ r)])) end)
               in impE (allInE th hr) e1 end)
           in allInI k numerals (orE2 here left right) end
       in E.numeral_induction (n, fn v => all_in k numerals (q vk v)) use_zero use_succ end
@@ -213,7 +214,8 @@ struct
             fun goal r = imp (is (plus (succ vd) r) (succ m)) (multiple vd b1)
             fun given r = assume (is (plus (succ vd) r) (succ m))
             fun found hs t th = exInI e (is (times (succ vd) ve) (succ b1)) (L.closed hs t) th
-            val last = impI (concl (given zero)) (found hs (succ s) (L.chain hs [L.rewritten hs [L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [succ vd] []), given zero]] (times (succ vd) (succ s)),
+            val last = impI (concl (given zero)) (found hs (succ s) (L.chain hs
+                        [L.rewritten hs [L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [succ vd] []), given zero]] (times (succ vd) (succ s)),
                          L.calculate hs (times (succ m) (succ s)) (succ b1)]))
             fun earlier hr =
               let
@@ -319,7 +321,8 @@ struct
               let
                 fun goal r = imp (is (plus (succ vu) r) (succ i)) (disj (below vu i) (eq vu i))
                 fun given r = assume (is (plus (succ vu) r) (succ i))
-                fun less_one hs r = L.law_at plus_cancels hs [one, plus vu r, i] [L.chain hs [L.calculate hs (plus one (plus vu r)) (plus (succ vu) r), given r, L.law_at L.succ_is_plus hs [i] []]]
+                fun less_one hs r = L.law_at plus_cancels hs [one, plus vu r, i]
+                  [L.chain hs [L.calculate hs (plus one (plus vu r)) (plus (succ vu) r), given r, L.law_at L.succ_is_plus hs [i] []]]
                 val same = impI (concl (given zero))
                   (let val e = L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vu] []), less_one hs zero]
                    in orI2 (below vu i) (orE2 (allInE (allInE E.different_numerals_refuted hu) hi) (assume (eq vu i))
