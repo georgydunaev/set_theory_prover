@@ -4,12 +4,13 @@ The only source is docs/reference/formalised.tsv. Used by tools/papers_index.py 
 import html
 import os
 import shutil
-import subprocess
 import sys
 
 from site_sections import TITLE
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from tools import view_obt  # noqa: E402
 
 
 def table(name):
@@ -27,9 +28,11 @@ def publish_texts(site):
     for folder, _, files in os.walk(target):
         for f in files:
             path = os.path.join(folder, f)
-            subprocess.run([sys.executable, os.path.join(REPO, "tools/view_obt.py"), path, "--html", path[:-4] + ".html",
-                            "--style", os.path.relpath(os.path.join(site, "css/site.css"), folder)],
-                           check=True, stdout=subprocess.DEVNULL)
+            with open(path, encoding="utf-8") as file:
+                text = file.read()
+            style = os.path.relpath(os.path.join(site, "css/site.css"), folder)
+            with open(path[:-4] + ".html", "w", encoding="utf-8") as page:
+                page.write(view_obt.page(view_obt.lines_of(text, True), f, True, style, view_obt.links_of(path, text, True)))
 
 
 class Formalised:
