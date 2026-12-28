@@ -67,8 +67,10 @@ case "${1:-}" in
     take_locks
     rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.reads
     # the files that the load opens, for tools/render_inputs.py
+    # [WHY] shareCommonData: 40 seconds, and the state has 0.5 GB instead of 2.4 GB
     (cd "${P}" && OBELISK_READS="${f}.reads" poly -q --maxheap 3300 </dev/null --use site/record_reads.ML --eval '
       (use "shared/html/html_common.ML"; use "mktd1/main/all.ML";
+       PolyML.shareCommonData PolyML.rootFunction;
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");
                    OS.Process.exit OS.Process.failure)')

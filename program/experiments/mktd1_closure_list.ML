@@ -65,11 +65,7 @@ in
   (* the closed formula number i, with its code as in the premise *)
   fun derived (i,(code,th)) =
     let
-      val v = provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th))
-      val c = List.nth (relationArguments (case concl v of EInject (HP (TpSymbol (_,_,vals))) => vals | _ => err "a derivation"),1)
-      val (short,same) = (writtenCode c,SyntaxImageKit.written code)
-      val _ = if #2 (dest_eq (concl short)) = #2 (dest_eq (concl same)) then () else err "a derivation of another formula"
-      val v = rw (eqTrans short (eqSym same)) (provable (D,code)) v
+      val v = provableAt (D,code) (provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th)))
     in table := (code,inT (ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v)) :: !table end
   (* what is left to prove, with the names for the measurement *)
   val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
@@ -118,11 +114,13 @@ in
              in back [] same end)) end
       val th = prove (derivesClosure D)
       val () = say ("the premises together: " ^ seconds start ^ " s")
-      val closure = ThmWithPrf.InT (ThmWithPrf.name_theorem "thm_closure_of_the_list"
-                      (rw asContext (derivesClosure (contextMembers list)) th))
+      val closure = ThmWithPrf.name_theorem "thm_closure_of_the_list" (rw asContext (derivesClosure (contextMembers list)) th)
       val last = law3 "thm_provable_is_provable_from_list" (vari "k",vari "p",vari "t") (fn k => fn p => fn t =>
         use (freshAll thm_provable_is_provable [list,k,p,t]) closure)
-      val _ = ThmWithPrf.InT last
+      (* [WHY] InT last: a statement of T does not combine with one of F *)
+      val (closure,last) = (ThmWithPrf.InT closure,ThmWithPrf.InT last)
+      val () = List.app (fn th => say (Truth.Expression.dStr dStr_init (concl th) ^ "\n#  open hypotheses: " ^ Int.toString (length (gl_of th))
+                                       ^ ", unchecked assumptions: " ^ Int.toString (length (ThmWithPrf.unchecked_assumptions (ThmWithPrf.prf th))))) [closure,last]
     in say ("done: " ^ seconds start ^ " s, peak " ^ peak ()); (closure,last) end
 end
 end;
