@@ -46,7 +46,8 @@ Use stable theorem and definition names in prose, links, tests and model article
 
 **Tests and the gate** (#8189). Every `tests/test_*.py` runs in `tools/verify_pedestals.sh` (its own
 step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
-where the memory limit is at least 8 GiB, so a test writes to temporary directories only. The time limit of a command in a test stops endless loops and is
+where the memory limit is at least 8 GiB, so a test writes to temporary directories only. In the cloud the gate runs three
+files of `tests/sml_slices/` at a time (operator, 2026-12-28), elsewhere one. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
 `test_sml_modules.py` and one test of `test_file_commands.py` need `gcc`, which
 `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.

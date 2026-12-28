@@ -85,7 +85,7 @@ class Tree:
 def blocks():
     """The text of each step in the gate, from the step before it, because its programs are written there."""
     text = (REPO / "tools/verify_pedestals.sh").read_text(encoding="utf-8")
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r'^ *step(?:_always)? "(\w+)\. ', text, re.M)]
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'^ *(?:slice|step(?:_always)?) "(\w+)\. ', text, re.M)]
     ends = [s for s, _ in starts[1:]] + [len(text)]
     return {name: digest(text[starts[max(0, i - 1)][0]:ends[i]].encode()) for i, (_, name) in enumerate(starts)}
 
