@@ -37,7 +37,7 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 ## Examples
 
 The hypotheses about a theory are satisfied together by examples, which are theorems: `selector_proof_example`,
-`consistency_example`, `inconsistency_example`. They are small models made of truth classes and no arithmetic: they show that the hypotheses do
+`consistency_example`, `inconsistency_example`, `inconsistency_scheme_example`. They are small models made of truth classes and no arithmetic: they show that the hypotheses do
 not contradict each other, not that they hold for PA. In `consistency_example` b(a) is always a provable formula, so d proves b(⊥).
 
 ## Derivations

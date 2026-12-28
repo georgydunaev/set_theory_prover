@@ -68,10 +68,12 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
-| {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for p; that its instances are those of e in the line above is not stated |
+| {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
+| Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
-Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`. These are small
+Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`,
+`inconsistency_scheme_example`. These are small
 models, not PA.
 
 ## 5. Remarks on the paper
