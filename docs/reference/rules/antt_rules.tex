@@ -56,7 +56,7 @@ on dimensions [C1--C8]:
 \]
 They are written \code{top}, \code{bot}, \code{(eq r s)}, \code{(and phi psi)}, \code{(or phi psi)}. $(r=r)$ computes to $\top$ and $(0=1)$ to
 $\bot$; $\wedge$ and $\vee$ compute when one side is $\top$ or $\bot$. $[\varphi]$ (\code{Holds}) has a proof, \code{tt}, if $\varphi$ is
-$\top$. From a proof of $\bot$ follows an element of every type (\code{abort}) [L1]. $\mathbb I$, the cofibrations and $[\varphi]$ are in no
+$\top$. From a proof of $[\bot]$ follows an element of every type (\code{abort}) [L1]. $\mathbb I$, the cofibrations and $[\varphi]$ are in no
 universe, so no type of a universe is a type of dimensions.
 
 \section{Extents and systems}
@@ -71,7 +71,7 @@ A \emph{partial element} $u$ of $A$ on $\varphi$ is an element of $A$ under the 
 A \emph{system} \code{split} [L2] is an element given by cases: from $x:A$ on $\varphi$ and $y:\{A\mid\varphi\hookrightarrow x\}$ on $\psi$
 it gives an element of $A$ on $\varphi\vee\psi$. The type of $y$ says that the cases agree where both hold.
 
-In AnTT an assumption $r=s$ makes $r$ and $s$ equal by definition [C4]. A theory file has no such rule. Three rules of the file state
+In AnTT an assumption $[r=s]$ makes $r$ and $s$ equal by definition [C4]. A theory file has no such rule. Three rules of the file state
 what AnTT concludes from it; in AnTT they need no rule of their own.
 \begin{itemize}[nosep]
 \item \code{Sub\_map}: a function takes $\{A\mid\varphi\hookrightarrow u\}$ to $\{B\mid\varphi\hookrightarrow f(u)\}$.
