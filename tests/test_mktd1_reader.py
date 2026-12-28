@@ -65,6 +65,9 @@ RECORDED = {
          '(forall (F:Class)forall (a:Class)((a proper) --> (F(a)=V)))'),
         ("lem_von_neumann_stage_at_on",
          '(VStageGraph(ON)=V)'),
+        # not from the SML file: added with program/mktd1/library/ordered_pairs.ML
+        ("lem_kuratowski_pair_set",
+         '(forall (a:Class)forall (b:Class)(((a set) /\\ (b set)) --> (opairK(a,b) set)))'),
     ],
     "proper_universe.mktd1": [
         ("lem_proper_tight_class_is_universal",

@@ -12,6 +12,9 @@
     DunaevPair       : CLASS_ORDERED_PAIR     (A, B) puts together A with the tag set1 and B with the tag set2
     DunaevPairOfSets : SET_ORDERED_PAIR       the same pair, used on sets only
 
+    PAIR_RULES          the laws of a CLASS_ORDERED_PAIR as rules on theorems, for proofs in SML
+    DunaevPairRules  : PAIR_RULES             the rules of DunaevPair; the library files open it
+
   Why there are two pairs, and why proofs cite these laws and not the definitions: decision mktd1/pair-interface.
 
   [WHY] In SML the type of a law is Thm, so a signature cannot say what a law states. The formula in the comment after
@@ -50,6 +53,7 @@ sig
   val pair   : Class.Expression * Class.Expression -> Class.Expression
   val first  : Class.Expression -> Class.Expression
   val second : Class.Expression -> Class.Expression
+  val parts  : Class.Expression -> (Class.Expression * Class.Expression) option  (* of the term pair(A, B): A and B *)
 
   val definition        : PedestalDefinitions.def_cert
   val first_definition  : PedestalDefinitions.def_cert
@@ -92,12 +96,13 @@ struct
      check "injective_on_sets" injective_on_sets [A, B, C, D]
        (Impl (And (And (Set A) (Set B)) (And (Set C) (Set D))) (injectivity pair)))
 
-  fun checkClassPair { pair, first, second, first_of_pair, second_of_pair, injective, pair_set, set_iff, not_empty,
-                       no_empty_member, in_powers } =
+  fun checkClassPair { pair, first, second, parts, first_of_pair, second_of_pair, injective, pair_set, set_iff,
+                       not_empty, no_empty_member, in_powers } =
     let
       val p = pair (A, B)
       val empty = EInject CHEmptySet
     in
+      if parts p = SOME (A, B) then () else raise PairLawError "parts does not take pair(A, B) apart";
       check "first_of_pair" first_of_pair [A, B] (Eq (first p) A);
       check "second_of_pair" second_of_pair [A, B] (Eq (second p) B);
       check "injective" injective [A, B, C, D] (injectivity pair);
@@ -126,9 +131,9 @@ functor CheckedClassPair (P : CLASS_ORDERED_PAIR) : CLASS_ORDERED_PAIR =
 struct
   open P
   val () = PairLaw.checkClassPair
-    { pair = pair, first = first, second = second, first_of_pair = first_of_pair, second_of_pair = second_of_pair,
-      injective = injective, pair_set = pair_set, set_iff = set_iff, not_empty = not_empty,
-      no_empty_member = no_empty_member, in_powers = in_powers }
+    { pair = pair, first = first, second = second, parts = parts, first_of_pair = first_of_pair,
+      second_of_pair = second_of_pair, injective = injective, pair_set = pair_set, set_iff = set_iff,
+      not_empty = not_empty, no_empty_member = no_empty_member, in_powers = in_powers }
 end;
 
 (* A pair for all classes is a pair for sets. *)
@@ -173,13 +178,15 @@ struct
   fun pair (a, b) = EInject (CHOPair (a, b))
   val first = CPr1
   val second = CPr2
+  fun parts (EInject h) = destCHOPair h
+    | parts _ = NONE
   val definition = def_dunaev_opair_cert
   val first_definition = def_pr1_cert
   val second_definition = def_pr2_cert
-  val first_of_pair = thm_dunaev_first_projection
-  val second_of_pair = thm_dunaev_second_projection
-  val injective = thm_dunaev_opair_injective
-  val pair_set = thm_dunaev_pair_set
+  val first_of_pair = Mktd1Reader.theorem "thm_dunaev_first_projection"
+  val second_of_pair = Mktd1Reader.theorem "thm_dunaev_second_projection"
+  val injective = Mktd1Reader.theorem "thm_dunaev_opair_injective"
+  val pair_set = lem_dunaev_pair_set
   val set_iff = Mktd1Reader.theorem "lem_dunaev_pair_set_iff"
   val not_empty = lem_dunaev_pair_not_empty
   val no_empty_member = lem_dunaev_pair_no_empty_member
@@ -187,3 +194,70 @@ struct
 end);
 
 structure DunaevPairOfSets = SetPairOfClassPair (DunaevPair);
+
+(* [WHY] The files of the library that use pairs had each written these rules from the laws. *)
+signature PAIR_RULES =
+sig
+  exception NotAPair
+
+  val pairParts    : Class.Expression -> Class.Expression * Class.Expression  (* of the term (a, b); else NotAPair *)
+  val firstOf      : Class.Expression * Class.Expression -> Thm               (* |- first((a, b)) = a *)
+  val secondOf     : Class.Expression * Class.Expression -> Thm               (* |- second((a, b)) = b *)
+  val firstFrom    : Thm -> Thm  (* gl |- p = (a, b)  ==>  gl |- first(p) = a *)
+  val secondFrom   : Thm -> Thm  (* gl |- p = (a, b)  ==>  gl |- second(p) = b *)
+
+  (* The two premises may have different contexts, when one contains the other. *)
+  val pairIsSet     : Thm -> Thm -> Thm  (* gl |- a set,  gl |- b set  ==>  gl |- (a, b) set *)
+  val partsAreSets  : Thm -> Thm         (* gl |- (a, b) set  ==>  gl |- a set /\ b set *)
+  val equalParts    : Thm -> Thm         (* gl |- (a, b) = (c, d)  ==>  gl |- a = c /\ b = d *)
+  val equalPairs    : Thm -> Thm -> Thm  (* gl |- a = c,  gl |- b = d  ==>  gl |- (a, b) = (c, d) *)
+  val emptyIsNoPair : Thm -> Thm         (* gl |- EmptySet = (a, b)  ==>  gl |- Bot *)
+end;
+
+functor PairRules (P : CLASS_ORDERED_PAIR) : PAIR_RULES =
+struct
+  exception NotAPair
+
+  local
+    open SeqKit
+    val first_l = EqSubst.freshen P.first_of_pair and second_l = EqSubst.freshen P.second_of_pair
+    val pair_set_l = EqSubst.freshen P.pair_set and set_iff_l = EqSubst.freshen P.set_iff
+    val injective_l = EqSubst.freshen P.injective and not_empty_l = EqSubst.freshen P.not_empty
+    fun sameContext (a, b) =
+      let val gl = if length (gl_of a) >= length (gl_of b) then gl_of a else gl_of b in (lift gl a, lift gl b) end
+    fun setTerm th = case setPart (concl th) of SOME t => t | NONE => raise Fail "PairRules: not a statement 't set'"
+  in
+    fun pairParts t = case P.parts t of SOME ab => ab | NONE => raise NotAPair
+    fun firstOf (a, b) = allE first_l [a, b]
+    fun secondOf (a, b) = allE second_l [a, b]
+    fun partFrom part law e =
+      let val (p, q) = dest_eq (concl e)
+          val same = rw e (Eq (part p) (part q)) (eqRefl (gl_of e) (part p))
+      in eqTrans same (lift (gl_of e) (law (pairParts q))) end
+    val firstFrom = partFrom P.first firstOf
+    val secondFrom = partFrom P.second secondOf
+    fun pairIsSet sa sb =
+      let val (sa, sb) = sameContext (sa, sb)
+      in use (allE pair_set_l [setTerm sa, setTerm sb]) (andI sa sb) end
+    fun partsAreSets s = let val (a, b) = pairParts (setTerm s) in fwd (lift (gl_of s) (allE set_iff_l [a, b])) s end
+    fun equalParts e =
+      let val (p, q) = dest_eq (concl e)
+          val (a, b) = pairParts p and (c, d) = pairParts q
+      in use (allE injective_l [a, b, c, d]) e end
+    fun equalPairs e1 e2 =
+      let val (e1, e2) = sameContext (e1, e2)
+          val (a, c) = dest_eq (concl e1) and (b, d) = dest_eq (concl e2)
+          fun step e p q = rw e (Eq p q) (eqRefl (gl_of e) p)
+      in eqTrans (step e1 (P.pair (a, b)) (P.pair (c, b))) (step e2 (P.pair (c, b)) (P.pair (c, d))) end
+    fun emptyIsNoPair e =
+      let val (a, b) = pairParts (#2 (dest_eq (concl e)))
+      in negE (lift (gl_of e) (allE not_empty_l [a, b])) (eqSym e) end
+  end
+end;
+
+structure DunaevPairRules = PairRules (DunaevPair);
+
+(* [WHY] For syntax_code_substitution.ML, syntax_code_inequality.ML and syntax_code_sorts.ML, which do not cite
+   DunaevPair yet; delete these names with their last use. *)
+val thm_dunaev_opair_injective = DunaevPair.injective;
+val thm_dunaev_pair_set = DunaevPair.pair_set;

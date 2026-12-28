@@ -7,7 +7,7 @@
 
 (* A member of ON is a subclass of ON: ON is transitive. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
   val thm_on_member_subclass = DefGen.verify "thm_on_member_subclass"
     (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
@@ -15,7 +15,7 @@ end;
 
 (* A member of an ordinal in ON is a subclass of it: an ordinal is transitive. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
   val a = EVar va
   val b = EVar vb
   val g = [In b a, In a on]
@@ -30,7 +30,7 @@ end;
 structure VonNeumannStageKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
   val stageGraph = eVStageGraph
   fun app f x = EInject (CHValOf (f,x))
@@ -183,9 +183,9 @@ in
     (fn [F,x,y] => [predicateAt def_class_function_cert [F],In (pr (x,y)) F] | _ => err "class function")
     (fn [F,x,y] => (fn [cf,m] =>
         let val eq = use (allE (use (allE classFunctionMemberPair [F]) cf) [pr (x,y)]) m
-            val p1 = allE thm_dunaev_first_projection [x,y]
+            val p1 = firstOf (x,y)
             val eq' = rw p1 (Eq (pr (x,y)) (pr (x,app F x))) eq
-        in andE2 (use (allE thm_dunaev_opair_injective [x,y,x,app F x]) eq') end
+        in andE2 (equalParts eq') end
       | _ => err "class function") | _ => err "class function")
   val thm_class_function_graph_pair = lawUnder "thm_class_function_graph_pair" [vF,vx]
     (fn [F,x] => [predicateAt def_class_function_cert [F],In x (EInject (CHDom F))] | _ => err "class function")
@@ -196,7 +196,7 @@ in
   fun valueIsSet F cf m = citeLaw thm_class_function_value_is_set [F,#1 (dest_in (concl m))] [cf,m]
   (* m : (t,u) in F  ==>  u = F(t) *)
   fun pairValue F cf m =
-    let val (t,u) = case #1 (dest_in (concl m)) of EInject h => valOf (destCHOPair h) | _ => err "ordered pair"
+    let val (t,u) = pairParts (#1 (dest_in (concl m)))
     in citeLaw thm_class_function_pair_value [F,t,u] [cf,m] end
   (* m : t in Dom F  ==>  (t,F(t)) in F *)
   fun pairIn F cf m = citeLaw thm_class_function_graph_pair [F,#1 (dest_in (concl m))] [cf,m]
@@ -298,7 +298,7 @@ end
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
 
   val stepSet =
     let
@@ -328,7 +328,7 @@ local
     let val (t,_) = dest_in (concl mA)
         val p = pr (t,app F t)
         val pF = pairIn F cf mDom
-        val p1 = allE thm_dunaev_first_projection [t,app F t]
+        val p1 = firstOf (t,app F t)
         val first = rw (eqSym p1) (In (CPr1 p) a) mA
     in bwd (elem def_domain_restriction_cert [F,a] p) (andI (in_set pF) (andI pF first)) end
 
@@ -343,7 +343,7 @@ local
       val g1 = In t (dom R) :: g
       val down = choose (andE2 (fwd rule (hyp g1 (In t (dom R))))) (fn u => fn tu =>
         let val parts = andE2 (fwd (elem def_domain_restriction_cert [F,a] (pr (t,u))) tu)
-        in rw (allE thm_dunaev_first_projection [t,u]) (In t a) (andE2 parts) end)
+        in rw (firstOf (t,u)) (In t a) (andE2 parts) end)
       val g2 = In t a :: g
       val m = hyp g2 (In t a)
       val member = inRestriction (lift g2 (andE1 facts)) m (into (andE2 facts) m)
@@ -439,7 +439,7 @@ end;
 
 (* Existence of the stage function on ON. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun setAt m = use (freshAll lem_von_neumann_step_set [#1 (dest_in (concl m))]) (in_set m)
   val {graph,cf,value,inDomain,fromDomain,...} = classFunctionGraph [] eSets eVonNeumannStepG setAt
   val dv = DefGen.fresh_var ()
@@ -484,7 +484,7 @@ end;
 
 (* Facts about any stage function H. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   val hv = DefGen.fresh_var ()
   val H = EVar hv
   val g0 = [stageFunction H]
@@ -604,7 +604,7 @@ end;
 (* The canonical graph is the stage function: it contains H because H is contained in every
    class function satisfying the laws, and it is contained in H because H satisfies them. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   val hv = DefGen.fresh_var ()
   val core = exE_as hv lem_von_neumann_stage_function_exists (fn h =>
     let

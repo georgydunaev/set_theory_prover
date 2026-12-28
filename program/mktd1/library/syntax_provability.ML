@@ -51,9 +51,8 @@ in
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxProvabilityKit
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun subject m = #1 (dest_in (concl m))
   fun byLaw th ts facts = use (allE th ts) (joinAnd facts)
   (* a rule with the definition of its symbol: its letters, the rule, and symbol(W) <-> the rule holds of W *)
@@ -90,7 +89,6 @@ local
   fun elemIff D = elem def_derivable_sequents_cert [D]
   fun leaveTo D W m c = leave (elemIff D) W m c
   (* a sequent <g,p> with sorted parts is a set *)
-  fun pairIsSet a b = use (allE pairSet [valOf (setPart (concl a)),valOf (setPart (concl b))]) (both a b)
   fun implicationSet pF qF = in_set (byLaw thm_implication_code_is_formula [subject pF,subject qF] [pF,qF])
   (* x a name and p a formula code, from TermInstance(x,s,p,q); FreshInstance gives TermInstance *)
   fun instanceParts x s p q th = splitAnd 5 (fwd (unf def_term_instance_cert [x,s,p,q]) th)

@@ -421,15 +421,13 @@ in
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
   val vR = vari "R" and vs = vari "s"
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   val pairInHf = EqSubst.freshen thm_hf_pair_closed
-  fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   (* the shape at ts is a set, when the ts are *)
   fun shapeSet sets shape =
     case shape of Part i => List.nth (sets,i) | Tag k => numeralSet k | Empty => emptySet
-      | Pair (a,b) => pairOf (shapeSet sets a) (shapeSet sets b)
+      | Pair (a,b) => pairIsSet (shapeSet sets a) (shapeSet sets b)
   fun notFree x = (fn W => notFreeClosed (x,W),notFreeClosure x,
                    elem def_not_free_codes_cert [x],notFreeCodes x,vR)
   fun substitution (x,s) = (fn W => substitutionClosed (x,s,W),substitutionClosure (x,s),
@@ -475,9 +473,9 @@ in
       let val (st as {domain,shape,...},kind) = List.nth (substitutionSteps,i)
           val n = length domain
       in case kind of
-           0 => pairOf (shapeSet (sets 1 facts) shape) (in_set (List.nth (facts,1)))
-         | 1 => let val c = shapeSet (sets 1 facts) shape in pairOf c c end
-         | _ => pairOf (shapeSet (sets n facts) (byName st))
+           0 => pairIsSet (shapeSet (sets 1 facts) shape) (in_set (List.nth (facts,1)))
+         | 1 => let val c = shapeSet (sets 1 facts) shape in pairIsSet c c end
+         | _ => pairIsSet (shapeSet (sets n facts) (byName st))
                        (shapeSet (map in_set (imageFacts domain (List.take (facts,n + length (trees domain))))) (byName st))
       end))
 
@@ -513,7 +511,7 @@ in
           val p = pr (a,b)
           val fact = andI (eqRefl (gl_of m) p) (chosen m n)
           val inner = Ex d (And (Eq p (pr (a,EVar d))) (sameSort (a,EVar d)))
-        in bwd (kappa_iff W p) (andI (pairOf (in_set m) (in_set n)) (exI (body p) a (exI inner b fact))) end
+        in bwd (kappa_iff W p) (andI (pairIsSet (in_set m) (in_set n)) (exI (body p) a (exI inner b fact))) end
       val closed = closedI letterNames (substitutionRules (x,s)) (closedOf (substitution (x,s))) [] W (fn i => fn _ => fn facts =>
         let val (st as {domain,...},kind) = List.nth (substitutionSteps,i)
             val step = stepIndex st and n = length domain
@@ -574,7 +572,7 @@ in
 
   val thm_context_codes_closed = DefGen.verify "thm_context_codes_closed"
     (leastClosed (List.take (letterNames,2)) contextRules contexts (fn i => fn _ => fn facts =>
-       if i = 0 then emptySet else pairOf (in_set (hd facts)) (in_set (List.nth (facts,1)))))
+       if i = 0 then emptySet else pairIsSet (in_set (hd facts)) (in_set (List.nth (facts,1)))))
 
   val thm_context_codes_induction = law1 "thm_context_codes_induction" vR (fn W =>
     suppose [] (contextClosed W) (leastInduction (elemOf contexts) contextCodes W))
@@ -588,7 +586,7 @@ in
         val (p,inner) = dest_ex ex
         val fact = andI h (eqRefl (gl_of h) z)
         val atG = case Truth_Expression_subst (lo g) Nat.zero p inner of SOME f => f | NONE => err "lem_sequent_code"
-      in bwd rule (andI (pairOf (in_set (andE1 h)) (in_set (andE2 h))) (exI ex g (exI atG c fact))) end))
+      in bwd rule (andI (pairIsSet (in_set (andE1 h)) (in_set (andE2 h))) (exI ex g (exI atG c fact))) end))
 
   val thm_sequent_codes_in_hf = DefGen.verify "thm_sequent_codes_in_hf"
     (let

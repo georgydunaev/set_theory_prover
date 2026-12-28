@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -913,7 +913,7 @@ PowSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, set_images.ML, universe_definitions.ML
+  Library: card_order_choice.ML, dunaev_pair_laws.ML, entry_proofs.ML, set_images.ML, universe_definitions.ML
 EqElemAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -931,7 +931,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, cardinal_induction.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, cardinal_induction.ML, dunaev_pair_laws.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -958,7 +958,7 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: omega_cardinal.ML, universe_definitions.ML
+  Library: dunaev_pair_laws.ML, universe_definitions.ML
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))

@@ -110,7 +110,7 @@ end
 end;
 
 val _ = List.app (fn name =>
-    let val roots = [("thm_eq_refl",thm_eq_refl),("thm_dunaev_pair_set",thm_dunaev_pair_set)]
+    let val roots = [("thm_eq_refl",thm_eq_refl),("thm_dunaev_pair_set",DunaevPair.pair_set)]
         val th = case List.find (fn (n,_) => n = name) roots of SOME (_,th) => th | NONE => ThmWithPrf.named_theorem name
     in ignore (ProofCodesExperiment.measure (name,th)) end)
   (String.tokens Char.isSpace (Option.getOpt (OS.Process.getEnv "PROOF_CODES","thm_eq_refl")));

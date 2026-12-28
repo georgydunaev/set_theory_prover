@@ -114,10 +114,4 @@ in
   val _ = EqSubst.register_abbreviation def_mark_cert
   val _ = List.app EqSubst.register_proof_form [oneExpanded, twoExpanded]
   val _ = EqSubst.expand_on_unfold def_dunaev_opair_cert
-
-  (* {emptyset} ~> set1,  {emptyset, {emptyset}} ~> set2   (for EqSubst.fold_terms) *)
-  fun numeral_tags (t: Class.Expression) : Class.Expression option =
-    if t = sng emp then SOME set1
-    else if t = up (emp, sng emp) then SOME set2
-    else NONE
 end;
