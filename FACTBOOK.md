@@ -680,8 +680,9 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), and every Python and shell tool.
 
 **Why nothing else can produce a theorem.** `Thm` is opaque outside `ThmWithPrf`, and no other structure
-is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows: `DependentTypeChecker.define` checks a definition and adds it with
-`DependentDefinitions.appendDefinition`, which checks nothing and is not hidden by a signature. The pedestal has no global context,
+is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows only by `DependentTypeChecker.define`, which checks a definition before it adds it: the
+function that adds without a check is given out once, by `DependentDefinitions.takeAppendDefinition`, and the type
+checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.

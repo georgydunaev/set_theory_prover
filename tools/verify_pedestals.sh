@@ -389,11 +389,6 @@ step "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice a
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aq_mktd3_definitions.ML </dev/null > "${TMP}/aq.log" 2>&1) \
    && all_passed slice_aq "${TMP}/aq.log"; then ok; else bad "${TMP}/aq.log"; fi
 
-# [WHY] step_always: a caller in a new file is what this looks for, and no remembered file tells of it.
-step_always "4ab7. only the checker adds a definition (appendDefinition, #8485)"
-grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML > "${TMP}/append.log"
-if [ "$(wc -l < "${TMP}/append.log")" = 2 ]; then ok; else bad "${TMP}/append.log"; fi
-
 step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" &&
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \
    && all_passed slice_af "${TMP}/af.log"; then ok; else bad "${TMP}/af.log"; fi
