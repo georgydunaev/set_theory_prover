@@ -68,12 +68,14 @@ local
   fun successors R x = CKappa (ClassBound vz
     (Ex vy (And (In (EVar vy) x) (Eq (EVar vz) (succ (app R (EVar vy)))))))
   (* m : y in x  ==>  succ(R(y)) in successors R x,  given succ(R(y)) set *)
-  fun successorIn R m s =
-    let val (y,x) = dest_in (concl m)
-        val t = succ (app R y)
-        val rule = kappa_iff (successors R x) t
-        val ex = #2 (conj (rhsOf rule))
-    in bwd rule (both s (exI ex y (andI m (eqRefl (gl_of m) t)))) end
+  val lem_successor_of_rank_in_family = lawUnder "lem_successor_of_rank_in_family" [vR,vx,va]
+    (fn [R,x,y] => [In y x,Set (succ (app R y))] | _ => err "rank")
+    (fn [R,x,y] => (fn [m,s] =>
+        let val t = succ (app R y)
+            val rule = kappa_iff (successors R x) t
+        in bwd rule (andI s (exI (#2 (conj (rhsOf rule))) y (andI m (eqRefl (gl_of m) t)))) end
+      | _ => err "rank") | _ => err "rank")
+  fun successorIn R m s = let val (y,x) = dest_in (concl m) in citeLaw lem_successor_of_rank_in_family [R,x,y] [m,s] end
 
   val rv = DefGen.fresh_var ()
   val R = EVar rv
@@ -260,12 +262,19 @@ in
     fun rankEq s = use (allE recursion [valOf (setPart (concl s))]) s
     (* s : x set  ==>  rank x in ON *)
     fun rankOn s = andE1 (andE1 (use (allE thm_set_rank_is_least_stage [valOf (setPart (concl s))]) s))
+    val lem_member_of_rank_family = lawUnder "lem_member_of_rank_family" [vx,vz]
+      (fn [x,z] => [In z (cup (successors Q x))] | _ => err "rank")
+      (fn [x,z] => (fn [m] =>
+          unionElim m (fn u => fn info =>
+            choose (andE2 (fwd (kappa_iff (successors Q x) u) (andE1 info))) (fn y => fn yInfo =>
+              let val target = Ex vy (And (In (EVar vy) x) (In z (succ (rank (EVar vy)))))
+              in exI target y (andI (andE1 yInfo)
+                   (rw (andE2 yInfo) (In z (succ (rank y))) (lift (gl_of yInfo) (andE2 info)))) end))
+        | _ => err "rank") | _ => err "rank")
     (* m : z in U (successors Q x)  ==>  k y (y in x) (z in succ(rank y)) *)
     fun fromRank x m k =
-      let val (z,_) = dest_in (concl m)
-      in unionElim m (fn u => fn info =>
-           choose (andE2 (fwd (kappa_iff (successors Q x) u) (andE1 info))) (fn y => fn yInfo =>
-             k y (andE1 yInfo) (rw (andE2 yInfo) (In z (succ (rank y))) (lift (gl_of yInfo) (andE2 info))))) end
+      choose (citeLaw lem_member_of_rank_family [x,#1 (dest_in (concl m))] [m]) (fn y => fn info =>
+        k y (andE1 info) (andE2 info))
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
     fun setSingleton s = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [(valOf (setPart (concl s)))]) s
     val zv = DefGen.fresh_var ()
@@ -276,7 +285,7 @@ in
         val down = subI U emp zv (fromRank emp (hyp [In z U] (In z U)) (fn y => fn my => fn _ =>
           botE (negE (lift (gl_of my) (freshAll thm_not_in_emptyset [y])) my) (In z emp)))
       in eqTrans (rankEq setEmpty) (eqI down (freshAll thm_emptyset_subclass_all [U])) end
-    val rankSingleton = generalize vy (fn y =>
+    val thm_set_rank_singleton = DefGen.verify "thm_set_rank_singleton" (generalize vy (fn y =>
       let
         val g = [Set y]
         val setY = hyp g (Set y)
@@ -288,16 +297,16 @@ in
         val my = bwd (elem def_singleton_cert [y] y) (andI setY (eqRefl g y))
         val up = subI r U zv (unionIntro (successorIn Q my (in_set (succOn (rankOn setY))))
                                          (hyp (In z r :: g) (In z r)))
-      in impI (eqTrans (rankEq (setSingleton setY)) (eqI down up)) end)
+      in impI (eqTrans (rankEq (setSingleton setY)) (eqI down up)) end))
     (* s : y set,  eq : rank y = a  ==>  rank {y} = succ a *)
     fun next s eq =
       let val (_,a) = dest_eq (concl eq)
           val y = valOf (setPart (concl s))
-          val law = use (allE rankSingleton [y]) s
+          val law = use (freshAll thm_set_rank_singleton [y]) s
       in rw eq (Eq (rank (sng y)) (succ a)) law end
   in
     val thm_set_rank_emptyset = DefGen.verify "thm_set_rank_emptyset" rankEmpty
-    val thm_set_rank_singleton = DefGen.verify "thm_set_rank_singleton" rankSingleton
+    val thm_set_rank_singleton = thm_set_rank_singleton
     val thm_set_rank_one = DefGen.verify "thm_set_rank_one" (next setEmpty rankEmpty)
     val thm_set_rank_two = DefGen.verify "thm_set_rank_two"
       (next (setSingleton setEmpty) thm_set_rank_one)

@@ -144,7 +144,7 @@ local
     in use (impI built) selAll end
 
   (* below(g,d): second components of the pairs in g whose first component lies in d. *)
-  val bu = DefGen.fresh_var () and ba = DefGen.fresh_var ()
+  val bu = GlobVar.vu and ba = GlobVar.vb   (* no fresh names: below occurs in the statement of a lemma *)
   fun belowBody g d u = Ex ba (And (In (EVar ba) d) (In (pr (EVar ba,u)) g))
   fun below g d = CKappa (ClassBound bu (belowBody g d (EVar bu)))
   (* F a class function with Dom F = ON.  aD : a in d, aA : a in alpha, alpha in ON. *)
@@ -207,24 +207,36 @@ local
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI aA eq))))
     in subI K (img F alpha) uv inImg end
   (* aOn, bOn : a, b in ON;  novel x : ~(F(x) in below(F|x,V));  F(a) = F(b)  ==>  a = b *)
-  fun distinctByNovelty r aOn bOn novelA novelB same =
-    let
-      val (a,_) = dest_in (concl aOn) and (b,_) = dest_in (concl bOn)
-      val target = Eq a b
-      fun lower gl inner outer outerOn novelOuter eq =
-        let val gi = In inner outer :: gl
-            val m = hyp gi (In inner outer)
-            val v = belowIntro r (inV m) m (lift gi outerOn)
-            val moved = rw (lift gi eq) (In (app (#F r) outer) (below (eRestrict (#F r,outer)) eSets)) v
-        in botE (negE (lift gi novelOuter) moved) target end
-      val tri = trichotomy aOn bOn
-      val gl = ctxOf tri
-      val rest = #2 (dest_or (concl tri))
-      val g2 = rest :: gl
-    in orE tri (lower gl a b bOn novelB same)
-         (orE (hyp g2 rest) (hyp (target :: g2) target)
-              (lower g2 b a aOn novelA (eqSym (lift g2 same))))
-    end
+  fun novel F x = Neg (In (app F x) (below (eRestrict (F,x)) eSets))
+  val lem_new_values_distinct = lawUnder "lem_new_values_distinct" [vF,vx,vy]
+    (fn [F,a,b] => [EInject (HPClassFunc F),Eq (dom F) on,In a on,In b on,novel F a,novel F b,Eq (app F a) (app F b)]
+      | _ => err "novelty")
+    (fn [F,a,b] => (fn [cf,domain,aOn,bOn,novelA,novelB,same] =>
+        let
+          fun valueSet m =
+            let val t = #1 (dest_in (concl m))
+            in citeLaw VonNeumannStageKit.thm_class_function_value_is_set [F,t]
+                 [lift (ctxOf m) cf,rw (eqSym (lift (ctxOf m) domain)) (In t (dom F)) m] end
+          val r = {F=F,cf=cf,dom=domain,valueSet=valueSet,step=fn _ => fn _ => err "novelty",ctx=ctxOf same,
+                   exists=fn _ => err "novelty"}
+          val target = Eq a b
+          fun lower gl inner outer outerOn novelOuter eq =
+            let val gi = In inner outer :: gl
+                val m = hyp gi (In inner outer)
+                val v = belowIntro r (inV m) m (lift gi outerOn)
+                val moved = rw (lift gi eq) (In (app F outer) (below (eRestrict (F,outer)) eSets)) v
+            in botE (negE (lift gi novelOuter) moved) target end
+          val tri = trichotomy aOn bOn
+          val gl = ctxOf tri
+          val rest = #2 (dest_or (concl tri))
+          val g2 = rest :: gl
+        in orE tri (lower gl a b bOn novelB same)
+             (orE (hyp g2 rest) (hyp (target :: g2) target)
+                  (lower g2 b a aOn novelA (eqSym (lift g2 same)))) end
+      | _ => err "novelty") | _ => err "novelty")
+  fun distinctByNovelty (r : recursion) aOn bOn novelA novelB same =
+    citeLaw lem_new_values_distinct [#F r,#1 (dest_in (concl aOn)),#1 (dest_in (concl bOn))]
+      [#cf r,#dom r,aOn,bOn,novelA,novelB,same]
 
   (* |X| c= ON and each alpha in |X| lies in every ordinal that X injects into. *)
   fun cardParts X m =
@@ -316,25 +328,25 @@ local
         val m = hyp (In (EVar v) a :: ctxOf eq) (In (EVar v) a)
     in subI a b v (rw (lift (ctxOf m) eq) (In (EVar v) b) m) end
   (* sub : c c= d  ==>  F[c] c= F[d] *)
-  fun imageMono F sub =
-    let val (c,d) = dest_sub (concl sub)
-        val v = DefGen.fresh_var ()
-        val u = EVar v
-        val m = hyp (In u (img F c) :: ctxOf sub) (In u (img F c))
-        val parts = fwd (elem def_relational_image_cert [F,c] u) m
-        val rule = elem def_relational_image_cert [F,d] u
-        val ex = #2 (conj (rhsOf rule))
-        val moved = choose (andE2 parts) (fn a => fn info =>
-          bwd rule (andI (andE1 (lift (ctxOf info) parts))
-                         (exI ex a (andI (subE (lift (ctxOf info) sub) (andE1 info)) (andE2 info)))))
-    in subI (img F c) (img F d) v moved end
+  val lem_image_monotone = lawUnder "lem_image_monotone" [vF,vA,vB]
+    (fn [F,c,d] => [Sub c d] | _ => err "image")
+    (fn [F,c,d] => (fn [sub] =>
+        let val v = DefGen.fresh_var ()
+            val u = EVar v
+            val m = hyp (In u (img F c) :: ctxOf sub) (In u (img F c))
+            val parts = fwd (elem def_relational_image_cert [F,c] u) m
+            val rule = elem def_relational_image_cert [F,d] u
+            val ex = #2 (conj (rhsOf rule))
+            val moved = choose (andE2 parts) (fn a => fn info =>
+              bwd rule (andI (andE1 (lift (ctxOf info) parts))
+                             (exI ex a (andI (subE (lift (ctxOf info) sub) (andE1 info)) (andE2 info)))))
+        in subI (img F c) (img F d) v moved end
+      | _ => err "image") | _ => err "image")
+  fun imageMono F sub = let val (c,d) = dest_sub (concl sub) in citeLaw lem_image_monotone [F,c,d] [sub] end
   (* aD : a in d, aOn : a in ON  ==>  F(a) in F[d] *)
   fun imageIntro (r : recursion) aD aOn =
     let val (a,d) = dest_in (concl aD)
-        val F = #F r
-        val rule = elem def_relational_image_cert [F,d] (app F a)
-        val ex = #2 (conj (rhsOf rule))
-    in bwd rule (andI (#valueSet r aOn) (exI ex a (andI aD (eqRefl (ctxOf aD) (app F a))))) end
+    in citeLaw (Thm.named_theorem "lem_value_in_image") [#F r,d,a] [aD,#valueSet r aOn] end
   (* below(F|alpha,d) c= F[d] (atAlpha = false) or c= F[alpha] (atAlpha = true) *)
   fun belowInto (r : recursion) alpha d atAlpha gl =
     let

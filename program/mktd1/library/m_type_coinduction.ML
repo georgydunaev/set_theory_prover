@@ -69,7 +69,7 @@ local
        | _ => err "sKeys" end
 
   (* gl |- t function,  gl |- isPureGraph(t),  gl |- (x, y) in t  ==>  gl |- t(x) = y *)
-  fun evalPair thFunc thPure thPair =
+  fun prove_eval_pair thFunc thPure thPair =
     pure_comps thPure thPair (fn g => fn setX => fn setY =>
       let
         val L = lift g
@@ -88,10 +88,19 @@ local
       in
         eval_at (L thPair) amo setY
       end)
+  fun functionP t = predicateAt def_function_cert [t]
+  fun pureP t = predicateAt def_pure_graph_cert [t]
+  val lem_function_pair_value = lawUnder "lem_function_pair_value" [vt, vx, vy]
+    (fn [t, x, y] => [functionP t, pureP t, In (pr (x, y)) t] | _ => err "evalPair")
+    (fn _ => (fn [f, p, m] => prove_eval_pair f p m | _ => err "evalPair"))
+  fun evalPair thFunc thPure thPair =
+    let val (pxy, t) = dest_in (concl thPair)
+        val (x, y) = pairParts pxy
+    in citeLaw lem_function_pair_value [t, x, y] [thFunc, thPure, thPair] end
 
   (* gl |- (emp, a) in s, function and purity of s and d, gl |- emp in Dom(d), gl |- s(emp) = d(emp)
      ==>  gl |- (emp, a) in d *)
-  fun baseStep d thPair sF sP dF dP dEmp eqSD =
+  fun prove_base_step d thPair sF sP dF dP dEmp eqSD =
     let
       val (pa, _) = dest_in (concl thPair)
       val (_, a) = pairParts pa
@@ -110,6 +119,16 @@ local
           rw (eqSym aw) (In (pr (emp, a)) d) ph
         end)
     end
+  val lem_same_root_value = lawUnder "lem_same_root_value" [vs, vd, va]
+    (fn [s, d, a] => [In (pr (emp, a)) s, functionP s, pureP s, functionP d, pureP d, In emp (EInject (CHDom d)),
+                      Eq (app (s, emp)) (app (d, emp))]
+      | _ => err "baseStep")
+    (fn [_, d, _] => (fn [m, sF, sP, dF, dP, e, same] => prove_base_step d m sF sP dF dP e same | _ => err "baseStep")
+      | _ => err "baseStep")
+  fun baseStep d thPair sF sP dF dP dEmp eqSD =
+    let val (pa, s) = dest_in (concl thPair)
+        val (_, a) = pairParts pa
+    in citeLaw lem_same_root_value [s, d, a] [thPair, sF, sP, dF, dP, dEmp, eqSD] end
 in
   (* |- forall B R. (forall t u. (t, u) in R -> t in MType(B) /\ u in MType(B) /\ t(emp) = u(emp)
                        /\ forall b. b in B(t(emp)) -> (MTail(t, (t(emp), b)), MTail(u, (u(emp), b))) in R)
