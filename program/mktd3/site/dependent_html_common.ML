@@ -680,8 +680,10 @@ val obt_proof_limit = 20000
 fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
   let
     val constants = VerifiedTheorems.citationContext th
-    val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t}
-    val text = TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th)))
+    val used = ref (TermToObt.keywords @ List.map #1 constants)
+    val text = TermToObt.withPart constants [#proofProgram th, #statement th] (fn part =>
+      let val state = {constants = part, used = used, needed = ref [], abbrevs = [], expand = fn t => t}
+      in TermToObt.pretty 0 (TermToObt.term state part (#proofProgram th) (SOME (#statement th))) end)
     (* also the characters of a name like \Gamma_{12}; nothing else in the text has them *)
     fun isWord c = Char.isAlphaNum c orelse Char.contains "_'\\{}" c
     fun link word =

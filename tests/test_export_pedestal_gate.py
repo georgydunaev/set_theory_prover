@@ -49,8 +49,8 @@ class ExportPedestalGateTests(unittest.TestCase):
         shutil.copy(ROOT / "tools/pedestal_pass.py", self.repo / "tools")
         shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
-        for name in ("tools/publish_pages.py", "tools/site_sections.py", "tools/render_inputs.py",
-                     "program/site/record_reads.ML", "program/shared/html/symbol_systems.ML"):
+        for name in ("tools/publish_pages.py", "tools/site_sections.py", "tools/render_inputs.py", "tools/step_memory.py",
+                     "tools/verify_pedestals.sh", "program/shared/html/symbol_systems.ML"):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
@@ -94,6 +94,9 @@ val _ = write_file (OS.Path.concat
                        "ISABELLE",
                        "Metamath"):
             (self.program / f"{system.lower()}/site/{system}_html_generator.ML").write_text('val _ = ();\n')
+        # the times and the memory of these runs are not those of the project
+        os.environ["OBELISK_GATE_MEMORY"] = str(self.base / "memory/gate")
+        self.addCleanup(os.environ.pop, "OBELISK_GATE_MEMORY")
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
         kp.git(self.repo, "config", "user.email", "test@example.invalid")
@@ -218,7 +221,7 @@ val _ = write_file (OS.Path.concat
     def stand_in(self, body, budget, *arguments):
         """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""
         bin_dir = self.base / "bin"
-        bin_dir.mkdir()
+        bin_dir.mkdir(exist_ok=True)
         (bin_dir / "poly").write_text(
             f"#!{sys.executable}\nimport os, re, sys, time\n"
             "SYSTEM = re.search(r'export_(\\w+)\\.ML', ' '.join(sys.argv)).group(1)\n"
@@ -260,13 +263,31 @@ val _ = write_file (OS.Path.concat
         self.assertEqual(self.most_at_once(events), 2)
         self.assertTrue((self.generated.parent / "LEAN4/index.html").exists())
 
+    # [WHY] A stand-in for strace: the gate runs these tests under strace, and a traced program cannot be traced again.
+    # It writes down one file, the one that the system is said to open; the real trace is read in test_step_memory.
+    STRACE = """#!{python}
+import os, re, subprocess, sys
+command = sys.argv[1:]
+file = command[command.index('-o') + 1] if '-o' in command else None
+while command[0].startswith('-') or command[0] in ('none', 'trace=none', 'signal=none', '4096', file) or 'openat' in command[0]:
+    command.pop(0)
+if file:
+    system = os.path.basename(file).split('.')[0]
+    for name in ['shared/libs/system_names.ML'] + (['base/x.ML'] if system in ('BASE', 'MKTDS') else []):
+        with open(file, 'a') as out:
+            print(f'7 openat(AT_FDCWD</x>, "x", O_RDONLY) = 3<{{os.path.join("{program}", name)}}>', file=out)
+sys.exit(subprocess.run(command).returncode)
+"""
+
     def test_changed_renders_only_what_changed(self):
-        """--changed: nothing the second time; one system after a change of its files or of its published pages; a
-        system that opens a file of another one is never skipped."""
-        page = self.PAGE + ("open(os.environ['OBELISK_READS'], 'a').write(os.path.abspath("
-                            "'mktd3/x.ML' if SYSTEM == 'LEAN4' else 'shared/libs/system_names.ML') + '\\n')\n"
-                            "if SYSTEM == 'MKTD1A': open(f'{STAGE}/BUILD.json', 'w').write("
+        """--changed: nothing the second time; after a change, the systems that read the changed file or whose published
+        pages were edited; every system without a trace."""
+        page = self.PAGE + ("if SYSTEM == 'MKTD1A': open(f'{STAGE}/BUILD.json', 'w').write("
                             "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
+        (self.base / "bin").mkdir()
+        strace = self.base / "bin/strace"
+        strace.write_text(self.STRACE.format(python=sys.executable, program=self.program))
+        strace.chmod(0o755)
 
         def rendered():
             (self.base / "log").write_text("")
@@ -276,7 +297,8 @@ val _ = write_file (OS.Path.concat
             return {line.split()[1] for line in (self.base / "log").read_text().splitlines()}
 
         (self.repo / ".gitignore").write_text("build/\n")
-        (self.program / "mktd3/x.ML").write_text("")
+        (self.program / "base/x.ML").write_text("")
+        (self.program / "base/y.ML").write_text("")
         git = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
         subprocess.run([*git, "add", "-A"], check=True)
         subprocess.run([*git, "commit", "-qm", "files"], check=True)
@@ -286,15 +308,18 @@ val _ = write_file (OS.Path.concat
         env.pop("OBELISK_GEN_DIR", None)
         rendered()
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "nothing"], check=True)
-        self.assertEqual(rendered(), {"LEAN4"})
+        self.assertEqual(rendered(), set())
         head = subprocess.check_output(["git", "-C", str(self.repo), "rev-parse", "HEAD"], text=True)
         self.assertTrue(head.startswith(json.loads((self.generated / "BUILD.json").read_text())["commit"]))
-        (self.program / "base/site/export_BASE.ML").write_text("val changed = ();\n")
-        # MKTDS replays the proofs of BASE (tools/render_inputs.py, READS_ALSO).
-        self.assertEqual(rendered(), {"LEAN4", "BASE", "MKTDS"})
+        (self.program / "base/y.ML").write_text("val nobody_reads_it = ();\n")
+        self.assertEqual(rendered(), set())
+        (self.program / "base/x.ML").write_text("val changed = ();\n")
+        self.assertEqual(rendered(), {"BASE", "MKTDS"})
         (self.generated.parent / "ROCQ/ROCQ_index.html").write_text("edited by hand")
-        self.assertEqual(rendered(), {"LEAN4", "ROCQ"})
+        self.assertEqual(rendered(), {"ROCQ"})
         (self.program / "shared/libs/system_names.ML").write_text("val changed = ();\n")
+        strace.write_text("#!/bin/sh\nexit 1\n")
+        self.assertEqual(rendered(), set(self.SYSTEMS))
         self.assertEqual(rendered(), set(self.SYSTEMS))
 
     def test_each_system_is_published_before_the_next_one_starts(self):

@@ -53,13 +53,11 @@ no measure of speed: at least 100 s, or other work on the machine makes the test
 
 **What runs again** (operator, 2026-12-21 and 2026-12-28). Pushing a branch waits for no check. Before a merge,
 `--changed` does again only what a change can affect:
-- *Pages.* The inputs of a system are all tracked files except the folders that `tools/render_inputs.py`
-  excludes for it. Each render records the files it opens (`program/site/record_reads.ML`); when one of
-  them is excluded, the system is rendered every time and the run says so: correct the exclusion then.
-  A Python helper of the generators is not recorded: a new file it reads must not be an excluded one.
+- *Pages.* A system is not rendered again while every file that its last render read, and each of its published pages,
+  is as it was (`tools/render_inputs.py`).
 - *Gate.* With `--changed`, a step or test that passed is not repeated while every file it read is as it was
-  (`tools/step_memory.py`). `strace` records what a step reads (`apt-get install strace`); without it every step
-  runs. A few quick steps run every time (`step_always`), and the slow tests only with `--full`. A step reads its
+  (`tools/step_memory.py`). `strace` records what a step or a render reads, also through Python
+  (`apt-get install strace`); without it every step runs and every system is rendered. A few quick steps run every time (`step_always`), and the slow tests only with `--full`. A step reads its
   own text in the gate, so a new step needs no list of files: write `step "ID. title" &&` before its `if`.
   `--changed` writes no `build/PEDESTAL_PASS.json`, because it did not run every step.
 - *Everything.* The gate without an option and `--full` skip nothing. `tools/regen_site_detached.sh --full` does
@@ -70,9 +68,9 @@ no measure of speed: at least 100 s, or other work on the machine makes the test
 - *Costs.* The gate and the export write the time of each operation to `operations/` beside the gate's memory, and
   `python3 tools/cost_page.py SITE` makes the site's `costs/index.html` from them. The shares of tokens and credits are
   in `docs/reference/token_shares.tsv`, which says how to write it.
-The memory of the pages is in `build/render/` of each clone. That of the gate is compared by content and holds for every
-clone and branch: it is in `/mnt/project-files/gate-memory/` where the threads of a cloud project share that folder,
-else in `build/gate-memory/` (`OBELISK_GATE_MEMORY` names another folder). Deleting either is always safe.
+The memory of the gate and, in its folder `pages/`, that of the pages are compared by content and hold for every
+clone and branch: they are in `/mnt/project-files/gate-memory/` where the threads of a cloud project share that folder,
+else in `build/gate-memory/` (`OBELISK_GATE_MEMORY` names another folder). Deleting them is always safe.
 
 **Detached run and gate** (by AGENTS.md section 2 and principle 6). `tools/regen_site_detached.sh`
 works only in

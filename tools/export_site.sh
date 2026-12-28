@@ -78,9 +78,21 @@ parallel_budget() {
   echo $(( free - ${OBELISK_MEMORY_RESERVE_MB:-0} - 500 ))
 }
 
+# traced FILE COMMAND...: runs it and writes the files that it opens to FILE (tools/render_inputs.py reads it, as
+# tools/step_memory.py reads the trace of the gate). Without strace, or under another strace, it runs all the same.
+TRACING=""
+if strace -f -qq --seccomp-bpf -e trace=none true 2>/dev/null; then TRACING=1; fi
+traced() {
+  local file="$1"; shift
+  if [ -n "${TRACING}" ]; then
+    strace -f -q -y -s 4096 --seccomp-bpf -e signal=none -e trace=openat,clone,?clone3,?fork,?vfork -o "${file}" "$@"
+  else "$@"; fi
+}
+
 # render SYSTEM: run its export script into its stage; every output line names the system
 render() {
   local system="$1" load=() rc=0 begun=${SECONDS} result=PASS
+  : > "${STAGES}/${system}.begun"
   if [ "${system}" = MKTD1A ] && [ -n "${SAVED_HEAP}" ]; then
     # [WHY] The load of the library (every proof checked) is the same until the library changes, so it is
     # saved once. It happens here, so that only MKTD1A waits for it, and only MKTD1A fails with it.
@@ -94,11 +106,10 @@ render() {
       echo "[${system}] the library heap is missing after its save"; echo 1 > "${STAGES}/${system}.exit"; return
     fi
     # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/all.ML"` becomes a no-op
-    cat "${heap}.reads" >> "${STAGES}/${system}.reads" 2>/dev/null || true
+    # what the load of the library read; when it is missing, the pages are not remembered
+    echo "${heap}.trace" > "${STAGES}/${system}.loaded"
     load=(--eval "val () = PolyML.SaveState.loadState \"${heap}\";"
           --eval 'fun use f = if f = "mktd1/main/all.ML" then () else PolyML.use f;')
-  else
-    load=(--use site/record_reads.ML)
   fi
   mkdir "${STAGES}/${system}"
   local folder="${system,,}"; [ "${system}" != MKTD1A ] || folder=mktd1   # program/mktd1/ (decision mktd1/two-outlines)
@@ -107,11 +118,11 @@ render() {
   # MKTD3.obt and MKTD3.mktd3 into the stage; export_MKTD3.ML checks MKTD3.obt by its own rules and prints the pages from it.
   # Its check with a report, docs/generated/MKTD3_THEORIES_OBT.txt, is the same tool without --write.
   if [ "${system}" = MKTD3 ]; then
-    (cd "${REPO}" && timeout --foreground -k 10 "${LIMIT[${system}]}" \
+    (cd "${REPO}" && traced "${STAGES}/${system}.obt.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
        python3 tools/mktd3_library_to_obt.py --theories --write "${STAGES}/${system}/MKTD3.obt") 2>&1 \
       | sed -u "s/^/[${system}] /" || rc=$?
   fi
-  [ "${rc}" != 0 ] || (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" OBELISK_READS="${STAGES}/${system}.reads" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+  [ "${rc}" != 0 ] || (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" traced "${STAGES}/${system}.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
      poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
      --eval "val () = (PolyML.print_depth 0; use \"${folder}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
                handle e => (print (\"${folder}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
@@ -152,7 +163,7 @@ export_all() {
 # publish SYSTEM: its stage, if it was rendered
 publish() {
   if [ "$(cat "${STAGES}/$1.exit")" != 0 ]; then FAILED+=("$1")
-  elif ! (cd "${P}" && python3 ../tools/publish_pages.py "$1" "${STAGES}/$1" "${GEN}"); then
+  elif ! (cd "${P}" && traced "${STAGES}/$1.publish.trace" python3 ../tools/publish_pages.py "$1" "${STAGES}/$1" "${GEN}"); then
     trap 'rm -f "${START}"' EXIT   # the stage is kept; the message above says how to retry
     FAILED+=("$1")
   else
@@ -160,7 +171,12 @@ publish() {
       ${OBELISK_ON_PUBLISHED} "$1" || echo "export_site: ${OBELISK_ON_PUBLISHED} $1 failed" >&2
     fi
     # [WHY] A system that cannot be remembered is rendered next time; its pages are published all the same.
-    [ -n "${ONLY[*]}" ] || python3 "${REPO}/tools/render_inputs.py" record "$1" "${GEN}" "${STAGES}/$1.reads" || true
+    if [ -z "${ONLY[*]}" ]; then
+      local traces=("${STAGES}/$1.trace" "${STAGES}/$1.publish.trace")
+      [ "$1" != MKTD3 ] || traces+=("${STAGES}/$1.obt.trace")
+      [ ! -f "${STAGES}/$1.loaded" ] || traces+=("$(cat "${STAGES}/$1.loaded")")
+      python3 "${REPO}/tools/render_inputs.py" record "$1" "${GEN}" "${STAGES}/$1.begun" "${traces[@]}" || true
+    fi
   fi
 }
 

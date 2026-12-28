@@ -341,6 +341,20 @@ local
     val _ = refused "substitution in arithmetic: a caught variable" (fn () => PA.substituted (PA.forall one_ (PA.equal v1 v1)) (PA.forall one_ (PA.equal v0 v1)) empty_ v1)
     val _ = refused "a wrong axiom of arithmetic" (fn () => PA.axiom_proved "reflexivity_axioms" (PA.equal PA.pa_zero v0) [] [PA.pa_zero] [PA.zero_term])
   end
+  (* the verifier: for a condition that holds, the formula that is proved is the code of the statement of the condition *)
+  structure MV = MKTDSMetalemmaVerifier
+  local
+    fun open_all e = let val (n, _, _) = MKTDSProver.opened (MV.quotation_symbols @ PA.language @ ["code_neg"]) (eq e e)
+                     in case n of Node (_, _, [l, _]) => l | _ => e end
+    fun coded c = C.pedestal_code (case K.statement c of Node ("Not", _, [p]) => imp p (bot ()) | p => p)
+    fun agrees c = case K.concl (MV.verified c) of
+        Node (_, _, [Node (_, _, [_, Node (_, _, [_, Node ("Proves", _, [_, f])])])]) => null (K.hyps (MV.verified c)) andalso open_all f = open_all (coded c)
+      | _ => false
+    val some = [Distinct (x, y), NotFree (x, all x (mem vx vy)), NotFree (x, eq vy vy), FreeFor (vy, x, all z (mem vx vz)), FreeFor (vx, y, all y (eq vy vx))]
+  in
+    val _ = check "the verifier proves the code of the condition" (List.all agrees some)
+    val _ = refused "the verifier: a false condition" (fn () => MV.verified (NotFree (x, mem vx vy)))
+  end
   (* derivations inside a coded theory: wrong ones give no theorem *)
   val (fa, fb) = (Var (V "a"), Var (V "b"))
   val d = Var (V "d")

@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_theory_towers.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -50,6 +50,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   axioms to axioms and proofs to proofs.
 - `[WHY]` The axioms for S, + and · are given for all terms s and t, not as universal sentences. The sentences follow by `arithmetic_generalisation`.
 - The function and predicate signs are the constants that the pedestal would write in such a code; the test compares them.
+- `[WHY]` `mktds_arithmetic_equations.ML` has no relation "k is the sum of n and m": that PA proves n + m = k for some numeral k is shown by
+  induction, and this is all that the decision of equations needs.
 - The consistency of `peano_arithmetic` is not proved. It needs its standard model.
 
 ## Towers of theories
@@ -58,6 +60,18 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` The added axioms f(n) are arbitrary. In Example 4 f(n) is Con(T_n), a formula that needs the proof predicate of PA.
 - `[WHY]` `naturals_have_a_bound` takes the place of the order of the natural numbers: it has a short proof by induction, and is enough
   for `isDirected`.
+
+## The verifier of the metalemmas
+
+- A formula of a coded theory about a code c needs a term that denotes c, its quotation. `name_quotations` and `quotations` relate the
+  codes of these terms to the names and codes. `[WHY]` They are relations and not functions, so that no recursion is needed; an induction
+  on such a pair gives the parts of the quotation and of the code together.
+- `provesCodeRules(d)`: d proves the clauses of the least classes `NotFreeIn` and `FreeForIn` and the facts about bits. `[WHY]` Only for
+  quotations, because a class theory proves them only for terms that denote sets.
+- That the coded theory MKTDS proves these formulas is not shown; it is not coded yet (issue #39, item 7).
+- The negation is a ⟶ ⊥ (`code_neg`), as everywhere here. So "x and y are different" is not coded with the symbol `Not` as the pedestal would.
+- `[WHY]` `not_free_parts` and `free_for_parts` are needed because the least classes only say how a code gets in, not what its parts are.
+- `verified condition` gives the theorem for one condition without metavariables; the test compares its formula with the code by the pedestal.
 
 ## Derivations
 
