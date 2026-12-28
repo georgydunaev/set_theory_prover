@@ -150,8 +150,8 @@ def links_of(path, text, others):
 
 
 def shown_name(name):
-    r"""A name like \\Gamma_1 as plain in program/shared/libs/display_name.ML shows it: with the Greek letter."""
-    letter = re.match(r"\\\\([A-Za-z]+)", name)
+    r"""A name like \Gamma_1 as plain in program/shared/libs/display_name.ML shows it: with the Greek letter."""
+    letter = re.match(r"\\([A-Za-z]+)", name)
     if not letter:
         return name
     # Unicode calls lambda "lamda"

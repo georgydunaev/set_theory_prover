@@ -125,6 +125,10 @@ class TestFiles(unittest.TestCase):
     def test_obt(self):
         self.derives(grammar("obt"), tracked("obt"))
 
+    def test_obt_names_and_labels(self):
+        self.assertEqual(refusal(grammar("obt"), r"Thm t : (f (\Gamma. \pi_1. A_{ij}. \omega_{12}. a_b'. (g A_{ij}))) := b;"
+                                 "discouraged t : special-case use a b allowed c; discouraged b : demonstration;"), "")
+
     def test_mktd1(self):
         self.derives(grammar("mktd1"), tracked("mktd1"))
 
@@ -149,7 +153,8 @@ class TestFiles(unittest.TestCase):
     def test_refusals(self):
         for name, text in (
                 ("obt", 'Thm t : (a := b;'), ("obt", "Type T End"), ("obt", "Thm t : a = b := c;"),
-                ("obt", "Type T Computation x : T; End;"), ("mktd3", "constant c : Class;"),
+                ("obt", "Type T Computation x : T; End;"), ("obt", "discouraged t demonstration;"), ("obt", "discouraged t : weaker use;"),
+                ("obt", r"Thm t : (f (\Gamma_{1}. a)) := b;"), ("obt", "Thm t : (f (A_{}. a)) := b;"), ("obt", "Thm t : (f (A_{i}b. a)) := b;"), ("mktd3", "constant c : Class;"),
                 ("mktd3", "theory MKTD3; constant c : (Class);"), ("mktd2", "theory MKTD3;"),
                 ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1A; lemma l : Top proof qed;"),
                 ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
