@@ -320,6 +320,12 @@ struct
       val _ = brackets string_variantiq_ref (g_left_white_curly_bracket, g_right_white_curly_bracket)
     in () end
 
+  (* a rule: the premises above the line, the conclusion below it *)
+  fun rule (premises, conclusion) =
+    mark RuleOpen "(" ^ String.concatWith (mark RuleComma ", ") premises ^
+    mark RuleBar (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ") ^
+    conclusion ^ mark RuleClose ")"
+
   (* Every character outside the marks is punctuation, a blank or a colour. *)
   fun check_unmarked what body =
     let val rest = strip_ansi body

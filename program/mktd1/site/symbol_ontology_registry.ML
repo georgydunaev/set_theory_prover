@@ -1,1416 +1,848 @@
-(* ========================================================================= *)
-(* set_theory_prover/program/mktd1/site/symbol_ontology_registry.ML               *)
-(* Single-Source Algebraic Symbol Specification (SymbolSpec) &               *)
-(* Pure Projection Algorithms                                                *)
-(*                                                                           *)
-(* [WHY] To replace the parallel lookup tables in symbol_pages.ML (#8530)    *)
-(* (symbol_page_pedestal_metadata and symbol_formation_rule_info) with a       *)
-(* single algebraic SymbolSpec record per symbol and 5 pure projection       *)
-(* functions:                                                                *)
-(*   1. project_pedestal_ctor    : SymbolSpec -> string                   *)
-(*   2. project_signature           : SymbolSpec -> string                   *)
-(*   3. project_ctor_args           : SymbolSpec -> string                   *)
-(*   4. project_binder_status       : SymbolSpec -> string                   *)
-(*   5. project_hott_formation_rule : SymbolSpec -> string * string          *)
-(* And, derived from a definition:                                           *)
-(*   6. derive_def_symbol_spec      : PedestalDefinitions.def_cert -> SymbolSpec*)
-(* ========================================================================= *)
+(**
+  program/mktd1/site/symbol_ontology_registry.ML
+  One row for each symbol of MKTD1A that has a page with laws, and the general formation rules (#8530).
+  Loaded by symbol_pages.ML.
 
-datatype SortFamily =
-    FamClass          (* Class / Class_p / CH* / C* *)
-  | FamTruth          (* Bool / Fm / Truth_p / HP* / F* *)
-  | FamStmt           (* Stmt / Stmt_p / HA / ApStmt *)
-  | FamCtx            (* Ctx / Ctx_p / XCtx *)
-  | FamTheory         (* Theory / Theory_p / HI / Ip* *)
-  | FamPrf            (* Prf / Prf_p / P*_prf *)
-  | FamType           (* UCol / Huge_Col / MKTD3 Type *)
-  | FamMeta           (* Reflection / Hygiene / Delimiter *)
-
-datatype ParamRole =
-    ParamSubterm of string * string                (* (arg_name, arg_sort) *)
-  | ParamBoundVar of string * string * string      (* (var_name, dom_sort, body_name) *)
-
-datatype SurfaceSyntax =
-    SynNullary of string                           (* e.g. "\226\136\133", "\226\138\164", "ON", "\207\137" *)
-  | SynPrefixApp of string                         (* e.g. "\240\157\146\171", "Dom", "Fm.FFI" *)
-  | SynPrefixJuxt of string                        (* e.g. "\194\172", "\226\139\131", "\226\139\130" *)
-  | SynPostfixWord of string                       (* e.g. "set", "class-function" *)
-  | SynInfix of string                             (* e.g. "\226\136\170", "\226\136\136", "\226\128\148\226\134\146" *)
-  | SynMixfix of string list                       (* e.g. ["{", ", ", "}"], ["CIF ", " THEN ", " ELSE ", " FI"] *)
-  | SynTypedBinder of string                       (* e.g. "\226\136\128", "\226\136\131", "!", "\226\136\131!" *)
-  | SynClassBinder of string * string * string     (* e.g. ("{", " : Class | ", "}"), ("(\206\185(", " : Class)", ")") *)
-
-type SymbolSpec = {
-  slug : string,
-  stem : string,
-  family : SortFamily,
-  syntax : SurfaceSyntax,
-  params : ParamRole list,
-  res_sort : string,
-  sem_res_sort : string,
-  defining_laws : string list,
-  form_id_override : string option,
-  form_rule_override : string option,
-  raw_ctor_override : string option,
-  ctor_args_override : string option,
-  binder_status_override : string option
-};
+  [WHY] A formation rule is no text. Its premises and its conclusion are judgements about syntax trees of the pedestal, and
+  mktd1_tree_printer.ML prints them as it prints the statements of the entries. So the notation, the links and the sorts of
+  the letters come from the constructors. The rules of the language are grammar: every premise and the conclusion name a
+  syntactic sort (Class.Expression, Fm, Type.Expression, Variable), and a binder takes its variable as a premise
+  x : Variable, not as a typing x : Class (FACTBOOK sections 4 and 5). A letter in a tree stands for the tree of the
+  premise with this letter.
+**)
 
 structure SymbolOntologyRegistry =
 struct
 
-  val sBar = (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ")
-  val sTurn = (" " ^ g_right_tack ^ " ")
+  (* prints a piece of a rule with the printers that stand in the pedestal's references at that moment *)
+  type piece = unit -> string
+  type judgement = piece * piece                       (* what is judged, its sort *)
+  type rule = judgement list * judgement               (* the premises, the conclusion *)
+  type row = {slug : string, form : string, rule : rule, constructor : string, arguments : string, binder : string,
+              laws : string list}
+  type formation_rule = {id : string, number : string, title : string, rule : rule, text : string}
 
-  fun mk_j (e: string, ty: string) : string = "(" ^ e ^ " : " ^ ty ^ ")"
-  fun mk_hyp_j (v: string, vty: string, body: string, bty: string) : string =
-    "((" ^ v ^ " : " ^ vty ^ ")" ^ sTurn ^ "(" ^ body ^ " : " ^ bty ^ "))"
+  local open GlobVar in
 
-  (* Syntactic sort of a language symbol's argument or result: a class is written by a class
-     expression and a type by a type expression; Fm is already Truth.Expression (FACTBOOK 4-5). *)
-  fun syn_sort "Class" = "Class.Expression"
-    | syn_sort "Type" = "Type.Expression"
-    | syn_sort s = s
+  (* ------------------------- trees and their sorts ------------------------- *)
 
-  fun is_language_family FamClass = true
-    | is_language_family FamTruth = true
-    | is_language_family _ = false
+  fun class_letter s : Class.Expression = EVar (zero_name s)
+  fun class_object s : Large.Obj.Expression = EInject (HLO (VClass (class_letter s)))
+  fun type_letter s : Huge.Col.Expression = EVar (zero_name s)
+  fun expression_of s = addexpr (type_letter s)
 
-  fun mk_form_nullary (expr: string, res_ty: string) : string =
-    "(" ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  fun sort (t : Huge.Col.Expression) : piece = fn () => Huge.Col.Expression.dStr dStr_init t
+  fun term (e : Class.Expression) : piece = fn () => Class.Expression.dStr dStr_init e
+  fun object (e : Large.Obj.Expression) : piece = fn () => Large.Obj.Expression.dStr dStr_init e
+  fun name (v : Variable) : piece = fn () => Variable.Expression.dStr dStr_init (EVar v)
+  fun formula_letter (v : Variable) : piece = fn () => Truth.Expression.dStr dStr_init (EVar v)
+  fun quoted_formula (e : Truth.Expression.Expression) : piece = fn () => Truth.Expression.Expression.dStr dStr_init e
+  fun theory (e : Theory.Expression) : piece = fn () => Theory.Expression.dStr dStr_init e
+  fun context (e : Ctx.Expression) : piece = fn () => Ctx.Expression.dStr dStr_init e
+  fun statement (e : Stmt.Expression) : piece = fn () => Stmt.Expression.dStr dStr_init e
 
-  fun mk_form_unary ((a1, t1), expr: string, res_ty: string) : string =
-    "(" ^ mk_j (a1, t1) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  val class_sort = sort TClass_Expression
+  val formula_sort = sort TTruth_Expression
 
-  fun mk_form_binary ((a1, t1), (a2, t2), expr: string, res_ty: string) : string =
-    "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  fun is_class s : judgement = (term (class_letter s), class_sort)
+  fun is_formula v : judgement = (formula_letter v, formula_sort)
+  fun is_variable v : judgement = (name v, sort TVariable)
+  fun is_expression s t : judgement = (object (EVar (zero_name s)), sort t)
+  fun formula (h : Truth.Expre) : judgement = (fn () => Truth.Expression.dStr dStr_init (EInject h), formula_sort)
+  (* the formula 𝛗 as the argument of FFI, IFV and FV *)
+  val formula_as_term : Large.Term.Expression = EInject (HLT (VTruth (EVar vphi)))
 
-  fun mk_form_ternary ((a1, t1), (a2, t2), (a3, t3), expr: string, res_ty: string) : string =
-    "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ ", " ^ mk_j (a3, t3) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  (* --------------------------- shapes of rules --------------------------- *)
 
-  fun mk_form_quaternary ((a1, t1), (a2, t2), (a3, t3), (a4, t4), expr: string, res_ty: string) : string =
-    "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ ", " ^ mk_j (a3, t3) ^ ", " ^ mk_j (a4, t4) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  fun operation symbol letters : rule =
+    (List.map is_class letters, (term (EInject (CHSymClass symbol (List.map class_letter letters))), class_sort))
+  fun predicate_with after symbol letters : rule =
+    (List.map is_class letters, formula (HP (TpSymbol (symbol, after, List.map class_object letters))))
+  val predicate = predicate_with false
+  val predicate_after = predicate_with true            (* behind its argument, or between its two arguments *)
+  fun relation head (a, b) : rule = ([is_class a, is_class b], formula (head (class_letter a, class_letter b)))
+  fun connective head : rule = ([is_formula valpha, is_formula vbeta], formula (head (EVar valpha, EVar vbeta)))
+  fun bound_formula v t = Fm_TyBound_id (TyBound_id (TyVariable_id (v, t), EVar vphi))
+  fun quantifier head v : rule =
+    ([(sort (type_letter "A"), sort (addexpr TType)), is_variable v, is_formula vphi], formula (head (bound_formula v (type_letter "A"))))
+  fun class_binder head : rule =
+    ([is_variable vx, is_formula vphi], (term (EInject (head (bound_formula vx TClass))), class_sort))
 
-  (* [WHY] Formation rules of the MKTD1A language are grammar: every premise and the conclusion
-     are syntactic sorts (Class.Expression, Fm, Type.Expression, Variable). A binder takes the
-     bound variable as a Variable premise, not as a hypothetical typing (x : Class) |- ... ,
-     which would mix a semantic type with the syntactic sort Fm (FACTBOOK sections 4-5). *)
-  fun mk_form_class_binder (v: string, body: string, bty: string, expr: string, res_ty: string) : string =
-    "(" ^ mk_j (v, "Variable") ^ ", " ^ mk_j (body, bty) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  (* [WHY] The pedestal has no constructor for the notation below: the side condition NFV and freshness, Dec and Emb, the
+     judgement that something is a sort, and the types and conditionals of the book. Its pieces are marked here, by the
+     table of symbols; no text is read to find them. *)
+  fun word s : piece = fn () => TreePrinter.sign s
+  fun applied symbol (arguments : piece list) : piece =
+    fn () => TreePrinter.sign symbol ^ "(" ^ String.concatWith "," (List.map (fn p => p ()) arguments) ^ ")"
+  fun letter kind s : piece = fn () => TreePrinter.mark (TreePrinter.Letter kind) s
+  fun a_sort t : rule = ([], (sort t, word "Sort"))
+  val family = letter "type-family variable" s_te
+  fun family_at (p : piece) : piece = fn () => family () ^ "(" ^ p () ^ ")"
+  val boolean = letter "boolean variable" "b"
+  val is_boolean : judgement = (boolean, word "Bool")
+  fun branch s = letter "branch term variable" s
 
-  fun mk_form_quantifier (dom: string, dom_ty: string, v: string, body: string, bty: string, expr: string, res_ty: string) : string =
-    "(" ^ mk_j (dom, dom_ty) ^ ", " ^ mk_j (v, "Variable") ^ ", " ^ mk_j (body, bty) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  val dependent_binder_rule : rule =
+    let val (domain, variable) = (letter "type variable" "A", letter "variable" "x")
+        fun values () = letter "type-family variable" "B" () ^ "(" ^ variable () ^ ")"
+        fun typed () = termIsOfstr (variable (), domain ())
+    in ([(domain, word "Type"), (fn () => typed () ^ TreePrinter.sign (" " ^ g_right_tack ^ " ") ^ values (), word "Type")],
+        (fn () => TreePrinter.sign g_greek_cap_pi ^ typed () ^ values (), word "Type")) end
+  val type_constructor_rule : rule =
+    let val (a, b) = (letter "type variable" "A", letter "type variable" "B")
+    in ([(a, word "Type"), (b, word "Type")],
+        (fn () => "(" ^ a () ^ TreePrinter.sign (" " ^ g_rightwards_arrow ^ " ") ^ b () ^ ")", word "Type")) end
 
-  fun mk_form_typed_binder (dom: string, dom_ty: string, v: string, body: string, bty: string, expr: string, res_ty: string) : string =
-    "(" ^ mk_j (dom, dom_ty) ^ ", " ^ mk_hyp_j (v, dom, body, bty) ^ sBar ^ mk_j (expr, res_ty) ^ ")"
+  (* ------------------------------- the rows ------------------------------- *)
 
-  fun is_bound_var (ParamBoundVar _) = true
-    | is_bound_var _ = false
+  (* constructor, arguments and binder are prose for the reader (tools/check_symbol_ctors.py checks the names in it);
+     laws are the entries that define the symbol or give its first laws. *)
+  val rows : row list = [
+    {slug = "class-comprehension.html", form = "FormClassComprehension",
+     rule = class_binder CHKappa,
+     constructor = "HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
+     arguments = "1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix " ^ g_math_bold_small_phi ^ " : Fm (= Bool.Expression)",
+     binder = "YES " ^ g_em_dash ^ " Variable-Binding Class-Forming Functional Symbol (Binder)",
+     laws = ["thm_class_comprehension"]},
+    {slug = "impl-conn.html", form = "FormBinaryConnective",
+     rule = connective HPImpl,
+     constructor = "HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Antecedent formula " ^ g_math_bold_small_alpha ^ " : Fm; 2. Consequent formula " ^ g_math_bold_small_beta ^ " : Fm",
+     binder = "No " ^ g_em_dash ^ " Binary Logical Connective (Formula-Forming Symbol)",
+     laws = ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"]},
+    {slug = "iff-conn.html", form = "FormBinaryConnective",
+     rule = connective HPIff,
+     constructor = "HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Left formula " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right formula " ^ g_math_bold_small_beta ^ " : Fm",
+     binder = "No " ^ g_em_dash ^ " Binary Logical Connective (Logical Equivalence)",
+     laws = ["axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro", "thm_iff_conjunction"]},
+    {slug = "and-conn.html", form = "FormBinaryConnective",
+     rule = connective HPAnd,
+     constructor = "HP (TpConj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta,
+     binder = "No " ^ g_em_dash ^ " Logical Connective (Conjunction of a finite list of formulas)",
+     laws = ["axm_prop_conj_left", "axm_prop_conj_right", "axm_prop_conj_intro", "thm_empty_conjunction"]},
+    {slug = "or-conn.html", form = "FormBinaryConnective",
+     rule = connective HPOr,
+     constructor = "HP (TpDisj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta,
+     binder = "No " ^ g_em_dash ^ " Logical Connective (Disjunction of a finite list of formulas)",
+     laws = ["axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim", "thm_empty_disjunction"]},
+    {slug = "neg-conn.html", form = "FormUnaryConnective",
+     rule = ([is_formula valpha], formula (HPNeg (EVar valpha))),
+     constructor = "HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Negated formula " ^ g_math_bold_small_alpha ^ " : Fm",
+     binder = "No " ^ g_em_dash ^ " Unary Logical Connective (Negation)",
+     laws = ["axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_excluded_middle"]},
+    {slug = "top-const.html", form = "FormNullaryFormulaConst",
+     rule = ([], formula HPTop),
+     constructor = "HP TpTop  [in datatype Truth_p, typetheory.ML]",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " 0-ary Logical Formula Constant (Verum)",
+     laws = ["axm_prop_verum"]},
+    {slug = "bot-const.html", form = "FormNullaryFormulaConst",
+     rule = ([], formula HPBot),
+     constructor = "HP TpBot  [in datatype Truth_p, typetheory.ML]",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " 0-ary Logical Formula Constant (Falsum)",
+     laws = ["axm_prop_ex_falso"]},
+    {slug = "forall-binder.html", form = "FormQuantifier",
+     rule = quantifier HPFora vx,
+     constructor = "HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Universal Quantifier Binder",
+     laws = ["rul_forall_instantiation", "rul_forall_abstraction"]},
+    {slug = "exists-binder.html", form = "FormQuantifier",
+     rule = quantifier HPExis vx,
+     constructor = "HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Existential Quantifier Binder",
+     laws = ["rul_exists_instantiation", "rul_exists_abstraction"]},
+    {slug = "uniq-binder.html", form = "FormQuantifier",
+     rule = quantifier HPUniq vv,
+     constructor = "HP (TpBinder (\"AtMostOne\", _)), binder symbol defined by def_at_most_one  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
+     arguments = "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " At-Most-One Uniqueness Binder",
+     laws = ["def_at_most_one_binder"]},
+    {slug = "exists-uniq-binder.html", form = "FormQuantifier",
+     rule = quantifier HPExisUniq vv,
+     constructor = "HP (TpBinder (\"ExistsUnique\", _)), binder symbol defined by def_exists_unique  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
+     arguments = "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Unique Existence Quantifier Binder",
+     laws = ["def_exists_unique_binder"]},
+    {slug = "iota-binder.html", form = "FormDescriptionBinder",
+     rule = class_binder CHIota,
+     constructor = "HC (CpBinder (\"Description\", _)), binder symbol defined by def_description  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
+     arguments = "1. Bound variable x : Variable (type Class); 2. Defining formula " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Definite Description Term-Forming Binder",
+     laws = ["def_description_binder"]},
+    {slug = "eps-binder.html", form = "FormDescriptionBinder",
+     rule = class_binder CHEps,
+     constructor = "HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
+     arguments = "1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Hilbert Indefinite Choice / Tau Term-Forming Binder",
+     laws = ["axm_global_choice"]},
+    {slug = "eps-class-binder.html", form = "FormDescriptionBinder",
+     rule = class_binder CHEpsClass,
+     constructor = "HC (CpEpsClass of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
+     arguments = "1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "YES " ^ g_em_dash ^ " Hilbert Choice over Classes, Term-Forming Binder",
+     laws = ["axm_class_epsilon"]},
+    {slug = "sigma-binder.html", form = "FormDependentBinder",
+     rule = operation "Sigma" ["B"],
+     constructor = "Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_sum)]",
+     arguments = "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
+     binder = "YES " ^ g_em_dash ^ " Dependent Sum Binder / Conglomerate Type Constructor",
+     laws = ["def_dependent_sum"]},
+    {slug = "pi-binder.html", form = "FormDependentBinder",
+     rule = operation "Pi" ["B"],
+     constructor = "Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_product)]",
+     arguments = "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
+     binder = "YES " ^ g_em_dash ^ " Dependent Product Binder / Conglomerate Type Constructor",
+     laws = ["def_dependent_product", "thm_dependent_product_characterization"]},
+    {slug = "in-pred.html", form = "FormBinaryClassPred",
+     rule = relation HPIn ("x", "Y"),
+     constructor = "HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Primitive Binary Infix Predicate Symbol",
+     laws = ["thm_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "thm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"]},
+    {slug = "notin-pred.html", form = "FormBinaryClassPred",
+     rule = relation (HPNeg o EInject o HPIn) ("x", "Y"),
+     constructor = "HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
+     arguments = "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol",
+     laws = ["def_empty_set"]},
+    {slug = "eq-pred.html", form = "FormBinaryClassPred",
+     rule = predicate_after "Eq" ["X", "Y"],
+     constructor = "HPEq of (UCol * 'a * 'a)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Identity Predicate Symbol",
+     laws = ["thm_left_in_sound", "thm_right_in_sound", "thm_extensionality"]},
+    {slug = "neq-pred.html", form = "FormBinaryClassPred",
+     rule = relation (HPNeg o EInject o HPEq) ("X", "Y"),
+     constructor = "HP (TpNeg (HPEq (A, X, Y)))  [in datatype Truth_p, typetheory.ML,660]",
+     arguments = "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Infix Inequality Predicate Symbol",
+     laws = ["thm_extensionality"]},
+    {slug = "sub-pred.html", form = "FormBinaryClassPred",
+     rule = predicate_after "Subclass" ["X", "Y"],
+     constructor = "HPSub of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol",
+     laws = ["def_subclass"]},
+    {slug = "set-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isSet" ["X"],
+     constructor = "HP (TpSymbol (\"isSet\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSet]",
+     arguments = "1. Class term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol",
+     laws = ["def_is_set"]},
+    {slug = "proper-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isProper" ["K"],
+     constructor = "HP (TpSymbol (\"isProper\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPProper]",
+     arguments = "1. Class term K : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol",
+     laws = ["def_is_proper_class"]},
+    {slug = "emptyset-const.html", form = "FormNullaryClassConst",
+     rule = operation "EmptySet" [],
+     constructor = "CHEmptySet in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head EmptySet",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant",
+     laws = ["def_empty_set"]},
+    {slug = "universal-class-const.html", form = "FormNullaryClassConst",
+     rule = operation "Sets" [],
+     constructor = "CHSets in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Sets",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant",
+     laws = ["def_universal_class"]},
+    {slug = "power-op.html", form = "FormUnaryClassOp",
+     rule = operation "Power" ["K"],
+     constructor = "CHPower in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Power",
+     arguments = "1. Class term K : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_power_class"]},
+    {slug = "trans-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isTransClass" ["X"],
+     constructor = "HP (TpSymbol (\"isTransClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPTrans]",
+     arguments = "1. Class term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol",
+     laws = ["def_transitive_class"]},
+    {slug = "ord-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isOrdClass" ["X"],
+     constructor = "HP (TpSymbol (\"isOrdClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPOrd]",
+     arguments = "1. Class term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol",
+     laws = ["def_ordinal_class"]},
+    {slug = "on-const.html", form = "FormNullaryClassConst",
+     rule = operation "ON" [],
+     constructor = "CHOn in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ON",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant",
+     laws = ["def_class_of_ordinals"]},
+    {slug = "bigunion-op.html", form = "FormUnaryClassOp",
+     rule = operation "Union" ["X"],
+     constructor = "CHUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Union",
+     arguments = "1. Class family term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_unary_union"]},
+    {slug = "biginter-op.html", form = "FormUnaryClassOp",
+     rule = operation "Inter" ["X"],
+     constructor = "CHInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Inter",
+     arguments = "1. Class family term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_unary_intersection"]},
+    {slug = "binunion-op.html", form = "FormBinaryClassOp",
+     rule = operation "BinUnion" ["A", "B"],
+     constructor = "CHBinUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinUnion",
+     arguments = "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Functional Symbol",
+     laws = ["def_binary_union"]},
+    {slug = "bininter-op.html", form = "FormBinaryClassOp",
+     rule = operation "BinInter" ["A", "B"],
+     constructor = "CHBinInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinInter",
+     arguments = "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Functional Symbol",
+     laws = ["def_binary_intersection"]},
+    {slug = "dom-op.html", form = "FormUnaryClassOp",
+     rule = operation "Dom" ["F"],
+     constructor = "CHDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Dom",
+     arguments = "1. Relation/family class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_big_domain"]},
+    {slug = "set-valued-domain-op.html", form = "FormUnaryClassOp",
+     rule = operation "dom" ["F"],
+     constructor = "CHSetDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head dom",
+     arguments = "1. Relation/family class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_set_valued_domain"]},
+    {slug = "set-valued-range-op.html", form = "FormUnaryClassOp",
+     rule = operation "ran" ["F"],
+     constructor = "CHSetRan in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ran",
+     arguments = "1. Relation/family class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Functional Symbol",
+     laws = ["def_set_valued_range"]},
+    {slug = "image-op.html", form = "FormBinaryClassOp",
+     rule = operation "Image" ["f", "A"],
+     constructor = "CHImage in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Image",
+     arguments = "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol",
+     laws = ["def_relational_image"]},
+    {slug = "singleton-op.html", form = "FormUnaryClassOp",
+     rule = operation "Singleton" ["a"],
+     constructor = "CHSingleton in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Singleton",
+     arguments = "1. Element class term a : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol {a}",
+     laws = ["def_singleton_set"]},
+    {slug = "singleton-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isSingleton" ["s"],
+     constructor = "HP (TpSymbol (\"isSingleton\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSingleton]",
+     arguments = "1. Class term s : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol",
+     laws = ["def_is_singleton"]},
+    {slug = "upair-op.html", form = "FormBinaryClassOp",
+     rule = operation "UPair" ["a", "b"],
+     constructor = "CHUPair in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head UPair",
+     arguments = "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol {a, b}",
+     laws = ["def_unordered_pair"]},
+    {slug = "ordered-pair.html", form = "FormBinaryClassOp",
+     rule = operation "opairK" ["a", "b"],
+     constructor = "opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (def_kuratowski_pair)]",
+     arguments = "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b)",
+     laws = ["def_kuratowski_pair"]},
+    {slug = "set-valued-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isSetValued" ["F"],
+     constructor = "HP (TpSymbol (\"isSetValued\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSetValued]",
+     arguments = "1. Relation class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol",
+     laws = ["def_is_set_valued"]},
+    {slug = "concentrated-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isConcentrated" ["F"],
+     constructor = "HP (TpSymbol (\"isConcentrated\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPConcentrated]",
+     arguments = "1. Relation class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values'",
+     laws = ["def_has_concentrated_values"]},
+    {slug = "flat-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isFlat" ["F"],
+     constructor = "HP (TpSymbol (\"isFlat\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFlat]",
+     arguments = "1. Relation class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values'",
+     laws = ["def_flat_values"]},
+    {slug = "family-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isFamily" ["F"],
+     constructor = "HP (TpSymbol (\"isFamily\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFamily]",
+     arguments = "1. Relation class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family)",
+     laws = ["def_family"]},
+    {slug = "class-func-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isClassFunction" ["F"],
+     constructor = "HP (TpSymbol (\"isClassFunction\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassFunc]",
+     arguments = "1. Family class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function)",
+     laws = ["def_class_function"]},
+    {slug = "injective-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isInjective" ["F"],
+     constructor = "HP (TpSymbol (\"isInjective\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInjective]",
+     arguments = "1. Class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Injectivity)",
+     laws = ["def_injective"]},
+    {slug = "class-injection-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isClassInjection" ["F"],
+     constructor = "HP (TpSymbol (\"isClassInjection\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassInjection]",
+     arguments = "1. Class term F : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Injective Class-Function)",
+     laws = ["def_class_injection"]},
+    {slug = "func-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isFunc" ["f"],
+     constructor = "HP (TpSymbol (\"isFunc\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFunc]",
+     arguments = "1. Class-function term f : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function)",
+     laws = ["def_set_function"]},
+    {slug = "semi-singleton-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isSemiSingleton" ["s"],
+     constructor = "SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (def_semi_singleton)]",
+     arguments = "1. Class term s : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol",
+     laws = ["def_semi_singleton"]},
+    {slug = "sss-pred.html", form = "FormBinaryClassPred",
+     rule = predicate_after "sss" ["s", "B"],
+     constructor = "Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (def_semi_singleton_subclass)]",
+     arguments = "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Predicate Symbol",
+     laws = ["def_semi_singleton_subclass"]},
+    {slug = "card-leq-pred.html", form = "FormBinaryClassPred",
+     rule = predicate_after "CardLessEq" ["A", "B"],
+     constructor = "HPLessEq of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Cardinality Injection Preorder)",
+     laws = ["def_card_less_eq"]},
+    {slug = "card-lt-pred.html", form = "FormBinaryClassPred",
+     rule = predicate_after "CardLess" ["A", "B"],
+     constructor = "HPLess of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+     arguments = "1. Smaller class term A : Class.Expression; 2. Larger class term B : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order)",
+     laws = ["def_card_less"]},
+    {slug = "card-op.html", form = "FormUnaryClassOp",
+     rule = operation "Cardinality" ["K"],
+     constructor = "CHCard in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Cardinality",
+     arguments = "1. Class term C : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol |C|",
+     laws = ["def_cardinality"]},
+    {slug = "card-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isCard" ["C"],
+     constructor = "HP (TpSymbol (\"isCard\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPCard]",
+     arguments = "1. Class term K : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Cardinal Class)",
+     laws = ["def_is_cardinal"]},
+    {slug = "hereditary-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isHereditary" ["U"],
+     constructor = "HP (TpSymbol (\"isHereditary\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPHereditary]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol",
+     laws = ["def_hereditary_class"]},
+    {slug = "powerful-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isPowerful" ["U"],
+     constructor = "HP (TpSymbol (\"isPowerful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPowerful]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol",
+     laws = ["def_powerful_class"]},
+    {slug = "pairful-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isPairful" ["U"],
+     constructor = "HP (TpSymbol (\"isPairful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPairful]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol",
+     laws = ["def_pairful_class"]},
+    {slug = "tight-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isTight" ["U"],
+     constructor = "HP (TpSymbol (\"isTight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol",
+     laws = ["def_tight_class"]},
+    {slug = "class-preuniverse-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isClassPreuniverse" ["U"],
+     constructor = "HP (TpSymbol (\"isClassPreuniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassPreuniverse]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Class-Preuniverse Closure Conditions)",
+     laws = ["def_class_preuniverse"]},
+    {slug = "class-universe-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isClassUniverse" ["U"],
+     constructor = "HP (TpSymbol (\"isClassUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassUniverse]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe)",
+     laws = ["def_class_universe"]},
+    {slug = "universe-pred.html", form = "FormUnaryClassPred",
+     rule = predicate_after "isUniverse" ["U"],
+     constructor = "HP (TpSymbol (\"isUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPUniverse]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe)",
+     laws = ["def_universe"]},
+    {slug = "mark-op.html", form = "FormBinaryClassOp",
+     rule = operation "mark" ["A", "n"],
+     constructor = "Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (def_mark & def_dunaev_ordered_pair)]",
+     arguments = "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging)",
+     laws = ["def_mark"]},
+    {slug = "pr1-op.html", form = "FormUnaryClassOp",
+     rule = operation "pr1" ["L"],
+     constructor = "Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (def_first_projection & thm_dunaev_first_projection)]",
+     arguments = "1. Dunaev class-pair term L : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection)",
+     laws = ["def_first_projection"]},
+    {slug = "pr2-op.html", form = "FormUnaryClassOp",
+     rule = operation "pr2" ["L"],
+     constructor = "Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (def_second_projection & thm_dunaev_second_projection)]",
+     arguments = "1. Dunaev class-pair term L : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection)",
+     laws = ["def_second_projection"]},
+    {slug = "nat-model-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isNatModel" ["M"],
+     constructor = "HP (TpSymbol (\"isNatModel\", false, [EInject (HLO (VClass M))]))  [registered via PedestalDefinitions in universe_definitions.ML]",
+     arguments = "1. Class term M : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers)",
+     laws = ["def_natural_number_models"]},
+    {slug = "ind-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isIndClass" ["X"],
+     constructor = "HP (TpSymbol (\"isIndClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInd]",
+     arguments = "1. Class term X : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class)",
+     laws = ["def_inductive_class"]},
+    {slug = "omega-const.html", form = "FormNullaryClassConst",
+     rule = operation "omega" [],
+     constructor = "CHOmega in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Omega",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ g_greek_small_omega ^ ")",
+     laws = ["def_omega"]},
+    {slug = "class-if-then-else.html", form = "FormTernaryClassOp",
+     rule = ([is_formula vpsi, is_class "A", is_class "B"], (term (EIf (EVar vpsi, class_letter "A", class_letter "B")), class_sort)),
+     constructor = "EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML]",
+     arguments = "1. Condition " ^ g_math_bold_small_psi ^ " : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " 3-ary Mixfix Functional Symbol",
+     laws = ["def_class_conditional"]},
+    {slug = "simple-if.html", form = "FormTernaryClassOp",
+     rule = ([(family, sort TType), is_boolean, (branch st1, family), (branch st2, family)],
+      (applied "simple_if" [family, boolean, branch st1, branch st2], family)),
+     constructor = "EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
+     arguments = "1. Target type T" ^ g_latin_subscript_small_e ^ " : Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : T" ^ g_latin_subscript_small_e ^ "; 4. False branch t" ^ g_subscript_two ^ " : T" ^ g_latin_subscript_small_e,
+     binder = "No " ^ g_em_dash ^ " 4-ary Polymorphic Functional Symbol",
+     laws = ["thm_simple_conditional_true", "thm_simple_conditional_false"]},
+    {slug = "conditionals-if-dep.html", form = "FormTernaryClassOp",
+     rule = ([(family, fn () => "(" ^ TreePrinter.sign "Bool" ^ TreePrinter.sign (" " ^ g_rightwards_arrow ^ " ") ^ TreePrinter.sign "Type" ^ ")"), is_boolean,
+       (branch st1, family_at (word "true")), (branch st2, family_at (word "false"))],
+      (applied s_if_dep [boolean, branch st1, branch st2], family_at boolean)),
+     constructor = "Book notation for dependent selection. The " ^ nameMKTD1A ^ " theorem uses the class conditional.",
+     arguments = "1. Type family T" ^ g_latin_subscript_small_e ^ " : Bool " ^ g_rightwards_arrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_down_tack ^ ")" ^ g_math_right_white_square_bracket ^ "; 4. False branch t" ^ g_subscript_two ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_up_tack ^ ")" ^ g_math_right_white_square_bracket,
+     binder = "No " ^ g_em_dash ^ " Dependent Conditional Functional Symbol",
+     laws = ["thm_dependent_conditional_true", "thm_dependent_conditional_false"]},
+    {slug = "let-binder.html", form = "FormLet",
+     rule = ([is_variable vx, is_class "t", is_expression "e" (expression_of "B")],
+      (object (ELet (EVar ve, class_object "t", vx)), sort (expression_of "B"))),
+     constructor = nameMKTD1A ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
+     arguments = "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
+     binder = "YES " ^ g_em_dash ^ " Explicit Let-Binder (let x = t in e; rule ZetaAx)",
+     laws = []},
+    {slug = "enc.html", form = "FormMetaHygiene",
+     rule = ([is_expression "u" (expression_of "A")], (term (CEnc (EVar vu)), class_sort)),
+     constructor = "Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
+     arguments = "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
+     binder = "No " ^ g_em_dash ^ " Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding)",
+     laws = ["def_class_conditional", "axm_meta_generalisation"]},
+    {slug = "fv-op.html", form = "FormMetaHygiene",
+     rule = ([is_formula vphi], (term (EInject (HC (CpFV formula_as_term))), class_sort)),
+     constructor = "HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
+     arguments = "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
+     binder = "No " ^ g_em_dash ^ " Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV)",
+     laws = ["def_class_conditional", "axm_meta_generalisation"]},
+    {slug = "ifv-pred.html", form = "FormMetaHygiene",
+     rule = ([is_variable vv, is_formula vphi], formula (HPIFV (EVar vv, formula_as_term))),
+     constructor = "Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML, 02_globvars.ML:371]",
+     arguments = "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
+     binder = "No " ^ g_em_dash ^ " 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)",
+     laws = ["def_class_conditional", "axm_meta_generalisation"]},
+    {slug = "ffi-pred.html", form = "FormMetaHygiene",
+     rule = ([is_expression "t" (expression_of "X"), is_variable vx, is_formula vphi],
+      formula (HPFFI (formula_as_term, EVar vt, EVar vx))),
+     constructor = "Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (" ^ g_math_bold_small_phi ^ ", t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, " ^ g_math_bold_small_phi ^ ") :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]",
+     arguments = "In SML AST TpFFI(" ^ g_math_bold_small_phi ^ ", t, x): 1. Target expression " ^ g_math_bold_small_phi ^ " : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ ").",
+     binder = "No " ^ g_em_dash ^ " 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)",
+     laws = ["rul_forall_instantiation", "rul_exists_instantiation", "axm_meta_instantiation"]},
+    {slug = "nfv-pred.html", form = "FormMetaHygiene",
+     rule = ([(sort (type_letter "X"), sort (addexpr TType)), is_variable vx, is_formula vbeta],
+      (applied "NFV" [sort (type_letter "X"), name vx, formula_letter vbeta], formula_sort)),
+     constructor = "NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression) :: SideCond  [08_tactics.ML:841]",
+     arguments = "1. Sort X : Type; 2. Variable x : Variable; 3. Formula " ^ g_math_bold_small_beta ^ " : Fm",
+     binder = "No " ^ g_em_dash ^ " 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)",
+     laws = ["rul_forall_abstraction", "rul_exists_abstraction"]},
+    {slug = "turnstile-derivability.html", form = "FormMetaHygiene",
+     rule = ([(fn () => Stmt.Expression.dStr dStr_init (EVar vS), sort (addexpr TStmt))], formula (HPHolds (EVar vS))),
+     constructor = "TpHolds of 'Stmt_EXPRESSION [Truth_p, typetheory.ML]",
+     arguments = "Statement expression S : Stmt.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary derivability predicate (Stmt.Expression " ^ g_rightwards_arrow ^ " Fm)",
+     laws = ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"]},
+    {slug = "limit-ord-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isLimitOrd" ["A"],
+     constructor = "HP (TpSymbol (\"isLimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
+     arguments = "1. Class term A : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Limit Ordinal Class)",
+     laws = ["def_limit_ordinal"]},
+    {slug = "indexed-union-closed-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isIndexedUnionClosed" ["U"],
+     constructor = "HP (TpSymbol (\"isIndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
+     arguments = "1. Class term U : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Indexed-Union Closure)",
+     laws = ["def_indexed_union_closed"]},
+    {slug = "v-stage-laws-pred.html", form = "FormUnaryClassPred",
+     rule = predicate "isVStageSequence" ["V"],
+     constructor = "HP (TpSymbol (\"isVStageSequence\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
+     arguments = "1. Class graph term V : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Von Neumann Cumulative Stage Laws)",
+     laws = ["def_von_neumann_stage_laws"]},
+    {slug = "v-stage-graph-const.html", form = "FormNullaryClassConst",
+     rule = operation "VStageGraph" [],
+     constructor = "HC (CpSymbol (\"VStageGraph\", false, []))  [def_v_stage_graph_cert in universe_definitions.ML]",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol (Canonical Von Neumann Hierarchy Graph)",
+     laws = ["def_von_neumann_stage_graph"]},
+    {slug = "set-rank-laws-pred.html", form = "FormBinaryClassPred",
+     rule = predicate "SetRankLaws" ["R", "V"],
+     constructor = "HP (TpSymbol (\"SetRankLaws\", false, [EInject (HLO (VClass R)), EInject (HLO (VClass V))]))  [def_rank_laws_cert in universe_definitions.ML]",
+     arguments = "1. Rank graph term R : Class.Expression; 2. Hierarchy graph term V : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Prefix Predicate Symbol (Mirimanoff-Von Neumann Set Rank Laws)",
+     laws = ["def_set_rank_laws"]},
+    {slug = "set-rank-graph-const.html", form = "FormNullaryClassConst",
+     rule = operation "SetRankGraph" [],
+     constructor = "HC (CpSymbol (\"SetRankGraph\", false, []))  [def_rank_graph_cert in universe_definitions.ML]",
+     arguments = "0-ary constant (no arguments)",
+     binder = "No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol (Canonical Set Rank Graph)",
+     laws = ["def_set_rank_graph"]},
+    {slug = "restrict-op.html", form = "FormBinaryClassOp",
+     rule = operation "Restrict" ["F", "A"],
+     constructor = "HC (CpSymbol (\"Restrict\", false, [EInject (HLO (VClass F)), EInject (HLO (VClass A))]))  [def_domain_restriction_cert in universe_definitions.ML]",
+     arguments = "1. Class relation/function term F : Class.Expression; 2. Domain class term A : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Prefix Functional Symbol (Domain Restriction Restrict(F, A)",
+     laws = ["def_domain_restriction"]},
+    {slug = "transfinite-approx-pred.html", form = "FormBinaryClassPred",
+     rule = predicate "TransfiniteApprox" ["G", "g"],
+     constructor = "HP (TpSymbol (\"TransfiniteApprox\", false, [EInject (HLO (VClass G)), EInject (HLO (VClass g))]))  [def_transfinite_approx_cert in universe_definitions.ML]",
+     arguments = "1. Generator class-function term G : Class.Expression; 2. Set-sized ordinal approximation term g : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Binary Prefix Predicate Symbol (Transfinite Recursion Approximation)",
+     laws = ["def_transfinite_approximation"]},
+    {slug = "transfinite-rec-op.html", form = "FormUnaryClassOp",
+     rule = operation "TransfiniteRec" ["G"],
+     constructor = "HC (CpSymbol (\"TransfiniteRec\", false, [EInject (HLO (VClass G))]))  [def_transfinite_rec_graph_cert in universe_definitions.ML]",
+     arguments = "1. Generator class-function term G : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Functional Symbol (Transfinite Recursion Class-Function Graph)",
+     laws = ["def_transfinite_recursion_graph"]},
+    {slug = "von-neumann-step-g-op.html", form = "FormUnaryClassOp",
+     rule = operation "VonNeumannStepG" ["f"],
+     constructor = "HC (CpSymbol (\"VonNeumannStepG\", false, [EInject (HLO (VClass f))]))  [def_von_neumann_step_g_cert in universe_definitions.ML]",
+     arguments = "1. Set-sized ordinal approximation function term f : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Unary Prefix Functional Symbol (Von Neumann Hierarchy Step Generator)",
+     laws = ["def_von_neumann_step_generator"]},
+    {slug = "subst-var-op.html", form = "FormTernaryClassOp",
+     rule = operation "SubstVar" ["t", "x", "v"],
+     constructor = "HC (CpSymbol (\"SubstVar\", false, [EInject (HLO (VClass t)), EInject (HLO (VClass x)), EInject (HLO (VClass v))]))  [def_reduced_var_subst_cert in universe_definitions.ML]",
+     arguments = "1. Replacement class term t : Class.Expression; 2. Target variable class x : Class.Expression; 3. Subject variable class v : Class.Expression",
+     binder = "No " ^ g_em_dash ^ " Defined Ternary Prefix Functional Symbol (Reduced Object-Level Variable Substitution)",
+     laws = ["def_reduced_var_subst"]},
+    {slug = "quotation.html", form = "FormMetaHygiene",
+     rule = ([is_formula vphi], (quoted_formula (EInject (HQuote (EVar vphi))), sort (addexpr TTruth_Expression))),
+     constructor = "HQuote of 'w_expression: quotation " ^ g_single_left_pointing_angle_quotation_mark ^ "e" ^ g_single_right_pointing_angle_quotation_mark ^ "  [expression layer, typetheory.ML]",
+     arguments = "1. Object-level expression e : A (reified to its syntactic AST object " ^ g_single_left_pointing_angle_quotation_mark ^ "e" ^ g_single_right_pointing_angle_quotation_mark ^ " : A.Expression)",
+     binder = "No " ^ g_em_dash ^ " Reflection / Quotation Operator",
+     laws = ["axm_meta_conecessitation"]},
+    {slug = "antiquotation.html", form = "FormMetaHygiene",
+     rule = ([is_expression "u" (addexpr (expression_of "A"))], (object (EAnti (EVar vu)), sort (expression_of "A"))),
+     constructor = "EAnti: Antiquotation " ^ g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket ^ "  [in datatype expression, typetheory.ML]",
+     arguments = "1. Metalevel syntactic expression u : A.Expression spliced into a quotation " ^ g_single_left_pointing_angle_quotation_mark ^ "..." ^ g_single_right_pointing_angle_quotation_mark ^ " or evaluated",
+     binder = "No " ^ g_em_dash ^ " Reflection / Antiquotation Splicing Operator",
+     laws = ["axm_meta_instantiation"]},
+    {slug = "dec.html", form = "FormMetaHygiene",
+     rule = ([is_class "c"], (applied "Dec" [term (class_letter "c")], sort (expression_of "A"))),
+     constructor = "Dec_A : Class " ^ g_rightwards_arrow ^ " A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]",
+     arguments = "1. Class code c : Class.Expression (valid on c " ^ g_element_of ^ " Code_A " ^ g_subset_of_or_equal_to ^ " V)",
+     binder = "No " ^ g_em_dash ^ " Metatheoretic Syntactic Decoding Functional Symbol",
+     laws = ["axm_meta_generalisation"]},
+    {slug = "emb.html", form = "FormMetaHygiene",
+     rule = ([(sort (type_letter "A"), sort (addexpr TType))], (applied "Emb" [sort (type_letter "A")], word "Predicate")),
+     constructor = "TyTpEmb of 'Huge_Col_EXPRESSION  [datatype TyPredicate_p, typetheory.ML]",
+     arguments = "1. Type expression A : Type.Expression",
+     binder = "No " ^ g_em_dash ^ " Type-to-predicate embedding",
+     laws = ["axm_meta_instantiation"]},
+    {slug = "eval.html", form = "FormEval",
+     rule = ([is_expression "u" (expression_of "A")], (object (EEval (EVar vu)), sort (type_letter "A"))),
+     constructor = "EEval of 'a_expre sion expre sion  [expression layer, typetheory.ML]",
+     arguments = "1. Expression u : A.Expression.Expression",
+     binder = "No " ^ g_em_dash ^ " Evaluation",
+     laws = ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"]},
+    {slug = "fm-sort.html", form = "FormTypeConstructor",
+     rule = a_sort TTruth_Expression,
+     constructor = "UExpression TTruth (Fm " ^ g_identical_to ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]",
+     arguments = "0-ary syntactic sort of object-language formula ASTs",
+     binder = "No " ^ g_em_dash ^ " Syntactic Formula Sort (Fm = Bool.Expression)",
+     laws = ["axm_prop_weakening", "thm_class_comprehension"]},
+    {slug = "stmt-sort.html", form = "FormTypeConstructor",
+     rule = ([(theory (EVar vTheory), sort TTheory), (context (EVar GlobVar.vGamma), sort TCtx), is_formula vphi],
+      (statement (EInject (HA (ApStmt (EVar vTheory, EVar GlobVar.vGamma, EVar vphi)))), sort TStmt)),
+     constructor = "UStmt (sort), ApStmt (sequent constructor) [typetheory.ML]",
+     arguments = "Sequent with theory " ^ g_math_script_cap_w ^ " : Theory, context C : Ctx and conclusion " ^ g_math_bold_small_phi ^ " : Fm",
+     binder = "No " ^ g_em_dash ^ " Syntactic Sequent Judgment Sort (Stmt)",
+     laws = ["rul_soundness_of_full_theory"]},
+    {slug = "ctx-sort.html", form = "FormTypeConstructor",
+     rule = ([is_formula vphi], (context (EInject (HX (XCtx [EVar vphi]))), sort TCtx)),
+     constructor = "OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
+     arguments = "Syntactic sort of finite hypothesis contexts C : Ctx",
+     binder = "No " ^ g_em_dash ^ " Syntactic Hypothesis Context Sort (Ctx)",
+     laws = ["axm_meta_generalisation"]},
+    {slug = "theory-sort.html", form = "FormTypeConstructor",
+     rule = a_sort TTheory,
+     constructor = "OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
+     arguments = "Syntactic sort of theories: " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ " and variables such as " ^ g_math_script_cap_w,
+     binder = "No " ^ g_em_dash ^ " Syntactic Formal Theory Sort (Theory)",
+     laws = ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"]},
+    {slug = "prf-sort.html", form = "FormTypeConstructor",
+     rule = a_sort (hugf UPrf),
+     constructor = "datatype Prf_p  [Explicit Pedestal Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
+     arguments = "Explicit pedestal derivation tree / proof certificate p : Prf",
+     binder = "No " ^ g_em_dash ^ " Syntactic Proof Certificate Sort (Prf)",
+     laws = ["rul_modus_ponens"]},
+    {slug = "variable-sort.html", form = "FormTypeConstructor",
+     rule = a_sort TVariable,
+     constructor = "OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
+     arguments = "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
+     binder = "No " ^ g_em_dash ^ " Syntactic Variable Identifier Sort (Variable)",
+     laws = ["axm_meta_instantiation"]},
+    {slug = "expression-sort.html", form = "FormTypeConstructor",
+     rule = ([(sort (type_letter "A"), sort TType)], (sort (expression_of "A"), word "Sort")),
+     constructor = "UExpression of UCol (addexpr A = A.Expression)  [in datatype UCol, typetheory.ML]",
+     arguments = "1. Base sort A : UCol mapped to its syntactic AST sort A.Expression",
+     binder = "No " ^ g_em_dash ^ " Unary Postfix Sort Constructor (.Expression : Sort " ^ g_rightwards_arrow ^ " Sort)",
+     laws = ["axm_meta_instantiation"]},
+    {slug = "name-sort.html", form = "FormTypeConstructor",
+     rule = a_sort TName,
+     constructor = "TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
+     arguments = "Raw variable-name token lifted into Variable",
+     binder = "No " ^ g_em_dash ^ " Syntactic Variable-Name Sort (Name)",
+     laws = ["thm_class_comprehension"]},
+    {slug = "lcewip-sort.html", form = "FormTypeConstructor",
+     rule = a_sort TTerm,
+     constructor = "OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
+     arguments = "Nullary term sort Term and its syntactic expression sort Term.Expression",
+     binder = "No " ^ g_em_dash ^ " Nullary Metatheoretic Term Sort (Term)",
+     laws = ["rul_forall_instantiation"]},
+    {slug = "explicit-substitution.html", form = "FormExplicitSubstitution",
+     rule = ([is_expression "e" (expression_of "B"), is_class "t", is_variable vx],
+      (object (ESubst (EVar ve, class_object "t", vx)), sort (expression_of "B"))),
+     constructor = "ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
+     arguments = "1. Body e : A.Expression (x bound); 2. Replacement t : Class.Expression; 3. Variable x : Variable",
+     binder = "YES " ^ g_em_dash ^ " Explicit Substitution (e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ "; rule SigmaAx)",
+     laws = ["axm_class_epsilon"]},
+    {slug = "empty-list-const.html", form = "FormNullaryClassConst",
+     rule = ([], (context (EInject (HX (XCtx []))), sort TCtx)),
+     constructor = "XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
+     arguments = "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
+     binder = "No " ^ g_em_dash ^ " 0-ary Context / List Constant",
+     laws = ["def_class_lists"]},
+    {slug = "fresh-pred.html", form = "FormMetaHygiene",
+     rule = ([is_variable vx, is_formula vbeta], (applied "Fresh" [name vx, formula_letter vbeta], formula_sort)),
+     constructor = "HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
+     arguments = "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
+     binder = "No " ^ g_em_dash ^ " Binary Metatheoretic Freshness Predicate Symbol",
+     laws = ["rul_forall_abstraction", "rul_exists_abstraction"]},
+    {slug = "numeral-0.html", form = "FormNullaryClassConst",
+     rule = operation "set0" [],
+     constructor = "CHEmptySet (0 " ^ g_identical_to ^ " " ^ g_empty_set ^ ")  [in datatype Class_p, typetheory.ML]",
+     arguments = "0-ary von Neumann ordinal numeral zero (0 = " ^ g_empty_set ^ ")",
+     binder = "No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant",
+     laws = ["def_empty_set"]},
+    {slug = "numeral-1.html", form = "FormNullaryClassConst",
+     rule = operation "set1" [],
+     constructor = "CHSingleton (CHEmptySet) (1 " ^ g_identical_to ^ " {0} = {" ^ g_empty_set ^ "})  [typetheory.ML]",
+     arguments = "0-ary von Neumann ordinal numeral one (1 = 0 " ^ g_union ^ " {0} = {" ^ g_empty_set ^ "})",
+     binder = "No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant",
+     laws = ["def_singleton_set"]},
+    {slug = "numeral-2.html", form = "FormNullaryClassConst",
+     rule = operation "set2" [],
+     constructor = "CHUPair (0, 1) (2 " ^ g_identical_to ^ " 1 " ^ g_union ^ " {1} = {0, 1})  [typetheory.ML]",
+     arguments = "0-ary von Neumann ordinal numeral two (2 = 1 " ^ g_union ^ " {1} = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}})",
+     binder = "No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant",
+     laws = ["def_unordered_pair"]},
+    {slug = "numeral-3.html", form = "FormNullaryClassConst",
+     rule = operation "set3" [],
+     constructor = "3 " ^ g_identical_to ^ " 2 " ^ g_union ^ " {2} = {0, 1, 2}  [Von Neumann Ordinal Numeral Three]",
+     arguments = "0-ary von Neumann ordinal numeral three (3 = 2 " ^ g_union ^ " {2})",
+     binder = "No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant",
+     laws = ["def_binary_union"]},
+    {slug = "theory-tau.html", form = "FormTypeConstructor",
+     rule = ([], (theory (EInject (HI IpTau)), sort TTheory)),
+     constructor = "IpTau (" ^ g_math_script_cap_t ^ " : Theory)  [in datatype Theory_p, typetheory.ML]",
+     arguments = "0-ary constant denoting the recursively enumerable (r.e.) base object theory " ^ g_math_script_cap_t,
+     binder = "No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant",
+     laws = ["stm_base_subtheory_of_full"]},
+    {slug = "theory-fau.html", form = "FormTypeConstructor",
+     rule = ([], (theory (EInject (HI IpFau)), sort TTheory)),
+     constructor = "IpFau (" ^ g_script_cap_f ^ " : Theory)  [in datatype Theory_p, typetheory.ML]",
+     arguments = "0-ary constant denoting the non-r.e. theory of the intended model " ^ g_script_cap_f,
+     binder = "No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant",
+     laws = ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory", "stm_negation_completeness_of_full_theory"]}
+  ]
 
-  fun has_binder (spec: SymbolSpec) : bool =
-    List.exists is_bound_var (#params spec)
+  fun find slug = List.find (fn r : row => #slug r = slug) rows
+  fun row_of slug =
+    case find slug of SOME r => r | NONE => raise Fail ("SymbolOntologyRegistry: no row for " ^ slug)
+  fun rule_of slug = #rule (row_of slug)
 
-  (* Helper to extract Cp* or Tp* stem from a raw constructor annotation *)
-  fun extract_stem pref raw_ctor =
-    let
-      val plen = String.size pref
-      val rlen = String.size raw_ctor
-      fun find_p i =
-        if i + plen > rlen then NONE
-        else if String.substring(raw_ctor, i, plen) = pref then SOME (i + plen)
-        else find_p (i + 1)
-      fun read_alnum j =
-        if j >= rlen then j
-        else if Char.isAlphaNum (String.sub(raw_ctor, j)) then read_alnum (j + 1)
-        else j
-    in
-      case find_p 0 of
-          NONE => NONE
-        | SOME start_i =>
-            let val end_i = read_alnum start_i
-            in
-              if end_i > start_i then SOME (String.substring(raw_ctor, start_i, end_i - start_i))
-              else NONE
-            end
-    end
+  (* ------------------------ the general formation rules ------------------------ *)
 
-  exception UndocumentedProjection of string;
+  val formation_rules : formation_rule list = [
+    {id = "FormQuantifier", number = "F.01", title = "Quantifier Formula Formation Rule", rule = rule_of "forall-binder.html",
+     text = "Quantifier formation rule (grammar): from a type expression A : Type.Expression (default Class), a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the quantified formula (" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (" ^ g_there_exists ^ "(x : A)" ^ g_math_bold_small_phi ^ "), (!(x : A)" ^ g_math_bold_small_phi ^ "), or (" ^ g_there_exists ^ "!(x : A)" ^ g_math_bold_small_phi ^ ") is well-formed of sort Fm (= Truth.Expression)."},
+    {id = "FormClassComprehension", number = "F.02", title = "Class Comprehension Term Formation Rule", rule = rule_of "class-comprehension.html",
+     text = "Class-comprehension formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the comprehension term {x : Class | " ^ g_math_bold_small_phi ^ "} is a class expression (Class.Expression); x ranges over the default type Class, never Set."},
+    {id = "FormDescriptionBinder", number = "F.03", title = "Description & Choice Term-Binder Formation Rule", rule = rule_of "iota-binder.html",
+     text = "Description and choice formation rule (grammar): from a variable x : Variable and a formula " ^ g_math_bold_small_phi ^ " : Fm, the definite description (" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") or choice term (" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ") is a class expression (Class.Expression)."},
+    {id = "FormDependentBinder", number = "F.04", title = "Lambda, Dependent Sum & Dependent Product Formation Rule", rule = dependent_binder_rule,
+     text = "HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (" ^ g_greek_cap_pi ^ "(x : A), B(x)) : Type and dependent sum (" ^ g_greek_cap_sigma ^ "(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models " ^ g_greek_cap_pi ^ "(B) : Class and " ^ g_greek_cap_sigma ^ "(B) : Class)."},
+    {id = "FormLet", number = "F.05", title = "Explicit Let-Binder Formation Rule", rule = rule_of "let-binder.html",
+     text = "Explicit let formation rule (grammar): from a variable x : Variable, a class expression t and a body e : B.Expression, the let-expression (let x = t in e) is a B.Expression (ELet); x is bound in e and not in t. Its meaning is given by the rule ZetaAx."},
+    {id = "FormNullaryFormulaConst", number = "F.06", title = "0-ary Propositional Formula Constant Formation Rule", rule = rule_of "top-const.html",
+     text = "HoTT-style 0-ary formula constant formation rule: with zero premises above the horizontal inference bar, the canonical propositional constants " ^ g_down_tack ^ " (verum) and " ^ g_up_tack ^ " (falsum) are well-formed formulas of sort Fm (= Bool.Expression)."},
+    {id = "FormUnaryConnective", number = "F.07", title = "Unary Logical Connective Formation Rule", rule = rule_of "neg-conn.html",
+     text = "Unary logical connective formation rule: from a well-formed formula " ^ g_math_bold_small_alpha ^ " : Fm, construct the negated formula (" ^ g_not_sign ^ g_math_bold_small_alpha ^ ") : Fm."},
+    {id = "FormBinaryConnective", number = "F.08", title = "Binary Logical Connective Formation Rule", rule = rule_of "impl-conn.html",
+     text = "Binary logical connective formation rule: from well-formed formulas " ^ g_math_bold_small_alpha ^ " : Fm and " ^ g_math_bold_small_beta ^ " : Fm, construct the compound formula (" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta ^ "), (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_and ^ " " ^ g_math_bold_small_beta ^ "), or (" ^ g_math_bold_small_alpha ^ " " ^ g_logical_or ^ " " ^ g_math_bold_small_beta ^ ") of sort Fm."},
+    {id = "FormNullaryClassConst", number = "F.09", title = "0-ary Class Constant Formation Rule", rule = rule_of "emptyset-const.html",
+     text = "HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (" ^ g_empty_set ^ ", " ^ g_math_script_cap_v ^ ", ON, " ^ g_greek_small_omega ^ ", 0, 1, 2, 3, VStageGraph, SetRankGraph) is a class expression (Class.Expression)."},
+    {id = "FormUnaryClassOp", number = "F.10", title = "Unary Class Functional Symbol Formation Rule", rule = rule_of "power-op.html",
+     text = "Unary class functional symbol formation rule: from a class expression K : Class.Expression, construct the unary class expression " ^ g_math_script_cap_p ^ "(K), (" ^ g_n_ary_union ^ "K), (" ^ g_n_ary_intersection ^ "K), Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) : Class.Expression."},
+    {id = "FormBinaryClassOp", number = "F.11", title = "Binary Class Functional Symbol Formation Rule", rule = rule_of "binunion-op.html",
+     text = "Binary class functional symbol formation rule: from class expressions A, B : Class.Expression, construct the binary class expression (A " ^ g_union ^ " B), (A " ^ g_intersection ^ " B), A(B), A[B], {A, B}, (A, B), opairK(A, B), mark(A, B), or Restrict(A, B) : Class.Expression."},
+    {id = "FormTernaryClassOp", number = "F.12", title = "Ternary & Conditional Functional Symbol Formation Rule", rule = rule_of "class-if-then-else.html",
+     text = "Ternary class functional symbol formation rule: from a condition " ^ g_math_bold_small_psi ^ " : Fm and branches A, B : Class.Expression (or three class expressions t, x, v : Class.Expression for SubstVar), construct a class expression (Class.Expression)."},
+    {id = "FormUnaryClassPred", number = "F.13", title = "Unary Class Predicate Symbol Formation Rule", rule = rule_of "set-pred.html",
+     text = "Unary class predicate formation rule: from a class expression X : Class.Expression, construct the atomic or defined unary predicate formula (X set), (X proper), isTransClass(X), isOrdClass(X), isIndClass(X), isCard(X), (X universe), etc. of sort Fm."},
+    {id = "FormBinaryClassPred", number = "F.14", title = "Binary Class Predicate Symbol Formation Rule", rule = rule_of "in-pred.html",
+     text = "Binary class predicate formation rule: from class expressions x, Y : Class.Expression, construct the relational formula (x " ^ g_element_of ^ " Y), (x " ^ g_not_an_element_of ^ " Y), (x = Y), (x " ^ g_not_equal_to ^ " Y), (x " ^ g_subset_of_or_equal_to ^ " Y), (x " ^ s_less_eq ^ " Y), (x " ^ g_precedes ^ " Y), etc. of sort Fm."},
+    {id = "FormTypeConstructor", number = "F.15", title = "Conglomerate Type, Variable & Sort Formation Rule", rule = type_constructor_rule,
+     text = "HoTT Book type and sort formation rule: governs foundational sorts (Class, Bool, Prop, Type, Unit, Void, Fm, Stmt, Ctx, Theory, Prf, Variable) and type constructors (A " ^ g_rightwards_arrow ^ " B, A " ^ g_multiplication_sign ^ " B, A " ^ g_left_right_arrow ^ " B, A.Expression)."},
+    {id = "FormMetaHygiene", number = "F.16", title = "Metatheoretic Reflection, Derivability & Hygiene Formation Rule", rule = rule_of "ffi-pred.html",
+     text = "Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, " ^ g_math_bold_small_phi ^ " : Fm), construct the metatheoretic formula Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ") : Fm, Fm.IFV(v, " ^ g_math_bold_small_phi ^ ") : Fm, NFV(X, x, " ^ g_math_bold_small_beta ^ ") : Fm, (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") : Fm, or coding term Enc(u) : Class."},
+    {id = "FormExplicitSubstitution", number = "F.17", title = "Explicit Substitution Formation Rule", rule = rule_of "explicit-substitution.html",
+     text = "Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ " is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx."},
+    {id = "FormEval", number = "F.18", title = "Evaluation Formation and Typing Rule", rule = rule_of "eval.html",
+     text = "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment."}
+  ]
 
-  fun project_pedestal_ctor (spec: SymbolSpec) : string =
-    case #raw_ctor_override spec of
-        SOME raw => raw
-      | NONE => raise UndocumentedProjection (#slug spec)
+  fun formation_rule id =
+    case List.find (fn r : formation_rule => #id r = id) formation_rules of
+        SOME r => r | NONE => raise Fail ("SymbolOntologyRegistry: no formation rule " ^ id)
 
-  (* 2. Project syntactic & semantic signature *)
-  fun project_signature (spec: SymbolSpec) : string =
-    let
-      fun syn_dom (ParamSubterm (_, s)) = syn_sort s
-        | syn_dom (ParamBoundVar (_, dom, _)) = "(Variable : " ^ dom ^ ")"
-      fun sem_dom (ParamSubterm (_, s)) =
-            if s = "Class.Expression" then "Class"
-            else if s = "Fm" then "Bool"
-            else s
-        | sem_dom (ParamBoundVar (_, dom, _)) =
-            "(" ^ dom ^ (" " ^ g_rightwards_arrow ^ " ") ^ #sem_res_sort spec ^ ")"
-      val syn_lhs =
-        case #params spec of
-            [] => ""
-          | ps => String.concatWith (" " ^ g_multiplication_sign ^ " ") (List.map syn_dom ps) ^ (" " ^ g_rightwards_arrow ^ " ")
-      val sem_lhs =
-        case #params spec of
-            [] => ""
-          | ps => String.concatWith (" " ^ g_multiplication_sign ^ " ") (List.map sem_dom ps) ^ (" " ^ g_rightwards_arrow ^ " ")
-      val syn_sig = syn_lhs ^ (if is_language_family (#family spec) then syn_sort (#res_sort spec) else #res_sort spec)
-      val sem_sig = sem_lhs ^ #sem_res_sort spec
-    in
-      if syn_sig = sem_sig orelse #sem_res_sort spec = "" then syn_sig
-      else syn_sig ^ "   |   " ^ sem_sig
-    end
+  (* ------------------------------ printing ------------------------------ *)
 
-  (* 3. Project numbered constructor arguments *)
-  fun project_ctor_args (spec: SymbolSpec) : string =
-    case #ctor_args_override spec of
-        SOME s => s
-      | NONE =>
-          case #params spec of
-              [] => "0-ary constant (no arguments)"
-            | ps =>
-                let
-                  fun fmt i (ParamSubterm (nm, s)) =
-                        Int.toString i ^ ". " ^ nm ^ " : " ^ s
-                    | fmt i (ParamBoundVar (v, dom, body)) =
-                        Int.toString i ^ ". Bound variable " ^ v ^ " : Variable (domain " ^ dom ^ "); " ^
-                        Int.toString (i + 1) ^ ". Body " ^ body ^ " : " ^ #res_sort spec
-                  fun loop _ [] = []
-                    | loop i (p :: rest) =
-                        let val next_i = (case p of ParamBoundVar _ => i + 2 | _ => i + 1)
-                        in fmt i p :: loop next_i rest end
-                in
-                  String.concatWith "; " (loop 1 ps)
-                end
+  fun captured ((premises, conclusion) : rule) : TreePrinter.captured =
+    let fun judgement (subject, its_sort) = let val s = subject () in termIsOfstr (s, its_sort ()) end
+    in TreePrinter.capture (fn () => with_show_types false (fn () =>
+         TreePrinter.rule (List.map judgement premises, judgement conclusion))) end
 
-  (* 4. Project binder status (never duplicating signature) *)
-  fun strip_duplicate_sig_from_binder_status (s: string) : string =
-    let
-      val len = String.size s
-      fun find_sub pat i =
-        let val plen = String.size pat
-        in
-          if i + plen > len then NONE
-          else if String.substring(s, i, plen) = pat then SOME i
-          else find_sub pat (i + 1)
-        end
-    in
-      case find_sub " (Syntactic Signature:" 0 of
-          SOME idx => String.substring(s, 0, idx)
-        | NONE =>
-            (case find_sub ", Syntactic Signature:" 0 of
-                 SOME idx =>
-                   let
-                     val prefix = String.substring(s, 0, idx)
-                   in
-                     if String.isSubstring "(" prefix andalso not (String.isSubstring ")" prefix)
-                     then prefix ^ ")"
-                     else prefix
-                   end
-               | NONE => s)
-    end
-
-  fun project_binder_status (spec: SymbolSpec) : string =
-    case #binder_status_override spec of
-        SOME s => strip_duplicate_sig_from_binder_status s
-      | NONE =>
-          if has_binder spec then
-            ("YES " ^ g_em_dash ^ " Variable-Binding Operator (Binder)")
-          else
-            let
-              val arity = List.length (#params spec)
-              val kind_str =
-                case #family spec of
-                    FamClass => if arity = 0 then "0-ary Functional Symbol / Class Constant" else Int.toString arity ^ "-ary Class Functional Symbol"
-                  | FamTruth => if arity = 0 then "0-ary Logical Formula Constant" else Int.toString arity ^ "-ary Predicate / Logical Connective Symbol"
-                  | _ => Int.toString arity ^ "-ary Symbol"
-            in
-              ("No " ^ g_em_dash ^ " ") ^ kind_str
-            end
-
-  (* Render surface expression from SurfaceSyntax and parameter names *)
-  fun render_surface_expr (spec: SymbolSpec) : string =
-    let
-      val arg_names =
-        List.map
-          (fn ParamSubterm (nm, _) => nm
-            | ParamBoundVar (v, _, _) => v)
-          (#params spec)
-    in
-      case (#syntax spec, #params spec) of
-          (SynNullary s, _) => s
-        | (SynPrefixApp f, _) => f ^ "(" ^ String.concatWith ", " arg_names ^ ")"
-        | (SynPrefixJuxt f, [ParamSubterm (a, _)]) => "(" ^ f ^ a ^ ")"
-        | (SynPostfixWord w, [ParamSubterm (a, _)]) => "(" ^ a ^ " " ^ w ^ ")"
-        | (SynInfix op_s, [ParamSubterm (a, _), ParamSubterm (b, _)]) => "(" ^ a ^ " " ^ op_s ^ " " ^ b ^ ")"
-        | (SynMixfix [l, r], [ParamSubterm (a, _)]) => l ^ a ^ r
-        | (SynMixfix [l, m, r], [ParamSubterm (a, _), ParamSubterm (b, _)]) => l ^ a ^ m ^ b ^ r
-        | (SynMixfix [p0, p1, p2, p3], [ParamSubterm (a, _), ParamSubterm (b, _), ParamSubterm (c, _)]) =>
-            "(" ^ p0 ^ a ^ p1 ^ b ^ p2 ^ c ^ p3 ^ ")"
-        | (SynTypedBinder q, [ParamSubterm (dom, _), ParamBoundVar (v, _, body)]) =>
-            "(" ^ q ^ "(" ^ v ^ " : " ^ dom ^ ")" ^ body ^ ")"
-        | (SynClassBinder (l, m, r), [ParamBoundVar (v, _, body)]) =>
-            l ^ v ^ m ^ body ^ r
-        | _ => #stem spec ^ "(" ^ String.concatWith ", " arg_names ^ ")"
-    end
-
-  (* 5. Project HoTT-style formation rule (form_id, rule_str) *)
-  fun project_hott_formation_rule (spec: SymbolSpec) : string * string =
-    let
-      val default_form_id =
-        case (#family spec, #syntax spec, #params spec) of
-            (FamTruth, SynTypedBinder _, _) => "FormQuantifier"
-          | (FamClass, SynClassBinder ("{", _, "}"), _) => "FormClassComprehension"
-          | (FamClass, SynClassBinder _, _) => "FormDescriptionBinder"
-          | (FamTruth, SynNullary _, []) => "FormNullaryFormulaConst"
-          | (FamTruth, SynPrefixJuxt _, [_]) => "FormUnaryConnective"
-          | (FamTruth, SynInfix _, [ParamSubterm (_, "Fm"), ParamSubterm (_, "Fm")]) => "FormBinaryConnective"
-          | (FamClass, SynNullary _, []) => "FormNullaryClassConst"
-          | (FamClass, _, [_]) => "FormUnaryClassOp"
-          | (FamClass, _, [_, _]) => "FormBinaryClassOp"
-          | (FamClass, _, [_, _, _]) => "FormTernaryClassOp"
-          | (FamClass, _, [_, _, _, _]) => "FormTernaryClassOp"
-          | (FamTruth, _, [_]) => "FormUnaryClassPred"
-          | (FamTruth, _, [_, _]) => "FormBinaryClassPred"
-          | (FamMeta, _, _) => "FormMetaHygiene"
-          | _ => "FormTypeConstructor"
-      val form_id =
-        case #form_id_override spec of
-            SOME id => id
-          | NONE => default_form_id
-      val expr = render_surface_expr spec
-      val lang = is_language_family (#family spec)
-      fun sy t = if lang then syn_sort t else t
-      val res = sy (#res_sort spec)
-      val rule_str =
-        case #form_rule_override spec of
-            SOME r => r
-          | NONE =>
-              (case #params spec of
-                   [] => mk_form_nullary (expr, res)
-                 | [ParamSubterm (a1, t1)] => mk_form_unary ((a1, sy t1), expr, res)
-                 | [ParamSubterm (a1, t1), ParamSubterm (a2, t2)] =>
-                     mk_form_binary ((a1, sy t1), (a2, sy t2), expr, res)
-                 | [ParamSubterm (a1, t1), ParamSubterm (a2, t2), ParamSubterm (a3, t3)] =>
-                     mk_form_ternary ((a1, sy t1), (a2, sy t2), (a3, sy t3), expr, res)
-                 | [ParamSubterm (a1, t1), ParamSubterm (a2, t2), ParamSubterm (a3, t3), ParamSubterm (a4, t4)] =>
-                     mk_form_quaternary ((a1, sy t1), (a2, sy t2), (a3, sy t3), (a4, sy t4), expr, res)
-                 | [ParamBoundVar (v, _, body)] =>
-                     mk_form_class_binder (v, body, "Fm", expr, res)
-                 | [ParamSubterm (dom, dom_ty), ParamBoundVar (v, _, body)] =>
-                     if lang then mk_form_quantifier (dom, sy dom_ty, v, body, "Fm", expr, res)
-                     else mk_form_typed_binder (dom, dom_ty, v, body, "Fm", expr, res)
-                 | _ => mk_form_nullary (expr, res))
-    in
-      (form_id, rule_str)
-    end
-
-  (* 6. Derive SymbolSpec from PedestalDefinitions.def_cert *)
-  fun derive_def_symbol_spec (cert: PedestalDefinitions.def_cert) : SymbolSpec =
-    let
-      val def_nm = PedestalDefinitions.def_name cert
-      val arity = PedestalDefinitions.def_arity cert
-      val is_pred = PedestalDefinitions.def_is_predicate cert
-      val raw_vars = List.take (PedestalDefinitions.def_vars cert, arity)
-      fun var_str ((IVariable_t (EInject (IName_Expre (HS s))))) = s
-        | var_str _ = "X"
-      val params = List.map (fn lv => ParamSubterm (var_str lv, "Class")) raw_vars
-      val (_, body_fm) = DefGen.strip_fora (PedestalDefinitions.def_formula cert)
-      val (sym_name, is_infix) =
-        case body_fm of
-            EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, _))), _))) => (s, inf)
-          | _ =>
-              (case eqParts body_fm of
-                   SOME (EInject (HC (CpSymbol (s, inf, _))), _) => (s, inf)
-                 | _ => (def_nm, false))
-      val syn =
-        if arity = 0 then SynNullary sym_name
-        else if is_infix andalso arity = 2 then SynInfix sym_name
-        else if is_infix andalso arity = 1 then SynPostfixWord sym_name
-        else SynPrefixApp sym_name
-      val fam = if is_pred then FamTruth else FamClass
-      val res_s = if is_pred then "Fm" else "Class"
-      val sem_s = if is_pred then "Bool" else "Class"
-      val arg_list_str =
-        String.concatWith ", "
-          (List.map (fn ParamSubterm (v, _) => "EInject (HLO (VClass " ^ v ^ "))" | _ => "") params)
-      val inf_str = if is_infix then "true" else "false"
-      val raw_ctor =
-        if is_pred then
-          "HP (TpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in PedestalDefinitions]"
-        else
-          "HC (CpSymbol (\"" ^ sym_name ^ "\", " ^ inf_str ^ ", [" ^ arg_list_str ^ "]))  [" ^ def_nm ^ " in PedestalDefinitions]"
-    in
-      {
-        slug = sym_name ^ (if is_pred then "-pred.html" else "-op.html"),
-        stem = "Symbol",
-        family = fam,
-        syntax = syn,
-        params = params,
-        res_sort = res_s,
-        sem_res_sort = sem_s,
-        defining_laws = [def_nm],
-        form_id_override = NONE,
-        form_rule_override = NONE,
-        raw_ctor_override = SOME raw_ctor,
-        ctor_args_override = NONE,
-        binder_status_override = NONE
-      }
-    end
-
-  (* Verify the derivation on all TpSymbol/CpSymbol PedestalDefinitions certificates *)
-  val derived_pedestal_def_specs : SymbolSpec list =
-    List.map derive_def_symbol_spec [
-      def_natural_number_models_cert,
-      def_limit_ord_cert,
-      def_nonempty_limit_ord_cert,
-      def_class_preuniverse_cert,
-      PedestalDefinitions.lookup_cert "def_identity_class_function",
-      def_class_sum_cert,
-      def_class_product_cert,
-      def_ordinal_iteration_step_cert,
-      def_ordinal_iteration_solution_cert,
-      def_ordinal_iteration_cert,
-      def_ordinal_successor_map_cert,
-      def_ordinal_sum_cert,
-      def_ordinal_product_map_cert,
-      def_ordinal_product_cert,
-      def_ordinal_power_map_cert,
-      def_ordinal_power_cert,
-      def_successor_cardinal_cert,
-      def_limit_cardinal_cert,
-      def_functions_class_cert,
-      def_cofinality_cert,
-      def_indexed_union_closed_cert,
-      def_v_stage_laws_cert,
-      def_v_stage_graph_cert,
-      def_rank_laws_cert,
-      def_rank_graph_cert,
-      def_domain_restriction_cert,
-      def_transfinite_approx_cert,
-      def_transfinite_rec_graph_cert,
-      def_von_neumann_step_g_cert,
-      def_reduced_var_subst_cert
-    ]
-
-
-  (* Raw metadata and formation rule projections unified into SymbolSpec *)
-
-fun raw_pedestal_metadata slug =
-  case slug of
-      "class-comprehension.html" =>
-        ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
-         ("1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix " ^ g_math_bold_small_phi ^ " : Fm (= Bool.Expression)"),
-         ("YES " ^ g_em_dash ^ " Variable-Binding Class-Forming Functional Symbol (Binder, Syntactic Signature: Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression). All three tokens '{', '|', and '}' in { x | " ^ g_math_bold_small_phi ^ " } link to this single symbol page."),
-         ["thm_class_comprehension"])
-    | "impl-conn.html" =>
-        ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Antecedent formula " ^ g_math_bold_small_alpha ^ " : Fm; 2. Consequent formula " ^ g_math_bold_small_beta ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Binary Logical Connective (Formula-Forming Symbol, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"])
-    | "iff-conn.html" =>
-        ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Left formula " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right formula " ^ g_math_bold_small_beta ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro", "thm_iff_conjunction"])
-    | "and-conn.html" =>
-        ("HP (TpConj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
-         ("1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta),
-         ("No " ^ g_em_dash ^ " Logical Connective (Conjunction of a finite list of formulas, Syntactic Signature: List(Fm) " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_conj_left", "axm_prop_conj_right", "axm_prop_conj_intro", "thm_empty_conjunction"])
-    | "or-conn.html" =>
-        ("HP (TpDisj of 'Truth_EXPRESSION list)  [in datatype Truth_p, typetheory.ML]",
-         ("1. A finite list of formulas; with two members, " ^ g_math_bold_small_alpha ^ " and " ^ g_math_bold_small_beta),
-         ("No " ^ g_em_dash ^ " Logical Connective (Disjunction of a finite list of formulas, Syntactic Signature: List(Fm) " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim", "thm_empty_disjunction"])
-    | "neg-conn.html" =>
-        ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML]",
-         ("1. Negated formula " ^ g_math_bold_small_alpha ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Unary Logical Connective (Negation, Syntactic Signature: Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_excluded_middle"])
-    | "top-const.html" =>
-        ("HP TpTop  [in datatype Truth_p, typetheory.ML]",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " 0-ary Logical Formula Constant (Verum, Syntactic Signature: Fm)"),
-         ["axm_prop_verum"])
-    | "bot-const.html" =>
-        ("HP TpBot  [in datatype Truth_p, typetheory.ML]",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " 0-ary Logical Formula Constant (Falsum, Syntactic Signature: Fm)"),
-         ["axm_prop_ex_falso"])
-    | "forall-binder.html" =>
-        ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Universal Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm; and bounded macro " ^ g_for_all ^ "(x" ^ g_element_of ^ "Y)," ^ g_math_bold_small_phi ^ ")"),
-         ["rul_forall_instantiation", "rul_forall_abstraction"])
-    | "exists-binder.html" =>
-        ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Existential Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm; and bounded macro " ^ g_there_exists ^ "(x" ^ g_element_of ^ "Y)," ^ g_math_bold_small_phi ^ ")"),
-         ["rul_exists_instantiation", "rul_exists_abstraction"])
-    | "uniq-binder.html" =>
-        ("HP (TpBinder (\"AtMostOne\", _)), binder symbol defined by def_at_most_one  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
-         ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " At-Most-One Uniqueness Binder (Syntactic Signature: (Variable : Type) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_at_most_one_binder"])
-    | "exists-uniq-binder.html" =>
-        ("HP (TpBinder (\"ExistsUnique\", _)), binder symbol defined by def_exists_unique  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
-         ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Unique Existence Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_exists_unique_binder"])
-    | "iota-binder.html" =>
-        ("HC (CpBinder (\"Description\", _)), binder symbol defined by def_description  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
-         ("1. Bound variable x : Variable (type Class); 2. Defining formula " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Definite Description Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_description_binder"])
-    | "eps-binder.html" =>
-        ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
-         ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Hilbert Indefinite Choice / Tau Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["axm_global_choice"])
-    | "eps-class-binder.html" =>
-        ("HC (CpEpsClass of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
-         ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("YES " ^ g_em_dash ^ " Hilbert Choice over Classes, Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["axm_class_epsilon"])
-    | "sigma-binder.html" =>
-        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_sum)]",
-         "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
-         ("YES " ^ g_em_dash ^ " Dependent Sum Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_dependent_sum"])
-    | "pi-binder.html" =>
-        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_product)]",
-         "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
-         ("YES " ^ g_em_dash ^ " Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_dependent_product", "thm_dependent_product_characterization"])
-    | "in-pred.html" =>
-        ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
-         "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
-         ("No " ^ g_em_dash ^ " Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["thm_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "thm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"])
-    | "notin-pred.html" =>
-        ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
-         "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_empty_set"])
-    | "eq-pred.html" =>
-        ("HPEq of (UCol * 'a * 'a)  [in datatype Truth_p, typetheory.ML]",
-         "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression " ^ g_multiplication_sign ^ " A.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["thm_left_in_sound", "thm_right_in_sound", "thm_extensionality"])
-    | "neq-pred.html" =>
-        ("HP (TpNeg (HPEq (A, X, Y)))  [in datatype Truth_p, typetheory.ML,660]",
-         "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression " ^ g_multiplication_sign ^ " A.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["thm_extensionality"])
-    | "sub-pred.html" =>
-        ("HPSub of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
-         "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_subclass"])
-    | "set-pred.html" =>
-        ("HP (TpSymbol (\"isSet\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSet]",
-         "1. Class term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_is_set"])
-    | "proper-pred.html" =>
-        ("HP (TpSymbol (\"isProper\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPProper]",
-         "1. Class term K : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_is_proper_class"])
-    | "emptyset-const.html" =>
-        ("CHEmptySet in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head EmptySet",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["def_empty_set"])
-    | "universal-class-const.html" =>
-        ("CHSets in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Sets",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["def_universal_class"])
-    | "power-op.html" =>
-        ("CHPower in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Power",
-         "1. Class term K : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_power_class"])
-    | "trans-pred.html" =>
-        ("HP (TpSymbol (\"isTransClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPTrans]",
-         "1. Class term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_transitive_class"])
-    | "ord-pred.html" =>
-        ("HP (TpSymbol (\"isOrdClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPOrd]",
-         "1. Class term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_ordinal_class"])
-    | "on-const.html" =>
-        ("CHOn in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ON",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["def_class_of_ordinals"])
-    | "bigunion-op.html" =>
-        ("CHUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Union",
-         "1. Class family term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_unary_union"])
-    | "biginter-op.html" =>
-        ("CHInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Inter",
-         "1. Class family term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_unary_intersection"])
-    | "binunion-op.html" =>
-        ("CHBinUnion in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinUnion",
-         "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_binary_union"])
-    | "bininter-op.html" =>
-        ("CHBinInter in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head BinInter",
-         "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_binary_intersection"])
-    | "dom-op.html" =>
-        ("CHDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Dom",
-         "1. Relation/family class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_big_domain"])
-    | "set-valued-domain-op.html" =>
-        ("CHSetDom in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head dom",
-         "1. Relation/family class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_set_valued_domain"])
-    | "set-valued-range-op.html" =>
-        ("CHSetRan in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ran",
-         "1. Relation/family class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_set_valued_range"])
-    | "valof-op.html" =>
-        ("CHValOf in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head ValOf",
-         "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_value_at_arg"])
-    | "image-op.html" =>
-        ("CHImage in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Image",
-         "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_relational_image"])
-    | "singleton-op.html" =>
-        ("CHSingleton in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Singleton",
-         "1. Element class term a : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_singleton_set"])
-    | "singleton-pred.html" =>
-        ("HP (TpSymbol (\"isSingleton\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSingleton]",
-         "1. Class term s : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_is_singleton"])
-    | "upair-op.html" =>
-        ("CHUPair in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head UPair",
-         "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_unordered_pair"])
-    | "opair-op.html" =>
-        ("CHOPair in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head OPair",
-         "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_dunaev_ordered_pair"])
-    | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (def_kuratowski_pair)]",
-         "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_kuratowski_pair"])
-    | "set-valued-pred.html" =>
-        ("HP (TpSymbol (\"isSetValued\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPSetValued]",
-         "1. Relation class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_is_set_valued"])
-    | "concentrated-pred.html" =>
-        ("HP (TpSymbol (\"isConcentrated\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPConcentrated]",
-         "1. Relation class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_has_concentrated_values"])
-    | "flat-pred.html" =>
-        ("HP (TpSymbol (\"isFlat\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFlat]",
-         "1. Relation class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_flat_values"])
-    | "family-pred.html" =>
-        ("HP (TpSymbol (\"isFamily\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFamily]",
-         "1. Relation class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_family"])
-    | "class-func-pred.html" =>
-        ("HP (TpSymbol (\"isClassFunction\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassFunc]",
-         "1. Family class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_class_function"])
-    | "injective-pred.html" =>
-        ("HP (TpSymbol (\"isInjective\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInjective]",
-         "1. Class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_injective"])
-    | "class-injection-pred.html" =>
-        ("HP (TpSymbol (\"isClassInjection\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassInjection]",
-         "1. Class term F : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Injective Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_class_injection"])
-    | "func-pred.html" =>
-        ("HP (TpSymbol (\"isFunc\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPFunc]",
-         "1. Class-function term f : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_set_function"])
-    | "semi-singleton-pred.html" =>
-        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (def_semi_singleton)]",
-         "1. Class term s : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_semi_singleton"])
-    | "sss-pred.html" =>
-        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (def_semi_singleton_subclass)]",
-         "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_semi_singleton_subclass"])
-    | "card-leq-pred.html" =>
-        ("HPLessEq of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
-         "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Cardinality Injection Preorder, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_card_less_eq"])
-    | "card-lt-pred.html" =>
-        ("HPLess of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
-         "1. Smaller class term A : Class.Expression; 2. Larger class term B : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_card_less"])
-    | "card-op.html" =>
-        ("CHCard in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Cardinality",
-         "1. Class term C : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_cardinality"])
-    | "card-pred.html" =>
-        ("HP (TpSymbol (\"isCard\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPCard]",
-         "1. Class term K : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_is_cardinal"])
-    | "hereditary-pred.html" =>
-        ("HP (TpSymbol (\"isHereditary\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPHereditary]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_hereditary_class"])
-    | "powerful-pred.html" =>
-        ("HP (TpSymbol (\"isPowerful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPowerful]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_powerful_class"])
-    | "pairful-pred.html" =>
-        ("HP (TpSymbol (\"isPairful\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPPairful]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_pairful_class"])
-    | "tight-pred.html" =>
-        ("HP (TpSymbol (\"isTight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_tight_class"])
-    | "class-preuniverse-pred.html" =>
-        ("HP (TpSymbol (\"isClassPreuniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassPreuniverse]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Class-Preuniverse Closure Conditions, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_class_preuniverse"])
-    | "class-universe-pred.html" =>
-        ("HP (TpSymbol (\"isClassUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPClassUniverse]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_class_universe"])
-    | "universe-pred.html" =>
-        ("HP (TpSymbol (\"isUniverse\", true, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPUniverse]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_universe"])
-    | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (def_mark & def_dunaev_ordered_pair)]",
-         "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
-         ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_mark"])
-    | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (def_first_projection & thm_dunaev_first_projection)]",
-         "1. Dunaev class-pair term L : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_first_projection"])
-    | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (def_second_projection & thm_dunaev_second_projection)]",
-         "1. Dunaev class-pair term L : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_second_projection"])
-    | "nat-model-pred.html" =>
-        ("HP (TpSymbol (\"isNatModel\", false, [EInject (HLO (VClass M))]))  [registered via PedestalDefinitions in universe_definitions.ML]",
-         "1. Class term M : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_natural_number_models"])
-    | "ind-pred.html" =>
-        ("HP (TpSymbol (\"isIndClass\", false, [EInject (HLO (VClass U))]))  [PedestalDefinitions, via GlobVar HPInd]",
-         "1. Class term X : Class.Expression",
-         ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_inductive_class"])
-    | "omega-const.html" =>
-        ("CHOmega in mktd1/pedestal/01_core_ast.ML builds the CpSymbol head Omega",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ g_greek_small_omega ^ ", Syntactic Signature: Class.Expression)"),
-         ["def_omega"])
-    | "class-if-then-else.html" =>
-        ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML]",
-         ("1. Condition " ^ g_math_bold_small_psi ^ " : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression"),
-         ("No " ^ g_em_dash ^ " 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression; all tokens CIF, THEN, ELSE, FI link here)"),
-         ["def_class_conditional"])
-    | "simple-if.html" =>
-        ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
-         ("1. Target type T" ^ g_latin_subscript_small_e ^ " : Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : T" ^ g_latin_subscript_small_e ^ "; 4. False branch t" ^ g_subscript_two ^ " : T" ^ g_latin_subscript_small_e),
-         ("No " ^ g_em_dash ^ " 4-ary Polymorphic Functional Symbol"),
-         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
-    | "conditionals-if-dep.html" =>
-        (("Book notation for dependent selection. The " ^ nameMKTD1A ^ " theorem uses the class conditional."),
-         ("1. Type family T" ^ g_latin_subscript_small_e ^ " : Bool " ^ g_rightwards_arrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_down_tack ^ ")" ^ g_math_right_white_square_bracket ^ "; 4. False branch t" ^ g_subscript_two ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_up_tack ^ ")" ^ g_math_right_white_square_bracket),
-         ("No " ^ g_em_dash ^ " Dependent Conditional Functional Symbol"),
-         ["thm_dependent_conditional_true", "thm_dependent_conditional_false"])
-    | "let-binder.html" =>
-        ((nameMKTD1A ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]"),
-         "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
-         ("YES " ^ g_em_dash ^ " Explicit Let-Binder (let x = t in e; rule ZetaAx)"),
-         [])
-    | "enc.html" =>
-        ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
-         "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
-         ("No " ^ g_em_dash ^ " Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_class_conditional", "axm_meta_generalisation"])
-    | "fv-op.html" =>
-        ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
-         "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
-         ("No " ^ g_em_dash ^ " Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV, Syntactic Signature: A.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_class_conditional", "axm_meta_generalisation"])
-    | "ifv-pred.html" =>
-        ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML, 02_globvars.ML:371]",
-         "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
-         ("No " ^ g_em_dash ^ " 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)"),
-         ["def_class_conditional", "axm_meta_generalisation"])
-    | "ffi-pred.html" =>
-        (("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (" ^ g_math_bold_small_phi ^ ", t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, " ^ g_math_bold_small_phi ^ ") :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]"),
-         ("In SML AST TpFFI(" ^ g_math_bold_small_phi ^ ", t, x): 1. Target expression " ^ g_math_bold_small_phi ^ " : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ ")."),
-         ("No " ^ g_em_dash ^ " 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)"),
-         ["rul_forall_instantiation", "rul_exists_instantiation", "axm_meta_instantiation"])
-    | "nfv-pred.html" =>
-        ("NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression) :: SideCond  [08_tactics.ML:841]",
-         ("1. Sort X : Type; 2. Variable x : Variable; 3. Formula " ^ g_math_bold_small_beta ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)"),
-         ["rul_forall_abstraction", "rul_exists_abstraction"])
-    | "turnstile-derivability.html" =>
-        ("TpHolds of 'Stmt_EXPRESSION [Truth_p, typetheory.ML]",
-         "Statement expression S : Stmt.Expression",
-         ("No " ^ g_em_dash ^ " Unary derivability predicate (Stmt.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
-    | "limit-ord-pred.html" =>
-        ("HP (TpSymbol (\"isLimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
-         "1. Class term A : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Limit Ordinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_limit_ordinal"])
-    | "indexed-union-closed-pred.html" =>
-        ("HP (TpSymbol (\"isIndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
-         "1. Class term U : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Indexed-Union Closure, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_indexed_union_closed"])
-    | "v-stage-laws-pred.html" =>
-        ("HP (TpSymbol (\"isVStageSequence\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
-         "1. Class graph term V : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Von Neumann Cumulative Stage Laws, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_von_neumann_stage_laws"])
-    | "v-stage-graph-const.html" =>
-        ("HC (CpSymbol (\"VStageGraph\", false, []))  [def_v_stage_graph_cert in universe_definitions.ML]",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol (Canonical Von Neumann Hierarchy Graph, Syntactic Signature: Class.Expression)"),
-         ["def_von_neumann_stage_graph"])
-    | "set-rank-laws-pred.html" =>
-        ("HP (TpSymbol (\"SetRankLaws\", false, [EInject (HLO (VClass R)), EInject (HLO (VClass V))]))  [def_rank_laws_cert in universe_definitions.ML]",
-         "1. Rank graph term R : Class.Expression; 2. Hierarchy graph term V : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Prefix Predicate Symbol (Mirimanoff-Von Neumann Set Rank Laws, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_set_rank_laws"])
-    | "set-rank-graph-const.html" =>
-        ("HC (CpSymbol (\"SetRankGraph\", false, []))  [def_rank_graph_cert in universe_definitions.ML]",
-         "0-ary constant (no arguments)",
-         ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol (Canonical Set Rank Graph, Syntactic Signature: Class.Expression)"),
-         ["def_set_rank_graph"])
-    | "restrict-op.html" =>
-        ("HC (CpSymbol (\"Restrict\", false, [EInject (HLO (VClass F)), EInject (HLO (VClass A))]))  [def_domain_restriction_cert in universe_definitions.ML]",
-         "1. Class relation/function term F : Class.Expression; 2. Domain class term A : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Prefix Functional Symbol (Domain Restriction Restrict(F, A), Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_domain_restriction"])
-    | "transfinite-approx-pred.html" =>
-        ("HP (TpSymbol (\"TransfiniteApprox\", false, [EInject (HLO (VClass G)), EInject (HLO (VClass g))]))  [def_transfinite_approx_cert in universe_definitions.ML]",
-         "1. Generator class-function term G : Class.Expression; 2. Set-sized ordinal approximation term g : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Binary Prefix Predicate Symbol (Transfinite Recursion Approximation, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_transfinite_approximation"])
-    | "transfinite-rec-op.html" =>
-        ("HC (CpSymbol (\"TransfiniteRec\", false, [EInject (HLO (VClass G))]))  [def_transfinite_rec_graph_cert in universe_definitions.ML]",
-         "1. Generator class-function term G : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Functional Symbol (Transfinite Recursion Class-Function Graph, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_transfinite_recursion_graph"])
-    | "von-neumann-step-g-op.html" =>
-        ("HC (CpSymbol (\"VonNeumannStepG\", false, [EInject (HLO (VClass f))]))  [def_von_neumann_step_g_cert in universe_definitions.ML]",
-         "1. Set-sized ordinal approximation function term f : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Functional Symbol (Von Neumann Hierarchy Step Generator, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_von_neumann_step_generator"])
-    | "subst-var-op.html" =>
-        ("HC (CpSymbol (\"SubstVar\", false, [EInject (HLO (VClass t)), EInject (HLO (VClass x)), EInject (HLO (VClass v))]))  [def_reduced_var_subst_cert in universe_definitions.ML]",
-         "1. Replacement class term t : Class.Expression; 2. Target variable class x : Class.Expression; 3. Subject variable class v : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Ternary Prefix Functional Symbol (Reduced Object-Level Variable Substitution, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_reduced_var_subst"])
-    | "quotation.html" =>
-        (("HQuote of 'w_expression: quotation " ^ g_single_left_pointing_angle_quotation_mark ^ "e" ^ g_single_right_pointing_angle_quotation_mark ^ "  [expression layer, typetheory.ML]"),
-         ("1. Object-level expression e : A (reified to its syntactic AST object " ^ g_single_left_pointing_angle_quotation_mark ^ "e" ^ g_single_right_pointing_angle_quotation_mark ^ " : A.Expression)"),
-         ("No " ^ g_em_dash ^ " Reflection / Quotation Operator (Syntactic Signature: A " ^ g_rightwards_arrow ^ " A.Expression)"),
-         ["axm_meta_conecessitation"])
-    | "antiquotation.html" =>
-        (("EAnti: Antiquotation " ^ g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket ^ "  [in datatype expression, typetheory.ML]"),
-         ("1. Metalevel syntactic expression u : A.Expression spliced into a quotation " ^ g_single_left_pointing_angle_quotation_mark ^ "..." ^ g_single_right_pointing_angle_quotation_mark ^ " or evaluated"),
-         ("No " ^ g_em_dash ^ " Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression " ^ g_rightwards_arrow ^ " A)"),
-         ["axm_meta_instantiation"])
-    | "metalevel-brackets.html" =>
-        (("IVariable_t: a variable as a syntactic object " ^ g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket ^ "  [in typetheory.ML]"),
-         "1. Variable v : Variable",
-         ("No " ^ g_em_dash ^ " Variable-name brackets (Syntactic Signature: Variable " ^ g_rightwards_arrow ^ " Variable)"),
-         ["axm_meta_instantiation"])
-    | "dec.html" =>
-        (("Dec_A : Class " ^ g_rightwards_arrow ^ " A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]"),
-         ("1. Class code c : Class.Expression (valid on c " ^ g_element_of ^ " Code_A " ^ g_subset_of_or_equal_to ^ " V)"),
-         ("No " ^ g_em_dash ^ " Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " A.Expression)"),
-         ["axm_meta_generalisation"])
-    | "emb.html" =>
-        ("TyTpEmb of 'Huge_Col_EXPRESSION  [datatype TyPredicate_p, typetheory.ML]",
-         "1. Type expression A : Type.Expression",
-         ("No " ^ g_em_dash ^ " Type-to-predicate embedding (Syntactic Signature: Type.Expression " ^ g_rightwards_arrow ^ " Predicate)"),
-         ["axm_meta_instantiation"])
-    | "mu-interpretation.html" =>
-        ((g_greek_small_mu ^ "_A : A.Expression " ^ g_rightwards_arrow ^ " Class.Expression  [Type-Indexed Expression Translation, axm_meta_generalisation]"),
-         "1. Sort A : Type; 2. Syntactic expression e : A.Expression",
-         ("No " ^ g_em_dash ^ " Type-Indexed Expression Translation & Semantic Valuation Functional Symbol"),
-         ["axm_meta_generalisation"])
-    | "eval.html" =>
-        ("EEval of 'a_expre sion expre sion  [expression layer, typetheory.ML]",
-         "1. Expression u : A.Expression.Expression",
-         ("No " ^ g_em_dash ^ " Evaluation (Syntactic Signature: A.Expression.Expression " ^ g_rightwards_arrow ^ " A.Expression)"),
-         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
-    | "class-type.html" =>
-        ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",
-         ("Default 0-ary object sort / constant-true conglomerate predicate " ^ g_greek_small_lamda ^ "(C:Class). " ^ g_down_tack),
-         ("No " ^ g_em_dash ^ " Primitive Default Object Type / Conglomerate Sort (Class : Type)"),
-         ["thm_class_comprehension", "def_is_set"])
-    | "type-sort.html" =>
-        ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
-         ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1A ^ " type annotation is a large type, a predicate on Class"),
-         ("No " ^ g_em_dash ^ " Primitive sort of all types (Type), not a universe and not a type"),
-         ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
-    | "bool-sort.html" =>
-        ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
-         ("0-ary two-element semantic truth-value conglomerate Bool = {" ^ g_down_tack ^ ", " ^ g_up_tack ^ "}"),
-         ("No " ^ g_em_dash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
-         ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
-    | "bool-true.html" =>
-        ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
-         "0-ary canonical true value of Bool",
-         ("No " ^ g_em_dash ^ " 0-ary Boolean Truth Constant (true : Bool)"),
-         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
-    | "bool-false.html" =>
-        ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML]",
-         "0-ary canonical false value of Bool",
-         ("No " ^ g_em_dash ^ " 0-ary Boolean Falsity Constant (false : Bool)"),
-         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
-    | "fm-sort.html" =>
-        (("UExpression TTruth (Fm " ^ g_identical_to ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]"),
-         "0-ary syntactic sort of object-language formula ASTs",
-         ("No " ^ g_em_dash ^ " Syntactic Formula Sort (Fm = Bool.Expression)"),
-         ["axm_prop_weakening", "thm_class_comprehension"])
-    | "stmt-sort.html" =>
-        ("UStmt (sort), ApStmt (sequent constructor) [typetheory.ML]",
-         ("Sequent with theory " ^ g_math_script_cap_w ^ " : Theory, context C : Ctx and conclusion " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Syntactic Sequent Judgment Sort (Stmt)"),
-         ["rul_soundness_of_full_theory"])
-    | "ctx-sort.html" =>
-        ("OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
-         ("Syntactic sort of finite hypothesis contexts C : Ctx"),
-         ("No " ^ g_em_dash ^ " Syntactic Hypothesis Context Sort (Ctx)"),
-         ["axm_meta_generalisation"])
-    | "theory-sort.html" =>
-        ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
-         ("Syntactic sort of theories: " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ " and variables such as " ^ g_math_script_cap_w),
-         ("No " ^ g_em_dash ^ " Syntactic Formal Theory Sort (Theory)"),
-         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
-    | "prf-sort.html" =>
-        ("datatype Prf_p  [Explicit Pedestal Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
-         "Explicit pedestal derivation tree / proof certificate p : Prf",
-         ("No " ^ g_em_dash ^ " Syntactic Proof Certificate Sort (Prf)"),
-         ["rul_modus_ponens"])
-    | "variable-sort.html" =>
-        ("OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
-         "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
-         ("No " ^ g_em_dash ^ " Syntactic Variable Identifier Sort (Variable)"),
-         ["axm_meta_instantiation"])
-    | "expression-sort.html" =>
-        ("UExpression of UCol (addexpr A = A.Expression)  [in datatype UCol, typetheory.ML]",
-         "1. Base sort A : UCol mapped to its syntactic AST sort A.Expression",
-         ("No " ^ g_em_dash ^ " Unary Postfix Sort Constructor (.Expression : Sort " ^ g_rightwards_arrow ^ " Sort)"),
-         ["axm_meta_instantiation"])
-    | "name-sort.html" =>
-        ("TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
-         "Raw variable-name token lifted into Variable",
-         ("No " ^ g_em_dash ^ " Syntactic Variable-Name Sort (Name)"),
-         ["thm_class_comprehension"])
-    | "lcewip-sort.html" =>
-        ("OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
-         "Nullary term sort Term and its syntactic expression sort Term.Expression",
-         ("No " ^ g_em_dash ^ " Nullary Metatheoretic Term Sort (Term)"),
-         ["rul_forall_instantiation"])
-    | "explicit-substitution.html" =>
-        ("ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
-         "1. Body e : A.Expression (x bound); 2. Replacement t : Class.Expression; 3. Variable x : Variable",
-         ("YES " ^ g_em_dash ^ " Explicit Substitution (e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ "; rule SigmaAx)"),
-         ["axm_class_epsilon"])
-    | "implicit-substitution.html" =>
-        ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [mktd1/library/let_subst.ML]",
-         "1. Body e : A.Expression; 2. Replacement t : Class.Expression; 3. Variable x : Variable",
-         ("No " ^ g_em_dash ^ " Computed at once (implicit substitution e[t/x])"),
-         [])
-    | "where-let.html" =>
-        ("Not a constructor: LetSubst.where_fm, LetSubst.where_class  [mktd1/library/let_subst.ML]",
-         ("1. Body " ^ g_math_bold_small_phi ^ " : Fm; 2. Variable x : Variable; 3. Value t : Class.Expression"),
-         ("No " ^ g_em_dash ^ " Computed at once (implicit let, " ^ g_there_exists ^ "(x:Class)((x = t) " ^ g_logical_and ^ " " ^ g_math_bold_small_phi ^ "))"),
-         [])
-    | "binders.html" =>
-        ("TyBound_id (TyVariable_id (v, A), body)  [Unified Pedestal Binder Abstraction Node, typetheory.ML]",
-         "1. Bound variable v : Variable with its type A (Class for comprehension, eps and the defined binders); 2. Body expression or formula",
-         ("YES " ^ g_em_dash ^ " Unified Variable-Binding Operator Family (" ^ g_for_all ^ ", " ^ g_there_exists ^ ", " ^ g_there_exists ^ "!, !, " ^ g_greek_small_kappa ^ "/{x|" ^ g_math_bold_small_phi ^ "}, " ^ g_greek_small_iota ^ ", " ^ g_greek_small_epsilon ^ ", " ^ g_greek_small_lamda ^ ", " ^ g_greek_cap_pi ^ ", " ^ g_greek_cap_sigma ^ ", let..in)"),
-         ["thm_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
-    | "formula-metavariables.html" =>
-        (("TyVariable (name, TTruth_Expression)  [Formula Metavariables " ^ g_math_bold_small_alpha ^ ", " ^ g_math_bold_small_beta ^ ", " ^ g_math_bold_small_gamma ^ ", " ^ g_math_bold_small_phi ^ ", " ^ g_math_bold_small_psi ^ ", " ^ g_math_bold_small_chi ^ " : Fm, typetheory.ML]"),
-         "Schematic formula variable ranging over syntactic sort Fm (= Bool.Expression)",
-         ("No " ^ g_em_dash ^ " Syntactic Formula Metavariable (Sort: Fm)"),
-         ["axm_prop_weakening"])
-    | "variables.html" =>
-        ("VClass / TyVariable (name, sort)  [Typed Object & Metatheoretic Variables, typetheory.ML]",
-         "1. Variable identifier name : string; 2. Declared sort : UCol (default Class)",
-         "May occur as Binder (at binding site), Bound (in scope), or Free (unbound); note that a Class itself is never free or bound",
-         ["def_is_set"])
-    | "stored-type-brackets.html" =>
-        ("TyVariable (name, sort)  [Schema of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
-         "1. Variable or subterm v; 2. Stored pedestal sort Type",
-         ("No " ^ g_em_dash ^ " Schema of Types AST Sort-Annotation Delimiter ([v @ Type])"),
-         ["axm_prop_weakening"])
-    | "empty-list-const.html" =>
-        ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
-         "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
-         ("No " ^ g_em_dash ^ " 0-ary Context / List Constant (Syntactic Signature: Ctx)"),
-         ["def_class_lists"])
-    | "fresh-pred.html" =>
-        ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
-         "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
-         ("No " ^ g_em_dash ^ " Binary Metatheoretic Freshness Predicate Symbol (Syntactic Signature: Variable " ^ g_multiplication_sign ^ " A.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["rul_forall_abstraction", "rul_exists_abstraction"])
-    | "model-const.html" =>
-        ("Fixed Background Interpretation Model Constant  [Metatheoretic Reflection Layer]",
-         "0-ary metatheoretic model constant",
-         ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Constant"),
-         ["rul_soundness_of_full_theory"])
-    | "numeral-0.html" =>
-        (("CHEmptySet (0 " ^ g_identical_to ^ " " ^ g_empty_set ^ ")  [in datatype Class_p, typetheory.ML]"),
-         ("0-ary von Neumann ordinal numeral zero (0 = " ^ g_empty_set ^ ")"),
-         ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["def_empty_set"])
-    | "numeral-1.html" =>
-        (("CHSingleton (CHEmptySet) (1 " ^ g_identical_to ^ " {0} = {" ^ g_empty_set ^ "})  [typetheory.ML]"),
-         ("0-ary von Neumann ordinal numeral one (1 = 0 " ^ g_union ^ " {0} = {" ^ g_empty_set ^ "})"),
-         ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["def_singleton_set"])
-    | "numeral-2.html" =>
-        (("CHUPair (0, 1) (2 " ^ g_identical_to ^ " 1 " ^ g_union ^ " {1} = {0, 1})  [typetheory.ML]"),
-         ("0-ary von Neumann ordinal numeral two (2 = 1 " ^ g_union ^ " {1} = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}})"),
-         ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["def_unordered_pair"])
-    | "numeral-3.html" =>
-        (("3 " ^ g_identical_to ^ " 2 " ^ g_union ^ " {2} = {0, 1, 2}  [Von Neumann Ordinal Numeral Three]"),
-         ("0-ary von Neumann ordinal numeral three (3 = 2 " ^ g_union ^ " {2})"),
-         ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["def_binary_union"])
-    | "theory-tau.html" =>
-        (("IpTau (" ^ g_math_script_cap_t ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
-         ("0-ary constant denoting the recursively enumerable (r.e.) base object theory " ^ g_math_script_cap_t),
-         ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["stm_base_subtheory_of_full"])
-    | "theory-fau.html" =>
-        (("IpFau (" ^ g_script_cap_f ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
-         ("0-ary constant denoting the non-r.e. theory of the intended model " ^ g_script_cap_f),
-         ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory", "stm_negation_completeness_of_full_theory"])
-    | "definitional-eq.html" =>
-        (("Metatheoretic Definitional / Syntactic Identity Symbol (M " ^ g_identical_to ^ " N)"),
-         "1. Left expression or sort M; 2. Right expression or sort N",
-         ("No " ^ g_em_dash ^ " Binary Metatheoretic Definitional Identity Relation"),
-         ["thm_iff_conjunction"])
-    | _ => raise UndocumentedProjection slug;
-
-
-
-fun raw_formation_rule_info lookup_formation_index slug =
-  let
-    val (form_id, custom_rule) =
-      case slug of
-          "forall-binder.html" =>
-            ("FormQuantifier", mk_form_quantifier ("A", "Type.Expression", "x", g_math_bold_small_phi, "Fm", ("(" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "exists-binder.html" =>
-            ("FormQuantifier", mk_form_quantifier ("A", "Type.Expression", "x", g_math_bold_small_phi, "Fm", ("(" ^ g_there_exists ^ "(x : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "uniq-binder.html" =>
-            ("FormQuantifier", mk_form_quantifier ("A", "Type.Expression", "v", g_math_bold_small_phi, "Fm", ("(!(v : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "exists-uniq-binder.html" =>
-            ("FormQuantifier", mk_form_quantifier ("A", "Type.Expression", "v", g_math_bold_small_phi, "Fm", ("(" ^ g_there_exists ^ "!(v : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "binders.html" =>
-            ("FormQuantifier", mk_form_quantifier ("A", "Type.Expression", "x", g_math_bold_small_phi, "Fm", ("(" ^ g_for_all ^ "(x : A)" ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "class-comprehension.html" =>
-            ("FormClassComprehension", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("{x : Class | " ^ g_math_bold_small_phi ^ "}"), "Class.Expression"))
-        | "iota-binder.html" =>
-            ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
-        | "eps-binder.html" =>
-            ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
-        | "eps-class-binder.html" =>
-            ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_lunate_epsilon_symbol ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
-        | "sigma-binder.html" =>
-            ("FormDependentBinder", mk_form_unary (("B", "Class.Expression"), (g_greek_cap_sigma ^ "(B)"), "Class.Expression"))
-        | "pi-binder.html" =>
-            ("FormDependentBinder", mk_form_unary (("B", "Class.Expression"), (g_greek_cap_pi ^ "(B)"), "Class.Expression"))
-        | "let-binder.html" =>
-            ("FormLet", mk_form_ternary (("x", "Variable"), ("t", "Class.Expression"), ("e", "B.Expression"), "(let x = t in e)", "B.Expression"))
-        | "explicit-substitution.html" =>
-            ("FormExplicitSubstitution", mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), ("e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket), "B.Expression"))
-        | "top-const.html" =>
-            ("FormNullaryFormulaConst", mk_form_nullary (g_down_tack, "Fm"))
-        | "bot-const.html" =>
-            ("FormNullaryFormulaConst", mk_form_nullary (g_up_tack, "Fm"))
-        | "neg-conn.html" =>
-            ("FormUnaryConnective", mk_form_unary ((g_math_bold_small_alpha, "Fm"), ("(" ^ g_not_sign ^ g_math_bold_small_alpha ^ ")"), "Fm"))
-        | "impl-conn.html" =>
-            ("FormBinaryConnective", mk_form_binary ((g_math_bold_small_alpha, "Fm"), (g_math_bold_small_beta, "Fm"), ("(" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "iff-conn.html" =>
-            ("FormBinaryConnective", mk_form_binary ((g_math_bold_small_alpha, "Fm"), (g_math_bold_small_beta, "Fm"), ("(" ^ g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "and-conn.html" =>
-            ("FormBinaryConnective", mk_form_binary ((g_math_bold_small_alpha, "Fm"), (g_math_bold_small_beta, "Fm"), ("(" ^ g_math_bold_small_alpha ^ " " ^ g_logical_and ^ " " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "or-conn.html" =>
-            ("FormBinaryConnective", mk_form_binary ((g_math_bold_small_alpha, "Fm"), (g_math_bold_small_beta, "Fm"), ("(" ^ g_math_bold_small_alpha ^ " " ^ g_logical_or ^ " " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "emptyset-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary (g_empty_set, "Class.Expression"))
-        | "universal-class-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary (g_math_script_cap_v, "Class.Expression"))
-        | "on-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("ON", "Class.Expression"))
-        | "omega-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary (g_greek_small_omega, "Class.Expression"))
-        | "v-stage-graph-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("VStageGraph", "Class.Expression"))
-        | "set-rank-graph-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("SetRankGraph", "Class.Expression"))
-        | "numeral-0.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("0", "Class.Expression"))
-        | "numeral-1.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("1", "Class.Expression"))
-        | "numeral-2.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("2", "Class.Expression"))
-        | "numeral-3.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("3", "Class.Expression"))
-        | "empty-list-const.html" =>
-            ("FormNullaryClassConst", mk_form_nullary ("[]", "Ctx"))
-        | "power-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("K", "Class.Expression"), (g_math_script_cap_p ^ "(K)"), "Class.Expression"))
-        | "bigunion-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("X", "Class.Expression"), ("(" ^ g_n_ary_union ^ "X)"), "Class.Expression"))
-        | "biginter-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("X", "Class.Expression"), ("(" ^ g_n_ary_intersection ^ "X)"), "Class.Expression"))
-        | "dom-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "Dom(F)", "Class.Expression"))
-        | "set-valued-domain-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "dom(F)", "Class.Expression"))
-        | "set-valued-range-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("F", "Class.Expression"), "ran(F)", "Class.Expression"))
-        | "singleton-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("a", "Class.Expression"), "{a}", "Class.Expression"))
-        | "card-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("K", "Class.Expression"), "|K|", "Class.Expression"))
-        | "pr1-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("L", "Class.Expression"), "pr1(L)", "Class.Expression"))
-        | "pr2-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("L", "Class.Expression"), "pr2(L)", "Class.Expression"))
-        | "transfinite-rec-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("G", "Class.Expression"), "TransfiniteRec(G)", "Class.Expression"))
-        | "von-neumann-step-g-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("f", "Class.Expression"), "VonNeumannStepG(f)", "Class.Expression"))
-        | "binunion-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ g_union ^ " B)"), "Class.Expression"))
-        | "bininter-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ g_intersection ^ " B)"), "Class.Expression"))
-        | "valof-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("F", "Class.Expression"), ("x", "Class.Expression"), "F(x)", "Class.Expression"))
-        | "image-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("f", "Class.Expression"), ("A", "Class.Expression"), "f[A]", "Class.Expression"))
-        | "upair-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("a", "Class.Expression"), ("b", "Class.Expression"), "{a, b}", "Class.Expression"))
-        | "opair-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), "(A, B)", "Class.Expression"))
-        | "ordered-pair.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("a", "Class.Expression"), ("b", "Class.Expression"), "opairK(a, b)", "Class.Expression"))
-        | "mark-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("A", "Class.Expression"), ("n", "Class.Expression"), "mark(A, n)", "Class.Expression"))
-        | "restrict-op.html" =>
-            ("FormBinaryClassOp", mk_form_binary (("F", "Class.Expression"), ("A", "Class.Expression"), "Restrict(F, A)", "Class.Expression"))
-        | "class-if-then-else.html" =>
-            ("FormTernaryClassOp", mk_form_ternary ((g_math_bold_small_psi, "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), ("(CIF " ^ g_math_bold_small_psi ^ " THEN A ELSE B FI)"), "Class.Expression"))
-        | "simple-if.html" =>
-            ("FormTernaryClassOp", mk_form_quaternary ((s_te, "Type"), ("b", "Bool"), (st1, s_te), (st2, s_te), "simple_if(" ^ s_te ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")", s_te))
-        | "conditionals-if-dep.html" =>
-            ("FormTernaryClassOp", mk_form_quaternary ((s_te, ("(Bool " ^ g_rightwards_arrow ^ " Type)")), ("b", "Bool"), (st1, s_te ^ "(true)"), (st2, s_te ^ "(false)"), s_if_dep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")", s_te ^ "(b)"))
-        | "subst-var-op.html" =>
-            ("FormTernaryClassOp", mk_form_ternary (("t", "Class.Expression"), ("x", "Class.Expression"), ("v", "Class.Expression"), "SubstVar(t, x, v)", "Class.Expression"))
-        | "set-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "(X set)", "Fm"))
-        | "proper-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("K", "Class.Expression"), "(K proper)", "Fm"))
-        | "trans-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isTransClass(X)", "Fm"))
-        | "ord-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isOrdClass(X)", "Fm"))
-        | "singleton-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("s", "Class.Expression"), "(s singleton)", "Fm"))
-        | "set-valued-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F set-valued)", "Fm"))
-        | "concentrated-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F concentrated set values)", "Fm"))
-        | "flat-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F flat proper values)", "Fm"))
-        | "family-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F family)", "Fm"))
-        | "class-func-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F class-function)", "Fm"))
-        | "injective-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F injective)", "Fm"))
-        | "class-injection-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F class-injection)", "Fm"))
-        | "func-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("f", "Class.Expression"), "(f function)", "Fm"))
-        | "semi-singleton-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("s", "Class.Expression"), "(s semi-singleton)", "Fm"))
-        | "card-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("C", "Class.Expression"), "isCard(C)", "Fm"))
-        | "hereditary-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isHereditary(U)", "Fm"))
-        | "powerful-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isPowerful(U)", "Fm"))
-        | "pairful-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isPairful(U)", "Fm"))
-        | "tight-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isTight(U)", "Fm"))
-        | "class-preuniverse-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-preuniverse)", "Fm"))
-        | "class-universe-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-universe)", "Fm"))
-        | "universe-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U universe)", "Fm"))
-        | "nat-model-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("M", "Class.Expression"), "isNatModel(M)", "Fm"))
-        | "ind-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("X", "Class.Expression"), "isIndClass(X)", "Fm"))
-        | "limit-ord-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("A", "Class.Expression"), "isLimitOrd(A)", "Fm"))
-        | "indexed-union-closed-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "isIndexedUnionClosed(U)", "Fm"))
-        | "v-stage-laws-pred.html" =>
-            ("FormUnaryClassPred", mk_form_unary (("V", "Class.Expression"), "isVStageSequence(V)", "Fm"))
-        | "in-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("x", "Class.Expression"), ("Y", "Class.Expression"), ("(x " ^ g_element_of ^ " Y)"), "Fm"))
-        | "notin-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("x", "Class.Expression"), ("Y", "Class.Expression"), ("(x " ^ g_not_an_element_of ^ " Y)"), "Fm"))
-        | "eq-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("X", "Class.Expression"), ("Y", "Class.Expression"), "(X = Y)", "Fm"))
-        | "neq-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("X", "Class.Expression"), ("Y", "Class.Expression"), ("(X " ^ g_not_equal_to ^ " Y)"), "Fm"))
-        | "sub-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("X", "Class.Expression"), ("Y", "Class.Expression"), ("(X " ^ g_subset_of_or_equal_to ^ " Y)"), "Fm"))
-        | "sss-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("s", "Class.Expression"), ("B", "Class.Expression"), "(s sss B)", "Fm"))
-        | "card-leq-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ g_precedes_or_equal_to ^ " B)"), "Fm"))
-        | "card-lt-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ g_precedes ^ " B)"), "Fm"))
-        | "set-rank-laws-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("R", "Class.Expression"), ("V", "Class.Expression"), "SetRankLaws(R, V)", "Fm"))
-        | "transfinite-approx-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("G", "Class.Expression"), ("g", "Class.Expression"), "TransfiniteApprox(G, g)", "Fm"))
-        | "ffi-pred.html" =>
-            ("FormMetaHygiene", mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), (g_math_bold_small_phi, "Fm"), ("Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "ifv-pred.html" =>
-            ("FormMetaHygiene", mk_form_binary (("v", "Variable"), (g_math_bold_small_phi, "Fm"), ("Fm.IFV(v, " ^ g_math_bold_small_phi ^ ")"), "Fm"))
-        | "fv-op.html" =>
-            ("FormMetaHygiene", mk_form_unary ((g_math_bold_small_phi, "Fm"), ("Fm.FV(" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
-        | "nfv-pred.html" =>
-            ("FormMetaHygiene", mk_form_ternary (("X", "Type.Expression"), ("x", "Variable"), (g_math_bold_small_beta, "Fm"), ("NFV(X, x, " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "fresh-pred.html" =>
-            ("FormMetaHygiene", mk_form_binary (("x", "Variable"), (g_math_bold_small_beta, "Fm"), ("Fresh(x, " ^ g_math_bold_small_beta ^ ")"), "Fm"))
-        | "turnstile-derivability.html" =>
-            ("FormMetaHygiene", mk_form_unary (("S", "Stmt.Expression"), "Holds(S)", "Fm"))
-        | "enc.html" =>
-            ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "Enc(u)", "Class.Expression"))
-        | "dec.html" =>
-            ("FormMetaHygiene", mk_form_unary (("c", "Class.Expression"), "Dec(c)", "A.Expression"))
-        | "emb.html" =>
-            ("FormMetaHygiene", mk_form_unary (("A", "Type.Expression"), "Emb(A)", "Predicate"))
-        | "mu-interpretation.html" =>
-            ("FormMetaHygiene", mk_form_binary (("A", "Type"), ("u", "A.Expression"), (g_greek_small_mu ^ "_A(u)"), "Class"))
-        | "eval.html" =>
-            ("FormEval", mk_form_unary (("u", "A.Expression"), "eval(u)", "A"))
-        | "quotation.html" =>
-            ("FormMetaHygiene", mk_form_unary ((g_math_bold_small_phi, "Fm"), (g_single_left_pointing_angle_quotation_mark ^ g_math_bold_small_phi ^ g_single_right_pointing_angle_quotation_mark), "Fm.Expression"))
-        | "antiquotation.html" =>
-            ("FormMetaHygiene", mk_form_unary (("u", "A.Expression.Expression"), (g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket), "A.Expression"))
-        | "metalevel-brackets.html" =>
-            ("FormMetaHygiene", mk_form_unary (("v", "Variable"), (g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket), "Variable"))
-        (* Class and Type have separate MKTD1A and MKTD3 explanations.
-           Their shared reference pages have no single formation judgment. *)
-        | "bool-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))
-        | "bool-true.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("true", "Bool"))
-        | "bool-false.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("false", "Bool"))
-        | "fm-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Fm", "Sort"))
-        | "stmt-sort.html" =>
-            ("FormTypeConstructor", mk_form_ternary ((g_math_script_cap_w, "Theory"), ("C", "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Stmt"))
-        | "ctx-sort.html" =>
-            ("FormTypeConstructor", mk_form_unary ((g_math_bold_small_phi, "Fm"), ("[" ^ g_math_bold_small_phi ^ "]"), "Ctx"))
-        | "theory-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Theory", "Sort"))
-        | "theory-tau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_t, "Theory"))
-        | "theory-fau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_script_cap_f, "Theory"))
-        | "prf-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Prf", "Sort"))
-        | "expression-sort.html" =>
-            ("FormTypeConstructor", mk_form_unary (("A", "Type"), "A.Expression", "Sort"))
-        | "variable-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Variable", "Sort"))
-        | "lcewip-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Term", "Sort"))
-        | "name-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Name", "Sort"))
-        | _ =>
-            raise UndocumentedProjection slug
-    val (_, form_num, form_title, _, form_desc) = lookup_formation_index form_id
-  in
-    (form_id, form_num, form_title, custom_rule, form_desc)
-  end;
-
-
-  fun lookup_symbol_spec (slug: string) : SymbolSpec =
-    let
-      val (raw_ctor, c_args, b_status, laws) = raw_pedestal_metadata slug
-      val (f_id, _, _, f_rule, _) = raw_formation_rule_info (fn id => (id, "", "", "", "")) slug
-      val is_b = String.isPrefix "YES" b_status
-      val fam =
-        if String.isSubstring "Truth_p" raw_ctor orelse String.isPrefix "HP " raw_ctor then FamTruth
-        else if String.isSubstring "Class_p" raw_ctor orelse String.isPrefix "HC " raw_ctor then FamClass
-        else if String.isSubstring "Theory_p" raw_ctor then FamTheory
-        else if String.isSubstring "Stmt_p" raw_ctor then FamStmt
-        else if String.isSubstring "Ctx_p" raw_ctor then FamCtx
-        else if String.isSubstring "Prf_p" raw_ctor then FamPrf
-        else if f_id = "FormMetaHygiene" then FamMeta
-        else FamType
-      val st =
-        case extract_stem "Cp" raw_ctor of
-            SOME s => s
-          | NONE => (case extract_stem "Tp" raw_ctor of SOME s => s | NONE => slug)
-      val params =
-        if is_b then [ParamBoundVar ("x", "Class", g_math_bold_small_phi)]
-        else if c_args = "0-ary constant (no arguments)" then []
-        else [ParamSubterm ("X", "Class")]
-      val res_s =
-        case fam of
-            FamTruth => "Fm"
-          | FamClass => "Class"
-          | _ => "Type"
-      val sem_s =
-        case fam of
-            FamTruth => "Bool"
-          | FamClass => "Class"
-          | _ => "Type"
-    in
-      {
-        slug = slug,
-        stem = st,
-        family = fam,
-        syntax = SynPrefixApp st,
-        params = params,
-        res_sort = res_s,
-        sem_res_sort = sem_s,
-        defining_laws = laws,
-        form_id_override = SOME f_id,
-        form_rule_override = SOME f_rule,
-        raw_ctor_override = SOME raw_ctor,
-        ctor_args_override = SOME c_args,
-        binder_status_override = SOME b_status
-      }
-    end
-
-  fun has_documented_projection slug =
-    (ignore (lookup_symbol_spec slug); true) handle UndocumentedProjection _ => false
-
-  fun project_pedestal_metadata (slug: string) : string * string * string * string list =
-    let
-      val spec = lookup_symbol_spec slug
-    in
-      (project_pedestal_ctor spec,
-       project_ctor_args spec,
-       project_binder_status spec,
-       #defining_laws spec)
-    end
-
-  fun project_formation_rule_info lookup_cat (slug: string) : string * string * string * string * string =
-    let
-      val spec = lookup_symbol_spec slug
-      val (form_id, rule_str) = project_hott_formation_rule spec
-      val (_, form_num, form_title, _, form_desc) = lookup_cat form_id
-    in
-      (form_id, form_num, form_title, rule_str, form_desc)
-    end
-
-  fun verify_symbol_ontology_consistency (slugs: string list) : int * bool =
-    let
-      fun check_slug slug =
-        let
-          val spec = lookup_symbol_spec slug
-          val ctor_s = project_pedestal_ctor spec
-          val args_s = project_ctor_args spec
-          val bind_s = project_binder_status spec
-          val (fid, frule) = project_hott_formation_rule spec
-        in
-          if ctor_s = "" orelse args_s = "" orelse bind_s = "" orelse fid = "" orelse frule = "" then
-            raise Fail ("SymbolOntologyRegistry: empty projection for " ^ slug)
-          else if String.isSubstring "Syntactic Signature:" bind_s then
-            raise Fail ("SymbolOntologyRegistry: duplicate signature in binder status for " ^ slug)
-          else if not (String.isSubstring sBar frule) then
-            raise Fail ("SymbolOntologyRegistry: missing Gentzen bar in formation rule for " ^ slug)
-          else ()
-        end
-      val _ = List.app check_slug slugs
-      val _ =
-        if List.length derived_pedestal_def_specs < 12 then
-          raise Fail "SymbolOntologyRegistry: expected at least 12 derived PedestalDefinitions specs"
-        else ()
-    in
-      (List.length slugs, true)
-    end
+  end
 
 end;
