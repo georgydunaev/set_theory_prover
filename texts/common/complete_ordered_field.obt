@@ -54,9 +54,7 @@ Schema fminus_one_neg (K : OrderedField)
     : (flt K (rsub (ring K) (rzero (ring K)) (rone (ring K))) (rzero (ring K))) :=
   (flt_eq K (radd (ring K) (rzero (ring K)) (rsub (ring K) (rzero (ring K)) (rone (ring K)))) (rsub (ring K) (rzero (ring K)) (rone (ring K))) (radd (ring K) (rone (ring K)) (rsub (ring K) (rzero (ring K)) (rone (ring K)))) (rzero (ring K))
     (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) (rzero (ring K)) u)) (rsub (ring K) (rzero (ring K)) (rone (ring K))) (rneg (ring K) (rone (ring K))) (gzero_left (additive (ring K)) (rneg (ring K) (rone (ring K)))))
-    (eq_trans (rel (ring K)) (radd (ring K) (rone (ring K)) (rsub (ring K) (rzero (ring K)) (rone (ring K)))) (rsub (ring K) (rone (ring K)) (rone (ring K))) (rzero (ring K))
-      (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) (rone (ring K)) u)) (rsub (ring K) (rzero (ring K)) (rone (ring K))) (rneg (ring K) (rone (ring K))) (gzero_left (additive (ring K)) (rneg (ring K) (rone (ring K)))))
-      (group_neg_right (additive (ring K)) (rone (ring K))))
+    (group_add_sub (additive (ring K)) (rone (ring K)) (rzero (ring K)))
     (flt_add K (rzero (ring K)) (rone (ring K)) (rsub (ring K) (rzero (ring K)) (rone (ring K))) (fzero_lt_one K))) ;
 
 # x < y gives 0 < y - x

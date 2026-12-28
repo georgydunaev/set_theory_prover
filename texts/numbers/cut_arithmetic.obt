@@ -13,7 +13,7 @@ Schema add_grows (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (p
     p
     (fn (c : (rel (ring K))) => (fn (h : (flt K a c)) => (flt_add K a c b h)))) ;
 
-Schema add_strict (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (h : (fle K (rzero (ring K)) a)) (k : (fle K (rzero (ring K)) b)) (l : (flt K (rzero (ring K)) (radd (ring K) a b)))
+Schema add_strict (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (h : (fle K (rzero (ring K)) a)) (l : (flt K (rzero (ring K)) (radd (ring K) a b)))
     : (Or (GrowsLeft K (a. b. (radd (ring K) a b)) a b) (GrowsLeft K (a. b. (radd (ring K) a b)) b a)) :=
   (or_elim (Id (rel (ring K)) a (rzero (ring K))) (flt K (rzero (ring K)) a) (Or (GrowsLeft K (a. b. (radd (ring K) a b)) a b) (GrowsLeft K (a. b. (radd (ring K) a b)) b a))
     (e. (or_right (GrowsLeft K (a. b. (radd (ring K) a b)) a b) (GrowsLeft K (a. b. (radd (ring K) a b)) b a) (add_grows K b a (flt_eq K (rzero (ring K)) (rzero (ring K)) (radd (ring K) a b) b
@@ -41,7 +41,7 @@ Schema add_operation (K : OrderedField)
     (fn (a : (rel (ring K))) => (fn (b : (rel (ring K))) => (fn (c : (rel (ring K))) => (gassoc (additive (ring K)) a b c))))
     (gzero_left (additive (ring K)) (rzero (ring K)))
     (fn (a : (rel (ring K))) => (fn (b : (rel (ring K))) => (fn (c : (rel (ring K))) => (fn (d : (rel (ring K))) => (fn (h : (fle K (rzero (ring K)) a)) => (fn (k : (fle K a c)) => (fn (i : (fle K (rzero (ring K)) b)) => (fn (j : (fle K b d)) => (fle_add_both K a c b d k j)))))))))
-    (fn (a : (rel (ring K))) => (fn (b : (rel (ring K))) => (fn (h : (fle K (rzero (ring K)) a)) => (fn (k : (fle K (rzero (ring K)) b)) => (fn (l : (flt K (rzero (ring K)) (radd (ring K) a b))) => (add_strict K a b h k l))))))
+    (fn (a : (rel (ring K))) => (fn (b : (rel (ring K))) => (fn (h : (fle K (rzero (ring K)) a)) => (fn (k : (fle K (rzero (ring K)) b)) => (fn (l : (flt K (rzero (ring K)) (radd (ring K) a b))) => (add_strict K a b h l))))))
     (fn (a : (rel (ring K))) => (fn (b : (rel (ring K))) => (fn (p : (rel (ring K))) => (fn (h : (fle K (rzero (ring K)) a)) => (fn (k : (fle K (rzero (ring K)) b)) => (fn (i : (fle K (rzero (ring K)) p)) => (fn (j : (fle K p (radd (ring K) a b))) => (add_splits K a b p h k i j))))))))) ;
 
 Schema mul_grows (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (p : (flt K (rzero (ring K)) a)) (q : (flt K (rzero (ring K)) b))
