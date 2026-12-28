@@ -144,6 +144,9 @@ class TestFiles(unittest.TestCase):
         self.derives(terms, files[False])
         self.derives(proofs, files[True])
 
+    def test_mktd3_names(self):
+        self.assertEqual(refusal(grammar("mktd3"), r"theory MKTD3; abbrevFm f (\Gamma_1 A_{ij} : Class) := (Id Class \Gamma_1 A_{ij});"), "")
+
     def test_generated(self):
         """The formats that only generators write."""
         for name in ("NBGT.nbgt", "MKTDS.mktds", "ZFCT.zfct", "MKTD2.mktd2"):
@@ -159,6 +162,7 @@ class TestFiles(unittest.TestCase):
                 ("obt", "Type T Computation x : T; End;"), ("obt", "discouraged t demonstration;"), ("obt", "discouraged t : weaker use;"),
                 ("obt", r"Thm t : (f (\Gamma_{1}. a)) := b;"), ("obt", "Thm t : (f (A_{}. a)) := b;"), ("obt", "Thm t : (f (A_{i}b. a)) := b;"), ("mktd3", "constant c : Class;"),
                 ("mktd3", "theory MKTD3; constant c : (Class);"), ("mktd2", "theory MKTD3;"),
+                ("mktd3", r"theory MKTD3; constant \Gamma_1 : Class;"), ("mktd3", "theory MKTD3; abbrevFm f (A_{i}b : Class) := Prop;"),
                 ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1A; lemma l : Top proof qed;"),
                 ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
                 ("mktds", 'theory MKTDS; theorem t : Bot proof qed s;'), ("mktds", 'theory MKTDS; scheme s "" : P /\\ Q \\/ P proof qed s;'),

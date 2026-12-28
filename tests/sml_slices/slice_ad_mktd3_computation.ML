@@ -7,7 +7,7 @@ use "program/mktd3/pedestal/dependent_eval.ML";
 use "program/mktd3/pedestal/dependent_typechecker.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
-use "program/mktd3/theories/theory_reader.ML";
+use "program/shared/libs/display_name.ML"; use "program/mktd3/theories/theory_reader.ML";
 
 structure SliceAD =
 struct

@@ -107,6 +107,11 @@ struct
         | inString (c :: cs) cur acc = inString cs (c :: cur) acc
     in go (String.explode (stripComments file text)) [] [] end
 
+  (* [WHY] A name like \Gamma_1 is for variables only (decision systems/display-names): a declared symbol or theorem gets
+     its look from its page. *)
+  fun declaredName (file : string) (n : string) : string =
+    if DisplayName.may_occur n then fail file (n ^ ": such a name is for variables only") else n
+
   fun firstWord (s : string) : string * string =
     let
       val ss = Substring.dropl Char.isSpace (Substring.full s)
@@ -128,8 +133,8 @@ struct
       val (c, rest2) = firstWord rest
     in
       if n = "" then fail file "expected a name"
-      else if c = ":" then (n, rest2)
-      else if String.isPrefix ":" c then (n, String.extract (rest, 1, NONE))
+      else if c = ":" then (declaredName file n, rest2)
+      else if String.isPrefix ":" c then (declaredName file n, String.extract (rest, 1, NONE))
       else fail file ("expected ':' after " ^ n)
     end
 
@@ -309,7 +314,7 @@ struct
         handle TheoryReader.TheoryReadError m => fail file ("abbreviation: " ^ m)
       val n = Vector.length toks
       val name = case (if n > 0 then SOME (Vector.sub (toks, 0)) else NONE) of
-                     SOME (TheoryReader.Word w) => w
+                     SOME (TheoryReader.Word w) => declaredName file w
                    | _ => fail file "an abbreviation begins with its name"
       fun assignAt i = if i >= n then fail file (name ^ ": expected ':='")
                        else if Vector.sub (toks, i) = TheoryReader.Assign then i else assignAt (i + 1)

@@ -53,7 +53,7 @@ fun read_all_lines (path: string) : string list =
 
 (* verified_theorems.ML loads these files; the bundle lists them before it. *)
 val theory_source = "mktd3/theories/theory_source.ML";
-val library_parts = ["shared/libs/discouraged_usage.ML", "mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/pedestal_term_reader.ML"];
+val library_parts = ["shared/libs/discouraged_usage.ML", "shared/libs/display_name.ML", "mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/pedestal_term_reader.ML"];
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
     if m = "mktd3/library/verified_theorems.ML" then library_parts @ [m] else [m]) modules);

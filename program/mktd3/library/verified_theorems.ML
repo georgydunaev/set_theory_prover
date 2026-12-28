@@ -36,6 +36,7 @@ fun mktd3Path (dir : string) (file : string) : string =
     SOME d => d ^ file
   | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
 val _ = use (mktd3Path "../shared/libs" "discouraged_usage.ML");
+val _ = use (mktd3Path "../shared/libs" "display_name.ML");
 val _ = use (mktd3Path "library" "library_base.ML");
 val _ = use (mktd3Path "theories" "theory_reader.ML");
 val _ = use (mktd3Path "theories" "theory_source.ML");
