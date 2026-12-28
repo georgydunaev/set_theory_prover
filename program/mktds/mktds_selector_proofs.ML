@@ -391,6 +391,17 @@ struct
         val th = impE (andE2 (impEs (at [vt, vu, va, ve] (open_def (assume (hd hs)))) [assume h, assume k])) no
       in prove [a, p, m, d] (set va :: hs) (allSetIs [t, u, e] (impIs [h, k] th)) end
 
+    (* Proposition 3(i) in one statement. p is the open formula "x is a proof of b(Bot)", and m names pairs (u, b(Bot)). If d does not
+       prove b(Bot), it does not prove b(not p), but it proves each instance of not p: "u is no proof of b(Bot)" for each named u. *)
+    val inconsistency_scheme_only_instances =
+      let
+        val no = neg (derives_ falsity_box)
+        val hs = base @ [fixed_points vb vd, proof_formula vp falsity_box vb vd, predicate vp vm vd, no]
+        val [ht, ho, hf, he, hp, hn] = List.map assume hs
+        val not_scheme = impEs (at [vp, vb, vd] unprovability_of_inconsistency_not_provable) [ht, ho, hf, he, hn]
+        val each = impEs (at [falsity_box, vp, vm, vd] unprovable_is_instance_provable) [boxed (code_bot, bot_set), hp, hn]
+      in prove [p, m, b, d] hs (andI2 not_scheme each) end
+
     (* ---- Example 4: unions ----
        A proof from a union of theories is a proof from one of them, if each two of them are contained in one. *)
     val proof_in_directed_union =

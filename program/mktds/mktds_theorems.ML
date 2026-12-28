@@ -77,6 +77,9 @@ struct
            ("unprovability_of_inconsistency_not_provable",
             "if d does not prove b(Bot), d does not prove that for each x the formula 'x is no proof of b(Bot)' is provable",
             unprovability_of_inconsistency_not_provable),
+           ("inconsistency_scheme_only_instances",
+            "if d does not prove b(Bot), it proves of each named u that u is no proof of b(Bot), but not that for each x the formula 'x is no proof of b(Bot)' is provable",
+            inconsistency_scheme_only_instances),
            ("implication_induction", "induction on implications: no set is built from implications without end", implication_induction),
            ("truth_class_exists", "for each class w of atoms there is a class of the formulas that are true when w is", truth_class_exists),
            ("truth_class_is_sound", "what is proved from true formulas is true", truth_class_is_sound),
@@ -86,7 +89,9 @@ struct
            demonstration ("consistency_example", "a consistent theory that satisfies the hypotheses of consistency_scheme_not_strongly_provable",
             consistency_example),
            demonstration ("inconsistency_example", "a theory that satisfies the hypotheses of unprovability_of_inconsistency_not_provable",
-            inconsistency_example)]
+            inconsistency_example),
+           demonstration ("inconsistency_scheme_example", "a theory with a name of a pair, that satisfies the hypotheses of inconsistency_scheme_only_instances",
+            inconsistency_scheme_example)]
         end
   end
 end;
