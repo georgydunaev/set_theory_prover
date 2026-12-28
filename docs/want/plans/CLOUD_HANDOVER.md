@@ -19,7 +19,7 @@ Delete this file when the issues in work are closed.
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
-| #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
+| #63 | Done: recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined, and the consequences of the inequality of Koenig are theorems (`cardinal_cofinality_laws.ML`) |
 | #30 | Done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended); one metalemma for all conditions, shared parts of proofs, and metalemmas with metavariables (`program/mktds/mktds_side_conditions.ML`) |
 | #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. MKTDS has labels too. Theory files, NBGT and BASE too (PR 79). Open: more labels in MKTD1 |
 | #61 | Done; merged here. Together with it #30 uses the rules of lists |
@@ -63,7 +63,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
+- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 has a part on main (table above), and the rest is not started.
 - Partly done, see the table above: #27 (open until the first publication of the site), #28.
 - Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
 

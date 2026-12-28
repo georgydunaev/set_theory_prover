@@ -1462,6 +1462,27 @@ Let S be a set whose union contains A, and let every member of S be strictly sma
 @ thm_cofinality
 For every ordinal a in ON, the cofinality of a is an ordinal contained in a, and some function from it to a has values that are cofinal in a.
 
+@ thm_cofinality_least
+Let a be an ordinal in ON and let S be a subclass of a such that every x in a is contained in a member of S. Then the cofinality of a is contained in the cardinality of S.
+
+@ thm_cofinal_subclass_exists
+Every ordinal a in ON has a subclass S such that every x in a is contained in a member of S and the cardinality of S is the cofinality of a.
+
+@ thm_cofinality_is_cardinal
+The cofinality of every ordinal in ON is a cardinal.
+
+@ thm_infinite_cardinal_successor_closed
+Let K be a cardinal in ON that includes the set of natural numbers. If a is a member of K, then the successor of a is a member of K.
+
+@ thm_cardinal_less_cofinal_power
+Let K be a cardinal in ON that includes the set of natural numbers. Then K is strictly smaller than the class of functions from the cofinality of K to K.
+
+@ thm_cofinality_of_power_class
+Let X be an infinite set. Then X is strictly smaller than the cofinality of the cardinality of P(X).
+
+@ thm_cofinality_of_successor_cardinal
+Let X be an infinite set. Then the cofinality of the successor cardinal of X is the successor cardinal of X.
+
 @ thm_functions_monotone_values
 Let X be a set and let A inject into B. Then the class of functions from X to A injects into the class of functions from X to B.
 
@@ -1515,6 +1536,9 @@ If A is a sequence of the alephs, b is an ordinal and c < b, then A(c) is a memb
 
 @ thm_infinite_cardinal_is_aleph
 Let A be a sequence of the alephs. Then every set that is a cardinal and includes the set of natural numbers is A(b) for some ordinal b.
+
+@ thm_power_of_omega_is_not_aleph_omega
+Let A be a sequence of the alephs. Then the cardinality of the power class of the set of natural numbers is not A(omega).
 
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
