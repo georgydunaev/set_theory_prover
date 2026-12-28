@@ -87,6 +87,12 @@ class StepMemory(unittest.TestCase):
         for name in ("other.ML", "written.txt", "build/log", "new.ML"):
             self.assertFalse(self.changes(name), name)
 
+    def test_what_the_gate_reads_after_a_step_is_not_the_steps(self):
+        self.run_gate(*('10 openat(AT_FDCWD</x>, "/obelisk-gate-mark/%s/1", O_RDONLY) = -1 ENOENT (x)' % verb if verb != "read"
+                        else "10 " + self.opened("read.ML") for verb in ("begin", "read", "pass")),
+                      "10 " + self.opened("other.ML"))
+        self.assertFalse(self.changes("other.ML"))
+
     def test_a_new_name_in_a_listed_folder_counts(self):
         self.step_one("10 " + self.opened("read.ML"), "10 " + self.opened("lib", "O_RDONLY|O_DIRECTORY"))
         self.assertTrue(self.changes("lib/b.ML"))

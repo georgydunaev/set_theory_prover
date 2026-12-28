@@ -387,7 +387,12 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 
 step "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" &&
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aq_mktd3_definitions.ML </dev/null > "${TMP}/aq.log" 2>&1) \
-   && all_passed slice_aq "${TMP}/aq.log" && [ "$(grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML | wc -l)" = 2 ]; then ok; else bad "${TMP}/aq.log"; fi
+   && all_passed slice_aq "${TMP}/aq.log"; then ok; else bad "${TMP}/aq.log"; fi
+
+# [WHY] step_always: a caller in a new file is what this looks for, and no remembered file tells of it.
+step_always "4ab7. only the checker adds a definition (appendDefinition, #8485)"
+grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML > "${TMP}/append.log"
+if [ "$(wc -l < "${TMP}/append.log")" = 2 ]; then ok; else bad "${TMP}/append.log"; fi
 
 step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" &&
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \
@@ -490,7 +495,7 @@ FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_pro
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
-  test_run_ml_safe test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_cost_page test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_outline_pdfs test_outline_order test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
