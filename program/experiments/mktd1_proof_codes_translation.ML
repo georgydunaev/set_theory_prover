@@ -629,7 +629,9 @@ in
       case value [] Empty' (nodeOf p) of
         Derived {context,formula,sequent} => Derived {context = context,formula = formula,sequent = keep nm sequent}
       | v => v
-  in {named = theorem,proof = fn nm => ofProof nm} end
+    (* [WHY] The nodes of a finished proof do not come back, but these tables keep all their sequents: gigabytes for a large proof *)
+    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear schemas; clear instances end
+  in {named = theorem,proof = fn nm => ofProof nm,forget = forget} end
   fun provableByCode D (Derived {context = Empty',formula,sequent}) = bwd (unf def_provable_cert [D,codeOf formula]) sequent
     | provableByCode _ _ = no "a theorem with a quantifier over formulas has no code"
   fun codeOfFormula f = codeOf (formulaTree f)

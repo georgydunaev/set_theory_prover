@@ -164,7 +164,33 @@ struct
     kind : def_kind
   }
 
+  (* The definitions, the newest one first, and the same entries by their names and by the symbols that they define.
+     [WHY] SOUNDNESS: enter is the only function that writes here, and an entry is compared as before; the hash only says where to look.
+     A symbol is entered first: if the program is interrupted in between, the symbol counts as defined and never gets a definition.
+     [WHY] An index: every formula of a new definition asks for each of its symbols. With a list alone, the search was
+     80% of the time of a proof on codes, which makes thousands of definitions (GitHub #38). *)
+  type definition_index = (string * def_cert) list Array.array
   val registry : (string * def_cert) list ref = ref []
+  val by_name : definition_index = Array.array (16384, [])
+  val by_pred_symbol : definition_index = Array.array (16384, [])
+  val by_class_symbol : definition_index = Array.array (16384, [])
+  fun index_slot (s: string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 16384) 0 s
+  fun entries_at (index: definition_index) (s: string) = Array.sub (index, index_slot s)
+  fun enter (name: string, cert: def_cert) : unit =
+    let
+      fun add index key = Array.update (index, index_slot key, (name, cert) :: entries_at index key)
+      fun add_class (EInject (HC (CpSymbol (sym, _, _)))) = add by_class_symbol sym
+        | add_class _ = raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
+    in
+      (case #kind cert of
+           PredDef {lhs = EInject (HP (TpSymbol (sym, _, _))), ...} => add by_pred_symbol sym
+         | PredDef _ => raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
+         | ClassDef {lhs, ...} => add_class lhs
+         | MembershipClassDef {lhs_class, ...} => add_class lhs_class
+         | GeneralDef _ => ());
+      add by_name name;
+      registry := (name, cert) :: !registry
+    end
 
   datatype binder_rhs = BinderFormula of Truth.Expression | BinderClass of Class.Expression
   type binder_cert = {
@@ -747,18 +773,25 @@ struct
   fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
     List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
 
+  (* only a symbol has a definition (see enter), so another expression is the head of none *)
   fun is_pred_head_registered (lhs_sample: Truth.Expression) : bool =
-    List.exists
-      (fn (_, c) => case #kind c of
-         PredDef {lhs, ...} => same_pred_head lhs_sample lhs
-       | _ => false) (!registry)
+    case lhs_sample of
+        EInject (HP (TpSymbol (sym, _, _))) =>
+          List.exists
+            (fn (_, c) => case #kind c of
+               PredDef {lhs, ...} => same_pred_head lhs_sample lhs
+             | _ => false) (entries_at by_pred_symbol sym)
+      | _ => false
 
   fun is_class_head_registered (lhs_sample: Class.Expression) : bool =
-    List.exists
-      (fn (_, c) => case #kind c of
-         ClassDef {lhs, ...} => same_class_head lhs_sample lhs
-       | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
-       | _ => false) (!registry)
+    case lhs_sample of
+        EInject (HC (CpSymbol (sym, _, _))) =>
+          List.exists
+            (fn (_, c) => case #kind c of
+               ClassDef {lhs, ...} => same_class_head lhs_sample lhs
+             | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
+             | _ => false) (entries_at by_class_symbol sym)
+      | _ => false
 
   fun is_user_pred_symbol_registered (sym: string) : bool =
     is_pred_head_registered (EInject (HP (TpSymbol (sym, false, []))))
@@ -851,13 +884,13 @@ struct
           raise PedestalDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
 
   fun lookup_raw (name: string) : def_cert option =
-    Option.map #2 (List.find (fn (nm, _) => nm = name) (!registry))
+    Option.map #2 (List.find (fn (nm, _) => nm = name) (entries_at by_name name))
 
   fun is_registered (name: string) : bool =
     Option.isSome (lookup_raw name)
 
   fun list_registered_names () : string list =
-    List.map #1 (!registry)
+    List.rev (List.map #1 (!registry))
 
   fun validate_name_and_vars (name: string) (all_lvars: Variable list) : unit =
     if String.size name = 0 then
@@ -916,7 +949,7 @@ struct
         unchecked_assumption = NONE,
         kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -952,7 +985,7 @@ struct
         unchecked_assumption = NONE,
         kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1014,7 +1047,7 @@ struct
           rhs = rhs_expr
         }
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1059,7 +1092,7 @@ struct
         unchecked_assumption = SOME name,
         kind = GeneralDef {bound_vars = bound_vars, body = body}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1082,7 +1115,7 @@ struct
          through multiple aliases; a new display name is not a checked proof. *)
       val cert : def_cert = {name = alias_name, kind = #kind c,
                             unchecked_assumption = #unchecked_assumption c}
-      val _ = registry := (!registry) @ [(alias_name, cert)]
+      val _ = enter (alias_name, cert)
       val _ = alias_names := alias_name :: !alias_names
     in
       cert

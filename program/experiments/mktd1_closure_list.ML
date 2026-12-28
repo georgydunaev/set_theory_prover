@@ -34,9 +34,22 @@ in
   val (names,axioms,nodes) = cone (map (fn (_,th) => ThmWithPrf.prf th) steps)
   val () = say (Int.toString (length steps) ^ " closed formulas: " ^ Int.toString nodes ^ " nodes, " ^ Int.toString (length names)
                 ^ " cited theorems, " ^ Int.toString (length axioms) ^ " definitions and axioms")
+  (* The closed formulas in the premise f. The list has the axioms for all proved closed formulas, but those for the diagonal lemma are not proved from it here. *)
+  fun codesIn f = case f of
+      EInject (HP (TpConj [a,b])) => codesIn a @ codesIn b
+    | EInject (HP (TpSymbol ("Provable",_,vals))) => written' (List.nth (relationArguments vals,1))
+    | EInject (HP (TpSymbol (symbol,_,vals))) => codesIn (rhsOf (unf (certOf symbol) (relationArguments vals)))
+    | EInject (HP (TpFora _)) => codesIn (#2 (dest_impl (concl (allE (Ident Fau f) (map (codeTermOf o nameTermFact) symbolNames)))))
+    | _ => err "a premise of another form"
+  and written' p = if List.exists (fn (code,_) => code = p) steps then [p] else (case p of
+      EInject (HC (CpSymbol (symbol,_,[]))) => written' (#2 (dest_eq (concl (unf (certOf symbol) []))))
+    | _ => err "a closed formula without a proof")
+  val needed = let val codes = codesIn (derivesClosure emp) in List.filter (fn (code,_) => List.exists (fn c => c = code) codes) steps end
+  val () = say (Int.toString (length needed) ^ " of them are in the premise DerivesClosure")
   (* The cited theorems, each one after those that it cites: then a piece of work is one theorem, and can be stored. *)
   val order =
     let
+      val (names,_,_) = cone (map (fn (_,th) => ThmWithPrf.prf th) needed)
       val seen = ref ([] : string list) and result = ref ([] : string list)
       fun visit nm = if List.exists (fn m => m = nm) (!seen) then () else
         (seen := nm :: !seen; List.app visit (#1 (cone [ThmWithPrf.prf (ThmWithPrf.named_theorem nm)])); result := nm :: !result)
@@ -56,7 +69,7 @@ in
     in table := (code,ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v) :: !table end
   (* what is left to prove, with the names for the measurement *)
   val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
-                  @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed steps))
+                  @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed needed))
   (* work for about this many seconds; at least one piece *)
   fun advance budget =
     let
@@ -64,7 +77,7 @@ in
       fun go () = case !left of
           [] => ()
         | (nm,prove) :: rest =>
-            (prove (); left := rest;
+            (prove (); #forget translation (); left := rest;
              say ("  " ^ nm ^ ": " ^ seconds begun ^ " s, peak " ^ peak () ^ ", left " ^ Int.toString (length rest));
              if Time.< (Time.- (Time.now (),begun),Time.fromSeconds budget) then go () else ())
     in go (); null (!left) end
