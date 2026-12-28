@@ -2187,6 +2187,9 @@ The code of each context has a code term.
 @ thm_sequent_codes_have_code_terms
 The code of each sequent has a code term.
 
+@ def_code_image
+= CodeImage(x, s, K, a, b): a and b are codes in the class K, and putting s for the variable with the name x takes a to b.
+
 @ def_name_codes_code
 The code of the class term for the class of the codes of names.
 
@@ -2363,6 +2366,225 @@ If the facts about pairs are provable from D, then the inequality of two differe
 
 @ thm_derives_names_unequal
 If the facts about pairs are provable from D, then the inequality of the codes of two different names is provable from D.
+
+@ def_not_free_codes_code
+The code of the class term NotFreeCodes(x), for the code t of the class term x.
+
+@ def_substitution_pairs_code
+The code of the class term SubstitutionPairs(x, s), for the codes t and u of the class terms x and s.
+
+@ def_letter_x_code
+The code of the variable x, which the closed formulas about free variables and substitution use.
+
+@ def_letter_y_code
+The code of the variable y, which the closed formulas about free variables and substitution use.
+
+@ def_letter_s_code
+The code of the variable s, which the closed formulas about free variables and substitution use.
+
+@ def_letter_p_code
+The code of the variable p, which the closed formulas about free variables and substitution use.
+
+@ def_letter_q_code
+The code of the variable q, which the closed formulas about free variables and substitution use.
+
+@ def_letter_u_code
+The code of the variable u, which the closed formulas about free variables and substitution use.
+
+@ def_letter_v_code
+The code of the variable v, which the closed formulas about free variables and substitution use.
+
+@ def_letter_a_code
+The code of the variable a, which the closed formulas about free variables and substitution use.
+
+@ def_letter_b_code
+The code of the variable b, which the closed formulas about free variables and substitution use.
+
+@ def_for_all_variable_code
+The code of the formula "for all x, f", for the code v of the variable x and the code p of the formula f.
+
+@ def_bound_variable_code
+The code of the pair of the tag of variables and t. It says how the variable with the name t is written in a code.
+
+@ def_scope_name
+The code of the name of the symbol ScopeSubstitution.
+
+@ def_scope_code
+The code of the formula that says how a substitution of s for x acts on the part p in the scope of the name y, for the codes of its class terms.
+
+@ def_if_related_code
+The code of the formula "if p and q are members of a and (p, q) is in SubstitutionPairs(x, s), then u", with the letters x and s.
+
+@ def_if_not_free_code
+The code of the formula "if p is a member of a and x is not free in p, then u", with the letter x.
+
+@ def_not_free_nullary_step_code
+The code of the formula that says when x is not free in a code made of no part, for the tag k.
+
+@ def_not_free_unary_step_code
+The code of the formula that says when x is not free in a code made of one part, for the tag k and the class a of the part.
+
+@ def_not_free_binary_step_code
+The code of the formula that says when x is not free in a code made of two parts, for the tag k and the classes a and b of the parts.
+
+@ def_not_free_ternary_step_code
+The code of the formula that says when x is not free in a code made of three parts, for the tag k and the classes a, b and c of the parts.
+
+@ def_not_free_symbol_step_code
+The code of the formula that says when x is not free in a code made of a name and a list, for the tag k and the class a of the part.
+
+@ def_not_free_variable_step_code
+The code of the formula that says when x is not free in a code made of a name, for the tag k.
+
+@ def_not_free_list_step_code
+The code of the formula that says when x is not free in a code made of a term in front of a list, for the classes a and b of the parts.
+
+@ def_not_free_binder_step_code
+The code of the formula that says when x is not free in a code made of a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
+
+@ def_not_free_named_binder_step_code
+The code of the formula that says when x is not free in a code made of a name, a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
+
+@ def_not_free_binding_step_code
+The code of the formula that says when x is not free in a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts. Here the bound variable is any name, and x is not free in the part below it.
+
+@ def_own_binder_step_code
+The code of the formula that says that x is not free in a code made of a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
+
+@ def_own_named_binder_step_code
+The code of the formula that says that x is not free in a code made of a name, a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
+
+@ def_own_binding_step_code
+The code of the formula that says that x is not free in a code made of a bound variable, a value and a body when x itself is the bound variable, for the tag k and the classes a and b of the parts.
+
+@ def_substitution_nullary_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of no part, for the tag k.
+
+@ def_substitution_unary_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of one part, for the tag k and the class a of the part.
+
+@ def_substitution_binary_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of two parts, for the tag k and the classes a and b of the parts.
+
+@ def_substitution_ternary_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of three parts, for the tag k and the classes a, b and c of the parts.
+
+@ def_substitution_symbol_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a name and a list, for the tag k and the class a of the part.
+
+@ def_substitution_variable_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a name, for the tag k.
+
+@ def_substitution_list_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a term in front of a list, for the classes a and b of the parts.
+
+@ def_substitution_binder_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a bound variable and a formula, for the tag k and the class a of the part.
+
+@ def_substitution_named_binder_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a name, a bound variable and a formula, for the tag k and the class a of the part.
+
+@ def_substitution_binding_step_code
+The code of the formula that says what the substitution of s for x makes of a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts.
+
+@ def_own_variable_step_code
+The code of the formula that says that the substitution of s for x takes the variable x to s, for the tag k and the class a of s.
+
+@ def_bound_scope_code
+The code of the formula that says that the substitution of s for x changes nothing below a binder of x.
+
+@ def_part_scope_code
+The code of the formula that allows the substitution of s for x below the binder of another name if x is not free there.
+
+@ def_value_scope_code
+The code of the formula that allows the substitution of s for x below the binder of another name if this name is not free in s.
+
+@ def_derives_not_free_negation_steps
+The formulas that say when x is not free are provable from D, for falsity, truth, the empty conjunction, the empty disjunction and negations.
+
+@ def_derives_not_free_connective_steps
+The formulas that say when x is not free are provable from D, for implications, conjunctions, disjunctions and biconditionals.
+
+@ def_derives_not_free_quantifier_steps
+The formulas that say when x is not free are provable from D, for membership, formula variables and the two quantifiers.
+
+@ def_derives_not_free_predicate_steps
+The formulas that say when x is not free are provable from D, for predicate symbols, defined binders of formulas and conditional formulas.
+
+@ def_derives_not_free_formula_binding_steps
+The formulas that say when x is not free are provable from D, for explicit substitution and let in formulas.
+
+@ def_derives_not_free_comprehension_steps
+The formulas that say when x is not free are provable from D, for variables, comprehensions and the two epsilon terms.
+
+@ def_derives_not_free_operator_steps
+The formulas that say when x is not free are provable from D, for operator symbols, defined binders of terms and conditional terms.
+
+@ def_derives_not_free_term_binding_steps
+The formulas that say when x is not free are provable from D, for explicit substitution and let in terms.
+
+@ def_derives_not_free_argument_steps
+The formulas that say when x is not free are provable from D, for lists of terms.
+
+@ def_derives_own_quantifier_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for the two quantifiers.
+
+@ def_derives_own_predicate_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for defined binders of formulas.
+
+@ def_derives_own_formula_binding_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for explicit substitution and let in formulas.
+
+@ def_derives_own_comprehension_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for comprehensions and the two epsilon terms.
+
+@ def_derives_own_operator_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for defined binders of terms.
+
+@ def_derives_own_term_binding_steps
+The formulas that say that x is not free where x itself is bound are provable from D, for explicit substitution and let in terms.
+
+@ def_derives_not_free_steps
+All formulas for the formation steps, for the inequality of pairs and for "x is not free" are provable from D.
+
+@ thm_derives_not_free_codes
+If these formulas are provable from D, t is a code term of the name x, and x is not free in c, then it is provable from D that x is not free in c.
+
+@ def_derives_substitution_negation_steps
+The formulas that say what a substitution makes of a code are provable from D, for falsity, truth, the empty conjunction, the empty disjunction and negations.
+
+@ def_derives_substitution_connective_steps
+The formulas that say what a substitution makes of a code are provable from D, for implications, conjunctions, disjunctions and biconditionals.
+
+@ def_derives_substitution_quantifier_steps
+The formulas that say what a substitution makes of a code are provable from D, for membership, formula variables and the two quantifiers.
+
+@ def_derives_substitution_predicate_steps
+The formulas that say what a substitution makes of a code are provable from D, for predicate symbols, defined binders of formulas and conditional formulas.
+
+@ def_derives_substitution_formula_binding_steps
+The formulas that say what a substitution makes of a code are provable from D, for explicit substitution and let in formulas.
+
+@ def_derives_substitution_comprehension_steps
+The formulas that say what a substitution makes of a code are provable from D, for variables, comprehensions and the two epsilon terms.
+
+@ def_derives_substitution_operator_steps
+The formulas that say what a substitution makes of a code are provable from D, for operator symbols, defined binders of terms and conditional terms.
+
+@ def_derives_substitution_term_binding_steps
+The formulas that say what a substitution makes of a code are provable from D, for explicit substitution and let in terms.
+
+@ def_derives_substitution_argument_steps
+The formulas that say what a substitution makes of a code are provable from D, for lists of terms.
+
+@ def_derives_scope_steps
+The three formulas for a substitution below a binder, and the two that say that x becomes s, are provable from D.
+
+@ def_derives_substitution_steps
+All formulas for "x is not free" and for substitution are provable from D.
+
+@ thm_derives_substitution_pairs
+If these formulas are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
 
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
