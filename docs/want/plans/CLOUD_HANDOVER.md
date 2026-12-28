@@ -30,7 +30,7 @@ Delete this file when the issues in work are closed.
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). Settled (see Decisions): `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Theory files, NBGT, BASE and MKTD3 pages too (PR 79). Open: the points of PR 79 below |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
-| #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
+| #26 | Done: formulas, LaTeX, links and the formation rules come from syntax trees (`program/mktd1/site/mktd1_tree_printer.ML`); the symbol pages take their data from one table with a row for each symbol (`program/mktd1/site/symbol_ontology_registry.ML`) |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
 
 ## The stop of 2026-12-28, 15:30 UTC
@@ -80,18 +80,9 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 
 ### Open issues without a branch
 - Not started: #39, #29, #21, #18, #17, #15, #3, #4, #22, #14, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
-- Partly done, see the table above: #26, #27 (open until the first publication of the site), #28, #33.
+- Partly done, see the table above: #27 (open until the first publication of the site), #28, #33.
 - #58: `tools/theorem_size_median.py` stops with KeyError 'MKTD1B' on the published data.
 - Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
-
-### #26, the rest: read, nothing changed, no branch
-1. `written_rule_html` in `program/mktd1/site/symbol_pages.ML` passes the text of a formation rule to `linkify_unicode_html_base` and `linkify_ansii_html_base` (`mktd1_linked_text.ML`), and is the only caller of these two scanners.
-2. `symbol_ontology_registry.ML` has two tables of handwritten texts, `raw_pedestal_metadata` (130 symbols) and `raw_formation_rule_info` (121); `lookup_symbol_spec` makes its record from them. `formation_rule_index` (18 rules) is still in `symbol_pages.ML`.
-
-Proposed, not tried: write each rule as premises and a conclusion built from pedestal trees, print it with `TreePrinter.capture` and the marks RuleOpen, RuleComma, RuleBar, RuleClose as `rule_text` in `mktd1_entry_data.ML` does,
-and show it with `render_captured`. Notation without a tree (Pi, the type arrow, simple_if) gets its marks from `TreePrinter.sign` and `part`. Then one table with one row per symbol, and delete the scanners. Keep `ansi_to_html`,
-`unicode_str_to_ansii`, `word_to_ansii` and `unicode_op_to_ansii`, which others use. `tests/test_ansii_parser.py` and `tools/check_symbol_ctors.py` read these files. Expect small differences in the text of the rules, such as (x:Class) for (x : Class);
-explain them in the issue. No test or gate ran, and there is no page export to compare with yet.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
