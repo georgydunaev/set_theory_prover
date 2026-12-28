@@ -124,5 +124,9 @@ if [ "$PUBLISH" = 1 ]; then
     "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
+  # [WHY] #31: the index pages may link the articles on MKTDS only when their PDFs are there. When the patch is on the site, it
+  # no longer applies and nothing happens; delete it then, with this step and its mention in docs/want/plans/CLOUD_HANDOVER.md.
+  SITE_PATCH="$ROOT/docs/want/plans/mktds_articles_site.patch"
+  if [ -f "$SITE_PATCH" ] && git -C "$SITE" apply --check "$SITE_PATCH" 2>/dev/null; then git -C "$SITE" apply "$SITE_PATCH"; fi
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"
 fi
