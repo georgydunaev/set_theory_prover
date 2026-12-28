@@ -80,8 +80,8 @@ struct
 
     (* ---- sets ---- *)
     (* |- isSet t for a term of the constructors above; other terms: from the theorems sets, else a hypothesis *)
-    val constructors = ["empty_class", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app", "code_bind", "code_bot",
-                        "implication_sign", "code_imp", "code_neg", "axiom_k", "axiom_s", "axiom_dn", "by_axiom", "by_mp", "universal_sign", "code_all"]
+    val constructors = ref ["empty_class", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app", "code_bind", "code_bot",
+                        "implication_sign", "code_imp", "code_neg", "axiom_k", "axiom_s", "axiom_dn", "by_axiom", "by_mp", "universal_sign", "code_all"]                 (* mktds_arithmetic.ML adds its own *)
     (* isSet s(x1, ..., xn) for sets x1, ..., xn: proved once for each symbol *)
     val set_lemmas : (string * thm) list ref = ref []
     val upair_is_set = convert (all a (all b (imps [set va, set vb] (set (sy "upair" [va, vb]))))) (MKTDSFromBase.theorem BasePairs.upair_set)
@@ -93,7 +93,7 @@ struct
         | Node ("pair", _, [r, s]) => impEs (at [r, s] MKTDSSideConditions.pair_is_set) [is_set sets r, is_set sets s]
         | Node ("upair", _, [r, s]) => impEs (at [r, s] upair_is_set) [is_set sets r, is_set sets s]
         | Node ("empty_class", _, _) => MKTDSSideConditions.empty_is_set
-        | Node (s, [], es) => if member s constructors then at_with (List.map (is_set sets) es) es (set_lemma s (length es))
+        | Node (s, [], es) => if member s (!constructors) then at_with (List.map (is_set sets) es) es (set_lemma s (length es))
                               else assume (set t)
         | _ => assume (set t))
     and set_lemma s n =

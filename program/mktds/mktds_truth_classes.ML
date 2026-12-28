@@ -619,10 +619,10 @@ struct
           in allSetI a (impI n (into sets (va, va) (impI q (raa (eq va (Var l))
                (notE open_variable_is_free (swap (sy "NotFreeIn" [zero, Var v]) v (assume q) (assume n))))))) end
         val third = close_def_with [a, b, c, e] (sy "isApplicationClosed" [whole]) (allSetIs [a, b, c, e] (impIs [inside va vb, inside vc ve] (never sets (code_app va vc, code_app vb ve))))
-        val fourth = close_def_with [y, a, b] (sy "isBindingClosed" [whole, Var l]) (allSetIs [y, a, b] (impIs [neg (eq vy zero), sy "NotFreeIn" [vy, Var l], inside va vb]
+        val fourth = close_def_with [y, a, b] (sy "isBindingClosed" [whole, zero, Var l]) (allSetIs [y, a, b] (impIs [neg (eq vy zero), sy "NotFreeIn" [vy, Var l], inside va vb]
                                            (never sets (code_bind vy va, code_bind vy vb))))
-        val closed_ = close_def_with [a] (sy "isInstanceClosed" [whole, Var l]) (andIs [first, second, third, fourth])
-        val [se, _, all_r] = parts 3 (open_def (assume h))
+        val closed_ = close_def_with [a] (sy "isSubstitutionClosed" [whole, zero, Var l]) (andIs [first, second, third, fourth])
+        val [se, _, all_r] = parts 3 (S.open_instance (assume h))
         val out = impE (#2 (in_pairs [se] spec (open_variable, Var k))) (impE (allE whole all_r) closed_)
         val th = allIs [k, l] (impIs [h, set (Var l)] (impE out (refl open_variable)))
       in allIs [e, V "t"] (at [ve, Var (V "t")] th) end
