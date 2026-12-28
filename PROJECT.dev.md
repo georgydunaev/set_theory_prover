@@ -67,7 +67,7 @@ last line (`tools/skipped_tests.py`).
   every page, PDF and check, and the page of the costs. The site's `generated/PEDESTAL_PASS.json` names the last
   commit that passed it. The other site runs use `--changed` and leave the PDFs of the outlines to the full run.
   At most one site run waits, because it takes the newest commit when its turn comes.
-  The full run takes place every two weeks, on a Sunday at 02:00, in the cloud (operator, 2026-12-28): `tools/full_run_cloud.sh`.
+  The full run takes place every two weeks, on a Monday between 03:00 and 05:00 (it starts at 03:17), in the cloud (operator, 2026-12-28): `tools/full_run_cloud.sh`.
 - *Costs.* The gate and the export write the time of each operation to `operations/` beside the gate's memory, and
   `python3 tools/cost_page.py SITE` makes the site's `costs/index.html` from them. The shares of tokens and credits are
   in `docs/reference/token_shares.tsv`, which says how to write it.

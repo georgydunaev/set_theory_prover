@@ -126,8 +126,7 @@ def stp_docs():
     # name there only says that an entry was renamed since the last run.
     for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/explain"):
         p = os.path.join(root, d)
-        out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
-               ]
+        out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))]
     return [f for f in out if os.path.isfile(f)]
 
 

@@ -71,9 +71,9 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
 Of the operator, 2026-12-28:
 - #64 yes, for new names only: existing names stay, since a name is part of a statement and of its code. Also ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
-- Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Sunday at 02:00 in the cloud, first on 3 January 2027. It has never been tried as a whole.
+- Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Monday between 03:00 and 05:00 in the cloud, first on 4 January 2027. It has never been tried as a whole.
   Tried in parts on 28 December, on local copies: the start script, the site run and the PDF lane with two small systems and three steps of the gate, and one export of all systems
-  (10 minutes). Not tried: the full gate beside the export, and all texts. No scheduled task existed on that day; the operator was asked.
+  (10 minutes). Not tried: the full gate beside the export, and all texts. The scheduled task was created on that day.
 - Sessions decide themselves and ask only when they cannot. Whoever solves an issue closes it.
 - The outline's header button starts with the buttons shown everywhere (site PR 2, merged).
 - #40 stays postponed.
