@@ -72,6 +72,8 @@ Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
 Of the operator, 2026-12-28:
 - #64 yes, for new names only: existing names stay, since a name is part of a statement and of its code. Also ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
 - Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Sunday at 02:00 in the cloud, first on 3 January 2027. It has never been tried as a whole.
+  Tried in parts on 28 December, on local copies: the start script, the site run and the PDF lane with two small systems and three steps of the gate, and one export of all systems
+  (10 minutes). Not tried: the full gate beside the export, and all texts. No scheduled task existed on that day; the operator was asked.
 - Sessions decide themselves and ask only when they cannot. Whoever solves an issue closes it.
 - The outline's header button starts with the buttons shown everywhere (site PR 2, merged).
 - #40 stays postponed.
@@ -80,6 +82,8 @@ Of the coordinating Claude session, not of the operator: the three naming detail
 subscript); for #58 the limit of 160 symbols is enough; #19 and #20 come last.
 
 ## Found on the way, for the operator
+0. The next full run will report statements above the limit of 160 symbols: `lem_substitution_pair_cases` of MKTD1A (2778), and in MKTD3 `dp_projection`,
+   `PartialOrder`, `Equivalence`, `w_rec_computation` and `w_ind_computation` (166 to 198). They have to be split; the pages are published all the same.
 1. `stm_semantic_completeness_of_full_theory` and `stm_negation_completeness_of_full_theory` range over all formulas,
    but fail for formulas with free variables, such as x = ∅. The paper on the model now says so; the two statements
    are unchanged. Decide whether they should be restricted to formulas without free variables.

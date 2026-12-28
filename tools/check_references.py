@@ -122,10 +122,12 @@ def site_files(repo):
 def stp_docs():
     root = REPO_DIR
     out = [os.path.join(root, f) for f in ("README.md", "FACTBOOK.md", "PROJECT.dev.md", "NOTATION.txt")]
-    for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/generated", "docs/explain"):
+    # [WHY] Not docs/generated/: programs write it from the code, and the site run does so after this check, so an unknown
+    # name there only says that an entry was renamed since the last run.
+    for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/explain"):
         p = os.path.join(root, d)
         out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
-                and f != "MKTD3_AXIOM_FOOTPRINT.txt"]
+               ]
     return [f for f in out if os.path.isfile(f)]
 
 
