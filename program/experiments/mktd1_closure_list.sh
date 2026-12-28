@@ -20,7 +20,7 @@ run() {   # run STATE CODE
     --eval "val () = ($2; OS.Process.exit OS.Process.success) handle e => (print (\"failed: \" ^ exnMessage e ^ \"\\n\"); OS.Process.exit OS.Process.failure);" </dev/null
 }
 save() {  # the code that saves piece number $1 as a child of the loaded state number $2
-  echo "use \"experiments/save_child_quickly.ML\"; PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", $2)"
+  echo 'use "experiments/save_child_quickly.ML"; '"PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", $2)"
 }
 if [ -z "${N}" ]; then
   BASE="$(ls -t "${REPO}"/build/heap/mktd1.*.state | head -1)"
