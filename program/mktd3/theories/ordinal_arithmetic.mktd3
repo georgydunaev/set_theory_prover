@@ -23,6 +23,8 @@ term theorem thm_one_is_ordinal :
   (In set1 ON)
   := (ms_member_from_eq (Succ EmptySet) ON set1 thm_one_is_successor_of_zero (thm_successor_is_ordinal EmptySet (fst thm_on_ind)));
 
+abbrevTerm naturals_with (P : (Pi (_ : Class) -> Prop)) : Class := (Kappa (fn (k : Class) => (And (In k omega) (P k))));
+
 term theorem thm_omega_induction :
   (Pi (P : (Pi (_ : Class) -> Prop)) (_ : (P EmptySet)) (_ : (Pi (n : Class) (_ : (In n omega)) (_ : (P n)) -> (P (Succ n)))) (n : Class) (_ : (In n omega)) ->
     (P n))
@@ -30,12 +32,12 @@ term theorem thm_omega_induction :
        (snd
          (snd
            (typed (And (isSet n) (And (In n omega) (P n)))
-             ((fst (def_omega n)) hn (Kappa (fn (k : Class) => (And (In k omega) (P k))))
-               (typed (isIndClass (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
-                 ((typed (In EmptySet (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
+             ((fst (def_omega n)) hn (naturals_with P)
+               (typed (isIndClass (naturals_with P))
+                 ((typed (In EmptySet (naturals_with P))
                     (thm_emptyset_is_set, (thm_emptyset_in_omega, zero))),
-                   (fn (k : Class) (hk : (In k (Kappa (fn (k : Class) => (And (In k omega) (P k)))))) =>
-                     (typed (In (Succ k) (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
+                   (fn (k : Class) (hk : (In k (naturals_with P))) =>
+                     (typed (In (Succ k) (naturals_with P))
                        ((thm_member_is_set (Succ k) omega (thm_successor_in_omega k (fst (snd hk)))),
                          ((thm_successor_in_omega k (fst (snd hk))), (step k (fst (snd hk)) (snd (snd hk))))))))))))));
 

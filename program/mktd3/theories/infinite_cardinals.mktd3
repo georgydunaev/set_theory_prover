@@ -75,21 +75,24 @@ term theorem thm_place_of_triple :
            (transport Class (fn (w : Class) => (Id Class (place c x y) (place c w (DunaevPr2 (DOPair x y))))) x (DunaevPr1 (DOPair x y)) (eq_sym (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y))
              (transport Class (fn (w : Class) => (Id Class (place c x y) (place c x w))) y (DunaevPr2 (DOPair x y)) (eq_sym (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y)) (refl (place c x y)))))));
 
+# q is a triple of members of b, and z is its place.
+abbrevFm place_of_triple (b z q : Class) := (And (In q (Times b (Times b b))) (Id Class z (place_of q)));
+
 term theorem thm_block_start_card :
   (Pi (b : Class) (_ : (In b ON)) -> (CardLessEq (block_start b) (Times b (Times b b))))
   := (fn (b : Class) (hb : (In b ON)) =>
        (thm_covered_class_card_less_eq (block_start b) (Times b (Times b b)) (fn (q z : Class) => (Id Class z (place_of q)))
          (fn (z : Class) (hz : (In z (block_start b))) =>
-           (thm_block_start_member z b hb hz (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
+           (thm_block_start_member z b hb hz (Exists Class (fn (q : Class) => (place_of_triple b z q)))
              (fn (c : Class) (hc : (in_block_at b z c)) =>
-               (hc (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
+               (hc (Exists Class (fn (q : Class) => (place_of_triple b z q)))
                  (fn (d : Class) (hd : (in_block b z c d)) =>
                    ((fn (os : (In (Succ c) ON)) (sb : (Subclass (Succ c) b)) =>
-                      ((fst (thm_ordinal_product_member (Succ c) (Succ c) os os d)) (fst (snd hd)) (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
+                      ((fst (thm_ordinal_product_member (Succ c) (Succ c) os os d)) (fst (snd hd)) (Exists Class (fn (q : Class) => (place_of_triple b z q)))
                         (fn (x : Class) (hx : (product_at (Succ c) (Succ c) d x)) =>
-                          (hx (Exists Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))))
+                          (hx (Exists Class (fn (q : Class) => (place_of_triple b z q)))
                             (fn (y : Class) (hy : (is_product (Succ c) (Succ c) d x y)) =>
-                              (ex_intro Class (fn (q : Class) => (And (In q (Times b (Times b b))) (Id Class z (place_of q)))) (DOPair c (DOPair x y))
+                              (ex_intro Class (fn (q : Class) => (place_of_triple b z q)) (DOPair c (DOPair x y))
                                 ((thm_times_pair b (Times b b) c (DOPair x y) (fst hd)
                                     (thm_times_pair b b x y (ms_restrict (Succ c) b x sb (fst hy)) (ms_restrict (Succ c) b y sb (fst (snd hy))))),
                                   (eq_trans z (place c x y) (place_of (DOPair c (DOPair x y)))

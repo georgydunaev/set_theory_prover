@@ -22,8 +22,6 @@ In two or more declarations: 40
     in transfinite_recursion.mktd3 thm_equal_values_equal_restrictions, alephs.mktd3 thm_class_map_restriction, alephs.mktd3 thm_same_values_same_restriction
 7 symbols, 3 occurrences: (transport Class (fn (w : Class) => ((In w) f)) p ((DOPair x) y) (snd hy) hp)
     in class_predicates.mktd3 thm_pigraph_characterization, universes.mktd3 thm_universe_map_is_member, limitation_of_size.mktd3 thm_class_map_is_class_function
-13 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => ((And ((In y) I)) (Id Class z ((collapse I) y))))) y) ((fst hy), (snd (snd hy))))
-    in order_types.mktd3 thm_order_type, limitation_of_size.mktd3 thm_collapsed_class_is_ordinal
 13 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => ((And ((In y) K)) (Id Class ((ValOf f) x) ((ValOf f) y))))) x) (hx, (refl ((ValOf f) x))))
     in order_types.mktd3 thm_value_image_same_size, products_and_maps.mktd3 thm_maps_exponent_monotone
 13 symbols, 2 occurrences: (fn (both : ((And (Id Class (DunaevPr2 p) (DunaevPr2 q))) (Id Class (DunaevPr1 p) (DunaevPr1 q)))) => ((((((((((thm_pairs_with_equal_parts A) B) A) B) p) q) hp) hq) (snd both)) (fst both)))
@@ -32,8 +30,6 @@ In two or more declarations: 40
     in cardinal_arithmetic.mktd3 thm_cardinal_power_of_sum, cardinal_arithmetic.mktd3 thm_cardinal_power_of_base_product
 13 symbols, 2 occurrences: ((((ex_intro Class) (fn (a : Class) => ((pair_starting p) a))) x) ((((ex_intro Class) (fn (b : Class) => (Id Class p ((DOPair x) b)))) y) (fst hy)))
     in relation_algebra.mktd3 thm_rel_compose_pairs_only, relation_algebra.mktd3 thm_rel_converse_pairs_only
-13 symbols, 2 occurrences: (snd ((typed ((And (isSet p)) ((Exists Class) (fn (x : Class) => ((Exists Class) (fn (y : Class) => ((((converse_edge R) p) x) y))))))) h))
-    in relation_algebra.mktd3 thm_rel_converse_pairs_only, relation_algebra.mktd3 thm_inverse_of_bijection
 12 symbols, 2 occurrences: (fn (P : Prop) => (fn (r : ((InPropList P) t)) => ((h P) ((typed ((InPropList P) (cons Prop Q t))) (((or_inr (Id Prop Q P)) ((InPropList P) t)) r)))))
     in list_connectives.mktd3 thm_conj_list_intro, list_connectives.mktd3 thm_disj_list_elim
 12 symbols, 2 occurrences: (fn (x : Class) => (fn (u : Class) => (fn (p : (Id Class x c)) => (fn (q : (Id Class u c)) => (((((eq_trans x) c) u) p) (((eq_sym u) c) q))))))
@@ -50,6 +46,10 @@ In two or more declarations: 40
     in prelude.mktd3 or_inl, prelude.mktd3 or_inr
 9 symbols, 2 occurrences: ((h Q) ((typed ((InPropList Q) (cons Prop Q t))) (((or_inl (Id Prop Q Q)) ((InPropList Q) t)) (refl Q))))
     in list_connectives.mktd3 thm_conj_list_intro, list_connectives.mktd3 thm_disj_list_elim
+9 symbols, 2 occurrences: (transport Class (fn (q : Class) => ((In q) b)) (DunaevPr1 ((DOPair x) y)) x ((thm_dunaev_pr1_derived x) y) (snd k))
+    in transfinite_recursion.mktd3 thm_pair_of_restriction, relation_algebra.mktd3 thm_restriction_pair
+9 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => (((collapse_of I) z) y))) y) ((fst hy), (snd (snd hy))))
+    in order_types.mktd3 thm_order_type, limitation_of_size.mktd3 thm_collapsed_class_is_ordinal
 8 symbols, 2 occurrences: ((h P) ((typed ((InPropList P) (cons Prop Q t))) (((or_inr (Id Prop Q P)) ((InPropList P) t)) r)))
     in list_connectives.mktd3 thm_conj_list_intro, list_connectives.mktd3 thm_disj_list_elim
 8 symbols, 2 occurrences: (fn (p : (Id Class x c)) => (fn (q : (Id Class u c)) => (((((eq_trans x) c) u) p) (((eq_sym u) c) q))))

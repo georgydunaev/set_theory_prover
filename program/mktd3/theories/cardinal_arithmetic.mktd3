@@ -365,27 +365,31 @@ term theorem thm_ordinal_division_unique :
          (fn (x : Class) (ox : (In x ON)) => (thm_ordinal_product_is_ordinal a x ha ox)) (fn (x : Class) (ox : (In x ON)) => ha)
          (fn (x y : Class) (ox : (In x ON)) (oy : (In y ON)) (h : (In x y)) => (thm_ordinal_product_next_subset a y x ha oy h)) c e d f));
 
+# The member a*c + d of the ordinal product a*b that belongs to the pair p = (d, c).
+abbrevTerm place_in_product (a p : Class) : Class := (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p));
+abbrevFm placed_by (a b x p : Class) := (And (In p (Times a b)) (Id Class x (place_in_product a p)));
+
 term theorem thm_cardinality_of_ordinal_product :
   (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (Id Class (Cardinality (OrdProduct a b)) (CardProduct a b)))
   := (fn (a b : Class) (ha : (In a ON)) (hb : (In b ON)) =>
        (typed (Id Class (Cardinality (OrdProduct a b)) (CardProduct a b))
          (same_card (OrdProduct a b) (Times a b)
-           ((thm_covered_class_card_less_eq (OrdProduct a b) (Times a b) (fn (p x : Class) => (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))
+           ((thm_covered_class_card_less_eq (OrdProduct a b) (Times a b) (fn (p x : Class) => (Id Class x (place_in_product a p)))
                (fn (x : Class) (hx : (In x (OrdProduct a b))) =>
-                 ((fst (thm_ordinal_product_member a b ha hb x)) hx (Exists Class (fn (p : Class) => (And (In p (Times a b)) (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))))
+                 ((fst (thm_ordinal_product_member a b ha hb x)) hx (Exists Class (fn (p : Class) => (placed_by a b x p)))
                    (fn (c : Class) (hc : (product_at a b x c)) =>
-                     (hc (Exists Class (fn (p : Class) => (And (In p (Times a b)) (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))))
+                     (hc (Exists Class (fn (p : Class) => (placed_by a b x p)))
                        (fn (d : Class) (hd : (is_product a b x c d)) =>
-                         (ex_intro Class (fn (p : Class) => (And (In p (Times a b)) (Id Class x (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))) (DOPair d c)
+                         (ex_intro Class (fn (p : Class) => (placed_by a b x p)) (DOPair d c)
                            ((thm_times_pair a b d c (fst (snd hd)) (fst hd)),
                              (transport Class (fn (w : Class) => (Id Class x (OrdSum (OrdProduct a w) (DunaevPr1 (DOPair d c))))) c (DunaevPr2 (DOPair d c)) (eq_sym (DunaevPr2 (DOPair d c)) c (thm_dunaev_pr2_derived d c))
                                (transport Class (fn (w : Class) => (Id Class x (OrdSum (OrdProduct a c) w))) d (DunaevPr1 (DOPair d c)) (eq_sym (DunaevPr1 (DOPair d c)) d (thm_dunaev_pr1_derived d c)) (snd (snd hd)))))))))))
                (fn (p : Class) =>
-                 (thm_equal_to_one_class (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p))))),
-             (thm_card_less_eq_by_operation (Times a b) (OrdProduct a b) (fn (p : Class) => (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)))
+                 (thm_equal_to_one_class (place_in_product a p)))),
+             (thm_card_less_eq_by_operation (Times a b) (OrdProduct a b) (fn (p : Class) => (place_in_product a p))
                (fn (p : Class) (hp : (In p (Times a b))) =>
                  (thm_ordinal_product_pair_member a b (DunaevPr2 p) (DunaevPr1 p) ha hb (fst (snd (thm_times_member a b p hp))) (fst (thm_times_member a b p hp))))
-               (fn (p q : Class) (hp : (In p (Times a b))) (hq : (In q (Times a b))) (e : (Id Class (OrdSum (OrdProduct a (DunaevPr2 p)) (DunaevPr1 p)) (OrdSum (OrdProduct a (DunaevPr2 q)) (DunaevPr1 q)))) =>
+               (fn (p q : Class) (hp : (In p (Times a b))) (hq : (In q (Times a b))) (e : (Id Class (place_in_product a p) (place_in_product a q))) =>
                  ((fn (sp : (splits a b p)) (sq : (splits a b q)) =>
                     ((fn (both : (And (Id Class (DunaevPr2 p) (DunaevPr2 q)) (Id Class (DunaevPr1 p) (DunaevPr1 q)))) =>
                        (thm_pairs_with_equal_parts a b a b p q hp hq (snd both) (fst both)))

@@ -3,13 +3,15 @@ use "class_operations.mktd3";
 
 section "Membership, inclusion, singletons, unordered pairs, unions and intersections";
 
+abbrevFm is_russell_class (R : Class) := (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x)))));
+
 term theorem thm_russell_class_not_set :
   (Not
     (Exists Class
       (fn (R : Class) => (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x)))))))))
-  := (fn (hExists : (Exists Class (fn (R : Class) => (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x))))))))) =>
+  := (fn (hExists : (Exists Class (fn (R : Class) => (And (isSet R) (is_russell_class R))))) =>
        (hExists False
-         (fn (R : Class) (hPairR : (And (isSet R) (Pi (x : Class) -> (Iff (In x R) (And (isSet x) (Not (In x x))))))) =>
+         (fn (R : Class) (hPairR : (And (isSet R) (is_russell_class R))) =>
            ((fn (hIn : (In R R)) => ((snd ((fst ((snd hPairR) R)) hIn)) hIn))
              ((snd ((snd hPairR) R))
                ((fst hPairR), (fn (hIn : (In R R)) => ((snd ((fst ((snd hPairR) R)) hIn)) hIn))))))));
@@ -128,7 +130,9 @@ member definition ValOf (F x : Class) (z : Class) :=
 
 # The values of the families F and G are equal, or members, at every x in A.
 # FamEq and FamIn: F and G have the same domain, and this holds at every x in both domains.
-definition FamEqOver (F G A : Class) : Prop := (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)));
+# The classes f and g have the same values on A.
+abbrevFm same_values (A f g : Class) := (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf f x) (ValOf g x)));
+definition FamEqOver (F G A : Class) : Prop := (same_values A F G);
 definition FamInOver (F G A : Class) : Prop := (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)));
 definition FamEq (F G : Class) : Prop := (And (Id Class (Dom F) (Dom G)) (FamEqOver F G (BinInter (Dom F) (Dom G))));
 definition FamIn (F G : Class) : Prop := (And (Id Class (Dom F) (Dom G)) (FamInOver F G (BinInter (Dom F) (Dom G))));
@@ -182,6 +186,12 @@ term theorem thm_model_stratification_trans :
 term theorem thm_singleton_elem_eq :
   (Pi (a z : Class) (_ : (In z (Singleton a))) -> (Id Class z a))
   := (fn (a z : Class) (hz : (In z (Singleton a))) => (snd ((fst (def_singleton a z)) hz)));
+
+term theorem thm_choice_of_singleton :
+  (Pi (a : Class) (_ : (isSet a)) -> (Id Class (choice (Singleton a)) a))
+  := (fn (a : Class) (sa : (isSet a)) =>
+       (thm_singleton_elem_eq a (choice (Singleton a))
+         (axm_global_choice (Singleton a) (ex_intro Class (fn (x : Class) => (In x (Singleton a))) a (thm_singleton_self_in a sa)))));
 
 term theorem thm_singleton_subset_upair_left :
   (Pi (a b : Class) -> (Subclass (Singleton a) (UPair a b)))

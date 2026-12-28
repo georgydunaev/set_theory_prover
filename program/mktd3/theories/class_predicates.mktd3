@@ -12,7 +12,7 @@ abbrevFm class_map_unfolded (f A B : Class) :=
   (And (isFunc f)
     (And (Pi (p : Class) (_ : (In p f)) ->
            (pair_in A B p))
-      (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
+      (Pi (x : Class) (_ : (In x A)) -> (has_value_in f x B))));
 abbrevFm func_unfolded (f : Class) :=
   (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z));
 abbrevFm injective_unfolded (f : Class) :=
@@ -227,7 +227,7 @@ term theorem thm_class_map_func :
 
 term theorem thm_class_map_total :
   (Pi (f A B : Class) (_ : (ClassMap f A B)) (x : Class) (_ : (In x A)) ->
-    (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))
+    (has_value_in f x B))
   := (fn (f A B : Class) (m : (ClassMap f A B)) => (snd (snd (typed (class_map_unfolded f A B) m))));
 
 # The members of the product are the set functions f with FamIn f F, as in MKTD1A.
@@ -251,7 +251,7 @@ term theorem thm_pigraph_characterization :
                                          (ex_intro Class (fn (y : Class) => (And (In y V) (Id Class p (DOPair x y)))) y
                                            ((thm_every_set_in_v y (thm_member_is_set y (ValOf F x) (snd (snd hy)))), (fst hy)))))))))),
                            (fn (x : Class) (hx : (In x (Dom f))) =>
-                             ((snd (typed (And (isSet x) (has_value f x)) hx)) (Exists Class (fn (y : Class) => (And (In y V) (In (DOPair x y) f))))
+                             ((snd (typed (And (isSet x) (has_value f x)) hx)) (has_value_in f x V)
                                (fn (y : Class) (hy : (In (DOPair x y) f)) =>
                                  (ex_intro Class (fn (y : Class) => (And (In y V) (In (DOPair x y) f))) y
                                    ((thm_every_set_in_v y (snd (thm_dunaev_pair_components_set x y (thm_member_is_set (DOPair x y) f hy)))), hy)))))))))),
