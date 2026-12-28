@@ -202,13 +202,7 @@ Schema sub_add_member (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (
 
 Schema member_sub_add_gap (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (x : (Cut K T)) (y : (Cut K T)) (t : (rel (ring K))) (r : (rel (ring K))) (s : (rel (ring K))) (m : (Mem K T x r)) (k : (flt K t r)) (n : (Outside K T y t)) (g : (GapAt K T y (rsub (ring K) r t) s))
     : (Mem K T (cutAdd K T h (cutSub K T h x y) y) t) :=
-  (mem_eq K T (cutAdd K T h (cutSub K T h x y) y) (radd (ring K) (rsub (ring K) t s) s) t (eq_trans (rel (ring K)) (radd (ring K) (rsub (ring K) t s) s) (radd (ring K) (radd (ring K) (rneg (ring K) s) t) s) t
-      (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) u s)) (rsub (ring K) t s) (radd (ring K) (rneg (ring K) s) t) (gcomm (additive (ring K)) t (rneg (ring K) s)))
-      (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rneg (ring K) s) t) s) (radd (ring K) (rneg (ring K) s) (radd (ring K) t s)) t
-        (gassoc (additive (ring K)) (rneg (ring K) s) t s)
-        (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) s) (radd (ring K) t s)) (radd (ring K) (rneg (ring K) s) (radd (ring K) s t)) t
-          (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) (rneg (ring K) s) u)) (radd (ring K) t s) (radd (ring K) s t) (gcomm (additive (ring K)) t s))
-          (ring_neg_add_cancel (ring K) s t))))
+  (mem_eq K T (cutAdd K T h (cutSub K T h x y) y) (radd (ring K) (rsub (ring K) t s) s) t (ring_sub_add (ring K) t s)
       (cut_op_in K T h (a. b. (radd (ring K) a b)) (add_operation K) (cutSub K T h x y) y (rsub (ring K) t s) s (in_sub K T h x y (rsub (ring K) t s) (radd (ring K) s (rsub (ring K) r t)) (fsub_nonneg K s t (fst (below_nonmember K T y s t (fst g) (fst n) (snd n))))
         (both (Outside K T y (radd (ring K) s (rsub (ring K) r t))) (Mem K T x (radd (ring K) (rsub (ring K) t s) (radd (ring K) s (rsub (ring K) r t)))) (both (fle K (rzero (ring K)) (radd (ring K) s (rsub (ring K) r t))) (Not (Mem K T y (radd (ring K) s (rsub (ring K) r t)))) (fadd_nonneg K s (rsub (ring K) r t) (mem_nonneg K T y s (fst g)) (fsub_nonneg K t r (fst k))) (snd g)) (mem_eq K T x r (radd (ring K) (rsub (ring K) t s) (radd (ring K) s (rsub (ring K) r t))) (eq_trans (rel (ring K)) r (radd (ring K) r (rzero (ring K))) (radd (ring K) (rsub (ring K) t s) (radd (ring K) s (rsub (ring K) r t)))
       (eq_sym (rel (ring K)) (radd (ring K) r (rzero (ring K))) r (group_zero_right (additive (ring K)) r))

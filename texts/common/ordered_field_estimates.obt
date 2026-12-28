@@ -40,19 +40,13 @@ Schema fsub_le_of_le_add (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring
       (refl (rsub (ring K) x y))
       (eq_trans (rel (ring K)) (rsub (ring K) (radd (ring K) y z) y) (radd (ring K) y (rsub (ring K) z y)) z
         (gassoc (additive (ring K)) y z (rneg (ring K) y))
-        (eq_trans (rel (ring K)) (radd (ring K) y (rsub (ring K) z y)) (radd (ring K) y (radd (ring K) (rneg (ring K) y) z)) z
-          (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) y u)) (rsub (ring K) z y) (radd (ring K) (rneg (ring K) y) z) (gcomm (additive (ring K)) z (rneg (ring K) y)))
-          (ring_add_neg_cancel (ring K) y z)))
+        (group_add_sub (additive (ring K)) y z))
       (fle_add K x (radd (ring K) y z) (rneg (ring K) y) h)) ;
 
 # y + (x - y) = x
 Schema fadd_sub (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K)))
     : (Id (rel (ring K)) (radd (ring K) y (rsub (ring K) x y)) x) :=
-  (eq_trans (rel (ring K)) (radd (ring K) y (rsub (ring K) x y)) (radd (ring K) x (rsub (ring K) y y)) x
-    (ring_add_left_comm (ring K) y x (rneg (ring K) y))
-    (eq_trans (rel (ring K)) (radd (ring K) x (rsub (ring K) y y)) (radd (ring K) x (rzero (ring K))) x
-      (eq_map (rel (ring K)) (rel (ring K)) (u. (radd (ring K) x u)) (rsub (ring K) y y) (rzero (ring K)) (group_neg_right (additive (ring K)) y))
-      (group_zero_right (additive (ring K)) x))) ;
+  (group_add_sub (additive (ring K)) y x) ;
 
 # ---- midpoints ----
 
