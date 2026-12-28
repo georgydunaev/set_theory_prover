@@ -216,7 +216,12 @@ fi
 # change to commit, so it is built on every run, after mathematics/outline.html above.
 status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
 timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
-if changed book foundations .; then
+# [WHY] The book reads some of the generated statements only, and no test, document or script. Everything else counts as
+# an input, so a new kind of source is not missed.
+BOOK_STATEMENTS="$(cd "${P}/foundations" && grep -ohE '\\pedestalstmt\{[a-z][^}]*\}' ./*.tex | sed -E 's/.*\{(.*)\}/generated\/latex\/\1.tex/' | sort -u)"
+# shellcheck disable=SC2086
+if changed book foundations . ':!generated/latex' ':!tests' ':!docs' ':!*.md' ':!GOALS*.txt' ':!foundations' ':!*.py' \
+    || changed book foundations ${BOOK_STATEMENTS:-generated/latex}; then
   status "RUNNING build foundations book (foundations ${F_SHA})"
   OUT="${RUN}/book"; mkdir -p "${OUT}"
   pass() { (cd "${P}/foundations" && timeout 300 pdflatex -interaction=nonstopmode \
