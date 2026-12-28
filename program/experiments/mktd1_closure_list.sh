@@ -17,7 +17,8 @@ exec 9>"${DIR}/lock"; flock -n 9 || { echo "another piece is running" >&2; exit 
 cd "${REPO}/program"
 N="$(ls "${DIR}" | sed -n 's/^piece\.\([0-9]*\)\.state$/\1/p' | sort -n | tail -1)"
 run() {   # run STATE CODE
-  poly -q --maxheap "${HEAP}" --eval "val () = PolyML.SaveState.loadState \"$1\";" \
+  # [WHY] minheap: below it Poly/ML 5.7.1 runs a pass of its collector that merges equal data, which took nine tenths of the time here.
+  poly -q -H 4000 --minheap 4000 --maxheap "${HEAP}" --eval "val () = PolyML.SaveState.loadState \"$1\";" \
     --eval "val () = ($2; OS.Process.exit OS.Process.success) handle e => (print (\"failed: \" ^ exnMessage e ^ \"\\n\"); OS.Process.exit OS.Process.failure);" </dev/null
 }
 save() {  # the code that saves piece number $1 on top of the state of heap_debug.sh

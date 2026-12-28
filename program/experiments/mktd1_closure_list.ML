@@ -56,17 +56,21 @@ in
     in List.app visit (List.rev names); List.rev (!result) end
   val {D,list,asContext,member} = axiomClass "axioms_of_closure" axioms
   val () = say ("the class of the axioms: " ^ seconds start ^ " s")
+  (* [WHY] Checked for T at once: the pedestal remembers it for a named theorem, so the last InT is short. *)
+  fun inT th = (ignore (ThmWithPrf.InT th); th)
   val count = ref 0
-  fun keep nm th = (count := !count + 1; ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th)
+  fun keep nm th = (count := !count + 1; inT (ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th))
   val translation = translate {D = D,member = member,keep = keep}
   val table = ref ([] : (Class.Expression * Thm) list)
   (* the closed formula number i, with its code as in the premise *)
   fun derived (i,(code,th)) =
     let
       val v = provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th))
-      val same = SyntaxImageKit.written code
-      val v = rw (eqSym same) (provable (D,code)) (writtenAs (provable (D,#2 (dest_eq (concl same)))) v)
-    in table := (code,ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v) :: !table end
+      val c = List.nth (relationArguments (case concl v of EInject (HP (TpSymbol (_,_,vals))) => vals | _ => err "a derivation"),1)
+      val (short,same) = (writtenCode c,SyntaxImageKit.written code)
+      val _ = if #2 (dest_eq (concl short)) = #2 (dest_eq (concl same)) then () else err "a derivation of another formula"
+      val v = rw (eqTrans short (eqSym same)) (provable (D,code)) v
+    in table := (code,inT (ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v)) :: !table end
   (* what is left to prove, with the names for the measurement *)
   val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
                   @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed needed))

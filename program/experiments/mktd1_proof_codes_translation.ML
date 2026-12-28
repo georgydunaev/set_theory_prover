@@ -361,6 +361,9 @@ local
 in
   val treeOfFormula = formulaTree
   val writtenAs = adapt
+  (* |- c = the code with pairs, without constants. [WHY] By the equality of the parts: adapt rewrites the whole statement for each constant,
+     which for the code of a long axiom took more than 10 GB. *)
+  val writtenCode = SyntaxImageKit.writtenBy (Option.map #1 o definitionOf)
   (* the facts about codes that are proved so far, by their kinds *)
   fun facts () =
     let fun all f t = Array.foldl (fn (l,r) => map (f o #2) l @ r) [] t
