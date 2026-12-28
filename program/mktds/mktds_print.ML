@@ -47,8 +47,9 @@ struct
       | Node ("Subclass", _, [s, t]) => between (term s) s_sub (term t)
       | Node ("Eq", _, [s, t]) => term s ^ " = " ^ term t
       | Node ("Bot", _, _) => s_bot
+      | Node ("Not", _, [Node ("Eq", _, [s, t])]) => between (term s) (" " ^ s_neq ^ " ") (term t)
       | Node ("Not", _, [p]) => s_neg ^ (case p of
-            Node (s, _, _) => if relation s then "(" ^ scope p ^ ")" else part p | _ => part p)
+            Node _ => if relation p then "(" ^ scope p ^ ")" else part p | _ => part p)
       | _ => term e
     (* a list of two members or more with the sign between them, a shorter one in brackets, as in MKTD1A *)
     and listing big sign ps =
@@ -59,8 +60,11 @@ struct
       case e of
         Node (s, _, ps) => member s ["Imp", "Iff"] orelse (member s ["And", "Or"] andalso length ps > 1) | _ => false
     (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1A, MKTD2 and MKTD3 (operator, 2026-12-26) *)
-    and relation s = member s ["In", "Eq", "Subclass"]
-    and operand e = case e of Node (s, _, _) => if relation s then "(" ^ scope e ^ ")" else part e | _ => part e
+    and relation e = case e of
+        Node ("Not", _, [Node (s, _, _)]) => s = "Eq"
+      | Node (s, _, _) => member s ["In", "Eq", "Subclass"]
+      | _ => false
+    and operand e = if relation e then "(" ^ scope e ^ ")" else part e
     (* behind a quantifier *)
     and body e = if open_outside e then part e else scope e
     and part e =

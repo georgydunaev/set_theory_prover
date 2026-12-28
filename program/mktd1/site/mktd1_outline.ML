@@ -628,7 +628,7 @@ fun write_outline () : int =
       in notation_form (
         if one_of ["formula-metavariables", "variables"] then NfLetters (String.concatWith " " (String.tokens Char.isSpace glyph))
         else if one_of ["quotation", "antiquotation", "metalevel-brackets"] then brackets ()
-        else if one_of ["impl-conn", "iff-conn", "and-conn", "or-conn", "eq-pred", "turnstile-derivability"] then NfInfix glyph
+        else if one_of ["impl-conn", "iff-conn", "and-conn", "or-conn", "eq-pred", "neq-pred", "turnstile-derivability"] then NfInfix glyph
         else if one_of ["neg-conn"] then NfPrefix glyph
         else if one_of ["enc", "eval", "ifv-pred", "ffi-pred", "nfv-pred"] then NfCall glyph
         else if one_of ["forall-binder", "exists-binder", "eps-binder", "eps-class-binder"] then NfBinder glyph
