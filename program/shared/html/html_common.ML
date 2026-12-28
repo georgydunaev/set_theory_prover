@@ -1665,10 +1665,10 @@ fun theory_file_fragments path : string -> string option =
                in if OS.FileSys.access (file, []) then SOME (read file) else NONE end
   end;
 
-(* The first section of an outline: the rules of a theory file. notes: what the reader must know about them. *)
+(* The first section of an outline: the rules of the theory file path. notes: what the reader must know about them. *)
 fun outline_rules_html path notes rules =
   htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-    (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in program/" ^ html_escape path) ^
+    (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in " ^ html_escape path) ^
      htDivA [htAttr "class" "obt"]
        (String.concat (List.map (fn n => htSpanA [htAttr "class" "comment"] ("# " ^ html_escape n) ^ "\n") notes) ^
         (if null notes then "" else "\n") ^ rules));

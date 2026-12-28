@@ -6,6 +6,7 @@
    (tools/publish_pages.py). *)
 
 use "shared/html/displayed_names.ML";
+use "shared/html/marked_signs.ML";
 use "shared/html/discouraged_fields.ML";
 
 structure MinimalSystemPages =
@@ -13,10 +14,11 @@ struct
   fun pad n s = if String.size s >= n then s ^ " " else StringCvt.padRight #" " n s
   val shown = htCode o html_escape
   (* one record: kind label (outline column), folder, badge, number, name, fields (label, html),
-     statement in plain text. A formula may have names marked by DisplayedNames.mark *)
+     statement in plain text. A formula may have names marked by DisplayedNames.mark and signs marked by MarkedSigns.sign *)
   type record = {kind : string, folder : string, badge : string * string, num : string,
                  name : string, fields : (string * string) list, text : string}
-  fun formula_cell text = htDivA (htClass "formula-unicode") (DisplayedNames.html text)
+  fun formula_cell text = if MarkedSigns.is_marked text then MarkedSigns.formula text
+                          else htDivA (htClass "formula-unicode") (DisplayedNames.html text)
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
      system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
   fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
@@ -33,19 +35,34 @@ struct
                ("Status", "An SML value that expands to a " ^ kind ^ "; it is not a symbol of the language.")],
      text = left ^ " := " ^ right}
 
+  (* What a system may have beside its records, and most have not.
+     labels: the entries whose use is discouraged (discouraged_fields.ML).
+     levels: the depth of the section of each number, 1 or 2; a section of level 2 is inside the last one of level 1.
+     theory_file: the theory file, if it is not the file source: its path from program/ or an absolute path, and how the outline names it.
+     json: more fields of a record in the JSON file, as JSON.
+     also_in: the other systems that have an entry under the same name; it is asked when shared_theorems.ML has no row for the entry.
+     entries: the name of the page that lists the entries. *)
+  type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
+                 json : record -> (string * string) list,
+                 also_in : string -> string list, entries : string}
+  val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, json = fn _ => [],
+                           also_in = fn _ => [], entries = "entries.html"}
+  fun with_labels labels : extras =
+    {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, json = #json no_extras,
+     also_in = #also_in no_extras, entries = #entries no_extras}
+
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records);
-     citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML)
-     labels: the entries whose use is discouraged (discouraged_fields.ML); publish is for a system without labels *)
-  fun publish_labelled (labels : DiscouragedFields.labels)
+     citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
+  fun publish_with ({labels, levels, theory_file = given_theory_file, json, also_in, entries = entries_name} : extras)
               {system, generator, source, source_text : string option, subtitle, about, articles,
                citations : (string * string list) list, sections : (string * record list) list} =
     let
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
-        (system_index_page system, page_of "outline", page_of "entries.html", page_of "library.json")
+        (system_index_page system, page_of "outline", page_of entries_name, page_of "library.json")
       val stem = String.map Char.toLower system     (* the name of its papers *)
       fun record_href (r : record) = system ^ "/" ^ #folder r ^ "/" ^ #name r ^ ".html"
       val all_records = List.concat (List.map #2 sections)
@@ -54,10 +71,20 @@ struct
 
       (* a system with a theory file: the download is this file, which ./obelisk compile checks; its rule
          blocks stand first in the outline, and its proofs on the theorem pages, as they are written in the file *)
-      val theory_file = if String.isSuffix ".obt" source then SOME (String.extract (source, size "program/", NONE)) else NONE
-      val fragments = Option.map theory_file_fragments theory_file
+      val theory_file =
+        case given_theory_file of
+            SOME given => SOME given
+          | NONE => if String.isSuffix ".obt" source
+                    then let val path = String.extract (source, size "program/", NONE) in SOME (path, "program/" ^ path) end else NONE
+      val fragments = Option.map (theory_file_fragments o #1) theory_file
       fun fragment name = Option.mapPartial (fn get => get name) fragments
-      fun proof_of (rc : record) = if #kind rc = "Thm" then fragment ("Thm_" ^ #name rc) else NONE
+      fun proof_of (rc : record) = fragment ("Thm_" ^ #name rc)
+      val pages : string HashArray.hash = HashArray.hash 4096
+      val () = List.app (fn rc => HashArray.update (pages, #name rc, record_href rc)) all_records
+      fun address root name = Option.map (fn href => root ^ href) (HashArray.sub (pages, name))
+      (* in the outline a sign leads to a row *)
+      fun row_address name = Option.map (fn _ => "#" ^ name) (HashArray.sub (pages, name))
+      val with_signs = List.exists (fn rc => MarkedSigns.is_marked (#text rc)) all_records
 
       (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula
          display controls: these systems have one notation. [root] leads from the page to the stage root. *)
@@ -67,7 +94,8 @@ struct
           htHtmlA [htAttr "lang" "en"]
             (htHead (htMetaA [htAttr "charset" "UTF-8"] ^
                      htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^
-                     htTitle (system ^ " " ^ title) ^ pages_css_link root) ^ "\n" ^
+                     htTitle (system ^ " " ^ title) ^ pages_css_link root ^
+                     (if with_signs then formula_display_assets root else "")) ^ "\n" ^
              htBody
                (header ^ htMain body)) ^ "\n"
       fun page root (title, subtitle, body) =
@@ -98,13 +126,16 @@ struct
                  (fn n => List.exists (fn rc => is_statement rc andalso #name rc = n) all_records)
       fun in_systems root (rc : record) =
         if not (is_statement rc) then []
-        else case systems_cell root (same_statement system (#name rc)) of
+        else case systems_cell root (case (same_statement system (#name rc), also_in (#name rc)) of
+                                         ([], []) => []
+                                       | ([], others) => List.map (fn s => (s, #name rc)) (system :: others)
+                                       | (present, _) => present) of
                  SOME cell => [(in_systems_label, cell)] | NONE => []
       val uses = UsedBy.table citations
       val has_uses = not (null citations)
       fun record_link root name =
-        case List.find (fn rc => #name rc = name) all_records of
-            SOME rc => htAA [htAttr "href" (root ^ record_href rc)] (shown name)
+        case address root name of
+            SOME href => htAA [htAttr "href" href] (shown name)
           | NONE => shown name
       (* [WHY] The proofs of a system may record the uses of one kind only (MKTDS: of theorem schemes); an entry of another
          kind does not say that no proof cites it. *)
@@ -117,7 +148,7 @@ struct
         else raise Fail (source ^ ": the label of " ^ name ^ " names no entry of the pages")) labels
       fun record_table root (rc : record) =
         let
-          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") value)
+          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html (address root) value))
           val inner =
             htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
@@ -146,14 +177,20 @@ struct
         {name = #name rc, kind = #kind rc, number = {shown = #num rc, href = NONE},
          html = htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
-                "  " ^ DisplayedNames.html (#text rc) ^ "\n" ^
+                "  " ^ MarkedSigns.html row_address (#text rc) ^ "\n" ^
                 (case DiscouragedFields.outline_html labels (record_link "") (#name rc) of "" => "" | c => "  " ^ c ^ "\n") ^
                 (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
-         text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ DisplayedNames.plain (#text rc) ^ "\n" ^
+         text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ MarkedSigns.plain (#text rc) ^ "\n" ^
                 (case DiscouragedFields.outline_text labels (#name rc) of "" => "" | c => "  " ^ c ^ "\n")}
-      val tree = List.map (fn (title, rs) =>
-        OlSection {title = title, expanded = true, namespace = NONE,
-                   children = List.map (fn rc => OlItem (row rc)) rs}) sections
+      fun section_tree (level, []) = ([], [])
+        | section_tree (level, waiting as (i, (title, rs)) :: rest) =
+            if levels i < level then ([], waiting)
+            else
+              let val (inner, rest) = section_tree (level + 1, rest)
+                  val (others, rest) = section_tree (level, rest)
+              in (OlSection {title = title, expanded = true, namespace = NONE,
+                             children = List.map (fn rc => OlItem (row rc)) rs @ inner} :: others, rest) end
+      val tree = #1 (section_tree (1, ListPair.zip (upto (List.length sections), sections)))
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),
@@ -180,13 +217,14 @@ struct
       (* a theory file is the download with its proofs; otherwise the outline as text, without proofs *)
       val (download, download_text) =
         case theory_file of
-            SOME path => (outline_theory_file system, outline_intro_text system ^ "\n" ^ theory_file_text path)
+            SOME (path, _) => (outline_theory_file system, outline_intro_text system ^ "\n" ^ theory_file_text path)
           | NONE => (outline_text_file system,
                      outline_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
                                    sections = NONE, kinds = String.concatWith " " kinds, rules = "", tree = tree})
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
-        "\", \"statement\": \"" ^ json_escape (DisplayedNames.plain (#text rc)) ^ "\"}"
+        "\", \"statement\": \"" ^ json_escape (MarkedSigns.plain (#text rc)) ^ "\"" ^
+        String.concat (List.map (fn (key, value) => ", \"" ^ key ^ "\": " ^ value) (json rc)) ^ "}"
       val library_json =
         "{\n" ^
         "  \"_provenance\": \"AUTO-GENERATED by " ^ generator ^ " from " ^ source ^ ". DO NOT EDIT BY AI OR HAND.\",\n" ^
@@ -197,7 +235,7 @@ struct
       fun write rel text = write_file (stage ^ "/" ^ rel) text
       fun mkdir d = OS.FileSys.mkDir d handle OS.SysErr _ => ()
       val _ = mkdir (stage ^ "/" ^ system)
-      val _ = List.app (fn (_, rs) => mkdir (stage ^ "/" ^ system ^ "/" ^ #folder (hd rs))) sections
+      val _ = List.app (fn rc => mkdir (stage ^ "/" ^ system ^ "/" ^ #folder rc)) all_records
       val _ = List.app (write_record stage) all_records
       val _ = write index_page index_html
       val _ = write entries entries_html
@@ -213,10 +251,11 @@ struct
       val _ = write (outline_stem ^ ".html")
                 (outline_document (system, outline_number_width tree,
                   (case (theory_file, fragment "rules") of
-                       (SOME path, SOME html) => outline_rules_html path [] html | _ => "") ^
+                       (SOME (_, name), SOME html) => outline_rules_html name [] html | _ => "") ^
                   outline_tree_html tree))
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end
-  fun publish what = publish_labelled [] what
+  fun publish_labelled labels = publish_with (with_labels labels)
+  fun publish what = publish_with no_extras what
 end;
