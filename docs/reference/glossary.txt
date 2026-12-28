@@ -329,7 +329,7 @@ Reflective symbol: a symbol that speaks about syntax or derivability, such as [[
 
 Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
-Printer annotation: [x @ T], shown only in displayed schemata of types.
+Printer annotation: [x @ T], shown only in displayed formulas with sorts.
 
 @ mktd1/status | Status of an entry
 What the [[pedestal]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
@@ -357,13 +357,13 @@ Num: the entry number. Title: a short name. Classification: definition, axiom, r
 
 In plain words: one sentence saying what the formula means.
 
-Formula (Unicode), (ASCII): the same formula in two notations.
+Formula (Unicode), (ASCII): the same formula in two notations. The rows in ASCII are hidden until the button Show ASCII shows them.
 
-Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]). It is left out when the formula has nothing to annotate.
+Formula with Sorts: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]). It is hidden until the button Show sorts shows it, and left out when the formula has nothing to annotate.
 
 Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A [[side-condition|side condition]] may be a reflective formula. A requirement on the supplied proof appears in words, as in <<rul_in_t|InT>>.
 
-The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its schema, 2 for judgements, which speak about expressions.
+The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and the formula with sorts, 2 for judgements, which speak about expressions.
 
 Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and a page without the row Definitions Used is of an entry whose proof uses no definition.
 

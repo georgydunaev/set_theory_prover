@@ -131,7 +131,7 @@ fun is_trivial_side_condition (sc: string) : bool =
   end;
 
 (* The texts of an entry. Each function below prints the same trees of the pedestal, so the formula, the judgements, the side
-   condition and the schema of types cannot diverge; inside TreePrinter.capture the texts carry the marks of the trees. *)
+   condition and the formula with sorts cannot diverge; inside TreePrinter.capture the texts carry the marks of the trees. *)
 local
   open TreePrinter
   val quoted_formula = Truth.Expression.Expression.dStr dStr_init
