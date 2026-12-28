@@ -53,7 +53,9 @@ class OutlineOrder(unittest.TestCase):
             self.skipTest("the site has no data of derivations yet: they are published by the next site run")
         if not PROOFS.is_dir():
             self.skipTest("the site repository is not beside this one")
-        cited = {file.stem: {premise for step in json.loads(file.read_text(encoding="utf-8"))["steps"]
+        if '"lines":' not in next(PROOFS.glob("*.json")).read_text(encoding="utf-8"):
+            self.skipTest("the data of the site has its old form: it is published again by the next site run")
+        cited = {file.stem: {premise for step in json.loads(file.read_text(encoding="utf-8"))["lines"]
                              for premise in step.get("premises", ()) if isinstance(premise, str)}
                  for file in PROOFS.glob("*.json")}
         self.assertTrue(any(cited.values()), "no citation found: has the form of the data changed?")

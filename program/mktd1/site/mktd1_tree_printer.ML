@@ -348,6 +348,59 @@ struct
         val _ = (emit := NONE; PrintOccurrence.writer := NONE)
     in (print () before back ()) handle e => (back (); raise e) end
 
+  (* ------------- the closed subtrees of a derivation (#8531) ------------- *)
+
+  (* A subtree that can have a name in a derivation: a context, a formula, a class term, and the last two also as expressions
+     of formulas and of class terms. *)
+  datatype subtree =
+      ContextTree of Ctx.Expression
+    | FormulaTree of Truth.Expression | FormulaExpression of Truth.Expression.Expression
+    | ClassTree of Class.Expression | ClassExpression of Class.Expression.Expression
+
+  (* print with add applied to every closed formula and class term and its text, the inner ones first; the text that add gives
+     stands in the text around it. Closed: no variable in it is bound by a binder that stands outside it.
+     [WHY] A variable is bound here if its name is the name of a binder around it, also inside a quotation. So a subtree
+     may be taken for an open one, but never an open one for a closed one. *)
+  fun grouped add print =
+    let
+      val lowest = ref (NONE : int option)       (* the outermost binder of the variables printed so far *)
+      fun least (SOME a, SOME b) = SOME (Int.min (a, b)) | least (a, NONE) = a | least (NONE, b) = b
+      fun occurrence role text =
+        (case role of PrintOccurrence.Bound id => lowest := least (!lowest, SOME id) | _ => (); text)
+      (* [WHY] the pedestal's printers do not report the binders t/x and let *)
+      fun scoped old dsz e =
+        case e of
+            ESubst (_, _, v) => PrintOccurrence.binding v (fn _ => old dsz e)
+          | ELet (_, _, v) => PrintOccurrence.binding v (fn _ => old dsz e)
+          | _ => old dsz e
+      fun closed sort tree old dsz e =
+        let
+          val first = !PrintOccurrence.serial    (* the binders inside e get this number and the next ones *)
+          val outside = !lowest
+          val _ = lowest := NONE
+          val text = scoped old dsz e
+          val is_open = case !lowest of SOME id => id < first | NONE => false
+        in lowest := least (outside, !lowest); if is_open then text else add (sort, tree e, text) end
+      (* a quotation has the name of the formula in it *)
+      fun expressions sort tree old dsz e =
+        case e of EInject (HQuote _) => old dsz e | _ => closed sort tree old dsz e
+      fun change r new = let val old = !r in replace r (new old) end
+      val (formula, term) = (DerivationNames.Formula, DerivationNames.Term)
+      val saved_writer = !PrintOccurrence.writer
+      fun finish () = (restore (); PrintOccurrence.writer := saved_writer)
+      val _ = PrintOccurrence.writer := SOME occurrence
+      val _ = change Truth.Expression.dStr_ref (closed formula FormulaTree)
+      val _ = change Class.Expression.dStr_ref (closed term ClassTree)
+      val _ = change Truth.Expression.Expression.dStr_ref (expressions formula FormulaExpression)
+      val _ = change Class.Expression.Expression.dStr_ref (expressions term ClassExpression)
+      val _ = change Ctx.Expression.dStr_ref scoped
+      val _ = change Theory.Expression.dStr_ref scoped
+      val _ = change Stmt.Expression.dStr_ref scoped
+      val _ = change Variable.Expression.dStr_ref scoped
+      val _ = change Large.Obj.Expression.dStr_ref scoped
+      val _ = change Large.Term.Expression.dStr_ref scoped
+    in (print () before finish ()) handle e => (finish (); raise e) end
+
   (* ------------------------------ LaTeX ------------------------------ *)
 
   fun latex_char c =

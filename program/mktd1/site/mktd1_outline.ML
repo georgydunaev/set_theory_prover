@@ -338,7 +338,7 @@ fun write_outline () : int =
                                           " &middot; " ^ html_escape note)
       in write_both "proofs/aliases.html"
            (header ^ htUl (String.concat (List.map item (List.rev (!SeqKitBase.alias_notes)))) ^ html_footer_sub) end
-    (* The data of a derivation (mktd1/site/derivations.ML): its named contexts, its steps, its named formulas. The page
+    (* The data of a derivation (mktd1/site/derivations.ML): its steps, and the names that they use. The page
        shows them as lines, without prose (decision mktd1/derivation-lines; shared/html/outline_format.md). The steps are
        collected first and written when it is known which of them the conclusion uses. A sequent has one step on its
        page; a premise is a step of the same page or a named result.
@@ -346,6 +346,7 @@ fun write_outline () : int =
        unrelated proofs. *)
     datatype premise = Step of int | Result of Derivations.result   (* the index of a step; a named result *)
     type step = {proof : Prf, key : string, premises : (premise * Stmt.Expression) list}
+    val read_back = ref 0
     fun write_derivation (result, th) =
       let
         val name = Derivations.name result
@@ -400,28 +401,33 @@ fun write_outline () : int =
                   (List.tabulate (root + 1, fn i => root - i))
         val _ = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
         val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
-        (* theory, context and formula of a step, read from its key (sequent_key) *)
+        (* theory, context and formula of a step: the texts from its key (sequent_key) *)
         fun parts ({key, proof, ...} : step) =
           case (#statement (node_of proof), Substring.position "\n" (Substring.full key)) of
-              (EInject (HA (ApStmt _)), (t, rest)) =>
+              (EInject (HA (ApStmt (_, ctx, fm))), (t, rest)) =>
                 let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
-                in (Substring.string t, Substring.string c, Substring.string (Substring.triml 1 f)) end
+                in {theory = Substring.string t, context = (ctx, Substring.string c),
+                    formula = (fm, Substring.string (Substring.triml 1 f))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
-        val uses : int HashArray.hash = HashArray.hash 1024
-        fun uses_of c = getOpt (HashArray.sub (uses, c), 0)
-        val _ = List.app (fn i => let val (_, c, _) = parts (Vector.sub (all, i))
-                                  in HashArray.update (uses, c, uses_of c + 1) end) kept
-        (* a context of two steps or more has a name; the empty context prints as two characters *)
-        fun has_name c = String.size c > 2 andalso uses_of c > 1
-        val names = FormulaNames.table ()
-        val contexts = ref ([] : FormulaNames.line list)
-        val context_numbers : int HashArray.hash = HashArray.hash 1024
-        fun context_number c =
-          case HashArray.sub (context_numbers, c) of
-              SOME n => n
-            | NONE => let val n = List.length (!contexts) + 1
-                      in HashArray.update (context_numbers, c, n);
-                         contexts := FormulaNames.add names c :: !contexts; n end
+        val names = DerivationNames.table ()
+        fun grouped print = TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print)
+        (* [WHY] many steps have the same context; it is printed once *)
+        val context_lines : (Ctx.Expression * DerivationNames.line) list HashArray.hash = HashArray.hash 1024
+        fun context_line (ctx, text) =
+          let val known = getOpt (HashArray.sub (context_lines, text), [])
+          in case List.find (fn (other, _) => other = ctx) known of
+                 SOME (_, line) => line
+               | NONE =>
+                   let val shown = grouped (fn () => Ctx.Expression.dStr dStr_init ctx)
+                       val line = DerivationNames.line
+                                    (DerivationNames.add names (DerivationNames.Context, TreePrinter.ContextTree ctx, shown))
+                   in HashArray.update (context_lines, text, (ctx, line) :: known); line end end
+        (* the conclusion is written without names: it is the statement of the result *)
+        fun sequent_lines i =
+          let val {theory, context as (_, c), formula = (fm, f)} = parts (Vector.sub (all, i))
+          in if i = root then List.map DerivationNames.line [theory, c, f]
+             else [DerivationNames.line theory, context_line context,
+                   DerivationNames.line (grouped (fn () => Truth.Expression.Expression.dStr dStr_init fm))] end
         fun number i = Array.sub (numbers, i)
         fun step_at (i, statement) : derivation_step =
           {result = result, place = Derivations.StepNumber (number i), statement = statement}
@@ -444,27 +450,33 @@ fun write_outline () : int =
                | _ => record_example (rule_name proof, String.size key, step, List.map premise_step premises))
           end
         val _ = List.app record kept
-        (* the names of the formulas are known after every text was added *)
-        val lines = List.map (fn i =>
-              let
-                val (t, c, f) = parts (Vector.sub (all, i))
-                val context = if has_name c then Derivations.Named (context_number c) else Derivations.Written []
-                val add = FormulaNames.add names
-                val (t', c', f') = (add t, if has_name c then [] else add c, add f)
-              in (Vector.sub (all, i), t', context, c', f') end) kept
-        val {pieces, entries} = FormulaNames.written names
-        fun step_data ({proof, premises, ...} : step, t, context, c, f) : Derivations.step =
-          {rule = Derivations.rule proof,
-           premises = List.map (fn (Step k, _) => Derivations.Step (number k) | (Result r, _) => Derivations.Result r) premises,
-           theory = pieces t, formula = pieces f,
-           context = case context of Derivations.Written _ => Derivations.Written (pieces c) | named => named}
-      in
-        write_file (generated_out_dir ^ "/" ^ Derivations.file result)
-          (Derivations.json {postulates = Thm.unchecked_assumptions (Thm.prf th),
-                             contexts = List.map pieces (List.rev (!contexts)),
-                             steps = List.map step_data lines, formulas = entries})
-      end
+        (* the names are known after every text was added *)
+        val sequents = DerivationNames.written names (List.concat (List.map sequent_lines kept))
+        fun step_lines (i :: rest, (n1, theory) :: (n2, context) :: (n3, formula) :: sequents) =
+              let val {proof, premises, ...} : step = Vector.sub (all, i)
+                  fun premise (Step k, _) = Derivations.Step (number k) | premise (Result r, _) = Derivations.Result r
+              in List.map Derivations.NameLine (n1 @ n2 @ n3) @
+                 Derivations.StepLine {rule = Derivations.rule proof, premises = List.map premise premises,
+                                       theory = theory, context = context, formula = formula} :: step_lines (rest, sequents) end
+          | step_lines _ = []
+        val lines = step_lines (kept, sequents)
+        val postulates = Thm.unchecked_assumptions (Thm.prf th)
+        val data = Derivations.json {postulates = postulates, lines = lines}
+        (* [WHY] (#8531) The file must say what the pedestal has derived. So it is read back, with every name written out, and
+           compared with the rules, the premises and the printed sequents of the proof. *)
+        val read = DerivationReader.read data handle DerivationReader.Refused why => raise Fail (name ^ ": " ^ why)
+        val steps = List.mapPartial (fn Derivations.StepLine s => SOME s | _ => NONE) lines
+        val proved = ListPair.mapEq (fn (i, {rule, premises, ...}) =>
+              let val {theory, context = (_, c), formula = (_, f)} = parts (Vector.sub (all, i))
+              in {rule = Derivations.read_rule rule, premises = List.map Derivations.read_premise premises,
+                  theory = theory, context = c, formula = f} end) (kept, steps)
+        val _ = if #postulates read = postulates andalso #steps read = proved then ()
+                else raise Fail (name ^ ": the data of the derivation does not read back as its proof")
+        val _ = read_back := !read_back + 1
+      in write_file (generated_out_dir ^ "/" ^ Derivations.file result) data end
     val _ = List.app write_derivation Derivations.all
+    val _ = print ("[STP EXPORT] derivations that read back as their proofs: " ^ Int.toString (!read_back) ^ " of " ^
+                   Int.toString (List.length Derivations.all) ^ "\n")
     val _ = write_both Derivations.page
       (page_start ("Derivation", "") ^
        htDivA [htAttr "id" "derivation-page"]

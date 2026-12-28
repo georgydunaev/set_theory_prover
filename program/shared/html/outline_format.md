@@ -75,27 +75,37 @@ The schema can be presented by a single formula quantifying over formula syntax.
 An outline and the proofs in it are lines of a formal language (decision `mktd1/derivation-lines`). Text for the reader
 is a comment, a line or the end of a line that starts with `#`; what a form means is explained here, not on the pages.
 A derivation of the MKTD1A pedestal is published as data, `MKTD1A/proofs/<NAME>.json`, and the page
-`MKTD1A/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines, in this order:
+`MKTD1A/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines:
 
 ```
 # unchecked postulates: NAME, ...        only if the proof uses some
-Γ1 = [FORMULA, ...]                      a context; it has a name if two or more steps have it
+§1 = FORMULA                             a name of a formula
+¶1 = TERM                                a name of a class term
+Γ1 = [FORMULA;...]                       a name of a context
 5 RULE (thm_name, 4) : (THEORY,Γ1⊢FORMULA)
-§1 = FORMULA                             a formula that occurs again, only on long pages
 ```
 
 - A step has a number, the rule, its premises and its sequent. RULE is a rule of the pedestal, without the `P` and `_prf`
   of its constructor, with the name of the definition for a definition rule; or a proof alias.
 - A premise is an earlier step of the same derivation or a named result, never a step of another derivation.
 - A sequent has one step. Every step is used by the last one, which is the conclusion (`#conclusion`).
-- The name of a context or formula stands for exactly the text after its `=`.
+- A name stands for the text after its `=`, in brackets where the text would need them: with `§1 = A∧B`, `§1⟶C` is
+  `(A∧B)⟶C`. The line of a name stands before the first line that uses it, and it may use earlier names.
+- A context, formula or term has a name if it is written more than once, has at least 40 characters with all names
+  written out, and the derivation gets shorter by the name (decision `mktd1/derivation-names`). No variable in it is
+  bound outside it. The last step is written without names.
 
 The data is written from the types of `program/mktd1/site/derivations.ML`, and the sort of each part is given by the type of
 its JSON value, so that nothing has to be recognised in a text (decision `mktd1/derivation-data`):
 
-- `postulates`, `contexts`, `steps`, `formulas`: the lists of the lines. The number of a line is its position, counted from 1.
-- A text is a string, or a list of strings and numbers: a string is shown as it is, a number is the name of an entry of
-  `formulas`.
+- `postulates` and `lines`. A line is a name or a step.
+- A name is an object with one field, `context`, `formula` or `term`, and its text. The page shows the names of each sort
+  with a sign and a number of their own, counted from 1: `Γ1`, `§1`, `¶1`.
+- A text is a string, or a list of strings and numbers: a string is shown as it is, the number `k` is the `k`-th name of the
+  file (all sorts counted together), and `-k` is the same with brackets around its text.
 - A step has `rule` (a constructor of `Prf_p`; with `definition`, the name of the definition) or `alias` (a proof alias),
-  `premises` (a number is a step, a string is a named result), and `sequent`: the text of the theory, the context (a
-  number is an entry of `contexts`, anything else a text) and the text of the formula.
+  `premises` (a number is a step, a string is a named result), and `sequent`: the texts of the theory, the
+  context and the formula.
+
+`program/mktd1/site/derivation_reader.ML` reads the data and writes all names out. It refuses a name that is used before its
+line. The export reads every file back and stops if a rule, a premise or a sequent differs from the proof.
