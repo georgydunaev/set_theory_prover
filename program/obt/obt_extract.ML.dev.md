@@ -2,6 +2,7 @@
 
 `./obelisk extract FILE.obt [NAME] [-o OUT.sml]` checks the file, writes it as the SML structure
 `Extracted` (on `obt_runtime.ML`), and with NAME computes the closed term NAME and prints its value.
+Without `-o` and NAME it prints the structure. `-o` may not name the source, also not by a link.
 With NAME, and for `main` in `./obelisk run` and `./obelisk compile -o PROGRAM`, the program holds only the
 definitions that the entry needs (`ObtExtract.programOf`); without, all of the file (`ObtExtract.program`).
 A file that the type checker rejects in any block is not extracted. `examples/obt/programs.obt` is an

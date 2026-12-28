@@ -193,12 +193,24 @@ def check_obt(path: str, as_json: bool = False) -> int:
 
 
 def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None) -> int:
-    """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML);
-    with NAME, compute the closed term NAME with it and print the value. With NAME or the function `entry`, the
-    program holds only the definitions that it needs."""
+    """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML), to the file
+    `output` or to standard output; with NAME, compute the closed term NAME with it and print the value, and the program
+    only to `output`. With NAME or the function `entry`, the program holds only the definitions that it needs."""
     abs_path = resolve_file_path(target)
     if not abs_path:
         print(f"obelisk extract: no such file: {target}", file=sys.stderr)
+        return 2
+    if output is None:
+        with tempfile.TemporaryDirectory() as work:
+            program = os.path.join(work, "extracted.sml")
+            rc = cmd_extract_obt(target, name, program, quiet=True, entry=entry)
+            if rc == 0 and name is None:
+                with open(program, encoding="utf-8") as f:
+                    sys.stdout.write(f.read())
+        return rc
+    out_path = os.path.abspath(output)
+    if os.path.exists(out_path) and os.path.samefile(abs_path, out_path):
+        print("Output would overwrite the OBT source", file=sys.stderr)
         return 2
     blocks = obt_verdicts(abs_path)
     if blocks is None:
@@ -207,7 +219,6 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if failed:
         print(f"obelisk extract: the type checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
-    out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
     files = theory_files.Files()
     texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(abs_path))
     for w in obt_warnings(abs_path, files):
@@ -247,7 +258,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if rc != 0 or "OBT_EXTRACTED" not in lines:
         sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
         return 1
-    if output and not quiet:
+    if not quiet:
         print(f"[PASS] wrote {out_path}")
     for line in lines:
         if line.startswith("OBT_VALUE="):
@@ -516,7 +527,7 @@ def argument_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("extract", help="write a checked .obt file, or a numeric ODL declaration, as Standard ML")
     p.add_argument("target")
     p.add_argument("entry", nargs="?", help="ODL: the declaration; .obt: a closed term to compute")
-    p.add_argument("-o", "--output", help="default: standard output")
+    p.add_argument("-o", "--output", help="the file for the program; default: standard output, but for a term of a .obt file only its value is printed")
     return parser
 
 
