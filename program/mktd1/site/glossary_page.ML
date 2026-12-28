@@ -72,6 +72,21 @@ struct
       go (lines, NONE, [], [], [])
     end
 
+  (* The rows (id, text) of a file in which every one of [names] has a text and nothing else has one.
+     [WHY] A missing text is reported by nothing else: the page simply has one row less. *)
+  fun complete_rows file names (es : entry list) : (string * string) list =
+    let
+      val rows = List.map (fn {id, paras, ...} => (id, String.concatWith " " paras)) es
+      fun unknown (id, _) = not (List.exists (fn n => n = id) names)
+      fun missing n = not (List.exists (fn (id, text) => id = n andalso text <> "") rows)
+      fun report (_, []) = ()
+        | report (what, ns) = raise GlossaryError (file ^ ": " ^ what ^ ": " ^ String.concatWith ", " ns)
+    in
+      report ("unknown entry", List.map #1 (List.filter unknown rows));
+      report ("no text for", List.filter missing names);
+      rows
+    end
+
   fun esc s =
     String.translate
       (fn #"&" => "&amp;" | #"<" => "&lt;" | #">" => "&gt;" | #"\"" => "&quot;" | c => String.str c) s

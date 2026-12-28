@@ -1,6 +1,7 @@
 # "In plain words" sentences for index entries (row on each entry page).
 # Each header contains @ followed by the entry name. The next line gives its meaning.
-# Read by program/mktd1/site/mktd1_entry_rows.ML (plain_words_table); an unknown entry name stops the export.
+# Read by program/mktd1/site/mktd1_entry_rows.ML (plain_words_table). An unknown name stops the export, and so does an index
+# entry, or a definition of the outline (program/mktd1/outline.txt) that is no index entry, without a sentence.
 # The rules for the sentences are in docs/want/PRESENTATION_RULES.md, section "Sentences about syntax".
 
 @ axm_prop_weakening
@@ -336,6 +337,9 @@ The identity on a subclass is an injection into the larger class.
 @ thm_card_less_eq_transitive
 Composing an injection from X into D with one from D into A gives an injection from X into A.
 
+@ thm_card_le_implies_cardinal_le
+If X can be mapped into D without two elements going to the same place, then |X| can be mapped into |D| in this way.
+
 @ thm_set_from_injection_into_set
 Any class that injects into a set is itself a set.
 
@@ -468,6 +472,9 @@ The ordinals in a class-universe form an ordinal.
 @ thm_universe_union_closed_from_indexed_union
 A transitive class closed under indexed unions is closed under unions.
 
+@ thm_transitive_successor_sub_power
+If the class a is transitive, then its successor, a together with a itself as a new element, is a subclass of the power class of a.
+
 @ thm_universe_inter_on_is_limit_ordinal
 The ordinals in a class-universe form a nonempty limit ordinal.
 
@@ -524,6 +531,12 @@ pr1(L) selects the elements tagged with set1 in L. Applied to the pair (A, B), i
 
 @ def_second_projection
 pr2(L) selects the elements tagged with set2 in L. Applied to the pair (A, B), it recovers B.
+
+@ def_pure_graph
+A class G is a pure graph when every element of it is an ordered pair of two sets.
+
+@ def_pure_part
+The pure part of G has those elements of G that are ordered pairs of two sets.
 
 @ thm_projections_of_pair
 The first projection of the pair (A, B) is A and the second is B, for any classes A and B.
@@ -1157,6 +1170,9 @@ The outcomes of if b then c else d from the state s are the class conditional CI
 
 @ thm_while_unfolded
 The program while b do c means the same as: if b then (c; while b do c) else do nothing. The two programs are different trees.
+
+@ thm_composition_associative
+Composition of relations is associative: composing p and q, and then r, gives the same as composing p with the composition of q and r.
 
 @ def_branch_signature
 The signature lists every label in L together with its branches.
@@ -2014,7 +2030,7 @@ If x is the code of a name and p is the code of a formula, then ClassEpsilonCode
 If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaSubstitutionCode(x, s, p) is the code of the formula ‹⟦𝛗⟧⦇⟦e₁⟧/⦃v⦄⦈›.
 
 @ thm_formula_substitution_code_is_formula
-If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaSubstitutionCode(x, s, p) is the code of a formula.
 
 @ def_term_substitution_code
 If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermSubstitutionCode(x, s, t) is the code of the class term ‹⟦e₂⟧⦇⟦e₁⟧/⦃v⦄⦈›.
@@ -2026,7 +2042,7 @@ If x is the code of a name, and s and t are codes of class terms, then TermSubst
 If x is the code of the name of a variable v, s is the code of a class term e₁ and p is the code of a formula 𝛗, then FormulaLetCode(x, s, p) is the code of the formula ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦𝛗⟧›.
 
 @ thm_formula_let_code_is_formula
-If x is the code of a name, s is the code of a class term e₁nd p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
+If x is the code of a name, s is the code of a class term and p is the code of a formula, then FormulaLetCode(x, s, p) is the code of a formula.
 
 @ def_term_let_code
 If x is the code of the name of a variable v, and s and t are the codes of class terms e₁ and e₂, then TermLetCode(x, s, t) is the code of the class term ‹let ⦃v⦄ = ⟦e₁⟧ in ⟦e₂⟧›.
@@ -2071,7 +2087,7 @@ z is the code of an instance of the axiom about the term ‹ε⦃v⦄.⟦𝛗⟧
 z is the code of an axiom that states the equivalence of an explicit substitution in a formula and its result.
 
 @ def_term_substitution_axiom
-z is the code of an axiom that states the equality of an explicit substitution in a class term e₁nd its result.
+z is the code of an axiom that states the equality of an explicit substitution in a class term and its result.
 
 @ def_formula_let_axiom
 z is the code of an axiom that states what a formula with let means.
@@ -3309,17 +3325,29 @@ Every class is a subclass of P exactly when the class epsilon's choice of a coun
 @ def_substitutions
 A substitution renames the coordinates of cubes: it sends every coordinate to a coordinate and leaves the ends 0 and 1 where they are. Faces, constant cubes, renamings and diagonals are substitutions.
 
+@ thm_substitution_composition
+If s and t are substitutions, then their composition, first s and then t, is a substitution.
+
+@ thm_substitution_identity
+The composition of a substitution s with the identity relation on ω, on either side, is s.
+
 @ def_cube_sizes
 A cube of size n uses the coordinates below n: the ends 0 and 1 and the directions 2, ..., n - 1. A point has size 2, a path size 3, a square size 4.
 
 @ def_cut
 Cut(n) forgets all directions from n on.
 
+@ thm_substitution_has_size
+If a substitution s sends every coordinate that is not below the size n to 0, then there is a size m such that all values of s are below m.
+
 @ def_walls
 A wall of a cube is given by a direction and one of its two ends.
 
 @ def_open_box
 The open box is the surface of a cube of size n without the wall w. A substitution lies on the wall (j, c) when it sends the direction j to the end c.
+
+@ thm_open_box_stable
+If s lies on the open box of the size n without the wall w, and t is a substitution, then the composition, first s and then t, lies on this open box.
 
 @ def_has_size
 A cube has size n when it does not change under Cut(n).
@@ -3351,6 +3379,9 @@ A cubical set is a Kan complex when every open box with contents has a filler.
 @ def_cube_on_box
 The contents of a box that a given cube has on its walls.
 
+@ thm_cube_fills_its_walls
+Let a be a cube of the size n in a cubical set. What a has on the open box without the wall w gives contents of this box, and a is a filler of the box with these contents.
+
 @ def_path_of_cubes
 The cube z has one direction more than x and y. At the end 0 of this direction it is x, at the end 1 it is y.
 
@@ -3362,6 +3393,12 @@ Two cubes x and y that fill the same box b.
 
 @ def_join
 Two fillers of one box become the two ends of a box with one more direction. On the old walls it has the old contents.
+
+@ thm_join_contents
+If x and y are fillers of the same box with the contents b, of the size n and without the wall w, then Join(A, n, w, b, x, y) gives contents of the open box of the size n + 1 without the wall w.
+
+@ thm_kan_coherence
+Let x and y be two fillers of the same box with the contents b in a Kan complex. Then there is a path z from x to y that fills the join of x and y over b and that agrees with b on the open box.
 
 @ def_given_cube
 The cubes of the given cubical set are marked with 0.
@@ -3383,6 +3420,36 @@ A class is closed when it has all given cubes and, for every box in it, the move
 
 @ def_free_kan
 The free Kan complex has the cubes of K and one new filler for every box, also for the boxes made of new cubes, and nothing else.
+
+@ thm_given_cube_not_filler
+GivenCube(k) is never equal to FillCube(n, w, b, s).
+
+@ thm_moved_filler_action
+Let n, w, b and s be data of a new cube over X, and let t be a substitution. Then the action FreeAction(A) moves MovedFiller(n, w, b, s) by t to MovedFiller(n, w, b, r), where r is the composition, first s and then t.
+
+@ thm_free_closed
+The class FreeKan(K, A) has all given cubes and, for every box in it, the moved fillers of the box.
+
+@ thm_free_induction
+If a class P has all given cubes and, for every box in P, the moved fillers of the box, then every element of FreeKan(K, A) is in P.
+
+@ thm_free_cases
+Every cube of the free Kan complex is GivenCube(k) for some k in K, or it is a moved filler of a box in the free Kan complex.
+
+@ thm_free_given_action
+Let k be a cube of the cubical set K and s a substitution. Then s moves GivenCube(k) in the free Kan complex to GivenCube(j), where j is k moved by s in K.
+
+@ thm_free_cubical_set
+If K is a cubical set with the action A, then FreeKan(K, A) is a cubical set with the action FreeAction(A).
+
+@ thm_free_filler
+If b gives contents of an open box in the free Kan complex, of the size n and without the wall w, then MovedFiller(n, w, b, Cut(n)) is a filler of this box.
+
+@ thm_free_kan_complex
+If K is a cubical set with the action A, then FreeKan(K, A) is a Kan complex with the action FreeAction(A).
+
+@ thm_free_coherence
+Let K be a cubical set and x a filler of a box with the contents b in the free Kan complex over K. Then there is a path from the added filler of this box to x, and this path agrees with b on the open box.
 
 @ def_cubical_map
 A cubical map sends a cube moved by s to the image of the cube, moved by s.
@@ -3423,14 +3490,32 @@ What an extension is made of: a cubical map f from K to Y, and a choice c of fil
 @ def_uniquely_related
 The members of X that the relation R sends to exactly one value.
 
+@ thm_image_of_box
+If b gives contents of an open box in X and the cubical map k goes from X to Y, then ImageOfBox gives contents of the same open box in Y. Its value at a substitution r on the box is k(b(r)).
+
+@ thm_free_universal
+Let f be a cubical map from a cubical set K to a cubical set Y, and let c choose a filler for every box in Y. Then there is a cubical map h from the free Kan complex over K to Y that is f on the given cubes and sends every added filler to the chosen filler of the image of its box. Every map with these properties has the same value as h at each cube of the free Kan complex.
+
 @ def_chosen_filler
 The choice operator picks a filler of the box, if there is one.
 
 @ def_chosen_fillers
 The function that gives the chosen filler of every box.
 
+@ thm_kan_filler_choice
+If Y is a Kan complex, then ChosenFillers(Y, B) gives one filler for every box in Y.
+
+@ thm_free_extends_to_kan
+Let f be a cubical map from a cubical set K to a Kan complex Y. Then there is a cubical map h from the free Kan complex over K to Y with h(GivenCube(k)) = f(k) for every k in K.
+
 @ def_point_action
 The cubical set with one cube, a point.
+
+@ thm_point_cubical_set
+The class whose only element is 0 is a cubical set with the action PointAction.
+
+@ thm_free_point_has_new_cube
+The free Kan complex over the point has a cube that is not equal to GivenCube(k) for any k.
 
 @ def_shift_map
 The shift frees the direction 2, which becomes the direction of a path.
@@ -3443,6 +3528,42 @@ The substitution s acts on a cube of paths and leaves the direction of the paths
 
 @ def_at_end
 AtEnd(0) gives the start of a path and AtEnd(1) its end.
+
+@ thm_prepend_in_substitutions
+If c is a coordinate, that is, an element of ω, and s is a substitution, then Prepend(c, s) is a substitution.
+
+@ thm_prepend_eta
+If the substitution s sends the direction 2 to v, then s = Prepend(v, r), where r is the composition, first ShiftMap and then s.
+
+@ thm_shift_prepend
+If v is a coordinate and s is a substitution, then the composition, first ShiftMap and then Prepend(v, s), is s.
+
+@ thm_prepend_then
+Let s and t be substitutions, and let t send the coordinate v to l. Then the composition, first Prepend(v, s) and then t, is Prepend(l, r), where r is the composition, first s and then t.
+
+@ thm_lifted_map_in_substitutions
+If s is a substitution, then LiftedMap(s) is a substitution.
+
+@ thm_lifted_map_prepend
+Let v be a coordinate, and let s and t be substitutions. Then the composition, first LiftedMap(s) and then Prepend(v, t), is Prepend(v, r), where r is the composition, first s and then t.
+
+@ thm_lifted_map_then
+If s and t are substitutions, then the composition, first LiftedMap(s) and then LiftedMap(t), is LiftedMap(r), where r is the composition, first s and then t.
+
+@ thm_lifted_map_identity
+LiftedMap sends the identity relation on ω to itself.
+
+@ thm_end_then
+If the substitution t sends the coordinate v to l, then the composition, first AtEnd(v) and then t, is Prepend(l, t).
+
+@ thm_lifted_map_end
+If v is a coordinate and s is a substitution, then the composition, first LiftedMap(s) and then AtEnd(v), is Prepend(v, s).
+
+@ thm_shift_cut
+For every size n of cubes, the composition, first ShiftMap and then Cut(n + 1), is the composition, first Cut(n) and then ShiftMap.
+
+@ thm_lifted_cut
+For every size n of cubes, LiftedMap(Cut(n)) = Cut(n + 1).
 
 @ def_lifted_wall
 A wall of a cube is also a wall of a path of such cubes.
@@ -3480,8 +3601,17 @@ A cube of paths to a is a cube with one more direction that is a at the end of i
 @ def_path_action
 A substitution moves the directions of a cube of paths, but not the direction of the paths.
 
+@ thm_end_of_moved_path
+Let z be a cube of a cubical set, g a substitution, and e one of the ends 0 and 1. Moving z by LiftedMap(g) and then by AtEnd(e) gives the same cube as moving z by AtEnd(e) and then by g.
+
+@ thm_paths_cubical_set
+If X is a cubical set and a is a cube of X that no substitution changes, then the cubes of paths to a are a cubical set with the action PathAction(A).
+
 @ def_start_map
 The map that sends a path to the cube where it starts.
+
+@ thm_start_map_cubical
+If X is a cubical set, then StartMap(A), which sends a cube of paths to a to its start, is a cubical map from PathsTo(X, A, a) to X.
 
 @ def_contraction
 A cubical set contracts when all its cubes are joined to one point by paths that agree with the action.
@@ -3495,11 +3625,17 @@ The cube of paths z fills the box d of paths, and its start is the cube x.
 @ def_path_filler_from
 The filler of a box d of paths to the point a that starts at the cube x: it is the added filler of the tube around d.
 
+@ thm_sphere_filling
+In a Kan complex that contracts to a point, every sphere has a filler: every box without a missing wall, of any size n.
+
 @ def_path_filler
 The filler of a tube, read as a cube of paths.
 
 @ def_path_fillers
 The function that gives the path filler of every box of paths.
+
+@ thm_path_fillers_choice
+Let K be a cubical set and a a cube of the free Kan complex over K that no substitution changes. Then PathFillers(A, a) gives one filler for every box in the cubical set of the paths to a.
 
 @ def_contracts_in_free
 The given cubes contract to a point when the added fillers may be used.
@@ -3510,6 +3646,15 @@ The map f, which sends the given cubes to paths to a, extended to all cubes of t
 @ def_contracted_cubes
 The cubes x of the free Kan complex that the extension of f sends to a path that starts at x.
 
+@ thm_free_contraction
+Let K be a cubical set, and let f contract the given cubes to the point a by paths in the free Kan complex over K. Then FreeContraction(K, A, a, f) contracts the free Kan complex to a.
+
+@ thm_free_spheres
+Let K be a cubical set whose given cubes contract to a point by paths in the free Kan complex over K. Then every sphere in this free Kan complex has a filler.
+
+@ thm_parallel_cubes
+In a Kan complex that contracts to a point, let x and y be two cubes of the size n with the same surface b. Then there is a path from x to y that agrees with b on the surface.
+
 @ def_chain
 The infinite chain 0, 1, 2, ... with one path from each number to the next. The end of a path is written as the start of the next one.
 
@@ -3518,6 +3663,9 @@ At the coordinate 1 it is the start of the path l + 1.
 
 @ def_chain_action
 A substitution changes the coordinate on the path and leaves the path.
+
+@ thm_chain_cubical_set
+The chain is a cubical set with the action ChainAction.
 
 @ def_chain_square
 The fourth side of the square is a path from l + 1 to 0.
@@ -3531,8 +3679,23 @@ The path p leads from the point l of the chain to the point 0.
 @ def_square_to_base
 The square q contracts the path l of the chain to the point 0; one of its sides is the path p.
 
+@ thm_point_of_path_moved
+Let q be a path, that is, a cube of the size 3, in a cubical set, and let the substitution g send the coordinate v to m. Moving q by AtEnd(v) and then by g gives the same cube as moving q by AtEnd(m).
+
 @ def_chain_paths
 It is defined step by step along the chain.
 
+@ thm_chain_paths
+For every l in ω, ChainPaths(l) is a path from the point l of the chain to the point 0, and ChainPaths(l + 1) = NextPath(l, ChainPaths(l)).
+
 @ def_chain_contraction
 The squares over the paths of the chain, taken together.
+
+@ thm_chain_contracts
+ChainContraction contracts the given cubes of the chain to the point 0 by paths in the free Kan complex over the chain.
+
+@ thm_chain_spheres
+Every sphere in the free Kan complex over the chain has a filler.
+
+@ thm_chain_coherence
+If x and y are two fillers of the same sphere b in the free Kan complex over the chain, then there is a path from x to y that agrees with b on the sphere.

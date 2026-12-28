@@ -86,7 +86,11 @@ fun big_domain_def_entry_fm () : Truth.Expression =
 
 (* def_class_conditional:
    forall (W:Theory) (Gamma:Ctx) (v:Variable) (psi:Fm) (A:Class) (B:Class),
-     ~(v in FV(psi)) -> (W, Gamma |- (if psi then A else B fi) = {v | (psi /\ (v in A)) \/ (~psi /\ (v in B))}) *)
+     (~(v in FV(psi)) /\ ~(v in FV(A)) /\ ~(v in FV(B))) ->
+     (W, Gamma |- (if psi then A else B fi) = {v | (psi /\ (v in A)) \/ (~psi /\ (v in B))})
+   [WHY] v names a variable, and it may name A or B. With psi = Top and v = A the equation says
+   A = {A | A in A}, which is false, so v must not be free in the class terms <A> and <B> either.
+   These are the conditions of the rule IfDef, which derives the instances. *)
 val def_class_conditional_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar
@@ -101,11 +105,14 @@ val def_class_conditional_cert : PedestalDefinitions.def_cert =
           val fir = EInject (HP (TpConj [EAnti (EVar gpsi), EInject (HP (TpIn (EVar varused, EVar gA)))]))
           val sec = EInject (HP (TpConj [EInject (HP (TpNeg (EAnti (EVar gpsi)))), EInject (HP (TpIn (EVar varused, EVar gB)))]))
           val kon = EInject (HC (CpKappa (ClassBound varused (EInject (HP (TpDisj [fir, sec]))))))
-          val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT (VFm (EVar gpsi)))))))))
+          fun not_free_in e = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT e)))))))
+          val v_is_fresh = EInject (HP (TpConj [not_free_in (VFm (EVar gpsi)),
+                                                not_free_in (VClass_Expr (mk_quote (EVar gA))),
+                                                not_free_in (VClass_Expr (mk_quote (EVar gB)))]))
           val eq_stmt = EInject (HPEq (ant, kon))
           val localctx = EVar gGamma
           val holds_stmt = Holds (EInject (HA (ApStmt (EVar gW, localctx, Fm_EQuote eq_stmt))))
-          val body_fm = Impl v_notin_FV_psi holds_stmt
+          val body_fm = Impl v_is_fresh holds_stmt
         in
           Fora (TyVariable_id (gW, TTheory)) (
           Fora (TyVariable_id (gGamma, TCtx)) (
