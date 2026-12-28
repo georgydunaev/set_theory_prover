@@ -66,8 +66,9 @@ typesets the PDFs with the outputs the tools print.
 
 ```bash
 # From the root of the set_theory_prover checkout
-bash tools/verify_pedestals.sh          # several minutes: pedestals, MKTD3 library and bootstrap regression slices
-bash tools/verify_pedestals.sh --full   # adds the full MKTD1A library and the slow regression suites
+bash tools/verify_pedestals.sh             # about 15 minutes: pedestals, MKTD3 library and bootstrap regression slices
+bash tools/verify_pedestals.sh --changed   # only the steps that read a file changed since they passed; needs strace
+bash tools/verify_pedestals.sh --full --because "REASON"   # adds the full MKTD1A library and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:

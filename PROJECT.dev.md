@@ -12,8 +12,10 @@ large Poly/ML jobs at once (4 GiB container limit).
 |---|---|
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
 | Debug the site generators without reloading the MKTD1A pedestal and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per pedestal/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
-| Quick gate before committing pedestal or library changes | `bash tools/verify_pedestals.sh` |
-| Full MKTD1A load (every entry and proof) | `bash tools/verify_pedestals.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
+| Check before the merge of pedestal or library changes: only the steps that read a changed file ("What runs again" below) | `bash tools/verify_pedestals.sh --changed` |
+| Every step of the standard gate | `bash tools/verify_pedestals.sh` |
+| Every step, also the slow tests: the weekly run does this; by hand it needs a reason, which is kept with the times of the run | `bash tools/verify_pedestals.sh --full --because "REASON"` |
+| Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
 | Test BASE | `python3 tests/test_base_pedestal.py` |
@@ -49,16 +51,22 @@ no measure of speed: at least 100 s, or other work on the machine makes the test
 `test_sml_modules.py` and one test of `test_file_commands.py` need `gcc`, which
 `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
 
-**What runs again** (operator, 2026-12-21). The fast run does again only what a change can affect:
+**What runs again** (operator, 2026-12-21 and 2026-12-28). Pushing a branch waits for no check. Before a merge,
+`--changed` does again only what a change can affect:
 - *Pages.* The inputs of a system are all tracked files except the folders that `tools/render_inputs.py`
   excludes for it. Each render records the files it opens (`program/site/record_reads.ML`); when one of
   them is excluded, the system is rendered every time and the run says so: correct the exclusion then.
   A Python helper of the generators is not recorded: a new file it reads must not be an excluded one.
-- *Gate.* The steps on the bytecode compiler, the ODL checker and the exporter are not repeated while the files of
-  their last PASS are unchanged (`tools/step_memory.py`). The pedestals, the theorems, the assumption
-  tables and all other steps run every time.
-- *Everything.* `--full` skips nothing. The first run of a day leaves a sleeper that starts one at 02:00.
-The memory is in `build/render/` and `build/gate-steps/` of each clone; deleting it is always safe.
+- *Gate.* With `--changed`, a step or test that passed is not repeated while every file it read is as it was
+  (`tools/step_memory.py`). `strace` records what a step reads (`apt-get install strace`); without it every step
+  runs. A few quick steps run every time (`step_always`), and the slow tests only with `--full`. A step reads its
+  own text in the gate, so a new step needs no list of files: write `step "ID. title" &&` before its `if`.
+  `--changed` writes no `build/PEDESTAL_PASS.json`, because it did not run every step.
+- *Everything.* The gate without an option and `--full` skip nothing. The first run of a day leaves a sleeper that
+  starts a `--full` run at 02:00.
+The memory of the pages is in `build/render/` of each clone. That of the gate is compared by content and holds for every
+clone and branch: it is in `/mnt/project-files/gate-memory/` where the threads of a cloud project share that folder,
+else in `build/gate-memory/` (`OBELISK_GATE_MEMORY` names another folder). Deleting either is always safe.
 
 **Detached run and gate** (by AGENTS.md section 2 and principle 6). `tools/regen_site_detached.sh`
 (`--full` when a library file under `program/mktd1/library/` changed) works only in
