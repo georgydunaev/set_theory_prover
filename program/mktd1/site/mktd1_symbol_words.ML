@@ -315,15 +315,3 @@ fun lookup_word_symbol w =
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 (* [WHY] one table for all generators (#8097): html_common.ML shared_utf8_operators *)
 val utf8_operators = shared_utf8_operators;
-
-(* Shared match_prefix_list, brace_kind, scan_brace_kind, and brace_kind_meta
-   are provided by html_common.ML. *)
-
-val hyphenated_words = [
-  "concentrated set values",
-  "flat proper values",
-  "ClassTerm.FFI", "Fm.FFI",
-  "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
-  "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  s_if_dep, "class-preuniverse", "class-universe", "class-function", "class-injection", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
-];
