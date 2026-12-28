@@ -200,30 +200,37 @@ struct
     fun instance_intro sets (e, c, t) member = instance_from (substitution_intro sets (e, c, zero, t) member)
     (* For a term t and an expression c as the pedestal codes them: |- isSubstitution(e, c, x, t), where e is c with t for the
        variable of the name x. The proof follows c; raises MKTDS if a binder catches a variable of t. *)
-    (* The code c may have variables that stand for codes: facts says of which names they are free, sets that they are sets. *)
-    fun substitution_theorem_with facts sets x t c =
+    (* The code c may have variables that stand for codes: facts says of which names they are free, sets that they are sets,
+       and subs gives theorems isSubstitution(e, c, x, t) for some of them. *)
+    fun substitution_theorem_with (facts, subs) sets x t c =
       let
+        fun known c = List.find (fn th => case concl th of Node (_, _, [_, c', x', t']) => c' = c andalso x' = x andalso t' = t | _ => false) subs
+        fun known_result th = case concl th of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "substitution_theorem"
         val {different, not_free, absent, ...} = MKTDSSideConditions.prover (facts @ sets)
         fun result c =
           if absent x c then c
           else case c of
             Node ("code_var", _, _) => t
           | Node (s, _, [y, a]) => if s = "code_bind" then code_bind y (result a) else Node (s, [], [result y, result a])
+          | Var _ => (case known c of SOME th => known_result th | NONE => raise MKTDS "substitution_theorem: not known")
           | _ => raise MKTDS "substitution_theorem: no code"
-        fun member rules c =
+        fun member (relation, closed_, rules) c =
+          let fun member_of c = member (relation, closed_, rules) c in
           if absent x c then impE (at_with [is_set sets c] [c] (List.nth (rules, 1))) (not_free x c)
           else case c of
             Node ("code_var", _, _) => hd rules
           | Node ("code_app", _, [a, b]) =>
               let val ts = [a, result a, b, result b]
-              in impEs (at_with (List.map (is_set sets) ts) ts (open_def (List.nth (rules, 2)))) [member rules a, member rules b] end
+              in impEs (at_with (List.map (is_set sets) ts) ts (open_def (List.nth (rules, 2)))) [member_of a, member_of b] end
           | Node ("code_bind", _, [y, a]) =>
               let val ts = [y, a, result a]
               in impEs (at_with (List.map (is_set sets) ts) ts (open_def (List.nth (rules, 3))))
-                   [different y x, not_free y t, member rules a] end
-          | _ => raise MKTDS "substitution_theorem: no code"
-      in substitution_intro sets (result c, c, x, t) (fn h => member (parts 4 (open_def h)) c) end
-    val substitution_theorem = substitution_theorem_with [] []
+                   [different y x, not_free y t, member_of a] end
+          | Var _ => (case known c of SOME th => impE (allE relation (List.nth (parts 3 (open_def th), 2))) closed_ | NONE => raise MKTDS "substitution_theorem")
+          | _ => raise MKTDS "substitution_theorem: no code" end
+        fun relation_of h = case concl h of Node (_, _, [r, _, _]) => r | _ => raise MKTDS "substitution_theorem"
+      in substitution_intro sets (result c, c, x, t) (fn h => member (relation_of h, h, parts 4 (open_def h)) c) end
+    val substitution_theorem = substitution_theorem_with ([], []) []
     fun instance_theorem t c = instance_from (substitution_theorem zero t c)
 
     val given_selector = [theory vd, instances vd vi, predicate vp vm vd, selector_proof vs vu vf vi vp vm vd]

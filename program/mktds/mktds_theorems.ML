@@ -90,7 +90,7 @@ struct
            ("arithmetic_has_instances", "PA proves each instance of a universal formula at a numeral from the formula", arithmetic_has_instances),
            ("arithmetic_proves_zero_plus", "a proof by induction in PA: for all x, 0 + x = x", arithmetic_proves_zero_plus),
            ("closed_terms_are_terms", "a closed term is a term of Peano arithmetic", closed_terms_are_terms),
-           ("closed_terms_have_no_variables", "the open variable is not free in a closed term", closed_terms_have_no_variables),
+           ("closed_terms_have_no_variables", "no variable is free in a closed term", closed_terms_have_no_variables),
            ("numerals_are_closed", "the numerals are closed terms", numerals_are_closed),
            ("closed_terms_have_values", "for each closed term t, PA proves t = k for some numeral k", closed_terms_have_values),
            ("different_numerals_refuted", "PA refutes each equation between two different numerals", different_numerals_refuted),

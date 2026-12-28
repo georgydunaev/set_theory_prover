@@ -67,11 +67,13 @@ struct
         (fn (p, q) => A.plus_term (#2 p) (#2 q)) (fn (p, q) => A.times_term (#2 p) (#2 q))
     val closed_terms_have_no_variables =
       let
-        fun p u = sy "NotFreeIn" [zero, u]
+        fun free u = sy "NotFreeIn" [vy, u]
+        fun p u = all_set y (free u)
+        val sy_ = assume (set vy)
         fun composed f hs =
           let val u = f (List.map (A.element o #1) hs)
-              val {not_free, ...} = MKTDSSideConditions.prover (List.map #2 hs @ List.map (A.member_set o #1) hs)
-          in given (List.map (A.member_set o #1) hs) (up_to A.language (p u) (not_free zero (A.raw_term u))) end
+              val {not_free, ...} = MKTDSSideConditions.prover (sy_ :: List.map (fn (_, h) => allSetE h sy_) hs @ List.map (A.member_set o #1) hs)
+          in allSetI y (given (List.map (A.member_set o #1) hs) (up_to A.language (free u) (not_free vy (A.raw_term u)))) end
       in closed_term_induction (t, p) (composed (fn _ => A.pa_zero) []) (fn h => composed (succ o hd) [h])
            (fn (h, k) => composed (fn ts => plus (hd ts) (List.last ts)) [h, k]) (fn (h, k) => composed (fn ts => times (hd ts) (List.last ts)) [h, k]) end
     val numerals_are_closed = numeral_induction (n, fn u => mem u closed_terms) zero_closed (succ_closed o #2)
@@ -80,13 +82,14 @@ struct
        hs: |- u in closed_terms for the variables in the terms *)
     fun term_of h = allInE closed_terms_are_terms h
     fun sets_of hs = List.map A.member_set hs
-    fun no_variable h = allInE closed_terms_have_no_variables h
+    fun not_free_in name h = allSetE (allInE closed_terms_have_no_variables h) name       (* name: |- isSet y *)
+    val no_variable = not_free_in (is_set [] zero)
     (* context u is a formula. From PA |- s = t and PA |- context(s): PA |- context(t) *)
     fun rewrite hs (h_s, h_t) context e th =
       let
         val (s, t) = (A.element h_s, A.element h_t)
         val (facts, sets) = (List.map no_variable hs, sets_of hs)
-        fun put_in u = given sets (A.substituted_with facts sets (context u) (context open_variable) zero u)
+        fun put_in u = given sets (A.substituted_with (facts, []) sets (context u) (context open_variable) zero u)
         val rule = A.replacement A.empty_name (term_of h_s) (term_of h_t) (put_in s) (put_in t)
       in A.in_pa sets (context t) (App (App (Known rule, Known e), Known th)) end
     fun reflexive h = A.reflexivity (term_of h)
@@ -160,7 +163,7 @@ struct
           val sets = sets_of hs
           val facts = List.map no_variable hs
           fun context u = equal u t
-          fun put_in u = given sets (A.substituted_with facts sets (context u) (context open_variable) zero u)
+          fun put_in u = given sets (A.substituted_with (facts, []) sets (context u) (context open_variable) zero u)
           val rule = A.replacement A.empty_name (term_of h_t) (term_of h_s) (put_in t) (put_in s)
           val e = equal t s
       in A.in_pa sets (oneg e) (Lam (e, App (Known no, App (App (Known rule, Hyp e), Known (reflexive h_t))))) end
@@ -207,7 +210,7 @@ struct
             val sets = sets_of hs
             val facts = List.map no_variable hs
             fun rule (h_a, h_b) context =
-              let fun put_in u = given sets (A.substituted_with facts sets (context u) (context open_variable) zero u)
+              let fun put_in u = given sets (A.substituted_with (facts, []) sets (context u) (context open_variable) zero u)
               in Known (A.replacement A.empty_name (term_of h_a) (term_of h_b) (put_in (A.element h_a)) (put_in (A.element h_b))) end
             val first = symmetric hs (hs_, c1) e1                                (* v1 = s *)
             val v1_t = App (App (rule (hs_, ht) (fn w => equal v1 w), Hyp e), Known first)
