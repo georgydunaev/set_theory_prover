@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_theory_towers.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -50,7 +50,7 @@ struct
       (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
       List.map sml_entry
         let
-          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSTheoryTowers
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -88,6 +88,13 @@ struct
            ("arithmetic_has_instance_axioms", "PA has the instantiation axioms for its terms", arithmetic_has_instance_axioms),
            ("arithmetic_has_instances", "PA proves each instance of a universal formula at a numeral from the formula", arithmetic_has_instances),
            ("arithmetic_proves_zero_plus", "a proof by induction in PA: for all x, 0 + x = x", arithmetic_proves_zero_plus),
+           ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
+           ("tower_begins", "the tower of theories begins with d", tower_begins),
+           ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),
+           ("tower_grows", "each theory of the tower is contained in the later ones", tower_grows),
+           ("tower_is_directed", "the theories of the tower are directed", tower_is_directed),
+           ("proof_in_tower", "a proof from the union of the tower is a proof from one of its theories", proof_in_tower),
+           ("tower_is_consistent", "the union of a tower of consistent theories is consistent", tower_is_consistent),
            ("implication_induction", "induction on implications: no set is built from implications without end", implication_induction),
            ("truth_class_exists", "for each class w of atoms there is a class of the formulas that are true when w is", truth_class_exists),
            ("truth_class_is_sound", "what is proved from true formulas is true", truth_class_is_sound),
