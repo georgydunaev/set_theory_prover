@@ -1301,9 +1301,11 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 
 
 (*  ("Truth_ExpressionCodeToTruth_Expression("^(Class.Expression.dStr bound t)^")") (*Truth_Expression_decode, Truth_ExpressionCodeToTruth_Expression *) *)
-    (* a = b, negated, is written with one sign *)
+    (* a = b and a in b, negated, are written with one sign *)
     | TpNeg (EInject (HP (TpSymbol ("Eq", _, [a, b])))) =>
         parenf innerflag (Large.Obj.Expression.dStr dsz a ^ s_neq ^ Large.Obj.Expression.dStr dsz b)
+    | TpNeg (EInject (HP (TpIn (a, b)))) =>
+        parenf innerflag (Class.Expression.dStr dsz a ^ s_notin ^ Class.Expression.dStr dsz b)
     | TpNeg f => (
         parenf (flag andalso innerflag) (
           s_neg

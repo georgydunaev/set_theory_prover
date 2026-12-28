@@ -48,6 +48,7 @@ struct
       | Node ("Eq", _, [s, t]) => term s ^ " = " ^ term t
       | Node ("Bot", _, _) => s_bot
       | Node ("Not", _, [Node ("Eq", _, [s, t])]) => between (term s) (" " ^ s_neq ^ " ") (term t)
+      | Node ("Not", _, [Node ("In", _, [s, t])]) => between (term s) s_notin (term t)
       | Node ("Not", _, [p]) => s_neg ^ (case p of
             Node _ => if relation p then "(" ^ scope p ^ ")" else part p | _ => part p)
       | _ => term e
@@ -61,7 +62,7 @@ struct
         Node (s, _, ps) => member s ["Imp", "Iff"] orelse (member s ["And", "Or"] andalso length ps > 1) | _ => false
     (* a relation inside a connective stands in parentheses, as in the outlines of MKTD1A, MKTD2 and MKTD3 (operator, 2026-12-26) *)
     and relation e = case e of
-        Node ("Not", _, [Node (s, _, _)]) => s = "Eq"
+        Node ("Not", _, [Node (s, _, _)]) => member s ["In", "Eq"]
       | Node (s, _, _) => member s ["In", "Eq", "Subclass"]
       | _ => false
     and operand e = if relation e then "(" ^ scope e ^ ")" else part e

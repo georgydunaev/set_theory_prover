@@ -48,7 +48,7 @@ struct
       {pair : string * string -> string, inter : string, compl : string -> string,
        times : string, union : string -> string, power : string -> string, omega : string,
        choice : string -> string, empty : string, bot : string, impl : string, iff : string,
-       and_ : string, or_ : string, neg : string, neq : string option, in_ : string, forall : string, exists : string,
+       and_ : string, or_ : string, neg : string, neq : string option, notin : string option, in_ : string, forall : string, exists : string,
        derives : string}
 
     val unicode_signs : signs =
@@ -56,7 +56,7 @@ struct
        inter = s_bin_inter, compl = fn a => s_complement ^ a, times = s_times,
        union = fn a => s_union ^ a, power = fn a => s_pow ^ a, omega = s_omega,
        choice = fn a => s_eps_set ^ "(" ^ a ^ ")", empty = s_empty_set,
-       bot = s_bot, impl = s_impl, iff = s_iff, and_ = s_and, or_ = s_or, neg = s_neg, neq = SOME s_neq,
+       bot = s_bot, impl = s_impl, iff = s_iff, and_ = s_and, or_ = s_or, neg = s_neg, neq = SOME s_neq, notin = SOME g_not_an_element_of,
        in_ = s_in, forall = g_for_all, exists = s_exis, derives = s_derives}
 
     (* ASCII notation of NOTATION.txt for NBGT.nbgt (#8482): opairK for Kuratowski pairs,
@@ -66,7 +66,7 @@ struct
        inter = "n+", compl = fn a => "compl(" ^ a ^ ")", times = "*",
        union = fn a => "Union(" ^ a ^ ")", power = fn a => "Power(" ^ a ^ ")", omega = "omega",
        choice = fn a => "choice(" ^ a ^ ")", empty = "EmptySet",
-       bot = "Bot", impl = "-->", iff = "<-->", and_ = "/\\", or_ = "\\/", neg = "~", neq = NONE,
+       bot = "Bot", impl = "-->", iff = "<-->", and_ = "/\\", or_ = "\\/", neg = "~", neq = NONE, notin = NONE,
        in_ = "in", forall = "forall ", exists = "exists ", derives = "|-"}
 
     (* a function symbol or term abbreviation applied to arguments already shown *)
@@ -127,6 +127,7 @@ struct
             (NONE, In _) => "(" ^ plain env p ^ ")"
           | (NONE, Eq _) => "(" ^ plain env p ^ ")"
           | (NONE, Imp (Eq _, Bot)) => if Option.isSome (#neq sg) then "(" ^ plain env p ^ ")" else plain env p
+          | (NONE, Imp (In _, Bot)) => if Option.isSome (#notin sg) then "(" ^ plain env p ^ ")" else plain env p
           | _ => show env p
         and quantified env sign a =
               let val x = binder_name whole (List.length env)
@@ -152,6 +153,7 @@ struct
           | Imp (In _, Bot) => negated env p
           | Imp (Eq _, Bot) => negated env p
           | Imp (a as Imp (Eq _, Bot), Bot) => #neg sg ^ operand env a
+          | Imp (a as Imp (In _, Bot), Bot) => #neg sg ^ operand env a
           | Imp (a, Bot) => #neg sg ^ show env a
           | Imp (Imp (a, Bot), b) =>
               (* (not a) --> b is "a or b", unless "not a" itself has a shorter reading *)
@@ -159,8 +161,9 @@ struct
               else binary env (#impl sg) (Imp (a, Bot)) b
           | Imp (a, b) => binary env (#impl sg) a b
         and negated env (Imp (a, _)) =
-              (case (a, #neq sg) of
-                 (Eq (s, t), SOME sign) => term env s ^ " " ^ sign ^ " " ^ term env t
+              (case (a, #neq sg, #notin sg) of
+                 (Eq (s, t), SOME sign, _) => term env s ^ " " ^ sign ^ " " ^ term env t
+               | (In (s, t), _, SOME sign) => term env s ^ " " ^ sign ^ " " ^ term env t
                | _ => #neg sg ^ "(" ^ plain env a ^ ")")
           | negated env p = show env p
         and is_negation env p =
