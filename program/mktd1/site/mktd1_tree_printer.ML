@@ -211,7 +211,7 @@ struct
                (case bounded of
                   SOME (domain, rest) =>
                     "(" ^ declare (fn () => withtyp_variable_dStr true (SOME vty) (mkbound dsz) v)
-                    ^ sign s_in ^ Class.Expression.dStr dsz domain ^ ")" ^ parenf true (show (innerflagoff bodyState) rest)
+                    ^ sign s_in ^ Class.Expression.dStr dsz domain ^ ")" ^ show bodyState rest
                 | NONE => declare (fn () => variable true (mkbound dsz) vty) ^ show bodyState body)))
         end
       fun connective (prefix, infix_sign) fs =
@@ -228,6 +228,8 @@ struct
       case x of
           TpBot => Colorise_Pred_Const (sign s_bot)
         | TpTop => Colorise_Pred_Const (sign s_top)
+        | TpNeg (EInject (HP (TpSymbol ("Eq", _, [a, b])))) =>
+            infix_formula s_neq (Large.Obj.Expression.dStr dsz a, Large.Obj.Expression.dStr dsz b)
         | TpNeg f => parenf (flag andalso inner) (sign s_neg ^ show (flagon dsz) f)
         | TpImpl (a, b) => infix_formula s_impl (show (flagon dsz) a, show (flagoff dsz) b)
         | TpIff (a, b) => infix_formula s_iff (show (flagon dsz) a, show (flagon dsz) b)

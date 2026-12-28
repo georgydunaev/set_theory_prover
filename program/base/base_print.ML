@@ -89,6 +89,7 @@ struct
           case (folded env p, p) of
             (NONE, In _) => "(" ^ plain env p ^ ")"
           | (NONE, Eq _) => "(" ^ plain env p ^ ")"
+          | (NONE, Imp (Eq _, Bot)) => "(" ^ plain env p ^ ")"
           | _ => show env p
         and quantified env sign a =
               let val x = binder_name whole (List.length env)
@@ -115,6 +116,7 @@ struct
           | Imp (All (Imp (a, Bot)), Bot) => "(" ^ scope env p ^ ")"
           | Imp (In _, Bot) => negated env p
           | Imp (Eq _, Bot) => negated env p
+          | Imp (a as Imp (Eq _, Bot), Bot) => s_neg ^ operand env a
           | Imp (a, Bot) => s_neg ^ show env a
           | Imp (Imp (Imp (a, Bot), Bot), b) => binary env s_impl (neg (neg a)) b
           | Imp (Imp (a, Bot), b) =>
@@ -122,7 +124,8 @@ struct
               if is_negation env (Imp (a, Bot)) then binary env s_or a b
               else binary env s_impl (Imp (a, Bot)) b
           | Imp (a, b) => binary env s_impl a b
-        and negated env (Imp (a, _)) = s_neg ^ "(" ^ plain env a ^ ")"
+        and negated env (Imp (Eq (s, t), _)) = term env s ^ " " ^ s_neq ^ " " ^ term env t
+          | negated env (Imp (a, _)) = s_neg ^ "(" ^ plain env a ^ ")"
           | negated env p = show env p
         and is_negation env p =
           not (Option.isSome (folded env p)) andalso

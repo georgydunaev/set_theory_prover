@@ -1272,7 +1272,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
                 SOME (domain, rest) =>
                   "(" ^ declare (fn () => withtyp_variable_dStr true (SOME vty) (mkbound dsz) v)
                   ^ s_in ^ Class.Expression.dStr dsz domain ^ ")"
-                  ^ parenf true (Truth.Expression.dStr (innerflagoff bodyState) rest)
+                  ^ Truth.Expression.dStr bodyState rest
               | NONE => declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz) vty)
                         ^ quacomma ^ Truth.Expression.dStr bodyState body)))
       end
@@ -1301,6 +1301,9 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 
 
 (*  ("Truth_ExpressionCodeToTruth_Expression("^(Class.Expression.dStr bound t)^")") (*Truth_Expression_decode, Truth_ExpressionCodeToTruth_Expression *) *)
+    (* a = b, negated, is written with one sign *)
+    | TpNeg (EInject (HP (TpSymbol ("Eq", _, [a, b])))) =>
+        parenf innerflag (Large.Obj.Expression.dStr dsz a ^ s_neq ^ Large.Obj.Expression.dStr dsz b)
     | TpNeg f => (
         parenf (flag andalso innerflag) (
           s_neg

@@ -1360,7 +1360,7 @@ The product of any class and the empty set is the empty set.
 If A is proper and B has a member, then the product of A and B is proper.
 
 @ def_class_sum
-The sum of A and B is the union of the pairs (a, 0) with a in A and the pairs (b, {0}) with b in B.
+The sum of A and B is the union of the pairs (a, set0) with a in A and the pairs (b, set1) with b in B.
 
 @ thm_class_sum_set
 If A and B are sets, then their disjoint sum is a set.
@@ -1369,10 +1369,10 @@ If A and B are sets, then their disjoint sum is a set.
 If A injects into C and B injects into D, then the sum of A and B injects into the sum of C and D.
 
 @ thm_class_sum_left_member
-If x is an element of A, then the pair (x, 0) is an element of the disjoint sum of A and B.
+If x is an element of A, then the pair (x, set0) is an element of the disjoint sum of A and B.
 
 @ thm_class_sum_right_member
-If x is an element of B, then the pair (x, {0}) is an element of the disjoint sum of A and B.
+If x is an element of B, then the pair (x, set1) is an element of the disjoint sum of A and B.
 
 @ thm_class_sum_cardinality_cong
 The cardinality of a disjoint sum depends only on the cardinalities of the summands.
