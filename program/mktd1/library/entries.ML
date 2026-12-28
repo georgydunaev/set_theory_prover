@@ -3722,7 +3722,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex)."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -3736,7 +3736,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };

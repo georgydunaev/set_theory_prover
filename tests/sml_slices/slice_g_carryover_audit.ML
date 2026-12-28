@@ -12,7 +12,7 @@
     4. MKTD1A variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
     5. TPTPTranslator.runSelfTest () and closed comprehension FOF instance export.
-    6. LCFKernel (program/lcf.ML) capture-avoiding subst_form and eigenvariable check.
+    6. LCFKernel (program/experiments/lcf.ML) capture-avoiding subst_form and eigenvariable check.
 **)
 
 val _ = OS.FileSys.chDir "program";

@@ -1,6 +1,6 @@
 # texts/analysis/normed_space.obt
-# Normed vector spaces over an ordered field K: the structure, the space K, products, and K^n; linear maps and bounded maps. Each
-# linear map on K^n is bounded, for every ordered field K and every normed space of values.
+# Normed vector spaces over an ordered field K: the structure, its laws and the space K. Products, the space K^n, linear
+# maps and bounded maps are in normed_product.obt.
 #
 # [WHY] The norm has its values in K, so nothing is asked of K: |(x, t)| = |x| + |t| needs no square root. The rules of the block
 # are assumptions; normed_space_model.obt checks them for records. The field is a parameter of the type: two spaces with a

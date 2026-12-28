@@ -96,9 +96,7 @@ fun render_proof_term_row base_href ename =
     val prf_code =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
          witness (two hand-typed trees for thm_empty_set_is_subclass and thm_universal_class_is_class_universe differed from the pedestal proofs). *)
-      (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. Their informal
-         toy outline was retired on 2026-12-04:
-         no pedestal checks it, so it is not shown as part of a proof. *)
+      (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. *)
       let
         val premise_note =
           if ename = "thm_loeb" then
