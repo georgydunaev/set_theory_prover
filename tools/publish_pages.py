@@ -86,7 +86,7 @@ class Layout:
         if not folder and system in SYSTEMS and rest:
             return f"{system}/{rest}"
         if folder == "symbols":
-            # [WHY] MKTD2 has no symbol pages of its own: its symbols are MKTD3's (one generator).
+            # [WHY] MKTD2 has no symbol pages of its own: its symbols are MKTD3's (one pedestal).
             if assistant == STRICT:
                 assistant = TWO
             if stem == "index":
@@ -234,7 +234,9 @@ def publish(owner, stage, root):
         elif tree in (ONE, TWO):
             shared_symbol = rel.startswith(TWO + "/symbols/") and (
                 SYMBOLS.get(path.name) == "InNeither" or path.name == "mktd3-application.html")
-            producer = ONE if tree == ONE or shared_symbol else TWO
+            # [WHY] The generator of MKTD2 loads the pedestal and writes the other symbol pages of MKTD3; the pages of MKTD3 are
+            # printed from its theory file, without the pedestal.
+            producer = ONE if tree == ONE or shared_symbol else STRICT if rel.startswith(TWO + "/symbols/") else TWO
         else:
             producer = (STRICT if path.name.startswith(("mktd2_", "outline_mktd2.", STRICT + "_")) else
                         TWO if path.name.startswith(("mktd3_", "nbg_library.", "outline_mktd3.", TWO + "_")) else ONE)

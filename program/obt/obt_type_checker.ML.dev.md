@@ -34,6 +34,10 @@ A variable or a premise may have a name like `\Gamma_1` or `A_{ij}` (decision `s
 Greek letters by itself; `tests/obt_labels.ML` compares it with `program/shared/libs/display_name.ML`.
 `discouraged NAME : REASON use A allowed B ;` is a label (decision `systems/discouraged-usage`): `read` skips it, and `obt_labels.ML`
 gives it to the pages and to the test.
+`checked NAME : SYSTEM axioms A B ;` is another label that `read` skips. Stage 1 writes it (`program/mktd3/theories/library_to_obt.ML`,
+decision `mktd3/two-stages`): SYSTEM checked the entry, and its proof uses the axioms A and B, directly or through what it cites;
+without `axioms` it uses none. `ObtLabels.originFaults` compares it with what the proofs of the file cite, and the pages are not
+written when they differ.
 A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule. In the files of this
 repository each block has all five, in the order Formation, Introduction, Elimination, Computation, Uniqueness, and an empty one has a
 comment with the reason (`tests/test_type_sections.py`). An Elimination section that begins with `(P : S) |- P : type` is

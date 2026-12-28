@@ -30,6 +30,17 @@ local
   val () = check "a label changes no verdict"
     (checkBlocks (read ("Thm a : A := x ;")) = checkBlocks (read ("Thm a : A := x ; discouraged a : demonstration ;")))
 
+  (* the labels "checked": what they say, and that a label which the proofs contradict is found *)
+  fun originFaultsOf text = ObtLabels.originFaults (read text) (ObtLabels.origins text)
+  val proofs = "Axm a : A ; Axm b : A ; Thm c : A := (f a) ; Thm d : A := (f c b) ; Thm e : A := x ;"
+  val () = check "an origin is read" (ObtLabels.origins "Axm a : A ; checked a : MKTD3 axioms a b ; checked e : MKTD3 ;" =
+    [("a", { system = "MKTD3", axioms = ["a", "b"] }), ("e", { system = "MKTD3", axioms = [] })])
+  val () = check "right axioms" (originFaultsOf (proofs ^ "checked a : MKTD3 axioms a ; checked d : MKTD3 axioms b a ; checked e : MKTD3 ;") = [])
+  val () = check "wrong axioms" (originFaultsOf (proofs ^ "checked d : MKTD3 axioms b ; checked e : MKTD3 axioms a ; checked z : MKTD3 ;") =
+    ["d uses a, which its label does not name", "e does not use a, which its label names", "z: there is no such entry"])
+  val () = List.app (fn text => check ("refused: " ^ text) ((ignore (ObtLabels.origins text); false) handle ObtLabels.LabelError _ => true))
+    ["checked a : MKTD3 axioms ;", "checked a : ;", "checked a : MKTD3 a ;"]
+
   (* the names of variables: both structures accept the same ones *)
   val letters = greekLetters @ greekSigns @ ["omicron", "Alpha", "foo", "lamda", "", "gam", "Gammax"]
   val subscripts = ["", "_1", "_x", "_12", "_{1}", "_{12}", "_{ij}", "_{}", "_{i", "_{i_j}", "_", "'", "1", "_{12}'", "_{12}_1", "_{i}{j}", "}"]

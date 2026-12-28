@@ -4,8 +4,9 @@
   python3 tools/mktd3_library_to_obt.py            # the records of VerifiedTheorems: build/MKTD3_LIBRARY.obt
   python3 tools/mktd3_library_to_obt.py --nbg      # the proof expressions stated in SML: build/MKTD3_NBG_LIBRARIES.obt
   python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the pedestal: build/MKTD3_THEORIES.obt
-  python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report:
-                                                    # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
+  python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report,
+                                                    # and the library as one .mktd3 file beside it: stage 1 of the site export
+                                                    # (tools/export_site.sh)
   python3 tools/mktd3_library_to_obt.py --theories --only NAME...  # writes the file, but checks the proofs of these theorems
                                                     # alone, against the statements of the others; no report
 
@@ -59,14 +60,16 @@ def nbg_libraries(target):
     """
 
 
-def theories_library(target):
+def theories_library(target, bundle=None):
+    write_bundle = "" if bundle is None else f"""
+    val () = LibraryToObt.writeBundle {{ source = {program("mktd3/theories/library.mktd3")}, target = {sml_string(bundle)} }};"""
     return f"""
     PolyML.use {program("mktd3/theories/theory_reader.ML")};
     PolyML.use {program("mktd3/theories/pedestal_term_reader.ML")};
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translateNbg
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
-        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
+        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};{write_bundle}
     """
 
 
@@ -85,7 +88,7 @@ def main():
     {polyml.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
     PolyML.use {program("mktd3/theories/mktd3_to_obt.ML")};
-    {nbg_libraries(target) if nbg else theories_library(target) if theories else record_library(target)}
+    {nbg_libraries(target) if nbg else theories_library(target, os.path.splitext(target)[0] + '.mktd3' if write_only else None) if theories else record_library(target)}
     val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ "|" ^ m) ^ "\\n")) leftOut;
     val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");
     """, timeout=300)

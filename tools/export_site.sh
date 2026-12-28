@@ -114,20 +114,20 @@ render() {
   mkdir "${STAGES}/${system}"
   local folder="${system,,}"; [ "${system}" != MKTD1A ] || folder=mktd1   # program/mktd1/ (decision mktd1/two-outlines)
   # [WHY] --foreground: the process stays in the group that the caller's own timeout or --cancel stops
-  (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" traced "${STAGES}/${system}.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+  # Stage 1 of MKTD3 (decision mktd3/two-stages): the pedestal checks the .mktd3 files, and library_to_obt.ML writes them as
+  # MKTD3.obt and MKTD3.mktd3 into the stage; export_MKTD3.ML checks MKTD3.obt by its own rules and prints the pages from it.
+  # Its check with a report, docs/generated/MKTD3_THEORIES_OBT.txt, is the same tool without --write.
+  if [ "${system}" = MKTD3 ]; then
+    (cd "${REPO}" && traced "${STAGES}/${system}.obt.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+       python3 tools/mktd3_library_to_obt.py --theories --write "${STAGES}/${system}/MKTD3.obt") 2>&1 \
+      | sed -u "s/^/[${system}] /" || rc=$?
+  fi
+  [ "${rc}" != 0 ] || (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" traced "${STAGES}/${system}.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
      poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
      --eval "val () = (PolyML.print_depth 0; use \"${folder}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
                handle e => (print (\"${folder}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);") 2>&1 | sed -u "s/^/[${system}] /" || rc=$?
   [ "${rc}" != 124 ] || echo "[${system}] stopped at its limit of ${LIMIT[${system}]} s"
-  # [WHY] (operator, 2026-12-20) MKTD3.obt is the theory file with the proofs, written from the .mktd3 files
-  # by mktd3/theories/library_to_obt.ML, which needs the NBG compiler: a process of its own after the pages.
-  # Its check by obt_type_checker.ML is the report docs/generated/MKTD3_THEORIES_OBT.txt (same tool, without --write).
-  if [ "${system}" = MKTD3 ] && [ "${rc}" = 0 ]; then
-    (cd "${REPO}" && traced "${STAGES}/${system}.obt.trace" timeout --foreground -k 10 "${LIMIT[${system}]}" \
-       python3 tools/mktd3_library_to_obt.py --theories --write "${STAGES}/${system}/MKTD3.obt") 2>&1 \
-      | sed -u "s/^/[${system}] /" || rc=$?
-  fi
   [ "${rc}" = 0 ] || result=FAIL
   python3 "${REPO}/tools/step_memory.py" operation render "render the pages of ${system}" $(( SECONDS - begun )) "${result}" || true
   echo "${rc}" > "${STAGES}/${system}.exit"

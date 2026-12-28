@@ -4,8 +4,9 @@
   type is a predicate on classes; FACTBOOK.md, docs/reference/models/mktd2_model.tex, #8231): one page per
   MKTD2 record and per checked proof, the outline, the list of entries, the index, and the data
   files MKTD2_library.json, MKTD2.mktd2 and MKTD2_outline.txt. Membership: mktd2_classification.ML.
-  Symbols are those of the shared pedestal, on MKTD3's symbol pages. Rendering is shared with
-  MKTD3 (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD2).
+  Symbols are those of the shared pedestal. [WHY] Their pages, under MKTD3/symbols/, are written here: the pages
+  of MKTD3 are printed from its theory file (obt/site/mktd3_pages.ML), without the pedestal.
+  Rendering: mktd3/site/dependent_html_common.ML. Published by tools/publish_pages.py (owner MKTD2).
 
   Run alone: cd set_theory_prover/program && poly -q --use mktd2/site/MKTD2_html_generator.ML </dev/null
   (the site export runs it through export_MKTD2.ML, which checks the pedestal pass first).
@@ -123,5 +124,26 @@ val _ =
   in
     ()
   end;
+
+(* the pages of the symbols of the pedestal, and their index: pages of MKTD3, which link to its records *)
+val () = page_system := nameMKTD3;
+val () = References.strictPages := false;
+val _ =
+  let
+    fun write_reference {href, title, explanation, target, related} =
+      let val decl = case target of NONE => ""
+                | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
+      in write_both href (entity_page (title, htSectionA [htAttr "class" "entries-section"]
+           (htP explanation ^ decl ^ evidence related))) end
+    fun index_list link_class entries = htUl (String.concat (map (fn (href, label) =>
+      htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
+    val symbols = map (fn d => (#href d, #name d)) (#symbols index)
+    val notation = map (fn n => (#href n, #title n)) (#notation index)
+    val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
+    val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "Pedestal symbols and notation",
+      htH2 "Pedestal symbols" ^ index_list "pedestal-symbol" symbols ^
+      htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
+    val _ = List.app write_declaration (#symbols index)
+  in List.app write_reference (#notation index) end;
 
 val _ = publish_pages nameMKTD2 (!stage_dir);
