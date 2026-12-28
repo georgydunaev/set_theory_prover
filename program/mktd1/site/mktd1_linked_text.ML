@@ -163,8 +163,8 @@ fun unicode_op_to_ansii pat =
   else if pat = g_math_left_angle_bracket then "<"
   else if pat = g_math_right_angle_bracket then ">"
   else if pat = g_rightwards_arrow_with_hook then "Emb"
-  else if pat = g_math_double_struck_digit_one then "Unit"
-  else if pat = g_math_double_struck_digit_zero then "Void"
+  else if pat = g_math_double_struck_digit_one then "True"
+  else if pat = g_math_double_struck_digit_zero then "False"
   else if pat = (g_leftwards_arrow ^ g_rightwards_arrow) orelse pat = g_long_left_right_arrow orelse pat = g_left_right_double_arrow then " <--> "
   else if pat = (g_em_dash ^ g_rightwards_arrow) orelse pat = ("-" ^ g_rightwards_arrow) orelse pat = g_long_rightwards_arrow orelse pat = g_rightwards_double_arrow then " --> "
   else if pat = g_leftwards_double_arrow orelse pat = g_long_leftwards_double_arrow orelse pat = (g_em_dash ^ g_leftwards_arrow_from_bar) orelse pat = (g_leftwards_arrow_from_bar ^ "-") then " <-- "
@@ -251,8 +251,8 @@ val ansii_replacements : (string * string) list = [
   (g_rightwards_arrow, " -> "),
   (g_leftwards_arrow_from_bar, " <- "),
   (g_rightwards_arrow_with_hook, "Emb"),
-  (g_math_double_struck_digit_one, "Unit"),
-  (g_math_double_struck_digit_zero, "Void"),
+  (g_math_double_struck_digit_one, "True"),
+  (g_math_double_struck_digit_zero, "False"),
   (g_math_sans_serif_italic_cap_t, "Tau"),
   (g_math_sans_serif_italic_cap_t, "Tau"),
   (g_math_script_cap_t, "Tau"),

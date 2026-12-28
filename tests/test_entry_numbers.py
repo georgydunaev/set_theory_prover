@@ -88,5 +88,33 @@ class Tree(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout[-4000:] + r.stderr[-2000:])
 
 
+
+class NoRangesOfNames(unittest.TestCase):
+    """The entries had numbers once; between two names a range says nothing (GitHub #134)."""
+
+    def test_ranges(self):
+        name = r"\b(?:axm|def|lem|rul|stm|thm)_[a-z0-9_]+"
+        ranges = [f"{path.relative_to(ROOT)}: {found}" for path in sorted((ROOT / "program").rglob("*.ML"))
+                  for found in re.findall(name + r"(?:-|\.\.)" + name, path.read_text(encoding="utf-8"))]
+        self.assertEqual(ranges, [])
+
+
+class NamesOnSymbolPages(unittest.TestCase):
+    """Every entry that the hand-written symbol pages of MKTD1A name is published (GitHub #127)."""
+
+    def test_names(self):
+        program = ROOT / "program/mktd1"
+        published = {line.strip() for f in program.glob("library/order_sec*.txt")
+                     for line in f.read_text(encoding="utf-8").splitlines()}
+        for page in ("symbol_pages.ML", "symbol_ontology_registry.ML"):
+            text = (program / "site" / page).read_text(encoding="utf-8")
+            # A def_ name can also be a value of the sources (def_pr1_cert), so it counts only where an entry is meant.
+            named = set(re.findall(r"\b(?:axm|thm|rul|stm|lem)_[a-z0-9_]+", text))
+            named |= set(re.findall(r'\b(?:ref|rel)_entry "(\w+)"', text))
+            named |= {n for laws in re.findall(r"laws = \[([^\]]*)\]", text) for n in re.findall(r'"(\w+)"', laws)}
+            self.assertGreater(len(named), 50)
+            self.assertEqual(sorted(named - published), [], page)
+
+
 if __name__ == "__main__":
     unittest.main()

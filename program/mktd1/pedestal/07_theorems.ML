@@ -459,7 +459,7 @@ struct
 
   (* [WHY] #8220: a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
-     nodes for about 16 thousand distinct sequents in def_transfinite_approximation-thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
+     nodes for about 16 thousand distinct sequents in the entries on transfinite recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
      Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
      statement (no cycles: a name can only cite names entered before it).  The footprints

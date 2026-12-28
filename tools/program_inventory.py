@@ -78,7 +78,6 @@ ROLES = {
     "base/base_relations.ML": ("library", "BASE products, relations and functions"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
-    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1A-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
@@ -107,7 +106,7 @@ ROLES = {
     "mktd3/library/nbg_quat_ext.ML": ("library", "proof expressions: quotation schemas"),
     "mktd3/library/nbg_quat_stage3.ML": ("library", "proof expressions: quotation and antiquotation stage III"),
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation, axm_meta_generalisation, axm_meta_conecessitation, thm_loeb and thm_second_incompleteness"),
     # untrusted front ends: their output is checked by a pedestal
     "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1A pedestal (PLAN 12)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),
@@ -335,7 +334,7 @@ def entry_points():
                                   "ISABELLE",
                                   "Metamath")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
-        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
+        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML",)],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.

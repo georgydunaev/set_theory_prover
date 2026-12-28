@@ -2015,7 +2015,7 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Pedestal Certificates  *)
+(* 10. The axm_meta entries of section 4, thm_loeb and thm_second_incompleteness: Pedestal Certificates  *)
 (*     and Multi-Step Sequent Derivations via IncompletenessMKTD1APedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)

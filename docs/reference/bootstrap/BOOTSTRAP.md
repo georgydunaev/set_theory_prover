@@ -80,7 +80,7 @@ The ODL parser builds `NatRec` from `nat_rec`; its lexer rejects unsupported cha
 oversized literals and unterminated comments, and handles nested comments. These checks prevent
 some mismatches between source and syntax tree; they are not an elaboration-correctness theorem.
 
-The [self-hosting plan](SELF_HOSTING_PLAN.md) records the current milestones and
+The [self-hosting plan](../../want/SELF_HOSTING_PLAN.md) records the current milestones and
 remaining model, language-coverage and compiler-correctness obligations.
 
 ## Instruction lists and a proof checker written in ODL

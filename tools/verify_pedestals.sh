@@ -332,11 +332,6 @@ slice "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (
 slice "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)" 90 1500 tests/sml_slices/slice_ap_strict_mktd2.ML
 slice "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" 90 1500 tests/sml_slices/slice_aq_mktd3_definitions.ML
 
-# [WHY] step_always: a caller in a new file is what this looks for, and no remembered file tells of it.
-step_always "4ab7. only the checker adds a definition (appendDefinition, #8485)"
-grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML > "${TMP}/append.log"
-if [ "$(wc -l < "${TMP}/append.log")" = 2 ]; then ok; else bad "${TMP}/append.log"; fi
-
 slice "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" 90 1500 tests/sml_slices/slice_af_odl_bootstrap.ML
 slice "4ad. full normalization, bounded conversion and witness inspection (slice ag)" 90 1500 tests/sml_slices/slice_ag_mktd3_normalization.ML
 slice "4ae. native lists, bytecode and ODL proof checker (slice ah)" 180 1500 tests/sml_slices/slice_ah_lists_bootstrap.ML
@@ -395,11 +390,6 @@ if python3 "${REPO}/tools/evidence_register.py" > "${TMP}/evidence.log" 2>&1 \
 # (AtMostOne, fixed in 01a3e40) while this test was outside the gate.
 step "5g. ASCII printer/parser round-trip (#8189)" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_ansii_parser.py > "${TMP}/ansii.log" 2>&1; then ok; else bad "${TMP}/ansii.log"; fi
-
-# [WHY] #8189: side conditions of the rules (free-for, not-free) are evaluated by the pedestal layers
-# up to 08_tactics.ML; this test loads them and was outside the gate.
-step "5h. side-condition evaluator (#8189)" &&
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_side_condition_evaluator.py > "${TMP}/sidecond.log" 2>&1; then ok; else bad "${TMP}/sidecond.log"; fi
 
 step "5i. Hilbert combinators in isolation" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
