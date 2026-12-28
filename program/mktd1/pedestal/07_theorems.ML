@@ -486,14 +486,17 @@ struct
 
   (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules of its first 24 nodes; NONE
      when the whole subproof has no more than these, then NodeMemo does not store it (node_memo.ML).  The hash is
-     never trusted, so the catch-all is harmless. *)
+     never trusted, so the catch-all is harmless.
+     [WHY] The names count with all their letters: the steps of a proof on codes differ only in the constants that they cite, and with the
+     length alone thousands of them were in one bucket (GitHub #38). *)
   fun node_hash (p : Prf) : int option =
     let
+      fun name_hash (s : string) = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 1000003) 0 s
       fun mark (Prf_id q) =
         case q of
-            PPedestalDef_prf (nm, _) => 100 + String.size nm
-          | PThm_prf nm => 200 + String.size nm
-          | PAlias_prf (nm, _, _) => 300 + String.size nm
+            PPedestalDef_prf (nm, _) => 100 + name_hash nm
+          | PThm_prf nm => 200 + name_hash nm
+          | PAlias_prf (nm, _, _) => 300 + name_hash nm
           | PSlot_prf i => 400 + i
           | _ => ProofPasses.ctor_index q
       fun go (_, [], _) = NONE
