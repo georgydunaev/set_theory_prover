@@ -64,7 +64,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
-| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances` | its proof predicate is not defined in PA yet |
+| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations` | its proof predicate is not defined in PA yet; see section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
@@ -99,3 +99,15 @@ models, not PA.
 
 The proof predicate of Peano arithmetic, as a formula of PA, and the three conditions for it; the selector of Section 3; selectors that are
 primitive recursive terms; the coded theory MKTDS itself and its own consistency scheme.
+
+## 7. The way to the proof predicate of PA
+
+`isProofPredicate(p, m, d)` does not say how m gives names to pairs of a proof and a formula. So a poor choice of m makes it easy: let the even
+numerals name the pairs (u, a) where u is a proof of a, and the odd ones the other pairs; then "x is even" is a proof predicate. (An
+argument on paper.) The paper means the usual numbering, so m has to be fixed first, by a definition that follows the way proofs are built.
+
+1. PA decides each equation between closed terms: done, `arithmetic_decides_equations`.
+2. PA decides each closed formula whose quantifiers are bounded by terms.
+3. Numbers for formulas and proofs: a pairing function that is a term up to an equation, and sequences. This defines m.
+4. A formula p with bounded quantifiers that is true of a number exactly if it is the number of a proof and its last formula.
+5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2 and 4.
