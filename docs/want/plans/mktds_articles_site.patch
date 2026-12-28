@@ -1,0 +1,69 @@
+diff --git a/models/index.html b/models/index.html
+index 8f5ecab3..0ff55f82 100644
+--- a/models/index.html
++++ b/models/index.html
+@@ -25,6 +25,11 @@
+     <p>First-order structures and satisfaction, soundness of each kernel rule, and the model (V<sub>&kappa;+1</sub>, &isin;) in ZFC assuming an inaccessible limit of inaccessibles, verified axiom by axiom, with the resulting relative consistency.</p>
+   </section>
+ 
++  <section class="card">
++    <h2><a href="mktds_model.pdf">Models of MKTDS</a> (PDF)</h2>
++    <p>Every theorem of MKTDS is true in the model of BASE, the classes over V<sub>&kappa;</sub>, with the proof on paper that discharging a side condition is safe.</p>
++  </section>
++
+   <section class="card">
+     <h2><a href="mktd1_model.pdf">Models of MKTD1A</a> (PDF)</h2>
+     <p>Admissible structures for classes, choice and reflection, well-definedness of reflective valuation on the fragment ℒ<sub>R</sub> under restriction R, the set-theoretic model (V<sub>κ</sub>, 𝒫(V<sub>κ</sub>)) in ZFC assuming an inaccessible limit of inaccessibles, soundness on ℒ<sub>R</sub>, and conditional relative consistency.</p>
+diff --git a/rules/index.html b/rules/index.html
+index 59cc82fd..f12cccfc 100644
+--- a/rules/index.html
++++ b/rules/index.html
+@@ -25,6 +25,11 @@
+     <p>An LCF kernel in Hilbert style in one file: seven axiom schemas of logic, modus ponens and generalisation, and the twenty-four axioms of finitely axiomatised NBG with global choice and Tarski&rsquo;s axiom.</p>
+   </section>
+ 
++  <section class="card">
++    <h2><a href="mktds_rules.pdf">Derivation rules of MKTDS</a> (PDF)</h2>
++    <p>Natural deduction with side conditions, instances of theorem schemes, the discharge of a side condition by a theorem, definitions, and the axioms of Morse&ndash;Kelley class theory with global choice and Tarski&rsquo;s axiom.</p>
++  </section>
++
+   <section class="card">
+     <h2><a href="mktd1_rules.pdf">Derivation Rules of MKTD1A</a> (PDF)</h2>
+     <p>Sequent judgements, structural and classical propositional rules, logical axioms, typed quantifier rules with stratification and restriction-R guards, Morse–Kelley and Tarski universe axioms, extension rules, checked definitions (with conditional eliminability and syntactic conservativity), theorem citations, and reflection rules.</p>
+diff --git a/syntaxes/index.html b/syntaxes/index.html
+index 0b42e953..59b20689 100644
+--- a/syntaxes/index.html
++++ b/syntaxes/index.html
+@@ -4,7 +4,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Syntaxes — Obelisk Proof Assistant</title>
+-  <meta name="description" content="Formal syntax specifications of ZFCT, NBGT, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE, Metamath, with Standard ML abstract syntax correspondence, and of the source formats .obt, .mktd1, .mktd2, .mktd3, .nbgt, .zfct.">
++  <meta name="description" content="Formal syntax specifications of ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE, ROCQ, LEAN3, LEAN4, ISABELLE, Metamath, with Standard ML abstract syntax correspondence, and of the source formats .obt, .mktd1, .mktd2, .mktd3, .nbgt, .mktds, .zfct.">
+   <link rel="canonical" href="https://obeliskproofassistant.github.io/syntaxes/index.html">
+   <link rel="icon" type="image/x-icon" href="../myfavicon.ico">
+   <link rel="stylesheet" href="../css/section_pages.css">
+@@ -25,6 +25,11 @@
+     <p>One sort of classes, terms built from variables and fourteen function symbols, formulas built from <code>&perp;</code>, <code>&isin;</code>, <code>=</code>, <code>&rarr;</code> and <code>&forall;</code> with locally nameless binders (no capture, no renaming), the derived connectives, and the abbreviations from <code>Set</code> to <code>ClassUniverse</code>.</p>
+   </section>
+ 
++  <section class="card">
++    <h2><a href="mktds_syntax.pdf">Syntax of MKTDS</a> (PDF)</h2>
++    <p>Terms and formulas with named bound variables, metavariables, literal substitution, the three side conditions of schemes, definitions, and the codes that turn a side condition into a formula of the theory.</p>
++  </section>
++
+   <section class="card">
+     <h2><a href="mktd1_syntax.pdf">Syntax of MKTD1A</a> (PDF)</h2>
+     <p>Sort hierarchy closed under <code>s.Expression</code>, raw grammar of class terms, formulas, type annotations, contexts, statements and theories, uniform binders, quoted sequent slots, quotation and antiquotation, explicit and implicit substitution and let, object-level versus reflective syntax, and the Standard ML AST.</p>
+@@ -98,6 +103,11 @@
+     <p>Formulas and Hilbert proofs of NBGT, and when a proof in such a file is correct.</p>
+   </section>
+ 
++  <section class="card">
++    <h2><a href="mktds_file_syntax.pdf">Syntax of <code>.mktds</code> files</a> (PDF)</h2>
++    <p>Theorem schemes and theorems of MKTDS with proofs in steps, and what each step proves.</p>
++  </section>
++
+   <section class="card">
+     <h2><a href="zfct_file_syntax.pdf">Syntax of <code>.zfct</code> files</a> (PDF)</h2>
+     <p>Abbreviations, axioms and theorems of ZFCT as formulas.</p>

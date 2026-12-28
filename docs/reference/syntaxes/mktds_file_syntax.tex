@@ -1,0 +1,108 @@
+% set_theory_prover/docs/reference/syntaxes/mktds_file_syntax.tex
+% Source of truth: program/mktds/mktds_reader.ML.
+\input{file_syntax_common}
+\title{Syntax of \code{.mktds} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.mktds} file belongs to the theory MKTDS. It holds theorem schemes and theorems, each with a proof in steps, one step for each use of a rule.
+This article defines the texts, the formulas they stand for, and what each step proves. The part of the library that is written in this format is published as
+\sitelink{generated/MKTDS.mktds}{\code{MKTDS.mktds}}; the other theorems have proofs in Standard ML.
+\end{abstract}
+\grammarnotation
+
+\section{Grammar}
+\grammarfile{mktds}
+
+\section{Names, terms and formulas}
+The abstract syntax is that of \sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}.
+\begin{definition}[Names]\label{def:names}
+A \code{NAME} that begins with a capital letter, or with \code{\textbackslash} and a capital letter, is a \emph{metavariable} for a term or for a formula.
+It stands for a term where the grammar has a \code{term}, and for a formula elsewhere. Every other \code{name} in a term or formula is a symbol if \code{choice} or a definition of
+the theory has this name. Else it is a variable: in a \code{scheme} a metavariable for a variable, in a \code{theorem} the name itself.
+A \code{theorem} contains no metavariable, and a bound variable is no symbol and does not begin with a capital letter.
+A name with \code{\textbackslash} or \code{\{\}} is shown with its Greek letter; the name is the text as it is written.
+\end{definition}
+\begin{definition}[Meaning]
+The texts on the left stand for what is on the right.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{\{x | p\}} & $\{x\mid\varphi\}$\\
+\code{choice(t)}, \ \code{s($t_1$, \dots, $t_n$)} & $\varepsilon(t)$, \ the symbol $s$ applied to $t_1,\dots,t_n$; a constant stands alone\\
+\code{T[t/x]}, \ \code{P[t/x]} & $T\langle t/x\rangle$, \ $P\langle t/x\rangle$ for a metavariable $T$ or $P$\\
+\midrule
+\code{s in t}, \ \code{s = t} & $s\in t$, \ $s=t$\\
+\code{s notin t}, \ \code{s != t} & $\neg\,s\in t$, \ $\neg\,s=t$\\
+\code{Bot}, \ \code{\textasciitilde p} & $\bot$, \ $\neg\varphi$ \\
+\code{p /\textbackslash\ q /\textbackslash\ r}, \ \code{p \textbackslash/ q \textbackslash/ r} & $\bigwedge[\varphi,\psi,\chi]$, \ $\bigvee[\varphi,\psi,\chi]$; a chain is one list\\
+\code{/\textbackslash[$p_1$, \dots, $p_n$]}, \ \code{\textbackslash/[$p_1$, \dots, $p_n$]} & $\bigwedge[\varphi_1,\dots,\varphi_n]$, \ $\bigvee[\varphi_1,\dots,\varphi_n]$, $n\ge0$\\
+\code{p --> q}, \ \code{p <--> q} & $\varphi\to\psi$, \ $\varphi\leftrightarrow\psi$; \ \code{p --> q --> r} is $\varphi\to(\psi\to\chi)$\\
+\code{forall x. p}, \ \code{exists x. p}, \ \code{exists!\ x. p} & $\forall x.\,\varphi$, \ $\exists x.\,\varphi$, \ $\exists!x.\,\varphi$\\
+\code{forall x set. p} & $\forall_S x.\,\varphi$\\
+\code{forall x in t. p}, \ \code{exists x in t. p} & $\forall x{\in}t.\,\varphi$, \ $\exists x{\in}t.\,\varphi$\\
+\midrule
+\code{different $x_1$ \dots\ $x_n$} & the $n(n-1)/2$ conditions that $x_i$ and $x_j$ are different, $i<j$\\
+\code{x not free in e} & $x$ is not free in $e$ \\
+\code{t free for x in e} & $t$ is free for $x$ in $e$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A metavariable alone as the expression $e$ of a condition has the sort that it has in the statement, where it must occur.
+\end{definition}
+
+\section{Declarations}
+Let $C$ be the list of the conditions stated behind \code{if}, empty if there are none. Every formula and term of a proof is evaluated under $C$
+(\sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}, evaluation), so $P\langle x/x\rangle$ and $P$ are the same there.
+\begin{definition}[Correct files]
+A \code{scheme} or \code{theorem} $n$ with the statement $\varphi$ is \emph{correct} if each of its steps proves something by Definition~\ref{def:steps}, its steps have
+different names, no declaration before it has the name $n$, and the step named behind \code{qed} proves $\varphi$ without hypotheses, under side conditions that are all in $C$. The text behind $n$ says in
+English what the statement means. A \code{theorem} is correct only if, in addition, every side condition that its steps leave open has a metalemma, which the reader proves.
+A file is correct if all its declarations are.
+\end{definition}
+A condition in $C$ that no step needs stays a side condition of the scheme.
+
+\code{discouraged $n$ : $r$ use $a_1$ \dots\ allowed $b_1$ \dots;} says that new proofs should not cite $n$, for the reason $r$, one of a fixed list, that they should cite $a_1$, \dots\ instead, and
+that the proofs $b_1$, \dots\ may cite it. It changes no theorem.
+
+\section{Steps}
+\begin{definition}[Steps]\label{def:steps}
+In \code{$s$ = $r$;} the step $s$ proves what the rule $r$ gives. The letters $a$, $b$, $c$ are names of earlier steps of the same proof, $\varphi$ and $t$ stand in parentheses, $i$ is a decimal number.
+The rules are those of \sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules of MKTDS}}, with their side conditions.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{6.4cm}L{10.2cm}@{}}
+\toprule
+\code{assume ($\varphi$)} & $\varphi\vdash\varphi$\\
+\code{impI ($\varphi$) a}, \ \code{impE a b} & introduction of $\varphi\to{}$; \ $a$ proves $\varphi\to\psi$ and $b$ proves $\varphi$ \\
+\code{notI ($\varphi$) a}, \ \code{notE a b} & $a$ proves $\bot$ from $\varphi$; \ $a$ proves $\neg\varphi$ and $b$ proves $\varphi$ \\
+\code{andI $a_1$ \dots\ $a_n$}, \ \code{andE $i$ a} & the conjunction of the $n\ge0$ formulas proved; \ its member $i$, counted from 1 \\
+\code{orI $i$ ($\varphi_1$) \dots\ ($\varphi_k$) a} & the disjunction with the formula of $a$ as member $i$ and $\varphi_1,\dots,\varphi_k$ as the others \\
+\code{orE ($\varphi$) a $b_1$ \dots\ $b_n$} & $\varphi$, if $a$ proves a disjunction of $n$ members and $b_i$ proves $\varphi$ from the member $i$ \\
+\code{iffI a b}, \ \code{iffE1 a}, \ \code{iffE2 a} & $\varphi\leftrightarrow\psi$ from $\varphi\to\psi$ and $\psi\to\varphi$; \ the first, the second of them \\
+\code{allI x a}, \ \code{allE (t) a} & $\forall x.\,\varphi$ from $\varphi$; \ $\varphi[t/x]$ \\
+\code{exI x ($\varphi$) (t) a}, \ \code{exE a b} & $\exists x.\,\varphi$, if $a$ proves $\varphi[t/x]$; \ the formula of $b$, proved from $\varphi$, if $a$ proves $\exists x.\,\varphi$ \\
+\code{exUniqueI x ($\varphi$) (t) a b} & $\exists!x.\,\varphi$, if $a$ proves $\varphi[t/x]$ and $b$ proves $x=t$ from $\varphi$ \\
+\code{exUniqueE1 a}, \ \code{exUniqueE2 (s) (t) a b c} & $\exists x.\,\varphi$; \ $s=t$, if $b$ proves $\varphi[s/x]$ and $c$ proves $\varphi[t/x]$ \\
+\code{allSetI x a}, \ \code{allSetE a b} & $\forall_S x.\,\varphi$; \ $\varphi[t/x]$, if $b$ proves $\ab{isSet}(t)$ \\
+\code{allInI x (t) a}, \ \code{allInE a b} & $\forall x{\in}t.\,\varphi$; \ $\varphi[u/x]$, if $b$ proves $u\in t$ \\
+\code{exInI x ($\varphi$) a b}, \ \code{exInE a b} & $\exists x{\in}t.\,\varphi$, if $a$ proves $u\in t$ and $b$ proves $\varphi[u/x]$; \ the formula of $b$ \\
+\midrule
+\code{definition $n$ [$x_1$, \dots]} & the sentence that defines the symbol $n$, with the bound variables $x_1,\dots$: first those for the arguments, then the auxiliary ones \\
+\code{axiom $n$ [$m_1$ := $e_1$, \dots]} & the axiom $n$ with $e_i$ for its metavariable $m_i$ \\
+\code{scheme $n$ [$m_1$ := $e_1$, \dots]} & the instance of the scheme $n$ declared earlier \\
+\code{theorem $n$} & the theorem $n$ declared earlier, or proved in Standard ML \\
+\bottomrule
+\end{longtable}
+\end{center}
+\end{definition}
+In an assignment a variable stands without parentheses, and a term or formula within them. A metavariable that is not named stays.
+
+In a \code{theorem} the side conditions of the instance of a scheme stay open until the end, where each is proved by a metalemma. In a \code{scheme} the proof of the used scheme is run again for the instance under the
+conditions $C$, and the step is refused if a condition does not follow from $C$.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

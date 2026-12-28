@@ -654,11 +654,7 @@ in
       fun variable (EVar v) = v | variable _ = err "theorem"
       val th = List.foldr (fn ((_,t),th) => allI (variable t) th) (go [] fs) fresh
     in List.foldr (fn (s,th) => allI (vari s) th) (allE th (map (EVar o vari) letters)) letters end
-  fun check code th =
-    let val _ = ThmWithPrf.InT th
-        val coded = #2 (dest_eq (concl (evaluate (encFormula (concl th)))))
-    in if null (gl_of th) andalso coded = #2 (dest_eq (concl (written code))) then ()
-       else err "a premise is not the code of its formula" end
+  val check = SyntaxClosedFormulaKit.check
 end
 end;
 

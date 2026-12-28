@@ -35,6 +35,14 @@ term theorem thm_times_member :
                    (eq_sym (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y))
                    (eq_sym (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y)))))))));
 
+term theorem thm_times_pair_members :
+  (Pi (A B x y : Class) (_ : (In (DOPair x y) (Times A B))) -> (And (In x A) (In y B)))
+  := (fn (A B x y : Class) (h : (In (DOPair x y) (Times A B))) =>
+       ((fn (s : (splits A B (DOPair x y))) =>
+          ((transport Class (fn (w : Class) => (In w A)) (DunaevPr1 (DOPair x y)) x (thm_dunaev_pr1_derived x y) (fst s)),
+            (transport Class (fn (w : Class) => (In w B)) (DunaevPr2 (DOPair x y)) y (thm_dunaev_pr2_derived x y) (fst (snd s)))))
+         (thm_times_member A B (DOPair x y) h)));
+
 term theorem thm_pairs_with_equal_parts :
   (Pi (A B C D p q : Class) (_ : (In p (Times A B))) (_ : (In q (Times C D))) (_ : (Id Class (DunaevPr1 p) (DunaevPr1 q))) (_ : (Id Class (DunaevPr2 p) (DunaevPr2 q))) -> (Id Class p q))
   := (fn (A B C D p q : Class) (hp : (In p (Times A B))) (hq : (In q (Times C D))) (e1 : (Id Class (DunaevPr1 p) (DunaevPr1 q))) (e2 : (Id Class (DunaevPr2 p) (DunaevPr2 q))) =>
@@ -164,7 +172,6 @@ term theorem thm_times_set :
            (thm_member_is_set (Times A B) U (thm_universe_times_closed U A B (thm_universe_preuniverse U (fst hU)) (fst (snd hU)) (snd (snd hU)))))));
 
 subsection "Unions of disjoint classes";
-abbrevFm disjoint (A B : Class) := (Pi (x : Class) (_ : (In x A)) -> (Not (In x B)));
 # y is f x for x in A, and g x for the other x in B.
 abbrevFm glued_first (f A x y : Class) := (And (In x A) (Id Class y (ValOf f x)));
 abbrevFm glued_second (g A B x y : Class) := (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x))));
@@ -415,7 +422,6 @@ term theorem thm_operation_maps_equal :
          (thm_operation_map_value A B k ik x hx)));
 
 # A function is given by its values.
-abbrevFm same_values (A f g : Class) := (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf f x) (ValOf g x)));
 
 term theorem thm_map_pair_moves :
   (Pi (f g A B C x y : Class) (_ : (ClassMap f A B)) (_ : (ClassMap g A C)) (_ : (same_values A f g)) (_ : (In (DOPair x y) f)) -> (In (DOPair x y) g))

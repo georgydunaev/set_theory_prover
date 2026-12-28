@@ -74,9 +74,9 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not
    "outline.html"; tools/outline_standalone.py), pdf the outline page typeset (tools/outline_pdfs.py);
    both in the PDF lane, site paths, not under generated/.
-   Links are logical names, relative to generated/. The other outlines (MKTDS, BASE, ROCQ, LEAN3, LEAN4, HoTT,
+   Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN3, LEAN4, HoTT,
    AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath) have no source link until the operator names their formats. *)
-val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1A, nameMKTD2, nameMKTD3];
+val outline_source_systems = [nameZFCT, nameNBGT, nameMKTDS, nameMKTD1A, nameMKTD2, nameMKTD3];
 (* the files of MKTD1A have the extension .mktd1 (decision mktd1/two-outlines) *)
 fun outline_source_format system = if system = nameMKTD1A then "mktd1" else String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;
@@ -1033,6 +1033,16 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("FreshInstanceStepCode", "definitions/def_fresh_instance_step_code.html", "FreshInstanceStepCode: code of the closed formula that FreshInstance follows from its parts", "\\mathrm{FreshInstanceStepCode}"),
   ("ProvableStepCode", "definitions/def_provable_step_code.html", "ProvableStepCode: code of the closed formula that p is provable from a if the sequent with the empty context and the conclusion p is derivable", "\\mathrm{ProvableStepCode}"),
   ("DerivesClosure", "definitions/def_derives_closure.html", "DerivesClosure(D): the formulas about contexts, logical axioms and the rules of derivations are provable", "\\mathrm{DerivesClosure}"),
+  ("DiagonalPairs", "definitions/def_diagonal_pairs.html", "DiagonalPairs(y): pairs (c, d) with d the result of putting the code term of c for the name y in c", "\\mathrm{DiagonalPairs}"),
+  ("CodeTermPairsCode", "definitions/def_code_term_pairs_code.html", "CodeTermPairsCode: code of the class term CodeTermPairs", "\\mathrm{CodeTermPairsCode}"),
+  ("DiagonalPairsCode", "definitions/def_diagonal_pairs_code.html", "DiagonalPairsCode(t): code of the class term DiagonalPairs(y), for the code t of y", "\\mathrm{DiagonalPairsCode}"),
+  ("PairTermStepCode", "definitions/def_pair_term_step_code.html", "PairTermStepCode(n): code of the closed formula that code terms of two codes give the code term of their pair, for the code term n of the name of the pair", "\\mathrm{PairTermStepCode}"),
+  ("DiagonalStepCode", "definitions/def_diagonal_step_code.html", "DiagonalStepCode: code of the closed formula that a pair is in DiagonalPairs(y) if its second part is the result with a code term of the first", "\\mathrm{DiagonalStepCode}"),
+  ("SecondPartStepCode", "definitions/def_second_part_step_code.html", "SecondPartStepCode: code of the closed formula that the second part of a pair in DiagonalPairs(y) is a set", "\\mathrm{SecondPartStepCode}"),
+  ("SameSecondPartStepCode", "definitions/def_same_second_part_step_code.html", "SameSecondPartStepCode: code of the closed formula that a class with one second part of p in DiagonalPairs(y) has every other one", "\\mathrm{SameSecondPartStepCode}"),
+  ("DerivedCodeTermPairs", "definitions/def_derived_code_term_pairs.html", "DerivedCodeTermPairs(D): codes z for which it is provable from D that z is in CodeTermPairs", "\\mathrm{DerivedCodeTermPairs}"),
+  ("DerivesCodeTermSteps", "definitions/def_derives_code_term_steps.html", "DerivesCodeTermSteps(D): it is provable from D how the pairs of a code and its code term are formed", "\\mathrm{DerivesCodeTermSteps}"),
+  ("DerivesDiagonalSteps", "definitions/def_derives_diagonal_steps.html", "DerivesDiagonalSteps(D): the formulas about substitution, code terms and DiagonalPairs(y) are provable", "\\mathrm{DerivesDiagonalSteps}"),
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),

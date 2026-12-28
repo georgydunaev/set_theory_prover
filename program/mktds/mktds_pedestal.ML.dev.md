@@ -11,10 +11,12 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
 | `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
-| `mktds_side_conditions.ML` | proves metalemmas | no |
+| `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
-| `mktds_theorems.ML` | theorem schemes, and theorems that use them | no |
+| `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
+| `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `mktds_theorems.ML` | the library: `library.mktds` and the theorems proved in Standard ML | no |
 | `site/` | the pages | no |
 
 Test: `python3 tests/test_mktds_pedestal.py`.
@@ -62,7 +64,7 @@ that is closed under the ways to build a code without x free; `FreeForIn (t, x, 
 
 `MKTDSSchemes.instance known a s` is the instance `a` of the scheme `s`, where `known` are the side conditions of the using scheme. The
 result has only the conditions `known`, each replaced by its parts. If a condition of the proof does not follow, `MKTDS` is raised and
-names it. `MKTDSTheorems.Proofs` has the proofs of the schemes of the library. A result can be used in a further scheme.
+names it. `MKTDSTheorems.proof_of_scheme` gives the proof of a scheme of the library. A result can be used in a further scheme.
 
 - `[WHY]` The proof of `s` is run again for the instance, with `known` given from the start. The pedestal cannot remove a condition with
   metavariables from a finished theorem: `discharge` wants a condition without metavariables, and no other rule removes one. But a
@@ -76,8 +78,13 @@ names it. `MKTDSTheorems.Proofs` has the proofs of the schemes of the library. A
   conditions of the theorem. With it no proof would have to be run again, and the limit at `leibniz` would go away. It is not added: it
   changes the trusted file, and a use of a scheme would then drop a condition without a metalemma.
 
-## Not done
+## Metalemmas of several conditions
 
-- Metalemmas with metavariables, as theorems. `statement` has no formula for a condition with a metavariable.
-- Metalemmas for all conditions of a theorem scheme at once, and metalemmas that share the parts of their proofs.
-- A source format, and papers on the syntax, the rules and a model.
+- `MKTDSSideConditions.metalemma_of_all cs` is one theorem, the conjunction of the formulas of the conditions `cs`. `discharge_by` takes its
+  members and removes the condition of each; `discharge_all` does both. The pedestal knows only `discharge`, for one condition.
+- The proofs share their parts: a `prover` remembers each fact about a pair of names or a part of a formula, and uses it again.
+- `metalemma_scheme given cs` is a metalemma for conditions with metavariables: for all codes, the conditions `given` imply the conditions
+  `cs`. `at_instance` gives the metalemma of an instance from it, and proves only the conditions `given`. It is refused if a condition of
+  `cs` follows only by a distinction of cases (x is y, or not), or from the fact that something is a code, as in "x is free for x in P".
+- `[WHY]` It does not remove a condition from a scheme, because the pedestal has no such rule. A scheme without the conditions of the
+  schemes it uses is made by `MKTDSSchemes.instance` (above).

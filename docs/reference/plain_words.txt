@@ -2922,6 +2922,51 @@ If the formulas about derivations are provable from D, k is a code term of the l
 @ thm_provable_is_provable
 The third derivability condition: if the formulas about derivations are provable from the formulas of the list l, and p is provable from them, then it is provable from them that p is provable from them.
 
+@ def_diagonal_pairs
+The class of the pairs of a code c and the result of putting the code term of c for the name y in c.
+
+@ def_code_term_pairs_code
+The code of the class term for the pairs of a code and its code term.
+
+@ def_diagonal_pairs_code
+The code of the class term DiagonalPairs(y), for the code t of the class term y.
+
+@ def_pair_term_step_code
+The code of the closed formula that says: code terms of two codes give the code term of their pair. Here n is the code term of the name of the pair.
+
+@ def_diagonal_step_code
+The code of the closed formula that says: a pair is in DiagonalPairs(y) if its second part is the result of putting a code term of its first part for y in the first part.
+
+@ def_second_part_step_code
+The code of the closed formula that says: the second part of a pair in DiagonalPairs(y) is a set.
+
+@ def_same_second_part_step_code
+The code of the closed formula that says: a class that contains one second part of p in DiagonalPairs(y) contains every other one.
+
+@ def_derived_code_term_pairs
+The class of the codes z for which it is provable from D that z is in CodeTermPairs.
+
+@ def_derives_code_term_steps
+It is provable from D that the empty set and the tags have their code terms, and how the code term of a pair is formed.
+
+@ def_derives_diagonal_steps
+The formulas about substitution, those about code terms and those about DiagonalPairs(y) are provable from D.
+
+@ thm_substitution_pairs_unique
+For a name x and a term s, each code has at most one image under the substitution of s for x.
+
+@ thm_diagonal_pair
+If t is a code term of c, and d is the result of putting t for y in c, then the pair of c and d is in DiagonalPairs(y).
+
+@ thm_diagonal_unique
+Two pairs in DiagonalPairs(y) with the same first part have the same second part.
+
+@ thm_derives_code_term_pairs
+If the facts about code terms are provable from D, then for each member z of CodeTermPairs it is provable from D that z is a member.
+
+@ thm_diagonal_lemma
+If the formulas for the diagonal lemma are provable from D, p is a formula in which the variable x can be put for itself, x is not the name y, and y is not free in p, then there is a formula q with a code term t such that for every instance r of p at t the equivalence of q and r is provable from D.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

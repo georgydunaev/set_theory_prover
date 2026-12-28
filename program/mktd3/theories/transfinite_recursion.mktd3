@@ -210,7 +210,6 @@ term theorem thm_map_on_set_is_set :
 # With M = V the only condition on G is that its values at set functions are sets.
 abbrevFm step_bound (G : (Pi (_ : Class) -> Class)) (a M : Class) :=
   (Pi (b f : Class) (_ : (In b a)) (_ : (ClassMap f b M)) (_ : (isSet f)) -> (In (G f) M));
-abbrevFm has_value_in (F b M : Class) := (Exists Class (fn (y : Class) => (And (In y M) (In (DOPair b y) F))));
 # RecOn G at b: a value in M, and only the value of the step at the restriction to b.
 abbrevFm recursion_at (G : (Pi (_ : Class) -> Class)) (M b : Class) :=
   (And (has_value_in (RecOn G) b M) (Pi (y : Class) (_ : (In (DOPair b y) (RecOn G))) -> (Id Class y (G (Restrict (RecOn G) b)))));
@@ -247,7 +246,7 @@ term theorem thm_recursion_restriction_map :
                                     e)))))
                            (thm_pair_of_restriction (RecOn G) b x y (transport Class (fn (w : Class) => (In w (Restrict (RecOn G) b))) p (DOPair x y) e hp)))))))),
                (fn (x : Class) (hx : (In x b)) =>
-                 ((fst (ih x hx)) (Exists Class (fn (y : Class) => (And (In y M) (In (DOPair x y) (Restrict (RecOn G) b)))))
+                 ((fst (ih x hx)) (has_value_in (Restrict (RecOn G) b) x M)
                    (fn (y : Class) (hy : (And (In y M) (In (DOPair x y) (RecOn G)))) =>
                      (ex_intro Class (fn (y : Class) => (And (In y M) (In (DOPair x y) (Restrict (RecOn G) b)))) y
                        ((fst hy), (thm_pair_in_restriction (RecOn G) b x y hx (snd hy)))))))))))); 
@@ -313,7 +312,7 @@ term theorem thm_recursion_is_function_on_ordinals :
                              (ex_intro Class (fn (y : Class) => (And (In y V) (Id Class p (DOPair b y)))) (G f)
                                ((thm_every_set_in_v (G f) (fst (snd (snd (snd (snd d)))))), (snd (snd (snd (snd (snd d)))))))))))))),
                (fn (x : Class) (hx : (In x ON)) =>
-                 ((fst (thm_recursion_at_ordinal G M sb x hx)) (Exists Class (fn (y : Class) => (And (In y V) (In (DOPair x y) (RecOn G)))))
+                 ((fst (thm_recursion_at_ordinal G M sb x hx)) (has_value_in (RecOn G) x V)
                    (fn (y : Class) (hy : (And (In y M) (In (DOPair x y) (RecOn G)))) =>
                      (ex_intro Class (fn (y : Class) => (And (In y V) (In (DOPair x y) (RecOn G)))) y
                        ((thm_every_set_in_v y (thm_member_is_set y M (fst hy))), (snd hy)))))))))));
@@ -348,9 +347,9 @@ term theorem thm_recursion_value_in_class :
              (fst hy)))));
 
 term theorem thm_equal_values_equal_restrictions :
-  (Pi (F H a : Class) (_ : (ClassMap F ON V)) (_ : (ClassMap H ON V)) (_ : (In a ON)) (_ : (Pi (b : Class) (_ : (In b a)) -> (Id Class (ValOf F b) (ValOf H b)))) ->
+  (Pi (F H a : Class) (_ : (ClassMap F ON V)) (_ : (ClassMap H ON V)) (_ : (In a ON)) (_ : (same_values a F H)) ->
     (Subclass (Restrict F a) (Restrict H a)))
-  := (fn (F H a : Class) (mf : (ClassMap F ON V)) (mh : (ClassMap H ON V)) (ha : (In a ON)) (e : (Pi (b : Class) (_ : (In b a)) -> (Id Class (ValOf F b) (ValOf H b)))) =>
+  := (fn (F H a : Class) (mf : (ClassMap F ON V)) (mh : (ClassMap H ON V)) (ha : (In a ON)) (e : (same_values a F H)) =>
        (typed (Subclass (Restrict F a) (Restrict H a))
          (fn (p : Class) (hp : (In p (Restrict F a))) =>
            (thm_restriction_pairs_only F a (thm_class_map_pairs_only F ON V mf) p hp (In p (Restrict H a))
@@ -371,7 +370,7 @@ term theorem thm_recursion_values_unique :
     (Id Class (ValOf F a) (ValOf H a)))
   := (fn (G : (Pi (_ : Class) -> Class)) (F H : Class) (hf : (And (ClassMap F ON V) (recursion_equation G F))) (hh : (And (ClassMap H ON V) (recursion_equation G H))) =>
        (thm_transfinite_induction (fn (a : Class) => (Id Class (ValOf F a) (ValOf H a)))
-         (fn (a : Class) (ha : (In a ON)) (ih : (Pi (b : Class) (_ : (In b a)) -> (Id Class (ValOf F b) (ValOf H b)))) =>
+         (fn (a : Class) (ha : (In a ON)) (ih : (same_values a F H)) =>
            (eq_trans (ValOf F a) (G (Restrict F a)) (ValOf H a) ((snd hf) a ha)
              (transport Class (fn (w : Class) => (Id Class (G w) (ValOf H a))) (Restrict H a) (Restrict F a)
                (thm_subset_antisym (Restrict H a) (Restrict F a)

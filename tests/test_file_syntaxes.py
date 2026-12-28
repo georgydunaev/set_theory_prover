@@ -132,6 +132,9 @@ class TestFiles(unittest.TestCase):
     def test_mktd1(self):
         self.derives(grammar("mktd1"), tracked("mktd1"))
 
+    def test_mktds(self):
+        self.derives(grammar("mktds"), tracked("mktds"))
+
     def test_mktd3(self):
         proofs, terms, files = grammar("mktd3_proofs"), grammar("mktd3"), {}
         for path in tracked("mktd3"):
@@ -143,7 +146,7 @@ class TestFiles(unittest.TestCase):
 
     def test_generated(self):
         """The formats that only generators write."""
-        for name in ("NBGT.nbgt", "ZFCT.zfct", "MKTD2.mktd2"):
+        for name in ("NBGT.nbgt", "MKTDS.mktds", "ZFCT.zfct", "MKTD2.mktd2"):
             path = os.path.join(GENERATED, name)
             if os.path.exists(path):
                 self.derives(grammar(name.split(".")[1]), [path])
@@ -158,6 +161,8 @@ class TestFiles(unittest.TestCase):
                 ("mktd3", "theory MKTD3; constant c : (Class);"), ("mktd2", "theory MKTD3;"),
                 ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1A; lemma l : Top proof qed;"),
                 ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
+                ("mktds", 'theory MKTDS; theorem t : Bot proof qed s;'), ("mktds", 'theory MKTDS; scheme s "" : P /\\ Q \\/ P proof qed s;'),
+                ("mktds", 'theory MKTDS; scheme s "" : P proof s = impI P s; qed s;'),
                 ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;')):
             with self.subTest(grammar=name, text=text):
                 self.assertNotEqual(refusal(grammar(name), text), "")

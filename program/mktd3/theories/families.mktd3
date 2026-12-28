@@ -149,7 +149,7 @@ term theorem thm_pigraph_application :
 term theorem thm_family_equality_value :
   (Pi (F G x : Class) (_ : (FamEq F G)) (_ : (In x (Dom G))) -> (Id Class (ValOf F x) (ValOf G x)))
   := (fn (F G x : Class) (h : (FamEq F G)) (hx : (In x (Dom G))) =>
-       ((typed (Pi (u : Class) (_ : (In u (BinInter (Dom F) (Dom G)))) -> (Id Class (ValOf F u) (ValOf G u))) (snd h)) x
+       ((typed (same_values (BinInter (Dom F) (Dom G)) F G) (snd h)) x
          ((snd (def_binary_inter (Dom F) (Dom G) x))
            ((transport Class (fn (w : Class) => (In x w)) (Dom G) (Dom F) (eq_sym (Dom F) (Dom G) (fst h)) hx), hx))));
 

@@ -65,22 +65,22 @@ term theorem thm_universal_class_proper :
          (thm_no_class_in_itself V
            (typed (In V V) (typed (And (isSet V) True) (h, thm_true))))));
 
-abbrevFm no_common_member (m A : Class) := (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)));
+abbrevFm disjoint (A B : Class) := (Pi (x : Class) (_ : (In x A)) -> (Not (In x B)));
 term theorem thm_minimal_member :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) ->
-    (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A)))))
+    (Exists Class (fn (m : Class) => (And (In m A) (disjoint m A)))))
   := (fn (A : Class) (h : (Exists Class (fn (x : Class) => (In x A)))) =>
        (pst_dneg_elim
-         (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A))))
-         (fn (n : (Not (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A)))))) =>
+         (Exists Class (fn (m : Class) => (And (In m A) (disjoint m A))))
+         (fn (n : (Not (Exists Class (fn (m : Class) => (And (In m A) (disjoint m A)))))) =>
            (h False
              (fn (x : Class) (hx : (In x A)) =>
                (thm_membership_induction (fn (w : Class) => (Not (In w A)))
-                 (fn (v : Class) (hs : (isSet v)) (ih : (no_common_member v A)) (e : (In v A)) =>
+                 (fn (v : Class) (hs : (isSet v)) (ih : (disjoint v A)) (e : (In v A)) =>
                    (n
-                     (ex_intro Class (fn (m : Class) => (And (In m A) (no_common_member m A)))
+                     (ex_intro Class (fn (m : Class) => (And (In m A) (disjoint m A)))
                        v
-                       (typed (And (In v A) (no_common_member v A)) (e, ih)))))
+                       (typed (And (In v A) (disjoint v A)) (e, ih)))))
                  x (thm_member_is_set x A hx) hx))))));
 
 term theorem thm_ordinals_transitive :
@@ -199,18 +199,20 @@ term theorem thm_ordinal_member_reaches :
          (fn (e : (Id Class x v)) => (transport Class (fn (q : Class) => (In q u)) x v e hx))
          (fn (m : (In v x)) => (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) v m))));
 
+abbrevFm comparable (a b : Class) := (Or (In a b) (Or (Id Class a b) (In b a)));
+
 term theorem thm_ordinal_trichotomy :
   (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (Or (In a b) (Or (Id Class a b) (In b a))))
   := (fn (a b : Class) (h : (In a ON)) (k : (In b ON)) =>
        (thm_membership_induction
          (fn (w : Class) =>
-           (Pi (_ : (isOrdClass w)) (b : Class) (_ : (In b ON)) -> (Or (In w b) (Or (Id Class w b) (In b w)))))
-         (fn (u : Class) (su : (isSet u)) (ihu : (Pi (y : Class) (_ : (In y u)) (_ : (isOrdClass y)) (b : Class) (_ : (In b ON)) -> (Or (In y b) (Or (Id Class y b) (In b y))))) (ou : (isOrdClass u)) (b : Class) (hb : (In b ON)) =>
+           (Pi (_ : (isOrdClass w)) (b : Class) (_ : (In b ON)) -> (comparable w b)))
+         (fn (u : Class) (su : (isSet u)) (ihu : (Pi (y : Class) (_ : (In y u)) (_ : (isOrdClass y)) (b : Class) (_ : (In b ON)) -> (comparable y b))) (ou : (isOrdClass u)) (b : Class) (hb : (In b ON)) =>
            (thm_membership_induction
-             (fn (w : Class) => (Pi (_ : (isOrdClass w)) -> (Or (In u w) (Or (Id Class u w) (In w u)))))
-             (fn (v : Class) (sv : (isSet v)) (ihv : (Pi (y : Class) (_ : (In y v)) (_ : (isOrdClass y)) -> (Or (In u y) (Or (Id Class u y) (In y u))))) (ov : (isOrdClass v)) =>
-               (pst_dneg_elim (Or (In u v) (Or (Id Class u v) (In v u)))
-                 (fn (no : (Not (Or (In u v) (Or (Id Class u v) (In v u))))) =>
+             (fn (w : Class) => (Pi (_ : (isOrdClass w)) -> (comparable u w)))
+             (fn (v : Class) (sv : (isSet v)) (ihv : (Pi (y : Class) (_ : (In y v)) (_ : (isOrdClass y)) -> (comparable u y))) (ov : (isOrdClass v)) =>
+               (pst_dneg_elim (comparable u v)
+                 (fn (no : (Not (comparable u v))) =>
                    ((fn (noUV : (Not (In u v))) (noVU : (Not (In v u))) =>
                      (no
                      (or_inr (In u v) (Or (Id Class u v) (In v u))
@@ -263,15 +265,17 @@ term theorem thm_ordinals_comparable_by_inclusion :
                  (transport Class (fn (q : Class) => (Subclass a q)) a b c3
                    (typed (Subclass a a) (fn (z : Class) (hz : (In z a)) => hz))))) (fn (c4 : (In b a)) => (or_inr (Subclass a b) (In b a) c4))))));
 
+abbrevFm least_by_inclusion (A m : Class) := (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)));
+
 term theorem thm_least_ordinal :
   (Pi (A : Class) (_ : (Subclass A ON)) (_ : (Exists Class (fn (x : Class) => (In x A)))) ->
     (Exists Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y))))))
   := (fn (A : Class) (s : (Subclass A ON)) (h : (Exists Class (fn (x : Class) => (In x A)))) =>
        (thm_minimal_member A h
-         (Exists Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)))))
-         (fn (m : Class) (hm : (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A))))) =>
-           (ex_intro Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)))) m
-             (typed (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)))
+         (Exists Class (fn (m : Class) => (least_by_inclusion A m)))
+         (fn (m : Class) (hm : (And (In m A) (disjoint m A))) =>
+           (ex_intro Class (fn (m : Class) => (least_by_inclusion A m)) m
+             (typed (least_by_inclusion A m)
                ((fst hm),
                  (fn (y : Class) (hy : (In y A)) =>
                    (or_elim (Subclass m y) (In y m) (thm_ordinals_comparable_by_inclusion m y
@@ -332,7 +336,7 @@ term theorem thm_strict_subclass_of_ordinal_is_member :
 # Membership orders A: it is trichotomous and transitive on the members of A.
 abbrevFm ordered_by_membership (A : Class) :=
   (And
-    (Pi (u v : Class) (_ : (In u A)) (_ : (In v A)) -> (Or (In u v) (Or (Id Class u v) (In v u))))
+    (Pi (u v : Class) (_ : (In u A)) (_ : (In v A)) -> (comparable u v))
     (Pi (u v w : Class) (_ : (In u A)) (_ : (In v A)) (_ : (In w A)) (_ : (In u v)) (_ : (In v w)) -> (In u w)));
 
 # The ordinals are the transitive classes that membership orders.
@@ -361,9 +365,9 @@ term theorem thm_ordinal_iff_ordered_by_membership :
 term theorem thm_ordinal_classes_trichotomy :
   (Pi (a b : Class) (_ : (isOrdClass a)) (_ : (isOrdClass b)) -> (Or (In a b) (Or (Id Class a b) (In b a))))
   := (fn (a b : Class) (oa : (isOrdClass a)) (ob : (isOrdClass b)) =>
-       (or_elim (In a ON) (Id Class a ON) (thm_ordinal_class_is_ordinal_or_on a oa) (Or (In a b) (Or (Id Class a b) (In b a)))
+       (or_elim (In a ON) (Id Class a ON) (thm_ordinal_class_is_ordinal_or_on a oa) (comparable a b)
          (fn (ha : (In a ON)) =>
-           (or_elim (In b ON) (Id Class b ON) (thm_ordinal_class_is_ordinal_or_on b ob) (Or (In a b) (Or (Id Class a b) (In b a)))
+           (or_elim (In b ON) (Id Class b ON) (thm_ordinal_class_is_ordinal_or_on b ob) (comparable a b)
              (fn (hb : (In b ON)) => (thm_ordinal_trichotomy a b ha hb))
              (fn (eb : (Id Class b ON)) =>
                (or_inl (In a b) (Or (Id Class a b) (In b a)) (transport Class (fn (q : Class) => (In a q)) ON b (eq_sym b ON eb) ha)))))
@@ -465,15 +469,18 @@ term theorem thm_union_of_successor :
                          (thm_member_of_successor a hs),
                          h))))))))));
 
+# a is the successor of its member b.
+abbrevFm predecessor_in (a b : Class) := (And (In b a) (Id Class a (Succ b)));
+
 term theorem thm_ordinal_successor_or_limit :
   (Pi (a : Class) (_ : (In a ON)) ->
     (Or (Exists Class (fn (b : Class) => (And (In b a) (Id Class a (Succ b))))) (isLimitOrd a)))
   := (fn (a : Class) (h : (In a ON)) =>
        (pst_dneg_elim
-         (Or (Exists Class (fn (x : Class) => (And (In x a) (Id Class a (Succ x))))) (isLimitOrd a))
-         (fn (n : (Not (Or (Exists Class (fn (x : Class) => (And (In x a) (Id Class a (Succ x))))) (isLimitOrd a)))) =>
+         (Or (Exists Class (fn (x : Class) => (predecessor_in a x))) (isLimitOrd a))
+         (fn (n : (Not (Or (Exists Class (fn (x : Class) => (predecessor_in a x))) (isLimitOrd a)))) =>
            (n
-             (or_inr (Exists Class (fn (x : Class) => (And (In x a) (Id Class a (Succ x))))) (isLimitOrd a)
+             (or_inr (Exists Class (fn (x : Class) => (predecessor_in a x))) (isLimitOrd a)
                (typed (isLimitOrd a)
                  (typed (And (isOrdClass a) (Pi (b : Class) (_ : (In b a)) -> (In (Succ b) a)))
                    ((snd h),
@@ -481,7 +488,7 @@ term theorem thm_ordinal_successor_or_limit :
                        (or_elim (In (Succ b) a) (Id Class (Succ b) a) (thm_successor_member_or_equal b a h hb) (In (Succ b) a) (fn (l : (In (Succ b) a)) => l) (fn (e : (Id Class (Succ b) a)) =>
                            (false_elim (In (Succ b) a)
                              (n
-                               (or_inl (Exists Class (fn (x : Class) => (And (In x a) (Id Class a (Succ x))))) (isLimitOrd a)
-                                 (ex_intro Class (fn (x : Class) => (And (In x a) (Id Class a (Succ x)))) b
-                                   (typed (And (In b a) (Id Class a (Succ b))) (hb, (eq_sym (Succ b) a e))))))))))))))))));
+                               (or_inl (Exists Class (fn (x : Class) => (predecessor_in a x))) (isLimitOrd a)
+                                 (ex_intro Class (fn (x : Class) => (predecessor_in a x)) b
+                                   (typed (predecessor_in a b) (hb, (eq_sym (Succ b) a e))))))))))))))))));
 

@@ -1,0 +1,41 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    :=|<-->|-->|!=|exists!|/\\|\\/|[()\[\]{}|,:.;=~/]
+STRING  "[^"\n]*"
+NAME    (\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'{])
+NAME    [A-Za-z0-9](-[A-Za-z]|[A-Za-z0-9_'])*
+%syntax
+file        <- 'theory' 'MKTDS' ';' declaration* end
+declaration <- 'scheme' name STRING ':' formula conditions? proof
+             / 'theorem' name STRING ':' formula proof
+             / 'discouraged' name ':' NAME ('use' (!'allowed' NAME)+)? ('allowed' NAME+)? ';'
+conditions  <- 'if' condition (',' condition)*
+condition   <- 'different' name name+
+             / name 'not' 'free' 'in' expression
+             / term 'free' 'for' name 'in' expression
+expression  <- '(' formula ')' / term
+proof       <- 'proof' (!'qed' name '=' rule ';')* 'qed' name ';'
+rule        <- 'assume' given / ('impI' / 'notI') given name
+             / ('impE' / 'notE' / 'iffI' / 'exE' / 'allSetE' / 'allInE' / 'exInE') name name
+             / 'andI' name* / 'andE' NAME name / 'orI' NAME given* name / 'orE' given name name*
+             / ('iffE1' / 'iffE2' / 'exUniqueE1') name
+             / ('allI' / 'allSetI') name name / 'allE' object name / 'allInI' name object name
+             / 'exI' name given object name / 'exInI' name given name name
+             / 'exUniqueI' name given object name name / 'exUniqueE2' object object name name name
+             / 'definition' name ('[' (name (',' name)*)? ']')?
+             / ('axiom' / 'scheme') name ('[' (value (',' value)*)? ']')?
+             / 'theorem' name
+value       <- name ':=' (given / object / name)
+given       <- '(' formula ')'
+object      <- '(' term ')'
+formula     <- ('forall' name ('set' / 'in' term)? / 'exists' name ('in' term)? / 'exists!' name) '.' formula
+             / implication ('<-->' implication)?
+implication <- junction ('-->' implication)?
+junction    <- closed (('/\' closed)+ / ('\/' closed)+)?
+closed      <- '~' closed / ('/\' / '\/') '[' (formula (',' formula)*)? ']' / '(' formula ')' / 'Bot'
+             / term ('=' / '!=' / 'in' / 'notin') term / letter / symbol
+term        <- '{' name '|' formula '}' / letter / symbol
+letter      <- name ('[' term '/' name ']')+
+symbol      <- name ('(' (term (',' term)*)? ')')?
+name        <- !('forall' / 'exists' / 'in' / 'notin' / 'Bot') NAME

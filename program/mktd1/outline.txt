@@ -1301,6 +1301,21 @@ def_derives_closure
 thm_derives_derivable_sequents
 thm_derives_provable
 thm_provable_is_provable
+def_diagonal_pairs
+def_code_term_pairs_code
+def_diagonal_pairs_code
+def_pair_term_step_code
+def_diagonal_step_code
+def_second_part_step_code
+def_same_second_part_step_code
+def_derived_code_term_pairs
+def_derives_code_term_steps
+def_derives_diagonal_steps
+thm_substitution_pairs_unique
+thm_diagonal_pair
+thm_diagonal_unique
+thm_derives_code_term_pairs
+thm_diagonal_lemma
 
 = Metatheory
 thm_reduced_var_subst_laws

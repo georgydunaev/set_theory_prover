@@ -183,24 +183,23 @@ local
 
   (* ---- a scheme uses a scheme ---- *)
   structure U = MKTDSSchemes
-  structure R = MKTDSTheorems.Proofs
   val (mz, mw) = (MV "z", MV "w")
   fun both_ways name own a s plain =
     let val th = U.theorem (U.instance own a s)
     in check name (K.conds th = own andalso K.concl th = K.concl (K.with_conditions own (K.instantiate a (scheme plain)))) end
   (* the condition: x is not free in all x. P *)
-  val _ = both_ways "a condition that always holds is not collected" [] (mk [] [("P", all mx P)]) R.vacuous_all "vacuous_all"
+  val _ = both_ways "a condition that always holds is not collected" [] (mk [] [("P", all mx P)]) (MKTDSTheorems.proof_of_scheme "vacuous_all") "vacuous_all"
   val _ = check "the pedestal alone collects it"
     (not (null (K.conds (K.instantiate (mk [] [("P", all mx P)]) (scheme "vacuous_all")))))
   val own = [NotFree (mx, P), NotFree (mx, Q)]
-  val _ = both_ways "the condition of P & Q follows from those of P and Q" own (mk [] [("P", conj P Q)]) R.vacuous_all "vacuous_all"
-  val _ = refused "a condition that does not follow" (fn () => U.instance [NotFree (mx, P)] (mk [] [("P", conj P Q)]) R.vacuous_all)
-  val _ = refused "a condition that is false" (fn () => U.instance [] (mk [("x", x)] [("P", conj P (mem vx vx))]) R.vacuous_all)
-  val _ = refused "capture in a scheme" (fn () => U.instance [Distinct (mx, mz)] (mk [] [("P", ex mz (conj P (mem (Var mx) (Var mz)))), ("T", Var mz)]) R.ex_intro)
+  val _ = both_ways "the condition of P & Q follows from those of P and Q" own (mk [] [("P", conj P Q)]) (MKTDSTheorems.proof_of_scheme "vacuous_all") "vacuous_all"
+  val _ = refused "a condition that does not follow" (fn () => U.instance [NotFree (mx, P)] (mk [] [("P", conj P Q)]) (MKTDSTheorems.proof_of_scheme "vacuous_all"))
+  val _ = refused "a condition that is false" (fn () => U.instance [] (mk [("x", x)] [("P", conj P (mem vx vx))]) (MKTDSTheorems.proof_of_scheme "vacuous_all"))
+  val _ = refused "capture in a scheme" (fn () => U.instance [Distinct (mx, mz)] (mk [] [("P", ex mz (conj P (mem (Var mx) (Var mz)))), ("T", Var mz)]) (MKTDSTheorems.proof_of_scheme "ex_intro"))
   (* class_member uses an axiom with a condition; w is bound in the formula *)
   val own = [Distinct (mx, mw), Distinct (mx, MV "y"), NotFree (mw, T), FreeFor (T, mx, P)]
   val formula = ("P", all mw (imp P (neg (mem (Var mx) (Var mw)))))
-  val th = U.theorem (U.instance own (mk [] [formula]) R.class_member)
+  val th = U.theorem (U.instance own (mk [] [formula]) (MKTDSTheorems.proof_of_scheme "class_member"))
   val _ = check "class_member for a formula with a binder"
     (List.all (fn c => member c own) (K.conds th) andalso null (K.hyps th) andalso
      K.concl th = K.concl (K.with_conditions own (K.instantiate (mk [] [formula]) (scheme "class_member"))))
@@ -208,7 +207,7 @@ local
   local
     open U
     val (h, e, n) = (all mx (imp P Q), ex mx P, neg Q)
-    val moved = instance [NotFree (mx, Q)] (mk [] [("P", n), ("Q", neg P)]) R.all_imp
+    val moved = instance [NotFree (mx, Q)] (mk [] [("P", n), ("Q", neg P)]) (MKTDSTheorems.proof_of_scheme "all_imp")
     val none_of = allI mx (impI n (notI P (notE (assume n) (impE (allE (Var mx) (assume h)) (assume P)))))
     val each = impE (impE moved none_of) (assume n)
     val falsity = exE (assume e) (notE (allE (Var mx) each) (assume P))
@@ -241,6 +240,39 @@ local
   val _ = both_ways "two levels of use" [Distinct (mx, mw), NotFree (mx, P)] (mk [] [("Q", all mw (conj P (ex mx Q)))]) again "ex_elim"
   val _ = refused "two levels of use: a condition that does not follow" (fn () =>
     U.instance [NotFree (mx, P)] (mk [] [("Q", Q)]) again)
+
+  (* ---- metalemmas of several conditions, and of conditions with metavariables ---- *)
+  fun statements cs = ands (List.map K.statement cs)
+  val _ = check "one metalemma for all conditions of an instance"
+    (let val lemma = S.metalemma_of_all (K.conds good)
+     in length (K.conds good) > 1 andalso K.is_theorem lemma andalso null (K.hyps lemma) andalso
+        K.concl lemma = statements (K.conds good) andalso K.is_theorem (S.discharge_by lemma good) end)
+  val _ = refused "one metalemma: a condition is false" (fn () => S.metalemma_of_all (K.conds bad))
+  val _ = check "a metalemma of other conditions removes nothing"
+    (K.conds (S.discharge_by (S.metalemma_of_all [Distinct (x, y)]) good) = K.conds good)
+  (* the conditions of a scheme that uses class_member for the formula "for all w, P implies that x is not in w" *)
+  val given = [Distinct (mx, mw), Distinct (mx, MV "y"), Distinct (mw, MV "y"), NotFree (mw, T), NotFree (MV "y", T), FreeFor (T, mx, P)]
+  val using = K.instantiate (mk [] [formula]) (scheme "class_member")
+  val general = S.metalemma_scheme given (K.conds using)
+  val _ = check "the conditions of a used scheme follow by one metalemma with metavariables"
+    (K.is_theorem (#theorem general) andalso null (K.hyps (#theorem general)))
+  val a_use = mk [("x", x), ("y", y), ("w", V "w")] [("P", ex z (mem vx vz)), ("T", class x (eq vx vz))]
+  val _ = refused "a condition given is false for the instance" (fn () => S.at_instance general a_use)
+  val a_use = mk [("x", x), ("y", y), ("w", V "w")] [("P", ex z (mem vx vz)), ("T", class x (eq vx vx))]
+  val used = K.instantiate a_use using
+  val _ = check "it gives the metalemma of an instance"
+    (K.concl (S.at_instance general a_use) = statements (List.map (assign_cond a_use) (K.conds using)) andalso
+     not (null (K.conds used)) andalso K.is_theorem (S.discharge_by (S.at_instance general a_use) used))
+  fun follows given c = (ignore (S.metalemma_scheme given [c]); true) handle MKTDS _ => false
+  val _ = check "metavariables: what follows"
+    (follows [] (NotFree (mx, all mx P)) andalso follows [NotFree (mx, P), NotFree (mx, Q)] (NotFree (mx, conj P Q)) andalso
+     follows [Distinct (MV "y", mx)] (NotFree (mx, set (Var (MV "y")))) andalso follows [NotFree (mx, P)] (FreeFor (T, mx, P)) andalso
+     follows [NotFree (MV "P", P)] (NotFree (MV "P", neg P)))
+  val _ = check "metavariables: what does not follow"
+    (not (List.exists (fn (given, c) => follows given c)
+       [([], NotFree (mx, P)), ([NotFree (mx, P)], NotFree (mx, conj P Q)), ([], Distinct (mx, MV "y")), ([], Distinct (mx, y)),
+        ([], NotFree (mx, set (Var mx))), ([], NotFree (mx, set (Var (MV "y")))), ([], NotFree (mx, all (MV "y") (eq vx vx))),
+        ([], FreeFor (T, mx, P)), ([FreeFor (T, mx, P)], FreeFor (T, mx, ex mw P))]))
 
   (* the prover succeeds exactly for the conditions that hold *)
   val seed = ref 0w12345 : Word.word ref
@@ -311,5 +343,54 @@ local
       if String.isPrefix "comprehension" n then ()
       else check ("axiom of BASE " ^ n) (K.is_theorem (MKTDSFromBase.leaf [] (BasePedestal.axiom n))))
     BaseLanguage.axioms
+  (* ---- the source format ---- *)
+  structure F = MKTDSReader
+  fun read text = F.read {scheme = fn n => SOME (MKTDSTheorems.proof_of_scheme n) handle MKTDS _ => NONE, theorem = fn _ => NONE} ("theory MKTDS;\n" ^ text)
+  fun not_read name why text = check ("a .mktds file is refused: " ^ name)
+    ((ignore (read text); false) handle MKTDS m => String.isSubstring why m)
+  fun read_scheme text = case read text of [F.Scheme {proof, ...}] => U.theorem proof | _ => raise MKTDS "read_scheme"
+  val by_impI = " proof p = assume (P); done = impI (P) p; qed done;"
+  val _ = check "a scheme is read" (K.concl (read_scheme ("scheme s \"\" : P --> P" ^ by_impI)) = imp P P)
+  val _ = check "a scheme that uses a scheme is read"
+    (let val th = read_scheme ("scheme s \"\" : (P /\\ Q) --> (forall x. P /\\ Q) if x not free in P, x not free in Q" ^
+                               " proof done = scheme vacuous_all [P := (P /\\ Q)]; qed done;")
+     in K.conds th = [NotFree (mx, P), NotFree (mx, Q)] end)
+  val _ = check "the notation of formulas"
+    (let fun form text = K.concl (read_scheme ("scheme s \"\" : (" ^ text ^ ") --> (" ^ text ^ ") proof p = assume (" ^ text ^
+                                                "); done = impI (" ^ text ^ ") p; qed done;"))
+         fun says text e = form text = imp e e
+         val (mvx, mvy) = (Var mx, Var (MV "y"))
+     in says "P /\\ Q /\\ P" (ands [P, Q, P]) andalso says "P /\\ (Q /\\ P)" (ands [P, ands [Q, P]]) andalso says "/\\[]" (ands []) andalso
+        says "\\/[P]" (ors [P]) andalso says "P --> Q --> P" (imps [P, Q] P) andalso says "~ P \\/ Q" (ors [neg P, Q]) andalso
+        says "x notin {y | y != T}" (neg (mem mvx (class (MV "y") (neg (eq mvy T))))) andalso
+        says "exists! x. x in T" (bi "ExUnique" mx [mem mvx T]) andalso says "forall x set. exists y in T. x = y" (all_set mx (ex_in (MV "y") T (eq mvx mvy))) andalso
+        says "choice(T) = omega" (eq (choice T) (sy "omega" [])) andalso says "Subclass(T, x)" (sy "Subclass" [T, mvx]) andalso
+        says "T[S/x] = S" (eq (Sub (T, Meta ("S", Term), mx)) (Meta ("S", Term))) andalso
+        says "\\alpha_1 in A_{ij}" (mem (Var (MV "\\alpha_1")) (Meta ("A_{ij}", Term))) end)
+  val _ = check "a name written like LaTeX is shown with its letter"
+    (MKTDSPrint.scope (mem (Var (V "\\alpha_1")) (Meta ("A_{ij}", Term))) = g_greek_small_alpha ^ "_1 " ^ String.concat (String.tokens Char.isSpace s_in) ^ " A_{ij}")
+  val _ = List.app (fn (name, why, text) => not_read name why text)
+    [("a second theory line", "scheme, theorem or discouraged expected", "theory BASE;"),
+     ("a condition is not stated", "not among the side conditions", "scheme s \"\" : P --> (forall x. P) proof p = assume (P); a = allI x p; done = impI (P) a; qed done;"),
+     ("another statement", "the last step proves", "scheme s \"\" : P --> Q" ^ by_impI),
+     ("an assumption is left", "an assumption is left", "scheme s \"\" : P proof p = assume (P); qed p;"),
+     ("a step that is wrong", "step q: impE", "scheme s \"\" : P --> P proof p = assume (P); q = impE p p; qed q;"),
+     ("a step that does not exist", "no step q", "scheme s \"\" : P --> P proof p = impI (P) q; qed p;"),
+     ("two steps of one name", "two steps p", "scheme s \"\" : P --> P proof p = assume (P); p = impI (P) p; qed p;"),
+     ("an unknown rule", "no rule cheat", "scheme s \"\" : P proof p = cheat (P); qed p;"),
+     ("a metavariable in a theorem", "no metavariable", "theorem s \"\" : P --> P" ^ by_impI),
+     ("a mix of two connectives", "expected", "scheme s \"\" : P /\\ Q \\/ P" ^ by_impI),
+     ("a scheme declared twice", "declared before", "scheme s \"\" : P --> P" ^ by_impI ^ " scheme s \"\" : P --> P" ^ by_impI),
+     ("a false side condition", "s: a side condition is not proved",
+      "theorem s \"\" : x = x --> (forall x. x = x) proof done = scheme vacuous_all [x := x, P := (x = x)]; qed done;"),
+     ("a malformed name", "backslash", "scheme s \"\" : \\Foo_1 --> P" ^ by_impI),
+     ("a label with an unknown reason", "unknown reason", "discouraged all_and : old;")]
+  (* ---- the labels "usage discouraged" ---- *)
+  val names = List.map #name MKTDSTheorems.schemes @ List.map #name MKTDSTheorems.entries
+  val faults = DiscouragedUsage.faults {labels = !MKTDSTheorems.labels, known = fn n => member n names, citations = MKTDSTheorems.citations}
+  val _ = check ("labels: " ^ String.concatWith "; " faults) (null faults andalso not (null (!MKTDSTheorems.labels)))
+  val _ = check "labels: a citation of a discouraged scheme is found"
+    (length (DiscouragedUsage.faults {labels = [("class_member", {reason = DiscouragedUsage.Demonstration, use = [], allowed = ["russell_class_is_proper"]})],
+                                      known = fn n => member n names, citations = MKTDSTheorems.citations}) = 1)
   val _ = check "every theorem is one" (List.all (fn e => K.is_theorem (#theorem e) andalso null (K.hyps (#theorem e))) MKTDSTheorems.entries)
 in end;
