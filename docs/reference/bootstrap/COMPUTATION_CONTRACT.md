@@ -51,7 +51,7 @@ of well-typed divergent programs or proofs of strong normalization.
 Let `K = Kappa (fn (x : Class) => In x x)` and `R = In K K`.
 The registered comprehension rule, followed by beta reduction, gives
 
-    R  -->  Sigma (_ : Set K). R
+    R  -->  Sigma (_ : isSet K). R
 
 Conjunction is represented by that Sigma. Its right component again contains
 R, so unrestricted reduction under every constructor can repeat forever. Every
