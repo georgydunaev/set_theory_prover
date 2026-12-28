@@ -22,26 +22,6 @@ abbrevTerm gsub (G : AbelianGroup) (a : (el G)) (b : (el G)) : (el G) := (gadd G
 
 # ---- sums and differences ----
 
-# equal arguments give equal differences
-Schema group_sub_eq (G : AbelianGroup) (a : (el G)) (a' : (el G)) (b : (el G)) (b' : (el G))
-    (e : (Id (el G) a a')) (h : (Id (el G) b b'))
-    : (Id (el G) (gsub G a b) (gsub G a' b')) :=
-  (eq_map2 (el G) (el G) (el G) (u. v. (gsub G u v)) a a' b b' e h) ;
-
-# (a + b) - (c + d) = (a - c) + (b - d)
-Schema group_sum_sub (G : AbelianGroup) (a : (el G)) (b : (el G)) (c : (el G)) (d : (el G))
-    : (Id (el G) (gsub G (gadd G a b) (gadd G c d)) (gadd G (gsub G a c) (gsub G b d))) :=
-  (eq_trans (el G) (gsub G (gadd G a b) (gadd G c d)) (gadd G (gadd G a b) (gadd G (gneg G c) (gneg G d))) (gadd G (gsub G a c) (gsub G b d))
-    (eq_map (el G) (el G) (u. (gadd G (gadd G a b) u)) (gneg G (gadd G c d)) (gadd G (gneg G c) (gneg G d)) (group_neg_add G c d))
-    (group_medial G a b (gneg G c) (gneg G d))) ;
-
-# (a - b) - (c - d) = (a - c) - (b - d)
-Schema group_sub_sub (G : AbelianGroup) (a : (el G)) (b : (el G)) (c : (el G)) (d : (el G))
-    : (Id (el G) (gsub G (gsub G a b) (gsub G c d)) (gsub G (gsub G a c) (gsub G b d))) :=
-  (eq_trans (el G) (gsub G (gsub G a b) (gsub G c d)) (gadd G (gsub G a c) (gsub G (gneg G b) (gneg G d))) (gsub G (gsub G a c) (gsub G b d))
-    (group_sum_sub G a (gneg G b) c (gneg G d))
-    (eq_map (el G) (el G) (u. (gadd G (gsub G a c) u)) (gsub G (gneg G b) (gneg G d)) (gneg G (gsub G b d)) (eq_sym (el G) (gneg G (gsub G b d)) (gsub G (gneg G b) (gneg G d)) (group_neg_add G b (gneg G d))))) ;
-
 # (a + t) - (b + t) = a - b
 Schema group_sub_common (G : AbelianGroup) (a : (el G)) (b : (el G)) (t : (el G))
     : (Id (el G) (gsub G (gadd G a t) (gadd G b t)) (gsub G a b)) :=
@@ -154,7 +134,7 @@ Schema curvature_second_derivative (F : AbelianGroup) (nabla(x : (el F)) (y : (e
     (x : (el F)) (y : (el F)) (z : (el F))
     : (Id (el F) (gsub F (second F nabla x y z) (second F nabla y x z)) (curvature F F nabla bracket x y z)) :=
   (eq_trans (el F) (gsub F (second F nabla x y z) (second F nabla y x z)) (gsub F (gsub F (nabla x (nabla y z)) (nabla y (nabla x z))) (gsub F (nabla (nabla x y) z) (nabla (nabla y x) z))) (curvature F F nabla bracket x y z)
-    (group_sub_sub F (nabla x (nabla y z)) (nabla (nabla x y) z) (nabla y (nabla x z)) (nabla (nabla y x) z))
+    (group_sub_exchange F (nabla x (nabla y z)) (nabla (nabla x y) z) (nabla y (nabla x z)) (nabla (nabla y x) z))
     (eq_map (el F) (el F) (u. (gsub F (gsub F (nabla x (nabla y z)) (nabla y (nabla x z))) u)) (gsub F (nabla (nabla x y) z) (nabla (nabla y x) z)) (nabla (bracket x y) z) (eq_trans (el F) (gsub F (nabla (nabla x y) z) (nabla (nabla y x) z)) (nabla (gsub F (nabla x y) (nabla y x)) z) (nabla (bracket x y) z)
       (eq_sym (el F) (nabla (gsub F (nabla x y) (nabla y x)) z) (gsub F (nabla (nabla x y) z) (nabla (nabla y x) z)) (group_hom_sub F F (v. (nabla v z)) (v. v'. (((add_left v) v') z)) (nabla x y) (nabla y x)))
       (eq_map (el F) (el F) (u. (nabla u z)) (gsub F (nabla x y) (nabla y x)) (bracket x y) ((torsion x) y))))) ;

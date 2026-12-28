@@ -35,7 +35,7 @@ Schema block_left (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K))
       (eq_trans (el (vecs E)) (J (nsub K F (N c) (onFirstOnly K E F N (fst c)))) (J (nsub K F (gadd (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))) (onFirstOnly K E F N (fst c)))) (snd c)
       (eq_map (el (vecs F)) (el (vecs E)) (z. (J (nsub K F z (onFirstOnly K E F N (fst c))))) (N c) (gadd (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))) (block_value K E F L N l r c))
       (eq_trans (el (vecs E)) (J (nsub K F (gadd (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))) (onFirstOnly K E F N (fst c)))) (J (L (snd c))) (snd c)
-      (eq_map (el (vecs F)) (el (vecs E)) (z. (J z)) (nsub K F (gadd (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))) (onFirstOnly K E F N (fst c))) (L (snd c)) (group_sum_left_sub (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))))
+      (eq_map (el (vecs F)) (el (vecs E)) (z. (J z)) (nsub K F (gadd (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))) (onFirstOnly K E F N (fst c))) (L (snd c)) (group_sum_minus_first (vecs F) (onFirstOnly K E F N (fst c)) (L (snd c))))
       ((snd i) (snd c))))) ;
 Schema pair_is (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (a : (el (vecs E))) (b : (el (vecs F))) (c : (PairOf K E F)) (e : (Id (el (vecs E)) a (fst c))) (d : (Id (el (vecs F)) b (snd c))) : (Id (PairOf K E F) (vpair K E F a b) c) := (sum_pair_eq (vecs E) (vecs F) (vpair K E F a b) c e d) ;
 Schema block_point (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (L : (Fun K E F)) (N : (Fun K (normedProduct K E E) F)) (q : (PairOf K E E)) : (Id (PairOf K F F) ((blockMap K E F L N) q) (vpair K F F (L (fst q)) (N q))) := (refl (vpair K F F (L (fst q)) (N q))) ;

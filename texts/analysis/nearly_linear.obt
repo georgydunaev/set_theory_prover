@@ -21,18 +21,12 @@ Schema nearly_linear_injective (K : OrderedField) (E : (NormedSpace K)) (F : (No
       (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) (radd (ring K) b b) z)) (norm F (nsub K F (f x') (f x))) (rzero (ring K)) (eq_trans (rel (ring K)) (norm F (nsub K F (f x') (f x))) (norm F (gzero (vecs F))) (rzero (ring K)) (norm_eq K F (nsub K F (f x') (f x)) (gzero (vecs F)) (eq_trans (el (vecs F)) (nsub K F (f x') (f x)) (nsub K F (f x) (f x)) (gzero (vecs F)) (eq_map (el (vecs F)) (el (vecs F)) (z. (nsub K F z (f x))) (f x') (f x) e) (group_neg_right (vecs F) (f x)))) (norm_zero K F)))
       (ring_mul_zero (ring K) (radd (ring K) b b)))) (refl d) (fst o)))))) ;
 
-# (a + v) - a = v
-Schema group_sum_left_sub (G : AbelianGroup) (a : (el G)) (v : (el G)) : (Id (el G) (gadd G (gadd G a v) (gneg G a)) v) :=
-  (eq_trans (el G) (gadd G (gadd G a v) (gneg G a)) (gadd G (gadd G v a) (gneg G a)) v (eq_map (el G) (el G) (z. (gadd G z (gneg G a))) (gadd G a v) (gadd G v a) (gcomm G a v))
-    (eq_trans (el G) (gadd G (gadd G v a) (gneg G a)) (gadd G v (gadd G a (gneg G a))) v (gassoc G v a (gneg G a))
-      (eq_trans (el G) (gadd G v (gadd G a (gneg G a))) (gadd G v (gzero G)) v (eq_map (el G) (el G) (z. (gadd G v z)) (gadd G a (gneg G a)) (gzero G) (group_neg_right G a)) (group_zero_right G v)))) ;
-
 # ---- the map x |-> x + A(y - f(x)) ----
 
 abbrevTerm corrected (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (A : (Fun K F E)) (y : (el (vecs F))) : (Fun K E E) := (fn (x : (el (vecs E))) => (gadd (vecs E) x (A (nsub K F y (f x))))) ;
 Schema corrected_difference (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (M : (Fun K E F)) (A : (Fun K F E)) (i : (InverseMaps K E F M A)) (l : (IsLinear K F E A)) (y : (el (vecs F))) (x : (el (vecs E))) (x' : (el (vecs E))) : (Id (el (vecs E)) (nsub K E ((corrected K E F f A y) x) ((corrected K E F f A y) x')) (A (remainder K E F f x M x'))) :=
   (eq_trans (el (vecs E)) (nsub K E (gadd (vecs E) x (A (nsub K F y (f x)))) (gadd (vecs E) x' (A (nsub K F y (f x'))))) (gadd (vecs E) (nsub K E x x') (nsub K E (A (nsub K F y (f x))) (A (nsub K F y (f x'))))) (A (remainder K E F f x M x'))
-      (group_sub_medial (vecs E) x (A (nsub K F y (f x))) x' (A (nsub K F y (f x'))))
+      (group_sum_sub (vecs E) x (A (nsub K F y (f x))) x' (A (nsub K F y (f x'))))
       (eq_trans (el (vecs E)) (gadd (vecs E) (nsub K E x x') (nsub K E (A (nsub K F y (f x))) (A (nsub K F y (f x'))))) (gadd (vecs E) (nsub K E (A (nsub K F y (f x))) (A (nsub K F y (f x')))) (nsub K E x x')) (A (remainder K E F f x M x'))
       (gcomm (vecs E) (nsub K E x x') (nsub K E (A (nsub K F y (f x))) (A (nsub K F y (f x')))))
       (eq_trans (el (vecs E)) (gadd (vecs E) (nsub K E (A (nsub K F y (f x))) (A (nsub K F y (f x')))) (nsub K E x x')) (nsub K E (A (nsub K F (f x') (f x))) (A (M (nsub K E x' x)))) (A (remainder K E F f x M x'))
@@ -51,7 +45,7 @@ Schema corrected_halves (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpa
       (fmul_le_right K (rmul (ring K) b c) (fhalf K) (norm E (nsub K E x' x)) (norm_nonneg K E (nsub K E x' x)) (snd (snd (snd (snd bi))))))))))) ;
 Schema corrected_center (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (A : (Fun K F E)) (b : (rel (ring K))) (j : (BoundedBy K F E A b)) (y : (el (vecs F))) (a : (el (vecs E))) (s : (rel (ring K))) (r : (fle K (rmul (ring K) b (norm F (nsub K F y (f a)))) (rmul (ring K) (fhalf K) s))) : (IsNear K E (rmul (ring K) (fhalf K) s) ((corrected K E F f A y) a) a) :=
   (fle_eq K (norm E (A (nsub K F y (f a)))) (norm E (nsub K E ((corrected K E F f A y) a) a)) (rmul (ring K) (fhalf K) s) (rmul (ring K) (fhalf K) s)
-    (norm_eq K E (A (nsub K F y (f a))) (nsub K E ((corrected K E F f A y) a) a) (eq_sym (el (vecs E)) (nsub K E ((corrected K E F f A y) a) a) (A (nsub K F y (f a))) (group_sum_left_sub (vecs E) a (A (nsub K F y (f a)))))) (refl (rmul (ring K) (fhalf K) s))
+    (norm_eq K E (A (nsub K F y (f a))) (nsub K E ((corrected K E F f A y) a) a) (eq_sym (el (vecs E)) (nsub K E ((corrected K E F f A y) a) a) (A (nsub K F y (f a))) (group_sum_minus_first (vecs E) a (A (nsub K F y (f a)))))) (refl (rmul (ring K) (fhalf K) s))
     (fle_trans K (norm E (A (nsub K F y (f a)))) (rmul (ring K) b (norm F (nsub K F y (f a)))) (rmul (ring K) (fhalf K) s) (j (nsub K F y (f a))) r)) ;
 Schema corrected_maps (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (U : (Sets (el (vecs E)))) (f : (Fun K E F)) (M : (Fun K E F)) (A : (Fun K F E)) (b : (rel (ring K))) (c : (rel (ring K))) (bi : (BoundedInverse K E F M A b c)) (n : (NearlyLinear K E F U f M c)) (y : (el (vecs F))) (a : (el (vecs E))) (s : (rel (ring K))) (u : (Within (el (vecs E)) (closedBall K E a s) U)) (r : (fle K (rmul (ring K) b (norm F (nsub K F y (f a)))) (rmul (ring K) (fhalf K) s))) (m : (U a)) : (MapsSet K E (closedBall K E a s) (corrected K E F f A y)) :=
   (fn (x : (el (vecs E))) => (fn (w : (IsNear K E s x a)) => (transport (rel (ring K)) (z. (IsNear K E z ((corrected K E F f A y) x) a)) (radd (ring K) (rmul (ring K) (fhalf K) s) (rmul (ring K) (fhalf K) s)) s (fhalf_sum K s)
