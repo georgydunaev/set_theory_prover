@@ -3722,7 +3722,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex)."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -3736,7 +3736,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };
@@ -4366,6 +4366,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
   ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
+  ("thm_cofinality_least", checked_class_law "The cofinality of an ordinal is contained in the cardinality of each cofinal subclass" thm_cofinality_least),
+  ("thm_cofinal_subclass_exists", checked_class_law "An ordinal has a cofinal subclass whose cardinality is the cofinality" thm_cofinal_subclass_exists),
+  ("thm_cofinality_is_cardinal", checked_class_law "The cofinality of an ordinal is a cardinal" thm_cofinality_is_cardinal),
+  ("thm_infinite_cardinal_successor_closed", checked_class_law "An infinite cardinal is closed under the successor of ordinals" thm_infinite_cardinal_successor_closed),
+  ("thm_cardinal_less_cofinal_power", checked_class_law "An infinite cardinal is smaller than its power with its cofinality as exponent" thm_cardinal_less_cofinal_power),
+  ("thm_cofinality_of_power_class", checked_class_law "An infinite set is smaller than the cofinality of the cardinality of its power class" thm_cofinality_of_power_class),
+  ("thm_cofinality_of_successor_cardinal", checked_class_law "The successor cardinal of an infinite set is its own cofinality" thm_cofinality_of_successor_cardinal),
   ("thm_functions_monotone_values", checked_class_law "The cardinal power is monotone in the base" thm_functions_monotone_values),
   ("thm_functions_monotone_domain", checked_class_law "The cardinal power is monotone in the exponent" thm_functions_monotone_domain),
   ("thm_functions_size_cong", checked_class_law "The size of the class of functions depends only on the sizes of the two classes" thm_functions_size_cong),
@@ -4383,6 +4390,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_aleph_is_cardinal", checked_class_law "Every aleph is a cardinal that includes omega" thm_aleph_is_cardinal),
   ("thm_aleph_strictly_increasing", checked_class_law "The sequence of the alephs is strictly increasing" thm_aleph_strictly_increasing),
   ("thm_infinite_cardinal_is_aleph", checked_class_law "Every cardinal that includes omega is an aleph" thm_infinite_cardinal_is_aleph),
+  ("thm_power_of_omega_is_not_aleph_omega", checked_class_law "The cardinality of the power class of omega is not the aleph with index omega" thm_power_of_omega_is_not_aleph_omega),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),

@@ -63,7 +63,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ g_em_dash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
-    "- **Schema of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
+    "- **Formula with Sorts (Unicode):** `" ^ c_ast ^ "`\n" ^
     "- **Proof Term:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
     (case axms_plain of
          NONE => ""

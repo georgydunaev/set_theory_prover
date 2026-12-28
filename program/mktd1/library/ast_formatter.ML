@@ -2,7 +2,6 @@
 (* program/mktd1/library/ast_formatter.ML                                            *)
 (*                                                                           *)
 (* Pure Standard ML AST to Unicode & LaTeX Formatter                         *)
-(* Replaces tools/sml_ast_to_unicode_latex.py with a native, verified        *)
 (* (by AGENTS.md principle 2, define then generate; section 7, portable SML) *)
 (*   - Zero emojis anywhere.                                                 *)
 (* ========================================================================= *)

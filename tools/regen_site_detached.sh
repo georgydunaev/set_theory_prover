@@ -349,20 +349,23 @@ status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (pedestal pass after the gate)}
 # [WHY] One export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
 # when the memory allows; the certificate steps around them are in tools/export_site.sh.
 # Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
+# Exit 4: all systems are published and the check of their links failed; reported like the other checks below.
 EXPORT_RC=0
 # [WHY] (operator, 2026-12-21) most commits change the pages of one or two systems, so the others are not rendered
 # again (tools/render_inputs.py); --full renders all of them.
 CHANGED_ONLY=--changed; [ "${MODE}" = "--full" ] && CHANGED_ONLY=
-[ -n "${GATE_PID}" ] && export OBELISK_MEMORY_RESERVE_MB=3300   # the gate running alongside
+# The gate running alongside: its largest Poly/ML has 3300 MB, and in the cloud it runs three tests of 2000 MB at a time.
+[ -n "${GATE_PID}" ] && export OBELISK_MEMORY_RESERVE_MB="$([ "${CLAUDE_CODE_REMOTE:-}" = true ] && echo 6000 || echo 3300)"
 env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --saved-heap ${CHANGED_ONLY} || EXPORT_RC=$?
-[ "${EXPORT_RC}" = 0 ] || [ "${EXPORT_RC}" = 3 ] || fail_publish "export"
+[[ "${EXPORT_RC}" =~ ^[034]$ ]] || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use site/export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
 
 status "RUNNING checks"
 CHECKS=""
 flag() { CHECKS="${CHECKS:+${CHECKS}; }$1"; }
-[ "${EXPORT_RC}" = 0 ] || flag "export failed for $(sed -n 's/^export_site: FAILED systems: \([^;]*\);.*/\1/p' "${RUN}/log.txt" | tail -1)"
+[ "${EXPORT_RC}" != 4 ] || flag "notation-links flagged"
+[ "${EXPORT_RC}" != 3 ] || flag "export failed for $(sed -n 's/^export_site: FAILED systems: \([^;]*\);.*/\1/p' "${RUN}/log.txt" | tail -1)"
 # [WHY] A check stopped by its time limit (status 124) has found nothing, and says so (#8521).
 check() {  # check <name> <command...>
   local name="$1" rc=0; shift

@@ -11,7 +11,8 @@
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
 # files; the pages of each system go to ZFCT/, NBGT/, MKTDS/, MKTD1A/, MKTD1B/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, DIHoTT/, AnTT/, HiObTT/, CuAgda/, SimplexTT/, ISABELLE/, Metamath/ next to it (tools/publish_pages.py).
-# Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
+# Exit status: 0; 3 when some systems failed (the others are published, no certificate); 4 when all are published and the
+# check of their links failed (no certificate); 1 otherwise.
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
 # so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type pedestal,
@@ -214,7 +215,7 @@ fi
 
 # Inspect the actual links after all outlines and their targets exist.
 (cd "${P}" && python3 ../tools/check_notation_links.py "${GEN}") \
-  || { echo "export_site: generated notation links failed validation" >&2; exit 1; }
+  || { echo "export_site: generated notation links failed validation" >&2; exit 4; }
 (cd "${P}" && python3 ../tools/pedestal_pass.py record-reports "${START}" "${GEN}")
 # [WHY] Recheck after generation: a source edit during export invalidates its certificate. A
 # debugging bypass never copies an earlier success stamp.
