@@ -93,13 +93,11 @@ val def_code_term_pairs_cert = SyntaxCodeTermKit.codeTermPairsDef;
 
 (* ---- code terms are codes of terms; CodeTermPairs is closed, and has induction ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxNameKit SyntaxSchemaKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxNameKit SyntaxSchemaKit
        SyntaxCodeTermKit
   val lettersOf = ClosureKit.lettersOf
   val (vs,vt,vc,vR) = (vari "s",vari "t",vari "c",vari "R")
-  val pairSet = EqSubst.freshen thm_dunaev_pair_set
   fun subject m = #1 (dest_in (concl m))
-  fun pairOf sa sb = use (allE pairSet [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   fun stepOf former sorts = SyntaxClosureKit.stepNumber former sorts
   val emptyList = SyntaxClosureKit.argumentStepNumber 0 and longerList = SyntaxClosureKit.argumentStepNumber 1
   val operator = stepOf "operator" [Name,Arguments]
@@ -145,27 +143,21 @@ in
       | _ => err "lem_pair_code_not_free"))
 
   (* the i-th pair of the rules is a set, from its premises *)
-  local
-    val pairSetIff = EqSubst.freshen (Mktd1Reader.theorem "lem_dunaev_pair_set_iff")
-  in
-    (* m : (a,b) in K ==> a set /\ b set *)
-    fun partSets m =
-      let val (a,b) = valOf (destCHOPair (case subject m of EInject h => h | _ => err "a pair"))
-      in fwd (allE pairSetIff [a,b]) (in_set m) end
-    fun numeralCodeTerm k = use (freshAll lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
-    fun rulePairSet i facts =
-      if i = 0 then pairOf emptySet (in_set lem_empty_set_code_is_term)
-      else if i < pairPlace then pairOf (numeralSet i) (in_set (numeralCodeTerm i))
-      else
-        let
-          val (first,second) = (partSets (hd facts),partSets (List.nth (facts,1)))
-          val (setS,setT) = (andE2 first,andE2 second)
-          val gl = gl_of first
-          val code = pairOf (lift gl (numeralSet (tagOf "operator")))
-                       (pairOf (lift gl (in_set pairName)) (pairOf setS (pairOf setT (lift gl emptySet))))
-          val def = unf def_pair_code_cert [valOf (setPart (concl setS)),valOf (setPart (concl setT))]
-        in pairOf (pairOf (andE1 first) (andE1 second)) (rw (eqSym def) (Set (#1 (dest_eq (concl def)))) code) end
-  end
+  (* m : (a,b) in K ==> a set /\ b set *)
+  fun partSets m = partsAreSets (in_set m)
+  fun numeralCodeTerm k = use (freshAll lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
+  fun rulePairSet i facts =
+    if i = 0 then pairIsSet emptySet (in_set lem_empty_set_code_is_term)
+    else if i < pairPlace then pairIsSet (numeralSet i) (in_set (numeralCodeTerm i))
+    else
+      let
+        val (first,second) = (partSets (hd facts),partSets (List.nth (facts,1)))
+        val (setS,setT) = (andE2 first,andE2 second)
+        val gl = gl_of first
+        val code = pairIsSet (lift gl (numeralSet (tagOf "operator")))
+                     (pairIsSet (lift gl (in_set pairName)) (pairIsSet setS (pairIsSet setT (lift gl emptySet))))
+        val def = unf def_pair_code_cert [valOf (setPart (concl setS)),valOf (setPart (concl setT))]
+      in pairIsSet (pairIsSet (andE1 first) (andE1 second)) (rw (eqSym def) (Set (#1 (dest_eq (concl def)))) code) end
   local val elemIff = elem def_code_term_pairs_cert [] in
     val thm_code_term_pairs_closed = DefGen.verify "thm_code_term_pairs_closed"
       (leastClosed letters codeTermRules (codeTermClosed,codeTermClosure,elemIff,codeTermPairs,vR)
@@ -175,7 +167,6 @@ in
   end
 
   local
-    val injective = EqSubst.freshen thm_dunaev_opair_injective
     val (va,vb,vu) = (vari "a",vari "b",vari "u")
     fun isCodeTerm ct = In (pr ct) codeTermPairs
     fun ruleAt i ts facts = apply codeTermClosure thm_code_term_pairs_closed codeTermPairs i ts facts
@@ -186,25 +177,25 @@ in
         val (v,c,t) = (DefGen.fresh_var (),DefGen.fresh_var (),DefGen.fresh_var ())
         val W = CKappa (ClassBound v (Fa c (Fa t (Impl (Eq (EVar v) (pr (EVar c,EVar t))) (P (EVar c,EVar t))))))
         fun out m =
-          let val z = subject m val (a,b) = case z of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+          let val z = subject m val (a,b) = pairParts z
           in use (allE (andE2 (fwd (kappa_iff W z) m)) [a,b]) (eqRefl (gl_of m) z) end
         fun into' (a,b) setZ th =
           let val z = pr (a,b)
               val all = allI c (allI t (suppose (gl_of th) (Eq z (pr (EVar c,EVar t))) (fn e =>
-                let val same = use (allE injective [a,b,EVar c,EVar t]) e
+                let val same = equalParts e
                 in rw (andE2 same) (P (EVar c,EVar t)) (rw (andE1 same) (P (EVar c,b)) (at th e)) end)))
           in bwd (kappa_iff W z) (andI (lift (gl_of th) setZ) all) end
         val closed = closedI letters codeTermRules codeTermClosure [] W (fn i => fn ts => fn facts =>
           let val z = #result (List.nth (codeTermRules,i)) ts
-              val ab = case z of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+              val ab = pairParts z
           in into' ab (rulePairSet i facts) (prove i ts (map out facts)) end)
         val sub = use (freshAll thm_code_term_pairs_induction [W]) closed
       in fn m => out (into sub m) end
     fun codeFact i = if i = 0 then lem_empty_set_code_is_term else numeralCodeTerm i
     (* e : c = (a,b) ==> Bot, for c the empty set (i = 0) or the tag i *)
     fun noPair i e =
-      let val (_,p) = dest_eq (concl e) val (a,b) = case p of EInject h => valOf (destCHOPair h) | _ => err "a pair"
-      in if i = 0 then negE (at (freshAll lem_dunaev_pair_not_empty [a,b]) e) (eqSym e)
+      let val (_,p) = dest_eq (concl e) val (a,b) = pairParts p
+      in if i = 0 then emptyIsNoPair e
          else negE (at (freshAll lem_dunaev_pair_no_empty_member [a,b]) e)
                 (rw e (In emp p) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
   in
@@ -238,14 +229,14 @@ in
             val th = forCodeTerms P (fn i => fn ts => fn facts =>
               let
                 val member = ruleAt i ts (map andE1 facts)
-                val (c,t) = case subject member of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+                val (c,t) = pairParts (subject member)
                 val (x,y) = (EVar va,EVar vb)
               in andI member (allI va (allI vb (suppose (gl_of member) (Eq c (pr (x,y))) (fn e =>
                    if i < pairPlace then botE (noPair i e) (someParts (x,y,t))
                    else
                      let
                        val [a,b,s,u] = ts
-                       val same = use (allE injective [a,b,x,y]) e
+                       val same = equalParts e
                        fun part k eq goal = rw eq goal (at (andE1 (List.nth (facts,k))) e)
                      in exI (someParts (x,y,t)) s (exI (second (x,y,t) s) u (joinAnd
                           [eqRefl (gl_of e) t,part 0 (andE1 same) (isCodeTerm (x,s)),part 1 (andE2 same) (isCodeTerm (y,u))])) end)))) end) m
@@ -271,7 +262,7 @@ in
           val h = In (EVar v) (domain F)
       in subI (domain F) K v (choose (andE2 (fwd (elem def_big_domain_cert [F] (EVar v)) (hyp (h :: gl) h))) (fn _ => prove)) end
     fun inDomain m =
-      let val (c,F) = dest_in (concl m) val (x,y) = valOf (destCHOPair (case c of EInject h => h | _ => err "a pair"))
+      let val (c,F) = dest_in (concl m) val (x,y) = pairParts c
           val rule = elem def_big_domain_cert [F] x
       in bwd rule (andI (andE1 (partSets m)) (exI (#2 (conj (rhsOf rule))) y m)) end
     val lem_single_valued_one_more = law3 "lem_single_valued_one_more" (vF,vari "k",vari "p") (fn F => fn k => fn p =>
@@ -282,9 +273,9 @@ in
           fun split m old new =
             let val either = andE2 (fwd (elem def_binunion_cert [F,sng (pr (k,p))] (subject m)) m)
                 val (l,r) = dest_or (concl either) and gl = gl_of m
-                val (x,y) = valOf (destCHOPair (case subject m of EInject h => h | _ => err "a pair"))
+                val (x,y) = pairParts (subject m)
             in orE either (old (hyp (l :: gl) l))
-                 (new (use (allE injective [x,y,k,p]) (andE2 (fwd (elem def_singleton_cert [pr (k,p)] (subject m)) (hyp (r :: gl) r))))) end
+                 (new (equalParts (andE2 (fwd (elem def_singleton_cert [pr (k,p)] (subject m)) (hyp (r :: gl) r))))) end
           val sub = domainSub (gl_of h) G (ord_succ_of k) (fn m => split m
             (fn old => oldInSuccessor (into (at (andE1 h) old) (inDomain old)))
             (fn new => rw (eqSym (andE1 new)) (In (#1 (dest_eq (concl (andE1 new)))) (ord_succ_of k)) (at (selfInSuccessor setK) new)))
@@ -328,7 +319,7 @@ in
           let
             fun none m = botE (negE (at (allE thm_not_in_emptyset [subject m]) m) m)
             val before_k = if k > 0 then isTable (k - 1) else
-              andI (domainSub [] emp emp (fn m => none m (In (#1 (valOf (destCHOPair (case subject m of EInject h => h | _ => err "a pair")))) emp)))
+              andI (domainSub [] emp emp (fn m => none m (In (#1 (pairParts (subject m))) emp)))
                    (singleValuedI emp (fn (x,y,z) => suppose [] (And (In (pr (x,y)) emp) (In (pr (x,z)) emp)) (fn h => none (andE1 h) (Eq y z))))
             val th = use (use (freshAll lem_single_valued_one_more [if k = 0 then emp else tableAt (k - 1),setAt k,codeAt k])
                               (if k = 0 then emptySet else numeralSet k)) before_k
@@ -373,7 +364,7 @@ in
           val th = forCodeTerms P (fn i => fn ts => fn facts =>
             let
               val member = ruleAt i ts (map andE1 facts)
-              val (c,s) = case subject member of EInject h => valOf (destCHOPair h) | _ => err "a pair"
+              val (c,s) = pairParts (subject member)
               fun other u m =
                 if i < pairPlace then
                   let val either = use (freshAll lem_code_term_unique_or_pair [c,s,u]) (both (at member m) m)
@@ -385,7 +376,7 @@ in
                   let val [a,b,_,s2] = ts
                   in choose (use (freshAll thm_code_term_of_pair [a,b,u]) m) (fn t1 => fn ex => choose ex (fn t2 => fn fact =>
                        let val [whole,first,second] = splitAnd 3 fact
-                           fun same k m = use (allE (andE2 (at (List.nth (facts,k)) m)) [#2 (valOf (destCHOPair (case subject m of EInject h => h | _ => err "a pair")))]) m
+                           fun same k m = use (allE (andE2 (at (List.nth (facts,k)) m)) [#2 (pairParts (subject m))]) m
                            val e1 = rw (same 0 first) (Eq s (pairCode (t1,s2))) (eqRefl (gl_of fact) s)
                            val e2 = rw (same 1 second) (Eq s (pairCode (t1,t2))) e1
                        in rw (eqSym whole) (Eq s u) e2 end)) end
@@ -397,7 +388,7 @@ in
   local
     val dom = EInject (CHDom codeTermPairs)
     fun hasTerm m =
-      let val (c,t) = valOf (destCHOPair (case subject m of EInject h => h | _ => err "a pair"))
+      let val (c,t) = pairParts (subject m)
           val rule = elem def_big_domain_cert [codeTermPairs] c
       in bwd rule (andI (andE1 (partSets m)) (exI (#2 (conj (rhsOf rule))) t m)) end
     fun termOf m k = choose (andE2 (fwd (elem def_big_domain_cert [codeTermPairs] (subject m)) m)) k

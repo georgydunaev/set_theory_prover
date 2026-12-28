@@ -27,7 +27,7 @@
 local
   open GlobVar ThmWithPrf SeqKit
   val V = eSets
-  fun kpair a b = EInject (CHSymClass "opairK" [a,b])
+  fun kpair a b = KuratowskiPair.pair (a,b)
   fun app f x = EInject (CHValOf (f,x))
   fun choose thEx callback =
     let val v = DefGen.fresh_var ()
@@ -115,14 +115,10 @@ local
         in negE notIn isIn end) end)
     end
 
-  val pairSet = EqSubst.freshen (Mktd1Reader.theorem "thm_unordered_set_pair")
-  fun setUp a b = andE1 (use (allE pairSet [#1 a,#1 b]) (andI (#2 a) (#2 b)))
   fun setOf th = (case concl th of EInject e => valOf (destHPSet e) | _ => err "sethood", th)
-  fun setKpair setA setB =
-    let val a = setOf setA and b = setOf setB
-        val code = setUp (setOf (setUp a a)) (setOf (setUp a b))
-    in rw (eqSym (unf (PedestalDefinitions.lookup_cert "def_kuratowski_pair") [#1 a,#1 b])) (Set (kpair (#1 a) (#1 b))) code end
-  val pairInj = EqSubst.freshen (Mktd1Reader.theorem "lem_kuratowski_pair_injective")
+  val pairSet = EqSubst.freshen KuratowskiPair.pair_set
+  fun setKpair setA setB = use (allE pairSet [#1 (setOf setA),#1 (setOf setB)]) (andI setA setB)
+  val pairInj = EqSubst.freshen KuratowskiPair.injective_on_sets
 
   val x = EVar vx
   val tight = EInject (HPTight V)

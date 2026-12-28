@@ -505,7 +505,8 @@ reads them and the printers write them.
   different symbols and are never identified. Two theorems use it; everything else, the codes of syntax included, uses the Dunaev pair.
 - **Interface**: `program/mktd1/library/ordered_pairs.ML` states the laws of tags and of both pairs as SML signatures
   (`TAGGED_ELEMENT`, `SET_ORDERED_PAIR`, `CLASS_ORDERED_PAIR`), and the structures `TaggedElement`, `KuratowskiPair`
-  and `DunaevPair` give the theorems.
+  and `DunaevPair` give the theorems. SML proofs use the laws as rules (`DunaevPairRules`). The laws are proved in
+  `mktd1/theories/dunaev_pair_parts.mktd1` and `mktd1/library/dunaev_pair_laws.ML`.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
 

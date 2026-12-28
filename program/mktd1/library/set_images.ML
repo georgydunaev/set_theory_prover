@@ -1,7 +1,7 @@
 (* Build an injection graph by comprehension from a set-valued expression on a
    class domain. The callbacks supply pedestal theorems for the range and injectivity. *)
 local
-open GlobVar ThmWithPrf SeqKit
+open GlobVar ThmWithPrf SeqKit DunaevPairRules
 fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
 fun conjunction fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
 fun dom t = EInject (CHDom t)
@@ -35,21 +35,19 @@ fun termGraph D term setValue =
     val kv = DefGen.fresh_var () and pv = DefGen.fresh_var ()
     val k = EVar kv
     val graph = CKappa (ClassBound pv (Ex kv (And (In k D) (Eq (EVar pv) (pr (k,term k))))))
-    val pairSet = EqSubst.freshen thm_dunaev_pair_set
-    val pairInj = EqSubst.freshen thm_dunaev_opair_injective
     fun pairAt member =
       let val (t,_) = dest_in (concl member)
           val p = pr (t,term t)
-          val setP = use (allE pairSet [t,term t]) (andI (in_set member) (setValue member))
+          val setP = pairIsSet (in_set member) (setValue member)
           val rule = kappa_iff graph p
           val ex = #2 (conjunction (rhs rule))
       in bwd rule (andI setP (exI ex t (andI member (eqRefl (gl_of member) p)))) end
     fun decompose member =
       let val (p,_) = dest_in (concl member)
-          val (t,u) = case p of EInject h => valOf (destCHOPair h) | _ => err "ordered pair"
+          val (t,u) = pairParts p
           val reps = andE2 (fwd (kappa_iff graph p) member)
       in choose reps (fn w => fn info =>
-           let val components = use (allE pairInj [t,u,w,term w]) (andE2 info)
+           let val components = equalParts (andE2 info)
                val w_t = eqSym (andE1 components)
                val wD = andE1 info
                val u_eq = transport (fn arg => Eq u (term arg)) w_t (in_set wD) (andE2 components)
@@ -312,8 +310,7 @@ fun setOfRange setI D operation representatives =
                               inDom) setVa
           val (_,unique) = TypeFormerModels.eu_parts eu
           val eval = TypeFormerModels.eval_at member unique (andE1 (andE2 info))
-          val p1 = eqTrans (rw pairEq (Eq (CPr1 p) (CPr1 (pr (a,b)))) (eqRefl g (CPr1 p)))
-                           (lift g (TypeFormerModels.pr1_pair a b))
+          val p1 = firstFrom pairEq
           val usingValue = rw (eqSym eval) (Eq p (pr (a,app F a))) pairEq
         in rw (eqSym p1) (Eq p (pr (CPr1 p,app F (CPr1 p)))) usingValue end))
     in allI vF (impI (allI pv (impI result))) end)
@@ -401,7 +398,7 @@ local
         val w = DefGen.fresh_var ()
         val ex = Ex w (And (In (EVar w) D) (Eq (CPr1 (EVar w)) a))
     in choose fibres (fn b => fn member =>
-         exI ex (pr (a,b)) (andI member (lift (gl_of member) (TypeFormerModels.pr1_pair a b)))) end
+         exI ex (pr (a,b)) (andI member (lift (gl_of member) (firstOf (a, b))))) end
 in
   val imageSet = allI vF (allI vD (impI
     (setOfRange (hyp gl (Set D)) (img F D) (app F) representatives)))
@@ -419,7 +416,6 @@ fun fold_forall_pred cert args v thImp =
   in
     bwd u (allI uv (allE (allI v thImp) [EVar uv]))
   end
-fun dest_pair p = case p of EInject h => valOf (destCHOPair h) | _ => err "ordered pair"
 
 val piCharacterization =
   let
@@ -427,7 +423,6 @@ val piCharacterization =
     val D = dom B
     val sigmaPair = EqSubst.freshen thm_sigma_pair
     val piApp = EqSubst.freshen thm_pi_app
-    val pairInj = EqSubst.freshen thm_dunaev_opair_injective
     val lhsFm = In f (CPi B)
     val rhsFm = And (EInject (HPFunc f)) (fmFamIn (f, B))
     (* (=>) f in Pi(B) -> rhsFm *)
@@ -581,10 +576,10 @@ val piCharacterization =
         fun valFromPair hxy =
           let
             val (pxy, _) = dest_in (concl hxy)
-            val (xx, yy) = dest_pair pxy
+            val (xx, yy) = pairParts pxy
             val eqRep = use (allE (use (allE representedPair [f]) (lift gs cfF)) [pxy]) hxy
-            val comps = use (allE pairInj [xx, yy, CPr1 pxy, app f (CPr1 pxy)]) eqRep
-            val p1Eq = lift gs (TypeFormerModels.pr1_pair xx yy)
+            val comps = equalParts eqRep
+            val p1Eq = lift gs (firstOf (xx, yy))
           in
             rw p1Eq (Eq yy (app f xx)) (andE2 comps)
           end
@@ -636,7 +631,6 @@ val piFunctionAbstraction =
     val r = eRestrict (F, D)
     val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
     val sigmaPair = EqSubst.freshen thm_sigma_pair
-    val pairInj = EqSubst.freshen thm_dunaev_opair_injective
     val piExt = EqSubst.freshen piExtensionality
     val piRule = elem TypeFormerModels.def_pi_cert [B] r
     val (_, constraints) = conjunction (rhs piRule)
@@ -663,7 +657,7 @@ val piFunctionAbstraction =
       let
         val g1 = gl_of hxy
         val pxy = pr (EVar tv, y)
-        val p1Eq = lift g1 (TypeFormerModels.pr1_pair (EVar tv) y)
+        val p1Eq = lift g1 (firstOf (EVar tv, y))
         val prInD = rw (eqSym p1Eq) (In (CPr1 pxy) D) (lift g1 xD)
         val inR = bwd (elem def_domain_restriction_cert [F, D] pxy)
                     (andI (in_set hxy) (andI hxy prInD))
@@ -678,11 +672,11 @@ val piFunctionAbstraction =
     fun valInF hxyR =
       let
         val (pxy, _) = dest_in (concl hxyR)
-        val (xx, yy) = dest_pair pxy
+        val (xx, yy) = pairParts pxy
         val hxyF = andE1 (andE2 (fwd (elem def_domain_restriction_cert [F, D] pxy) hxyR))
         val eqRep = use (allE (use (allE representedPair [F]) (lift gs hCF)) [pxy]) hxyF
-        val comps = use (allE pairInj [xx, yy, CPr1 pxy, app F (CPr1 pxy)]) eqRep
-        val p1Eq = lift gs (TypeFormerModels.pr1_pair xx yy)
+        val comps = equalParts eqRep
+        val p1Eq = lift gs (firstOf (xx, yy))
       in
         rw p1Eq (Eq yy (app F xx)) (andE2 comps)
       end
@@ -700,12 +694,12 @@ val piFunctionAbstraction =
       let
         val g1 = gl_of hxyF
         val pxy = pr (ex, y)
-        val p1Eq = lift g1 (TypeFormerModels.pr1_pair ex y)
+        val p1Eq = lift g1 (firstOf (ex, y))
         val prInD = rw (eqSym p1Eq) (In (CPr1 pxy) D) (lift g1 hxD)
         val hxyR = bwd (elem def_domain_restriction_cert [F, D] pxy)
                      (andI (in_set hxyF) (andI hxyF prInD))
         val eqRep = use (allE (use (allE representedPair [F]) (lift g1 hCF)) [pxy]) hxyF
-        val comps = use (allE pairInj [ex, y, CPr1 pxy, app F (CPr1 pxy)]) eqRep
+        val comps = equalParts eqRep
         val yEqFx = rw p1Eq (Eq y (app F ex)) (andE2 comps)
         val ySet = in_set (rw (eqSym yEqFx) (In y (app B ex))
                      (use (allE (lift g1 hFamIn) [ex]) (lift g1 hxD)))
@@ -787,7 +781,7 @@ end;
 structure TermRangeKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
   fun part sel th = case concl th of EInject (HP (TpIff (_, EInject (HP (TpConj [a,b]))))) => sel (a,b) | _ => err "TermRangeKit"
 in
   (* {u | exists v. v in I /\ f(v) = u} *)

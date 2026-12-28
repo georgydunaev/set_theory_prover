@@ -215,7 +215,7 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxNameKit SyntaxRelationKit
   val (vm,vn,va,vb) = (vari "m",vari "n",vari "a",vari "b")
-  val injective = EqSubst.freshen thm_dunaev_opair_injective
+  val injective = EqSubst.freshen DunaevPair.injective
   val differentBits = use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)
   fun remember table (key : string) compute = case List.find (fn (k,_) => k = key) (!table) of
       SOME (_,v : Thm) => v | NONE => let val v = compute () in table := (key,v) :: !table; v end

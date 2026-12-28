@@ -1,5 +1,5 @@
 theory MKTD1A;
-# Sethood of tagged projections and Dunaev pairs; relational value at a proper class.
+# Sethood of tagged projections and of both kinds of pairs; relational value at a proper class.
 section "Sethood of projections";
 
 lemma lem_tagged_projection_set : forall s L. L set --> pr(s)(L) set
@@ -63,4 +63,12 @@ qed;
 lemma lem_von_neumann_stage_at_on : (VStageGraph)(ON) = V
 proof
   show (VStageGraph)(ON) = V by use (lem_value_at_proper_class [VStageGraph, ON]) thm_burali_forti_on_proper;
+qed;
+
+lemma lem_kuratowski_pair_set : forall a b. a set /\ b set --> opairK(a, b) set
+proof
+  take a b; assume h : a set /\ b set;
+  note l = andE1 (use (thm_unordered_set_pair [a, a]) (andI (andE1 h) (andE1 h)));
+  note r = andE1 (use (thm_unordered_set_pair [a, b]) h);
+  show opairK(a, b) set by rewrite [eqSym (unfold def_kuratowski_pair [a, b])] (andE1 (use (thm_unordered_set_pair [{a, a}, {a, b}]) (andI l r)));
 qed;

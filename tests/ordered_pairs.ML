@@ -8,9 +8,9 @@ local
   fun classPair projection =
     let open DunaevPair in
       checkClassPair
-        { pair = pair, first = projection, second = second, first_of_pair = first_of_pair, second_of_pair = second_of_pair,
-          injective = injective, pair_set = pair_set, set_iff = set_iff, not_empty = not_empty,
-          no_empty_member = no_empty_member, in_powers = in_powers }
+        { pair = pair, first = projection, second = second, parts = parts, first_of_pair = first_of_pair,
+          second_of_pair = second_of_pair, injective = injective, pair_set = pair_set, set_iff = set_iff,
+          not_empty = not_empty, no_empty_member = no_empty_member, in_powers = in_powers }
     end
   fun tags untag_mark =
     checkTags { mark = TaggedElement.mark, untag = TaggedElement.untag, untag_mark = untag_mark,

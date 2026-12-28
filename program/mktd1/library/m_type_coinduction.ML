@@ -23,21 +23,17 @@ local
   open ThmWithPrf
   open SeqKit
   open TypeFormerModels
+  open DunaevPairRules
   exception MTypeCoinductionError of string
   fun err s = raise MTypeCoinductionError s
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
-  fun dest_pair t =
-    case t of EInject h__ => (case destCHOPair h__ of SOME pq => pq | NONE => err "dest_pair")
-            | _ => err "dest_pair"
   fun substv w v phi =
     case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
         SOME h => h
       | NONE => err "substv"
-  val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
-  val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
   fun fresh () = DefGen.fresh_var ()
   fun root t = app (t, emp)
   fun mType B = mSymbol "MType" [B]
@@ -78,7 +74,7 @@ local
       let
         val L = lift g
         val (pxy, t) = dest_in (concl thPair)
-        val (x, y) = dest_pair pxy
+        val (x, y) = pairParts pxy
         val cf = andE1 (fwd (unf def_function_cert [t]) (L thFunc))
         val cfu = fwd (unf def_class_function_cert [t]) cf
         val fam = fwd (unf def_family_cert [t]) (andE1 cfu)
@@ -98,7 +94,7 @@ local
   fun baseStep d thPair sF sP dF dP dEmp eqSD =
     let
       val (pa, _) = dest_in (concl thPair)
-      val (_, a) = dest_pair pa
+      val (_, a) = pairParts pa
       val e1 = evalPair sF sP thPair
       val exb = andE2 (fwd (elem def_big_domain_cert [d] emp) dEmp)
       val w = fresh ()
@@ -131,7 +127,7 @@ in
       val hB = hyp g0 bisimFm
       fun bis thR =
         let val (xy, _) = dest_in (concl thR)
-            val (x, y) = dest_pair xy
+            val (x, y) = pairParts xy
         in use (allE (lift (gl_of thR) hB) [x, y]) thR end
 
       (* K for one direction: keys on which the source graph is included in the target graph *)
@@ -189,11 +185,11 @@ in
               val setQ = andE1 qIff
               val qBody = andE2 qIff
               val k = pr (c, q)
-              val setK = use (allE pair_set_l [c, q]) (andI setC setQ)
+              val setK = pairIsSet setC setQ
               fun closeFor thR =
                 let
                   val (xy, _) = dest_in (concl thR)
-                  val (x, _) = dest_pair xy
+                  val (x, _) = pairParts xy
                   val bs = bis thR
                   val eqXY = conj 2 bs
                   val brx = last 3 bs
@@ -243,7 +239,7 @@ in
                                     val hh = hyp g5 h2
                                     val i = EVar wi
                                     val letter = pr (root s, i)
-                                    val inj = use (allE opair_inj_l [c, q, letter, EVar wq]) (andE2 hh)
+                                    val inj = equalParts (andE2 hh)
                                     val cEq = andE1 inj
                                     val iIn = andE1 hh
                                     val iInX = if dir then iIn
@@ -255,11 +251,11 @@ in
                                     val (_, exq) = dest_and trhs
                                     val (qb, qbody) = dest_ex exq
                                     val innerFm = substv qv qb qbody
-                                    val setQA = use (allE pair_set_l [q, a]) (andI (L5 setQ) (L5 setA))
+                                    val setQA = pairIsSet (L5 setQ) (L5 setA)
                                     val inSrcTail =
                                       bwd tailIff (andI setQA (exI exq q (exI innerFm a
                                         (andI (eqRefl g5 (pr (q, a))) hp'))))
-                                    val (tx, ty) = (tailAt x i, #2 (dest_pair (#1 (dest_in (concl pairR)))))
+                                    val (tx, ty) = (tailAt x i, #2 (pairParts (#1 (dest_in (concl pairR)))))
                                     val inDstTail = use (use (allE (L5 qBody) [tx, ty, a]) pairR) inSrcTail
                                     val dLetter = pr (root d, i)
                                     val dIff = elem def_m_tail [d, dLetter] (pr (q, a))
@@ -272,7 +268,7 @@ in
                                           val g6 = h4 :: h3 :: g5
                                           val L6 = lift g6
                                           val hh2 = hyp g6 h4
-                                          val inj2 = use (allE opair_inj_l [q, a, EVar w1, EVar w2]) (andE1 hh2)
+                                          val inj2 = equalParts (andE1 hh2)
                                           val m1 = rw (eqSym (andE1 inj2)) (In (pr (pr (dLetter, q), EVar w2)) d) (andE2 hh2)
                                           val m2 = rw (eqSym (andE2 inj2)) (In (pr (pr (dLetter, q), a)) d) m1
                                           val m3 = rw (eqSym (L6 (L5 (L eqSD)))) (In (pr (pr (letter, q), a)) d) m2
@@ -425,7 +421,7 @@ in
           val (y, _) = dest_in (concl thYX)
           val p = pr (hAt y, kAt y)
           val fs = facts thYX
-          val setP = use (allE pair_set_l [hAt y, kAt y]) (andI (in_set (conj 0 fs)) (in_set (conj 1 fs)))
+          val setP = pairIsSet (in_set (conj 0 fs)) (in_set (conj 1 fs))
           val iff = kappa_iff R p
           val (_, rhs) = dest_iff (concl iff)
           val (_, exfm) = dest_and rhs
@@ -447,7 +443,7 @@ in
             val w = EVar wv
             val hh = hyp g1 h1
             val fs = facts (andE1 hh)
-            val inj = use (allE opair_inj_l [t, u, hAt w, kAt w]) (andE2 hh)
+            val inj = equalParts (andE2 hh)
             val tEq = eqSym (andE1 inj) and uEq = eqSym (andE2 inj)
             val memT = rw tEq (In t M) (conj 0 fs)
             val memU = rw uEq (In u M) (conj 1 fs)

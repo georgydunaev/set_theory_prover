@@ -1098,7 +1098,7 @@ fun dunaev_pr1_thm_entry () : Entry =
 {
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
-  field_data        = DFm (dunaev_pr1_def_entry_fm),
+  field_data        = DFm (thm_to_entry_fm DunaevPair.first_of_pair),
   field_opt_comment = SOME (("The first component is recovered by the tag set1, also when A and B are proper classes. With thm_dunaev_second_projection this gives thm_dunaev_opair_injective.")),
   field_cmd         = Unit_id
 };
@@ -1108,7 +1108,7 @@ fun dunaev_pr2_thm_entry () : Entry =
 {
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
-  field_data        = DFm (dunaev_pr2_def_entry_fm),
+  field_data        = DFm (thm_to_entry_fm DunaevPair.second_of_pair),
   field_opt_comment = SOME (("The second component is recovered by the tag set2; see thm_dunaev_first_projection.")),
   field_cmd         = Unit_id
 };
@@ -3888,10 +3888,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_natural_number_models",       nat_num_models_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
     allowed = ["lem_dunaev_ordered_pair_expanded", "lem_tagged_element_congruence", "lem_tagged_projection_set", "lem_tagged_projection_set_from_union",
-               "lem_tagged_projection_of_mark"] }
+               "lem_tagged_projection_of_mark", "lem_tagged_element_outside_mark"] }
   ("def_tagged_element", named_definition "Tagged element at a coordinate" def_tagged_element_cert),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
-    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_mark_congruence", "lem_tagged_projection_of_mark"] }
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_mark_congruence", "lem_tagged_projection_of_mark", "lem_tagged_element_outside_mark"] }
   ("def_mark", mark_entry),
   ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
   ("def_class_injection", named_definition "Class injection: an injective class-function" def_class_injection_cert),
@@ -3902,7 +3902,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_tightness_implies_union", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -3950,11 +3950,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
   ("stm_base_subtheory_of_full",       in_T_then_in_F_axm_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = pairTheorems,
-    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_dunaev_ordered_pair_congruence"] }
+    allowed = ["lem_dunaev_ordered_pair_expanded", "lem_dunaev_ordered_pair_congruence", "lem_dunaev_pair_marks"] }
   ("def_dunaev_ordered_pair",         dunaev_opair_def_entry),
   ("thm_dunaev_first_projection",     dunaev_pr1_thm_entry),
   ("thm_dunaev_second_projection",    dunaev_pr2_thm_entry),
-  ("thm_dunaev_opair_injective", checked_class_law "Dunaev pairs are injective" thm_dunaev_opair_injective),
+  ("thm_dunaev_opair_injective", checked_class_law "Dunaev pairs are injective" DunaevPair.injective),
   ("def_limit_ordinal", named_definition "Successor-closed ordinal class" def_limit_ord_cert),
   ("def_nonempty_limit_ordinal_class", named_definition "Nonempty successor-closed ordinal class" def_nonempty_limit_ord_cert),
   ("thm_empty_limit_ordinal", checked_class_law "The empty ordinal is a limit ordinal" (Mktd1Reader.theorem "thm_empty_limit_ordinal")),
@@ -4642,7 +4642,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" thm_m_corecursion_unique),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),
   ("thm_set2_pair", checked_class_law "The ordinal two is the pair of zero and one" thm_set2_pair),
-  ("thm_numeral_tags_distinct", checked_class_law "The three Dunaev pair tags are pairwise distinct" thm_numeral_tags_distinct),
+  ("thm_numeral_tags_distinct", checked_class_law "The three Dunaev pair tags are pairwise distinct" (Mktd1Reader.theorem "thm_numeral_tags_distinct")),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),

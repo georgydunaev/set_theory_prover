@@ -8,7 +8,7 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
   fun img f d = EInject (CHImage (f,d))
-  fun code a b = EInject (CHSymClass "opairK" [a,b])
+  fun code a b = KuratowskiPair.pair (a,b)
   fun universe u = EInject (HPClassUniverse u)
 
   val indexedUnion =
@@ -53,7 +53,7 @@ local
                 val index = use (allE pairs [a,a]) (andI mA mA)
                 val body = use (allE pairs [a,b]) (andI mA mB)
                 val raw = use (allE pairs [up (a,a),up (a,b)]) (andI index body)
-            in rw (eqSym (unf (PedestalDefinitions.lookup_cert "def_kuratowski_pair") [a,b])) (In (code a b) u) raw end
+            in rw (eqSym (unf KuratowskiPair.definition [a,b])) (In (code a b) u) raw end
 
           val Y = cup (img f d)
           val zv = DefGen.fresh_var ()
@@ -172,7 +172,7 @@ local
                             val setI = in_set (andE1 iInfo)
                             val sets = andI (andI setI (in_set (andE1 (newAt (andE1 iInfo)))))
                                             (andI (lift gl (in_set jd)) (hyp gl (Set x)))
-                            val parts = use (use (freshAll (Mktd1Reader.theorem "lem_kuratowski_pair_injective") [i,t i,j,x])
+                            val parts = use (use (freshAll KuratowskiPair.injective_on_sets [i,t i,j,x])
                                                  sets) (andE2 iInfo)
                           in eqSym (transport (fn k => Eq (t k) x) (andE1 parts) setI (andE2 parts)) end)
                       in impI (impI eq) end)
