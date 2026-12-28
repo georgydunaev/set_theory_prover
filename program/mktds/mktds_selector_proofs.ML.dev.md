@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -50,6 +50,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   axioms to axioms and proofs to proofs.
 - `[WHY]` The axioms for S, + and · are given for all terms s and t, not as universal sentences. The sentences follow by `arithmetic_generalisation`.
 - The function and predicate signs are the constants that the pedestal would write in such a code; the test compares them.
+- `[WHY]` `mktds_arithmetic_equations.ML` has no relation "k is the sum of n and m": that PA proves n + m = k for some numeral k is shown by
+  induction, and this is all that the decision of equations needs.
 - The consistency of `peano_arithmetic` is not proved. It needs its standard model.
 
 ## Towers of theories
