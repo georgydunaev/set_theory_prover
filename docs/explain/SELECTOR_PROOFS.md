@@ -4,7 +4,7 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 [arXiv:2403.12272](https://arxiv.org/abs/2403.12272), 2024 ("the paper"). One lemma is from E. Gadsby, *Properties of Selector
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions and proofs:
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
-towers of theories: `program/mktds/mktds_theory_towers.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
+towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 ## 1. The idea of the paper
 
@@ -36,8 +36,10 @@ Partly.
   there is no such sentence, because no variable ranges over formulas. Theorem scheme and theorem differ as serial property and universal sentence do.
 - **No**: the proof of a scheme is no selector proof. `instantiate` is the selector, but its verification is an argument about the
   pedestal on paper. The paper demands a verification in the theory.
-- **No**: a metalemma is no verification either. It is a proof for *one* instance: the true side conditions are a serial property, the program
-  `MKTDSSideConditions.metalemma` is a selector for it, and that it always succeeds is tested and not proved.
+- **Partly**: a metalemma is a proof for *one* instance. The true side conditions are a serial property, and the program
+  `MKTDSSideConditions.metalemma` is a selector for it. The theorems `different_names_verified`, `not_free_verified` and `free_for_verified` say
+  that a proof exists in each case: a coded theory that proves the few formulas of `provesCodeRules` proves each side condition that holds,
+  about the quotations of the names and codes. This is on level 2. That the program finds the proof is tested and not proved.
 
 MKTDS is still the system used here, for another reason: it codes syntax by sets in the theory itself, without quotation, so proofs can be sets and
 a selector can have them as values. In MKTD1A, `Provable(D, p)` says that a sequent is in a least class, and there is no code of a derivation. For
@@ -76,7 +78,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
 Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`,
-`inconsistency_scheme_example`. These are small
+`inconsistency_scheme_example`, `consistent_theory_proves_rules`. These are small
 models, not PA.
 
 ## 5. Remarks on the paper
