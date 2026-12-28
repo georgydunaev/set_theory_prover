@@ -390,8 +390,9 @@ struct
         case e of EInject (HQuote _) => old dsz e | _ => closed sort tree old dsz e
       fun change r new = let val old = !r in replace r (new old) end
       val (formula, term) = (DerivationNames.Formula, DerivationNames.Term)
-      val saved_writer = !PrintOccurrence.writer
-      fun finish () = (restore (); PrintOccurrence.writer := saved_writer)
+      (* [WHY] the ids of the binders on the other pages come from the same counter; a derivation must not change them *)
+      val (saved_writer, saved_serial) = (!PrintOccurrence.writer, !PrintOccurrence.serial)
+      fun finish () = (restore (); PrintOccurrence.writer := saved_writer; PrintOccurrence.serial := saved_serial)
       val _ = PrintOccurrence.writer := SOME occurrence
       val _ = change Truth.Expression.dStr_ref (closed formula FormulaTree)
       val _ = change Class.Expression.dStr_ref (closed term ClassTree)
