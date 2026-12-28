@@ -14,7 +14,7 @@ Delete this file when the issues in work are closed.
 ## State
 | Issues | State |
 |---|---|
-| #28 | Committed here. The paper compiles and the light tests pass. The full load of MKTD1A passes. Not checked yet: a run of the page generator. |
+| #28 | Done: the texts are gone from the pages, two statements have the condition on free variables, and the paper needs no argument for `thm_loeb` |
 | #41, #42, #43 | Done and reviewed; all changed articles compile |
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
@@ -63,8 +63,8 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 
 ### Open issues without a branch
 - Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
-- Partly done, see the table above: #27 (open until the first publication of the site), #28.
-- Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
+- Partly done, see the table above: #27 (open until the first publication of the site).
+- Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
