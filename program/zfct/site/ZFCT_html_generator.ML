@@ -25,13 +25,13 @@ local
   (* ---- formulas as text (Unicode for pages, ASCII of NOTATION.txt for ZFCT.zfct) ---- *)
 
   type signs = {bot : string, impl : string, and_ : string, or_ : string, iff : string,
-                neg : string, neq : string option, in_ : string, sub : string, forall : string, exists : string,
+                neg : string, neq : string option, notin : string option, in_ : string, sub : string, forall : string, exists : string,
                 derives : string}
   val unicode_signs : signs =
-    {bot = s_bot, impl = s_impl, and_ = s_and, or_ = s_or, iff = s_iff, neg = s_neg, neq = SOME s_neq,
+    {bot = s_bot, impl = s_impl, and_ = s_and, or_ = s_or, iff = s_iff, neg = s_neg, neq = SOME s_neq, notin = SOME g_not_an_element_of,
      in_ = s_in, sub = s_sub, forall = g_for_all, exists = s_exis, derives = s_derives}
   val ascii_signs : signs =
-    {bot = "Bot", impl = "-->", and_ = "/\\", or_ = "\\/", iff = "<-->", neg = "~", neq = NONE,
+    {bot = "Bot", impl = "-->", and_ = "/\\", or_ = "\\/", iff = "<-->", neg = "~", neq = NONE, notin = NONE,
      in_ = "in", sub = "c=", forall = "forall ", exists = "exists ", derives = "|-"}
 
   fun clean_var sg x =
@@ -55,6 +55,8 @@ local
           | Sym ("Iff", [([], a), ([], b)]) => connected (#iff sg) a b
           | Sym ("Not", [([], a as Sym ("Eq", [([], b), ([], c)]))]) =>
               (case #neq sg of SOME sign => binary sign b c | NONE => #neg sg ^ "(" ^ show a ^ ")")
+          | Sym ("Not", [([], a as Sym ("In", [([], b), ([], c)]))]) =>
+              (case #notin sg of SOME sign => binary sign b c | NONE => #neg sg ^ "(" ^ show a ^ ")")
           | Sym ("Not", [([], a)]) => #neg sg ^ (if relation a then "(" ^ show a ^ ")" else part a)
           | Sym ("In", [([], a), ([], b)]) => binary (#in_ sg) a b
           | Sym ("Eq", [([], a), ([], b)]) => binary "=" a b
@@ -73,6 +75,7 @@ local
       and connected sign a b = operand a ^ " " ^ sign ^ " " ^ operand b
       and operand a = if relation a then "(" ^ show a ^ ")" else part a
       and relation (Sym ("Not", [([], Sym ("Eq", _))])) = Option.isSome (#neq sg)
+        | relation (Sym ("Not", [([], Sym ("In", _))])) = Option.isSome (#notin sg)
         | relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]
         | relation _ = false
       and connective (Sym (f, _)) = List.exists (fn g => g = f) ["Implies", "And", "Or", "Iff"]

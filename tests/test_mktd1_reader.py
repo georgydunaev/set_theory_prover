@@ -74,9 +74,9 @@ RECORDED = {
     ],
     "regularity.mktd1": [
         ("thm_epsilon_induction_iff_regularity",
-         '((forall (X:Class)((Power(X) c= X) --> (V c= X))) <--> (forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)forall (y in x)~(y in A))))'),
+         '((forall (X:Class)((Power(X) c= X) --> (V c= X))) <--> (forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)forall (y in x)(y notin A))))'),
         ("thm_regularity",
-         '(forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)forall (y in x)~(y in A)))'),
+         '(forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)forall (y in x)(y notin A)))'),
     ],
     "type_conditionals.mktd1": [
         ("thm_simple_conditional_true",

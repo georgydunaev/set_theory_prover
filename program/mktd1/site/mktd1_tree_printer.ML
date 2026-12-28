@@ -230,6 +230,8 @@ struct
         | TpTop => Colorise_Pred_Const (sign s_top)
         | TpNeg (EInject (HP (TpSymbol ("Eq", _, [a, b])))) =>
             infix_formula s_neq (Large.Obj.Expression.dStr dsz a, Large.Obj.Expression.dStr dsz b)
+        | TpNeg (EInject (HP (TpIn (a, b)))) =>
+            infix_formula s_notin (Class.Expression.dStr dsz a, Class.Expression.dStr dsz b)
         | TpNeg f => parenf (flag andalso inner) (sign s_neg ^ show (flagon dsz) f)
         | TpImpl (a, b) => infix_formula s_impl (show (flagon dsz) a, show (flagoff dsz) b)
         | TpIff (a, b) => infix_formula s_iff (show (flagon dsz) a, show (flagon dsz) b)
