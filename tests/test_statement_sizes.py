@@ -43,6 +43,10 @@ class StatementSizes(unittest.TestCase):
         rows = [(1, "Thm", "a"), (2, "Lem", "b"), (7, "Thm", "c"), (6, "Def", "d"), (9, "Axm", "e")]
         self.assertEqual(theorem_size_median.summary(rows), (3, 2, [(9, "Axm", "e"), (7, "Thm", "c")]))
 
+    def test_a_system_without_a_section_comes_last(self):
+        found = theorem_size_median.by_system([("MKTD1B", "Thm", "a", 3), ("ZFCT", "Def", "b", 4), ("ZFCT", "Hdr", "c", 5)])
+        self.assertEqual(list(found.items()), [("ZFCT", [(4, "Def", "b")]), ("MKTD1B", [(3, "Thm", "a")])])
+
 
 if __name__ == "__main__":
     unittest.main()
