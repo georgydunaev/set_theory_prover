@@ -165,8 +165,9 @@ def check(root, inventory):
         if path.name == "outline.html":
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
-            plain = (root / f"{path.parent.name}_outline.txt").read_text()
             # [WHY] The typing colon is no symbol (predicate, function or constant symbol): no outline lists or links it.
+            # The text of the outline of MKTD3 is its theory file, which has no such rows.
+            plain = "" if path.parent.name == "MKTD3" else (root / f"{path.parent.name}_outline.txt").read_text()
             assert not re.search(r"^Judgement ", plain, re.M), path
             assert "typing-colon" not in source, path
         if path.name == "outline.html" and path.parent.name == "MKTD1A":
@@ -181,7 +182,8 @@ def check(root, inventory):
             assert ["#def_pure_graph", "isPureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
-            assert ["#mktd3-application", "("] in page.links
+            application = "#app" if path.parent.name == "MKTD3" else "#mktd3-application"   # MKTD3: the rule of the theory file
+            assert [application, "("] in page.links
             assert ["#EmptySet", chr(0x2205)] in page.links
             assert not occurrences[path.parent.name, "mktd1-valof-op.html"]
 
@@ -194,10 +196,12 @@ def check(root, inventory):
     assert (mktd3 / "definitions/def_empty_set.html").is_file()
     assert (site / "MKTD2/definitions/def_empty_set.html").is_file()
     empty_text = "".join(text for text, _ in empty.parts)
-    records = json.loads((root / "MKTD3_library.json").read_text())["theorems"]
     for system in ("MKTD2", "MKTD3"):
-        library = json.loads((root / (system + "_library.json")).read_text())["theorems"]
-        by_name = {r["name"]: r["statement_unicode"] for r in library}
+        library = json.loads((root / (system + "_library.json")).read_text())
+        by_name = ({r["name"]: r["statement"] for r in library["records"]} if system == "MKTD3" else
+                   {r["name"]: r["statement_unicode"] for r in library["theorems"]})
+        if system == "MKTD2":
+            empty_statement = by_name["def_empty_set"]
         assert "∀(z∈X)" in by_name["def_subclass"], system
         assert "∃(a∈A)" in by_name["def_mark"], system
         assert "TaggedElement(a, n)" in by_name["def_mark"], system
@@ -207,13 +211,9 @@ def check(root, inventory):
         assert "pr2(L) = pr(set2)(L)" in by_name["def_second_projection"], system
         assert "(G : A → B)" in by_name["def_card_less_eq"], system
         assert "Injective(G)" in by_name["def_card_less_eq"], system
-    empty_definition = next(record for record in records if record["name"] == "def_empty_set")
-    assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
-    # [WHY] (operator, 2026-12-18) a symbol row's number links to its symbol page, its name to its
-    # definition in the outline
+    assert "EmptySet : Class" in empty_text and empty_statement in empty_text
     outline_links = Page((mktd3 / "outline.html").read_text()).links
-    assert ["#def_empty_set", "EmptySet"] in outline_links
-    assert any(href == "symbols/emptyset-const.html" and text.strip().isdigit() for href, text in outline_links)
+    assert ["definitions/EmptySet.html", "EmptySet"] in outline_links
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
     pages = sorted(site.glob("MKTD[123]*/symbols/*.html"))

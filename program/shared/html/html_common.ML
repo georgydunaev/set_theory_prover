@@ -62,13 +62,11 @@ val theory_file_systems = [nameZFCT, nameMKTD1B, nameROCQ, nameLEAN3, nameLEAN4,
   nameMETAMATH,
   nameMKTD3];
 fun has_theory_file system = List.exists (fn s => s = system) theory_file_systems;
-(* the systems whose outline is the theory file: those written as theory files by hand *)
-fun outline_is_theory_file system = has_theory_file system andalso system <> nameMKTD3;
 
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
    "[mktd3|obt|html|pdf]": first the source in the system's own format, named after the system in
    lower case (operator, 2026-12-20: "[zfct|obt|html|pdf]", "[nbgt|...]", "[mktd1|...]", "[mktd2|...]",
-   linked before its generator exists, decision mktd3/outline-downloads): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
+   linked before its generator exists, decision mktd3/outline-downloads): mktd3 the MKTD3 library as one file (library_to_obt.ML), mktd2 its
    MKTD2 records (MKTD2_html_generator.ML); then obt the theory file with its proofs where there is one,
    txt the outline without proofs where the outline is not the theory file, html the outline page as one
    file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not
@@ -86,7 +84,7 @@ fun outline_formats system =
   (if List.exists (fn s => s = system) outline_source_systems
    then [(outline_source_format system, outline_source_file system)] else []) @
   (if has_theory_file system then [("obt", outline_theory_file system)] else []) @
-  (if outline_is_theory_file system then [] else [("txt", outline_text_file system)]) @
+  (if has_theory_file system then [] else [("txt", outline_text_file system)]) @
   [("html", "../outlines/" ^ system ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
@@ -283,7 +281,9 @@ val retired_outputs = [
   (* a theory file without proofs, replaced by outline_text_file (2026-12-20) *)
   @ List.map outline_theory_file (List.filter (not o has_theory_file) all_systems)
   (* the outline text of a system whose outline is its theory file *)
-  @ List.map outline_text_file (List.filter outline_is_theory_file theory_file_systems);
+  @ List.map outline_text_file theory_file_systems
+  (* the library of MKTD3 as Markdown: the theory file and the JSON file have its content *)
+  @ ["MKTD3_library.md"];
 
 (* [WHY] The outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)

@@ -187,6 +187,7 @@ in
         w :: name :: _ => if w = word andalso String.isPrefix word line then SOME name else NONE | _ => NONE) lines
       val type_blocks = blocks_of "Type"
       fun is_type block = List.exists (fn t => t = block) type_blocks
+      val () = List.app remove_generated retired_outputs
     in
       TypeTheoryPages.publish_file
         {system = nameMKTD3, source = "generated/" ^ outline_theory_file nameMKTD3, path = path, source_text = SOME source_text,

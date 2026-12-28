@@ -54,7 +54,7 @@ class ExportPedestalGateTests(unittest.TestCase):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
-        # export_site.sh writes MKTD3.obt with this tool after the pages of MKTD3
+        # stage 1 of MKTD3: export_site.sh writes MKTD3.obt with this tool before the pages of MKTD3
         (self.repo / "tools/mktd3_library_to_obt.py").write_text(
             "import sys\nopen(sys.argv[sys.argv.index('--write') + 1], 'w').close()\n")
         (self.repo / ".gitignore").write_text("build/\n__pycache__/\n")
@@ -89,7 +89,7 @@ val _ = write_file (OS.Path.concat
         (self.program / "nbgt/site/NBGT_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "base/site/BASE_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd2/site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
-        (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
+        self.mktd3_pages()
         for system in ("ZFCT", "MKTD1B", "MKTDS", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
                        "ISABELLE",
                        "Metamath"):
@@ -98,6 +98,12 @@ val _ = write_file (OS.Path.concat
         kp.git(self.repo, "config", "user.name", "Test")
         kp.git(self.repo, "config", "user.email", "test@example.invalid")
         self.commit()
+
+    def mktd3_pages(self, body="()"):
+        """The program that prints the pages of MKTD3 from its theory file."""
+        path = self.program / "obt/site/mktd3_pages.ML"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"structure MKTD3Pages = struct fun publish (_ : string) = {body} end;\n")
 
     def commit(self):
         kp.git(self.repo, "add", ".")
@@ -183,8 +189,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_source_change_during_generation_removes_certificate(self):
-        (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text(
-            'val _ = write_file "new-source.ML" "val x = 1;";\n')
+        self.mktd3_pages('write_file "new-source.ML" "val x = 1;"')
         self.commit()
         self.gate()
         self.published.write_text("old certificate")
@@ -194,7 +199,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_generator_failure_removes_old_certificate(self):
-        (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text('val _ = raise Fail "fixture";\n')
+        self.mktd3_pages('raise Fail "fixture"')
         self.commit()
         self.gate()
         self.published.write_text("old certificate")

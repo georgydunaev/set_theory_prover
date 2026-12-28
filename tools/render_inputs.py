@@ -31,9 +31,10 @@ NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", 
           "FACTBOOK.md", "AGENTS.md", "PROJECT.dev.md", "README.md", "GOALS", "program/experiments/")
 # The MKTD1A generator writes the pages of the decisions and the glossary of all systems.
 ONLY_MKTD1A = ("docs/decided/", "docs/reference/glossary")
-# MKTD2 is MKTD3's pedestal and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
+# MKTD2 is MKTD3's pedestal and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code, and
+# the pages of MKTD3 repeat the table of axioms of the report.
 # MKTDS proves theorems of BASE again from their recorded proofs.
-READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/"),
+READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/", "docs/generated/MKTD3_AXIOM_FOOTPRINT.txt"),
               "MKTDS": ("program/base/",)}
 # Every page may link to MKTD1A's outline rows (shared/html/shared_theorems.ML).
 EVERYBODY = ("program/mktd1/outline.txt",)
