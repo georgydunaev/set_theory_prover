@@ -6,39 +6,13 @@
 # [WHY] Distances are squared: (dsq E x y) is |x - y|^2, and "|x - y|^2 <= e for every e > 0" says the same as the notes'
 # |x - y| < e. So no norm is needed, which would be a function and not only a number for each vector. The triangle inequality
 # becomes |x - z|^2 <= 2 |x - y|^2 + 2 |y - z|^2, and fquarter_sum (real_estimates.obt) turns two e/4 into e.
-# - "For all n >= N" is written "for all k, at N + k"; nadd is the sum of natural numbers.
+# - "For all n >= N" is written "for all k, at N + k"; nadd is the sum of natural numbers (nat_addition.obt).
 # - A set is closed if it contains its closure points: the x that have an element of the set as near as one likes. The limit of
 #   a sequence in a closed set is in the set (closed_limit); the converse of this needs choices and is not proved.
 # How to read the other parameters: see cauchy_schwarz.obt.
 use "vector_space_laws.obt";
 use "complement.obt";
-
-# ---- sums of natural numbers ----
-abbrevTerm nadd (n : Nat) (k : Nat) : Nat := (nat_rec (j. Nat) n (j. h. (succ h)) k) ;
-
-# 0 + k = k, (n + 1) + k = (n + k) + 1, n + k = k + n and (n + m) + k = n + (m + k)
-Schema nadd_zero_left (k : Nat)
-    : (Id Nat (nadd 0 k) k) :=
-  (nat_rec (k. (Id Nat (nadd 0 k) k)) (refl 0) (k. h. (eq_map Nat Nat (u. (succ u)) (nadd 0 k) k h)) k) ;
-
-Schema nadd_succ_left (n : Nat) (k : Nat)
-    : (Id Nat (nadd (succ n) k) (succ (nadd n k))) :=
-  (nat_rec (k. (Id Nat (nadd (succ n) k) (succ (nadd n k)))) (refl (succ n)) (k. h. (eq_map Nat Nat (u. (succ u)) (nadd (succ n) k) (succ (nadd n k)) h)) k) ;
-
-Schema nadd_comm (n : Nat) (k : Nat)
-    : (Id Nat (nadd n k) (nadd k n)) :=
-  (nat_rec (k. (Id Nat (nadd n k) (nadd k n))) (eq_sym Nat (nadd 0 n) n (nadd_zero_left n))
-    (k. h. (eq_trans Nat (succ (nadd n k)) (succ (nadd k n)) (nadd (succ k) n) (eq_map Nat Nat (u. (succ u)) (nadd n k) (nadd k n) h) (eq_sym Nat (nadd (succ k) n) (succ (nadd k n)) (nadd_succ_left k n)))) k) ;
-
-Schema nadd_assoc (n : Nat) (m : Nat) (k : Nat)
-    : (Id Nat (nadd (nadd n m) k) (nadd n (nadd m k))) :=
-  (nat_rec (k. (Id Nat (nadd (nadd n m) k) (nadd n (nadd m k)))) (refl (nadd n m)) (k. h. (eq_map Nat Nat (u. (succ u)) (nadd (nadd n m) k) (nadd n (nadd m k)) h)) k) ;
-
-# n + (m + k) = m + (n + k)
-Schema nadd_exchange (n : Nat) (m : Nat) (k : Nat)
-    : (Id Nat (nadd n (nadd m k)) (nadd m (nadd n k))) :=
-  (eq_trans Nat (nadd n (nadd m k)) (nadd (nadd n m) k) (nadd m (nadd n k)) (eq_sym Nat (nadd (nadd n m) k) (nadd n (nadd m k)) (nadd_assoc n m k))
-    (eq_trans Nat (nadd (nadd n m) k) (nadd (nadd m n) k) (nadd m (nadd n k)) (eq_map Nat Nat (u. (nadd u k)) (nadd n m) (nadd m n) (nadd_comm n m)) (nadd_assoc m n k))) ;
+use "../common/nat_addition.obt";
 
 # ---- squared distances ----
 abbrevTerm vsub (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) : (Vector E) := (gadd (vectors E) x (gneg (vectors E) y)) ;

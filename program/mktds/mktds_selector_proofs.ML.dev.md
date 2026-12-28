@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_theory_towers.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -51,6 +51,13 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` The axioms for S, + and · are given for all terms s and t, not as universal sentences. The sentences follow by `arithmetic_generalisation`.
 - The function and predicate signs are the constants that the pedestal would write in such a code; the test compares them.
 - The consistency of `peano_arithmetic` is not proved. It needs its standard model.
+
+## Towers of theories
+
+- `[WHY]` A theory can be a proper class, so a series of theories is a class of pairs (n, axiom), `extension_tower(d, f)`, and not a function.
+- `[WHY]` The added axioms f(n) are arbitrary. In Example 4 f(n) is Con(T_n), a formula that needs the proof predicate of PA.
+- `[WHY]` `naturals_have_a_bound` takes the place of the order of the natural numbers: it has a short proof by induction, and is enough
+  for `isDirected`.
 
 ## Derivations
 
