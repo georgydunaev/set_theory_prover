@@ -105,6 +105,10 @@ struct
         NONE => (NONE, s)
       | SOME (i, _) => (SOME (String.substring (s, 0, i)), String.extract (s, i + 1, NONE))
 
+  (* Where the links of a text lead: the page of an entry "part/id" of a source, an index entry (NONE: there is none), and
+     the way from the page of the text to the root of the site. *)
+  type addresses = {part_page : string * string -> string, index_entry : string -> string option, site_root : string}
+
   type source = {kind : string, entries : (string * entry) list}
 
   (* an entry file with its parts: the id without the part, next to the part *)
@@ -141,8 +145,10 @@ struct
         | _ => err (where_ ^ ": several parts have " ^ kind ^ " entry [[" ^ body ^ "]]; write part/" ^ i)
     end
 
-  (* text with markup -> HTML on the page <kind>/<part>.html; names: index entry names *)
-  fun render_text {sources : source list, kind, part, names} (where_ : string) (s : string) : string =
+  (* Text with markup, given to link (address, label) and text (the pieces between the links). A bare id is one of the
+     source kind and, if it can be, of part. *)
+  fun read_markup {sources : source list, kind, part, addresses = {part_page, index_entry, site_root} : addresses, link, text}
+                  (where_ : string) (s : string) : string =
     let
       val n = String.size s
       fun link_gloss body =
@@ -154,26 +160,21 @@ struct
               | NONE => (kind, target)
           val source = valOf (List.find (fn {kind = j, ...} => j = k) sources)
           val (q, id, term) = resolve where_ source part rest
-          val page = if k = kind andalso q = part then ""
-                     else if k = kind then q ^ ".html"
-                     else "../" ^ k ^ "/" ^ q ^ ".html"
         in
-          htAA [htAttr "href" (page ^ "#" ^ esc id)] (esc (Option.getOpt (t, term)))
+          link (part_page (k, q) ^ "#" ^ id, Option.getOpt (t, term))
         end
       fun link_entry body =
         let val (nm, t) = split_bar body
-            val text = case t of SOME x => x | NONE => nm
         in
-          if member nm names then htAA [htAttr "href" ("../proofs/" ^ esc nm ^ ".html")] (esc text)
-          else err (where_ ^ ": unknown index entry <<" ^ nm ^ ">>")
+          case index_entry nm of
+              SOME address => link (address, Option.getOpt (t, nm))
+            | NONE => err (where_ ^ ": unknown index entry <<" ^ nm ^ ">>")
         end
-      (* a path of the site; the pages are written as generated/<kind>/<part>.html and
-         published one level up (tools/publish_pages.py) *)
       fun link_ext body0 =
-        let val body = if String.isPrefix "site:" body0 then "../../" ^ after ("site:", body0) else body0 in
+        let val body = if String.isPrefix "site:" body0 then site_root ^ after ("site:", body0) else body0 in
         case split_bar body of
-            (url, SOME t) => htAA [htAttr "href" (esc url)] (esc t)
-          | (url, NONE) => htAA [htAttr "href" (esc url)] (esc url)
+            (url, SOME t) => link (url, t)
+          | (url, NONE) => link (url, url)
         end
       fun go (i, acc) =
         if i >= n then String.concat (List.rev acc)
@@ -189,10 +190,49 @@ struct
           (case find_from ("]", s, i + 1) of
                SOME j => go (j + 1, link_ext (String.substring (s, i + 1, j - i - 1)) :: acc)
              | NONE => err (where_ ^ ": unclosed link"))
-        else go (i + 1, esc (String.str (String.sub (s, i))) :: acc)
+        else go (i + 1, text (String.str (String.sub (s, i))) :: acc)
     in
       go (0, [])
     end
+
+  fun html_link (address, label) = htAA [htAttr "href" (esc address)] (esc label)
+
+  (* text with markup -> HTML on the page <kind>/<part>.html; names: index entry names. The pages are written as
+     generated/<kind>/<part>.html and published one level up (tools/publish_pages.py). *)
+  fun render_text {sources, kind, part, names} =
+    read_markup {sources = sources, kind = kind, part = part, link = html_link, text = esc,
+      addresses =
+        {part_page = fn (k, q) => if k = kind andalso q = part then ""
+                                  else if k = kind then q ^ ".html"
+                                  else "../" ^ k ^ "/" ^ q ^ ".html",
+         index_entry = fn nm => if member nm names then SOME ("../proofs/" ^ nm ^ ".html") else NONE,
+         site_root = "../../"}}
+
+  (* Html in which each word that has an address links to it.
+     [WHY] The notes of entries.ML are printed as text and as data too, where markup would be noise. Only a whole word with
+     an underscore, such as def_subclass, is looked up, so nothing is guessed. The words inside a tag or a link stay. *)
+  fun link_names (address : string -> string option) (html : string) : string =
+    let
+      fun in_word c = Char.isAlphaNum c orelse c = #"_"
+      fun word w =
+        case (if Char.contains w #"_" then address w else NONE) of SOME a => html_link (a, w) | NONE => w
+      fun go (rest, in_link, acc) =
+        case Substring.getc rest of
+            NONE => String.concat (List.rev acc)
+          | SOME (#"<", _) =>
+              let val (tag, rest) = Substring.splitl (fn c => c <> #">") rest
+                  val name = Substring.string (Substring.triml 1 tag)
+              in go (rest, String.isPrefix "a " name orelse (in_link andalso name <> "/a"), Substring.string tag :: acc) end
+          | SOME (c, after_c) =>
+              if in_word c then
+                let val (w, rest) = Substring.splitl in_word rest
+                    val w = Substring.string w
+                in go (rest, in_link, (if in_link then w else word w) :: acc) end
+              else go (after_c, in_link, String.str c :: acc)
+    in go (Substring.full html, false, []) end
+
+  fun load_sources docs =
+    [load "glossary" (docs ^ "/reference/glossary.txt"), load "decisions" (docs ^ "/decided/decisions.txt")]
 
   val style =
     "body{background:#fff;color:#1a1a1a;margin:0;font-family:Georgia,'Times New Roman',serif;" ^
@@ -243,7 +283,7 @@ struct
   (* all pages as (path, html); docs is the folder with the two sources *)
   fun render (docs : string) (names : string list) : (string * string) list =
     let
-      val sources = [load "glossary" (docs ^ "/reference/glossary.txt"), load "decisions" (docs ^ "/decided/decisions.txt")]
+      val sources = load_sources docs
       val glossary =
         {sources = sources, kind = "glossary", parts = parts, title = "glossary",
          lead = fn part => "What the words mean. See also the " ^
