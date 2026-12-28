@@ -412,9 +412,7 @@ Schema finv_ne_zero (K : OrderedField) (x : (rel (ring K))) (h : (Not (Id (rel (
   (fn (e : (Id (rel (ring K)) (finv K x) (rzero (ring K)))) => ((fone_ne_zero K)
     (eq_trans (rel (ring K)) (rone (ring K)) (rmul (ring K) (finv K x) x) (rzero (ring K))
     (eq_sym (rel (ring K)) (rmul (ring K) (finv K x) x) (rone (ring K)) (finv_left K x h))
-    (eq_trans (rel (ring K)) (rmul (ring K) (finv K x) x) (rmul (ring K) (rzero (ring K)) x) (rzero (ring K))
-      (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) u x)) (finv K x) (rzero (ring K)) e)
-      (ring_zero_mul (ring K) x))))) ;
+    (ring_zero_factor (ring K) (finv K x) x e)))) ;
 
 # 0 < x gives 0 < inv x
 Schema finv_pos (K : OrderedField) (x : (rel (ring K))) (h : (flt K (rzero (ring K)) x))

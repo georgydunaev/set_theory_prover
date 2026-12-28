@@ -178,6 +178,20 @@ Schema ring_neg_mul (R : CommutativeRing) (x : (rel R)) (y : (rel R))
       (ring_mul_neg R y x)
       (eq_map (rel R) (rel R) (u. (rneg R u)) (rmul R y x) (rmul R x y) (rmul_comm R y x)))) ;
 
+# (-1) x = -x
+Schema ring_minus_one_mul (R : CommutativeRing) (x : (rel R))
+    : (Id (rel R) (rmul R (rneg R (rone R)) x) (rneg R x)) :=
+  (eq_trans (rel R) (rmul R (rneg R (rone R)) x) (rneg R (rmul R (rone R) x)) (rneg R x)
+    (ring_neg_mul R (rone R) x)
+    (eq_map (rel R) (rel R) (u. (rneg R u)) (rmul R (rone R) x) x (rone_left R x))) ;
+
+# x = 0 gives x y = 0
+Schema ring_zero_factor (R : CommutativeRing) (x : (rel R)) (y : (rel R)) (e : (Id (rel R) x (rzero R)))
+    : (Id (rel R) (rmul R x y) (rzero R)) :=
+  (eq_trans (rel R) (rmul R x y) (rmul R (rzero R) y) (rzero R)
+    (eq_map (rel R) (rel R) (u. (rmul R u y)) x (rzero R) e)
+    (ring_zero_mul R y)) ;
+
 # (-x) (-y) = x y
 Schema ring_neg_mul_neg (R : CommutativeRing) (x : (rel R)) (y : (rel R))
     : (Id (rel R) (rmul R (rneg R x) (rneg R y)) (rmul R x y)) :=

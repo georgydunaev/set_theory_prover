@@ -25,7 +25,7 @@ Schema adjoint_square (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scali
     (eq_trans (el (Rx E)) (csq E ((g x) (S (T x)))) (csq E (ip E (T x) (T x))) (rtimes E (nsq E (T x)) (nsq E (T x)))
       (eq_map (el (Cx E)) (el (Rx E)) (z. (csq E z)) ((g x) (S (T x))) (ip E (T x) (T x)) (eq_sym (el (Cx E)) (ip E (T x) (T x)) ((g x) (S (T x))) ((t x) (T x))))
       (eq_trans (el (Rx E)) (csq E (ip E (T x) (T x))) (csq E (creal E (nsq E (T x)))) (rtimes E (nsq E (T x)) (nsq E (T x)))
-      (eq_map (el (Cx E)) (el (Rx E)) (z. (csq E z)) (ip E (T x) (T x)) (creal E (nsq E (T x))) (eq_sym (el (Cx E)) (creal E (nsq E (T x))) (ip E (T x) (T x)) (fst ((snd (space_laws E)) (T x)))))
+      (eq_map (el (Cx E)) (el (Rx E)) (z. (csq E z)) (ip E (T x) (T x)) (creal E (nsq E (T x))) (eq_sym (el (Cx E)) (creal E (nsq E (T x))) (ip E (T x) (T x)) (square_real E (T x))))
       (modulus_of_real E (nsq E (T x)))))
     (refl (rtimes E (q x) (q (S (T x))))) (parts_schwarz (field_of E) H scale g q laws x (S (T x)))) ;
 
@@ -84,7 +84,7 @@ Schema injective_dense_range (em : ExcludedMiddle) (E : InnerProductSpace) (H : 
     (fn (w : (Vector E)) => (fn (o : ((PerpOf E (MapRange E H T)) w)) =>
       (eq_trans (el (Cx E)) (ip E x w) (ip E x (gzero (vectors E))) (gzero (Cx E)) (eq_map (Vector E) (el (Cx E)) (v. (ip E x v)) w (gzero (vectors E))
         (((i w) (gzero (vectors E))) (eq_trans (el H) (S w) (gzero H) (S (gzero (vectors E))) (range_perp_kernel E H scale g q laws S T t w o) (eq_sym (el H) (S (gzero (vectors E))) (gzero H) (group_hom_zero (vectors E) H (r. (S r)) (r. s. (((fst l) r) s)))))))
-        (group_hom_zero (vectors E) (Cx E) (r. (ip E x r)) (r. s. ((((fst (snd (fst (space_laws E)))) x) r) s)))))))) ;
+        (group_hom_zero (vectors E) (Cx E) (r. (ip E x r)) (r. s. (ip_add_right E x r s)))))))) ;
 
 Schema dense_range_injective (E : InnerProductSpace) (H : AbelianGroup) (scale : (Scaling (Cx E) H)) (g : (Form H (Cx E))) (q : (Map H (Rx E))) (laws : (SpaceLaws (field_of E) H scale g q)) (S : (Map (vectors E) H)) (T : (Map H (vectors E))) (t : (AdjointMap E H g S T)) (l : (LinearInto E H scale S)) (d : (DenseIn E (MapRange E H T))) : (InjectiveInto E H S) :=
   (fn (x : (Vector E)) => (fn (y : (Vector E)) => (fn (e : (Id (el H) (S x) (S y))) => (group_sub_zero (vectors E) x y (dense_perp_zero E (MapRange E H T) d (vsub E x y)

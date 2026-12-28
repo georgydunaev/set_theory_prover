@@ -40,6 +40,11 @@ Schema chart_injective (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpac
     (s : (Part M (domainOf c))) (t : (Part M (domainOf c))) (e : (Id (pt E) (fst ((mapOf c) s)) (fst ((mapOf c) t)))) : (Id (Part M (domainOf c)) s t) :=
   (eq_trans (Part M (domainOf c)) s ((inverseOf c) ((mapOf c) t)) t (chart_back irr M E c s ((mapOf c) t) e) ((fst (chart_bijection c)) t)) ;
 
+# f(g(t)) = t, as points of E
+Schema chart_inverse_value (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (t : (Points E (codomainOf c)))
+    : (Id (pt E) (fst ((mapOf c) ((inverseOf c) t))) (fst t)) :=
+  (eq_map (Points E (codomainOf c)) (pt E) (z. (fst z)) ((mapOf c) ((inverseOf c) t)) t ((snd (chart_bijection c)) t)) ;
+
 # If f(s) is in f(W and U), then s is in W.
 Schema image_reflects (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E))
     (W : (Sets M)) (s : (Part M (domainOf c))) (h : ((chartImage M E c W) (fst ((mapOf c) s)))) : (W (fst s)) :=
@@ -86,8 +91,7 @@ Schema transition_open (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpac
         (in_image M E c (chartPreimage M E d Z) e ((inverseOf c) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k)))
           (exists_intro (h. (Z (fst ((mapOf d) (part M (domainOf d) (fst ((inverseOf c) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k)))) h)))))
             (image_inverse irr M E c (domainOf d) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k)) k) z)
-          (eq_map (Points E (codomainOf c)) (pt E) (t. (fst t)) ((mapOf c) ((inverseOf c) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k)))) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k))
-            ((snd (chart_bijection c)) (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k)))))) i)))
+          (chart_inverse_value M E c (point E (codomainOf c) e (image_in_codomain M E c (domainOf d) e k))))) i)))
     (fn (e : (pt E)) => (fn (i : ((chartImage M E c (chartPreimage M E d Z)) e)) =>
       (exists_elim (s. h. (exists_elim (u. z.
         (exists_intro (k. (Z (fst ((mapOf d) (overlapPoint irr M E c (domainOf d) (point E (chartImage M E c (domainOf d)) e k))))))
@@ -169,7 +173,7 @@ Schema chart_inverse_continuous (irr : ProofIrrelevance) (M : (LargeType 0)) (E 
     (fn (W : (Sets M)) => (fn (oW : ((chartOpens M E A c) W)) =>
       (trace E (codomainOf (c b)) (chartImage M E (c b) W) (fn (t : (Points E (codomainOf (c b)))) => (W (fst ((inverseOf (c b)) t)))) (oW b)
         (t. h. (in_image M E (c b) W (fst t) ((inverseOf (c b)) t) h
-          (eq_map (Points E (codomainOf (c b))) (pt E) (z. (fst z)) ((mapOf (c b)) ((inverseOf (c b)) t)) t ((snd (chart_bijection (c b))) t))))
+          (chart_inverse_value M E (c b) t)))
         (t. h. (image_inverse irr M E (c b) W t h)))))) ;
 
 # the U_a are open and the f_a are homeomorphisms, for the topology O of M
@@ -198,7 +202,7 @@ Schema codomain_open (M : (LargeType 0)) (E : TopSpace) (A : type) (c(a : A) : (
     (fn (e : (pt E)) => (fn (h : ((chartImage M E (c a) (domainOf (c a))) e)) => (image_in_codomain M E (c a) (domainOf (c a)) e h)))
     (fn (e : (pt E)) => (fn (h : ((codomainOf (c a)) e)) =>
       (in_image M E (c a) (domainOf (c a)) e ((inverseOf (c a)) (point E (codomainOf (c a)) e h)) (snd ((inverseOf (c a)) (point E (codomainOf (c a)) e h)))
-        (eq_map (Points E (codomainOf (c a))) (pt E) (z. (fst z)) ((mapOf (c a)) ((inverseOf (c a)) (point E (codomainOf (c a)) e h))) (point E (codomainOf (c a)) e h) ((snd (chart_bijection (c a))) (point E (codomainOf (c a)) e h))))))) ;
+        (chart_inverse_value M E (c a) (point E (codomainOf (c a)) e h)))))) ;
 
 # a set that is open in a topology that fits the charts is open in the topology above
 Schema fitting_open_in_charts (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace) (A : type) (c(a : A) : (Chart M E))
@@ -211,7 +215,7 @@ Schema fitting_open_in_charts (irr : ProofIrrelevance) (M : (LargeType 0)) (E : 
         (((snd (fst (snd (fit a)))) (fn (s : (Part M (domainOf (c a)))) => (W (fst s)))) (((continuous_inclusion (mkTopSpace M O laws) (domainOf (c a))) W) o)))
       (fn (e : (pt E)) => (fn (i : ((image E (codomainOf (c a)) (fn (t : (Points E (codomainOf (c a)))) => (W (fst ((inverseOf (c a)) t))))) e)) =>
         (exists_elim (h. k. (in_image M E (c a) W e ((inverseOf (c a)) (point E (codomainOf (c a)) e h)) k
-          (eq_map (Points E (codomainOf (c a))) (pt E) (z. (fst z)) ((mapOf (c a)) ((inverseOf (c a)) (point E (codomainOf (c a)) e h))) (point E (codomainOf (c a)) e h) ((snd (chart_bijection (c a))) (point E (codomainOf (c a)) e h))))) i)))
+          (chart_inverse_value M E (c a) (point E (codomainOf (c a)) e h)))) i)))
       (fn (e : (pt E)) => (fn (i : ((chartImage M E (c a) W) e)) =>
         (exists_intro (h. (W (fst ((inverseOf (c a)) (point E (codomainOf (c a)) e h))))) (image_in_codomain M E (c a) W e i)
           (image_inverse irr M E (c a) W (point E (codomainOf (c a)) e (image_in_codomain M E (c a) W e i)) i)))))) ;

@@ -83,9 +83,7 @@ Schema fpos_of_mul_pos (K : OrderedField) (x : (rel (ring K))) (c : (rel (ring K
     : (flt K (rzero (ring K)) x) :=
   (fpos_of_nonneg K x (fnonneg_of_mul_pos K x c h (fst k))
     (fn (e : (Id (rel (ring K)) x (rzero (ring K)))) => ((snd k)
-      (eq_sym (rel (ring K)) (rmul (ring K) x c) (rzero (ring K)) (eq_trans (rel (ring K)) (rmul (ring K) x c) (rmul (ring K) (rzero (ring K)) c) (rzero (ring K))
-        (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) u c)) x (rzero (ring K)) e)
-        (ring_zero_mul (ring K) c)))))) ;
+      (eq_sym (rel (ring K)) (rmul (ring K) x c) (rzero (ring K)) (ring_zero_factor (ring K) x c e))))) ;
 
 # 0 < y - x gives x < y
 Schema flt_of_sub_pos (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (h : (flt K (rzero (ring K)) (rsub (ring K) y x)))

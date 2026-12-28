@@ -170,9 +170,7 @@ Schema sum_neg_left (R : CommutativeRing) (a : (rel R)) (p : (rel R))
     (sum_numerator_is R (rneg R a) p a p)
     (eq_trans (rel R) (radd R (rmul R (rneg R a) p) (rmul R a p)) (rmul R (radd R (rneg R a) a) p) (rzero R)
       (eq_sym (rel R) (rmul R (radd R (rneg R a) a) p) (radd R (rmul R (rneg R a) p) (rmul R a p)) (ring_distrib_right R (rneg R a) a p))
-      (eq_trans (rel R) (rmul R (radd R (rneg R a) a) p) (rmul R (rzero R) p) (rzero R)
-        (eq_map (rel R) (rel R) (u. (rmul R u p)) (radd R (rneg R a) a) (rzero R) (gneg_left (additive R) a))
-        (ring_zero_mul R p)))) ;
+      (ring_zero_factor R (radd R (rneg R a) a) p (gneg_left (additive R) a)))) ;
 
 # ---- the denominators ----
 
