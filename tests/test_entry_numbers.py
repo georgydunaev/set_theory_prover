@@ -89,6 +89,16 @@ class Tree(unittest.TestCase):
 
 
 
+class NoRangesOfNames(unittest.TestCase):
+    """The entries had numbers once; between two names a range says nothing (GitHub #134)."""
+
+    def test_ranges(self):
+        name = r"\b(?:axm|def|lem|rul|stm|thm)_[a-z0-9_]+"
+        ranges = [f"{path.relative_to(ROOT)}: {found}" for path in sorted((ROOT / "program").rglob("*.ML"))
+                  for found in re.findall(name + r"(?:-|\.\.)" + name, path.read_text(encoding="utf-8"))]
+        self.assertEqual(ranges, [])
+
+
 class NamesOnSymbolPages(unittest.TestCase):
     """Every entry that the hand-written symbol pages of MKTD1A name is published (GitHub #127)."""
 
