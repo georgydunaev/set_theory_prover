@@ -6,6 +6,9 @@ repository, the book and the site. It may be relative to the document, to one of
 repositories, to the workspace, or to program/ or docs/ here. Not looked at: histories (CHANGELOG,
 REMOVED_*), and the lines of docs/decided/, which name what a decision removed.
 
+A path in a folder of NEIGHBOURS that this machine does not have cannot be looked at: it is listed
+and counted, and is no failure.
+
 Usage:  python3 tools/check_document_paths.py     exit 1 if a path does not exist
 """
 import os
@@ -22,12 +25,19 @@ SKIPPED = re.compile(r"(^|/)(REMOVED_|CHANGELOG)|^(archive|generated|docs/genera
 NOT_IN_GIT = {"build/PEDESTAL_PASS.json"}
 FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/order_secN.txt"}
 
+# [WHY] Folders of the operator's workspace outside the three repositories. A cloud session has only the
+# repositories, so a document that names a file there is not wrong. The names are written out: a missing folder
+# that is not in this list is a mistake in the document.
+NEIGHBOURS = {"georgydunaev.github.io", "mybot", "scripts", "testing", "thesis2027"}
+
 
 def main():
     repositories = [REPO_DIR, sibling("foundations"), sibling("obeliskproofassistant.github.io")]
     # [WHY] The site run works in the clones of <workspace>/testing/, which has no mybot or scripts beside them.
     bases = repositories + [workspace_dir(), os.path.dirname(workspace_dir()), os.path.join(REPO_DIR, "program"), os.path.join(REPO_DIR, "docs")]
-    wrong = documents = 0
+    absent = {n for n in NEIGHBOURS
+              if not any(os.path.isdir(os.path.join(b, n)) for b in (workspace_dir(), os.path.dirname(workspace_dir())))}
+    wrong = unseen = documents = 0
     for repository in repositories:
         listed = subprocess.run(["git", "-C", repository, "ls-files", "*.md", "*.txt"],
                                 capture_output=True, text=True, check=True).stdout.splitlines()
@@ -42,9 +52,14 @@ def main():
                         if path in NOT_IN_GIT | FOREIGN:
                             continue
                         if not any(os.path.exists(os.path.join(b, path)) for b in [os.path.dirname(document)] + bases):
-                            wrong += 1
-                            print(f"{os.path.basename(repository)}/{name}:{number}: no file {path}")
-    print(f"{documents} documents, {wrong} wrong paths")
+                            place = f"{os.path.basename(repository)}/{name}:{number}"
+                            if path.split("/")[0] in absent:
+                                unseen += 1
+                                print(f"{place}: not checked, its folder is not on this machine: {path}")
+                            else:
+                                wrong += 1
+                                print(f"{place}: no file {path}")
+    print(f"{documents} documents, {wrong} wrong paths, {unseen} not checked")
     return 1 if wrong else 0
 
 
