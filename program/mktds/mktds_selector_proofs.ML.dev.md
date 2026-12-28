@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -39,6 +39,18 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 The hypotheses about a theory are satisfied together by examples, which are theorems: `selector_proof_example`,
 `consistency_example`, `inconsistency_example`, `inconsistency_scheme_example`. They are small models made of truth classes and no arithmetic: they show that the hypotheses do
 not contradict each other, not that they hold for PA. In `consistency_example` b(a) is always a provable formula, so d proves b(⊥).
+
+## Peano arithmetic
+
+- `peano_arithmetic` is a least class: it contains the axioms of `scheme_names` and, with a, each "for all y, a". So generalisation
+  is no rule of proof, and `arithmetic_generalisation` proves that it holds.
+- `[WHY]` The logical axioms and induction speak of all sets, not only of formulas of PA, because `isTheory` and `hasInstances` do. Only names
+  and terms are restricted. This proves no new formula of PA (an argument on paper): read each largest part that is no formula of PA
+  as ⊥. That commutes with ⟶, with "for all y" and with the substitution of terms for variables, it keeps "y is not free in a", and so it takes
+  axioms to axioms and proofs to proofs.
+- `[WHY]` The axioms for S, + and · are given for all terms s and t, not as universal sentences. The sentences follow by `arithmetic_generalisation`.
+- The function and predicate signs are the constants that the pedestal would write in such a code; the test compares them.
+- The consistency of `peano_arithmetic` is not proved. It needs its standard model.
 
 ## Derivations
 

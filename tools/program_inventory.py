@@ -53,6 +53,7 @@ ROLES = {
     "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
+    "mktds/mktds_arithmetic.ML": ("library", "MKTDS Peano arithmetic as a coded theory: language, axioms, instances"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
     "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems: library.mktds, and those proved in SML"),
     # BASE (program/base/base_pedestal.ML.dev.md)
