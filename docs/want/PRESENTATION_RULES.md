@@ -175,8 +175,6 @@ name of an entry becomes a link by itself.
 ## Report freshness
 
 Run `python3 tools/check_references.py` from set_theory_prover after export.
-It first compares the generated `PEDESTAL_PASS.json` source revision and source
-fingerprint with the current checkout, then checks index references. A stale
-or absent certificate is a failure even if names and statuses match. The SML
-exporter publishes that certificate only after revalidating its source snapshot.
-This records build provenance, not a proof of semantic soundness.
+It first compares the reports and their source fingerprint with the current checkout, then checks index references.
+The certificate `PEDESTAL_PASS.json` names the last commit that passed the weekly full run (operator, 2026-12-28), so it
+may be older than the pages. This records build provenance, not a proof of semantic soundness.

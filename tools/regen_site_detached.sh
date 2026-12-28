@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # set_theory_prover/tools/regen_site_detached.sh -- fire-and-forget testing and site regeneration.
 #
-#   bash tools/regen_site_detached.sh [--full]    # returns at once
+#   bash tools/regen_site_detached.sh             # the systems that changed; returns at once
+#   bash tools/regen_site_detached.sh --full      # the weekly run: every page, PDF and check, and the cost page
 #   bash tools/regen_site_detached.sh --status    # last run's summary
 #   bash tools/regen_site_detached.sh --cancel    # stop the active run (queued runs go on)
 #   bash tools/regen_site_detached.sh --wait [RUN] # block until RUN (default: newest) ends
@@ -26,11 +27,11 @@
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
-#   6. runs tools/verify_pedestals.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5);
-#      after a PASS it publishes generated/PEDESTAL_PASS.json in a second commit (step 3 ran with
-#      the pedestal gate bypassed when no pass for HEAD existed yet)
+#   6. runs tools/verify_pedestals.sh --changed, or --full (with >= 8 GiB of memory: alongside steps 3-5);
+#      after a PASS of --full it publishes generated/PEDESTAL_PASS.json in a second commit; after --full it
+#      publishes the page costs/index.html (tools/cost_page.py);
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
-# The first run of a day leaves a sleeper that starts one --full run at 02:00 (tonight, below).
+# Each run leaves a sleeper that starts the --full run on Sunday at 02:00 (weekly, below), and at most one run waits.
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
 # book, published within minutes; page testing/progress_pdf.html), and so does step 5, for the PDFs of the outlines.
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
@@ -136,6 +137,15 @@ fi
 if [ "${1:-}" != "--worker" ]; then
   MODE=fast
   [ "${1:-}" = "--full" ] && MODE=--full
+  # [WHY] (operator, 2026-12-28) A waiting run takes the newest commit when its turn comes, so a second one would find
+  # nothing new. The weekly run is not dropped for a smaller one that waits.
+  sweep_dead
+  for st in $(grep -lE "^(QUEUED|WAITING)" "${RUNS}"/*[0-9]/status.txt 2>/dev/null); do
+    [ "${MODE}" = "--full" ] && ! grep -q -- "(--full)" "$(dirname "${st}")/mode.txt" 2>/dev/null && continue
+    echo "a run waits already and will take this commit: $(dirname "${st}")"
+    bash "$(dirname "$0")/publish_pdfs_detached.sh" | tail -1
+    exit 0
+  done
   # [WHY] #8169: a missing repository or gitlab remote is reported here, in the foreground,
   # before any worker starts.
   for r in "${REPOS[@]}"; do
@@ -149,6 +159,7 @@ if [ "${1:-}" != "--worker" ]; then
   # [WHY] Run a private copy: bash reads scripts while running, and the source may be edited.
   cp "$0" "${RUN}/worker.sh"
   cp "$(dirname "$0")/run_progress.py" "${RUN}/run_progress.py" 2>/dev/null
+  echo "(${MODE})" > "${RUN}/mode.txt"
   echo "QUEUED mode=${MODE}" > "${RUN}/status.txt"
   echo "${RUN}" > "${RUNS}/LATEST"
   setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${MODE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
@@ -163,7 +174,7 @@ cd "${T}" || exit 1   # [WHY] --cancel finds this run's processes by their worki
 status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
   status "$1"
-  [ "${MODE}" = "--full" ] || tonight
+  weekly
   echo "$(date -Is) ${SHORT} ${MODE} $1 ${RUN}" >> "${RUNS}/history.log"
   [ -n "${PROGRESS_PID:-}" ] && kill "${PROGRESS_PID}" 2>/dev/null
   python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1
@@ -177,14 +188,17 @@ if [ -f "${RUN}/run_progress.py" ]; then
     done ) &
   PROGRESS_PID=$!
 fi
-# tonight: one --full run at 02:00, started by a sleeper that the first run of a day leaves behind.
-# [WHY] (operator, 2026-12-21) the fast runs skip what has not changed; once a night everything is rendered and
-# checked from nothing. The container has no cron; after a restart the next run leaves a new sleeper.
-tonight() {
-  local wait_s=$(( $(date -d "tomorrow 02:00" +%s) - $(date +%s) ))
-  [ "$(date +%H)" -ge 2 ] || wait_s=$(( $(date -d "today 02:00" +%s) - $(date +%s) ))
+# weekly: one --full run on Sunday at 02:00, started by a sleeper that a run leaves behind.
+# [WHY] (operator, 2026-12-28) The other runs do only what changed; once a week everything is rendered and checked from
+# nothing. The container has no cron, and a restart ends the sleeper: the next run leaves a new one, and when the last
+# --full run began more than 7 days ago, that one starts it in the next night.
+weekly() {
+  local day=today next=tomorrow now at
+  [ -z "$(find "${RUNS}/last_full" -mtime -7 2>/dev/null)" ] || { day=sunday; next="next sunday"; }
+  now="$(date +%s)"; at="$(date -d "${day} 02:00" +%s)"
+  [ "${at}" -gt "${now}" ] || at="$(date -d "${next} 02:00" +%s)"   # on a Sunday, "sunday" is today
   # flock -n: a second sleeper ends at once. It must not keep the locks of this run (7, 8).
-  setsid nohup flock -n -o "${RUNS}/nightly.lock" bash -c "sleep ${wait_s}
+  setsid nohup flock -n -o "${RUNS}/weekly.lock" bash -c "sleep $(( at - now ))
     bash '${WS}/set_theory_prover/tools/regen_site_detached.sh' --full" 7>&- 8>&- </dev/null >/dev/null 2>&1 &
 }
 git_() { git -c commit.gpgsign=false "$@"; }
@@ -192,6 +206,7 @@ git_() { git -c commit.gpgsign=false "$@"; }
 exec 7>"${T}/run.lock"
 status "WAITING for the previous run"
 flock 7
+[ "${MODE}" != "--full" ] || touch "${RUNS}/last_full"
 # [WHY] 4 GiB container: large Poly/ML jobs must not overlap. verify_pedestals.sh takes the
 # same lock (non-blocking) unless this worker already holds it; both skip it at >= 8 GiB.
 exec 8>"${T}/poly.lock"
@@ -244,18 +259,19 @@ SHORT="${SRC}"
 # [WHY] 2026-12-05: a --full gate ran out of 30 min in step 7 (run 20261205-152531, "Terminated").
 # [WHY] 2026-12-13: the fast gate ran out of 15 min in step 5j, no step had failed (run 20261213-073643).
 GATE_LIMIT=1800; [ "${MODE}" = "--full" ] && GATE_LIMIT=3600
-WEEKLY=""; [ "${MODE}" = "--full" ] && WEEKLY=1   # else the gate asks for the reason of a --full run
+GATE_MODE=--changed; WEEKLY=""
+[ "${MODE}" = "--full" ] && { GATE_MODE=--full; WEEKLY=1; }   # WEEKLY: else the gate asks for a reason
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
   echo "[$(date +%H:%M:%S)] memory ${MEM_MAX}: gate runs alongside the export"
-  OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 &
+  OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${GATE_MODE}" > "${RUN}/gate.log" 2>&1 &
   GATE_PID=$!
 fi
 run_gate() {   # sets GATE_OK, or GATE_NOTE: the failed steps or the reason, and whether the time limit stopped it
   local rc=0
   if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}" || rc=$?; else
-    OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
+    OBELISK_WEEKLY="${WEEKLY}" timeout "${GATE_LIMIT}" bash "${S}/tools/verify_pedestals.sh" "${GATE_MODE}" > "${RUN}/gate.log" 2>&1 || rc=$?; fi
   GATE_OK=""; GATE_NOTE=""
   [ "${rc}" -eq 0 ] && GATE_OK=1
   [ "${rc}" -eq 0 ] || GATE_NOTE="$(python3 "${RUN}/run_progress.py" --gate-failure "${RUN}")"
@@ -289,6 +305,9 @@ committed() {   # what this run has pushed so far
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, DIHoTT/, AnTT/, HiObTT/, CuAgda/, SimplexTT/, ISABELLE/, Metamath/; tools/publish_pages.py), the data files stay in generated/.
 ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1A MKTD1B MKTD2 MKTD3 BASE ROCQ LEAN3 LEAN4 HoTT DIHoTT AnTT HiObTT CuAgda SimplexTT ISABELLE Metamath"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
+  # [WHY] (operator, 2026-12-28) The certificate names the last commit that passed the weekly run until the next one
+  # passes; an export without a pass removes the file.
+  git -C "${T}/obeliskproofassistant.github.io" checkout -q HEAD -- generated/PEDESTAL_PASS.json 2>/dev/null || true
   SITE_TREES="generated"
   local t
   # The pages glossary/<part>.html and decisions/<part>.html are published outside
@@ -350,7 +369,7 @@ check() {  # check <name> <command...>
   timeout 900 "$@" || rc=$?
   case "${rc}" in 0) ;; 124) flag "${name}: stopped after 900 s, not checked" ;; *) flag "${name} flagged" ;; esac
 }
-check references python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported}
+check references python3 "${S}/tools/check_references.py" --quiet
 check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obeliskproofassistant.github.io/generated"
 # [WHY] It reads the statements that the export has just written to foundations; in the gate, which runs beside the
 # export, it read those of the previous commit (#8529).
@@ -378,9 +397,10 @@ EXTRA=""
 echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:$(committed)"
 # [WHY] The PDF of an outline is made from the published page, so the PDF lane starts again now: the lane started
 # at launch ran before the page was there. Without fd 7 and 8 it does not keep the locks of this run.
-bash "${T}/set_theory_prover/tools/publish_pdfs_detached.sh" 7>&- 8>&- | tail -1
+# shellcheck disable=SC2086
+bash "${T}/set_theory_prover/tools/publish_pdfs_detached.sh" ${WEEKLY:+--outlines} 7>&- 8>&- | tail -1
 
-status "RUNNING gate (${MODE}) on ${SHORT}; published:$(committed)"
+status "RUNNING gate (${GATE_MODE}) on ${SHORT}; published:$(committed)"
 run_gate
 exec 8>&-
 # [WHY] (operator, 2026-12-19) the large texts (texts/) are outside the gate and checked completely
@@ -390,7 +410,7 @@ exec 8>&-
 python3 "${S}/tools/write_reports.py" --detach --if-older 6
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
 # pages were published before the gate.
-if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
+if [ -n "${GATE_OK}" ] && [ -n "${WEEKLY}" ] && [ -n "${EXPORT_ENV}" ]; then
   KP="${T}/obeliskproofassistant.github.io/generated/PEDESTAL_PASS.json"
   MSG="Pedestal pass certificate for set_theory_prover ${SHORT}"
   if (cd "${S}/program" && python3 ../tools/pedestal_pass.py publish-reports "${KP}"); then
@@ -399,6 +419,11 @@ if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
   else
     EXTRA="${EXTRA} (pedestal pass not valid after the gate; PEDESTAL_PASS.json not published)"
   fi
+fi
+if [ -n "${WEEKLY}" ]; then
+  MSG="Costs of the development (set_theory_prover ${SHORT})"
+  python3 "${S}/tools/cost_page.py" "${T}/obeliskproofassistant.github.io" \
+    && commit_push obeliskproofassistant.github.io costs || EXTRA="${EXTRA} (cost page not published)"
 fi
 [ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: ${GATE_NOTE}" 1
 [ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate PASS${EXTRA}" 1

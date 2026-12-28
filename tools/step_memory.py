@@ -4,6 +4,7 @@
     step_memory.py plan   TMP                 before the steps: TMP/unchanged lists the steps to skip
     step_memory.py record TMP MODE [REASON]   after them: remembers each step that passed, with what it read, and
                                               writes the times of the run to the list of operations
+    step_memory.py operation MODE NAME SECONDS PASS|FAIL      one more line for that list (tools/export_site.sh)
 
 A step is a step of the gate ("4b") or a test file ("test_codec"). What it read is in TMP/trace, written by strace: the
 contents of the files that it or a program it started opened, and the names in the folders that it listed. Files of the
@@ -154,6 +155,7 @@ def reads(trace):
                 opened.setdefault(name, {})
             else:
                 passed.add(name)
+                label[pid] = None    # what the gate does between two steps belongs to neither
             return
         if found:
             half[pid] = found.group(2)
@@ -179,7 +181,7 @@ def reads(trace):
 
 def record(tmp, mode, reason):
     now = datetime.now(timezone.utc)
-    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = head()
     operations(tmp, mode, reason, now, commit)
     if not (tmp / "trace").is_file():
         return
@@ -193,7 +195,7 @@ def record(tmp, mode, reason):
             if written or name.startswith("../.."):
                 continue
             if os.path.isdir(path):
-                if name != ".." and tree.names(tree.root(name)) and ".git" not in name.split("/") \
+                if name != ".." and not name.startswith("build/") and tree.names(tree.root(name)) and ".git" not in name.split("/") \
                         and (name if name != "." else "") not in SEARCHED:
                     folders[name] = tree.folder(name)
             elif tree.has(name):
@@ -207,6 +209,15 @@ def record(tmp, mode, reason):
         write(memory() / f"{step}.json", json.dumps([new, *old[:KEPT - 1]]) + "\n")
 
 
+def operations_folder():
+    """One file for each run: [WHY] the shared folder cannot append for two writers."""
+    return memory().parent / "operations"
+
+
+def head():
+    return subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
 def operations(tmp, mode, reason, now, commit):
     """One line for each step and test: date, commit, mode, name, seconds, result (tools/cost_page.py)."""
     rows = [line.split("\t") for line in (tmp / "progress.log").read_text().splitlines() if line.count("\t") == 2]
@@ -215,8 +226,7 @@ def operations(tmp, mode, reason, now, commit):
         rows.append([file.stem, seconds, "PASS" if verdict == "ok" else "FAIL"])
     start = [now.isoformat(timespec="seconds"), commit, mode + (f" ({reason})" if reason else "")]
     text = "".join("\t".join([*start, *(" ".join(cell.split()) for cell in row)]) + "\n" for row in rows)
-    # [WHY] One file for each run: the shared folder cannot append for two writers.
-    write(memory().parent / "operations" / f"{now:%Y%m%d-%H%M%S}-{tmp.name}.tsv", text)
+    write(operations_folder() / f"{now:%Y%m%d-%H%M%S}-{tmp.name}.tsv", text)
 
 
 def main():
@@ -225,6 +235,10 @@ def main():
         plan(Path(tmp))
     elif command == "record":
         record(Path(tmp), rest[0], rest[1] if len(rest) > 1 else "")
+    elif command == "operation":
+        now = datetime.now(timezone.utc)
+        write(operations_folder() / f"{now:%Y%m%d-%H%M%S-%f}.tsv",
+              "\t".join([now.isoformat(timespec="seconds"), head(), tmp, *rest]) + "\n")
     else:
         print(__doc__, file=sys.stderr)
         return 2

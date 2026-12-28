@@ -84,7 +84,8 @@ python3 tools/theorem_lookup.py --provenance thm_universal_class_is_class_univer
 ```
 
 The lookup checks the report digests when the export includes a fingerprint.
-To validate the reports against this checkout and its pedestal pass receipt, run
+To validate the reports against this checkout and its pedestal pass receipt (after a weekly run, whose commit the
+receipt names), run
 `python3 tools/pedestal_pass.py check-reports ../obeliskproofassistant.github.io/generated`.
 
 ### Run an extracted program

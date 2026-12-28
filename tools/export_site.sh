@@ -80,7 +80,7 @@ parallel_budget() {
 
 # render SYSTEM: run its export script into its stage; every output line names the system
 render() {
-  local system="$1" load=() rc=0
+  local system="$1" load=() rc=0 begun=${SECONDS} result=PASS
   if [ "${system}" = MKTD1A ] && [ -n "${SAVED_HEAP}" ]; then
     # [WHY] The load of the library (every proof checked) is the same until the library changes, so it is
     # saved once. It happens here, so that only MKTD1A waits for it, and only MKTD1A fails with it.
@@ -117,6 +117,8 @@ render() {
        python3 tools/mktd3_library_to_obt.py --theories --write "${STAGES}/${system}/MKTD3.obt") 2>&1 \
       | sed -u "s/^/[${system}] /" || rc=$?
   fi
+  [ "${rc}" = 0 ] || result=FAIL
+  python3 "${REPO}/tools/step_memory.py" operation render "render the pages of ${system}" $(( SECONDS - begun )) "${result}" || true
   echo "${rc}" > "${STAGES}/${system}.exit"
 }
 

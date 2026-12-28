@@ -4,6 +4,7 @@
 #
 #   bash tools/publish_pdfs_detached.sh            # start (returns at once)
 #   bash tools/publish_pdfs_detached.sh --force    # rebuild all PDFs even if no source changed
+#   bash tools/publish_pdfs_detached.sh --outlines # the PDFs of the outlines too (the weekly run does this)
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/reference/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
@@ -32,24 +33,30 @@ REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
 SITE_NAME=obeliskproofassistant.github.io
 
 if [ "${1:-}" != "--worker" ]; then
-  FORCE=""; [ "${1:-}" = "--force" ] && FORCE=--force
+  OPTION="${1:-}"
   for r in "${REPOS[@]}"; do
     git -C "${WS}/${r}" remote get-url gitlab >/dev/null 2>&1 \
       || { echo "publish_pdfs_detached: ${WS}/${r} has no gitlab remote; nothing started" >&2; exit 1; }
   done
   mkdir -p "${RUNS}" "${P}"
+  # [WHY] At most one run waits, as in tools/regen_site_detached.sh; one with an option is never dropped.
+  for st in $(grep -lE "^(QUEUED|WAITING)" "${RUNS}"/*-pdf/status.txt 2>/dev/null); do
+    [ -z "${OPTION}" ] && pgrep -f "worker.sh --worker $(dirname "${st}")( |\$)" >/dev/null || continue
+    echo "PDF lane: a run waits already and will take this commit"; exit 0
+  done
   RUN="${RUNS}/$(date +%Y%m%d-%H%M%S)-pdf"
   mkdir -p "${RUN}"
   cp "$0" "${RUN}/worker.sh"
   cp "$(dirname "$0")/run_progress.py" "${RUN}/run_progress.py" 2>/dev/null
   echo "QUEUED pdf" > "${RUN}/status.txt"
   echo "${RUN}" > "${RUNS}/LATEST_PDF"
-  setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${FORCE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
+  setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${OPTION}" > "${RUN}/log.txt" 2>&1 < /dev/null &
   echo "PDF lane started (${RUN}); page: ${T}/progress_pdf.html"
   exit 0
 fi
 
-RUN="$2"; FORCE="${3:-}"
+RUN="$2"; FORCE=""; OUTLINES=""
+case "${3:-}" in --force) FORCE=1; OUTLINES=1 ;; --outlines) OUTLINES=1 ;; esac
 cd "${P}" || exit 1
 status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
@@ -192,10 +199,10 @@ fi
 
 # [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[mktd3|obt|html|pdf]"): the
 # outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
-# publishes the pages and then starts this lane again.
+# publishes the pages and then starts this lane again. Once a week (operator, 2026-12-28): they were half of all PDF builds.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
-if changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
-    || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; then
+if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
+    || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; }; then
   status "RUNNING build outline PDFs (${SITE_NAME} ${O_SHA})"
   if timeout 600 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
     NEW_STAMPS+=("outlines ${O_SHA}" "outlinetool ${S_SHA}")
