@@ -194,24 +194,33 @@ local
         generalize (vari "y") (fn y => suppose (gl_of m) (In (pr (p,y)) (diagonalPairs x)) (fn n =>
           rw (use (freshAll thm_diagonal_unique [x,p,q,y]) (both (at m n) n)) (In y a) (at inA n)))
     | _ => err "a step for DiagonalPairs"
-  (* |- (n, t) in CodeTermPairs, for the code n of a given name *)
-  fun nameTermFact n =
-    let val eq = SyntaxImageKit.written n
-        fun term c = if c = emp then ruleAt 0 [] [] else if c = num 1 then tagTerm 1 else if c = num 0 then tagTerm 0 else
-              let val (a,b) = pairParts c val (first,second) = (term a,term b)
-              in ruleAt pairPlace [a,b,#2 (pairParts (#1 (dest_in (concl first)))),#2 (pairParts (#1 (dest_in (concl second))))] [first,second] end
-    in rw (lift (gl_of eq) (eqSym eq)) (isCodeTerm (n,#2 (pairParts (#1 (dest_in (concl (term (#2 (dest_eq (concl eq)))))))))) (term (#2 (dest_eq (concl eq)))) end
+  (* |- n = n' and |- (n', t) in CodeTermPairs, where n' is the code n of a given name, written with pairs and the empty set for the bit 0 *)
+  fun nameWritten n =
+    let
+      (* the four bits in front of the rest m of a name, as pairs *)
+      fun bits t = if t = num 0 then SOME (Thm.PedestalDef (hd numeral_certs) []) else case t of
+          EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass m))]))) =>
+            Option.map (fn k => bitsEqual k m) (List.find (fn k => bits_in_front k m = t) (List.tabulate (16,fn k => k)))
+        | _ => NONE
+      val eq = SyntaxImageKit.writtenBy bits n
+      fun codeTerm m = #2 (pairParts (#1 (dest_in (concl m))))
+      fun term c = if c = emp then ruleAt 0 [] [] else if c = num 1 then tagTerm 1 else
+            let val (a,b) = pairParts c val (first,second) = (term a,term b)
+            in ruleAt pairPlace [a,b,codeTerm first,codeTerm second] [first,second] end
+    in (eq,term (#2 (dest_eq (concl eq)))) end
 in
   val _ =
-    let val t = #2 (pairParts (#1 (dest_in (concl (nameTermFact pairName)))))
+    let val (eq,fact) = nameWritten pairName
+        val (name,t) = pairParts (#1 (dest_in (concl fact)))
     in check (pairTermStepCode t) (theorem pairTermLetters
-         (fn w => pairTermRule w formulasOfDiagonals pairName (map (#var w) pairTermLetters))
+         (fn w => pairTermRule w formulasOfDiagonals name (map (#var w) pairTermLetters))
          (fn value => fn facts =>
             let val ts = map value pairTermLetters
                 val (p,q) = (List.nth (ts,2),List.nth (ts,3)) val def = unf def_pair_code_cert [p,q]
                 val m = ruleAt pairPlace ts facts
                 val (ab,_) = pairParts (#1 (dest_in (concl m)))
-            in rw (lift (gl_of m) def) (In (pr (ab,#2 (dest_eq (concl def)))) codeTermPairs) m end)) end
+                val m = rw (lift (gl_of m) def) (In (pr (ab,#2 (dest_eq (concl def)))) codeTermPairs) m
+            in rw (lift (gl_of m) eq) (In (pr (ab,pr (num (tagOf "operator"),pr (name,pr (p,pr (q,emp)))))) codeTermPairs) m end)) end
   val _ = List.app (fn (step,(code,_)) =>
     let val letters = diagonalLetters step
     in check code (theorem letters (fn w => diagonalRule w formulasOfDiagonals step (map (#var w) letters)) (fn value => prove step (map value letters))) end) diagonalSteps

@@ -36,8 +36,7 @@ Delete this file when the issues in work are closed.
 ## In work on the branch `claude/project-thread-il82xh` (2026-12-28, 15:10 UTC)
 - **#7, diagonal lemma.** Proved in Poly/ML, each file loaded on a saved state of the library: `thm_substitution_pairs_unique`
   (`syntax_substitution_unique.ML`), `thm_derives_code_term_pairs` and `thm_diagonal_lemma` (`syntax_code_diagonal.ML`), all accepted by InT.
-  Open: the comparison of the code `PairTermStepCode` at the end of the second file stops with NotAPair and has to be repaired; then the library load with the new
-  entries (`bash tools/verify_pedestals.sh --changed`), the page export (`tools/heap_debug.sh save`, then `gen`) and `tools/check_statement_sizes.py`.
+  Open: the library load with the new entries (`bash tools/verify_pedestals.sh --changed`), the page export and `tools/check_statement_sizes.py`.
 - **#38, the list of T.** `program/experiments/mktd1_closure_list.ML` is written and compiles; its result `thm_closure_of_the_list` is NOT proved yet: no run has reached the end.
   The first run stopped at formula 41 because the program did not know the axiom EpsIndAx (added since). The second run passed the first 40 of 183 formulas after 12 minutes, at 3.9 GB.
   To run it again: `bash tools/heap_debug.sh save`, then in `program/` load the newest `build/heap/*.state` with `PolyML.SaveState.loadState` in `poly --maxheap 10500` and
