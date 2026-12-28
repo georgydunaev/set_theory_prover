@@ -96,7 +96,7 @@ class TestObtTypeCheckerVerdicts(unittest.TestCase):
         self.same(files)
 
     def test_faults(self):
-        texts = ", ".join('("fault %d", "%s")' % (i, (BASE + e).replace('"', '\\"')) for i, e in enumerate(CHECK_ERRORS))
+        texts = ", ".join('("fault %d", "%s")' % (i, (BASE + e).replace('\\', '\\\\').replace('"', '\\"')) for i, e in enumerate(CHECK_ERRORS))
         out = run(HELPERS + STAGE1.replace("FILES", "").replace("[TEXTS]", "[" + texts + "]"))
         self.assertEqual(out.count("SAME"), len(CHECK_ERRORS), out)
         self.assertNotIn("DIFFER", out, out)

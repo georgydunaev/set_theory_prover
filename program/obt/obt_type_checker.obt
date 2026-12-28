@@ -612,11 +612,16 @@ Const isSpace (c : Nat) |- (isSpace c) : Bool ;
     (c : Nat) |- (isSpace c) =COMP= (orb (between 9 c 13) (eqNat c 32)) : Bool ;
 End ;
 
+Const isLetter (c : Nat) |- (isLetter c) : Bool ;
+  Computation
+    (c : Nat) |- (isLetter c) =COMP= (orb (between 65 c 90) (between 97 c 122)) : Bool ;
+End ;
+
 # a character of a name: a letter, a digit, _ or '
 Const isNameChar (c : Nat) |- (isNameChar c) : Bool ;
   Computation
     (c : Nat) |- (isNameChar c)
-      =COMP= (orb (isDigit c) (orb (between 65 c 90) (orb (between 97 c 122) (orb (eqNat c 95) (eqNat c 39))))) : Bool ;
+      =COMP= (orb (isDigit c) (orb (isLetter c) (orb (eqNat c 95) (eqNat c 39)))) : Bool ;
 End ;
 
 Const isIn1 (c : Nat) (cs : (List Nat)) |- (isIn1 c cs) : Bool ;
@@ -662,6 +667,60 @@ Const startsWithName (cs : (List Nat)) (ks : (List Nat)) |- (startsWithName cs k
     (k : Nat) (ks : (List Nat)) |- (startsWithName (nil Nat) (cons Nat k ks)) =COMP= false : Bool ;
     (c : Nat) (cs : (List Nat)) (k : Nat) (ks : (List Nat))
       |- (startsWithName (cons Nat c cs) (cons Nat k ks)) =COMP= (andb (eqNat c k) (startsWithName cs ks)) : Bool ;
+End ;
+
+# ==== names of variables ====
+
+# greekLetters and greekSigns of obt_type_checker.ML
+abbrevTerm greekLetters : (List String) := (cons String "alpha" (cons String "beta" (cons String "gamma" (cons String "delta" (cons String "zeta" (cons String "eta" (cons String "theta" (cons String "kappa" (cons String "mu" (cons String "nu" (cons String "xi" (cons String "pi" (cons String "rho" (cons String "sigma" (cons String "tau" (cons String "upsilon" (cons String "phi" (cons String "chi" (cons String "psi" (cons String "Gamma" (cons String "Delta" (cons String "Theta" (cons String "Lambda" (cons String "Xi" (cons String "Upsilon" (cons String "Phi" (cons String "Psi" (cons String "Omega" (nil String))))))))))))))))))))))))))))) ;
+abbrevTerm greekSigns : (List String) := (cons String "epsilon" (cons String "iota" (cons String "lambda" (cons String "omega" (cons String "Pi" (cons String "Sigma" (nil String))))))) ;
+
+Const allAlphaNum (cs : (List Nat)) |- (allAlphaNum cs) : Bool ;
+  Computation
+    (allAlphaNum (nil Nat)) =COMP= true : Bool ;
+    (c : Nat) (cs : (List Nat))
+      |- (allAlphaNum (cons Nat c cs)) =COMP= (andb (orb (isDigit c) (isLetter c)) (allAlphaNum cs)) : Bool ;
+End ;
+
+# subscript and inBraces of wellFormedDisplayName: the codes after the letter; short: _x may stand without braces.
+# The codes in braces come from the last one.
+Const isSubscript (short : Bool) (cs : (List Nat)) |- (isSubscript short cs) : Bool ;
+  and inBraces (short : Bool) (cs : (List Nat)) |- (inBraces short cs) : Bool ;
+  Computation
+    (short : Bool) (cs : (List Nat))
+      |- (isSubscript short cs)
+         =COMP= (ite Bool (startsWithName cs (codes "_{")) (inBraces short (reverse Nat (nil Nat) (drop 2 cs)))
+                  (andb short (andb (startsWith cs 95) (andb (eqNat (length Nat cs) 2) (allAlphaNum (tl cs)))))) : Bool ;
+    (short : Bool) (cs : (List Nat))
+      |- (inBraces short cs)
+         =COMP= (andb (startsWith cs 125) (andb (allAlphaNum (tl cs)) (lt (ite Nat short 2 1) (length Nat cs)))) : Bool ;
+End ;
+
+# the codes are one of the names and a subscript, or, if alone holds, one of the names
+Const isLetterName (cs : (List Nat)) (alone : Bool) (ws : (List String)) |- (isLetterName cs alone ws) : Bool ;
+  and letterRest (alone : Bool) (cs : (List Nat)) |- (letterRest alone cs) : Bool ;
+  Computation
+    (cs : (List Nat)) (alone : Bool) |- (isLetterName cs alone (nil String)) =COMP= false : Bool ;
+    (cs : (List Nat)) (alone : Bool) (w : String) (ws : (List String))
+      |- (isLetterName cs alone (cons String w ws))
+         =COMP= (orb (andb (startsWithName cs (codes w)) (letterRest alone (drop (length Nat (codes w)) cs))) (isLetterName cs alone ws)) : Bool ;
+    (alone : Bool) |- (letterRest alone (nil Nat)) =COMP= alone : Bool ;
+    (alone : Bool) (c : Nat) (cs : (List Nat)) |- (letterRest alone (cons Nat c cs)) =COMP= (isSubscript true (cons Nat c cs)) : Bool ;
+End ;
+
+# displayName and wellFormedDisplayName of obt_type_checker.ML, for the codes of the name
+Const isDisplayName (cs : (List Nat)) |- (isDisplayName cs) : Bool ;
+  Computation
+    (cs : (List Nat)) |- (isDisplayName cs) =COMP= (orb (isIn1 92 cs) (isIn1 123 cs)) : Bool ;
+End ;
+
+Const isWellFormedName (cs : (List Nat)) |- (isWellFormedName cs) : Bool ;
+  Computation
+    (isWellFormedName (nil Nat)) =COMP= false : Bool ;
+    (c : Nat) (cs : (List Nat))
+      |- (isWellFormedName (cons Nat c cs))
+         =COMP= (ite Bool (eqNat c 92) (orb (isLetterName cs true greekLetters) (isLetterName cs false greekSigns))
+                  (andb (isLetter c) (isSubscript false cs))) : Bool ;
 End ;
 
 # ==== tokens ====
@@ -731,6 +790,7 @@ Const tokenize (text : String) |- (tokenize text) : (Result (List (Prod Token Na
   and emit (t : Token) (n : Nat) (rest : (Result (List (Prod Token Nat)))) |- (emit t n rest) : (Result (List (Prod Token Nat))) ;
   and skipLine (cs : (List Nat)) |- (skipLine cs) : (List Nat) ;
   and splitWord (acc : (List Nat)) (cs : (List Nat)) |- (splitWord acc cs) : (Prod (List Nat) (List Nat)) ;
+  and splitBraces (acc : (List Nat)) (cs : (List Nat)) |- (splitBraces acc cs) : (Prod (List Nat) (List Nat)) ;
   and wordToken (n : Nat) (r : (Prod (List Nat) (List Nat))) |- (wordToken n r) : (Result (List (Prod Token Nat))) ;
   and emitAll (ts : (List Token)) (n : Nat) (rest : (Result (List (Prod Token Nat)))) |- (emitAll ts n rest) : (Result (List (Prod Token Nat))) ;
   and literal (n : Nat) (acc : (List Nat)) (cs : (List Nat)) |- (literal n acc cs) : (Result (List (Prod Token Nat))) ;
@@ -744,9 +804,10 @@ Const tokenize (text : String) |- (tokenize text) : (Result (List (Prod Token Na
            (ite (Result (List (Prod Token Nat))) (eqNat c 10) (go (succ n) cs)
            (ite (Result (List (Prod Token Nat))) (eqNat c 35) (go n (skipLine cs))
            (ite (Result (List (Prod Token Nat))) (andb (eqNat c 58) (startsWith cs 61)) (emit (tmark ":=") n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 45) (startsWith cs 62)) (emit (tmark "->") n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 61) (startsWith cs 62)) (emit (tmark "=>") n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 61) (startsWithName cs (codes "COMP="))) (emit (tmark "=COMP=") n (go n (drop 5 cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 124) (startsWith cs 45)) (emit (tmark "|-") n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (isSpace c) (go n cs)
-           (ite (Result (List (Prod Token Nat))) (isIn1 c (codes "():;.*|")) (emit (tmark (charString c)) n (go n cs))
+           (ite (Result (List (Prod Token Nat))) (isIn1 c (codes "():;.*|-")) (emit (tmark (charString c)) n (go n cs))
            (ite (Result (List (Prod Token Nat))) (isNameChar c) (wordToken n (splitWord (nil Nat) (cons Nat c cs)))
-           (err (List (Prod Token Nat)) (cat "line " (cat (decimal n) (cat ": unexpected character " (charString c)))))))))))))))) : (Result (List (Prod Token Nat))) ;
+           (ite (Result (List (Prod Token Nat))) (eqNat c 92) (wordToken n (splitWord (cons Nat c (nil Nat)) cs))
+           (err (List (Prod Token Nat)) (cat "line " (cat (decimal n) (cat ": unexpected character " (charString c))))))))))))))))) : (Result (List (Prod Token Nat))) ;
     (t : Token) (n : Nat) (ts : (List (Prod Token Nat)))
       |- (emit t n (ok (List (Prod Token Nat)) ts)) =COMP= (ok (List (Prod Token Nat)) (cons (Prod Token Nat) (pair Token Nat t n) ts)) : (Result (List (Prod Token Nat))) ;
     (t : Token) (n : Nat) (m : String) |- (emit t n (err (List (Prod Token Nat)) m)) =COMP= (err (List (Prod Token Nat)) m) : (Result (List (Prod Token Nat))) ;
@@ -755,10 +816,18 @@ Const tokenize (text : String) |- (tokenize text) : (Result (List (Prod Token Na
     (acc : (List Nat)) |- (splitWord acc (nil Nat)) =COMP= (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (nil Nat)) : (Prod (List Nat) (List Nat)) ;
     (acc : (List Nat)) (c : Nat) (cs : (List Nat))
       |- (splitWord acc (cons Nat c cs))
-         =COMP= (ite (Prod (List Nat) (List Nat)) (isNameChar c) (splitWord (cons Nat c acc) cs) (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (cons Nat c cs))) : (Prod (List Nat) (List Nat)) ;
+         =COMP= (ite (Prod (List Nat) (List Nat)) (andb (eqNat c 95) (startsWith cs 123)) (splitBraces (cons Nat 123 (cons Nat 95 acc)) (tl cs))
+                  (ite (Prod (List Nat) (List Nat)) (isNameChar c) (splitWord (cons Nat c acc) cs) (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (cons Nat c cs)))) : (Prod (List Nat) (List Nat)) ;
+    (acc : (List Nat)) |- (splitBraces acc (nil Nat)) =COMP= (splitWord acc (nil Nat)) : (Prod (List Nat) (List Nat)) ;
+    (acc : (List Nat)) (c : Nat) (cs : (List Nat))
+      |- (splitBraces acc (cons Nat c cs))
+         =COMP= (ite (Prod (List Nat) (List Nat)) (eqNat c 125) (splitWord (cons Nat c acc) cs)
+                  (ite (Prod (List Nat) (List Nat)) (isNameChar c) (splitBraces (cons Nat c acc) cs) (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (cons Nat c cs)))) : (Prod (List Nat) (List Nat)) ;
     (n : Nat) (w : (List Nat)) (rest : (List Nat))
       |- (wordToken n (pair (List Nat) (List Nat) w rest))
-         =COMP= (emit (ite Token (allDigits w) (tnum (digitsValue 0 w)) (tword (fromCodes w))) n (go n rest)) : (Result (List (Prod Token Nat))) ;
+         =COMP= (ite (Result (List (Prod Token Nat))) (andb (isDisplayName w) (notb (isWellFormedName w)))
+                  (err (List (Prod Token Nat)) (cat "line " (cat (decimal n) (cat ": " (cat (fromCodes w) " is no name: write \\Gamma, \\Gamma_1, \\Gamma_{12} or A_{ij}; epsilon, iota, lambda, omega, Pi and Sigma need a subscript")))))
+                  (emit (ite Token (allDigits w) (tnum (digitsValue 0 w)) (tword (fromCodes w))) n (go n rest))) : (Result (List (Prod Token Nat))) ;
     (n : Nat) (rest : (Result (List (Prod Token Nat)))) |- (emitAll (nil Token) n rest) =COMP= rest : (Result (List (Prod Token Nat))) ;
     (t : Token) (ts : (List Token)) (n : Nat) (rest : (Result (List (Prod Token Nat)))) |- (emitAll (cons Token t ts) n rest) =COMP= (emit t n (emitAll ts n rest)) : (Result (List (Prod Token Nat))) ;
     (n : Nat) (acc : (List Nat)) |- (literal n acc (nil Nat))
@@ -799,6 +868,9 @@ abbrevTerm wM : String := "M" ;
 abbrevTerm wType : String := "Type" ;
 abbrevTerm wConst : String := "Const" ;
 abbrevTerm wSchema : String := "Schema" ;
+abbrevTerm wDiscouraged : String := "discouraged" ;
+abbrevTerm tMinus : String := "-" ;
+abbrevTerm mNameOrEnd : String := "a name or ;" ;
 abbrevTerm wAxm : String := "Axm" ;
 abbrevTerm wThm : String := "Thm" ;
 abbrevTerm wEnd : String := "End" ;
@@ -840,7 +912,7 @@ abbrevTerm mNotTyping : String := "expected an equation, t = u : A" ;
 abbrevTerm mTyping : String := ": expected the typing rule t : A, not an equation" ;
 abbrevTerm mComputation : String := ", Computation: expected an equation, t = u : A" ;
 abbrevTerm mAParameter : String := "a parameter, ( NAME : ... )" ;
-abbrevTerm mBlockKinds : String := "Type, Const, Axm, Schema, Thm or an abbreviation" ;
+abbrevTerm mBlockKinds : String := "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation" ;
 
 # Names of obt_type_checker.ML: the bound names, the premises with their numbers of arguments, and the
 # names that take no arguments of their own (theorems)
@@ -1381,6 +1453,8 @@ End ;
 Const rdBlocks (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdBlocks ths ts) : (Result (List Block)) ;
   and rdBlockWord (ths : (List String)) (w : String) (ts : (List (Prod Token Nat))) |- (rdBlockWord ths w ts) : (Result (List Block)) ;
   and rdSchema (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdSchema ths ts) : (Result (List Block)) ;
+  and rdLabel (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdLabel ths ts) : (Result (List Block)) ;
+  and rdLabelRest (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdLabelRest ths ts) : (Result (List Block)) ;
   and rdAbbrev (ths : (List String)) (w : String) (ts : (List (Prod Token Nat))) |- (rdAbbrev ths w ts) : (Result (List Block)) ;
   and rdAxiomSchema (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdAxiomSchema ths ts) : (Result (List Block)) ;
   and rdTheorem (ths : (List String)) (w : String) (ts : (List (Prod Token Nat))) |- (rdTheorem ths w ts) : (Result (List Block)) ;
@@ -1390,7 +1464,13 @@ Const rdBlocks (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdBlocks
          =COMP= (ite (Result (List Block)) (isNoneTok (peek ts)) (ok (List Block) (nil Block)) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdBlockWord ths (wordOf (peek ts)) ts) (fail mBlockKinds ts))) : (Result (List Block)) ;
     (ths : (List String)) (w : String) (ts : (List (Prod Token Nat)))
       |- (rdBlockWord ths w ts)
-         =COMP= (ite (Result (List Block)) (eqName w wType) (rdTypeBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wConst) (rdConstBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wSchema) (rdSchema ths (adv ts)) (ite (Result (List Block)) (isIn w (cons String wAbbrevType (cons String wAbbrevFm (cons String wAbbrevTerm (cons String wAbbrevPrf (nil String)))))) (rdAbbrev ths w (adv ts)) (ite (Result (List Block)) (andb (eqName w wAxm) (isMark (at 2 ts) tLparen)) (rdAxiomSchema ths (adv ts)) (ite (Result (List Block)) (andb (notb (eqName w wThm)) (notb (eqName w wAxm))) (fail mBlockKinds ts) (rdTheorem ths w (adv ts)))))))) : (Result (List Block)) ;
+         =COMP= (ite (Result (List Block)) (eqName w wType) (rdTypeBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wConst) (rdConstBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wDiscouraged) (rdLabel ths (adv ts)) (ite (Result (List Block)) (eqName w wSchema) (rdSchema ths (adv ts)) (ite (Result (List Block)) (isIn w (cons String wAbbrevType (cons String wAbbrevFm (cons String wAbbrevTerm (cons String wAbbrevPrf (nil String)))))) (rdAbbrev ths w (adv ts)) (ite (Result (List Block)) (andb (eqName w wAxm) (isMark (at 2 ts) tLparen)) (rdAxiomSchema ths (adv ts)) (ite (Result (List Block)) (andb (notb (eqName w wThm)) (notb (eqName w wAxm))) (fail mBlockKinds ts) (rdTheorem ths w (adv ts))))))))) : (Result (List Block)) ;
+    (ths : (List String)) (ts : (List (Prod Token Nat)))
+      |- (rdLabel ths ts) =COMP= (rdName ts (n. ts1. (expectMark tColon ts1 (ts2. (rdLabelRest ths ts2))))) : (Result (List Block)) ;
+    (ths : (List String)) (ts : (List (Prod Token Nat)))
+      |- (rdLabelRest ths ts)
+         =COMP= (ite (Result (List Block)) (isMark (peek ts) tSemi) (rdBlocks ths (adv ts))
+                  (ite (Result (List Block)) (orb (isMark (peek ts) tMinus) (isAnyWord (peek ts))) (rdLabelRest ths (adv ts)) (fail mNameOrEnd ts))) : (Result (List Block)) ;
     (ths : (List String)) (ts : (List (Prod Token Nat)))
       |- (rdSchema ths ts)
          =COMP= (rdName ts (n. ts1. (rdPremises (names (nil String) (nil (Prod String Nat)) ths) ts1 (ps. nm. ts2. (ite (Result (List Block)) (isNoPremise ps) (fail mAParameter ts2) (expectMark tColon ts2 (ts3. (rdTerm nm ts3 (st. ts4. (expectMark tDefine ts4 (ts5. (rdTerm nm ts5 (pf. ts6. (expectMark tSemi ts6 (ts7. (consBlock (schemaBlock n ps st pf) (rdBlocks ths ts7))))))))))))))))) : (Result (List Block)) ;
@@ -2780,6 +2860,7 @@ abbrevTerm dNoFormation : String := " has no Formation rule: a constant is decla
 abbrevTerm dDeclared : String := " is already declared" ;
 abbrevTerm dLeftUses : String := "the left side of the rule uses " ;
 abbrevTerm dNotAbove : String := ", which is not declared above" ;
+abbrevTerm dVariableName : String := " is a name for a variable or a premise, not for a symbol or a theorem" ;
 abbrevTerm dReserved : String := "type is no name for a symbol or a theorem: A : type says that A is a type" ;
 abbrevTerm dRuleOfConstant : String := "the rule of the constant " ;
 abbrevTerm dIsAbout : String := " is about " ;
@@ -3153,7 +3234,7 @@ Const distinct (what : String) (xs : (List String)) (s : State) (k (a1 : Unit) (
          =COMP= (ite Ans (isNoName (theoremNames (thTheorems th))) (symbolRuleReserved q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (about q s (f. s1. (ite Ans (isIn f (theoremNames (thTheorems th))) (h (obtError (cat f dIsTheorem)) s1) (symbolRuleReserved q th ctx s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2)))) : Ans ;
     (q : Rule) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (symbolRuleReserved q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
-         =COMP= (ite Ans (mentions (cons String wType0 (nil String)) (ruleSubject q)) (h (obtError dReserved) s) (symbolRuleAdd q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+         =COMP= (ite Ans (mentions (cons String wType0 (nil String)) (ruleSubject q)) (h (obtError dReserved) s) (ite Ans (isDisplayName (codes (ruleHead q))) (h (obtError (cat (ruleHead q) dVariableName)) s) (symbolRuleAdd q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) : Ans ;
     (ps : (List Premise)) (subject : Tm) (ty : Tm) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (symbolRuleAdd (rule ps subject (none Tm) ty) th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
          =COMP= (ite Ans (isNoName (undeclaredInside th subject)) (k (addTyping th (rule ps subject (none Tm) ty)) s) (h (obtError (cat dLeftUses (cat (firstOr (undeclaredInside th subject)) dNotAbove))) s)) : Ans ;
@@ -3183,7 +3264,7 @@ Const distinct (what : String) (xs : (List String)) (s : State) (k (a1 : Unit) (
          =COMP= (check th ctx (rigid pr) (rigid st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
     (n : String) (st : Tm) (proof : (Option Tm)) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (declareStatement n st proof th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
-         =COMP= (anyAboutName n (append Rule (thTypings th) (thEquations th)) s (b. s1. (ite Ans b (h (obtError (cat n dHasRules)) s1) (ite Ans (isIn n (theoremNames (thTheorems th))) (h (obtError (cat n dDeclared)) s1) (ite Ans (eqName n wType0) (h (obtError dReserved) s1) (check th (context (nil (Prod String Tm)) (nil Premise)) st isTypeTm s1 (z. s2. (statementProof th proof st s2 (z2. s3. (k (addTheorem th n st) s3)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))))) (y1. y2. (h y1 y2))) : Ans ;
+         =COMP= (anyAboutName n (append Rule (thTypings th) (thEquations th)) s (b. s1. (ite Ans b (h (obtError (cat n dHasRules)) s1) (ite Ans (isIn n (theoremNames (thTheorems th))) (h (obtError (cat n dDeclared)) s1) (ite Ans (eqName n wType0) (h (obtError dReserved) s1) (ite Ans (isDisplayName (codes n)) (h (obtError (cat n dVariableName)) s1) (check th (context (nil (Prod String Tm)) (nil Premise)) st isTypeTm s1 (z. s2. (statementProof th proof st s2 (z2. s3. (k (addTheorem th n st) s3)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))))))) (y1. y2. (h y1 y2))) : Ans ;
     (th : Theory) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (statementProof th (none Tm) st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
          =COMP= (k unit s) : Ans ;
