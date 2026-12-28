@@ -246,10 +246,9 @@ abbrevFm HalfInner (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)
 abbrevTerm halfOver (K : OrderedField) (c : (rel (ring K))) (e : (rel (ring K))) : (rel (ring K)) := (rmul (ring K) (finv K c) (rmul (ring K) (fhalf K) e)) ;
 
 abbrevFm OuterAt (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (G : (NormedSpace K)) (g : (Fun K F G)) (f : (Fun K E F)) (a : (el (vecs E))) (M : (Fun K F G)) (c : (rel (ring K))) (e : (rel (ring K))) (y : (el (vecs E))) := (RemainderAt K F G g (f a) M (halfOver K c e) (f y)) ;
-abbrevFm Positive (K : OrderedField) (e : (rel (ring K))) := (flt K (rzero (ring K)) e) ;
 
 # c is the growth of f, C the bound of M
-Schema outer_small (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (G : (NormedSpace K)) (g : (Fun K F G)) (f : (Fun K E F)) (a : (el (vecs E))) (M : (Fun K F G)) (e : (rel (ring K))) (p : (Positive K e)) (y : (el (vecs E)))
+Schema outer_small (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (G : (NormedSpace K)) (g : (Fun K F G)) (f : (Fun K E F)) (a : (el (vecs E))) (M : (Fun K F G)) (e : (rel (ring K))) (p : (flt K (rzero (ring K)) e)) (y : (el (vecs E)))
     (c : (rel (ring K))) (i : (GrowsBy K E F f a c y)) (h : (OuterAt K E F G g f a M c e y)) : (HalfOuter K E F G g f a M e y) :=
   (fle_trans K (norm G (outerRemainder K E F G g f a M y)) (rmul (ring K) (rmul (ring K) (finv K c) (rmul (ring K) (fhalf K) e)) (norm F (nsub K F (f y) (f a)))) (rmul (ring K) (rmul (ring K) (fhalf K) e) (norm E (nsub K E y a))) h
     (fquotient_le K c (rmul (ring K) (fhalf K) e) (norm E (nsub K E y a)) (norm F (nsub K F (f y) (f a))) (fst i) (fhalf_of_pos K e p) (snd i))) ;
