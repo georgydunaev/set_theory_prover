@@ -14,13 +14,15 @@ import html
 import os
 import re
 import sys
+import unicodedata
 
-TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
-                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*|])|(?P<space>\s+)|(?P<other>.)")
+TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
+                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*|-])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
-               "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem"}
+               "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
+               "discouraged": "comment"}
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
@@ -147,11 +149,23 @@ def links_of(path, text, others):
     return links
 
 
+def shown_name(name):
+    r"""A name like \Gamma_1 as plain in program/shared/libs/display_name.ML shows it: with the Greek letter."""
+    letter = re.match(r"\\([A-Za-z]+)", name)
+    if not letter:
+        return name
+    # Unicode calls lambda "lamda"
+    word = letter[1].lower().replace("lambda", "lamda")
+    size = "CAPITAL" if letter[1][0].isupper() else "SMALL"
+    return unicodedata.lookup(f"GREEK {size} LETTER {word.upper()}") + name[letter.end():]
+
+
 def lines_of(text, symbols, words=()):
     """The lines of the file, each a list of (text, role). The names in words are shown without their symbol."""
     lines = [[]]
     for kind, word, role in read_tokens(text):
         shown = SYMBOLS.get(word, word) if symbols and word not in words and kind in ("word", "mark") and role not in ("name", "bound") else word
+        shown = shown_name(shown) if symbols and kind == "word" else shown
         for i, part in enumerate(shown.split("\n")):
             if i:
                 lines.append([])
@@ -234,7 +248,7 @@ def fragments(text, directory):
     Both as written, with the symbols of SYMBOLS; the pages of the systems with a theory file show them."""
     os.makedirs(directory, exist_ok=True)
     coloured = lines_of(text, False)
-    symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else t
+    symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else shown_name(t) if role == "bound" else t
     shown = [[f'<span class="{role}">{html.escape(symbol(t, role))}</span>' if role else html.escape(symbol(t, role))
               for t, role in line] for line in coloured]
     source, rules, block = text.split("\n"), [], []
@@ -246,7 +260,7 @@ def fragments(text, directory):
         if line == "End ;":
             rules.append("\n".join(p for _, p in block))
             block = []
-        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ")) for l, _ in block):
+        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ", "discouraged ")) for l, _ in block):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")

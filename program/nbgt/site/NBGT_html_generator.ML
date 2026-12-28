@@ -140,7 +140,7 @@ local
     else raise Fail ("NBGT.nbgt: proof replay mismatch for " ^ name)) NBGTTheorems.proofs
   val nbgt_source = NBGTPrint.source_file NBGTTheorems.proofs
 in
-  val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
+  val _ = publish_labelled NBGTTheorems.discouraged {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    source_text = SOME nbgt_source,
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
                    articles = ["syntax", "rules", "model"],

@@ -312,6 +312,10 @@ CHECK_ERRORS = [
     'Thm a : (Id Nat 0 0) := (refl true) ;',
     'Const c (A : type) (x : A) |- (c A x) : A ; End ; Thm a : Nat := (c Bool true) ;',
     'Thm a : (Id Nat) := 0 ;',
+    # a name like LaTeX is for variables and premises
+    r'Const f (\Gamma : Nat) (A_{12} : Nat) |- (f \Gamma A_{12}) : Nat ; End ; Thm a : (Pi (\pi_0 : Nat) -> Nat) := (fn (x : Nat) => x) ;',
+    r'Const \Gamma \Gamma : Nat ; End ;', r'Thm A_{12} : Nat := 0 ;', r'abbrevTerm \Gamma_1 (x : Nat) : Nat := x ;',
+    r'Thm a : Nat := \Gamma ; discouraged a : weaker use b ;',
 ]
 
 
@@ -352,6 +356,15 @@ ERRORS = [
     'Thm a : "ab := c ;',
     'Thm a : "a\\q" := c ;',
     'Thm a : "a\\"b\\n" := c ;',
+    # names of variables like LaTeX (DisplayName), and what is no such name
+    r"x \Gamma \Gamma_1 \Gamma_{12} A_{ij} t_{prog} A_{1} \omega_0 a\pi(\eta.\zeta)",
+    *["\n" + n for n in (r"\Foo", r"\Gamma_{1}", r"\Gamma_12", r"\omega", "Ab_{ij}", "2_{a}", "A_{}", "A_{i", "A_{i j}", "A_{ij}b", "A_{ij}_1",
+                         "A_{i_j}", r"\Gamma'", r"\Gammax", "\\", "A{i}", "A_1{", "}")],
+    # labels: they are read and give no block
+    "discouraged a : demonstration ; Thm b : c := d ; discouraged b : bad-definition use a allowed c d ;",
+    "discouraged a : weaker use (b) ;",
+    "discouraged a demonstration ;",
+    "discouraged a : weaker",
 ]
 
 

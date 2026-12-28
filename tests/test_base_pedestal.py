@@ -5,7 +5,8 @@ import subprocess
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["shared/libs/000_use_all_libs.ML", "base/base_pedestal.ML", "base/base_deduction.ML", "base/base_theorems.ML",
+FILES = ["shared/libs/000_use_all_libs.ML", "shared/libs/display_name.ML", "shared/libs/marked_names.ML",
+         "base/base_pedestal.ML", "base/base_deduction.ML", "base/base_theorems.ML",
          "base/base_print.ML"]
 LIBRARY = FILES + ["base/base_trees.ML", "base/base_prover.ML", "base/base_pairs.ML",
                    "base/base_inference.ML", "base/class_prover.ML", "base/base_library.ML",
@@ -33,9 +34,11 @@ class TestBasePedestal(unittest.TestCase):
     def test_library_loads(self):
         # a proof that the pedestal refuses, or that the search does not find, raises while loading
         code, out = poly(LIBRARY, "val _ = List.app (fn (_, th) => ignore (BasePedestal.concl th)) "
-                                  "(BaseLibrary.theorems () @ BaseInference.theorems);")
+                                  "(BaseLibrary.theorems () @ BaseInference.theorems);\n"
+                                  'use "../tests/base_labels.ML";')
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
+        self.assertIn("@@ok base_labels", out)
         self.assertEqual([l for l in out.splitlines() if "@@FAIL" in l], [])
 
     def test_a_definition_takes_a_new_name(self):

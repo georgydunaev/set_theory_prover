@@ -6,14 +6,16 @@
    Loaded by the generators of these systems, after html_common.ML,
    minimal_system_pages.ML and obt_type_checker.ML. *)
 
+use "obt/obt_labels.ML";
+
 structure TypeTheoryPages =
 struct
 local
   open ObtTypeChecker MinimalSystemPages
 
   fun commas xs = String.concatWith ", " xs
-  (* [WHY] a binder that the type checker opened has a % in its name *)
-  fun shown_name x = hd (String.fields (fn c => c = #"%") x)
+  (* a variable or a premise. [WHY] a binder that the type checker opened has a % in its name *)
+  fun shown_name x = DisplayedNames.mark (hd (String.fields (fn c => c = #"%") x))
 
   fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
     | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
@@ -48,8 +50,8 @@ local
     case numeral t of SOME n => IntInf.toString n | NONE =>
     case t of
         Var x => shown_name x
-      | Meta (m, args) => application m (List.map (fn a => ([], a)) args)
-      | Par (m, args) => application m (List.map (fn a => ([], a)) args)
+      | Meta (m, args) => application (shown_name m) (List.map (fn a => ([], a)) args)
+      | Par (m, args) => application (shown_name m) (List.map (fn a => ([], a)) args)
       | Sym ("Pi", [([], a), ([x], b)]) =>
           if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ body b
           else operand a ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
@@ -77,7 +79,7 @@ local
   and body t = if is_arrow t orelse (is_infix t andalso not (is_relation t)) then operand t else shown_term t
   (* (x. (B x)) is shown B, as the file may write it *)
   and argument (xs, Meta (m, args)) =
-        if not (List.null xs) andalso args = List.map Var xs then m
+        if not (List.null xs) andalso args = List.map Var xs then shown_name m
         else String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term (Meta (m, args))
     | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^
         (if binds t andalso not (is_arrow t) then operand t else shown_term t)
@@ -85,8 +87,8 @@ local
   and typing t a = t ^ " : " ^ operand a
 
   fun premise ({ name, params, ty } : Premise) =
-    typing (if List.null params then name
-            else name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ty
+    typing (if List.null params then shown_name name
+            else shown_name name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ty
   fun rule_text ({ premises, subject, other, ty } : Rule) =
     (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
     typing (operand subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ operand u)) ty
@@ -111,31 +113,15 @@ local
         "Formation" => "Formation rule" | "Introduction" => "Introduction rule" | "Elimination" => "Elimination rule"
       | "Typing" => "Typing rule" | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
-
-  (* the names that a term uses, each once *)
-  fun names_in t =
-    let
-      fun add (n, acc) = if List.exists (fn m => m = n) acc then acc else n :: acc
-      fun go (Var _, acc) = acc
-        | go (Sym (f, args), acc) = List.foldl (fn ((_, a), acc) => go (a, acc)) (add (f, acc)) args
-        | go (Meta (_, args), acc) = List.foldl go acc args
-        | go (Par (_, args), acc) = List.foldl go acc args
-    in go (t, []) end
 in
-  (* the theorems of a theory file with the names that their proofs cite *)
-  fun citations_of blocks = List.mapPartial
-    (fn TheoremBlock (name, _, proof) => SOME (name, names_in proof)
-      | SchemaBlock (name, _, _, proof) => SOME (name, names_in proof)
-      | AbbrevBlock ("abbrevPrf", name, _, _, proof) => SOME (name, names_in proof)
-      | _ => NONE) blocks
-
   (* articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
      system and no definitions, each with a title *)
   fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms, operations} =
     let
       val source = "program/obt/" ^ file
-      val blocks = read (theory_file_text ("obt/" ^ file))
+      val whole = theory_file_text ("obt/" ^ file)
+      val blocks = read whole
       (* [WHY] The pages say "accepted", so a rejected block stops the export. *)
       val () = List.app (fn { block, part, problem, ... } : Verdict =>
         case problem of NONE => ()
@@ -227,9 +213,9 @@ in
       val sections = rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @
                      axiom_sections @ [("Theorems", theorems)]
     in
-      publish
+      publish_labelled (ObtLabels.labels whole)
         {system = system, generator = generator, source = source, source_text = NONE,
-         subtitle = subtitle, articles = articles, citations = citations_of blocks,
+         subtitle = subtitle, articles = articles, citations = ObtLabels.citations blocks,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),

@@ -18,6 +18,9 @@ struct
   datatype formula = Sign of sign | Group of formula list
 
   fun plain s = Sign {unicode = s, ascii = s, meaning = Plain, title = ""}
+  (* a variable. Its ASCII form is the name of the source file; page and plain compute what is shown of a name like \Gamma_{12}
+     from it (shared/libs/display_name.ML) *)
+  fun variable meaning x = Sign {unicode = DisplayName.plain x, ascii = x, meaning = meaning, title = ""}
   fun text notation formula =
     let fun add (Sign s, out) = notation s :: out
           | add (Group fs, out) = List.foldl add out fs
@@ -111,7 +114,7 @@ struct
       (* opening, the variable x of the sort, closing, and the body, in which x is bound *)
       fun binder opening (x, sort) closing body =
         let val n = !binders before binders := !binders + 1
-        in Group ([opening, Sign {unicode = x, ascii = x, meaning = Declared n, title = ""}] @ closing @ [formula_in ((x, n, sort) :: scope) body]) end
+        in Group ([opening, variable (Declared n) x] @ closing @ [formula_in ((x, n, sort) :: scope) body]) end
     in
       case t of
           Universe i => plain (largeTypeWord ^ "_" ^ IntInf.toString i)
@@ -121,8 +124,8 @@ struct
         | TClass => word "class-type" "the type of the classes" "Class"
         | TNat => constant "Nat" "Nat"
         | Var x => (case List.find (fn (y, _, _) => y = x) scope of
-                        SOME (_, n, _) => Sign {unicode = x, ascii = x, meaning = Bound n, title = ""}
-                      | NONE => plain x)
+                        SOME (_, n, _) => variable (Bound n) x
+                      | NONE => variable Plain x)
         | Const c => constant_sign c "" (spelling c)
         | NatLit n => constant "Nat" (IntInf.toString n)
         | Succ n => call (constant "Nat" "succ") [n]
@@ -217,7 +220,8 @@ struct
       fun id n = "term-binding-" ^ Int.toString n
       fun show {unicode, ascii, meaning, title} =
         let
-          val shown = html_escape unicode
+          (* only a variable has an ASCII form that is_new accepts *)
+          val shown = if DisplayName.is_new ascii then DisplayName.html {old = html_escape, subscript = htSub} ascii else html_escape unicode
           val other = if with_ascii andalso ascii <> unicode then [htAttr "data-ascii" (html_escape ascii)] else []
           fun link address = htAA ([htAttr "href" address, htAttr "class" "sym-link"] @ (if title = "" then [] else [htAttr "title" title]) @ other) shown
         in

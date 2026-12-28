@@ -162,4 +162,17 @@ local
   val _ = check "print, a binder avoids the free names"
     (NBGTPrint.formula (All (In (Bound 0, Free "x"))) = NBGTPrint.formula (all "y" (m "y" "x"))
      andalso String.isSubstring "y" (NBGTPrint.formula (all "y" (m "y" "x"))))
+  val _ = check "print, a name like LaTeX"
+    (MarkedNames.plain (NBGTPrint.formula (m "\\Gamma_{12}" "A_{ij}")) = g_greek_cap_gamma ^ "_{12} " ^ s_in ^ " A_{ij}"
+     andalso NBGTPrint.ascii_formula (m "\\Gamma_{12}" "A_{ij}") = "\\Gamma_{12} in A_{ij}")
+
+  (* the labels "discouraged" and the citations of the proofs *)
+  val citations = List.map (fn (n, pr) => (n, NBGTProof.citations_of NBGTTheorems.proofs pr)) NBGTTheorems.proofs
+  fun cites user name = List.exists (fn (u, cs) => u = user andalso DiscouragedUsage.member cs name) citations
+  val _ = check "a cited theorem is found, and its axioms are not"
+    (cites "universal_class" "empty_is_empty" andalso not (cites "universal_class" "intersection"))
+  val _ = List.app (DiscouragedUsage.checkLabel []) NBGTTheorems.discouraged
+  val _ = List.app (fn f => check f false) (DiscouragedUsage.faults
+    { labels = NBGTTheorems.discouraged, citations = citations,
+      known = DiscouragedUsage.member (List.map #1 NBGTTheorems.proofs @ List.map #1 axioms) })
 in end;

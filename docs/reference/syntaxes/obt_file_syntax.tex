@@ -18,6 +18,10 @@ When the type checker accepts a file is another question; its source, \code{prog
 Moreover, each \code{use} stands alone on its line, up to a comment, and its \code{STRING} is a path that ends in \code{.obt}. The path starts at the
 directory of the file, and no file uses itself, directly or through others.
 
+\code{NAME} contains names like \code{\textbackslash Gamma\_1} and \code{A\_\{ij\}}, which are formed as in \code{.mktd1} files. They are only for variables and premises.
+The declaration \code{discouraged} says that new proofs should not cite an entry, for a reason and with the entries to use instead. It has no meaning
+for the theorems of the file, and whether the reason exists is no question of syntax.
+
 \section{Abstract terms}
 \begin{definition}
 Let $x$ range over variables, $c$ over symbols and $P$ over premise names. Abstract terms $t$ and arguments $a$ are

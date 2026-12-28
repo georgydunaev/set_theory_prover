@@ -4,9 +4,9 @@
   (decision systems/discouraged-usage).
 
   A label stands beside its entry. In a library written in SML it is around the row of the entry (row) or after the
-  lemma (label); in a .mktd1 or .mktd3 file it is the declaration "discouraged" (readAdvice). The entries named under use
-  may cite the labelled entry, and so may those under allowed; tests/discouraged_usage.ML (MKTD1A) and
-  tests/discouraged_usage_mktd3.ML refuse any other citation.
+  lemma (label); in a .mktd1, .mktd3 or .obt file it is the declaration "discouraged" (readAdvice). The entries named under use
+  may cite the labelled entry, and so may those under allowed; tests/discouraged_usage.ML (MKTD1A),
+  tests/discouraged_usage_mktd3.ML and tests/obt_labels.ML refuse any other citation.
   [WHY] A label is advice about proofs and no part of the logic: the pedestal does not know it, and a proof that
   uses a discouraged entry is as valid as any other.
 **)

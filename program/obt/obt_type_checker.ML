@@ -14,6 +14,39 @@ structure ObtTypeChecker =
 struct
   exception ObtError of string
 
+  (* ---- names of variables ---- *)
+
+  (* [WHY] The names of program/shared/libs/display_name.ML, repeated because this file loads nothing;
+     tests/test_obt_type_checker_obt.py compares the two. The second list: letters that alone are signs of the notation. *)
+  val greekLetters =
+    ["alpha", "beta", "gamma", "delta", "zeta", "eta", "theta", "kappa", "mu", "nu", "xi", "pi", "rho", "sigma", "tau",
+     "upsilon", "phi", "chi", "psi", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Upsilon", "Phi", "Psi", "Omega"]
+  val greekSigns = ["epsilon", "iota", "lambda", "omega", "Pi", "Sigma"]
+
+  (* a name that is shown as a letter with a subscript: \Gamma, \Gamma_1, \Gamma_{12}, A_{ij} *)
+  fun displayName (name : string) : bool = Char.contains name #"\\" orelse Char.contains name #"{"
+
+  fun wellFormedDisplayName (name : string) : bool =
+    let
+      fun inBraces short cs =
+        case List.rev cs of
+            #"}" :: s => not (null s) andalso List.all Char.isAlphaNum s andalso not (short andalso length s = 1)
+          | _ => false
+      fun subscript short (#"_" :: #"{" :: cs) = inBraces short cs
+        | subscript short [#"_", c] = short andalso Char.isAlphaNum c
+        | subscript _ _ = false
+      fun letter cs alone names =
+        List.exists (fn w => String.isPrefix w (String.implode cs) andalso
+          (case List.drop (cs, size w) of [] => alone | rest => subscript true rest)) names
+    in
+      case String.explode name of
+          #"\\" :: cs => letter cs true greekLetters orelse letter cs false greekSigns
+        | c :: cs => Char.isAlpha c andalso subscript false cs
+        | [] => false
+    end
+  val displayNameForm =
+    " is no name: write \\Gamma, \\Gamma_1, \\Gamma_{12} or A_{ij}; epsilon, iota, lambda, omega, Pi and Sigma need a subscript"
+
   (* ---- terms ---- *)
 
   (* Sym (s, args): the symbol s with its arguments; an argument binds the names in front of it.
@@ -548,6 +581,8 @@ struct
   (* [WHY] `type` is no symbol. With abbrevFm type := (Forall (P : prop) -> P), every type, such as Nat : type,
      would be a proof of that formula. *)
   val reserved = "type is no name for a symbol or a theorem: A : type says that A is a type"
+  fun refuseVariableName f =
+    if displayName f then raise ObtError (f ^ " is a name for a variable or a premise, not for a symbol or a theorem") else ()
 
   val empty : Theory = { typings = [], equations = [], sorts = [], inclusions = [], theorems = [] }
 
@@ -600,6 +635,7 @@ struct
       val _ = if List.exists (fn (n, _) => n = about rule) theorems
               then raise ObtError (about rule ^ " is already a theorem") else ()
       val _ = if mentions ["type"] subject then raise ObtError reserved else ()
+      val _ = case subject of Sym (f, _) => refuseVariableName f | _ => ()
     in
       case other of
           NONE =>
@@ -753,6 +789,7 @@ struct
                  then raise ObtError (name ^ " already has rules") else ();
                  if List.exists (fn (n, _) => n = name) theorems then raise ObtError (name ^ " is already declared") else ();
                  if name = "type" then raise ObtError reserved else ();
+                 refuseVariableName name;
                  checkIsType th ctx st;
                  case proof of SOME pr => check th ctx pr st | NONE => ();
                  { typings = typings, equations = equations, sorts = sorts, inclusions = inclusions, theorems = (name, st) :: theorems })
@@ -776,8 +813,13 @@ struct
       fun skip (#"\n" :: cs) = #"\n" :: cs
         | skip (_ :: cs) = skip cs
         | skip [] = []
-      fun word acc (c :: cs) = if isName c then word (c :: acc) cs else (String.implode (List.rev acc), c :: cs)
+      (* a name; after _ also a subscript in braces, which wellFormedDisplayName judges *)
+      fun word acc (#"_" :: #"{" :: cs) = braces (#"{" :: #"_" :: acc) cs
+        | word acc (c :: cs) = if isName c then word (c :: acc) cs else (String.implode (List.rev acc), c :: cs)
         | word acc [] = (String.implode (List.rev acc), [])
+      and braces acc (#"}" :: cs) = word (#"}" :: acc) cs
+        | braces acc (c :: cs) = if isName c then braces (c :: acc) cs else (String.implode (List.rev acc), c :: cs)
+        | braces acc [] = (String.implode (List.rev acc), [])
       fun go _ [] = []
         | go n (#"\n" :: cs) = go (n + 1) cs
         | go n (#"#" :: cs) = go n (skip cs)
@@ -789,9 +831,12 @@ struct
         | go n (#"\"" :: cs) = literal n [] cs
         | go n (c :: cs) =
             if Char.isSpace c then go n cs
-            else if Char.contains "():;.*|" c then (Mark (String.str c), n) :: go n cs
-            else if isName c then
-              let val (w, rest) = word [] (c :: cs)
+            else if Char.contains "():;.*|-" c then (Mark (String.str c), n) :: go n cs
+            else if isName c orelse c = #"\\" then
+              let
+                val (w, rest) = if c = #"\\" then word [c] cs else word [] (c :: cs)
+                val _ = if displayName w andalso not (wellFormedDisplayName w)
+                        then raise ObtError ("line " ^ Int.toString n ^ ": " ^ w ^ displayNameForm) else ()
               in (if List.all Char.isDigit (String.explode w) then Num (valOf (IntInf.fromString w)) else Word w, n) :: go n rest end
             else raise ObtError ("line " ^ Int.toString n ^ ": unexpected character " ^ String.str c)
       (* [WHY] (operator, 2026-12-20) A string "ab" is a String: implode of the list of its bytes, each a
@@ -1030,6 +1075,19 @@ struct
             NONE => []
           | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
           | SOME (Word "Const") => let val b = constBlock theorems in b :: blocks theorems end
+          (* discouraged NAME : REASON use A ... allowed B ... ; [WHY] It says what a page shows and what an author should
+             not cite. No verdict depends on it, so it gives no block; obt_labels.ML reads it (#8599). *)
+          | SOME (Word "discouraged") =>
+              let
+                val _ = advance ()
+                val _ = (ignore (name ()); mark ":")
+                fun rest () =
+                  case peek () of
+                      SOME (Mark ";") => advance ()
+                    | SOME (Mark "-") => (advance (); rest ())
+                    | SOME (Word _) => (advance (); rest ())
+                    | _ => fail "a name or ;"
+              in rest (); blocks theorems end
           | SOME (Word "Schema") =>
               let
                 val _ = advance ()
@@ -1065,7 +1123,7 @@ struct
                   val st = term names
                   val _ = mark ";"
                 in AxiomBlock (n, ps, st) :: blocks theorems end
-              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Const, Axm, Schema, Thm or an abbreviation"
+              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation"
               else
                 let
                   val _ = advance ()
@@ -1078,7 +1136,7 @@ struct
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
-          | _ => fail "Type, Const, Axm, Schema, Thm or an abbreviation"
+          | _ => fail "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation"
     in blocks cited end
 
   fun read (text : string) : Block list = readAfter [] text

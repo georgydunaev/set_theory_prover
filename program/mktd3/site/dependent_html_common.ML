@@ -25,6 +25,8 @@ use "mktd3/pedestal/dependent_eval.ML";
 use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
+use "shared/libs/display_name.ML";
+use "shared/html/discouraged_fields.ML";
 use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
 use "mktd3/site/mktd3_symbol_references.ML";
@@ -121,6 +123,11 @@ local
     if #kind d = References.Axiom andalso #count (uses ()) (#name d) > 0 then SOME (#name d) else NONE) (#declarationPages index)
 in
   fun used_by name = UsedBy.cell (uses ()) link name
+  (* the labels "usage discouraged" of the entries of the system *)
+  fun labels () = List.filter (is_shown o #1) VerifiedTheorems.discouraged
+  fun discouraged_fields name = DiscouragedFields.fields (labels ()) "" link name
+  fun discouraged_text name = case DiscouragedFields.outline_text (labels ()) name of "" => "" | c => "  " ^ c ^ "\n"
+  fun discouraged_html name = case DiscouragedFields.outline_html (labels ()) link name of "" => "" | c => "  " ^ c ^ "\n"
   fun most_used_body () =
     UsedBy.ranking (uses ()) link [("Theorems", of_kind VerifiedTheorems.Derived),
       ("Axioms", of_kind VerifiedTheorems.Axiomatic @ other_axioms ()), ("Definitions", of_kind VerifiedTheorems.Definitional)]
@@ -228,7 +235,8 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
-    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Pedestal AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ row_unless_usual "Verification" ver_status ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ row_unless_usual "Definitions Used" (if null defs_used then NONE else SOME (nbg_names_html "" defs_used)) ^ htTr (htThA [htAttr "class" "field-name"] UsedBy.label ^ htTdA [htAttr "class" "field-value"] (used_by name)) ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Pedestal AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ row_unless_usual "Verification" ver_status ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ row_unless_usual "Definitions Used" (if null defs_used then NONE else SOME (nbg_names_html "" defs_used)) ^
+    String.concat (List.map (fn (label, cell) => row_unless_usual label (SOME cell)) (discouraged_fields name)) ^ htTr (htThA [htAttr "class" "field-name"] UsedBy.label ^ htTdA [htAttr "class" "field-value"] (used_by name)) ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun render_nbg_sections grouped =
@@ -473,7 +481,8 @@ fun outline2_plain rows : string =
         | e :: others =>
             equation_plain "Def" e ^ String.concat (List.map (equation_plain "where") others))
      else let val (shown, abbreviations) = written_statement (name, st)
-          in "  " ^ term_to_unicode shown ^ "\n" ^ String.concat (List.map (equation_plain "where") abbreviations) end)) rows);
+          in "  " ^ term_to_unicode shown ^ "\n" ^ String.concat (List.map (equation_plain "where") abbreviations) end) ^
+    discouraged_text name) rows);
 
 (* The symbol a definitional statement defines, after its Pi binders: the head S of
    Iff (S ...) _, Iff (In z (S ...)) _ (by its members), Iff (Id Class X (S ...)) _ (X bound) or
@@ -547,8 +556,9 @@ fun outline2_html rows : string =
             equation_html "Def" e ^ String.concat (List.map (equation_html "  where") others))
      else let val (shown, abbreviations) = written_statement (name, st)
           in "  " ^ linked_term shown ^ "\n" ^
-             String.concat (List.map (equation_html "  where") abbreviations) end ^
-          (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else ""))) rows);
+             String.concat (List.map (equation_html "  where") abbreviations) end) ^
+    discouraged_html name ^
+          (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else "")) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
    MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one pedestal signature). *)
@@ -658,7 +668,8 @@ fun declaration_systems (d: References.declaration) =
 fun write_declaration (d: References.declaration) =
   let val body = htSectionA [htAttr "class" "entries-section"]
         ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration_systems d ^ declaration (#name d) (#statement d) ^
-         (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^ evidence (#related d))
+         (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^
+         String.concat (List.map (fn (label, cell) => htP (label ^ ": " ^ cell)) (discouraged_fields (#name d))) ^ evidence (#related d))
   in write_both (References.declarationHref d) (entity_page (html_escape (#title d), body)) end
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the
@@ -672,9 +683,11 @@ fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
     val constants = VerifiedTheorems.citationContext th
     val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t}
     val text = TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th)))
-    fun isWord c = Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+    (* also the characters of a name like \Gamma_{12}; nothing else in the text has them *)
+    fun isWord c = Char.isAlphaNum c orelse Char.contains "_'\\{}" c
     fun link word =
-      if List.exists (fn r : VerifiedTheorems.TheoremRecord => #name r = word) (#records index)
+      if DisplayName.is_new word then DisplayName.html {old = html_escape, subscript = htSub} word
+      else if List.exists (fn r : VerifiedTheorems.TheoremRecord => #name r = word) (#records index)
       then htAA [htAttr "class" "sym-link", htAttr "href" (References.recordPage word)] (html_escape word)
       else case References.lookup word of
                SOME d => htAA [htAttr "class" "sym-link", htAttr "href" (References.declarationHref d)] (html_escape word)

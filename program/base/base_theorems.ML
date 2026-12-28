@@ -1,4 +1,5 @@
-(* program/base/base_theorems.ML: the few theorems of BASE. Load after base_deduction.ML. Untrusted: every thm comes from
+(* program/base/base_theorems.ML: the few theorems of BASE. Load after base_deduction.ML and
+   shared/libs/discouraged_usage.ML. Untrusted: every thm comes from
    the axioms and rules of BasePedestal.
    Design and axiom choices: base_pedestal.ML.dev.md. *)
 
@@ -54,5 +55,8 @@ struct
        ("empty_is_empty", empty_is_empty),
        ("universal_class", universal_class),
        ("russell_class_is_proper", russell_class_is_proper)]
+    (* the theorems of BASE whose use in new proofs is discouraged (decision systems/discouraged-usage); tests/base_labels.ML *)
+    val discouraged : (string * DiscouragedUsage.Advice) list =
+      [("russell_class_is_proper", { reason = DiscouragedUsage.Demonstration, use = [], allowed = [] })]
   end
 end;

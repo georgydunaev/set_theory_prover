@@ -151,7 +151,7 @@ local
          "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
     htP ("Pedestal: " ^ shown "program/base/base_pedestal.ML" ^ ".")
 in
-  val _ = publish
+  val _ = publish_labelled BaseTheorems.discouraged
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",
      source = "program/base/", source_text = NONE,
      subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,

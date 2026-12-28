@@ -30,6 +30,10 @@ first: `(implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) (cons UChar8 (uch
 its line (both readers expand it into these tokens, so it has no term of its own); and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.
+A variable or a premise may have a name like `\Gamma_1` or `A_{ij}` (decision `systems/display-names`). The type checker knows the
+Greek letters by itself; `tests/obt_labels.ML` compares it with `program/shared/libs/display_name.ML`.
+`discouraged NAME : REASON use A allowed B ;` is a label (decision `systems/discouraged-usage`): `read` skips it, and `obt_labels.ML`
+gives it to the pages and to the test.
 A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule. In the files of this
 repository each block has all five, in the order Formation, Introduction, Elimination, Computation, Uniqueness, and an empty one has a
 comment with the reason (`tests/test_type_sections.py`). An Elimination section that begins with `(P : S) |- P : type` is

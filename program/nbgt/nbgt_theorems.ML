@@ -1,5 +1,5 @@
 (* program/nbgt/nbgt_theorems.ML: derived rules and the few theorems of NBGT.
-   Load after nbgt_pedestal.ML. Untrusted: every thm comes from the axioms and rules of NBGTPedestal.
+   Load after nbgt_pedestal.ML and shared/libs/discouraged_usage.ML. Untrusted: every thm comes from the axioms and rules of NBGTPedestal.
    Design and axiom choices: nbgt_pedestal.ML.dev.md. *)
 
 (* [WHY] Named Hilbert steps (#8482, decision mktd3/outline-downloads): each step calls NBGTPedestal
@@ -54,6 +54,24 @@ struct
                 | Mp (a, b) => go (b, go (a, acc))
                 | Gen (_, a) => go (a, acc)
                 | _ => acc)
+    in go (root, []) end
+
+  (* the axioms and the named theorems that a proof cites itself: the proofs of other theorems are not entered *)
+  fun citations_of (named : (string * proof) list) root =
+    let
+      val seen = ref ([] : int list)
+      fun add (n, acc) = if List.exists (fn m => m = n) acc then acc else n :: acc
+      fun go (pr as Proof (i, _, st), acc) =
+        if List.exists (fn j => j = i) (!seen) then acc
+        else (seen := i :: !seen;
+              case List.find (fn (_, other) => id_of other = i andalso i <> id_of root) named of
+                  SOME (n, _) => add (n, acc)
+                | NONE =>
+                    case step_of pr of
+                        Axiom n => add (n, acc)
+                      | Mp (a, b) => go (b, go (a, acc))
+                      | Gen (_, a) => go (a, acc)
+                      | _ => acc)
     in go (root, []) end
 
   fun replay root =
@@ -295,5 +313,8 @@ struct
        ("in_transitive_set", in_transitive_set)]
     val theorems : (string * NBGTPedestal.thm) list =
       List.map (fn (n, pr) => (n, NBGTProof.thm_of pr)) proofs
+    (* the theorems whose use in new proofs is discouraged (decision systems/discouraged-usage); tests/nbgt_pedestal.ML *)
+    val discouraged : (string * DiscouragedUsage.Advice) list =
+      [("in_transitive_set", { reason = DiscouragedUsage.Weaker, use = ["tarski", "universe_contains"], allowed = [] })]
   end
 end;

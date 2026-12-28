@@ -1,5 +1,6 @@
 (* program/nbgt/nbgt_print.ML: terms and formulas of NBGT as text, with the abbreviations folded back.
-   Load after nbgt_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
+   Load after nbgt_pedestal.ML, shared/libs/unicodedefs.ML, notation.ML and marked_names.ML. Untrusted: display only.
+   In the Unicode notation a name like \Gamma_{12} is marked (marked_names.ML); the ASCII notation keeps the name.
    Design and axiom choices: nbgt_pedestal.ML.dev.md. *)
 
 structure NBGTPrint =
@@ -49,7 +50,7 @@ struct
        times : string, union : string -> string, power : string -> string, omega : string,
        choice : string -> string, empty : string, bot : string, impl : string, iff : string,
        and_ : string, or_ : string, neg : string, neq : string option, notin : string option, in_ : string, forall : string, exists : string,
-       derives : string}
+       derives : string, name : string -> string}
 
     val unicode_signs : signs =
       {pair = fn (a, b) => s_l_math_angle ^ a ^ ", " ^ b ^ s_r_math_angle,
@@ -57,7 +58,7 @@ struct
        union = fn a => s_union ^ a, power = fn a => s_pow ^ a, omega = s_omega,
        choice = fn a => s_eps_set ^ "(" ^ a ^ ")", empty = s_empty_set,
        bot = s_bot, impl = s_impl, iff = s_iff, and_ = s_and, or_ = s_or, neg = s_neg, neq = SOME s_neq, notin = SOME g_not_an_element_of,
-       in_ = s_in, forall = g_for_all, exists = s_exis, derives = s_derives}
+       in_ = s_in, forall = g_for_all, exists = s_exis, derives = s_derives, name = MarkedNames.mark}
 
     (* ASCII notation of NOTATION.txt for NBGT.nbgt (#8482): opairK for Kuratowski pairs,
        n+ for binary intersection, Union/Power/EmptySet/omega, compl/choice as function calls. *)
@@ -67,7 +68,7 @@ struct
        union = fn a => "Union(" ^ a ^ ")", power = fn a => "Power(" ^ a ^ ")", omega = "omega",
        choice = fn a => "choice(" ^ a ^ ")", empty = "EmptySet",
        bot = "Bot", impl = "-->", iff = "<-->", and_ = "/\\", or_ = "\\/", neg = "~", neq = NONE, notin = NONE,
-       in_ = "in", forall = "forall ", exists = "exists ", derives = "|-"}
+       in_ = "in", forall = "forall ", exists = "exists ", derives = "|-", name = fn x => x}
 
     (* a function symbol or term abbreviation applied to arguments already shown *)
     fun application_with (sg : signs) name args =
@@ -104,7 +105,7 @@ struct
         case (fold (List.rev tabbrs), t) of
           (SOME s, _) => s
         | (NONE, Bound i) => List.nth (env, i)
-        | (NONE, Free x) => x
+        | (NONE, Free x) => #name sg x
         | (NONE, App (g, ts)) => application_with sg g (List.map (term_with_signs sg tabbrs env) ts)
       end
 
@@ -189,14 +190,14 @@ struct
       let
         fun go earlier [] = []
           | go earlier ((a : term_abbreviation) :: rest) =
-              (application_with sg (#name a) (#params a), term_with_signs sg earlier [] (#body a)) ::
+              (application_with sg (#name a) (List.map (#name (sg : signs)) (#params a)), term_with_signs sg earlier [] (#body a)) ::
               go (earlier @ [a]) rest
       in go [] term_abbreviations end
     fun definitions_with sg =
       let
         fun go earlier [] = []
           | go earlier ((a : abbreviation) :: rest) =
-              (#name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")",
+              (#name a ^ "(" ^ String.concatWith ", " (List.map (#name (sg : signs)) (#params a)) ^ ")",
                fold_with_signs sg earlier (#body a)) :: go (earlier @ [a]) rest
       in go [] abbreviations end
     val term_definitions = term_definitions_with unicode_signs
