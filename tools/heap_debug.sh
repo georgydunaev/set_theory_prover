@@ -67,12 +67,14 @@ case "${1:-}" in
     take_locks
     rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.trace
     # the files that the load opens, for tools/render_inputs.py; the options are those of tools/export_site.sh
+    # [WHY] shareCommonData: 40 seconds, and the state has 0.5 GB instead of 2.4 GB
     trace=()
     if strace -f -qq --seccomp-bpf -e trace=none true 2>/dev/null; then
       trace=(strace -f -q -y -s 4096 --seccomp-bpf -e signal=none -e trace=openat,clone,?clone3,?fork,?vfork -o "${f}.trace")
     fi
     (cd "${P}" && "${trace[@]}" poly -q --maxheap 3300 </dev/null --eval '
       (use "shared/html/html_common.ML"; use "mktd1/main/all.ML";
+       PolyML.shareCommonData PolyML.rootFunction;
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");
                    OS.Process.exit OS.Process.failure)')
