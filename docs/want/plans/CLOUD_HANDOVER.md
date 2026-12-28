@@ -5,7 +5,7 @@ the branch `claude/repo-issues-strategy-m91a7v`, where this work began, is merge
 Delete this file when the issues in work are closed.
 
 ## Set up a container
-- `apt-get install -y polyml libpolyml-dev`; for the articles also
+- `apt-get install -y polyml libpolyml-dev strace`; for the articles also
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
   Every step has to pass there too. The site run comes from the operator's machine. Tests that need Rocq or CakeML are skipped.

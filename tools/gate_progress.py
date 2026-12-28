@@ -3,7 +3,8 @@
 
   python3 tools/gate_progress.py LOG PID    # started by tools/verify_pedestals.sh; ends with process PID
 
-LOG has the lines of the gate: "TITLE" when a step begins, "TITLE<tab>SECONDS<tab>PASS|FAIL" when it ends.
+LOG has the lines of the gate: "TITLE" when a step begins, "TITLE<tab>SECONDS<tab>PASS|FAIL" when it ends,
+or only "TITLE<tab>0<tab>SKIP" (tools/step_memory.py).
 
 [WHY] The page shows the state of the last second and keeps the text that is selected
 in the browser. So it is not reloaded: it reads build/gate_progress.js every second (a script, because a
@@ -100,9 +101,12 @@ def main(log, pid):
     start = time.time()
     with open(os.path.join(REPO, "tools", "verify_pedestals.sh"), encoding="utf-8") as f:
         script = f.read()
-    # the steps after this line run only with --full
-    fast = script.split('if [ "${MODE}" = "--full" ]')[0]
-    titles = re.findall(r'^\s*step "([^"]*)"', script if "--full" in sys.argv else fast, re.M)
+    # the steps after these lines do not run in every mode
+    if "--full" not in sys.argv:
+        script = script.split('\nif [ "${MODE}" = "--full" ]')[0]
+        if "--changed" not in sys.argv:
+            script = script.split('\nif [ "${MODE}" != fast ]')[0]
+    titles = re.findall(r'^\s*step(?:_always)? "([^"]*)"', script, re.M)
     try:
         with open(TIMES, encoding="utf-8") as f:
             times = json.load(f)
@@ -117,12 +121,14 @@ def main(log, pid):
         with open(log, encoding="utf-8", errors="replace") as f:
             for line in f.read().splitlines():
                 title, *rest = line.split("\t")
-                if rest:
+                if rest and rest[1] == "SKIP":      # it never began
+                    steps.append({"title": title, "begin": now, "seconds": 0, "result": "SKIP"})
+                elif rest:
                     steps[-1].update(seconds=int(rest[0]), result=rest[1])
                 else:
                     steps.append({"title": title, "begin": begins.setdefault(title, now), "seconds": 0,
                                   "result": "running" if running else "stopped"})
-        ended = [s for s in steps if s["result"] in ("PASS", "FAIL")]
+        ended = [s for s in steps if s["result"] in ("PASS", "FAIL", "SKIP")]
         failed = sum(s["result"] == "FAIL" for s in ended)
         seen = {s["title"] for s in steps}
         rest = [t for t in titles if t not in seen]
@@ -140,7 +146,7 @@ def main(log, pid):
                      else "No earlier run was timed, so the bar is a rough guess."}) + ");\n")
         if not running:
             if complete:
-                write(TIMES, json.dumps({s["title"]: s["seconds"] for s in steps}, indent=1))
+                write(TIMES, json.dumps(times | {s["title"]: s["seconds"] for s in steps if s["result"] != "SKIP"}, indent=1))
             return
         time.sleep(1)
 
