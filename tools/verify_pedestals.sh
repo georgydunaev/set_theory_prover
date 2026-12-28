@@ -127,6 +127,36 @@ ok()   { mark pass "${STEP%%.*}"; took PASS; echo "PASS"; }
 # without a hard-coded count.
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
 bad()  { took FAIL; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+MEMORY_LIMIT="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
+[ "${MEMORY_LIMIT}" != max ] || MEMORY_LIMIT=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 1024 ))
+# slice TITLE SECONDS MAXHEAP FILE: a test file that is a process of its own. It waits for run_slices, which runs several
+# at a time in the cloud (operator, 2026-12-28); each needs at most 2 GB. Elsewhere they run one after another.
+SLICE_LANES=1
+if [ "${CLAUDE_CODE_REMOTE:-}" = true ] && [ "${MEMORY_LIMIT}" -ge 12884901888 ]; then SLICE_LANES=3; fi
+LONG_SLICES=(); SLICES=()
+slice() {
+  if unchanged "${1%%.*}"; then SKIPPED=$(( SKIPPED + 1 )); printf '%s\t0\tSKIP\n' "$1" >> "${TMP}/progress.log"
+  elif [ "$2" -gt 90 ]; then LONG_SLICES+=("$@")   # the longest first, so that none is left alone at the end
+  else SLICES+=("$@"); fi
+}
+run_slice() {  # one slice; its lines are printed together when it ends
+  local name log verdict=PASS t0=${SECONDS} id="${1%%.*}"
+  name="$(basename "$4" .ML)"; log="${TMP}/${name}.log"; name="$(cut -d_ -f1,2 <<< "${name}")"
+  echo "$1" >> "${TMP}/progress.log"; mark begin "${id}"
+  (cd "${REPO}" && timeout "$2" poly -q --maxheap "$3" --use "$4" </dev/null > "${log}" 2>&1) \
+    && { all_passed "${name}" "${log}" || grep -q "^${name}: OK" "${log}"; } || verdict=FAIL
+  [ "${verdict}" = FAIL ] || mark pass "${id}"
+  printf '%s\t%s\t%s\n' "$1" "$(( SECONDS - t0 ))" "${verdict}" >> "${TMP}/progress.log"
+  printf '%s\n' "$(printf '%-62s%5ss %s\n' "$1" "$(( SECONDS - t0 ))" "${verdict}"
+    [ "${verdict}" = PASS ] || tail -15 "${log}" | sed 's/^/    /')"
+  [ "${verdict}" = PASS ]
+}
+run_slices() {
+  set -- "${LONG_SLICES[@]}" "${SLICES[@]}"
+  [ "$#" -gt 0 ] || return 0
+  export REPO TMP; export -f run_slice mark all_passed
+  printf '%s\0' "$@" | xargs -0 -n 4 -P "${SLICE_LANES}" bash -c 'run_slice "$@"' _ || FAILED=1
+}
 
 step_always "0a. every Python regression has one validation tier"
 if python3 "${REPO}/tools/check_gate_coverage.py" > "${TMP}/test-tiers.log" 2>&1; then
@@ -241,24 +271,13 @@ if (cd "${PROG}" && OBELISK_THEORY_EXPORT="${TMP}/theory_export.txt" timeout 110
    && grep -q "^ROUNDTRIP_OK " "${TMP}/roundtrip.log"; then ok; else bad "${TMP}/roundtrip.log"; fi
 
 # 4. formation-rule slice
-step "4. MKTD3 formation-rule slice" &&
-if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
-   && all_passed slice_e "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
+slice "4. MKTD3 formation-rule slice" 60 1500 tests/sml_slices/slice_e_mktd3_formation_rules.ML
 
-# 4b. MKTD1A reflection-rule & Fm0 stratification slice (#8090)
-step "4b. MKTD1A reflection-rule & Fm0 stratification slice" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_f_reflection_rules.ML </dev/null > "${TMP}/f.log" 2>&1) \
-   && all_passed slice_f "${TMP}/f.log"; then ok; else bad "${TMP}/f.log"; fi
+slice "4b. MKTD1A reflection-rule & Fm0 stratification slice" 90 2000 tests/sml_slices/slice_f_reflection_rules.ML
 
-# 4c. Carry-over audit slice (#8091)
-step "4c. Carry-over audit slice (#8091)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_g_carryover_audit.ML </dev/null > "${TMP}/g.log" 2>&1) \
-   && all_passed slice_g "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
+slice "4c. Carry-over audit slice (#8091)" 90 2000 tests/sml_slices/slice_g_carryover_audit.ML
 
-# 5. footprint report up to date
-step "4d. MKTD1A slice of refused proofs (audit 2026-11-26)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_refusals.ML </dev/null > "${TMP}/h.log" 2>&1) \
-   && all_passed slice_h "${TMP}/h.log"; then ok; else bad "${TMP}/h.log"; fi
+slice "4d. MKTD1A slice of refused proofs (audit 2026-11-26)" 90 2000 tests/sml_slices/slice_h_refusals.ML
 
 cat > "${TMP}/closed_axioms.ML" <<'SML'
 val _ = List.app PolyML.use (["shared/libs/node_memo.ML"] @
@@ -271,174 +290,72 @@ step "4d2. closed pedestal axioms and refused steps with Enc (tests/pedestal_clo
 if (cd "${PROG}" && timeout 120 poly -q --error-exit --maxheap 3300 --use "${TMP}/closed_axioms.ML" </dev/null > "${TMP}/closed_axioms.log" 2>&1) \
    && grep -q "^@@end" "${TMP}/closed_axioms.log" && ! grep -q "^@@FAIL" "${TMP}/closed_axioms.log"; then ok; else bad "${TMP}/closed_axioms.log"; fi
 
-step "4e. MKTD1A substitution properties, every binder kind" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
-   && all_passed slice_i "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi
-
-step "4f. MKTD3 slice of refused proofs (audit 2026-11-26, TKT-024)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_refusals.ML </dev/null > "${TMP}/j.log" 2>&1) \
-   && all_passed slice_j "${TMP}/j.log"; then ok; else bad "${TMP}/j.log"; fi
-
-step "4g. proof terms are proof terms (typed Prf, derive, every definition)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_k_proof_terms.ML </dev/null > "${TMP}/k.log" 2>&1) \
-   && all_passed slice_k "${TMP}/k.log"; then ok; else bad "${TMP}/k.log"; fi
-
-step "4h. external soundness report 2026-11-28, MKTD1A (#8109)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null > "${TMP}/l.log" 2>&1) \
-   && all_passed slice_l "${TMP}/l.log"; then ok; else bad "${TMP}/l.log"; fi
-
-step "4i. external soundness report 2026-11-28, MKTD3 alpha (#8110)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd3_alpha.ML </dev/null > "${TMP}/m.log" 2>&1) \
-   && all_passed slice_m "${TMP}/m.log"; then ok; else bad "${TMP}/m.log"; fi
-
-step "4j. second soundness audit 2026-11-28, MKTD1A (slice n)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_n_audit_2026_11_28.ML </dev/null > "${TMP}/n.log" 2>&1) \
-   && all_passed slice_n "${TMP}/n.log"; then ok; else bad "${TMP}/n.log"; fi
-
-step "4k. definition identity and alias provenance (slice o)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_o_definition_identity.ML </dev/null > "${TMP}/o.log" 2>&1) \
-   && all_passed slice_o "${TMP}/o.log"; then ok; else bad "${TMP}/o.log"; fi
-
-step "4l. MKTD3 signature separation and binder contexts (slice p)" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_p_mktd3_contexts.ML </dev/null > "${TMP}/p.log" 2>&1) \
-   && all_passed slice_p "${TMP}/p.log"; then ok; else bad "${TMP}/p.log"; fi
+slice "4e. MKTD1A substitution properties, every binder kind" 90 2000 tests/sml_slices/slice_i_subst_properties.ML
+slice "4f. MKTD3 slice of refused proofs (audit 2026-11-26, TKT-024)" 90 1500 tests/sml_slices/slice_j_mktd3_refusals.ML
+slice "4g. proof terms are proof terms (typed Prf, derive, every definition)" 90 2000 tests/sml_slices/slice_k_proof_terms.ML
+slice "4h. external soundness report 2026-11-28, MKTD1A (#8109)" 90 2000 tests/sml_slices/slice_l_soundness_report.ML
+slice "4i. external soundness report 2026-11-28, MKTD3 alpha (#8110)" 90 1500 tests/sml_slices/slice_m_mktd3_alpha.ML
+slice "4j. second soundness audit 2026-11-28, MKTD1A (slice n)" 90 2000 tests/sml_slices/slice_n_audit_2026_11_28.ML
+slice "4k. definition identity and alias provenance (slice o)" 90 2000 tests/sml_slices/slice_o_definition_identity.ML
+slice "4l. MKTD3 signature separation and binder contexts (slice p)" 60 1500 tests/sml_slices/slice_p_mktd3_contexts.ML
 
 step "4m. exporter certificate integration regressions" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_export_pedestal_gate.py > "${TMP}/export.log" 2>&1; then ok
 else bad "${TMP}/export.log"; fi
 
-step "4n. immutable ordinary definition certificates (slice q)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_q_frozen_definitions.ML </dev/null > "${TMP}/q.log" 2>&1) \
-   && all_passed slice_q "${TMP}/q.log"; then ok; else bad "${TMP}/q.log"; fi
-
-step "4o. MKTD3 simultaneous definition instantiation (slice r)" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_r_mktd3_instantiation.ML </dev/null > "${TMP}/r.log" 2>&1) \
-   && all_passed slice_r "${TMP}/r.log"; then ok; else bad "${TMP}/r.log"; fi
-
-step "4p. MKTD3 class membership sethood guards (slice s)" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd3_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
-   && all_passed slice_s "${TMP}/s.log"; then ok; else bad "${TMP}/s.log"; fi
-
-step "4q. MKTD1A membership definition guards (slice u)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_u_membership_definitions.ML </dev/null > "${TMP}/u.log" 2>&1) \
-   && all_passed slice_u "${TMP}/u.log"; then ok; else bad "${TMP}/u.log"; fi
-
-step "4r. immutable pedestal equality (slice v)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_v_pedestal_equality.ML </dev/null > "${TMP}/v.log" 2>&1) \
-   && all_passed slice_v "${TMP}/v.log"; then ok; else bad "${TMP}/v.log"; fi
+slice "4n. immutable ordinary definition certificates (slice q)" 90 2000 tests/sml_slices/slice_q_frozen_definitions.ML
+slice "4o. MKTD3 simultaneous definition instantiation (slice r)" 60 1500 tests/sml_slices/slice_r_mktd3_instantiation.ML
+slice "4p. MKTD3 class membership sethood guards (slice s)" 60 1500 tests/sml_slices/slice_s_mktd3_membership_guards.ML
+slice "4q. MKTD1A membership definition guards (slice u)" 90 2000 tests/sml_slices/slice_u_membership_definitions.ML
+slice "4r. immutable pedestal equality (slice v)" 90 2000 tests/sml_slices/slice_v_pedestal_equality.ML
 
 step "4s. Peano report provenance and downloadable SML bundle" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok; else bad "${TMP}/peano.log"; fi
 
-step "4t. shared NBG elaboration checks declared statements" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_proof_expression_to_pedestal.ML </dev/null > "${TMP}/w.log" 2>&1) \
-   && all_passed slice_w "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
-
-step "4t2. MKTD3 proof expressions unfold as the pedestal does (slice ar, #8509)" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_ar_mktd3_unfolding.ML </dev/null > "${TMP}/ar.log" 2>&1) \
-   && all_passed slice_ar "${TMP}/ar.log"; then ok; else bad "${TMP}/ar.log"; fi
-
-step "4u. foundation elaboration and guarded power membership" &&
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_x_nbg_foundation.ML </dev/null > "${TMP}/x.log" 2>&1) \
-   && all_passed slice_x "${TMP}/x.log"; then ok; else bad "${TMP}/x.log"; fi
-
-step "4v. MKTD1A defined binders and rule BinderDef (slice y)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_y_binder_definitions.ML </dev/null > "${TMP}/y.log" 2>&1) \
-   && all_passed slice_y "${TMP}/y.log"; then ok; else bad "${TMP}/y.log"; fi
-
-step "4w. MKTD1A core and extensions of each rule (slice z, #8114)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_z_core_marking.ML </dev/null > "${TMP}/z.log" 2>&1) \
-   && all_passed slice_z "${TMP}/z.log"; then ok; else bad "${TMP}/z.log"; fi
-
-step "4x. MKTD1A contexts are sets, D6 (slice aa, #8130)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_aa_contexts_as_sets.ML </dev/null > "${TMP}/aa.log" 2>&1) \
-   && all_passed slice_aa "${TMP}/aa.log"; then ok; else bad "${TMP}/aa.log"; fi
-
-step "4y. MKTD3 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_ab_mktd3_definitions_fuel.ML </dev/null > "${TMP}/ab.log" 2>&1) \
-   && all_passed slice_ab "${TMP}/ab.log"; then ok; else bad "${TMP}/ab.log"; fi
-
-step "4z. MKTD3 guarded domain and family values (slice ac)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ac_mktd3_family_values.ML </dev/null > "${TMP}/ac.log" 2>&1) \
-   && all_passed slice_ac "${TMP}/ac.log"; then ok; else bad "${TMP}/ac.log"; fi
-
-step "4aa. MKTD3 literal computation and ODL source fidelity (slice ad)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ad_mktd3_computation.ML </dev/null > "${TMP}/ad.log" 2>&1) \
-   && all_passed slice_ad "${TMP}/ad.log"; then ok; else bad "${TMP}/ad.log"; fi
-
-step "4ab. MKTD3 Prop transport and derived equality (slice ae)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ae_mktd3_transport.ML </dev/null > "${TMP}/ae.log" 2>&1) \
-   && all_passed slice_ae "${TMP}/ae.log"; then ok; else bad "${TMP}/ae.log"; fi
+slice "4t. shared NBG elaboration checks declared statements" 60 1500 tests/sml_slices/slice_w_proof_expression_to_pedestal.ML
+slice "4t2. MKTD3 proof expressions unfold as the pedestal does (slice ar, #8509)" 60 1500 tests/sml_slices/slice_ar_mktd3_unfolding.ML
+slice "4u. foundation elaboration and guarded power membership" 60 1500 tests/sml_slices/slice_x_nbg_foundation.ML
+slice "4v. MKTD1A defined binders and rule BinderDef (slice y)" 90 2000 tests/sml_slices/slice_y_binder_definitions.ML
+slice "4w. MKTD1A core and extensions of each rule (slice z, #8114)" 90 2000 tests/sml_slices/slice_z_core_marking.ML
+slice "4x. MKTD1A contexts are sets, D6 (slice aa, #8130)" 90 2000 tests/sml_slices/slice_aa_contexts_as_sets.ML
+slice "4y. MKTD3 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)" 90 2000 tests/sml_slices/slice_ab_mktd3_definitions_fuel.ML
+slice "4z. MKTD3 guarded domain and family values (slice ac)" 90 1500 tests/sml_slices/slice_ac_mktd3_family_values.ML
+slice "4aa. MKTD3 literal computation and ODL source fidelity (slice ad)" 90 1500 tests/sml_slices/slice_ad_mktd3_computation.ML
+slice "4ab. MKTD3 Prop transport and derived equality (slice ae)" 90 1500 tests/sml_slices/slice_ae_mktd3_transport.ML
 
 step "4ab3. MKTD3 symbol references resolve (tests/test_mktd3_references.ML; was ungated)" &&
 if (cd "${REPO}/program" && timeout 90 poly -q --maxheap 1500 < ../tests/test_mktd3_references.ML > "${TMP}/m2ref.log" 2>&1) \
    && ! grep -qE '^Exception|error:' "${TMP}/m2ref.log"; then ok; else bad "${TMP}/m2ref.log"; fi
 
-step "4ab2. MKTD3 W-types: formation, sup, wrec and its computation (slice ak, #8226)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_mktd3_w_types.ML </dev/null > "${TMP}/ak.log" 2>&1) \
-   && all_passed slice_ak "${TMP}/ak.log"; then ok; else bad "${TMP}/ak.log"; fi
-step "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_small_types.ML </dev/null > "${TMP}/ao.log" 2>&1) \
-   && all_passed slice_ao "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
-
-step "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ap_strict_mktd2.ML </dev/null > "${TMP}/ap.log" 2>&1) \
-   && all_passed slice_ap "${TMP}/ap.log"; then ok; else bad "${TMP}/ap.log"; fi
-
-step "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aq_mktd3_definitions.ML </dev/null > "${TMP}/aq.log" 2>&1) \
-   && all_passed slice_aq "${TMP}/aq.log"; then ok; else bad "${TMP}/aq.log"; fi
+slice "4ab2. MKTD3 W-types: formation, sup, wrec and its computation (slice ak, #8226)" 90 1500 tests/sml_slices/slice_ak_mktd3_w_types.ML
+slice "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)" 90 1500 tests/sml_slices/slice_ao_small_types.ML
+slice "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)" 90 1500 tests/sml_slices/slice_ap_strict_mktd2.ML
+slice "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" 90 1500 tests/sml_slices/slice_aq_mktd3_definitions.ML
 
 # [WHY] step_always: a caller in a new file is what this looks for, and no remembered file tells of it.
 step_always "4ab7. only the checker adds a definition (appendDefinition, #8485)"
 grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML > "${TMP}/append.log"
 if [ "$(wc -l < "${TMP}/append.log")" = 2 ]; then ok; else bad "${TMP}/append.log"; fi
 
-step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \
-   && all_passed slice_af "${TMP}/af.log"; then ok; else bad "${TMP}/af.log"; fi
-
-step "4ad. full normalization, bounded conversion and witness inspection (slice ag)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ag_mktd3_normalization.ML </dev/null > "${TMP}/ag.log" 2>&1) \
-   && all_passed slice_ag "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
-
-step "4ae. native lists, bytecode and ODL proof checker (slice ah)" &&
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
-   && all_passed slice_ah "${TMP}/ah.log"; then ok; else bad "${TMP}/ah.log"; fi
+slice "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" 90 1500 tests/sml_slices/slice_af_odl_bootstrap.ML
+slice "4ad. full normalization, bounded conversion and witness inspection (slice ag)" 90 1500 tests/sml_slices/slice_ag_mktd3_normalization.ML
+slice "4ae. native lists, bytecode and ODL proof checker (slice ah)" 180 1500 tests/sml_slices/slice_ah_lists_bootstrap.ML
 
 step "4af. serialized ODL bytecode boundary" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_bytecode.py > "${TMP}/bytecode.log" 2>&1; then ok; else bad "${TMP}/bytecode.log"; fi
 
-step "4ag. fixed sums and dependent binary trees (slice ai)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ai_sum_tree.ML </dev/null > "${TMP}/ai.log" 2>&1) \
-   && all_passed slice_ai "${TMP}/ai.log"; then ok; else bad "${TMP}/ai.log"; fi
-
-step "4ah. ODL and MKTD1A finite-proof correspondence (slice aj)" &&
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
-   && all_passed slice_aj "${TMP}/aj.log"; then ok; else bad "${TMP}/aj.log"; fi
-
-step "4ai. proof-producing ODL checker (slice ak)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_certified_checker.ML </dev/null > "${TMP}/ak.log" 2>&1) \
-   && all_passed slice_ak "${TMP}/ak.log"; then ok; else bad "${TMP}/ak.log"; fi
+slice "4ag. fixed sums and dependent binary trees (slice ai)" 90 1500 tests/sml_slices/slice_ai_sum_tree.ML
+slice "4ah. ODL and MKTD1A finite-proof correspondence (slice aj)" 180 1500 tests/sml_slices/slice_aj_typed_checker.ML
+slice "4ai. proof-producing ODL checker (slice ak)" 90 1500 tests/sml_slices/slice_ak_certified_checker.ML
 
 step "4aj. serialized proof boundary and resource failures" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_proof.py > "${TMP}/proof.log" 2>&1; then ok; else bad "${TMP}/proof.log"; fi
 
-step "4ak. transparent local definitions (slice al)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_al_transparent_let.ML </dev/null > "${TMP}/al.log" 2>&1) \
-   && all_passed slice_al "${TMP}/al.log"; then ok; else bad "${TMP}/al.log"; fi
-
-step "4al. checked compiler stack invariant (slice am)" &&
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_am_certified_compiler.ML </dev/null > "${TMP}/am.log" 2>&1) \
-   && all_passed slice_am "${TMP}/am.log"; then ok; else bad "${TMP}/am.log"; fi
-
-step "4am. ODL reporting and execution share source semantics (slice an)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_an_odl_facade.ML </dev/null > "${TMP}/an.log" 2>&1) \
-   && all_passed slice_an "${TMP}/an.log"; then ok; else bad "${TMP}/an.log"; fi
-
-step "4an. MKTD1A rules of the connectives of lists and left rules (slice ao, #8125)" &&
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
-   && grep -q "^slice_ao: OK" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
+slice "4ak. transparent local definitions (slice al)" 90 1500 tests/sml_slices/slice_al_transparent_let.ML
+slice "4al. checked compiler stack invariant (slice am)" 180 1500 tests/sml_slices/slice_am_certified_compiler.ML
+slice "4am. ODL reporting and execution share source semantics (slice an)" 90 1500 tests/sml_slices/slice_an_odl_facade.ML
+slice "4an. MKTD1A rules of the connectives of lists and left rules (slice ao, #8125)" 90 1500 tests/sml_slices/slice_ao_left_rules.ML
+run_slices
 
 # [WHY] A stale generated report is not a defect. The gate regenerates the
 # reports; the detached run commits docs/generated/ (tools/regen_site_detached.sh).
@@ -506,8 +423,6 @@ SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_space
 # memory allows it (the limit that also lets the gate run beside the export, which leaves 3300 MiB for the gate), else
 # one. A machine of the cloud has no memory.max: its limit is its memory.
 TEST_LANES=1
-MEMORY_LIMIT="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
-[ "${MEMORY_LIMIT}" != max ] || MEMORY_LIMIT=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 1024 ))
 if [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
 run_test() {  # run_test <test>: writes <test>.log and <test>.result (seconds, ok or FAILED)
   local t="$1" t0=${SECONDS} verdict=ok
