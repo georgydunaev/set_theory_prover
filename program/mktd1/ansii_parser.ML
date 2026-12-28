@@ -11,6 +11,7 @@
     - Requires whitespace-delimited " in " and " notin " tokens for membership
       and non-membership, preventing any collision with identifiers containing
       "in" (such as "isIndClass", "injective", "Inter", "iota").
+    - Reads names like \Gamma_1 and A_{ij} (shared/libs/display_name.ML) as one identifier.
     - Enforces Class (TClass / OpClass) as the default type of all variables and
       class comprehensions {x | phi(x)}.
 **)
@@ -208,6 +209,8 @@ struct
     let
       val clean = stripAnsi rawInput
       val cs = String.explode clean
+      fun displayName cs =
+        DisplayName.scan cs handle DisplayName.Malformed why => raise AnsiiParseError why
       fun lex [] acc = List.rev acc
         | lex (c :: rest) acc =
             if Char.isSpace c then
@@ -248,6 +251,9 @@ struct
               | #"~" :: tail => lex tail (TOK_NEG :: acc)
               | #"!" :: tail => lex tail (TOK_BANG :: acc)
               | _ =>
+                case displayName (c :: rest) of
+                  SOME (name, tail) => lex tail (TOK_IDENT name :: acc)
+                | NONE =>
                   if isIdentStart c then
                     let
                       val (word, tail) = scanIdent (c :: rest)

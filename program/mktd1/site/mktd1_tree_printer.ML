@@ -6,7 +6,8 @@
   capture prints a tree and returns the text and the list of its marks. A mark says what a piece of the text is: a sign with
   its page, a named symbol, the declaration of a bound variable, a bound variable, a free variable, a schema letter. The
   constructor of the tree gives the mark; no character of the text is read to find it. Unicode, ASCII and LaTeX are
-  written from the same marks (html, latex).
+  written from the same marks (html, latex). How a variable is shown is computed from its name by DisplayName
+  (shared/libs/display_name.ML); names_shown does it for plain text.
 **)
 
 structure TreePrinter =
@@ -345,6 +346,19 @@ struct
        else raise Fail ("TreePrinter: the text differs from the text of the pedestal's printer:\n" ^
                         strip_ansi text ^ "\n" ^ strip_ansi plain) end
 
+  fun plain_name role text = case role of PrintOccurrence.Named _ => text | _ => DisplayName.plain text
+  (* a captured text without its marks *)
+  fun plain ((body, items) : captured) =
+    OccurrenceText.expand items (fn (Occurrence role, text) => plain_name role text
+                                  | (Letter _, text) => DisplayName.plain text
+                                  | (_, text) => text) body
+  (* the plain text of print, with each name of a variable as the reader sees it *)
+  fun names_shown print =
+    let val (saved_writer, saved_serial) = (!PrintOccurrence.writer, !PrintOccurrence.serial)
+        fun back () = (PrintOccurrence.writer := saved_writer; PrintOccurrence.serial := saved_serial)
+        val _ = PrintOccurrence.writer := SOME plain_name
+    in (print () before back ()) handle e => (back (); raise e) end
+
   (* the text of print without marks, also inside a capture: a key to compare texts *)
   fun unmarked print =
     let val (saved_emit, saved_writer) = (!emit, !PrintOccurrence.writer)
@@ -361,7 +375,7 @@ struct
     | FormulaTree of Truth.Expression | FormulaExpression of Truth.Expression.Expression
     | ClassTree of Class.Expression | ClassExpression of Class.Expression.Expression
 
-  (* print with add applied to every closed formula and class term and its text, the inner ones first; the text that add gives
+  (* the text of names_shown print, with add applied to every closed formula and class term and its text, the inner ones first; the text that add gives
      stands in the text around it. Closed: no variable in it is bound by a binder that stands outside it.
      [WHY] A variable is bound here if its name is the name of a binder around it, also inside a quotation. So a subtree
      may be taken for an open one, but never an open one for a closed one. *)
@@ -370,7 +384,7 @@ struct
       val lowest = ref (NONE : int option)       (* the outermost binder of the variables printed so far *)
       fun least (SOME a, SOME b) = SOME (Int.min (a, b)) | least (a, NONE) = a | least (NONE, b) = b
       fun occurrence role text =
-        (case role of PrintOccurrence.Bound id => lowest := least (!lowest, SOME id) | _ => (); text)
+        (case role of PrintOccurrence.Bound id => lowest := least (!lowest, SOME id) | _ => (); plain_name role text)
       (* [WHY] the pedestal's printers do not report the binders t/x and let *)
       fun scoped old dsz e =
         case e of
@@ -455,7 +469,8 @@ struct
             Sign (_, _, "") => latex_text text
           | Sign (_, _, latex) => let val (a, _, b) = blanks text in a ^ latex ^ " " ^ b end
           | RuleOpen => cut ^ "o" | RuleComma => cut ^ "c" | RuleBar => cut ^ "b" | RuleClose => cut ^ "e"
-          | _ => latex_text text
+          | Occurrence (PrintOccurrence.Named _) => latex_text text
+          | _ => DisplayName.latex latex_text text
       val shown = OccurrenceText.expand items token (map_text (String.translate latex_char o strip_ansi) body)
       fun segment "" = ""
         | segment s = (case String.sub (s, 0) of #"o" => "\\dfrac{" | #"c" => " \\quad " | #"b" => "}{" | _ => "}") ^
@@ -489,6 +504,7 @@ struct
         else htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link",
                    htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] label
       fun letter text = case view of Unicode => html_escape text | Ascii => html_escape (unicode_str_to_ansii text)
+      fun name text = case view of Unicode => DisplayName.html {old = html_escape, subscript = htSub} text | Ascii => letter text
       fun token (m, text) =
         case m of
             Sign (href, title, _) =>
@@ -497,8 +513,9 @@ struct
                  | Unicode => let val (a, core, b) = blanks text in a ^ link href title (html_escape core) ^ b end)
           | Letter sort =>
               link (case sign_of text of SOME (href, _, _) => href | NONE => "symbols/variables.html")
-                   ("Free " ^ sort ^ " " ^ text) (letter text)
-          | Occurrence role => occurrence role text (letter text)
+                   ("Free " ^ sort ^ " " ^ DisplayName.plain text) (name text)
+          | Occurrence (role as PrintOccurrence.Named _) => occurrence role text (letter text)
+          | Occurrence role => occurrence role text (name text)
           | RuleOpen => rule_open | RuleComma => text | RuleBar => rule_bar | RuleClose => rule_close
     in OccurrenceText.expand items token (ansi_to_html body) end
 

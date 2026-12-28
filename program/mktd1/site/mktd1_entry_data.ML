@@ -241,11 +241,11 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
 (* The texts of every printed statement, by its name. *)
 val entry_occurrences = ref ([] : (string * entry_texts) list);
 
+(* the plain text of the statement *)
 fun remember_statement name print =
   let val shown = capture_untyped print
-  in entry_occurrences := (name, {formula = shown, schema = shown, judgements = no_marks "", side = no_marks ""}) :: !entry_occurrences end;
-
-fun plain_of ((body, items) : TreePrinter.captured) = OccurrenceText.expand items #2 body;
+  in entry_occurrences := (name, {formula = shown, schema = shown, judgements = no_marks "", side = no_marks ""}) :: !entry_occurrences;
+     TreePrinter.plain shown end;
 
 fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> Entry)) list) =
   let
@@ -261,8 +261,8 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
             val texts = entry_texts (#field_data e, entry_side_conditions ename)
             val _ = entry_occurrences := (ename, texts) :: !entry_occurrences
-            val (fm_str, judg_str) = (plain_of (#formula texts), plain_of (#judgements texts))
-            val (sc_str, ast_str) = (plain_of (#side texts), plain_of (#schema texts))
+            val (fm_str, judg_str) = (TreePrinter.plain (#formula texts), TreePrinter.plain (#judgements texts))
+            val (sc_str, ast_str) = (TreePrinter.plain (#side texts), TreePrinter.plain (#schema texts))
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
             (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str, ast_str))
