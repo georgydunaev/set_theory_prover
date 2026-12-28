@@ -103,7 +103,7 @@ fi
 
 build_dir docs/reference/syntaxes nbgt_syntax mktds_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax zfct_syntax rocq_syntax lean3_syntax lean4_syntax isabelle_syntax \
   metamath_syntax \
-  obt_file_syntax mktd1_file_syntax mktd2_file_syntax mktd3_file_syntax nbgt_file_syntax zfct_file_syntax
+  obt_file_syntax mktd1_file_syntax mktd2_file_syntax mktd3_file_syntax nbgt_file_syntax mktds_file_syntax zfct_file_syntax
 build_dir docs/reference/rules nbgt_rules mktds_rules base_rules mktd1_rules mktd2_rules mktd3_rules zfct_axioms rocq_rules lean3_rules lean4_rules hott_rules dihott_rules antt_rules hiobtt_rules cuagda_rules simplextt_rules \
   isabelle_rules \
   metamath_rules
@@ -116,7 +116,7 @@ if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
   mkdir -p "$SITE/syntaxes" "$SITE/rules" "$SITE/models" "$SITE/catmodels"
   cp "$ROOT"/docs/reference/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/reference/syntaxes/{nbgt,mktds,base,zfct,rocq,lean3,lean4,isabelle,metamath}_syntax.pdf \
-    "$ROOT"/docs/reference/syntaxes/{obt,mktd1,mktd2,mktd3,nbgt,zfct}_file_syntax.pdf "$SITE/syntaxes/"
+    "$ROOT"/docs/reference/syntaxes/{obt,mktd1,mktd2,mktd3,nbgt,mktds,zfct}_file_syntax.pdf "$SITE/syntaxes/"
   cp "$ROOT"/docs/reference/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/reference/rules/{nbgt,mktds,base,rocq,lean3,lean4,hott,dihott,antt,hiobtt,cuagda,simplextt,isabelle,metamath}_rules.pdf \
     "$ROOT"/docs/reference/rules/zfct_axioms.pdf "$SITE/rules/"
   cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,mktds,base,zfct,rocq,lean3,lean4,isabelle,metamath}_model.pdf "$SITE/models/"
@@ -124,5 +124,9 @@ if [ "$PUBLISH" = 1 ]; then
     "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
+  # [WHY] #31: the index pages may link the articles on MKTDS only when their PDFs are there. When the patch is on the site, it
+  # no longer applies and nothing happens; delete it then, with this step and its mention in docs/want/plans/CLOUD_HANDOVER.md.
+  SITE_PATCH="$ROOT/docs/want/plans/mktds_articles_site.patch"
+  if [ -f "$SITE_PATCH" ] && git -C "$SITE" apply --check "$SITE_PATCH" 2>/dev/null; then git -C "$SITE" apply "$SITE_PATCH"; fi
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"
 fi

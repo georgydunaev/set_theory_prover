@@ -19,7 +19,7 @@ code (`git grep` it before writing it).
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
 files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
-names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
+names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.mktds` of MKTDS, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
 (`mktd1_reader.ML`, `pedestal_term_reader.ML` `theoryOfPath`, `proof_expression_reader.ML` `theoryLevelNamed`).
 `NBGT.nbgt` and `ZFCT.zfct` are written by the generator of their system and are not read back. A theory

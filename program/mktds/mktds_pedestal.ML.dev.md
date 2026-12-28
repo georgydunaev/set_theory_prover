@@ -14,7 +14,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
-| `mktds_theorems.ML` | theorem schemes, and theorems that use them | no |
+| `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
+| `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `mktds_theorems.ML` | the library: `library.mktds` and the theorems proved in Standard ML | no |
 | `site/` | the pages | no |
 
 Test: `python3 tests/test_mktds_pedestal.py`.
@@ -62,7 +64,7 @@ that is closed under the ways to build a code without x free; `FreeForIn (t, x, 
 
 `MKTDSSchemes.instance known a s` is the instance `a` of the scheme `s`, where `known` are the side conditions of the using scheme. The
 result has only the conditions `known`, each replaced by its parts. If a condition of the proof does not follow, `MKTDS` is raised and
-names it. `MKTDSTheorems.Proofs` has the proofs of the schemes of the library. A result can be used in a further scheme.
+names it. `MKTDSTheorems.proof_of_scheme` gives the proof of a scheme of the library. A result can be used in a further scheme.
 
 - `[WHY]` The proof of `s` is run again for the instance, with `known` given from the start. The pedestal cannot remove a condition with
   metavariables from a finished theorem: `discharge` wants a condition without metavariables, and no other rule removes one. But a
@@ -86,7 +88,3 @@ names it. `MKTDSTheorems.Proofs` has the proofs of the schemes of the library. A
   `cs` follows only by a distinction of cases (x is y, or not), or from the fact that something is a code, as in "x is free for x in P".
 - `[WHY]` It does not remove a condition from a scheme, because the pedestal has no such rule. A scheme without the conditions of the
   schemes it uses is made by `MKTDSSchemes.instance` (above).
-
-## Not done
-
-- A source format.
