@@ -96,7 +96,7 @@ struct
     | TProd of Type * Type                   (* A * B (Conjunction) *)
     | TOr of Type * Type                    (* A + B (Disjunction) *)
     | TBottom                                (* False / Contradiction *)
-    | TTop                                   (* True / Unit *)
+    | TTop                                   (* True *)       
     | TNeg of Type                           (* ~A (Negation) *)
     | TIff of Type * Type                    (* A <-> B (Biconditional) *)
     | TPi of string * Sort * Type            (* forall (x: Sort). P(x) *)
@@ -233,7 +233,7 @@ struct
   (*   2.1 LaTeX     : \mathbf{1} / \top, \mathbf{0} / \bot, \rightarrow,      *)
   (*                   \leftrightarrow, \times, +, \Pi, \Sigma                 *)
   (*   2.2 Unicode   : U+1D7D9, U+1D7D8, U+2192, U+2194, U+00D7, +, Pi, Sigma  *)
-  (*   2.3 ASCII-only: Unit, Void, ->, <->, *, +, Pi, Sigma                    *)
+  (*   2.3 ASCII-only: True, False, ->, <->, *, +, Pi, Sigma                   *)
   (* ========================================================================= *)
 
   datatype PrintStrategy = StratLatex | StratUnicode | StratAscii
@@ -323,10 +323,10 @@ struct
     | (StratAscii, TProp) => "Prop"
     | (StratLatex, TTop) => "\\mathbf{1}"
     | (StratUnicode, TTop) => g_math_double_struck_digit_one
-    | (StratAscii, TTop) => "Unit"
+    | (StratAscii, TTop) => "True"
     | (StratLatex, TBottom) => "\\mathbf{0}"
     | (StratUnicode, TBottom) => g_math_double_struck_digit_zero
-    | (StratAscii, TBottom) => "Void"
+    | (StratAscii, TBottom) => "False"
     | (StratLatex, TIn (x, y)) => "(" ^ termToStrategy st x ^ " \\in " ^ termToStrategy st y ^ ")"
     | (StratUnicode, TIn (x, y)) => "(" ^ termToStrategy st x ^ (" " ^ g_element_of ^ " ") ^ termToStrategy st y ^ ")"
     | (StratAscii, TIn (x, y)) => "(" ^ termToStrategy st x ^ " in " ^ termToStrategy st y ^ ")"
@@ -364,7 +364,7 @@ struct
     | (_, TOr (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " + " ^ typeToStrategy st t2 ^ ")"
     | (StratLatex, TNeg a) => "(" ^ typeToStrategy st a ^ " \\rightarrow \\mathbf{0})"
     | (StratUnicode, TNeg a) => "(" ^ typeToStrategy st a ^ (" " ^ g_rightwards_arrow ^ " " ^ g_math_double_struck_digit_zero ^ ")")
-    | (StratAscii, TNeg a) => "(" ^ typeToStrategy st a ^ " -> Void)"
+    | (StratAscii, TNeg a) => "(" ^ typeToStrategy st a ^ " -> False)"
     | (StratLatex, TIff (a, b)) => "(" ^ typeToStrategy st a ^ " \\leftrightarrow " ^ typeToStrategy st b ^ ")"
     | (StratUnicode, TIff (a, b)) => "(" ^ typeToStrategy st a ^ (" " ^ g_left_right_arrow ^ " ") ^ typeToStrategy st b ^ ")"
     | (StratAscii, TIff (a, b)) => "(" ^ typeToStrategy st a ^ " <-> " ^ typeToStrategy st b ^ ")"

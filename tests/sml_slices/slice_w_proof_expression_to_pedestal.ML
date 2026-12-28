@@ -96,6 +96,9 @@ struct
       allAccepted ("theorem lemma : Top -> Top = fn (h : Top) => h; " ^
                    "theorem lemma : Top = unit; theorem latest : Top = lemma;")),
     ("unrelated earlier proofs do not cause exponential rechecking", allAccepted many),
+    ("ASCII True and False are read back as they are printed (#128)",
+      List.all (fn (ty, text) => typeToStrategy StratAscii ty = text andalso #1 (parseFormula (tokenize text)) = ty)
+        [(TTop, "True"), (TBottom, "False"), (TArrow (TTop, TBottom), "(True -> False)")]),
     ("valid set-sorted quantifier elaborates with its sethood guard",
       allAccepted "theorem set_refl : forall (x : Set). x = x = Lam (x : Set) => refl(x);")
   ]

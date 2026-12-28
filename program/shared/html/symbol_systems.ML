@@ -53,6 +53,8 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("neg-conn.html", [RoleLogic], InMKTD1A),
   ("top-const.html", [RoleLogic], InMKTD1A),
   ("bot-const.html", [RoleLogic], InMKTD1A),
+  ("True.html", [RoleLogic], InMKTD3),
+  ("False.html", [RoleLogic], InMKTD3),
   ("unit-type.html", [RoleLogic], InMKTD3),
   ("void-type.html", [RoleLogic], InMKTD3),
   ("bool-true.html", [RoleMetatheory], InNeither),
