@@ -1,6 +1,9 @@
-(* program/obt/obt_labels.ML: the labels "discouraged" of a theory file (.obt), and what its proofs cite.
+(* program/obt/obt_labels.ML: the labels of a theory file (.obt), and what its proofs cite.
 
    discouraged NAME : REASON use A B allowed C D ;
+   checked NAME : SYSTEM axioms A B ;
+   The second one is written by a translator (stage 1, decision mktd3/two-stages): SYSTEM checked the entry, and its proof uses
+   the axioms A and B, directly or through what it cites. Without "axioms" it uses none.
    The type checker reads such a declaration and gives no block for it (obt_type_checker.ML), so a label changes no verdict.
    The reasons and the rules for a label: shared/libs/discouraged_usage.ML. tests/obt_labels.ML checks the labels of the files.
    Loaded after obt_type_checker.ML and shared/libs/discouraged_usage.ML. *)
@@ -10,8 +13,10 @@ struct
 local
   open ObtTypeChecker
 in
-  (* The text of a file that the type checker reads. Raises DiscouragedUsage.DiscouragedError for a wrong label. *)
-  fun labels (text : string) : (string * DiscouragedUsage.Advice) list =
+  exception LabelError of string
+
+  (* the declarations "word NAME : ... ;" of a text: each name with the words behind the colon *)
+  fun declarations word (text : string) : (string * string) list =
     let
       (* a reason is a word, or words with - between them *)
       fun written (Word w :: rest) = w ^ (case rest of Word _ :: _ => " " | _ => "") ^ written rest
@@ -21,16 +26,31 @@ in
         | upToEnd acc (t :: rest) = upToEnd (t :: acc) rest
         | upToEnd acc [] = (written (List.rev acc), [])
       (* [WHY] A block begins with the text or after ; and no rule or section begins with two words before a colon. *)
-      fun blocks found (Word "discouraged" :: Word name :: Mark ":" :: rest) =
-            let val (advice, rest) = upToEnd [] rest
-                val label = (name, DiscouragedUsage.readAdvice advice)
-            in DiscouragedUsage.checkLabel found label; blocks (label :: found) rest end
-        | blocks found tokens =
-            let fun next (Mark ";" :: rest) = blocks found rest
-                  | next (_ :: rest) = next rest
-                  | next [] = List.rev found
-            in next tokens end
+      fun blocks found (tokens as Word w :: Word name :: Mark ":" :: rest) =
+            if w = word then let val (words, rest) = upToEnd [] rest in blocks ((name, words) :: found) rest end
+            else skip found tokens
+        | blocks found tokens = skip found tokens
+      and skip found (Mark ";" :: rest) = blocks found rest
+        | skip found (_ :: rest) = skip found rest
+        | skip found [] = List.rev found
     in blocks [] (List.map #1 (tokenize text)) end
+
+  (* The labels "discouraged". Raises DiscouragedUsage.DiscouragedError for a wrong one. *)
+  fun labels text : (string * DiscouragedUsage.Advice) list =
+    List.rev (List.foldl (fn ((name, words), found) =>
+      let val label = (name, DiscouragedUsage.readAdvice words)
+      in DiscouragedUsage.checkLabel found label; label :: found end) [] (declarations "discouraged" text))
+
+  (* The labels "checked": the entry, the system that checked it, the axioms that its proof uses. *)
+  type origin = { system : string, axioms : string list }
+  fun origins text : (string * origin) list =
+    let
+      fun origin (name, words) =
+        case String.tokens Char.isSpace words of
+            [system] => (name, { system = system, axioms = [] })
+          | system :: "axioms" :: (axioms as _ :: _) => (name, { system = system, axioms = axioms })
+          | _ => raise LabelError ("checked " ^ name ^ ": expected SYSTEM or SYSTEM axioms NAME ..., found " ^ words)
+    in List.map origin (declarations "checked" text) end
 
   (* the names that a term uses, each once *)
   fun namesIn t =
@@ -48,6 +68,41 @@ in
       | SchemaBlock (name, _, _, proof) => SOME (name, namesIn proof)
       | AbbrevBlock ("abbrevPrf", name, _, _, proof) => SOME (name, namesIn proof)
       | _ => NONE) blocks
+
+  (* The faults of the labels "checked", each in one line: names without a block, and axioms that are not those that the proofs of the
+     file show. [WHY] Stage 2 finds the axioms itself, from what the checked proofs cite, so a page does not repeat a claim that
+     its file contradicts. *)
+  fun originFaults (blocks : Block list) (found : (string * origin) list) : string list =
+    let
+      val table = HashArray.hash 4096 : (bool * string list) HashArray.hash   (* is an axiom; what the block cites *)
+      fun declare (name, is_axiom, cited) = HashArray.update (table, name, (is_axiom, cited))
+      val () = List.app (fn AxiomBlock (name, _, _) => declare (name, true, [])
+                          | AbbrevBlock (_, name, _, _, _) => declare (name, false, [])
+                          | ConstBlock (typings, _) => List.app (fn (name, _) => declare (name, false, [])) typings
+                          | TypeBlock (name, _) => declare (name, false, [])
+                          | TheoremBlock (name, _, _) => declare (name, false, [])
+                          | SchemaBlock (name, _, _, _) => declare (name, false, [])) blocks
+      val () = List.app (fn (name, cited) => declare (name, false, cited)) (citations blocks)
+      val known = HashArray.hash 4096 : string list HashArray.hash
+      fun union (xs, ys) = List.foldl (fn (x, acc) => if List.exists (fn y => y = x) acc then acc else x :: acc) ys xs
+      (* a proof cites only what stands above it, so this ends *)
+      fun axiomsOf name =
+        case HashArray.sub (known, name) of
+            SOME axioms => axioms
+          | NONE =>
+              let val axioms = case HashArray.sub (table, name) of
+                                   SOME (true, _) => [name]
+                                 | SOME (_, cited) => List.foldl (fn (c, acc) => union (axiomsOf c, acc)) [] cited
+                                 | NONE => []
+              in HashArray.update (known, name, axioms); axioms end
+      fun without xs ys = List.filter (fn x => not (List.exists (fn y => y = x) ys)) xs
+      fun faults (name, { axioms, ... } : origin) =
+        if not (isSome (HashArray.sub (table, name))) then [name ^ ": there is no such entry"]
+        else
+          let val shown = axiomsOf name
+          in List.map (fn a => name ^ " uses " ^ a ^ ", which its label does not name") (without shown axioms) @
+             List.map (fn a => name ^ " does not use " ^ a ^ ", which its label names") (without axioms shown) end
+    in List.concat (List.map faults found) end
 
   (* the names that a file declares by a block of their own *)
   fun declared blocks = List.concat (List.map

@@ -1070,24 +1070,26 @@ struct
           val _ = (keyword "End"; mark ";")
         in ConstBlock (ts, computations) end
 
+      (* discouraged NAME : REASON use A ... allowed B ... ; and checked NAME : SYSTEM axioms A ... ; [WHY] They say what a
+         page shows. No verdict depends on them, so they give no block; obt_labels.ML reads them (#8599, #8437). *)
+      fun label () =
+        let
+          val _ = (advance (); ignore (name ()); mark ":")
+          fun rest () =
+            case peek () of
+                SOME (Mark ";") => advance ()
+              | SOME (Mark "-") => (advance (); rest ())
+              | SOME (Word _) => (advance (); rest ())
+              | _ => fail "a name or ;"
+        in rest () end
+
       fun blocks theorems =
         case peek () of
             NONE => []
           | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
           | SOME (Word "Const") => let val b = constBlock theorems in b :: blocks theorems end
-          (* discouraged NAME : REASON use A ... allowed B ... ; [WHY] It says what a page shows and what an author should
-             not cite. No verdict depends on it, so it gives no block; obt_labels.ML reads it (#8599). *)
-          | SOME (Word "discouraged") =>
-              let
-                val _ = advance ()
-                val _ = (ignore (name ()); mark ":")
-                fun rest () =
-                  case peek () of
-                      SOME (Mark ";") => advance ()
-                    | SOME (Mark "-") => (advance (); rest ())
-                    | SOME (Word _) => (advance (); rest ())
-                    | _ => fail "a name or ;"
-              in rest (); blocks theorems end
+          | SOME (Word "discouraged") => (label (); blocks theorems)
+          | SOME (Word "checked") => (label (); blocks theorems)
           | SOME (Word "Schema") =>
               let
                 val _ = advance ()
@@ -1123,7 +1125,7 @@ struct
                   val st = term names
                   val _ = mark ";"
                 in AxiomBlock (n, ps, st) :: blocks theorems end
-              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation"
+              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Const, Axm, Schema, Thm, discouraged, checked or an abbreviation"
               else
                 let
                   val _ = advance ()
@@ -1136,7 +1138,7 @@ struct
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
-          | _ => fail "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation"
+          | _ => fail "Type, Const, Axm, Schema, Thm, discouraged, checked or an abbreviation"
     in blocks cited end
 
   fun read (text : string) : Block list = readAfter [] text

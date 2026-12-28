@@ -869,6 +869,7 @@ abbrevTerm wType : String := "Type" ;
 abbrevTerm wConst : String := "Const" ;
 abbrevTerm wSchema : String := "Schema" ;
 abbrevTerm wDiscouraged : String := "discouraged" ;
+abbrevTerm wChecked : String := "checked" ;
 abbrevTerm tMinus : String := "-" ;
 abbrevTerm mNameOrEnd : String := "a name or ;" ;
 abbrevTerm wAxm : String := "Axm" ;
@@ -912,7 +913,7 @@ abbrevTerm mNotTyping : String := "expected an equation, t = u : A" ;
 abbrevTerm mTyping : String := ": expected the typing rule t : A, not an equation" ;
 abbrevTerm mComputation : String := ", Computation: expected an equation, t = u : A" ;
 abbrevTerm mAParameter : String := "a parameter, ( NAME : ... )" ;
-abbrevTerm mBlockKinds : String := "Type, Const, Axm, Schema, Thm, discouraged or an abbreviation" ;
+abbrevTerm mBlockKinds : String := "Type, Const, Axm, Schema, Thm, discouraged, checked or an abbreviation" ;
 
 # Names of obt_type_checker.ML: the bound names, the premises with their numbers of arguments, and the
 # names that take no arguments of their own (theorems)
@@ -1464,7 +1465,7 @@ Const rdBlocks (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdBlocks
          =COMP= (ite (Result (List Block)) (isNoneTok (peek ts)) (ok (List Block) (nil Block)) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdBlockWord ths (wordOf (peek ts)) ts) (fail mBlockKinds ts))) : (Result (List Block)) ;
     (ths : (List String)) (w : String) (ts : (List (Prod Token Nat)))
       |- (rdBlockWord ths w ts)
-         =COMP= (ite (Result (List Block)) (eqName w wType) (rdTypeBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wConst) (rdConstBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wDiscouraged) (rdLabel ths (adv ts)) (ite (Result (List Block)) (eqName w wSchema) (rdSchema ths (adv ts)) (ite (Result (List Block)) (isIn w (cons String wAbbrevType (cons String wAbbrevFm (cons String wAbbrevTerm (cons String wAbbrevPrf (nil String)))))) (rdAbbrev ths w (adv ts)) (ite (Result (List Block)) (andb (eqName w wAxm) (isMark (at 2 ts) tLparen)) (rdAxiomSchema ths (adv ts)) (ite (Result (List Block)) (andb (notb (eqName w wThm)) (notb (eqName w wAxm))) (fail mBlockKinds ts) (rdTheorem ths w (adv ts))))))))) : (Result (List Block)) ;
+         =COMP= (ite (Result (List Block)) (eqName w wType) (rdTypeBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wConst) (rdConstBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (orb (eqName w wDiscouraged) (eqName w wChecked)) (rdLabel ths (adv ts)) (ite (Result (List Block)) (eqName w wSchema) (rdSchema ths (adv ts)) (ite (Result (List Block)) (isIn w (cons String wAbbrevType (cons String wAbbrevFm (cons String wAbbrevTerm (cons String wAbbrevPrf (nil String)))))) (rdAbbrev ths w (adv ts)) (ite (Result (List Block)) (andb (eqName w wAxm) (isMark (at 2 ts) tLparen)) (rdAxiomSchema ths (adv ts)) (ite (Result (List Block)) (andb (notb (eqName w wThm)) (notb (eqName w wAxm))) (fail mBlockKinds ts) (rdTheorem ths w (adv ts))))))))) : (Result (List Block)) ;
     (ths : (List String)) (ts : (List (Prod Token Nat)))
       |- (rdLabel ths ts) =COMP= (rdName ts (n. ts1. (expectMark tColon ts1 (ts2. (rdLabelRest ths ts2))))) : (Result (List Block)) ;
     (ths : (List String)) (ts : (List (Prod Token Nat)))
