@@ -2811,11 +2811,20 @@ The code of the closed formula that says that every formula of this form is a lo
 @ def_formula_let_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in formulas.
 
+@ def_term_let_axiom_form_code
+The code of the class term for the form of the axiom for let in class terms, at the letters of the closed formula, for the code k of the name of its symbol.
+
 @ def_term_let_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in class terms.
 
+@ def_conditional_axiom_form_code
+The code of the class term for the form of the axiom for the conditional class term, at the letters of the closed formula, for the code k of the name of its symbol.
+
 @ def_conditional_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the conditional class term.
+
+@ def_at_most_one_axiom_form_code
+The code of the class term for the form of the axiom for there is at most one, at the letters of the closed formula, for the codes k, m of the names of its symbols.
 
 @ def_at_most_one_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is at most one.
@@ -2823,14 +2832,23 @@ The code of the closed formula that says that every formula of this form is a lo
 @ def_exists_unique_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is exactly one.
 
+@ def_description_axiom_form_code
+The code of the class term for the form of the axiom for the class term for the only set with a property, at the letters of the closed formula, for the codes k, m, n of the names of its symbols.
+
 @ def_description_axiom_step_code
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the class term for the only set with a property.
 
 @ def_derives_connective_axiom_steps
-The 18 formulas that say that the forms of the axioms for the connectives are logical axioms are provable from D.
+The 10 formulas that say that the forms of the axioms for implication, conjunction and disjunction are logical axioms are provable from D.
+
+@ def_derives_negation_axiom_steps
+The 8 formulas that say that the forms of the axioms for negation and equivalence are logical axioms are provable from D.
 
 @ def_derives_schema_steps
-The 12 formulas that say that the forms of the other logical axioms are logical axioms are provable from D, where a, b, c, d and e stand for the names of the five symbols in them.
+The 9 formulas that say that the forms of the axioms for comprehension, choice, substitution, let and the conditional class term are logical axioms are provable from D, where a and b stand for the names of the two symbols in them.
+
+@ def_derives_uniqueness_steps
+The 3 formulas that say that the axioms for there is at most one, for there is exactly one and for the only set with a property are logical axioms are provable from D, where b, c, d and e stand for the names of four symbols.
 
 @ def_derives_axiom_steps
 The formulas about substitution and the formulas about all forms of the logical axioms are provable from D.
@@ -2840,6 +2858,69 @@ For every code term t of z, the formula that says that t is a logical axiom is p
 
 @ thm_derives_logical_axioms
 If the formulas about the logical axioms are provable from D, and z is a logical axiom, then it is provable from D that z is one.
+
+@ def_derivable_sequents_code
+The code of the class term for the derivable sequents of D, for the code t of the class term D.
+
+@ def_provable_code
+The code of the formula that says that p is provable from D, for the codes s of the class term D and t of p.
+
+@ def_term_instance_code
+The code of the formula that says that one formula is the instance of another at a class term, for the codes x, s, p and q of its four arguments.
+
+@ def_fresh_instance_code
+The code of the formula that says that one formula is the instance of another at a name that is not free, for the codes x, y, p and q of its four arguments.
+
+@ def_logical_axiom_step_code
+The code of the closed formula that says: a logical axiom is derivable from every context.
+
+@ def_member_axiom_step_code
+The code of the closed formula that says: a member of the class a of axioms is derivable from every context.
+
+@ def_assumption_step_code
+The code of the closed formula that says: a formula of the context is derivable from the context.
+
+@ def_inclusion_step_code
+The code of the closed formula that says: what is derivable from a context is derivable from every context that includes it.
+
+@ def_detachment_step_code
+The code of the closed formula that says: q is derivable if p and the implication from p to q are derivable.
+
+@ def_discharge_step_code
+The code of the closed formula that says: the implication from p to q is derivable if q is derivable with p in front of the context.
+
+@ def_instance_step_code
+The code of the closed formula that says: an instance of a derivable universal formula is derivable.
+
+@ def_generalization_step_code
+The code of the closed formula that says: a universal formula is derivable if its instance at a name that is not free is derivable.
+
+@ def_witness_step_code
+The code of the closed formula that says: an existential formula is derivable if an instance of it is derivable.
+
+@ def_choice_of_name_step_code
+The code of the closed formula that says: a formula that is derivable from an instance at a name that is not free is derivable from the existential formula.
+
+@ def_term_instance_step_code
+The code of the closed formula that says: TermInstance follows from its parts.
+
+@ def_fresh_instance_step_code
+The code of the closed formula that says: FreshInstance follows from its parts.
+
+@ def_provable_step_code
+The code of the closed formula that says: p is provable from a if the sequent with the empty context and the conclusion p is derivable.
+
+@ def_derives_closure
+The formulas about contexts, those about the logical axioms and those about the rules of derivations are provable from D.
+
+@ thm_derives_derivable_sequents
+If the formulas about derivations are provable from D, and T derives from D that each member of E is in the class with the code a, then it is provable from D that each derivable sequent of E is derivable from this class.
+
+@ thm_derives_provable
+If the formulas about derivations are provable from D, k is a code term of the list l and t is one of p, and p is provable from the formulas of l, then it is provable from D that p is provable from the formulas of l.
+
+@ thm_provable_is_provable
+The third derivability condition: if the formulas about derivations are provable from the formulas of the list l, and p is provable from them, then it is provable from them that p is provable from them.
 
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.

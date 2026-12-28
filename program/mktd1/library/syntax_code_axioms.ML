@@ -6,7 +6,8 @@
    LogicalAxiomCode(t)          the code of the formula LogicalAxiom(z), for the code t of the class term z,
    ImplicationAxiomStep1Code, ...   the code of the closed formula "for all letters of the right sorts, with the conditions of the axiom,
                                 the form is a logical axiom": one for each form of each axiom,
-   DerivesConnectiveAxiomSteps(D), DerivesSchemaSteps(D,a,b,c,d,e), DerivesAxiomSteps(D)   these closed formulas are provable from D,
+   DerivesConnectiveAxiomSteps(D), DerivesNegationAxiomSteps(D), DerivesSchemaSteps(D,a,b), DerivesUniquenessSteps(D,b,c,d,e),
+   DerivesAxiomSteps(D)         these closed formulas are provable from D; a, ..., e are the code terms of the five names,
    DerivesAxiom(D,z)            for each code term t of z, the formula LogicalAxiom(t) is provable from D.
    [WHY] The formulas and their proofs come from the tables of the axioms (syntax_derivations.ML, syntax_axioms.ML), by one program: a form
    added to a table needs no proof by hand.
@@ -148,10 +149,22 @@ in
      code = fn (symbol,ts) => termAt (fn i => if i >= firstName then names (i - firstName) else List.nth (ts,i)) (shapeOf (symbol,length ts))}
   fun byPlace names ts i = List.nth (ts,valOf (placeIn names i))
   fun axiomStepCode ({symbol,...} : axiomStep) ts = codeSymbol symbol ts
-  val stepDefs = map (fn step as {symbol,names,axiom,...} : axiomStep =>
-      define symbol (List.take (nameParams,length names)) (fn ts =>
-        let val {letters,premises,result} = axiomRule codes (codesOfAxioms (byPlace names ts)) step (letterCode o letterOf axiom)
-        in closed codes letters {premises = premises,result = result} end)) (connectiveSteps @ schemaSteps)
+  (* The forms with a symbol of their own, at the letters. [WHY] Written out, the closed formulas of these four would have more than 160 symbols. *)
+  val longForms = ["TermLetAxiom","ConditionalAxiom","AtMostOneAxiom","DescriptionAxiom"]
+  val stepDefs = map (fn step as {symbol,names,axiom,form,...} : axiomStep =>
+      let
+        val params = List.take (nameParams,length names)
+        val letter = letterCode o letterOf axiom
+        fun result ts = axiomCode (formAt (codesOfAxioms (byPlace names ts)) letter form)
+        val result =
+          if List.exists (fn a => a = #symbol axiom) longForms then
+            let val short = #symbol axiom ^ "FormCode"
+                val _ = define short params (fn ts => formAt (codesOfAxioms (byPlace names ts)) letter form)
+            in fn ts => axiomCode (codeSymbol short ts) end
+          else result
+      in define symbol params (fn ts =>
+           let val {letters,premises,...} = axiomRule codes (codesOfAxioms (byPlace names ts)) step letter
+           in closed codes letters {premises = premises,result = result ts} end) end) (connectiveSteps @ schemaSteps)
   val () = defineCodes (!registered)
   val () = uniform (("LogicalAxiomCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Formula))
       :: map (fn (symbol,n) => (symbol ^ "Term",(List.tabulate (n + length (namesIn (shapeOf (symbol,n))),fn _ => SyntaxCodeKit.Term),
@@ -159,20 +172,36 @@ in
 
   (* ---- the premises ---- *)
   val nameLetters = map vari ["a","b","c","d","e"]
-  fun derivesConnectiveSteps D = relation "DerivesConnectiveAxiomSteps" [D]
-  val connectiveStepsDef = premise "def_derives_connective_axiom_steps" "DerivesConnectiveAxiomSteps" (map (fn st => axiomStepCode st []) connectiveSteps) []
-  fun derivesSchemaSteps (D,ns) = relation "DerivesSchemaSteps" (D :: ns)
-  val schemaStepsDef = PedestalDefinitions.new_pred_definition {
-    name = "def_derives_schema_steps", params = vari "D" :: nameLetters, extra_bound = [], lhs = relation "DerivesSchemaSteps",
-    rhs = fn D :: ns => (fn _ => conjAll (map (fn st as {names,...} : axiomStep =>
-                                   provable (D,axiomStepCode st (map (fn i => List.nth (ns,i)) names))) schemaSteps))
-           | _ => err "DerivesSchemaSteps" }
+  (* [WHY] In two groups each: one conjunction of all would exceed the limit of a statement, 160 symbols. *)
+  fun isLater symbols (st : axiomStep) = List.exists (fn s => s = #symbol (#axiom st)) symbols
+  fun split symbols steps = (List.filter (not o isLater symbols) steps,List.filter (isLater symbols) steps)
+  val connectiveGroups =
+    let val (first,later) = split ["NegationAxiom","BiconditionalAxiom"] connectiveSteps
+        fun group name symbol steps = (steps,symbol,premise name symbol (map (fn st => axiomStepCode st []) steps) [])
+    in [group "def_derives_connective_axiom_steps" "DerivesConnectiveAxiomSteps" first,
+        group "def_derives_negation_axiom_steps" "DerivesNegationAxiomSteps" later] end
+  (* the names in the steps of a group are parameters: their places in symbolNames *)
+  val schemaGroups =
+    let
+      val (first,later) = split ["AtMostOneAxiom","ExistsUniqueAxiom","DescriptionAxiom"] schemaSteps
+      fun group name symbol (steps : axiomStep list) =
+        let val found = List.concat (map #names steps)
+            val places = List.filter (fn i => isSome (placeIn found i)) (List.tabulate (length symbolNames,fn i => i))
+            val cert = PedestalDefinitions.new_pred_definition {
+              name = name, params = vari "D" :: map (fn i => List.nth (nameLetters,i)) places, extra_bound = [], lhs = relation symbol,
+              rhs = fn D :: ns => (fn _ => conjAll (map (fn st as {names,...} : axiomStep =>
+                                             provable (D,axiomStepCode st (map (byPlace places ns) names))) steps))
+                     | _ => err symbol }
+        in (steps,symbol,places,cert) end
+    in [group "def_derives_schema_steps" "DerivesSchemaSteps" first,group "def_derives_uniqueness_steps" "DerivesUniquenessSteps" later] end
+  fun atPlaces places ns = map (fn i => List.nth (ns,i)) places
   fun derivesAxiomSteps D = relation "DerivesAxiomSteps" [D]
   fun areNameTerms ns = conjAll (ListPair.map (fn (name,n) => In (pr (name,n)) codeTermPairs) (symbolNames,ns))
   val axiomStepsDef = PedestalDefinitions.new_pred_definition {
     name = "def_derives_axiom_steps", params = [vari "D"], extra_bound = nameLetters, lhs = relation "DerivesAxiomSteps",
-    rhs = fn [D] => (fn vs => conjAll [derivesSubstitutionSteps D,derivesConnectiveSteps D,
-                                List.foldr (fn (v,f) => Fa v f) (Impl (areNameTerms (map EVar vs)) (derivesSchemaSteps (D,map EVar vs))) vs])
+    rhs = fn [D] => (fn vs => conjAll (derivesSubstitutionSteps D :: map (fn (_,symbol,_) => relation symbol [D]) connectiveGroups @
+                                [List.foldr (fn (v,f) => Fa v f) (Impl (areNameTerms (map EVar vs))
+                                   (conjAll (map (fn (_,symbol,places,_) => relation symbol (D :: atPlaces places (map EVar vs))) schemaGroups))) vs]))
            | _ => err "DerivesAxiomSteps" }
   fun derivesAxiom (D,z) = relation "DerivesAxiom" [D,z]
   val derivesAxiomDef = PedestalDefinitions.new_pred_definition {
@@ -291,27 +320,31 @@ local
           val ns = map (fn i => term (firstName + i)) names and ls = map term used
           val th = ruleFor symbol (D,map codeTermOf ns,map codeTermOf ls) (map closedByTerm (ns @ ls)) (lift gl whole) facts
         in rw (eqSym eq) (provable (D,axiomCode t)) th end)))) end
-  (* the lemma for one axiom of a table: steps in the order of its forms *)
-  fun derivesSchema stepsHere (axiom as {symbol,letters,...} : axiom) =
+  (* the lemma for one axiom of a table *)
+  fun derivesSchema (axiom as {symbol,letters,...} : axiom) =
     law2 ("lem_derives" ^ snake symbol) (vD,vz) (fn D => fn z =>
       suppose [] (derivesAxiomSteps D) (fn steps => suppose (gl_of steps) (axiomSymbol symbol z) (fn h =>
         withNameTerms (gl_of h) (fn names5 =>
           let
             val gl = gl_of (hd names5)
-            val [substitution,connectives,schemas] = ClosureKit.splitAnd 3 (fwd (unf axiomStepsDef [D]) (lift gl steps))
+            val all = ClosureKit.splitAnd 4 (fwd (unf axiomStepsDef [D]) (lift gl steps))
+            val (substitution,schemas) = (hd all,List.last all)
             val ns = map codeTermOf names5
+            (* the steps of a group, each with "its formula is provable from D" *)
+            fun members (sts : axiomStep list,th) = ListPair.zipEq (sts,ClosureKit.splitAnd (length sts) th)
             val group = if List.exists (fn a => #symbol a = symbol) axiomTable
-              then ClosureKit.splitAnd (length stepsHere) (fwd (unf schemaStepsDef (D :: ns)) (use (allE schemas ns) (ClosureKit.joinAnd names5)))
-              else ClosureKit.splitAnd (length stepsHere) (fwd (unf connectiveStepsDef [D]) connectives)
-            val mine = List.filter (fn (st : axiomStep,_) => #symbol (#axiom st) = symbol) (ListPair.zipEq (stepsHere,group))
+              then ListPair.map (fn ((sts,_,places,cert),th) => members (sts,fwd (unf cert (D :: atPlaces places ns)) th))
+                     (schemaGroups,ClosureKit.splitAnd 2 (use (allE schemas ns) (ClosureKit.joinAnd names5)))
+              else ListPair.map (fn ((sts,_,cert),th) => members (sts,fwd (unf cert [D]) th)) (connectiveGroups,List.take (tl all,2))
+            val mine = List.filter (fn (st : axiomStep,_) => #symbol (#axiom st) = symbol) (List.concat group)
           in chooseAll (length letters) (fn fact =>
                let val (sorts,conditions,forms) = factsOf axiom (andE1 fact) (andE2 fact)
                in cases (map (fn (st,whole) => fn e => byAxiomStep (D,z) st (map (fn f => at f e) sorts,map (fn (c,f) => (c,at f e)) conditions)
                                 (at substitution e) (map (fn m => at m e) names5) (at whole e) e) mine) forms end)
                (fwd (unf (certOf symbol) [z]) (lift gl h)) end))))
 in
-  val connectiveLemmas = map (derivesSchema connectiveSteps) connectiveAxioms
-  val schemaLemmas = map (derivesSchema schemaSteps) axiomTable
+  val connectiveLemmas = map derivesSchema connectiveAxioms
+  val schemaLemmas = map derivesSchema axiomTable
   val thm_derives_logical_axioms = law2 "thm_derives_logical_axioms" (vD,vz) (fn D => fn z =>
     suppose [] (derivesAxiomSteps D) (fn steps => suppose (gl_of steps) (axiomSymbol "LogicalAxiom" z) (fn h =>
       let fun by lemma h = use (use (freshAll lemma [D,z]) (at steps h)) h
