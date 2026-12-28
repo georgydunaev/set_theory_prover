@@ -212,6 +212,8 @@ ROLES = {
     "experiments/unification.ML": ("experiment", "first-order unification"),
     "experiments/subsumption.ML": ("experiment", "clause subsumption"),
     "experiments/mktd1_proof_codes.ML": ("experiment", "D1 of plan 10: time and size of the proof that a theorem is derivable on codes"),
+    "experiments/mktd1_closure_list.ML": ("experiment", "step 4.10 of plan 10: DerivesClosure for the list of T, in stored pieces"),
+    "experiments/mktd1_proof_codes_axioms.ML": ("experiment", "the definitions and axioms that proofs use, and the class of their codes"),
     "experiments/mktd1_proof_codes_rules.ML": ("experiment", "the lemmas for it, one for each rule and each former"),
     "experiments/mktd1_proof_codes_translation.ML": ("experiment", "the program from a proof in T to the proof for its code"),
     "experiments/hol_definitions.ML": ("experiment", "HOL-style definitional extension"),

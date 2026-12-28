@@ -610,6 +610,7 @@ in
         | PPairSetAx_prf => Derived (given (formula ())) | PPowSetAx_prf => Derived (given (formula ()))
         | POmegaSetAx_prf => Derived (given (formula ())) | PTarskiAx_prf => Derived (given (formula ()))
         | PSizeLimElimAx_prf => Derived (given (formula ())) | PSizeLimIntroAx_prf => Derived (given (formula ()))
+        | PEpsIndAx_prf => Derived (given (formula ()))
         | PThm_prf nm => theorem nm
         | _ => unsupported ()
       end
