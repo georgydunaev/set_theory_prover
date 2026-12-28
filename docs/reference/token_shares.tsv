@@ -1,0 +1,35 @@
+# The shares of tokens and credits on the site's page costs/index.html (tools/cost_page.py). Percent only: the site is public.
+# How to write it: the last "result" event of each project thread (list_events) has its total_cost_usd and modelUsage.
+# A row "credits" is the share of a thread in the sum of all costs. A row "tokens" is the share of one kind of use in one
+# thread, at the prices of the model: new text read (input and cache writes), the conversation read again (cache reads),
+# text written (output). A thread that is still in its first turn has no such event yet.
+# Columns: kind, name, percent.
+# date: 2026-12-28, seven threads (two more were still at work)
+credits	Move pair users to the new structures	29.9
+credits	Project chat	22.0
+credits	Restructure ordered pairs with signatures	15.2
+credits	Link outline comments to their explanations	12.0
+credits	Install Poly/ML and record a baseline	8.5
+credits	Check other sessions for unfinished work	7.1
+credits	Explore ordered pair code and checks	5.3
+tokens	Move pair users to the new structures: new text read	14.0
+tokens	Project chat: conversation read again	11.8
+tokens	Move pair users to the new structures: conversation read again	9.9
+tokens	Restructure ordered pairs with signatures: new text read	7.3
+tokens	Project chat: new text read	7.0
+tokens	Link outline comments to their explanations: new text read	6.7
+tokens	Move pair users to the new structures: text written	6.0
+tokens	Restructure ordered pairs with signatures: conversation read again	5.0
+tokens	Check other sessions for unfinished work: new text read	4.9
+tokens	Install Poly/ML and record a baseline: new text read	4.3
+tokens	Explore ordered pair code and checks: new text read	3.9
+tokens	Link outline comments to their explanations: conversation read again	3.5
+tokens	Project chat: text written	3.2
+tokens	Restructure ordered pairs with signatures: text written	2.8
+tokens	Install Poly/ML and record a baseline: conversation read again	2.6
+tokens	Link outline comments to their explanations: text written	1.9
+tokens	Install Poly/ML and record a baseline: text written	1.6
+tokens	Check other sessions for unfinished work: conversation read again	1.2
+tokens	Check other sessions for unfinished work: text written	1.0
+tokens	Explore ordered pair code and checks: conversation read again	0.8
+tokens	Explore ordered pair code and checks: text written	0.6

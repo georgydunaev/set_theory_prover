@@ -68,9 +68,12 @@ class ReportConsistency(unittest.TestCase):
                 pedestal_pass.atomic_json(self.directory / "BUILD.json", {"commit": short_hash})
                 self.check_rejected(self.sources, "BUILD.json commit differs")
 
-    def test_missing_certificate_rejected(self):
-        (self.directory / "PEDESTAL_PASS.json").unlink()
-        self.check_rejected(self.sources, "PEDESTAL_PASS.json")
+    def test_certified_reports_need_a_certificate(self):
+        with patch.object(pedestal_pass, "snapshot", return_value=self.sources):
+            pedestal_pass.check_reports(ROOT, self.directory)
+            (self.directory / "PEDESTAL_PASS.json").unlink()
+            with self.assertRaisesRegex(OSError, "PEDESTAL_PASS.json"):
+                pedestal_pass.check_reports(ROOT, self.directory)
 
     def test_mktd3_evidence_respects_local_opens(self):
         source = self.directory / "mixed.ML"
