@@ -90,12 +90,12 @@ of variables and the semantic substitution lemma.
 
 For a family $B$ over $C.A$, a type-valued dependent sum at $\gamma$ consists
 of pairs $(a,b)$ with $a\in A_\gamma$ and $b\in B_{(\gamma,a)}$.
-When both components are propositions the reference model instead decodes their
-sum as conjunction, with a singleton proof set when both hold.
+The reference model codes the pairs so that the pair of two proofs is $\emptyset$. So the sum of two
+propositions is their conjunction, with a singleton proof set when both hold.
 An ordinary type-valued dependent product consists of functions selecting
-such a $b$ for each $a$. For products into the impredicative
-$\mathsf{Prop}$, the intended truth-value interpretation tests whether every
-fibre holds, decoding truth by a singleton and falsity by the empty set.
+such a $b$ for each $a$. The model codes functions so that a product of propositions is again a
+truth value: it is a singleton if every
+fibre holds, and empty otherwise.
 Consequently any two proofs in an inhabited proposition have the same
 semantic value. Equality of arrows in the syntactic category uses
 judgmental conversion; semantic proof irrelevance supplies no extra

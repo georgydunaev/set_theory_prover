@@ -39,8 +39,7 @@
 \begin{abstract}
 This document presents the semantic model of MKTD2 inside MKTD1A: every strict MKTD2 type is
 interpreted as a unary predicate on the classes of a model of MKTD1A (an MKTD1A formula with one free
-class variable), every term as a class term, every data function as a class-coded family
-(\indexentry{def_family}), and every typing judgement or schema as a statement or schema of MKTD1A.
+class variable), every term as a class term, every data function as a class of ordered pairs, and every typing judgement or schema as a statement or schema of MKTD1A.
 Unlike MKTD3, modelling MKTD2 requires no external cardinals above a model of MKTD1A. The syntax of
 MKTD2 is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}} and its
 derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}.
@@ -59,23 +58,26 @@ MKTD3 (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}), which interpr
 and $\mathsf{LargeType}_i$ using external inaccessible universes above the class domain, MKTD2 lives
 entirely inside the ontology of MKTD1A:
 \begin{itemize}[nosep]
-\item \emph{Why data functions are families.} An inhabitant of a function type can be a class only
-      when it is encoded as a class of ordered pairs. Because members of a class are sets, the
-      argument coordinates in a graph of pairs must be sets, while fibre values may be arbitrary
-      (even proper) classes encoded via tagged unions. In MKTD1A these objects are \emph{families}
-      (\indexentry{def_family}): pure graphs whose domain is a class of sets and whose values are
-      classes. This semantic constraint explains rule~R1 ($C\vdash A\ \mathsf{setel}$ on data
-      function domains).
+\item \emph{Why the arguments of data functions are sets.} An inhabitant of a function type can be a class only
+      when it is encoded as a class of ordered pairs. The function with the values $b(a)$ is the class of the pairs
+      $(a,y)$ with $y\in b(a)$, a coding due to Aczel \cite{Aczel99}. Because members of a class are sets, the
+      arguments $a$ must be sets, while the values $b(a)$ may be arbitrary (even proper) classes. This explains rule~R1
+      ($C\vdash A\ \mathsf{setel}$ on data function domains).
+\item \emph{Why these are not the families of MKTD1A.} A family (\indexentry{def_family}) also records its domain. But a
+      proposition is a small type and may replace a variable $X{:}\Small 0$. Then $\Pi n{:}\Nat.\,X$ becomes a
+      proposition, whose only possible inhabitant is $\emptyset$. The family on $\omega$ with all values empty is not
+      $\emptyset$; the class of pairs above is.
 \item \emph{Why large types have no universe of types.} A type whose elements were arbitrary large
       types would denote a predicate on class-predicates (third-order over sets), exceeding MKTD1A
       classes. Consequently the judgement $A\ \mathsf{type}$ is interpreted at the judgement level rather than as
       membership in a class (rule~R5). By contrast, each small universe $\Small n$ has a set-sized
       carrier---the $n$-th Tarski universe $U_n$ inside the MKTD1A model---and is therefore itself a
       class predicate $z\in U_n$ (rule~R6).
-\item \emph{Why pairs, sums, lists, trees, and W-types admit proper-class payloads.} The Dunaev
-      ordered pair $(A,B)$ (\indexentry{def_dunaev_ordered_pair}) pairs arbitrary classes (proper
-      classes included) and recovers both components via projections
-      (\indexentry{thm_projections_of_pair}, \indexentry{thm_dunaev_first_projection},
+\item \emph{Why pairs, sums, lists, trees, and W-types admit proper-class payloads.} The pair
+      $\langle A,B\rangle$ defined below and the Dunaev
+      ordered pair $(A,B)$ (\indexentry{def_dunaev_ordered_pair}) exist for arbitrary classes (proper
+      classes included), and both components can be recovered
+      (for the second pair by \indexentry{thm_projections_of_pair}, \indexentry{thm_dunaev_first_projection},
       \indexentry{thm_dunaev_second_projection}). Finite sequences, finite binary trees, and
       well-founded trees whose branching arities are sets (rule~R4) are coded as families indexed by
       sets of finite positions or paths.
@@ -95,6 +97,14 @@ Let $U_0$ denote the least Tarski universe in $M$ and $U_{n+1}$ the least Tarski
 $U_n$ (guaranteed by \indexentry{axm_tarski_universes} and \indexentry{def_universe}; in the
 set-theoretic model $M_\kappa$, $U_n = V_{\mu_n}$ where $\mu_n<\kappa$ is the $n$-th inaccessible
 cardinal).
+For classes $z,a,b$ put
+\[
+z[a]=\{y\mid (a,y)\in z\},\qquad
+\langle a,b\rangle=\{(\emptyset,x)\mid x\in a\}\cup\{(\{\emptyset\},y)\mid y\in b\},
+\]
+where $(\cdot,\cdot)$ is the Dunaev pair (\indexentry{def_dunaev_ordered_pair}). So $\langle a,b\rangle[\emptyset]=a$, $\langle a,b\rangle[\{\emptyset\}]=b$
+and $\langle\emptyset,\emptyset\rangle=\emptyset$. The table keeps the rows of propositions apart, but for a proposition $B$ and a set-elemented $A$ the
+row of the data product gives the same predicate: all $z[a]$ are empty, so $z=\emptyset$. The same holds for $\Sigma$.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
 \toprule
@@ -106,9 +116,9 @@ $\Nat$ & $z\in\omega$ (\indexentry{def_omega}) \\
 $\Prop$ & $z\in\{\emptyset,\{\emptyset\}\}$ \\
 Proposition $P:\Prop$ & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho$ \\
 $\Small n$ & $z\in U_n$ (decoded for $a\in U_n$ as $z\in a$, with truth values decoded as subsets of $\{\emptyset\}$) \\
-$\Pi x{:}A.\,B$ (data, R1) & $\mathsf{Family}(z)\ \wedge\ \mathrm{Dom}(z)=\{a\mid\sem{A}_\rho(a)\}\ \wedge\ \forall a\,(\sem{A}_\rho(a)\to\sem{B}_{\rho[x\mapsto a]}(z(a)))$ (\indexentry{def_family}) \\
+$\Pi x{:}A.\,B$ (data, R1) & every member of $z$ is a pair $(a,y)$ with $\sem{A}_\rho(a)$, $\wedge\ \forall a\,(\sem{A}_\rho(a)\to\sem{B}_{\rho[x\mapsto a]}(z[a]))$ \\
 $\Pi x{:}A.\,P$ ($\Prop$, R2) & $z=\emptyset \wedge \forall x\,(\sem{A}_\rho(x)\to\sem{P}^{\mathrm{tr}}_{\rho[x\mapsto x]})$ \\
-$\Sigma x{:}A.\,B$ (data, R3) & $\exists a\,\exists b\,(z=(a,b)\wedge\sem{A}_\rho(a)\wedge\sem{B}_{\rho[x\mapsto a]}(b))$, Dunaev pair (\indexentry{def_dunaev_ordered_pair}) \\
+$\Sigma x{:}A.\,B$ (data, R3) & $\exists a\,\exists b\,(z=\langle a,b\rangle\wedge\sem{A}_\rho(a)\wedge\sem{B}_{\rho[x\mapsto a]}(b))$ \\
 $\Sigma x{:}P.\,Q$ ($\Prop$, R3) & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho \wedge \sem{Q}^{\mathrm{tr}}_{\rho[x\mapsto\emptyset]}$ \\
 $\mathsf{Sum}(A,B)$ (R3) & $(\exists a\,(z=(\emptyset,a)\wedge\sem{A}_\rho(a)))\ \vee\ (\exists b\,(z=(\{\emptyset\},b)\wedge\sem{B}_\rho(b)))$ \\
 $\mathsf{List}(A)$, $\mathsf{Tree}(A)$ (R3) & Families $z$ indexed by a finite ordinal $k\in\omega$ (resp.\ a prefix-closed finite binary tree domain in $\omega^{<\omega}$) with fibre values satisfying $\sem{A}_\rho$ \\
@@ -118,24 +128,21 @@ $\Id_A(t,u)$ & $z=\emptyset \wedge (\sem{t}_\rho = \sem{u}_\rho)$ \\
 \end{tabular}
 \end{center}
 Whenever $C\vdash A\ \mathsf{setel}$, structural induction on the set-elementedness derivation
-shows that $\sem{A}_\rho(z)$ entails $z\ \mathsf{set}$ in MKTD1A (using sethood of Dunaev pairs of
+shows that $\sem{A}_\rho(z)$ entails $z\ \mathsf{set}$ in MKTD1A (using sethood of both kinds of pairs of
 sets, closure of sets under small-indexed function spaces, and smallness of $\W$-path trees over
 set-elemented labels and small arities). Thus $\{a\mid\sem{A}_\rho(a)\}$ collects all semantic
-inhabitants of $A$ without losing proper classes, validating the domain condition of
-\indexentry{def_family} in the R1 row.
+inhabitants of $A$ without losing proper classes, and a function in the R1 row has a value at each of them.
 
 \paragraph{Interpretation of terms.}
 \begin{itemize}[nosep]
 \item \emph{Variables and proofs:} $\sem{x}_\rho = \rho(x)$; every term $p$ of propositional type
       ($C\vdash P:\Prop$) denotes $\sem{p}_\rho = \emptyset$ (proof irrelevance).
 \item \emph{Data functions:} for a non-propositional $\lambda x{:}A.\,t$ (R1), $\sem{\lambda x{:}A.\,t}_\rho$
-      is the family on $\{a\mid\sem{A}_\rho(a)\}$ assigning $\sem{t}_{\rho[x\mapsto a]}$ to $a$;
-      application $\sem{f\,u}_\rho$ is family evaluation $\sem{f}_\rho(\sem{u}_\rho)$
-      (\indexentry{thm_family_evaluation}).
-\item \emph{Pairs, sums, and numbers:} $\sem{(t,u)}_\rho = (\sem{t}_\rho,\sem{u}_\rho)$ (Dunaev
-      pair), $\sem{\fst\,p}_\rho = \mathrm{pr}_1(\sem{p}_\rho)$ and
-      $\sem{\snd\,p}_\rho = \mathrm{pr}_2(\sem{p}_\rho)$ (\indexentry{def_first_projection},
-      \indexentry{def_second_projection}); $\mathsf{inl},\mathsf{inr}$ tag by $\emptyset$ and
+      is the class of the pairs $(a,y)$ with $\sem{A}_\rho(a)$ and $y\in\sem{t}_{\rho[x\mapsto a]}$;
+      application $\sem{f\,u}_\rho$ is $\sem{f}_\rho[\sem{u}_\rho]$.
+\item \emph{Pairs, sums, and numbers:} $\sem{(t,u)}_\rho = \langle\sem{t}_\rho,\sem{u}_\rho\rangle$,
+      $\sem{\fst\,p}_\rho = \sem{p}_\rho[\emptyset]$ and
+      $\sem{\snd\,p}_\rho = \sem{p}_\rho[\{\emptyset\}]$; $\mathsf{inl},\mathsf{inr}$ tag by $\emptyset$ and
       $\{\emptyset\}$; $\underline n$ denotes the $n$-th von Neumann natural number and
       $\mathsf{succ}\,t$ denotes $\sem{t}_\rho\cup\{\sem{t}_\rho\}$.
 \item \emph{Recursors and local binding:} $\natrec$, $\mathsf{listrec}$, $\mathsf{treerec}$ and
@@ -170,17 +177,17 @@ Establishing a fully checked translation from MKTD2 into MKTD1A (\#8232) reduces
 following eight MKTD1A verification arguments (stated here as the explicit semantic obligations of
 the model; none is claimed as already mechanically translated):
 \begin{enumerate}[label=(\arabic*),nosep]
-\item \emph{Data $\beta$, $\eta$, and \code{pst\_funext\_small}:} $\beta$-conversion holds by
-      \indexentry{thm_family_evaluation}; $\eta$-conversion and small-domain function extensionality
-      hold by extensionality of families over equal domains and pointwise equal fibres.
+\item \emph{Data $\beta$, $\eta$, and \code{pst\_funext\_small}:} $\beta$-conversion holds because
+      the pairs of $\sem{\lambda x{:}A.\,t}$ with first component $a$ are the $(a,y)$ with $y\in\sem{t}_{[x\mapsto a]}$; $\eta$-conversion and small-domain function extensionality
+      hold because a class of pairs $(a,y)$ is determined by its values $z[a]$.
 \item \emph{Classical logic and proof irrelevance:} \code{pst\_proof\_irrelevance} holds because
       every proof term denotes $\emptyset$; \code{pst\_dneg\_elim} and \code{pst\_peirce} hold
       because MKTD1A's sequent calculus is classical.
 \item \emph{Impredicative $\Pi$ into $\Prop$ (R2):} $\sem{\Pi x{:}A.\,P}^{\mathrm{tr}}$ is a
       first-order MKTD1A universal quantification over classes $\forall x\,(\sem{A}(x)\to\sem{P}^{\mathrm{tr}})$,
       requiring no class comprehension over proper classes.
-\item \emph{Dependent sums and disjoint sums (R3):} $\fst(a,b)=a$, $\snd(a,b)=b$, and disjointness
-      of tags $\emptyset\ne\{\emptyset\}$ follow for all classes (proper classes included) from
+\item \emph{Dependent sums and disjoint sums (R3):} $\langle a,b\rangle[\emptyset]=a$, $\langle a,b\rangle[\{\emptyset\}]=b$ and disjointness
+      of tags $\emptyset\ne\{\emptyset\}$ hold for all classes (proper classes included), by
       \indexentry{thm_projections_of_pair}, \indexentry{thm_dunaev_first_projection} and
       \indexentry{thm_dunaev_second_projection}.
 \item \emph{W-types and $\mathsf{wrec}$ (R4):} because every arity $\sem{b\,l}$ is a small set in
