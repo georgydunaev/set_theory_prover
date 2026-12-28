@@ -32,7 +32,7 @@ class LookupProvenanceTest(unittest.TestCase):
         (self.exports.parent / "SITE_REVISION").write_text("2222222\n")
         (self.exports / "BUILD.json").write_text('{"commit":"3333333"}')
         (self.exports / "theory_db.json").write_text('{"entries":[]}')
-        (self.exports / "MKTD3_library.json").write_text('{"theorems":[{"name":"InT","id":9}]}')
+        (self.exports / "MKTD3_library.json").write_text('{"records":[{"name":"InT","num":"9.1"}]}')
 
     def lookup(self, *args):
         output = subprocess.check_output([sys.executable, self.tool, "--exports", self.exports, *args])

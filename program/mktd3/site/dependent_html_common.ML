@@ -755,7 +755,7 @@ val types_file = "mktd3/theories/mktd3_types.obt";
 fun rules_notes system =
   "The rules of the types. Not written yet: the universes." ::
   (if system = nameMKTD2 then [nameMKTD2 ^ " restricts these rules further (docs/reference/rules/mktd2_rules.tex); the blocks do not show it."] else []);
-fun rules_html system = outline_rules_html types_file (rules_notes system) (valOf (theory_file_fragments types_file "rules"));
+fun rules_html system = outline_rules_html ("program/" ^ types_file) (rules_notes system) (valOf (theory_file_fragments types_file "rules"));
 fun rules_text system = outline_rules_text types_file (rules_notes system);
 fun outline_row (r as (_, kind, name, _, _, _)) =
   unnumbered_row {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};

@@ -21,6 +21,8 @@ directory of the file, and no file uses itself, directly or through others.
 \code{NAME} contains names like \code{\textbackslash Gamma\_1} and \code{A\_\{ij\}}, which are formed as in \code{.mktd1} files. They are only for variables and premises.
 The declaration \code{discouraged} says that new proofs should not cite an entry, for a reason and with the entries to use instead. It has no meaning
 for the theorems of the file, and whether the reason exists is no question of syntax.
+The declaration \code{checked} stands in a file that a translator writes. \code{checked t : MKTD3 axioms a b;} says that the system MKTD3 checked the entry
+$t$ before the translation, and that its proof uses the axioms $a$ and $b$, directly or through the theorems that it cites. It has no meaning for the theorems of the file either.
 
 \section{Abstract terms}
 \begin{definition}

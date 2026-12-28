@@ -22,7 +22,7 @@ SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniquene
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
-               "discouraged": "comment"}
+               "discouraged": "comment", "checked": "comment"}
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
@@ -260,7 +260,7 @@ def fragments(text, directory):
         if line == "End ;":
             rules.append("\n".join(p for _, p in block))
             block = []
-        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ", "discouraged ")) for l, _ in block):
+        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ", "discouraged ", "checked ")) for l, _ in block):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")

@@ -24,16 +24,21 @@ struct
   type Theorem = { name : string, statement : Term, proof : Term }
 
   (* What a theory file declares in order: a theorem, or an abbreviation of the term layer with its word
-     (abbrevFm, ...), its parameters and its type as the file writes them, and its body. *)
+     (abbrevFm, ...), its parameters and its type as the file writes them, and its body; or a heading with its level, written
+     as the comment "# = Title" that the pages read (program/obt/site/mktd3_pages.ML). *)
   datatype Item =
       ThmItem of Theorem
     | AbbrevItem of { word : string, name : string, params : (string * Term) list, ty : Term option, body : Term }
+    | HeadingItem of int * string
 
   type Folding = { abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
 
   (* theorems: name, statement, proof, in order. origin: where they come from, for the heading.
+     originsOf: the systems that checked an entry, each with the axioms that its proof uses; each is written as a label "checked"
+     (program/obt/obt_labels.ML). labels: the entries whose use is discouraged. defined: symbols that are declared even if no entry uses them.
      written: the number of theorems; leftOut: the constants and theorems that are not written, with the reason *)
-  fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string }
+  fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string,
+                       originsOf : string -> (string * string list) list, labels : (string * DiscouragedUsage.Advice) list, defined : string list }
         : { written : int, leftOut : (string * string) list } =
     let
       val own = ProofExpressionToPedestal.constantsContext
@@ -53,12 +58,19 @@ struct
       val leftOut = ref ([] : (string * string) list)
       fun attempt name f = SOME (f ()) handle e as NotTranslated _ => (leftOut := (name, reason e) :: !leftOut; NONE)
                                             | e as K.TypeError _ => (leftOut := (name, reason e) :: !leftOut; NONE)
+      fun words ws = String.concatWith " " ws
+      fun checked name =
+        String.concat (List.map (fn (system, axioms) =>
+          "checked " ^ name ^ " : " ^ words (system :: (if null axioms then [] else "axioms" :: axioms)) ^ " ;\n") (originsOf name))
+      fun discouraged (name, { reason, use, allowed } : DiscouragedUsage.Advice) =
+        "discouraged " ^ words (name :: ":" :: DiscouragedUsage.reasonName reason ::
+          (if null use then [] else "use" :: use) @ (if null allowed then [] else "allowed" :: allowed)) ^ " ;\n"
       (* an axiom is a record whose proof is its own name: declared below as Axm *)
       fun theorem (r : Theorem) =
         if #proof r = Const (#name r) then (need (st constants) (#name r); NONE)
         else attempt (#name r) (fn () =>
           "Thm " ^ #name r ^ " :\n  " ^ shown 2 [] (#statement r) NONE ^ "\n  := " ^
-          shown 5 [] (#proof r) (SOME (X (#statement r))) ^ " ;\n")
+          shown 5 [] (#proof r) (SOME (X (#statement r))) ^ " ;\n" ^ checked (#name r))
       (* each parameter becomes a premise without parameters, as TermToObt writes its arguments *)
       fun abbreviation { word, name, params, ty, body } =
         attempt name (fn () =>
@@ -70,9 +82,11 @@ struct
           in
             word ^ " " ^ name ^ String.concat (List.map (fn t => "\n    " ^ t) premises) ^
             (case ty of SOME a => " :\n  " ^ shown 2 ctx a NONE | NONE => "") ^
-            "\n  := " ^ shown 5 ctx body expected ^ " ;\n"
+            "\n  := " ^ shown 5 ctx body expected ^ " ;\n" ^ checked name
           end)
-      val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a) items
+      val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a
+                                         | HeadingItem (level, title) => SOME ("# " ^ CharVector.tabulate (level, fn _ => #"=") ^ " " ^ title ^ "\n")) items
+      val () = List.app (need (st constants)) defined
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
       (* as Mktd3ToObt.declarations, but a constant that cannot be written does not stop the others *)
@@ -83,19 +97,19 @@ struct
             val inner : State = { constants = constants, used = used, needed = ref [], abbrevs = [], expand = fn t => t }
             val text = attempt c (fn () => declaration inner c)
             val (done', out') = List.foldl visit (c :: done, out) (List.rev (!(#needed inner)))
-          in (done', case text of SOME s => out' @ [s] | NONE => out') end
+          in (done', case text of SOME s => out' @ [s ^ checked c] | NONE => out') end
       val (_, declared) = List.foldl visit ([], []) (List.rev (!needed))
       val os = TextIO.openOut target
       val _ = (TextIO.output (os, String.concatWith "\n"
                  ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." ::
-                  types :: declared @ theorems)); TextIO.closeOut os)
+                  types :: declared @ theorems @ List.map discouraged labels)); TextIO.closeOut os)
     in { written = List.length (List.filter (fn ThmItem r => #proof r <> Const (#name r) | _ => false) items)
                    - List.length (List.filter (fn (n, _) => List.exists (fn r : Theorem => #name r = n) records) (!leftOut)),
          leftOut = List.rev (!leftOut) } end
 
   fun translateTheorems { theorems : Theorem list, origin : string, typesFile : string, target : string } =
     translateItems { items = List.map ThmItem theorems, folding = { abbrevs = [], expand = fn t => t },
-                     origin = origin, typesFile = typesFile, target = target }
+                     origin = origin, typesFile = typesFile, target = target, originsOf = fn _ => [], labels = [], defined = [] }
 
   (* the records of VerifiedTheorems.allTheorems *)
   fun translate { typesFile : string, target : string } =
@@ -132,11 +146,60 @@ struct
                                SOME p => N p
                              | NONE => #proof (valOf (List.find (fn th => #name th = name) checked))
             in SOME (ThmItem { name = name, statement = N statement, proof = proof' }) end
+        | item (_, PedestalTermReader.SourceSection heading) = SOME (HeadingItem heading)
         | item _ = NONE
       val items = List.mapPartial item (PedestalTermReader.sourceEntries source)
       val abbrevs = List.mapPartial (fn AbbrevItem { name, params, ... } => SOME (name, params) | _ => NONE) items
+      (* The axioms that docs/generated/MKTD3_AXIOM_FOOTPRINT.txt lists; an axiom that is no record uses itself. The pedestal checked the
+         definitions and the abbreviations too, and a record is in MKTD2 if its statement and its proof keep the rules of MKTD2. *)
+      fun originsOf name =
+        let
+          val axioms = List.filter VerifiedTheorems.startsWithAx
+            (case VerifiedTheorems.recordNamed name of
+                 SOME r => VerifiedTheorems.axiomsUsed r
+               | NONE =>
+                   if VerifiedTheorems.startsWithAx name then [name]
+                   else case List.find (fn AbbrevItem a => #name a = name | _ => false) items of
+                            SOME (AbbrevItem { body, ... }) => VerifiedTheorems.axiomsBehind (X body)
+                          | _ => [])
+        in List.map (fn system => (system, axioms)) (nameMKTD3 :: (if MKTD2Classification.inMKTD2 name then [nameMKTD2] else [])) end
     in
-      translateItems { items = items, folding = { abbrevs = abbrevs, expand = X },
-                       origin = shown, typesFile = typesFile, target = target }
+      translateItems { items = items, folding = { abbrevs = abbrevs, expand = X }, originsOf = originsOf,
+                       labels = VerifiedTheorems.discouraged, defined = List.map DependentEval.definitionHead (DependentEval.definitionTable ()), origin = shown, typesFile = typesFile, target = target }
+    end
+
+  (* The library as one .mktd3 file, the "mktd3" download of the outline: each line use "f.mktd3"; is replaced by the file f (its own use
+     lines first), a file at most once, under one "theory MKTD3;" line. The line "# ---- f ----" stands right before the lines of f itself,
+     after the files f uses, so that the file begins with the first definitions. *)
+  fun writeBundle { source : string, target : string } =
+    let
+      val dir = OS.Path.dir source
+      val seen = ref ([] : string list)
+      fun used line =
+        case String.tokens (fn c => c = #"\"") line of
+            [u, f, ";"] => if String.isPrefix "use" (String.concat (String.tokens Char.isSpace u)) andalso
+                              String.isSuffix ".mktd3" f then SOME f else NONE
+          | _ => NONE
+      fun file f =
+        if List.exists (fn g => g = f) (!seen) then []
+        else
+          let val _ = seen := f :: !seen
+              val lines = String.fields (fn c => c = #"\n") (readFile (OS.Path.concat (dir, f)))
+              val uses = List.concat (List.map file (List.mapPartial used lines))
+          in uses @ ["# ---- " ^ f ^ " ----"] @ List.filter (not o Option.isSome o used) lines end
+      val header = "theory MKTD3;\n# The MKTD3 library in one file, with every proof; MKTD3.obt is the same as a theory file."
+      fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
+      val text = String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file source)))
+      val os = TextIO.openOut target
+      val () = (TextIO.output (os, text); TextIO.closeOut os)
+      fun theorems entries = List.mapPartial
+        (fn PedestalTermReader.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE) entries
+      val (readBack, checked) = (theorems (PedestalTermReader.readEntries target), theorems (PedestalTermReader.readEntries source))
+    in
+      (* [WHY] Read back, the bundle must hold every checked theorem of the library, in its order, with the statement and proof that
+         translateNbg checks, and nothing else: then it needs no second check. *)
+      if readBack = checked then ()
+      else raise Fail (target ^ ": its theorems are not the checked records of the library (" ^
+                       Int.toString (List.length readBack) ^ " read back, " ^ Int.toString (List.length checked) ^ " checked)")
     end
 end;

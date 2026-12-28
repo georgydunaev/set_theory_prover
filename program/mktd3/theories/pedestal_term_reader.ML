@@ -521,13 +521,14 @@ struct
                               | NONE => fail p ("unknown declaration '" ^ w ^ "'")))
     in walkFiles path decl end
 
-  (* The declarations as the files write them, abbreviations not expanded, without the headings and labels. An abbreviation's type and
+  (* The declarations as the files write them, abbreviations not expanded, without the labels. An abbreviation's type and
      body are read under fn (params) => ..., so that the parameters are variables. *)
   datatype SourceEntry =
       SourceAbbrev of { kind: Kind, name: string, params: string list, ty: Term option, term: Term }
     | SourceDefinition of { name: string, form: Form, params: string list, ty: Term option, term: Term }
     | SourceConstant of string * Term
     | SourceTheorem of { name: string, statement: Term, proof: Term option }
+    | SourceSection of int * string           (* as Section *)
 
   fun sourceEntries (path : string) : (string * SourceEntry) list =
     let
@@ -536,7 +537,9 @@ struct
         in [(p, SourceDefinition { name = n, form = form, params = params, ty = ty, term = t })] end
       fun decl p d =
         case firstWord d of
-            ("constant", rest) =>
+            ("section", q) => [(p, SourceSection (1, quoted p q))]
+          | ("subsection", q) => [(p, SourceSection (2, quoted p q))]
+          | ("constant", rest) =>
               let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
           | ("axiom", rest) =>
               let val (n, t) = nameAndRest p rest
@@ -566,6 +569,7 @@ struct
       (fn (p, SourceAbbrev { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
         | (p, SourceDefinition { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
         | (p, SourceConstant (n, t)) => [(p, n, t)]
+        | (_, SourceSection _) => []
         | (p, SourceTheorem { name, statement, proof }) =>
             List.map (fn t => (p, name, t)) (statement :: getOpt (Option.map (fn u => [u]) proof, [])))
       (sourceEntries path))

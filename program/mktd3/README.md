@@ -12,6 +12,6 @@ The dependent-type system over MK with global choice and Tarski's axiom; defined
 - `surface/`: proof expressions, the reader of their notation and their translator to pedestal terms (untrusted).
 - `odl/`, `compiler/`: the ODL bootstrap and its compiler (kept and tested, no new features;
   `../../docs/reference/bootstrap/BOOTSTRAP.md`).
-- `site/`: the MKTD3 pages; `examples/`: `.mktd3` programs.
+- `site/`: the export of the MKTD3 pages, which `../obt/site/mktd3_pages.ML` prints from `MKTD3.obt`, and the rendering of terms for the MKTD2 pages; `examples/`: `.mktd3` programs.
 - Check: `bash tools/check_selected.sh --mktd3 NAME...`.
 - May load: `shared/`, `mktd2/`.

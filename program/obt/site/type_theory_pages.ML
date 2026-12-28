@@ -1,4 +1,4 @@
-(* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a pedestal
+(* program/obt/site/type_theory_pages.ML: the pages and data files of a theory file: of MKTD3 (mktd3_pages.ML), and of a type theory without a pedestal
    (ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
@@ -84,14 +84,19 @@ local
     | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^
         (if binds t andalso not (is_arrow t) then operand t else shown_term t)
   and application f args = if List.null args then f else f ^ "(" ^ commas (List.map argument args) ^ ")"
-  and typing t a = t ^ " : " ^ operand a
 
-  fun premise ({ name, params, ty } : Premise) =
-    typing (if List.null params then shown_name name
-            else shown_name name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ty
-  fun rule_text ({ premises, subject, other, ty } : Rule) =
-    (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
-    typing (operand subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ operand u)) ty
+  (* how a system writes its terms. operand: a term in a place where it may need parentheses; definition: the line of an abbreviation
+     in the outline, from its name, its parameters and its body *)
+  type notation = { term : Tm -> string, operand : Tm -> string, definition : string * Premise list * Tm -> string }
+  val standard : notation = { term = shown_term, operand = operand, definition = fn (_, _, body) => shown_term body }
+
+  fun typing (N : notation) t a = t ^ " : " ^ #operand N a
+  fun premise N ({ name, params, ty } : Premise) =
+    typing N (if List.null params then shown_name name
+            else shown_name name ^ "(" ^ commas (List.map (fn (x, a) => typing N (shown_name x) a) params) ^ ")") ty
+  fun rule_text (N : notation) ({ premises, subject, other, ty } : Rule) =
+    (if List.null premises then "" else commas (List.map (premise N) premises) ^ " " ^ s_derives ^ " ") ^
+    typing N (#operand N subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ #operand N u)) ty
 
   (* A rule is named by the symbol it is about. (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
   fun rule_name (section, rule as { subject, ... } : Rule) =
@@ -113,19 +118,90 @@ local
         "Formation" => "Formation rule" | "Introduction" => "Introduction rule" | "Elimination" => "Elimination rule"
       | "Typing" => "Typing rule" | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
+  (* The file in its own order: the headings "# = Title" and "# == Title" that a translator writes (mktd3/theories/library_to_obt.ML), and
+     the names of the blocks. Every block begins a line. *)
+  datatype line = Heading of int * string | BlockLine of string
+  val block_words = ["Type", "Const", "Axm", "Thm", "Schema", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf"]
+  fun lines_of text =
+    List.mapPartial (fn l =>
+      case String.tokens Char.isSpace l of
+          "#" :: marks :: (title as _ :: _) =>
+            if CharVector.all (fn c => c = #"=") marks then SOME (Heading (size marks, String.concatWith " " title)) else NONE
+        | word :: name :: _ =>
+            if String.isPrefix word l andalso List.exists (fn w => w = word) block_words then SOME (BlockLine name) else NONE
+        | _ => NONE) (String.fields (fn c => c = #"\n") text)
 in
-  (* articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
+  type notation = notation
+  (* The pages of a theory file. source: how the pages name the file; path: from program/, or an absolute path; source_text: see
+     MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
+     The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
+     headings: the entries stand in the order of the file under its headings, and what comes before the first heading is in the sections of
+     title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems. The abbreviations under the headings
+     belong to the statements near them: each entry shows the definitions of those it uses, directly or through others, in lines "where ..."
+     (decision mktd3/shown-statements).
+     The other fields are those of publish_theory.
+     articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
      system and no definitions, each with a title *)
-  fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms, operations} =
+  fun publish_file {system, source, path, source_text, generator, subtitle, about = about_html, articles, title, axioms, operations,
+                    notation = N : notation, headings, kind_of, entries} =
     let
-      val source = "program/obt/" ^ file
-      val whole = theory_file_text ("obt/" ^ file)
+      val (rule_text, premise, shown_term) = (rule_text N, premise N, #term N)
+      val whole = theory_file_text path
       val blocks = read whole
       (* [WHY] The pages say "accepted", so a rejected block stops the export. *)
       val () = List.app (fn { block, part, problem, ... } : Verdict =>
         case problem of NONE => ()
           | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
+
+      val origins = ObtLabels.origins whole
+      val () = case ObtLabels.originFaults blocks origins of
+                   [] => () | faults => raise Fail (source ^ ": " ^ String.concatWith "; " faults)
+      val origin_table : (string * ObtLabels.origin) list HashArray.hash = HashArray.hash 4096
+      fun origins_of name = Option.getOpt (HashArray.sub (origin_table, name), [])
+      val () = List.app (fn (o1 as (name, _)) => HashArray.update (origin_table, name, origins_of name @ [o1])) origins
+      fun axioms_of name = case origins_of name of (_, { axioms, ... }) :: _ => axioms | [] => []
+      fun entry_links names = MarkedSigns.names (commas (List.map (fn n =>
+        MarkedSigns.sign { unicode = n, ascii = n, meaning = MarkedSigns.Entry n, title = "" }) names))
+      val stage2 = "the type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML"
+      (* the system that checked the entry before it was written into the file, and its axioms *)
+      fun origin_fields name =
+        case origins_of name of
+            [] => []
+          | found => [("Checked by", commas (List.map (#system o #2) found) ^ ", and " ^ stage2 ^ ", when this page was generated."),
+                      ("Axioms used", case axioms_of name of [] => "none" | names => entry_links names)]
+
+      (* the abbreviations under the headings, and those that a term uses, each once, one before those that it uses itself *)
+      val under_headings : (string * Premise list * Tm) HashArray.hash = HashArray.hash 1024
+      val () =
+        if not headings then ()
+        else
+          let
+            fun after (Heading _ :: rest) = rest | after (_ :: rest) = after rest | after [] = []
+            val names : unit HashArray.hash = HashArray.hash 4096
+            val () = List.app (fn BlockLine n => HashArray.update (names, n, ()) | _ => ()) (after (lines_of whole))
+          in List.app (fn AbbrevBlock (word, name, premises, _, body) =>
+                          if word <> "abbrevPrf" andalso isSome (HashArray.sub (names, name))
+                          then HashArray.update (under_headings, name, (name, premises, body)) else ()
+                        | _ => ()) blocks end
+      fun used found [] = List.rev found
+        | used found (t :: todo) =
+            let val new = List.filter (fn n => isSome (HashArray.sub (under_headings, n)) andalso not (List.exists (fn m => m = n) found))
+                                      (List.rev (ObtLabels.namesIn t))
+            in used (List.rev new @ found) (todo @ List.map (fn n => #3 (valOf (HashArray.sub (under_headings, n)))) new) end
+      fun where_lines (t : Tm list) = List.map (fn n => #definition N (valOf (HashArray.sub (under_headings, n)))) (used [] t)
+      fun where_field t = case where_lines t of [] => [] | lines => [("where", String.concat (List.map formula_cell lines))]
+      (* the terms that an entry shows in the outline *)
+      fun types_of (premises : Premise list) = List.concat (List.map (fn { params, ty, ... } => List.map #2 params @ [ty]) premises)
+      val shown_terms : Tm list HashArray.hash = HashArray.hash 4096
+      fun shows (name, ts) = HashArray.update (shown_terms, name, ts)
+      val () = List.app (fn TheoremBlock (name, t, _) => shows (name, [t])
+                          | SchemaBlock (name, premises, t, _) => shows (name, types_of premises @ [t])
+                          | AxiomBlock (name, premises, t) => shows (name, types_of premises @ [t])
+                          | AbbrevBlock ("abbrevPrf", name, premises, SOME t, _) => shows (name, types_of premises @ [t])
+                          | AbbrevBlock (_, name, _, _, t) => shows (name, [t])
+                          | _ => ()) blocks
+      fun below name = case HashArray.sub (shown_terms, name) of NONE => [] | SOME t => where_lines t
 
       val in_file = theory_file_link from_record system source
       val assumed = "Assumed. The type checker of theory files accepted it as well formed when this page was generated."
@@ -154,29 +230,41 @@ in
             (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
           val text = rule_text { premises = premises, subject = subject, other = NONE, ty = st }
         in
-          {kind = if is_axiom then "Axm" else "Rul", folder = if is_axiom then "axioms" else "rules",
-           badge = if is_axiom then ("badge-axiom", "Axiom") else ("badge-def", "Rule"), num = num, name = name,
-           fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text), ("Status", assumed), ("Source", in_file)],
-           text = text}
+          let
+            val (kind, folder, badge) = Option.getOpt (kind_of name,
+              if is_axiom then ("Axm", "axioms", ("badge-axiom", "Axiom")) else ("Rul", "rules", ("badge-def", "Rule")))
+          in
+            {kind = kind, folder = folder, badge = badge, num = num, name = name,
+             fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text)] @ where_field (types_of premises @ [st]) @
+                      (case origin_fields name of [] => [("Status", assumed)] | fields => fields) @ [("Source", in_file)],
+             text = text}
+          end
         end
       fun parameters premises = if List.null premises then [] else [("Parameters", formula_cell (commas (List.map premise premises)))]
       fun theorem_record (name, premises, statement) num =
-        {kind = "Thm", folder = "theorems",
-         badge = ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters"), num = num, name = name,
+        let val (kind, folder, badge) = Option.getOpt (kind_of name,
+              ("Thm", "theorems", ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters")))
+        in
+        {kind = kind, folder = folder, badge = badge, num = num, name = name,
          fields = parameters premises @
-                  [("Statement", formula_cell (shown_term statement)),
-                   ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
-                             ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal."),
-                   ("Source", in_file)],
+                  [("Statement", formula_cell (shown_term statement))] @ where_field (types_of premises @ [statement]) @
+                  (case origin_fields name of
+                       [] => [("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
+                                        ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")]
+                     | fields => fields) @
+                  [("Source", in_file)],
          text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}
+        end
 
-      (* a constant with the computation rules about it *)
-      fun constant_record computations (name, typing) num =
-        let val equations = List.map rule_text (List.filter (fn r => about r = name) computations) in
+      (* a constant with the computation rules about it; rules: those of its block. [WHY] The rule of a class that is given by its members is
+         about "In": it belongs to the only constant of the block. *)
+      fun constant_record (alone, rules) (name, typing) num =
+        let val equations = List.map rule_text (if alone then rules else List.filter (fn r => about r = name) rules) in
           {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = name,
-           fields = [("Type", formula_cell (rule_text typing)), ("Computation", String.concat (List.map formula_cell equations)),
-                     ("Source", in_file)],
-           text = String.concatWith "; " equations}
+           fields = [("Type", formula_cell (rule_text typing)), (if null equations then ("Status", "Primitive: it has no computation rule.")
+                      else ("Computation", String.concat (List.map formula_cell equations)))] @
+                    origin_fields name @ [("Source", in_file)],
+           text = if null equations then rule_text typing else String.concatWith "; " equations}
         end
 
       (* an abbreviation: a proof one is proved as a theorem, the others are definitions *)
@@ -187,39 +275,87 @@ in
            num = num, name = name,
            fields = parameters premises @
                     (case ty of SOME a => [(if proof then "Statement" else "Type", formula_cell (shown_term a))] | NONE => []) @
-                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body)), ("Source", in_file)],
-           text = shown_term body}
+                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @ where_field (case (proof, ty) of (true, SOME a) => types_of premises @ [a, body] | _ => [body]) @
+                    origin_fields name @ [("Source", in_file)],
+           (* [WHY] The statement of a proof with parameters holds under them only: they stand before it. *)
+           text = if proof then (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
+                                shown_term (Option.getOpt (ty, body)) else #definition N (name, premises, body)}
         end
-      val definitions = List.concat (List.map
-        (fn AbbrevBlock a => [abbreviation_record a]
-          | ConstBlock (typings, computations) =>
-              if is_operation typings then [] else List.map (constant_record computations) typings
-          | _ => []) blocks)
+      fun definition_records (AbbrevBlock a) = [abbreviation_record a]
+        | definition_records (ConstBlock (typings, computations)) =
+            if is_operation typings then [] else List.map (constant_record (List.length typings = 1, computations)) typings
+        | definition_records _ = []
       (* the Type and Axm blocks and the operations in the order of the file; neighbours with one title share a section *)
       fun merge ((t, rs) :: (t', rs') :: rest) = if t = t' then merge ((t, rs @ rs') :: rest) else (t, rs) :: merge ((t', rs') :: rest)
         | merge groups = groups
-      fun rules_of b = (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
-      val type_sections = merge (List.mapPartial
-        (fn TypeBlock (b, _) => SOME (rules_of b)
-          | ConstBlock (typings as (b, _) :: _, _) => if is_operation typings then SOME (rules_of b) else NONE
-          | AxiomBlock (a as (name, _, _)) => SOME (title name, [axiom_record a])
-          | _ => NONE) blocks)
-      val theorems = List.mapPartial
-        (fn TheoremBlock (name, st, _) => SOME (theorem_record (name, [], st))
-          | SchemaBlock (name, premises, st, _) => SOME (theorem_record (name, premises, st))
-          | _ => NONE) blocks
-      (* the axioms after the definitions, which they may use *)
-      val (axiom_sections, rule_sections) = List.partition (fn (t, _) => List.exists (fn a => title a = t) axioms) type_sections
-      val sections = rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @
-                     axiom_sections @ [("Theorems", theorems)]
+      fun rules_of b = List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named)
+      fun rule_records (TypeBlock (b, _)) = SOME (b, rules_of b)
+        | rule_records (ConstBlock (typings as (b, _) :: _, _)) = if is_operation typings then SOME (b, rules_of b) else NONE
+        | rule_records (AxiomBlock (a as (name, _, _))) = SOME (name, [axiom_record a])
+        | rule_records _ = NONE
+      fun theorem_records (TheoremBlock (name, st, _)) = [theorem_record (name, [], st)]
+        | theorem_records (SchemaBlock (name, premises, st, _)) = [theorem_record (name, premises, st)]
+        | theorem_records _ = []
+
+      (* without headings: the rules, the definitions, the axioms, which may use them, and the theorems *)
+      fun sections_by_kind () =
+        let
+          val type_sections = merge (List.mapPartial (Option.map (fn (b, rs) => (title b, rs)) o rule_records) blocks)
+          val definitions = List.concat (List.map definition_records blocks)
+          val (axiom_sections, rule_sections) = List.partition (fn (t, _) => List.exists (fn a => title a = t) axioms) type_sections
+        in
+          List.map (fn (t, rs) => (1, t, rs))
+            (rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @
+             axiom_sections @ [("Theorems", List.concat (List.map theorem_records blocks))])
+        end
+      (* with headings: the order of the file. A heading without an entry before the next one of its level or above is left out. *)
+      fun sections_by_headings lines =
+        let
+          fun records block =
+            (case rule_records block of SOME (_, rs) => rs | NONE => []) @ definition_records block @ theorem_records block
+          fun name_of block = hd (ObtLabels.declared [block])
+          fun go ([], [], done) = List.rev done
+            | go (Heading (level, t) :: rest, bs, done) = go (rest, bs, (level, t, []) :: done)
+            | go (BlockLine name :: rest, b :: bs, done) =
+                if name <> name_of b then raise Fail (source ^ ": the block " ^ name_of b ^ " does not begin a line")
+                else
+                  (case done of
+                       (0, t, rs) :: others =>
+                         if t = title name then go (rest, bs, (0, t, rs @ records b) :: others)
+                         else go (rest, bs, (0, title name, records b) :: done)
+                     | [] => go (rest, bs, [(0, title name, records b)])
+                     | (level, t, rs) :: others => go (rest, bs, (level, t, rs @ records b) :: others))
+            | go _ = raise Fail (source ^ ": a block does not begin a line")
+          val found = go (lines, blocks, [])
+          fun filled (_, []) = false
+            | filled (level, (l, _, rs) :: rest) = l > level andalso (not (null rs) orelse filled (level, rest))
+          fun keep [] = []
+            | keep ((section as (level, _, rs)) :: rest) = if null rs andalso not (filled (level, rest)) then keep rest else section :: keep rest
+        in List.map (fn (level, t, rs) => (Int.max (1, level), t, rs)) (keep found) end
+      val sections = if headings then sections_by_headings (lines_of whole) else sections_by_kind ()
+      val levels = Vector.fromList (List.map #1 sections)
+      fun json_texts names = "[" ^ commas (List.map (fn n => "\"" ^ json_escape n ^ "\"") names) ^ "]"
+      fun json ({ name, ... } : record) =
+        (case below name of [] => [] | lines => [("where", json_texts (List.map MarkedSigns.plain lines))]) @
+        (case origins_of name of
+            [] => []
+          | found => [("checked_by", json_texts (List.map (#system o #2) found)), ("axioms_used", json_texts (axioms_of name))])
     in
-      publish_labelled (ObtLabels.labels whole)
-        {system = system, generator = generator, source = source, source_text = NONE,
+      publish_with
+        {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
+         below = List.map (fn line => "where " ^ line) o below, json = json,
+         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entries = entries}
+        {system = system, generator = generator, source = source, source_text = source_text,
          subtitle = subtitle, articles = articles, citations = ObtLabels.citations blocks,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),
-         sections = ListPair.map (fn (i, (t, rs)) => (t, records_of i rs)) (upto (List.length sections), sections)}
+         sections = ListPair.map (fn (i, (_, t, rs)) => (t, records_of i rs)) (upto (List.length sections), sections)}
     end
+
+  fun publish_theory {system, file, generator, subtitle, about, articles, title, axioms, operations} =
+    publish_file {system = system, source = "program/obt/" ^ file, path = "obt/" ^ file, source_text = NONE, generator = generator,
+                  subtitle = subtitle, about = about, articles = articles, title = title, axioms = axioms, operations = operations,
+                  notation = standard, headings = false, kind_of = fn _ => NONE, entries = #entries no_extras}
 end
 end;

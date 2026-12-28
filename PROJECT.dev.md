@@ -168,8 +168,8 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
   (with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define
-  mathematics. One per system: `MKTD1A_html_generator.ML` (its parts are `mktd1_*.ML`), `MKTD2_html_generator.ML`,
-  `MKTD3_html_generator.ML` (the last two share `dependent_html_common.ML`), each started by
+  mathematics. One per system: `MKTD1A_html_generator.ML` (its parts are `mktd1_*.ML`), `MKTD2_html_generator.ML`;
+  the systems with a theory file, MKTD3 among them, share `program/obt/site/type_theory_pages.ML` (decision `mktd3/two-stages`). Each is started by
   `export_MKTDn.ML` and published by `tools/publish_pages.py` (owner `MKTDn`).
 - **Names** (operator, 2026-12-09): a file that belongs to one system has the system as a prefix,
   never a postfix (`MKTD1A_outline.html`, `MKTD3_library.json`, `MKTD2_html_generator.ML`); the

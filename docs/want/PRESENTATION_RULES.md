@@ -2,7 +2,7 @@
 
 How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `DIHoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `SimplexTT/`, `ISABELLE/`, `Metamath/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1A_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1A_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `obt/site/type_theory_pages.ML` with `obt/site/mktd3_pages.ML`,
 `export_{ZFCT,NBGT,MKTDS,MKTD1A,MKTD2,MKTD3,BASE,ROCQ,LEAN3,LEAN4,HoTT,DIHoTT,AnTT,HiObTT,CuAgda,SimplexTT,ISABELLE,Metamath}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
 is in `../../NOTATION.txt`.
 
