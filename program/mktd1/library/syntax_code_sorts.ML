@@ -14,7 +14,7 @@ structure SyntaxSortKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit
-       SyntaxCodeTermKit SyntaxProvabilityKit
+       SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
   val (va,vb,vc,vk,vr,vt) = (vari "a",vari "b",vari "c",vari "k",vari "r",vari "t")
   fun symbolString t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
   fun operatorCode name ts = pr (num (tagOf "operator"),pr (name,listOf ts))
@@ -99,17 +99,12 @@ in
   fun derivesVariableSteps D = relation "DerivesVariableSteps" [D]
   val variableStepsDef = premise "def_derives_variable_steps" "DerivesVariableSteps" [variableStep] ["DerivesNameSteps"]
 
-  fun provableParts f = case f of
-      EInject (HP (TpSymbol ("Provable",_,[EInject (HLO (VClass D)),EInject (HLO (VClass p))]))) => (D,p) | _ => err "Provable"
-  (* ---- for proofs: the definitions of the codes, by their symbols ---- *)
-  val codeDefinitions =
-    [("VariableCode",def_variable_code_cert),("MembershipCode",def_membership_code_cert),("EqualityCode",def_equality_code_cert),
-     ("EqualityName",def_equality_name_cert),("ImplicationCode",def_implication_code_cert),("NegationCode",def_negation_code_cert),
-     ("UniversalCode",def_universal_code_cert),("EmptySetCode",def_empty_set_code_cert),("NumeralCode",def_numeral_code_cert),
-     ("PairCode",def_pair_code_cert),("NameCodesCode",nameClassDef),("VariableCodesCode",variableClassDef),("TermCodesCode",termClassDef),
+  val () = defineCodes
+    [("NameCodesCode",nameClassDef),("VariableCodesCode",variableClassDef),("TermCodesCode",termClassDef),
      ("FormulaCodesCode",formulaClassDef),("ArgumentCodesCode",argumentClassDef),("OneBitLongerCode",oneBitLongerDef),
      ("InclusionCode",inclusionDef),("PairStepCode",pairStepDef),("UnaryStepCode",unaryStepDef),("BinaryStepCode",binaryStepDef),
      ("TernaryStepCode",ternaryStepDef),("TernaryStepAtCode",ternaryStepAtDef),("BitStepCode",bitStepDef)]
+  val () = uniform [("OneBitLongerCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Term))]
 end
 end;
 val def_name_codes_code_cert = SyntaxSortKit.nameClassDef;
@@ -131,39 +126,12 @@ val def_derives_ternary_step_cert = SyntaxSortKit.derivesTernaryStepDef;
 val def_derives_name_steps_cert = SyntaxSortKit.nameStepsDef;
 val def_derives_variable_steps_cert = SyntaxSortKit.variableStepsDef;
 
-(* The instances of a closed formula at closed class terms, whose codes may be variables. *)
+(* Class terms in which no variable is free. *)
 structure SyntaxInstanceKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit
-       SyntaxCodeTermKit SyntaxProvabilityKit SyntaxCodeSubstitutionKit SyntaxSortKit
-  fun subject m = #1 (dest_in (concl m))
-  fun arguments vals = map (fn EInject (HLO (VClass t)) => t | _ => err "a code with an argument that is no class term") vals
-  fun parts t = case t of EInject h => (case destCHOPair h of SOME ab => ab | NONE => err "a pair") | _ => err "a pair"
-  fun sequent D p = In (pr (emp,p)) (derivableSequents D)
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxQuantifierKit SyntaxCodeSubstitutionKit SyntaxSortKit SyntaxImageKit
 in
-  (* |- t = t', where the symbols of codeDefinitions are replaced by their definitions in t', down to names and variables *)
-  fun written t =
-    let
-      fun go context t th =
-        case t of
-          EInject h =>
-            (case destCHOPair h of
-               SOME (a,b) =>
-                 let val (a,th) = go (fn u => context (pr (u,b))) a th
-                     val (b,th) = go (fn u => context (pr (a,u))) b th
-                 in (pr (a,b),th) end
-             | NONE =>
-                 (case h of
-                    HC (CpSymbol (s,_,vals)) =>
-                      (case List.find (fn (symbol,_) => symbol = s) codeDefinitions of
-                         SOME (_,cert) =>
-                           let val def = unf cert (arguments vals) val (_,u) = dest_eq (concl def)
-                           in go context u (rw def (context u) th) end
-                       | NONE => (t,th))
-                  | _ => (t,th)))
-        | _ => (t,th)
-    in #2 (go (Eq t) t (eqRefl [] t)) end
   (* c : isClosedTermCode(t) *)
   fun closedValue c : value =
     let val t = case concl c of EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass t))]))) => t | _ => err "isClosedTermCode"
@@ -178,37 +146,12 @@ in
       val gl = gl_of notFree
       val all = allI vx (allE (allI v (rw (lift gl (eqSym eq)) (In t (notFreeCodes (EVar v))) notFree)) [EVar vx])
     in bwd (unf def_closed_term_code_cert [t]) (andI (lift gl (rw (eqSym eq) (In t termCodes) isTerm)) all) end
-  (* From  whole : Provable(D,<code of a closed formula "for all x, ...: if p1, then if p2, ... then q">),  values : the class terms for
-     x, ...,  facts : Provable(D,p1), Provable(D,p2), ... at these terms:  Provable(D,goal), for goal, the code of q at these terms. *)
-  fun derive gl D known values whole facts goal =
-    let
-      fun inside th = let val (_,p) = SyntaxSortKit.provableParts (concl th) val eq = written p
-                      in rw eq (sequent D (#2 (dest_eq (concl eq)))) (lift gl (fwd (provableIff (D,p)) th)) end
-      fun conclusionOf th = #2 (parts (subject th))
-      val known = known @ values
-      fun one (value,d) =
-        let
-          val (_,rest) = parts (conclusionOf (#sequent d)) val (y,p) = parts rest val x = #2 (parts y)
-          val s = subject (#isTerm value)
-          val th = rw (eqSym (unf def_universal_code_cert [x,p])) (sequent D (universalCode (x,p))) (#sequent d)
-          val {instance,formula} = closedInstance known value x p
-        in SyntaxCalculusKit.instance D (x,s,p,subject formula) formula instance {context = [],formula = formula,sequent = th} end
-      fun formulaFact p = codeFactWith known (SyntaxCodeKit.Formula,p)
-      fun detached (fact,d) =
-        let
-          val (_,rest) = parts (conclusionOf (#sequent d)) val (p,q) = parts rest
-          val first = {context = [],formula = #formula d,
-                       sequent = rw (eqSym (unf def_implication_code_cert [p,q])) (sequent D (implicationCode (p,q))) (#sequent d)}
-        in SyntaxCalculusKit.detach D (formulaFact q) first {context = [],formula = formulaFact p,sequent = inside fact} end
-      val start = {context = [],formula = whole,sequent = inside whole}
-      val th = #sequent (List.foldl detached (List.foldl one start values) facts)
-    in bwd (provableIff (D,goal)) (rw (eqSym (written goal)) (sequent D goal) th) end
 end
 end;
 
 (* ---- closed class terms ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxSortKit SyntaxInstanceKit
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxCodeTermKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
   val (vc,vt) = (vari "c",vari "t")
 in
   val thm_code_term_closed = law2 "thm_code_term_closed" (vc,vt) (fn c => fn t =>
@@ -230,7 +173,7 @@ structure SyntaxMemberKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit ClosureKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxCodeTermKit
-       SyntaxProvabilityKit SyntaxSortKit SyntaxInstanceKit
+       SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit
   val (va,vb,vc,vk,vr,vt,vh,vm) = (vari "a",vari "b",vari "c",vari "k",vari "r",vari "t",vari "h",vari "m")
   fun isCodeTerm ct = In (pr ct) codeTermPairs
   (* m : (c,t) in CodeTermPairs *)

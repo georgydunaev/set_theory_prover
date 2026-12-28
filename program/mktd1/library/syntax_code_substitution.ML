@@ -10,6 +10,14 @@
    codes would prove only that some d exists.  Two names are compared bit by bit (namesDiffer). *)
 structure SyntaxCodeSubstitutionKit =
 struct
+  (* prove, where the result for each key is computed once.
+     [WHY] One proof for each name, for each pair of names, and for each part of one formula: a formula with many quantifiers has the same few
+     names and class terms in every subformula, and a new proof each time took most of the time (#8557). *)
+  fun remembered prove =
+    let val known = ref []
+    in fn key => case List.find (fn (k,_) => k = key) (!known) of
+         SOME (_,th) => th
+       | NONE => let val th = prove key in known := (key,th) :: !known; th end end
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxNameKit SyntaxQuantifierKit
   exception NoMatch
@@ -67,34 +75,54 @@ local
           | try ((i,place,st as {shape,result,...} : step) :: rest) =
               if result <> sort then try rest else (use (i,place,st) (read (shape,c)) handle NoMatch => try rest)
     in try steps end
+  val differentNames = remembered (fn (s,t) => negI (absurdNames (Ident Fau (Eq (nameTerm s) (nameTerm t))))) : string * string -> Thm
+  (* [WHY] A named lemma for each letter of the closed formulas that T uses (syntax_code_relations.ML): their instances use these facts often,
+     and each proof goes through the eight bits. *)
+  val letterNames = map (fn s => (s,DefGen.verify ("lem_letter_" ^ s ^ "_is_name") (nameMember s))) ["x","y","s","p","q","u","v","a","b"]
+  val memberName = remembered (fn s => case List.find (fn (l,_) => l = s) letterNames of SOME (_,th) => th | NONE => nameMember s) : string -> Thm
+  (* apply closure closed W, where each rule is taken out of closed once. [WHY] That goes through the conjunction of all rules, for each
+     subformula again. *)
+  fun rulesOf ({ruleAt,join} : closure) closed W =
+    let val once = remembered (ruleAt W closed)
+    in apply {ruleAt = fn _ => fn _ => once,join = join} closed W end
+  (* the rules of NotFreeCodes(y), for the code y of a name *)
+  val notFreeRulesAt = remembered (fn y => rulesOf (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y))
+                         : Class.Expression -> int -> Class.Expression list -> Thm list -> Thm
 in
   (* |- ~ m = n, for the codes m and n of two given names *)
-  fun namesDiffer m n = negI (absurdNames (Ident Fau (Eq m n)))
-  fun nameFact n = nameMember (string n)
+  fun namesDiffer m n = differentNames (string m,string n)
+  fun nameFact n = memberName (string n)
   (* isTerm : s in TermCodes,  notFree y : s in NotFreeCodes(y), for the code y of a name, or NONE when y is free in s *)
   type value = {isTerm : Thm, notFree : Class.Expression -> Thm option}
   (* the closed class term with the code c, if it is one of known: its code may be a variable, and it is not taken apart *)
   fun isKnown known (Term,c) = List.find (fn ({isTerm,...} : value) => subject isTerm = c) known
     | isKnown _ _ = NONE
   fun closedFact ({notFree,...} : value) y = case notFree y of SOME free => free | NONE => err "a known class term is not closed"
-  (* c in its class, for the closed code c *)
-  fun codeFactWith known (sort,c) =
-    case isKnown known (sort,c) of
-      SOME {isTerm,...} => isTerm
-    | NONE => byStep (sort,c) (fn (i,_,{domain,...}) => fn found =>
-        formed i (map (fn (j,Name) => nameFact (partAt found j)
-                        | (j,Var) => nameFact (nameIn (partAt found j))
-                        | (j,kind) => codeFactWith known (kind,partAt found j)) (indexed domain)))
+  (* c in its class, for the code c;  given (sort,c) is this fact for the parts that are not taken apart *)
+  fun codeFactBy given =
+    let
+      val table = ref (fn _ => err "codeFactBy")
+      fun go (sort,c) = case given (sort,c) of
+          SOME th => th
+        | NONE => byStep (sort,c) (fn (i,_,{domain,...}) => fn found =>
+            formed i (map (fn (j,Name) => nameFact (partAt found j)
+                            | (j,Var) => nameFact (nameIn (partAt found j))
+                            | (j,kind) => !table (kind,partAt found j)) (indexed domain)))
+      val () = table := remembered go
+    in !table end
+  fun codeFactWith known = codeFactBy (fn key => Option.map #isTerm (isKnown known key))
   val codeFact = codeFactWith []
   (* c in its class, c in NotFreeCodes(y), for the code y of a name *)
   fun notFreeWith known y sort c : Thm * Thm =
     let
-      val closed = freshAll thm_not_free_codes_closed [y]
+      val ruleAt = notFreeRulesAt y
+      val table = ref (fn _ => err "notFreeWith")
+      val factOf = codeFactWith known
       fun go (sort,c) = case isKnown known (sort,c) of
         SOME t => (#isTerm t,closedFact t y)
       | NONE => byStep (sort,c) (fn (i,_,st as {domain,...}) => fn found =>
         let
-          fun rule facts premises = apply (notFreeClosure y) closed (notFreeCodes y) i (map subject facts) (facts @ premises)
+          fun rule facts premises = ruleAt i (map subject facts) (facts @ premises)
         in
           if isVariable st then
             let val n = partAt found 0 val f = nameFact n
@@ -106,14 +134,15 @@ in
                 | part (_,Var) = (nameFact (valOf bound),NONE)
                 | part (j,kind) =
                     let val p = partAt found j in
-                      if not (binds domain j) then let val (f,m) = go (kind,p) in (f,SOME m) end
-                      else if bound = SOME y then (codeFactWith known (kind,p),SOME (orI1 (In p (notFreeCodes y)) (eqRefl [] y)))
-                      else let val (f,m) = go (kind,p) in (f,SOME (orI2 (Eq (valOf bound) y) m)) end
+                      if not (binds domain j) then let val (f,m) = !table (kind,p) in (f,SOME m) end
+                      else if bound = SOME y then (factOf (kind,p),SOME (orI1 (In p (notFreeCodes y)) (eqRefl [] y)))
+                      else let val (f,m) = !table (kind,p) in (f,SOME (orI2 (Eq (valOf bound) y) m)) end
                     end
               val all = map part (indexed domain) val facts = map #1 all
             in (formed i facts,rule facts (List.mapPartial #2 all)) end
         end)
-    in go (sort,c) handle NoMatch => err "notFreeIn: no code of a term, a formula or a list" end
+      val () = table := remembered go
+    in !table (sort,c) handle NoMatch => err "notFreeIn: no code of a term, a formula or a list" end
   val notFreeIn = notFreeWith []
   (* from  <c,t> in CodeTermPairs *)
   fun codeTermValue m : value =
@@ -123,12 +152,14 @@ in
   fun variableValue n : value =
     {isTerm = codeFact (Term,variableCode n),
      notFree = fn y => if y = n then NONE else SOME (#2 (notFreeIn y Term (variableCode n)))}
-  (* c in its class, d in its class, <c,d> in SubstitutionPairs(x,s) *)
-  fun substituteWith known ({isTerm,notFree} : value) x sort c : Thm * Thm * Thm =
+  (* c in its class, d in its class, <c,d> in SubstitutionPairs(x,s);  given (sort,c) is these three for the parts that are not taken apart *)
+  fun substituteBy (given : sort * Class.Expression -> (Thm * Thm * Thm) option) known ({isTerm,notFree} : value) x sort c : Thm * Thm * Thm =
     let
       val s = subject isTerm
       val closed = freshAll thm_substitution_pairs_closed [x,s]
-      fun rule place ts facts = apply (substitutionClosure (x,s)) closed (substitutionPairs (x,s)) place ts facts
+      val rule = rulesOf (substitutionClosure (x,s)) closed (substitutionPairs (x,s))
+      val table = ref (fn _ => err "substituteWith")
+      val factOf = codeFactWith known
       fun go (sort,c) =
         let
           fun step (i,place,st as {domain,...}) found =
@@ -146,10 +177,10 @@ in
                   | part (j,kind) =
                       let val p = partAt found j in
                         if binds domain j andalso bound = SOME x then
-                          let val f = codeFactWith known (kind,p)
+                          let val f = factOf (kind,p)
                           in (f,f,SOME (orI1 (skipped x p p) (andI (eqRefl [] x) (eqRefl [] p)))) end
                         else
-                          let val (f,g,m) = go (kind,p) val q = subject g
+                          let val (f,g,m) = !table (kind,p) val q = subject g
                           in (f,g,SOME (if not (binds domain j) then m else
                                 let val y = valOf bound
                                     (* x may stand below the binder of y only if y is not free in s *)
@@ -163,10 +194,25 @@ in
                 val trees = List.filter (fn (_,_,premise) => isSome premise) all
               in (formed i facts,formed i images,
                   rule place (map subject facts @ map (subject o #2) trees) (facts @ map #2 trees @ map (valOf o #3) trees)) end
-        in case isKnown known (sort,c) of
-             SOME t => (#isTerm t,#isTerm t,use (freshAll thm_substitution_not_free [x,s,c]) (closedFact t x))
-           | NONE => byStep (sort,c) step end
-    in go (sort,c) handle NoMatch => err "substitute: no code of a term, a formula or a list" end
+        in case given (sort,c) of SOME facts => facts | NONE => byStep (sort,c) step end
+      val () = table := remembered go
+    in !table (sort,c) handle NoMatch => err "substitute: no code of a term, a formula or a list" end
+  (* these three for the codes of "for all y, p" and "for all y, q", from those for p and q, when the name y is not x and not free in s *)
+  fun quantifierImage (x,s) yName different free facts =
+    case facts of
+      [pF,qF,pair] =>
+        let
+          val (y,p,q) = (subject yName,subject pF,subject qF)
+          val (i,place,_) = valOf (List.find (fn (_,_,{shape = Pair (Tag k,_),...} : step) => k = tagOf "forall" | _ => false) steps)
+          val scope = orI2 (And (Eq y x) (Eq q p)) (both different (both pair (orI2 (In p (notFreeCodes x)) free)))
+        in (formed i [yName,pF],formed i [yName,qF],
+            rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place [y,p,q] [yName,pF,qF,scope]) end
+    | _ => err "quantifierImage"
+  (* the same for a known term: it is its own image *)
+  fun knownImage (x,s) (t : value) =
+    let val c = subject (#isTerm t) in (#isTerm t,#isTerm t,use (freshAll thm_substitution_not_free [x,s,c]) (closedFact t x)) end
+  fun substituteWith known (value : value) x =
+    substituteBy (fn key => Option.map (knownImage (x,subject (#isTerm value))) (isKnown known key)) known value x
   val substitute = substituteWith []
   (* |- TermInstance(x,s,c,d), and d in FormulaCodes, for the code c of a formula *)
   fun closedInstance known (value : value) x c =

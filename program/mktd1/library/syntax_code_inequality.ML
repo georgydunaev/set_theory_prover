@@ -72,7 +72,7 @@ val def_derives_unequal_cert = SyntaxInequalityKit.derivesUnequalDef;
 
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
-       SyntaxInstanceKit SyntaxMemberKit SyntaxInequalityKit
+       SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit SyntaxInequalityKit
   val (va,vb,vc,vd,vs,vt,vR) = (vari "a",vari "b",vari "c",vari "d",vari "s",vari "t",vari "R")
   val elemIff = elem def_bit_lists_cert []
   fun subject m = #1 (dest_in (concl m))
@@ -251,7 +251,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
 (* [WHY] The premises DerivesSyntaxSteps(D) and DerivesPairFacts(D) speak about codes that are defined by their shape. This proves the
    closed formula of each of them in T, and checks that the code in the premise is the code of this formula by the rule EncAx. *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxSortKit SyntaxStepKit SyntaxInstanceKit
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxSortKit SyntaxStepKit SyntaxImageKit SyntaxInstanceKit
        SyntaxMemberKit SyntaxInequalityKit
   val names = map vari ["p","q","u"]
   val injective = EqSubst.freshen thm_dunaev_opair_injective
