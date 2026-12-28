@@ -644,12 +644,12 @@ fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind 
    records: the namespace "pedestal" keeps their anchors distinct (pedestal__axm_...). *)
 fun outline_with_declarations tree0 declsOf =
   let
-    fun collapsed (title, st, rs) =
-      OlSection {title = title, expanded = true, namespace = st,
+    fun collapsed (title, mark, rs) =
+      OlSection {title = title, expanded = true, mark = mark,
                  children = List.map (fn r => OlItem (outline_row r)) rs}
-    val declaredAxioms = collapsed ("Axioms as declared in the pedestal", SOME "pedestal", declsOf "Axm")
+    val declaredAxioms = collapsed ("Axioms as declared in the pedestal", Structure "pedestal", declsOf "Axm")
   in
-    tree0 @ [declaredAxioms, collapsed ("Postulates", NONE, declsOf "Pst")]
+    tree0 @ [declaredAxioms, collapsed ("Postulates", Unmarked, declsOf "Pst")]
   end;
 
 (* Outline occurrences use the declaration of their symbol. The legacy notation printer
@@ -658,6 +658,7 @@ fun prepare_dependent_outline tree =
   let
     fun rows (OlItem row : outline_node) = [row]
       | rows (OlSection {children, ...}) = List.concat (List.map rows children)
+      | rows (OlNote _) = []
     val existing = List.concat (List.map rows tree)
     fun present name = List.exists (fn (row: outline_row) => #name row = name) existing
     val paths = HashArray.hash 256 : bool HashArray.hash
@@ -696,13 +697,13 @@ fun prepare_dependent_outline tree =
     val aliases = List.concat (List.map (fn (s, _, page, t) =>
           let val name = case existingTarget s t of SOME n => n | NONE => s
           in [(legacy s, name), (page, name)] end) active)
-    val syntaxSection = OlSection {title = "Notation", expanded = true, namespace = NONE, children = syntax}
+    val syntaxSection = OlSection {title = "Notation", expanded = true, mark = Unmarked, children = syntax}
     val prepared = outline_prepare {aliases = symbolAliases @ aliases, definitions = [], tree = syntaxSection :: tree}
 
     (* Move a declaration ahead of its first local use. Other rows keep their order.
        The type formers use primitive notation in their own signatures. *)
-    fun arrange namespace (OlSection {title, expanded, namespace = own, children}) =
-          let val scope = case own of NONE => namespace | SOME _ => own
+    fun arrange outer (OlSection {title, expanded, mark, children}) =
+          let val scope = outline_scope outer mark
               val children' = List.map (arrange scope) children
               fun id (OlItem r) = SOME (outline_derived_name scope (#name r)) | id _ = NONE
               fun uses (OlItem r) =
@@ -720,7 +721,7 @@ fun prepare_dependent_outline tree =
                     else if List.exists (fn d => d = k) trail then raise Fail ("cyclic outline declarations: " ^ String.concatWith ", " (k :: trail))
                     else let val prior = List.concat (List.map (fn (_,d) => emit (k :: trail) d) (deps k n))
                          in done := k :: !done; prior @ [n] end
-          in OlSection {title = title, expanded = expanded, namespace = own,
+          in OlSection {title = title, expanded = expanded, mark = mark,
                         children = List.concat (List.map (emit []) children')} end
       | arrange _ n = n
     val ordered = List.map (arrange NONE) prepared

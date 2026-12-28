@@ -152,12 +152,13 @@ fun shared_names system (nbgt, mktds, base, mktd1, mktd23) =
    others as they are (tools/render_inputs.py). *)
 fun outline_spec_anchors (spec : outline_spec_line list) =
   let
-    fun scope ((_, ns) :: _) = ns | scope [] = NONE
-    fun leave level ((l, ns) :: up) = if l >= level then leave level up else (l, ns) :: up
+    fun scope ((_, st) :: _) = st | scope [] = NONE
+    fun leave level ((l, st) :: up) = if l >= level then leave level up else (l, st) :: up
       | leave _ [] = []
-    fun step (OlsHeading (level, _, _, ns), (up, found)) =
+    fun step (OlsHeading (level, _, _, mark), (up, found)) =
           let val outer = leave level up
-          in ((level, if isSome ns then ns else scope outer) :: outer, found) end
+          in ((level, outline_scope (scope outer) mark) :: outer, found) end
+      | step (OlsPlace _, state) = state
       | step (OlsEntry n, (up, found)) = (up, (n, outline_derived_name (scope up) n) :: found)
   in #2 (List.foldl step ([], []) spec) end;
 

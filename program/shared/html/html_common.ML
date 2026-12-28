@@ -1327,7 +1327,8 @@ end;
    section its own rows come first, constants, axioms, then definitions, lemmas and theorems (stable, so
    the spec order holds within one rank), then its subsections. A section marked {Name} is a
    namespace: it may hold its own constants and axioms, and gives its rows the derived names
-   Name__row (anchor ids and tooltips only; the real names do not change).
+   Name__row (anchor ids and tooltips only; the real names do not change). A section marked {signature}
+   holds only declarations and definitions, and outline_tree refuses any other row in it.
    Entries keep their numbers; the tree only groups them. Both generators build their rows and
    call outline_tree. *)
 
@@ -1348,14 +1349,22 @@ type outline_row = {name : string, kind : string, number : {shown : string, href
 fun unnumbered_row {name, kind, html, text} : outline_row =
   {name = name, kind = kind, number = {shown = "", href = NONE}, html = html, text = text};
 
+datatype outline_mark = Unmarked | Structure of string | Signature
+
+(* the structure around the rows of a section with this mark, inside the structure outer *)
+fun outline_scope (outer : string option) (Structure s) = SOME s
+  | outline_scope outer _ = outer;
+
 datatype outline_node =
-    OlSection of {title : string, expanded : bool, namespace : string option,
+    OlSection of {title : string, expanded : bool, mark : outline_mark,
                   children : outline_node list}
   | OlItem of outline_row
+  | OlNote of {html : string, text : string}   (* a comment, with its line end; it has no number *)
 
 datatype outline_spec_line =
-    OlsHeading of int * string * bool * string option   (* level, title, expanded, namespace *)
+    OlsHeading of int * string * bool * outline_mark   (* level, title, expanded, mark *)
   | OlsEntry of string
+  | OlsPlace of string   (* [name]: rows or sections that the generator supplies *)
 
 fun read_outline_spec (fname: string) : outline_spec_line list =
   let
@@ -1366,28 +1375,29 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
           handle IO.Io _ => try_open ps
     fun trim s = Substring.string (Substring.dropr Char.isSpace (Substring.dropl Char.isSpace (Substring.full s)))
     val closedMark = "[closed]"
-    (* a trailing {Name} marks a structure *)
+    (* a trailing {signature} marks a signature, any other {Name} a structure *)
     fun structureMark s =
       if String.isSuffix "}" s then
         case List.rev (String.fields (fn c => c = #"{") s) of
             nm :: (rest as _ :: _) =>
               let val name = String.substring (nm, 0, String.size nm - 1) in
                 if name <> "" andalso CharVector.all (fn c => Char.isAlphaNum c orelse c = #"_") name
-                then (trim (String.concatWith "{" (List.rev rest)), SOME name)
+                then (trim (String.concatWith "{" (List.rev rest)), if name = "signature" then Signature else Structure name)
                 else raise Fail ("outline spec: bad structure name {" ^ name ^ "}")
               end
-          | _ => (s, NONE)
-      else (s, NONE)
+          | _ => (s, Unmarked)
+      else (s, Unmarked)
     fun parse line =
       let val t = trim line in
         if t = "" orelse String.isPrefix "#" t then NONE
         else if String.isPrefix "=" t then
           let
             val level = Substring.size (Substring.takel (fn c => c = #"=") (Substring.full t))
-            val (rest, namespace) = structureMark (trim (String.extract (t, level, NONE)))
+            val (rest, mark) = structureMark (trim (String.extract (t, level, NONE)))
             val closed = String.isSuffix closedMark rest
             val title = if closed then trim (String.substring (rest, 0, String.size rest - String.size closedMark)) else rest
-          in SOME (OlsHeading (level, title, not closed, namespace)) end
+          in SOME (OlsHeading (level, title, not closed, mark)) end
+        else if String.isPrefix "[" t andalso String.isSuffix "]" t then SOME (OlsPlace (String.substring (t, 1, size t - 2)))
         else SOME (OlsEntry t)
       end
   in List.mapPartial parse (String.fields (fn c => c = #"\n") (try_open candidates)) end;
@@ -1418,8 +1428,8 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
           fun line l =
             case words l of
               "use" :: q :: _ => if String.isPrefix "\"" q then file (dirOf f ^ quoted l) else []   (* else the entries to use in a label *)
-            | "section" :: _ => [OlsHeading (1, quoted l, true, NONE)]
-            | "subsection" :: _ => [OlsHeading (2, quoted l, true, NONE)]
+            | "section" :: _ => [OlsHeading (1, quoted l, true, Unmarked)]
+            | "subsection" :: _ => [OlsHeading (2, quoted l, true, Unmarked)]
             | "term" :: "theorem" :: name :: _ => [OlsEntry name]
             | _ => []
         in List.concat (List.map line (String.fields (fn c => c = #"\n") text)) end
@@ -1436,8 +1446,9 @@ fun outline_kind_rank (k : string) : int =
    spec order. *)
 fun outline_sort_children (cs : outline_node list) : outline_node list =
   let
-    val (rows, sections) = List.partition (fn OlItem _ => true | OlSection _ => false) cs
+    val (rows, sections) = List.partition (fn OlSection _ => false | _ => true) cs
     fun rank (OlItem {kind, ...}) = outline_kind_rank kind
+      | rank (OlNote _) = ~1
       | rank (OlSection _) = 4
     fun insert x [] = [x]
       | insert x (y :: ys) = if rank x < rank y then x :: y :: ys else y :: insert x ys
@@ -1449,17 +1460,26 @@ fun outline_sort_children (cs : outline_node list) : outline_node list =
    spec does not place (e.g. a membership lemma after its definition); extra l: the name of a collapsed
    trailing section for the other lemmas (e.g. "Congruence rules"). Unplaced type declarations and
    constants form the leading sections "Types" and "Constants", other unplaced entries the
-   section "Not yet sorted"; an entry placed twice or an unknown name is an error. *)
+   section "Not yet sorted"; an entry placed twice or an unknown name is an error.
+   places: what stands at the lines [name] of the spec. At [membership] stand the lemmas that follow the rows above
+   that line, instead of behind their rows. *)
 fun outline_tree {spec : outline_spec_line list,
                   items : outline_row list,
                   lemmas : outline_row list,
+                  places : (string * outline_node list) list,
                   follows : string -> string option,
                   extra : string -> string option} : outline_node list =
   let
     fun lookup (xs : outline_row list) n = List.find (fn r => #name r = n) xs
-    fun section (title, expanded, namespace, children) =
-      OlSection {title = title, expanded = expanded, namespace = namespace,
-                 children = outline_sort_children children}
+    fun section (title, expanded, mark, children) =
+      let
+        fun declares (OlItem {name, kind, ...}) =
+              outline_kind_rank kind < 2 orelse hd (String.tokens Char.isSpace kind) = "Def" orelse
+              raise Fail ("outline: the signature " ^ title ^ " has the row " ^ name ^ ", which is no declaration or definition")
+          | declares (OlSection {children, ...}) = List.all declares children
+          | declares (OlNote _) = true
+        val _ = if mark = Signature then ignore (List.all declares children) else ()
+      in OlSection {title = title, expanded = expanded, mark = mark, children = outline_sort_children children} end
     val placed = List.mapPartial (fn OlsEntry e => SOME e | _ => NONE) spec
     fun isPlaced e = List.exists (fn x => x = e) placed
     val _ = List.app (fn e =>
@@ -1467,9 +1487,21 @@ fun outline_tree {spec : outline_spec_line list,
                if List.length (List.filter (fn x => x = e) placed) > 1
                then raise Fail ("outline spec: entry placed twice: " ^ e) else ())) placed
     val unplacedLemmas = List.filter (fn r => not (isPlaced (#name r))) lemmas
+    fun followers r = List.map OlItem (List.filter (fn l => follows (#name l) = SOME (#name r)) unplacedLemmas)
+    fun entry e = case lookup (items @ lemmas) e of SOME r => r | NONE => raise Fail e
+    val membership = "membership"
+    fun above [] = []
+      | above (OlsPlace p :: rest) = if p = membership then [] else above rest
+      | above (OlsEntry e :: rest) = e :: above rest
+      | above (_ :: rest) = above rest
+    val collected = if List.exists (fn l => l = OlsPlace membership) spec then above spec else []
     (* a row and the lemmas that follow it *)
-    fun item r = OlItem r :: List.map OlItem (List.filter (fn l => follows (#name l) = SOME (#name r)) unplacedLemmas)
-    fun itemNamed e = case lookup (items @ lemmas) e of SOME r => item r | NONE => raise Fail e
+    fun item r = OlItem r :: (if List.exists (fn e => e = #name r) collected then [] else followers r)
+    fun placeNamed p =
+      if p = membership then List.concat (List.map (followers o entry) collected)
+      else case List.find (fn (n, _) => n = p) places of
+               SOME (_, nodes) => nodes
+             | NONE => raise Fail ("outline spec: unknown place [" ^ p ^ "]")
     (* sections from the flat spec: a heading of level n takes everything up to the next heading
        of level <= n *)
     fun build level lines =
@@ -1481,7 +1513,8 @@ fun outline_tree {spec : outline_spec_line list,
               let val (children, rest') = build n rest
                   val (siblings, rest'') = build level rest'
               in (section (title, ex, st, children) :: siblings, rest'') end
-        | OlsEntry e :: rest => let val (sib, r) = build level rest in (itemNamed e @ sib, r) end
+        | OlsEntry e :: rest => let val (sib, r) = build level rest in (item (entry e) @ sib, r) end
+        | OlsPlace p :: rest => let val (sib, r) = build level rest in (placeNamed p @ sib, r) end
     val (tree, _) = build 0 spec
     val unplaced = List.filter (fn r => not (isPlaced (#name r))) items
     fun isType r = outline_kind_rank (#kind (r : outline_row)) = 0
@@ -1499,17 +1532,18 @@ fun outline_tree {spec : outline_spec_line list,
       List.foldl (fn (r, acc) => let val n = extraName (#name r) in
                     if List.exists (fn x => x = n) acc then acc else acc @ [n] end) [] orphanLemmas
     val extraSections =
-      List.map (fn n => section (n, false, NONE,
+      List.map (fn n => section (n, false, Unmarked,
         List.mapPartial (fn r => if extraName (#name r) = n then SOME (OlItem r) else NONE) orphanLemmas))
         extraTitles
-    fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.concat (List.map item rs))]
+    fun leading (title, rs) = if List.null rs then [] else [section (title, true, Unmarked, List.concat (List.map item rs))]
     val unsorted = if List.null unplacedOthers then []
-                   else [section ("Not yet sorted", true, NONE, List.concat (List.map item unplacedOthers))]
+                   else [section ("Not yet sorted", true, Unmarked, List.concat (List.map item unplacedOthers))]
   in leading ("Types", unplacedTypes) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children
-  | outline_count (OlItem _) = 1;
+  | outline_count (OlItem _) = 1
+  | outline_count (OlNote _) = 0;
 
 (* The derived name of a row inside structure S: S__name (display only). *)
 fun outline_derived_name (st : string option) (name : string) : string =
@@ -1549,8 +1583,8 @@ fun outline_prepare {aliases, definitions, tree} =
     fun index st (OlItem r) =
           (HashArray.update (paths, outline_name_href r, #name r);
            HashArray.update (anchors, #name r, outline_derived_name st (#name r)))
-      | index st (OlSection {namespace, children, ...}) =
-          List.app (index (case namespace of NONE => st | SOME _ => namespace)) children
+      | index st (OlSection {mark, children, ...}) = List.app (index (outline_scope st mark)) children
+      | index _ (OlNote _) = ()
     val _ = List.app (index NONE) tree
     val _ = List.app (fn (path, name) =>
               if Option.isSome (HashArray.sub (anchors, name)) then HashArray.update (paths, path, name)
@@ -1579,9 +1613,10 @@ fun outline_prepare {aliases, definitions, tree} =
                           Substring.string (Substring.triml (size marker) rest)) end
               val html = shownName ^ outline_map_hrefs target (Substring.string afterName)
           in OlItem {name = #name r, kind = #kind r, number = {shown = n, href = numberLink}, html = html, text = #text r} end
-      | prepare (OlSection {title, expanded, namespace, children}) =
-          OlSection {title = title, expanded = expanded, namespace = namespace,
+      | prepare (OlSection {title, expanded, mark, children}) =
+          OlSection {title = title, expanded = expanded, mark = mark,
                      children = List.map prepare children}
+      | prepare (n as OlNote _) = n
   in List.map prepare tree end;
 
 (* The width of the column of numbers: the longest number and a space (operator, 2026-12-27). The numbers of some
@@ -1589,6 +1624,7 @@ fun outline_prepare {aliases, definitions, tree} =
 fun outline_number_width (nodes : outline_node list) =
   let fun longest (OlItem {number, ...}, n) = Int.max (n, size (#shown number))
         | longest (OlSection {children, ...}, n) = List.foldl longest n children
+        | longest (OlNote _, n) = n
   in List.foldl longest 0 nodes + 1 end;
 
 fun outline_tree_html (nodes : outline_node list) : string =
@@ -1603,18 +1639,18 @@ fun outline_tree_html (nodes : outline_node list) : string =
     fun row st (r : outline_row) =
       let val d = outline_derived_name st (#name r)
       in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (number_cell (#number r) ^ #html r) end
-    fun node st (n as OlSection {title, expanded, namespace, children}) =
-          let val st' = case namespace of SOME _ => namespace | NONE => st in
+    fun node st (n as OlSection {title, expanded, mark, children}) =
+          let val st' = outline_scope st mark in
             details "ol-sec" expanded (html_escape title ^ " (" ^ Int.toString (outline_count n) ^ ")" ^
-                                       (case namespace of SOME s => "   structure " ^ html_escape s | NONE => ""))
+                                       (case mark of Structure s => "   structure " ^ html_escape s | Signature => "   signature" | Unmarked => ""))
               (String.concat (List.map (node st') children))
           end
       | node st (OlItem r) = row st r
+      | node _ (OlNote {html, ...}) = html
   in String.concat (List.map (node NONE) nodes) end;
 
-(* The rows of the tree without the numbers. Section titles and remarks are comments of a theory file.
-   level: the number of sections around the nodes. *)
-fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
+(* The rows of the tree without the numbers. Section titles and remarks are comments of a theory file. *)
+fun outline_tree_text (nodes : outline_node list) : string =
   let
     fun row st (r : outline_row) =
       let val (first, others) = Substring.splitl (fn c => c <> #"\n") (Substring.full (#text r))
@@ -1623,17 +1659,17 @@ fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
         (if Option.isSome st then "   " ^ outline_comment_text (outline_derived_name st (#name r)) else "") ^
         Substring.string others
       end
-    fun node st depth (OlSection {title, namespace, children, ...}) =
-          let val st' = case namespace of SOME _ => namespace | NONE => st in
+    fun node st depth (OlSection {title, mark, children, ...}) =
+          let val st' = outline_scope st mark in
             "\n" ^ commentMark ^ " " ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
-            (case namespace of SOME s => "   {structure " ^ s ^ "}" | NONE => "") ^ "\n" ^
+            (case mark of Structure s => "   {structure " ^ s ^ "}" | Signature => "   {signature}" | Unmarked => "") ^ "\n" ^
             (* [WHY] a subsection starts with its own blank line; only rows need one here *)
             (case children of OlSection _ :: _ => "" | _ => "\n") ^
             String.concat (List.map (node st' (depth + 1)) children)
           end
       | node st _ (OlItem r) = row st r
-  in String.concat (List.map (node NONE level) nodes) end;
-val outline_tree_text = outline_tree_text_below 0;
+      | node _ _ (OlNote {text, ...}) = text
+  in String.concat (List.map (node NONE 0) nodes) end;
 
 (* The theory file of an outline whose entries have no .obt source.
    sections: the file that places the entries, if there is one. *)
@@ -1682,7 +1718,7 @@ fun outline_rules_text path notes =
   in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
      String.concatWith "\n" (body lines) end;
 
-(* rules: the text of the first section (outline_rules_text; in MKTD1A pedestal_rules_text), or "" *)
+(* rules: the text of the first section (outline_rules_text), or "" *)
 fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_text_file system,
