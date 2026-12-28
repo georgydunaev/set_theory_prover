@@ -17,6 +17,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_bounds.ML` | PA decides a formula with a bounded quantifier (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_laws.ML` | PA proves the laws of + and * for closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_sets.ML` | two numbers name a finite set of numerals (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
