@@ -75,7 +75,7 @@ class Outline(HTMLParser):
 
     def handle_data(self, data):
         if self.in_number and data.strip():
-            self.numbers.append(int(data))
+            self.numbers.append(data.strip())
 
     def handle_endtag(self, tag):
         if tag == "span":
@@ -164,7 +164,10 @@ def check(root, inventory):
                     occurrences[path.parent.name, Path(target).name] += 1
         if path.name == "outline.html":
             outline = Outline(source)
-            assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
+            if path.parent.name == "MKTD3":   # section.row, as in the other systems that are printed from a theory file
+                assert outline.numbers and len(set(outline.numbers)) == len(outline.numbers), path
+            else:
+                assert outline.numbers == [str(n + 1) for n in range(len(outline.numbers))], path
             # [WHY] The typing colon is no symbol (predicate, function or constant symbol): no outline lists or links it.
             # The text of the outline of MKTD3 is its theory file, which has no such rows.
             plain = "" if path.parent.name == "MKTD3" else (root / f"{path.parent.name}_outline.txt").read_text()

@@ -39,16 +39,17 @@ struct
      labels: the entries whose use is discouraged (discouraged_fields.ML).
      levels: the depth of the section of each number, 1 or 2; a section of level 2 is inside the last one of level 1.
      theory_file: the theory file, if it is not the file source: its path from program/ or an absolute path, and how the outline names it.
+     below: the lines that stand under the statement of an entry in the outline, such as the abbreviations that it uses.
      json: more fields of a record in the JSON file, as JSON.
      also_in: the other systems that have an entry under the same name; it is asked when shared_theorems.ML has no row for the entry.
      entries: the name of the page that lists the entries. *)
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
-                 json : record -> (string * string) list,
+                 below : string -> string list, json : record -> (string * string) list,
                  also_in : string -> string list, entries : string}
-  val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, json = fn _ => [],
+  val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, below = fn _ => [], json = fn _ => [],
                            also_in = fn _ => [], entries = "entries.html"}
   fun with_labels labels : extras =
-    {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, json = #json no_extras,
+    {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras, json = #json no_extras,
      also_in = #also_in no_extras, entries = #entries no_extras}
 
   (* generator and source: paths in the repository; source_text: optional system source download
@@ -56,7 +57,7 @@ struct
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records);
      citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
-  fun publish_with ({labels, levels, theory_file = given_theory_file, json, also_in, entries = entries_name} : extras)
+  fun publish_with ({labels, levels, theory_file = given_theory_file, below, json, also_in, entries = entries_name} : extras)
               {system, generator, source, source_text : string option, subtitle, about, articles,
                citations : (string * string list) list, sections : (string * record list) list} =
     let
@@ -178,9 +179,11 @@ struct
          html = htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad kind_width (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
                 "  " ^ MarkedSigns.html row_address (#text rc) ^ "\n" ^
+                String.concat (List.map (fn line => "  " ^ MarkedSigns.html row_address line ^ "\n") (below (#name rc))) ^
                 (case DiscouragedFields.outline_html labels (record_link "") (#name rc) of "" => "" | c => "  " ^ c ^ "\n") ^
                 (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
          text = pad kind_width (#kind rc) ^ #name rc ^ "\n  " ^ MarkedSigns.plain (#text rc) ^ "\n" ^
+                String.concat (List.map (fn line => "  " ^ MarkedSigns.plain line ^ "\n") (below (#name rc))) ^
                 (case DiscouragedFields.outline_text labels (#name rc) of "" => "" | c => "  " ^ c ^ "\n")}
       fun section_tree (level, []) = ([], [])
         | section_tree (level, waiting as (i, (title, rs)) :: rest) =

@@ -136,7 +136,9 @@ in
      MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
      headings: the entries stand in the order of the file under its headings, and what comes before the first heading is in the sections of
-     title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems.
+     title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems. The abbreviations under the headings
+     belong to the statements near them: each entry shows the definitions of those it uses, directly or through others, in lines "where ..."
+     (decision mktd3/shown-statements).
      The other fields are those of publish_theory.
      articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
@@ -168,6 +170,34 @@ in
             [] => []
           | found => [("Checked by", commas (List.map (#system o #2) found) ^ ", and " ^ stage2 ^ ", when this page was generated."),
                       ("Axioms used", case axioms_of name of [] => "none" | names => entry_links names)]
+
+      (* the abbreviations under the headings, and those that a term uses, each once, one before those that it uses itself *)
+      val under_headings : (string * Premise list * Tm) HashArray.hash = HashArray.hash 1024
+      val () =
+        if not headings then ()
+        else
+          let
+            fun after (Heading _ :: rest) = rest | after (_ :: rest) = after rest | after [] = []
+            val names : unit HashArray.hash = HashArray.hash 4096
+            val () = List.app (fn BlockLine n => HashArray.update (names, n, ()) | _ => ()) (after (lines_of whole))
+          in List.app (fn AbbrevBlock (word, name, premises, _, body) =>
+                          if word <> "abbrevPrf" andalso isSome (HashArray.sub (names, name))
+                          then HashArray.update (under_headings, name, (name, premises, body)) else ()
+                        | _ => ()) blocks end
+      fun used found [] = List.rev found
+        | used found (t :: todo) =
+            let val new = List.filter (fn n => isSome (HashArray.sub (under_headings, n)) andalso not (List.exists (fn m => m = n) found))
+                                      (List.rev (ObtLabels.namesIn t))
+            in used (List.rev new @ found) (todo @ List.map (fn n => #3 (valOf (HashArray.sub (under_headings, n)))) new) end
+      fun where_lines t = List.map (fn n => #definition N (valOf (HashArray.sub (under_headings, n)))) (used [] [t])
+      fun where_field t = case where_lines t of [] => [] | lines => [("where", String.concat (List.map formula_cell lines))]
+      val shown_terms : Tm HashArray.hash = HashArray.hash 4096
+      val () = List.app (fn TheoremBlock (name, t, _) => HashArray.update (shown_terms, name, t)
+                          | SchemaBlock (name, _, t, _) => HashArray.update (shown_terms, name, t)
+                          | AxiomBlock (name, _, t) => HashArray.update (shown_terms, name, t)
+                          | AbbrevBlock (_, name, _, _, t) => HashArray.update (shown_terms, name, t)
+                          | _ => ()) blocks
+      fun below name = case HashArray.sub (shown_terms, name) of NONE => [] | SOME t => where_lines t
 
       val in_file = theory_file_link from_record system source
       val assumed = "Assumed. The type checker of theory files accepted it as well formed when this page was generated."
@@ -201,7 +231,7 @@ in
               if is_axiom then ("Axm", "axioms", ("badge-axiom", "Axiom")) else ("Rul", "rules", ("badge-def", "Rule")))
           in
             {kind = kind, folder = folder, badge = badge, num = num, name = name,
-             fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text)] @
+             fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text)] @ where_field st @
                       (case origin_fields name of [] => [("Status", assumed)] | fields => fields) @ [("Source", in_file)],
              text = text}
           end
@@ -213,7 +243,7 @@ in
         in
         {kind = kind, folder = folder, badge = badge, num = num, name = name,
          fields = parameters premises @
-                  [("Statement", formula_cell (shown_term statement))] @
+                  [("Statement", formula_cell (shown_term statement))] @ where_field statement @
                   (case origin_fields name of
                        [] => [("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                                         ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")]
@@ -241,7 +271,7 @@ in
            num = num, name = name,
            fields = parameters premises @
                     (case ty of SOME a => [(if proof then "Statement" else "Type", formula_cell (shown_term a))] | NONE => []) @
-                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @
+                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @ (if proof then [] else where_field body) @
                     origin_fields name @ [("Source", in_file)],
            text = if proof then shown_term (Option.getOpt (ty, body)) else #definition N (name, premises, body)}
         end
@@ -300,12 +330,14 @@ in
       val levels = Vector.fromList (List.map #1 sections)
       fun json_texts names = "[" ^ commas (List.map (fn n => "\"" ^ json_escape n ^ "\"") names) ^ "]"
       fun json ({ name, ... } : record) =
-        case origins_of name of
+        (case below name of [] => [] | lines => [("where", json_texts (List.map MarkedSigns.plain lines))]) @
+        (case origins_of name of
             [] => []
-          | found => [("checked_by", json_texts (List.map (#system o #2) found)), ("axioms_used", json_texts (axioms_of name))]
+          | found => [("checked_by", json_texts (List.map (#system o #2) found)), ("axioms_used", json_texts (axioms_of name))])
     in
       publish_with
-        {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source), json = json,
+        {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
+         below = List.map (fn line => "where " ^ line) o below, json = json,
          also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entries = entries}
         {system = system, generator = generator, source = source, source_text = source_text,
          subtitle = subtitle, articles = articles, citations = ObtLabels.citations blocks,
