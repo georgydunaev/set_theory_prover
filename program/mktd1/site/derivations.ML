@@ -6,7 +6,7 @@
 
   [WHY] (operator, 2026-12-27) A wrong link or colour must be impossible, not found by a check. So the sort of every
   part is a constructor here and a type of JSON value in the file, never something read from the characters of a text:
-  a string is text and never becomes a link; a number is the position of a step, a context or a formula in the lists
+  a string is text and never becomes a link; a number is the position of a step or of a name among the lines
   of the same file. The types result and alias are abstract, and their values come only from the tables of the pages
   that this export writes, so a citation of a page that does not exist cannot be written down.
 **)
@@ -29,11 +29,13 @@ sig
   type rule
   val rule : Prf -> rule                         (* the constructor or the proof alias at the root of a proof *)
 
-  type text = FormulaNames.piece list
+  type text = DerivationNames.piece list
   datatype premise = Step of int | Result of result
-  datatype context = Written of text | Named of int
-  type step = {rule : rule, premises : premise list, theory : text, context : context, formula : text}
-  type derivation = {postulates : string list, contexts : text list, steps : step list, formulas : text list}
+  type step = {rule : rule, premises : premise list, theory : text, context : text, formula : text}
+  datatype line = NameLine of DerivationNames.name | StepLine of step
+  type derivation = {postulates : string list, lines : line list}
+  val read_rule : rule -> DerivationReader.rule             (* what the reader gives for the rule and the premise *)
+  val read_premise : premise -> DerivationReader.premise
   val json : derivation -> string
   val file : result -> string                    (* the file of the data, in the stage of the export *)
 end;
@@ -82,31 +84,37 @@ struct
       | PBinderDef_prf (id, _, _, _) => Constructor (ProofPasses.ctor_name raw, SOME id)
       | _ => Constructor (ProofPasses.ctor_name raw, NONE)
 
-  type text = FormulaNames.piece list
+  type text = DerivationNames.piece list
   datatype premise = Step of int | Result of result
-  datatype context = Written of text | Named of int
-  type step = {rule : rule, premises : premise list, theory : text, context : context, formula : text}
-  type derivation = {postulates : string list, contexts : text list, steps : step list, formulas : text list}
+  type step = {rule : rule, premises : premise list, theory : text, context : text, formula : text}
+  datatype line = NameLine of DerivationNames.name | StepLine of step
+  type derivation = {postulates : string list, lines : line list}
+  fun read_rule (Constructor c) = DerivationReader.Constructor c | read_rule (Alias a) = DerivationReader.Alias a
+  fun read_premise (Step n) = DerivationReader.Step n | read_premise (Result r) = DerivationReader.Result r
 
   fun str s = "\"" ^ json_escape s ^ "\""
   fun list f xs = "[" ^ String.concatWith "," (List.map f xs) ^ "]"
   (* one element on a line, so that a changed step is a changed line *)
   fun lines f [] = "[]"
     | lines f xs = "[\n" ^ String.concatWith ",\n" (List.map f xs) ^ "\n]"
-  (* a text without names is a string, any other a list of strings and numbers *)
-  fun text [FormulaNames.Text s] = str s
-    | text pieces = list (fn FormulaNames.Text s => str s | FormulaNames.Name n => Int.toString n) pieces
+  (* a text without names is a string, any other a list of strings and numbers; -5: name 5 in brackets *)
+  fun text [DerivationNames.Text s] = str s
+    | text pieces = list (fn DerivationNames.Text s => str s
+                           | DerivationNames.Name (n, brackets) => (if brackets then "-" else "") ^ Int.toString n) pieces
   fun rule_json (Alias nm) = "\"alias\":" ^ str nm
     | rule_json (Constructor (c, NONE)) = "\"rule\":" ^ str c
     | rule_json (Constructor (c, SOME id)) = "\"rule\":" ^ str c ^ ",\"definition\":" ^ str id
   fun step ({rule, premises, theory, context, formula} : step) =
     "{" ^ rule_json rule ^
     (case premises of [] => "" | _ => ",\"premises\":" ^ list (fn Step n => Int.toString n | Result r => str r) premises) ^
-    ",\"sequent\":[" ^ text theory ^ "," ^ (case context of Named n => Int.toString n | Written t => text t) ^ "," ^
-    text formula ^ "]}"
-  fun json ({postulates, contexts, steps, formulas} : derivation) =
-    "{\n\"postulates\":" ^ list str postulates ^ ",\n\"contexts\":" ^ lines text contexts ^
-    ",\n\"steps\":" ^ lines step steps ^ ",\n\"formulas\":" ^ lines text formulas ^ "\n}\n"
+    ",\"sequent\":[" ^ text theory ^ "," ^ text context ^ "," ^ text formula ^ "]}"
+  fun sort_word DerivationNames.Context = "context"
+    | sort_word DerivationNames.Formula = "formula"
+    | sort_word DerivationNames.Term = "term"
+  fun line (NameLine (sort, t)) = "{" ^ str (sort_word sort) ^ ":" ^ text t ^ "}"
+    | line (StepLine s) = step s
+  fun json ({postulates, lines = ls} : derivation) =
+    "{\n\"postulates\":" ^ list str postulates ^ ",\n\"lines\":" ^ lines line ls ^ "\n}\n"
   (* the folder of the published site, so tools/publish_pages.py keeps the path *)
   fun file r = nameMKTD1A ^ "/proofs/" ^ r ^ ".json"
 end;

@@ -387,6 +387,8 @@ val s_omega    = g_greek_small_omega
 
 
 val s_in       = addws g_element_of;
+val s_neq      = g_not_equal_to;
+val s_notin    = addws g_not_an_element_of;
 val s_bot      = addws g_up_tack;
 val s_top      = addws g_down_tack;
 val s_neg      =       g_not_sign;

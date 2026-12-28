@@ -26,15 +26,26 @@ in
   fun binUnionIn setA m = (* m : x in b *)
     let val (x,b) = dest_in (concl m) and a = valOf (setPart (concl setA))
     in bwd (elem def_binunion_cert [a,b] x) (andI (in_set m) (orI2 (In x a) m)) end
+  val thm_left_subclass_of_binary_union = lawUnder "thm_left_subclass_of_binary_union" [va,vb] (fn _ => [])
+    (fn [a,b] => (fn _ =>
+        let val v = DefGen.fresh_var () val x = EVar v val m = hyp [In x a] (In x a)
+        in subI a (binCup (a,b)) v (bwd (elem def_binunion_cert [a,b] x) (andI (in_set m) (orI1 (In x b) m))) end)
+      | _ => err "union")
+  val thm_right_subclass_of_binary_union = lawUnder "thm_right_subclass_of_binary_union" [va,vb] (fn _ => [])
+    (fn [a,b] => (fn _ =>
+        let val v = DefGen.fresh_var () val x = EVar v val m = hyp [In x b] (In x b)
+        in subI b (binCup (a,b)) v (bwd (elem def_binunion_cert [a,b] x) (andI (in_set m) (orI2 (In x a) m))) end)
+      | _ => err "union")
+  val thm_binary_union_member_cases = lawUnder "thm_binary_union_member_cases" [va,vb,vx]
+    (fn [a,b,x] => [In x (binCup (a,b))] | _ => err "union")
+    (fn [a,b,x] => (fn [m] => andE2 (fwd (elem def_binunion_cert [a,b] x) m) | _ => err "union") | _ => err "union")
   fun inLeft b m =        (* m : x in a ==> x in a U b *)
-    let val (x,a) = dest_in (concl m)
-    in bwd (elem def_binunion_cert [a,b] x) (andI (in_set m) (orI1 (In x b) m)) end
+    into (citeLaw thm_left_subclass_of_binary_union [#2 (dest_in (concl m)),b] []) m
   fun inRight a m =       (* m : x in b ==> x in a U b *)
-    let val (x,b) = dest_in (concl m)
-    in bwd (elem def_binunion_cert [a,b] x) (andI (in_set m) (orI2 (In x a) m)) end
+    into (citeLaw thm_right_subclass_of_binary_union [a,#2 (dest_in (concl m))] []) m
   fun binCases (a,b) m left right =
     let val (x,_) = dest_in (concl m)
-        val either = andE2 (fwd (elem def_binunion_cert [a,b] x) m)
+        val either = citeLaw thm_binary_union_member_cases [a,b,x] [m]
         val g = gl_of m
     in orE either (left (hyp (In x a :: g) (In x a))) (right (hyp (In x b :: g) (In x b))) end
   (* Extensionality: both directions as maps on membership proofs. *)

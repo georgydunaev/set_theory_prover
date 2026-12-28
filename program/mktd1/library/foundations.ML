@@ -1856,7 +1856,6 @@ fun example_SecondIncompleteness () = (
 
 (* [WHY] useIfNeeded (shared/libs/check_selection.ML): the chain is linear; a selected check stops after
    the file named by OBELISK_CHECK_UPTO. Without it every file loads, as before. *)
-val _ = CheckSelection.useIfNeeded "mktd1/library/discouraged_usage.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
@@ -1876,6 +1875,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
 (* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
    mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
    their lemmas with Mktd1Reader.theorem. No file before this point cites type_conditionals. *)
+val _ = CheckSelection.useIfNeeded "shared/libs/display_name.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/formula_lists.mktd1";
@@ -1931,6 +1931,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_infinite_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_regular.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_powers.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cofinality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_power_laws.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_induction_cases.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";
@@ -1948,6 +1949,8 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_encoding.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_terms.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_substitution.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_calculus.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_sorts.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_inequality.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_substitutions.mktd1";
@@ -1958,6 +1961,9 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_shift.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_tube.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_spheres.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_chain.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_expressions.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_assignments.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/hoare_triples.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

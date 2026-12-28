@@ -6,20 +6,26 @@ local
 in
   fun sumIn ma mb = by thm_ordinal_sum_in_on [ma,mb] []
   fun sumRule g ma mb z = allE (by thm_ordinal_sum_members [lift g ma,lift g mb] []) [z]
+  val thm_ordinal_sum_right_monotone = DefGen.verify "thm_ordinal_sum_right_monotone"
+    (lawIf [va,vb,vc] (fn [a,b,c] => [In b c] | _ => err "law")
+      (fn [a,b,c] => (fn [ma,_,mc] => (fn [m] =>
+          let val g = gl_of m val t = ordSum (a,b)
+              val rule = sumRule g ma mc t
+              val (za,ex) = dest_or (rhsOf rule)
+          in bwd rule (orI2 za (exI ex b (andI m (eqRefl g t)))) end
+        | _ => err "law") | _ => err "law") | _ => err "law"))
+  val thm_ordinal_sum_contains_left = DefGen.verify "thm_ordinal_sum_contains_left"
+    (lawIf [va,vb] (fn _ => []) (fn [a,b] => (fn [ma,mb] => (fn _ =>
+        let val v = DefGen.fresh_var () val h = In (EVar v) a val g = h :: gl_of ma
+            val rule = sumRule g ma mb (EVar v)
+        in subI a (ordSum (a,b)) v (bwd rule (orI1 (#2 (dest_or (rhsOf rule))) (hyp g h))) end)
+      | _ => err "law") | _ => err "law"))
   (* m : z in a ==> z in a + b *)
-  fun sumLeft ma mb m =
-    let val g = longest [ma,mb,m]
-        val rule = sumRule g ma mb (subject m)
-        val (_,ex) = dest_or (rhsOf rule)
-    in bwd rule (orI1 ex (lift g m)) end
+  fun sumLeft ma mb m = into (by thm_ordinal_sum_contains_left [ma,mb] []) (lift (longest [ma,mb,m]) m)
   (* m : c in b ==> a + c in a + b *)
   fun sumRight ma mb m =
-    let val g = longest [ma,mb,m]
-        val a = subject ma and c = subject m
-        val t = ordSum (a,c)
-        val rule = sumRule g ma mb t
-        val (za,ex) = dest_or (rhsOf rule)
-    in bwd rule (orI2 za (exI ex c (andI (lift g m) (eqRefl g t)))) end
+    let val m = lift (longest [ma,mb,m]) m
+    in by thm_ordinal_sum_right_monotone [ma,inOn m (lift (gl_of m) mb),mb] [m] end
   (* m : z in a + b ==> left (z in a), right c (c in b) (z = a + c) *)
   fun sumElim ma mb m left right =
     let val g = longest [ma,mb,m]
@@ -82,9 +88,7 @@ in
              (congruence succ (by thm_ordinal_sum_zero [ma] [])) end))
 
   (* Order: strictly increasing on the right, and so cancellation on the left. *)
-  val thm_ordinal_sum_right_monotone = verify "thm_ordinal_sum_right_monotone"
-    (lawIf [va,vb,vc] (fn [a,b,c] => [In b c] | _ => err "law") (fn xs => fn ms => fn es =>
-      sumRight (hd ms) (List.nth (ms,2)) (hd es)))
+  val thm_ordinal_sum_right_monotone = OrdinalSumKit.thm_ordinal_sum_right_monotone
   val thm_ordinal_sum_reflects_order = verify "thm_ordinal_sum_reflects_order"
     (lawIf [va,vb,vc] (fn [a,b,c] => [In (ordSum (a,b)) (ordSum (a,c))] | _ => err "law")
       (fn xs => fn ms => fn es =>
@@ -106,10 +110,7 @@ in
              (fn lt => botE (absurdSelf (replaceBy (eqSym (lift (gl_of lt) eq)) (sumRight ma mc lt))) (Eq b c))
              (fn e => e)
              (fn gt => botE (absurdSelf (replaceBy (lift (gl_of gt) eq) (sumRight ma mb gt))) (Eq b c)) end))
-  val thm_ordinal_sum_contains_left = verify "thm_ordinal_sum_contains_left"
-    (law2 (va,vb) (fn (a,b) => fn (ma,mb) =>
-      let val v = fresh () val h = In (EVar v) a
-      in subI a (ordSum (a,b)) v (sumLeft ma mb (hyp (h :: gl_of ma) h)) end))
+  val thm_ordinal_sum_contains_left = OrdinalSumKit.thm_ordinal_sum_contains_left
   val thm_ordinal_zero_sum = verify "thm_ordinal_zero_sum"
     (renamed [vb] (ordinalInduction [] vb (fn t => Eq (ordSum (emp,t)) t) (fn onB => fn earlier =>
       let val b = subject onB val g = gl_of onB val z0 = lift g zeroOn

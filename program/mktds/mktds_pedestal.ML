@@ -23,14 +23,17 @@ struct
   fun class x p = Node ("Class", [x], [p])                       (* {x | p} *)
   fun choice t = Node ("choice", [], [t])
 
-  type symbol = {name : string, vars : int, args : sort list, result : sort}
+  (* the arguments of a symbol: a fixed list of sorts, or any finite number of arguments of one sort *)
+  datatype arity = Fixed of sort list | Any of sort
+  type symbol = {name : string, vars : int, args : arity, result : sort}
   local
-    fun symbol name vars args result : symbol = {name = name, vars = vars, args = args, result = result}
+    fun symbol name vars args result : symbol = {name = name, vars = vars, args = Fixed args, result = result}
+    fun of_list name : symbol = {name = name, vars = 0, args = Any Form, result = Form}
   in
     val primitives =
       [symbol "Class" 1 [Form] Term, symbol "choice" 0 [Term] Term,
        symbol "In" 0 [Term, Term] Form, symbol "Eq" 0 [Term, Term] Form,
-       symbol "Bot" 0 [] Form, symbol "Not" 0 [Form] Form, symbol "And" 0 [Form, Form] Form, symbol "Or" 0 [Form, Form] Form,
+       symbol "Bot" 0 [] Form, symbol "Not" 0 [Form] Form, of_list "And", of_list "Or",
        symbol "Imp" 0 [Form, Form] Form, symbol "Iff" 0 [Form, Form] Form,
        symbol "All" 1 [Form] Form, symbol "Ex" 1 [Form] Form, symbol "ExUnique" 1 [Form] Form,
        (* for all sets x; for all x in a; for some x in a. x is not free in a *)
@@ -73,7 +76,7 @@ struct
     | _ => if member (Distinct (x, y)) known orelse member (Distinct (y, x)) known then SOME false else NONE
   fun differ known x y = same known (x, y) = SOME false
 
-  (* The conditions that are left of a condition, each of them exact: [] if it holds in every instance that satisfies
+  (* The conditions that are left of a condition; together they imply it: [] if it holds in every instance that satisfies
      known. A condition without metavariables is decided: it holds, or MKTDS is raised. *)
   fun refuse c = raise MKTDS ("side condition: " ^ (case c of
       Distinct (V x, _) => x ^ " twice"
@@ -168,12 +171,13 @@ sig
   val allE : MKTDSLanguage.expr -> thm -> thm              (* H |- all x. p  gives  H |- p[t/x], t free for x in p *)
   val notI : MKTDSLanguage.expr -> thm -> thm                                (* H, p |- Bot   gives   H |- not p *)
   val notE : thm -> thm -> thm                                (* H |- not p  and  K |- p   give   H, K |- Bot *)
-  val andI : thm -> thm -> thm                                (* H |- p  and  K |- q   give   H, K |- p & q *)
-  val andE1 : thm -> thm                                      (* H |- p & q   gives   H |- p;  andE2: H |- q *)
-  val andE2 : thm -> thm
-  val orI1 : MKTDSLanguage.expr -> thm -> thm                 (* q:  H |- p  gives  H |- p | q *)
-  val orI2 : MKTDSLanguage.expr -> thm -> thm                 (* p:  H |- q  gives  H |- p | q *)
-  val orE : thm -> thm -> thm -> thm      (* H |- p | q  and  K, p |- r  and  L, q |- r   give   H, K, L |- r *)
+  (* And and Or take a finite list of formulas, also an empty one. The members are counted from 1. *)
+  val andI : thm list -> thm                   (* H1 |- p1, ..., Hn |- pn   give   H1, ..., Hn |- And [p1, ..., pn] *)
+  val andE : int -> thm -> thm                                (* i:  H |- And [p1, ..., pn]   gives   H |- pi *)
+  (* i, the other members in their order:  H |- pi   gives   H |- Or [p1, ..., pn] *)
+  val orI : int -> MKTDSLanguage.expr list -> thm -> thm
+  (* r:  H |- Or [p1, ..., pn]  and  K1, p1 |- r, ..., Kn, pn |- r   give   H, K1, ..., Kn |- r *)
+  val orE : MKTDSLanguage.expr -> thm -> thm list -> thm
   val iffI : thm -> thm -> thm            (* H |- p --> q  and  K |- q --> p   give   H, K |- p <-> q *)
   val iffE1 : thm -> thm                  (* H |- p <-> q   gives   H |- p --> q;  iffE2: H |- q --> p *)
   val iffE2 : thm -> thm
@@ -221,8 +225,10 @@ struct
   fun symbol_of name =
     case List.find (fn s : symbol => #name s = name) primitives of
       SOME s => SOME s
-    | NONE => Option.map (fn d : definition => {name = name, vars = 0, args = List.map (fn _ => Term) (#args d),
+    | NONE => Option.map (fn d : definition => {name = name, vars = 0, args = Fixed (List.map (fn _ => Term) (#args d)),
                                                 result = #result d}) (definition_of name)
+  fun takes (Fixed sorts) given = sorts = given
+    | takes (Any sort) given = List.all (fn s => s = sort) given
   fun sort_of e =
     case e of
       Var _ => Term
@@ -231,7 +237,7 @@ struct
     | Node (s, xs, es) =>
         (case symbol_of s of
            SOME {vars, args, result, ...} =>
-             if vars = length xs andalso distinct xs andalso args = List.map sort_of es then result
+             if vars = length xs andalso distinct xs andalso takes args (List.map sort_of es) then result
              else raise MKTDS ("the arguments of " ^ s)
          | NONE => raise MKTDS ("no symbol " ^ s))
   fun checked s e = if sort_of e = s then e else raise MKTDS "a formula and a term confused"
@@ -299,13 +305,22 @@ struct
   fun notE (Thm (c, h, Node ("Not", _, [p]))) (Thm (d, k, q)) =
         if p = q then make (join c d, join h k, bot ()) else raise MKTDS "notE: another formula"
     | notE _ _ = raise MKTDS "notE: not a negation"
-  fun andI (Thm (c, h, p)) (Thm (d, k, q)) = make (join c d, join h k, node "And" [p, q])
-  fun andE1 (Thm (c, h, Node ("And", _, [p, _]))) = make (c, h, p) | andE1 _ = raise MKTDS "andE1: not a conjunction"
-  fun andE2 (Thm (c, h, Node ("And", _, [_, q]))) = make (c, h, q) | andE2 _ = raise MKTDS "andE2: not a conjunction"
-  fun orI1 q (Thm (c, h, p)) = make (c, h, node "Or" [p, checked Form q])
-  fun orI2 p (Thm (c, h, q)) = make (c, h, node "Or" [checked Form p, q])
-  fun orE (Thm (c, h, Node ("Or", _, [p, q]))) (Thm (d, k, r)) (Thm (e, l, s)) =
-        if r = s then make (join c (join d e), join h (join (without p k) (without q l)), r) else raise MKTDS "orE: two conclusions"
+  fun unions xss = List.foldr (fn (xs, ys) => join xs ys) [] xss
+  fun andI ths = make (unions (List.map conds ths), unions (List.map hyps ths), node "And" (List.map concl ths))
+  fun andE i (Thm (c, h, Node ("And", _, ps))) =
+        if 1 <= i andalso i <= length ps then make (c, h, List.nth (ps, i - 1)) else raise MKTDS "andE: no such member"
+    | andE _ _ = raise MKTDS "andE: not a conjunction"
+  fun orI i others (Thm (c, h, p)) =
+    if 1 <= i andalso i <= length others + 1 then
+      let val others = List.map (checked Form) others
+      in make (c, h, node "Or" (List.take (others, i - 1) @ p :: List.drop (others, i - 1))) end
+    else raise MKTDS "orI: no such member"
+  (* [WHY] r is given, because the disjunction of no formulas has no case that shows it. *)
+  fun orE r (Thm (c, h, Node ("Or", _, ps))) cases =
+        if length ps <> length cases then raise MKTDS "orE: not one case for each member"
+        else if List.exists (fn th => concl th <> r) cases then raise MKTDS "orE: another conclusion"
+        else make (unions (c :: List.map conds cases),
+                   unions (h :: ListPair.map (fn (p, th) => without p (hyps th)) (ps, cases)), checked Form r)
     | orE _ _ _ = raise MKTDS "orE: not a disjunction"
   fun iffI (Thm (c, h, Node ("Imp", _, [p, q]))) (Thm (d, k, Node ("Imp", _, [r, s]))) =
         if p = s andalso q = r then make (join c d, join h k, node "Iff" [p, q]) else raise MKTDS "iffI: not the converse"

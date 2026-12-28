@@ -1,0 +1,190 @@
+--- a/js/derivation.js	2026-12-28 00:19:45.660238135 +0000
++++ b/js/derivation.js	2026-12-28 00:49:31.304309475 +0000
+@@ -4,8 +4,8 @@
+ // Used by MKTD1A/derivation.html?name=NAME and by the outline, which opens a proof in place (js/formula_display.js).
+ //
+ // [WHY] (operator, 2026-12-27) A wrong link or colour must be impossible. So the sort of a part is never read from the
+-// characters of a text: in the data a string is text and is drawn as text, a number is a position in a list of the
+-// same file, and each sort has one function here that writes its address, its id and its colour. Text reaches the page
++// characters of a text: in the data a string is text and is drawn as text, a number is the position of a step or of a
++// name among the lines of the same file, and each sort has one function here that writes its address and its id. Text reaches the page
+ // only through text(), as a text node.
+ 
+ function element(tag, attributes, ...children) {
+@@ -18,16 +18,24 @@
+ const separated = (parts, separator) => parts.flatMap((part, i) => i ? [separator, part] : [part]);
+ 
+ // The places of a page: the id of a place and the links to it come from the same function.
+-const place = { context: n => `ctx-${n}`, step: n => `step-${n}`, formula: n => `f${n}`, conclusion: () => 'conclusion' };
+-const contextName = n => ['Γ', element('sub', {}, String(n))];
+-const formulaName = n => `§${n}`;
++const place = { name: k => `name-${k}`, step: n => `step-${n}`, conclusion: () => 'conclusion' };
++
++// The names as the reader sees them: each sort has a sign and a series of numbers. They are set by drawDerivation.
++const sign = { context: 'Γ', formula: '§', term: '¶' };
+ 
+ export const pageAddress = name => `derivation.html?name=${encodeURIComponent(name)}`;
+ export const dataAddress = (name, page) => new URL(`proofs/${encodeURIComponent(name)}.json`, page);
+ export const derivationName = address => new URL(address).searchParams.get('name');
+ 
+-const text = t => typeof t === 'string' ? [document.createTextNode(t)] : t.map(piece =>
+-  typeof piece === 'number' ? link('#' + place.formula(piece), formulaName(piece)) : document.createTextNode(piece));
++const shownName = ({ sort, number }) => sort === 'context' ? [sign[sort], element('sub', {}, String(number))] : [sign[sort] + number];
++
++// A text: a string, or a list of strings and numbers. The number 5 is the fifth name line, -5 the same with brackets
++// around its text, which the short name does not need.
++function text(t, names) {
++  const piece = p => typeof p === 'number'
++    ? link('#' + place.name(Math.abs(p)), ...shownName(names[Math.abs(p) - 1])) : document.createTextNode(p);
++  return typeof t === 'string' ? [piece(t)] : t.map(piece);
++}
+ 
+ function rule(step) {
+   if ('alias' in step) return [link(`proofs/alias_${step.alias}.html`, step.alias)];
+@@ -40,30 +48,39 @@
+   ? link('#' + place.step(p), String(p))
+   : link(pageAddress(p) + '#' + place.conclusion(), p);
+ 
+-const context = c => typeof c === 'number' ? [link('#' + place.context(c), ...contextName(c))] : text(c);
+-
+-function stepLine(step, n, last) {
++function stepLine(step, n, last, names) {
+   const number = element('span', { class: 'step-number' }, `${n} `);
+   if (last) number.id = place.conclusion();
+   const premises = step.premises ? [' (', ...separated(step.premises.map(premise), ', '), ')'] : [];
+-  const [theory, assumptions, formula] = step.sequent;
++  const [theory, context, formula] = step.sequent.map(t => text(t, names));
+   return element('div', { class: 'step', id: place.step(n) }, number, ...rule(step), ...premises, ' : ',
+-    element('code', {}, '(', ...text(theory), ',', ...context(assumptions), '⊢', ...text(formula), ')'));
++    element('code', {}, '(', ...theory, ',', ...context, '⊢', ...formula, ')'));
+ }
+ 
+-const nameLine = (id, name, value) =>
+-  element('div', { class: 'name', id }, ...name, ' = ', element('code', {}, ...text(value)));
++const nameLine = (value, k, names) =>
++  element('div', { class: 'name', id: place.name(k) }, ...shownName(names[k - 1]), ' = ', element('code', {}, ...text(value, names)));
+ 
+ // The element with the lines; its links are relative to the folder MKTD1A/.
+-export function drawDerivation({ postulates, contexts, steps, formulas }) {
++export function drawDerivation({ postulates, lines }) {
+   const proof = element('div', { id: 'proof', class: 'derivation' });
+   if (postulates.length) {
+     proof.append(element('div', {},
+       element('span', { class: 'ol-comment' }, '# unchecked postulates: ' + postulates.join(', '))));
+   }
+-  contexts.forEach((c, i) => proof.append(nameLine(place.context(i + 1), contextName(i + 1), c)));
+-  steps.forEach((s, i) => proof.append(stepLine(s, i + 1, i + 1 === steps.length)));
+-  formulas.forEach((f, i) => proof.append(nameLine(place.formula(i + 1), [formulaName(i + 1)], f)));
++  const names = [];
++  const count = { context: 0, formula: 0, term: 0 };
++  let steps = 0;
++  lines.forEach((line, i) => {
++    if ('sequent' in line) {
++      steps += 1;
++      proof.append(stepLine(line, steps, i + 1 === lines.length, names));
++    } else {
++      const [[sort, value]] = Object.entries(line);
++      count[sort] += 1;
++      names.push({ sort, number: count[sort] });
++      proof.append(nameLine(value, names.length, names));
++    }
++  });
+   return proof;
+ }
+ 
+--- a/js/formula_display.js	2026-12-28 00:19:45.660257875 +0000
++++ b/js/formula_display.js	2026-12-28 00:49:31.304465130 +0000
+@@ -111,14 +111,14 @@
+   event.preventDefault();
+ });
+ 
+-// Derivation pages: a name such as §12 links to its entry (#f12) in the list at the end. A click opens the
+-// text of the entry after the name, a second click folds it. Without this script, or with a modifier key,
++// Derivation pages: a name such as §12 links to the line that gives its text (#name-40; #f12 on the pages of the other
++// systems). A click opens the text of that line after the name, a second click folds it. Without this script, or with a modifier key,
+ // the name is an ordinary link to the entry.
+ document.addEventListener('click', event => {
+   const link = event.target.closest?.('.derivation a[href^="#"]');
+   if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+   const id = link.getAttribute('href').slice(1);
+-  if (!/(^|--)f\d+$/.test(id)) return;
++  if (!/(^|--)(f|name-)\d+$/.test(id)) return;
+   const text = document.getElementById(id)?.querySelector('code');
+   if (!text) return;
+   event.preventDefault();
+--- a/tests/test_derivation_page.py	2026-12-28 00:19:45.660328324 +0000
++++ b/tests/test_derivation_page.py	2026-12-28 00:49:31.304605129 +0000
+@@ -29,26 +29,29 @@
+ class DerivationPage(unittest.TestCase):
+     def test_sorts(self):
+         html = draw([{
+-            "postulates": [], "contexts": ["[A]"],
+-            "steps": [{"rule": "PIdent_prf", "sequent": ["T", 1, "A"]},
+-                      {"alias": "Cut", "premises": [1, "thm_x"], "sequent": ["T", "[]", ["f(", 1, ")"]]},
+-                      {"rule": "PPedestalDef_prf", "definition": "def_x", "sequent": ["T", "[]", "B"]}],
+-            "formulas": ["B"]}])[0]
+-        for part in ('id="ctx-1">Γ<sub>1</sub> = <code>[A]</code>',
+-                     '<a href="proofs/rule_PIdent_prf.html">Ident</a> : <code>(T,<a href="#ctx-1">Γ<sub>1</sub></a>⊢A)</code>',
++            "postulates": [], "lines": [
++                {"formula": "B"}, {"context": ["[", 1, "]"]}, {"rule": "PIdent_prf", "sequent": ["T", [2], [1]]},
++                {"term": "{x|x=x}"}, {"formula": ["C(", 3, ")"]},
++                {"alias": "Cut", "premises": [1, "thm_x"], "sequent": ["T", "[]", ["f", -1, "=", 4]]},
++                {"rule": "PPedestalDef_prf", "definition": "def_x", "sequent": ["T", "[]", "B"]}]}])[0]
++        for part in ('id="name-1">§1 = <code>B</code>',
++                     'id="name-2">Γ<sub>1</sub> = <code>[<a href="#name-1">§1</a>]</code>',
++                     '<a href="proofs/rule_PIdent_prf.html">Ident</a> : <code>(T,<a href="#name-2">Γ<sub>1</sub></a>⊢'
++                     '<a href="#name-1">§1</a>)</code>',
++                     'id="name-3">¶1 = <code>{x|x=x}</code>',
++                     'id="name-4">§2 = <code>C(<a href="#name-3">¶1</a>)</code>',
+                      '<a href="proofs/alias_Cut.html">Cut</a> (<a href="#step-1">1</a>, '
+                      '<a href="derivation.html?name=thm_x#conclusion">thm_x</a>)',
+-                     '<code>(T,[]⊢f(<a href="#f1">§1</a>))</code>',
++                     '<code>(T,[]⊢f<a href="#name-1">§1</a>=<a href="#name-4">§2</a>)</code>',
+                      '<a href="proofs/rule_PPedestalDef_prf.html">PedestalDef</a> def_x',
+-                     'id="step-3"><span class="step-number" id="conclusion">3 </span>',
+-                     'id="f1">§1 = <code>B</code>'):
++                     'id="step-3"><span class="step-number" id="conclusion">3 </span>'):
+             self.assertIn(part, html)
+ 
+     def test_text_is_never_a_link(self):
+         """A text that looks like a name, a number, a link or a tag is shown character by character."""
+-        for text in ("Γ1", "C1", "§1", "1", "thm_x", "<a href='#step-1'>1</a>", "&lt;", "T,Γ1⊢§1"):
++        for text in ("Γ1", "C1", "§1", "¶1", "1", "thm_x", "<a href='#step-1'>1</a>", "&lt;", "T,Γ1⊢§1"):
+             with self.subTest(text=text):
+-                html = draw([{"postulates": [], "contexts": [], "formulas": [], "steps": [
++                html = draw([{"postulates": [], "lines": [
+                     {"rule": "PIdent_prf", "sequent": [text, text, [text]]}]}])[0]
+                 code = re.search(r"<code>(.*)</code>", html)[1]
+                 self.assertNotIn("<", code)
+--- a/tests/test_link_checker.py	2026-12-28 00:19:45.660344261 +0000
++++ b/tests/test_link_checker.py	2026-12-28 00:49:31.304683694 +0000
+@@ -98,12 +98,12 @@
+         """The page of a derivation is drawn from proofs/NAME.json, so its anchors are not in the HTML."""
+         self.write("MKTD1A/MKTD1A_derivation.html", "drawn by js/derivation.js")
+         (self.root / "MKTD1A/derivation.html").symlink_to("MKTD1A_derivation.html")
+-        self.write("MKTD1A/proofs/thm_x.json", '{"steps": [{}, {}], "contexts": [[]], "formulas": []}')
++        self.write("MKTD1A/proofs/thm_x.json", '{"lines": [{"context": "[A]"}, {"sequent": []}, {"sequent": []}]}')
+ 
+         def reasons(address):
+             self.write("index.html", f'<a href="MKTD1A/derivation.html?name={address}">a place</a>')
+             return [e[2] for e in self.report()["errors"]]
+-        for place in ("", "#conclusion", "#step-2", "#ctx-1"):
++        for place in ("", "#conclusion", "#step-2", "#name-1"):
+             self.assertEqual(reasons("thm_x" + place), [])
+         self.assertEqual(reasons("thm_x#step-3"), ["missing anchor"])
+         self.assertEqual(reasons("thm_y"), ["no data of this derivation"])
+--- a/tools/check_html_links.py	2026-12-28 00:19:45.660290065 +0000
++++ b/tools/check_html_links.py	2026-12-28 00:49:31.304496202 +0000
+@@ -158,9 +158,9 @@
+     if not data.is_file():
+         return None
+     derivation = json.loads(data.read_text(encoding="utf-8"))
+-    return ({"conclusion"} | {f"step-{n}" for n in range(1, len(derivation["steps"]) + 1)} |
+-            {f"ctx-{n}" for n in range(1, len(derivation["contexts"]) + 1)} |
+-            {f"f{n}" for n in range(1, len(derivation["formulas"]) + 1)})
++    steps = sum("sequent" in line for line in derivation["lines"])
++    names = len(derivation["lines"]) - steps
++    return ({"conclusion"} | {f"step-{n}" for n in range(1, steps + 1)} | {f"name-{k}" for k in range(1, names + 1)})
+ 
+ 
+ def iter_html_files(root):

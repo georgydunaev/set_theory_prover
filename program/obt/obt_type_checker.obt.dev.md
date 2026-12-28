@@ -1,6 +1,7 @@
 # obt_type_checker.obt: the type checker and the extractor of theory files as a theory file
 
-The same type checker as `obt_type_checker.ML` and the same extractor as `obt_extract.ML`, written with the rules of a theory file, so that
+The same type checker as `obt_type_checker.ML`, the same extractor as `obt_extract.ML` and the same search for left sides that a
+program cannot decide as `obt_left_sides.ML`, written with the rules of a theory file, so that
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
 `self-hosting`). `tests/test_obt_type_checker_obt.py` compares the extracted program with
 `obt_type_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
@@ -8,7 +9,8 @@ and blocks of every `.obt` file of the repository and of texts with errors.
 `tests/test_obt_type_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
 this one too, and on theories with faults (one for each kind of message, the step limit too).
 `tests/test_obt_fixpoint.py` compares the programs that the two extractors write: from this file (the
-fixpoint), from every other `.obt` file, and from texts that are refused or easy to get wrong.
+fixpoint), from every other `.obt` file, and from texts that are refused or easy to get wrong. It also compares the messages of
+`leftProblems` and `ObtLeftSides.problems` on all these files and on rules with and without a problem.
 
 ## What is there
 
@@ -16,12 +18,16 @@ All of `obt_type_checker.ML`, in its order: the data, `occurs`, `same`, `subst`;
 `tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
 ... `solve`, one block); the declarations and `checkBlocks`. Then `obt_extract.ML` without `programOf` (the program of one entry):
 `(extract n (read text) vs)` is the program `n` of a text, with the labelled terms `vs`, or an error.
+Last `obt_left_sides.ML`, with the functions of `obt_warnings.ML` that it uses: `(leftProblems bs)` gives the messages
+about the blocks `bs`, of all their definitions (`ObtLeftSides.problems []`).
 [WHY] One file: the program of the fixpoint needs `read`, and reads one text.
 
 `programs/check.obt` and `programs/compile.obt` use this file and add a `main`: the type checker and the translation to SML as
 executables that read a theory file from their input (`./obelisk compile program/obt/programs/check.obt -o check`).
+`compile.obt` refuses the rules that `leftProblems` finds. For this it checks the file without its proofs, and it leaves out the blocks that the
+type checker rejects: it does not report these, but it may refuse a rule in them or one that needs them.
 They read one text and open no file, so a file with `use` lines is checked by `./obelisk compile` only.
-`tests/test_obt_programs.py` compares them with `obt_type_checker.ML` and `obt_extract.ML`, on this file too.
+`tests/test_obt_programs.py` compares them with `obt_type_checker.ML`, `obt_extract.ML` and `obt_left_sides.ML`, on this file too.
 
 ## Choices
 
@@ -79,3 +85,9 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - `quoted` writes a name as it is: a name that `read` gives needs no escape in an SML string.
 - The rules `patterns` are read from their text, as in `obt_extract.ML`; a change of the rules there
   is made here too (the fixpoint test fails otherwise).
+- `blocks` is `checkFrom` of `obt_type_checker.ML`: it gives the theory and the verdicts to `k`. `checkBlocks` keeps the verdicts,
+  `leftProblems` the theory.
+- `inner` of `obt_left_sides.ML` gives a function that puts another term in the place of an argument. Here it is a term with the premise
+  `%` in that place (`lHole`), and what is put there is part of the solution (`Known`).
+- `agree` takes an error of the comparison, the step limit too, for "not equal", and counts its steps from 0, as in `obt_left_sides.ML`.
+- `isPattern` asks for a step `(bad w)` in the tests of the left side, where `obt_left_sides.ML` makes the clause and catches the error.

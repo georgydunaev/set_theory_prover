@@ -26,14 +26,17 @@ local
     case f of
         "Implies" => SOME s_impl | "And" => SOME s_and | "Or" => SOME s_or | "Iff" => SOME s_iff
       | "In" => SOME s_in | "Eq" => SOME "=" | "Subclass" => SOME s_sub | _ => NONE
+  (* a = b and a in b, negated, are written with one sign *)
+  fun is_negated_relation (Sym ("Not", [([], Sym (f, [([], _), ([], _)]))])) = f = "Eq" orelse f = "In"
+    | is_negated_relation _ = false
   fun is_infix (Sym (f, [([], _), ([], _)])) = isSome (infix_sign f)
-    | is_infix _ = false
+    | is_infix t = is_negated_relation t
   fun is_quantified (Sym ("All", [([_], _)])) = true
     | is_quantified (Sym ("Ex", [([_], _)])) = true
     | is_quantified (Sym ("AllIn", [([], _), ([_], _)])) = true
     | is_quantified (Sym ("ExIn", [([], _), ([_], _)])) = true
     | is_quantified _ = false
-  fun is_relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Subclass"]
+  fun is_relation (t as Sym (f, _)) = is_negated_relation t orelse List.exists (fn g => g = f) ["In", "Eq", "Subclass"]
     | is_relation _ = false
   fun is_arrow (Sym ("Pi", [_, ([x], b)])) = not (occurs x b)
     | is_arrow _ = false
@@ -53,6 +56,8 @@ local
       | Sym ("Sigma", [([], a), ([x], b)]) => g_greek_cap_sigma ^ binder x a ^ ", " ^ body b
       | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ body b
       | Sym ("app", [([], f), ([], a)]) => operand f ^ "(" ^ shown_term a ^ ")"
+      | Sym ("Not", [([], Sym ("Eq", [([], a), ([], b)]))]) => operand a ^ infix_text s_neq ^ operand b
+      | Sym ("Not", [([], Sym ("In", [([], a), ([], b)]))]) => operand a ^ infix_text s_notin ^ operand b
       | Sym ("Not", [([], a)]) => s_neg ^ operand a
       | Sym ("All", [([x], a)]) => g_for_all ^ shown_name x ^ ". " ^ body a
       | Sym ("Ex", [([x], a)]) => s_exis ^ shown_name x ^ ". " ^ body a

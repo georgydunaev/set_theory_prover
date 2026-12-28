@@ -55,7 +55,6 @@ local
   (* ---- the rules of the connectives and quantifiers ---- *)
   (* They are enough: each symbol is equivalent to its reading by simpler symbols. *)
   val (p, q) = (mem vx vz, mem vz vx)
-  fun disj p q = sy "Or" [p, q]
   fun all_set x p = bi "AllSet" x [p]
   fun all_in x a p = bi "AllIn" x [a, p]
   fun ex_in x a p = bi "ExIn" x [a, p]
@@ -72,8 +71,17 @@ local
                             | _ => false)))
     end
   val _ = reads "Not" (neg p) (SOME (imp p (bot ())))
-  val _ = reads "And" (conj p q) (SOME (neg (imp p (neg q))))
-  val _ = reads "Or" (disj p q) (SOME (imp (neg p) q))
+  val r = eq vx vy
+  val (ands, ors) = (sy "And", sy "Or")
+  val _ = List.app (fn (n, ps, conjunction, disjunction) =>
+      (reads ("And of " ^ n) (ands ps) (SOME conjunction); reads ("Or of " ^ n) (ors ps) (SOME disjunction)))
+    [("no formula", [], imp (bot ()) (bot ()), bot ()),
+     ("one formula", [p], imp (imp p (bot ())) (bot ()), p),
+     ("two formulas", [p, q], imp (imps [p, q] (bot ())) (bot ()), imp (neg p) q),
+     ("three formulas", [p, q, r], imp (imps [p, q, r] (bot ())) (bot ()), imps [neg p, neg q] r),
+     ("a formula twice", [p, p], imp (imps [p, p] (bot ())) (bot ()), imp (neg p) p),
+     ("a formula and its negation", [p, imp p (bot ()), neg p],
+      imp (imps [p, imp p (bot ()), neg p] (bot ())) (bot ()), imps [neg p, neg (imp p (bot ()))] (neg p))]
   val _ = reads "Iff" (iff p q) (SOME (conj (imp p q) (imp q p)))
   val _ = reads "Ex" (ex x p) (SOME (neg (all x (neg p))))
   val _ = reads "ExUnique" (one x p) NONE
@@ -84,19 +92,53 @@ local
   val a = K.assume
   val _ = refused "notI: not falsity" (fn () => K.notI p (a p))
   val _ = refused "notE: another formula" (fn () => K.notE (a (neg p)) (a q))
-  val _ = refused "andE1 of a disjunction" (fn () => K.andE1 (a (disj p q)))
-  val _ = refused "andE2 of a disjunction" (fn () => K.andE2 (a (disj p q)))
-  val _ = refused "orI1: no formula" (fn () => K.orI1 vx (a p))
-  val _ = refused "orI2: no formula" (fn () => K.orI2 vx (a p))
-  val _ = refused "orE: two conclusions" (fn () => K.orE (a (disj p q)) (a p) (a q))
-  val _ = check "orE: only its own cases are discharged" (K.hyps (K.orE (a (disj p q)) (a (eq vx vx)) (a (eq vx vx))) = [disj p q, eq vx vx])
+  fun says name th (hs, e) = check name (K.hyps th = hs andalso K.concl th = e andalso null (K.conds th))
+  val _ = says "andI of three" (K.andI [a p, a q, a p]) ([p, q], ands [p, q, p])
+  val _ = says "andI of none" (K.andI []) ([], ands [])
+  val _ = says "andE: the last member" (K.andE 3 (a (ands [p, q, r]))) ([ands [p, q, r]], r)
+  val _ = refused "andE of a disjunction" (fn () => K.andE 1 (a (disj p q)))
+  val _ = refused "andE: member 0" (fn () => K.andE 0 (a (conj p q)))
+  val _ = refused "andE: member 3 of 2" (fn () => K.andE 3 (a (conj p q)))
+  val _ = refused "andE of the empty conjunction" (fn () => K.andE 1 (a (ands [])))
+  val _ = says "orI: the second of three" (K.orI 2 [p, r] (a q)) ([q], ors [p, q, r])
+  val _ = says "orI: the only member" (K.orI 1 [] (a q)) ([q], ors [q])
+  val _ = refused "orI: a member before it is no formula" (fn () => K.orI 2 [vx] (a p))
+  val _ = refused "orI: a member after it is no formula" (fn () => K.orI 1 [vx] (a p))
+  val _ = refused "orI: member 0" (fn () => K.orI 0 [q] (a p))
+  val _ = refused "orI: member 3 of 2" (fn () => K.orI 3 [q] (a p))
+  val same = eq vx vx
+  val _ = refused "orE of a conjunction" (fn () => K.orE p (a (conj p p)) [a p, a p])
+  val _ = refused "orE: another conclusion" (fn () => K.orE p (a (disj p q)) [a p, a q])
+  val _ = refused "orE: a case too few" (fn () => K.orE p (a (disj p q)) [a p])
+  val _ = refused "orE: a case too many" (fn () => K.orE p (a (ors [p])) [a p, a p])
+  val _ = refused "orE: the conclusion is no formula" (fn () => K.orE vx (a (ors [])) [])
+  val _ = says "orE: only its own cases are discharged" (K.orE same (a (disj p q)) [a same, a same]) ([disj p q, same], same)
+  val _ = says "orE: a case does not discharge the formula of another" (K.orE same (a (disj p q)) [K.andE 2 (K.andI [a q, a same]), a same])
+    ([disj p q, q, same], same)
+  val _ = says "orE of three" (K.orE same (a (ors [p, q, r])) (List.map (fn e => K.andE 2 (K.andI [a e, refl vx])) [p, q, r])) ([ors [p, q, r]], same)
+  val _ = says "orE of the empty disjunction" (K.orE p (a (ors [])) []) ([ors []], p)
+  (* side conditions go through all members of a list; its code depends on their number *)
+  val _ = refused "allI: free in the last member of a hypothesis" (fn () => K.allI x (a (ands [eq vy vy, eq vy vy, p])))
+  val _ = check "a list and a nested list have different codes"
+    (length (List.foldl (fn (e, es) => if member e es then es else e :: es) []
+       (List.map (fn e => K.statement (NotFree (x, e)))
+          [ands [], ors [], ands [p], ands [p, q], ands [p, q, r], ands [p, ands [q, r]], ands [ands [p, q], r]])) = 7)
+  val _ = check "a condition about a list is proved in the theory"
+    (K.is_theorem (S.metalemma (NotFree (V "u", ands [p, q, r]))) andalso K.is_theorem (S.metalemma (FreeFor (vy, x, ors [p, r, ex z p]))))
+  (* display *)
+  val shown = MKTDSPrint.scope
+  val (one_p, x_in_z) = (shown (ands [p]), shown p)
+  val _ = check "lists are shown apart"
+    (shown (ands []) = s_conj ^ "[]" andalso shown (ors []) = s_disj ^ "[]" andalso one_p = s_conj ^ "[" ^ x_in_z ^ "]" andalso
+     shown (neg (ands [])) = s_neg ^ s_conj ^ "[]" andalso
+     shown (ands [p, q, r]) <> shown (ands [p, ands [q, r]]) andalso shown (ands [p, ands [q, r]]) <> shown (ands [ands [p, q], r]))
   val _ = refused "iffI: not the converse" (fn () => K.iffI (a (imp p q)) (a (imp p q)))
   val _ = refused "iffE1 of an implication" (fn () => K.iffE1 (a (imp p q)))
   val _ = refused "exI: another instance" (fn () => K.exI x p vy (a p))
   val _ = refused "exI: capture" (fn () => K.exI x (all y (mem vx vy)) vy (a (all y (mem vy vy))))
   val _ = refused "exE: x is free in the conclusion" (fn () => K.exE (a (ex x p)) (a p))
   val _ = refused "exE: x is free in a hypothesis" (fn () =>
-    K.exE (a (ex x p)) (K.andE1 (K.andI (a (set vy)) (K.andI (a p) (a q)))))
+    K.exE (a (ex x p)) (K.andE 1 (K.andI [a (set vy), a p, a q])))
   val _ = refused "exUniqueI: another equation" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vz)))
   val _ = refused "exUniqueI: another instance" (fn () => K.exUniqueI x p vy (a p) (a (eq vx vy)))
   val _ = refused "exUniqueI: x is free in a hypothesis" (fn () => K.exUniqueI x p vy (a (mem vy vz)) (a (eq vx vy)))
@@ -138,6 +180,67 @@ local
   val _ = refused "an instance of the wrong sort" (fn () => K.instantiate (mk [] [("P", vx)]) rename)
   val _ = check "all_and has no condition, but metavariables"
     (null (K.conds (scheme "all_and")) andalso not (K.is_theorem (scheme "all_and")))
+
+  (* ---- a scheme uses a scheme ---- *)
+  structure U = MKTDSSchemes
+  structure R = MKTDSTheorems.Proofs
+  val (mz, mw) = (MV "z", MV "w")
+  fun both_ways name own a s plain =
+    let val th = U.theorem (U.instance own a s)
+    in check name (K.conds th = own andalso K.concl th = K.concl (K.with_conditions own (K.instantiate a (scheme plain)))) end
+  (* the condition: x is not free in all x. P *)
+  val _ = both_ways "a condition that always holds is not collected" [] (mk [] [("P", all mx P)]) R.vacuous_all "vacuous_all"
+  val _ = check "the pedestal alone collects it"
+    (not (null (K.conds (K.instantiate (mk [] [("P", all mx P)]) (scheme "vacuous_all")))))
+  val own = [NotFree (mx, P), NotFree (mx, Q)]
+  val _ = both_ways "the condition of P & Q follows from those of P and Q" own (mk [] [("P", conj P Q)]) R.vacuous_all "vacuous_all"
+  val _ = refused "a condition that does not follow" (fn () => U.instance [NotFree (mx, P)] (mk [] [("P", conj P Q)]) R.vacuous_all)
+  val _ = refused "a condition that is false" (fn () => U.instance [] (mk [("x", x)] [("P", conj P (mem vx vx))]) R.vacuous_all)
+  val _ = refused "capture in a scheme" (fn () => U.instance [Distinct (mx, mz)] (mk [] [("P", ex mz (conj P (mem (Var mx) (Var mz)))), ("T", Var mz)]) R.ex_intro)
+  (* class_member uses an axiom with a condition; w is bound in the formula *)
+  val own = [Distinct (mx, mw), Distinct (mx, MV "y"), NotFree (mw, T), FreeFor (T, mx, P)]
+  val formula = ("P", all mw (imp P (neg (mem (Var mx) (Var mw)))))
+  val th = U.theorem (U.instance own (mk [] [formula]) R.class_member)
+  val _ = check "class_member for a formula with a binder"
+    (List.all (fn c => member c own) (K.conds th) andalso null (K.hyps th) andalso
+     K.concl th = K.concl (K.with_conditions own (K.instantiate (mk [] [formula]) (scheme "class_member"))))
+  (* ex_elim of the library, proved from all_imp for not Q and not P; its condition is that x is not free in Q *)
+  local
+    open U
+    val (h, e, n) = (all mx (imp P Q), ex mx P, neg Q)
+    val moved = instance [NotFree (mx, Q)] (mk [] [("P", n), ("Q", neg P)]) R.all_imp
+    val none_of = allI mx (impI n (notI P (notE (assume n) (impE (allE (Var mx) (assume h)) (assume P)))))
+    val each = impE (impE moved none_of) (assume n)
+    val falsity = exE (assume e) (notE (allE (Var mx) each) (assume P))
+    val dn = axiom "double_negation" (mk [] [("P", Q)])
+  in
+    val again = impI h (impI e (impE dn (impI (imp Q (bot ())) (impE (impI n falsity) (notI Q (impE (assume (imp Q (bot ()))) (assume Q)))))))
+  end
+  val _ = check "ex_elim from all_imp has the statement and the condition of the library"
+    (K.concl (U.theorem again) = K.concl (scheme "ex_elim") andalso K.conds (U.theorem again) = K.conds (scheme "ex_elim")
+     andalso null (K.hyps (U.theorem again)))
+  (* the rules of lists in a scheme: three members and none *)
+  local
+    open U
+    val three = Node ("And", [], [P, Q, bot ()])
+    val turned = Node ("Or", [], [Q, P, (bot ())])
+    val list = impI three (orI 2 [Q, (bot ())] (orE P (orI 1 [Q] (andE 1 (assume three))) [assume P, impE (impI Q (andE 1 (assume three))) (assume Q)]))
+    val empty = impI (Node ("Or", [], [])) (orE Q (assume (Node ("Or", [], []))) [])
+    val a = mk [] [("P", ex mz (mem (Var mz) T)), ("Q", neg P)]
+    fun same s =
+      let val (th, plain) = (U.theorem (U.instance [] a s), K.instantiate a (U.theorem s))
+      in K.concl th = K.concl plain andalso null (K.hyps th) andalso null (K.conds th) end
+  in
+    val _ = check "the rules of lists run again" (same list andalso same empty)
+    val _ = check "the list of three members" (K.concl (U.theorem list) = imp three turned)
+  end
+  (* leibniz decides its condition alone, so the instance is refused although the condition follows *)
+  val equal = U.impE (U.axiom "leibniz" (mk [("x", mx)] [("P", P), ("S", Var mx), ("T", T)])) (U.assume (eq (Var mx) T))
+  val _ = refused "leibniz: a condition that follows, but not without the conditions given" (fn () => U.instance [NotFree (mx, P)] none equal)
+  (* a use of a scheme that uses a scheme *)
+  val _ = both_ways "two levels of use" [Distinct (mx, mw), NotFree (mx, P)] (mk [] [("Q", all mw (conj P (ex mx Q)))]) again "ex_elim"
+  val _ = refused "two levels of use: a condition that does not follow" (fn () =>
+    U.instance [NotFree (mx, P)] (mk [] [("Q", Q)]) again)
 
   (* the prover succeeds exactly for the conditions that hold *)
   val seed = ref 0w12345 : Word.word ref
@@ -195,6 +298,12 @@ local
   val _ = refused "derive: an open assumption" (fn () => C.derive_proof [] d (C.Hyp fa))
   val _ = refused "derive: another formula" (fn () => C.derive [] d (C.oimp fa fb) (C.Lam (fa, C.Hyp fa)))
   val _ = refused "by: no tautology" (fn () => MKTDSProver.by [K.assume (disj p q)] p)
+  val by = MKTDSProver.by
+  val _ = check "by: lists" (List.all (fn e => null (K.hyps (by [] e)) andalso K.concl (by [] e) = e)
+    [ands [], neg (ors []), iff (ands [p]) p, iff (ors [p]) p, iff (ands [p, q, r]) (conj p (conj q r)), iff (ors [p, q, r]) (disj (disj p q) r),
+     iff (neg (ands [p, q, r])) (ors [neg p, neg q, neg r]), iff (neg (ors [p, q, r])) (ands [neg p, neg q, neg r])])
+  val _ = refused "by: one member of a disjunction" (fn () => by [a (ors [p, q, r])] (ors [p, q]))
+  val _ = refused "by: a conjunction from two of three members" (fn () => by [a p, a q] (ands [p, q, r]))
   val _ = check "by: a tautology" (null (K.hyps (MKTDSProver.by [] (disj (imp p q) (imp q p)))))
 
   (* the axioms are those of BASE, all definitions unfolded *)

@@ -68,6 +68,33 @@ term theorem thm_union_subset_right :
        ((snd (def_subclass B (BinUnion A B)))
          (fn (z : Class) (hz : (In z B)) => ((snd (def_binary_union A B z)) (or_inr (In z A) (In z B) hz)))));
 
+# A member of a union, an intersection or a pair is a member of the same with its two classes exchanged.
+term theorem thm_union_exchange :
+  (Pi (A B : Class) -> (Subclass (BinUnion A B) (BinUnion B A)))
+  := (fn (A B : Class) =>
+       ((snd (def_subclass (BinUnion A B) (BinUnion B A)))
+         (fn (z : Class) (hz : (In z (BinUnion A B))) =>
+           (or_elim (In z A) (In z B) ((fst (def_binary_union A B z)) hz) (In z (BinUnion B A))
+             (thm_subset_member A (BinUnion B A) (thm_union_subset_right B A) z)
+             (thm_subset_member B (BinUnion B A) (thm_union_subset_left B A) z)))));
+
+term theorem thm_inter_exchange :
+  (Pi (A B : Class) -> (Subclass (BinInter A B) (BinInter B A)))
+  := (fn (A B : Class) =>
+       ((snd (def_subclass (BinInter A B) (BinInter B A)))
+         (fn (z : Class) (hz : (In z (BinInter A B))) =>
+           ((snd (def_binary_inter B A z)) (thm_and_comm (In z A) (In z B) ((fst (def_binary_inter A B z)) hz))))));
+
+term theorem thm_upair_exchange :
+  (Pi (A B : Class) -> (Subclass (UPair A B) (UPair B A)))
+  := (fn (A B : Class) =>
+       ((snd (def_subclass (UPair A B) (UPair B A)))
+         (fn (z : Class) (hz : (In z (UPair A B))) =>
+           ((snd (def_upair B A z))
+             ((thm_member_is_set z (UPair A B) hz),
+               (or_elim (Id Class z A) (Id Class z B) (thm_upair_member_cases A B z hz) (Or (Id Class z B) (Id Class z A))
+                 (thm_a07 (Id Class z B) (Id Class z A)) (thm_a06 (Id Class z B) (Id Class z A))))))));
+
 term theorem thm_inter_idem_subset :
   (Pi (A : Class) -> (Subclass (BinInter A A) A))
   := (fn (A : Class) => (thm_inter_subset_left A A));

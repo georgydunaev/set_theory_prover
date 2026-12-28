@@ -14,11 +14,13 @@
 
 use "mktd1/main/all.ML";
 use "shared/html/html_common.ML";
-use "shared/html/formula_names.ML";
 val generated_out_dir = page_export_stage ();
 use "mktd1/site/glossary_page.ML";
 use "mktd1/site/mktd1_symbol_words.ML";
 use "mktd1/site/mktd1_linked_text.ML";
+use "mktd1/site/derivation_names.ML";
+use "mktd1/site/derivation_reader.ML";
+use "mktd1/site/mktd1_tree_printer.ML";
 use "mktd1/site/mktd1_entry_data.ML";
 use "mktd1/site/derivations.ML";
 use "mktd1/site/mktd1_used_by.ML";

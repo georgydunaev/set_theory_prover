@@ -64,7 +64,8 @@ term theorem thm_union_monotone : Pi (A B C : Class) (_ : (Subclass A B)) -> (Su
 term theorem thm_complement_antitone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Complement B) (Complement A)) by routine 3;
 term theorem thm_big_union_monotone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Union A) (Union B)) by routine 4;
 term theorem thm_big_inter_antitone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Inter B) (Inter A)) by routine 4;
-term theorem thm_member_subset_big_union : Pi (A x : Class) (_ : (In x A)) -> (Subclass x (Union A)) by routine 3;
+term theorem thm_member_subset_big_union : Pi (A x : Class) (_ : (In x A)) -> (Subclass x (Union A))
+  := (fn (A x : Class) (hx : (In x A)) => (typed (Subclass x (Union A)) (fn (z : Class) (hz : (In z x)) => (ms_up z x A hz hx))));
 term theorem thm_big_inter_subset_member : Pi (A x : Class) (_ : (In x A)) -> (Subclass (Inter A) x) by routine 3;
 term theorem thm_power_monotone : Pi (A B : Class) (_ : (Subclass A B)) -> (Subclass (Power A) (Power B)) by routine 4;
 term theorem thm_big_union_least : Pi (A B : Class) (_ : (Pi (x : Class) (_ : (In x A)) -> (Subclass x B))) -> (Subclass (Union A) B) by routine 4;

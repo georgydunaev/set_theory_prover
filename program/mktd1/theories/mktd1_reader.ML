@@ -132,6 +132,17 @@ struct
 
   (* ---- formulas: abbreviations, then "forall x y." ---- *)
 
+  (* [WHY] The words of a formula are found here and in the lexer (mktd1/ansii_parser.ML). A name like A_{ij} is one word in
+     both, and /\ is a sign, not the beginning of a name (#8606). *)
+  fun wordAt (cs : char list) : (string * char list) option =
+    case (DisplayName.scan cs handle DisplayName.Malformed why => raise Mktd1Error why) of
+        SOME found => SOME found
+      | NONE =>
+          let fun go (c :: r) w = if isNameChar c then go r (c :: w) else (w, c :: r) | go [] w = (w, [])
+          in case go cs [] of ([], _) => NONE | (w, rest) => SOME (String.implode (List.rev w), rest) end
+  (* the variable of a name; a badly formed name is refused *)
+  fun variable where_ s = zero_name (DisplayName.check s handle DisplayName.Malformed why => fail where_ why)
+
   (* the words of s with name(a1, ..., an) replaced by the body of an abbreviation *)
   fun expandAbbrevs (abbrevs : Abbrev list) (s : string) : string =
     let
@@ -147,27 +158,22 @@ struct
       fun subst (env : (string * string) list) (body : string) =
         let
           fun go [] acc = String.concat (List.rev acc)
-            | go (cs as c :: _) acc =
-                if isNameChar c then
-                  let val (w, rest) = (List.take (cs, len cs), List.drop (cs, len cs))
-                      val word = String.implode w
-                  in go rest ((case List.find (fn (p, _) => p = word) env of SOME (_, a) => "(" ^ a ^ ")" | NONE => word) :: acc) end
-                else go (tl cs) (String.str c :: acc)
-          and len cs = let fun n (c :: r) k = if isNameChar c then n r (k + 1) else k | n [] k = k in n cs 0 end
+            | go (#"/" :: #"\\" :: rest) acc = go rest ("/\\" :: acc)
+            | go (cs as c :: cs') acc =
+                case wordAt cs of
+                    SOME (word, rest) =>
+                      go rest ((case List.find (fn (p, _) => p = word) env of SOME (_, a) => "(" ^ a ^ ")" | NONE => word) :: acc)
+                  | NONE => go cs' (String.str c :: acc)
         in go (String.explode body) [] end
       fun findAbbrev [] _ = NONE
         | findAbbrev ((a : Abbrev) :: earlier) w =
             if #name a = w then SOME (a, earlier) else findAbbrev earlier w
       fun go [] acc = String.concat (List.rev acc)
-        | go (cs as c :: _) acc =
-            if isNameChar c then
-              let
-                fun wordLen (d :: r) k = if isNameChar d then wordLen r (k + 1) else k | wordLen [] k = k
-                val k = wordLen cs 0
-                val word = String.implode (List.take (cs, k))
-                val rest = List.drop (cs, k)
-              in
-                case (findAbbrev abbrevs word, rest) of
+        | go (#"/" :: #"\\" :: rest) acc = go rest ("/\\" :: acc)
+        | go (cs as c :: cs') acc =
+            case wordAt cs of
+                SOME (word, rest) =>
+               (case (findAbbrev abbrevs word, rest) of
                     (SOME (a, earlier), #"(" :: more) =>
                       (case args more 0 [] [] of
                            SOME (actuals, after) =>
@@ -182,9 +188,8 @@ struct
                       if null (#params a) then
                         go rest ("(" ^ (if #raw a then #body a else expandAbbrevs earlier (#body a)) ^ ")" :: acc)
                       else go rest (word :: acc)
-                  | _ => go rest (word :: acc)
-              end
-            else go (tl cs) (String.str c :: acc)
+                  | _ => go rest (word :: acc))
+              | NONE => go cs' (String.str c :: acc)
     in go (String.explode s) [] end
 
   (* "forall x y. " -> "forall x. forall y. ", likewise exists *)
@@ -192,13 +197,14 @@ struct
     let
       val ws = String.tokens Char.isSpace s
       fun quant w = w = "forall" orelse w = "exists"
+      fun isName w = case wordAt (String.explode w) of SOME (_, []) => true | _ => false
       fun go [] acc = String.concatWith " " (List.rev acc)
         | go (q :: rest) acc =
             if quant q then
               let
                 fun vars (w :: r) vs =
                       if String.isSuffix "." w then SOME (List.rev (String.substring (w, 0, String.size w - 1) :: vs), r)
-                      else if List.all isNameChar (String.explode w) then vars r (w :: vs) else NONE
+                      else if isName w then vars r (w :: vs) else NONE
                   | vars [] _ = NONE
               in case vars rest [] of
                      SOME (vs, r) => go r (List.rev (List.map (fn v => q ^ " " ^ v ^ ".") vs) @ acc)
@@ -239,9 +245,9 @@ struct
             else if c = #"(" then let val (t, r) = close #"(" #")" cs 0 [c] in go r (t :: acc) end
             else if c = #"[" then let val (t, r) = close #"[" #"]" cs 0 [c] in go r (t :: acc) end
             else if c = #"{" then let val (t, r) = close #"{" #"}" cs 0 [c] in go r (t :: acc) end
-            else let val (w, r) = (List.take (c :: cs, wl (c :: cs) 0), List.drop (c :: cs, wl (c :: cs) 0))
-                 in if null w then fail where_ ("unexpected " ^ String.str c ^ " in " ^ s) else go r (String.implode w :: acc) end
-      and wl (d :: r) k = if isNameChar d then wl r (k + 1) else k | wl [] k = k
+            else case wordAt (c :: cs) handle Mktd1Error why => fail where_ why of
+                     SOME (w, r) => go r (w :: acc)
+                   | NONE => fail where_ ("unexpected " ^ String.str c ^ " in " ^ s)
     in go (String.explode s) [] end
 
   fun inner s = String.substring (s, 1, String.size s - 2)
@@ -518,7 +524,7 @@ struct
                   end
                 else fail where_ ("obtain " ^ h ^ ": the justification proves another formula")
             | open_ (w :: ws') gl' th =
-                SeqKitBase.exE_as (zero_name w) th (fn witness =>
+                SeqKitBase.exE_as (variable where_ w) th (fn witness =>
                   let val gl'' = witness :: gl' in open_ ws' gl'' (SeqKitBase.hyp gl'' witness) end)
           val th = open_ ws gl ex
                    handle Mktd1Error m => raise Mktd1Error m
@@ -527,7 +533,7 @@ struct
       val (vars, gl, body, after) = go pieces0 [] gl0 facts0 NONE
       val own = length gl - length gl0
       val discharged = List.foldl (fn (_, th) => SeqKitBase.impI th) body (List.take (gl, own))
-      val closed = List.foldr (fn (v, th) => SeqKitBase.allI (zero_name v) th) discharged vars
+      val closed = List.foldr (fn (v, th) => SeqKitBase.allI (variable where_ v) th) discharged vars
     in
       if sameFormula (concl closed, head) then (closed, after)
       else fail where_ "the steps prove another statement"
@@ -665,10 +671,14 @@ struct
     ["concentrated", "flat", "EmptySet", "V", "Sets", "ON", "omega", "Dom", "dom", "ran", "Power", "Pow", "Union",
      "Inter", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
 
-  fun predeclareLhsHead (isPred : bool) (params : string list) (abbrevs : Abbrev list) (lhsText : string) : unit =
+  fun predeclareLhsHead where_ (isPred : bool) (params : string list) (abbrevs : Abbrev list) (lhsText : string) : unit =
     let
       open AnsiiParser
-      val declare = if isPred then declarePredicate else declareOperator
+      (* [WHY] only a name of a variable has this display (shared/libs/display_name.ML); a symbol has its look from
+         shared/libs/notation.ML *)
+      fun declare (entry as (s, _, _)) =
+        if DisplayName.is_new s then fail where_ (s ^ " is a name of a variable, not of a symbol")
+        else if isPred then declarePredicate entry else declareOperator entry
       fun isBuiltin w = List.exists (fn b => b = w) builtinWords
       val toks = tokenize (expandAbbrevs abbrevs lhsText) handle _ => []
     in
@@ -709,7 +719,7 @@ struct
         end
       val spec = if String.isPrefix ":" more2 then trim (String.extract (more2, 1, NONE))
                  else fail where_ ("expected ':' in definition " ^ name)
-      val paramVars = List.map zero_name params
+      val paramVars = List.map (variable where_) params
       val cert =
         (case elemOpt of
              SOME z =>
@@ -720,10 +730,10 @@ struct
                         val lhsClassText =
                           if String.isPrefix prefix lhsIn then trim (String.extract (lhsIn, String.size prefix, NONE))
                           else fail where_ ("membership definition LHS must begin with '" ^ prefix ^ "'")
-                        val () = predeclareLhsHead false params abbrevs lhsClassText
+                        val () = predeclareLhsHead where_ false params abbrevs lhsClassText
                         val lhsAst = class abbrevs where_ lhsClassText
                         val rhsAst = formula abbrevs where_ rhsText
-                        val elemVar = zero_name z
+                        val elemVar = variable where_ z
                         val extra = extraBoundFor where_ (paramVars @ [elemVar]) collectBoundTruth rhsAst
                       in
                         PedestalDefinitions.new_membership_class_definition
@@ -735,7 +745,7 @@ struct
                (case splitTopSep "<-->" spec of
                     SOME (lhsText, rhsText) =>
                       let
-                        val () = predeclareLhsHead true params abbrevs lhsText
+                        val () = predeclareLhsHead where_ true params abbrevs lhsText
                         val lhsAst = formula abbrevs where_ lhsText
                         val rhsAst = formula abbrevs where_ rhsText
                         val extra = extraBoundFor where_ paramVars collectBoundTruth rhsAst
@@ -748,7 +758,7 @@ struct
                       (case splitTopSep "=" spec of
                            SOME (lhsText, rhsText) =>
                              let
-                               val () = predeclareLhsHead false params abbrevs lhsText
+                               val () = predeclareLhsHead where_ false params abbrevs lhsText
                                val lhsAst = class abbrevs where_ lhsText
                                val rhsAst = class abbrevs where_ rhsText
                                val extra = extraBoundFor where_ paramVars collectBoundClass rhsAst
@@ -778,23 +788,9 @@ struct
     let
       val (name, more) = splitColon file rest
       val where_ = file ^ ": discouraged " ^ name
-      val (reasonText, lists) = firstWord more
-      val reason = case DiscouragedUsage.reasonOf reasonText of
-                       SOME r => r
-                     | NONE => fail where_ ("unknown reason " ^ reasonText ^ "; the reasons are "
-                                            ^ String.concatWith ", " (List.map #1 DiscouragedUsage.reasons))
-      val words = String.tokens Char.isSpace lists
-      fun upToAllowed acc [] = (List.rev acc, [])
-        | upToAllowed acc ("allowed" :: []) = fail where_ "no entry after allowed"
-        | upToAllowed acc ("allowed" :: ws) = (List.rev acc, ws)
-        | upToAllowed acc (w :: ws) = upToAllowed (w :: acc) ws
-      val (use, allowed) = case words of
-                               "use" :: ws => (case upToAllowed [] ws of ([], _) => fail where_ "no entry after use" | r => r)
-                             | [] => ([], [])
-                             | "allowed" :: _ => upToAllowed [] words
-                             | w :: _ => fail where_ ("expected use or allowed, found " ^ w)
+      val advice = DiscouragedUsage.readAdvice more handle DiscouragedUsage.DiscouragedError m => fail where_ m
     in
-      DiscouragedUsage.label name { reason = reason, use = use, allowed = allowed }
+      DiscouragedUsage.label name advice
       handle DiscouragedUsage.DiscouragedError m => fail file ("discouraged " ^ m)
     end
 
@@ -854,7 +850,7 @@ struct
       val samplePremises = List.map (fn fm => AProof (SeqKitBase.hyp gl0 fm)) premFms
       val sampleArgs =
         if null cparams then samplePremises
-        else AClasses (List.map (EVar o zero_name) cparams) :: samplePremises
+        else AClasses (List.map (EVar o variable where_) cparams) :: samplePremises
       val _ = applyRule where_ gl0 r sampleArgs
       val note =
         (if null cparams then "" else "[" ^ String.concatWith " " cparams ^ "] ") ^

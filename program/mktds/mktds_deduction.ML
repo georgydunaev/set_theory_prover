@@ -9,6 +9,7 @@ struct
     fun bi s x es = Node (s, [x], es)
     fun neg p = sy "Not" [p]
     fun conj p q = sy "And" [p, q]
+    fun disj p q = sy "Or" [p, q]
     fun iff p q = sy "Iff" [p, q]
     fun ex x p = bi "Ex" x [p]
     fun set t = sy "isSet" [t]
@@ -28,6 +29,23 @@ struct
     fun impEs th ths = List.foldl (fn (x, th) => impE th x) th ths
     fun alls ts th = List.foldl (fn (t, th) => allE t th) th ts
     fun put_exprs es = {vars = [], exprs = es}
+
+    (* ---- And and Or ---- *)
+    fun members e = case e of Node (_, _, ps) => ps | _ => raise MKTDS "members"
+    fun numbered xs = ListPair.zip (List.tabulate (length xs, fn i => i + 1), xs)
+    (* H |- And [p1, ..., pn]   gives the list of   H |- pi *)
+    fun andEs th = List.map (fn (i, _) => andE i th) (numbered (members (concl th)))
+    (* H |- pi   gives   H |- Or ps, where pi is the member i of ps *)
+    fun into i ps th = orI i (List.take (ps, i - 1) @ List.drop (ps, i)) th
+    (* the rules for two members *)
+    fun two s th = case concl th of Node (s', _, [_, _]) => if s = s' then th else raise MKTDS ("not " ^ s ^ " of two members")
+                                  | _ => raise MKTDS ("not " ^ s ^ " of two members")
+    fun andI2 th1 th2 = andI [th1, th2]
+    fun andE1 th = andE 1 (two "And" th)
+    fun andE2 th = andE 2 (two "And" th)
+    fun orI1 q th = orI 1 [q] th
+    fun orI2 p th = orI 2 [p] th
+    fun orE2 th th1 th2 = orE (concl th1) (two "Or" th) [th1, th2]
 
     (* H, p --> Bot |- Bot   gives   H |- p *)
     fun raa p th = impE (axiom "double_negation" (put_exprs [("P", p)])) (impI (imp p (bot ())) th)
@@ -78,6 +96,9 @@ struct
       in allI va (allI vb (impI h (impI k (impE (alls [Var va, Var vb] (axiom "extensionality" none)) same)))) end
 
     (* ---- connectives and quantifiers by Bot, Imp and All ----
+       And [p1, ..., pn] is read as (p1 --> ... --> pn --> Bot) --> Bot, and Or [p1, ..., pn] as
+       not p1 --> ... --> not p(n-1) --> pn, the empty one as Bot.
+       [WHY] The last member of Or has no negation, so that the reading for two members is that of BASE.
        reduction p = (|- p --> q, |- q --> p), where q says the same with simpler symbols; p without metavariables. *)
     fun reduction p =
       let
@@ -87,19 +108,25 @@ struct
       in
         case p of
           Node ("Not", _, [a]) => both (no a) (impI a (notE h (assume a))) (fn k => notI a (impE k (assume a)))
-        | Node ("And", _, [a, b]) =>
-            let val q = imp a (neg b) in
-              both (neg q) (notI q (notE (impE (assume q) (andE1 h)) (andE2 h)))
-                (fn k => andI (raa a (notE k (impI a (raa (neg b) (impE (assume (no a)) (assume a))))))
-                              (raa b (notE k (impI a (notI b (impE (assume (no b)) (assume b)))))))
+        | Node ("And", _, ps) =>
+            let val q = imps ps (bot ()) in
+              both (no q) (impI q (impEs (assume q) (andEs h)))
+                (fn k => andI (List.map (fn a => raa a (impE k (impIs ps (impE (assume (no a)) (assume a))))) ps))
             end
-        | Node ("Or", _, [a, b]) =>
-            both (imp (neg a) b)
-              (orE h (impI (neg a) (raa b (notE (assume (neg a)) (assume a)))) (impI (neg a) (assume b)))
-              (fn k => let val n = assume (no p)
-                       in raa p (impE n (orI2 a (impE k (notI a (impE n (orI1 b (assume a))))))) end)
+        | Node ("Or", _, []) => both (bot ()) (orE (bot ()) h []) (raa p)
+        | Node ("Or", _, ps) =>
+            let
+              val (first, b) = (List.take (ps, length ps - 1), List.last ps)
+              val n = assume (no p)
+              fun refuted (i, a) = notI a (impE n (into i ps (assume a)))
+            in
+              both (imps (List.map neg first) b)
+                (impIs (List.map neg first)
+                  (orE b h (List.map (fn a => raa b (notE (assume (neg a)) (assume a))) first @ [assume b])))
+                (fn k => raa p (impE n (into (length ps) ps (impEs k (List.map refuted (numbered first))))))
+            end
         | Node ("Iff", _, [a, b]) =>
-            both (conj (imp a b) (imp b a)) (andI (iffE1 h) (iffE2 h)) (fn k => iffI (andE1 k) (andE2 k))
+            both (conj (imp a b) (imp b a)) (andI2 (iffE1 h) (iffE2 h)) (fn k => iffI (andE1 k) (andE2 k))
         | Node ("Ex", [x], [a]) =>
             let val q = all x (neg a) in
               both (neg q) (notI q (exE h (notE (allE (Var x) (assume q)) (assume a))))
@@ -127,7 +154,7 @@ struct
             end
         | Node ("ExIn", [x], [t, a]) =>
             let val m = mem (Var x) t val c = conj m a in
-              both (ex x c) (exInE h (exI x c (Var x) (andI (assume m) (assume a))))
+              both (ex x c) (exInE h (exI x c (Var x) (andI2 (assume m) (assume a))))
                 (fn k => exE k (exInI x a (andE1 (assume c)) (andE2 (assume c))))
             end
         | _ => raise MKTDS "reduction"

@@ -27,16 +27,10 @@ local
     in use (use (freshAll lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
   (* a, b in ON ==> a in b \/ b c= a *)
   fun memberOrAbove onA onB whenMember whenAbove =
-    let
-      val a = #1 (dest_in (concl onA)) and b = #1 (dest_in (concl onB))
-      val g0 = gl_of (both onA onB)
-      val tri = use (allE (use (freshAll lem_ordinal_trichotomy [a]) (lift g0 onA)) [b]) (lift g0 onB)
-      val (l,rest) = dest_or (concl tri)
-      val (e,r) = dest_or rest
-      val gr = rest :: g0
-    in orE tri (whenMember (hyp (l :: g0) l))
-         (orE (hyp gr rest) (whenAbove (eq_sub2 (hyp (e :: gr) e)))
-            (whenAbove (memberSub onA (hyp (r :: gr) r)))) end
+    let val either = citeLaw VonNeumannStageKit.thm_ordinal_member_or_includes
+                       [#1 (dest_in (concl onA)),#1 (dest_in (concl onB))] [onA,onB]
+        val (l,r) = dest_or (concl either) val g = gl_of either
+    in orE either (whenMember (hyp (l :: g) l)) (whenAbove (hyp (r :: g) r)) end
   fun properIff K = allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [K]
   fun cardOn K p = fwd (lift (gl_of p) (freshAll thm_proper_class_iff_cardinality_ordinals [K])) p
 in

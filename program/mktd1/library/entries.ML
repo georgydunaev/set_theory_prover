@@ -2613,6 +2613,366 @@ fun code_term_pairs_def_entry () : Entry =
 };
 
 
+fun name_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term NameCodes",
+  field_yty         = YDef,
+  field_data        = DFm (name_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_codes_code, PPedestalDef_prf): NameCodesCode is the code of the class term NameCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term VariableCodes",
+  field_yty         = YDef,
+  field_data        = DFm (variable_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_codes_code, PPedestalDef_prf): VariableCodesCode is the code of the class term VariableCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term TermCodes",
+  field_yty         = YDef,
+  field_data        = DFm (term_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_codes_code, PPedestalDef_prf): TermCodesCode is the code of the class term TermCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term FormulaCodes",
+  field_yty         = YDef,
+  field_data        = DFm (formula_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_codes_code, PPedestalDef_prf): FormulaCodesCode is the code of the class term FormulaCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun argument_codes_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term ArgumentCodes",
+  field_yty         = YDef,
+  field_data        = DFm (argument_codes_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_argument_codes_code, PPedestalDef_prf): ArgumentCodesCode is the code of the class term ArgumentCodes, by EncAx: the tag of an operator, the bits of its name, no arguments.",
+  field_cmd         = Unit_id
+};
+
+
+fun one_bit_longer_code_def_entry () : Entry =
+{
+  field_title       = "Code of the class term OneBitLonger(N)",
+  field_yty         = YDef,
+  field_data        = DFm (one_bit_longer_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_one_bit_longer_code, PPedestalDef_prf): OneBitLongerCode(t) is the code of the class term OneBitLonger(N), where t is the code of N.",
+  field_cmd         = Unit_id
+};
+
+
+fun closed_term_code_def_entry () : Entry =
+{
+  field_title       = "Code of a term in which no name is free",
+  field_yty         = YDef,
+  field_data        = DFm (closed_term_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_closed_term_code, PPedestalDef_prf): isClosedTermCode(t) says that t is the code of a term and that no name is free in it.",
+  field_cmd         = Unit_id
+};
+
+
+fun inclusion_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that every member of a is a member of b",
+  field_yty         = YDef,
+  field_data        = DFm (inclusion_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_inclusion_code, PPedestalDef_prf): InclusionCode(a, b) is the code of the formula \"for all p, if p is a member of a, then p is a member of b\", for the codes a and b of class terms.",
+  field_cmd         = Unit_id
+};
+
+
+fun pair_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that a class contains the pairs",
+  field_yty         = YDef,
+  field_data        = DFm (pair_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_pair_step_code, PPedestalDef_prf): PairStepCode(a, b, r) is the code of the formula \"for all p and q, if p is a member of a, then, if q is a member of b, then (p, q) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun unary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with one part",
+  field_yty         = YDef,
+  field_data        = DFm (unary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_unary_step_code, PPedestalDef_prf): UnaryStepCode(k, a, r) is the code of the formula \"for all p, if p is a member of a, then (k, p) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun binary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with two parts",
+  field_yty         = YDef,
+  field_data        = DFm (binary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_binary_step_code, PPedestalDef_prf): BinaryStepCode(k, a, b, r) is the code of the formula \"for all p and q, if p is a member of a, then, if q is a member of b, then (k, (p, q)) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_step_at_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with three given parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_step_at_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_step_at_code, PPedestalDef_prf): TernaryStepAtCode(k, a, b, c, r, s, t, u) is the code of the formula \"if s is a member of a, then, if t is a member of b, then, if u is a member of c, then (k, (s, (t, u))) is a member of r\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_ternary_step_def_entry () : Entry =
+{
+  field_title       = "A formation step with three parts is provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_ternary_step_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_ternary_step, PPedestalDef_prf): DerivesTernaryStep(D, k, a, b, c, r) says that no name is free in the terms with the codes a, b, c and r, and that the formula with the code TernaryStepCode(k, a, b, c, r) is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun ternary_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula for a formation step with three parts",
+  field_yty         = YDef,
+  field_data        = DFm (ternary_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_ternary_step_code, PPedestalDef_prf): TernaryStepCode(k, a, b, c, r) is the code of the formula that r contains (k, (p, (q, u))) for all members p, q and u of a, b and c.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_step_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula about one bit more",
+  field_yty         = YDef,
+  field_data        = DFm (bit_step_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_step_code, PPedestalDef_prf): BitStepCode is the code of the formula \"for all N, p and q, if p is a member of set2, then, if q is a member of N, then (p, q) is a member of OneBitLonger(N)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_member_def_entry () : Entry =
+{
+  field_title       = "Provable membership of a set in a class",
+  field_yty         = YDef,
+  field_data        = DFm (derives_member_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_member, PPedestalDef_prf): DerivesMember(D, c, r) says that, for each code term t of c, the formula \"t is a member of r\" is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_name_steps_def_entry () : Entry =
+{
+  field_title       = "The steps for names are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_name_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_name_steps, PPedestalDef_prf): DerivesNameSteps(D) says that five closed formulas are provable from D: the empty set is the code of a name, the bits are members of set2, OneBitLonger(N) contains the pairs of a bit and a member of N, and a name with eight more bits is the code of a name.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_variable_steps_def_entry () : Entry =
+{
+  field_title       = "The steps for variables are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_variable_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_variable_steps, PPedestalDef_prf): DerivesVariableSteps(D) says that the steps for names are provable from D, and that so is the formula that the pair of the tag of a variable and the code of a name is the code of a variable.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_negation_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for falsity, truth, the empty conjunction, the empty disjunction and negations are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_negation_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_negation_steps, PPedestalDef_prf): DerivesNegationSteps(D) says that the closed formulas for the formation steps of falsity, truth, the empty conjunction, the empty disjunction and negations are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_connective_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for implications, conjunctions, disjunctions and biconditionals are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_connective_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_connective_steps, PPedestalDef_prf): DerivesConnectiveSteps(D) says that the closed formulas for the formation steps of implications, conjunctions, disjunctions and biconditionals are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_quantifier_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for membership, formula variables and the two quantifiers are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_quantifier_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_quantifier_steps, PPedestalDef_prf): DerivesQuantifierSteps(D) says that the closed formulas for the formation steps of membership, formula variables and the two quantifiers are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_predicate_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for predicate symbols, defined binders of formulas and conditional formulas are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_predicate_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_predicate_steps, PPedestalDef_prf): DerivesPredicateSteps(D) says that the closed formulas for the formation steps of predicate symbols, defined binders of formulas and conditional formulas are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_formula_binding_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for explicit substitution and let in formulas are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_formula_binding_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_formula_binding_steps, PPedestalDef_prf): DerivesFormulaBindingSteps(D) says that the closed formulas for the formation steps of explicit substitution and let in formulas are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_comprehension_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for variables, comprehensions and the two epsilon terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_comprehension_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_comprehension_steps, PPedestalDef_prf): DerivesComprehensionSteps(D) says that the closed formulas for the formation steps of variables, comprehensions and the two epsilon terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_operator_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for operator symbols, defined binders of terms and conditional terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_operator_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_operator_steps, PPedestalDef_prf): DerivesOperatorSteps(D) says that the closed formulas for the formation steps of operator symbols, defined binders of terms and conditional terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_term_binding_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for explicit substitution and let in terms are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_term_binding_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_term_binding_steps, PPedestalDef_prf): DerivesTermBindingSteps(D) says that the closed formulas for the formation steps of explicit substitution and let in terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_argument_steps_def_entry () : Entry =
+{
+  field_title       = "The formation steps for the empty list of terms and a list with one term more are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_argument_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_argument_steps, PPedestalDef_prf): DerivesArgumentSteps(D) says that the closed formulas for the formation steps of the empty list of terms and a list with one term more are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_syntax_steps_def_entry () : Entry =
+{
+  field_title       = "All formation steps are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_syntax_steps_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_syntax_steps, PPedestalDef_prf): DerivesSyntaxSteps(D) says that the closed formulas for the steps for names and variables and for all formation steps of terms, formulas and lists of terms are provable from D.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_list_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under one bit more",
+  field_yty         = YDef,
+  field_data        = DFm (bit_list_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_list_closed, PPedestalDef_prf): isBitListClosed(R) says that R contains the empty set and, with n, the pair (b, n) for each b in set2.",
+  field_cmd         = Unit_id
+};
+
+
+fun bit_lists_def_entry () : Entry =
+{
+  field_title       = "Lists of bits",
+  field_yty         = YDef,
+  field_data        = DFm (bit_lists_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_bit_lists, PPedestalDef_prf): BitLists is the least class R with isBitListClosed(R).",
+  field_cmd         = Unit_id
+};
+
+
+fun pair_not_empty_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that a pair is not empty",
+  field_yty         = YDef,
+  field_data        = DFm (pair_not_empty_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_pair_not_empty_code, PPedestalDef_prf): PairNotEmptyCode is the code of the formula \"for all p and q, (p, q) is not equal to the empty set\".",
+  field_cmd         = Unit_id
+};
+
+
+fun empty_not_pair_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that the empty set is no pair",
+  field_yty         = YDef,
+  field_data        = DFm (empty_not_pair_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_empty_not_pair_code, PPedestalDef_prf): EmptyNotPairCode is the code of the formula \"for all p and q, the empty set is not equal to (p, q)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun first_parts_differ_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that pairs with different first parts differ",
+  field_yty         = YDef,
+  field_data        = DFm (first_parts_differ_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_first_parts_differ_code, PPedestalDef_prf): FirstPartsDifferCode is the code of the formula \"for all p, q, u and v, if p is not equal to u, then (p, q) is not equal to (u, v)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun second_parts_differ_code_def_entry () : Entry =
+{
+  field_title       = "Code of the formula that pairs with different second parts differ",
+  field_yty         = YDef,
+  field_data        = DFm (second_parts_differ_code_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_second_parts_differ_code, PPedestalDef_prf): SecondPartsDifferCode is the code of the formula \"for all p, q, u and v, if q is not equal to v, then (p, q) is not equal to (u, v)\".",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_pair_facts_def_entry () : Entry =
+{
+  field_title       = "The facts about pairs are provable",
+  field_yty         = YDef,
+  field_data        = DFm (derives_pair_facts_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_pair_facts, PPedestalDef_prf): DerivesPairFacts(D) says that six closed formulas are provable from D: the four about the inequality of pairs, and that the empty set and set1 are not equal, in both orders.",
+  field_cmd         = Unit_id
+};
+
+
+fun derives_unequal_def_entry () : Entry =
+{
+  field_title       = "Provable inequality of two sets",
+  field_yty         = YDef,
+  field_data        = DFm (derives_unequal_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_derives_unequal, PPedestalDef_prf): DerivesUnequal(D, c, d) says that, for all code terms s of c and t of d, the formula \"s is not equal to t\" is provable from D.",
+  field_cmd         = Unit_id
+};
+
+
 fun at_most_one_name_def_entry () : Entry =
 {
   field_title       = "Code of the name of the binder AtMostOne",
@@ -3054,6 +3414,8 @@ fun checked_class_law title witness () : Entry =
   field_opt_comment = NONE,
   field_cmd = Unit_id
 };
+(* The same for a theorem that is a component of a structure of the library, cited by its name. *)
+fun named_class_law title name = checked_class_law title (ThmWithPrf.check (Prf_id (PThm_prf name)));
 
 (* [WHY] #8219: every pedestal axiom has an index entry; the statement is read from the pedestal rule
    itself, so the entry and PairSetAx cannot disagree. *)
@@ -3184,7 +3546,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("For a formula without free variables it holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). For a formula with free variables it can fail (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3198,7 +3560,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; for a formula with free variables this can fail (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -3596,6 +3958,18 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_limit_ordinal", named_definition "Successor-closed ordinal class" def_limit_ord_cert),
   ("def_nonempty_limit_ordinal_class", named_definition "Nonempty successor-closed ordinal class" def_nonempty_limit_ord_cert),
   ("thm_empty_limit_ordinal", checked_class_law "The empty ordinal is a limit ordinal" (Mktd1Reader.theorem "thm_empty_limit_ordinal")),
+  ("thm_ordinal_member_or_includes", named_class_law "One of two ordinals is a member of the other or includes it"
+     "thm_ordinal_member_or_includes"),
+  ("thm_ordinal_subclass_of_member", named_class_law "An ordinal included in a member of c is a member of c"
+     "thm_ordinal_subclass_of_member"),
+  ("thm_ordinal_subclass_cases", named_class_law "An ordinal included in b is a member of b or is b"
+     "thm_ordinal_subclass_cases"),
+  ("thm_ordinal_successor_subclass", named_class_law "The successor of a member of an ordinal is a subclass of it"
+     "thm_ordinal_successor_subclass"),
+  ("thm_ordinal_successor_injective", named_class_law "Ordinals with equal successors are equal"
+     "thm_ordinal_successor_injective"),
+  ("thm_limit_ordinal_successor", named_class_law "A limit ordinal contains the successor of each member"
+     "thm_limit_ordinal_successor"),
   ("def_indexed_union_closed",        indexed_union_closed_def_entry),
   ("def_von_neumann_stage_laws",       v_stage_laws_def_entry),
   ("def_von_neumann_stage_graph",      v_stage_graph_def_entry),
@@ -3623,9 +3997,37 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" thm_power_member_subclass),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
   ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" (Mktd1Reader.theorem "thm_singleton_is_set")),
+  ("thm_member_subclass_of_union", named_class_law "A member of a class is a subclass of its union"
+     "thm_member_subclass_of_union"),
+  ("thm_left_subclass_of_binary_union", named_class_law "A class is a subclass of its union with a second class"
+     "thm_left_subclass_of_binary_union"),
+  ("thm_right_subclass_of_binary_union", named_class_law "A class is a subclass of the union of a first class with it"
+     "thm_right_subclass_of_binary_union"),
+  ("thm_binary_union_member_cases", named_class_law "An element of a union is in one of the two classes"
+     "thm_binary_union_member_cases"),
+  ("thm_in_own_successor", named_class_law "A set is a member of its successor"
+     "thm_in_own_successor"),
+  ("thm_subclass_of_successor", named_class_law "A class is a subclass of its successor"
+     "thm_subclass_of_successor"),
+  ("thm_successor_member_cases", named_class_law "A member of the successor of a is a member of a or is a"
+     "thm_successor_member_cases"),
   ("thm_inter_of_equals_left", checked_class_law "The intersection of two equal classes is the first" thm_inter_of_equals_left),
   ("thm_inter_of_equals_right", checked_class_law "The intersection of two equal classes is the second" thm_inter_of_equals_right),
   ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
+  ("thm_pure_graph_components", named_class_law "The components of a pair in a class of pairs are sets"
+     "thm_pure_graph_components"),
+  ("thm_class_function_value_is_set", named_class_law "The values of a class function are sets"
+     "thm_class_function_value_is_set"),
+  ("thm_class_function_pair_value", named_class_law "The second component of a pair in a class function is the value"
+     "thm_class_function_pair_value"),
+  ("thm_class_function_graph_pair", named_class_law "A class function contains the pair of an argument and its value"
+     "thm_class_function_graph_pair"),
+  ("thm_function_space_monotone", named_class_law "The function space is monotone in the codomain"
+     "thm_function_space_monotone"),
+  ("thm_function_space_value", named_class_law "The value of a function at an element of its domain"
+     "thm_function_space_value"),
+  ("thm_function_space_domain_is_set", named_class_law "The domain of a set function is a set"
+     "thm_function_space_domain_is_set"),
   ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
   ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),
   ("thm_recursion_graph_unique", checked_class_law "At most one global recursion solution on the ordinals" thm_recursion_graph_unique),
@@ -3644,6 +4046,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_von_neumann_stage_graph_is_class_function", checked_class_law "The canonical stage graph is a class function on the ordinals" thm_von_neumann_stage_graph_is_class_function),
   ("thm_von_neumann_stage_graph_laws", checked_class_law "The canonical stage graph satisfies the stage laws" thm_von_neumann_stage_graph_laws),
   ("thm_every_set_in_von_neumann_stage", checked_class_law "Every set is included in a stage of the cumulative hierarchy" thm_every_set_in_von_neumann_stage),
+  ("thm_subclass_of_earlier_stage", named_class_law "A set included in an earlier stage is a member of the stage"
+     "thm_subclass_of_earlier_stage"),
+  ("thm_von_neumann_stage_monotone", named_class_law "The von Neumann stages are monotone"
+     "thm_von_neumann_stage_monotone"),
   ("thm_set_rank_graph_is_class_function", checked_class_law "The canonical rank graph is a class function on all sets" thm_set_rank_graph_is_class_function),
   ("thm_set_rank_is_least_stage", checked_class_law "The rank of a set is the least ordinal whose stage includes the set" thm_set_rank_is_least_stage),
   ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
@@ -3668,6 +4074,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_size_comparable", checked_class_law "Any two classes are comparable in size (global choice)" thm_class_size_comparable),
   ("thm_class_less_iff_cardinality_member", checked_class_law "X < Y exactly when |X| is a member of |Y|" thm_class_less_iff_cardinality_member),
   ("thm_smaller_class_is_set", checked_class_law "A class smaller than some class is a set" thm_smaller_class_is_set),
+  ("thm_less_or_equal_then_less", named_class_law "A class that injects into a smaller class is smaller"
+     "thm_less_or_equal_then_less"),
+  ("thm_member_of_cardinal_is_smaller", named_class_law "A member of a cardinal has smaller cardinality than the cardinal"
+     "thm_member_of_cardinal_is_smaller"),
   ("thm_cardinal_induction", checked_class_law "Induction on cardinals" thm_cardinal_induction),
   ("thm_induction_on_set_size", checked_class_law "Induction on the size of sets" thm_induction_on_set_size),
   ("thm_least_size_member", checked_class_law "Every nonempty class has a member of least size" thm_least_size_member),
@@ -3683,6 +4093,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_successor_cardinal", named_definition "The successor cardinal of a class: the ordinals that inject into it" def_successor_cardinal_cert),
   ("def_limit_cardinal", named_definition "A limit cardinal: a nonempty cardinal that is not a successor cardinal" def_limit_cardinal_cert),
   ("def_functions_class", named_definition "The class of functions from a class X to a class A" def_functions_class_cert),
+  ("def_cofinality", named_definition "The cofinality of an ordinal: the least ordinal that maps cofinally into it" def_cofinality_cert),
   ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" thm_successor_cardinal_ordinal),
   ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" thm_successor_cardinal_set),
   ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in ON" thm_successor_cardinal_in_on),
@@ -3729,6 +4140,61 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_meaning_of_while", checked_class_law "Meaning of a while" (Mktd1Reader.theorem "thm_meaning_of_while")),
   ("thm_outcomes_of_if", checked_class_law "The program if and the class conditional" (Mktd1Reader.theorem "thm_outcomes_of_if")),
   ("thm_while_unfolded", checked_class_law "A while is an if" (Mktd1Reader.theorem "thm_while_unfolded")),
+  ("def_branch_signature", named_definition "Signature of a class of labels" (PedestalDefinitions.lookup_cert "def_branch_signature")),
+  ("def_labelled_trees", named_definition "Trees with given labels" (PedestalDefinitions.lookup_cert "def_labelled_trees")),
+  ("def_tree_recursion", named_definition "Recursion on trees with given labels" (PedestalDefinitions.lookup_cert "def_tree_recursion")),
+  ("def_states", named_definition "States of variables" (PedestalDefinitions.lookup_cert "def_states")),
+  ("def_expression_labels", named_definition "Labels of expressions" (PedestalDefinitions.lookup_cert "def_expression_labels")),
+  ("def_expressions", named_definition "Expressions" (PedestalDefinitions.lookup_cert "def_expressions")),
+  ("def_variable_expression", named_definition "A variable as an expression" (PedestalDefinitions.lookup_cert "def_variable_expression")),
+  ("def_numeral_expression", named_definition "A number as an expression" (PedestalDefinitions.lookup_cert "def_numeral_expression")),
+  ("def_sum_expression", named_definition "Sum of two expressions" (PedestalDefinitions.lookup_cert "def_sum_expression")),
+  ("def_expression_step", named_definition "Value of a node of an expression" (PedestalDefinitions.lookup_cert "def_expression_step")),
+  ("def_expression_algebra", named_definition "The algebra of values of expressions" (PedestalDefinitions.lookup_cert "def_expression_algebra")),
+  ("def_expression_value", named_definition "The value of an expression" (PedestalDefinitions.lookup_cert "def_expression_value")),
+  ("def_condition_labels", named_definition "Labels of conditions" (PedestalDefinitions.lookup_cert "def_condition_labels")),
+  ("def_conditions", named_definition "Conditions" (PedestalDefinitions.lookup_cert "def_conditions")),
+  ("def_equality_condition", named_definition "Equation of two expressions" (PedestalDefinitions.lookup_cert "def_equality_condition")),
+  ("def_negated_condition", named_definition "Negation of a condition" (PedestalDefinitions.lookup_cert "def_negated_condition")),
+  ("def_condition_step", named_definition "Truth value of a node of a condition" (PedestalDefinitions.lookup_cert "def_condition_step")),
+  ("def_condition_algebra", named_definition "The algebra of truth values" (PedestalDefinitions.lookup_cert "def_condition_algebra")),
+  ("def_condition_value", named_definition "The truth value of a condition" (PedestalDefinitions.lookup_cert "def_condition_value")),
+  ("def_updated", named_definition "A state with one changed value" (PedestalDefinitions.lookup_cert "def_updated")),
+  ("def_assignment_relation", named_definition "The relation of an assignment" (PedestalDefinitions.lookup_cert "def_assignment_relation")),
+  ("def_assignment_program", named_definition "The program x := e" (PedestalDefinitions.lookup_cert "def_assignment_program")),
+  ("def_true_states", named_definition "The states in which a condition is true" (PedestalDefinitions.lookup_cert "def_true_states")),
+  ("def_if_zero_program", named_definition "The program: if x = 0 then y := 1 else y := 2" (PedestalDefinitions.lookup_cert "def_if_zero_program")),
+  ("def_hoare_triple", named_definition "Hoare triple" (PedestalDefinitions.lookup_cert "def_hoare_triple")),
+  ("thm_variable_expression", checked_class_law "A variable is an expression" (Mktd1Reader.theorem "thm_variable_expression")),
+  ("thm_numeral_expression", checked_class_law "A natural number is an expression" (Mktd1Reader.theorem "thm_numeral_expression")),
+  ("thm_sum_expression", checked_class_law "A sum of expressions is an expression" (Mktd1Reader.theorem "thm_sum_expression")),
+  ("thm_expression_value_in_omega", checked_class_law "The value of an expression is a natural number" (Mktd1Reader.theorem "thm_expression_value_in_omega")),
+  ("thm_value_of_variable", checked_class_law "Value of a variable" (Mktd1Reader.theorem "thm_value_of_variable")),
+  ("thm_value_of_numeral", checked_class_law "Value of a number" (Mktd1Reader.theorem "thm_value_of_numeral")),
+  ("thm_value_of_sum", checked_class_law "Value of a sum" (Mktd1Reader.theorem "thm_value_of_sum")),
+  ("thm_equality_condition", checked_class_law "An equation of expressions is a condition" (Mktd1Reader.theorem "thm_equality_condition")),
+  ("thm_negated_condition", checked_class_law "The negation of a condition is a condition" (Mktd1Reader.theorem "thm_negated_condition")),
+  ("thm_condition_value_is_truth_value", checked_class_law "A condition is true or false" (Mktd1Reader.theorem "thm_condition_value_is_truth_value")),
+  ("thm_value_of_equality", checked_class_law "Truth of an equation" (Mktd1Reader.theorem "thm_value_of_equality")),
+  ("thm_value_of_negation", checked_class_law "Truth of a negation" (Mktd1Reader.theorem "thm_value_of_negation")),
+  ("thm_states_set", checked_class_law "The states form a set" (Mktd1Reader.theorem "thm_states_set")),
+  ("thm_updated_state", checked_class_law "A state with one changed value is a state" (Mktd1Reader.theorem "thm_updated_state")),
+  ("thm_updated_variable", checked_class_law "The changed variable has the new value" (Mktd1Reader.theorem "thm_updated_variable")),
+  ("thm_other_variables_kept", checked_class_law "The other variables keep their values" (Mktd1Reader.theorem "thm_other_variables_kept")),
+  ("thm_assignment_program", checked_class_law "An assignment is a program" (Mktd1Reader.theorem "thm_assignment_program")),
+  ("thm_meaning_of_assignment", checked_class_law "Meaning of an assignment" (Mktd1Reader.theorem "thm_meaning_of_assignment")),
+  ("thm_assignment_result", checked_class_law "The result of an assignment" (Mktd1Reader.theorem "thm_assignment_result")),
+  ("thm_true_states_power", checked_class_law "The states in which a condition is true form a set" (Mktd1Reader.theorem "thm_true_states_power")),
+  ("thm_true_states_of_equality", checked_class_law "The states in which an equation is true" (Mktd1Reader.theorem "thm_true_states_of_equality")),
+  ("thm_true_states_of_negation", checked_class_law "The states in which a negation is true" (Mktd1Reader.theorem "thm_true_states_of_negation")),
+  ("thm_if_zero_example", checked_class_law "The program: if x = 0 then y := 1 else y := 2" (Mktd1Reader.theorem "thm_if_zero_example")),
+  ("thm_if_zero_example_values", checked_class_law "The values after: if x = 0 then y := 1 else y := 2" (Mktd1Reader.theorem "thm_if_zero_example_values")),
+  ("thm_hoare_step", checked_class_law "Hoare rule for an atomic step" (Mktd1Reader.theorem "thm_hoare_step")),
+  ("thm_hoare_assignment", checked_class_law "Hoare rule for an assignment" (Mktd1Reader.theorem "thm_hoare_assignment")),
+  ("thm_hoare_sequence", checked_class_law "Hoare rule for a sequence" (Mktd1Reader.theorem "thm_hoare_sequence")),
+  ("thm_hoare_if", checked_class_law "Hoare rule for an if" (Mktd1Reader.theorem "thm_hoare_if")),
+  ("thm_hoare_while", checked_class_law "Hoare rule for a while" (Mktd1Reader.theorem "thm_hoare_while")),
+  ("thm_hoare_consequence", checked_class_law "Hoare rule of consequence" (Mktd1Reader.theorem "thm_hoare_consequence")),
   ("thm_composition_associative", checked_class_law "Composition of relations is associative" (Mktd1Reader.theorem "thm_composition_associative")),
   ("def_substitutions", named_definition "Substitutions of coordinates" (PedestalDefinitions.lookup_cert "def_substitutions")),
   ("thm_substitution_composition", checked_class_law "The composition of two substitutions is a substitution" (Mktd1Reader.theorem "thm_substitution_composition")),
@@ -3865,11 +4331,17 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_product_associative", checked_class_law "Multiplication of cardinalities is associative" thm_class_product_associative),
   ("thm_class_injects_into_product", checked_class_law "A injects into its product with a nonempty class" thm_class_injects_into_product),
   ("thm_class_product_singleton", checked_class_law "One is neutral for multiplication of cardinalities" thm_class_product_singleton),
+  ("thm_product_with_singleton_tag", named_class_law "The second projection of an element of A x {a} is a"
+     "thm_product_with_singleton_tag"),
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
+  ("thm_class_sum_left_member", named_class_law "The left injection into a disjoint sum"
+     "thm_class_sum_left_member"),
+  ("thm_class_sum_right_member", named_class_law "The right injection into a disjoint sum"
+     "thm_class_sum_right_member"),
   ("thm_class_sum_cardinality_cong", checked_class_law "Addition is well defined on cardinalities" thm_class_sum_cardinality_cong),
   ("thm_class_sum_commutative", checked_class_law "Addition of cardinalities is commutative" thm_class_sum_commutative),
   ("thm_class_sum_associative", checked_class_law "Addition of cardinalities is associative" thm_class_sum_associative),
@@ -3893,6 +4365,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_functions_cardinality", checked_class_law "The functions from an infinite set X to A are as many as the subsets of X" thm_infinite_functions_cardinality),
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
+  ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
   ("thm_functions_monotone_values", checked_class_law "The cardinal power is monotone in the base" thm_functions_monotone_values),
   ("thm_functions_monotone_domain", checked_class_law "The cardinal power is monotone in the exponent" thm_functions_monotone_domain),
   ("thm_functions_size_cong", checked_class_law "The size of the class of functions depends only on the sizes of the two classes" thm_functions_size_cong),
@@ -3991,6 +4464,29 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_syntax_codes_have_code_terms", checked_class_law "The codes of terms, formulas and argument lists have code terms" thm_syntax_codes_have_code_terms),
   ("thm_context_codes_have_code_terms", checked_class_law "The code of a context has a code term" thm_context_codes_have_code_terms),
   ("thm_sequent_codes_have_code_terms", checked_class_law "The code of a sequent has a code term" thm_sequent_codes_have_code_terms),
+  ("thm_code_term_closed", checked_class_law "No name is free in a code term, which is the code of a term" thm_code_term_closed),
+  ("thm_derives_member_by_term", checked_class_law "A provable membership at one code term" SyntaxMemberKit.thm_derives_member_by_term),
+  ("thm_derives_included", checked_class_law "Provable membership in a larger class" SyntaxMemberKit.thm_derives_included),
+  ("thm_derives_pair", checked_class_law "Provable membership of a pair" SyntaxMemberKit.thm_derives_pair),
+  ("thm_derives_unary", checked_class_law "Provable membership of a code with one part" SyntaxMemberKit.thm_derives_unary),
+  ("thm_derives_binary", checked_class_law "Provable membership of a code with two parts" SyntaxMemberKit.thm_derives_binary),
+  ("thm_derives_ternary", checked_class_law "Provable membership of a code with three parts" SyntaxMemberKit.thm_derives_ternary),
+  ("thm_derives_one_bit_longer", checked_class_law "Provable membership of a list with one bit more" SyntaxMemberKit.thm_derives_one_bit_longer),
+  ("thm_derives_name_codes", checked_class_law "It is provable that the code of a name is the code of a name" SyntaxMemberKit.thm_derives_name_codes),
+  ("thm_derives_variable_codes", checked_class_law "It is provable that the code of a variable is the code of a variable" SyntaxMemberKit.thm_derives_variable_codes),
+  ("thm_derives_term_codes", checked_class_law "It is provable that the code of a term is the code of a term" thm_derives_term_codes),
+  ("thm_derives_formula_codes", checked_class_law "It is provable that the code of a formula is the code of a formula" thm_derives_formula_codes),
+  ("thm_derives_argument_codes", checked_class_law "It is provable that the code of a list of terms is the code of a list of terms" thm_derives_argument_codes),
+  ("thm_bit_lists_closed", checked_class_law "The class of the lists of bits is closed under one bit more" thm_bit_lists_closed),
+  ("thm_bit_lists_induction", checked_class_law "Induction on lists of bits" thm_bit_lists_induction),
+  ("thm_name_codes_are_bit_lists", checked_class_law "The code of a name is a list of bits" thm_name_codes_are_bit_lists),
+  ("thm_derives_first_parts_unequal", checked_class_law "Provable inequality of pairs from their first parts" thm_derives_first_parts_unequal),
+  ("thm_derives_second_parts_unequal", checked_class_law "Provable inequality of pairs from their second parts" thm_derives_second_parts_unequal),
+  ("thm_derives_pair_not_empty", checked_class_law "It is provable that a pair is not empty" thm_derives_pair_not_empty),
+  ("thm_derives_empty_not_pair", checked_class_law "It is provable that the empty set is no pair" thm_derives_empty_not_pair),
+  ("thm_derives_bits_unequal", checked_class_law "It is provable that two different bits are not equal" thm_derives_bits_unequal),
+  ("thm_derives_bit_lists_unequal", checked_class_law "It is provable that two different lists of bits are not equal" thm_derives_bit_lists_unequal),
+  ("thm_derives_names_unequal", checked_class_law "It is provable that two different names are not equal" thm_derives_names_unequal),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -4023,6 +4519,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_product_in_on", checked_class_law "The product of two ordinals is an ordinal" thm_ordinal_product_in_on),
   ("thm_ordinal_product_one_step", checked_class_law "The members of a b: the members of a c + a for c < b" thm_ordinal_product_one_step),
   ("thm_ordinal_product_members", checked_class_law "The members of a b: a c + r for c < b and r < a" thm_ordinal_product_members),
+  ("thm_ordinal_product_member", named_class_law "For c < b and d < a the ordinal a * c + d is below a * b"
+     "thm_ordinal_product_member"),
   ("thm_ordinal_product_zero", checked_class_law "a 0 = 0" thm_ordinal_product_zero),
   ("thm_ordinal_zero_product", checked_class_law "0 a = 0" thm_ordinal_zero_product),
   ("thm_ordinal_product_successor", checked_class_law "a (b + 1) = a b + a" thm_ordinal_product_successor),
@@ -4034,6 +4532,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_product_left_monotone", checked_class_law "If a <= b, then a c <= b c" thm_ordinal_product_left_monotone),
   ("thm_ordinal_product_left_cancellation", checked_class_law "If a > 0 and a b = a c, then b = c" thm_ordinal_product_left_cancellation),
   ("thm_ordinal_product_contains_right", checked_class_law "If a > 0, then b <= a b" thm_ordinal_product_contains_right),
+  ("thm_ordinal_product_contains_left", named_class_law "A product with a nonzero right factor is at least its left factor"
+     "thm_ordinal_product_contains_left"),
+  ("thm_ordinal_product_positive", named_class_law "A product of nonzero ordinals is not zero"
+     "thm_ordinal_product_positive"),
   ("thm_ordinal_product_distributive", checked_class_law "a (b + c) = a b + a c" thm_ordinal_product_distributive),
   ("thm_ordinal_product_associative", checked_class_law "(a b) c = a (b c)" thm_ordinal_product_associative),
   ("thm_ordinal_product_is_limit", checked_class_law "a b is a limit if b is a limit" thm_ordinal_product_is_limit),
@@ -4041,6 +4543,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinal_division_unique", checked_class_law "Quotient and remainder are unique" thm_ordinal_division_unique),
   ("thm_ordinal_power_in_on", checked_class_law "The power of two ordinals is an ordinal" thm_ordinal_power_in_on),
   ("thm_ordinal_power_one_step", checked_class_law "The members of a^b: 0 and the members of a^c a for c < b" thm_ordinal_power_one_step),
+  ("thm_ordinal_power_positive", named_class_law "A power of ordinals is not zero"
+     "thm_ordinal_power_positive"),
   ("thm_ordinal_power_zero", checked_class_law "a^0 = 1" thm_ordinal_power_zero),
   ("thm_ordinal_power_successor", checked_class_law "If a > 0, then a^(b + 1) = a^b a" thm_ordinal_power_successor),
   ("thm_ordinal_power_one", checked_class_law "If a > 0, then a^1 = a" thm_ordinal_power_one),
@@ -4247,6 +4751,42 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_numeral_codes_22_to_26", numeral_codes_22_to_26_def_entry),
   ("def_code_term_closed", code_term_closed_def_entry),
   ("def_code_term_pairs", code_term_pairs_def_entry),
+  ("def_name_codes_code", name_codes_code_def_entry),
+  ("def_variable_codes_code", variable_codes_code_def_entry),
+  ("def_term_codes_code", term_codes_code_def_entry),
+  ("def_formula_codes_code", formula_codes_code_def_entry),
+  ("def_argument_codes_code", argument_codes_code_def_entry),
+  ("def_one_bit_longer_code", one_bit_longer_code_def_entry),
+  ("def_closed_term_code", closed_term_code_def_entry),
+  ("def_inclusion_code", inclusion_code_def_entry),
+  ("def_pair_step_code", pair_step_code_def_entry),
+  ("def_unary_step_code", unary_step_code_def_entry),
+  ("def_binary_step_code", binary_step_code_def_entry),
+  ("def_ternary_step_at_code", ternary_step_at_code_def_entry),
+  ("def_derives_ternary_step", derives_ternary_step_def_entry),
+  ("def_ternary_step_code", ternary_step_code_def_entry),
+  ("def_bit_step_code", bit_step_code_def_entry),
+  ("def_derives_member", derives_member_def_entry),
+  ("def_derives_name_steps", derives_name_steps_def_entry),
+  ("def_derives_variable_steps", derives_variable_steps_def_entry),
+  ("def_derives_negation_steps", derives_negation_steps_def_entry),
+  ("def_derives_connective_steps", derives_connective_steps_def_entry),
+  ("def_derives_quantifier_steps", derives_quantifier_steps_def_entry),
+  ("def_derives_predicate_steps", derives_predicate_steps_def_entry),
+  ("def_derives_formula_binding_steps", derives_formula_binding_steps_def_entry),
+  ("def_derives_comprehension_steps", derives_comprehension_steps_def_entry),
+  ("def_derives_operator_steps", derives_operator_steps_def_entry),
+  ("def_derives_term_binding_steps", derives_term_binding_steps_def_entry),
+  ("def_derives_argument_steps", derives_argument_steps_def_entry),
+  ("def_derives_syntax_steps", derives_syntax_steps_def_entry),
+  ("def_bit_list_closed", bit_list_closed_def_entry),
+  ("def_bit_lists", bit_lists_def_entry),
+  ("def_pair_not_empty_code", pair_not_empty_code_def_entry),
+  ("def_empty_not_pair_code", empty_not_pair_code_def_entry),
+  ("def_first_parts_differ_code", first_parts_differ_code_def_entry),
+  ("def_second_parts_differ_code", second_parts_differ_code_def_entry),
+  ("def_derives_pair_facts", derives_pair_facts_def_entry),
+  ("def_derives_unequal", derives_unequal_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

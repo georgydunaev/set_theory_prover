@@ -69,12 +69,12 @@ The definitions that \code{PedestalDefinitions} admits are conservative for plai
 Forms 1 (predicate), 2 (class operation), 4 (binder) and 5 (class conditional) are direct definitions: the checks say that the head is new, the parameters are distinct, the right side is an object-level expression whose free variables are parameters, and the head is not in it. These are the conditions of a direct definition in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} (cited as [ED]). In form~4 the body placeholder occurs under a binder of $x$ or with
 a term substituted for $x$, i.e.\ as $F(x)$ or $F(t)$. Form~3 (by members) is covered by the proposition on definitions by members in [ED], since the guard $z\,\ab{set}$ is required.
 
-Two points differ from [ED]. The calculus is a sequent calculus; its plain rules are closed under unfolding for the same reason as \textsc{mp} and \textsc{gen}, as each rule is a schema in which formulas and terms occur as parameters, so the lemma on unfolding in [ED] applies to the whole sequent. Conditions of the form ``$x$ is not free in $e$'' are preserved, because unfolding adds no free variables: those of $\delta$ are parameters. And equality is not
+Two points differ from [ED]. The calculus is a sequent calculus; its plain rules are closed under unfolding for the same reason as \textsc{mp} and \textsc{gen}, as each rule is a schema in which formulas and terms occur as parameters, so the lemma on unfolding in [ED] applies to the whole sequent. Conditions saying that $x$ is not free in $e$ are preserved, because unfolding adds no free variables: those of $\delta$ are parameters. And equality is not
 primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of the theorem on direct definitions only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is Theorem~\ref{thm:mktd1}.
 \end{proof}
 
 \begin{remark}[Quotations are not covered]
-\MKTDone{} can also quote: from a derivation of $u$ the rule \code{Omnis} derives $\mathsf{Holds}(u)$, a statement about the \emph{text} $u$. If $u$ contains a defined symbol, then so does the text, and it must not be unfolded if occurrence in a text is to keep its meaning. The translation above sends a derivation of $u$ to one of $u^*$, from which \code{Omnis} gives
+\MKTDone{} can also quote: from a derivation of $u$ the rule \code{Omnis} derives $\mathsf{Holds}(u)$, a formula about the \emph{text} $u$. If $u$ contains a defined symbol, then so does the text, and it must not be unfolded if occurrence in a text is to keep its meaning. The translation above sends a derivation of $u$ to one of $u^*$, from which \code{Omnis} gives
 $\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of the theorem on direct definitions does not carry over to derivations with \code{Omnis}, and we claim nothing for them. The formulas admitted by \code{new\_general\_definition} are not checked to be definitions. They are reported as unchecked postulates, and this theorem is not about them.
 \end{remark}
 
@@ -106,7 +106,7 @@ In (5) the existence of a value is not the problem: for every $x$ there is a $y$
 \section{Constants}
 
 A class constant, such as $V$, $\emptyset$ or $\omega$, is introduced by a checked definition. So it is covered by the theorem above,
-which is stronger than \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. A step ``choose $c$ with $\varphi(c)$'' inside a proof is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
+which is stronger than \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. A step inside a proof that chooses $c$ with $\varphi(c)$ is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
 the proof of the theorem on constants in the sequent calculus: the constant is a name.
 
 The extension \code{axm\_class\_epsilon} is different: $\epsilon x.\varphi$ chooses among all classes, and not only among the elements of a set. The same paper explains why such an operator is a new assumption. Therefore it is listed as an extension and not among the definitions, and

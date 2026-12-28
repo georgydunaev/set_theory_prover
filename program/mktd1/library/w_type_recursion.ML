@@ -93,22 +93,24 @@ local
              val value = valueAt pairIn (in_set (andE2 (andE2 body))) (L single)
          in k (andE1 body) (andE1 (andE2 body)) (andE2 (andE2 body)) value end
          | _ => err "arrowElim") end
+  val thm_function_space_value = lawUnder "thm_function_space_value" [GlobVar.vA, GlobVar.vX, GlobVar.vf, GlobVar.va]
+    (fn [A, X, f, b] => [In f (arrowT (A, X)), In b A] | _ => err "function space")
+    (fn [A, X, f, b] => (fn [thF, thB] =>
+        exEn 1 (use (allE (#total (arrowParts thF)) [b]) thB) (fn [y] => fn hy =>
+          arrowElim thF hy (fn eq => fn _ => fn vX => fn value =>
+            let
+              val inj = pairInj eq                                   (* b = u /\ y = v *)
+              val (u, v) = dest_pair (#2 (dest_eq (concl eq)))
+              val fb = rw (eqSym (andE1 inj)) (Eq (app (f, b)) v) value
+              val vfb = eqSym fb
+              val p1 = rw (andE2 inj) (In (pr (b, v)) f) (lift (gl_of eq) hy)
+            in andI (rw vfb (In (pr (b, app (f, b))) f) p1) (rw vfb (In (app (f, b)) X) vX) end)
+          | _ => err "function space")
+      | _ => err "function space") | _ => err "function space")
   (* b in A  ==>  ((b, f(b)) in f, f(b) in X) *)
   fun arrowAt thF thB =
-    let
-      val b = subject thB
-      val {f, X, total, ...} = arrowParts (lift (gl_of thB) thF)
-      val both = exEn 1 (use (allE total [b]) thB) (fn [y] => fn hy =>
-        arrowElim thF hy (fn eq => fn _ => fn vX => fn value =>
-          let
-            val inj = pairInj eq                                   (* b = u /\ y = v *)
-            val (u, v) = dest_pair (#2 (dest_eq (concl eq)))
-            val g = gl_of eq
-            val fb = rw (eqSym (andE1 inj)) (Eq (app (f, b)) v) value
-            val vfb = eqSym fb
-            val p1 = rw (andE2 inj) (In (pr (b, v)) f) (lift g hy)
-          in andI (rw vfb (In (pr (b, app (f, b))) f) p1) (rw vfb (In (app (f, b)) X) vX) end)
-        | _ => err "arrowAt")
+    let val {f, A, X, ...} = arrowParts thF
+        val both = citeLaw thm_function_space_value [A, X, f, subject thB] [thF, thB]
     in (andE1 both, andE2 both) end
   (* f, g in Arrow(A, X);  agree : b in A ==> f(b) = g(b)  ==>  f = g *)
   fun arrowExt thF thG agree =
@@ -167,17 +169,21 @@ local
     in {k = K, arrow = thK, value = fn thB =>
           let val {single, ...} = arrowParts (lift (gl_of thB) thK)
           in valueAt (nodeIn thB) (in_set (inX thB)) single end} end
+  val thm_function_space_domain_is_set = lawUnder "thm_function_space_domain_is_set" [GlobVar.vA, GlobVar.vX, GlobVar.vf]
+    (fn [A, X, f] => [In f (arrowT (A, X))] | _ => err "function space")
+    (fn [A, X, f] => (fn [thF] =>
+        let
+          val rv = fresh ()
+          fun reps m =
+            let val b = subject m
+                val (inF, _) = arrowAt thF m
+            in exI (Ex rv (And (In (EVar rv) f) (Eq (CPr1 (EVar rv)) b))) (pr (b, app (f, b)))
+                 (andI inF (lift (gl_of m) (pr1_pair b (app (f, b))))) end
+        in setOfRange (in_set thF) A CPr1 reps end
+      | _ => err "function space") | _ => err "function space")
   (* f in Arrow(A, X)  ==>  A set *)
   fun arrowDomainSet thF =
-    let
-      val {f, A, set, ...} = arrowParts thF
-      val rv = fresh ()
-      fun reps m =
-        let val b = subject m
-            val (inF, _) = arrowAt thF m
-        in exI (Ex rv (And (In (EVar rv) f) (Eq (CPr1 (EVar rv)) b))) (pr (b, app (f, b)))
-             (andI inF (lift (gl_of m) (pr1_pair b (app (f, b))))) end
-    in setOfRange set A CPr1 reps end
+    let val {f, A, X, ...} = arrowParts thF in citeLaw thm_function_space_domain_is_set [A, X, f] [thF] end
 
   (* ---- the algebra ---- *)
   val Bf = fresh () and Xf = fresh () and af = fresh ()

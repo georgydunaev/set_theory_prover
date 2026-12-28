@@ -51,6 +51,7 @@ If ZF is consistent, then ZFC $+\,\CH$ is consistent. If ZFCT is consistent, the
 
 Let $M$ be a class, given by a formula $M(x)$. For a formula $\varphi$ of $\{\in\}$, $\varphi^M$ is $\varphi$ with
 every quantifier $\forall x$ replaced by $\forall x\,(M(x)\to\dots)$ and every $\exists x$ by $\exists x\,(M(x)\wedge\dots)$.
+In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
 \emph{$\varphi$ holds in $M$} means $\varphi^M$.
 
 \begin{lemma}\label{lem:interpret}
@@ -70,7 +71,7 @@ $b\in M$. A formula $\varphi$ is \emph{absolute} for $M$ if $\varphi^M\leftright
 
 \begin{lemma}[ZF]\label{lem:delta}
 Formulas with bounded quantifiers $\forall x{\in}a$, $\exists x{\in}a$ only are absolute for transitive $M$. So are: $a\subseteq b$, $a=\emptyset$, $p=\{x,y\}$,
-$p=\langle x,y\rangle$, $\langle x,y\rangle\in g$, $s=x\cup\{x\}$, ``$w$ is inductive'', ``$\alpha$ is an ordinal''.
+$p=\langle x,y\rangle$, $\langle x,y\rangle\in g$, $s=x\cup\{x\}$, that $w$ is inductive, that $\alpha$ is an ordinal.
 \end{lemma}
 \begin{proof}
 By induction on the formula. For $\exists x{\in}a.\,\varphi$ with $a\in M$: the elements of $a$ are in $M$, so the restriction of the
@@ -109,7 +110,7 @@ there is such a $y$ in $W_\beta$. With this, induction on the subformulas gives 
 
 \section{The constructible sets}
 
-For a set $A$ the satisfaction relation ``$(A,\in)\entails\ulcorner\varphi\urcorner[s]$'', for codes $\ulcorner\varphi\urcorner\in\omega$ of formulas and finite sequences $s$ in $A$, is defined
+For a set $A$ the satisfaction relation $(A,\in)\entails\ulcorner\varphi\urcorner[s]$, for codes $\ulcorner\varphi\urcorner\in\omega$ of formulas and finite sequences $s$ in $A$, is defined
 in ZF by recursion on the formula.
 
 \begin{definition}[ZF]
@@ -129,8 +130,8 @@ L_0=\emptyset,\qquad L_{\alpha+1}=\Def(L_\alpha),\qquad L_\lambda=\bigcup_{\alph
 \begin{proof}
 (a) If $A$ is transitive, then $A\subseteq\Def(A)$, since $a=\classof{x\in A}{x\in a}$ for $a\in A$; and $\Def(A)$ is transitive, since its elements are subsets of
 $A\subseteq\Def(A)$. Induction gives (a). (b) $L_\alpha=\classof{x\in L_\alpha}{x=x}$. (c) By induction; the limit case is clear. Let
-$L_\alpha\cap\On=\alpha$. Since elements of $L_{\alpha+1}$ are subsets of $L_\alpha$, every ordinal in $L_{\alpha+1}$ is a subset of $\alpha$, so it is at most $\alpha$. ``$x$ is an ordinal'' has a
-formula with bounded quantifiers, so it is absolute for $L_\alpha$, and $\alpha=\classof{x\in L_\alpha}{x\text{ is an ordinal}}\in L_{\alpha+1}$. The ordinals below $\alpha$ are in $L_\alpha\subseteq L_{\alpha+1}$.
+$L_\alpha\cap\On=\alpha$. Since elements of $L_{\alpha+1}$ are subsets of $L_\alpha$, every ordinal in $L_{\alpha+1}$ is a subset of $\alpha$, so it is at most $\alpha$. That $x$ is an ordinal is said by a
+formula with bounded quantifiers, so this formula is absolute for $L_\alpha$, and $\alpha=\classof{x\in L_\alpha}{x\text{ is an ordinal}}\in L_{\alpha+1}$. The ordinals below $\alpha$ are in $L_\alpha\subseteq L_{\alpha+1}$.
 \end{proof}
 
 \begin{theorem}[ZF]\label{thm:LZF}
@@ -146,15 +147,15 @@ $a,\vec p\in L_\beta$ such that $x\in a\wedge\varphi$ has the same truth value i
 \end{proof}
 
 \begin{theorem}[Absoluteness of $L$; cited]\label{thm:abs}
-There is a finite conjunction $\theta$ of theorems of ZF, which implies that there is no greatest ordinal, with this property. If $M$ is a transitive set or class that satisfies $\theta$, then for every ordinal $\alpha\in M$:
+There is a finite conjunction $\theta$ of theorems of ZF, from which it follows that there is no greatest ordinal, with this property. If $M$ is a transitive set or class that satisfies $\theta$, then for every ordinal $\alpha\in M$:
 $L_\alpha\in M$ and $(L_\alpha)^M=L_\alpha$.
 \end{theorem}
 
 The proof is in \cite[Chapter VI]{Kunen80} and \cite[Chapter 13]{Jech}. Its idea: $\Def$ and $\alpha\mapsto L_\alpha$ are defined by recursion, on $\omega$ and on
-$\On$, from functions with bounded definitions. Values of such a recursion are witnessed by a set, the initial segment of the function up to the argument. ``$f$ is such an initial segment'' is
+$\On$, from functions with bounded definitions. Values of such a recursion are witnessed by a set, the initial segment of the function up to the argument. That $f$ is such an initial segment is
 absolute, and $\theta$ says that the segments exist. This is the one step of the proof that is cited and not shown here.
 
-``$V=L$'' is the sentence $\forall x\,\exists\alpha.\,x\in L_\alpha$.
+$V=L$ is the sentence $\forall x\,\exists\alpha.\,x\in L_\alpha$.
 
 \begin{corollary}[ZF]\label{cor:VL}
 \begin{enumerate}[label=(\alph*),nosep]

@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
+  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_injection_bounds.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, universe_definitions.ML
+  Library: class_equality.ML, class_injection_bounds.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, universe_definitions.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -967,7 +967,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
+  Library: card_order_choice.ML, epsilon_quantifiers.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -978,9 +978,9 @@ EpsClassAx  [principle: Class epsilon]
   Tests:   none yet
   Library: epsilon_quantifiers.ML
 EncAx  [principle: Coding of syntax by classes]
-  Spec:    Class-theory axioms and extension rules
-  Model:   Well-definedness: a construction under restriction R
-  Soundness: Well-definedness: a construction under restriction R
+  Spec:    Class-theory axioms and extension rules; Reflection, theory transfer, and unchecked postulates
+  Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet

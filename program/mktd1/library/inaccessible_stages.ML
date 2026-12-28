@@ -36,19 +36,26 @@ in
   fun stage a = app V a
   fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
   fun stageSet m = use (freshAll lem_von_neumann_stage_set [subject m]) m
+  val thm_subclass_of_earlier_stage = lawUnder "thm_subclass_of_earlier_stage" [va,vb,vx]
+    (fn [a,b,x] => [In a on,In b a,Sub x (stage b),EInject (HPSet x)] | _ => err "stage")
+    (fn _ => (fn [onA,bIn,sub,setX] =>
+        stageIntro (stageLaw onA) bIn (powIntro sub setX) (powSet (stageSet (inOn bIn onA)))
+      | _ => err "stage"))
   (* bIn : b in a,  onA : a in ON,  sub : x c= V(b),  setX  ==>  x in V(a) *)
   fun enter onA bIn sub setX =
-    let val g = OrdinalArithmeticKit.longest [bIn,sub,setX,onA]
-        val bIn = lift g bIn and onA = lift g onA
-    in stageIntro (stageLaw onA) bIn (powIntro (lift g sub) (lift g setX)) (powSet (stageSet (inOn bIn onA))) end
+    citeLaw thm_subclass_of_earlier_stage [subject onA,subject bIn,#1 (dest_sub (concl sub))] [onA,bIn,sub,setX]
   fun leave onA m k = stageElim (stageLaw (at onA m)) m (fn b => fn bIn => fn xP => fn _ => k b bIn (powSub xP))
+  val thm_von_neumann_stage_monotone = lawUnder "thm_von_neumann_stage_monotone" [va,vb]
+    (fn [a,b] => [In a on,In b on,Sub a b] | _ => err "stage")
+    (fn [a,b] => (fn [onA,onB,sub] =>
+        let val v = DefGen.fresh_var ()
+            val h = In (EVar v) (stage a)
+            val m = hyp (h :: gl_of sub) h
+        in subI (stage a) (stage b) v
+             (leave onA m (fn _ => fn bIn => fn xb => enter onB (into sub bIn) xb (at (in_set m) xb))) end
+      | _ => err "stage") | _ => err "stage")
   (* onA, onB, sub : a c= b  ==>  V(a) c= V(b) *)
-  fun monotone onA onB sub =
-    let val v = DefGen.fresh_var ()
-        val h = In (EVar v) (stage (subject onA))
-        val m = hyp (h :: gl_of sub) h
-    in subI (stage (subject onA)) (stage (subject onB)) v
-         (leave onA m (fn _ => fn bIn => fn xb => enter onB (into sub bIn) xb (at (in_set m) xb))) end
+  fun monotone onA onB sub = citeLaw thm_von_neumann_stage_monotone [subject onA,subject onB] [onA,onB,sub]
 end
 end;
 
@@ -62,13 +69,27 @@ local
 
   fun own K cardK = fwd (freshAll thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
   fun notLe (X,Y) less = fwd (unf def_card_less_cert [X,Y]) less                        (* X < Y  ==>  not Y <~ X *)
+  val thm_less_or_equal_then_less = lawUnder "thm_less_or_equal_then_less" [vX,vY,vK]
+    (fn [X,Y,K] => [le X Y,lt Y K] | _ => err "less")
+    (fn [X,Y,K] => (fn [small,less] =>
+        let val gh = le K X :: gl_of small
+        in bwd (unf def_card_less_cert [X,K])
+             (negI (negE (lift gh (notLe (Y,K) less)) (leTrans (hyp gh (le K X)) (lift gh small)))) end
+      | _ => err "less") | _ => err "less")
   (* small : X <~ Y,  less : Y < K  ==>  X < K *)
   fun smaller small (K,less) =
-    let val (X,Y) = dest_le small
-        val g = gl_of small
-        val gh = le K X :: g
-    in bwd (unf def_card_less_cert [X,K])
-         (negI (negE (lift gh (notLe (Y,K) (lift g less))) (leTrans (hyp gh (le K X)) (lift gh small)))) end
+    let val (X,Y) = dest_le small in citeLaw thm_less_or_equal_then_less [X,Y,K] [small,less] end
+  val thm_member_of_cardinal_is_smaller = lawUnder "thm_member_of_cardinal_is_smaller" [vK,va]
+    (fn [k,a] => [In k on,isCard k,In a k] | _ => err "cardinal")
+    (fn [k,a] => (fn [onK,cardK,m] =>
+        let val h = le k a
+            val gh = h :: gl_of m
+            val mh = lift gh m
+            val s1 = fwd (freshAll thm_class_le_iff_cardinality_sub [k,a]) (hyp gh h)
+            val s2 = rw (lift gh (own k cardK)) (Sub k (CCard a)) s1
+            val s3 = use (freshAll lem_ordinal_cardinality_sub [a]) (inOn mh (lift gh onK))
+        in bwd (unf def_card_less_cert [a,k]) (negI (absurdSelf (into s3 (into s2 mh)))) end
+      | _ => err "cardinal") | _ => err "cardinal")
   (* {f(v) | v in D} <~ D: global choice takes a preimage *)
   fun rangeSmall g D f =
     let
@@ -94,15 +115,7 @@ local
       fun below m = inOn m (at onK m)
       fun inK m n = into (inside (at n m) (at onK m)) m                                 (* m : a in b, n : b in k *)
       (* m : a in k  ==>  a < k *)
-      fun memberSmaller m =
-        let val a = subject m
-            val h = le k a
-            val gh = h :: gl_of m
-            val mh = lift gh m
-            val s1 = fwd (freshAll thm_class_le_iff_cardinality_sub [k,a]) (hyp gh h)
-            val s2 = rw (lift gh (own k cardK)) (Sub k (CCard a)) s1
-            val s3 = use (freshAll lem_ordinal_cardinality_sub [a]) (below mh)
-        in bwd (unf def_card_less_cert [a,k]) (negI (absurdSelf (into s3 (into s2 mh)))) end
+      fun memberSmaller m = citeLaw thm_member_of_cardinal_is_smaller [k,subject m] [at onK m,at cardK m,m]
       (* less : X < k  ==>  |X| in k *)
       fun cardIn less =
         let val X = case concl less of EInject h => #1 (valOf (destHPLess h)) | _ => err "less"

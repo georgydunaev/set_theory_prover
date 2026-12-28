@@ -148,9 +148,9 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
     fun linked_json markup = json_escape (scoped_symbol_links InMKTD1A false markup)
-    val html_formula = render_occurrences UnicodeView "" ename false formula
-    val html_judg = linkify_unicode_html (ansi_to_html judg_str)
-    val html_side = if ename = "rul_in_t" then transfer_condition_html "" else linkify_unicode_html (ansi_to_html side_cond)
+    val html_formula = render_formula TreePrinter.Unicode "" ename
+    val html_judg = render_captured TreePrinter.Unicode "" ename (#judgements (texts_of ename))
+    val html_side = if ename = "rul_in_t" then transfer_condition_html "" else render_captured TreePrinter.Unicode "" ename (#side (texts_of ename))
     val (axms_used_list, defs_used_list) = lookup_thm_axioms_and_defs_used ename
     val axms_json =
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") axms_used_list) ^ "]"
