@@ -57,17 +57,9 @@ term theorem thm_replacement :
 term theorem thm_universe_small_subclass_is_member :
   (Pi (U A x : Class) (_ : (isClassPreuniverse U)) (_ : (Subclass A U)) (_ : (In x U)) (_ : (CardLessEq A x)) -> (In A U))
   := (fn (U A x : Class) (pre : (isClassPreuniverse U)) (s : (Subclass A U)) (hx : (In x U)) (le : (CardLessEq A x)) =>
-       (pst_dneg_elim (In A U)
-         (fn (n : (Not (In A U))) =>
-           ((fst
-              ((typed
-                 (Pi (B : Class) (_ : (Subclass B U)) ->
-                   (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                 (thm_preuniverse_tight U pre)) A s))
-             n
-             (typed (CardLess A U)
-               (fn (h : (CardLessEq U A)) =>
-                 (thm_universe_not_card_less_eq_member U x pre hx (thm_card_less_eq_transitive U A x h le))))))));
+       (thm_universe_smaller_subclass_is_member U A pre s
+         (fn (h : (CardLessEq U A)) =>
+           (thm_universe_not_card_less_eq_member U x pre hx (thm_card_less_eq_transitive U A x h le)))));
 
 term theorem thm_universe_covered_subclass_is_member :
   (Pi (U A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (isClassPreuniverse U)) (_ : (Subclass A U)) (_ : (In x U)) (_ : (covers A x R)) (_ : (single_valued R)) ->
@@ -276,18 +268,11 @@ term theorem thm_universe_union_not_larger :
 term theorem thm_universe_union_closed :
   (Pi (U x : Class) (_ : (isClassPreuniverse U)) (_ : (In x U)) -> (In (Union x) U))
   := (fn (U x : Class) (pre : (isClassPreuniverse U)) (hx : (In x U)) =>
-       (pst_dneg_elim (In (Union x) U)
-         (fn (n : (Not (In (Union x) U))) =>
-           ((fst
-              ((typed
-                 (Pi (B : Class) (_ : (Subclass B U)) ->
-                   (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                 (thm_preuniverse_tight U pre)) (Union x)
-                (thm_big_union_least x U
-                  (fn (y : Class) (hy : (In y x)) =>
-                    (thm_trans_member_subset U y (thm_preuniverse_trans U pre) (thm_universe_member_member U x y pre hx hy))))))
-             n
-             (typed (CardLess (Union x) U) (thm_universe_union_not_larger U x pre hx))))));
+       (thm_universe_smaller_subclass_is_member U (Union x) pre
+         (thm_big_union_least x U
+           (fn (y : Class) (hy : (In y x)) =>
+             (thm_trans_member_subset U y (thm_preuniverse_trans U pre) (thm_universe_member_member U x y pre hx hy))))
+         (thm_universe_union_not_larger U x pre hx)));
 
 subsection "Pairs, functions and successors";
 term theorem thm_universe_singleton_closed :

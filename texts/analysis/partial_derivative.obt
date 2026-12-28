@@ -124,7 +124,7 @@ Schema multiples_linear (K : OrderedField) (E : (NormedSpace K)) (v : (el (vecs 
 Schema line_difference (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (v : (el (vecs E))) (s : (rel (ring K))) (t : (rel (ring K)))
     : (Id (el (vecs E)) (nsub K E ((lineThrough K E a v) t) ((lineThrough K E a v) s)) (scaled E (rsub (ring K) t s) v)) :=
   (eq_trans (el (vecs E)) (nsub K E ((lineThrough K E a v) t) ((lineThrough K E a v) s)) (gadd (vecs E) (nsub K E a a) (nsub K E (scaled E t v) (scaled E s v))) (scaled E (rsub (ring K) t s) v)
-    (group_sub_medial (vecs E) a (scaled E t v) a (scaled E s v))
+    (group_sum_sub (vecs E) a (scaled E t v) a (scaled E s v))
     (eq_trans (el (vecs E)) (gadd (vecs E) (nsub K E a a) (nsub K E (scaled E t v) (scaled E s v))) (gadd (vecs E) (gzero (vecs E)) (scaled E (rsub (ring K) t s) v)) (scaled E (rsub (ring K) t s) v)
       (group_add_eq (vecs E) (nsub K E a a) (gzero (vecs E)) (nsub K E (scaled E t v) (scaled E s v)) (scaled E (rsub (ring K) t s) v) (group_neg_right (vecs E) a)
         (eq_sym (el (vecs E)) (scaled E (rsub (ring K) t s) v) (nsub K E (scaled E t v) (scaled E s v)) (linear_sub K (fieldNormed K) E (multiples K E v) (multiples_linear K E v) t s)))

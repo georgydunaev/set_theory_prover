@@ -21,10 +21,6 @@ Schema continuous_after (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpa
     (norm_within_intro K E G (mapAfter K E F G g f) a e d' (fst j) (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) d')) => (((snd i) (f y)) (((snd j) y) t))))))
     ((k d) (fst i)))) ((h e) p)))) ;
 
-# u = u' and v = v' give u - v = u' - v'
-Schema group_sub_eq (G : AbelianGroup) (u : (el G)) (u' : (el G)) (v : (el G)) (v' : (el G)) (e : (Id (el G) u u')) (d : (Id (el G) v v')) : (Id (el G) (gadd G u (gneg G v)) (gadd G u' (gneg G v'))) :=
-  (group_add_eq G u u' (gneg G v) (gneg G v') e (group_neg_eq G v v' d)) ;
-
 # [WHY] Function extensionality is not assumed, and a map matters only on an open set W here (smooth_map.obt). So a property of f at a point of W is
 # carried over to a map with the same values on W by a proof.
 abbrevFm IsNormOpen (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) := ((normOpens K E) W) ;

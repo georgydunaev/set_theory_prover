@@ -27,7 +27,6 @@ local
     "mktd3/compiler/compiler_printer.ML",
     "mktd3/compiler/compiler_driver.ML",
     "mktd3/library/demo_types.ML",
-    "experiments/nat_prover.ML",
     "mktd3/library/verified_theorems.ML",
     "mktd2/mktd2_classification.ML",
     "mktd3/library/peano_inductive_recursion.ML",

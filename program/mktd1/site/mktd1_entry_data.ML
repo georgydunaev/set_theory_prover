@@ -517,7 +517,7 @@ fun lookup_prf_constructor (ename: string) : string = EntryProofs.summary ename;
 
 (* [WHY] #8212: the export renders every entry several times (index page, proof page, Markdown,
    text, JSON), and each rendering walked the whole derivation tree again. The large recursion
-   proofs (thm_successor_recursion_approximation-thm_ordinal_recursion_approximation) cost seconds per walk, which pushed the export past its 900 s limit on
+   proofs (thm_successor_recursion_approximation, thm_limit_recursion_approximation, thm_ordinal_recursion_approximation) cost seconds per walk, which pushed the export past its 900 s limit on
    2026-12-08. The walks are pure functions of the proof, so each runs once per entry. *)
 local
   val proof_walk_cache : (string * (string list * string list * int * string list)) list ref = ref []

@@ -80,14 +80,14 @@ is read as $\emptyset$, so all sections of a proposition are equal.
 A dependent sum is a predicate on pairs, as above. A data function type is the place where
 MKTD2 differs from MKTD3. In MKTD2 its interpretation at $\gamma$ is
 \[
- \sem{\Pi(x{:}A).B}(\gamma;f)\iff f\text{ is a family (entry \texttt{def\_family})},\
- \Dom(f)=\{a\mid\sem A(\gamma;a)\},\
- \forall a\,\bigl(\sem A(\gamma;a)\to\sem B(\gamma,a;f(a))\bigr),
+ \begin{aligned}
+ \sem{\Pi(x{:}A).B}(\gamma;f)\iff{}&\text{every member of }f\text{ is a pair }(a,y)\text{ with }\sem A(\gamma;a),\\
+ &\forall a\,\bigl(\sem A(\gamma;a)\to\sem B(\gamma,a;f[a])\bigr),
+ \end{aligned}
 \]
-with $f(a)$ the evaluation of the family (entry \texttt{thm\_family\_evaluation}). A family is a class, so this is again a
+where $f[a]=\{y\mid(a,y)\in f\}$ is the value at $a$ (the coding of the model paper). Such an $f$ is a class, so this is again a
 predicate on classes. It needs $\{a\mid\sem A(\gamma;a)\}$ to be a class of \emph{sets}: a class
-contains only sets, and a family is coded by its graph, which contains the pairs
-$(a,f(a))$ only when $a$ is a set. Hence rule R1. For $A=\Class$ the would-be elements of
+contains only sets, and a pair $(a,y)$ is a set only when $a$ is. Hence rule R1. For $A=\Class$ the would-be elements of
 $\Class\to\Class$ are definable operations, that is, arrows of the semantic category, and no
 class represents all of them: they are not objects. MKTD3 keeps them on purpose; MKTD2 does
 not.

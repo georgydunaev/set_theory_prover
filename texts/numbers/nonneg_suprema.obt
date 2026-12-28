@@ -46,9 +46,7 @@ Schema shifted_upper (K : OrderedField) (M : (LargeType 0)) (le(x : M) (y : M) :
     (fle_eq K (rsub (ring K) (radd (ring K) (emb x) a) a) (emb x) (rsub (ring K) b a) (emb c)
       (eq_trans (rel (ring K)) (rsub (ring K) (radd (ring K) (emb x) a) a) (rsub (ring K) (radd (ring K) a (emb x)) a) (emb x)
         (eq_map (rel (ring K)) (rel (ring K)) (u. (rsub (ring K) u a)) (radd (ring K) (emb x) a) (radd (ring K) a (emb x)) (gcomm (additive (ring K)) (emb x) a))
-        (eq_trans (rel (ring K)) (rsub (ring K) (radd (ring K) a (emb x)) a) (radd (ring K) a (rsub (ring K) (emb x) a)) (emb x)
-          (gassoc (additive (ring K)) a (emb x) (rneg (ring K) a))
-          (fadd_sub K (emb x) a)))
+        (group_sum_minus_first (additive (ring K)) a (emb x)))
       e
       (fle_add K (radd (ring K) (emb x) a) b (rneg (ring K) a) ((u (radd (ring K) (emb x) a)) i)))))) ;
 

@@ -348,7 +348,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1A ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all."),
+  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1A ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_emptyset_is_subclass and thm_emptyset_subset_all."),
   field_cmd         = Unit_id
 };
 
@@ -976,7 +976,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
   field_cmd         = Unit_id
 };
 
@@ -1145,7 +1145,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with isVStageSequence(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume isVStageSequence(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with isVStageSequence(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued, def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on assume isVStageSequence(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; thm_von_neumann_hierarchy_by_transfinite_recursion constructs the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -3473,7 +3473,7 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (credo_rul),
-  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory-stm_negation_completeness_of_full_theory and axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
+  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory and axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
   field_cmd         = Unit_id
 };
 

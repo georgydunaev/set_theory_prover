@@ -359,14 +359,18 @@ struct
   end
 
   (* The definitions conversion unfolds: those above, then the ones added while theory files are read.
-     [WHY] (#8485, decision mktd3/definitions) appendDefinition checks nothing, because the type checker is loaded after
-     this file: only DependentTypeChecker.define calls it (step 4ab6 of tools/verify_pedestals.sh). A definition is never
-     changed or removed, so a conversion that held keeps holding. *)
+     [WHY] (#8485, decision mktd3/definitions) The function that adds one checks nothing, because the type checker is
+     loaded after this file. takeAppendDefinition gives it out once, to dependent_typechecker.ML, which keeps it for
+     DependentTypeChecker.define (GitHub #124); the structures that open this one export nothing more. A definition is
+     never changed or removed, so a conversion that held keeps holding. *)
   local
     val table : Definition list ref = ref pedestalDefinitions
+    val taken : bool ref = ref false
   in
     fun definitionTable () : Definition list = !table
-    fun appendDefinition (d: Definition) : unit = table := !table @ [d]
+    fun takeAppendDefinition () : Definition -> unit =
+      if !taken then raise Fail "only DependentTypeChecker.define adds a definition"
+      else (taken := true; fn d => table := !table @ [d])
   end
 
   fun definitionName (DefPred (c, _, _)) = c

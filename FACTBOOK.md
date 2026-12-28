@@ -540,12 +540,9 @@ and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_cha
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).
 
-Despite its name, `generated/certificates/recursion_theorem_zf.cert.json` is an
-arithmetic and induction check report. Its statements and proof programs come
-from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
-`verificationContext`. It does not certify the general ZF recursion theorem.
-The report lists actual helper assumptions and has no fabricated step counts or
-cryptographic seals. Both bundle-export entry points share its renderer.
+The exporter `program/site/certificate_exporter.ML` writes a report (mktd3_arithmetic.json) on 11 theorems of arithmetic over the type `Nat` of MKTD3.
+Its statements and proof programs come from `PeanoInductiveRecursion.theorems`; the type checker accepts them in a
+context that declares only `False`, so they rest on no assumption.
 
 
 ### Canonical hierarchy graph definitions
@@ -680,8 +677,9 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), and every Python and shell tool.
 
 **Why nothing else can produce a theorem.** `Thm` is opaque outside `ThmWithPrf`, and no other structure
-is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows: `DependentTypeChecker.define` checks a definition and adds it with
-`DependentDefinitions.appendDefinition`, which checks nothing and is not hidden by a signature. The pedestal has no global context,
+is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows only by `DependentTypeChecker.define`, which checks a definition before it adds it: the
+function that adds without a check is given out once, by `DependentDefinitions.takeAppendDefinition`, and the type
+checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
