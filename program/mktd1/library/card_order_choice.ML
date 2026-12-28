@@ -4,7 +4,7 @@
    Together with X <~ |X| this gives |X| <~ |Y| --> X <~ Y and the cardinal order
    theorem thm_card_less_order. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules
   fun le a b = EInject (HPLessEq (a,b))
   fun app f x = EInject (CHValOf (f,x))
   fun img f t = EInject (CHImage (f,t))
@@ -162,12 +162,12 @@ local
       val pF = choose reps (fn b => fn pab =>
         let
           val pe = use (allE pairs [pr (a,b)]) pab
-          val p1 = lift (ctxOf pab) (allE thm_dunaev_first_projection [a,b])
+          val p1 = lift (ctxOf pab) (firstOf (a,b))
           val eq = rw p1 (Eq (pr (a,b)) (pr (a,app F a))) pe
         in rw eq (In (pr (a,app F a)) F) pab end)
       val p = pr (a,app F a)
       val R = eRestrict (F,alpha)
-      val p1 = lift gl (allE thm_dunaev_first_projection [a,app F a])
+      val p1 = lift gl (firstOf (a,app F a))
       val pR = bwd (elem def_domain_restriction_cert [F,alpha] p)
                    (andI (in_set pF) (andI pF (rw (eqSym p1) (In (CPr1 p) alpha) aA)))
       val K = below R d
@@ -185,11 +185,11 @@ local
         val gl = ctxOf info
         val p = pr (a,u)
         val parts = andE2 (fwd (elem def_domain_restriction_cert [F,alpha] p) (andE2 info))
-        val p1 = lift gl (allE thm_dunaev_first_projection [a,u])
+        val p1 = lift gl (firstOf (a,u))
         val aA = rw p1 (In a alpha) (andE2 parts)
         val pe = use (allE (use (allE classFunctionMemberPair [F]) (lift gl (#cf r))) [p]) (andE1 parts)
         val pe' = rw p1 (Eq p (pr (a,app F a))) pe
-        val comps = use (allE thm_dunaev_opair_injective [a,u,a,app F a]) pe'
+        val comps = equalParts pe'
       in k a (andE1 info) aA (eqSym (andE2 comps)) end)
     end
 

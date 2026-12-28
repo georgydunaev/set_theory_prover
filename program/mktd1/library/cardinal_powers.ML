@@ -97,7 +97,7 @@ end
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares FunctionsClass
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares FunctionsClass
   val law2 = CardinalKit.law2
   fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
   fun differ p q = Neg (Eq p q)
@@ -123,8 +123,7 @@ in
               val domRule = elem def_big_domain_cert [f] a
               val inX = rw (at (andE1 (andE2 h)) info) (In a X)
                 (bwd domRule (andI (andE1 info) (exI (#2 (conj (rhsOf domRule))) b member)))
-              val first = eqTrans (rw eq (Eq (CPr1 p) (CPr1 (pr (a,b)))) (eqRefl (gl_of info) (CPr1 p)))
-                (lift (gl_of info) (freshAll thm_dunaev_first_projection [a,b]))
+              val first = firstFrom eq
               val values = rw (eqSym first) (Eq (app f (CPr1 p)) (app g (CPr1 p))) (atMember same inX)
             in fwd (use (allE (at agreement info) [p]) values) (at m info) end))
         in subI f g pv inside end)) | _ => err "agreeing")
@@ -223,8 +222,8 @@ in
                        val my = hyp (In y E :: g) (In y E)
                        val gy = gl_of my
                        val inQ = pairIn (lift gy m) (into (powSub (eIn vf_)) my)
-                       val first = lift gy (freshAll thm_dunaev_first_projection [x,y])
-                       val second = lift gy (freshAll thm_dunaev_second_projection [x,y])
+                       val first = lift gy (firstOf (x,y))
+                       val second = lift gy (secondOf (x,y))
                        (* y in e(k(x)) <-> (x,y) in code k, through the projections of (x,y) *)
                        fun place k th = rw (eqSym second) (In (CPr2 z) (e (app k (CPr1 z))))
                          (rw (eqSym first) (In y (e (app k (CPr1 z)))) th)

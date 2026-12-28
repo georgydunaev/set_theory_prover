@@ -2,7 +2,7 @@
    cardinalities.  The laws of addition and distributivity hold for all classes. *)
 structure ClassSum = struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps ClassProduct
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct
 in
   val tag0 = emp
   val tag1 = sng emp
@@ -63,7 +63,7 @@ in
       fun info b h =
         let val p = projections h
             val e = andE2 (fwd (elem def_singleton_cert [b] (CPr2 z)) (#second p))
-        in {first = #first p, tag = e, whole = eqTrans (#whole p) (pairEq (eqRefl (gl_of h) (CPr1 z)) e)} end
+        in {first = #first p, tag = e, whole = eqTrans (#whole p) (equalPairs (eqRefl (gl_of h) (CPr1 z)) e)} end
     in orE either (left (info tag0 (hyp (l :: gl_of either) l)))
                   (right (info tag1 (hyp (r :: gl_of either) r))) end
 
@@ -89,7 +89,7 @@ in
       fun sameWhole iu iv e = (* pr1 u = pr1 v, both with the same tag *)
         let val g0 = gl_of e
             val tg = eqRefl g0 (#2 (dest_eq (concl (#tag iu))))
-        in eqTrans (at (#whole iu) e) (eqTrans (pairEq e tg) (eqSym (at (#whole iv) e))) end
+        in eqTrans (at (#whole iu) e) (eqTrans (equalPairs e tg) (eqSym (at (#whole iv) e))) end
     in injection base (csum (A,B)) C term
          (fn z => fn m => sumCases m
            (fn i => rw (eqSym (valueL z i)) (In (term z) C) (rangeF (#first i)))
@@ -116,7 +116,7 @@ val def_class_sum_cert = ClassSum.def_class_sum_cert;
 
 (* ---- The laws of addition ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps ClassProduct ClassSum
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct ClassSum
 in
   val thm_class_sum_monotone = law "thm_class_sum_monotone" [vA,vB,vC,vD] (fn [A,B,C,D] =>
     suppose [] (le A C) (fn ac => suppose (gl_of ac) (le B D) (fn bd =>
@@ -211,7 +211,7 @@ in
              val p = projections m
              val a = CPr1 z and w = CPr2 z
              fun finish i member = (* member : ((a, pr1 w), tag) in T *)
-               rw (eqSym (pairEq (eqRefl (gl_of member) (pr (a,CPr1 w))) (#tag i))) (In (term z) T) member
+               rw (eqSym (equalPairs (eqRefl (gl_of member) (pr (a,CPr1 w))) (#tag i))) (In (term z) T) member
            in sumCases (#second p)
                 (fn i => finish i (inl (prod (A,C)) (pairIn (at (#first p) (#tag i)) (#first i))))
                 (fn i => finish i (inr (prod (A,B)) (pairIn (at (#first p) (#tag i)) (#first i)))) end)
@@ -220,9 +220,9 @@ in
              val (e12,e3) = pairSplit same
              val (e1,e2) = pairSplit e12
              val p = projections mu and q = projections mv
-             fun full m = sumCases m (fn i => eqTrans (#whole i) (pairEq (eqRefl (gl_of (#tag i)) (CPr1 (#1 (dest_in (concl m))))) (eqSym (#tag i))))
-                                     (fn i => eqTrans (#whole i) (pairEq (eqRefl (gl_of (#tag i)) (CPr1 (#1 (dest_in (concl m))))) (eqSym (#tag i))))
-             val second = eqTrans (at (full (#second p)) e3) (eqTrans (pairEq e2 e3) (eqSym (at (full (#second q)) e3)))
+             fun full m = sumCases m (fn i => eqTrans (#whole i) (equalPairs (eqRefl (gl_of (#tag i)) (CPr1 (#1 (dest_in (concl m))))) (eqSym (#tag i))))
+                                     (fn i => eqTrans (#whole i) (equalPairs (eqRefl (gl_of (#tag i)) (CPr1 (#1 (dest_in (concl m))))) (eqSym (#tag i))))
+             val second = eqTrans (at (full (#second p)) e3) (eqTrans (equalPairs e2 e3) (eqSym (at (full (#second q)) e3)))
            in samePair mu mv e1 second end) end)
 
   val lem_class_product_sum_join = law3 "lem_class_product_sum_join" (vA,vB,vC) (fn A => fn B => fn C =>

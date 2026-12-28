@@ -14,7 +14,7 @@
    Every map below sends p to the function x |-> term p x.  The pedestal chooses that function with
    eps instead of writing its graph, so that the same p always gives the same term. *)
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
   val law3 = CardinalKit.law3
   val F = eFunctions
   (* p = q ==> pr1 p = pr1 q and h(x) = h(y) *)
@@ -22,8 +22,8 @@ local
     let val (x,y) = dest_eq (concl same)
     in rw same (Eq (app h x) (app h y)) (eqRefl (gl_of same) (app h x)) end
   fun hasMember A = Ex vy (In (EVar vy) A)
-  fun first g a b = lift g (freshAll thm_dunaev_first_projection [a,b])
-  fun second g a b = lift g (freshAll thm_dunaev_second_projection [a,b])
+  fun first g a b = lift g (firstOf (a,b))
+  fun second g a b = lift g (secondOf (a,b))
 in
   val thm_functions_monotone_values = law3 "thm_functions_monotone_values" (vX,vA,vB) (fn X => fn A => fn B =>
     suppose [] (Set X) (fn setX => suppose (gl_of setX) (le A B) (fn small =>

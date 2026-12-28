@@ -3540,7 +3540,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_tightness_implies_union", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),

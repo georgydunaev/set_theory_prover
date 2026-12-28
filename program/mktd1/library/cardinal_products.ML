@@ -3,7 +3,7 @@
    classes; equality of cardinal numbers is |X| = |Y|. *)
 structure ClassProduct = struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps
 in
   fun prod (A,B) = EInject (HC (CpSymbol ("ClassProduct", false, [lo A, lo B])))
   val def_class_product_cert = PedestalDefinitions.new_class_definition {
@@ -27,12 +27,12 @@ in
         val ahead = suppose [] (In p (prod (A,B))) (fn m =>
           choose (andE2 (fwd rule m)) (fn x => fn info =>
             choose (andE2 info) (fn y => fn info2 =>
-              let val same = use (freshAll thm_dunaev_opair_injective [a,b,x,y]) (andE2 info2)
+              let val same = equalParts (andE2 info2)
               in andI (rw (eqSym (andE1 same)) (In a A) (at (andE1 info) info2))
                       (rw (eqSym (andE2 same)) (In b B) (andE1 info2)) end)))
         val back = suppose [] (And (In a A) (In b B)) (fn h =>
           let
-            val setP = use (freshAll thm_dunaev_pair_set [a,b]) (andI (in_set (andE1 h)) (in_set (andE2 h)))
+            val setP = pairIsSet (in_set (andE1 h)) (in_set (andE2 h))
             val ex = #2 (conj (rhsOf rule))
             val (w,_) = dest_ex (#2 (conj (#2 (dest_ex ex))))
             val inner = Ex w (And (In (EVar w) B) (Eq p (pr (a,EVar w))))
@@ -48,15 +48,10 @@ in
       choose (andE2 (fwd (elem def_class_product_cert [A,B] z) m)) (fn x => fn info =>
         choose (andE2 info) (fn y => fn info2 =>
           let
-            val g = gl_of info2
             val e = andE2 info2
-            val p = pr (x,y)
-            val one = eqTrans (rw (eqSym e) (Eq (CPr1 z) (CPr1 p)) (eqRefl g (CPr1 p)))
-                              (lift g (TypeFormerModels.pr1_pair x y))
-            val two = eqTrans (rw (eqSym e) (Eq (CPr2 z) (CPr2 p)) (eqRefl g (CPr2 p)))
-                              (lift g (TypeFormerModels.pr2_pair x y))
-            val whole = eqTrans e (eqTrans (rw (eqSym one) (Eq p (pr (CPr1 z,y))) (eqRefl g p))
-              (rw (eqSym two) (Eq (pr (CPr1 z,y)) (pr (CPr1 z,CPr2 z))) (eqRefl g (pr (CPr1 z,y)))))
+            val one = firstFrom e
+            val two = secondFrom e
+            val whole = eqTrans e (equalPairs (eqSym one) (eqSym two))
           in andI (rw (eqSym one) (In (CPr1 z) A) (at (andE1 info) info2))
                (andI (rw (eqSym two) (In (CPr2 z) B) (andE1 info2)) whole) end))) end)
 
@@ -69,23 +64,11 @@ in
         val (A,B) = prodParts P
         val h = use (freshAll lem_class_product_projections [A,B,z]) m
     in {first = andE1 h, second = andE1 (andE2 h), whole = andE2 (andE2 h)} end
-  (* a = c, b = d  ==>  (a, b) = (c, d) *)
-  fun pairEq e1 e2 =
-    let val g = gl_of (both e1 e2)
-        val (a,c) = dest_eq (concl e1) and (b,d) = dest_eq (concl e2)
-    in eqTrans (rw (lift g e1) (Eq (pr (a,b)) (pr (c,b))) (eqRefl g (pr (a,b))))
-               (rw (lift g e2) (Eq (pr (c,b)) (pr (c,d))) (eqRefl g (pr (c,b)))) end
   (* (a, b) = (c, d)  ==>  a = c,  b = d *)
-  fun pairSplit same =
-    let
-      val (p,q) = dest_eq (concl same)
-      fun comps t = case t of EInject h => valOf (destCHOPair h) | _ => err "pair"
-      val (a,b) = comps p and (c,d) = comps q
-      val h = use (freshAll thm_dunaev_opair_injective [a,b,c,d]) same
-    in (andE1 h,andE2 h) end
+  fun pairSplit same = let val h = equalParts same in (andE1 h,andE2 h) end
   (* u, v in products with equal projections are equal *)
   fun samePair mu mv e1 e2 =
-    eqTrans (at (#whole (projections mu)) e1) (eqTrans (pairEq e1 e2) (eqSym (at (#whole (projections mv)) e1)))
+    eqTrans (at (#whole (projections mu)) e1) (eqTrans (equalPairs e1 e2) (eqSym (at (#whole (projections mv)) e1)))
   (* Same cardinality from two injections. *)
   fun sameSize xy yx =
     let val (a,b) = leParts xy
