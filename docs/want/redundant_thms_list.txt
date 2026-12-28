@@ -52,3 +52,20 @@ proofInterSubLeft, proofInterSubRight, proofUnionSubLeft, proofUnionSubRight (nb
   thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right
   (membership.mktd3).
 proofDOPairInjectivity (proof_expression_tactics.ML): thm_dunaev_pair_injectivity (membership.mktd3).
+
+The other proofs of nbg_*.ML state facts that the .mktd3 library has in its own wording (#8449): it uses named predicates,
+where the proof expressions write the formula out, and it does not assume that pairs of sets are sets, which it proves.
+The report MKTD3_FACT_SOURCES.txt therefore finds no equal statement for them. File by file, what the library has instead:
+
+nbg_set_algebra.ML: class_algebra.mktd3 (equations of classes; inclusion: thm_subset_inter, thm_union_subset).
+nbg_functions.ML, nbg_relational_algebra.ML: relation_algebra.mktd3 (compositions, converses, thm_restriction_pair,
+  thm_related_to_member, thm_related_to_monotone); products: thm_times_pair, thm_times_pair_members (products_and_maps.mktd3).
+nbg_function_spaces.ML: relation_algebra.mktd3, "Class functions from A to B" and "Identity functions".
+nbg_quotients.ML: equivalence_relations.mktd3; its induced map takes the value at a chosen member.
+nbg_orders.ML: orders.mktd3; a fact about greatest members, maximal members or infima is the one about least members,
+  minimal members or suprema for the converse order (thm_converse_of_partial_order).
+nbg_ordinals.ML, nbg_ordinal_properties.ML, nbg_regularity.ML: ordinals.mktd3, omega_and_on.mktd3, naturals.mktd3.
+nbg_power_theorems.ML: by the definition of Power (set_axioms.mktd3), and thm_power_monotone.
+nbg_choice_theorems.ML: axm_global_choice, thm_choice_of_singleton (membership.mktd3).
+nbg_limitation_of_size.ML: thm_limitation_of_size (limitation_of_size.mktd3), thm_russell_class_not_set (membership.mktd3).
+nbg_quat_stage3.ML, nbg_quat_ext.ML: nothing. They are schemas of quotation, not theorems about classes, and stay in SML.
