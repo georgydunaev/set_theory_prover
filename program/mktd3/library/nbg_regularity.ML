@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_regularity.ML
+  set_theory_prover/program/mktd3/library/nbg_regularity.ML
   No Self-Membership & Foundation/Regularity Axiom Applications in NBG.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-629).
 **)

@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_relational_algebra.ML
+  set_theory_prover/program/mktd3/library/nbg_relational_algebra.ML
   Morse-Kelley Class Relations Algebra & Dunaev Tagged Pair Operations.
   Architected & Implemented by Antigravity (Tickets TKT-027, TKT-028).
 

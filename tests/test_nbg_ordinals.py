@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrdinals (program/mktd3/nbg/nbg_ordinals.ML).
+Unit test suite verifying NBGOrdinals (program/mktd3/library/nbg_ordinals.ML).
 Created for TKT-044, TKT-045, and TKT-046.
 Verifies Morse-Kelley von Neumann ordinals, ordinal trichotomy,
 Burali-Forti theorem, and transfinite induction and recursion on Ord.
@@ -25,14 +25,14 @@ class TestNBGOrdinals(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_orders.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_regularity.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinal_properties.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinals.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_regularity.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_ordinals.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGFunctions;

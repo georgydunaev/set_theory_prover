@@ -1,18 +1,19 @@
 (* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Load after
-   mktds_pedestal.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only. *)
+   mktds_pedestal.ML and shared/libs/{unicodedefs,notation,display_name}.ML. Untrusted: display only. *)
 
 structure MKTDSPrint =
 struct
   local open MKTDSLanguage in
-    fun variable (V x) = x | variable (MV x) = x
+    (* a name written like LaTeX is shown with its Greek letter (decision systems/display-names) *)
+    fun variable (V x) = DisplayName.plain x | variable (MV x) = DisplayName.plain x
     (* a sign of notation.ML, without the space that some of them carry, between two spaces *)
     fun between a sign b = a ^ " " ^ String.concat (String.tokens (fn c => c = #" ") sign) ^ " " ^ b
     fun commas ts = String.concatWith ", " ts
     fun term e =
       case e of
         Var x => variable x
-      | Meta (m, _) => m
-      | Sub (e, t, x) => (case e of Meta (m, _) => m | _ => "(" ^ scope e ^ ")") ^ "[" ^ term t ^ "/" ^ variable x ^ "]"
+      | Meta (m, _) => DisplayName.plain m
+      | Sub (e, t, x) => (case e of Meta _ => term e | _ => "(" ^ scope e ^ ")") ^ "[" ^ term t ^ "/" ^ variable x ^ "]"
       | Node (s, xs, es) =>
           (case (s, es) of
              ("Class", [p]) => "{" ^ variable (hd xs) ^ " | " ^ scope p ^ "}"

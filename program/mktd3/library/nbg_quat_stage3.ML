@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_quat_stage3.ML
+  set_theory_prover/program/mktd3/library/nbg_quat_stage3.ML
   Stage III of the Obelisk Architecture:
   2-Stage Stabilized Quotation (<<...>>) & Antiquotation ([[...]]) with Tarski Metalevel Stratification.
   Architected & Implemented by Gemini 4 Argon.

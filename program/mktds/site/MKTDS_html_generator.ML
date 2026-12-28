@@ -162,20 +162,22 @@ local
        text = P.under cs (P.scope p)}
     end) MKTDSPedestal.axioms)
   val checked = ("Pedestal check", "A value of the abstract type " ^ shown "MKTDSPedestal.thm" ^ ", made when this page was generated.")
-  val proof = ("Proof", shown "program/mktds/")
-  val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem} : MKTDSTheorems.scheme => fn num =>
+  (* the declaration in the source file, with its proof in steps; else the proof is in Standard ML *)
+  fun proof (SOME source) = ("Proof", htPreA [htAttr "class" "obt"] (html_escape source))
+    | proof NONE = ("Proof", shown "program/mktds/")
+  val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem, source} : MKTDSTheorems.scheme => fn num =>
     {kind = "ThmSch", folder = "theorem_schemes", badge = ("badge-theorem", "Theorem scheme"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.scope (MKTDSPedestal.concl theorem)))] @
-              conditions (MKTDSPedestal.conds theorem) @ [checked, proof],
+              conditions (MKTDSPedestal.conds theorem) @ [checked, proof source],
      text = P.theorem theorem}) MKTDSTheorems.schemes)
   fun used (name, cs) =
     htP (htAA [htAttr "href" ("../theorem_schemes/" ^ name ^ ".html")] (shown name) ^
          (if null cs then "" else ", side conditions proved:")) ^
     (if null cs then "" else htUl (String.concat (List.map (htLi o html_escape) (P.phrases cs))))
-  val theorem_records = records_of 8 (List.map (fn {name, meaning, uses, theorem} : MKTDSTheorems.entry => fn num =>
+  val theorem_records = records_of 8 (List.map (fn {name, meaning, uses, theorem, source} : MKTDSTheorems.entry => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.theorem theorem))] @
-              (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, proof],
+              (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, proof source],
      text = P.theorem theorem}) MKTDSTheorems.entries)
 
   val about =
@@ -191,7 +193,7 @@ local
          "and a theorem with this formula removes it. In a step by a rule or an axiom the pedestal decides the condition itself.") ^
     htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
 in
-  val _ = publish {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = NONE,
+  val _ = publish {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.entries,
                    sections = [("Inference rules", rule_records), ("Side conditions", condition_records),

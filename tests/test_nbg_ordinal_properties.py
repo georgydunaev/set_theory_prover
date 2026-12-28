@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrdinalProperties (program/mktd3/nbg/nbg_ordinal_properties.ML)
+Unit test suite verifying NBGOrdinalProperties (program/mktd3/library/nbg_ordinal_properties.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-638).
 """
 
@@ -19,7 +19,7 @@ class TestNBGOrdinalProperties(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_ordinal_properties.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGOrdinalProperties;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The page costs/index.html of the site: what the development costs, in five tables of at most ten rows.
 
-    python3 tools/cost_page.py SITE [--days N]     # N = 7: how far back the runs and commits are counted
+    python3 tools/cost_page.py SITE [--days N]     # N = 14: how far back the runs and commits are counted
 
 Nothing is measured for the page. The gate and the export write one line for each operation (tools/step_memory.py), the
 site's git history has one commit for each published render, PDF build and certificate, and the shares of tokens and
@@ -181,7 +181,7 @@ def page(site, days, now):
 
 def main():
     arguments = sys.argv[1:]
-    days = 7
+    days = 14
     if "--days" in arguments:
         at = arguments.index("--days")
         days = int(arguments[at + 1])

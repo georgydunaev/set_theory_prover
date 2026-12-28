@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_orders.ML
+  set_theory_prover/program/mktd3/library/nbg_orders.ML
   Morse-Kelley Class Orders, Bounds, Extremal Elements & Well-Foundations.
   Architected & Implemented by Antigravity (Tickets TKT-041, TKT-042, TKT-043).
 

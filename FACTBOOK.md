@@ -19,7 +19,7 @@ code (`git grep` it before writing it).
 none of its own: it is the part of MKTD3 that a strict check accepts. **The theories given as theory
 files**, ZFCT, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath, have no pedestal; the type checker of theory files checks them by the rules they declare. MKTD1B (`program/obt/mktd1b.obt`) is no further system, but an experimental second form of the class theory of MKTD1A (decision `mktd1/two-outlines`). All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
-names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
+names: `.mktd1` of MKTD1A, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.mktds` of MKTDS, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
 (`mktd1_reader.ML`, `pedestal_term_reader.ML` `theoryOfPath`, `proof_expression_reader.ML` `theoryLevelNamed`).
 `NBGT.nbgt` and `ZFCT.zfct` are written by the generator of their system and are not read back. A theory
@@ -34,8 +34,8 @@ symbols for the classes the axioms provide (pair, complement, choice, universe, 
 finite list of axioms of the theory about terms built from them, without a schema
 (`program/nbgt/nbgt_pedestal.ML`: `NBGTLanguage.axioms`, `NBGTPedestal`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
-the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
-the compiler of the `.mktd3` language (below).
+the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/surface/`,
+the reader and translator of `.mktd3` proof expressions, or with the proof expressions of `program/mktd3/library/nbg_*.ML`.
 Axiom sources and choices: `program/nbgt/nbgt_pedestal.ML.dev.md`.
 
 **MKTDS** (operator, 2026-12-24; S for schematic) is the core of the MKTD systems, Morse–Kelley class theory with global choice

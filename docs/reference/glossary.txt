@@ -119,7 +119,7 @@ An axiom that says which classes are [[set|sets]] by comparing their size with t
 @ nbgt/nbgt | NBGT
 A formal system for [[math/nbg|NBG]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], stated as a finite list of axioms in classical first-order logic with equality. [[function-symbol|Function symbols]] name the classes the axioms provide. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and its other systems.
 
-Its proof checker is minimalistic. Program: program/nbgt/nbgt_pedestal.ML. It is not the compiler of the .mktd3 language in program/mktd3/nbg/.
+Its proof checker is minimalistic. Program: program/nbgt/nbgt_pedestal.ML. It is not the proof expressions about classes in program/mktd3/library/nbg_*.ML.
 
 @ nbgt/theorem | Theorem
 A formula without hypotheses, ⊢ φ, that the [[pedestal]] has built from the axioms by its two rules. Its free names stand for arbitrary classes.

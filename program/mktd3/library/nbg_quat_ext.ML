@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_quat_ext.ML
+  set_theory_prover/program/mktd3/library/nbg_quat_ext.ML
   Stage III Quotation & Antiquotation Meta-Schemas: Equality & Syllogism.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-630).
 **)
