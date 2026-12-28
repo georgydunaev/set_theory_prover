@@ -86,8 +86,8 @@ def check(root, inventory):
     site = root.parent  # the system pages are at the site root, data files in generated/
     if not __debug__:
         raise RuntimeError("Run the notation checks with Python assertions enabled")
-    entries = json.loads((root / "theory_db.json").read_text())["sections"]
-    rows = {r["name"]: r for section in entries for r in section["entries"]}
+    entries = json.loads((root / "theory_db.json").read_text())["entries"]
+    rows = {r["name"]: r for r in entries}
     projection = "def_tagged_projection"
     assert "pr(s)(L)={x|TaggedElement(x,s)∈L}" in rows[projection]["formula_unicode"]
     for name, position, component in (("first", 1, "A"), ("second", 2, "B")):
