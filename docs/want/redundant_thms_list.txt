@@ -38,7 +38,7 @@ thm_class_preuniverse_pair_closed (class_predicates.mktd3): thm_preuniverse_pair
 
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
 
-Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .mktd3 library, kept
+Proofs of the NBG front end (program/mktd3/library/nbg_*.ML) that state a fact of the .mktd3 library, kept
 (operator, #8449): ProofExpressions proofs cannot cite .mktd3 theorems, and other NBG proofs and tests
 use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
 

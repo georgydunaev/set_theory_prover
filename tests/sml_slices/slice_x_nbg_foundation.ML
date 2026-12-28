@@ -10,7 +10,7 @@ use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
 use "program/mktd3/surface/proof_expression_to_pedestal.ML";
 use "program/mktd3/surface/proof_expression_tactics.ML";
-use "program/mktd3/nbg/nbg_regularity.ML";
+use "program/mktd3/library/nbg_regularity.ML";
 structure SliceX =
 struct
   open DependentSyntax VerifiedTheorems

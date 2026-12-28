@@ -140,11 +140,11 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | `mktd1/pedestal/` | MKTD1A trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
 | `mktd1/tactics/`, `mktd1/library/` | MKTD1A tactics; MKTD1A definitions, theorems, index entries (`foundations.ML` is the load chain) |
 | `mktd1/main/`, `mktd1/site/` | the MKTD1A loader (`all.ML`), entries, main and page generators |
-| `mktd3/pedestal/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
+| `mktd3/pedestal/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`); proof expressions written in SML (`nbg_*.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
 | `obt/` | the type checker of theory files, and the theory files without a pedestal |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
-| `mktd3/surface/`, `mktd3/nbg/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the library written with them in SML, the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
+| `mktd3/surface/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
 | `mktd2/` | the MKTD2 classification of MKTD3 records (no pedestal of its own) and its pages |
 | `bridge/` | the MKTD1A-MKTD3 bridge and its demonstrations |
 | `shared/libs/`, `shared/html/` | system-free code: glyph names, notation roles, helpers; HTML tags, page frame, outline reader |

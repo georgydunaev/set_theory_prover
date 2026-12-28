@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_function_spaces.ML
+  set_theory_prover/program/mktd3/library/nbg_function_spaces.ML
   Morse-Kelley Class Function Spaces, Bijections & Inverse Compositions.
   Architected & Implemented by Antigravity (Tickets TKT-035, TKT-036).
 

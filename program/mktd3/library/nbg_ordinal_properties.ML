@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_ordinal_properties.ML
+  set_theory_prover/program/mktd3/library/nbg_ordinal_properties.ML
   Empty Class Transitivity & Infinity Axiom Omega Properties in NBG.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-638).
 **)

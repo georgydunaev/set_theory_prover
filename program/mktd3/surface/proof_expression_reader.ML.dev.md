@@ -34,7 +34,7 @@ All of them are expanded before any check, so the type checkers see only the lon
 - A file begins with `theory MKTD3;` and names its theory once: a `.mktd3` file is of the theory
   MKTD3 (decision `mktd3/one-theory`), since only the MKTD3 pedestal checks its proofs. Another name,
   or a second `theory` line, is refused (`theoryLevelNamed`). The levels of `ProofExpressions.TheoryLevel`
-  below MKTD3 remain for the SML libraries of `program/mktd3/nbg/`; no file names them.
+  below MKTD3 remain for the SML libraries of `program/mktd3/library/nbg_*.ML`; no file names them.
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.
 - `=` both states equality and starts a proof: the first `=` with a whole formula before it and a whole
   proof after it starts the proof (`parseFormulaAndProof`). `:=` is always the start of the proof.

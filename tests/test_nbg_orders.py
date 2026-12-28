@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrders (program/mktd3/nbg/nbg_orders.ML).
+Unit test suite verifying NBGOrders (program/mktd3/library/nbg_orders.ML).
 Created for TKT-041, TKT-042, and TKT-043.
 Verifies Morse-Kelley class partial orders, strict partial orders, linear orders,
 chains, upper/lower bounds, extremal elements, supremum, infimum, well-founded
@@ -29,11 +29,11 @@ class TestNBGOrders(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_orders.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGFunctions;
