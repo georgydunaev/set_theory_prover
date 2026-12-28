@@ -208,7 +208,7 @@ struct
              SOME _ => [(outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")]
            | NONE => [(outline_text_file system, system ^ " outline (" ^ outline_text_file system ^ ")")]) @
         List.map (fn a =>
-          ("../" ^ (case a of "syntax" => "syntaxes" | "model" => "models" | _ => "rules") ^ "/" ^ stem ^ "_" ^ a ^ ".pdf",
+          ("../" ^ (case a of "syntax" => "syntaxes" | "file_syntax" => "syntaxes" | "model" => "models" | _ => "rules") ^ "/" ^ stem ^ "_" ^ a ^ ".pdf",
            system ^ " " ^ a ^ " (PDF)")) articles
       val index_html =
         page "" ("Index", subtitle,

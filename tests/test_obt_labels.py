@@ -58,6 +58,8 @@ class TestObtLabels(unittest.TestCase):
         self.assertEqual("".join(t[1] for t in view_obt.read_tokens(text)), text)
         self.assertEqual([t[1] for t in view_obt.read_tokens(text) if t[0] == "other"], [])
         self.assertEqual(view_obt.shown_name("\\lambda_{12}"), "λ_{12}")
+        string = 'Thm t : (f "a \\"\\n") := x ;'          # an escape in a string is no Greek letter
+        self.assertEqual("".join(t for t, _ in view_obt.lines_of(string, True)[0]), string.replace(":=", "≔"))
 
 
 if __name__ == "__main__":

@@ -329,6 +329,13 @@ sys.exit(subprocess.run(command).returncode)
         self.assertEqual([what for what, _ in events], ["start", "end", "published"] * len(self.SYSTEMS))
         self.assertEqual(sorted(s for what, s in events if what == "end"), sorted(self.SYSTEMS))
 
+    def test_a_failed_link_check_has_its_own_status(self):
+        """The systems are published then, so the site run goes on and reports it (tools/regen_site_detached.sh)."""
+        (self.repo / "tools/check_notation_links.py").write_text("raise SystemExit(1)\n")
+        self.commit()
+        result, _ = self.stand_in(self.PAGE, 20000)
+        self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+
     def test_a_failed_system_does_not_stop_the_others(self):
         old = self.generated.parent / "MKTD3/MKTD3_index.html"
         old.parent.mkdir()
