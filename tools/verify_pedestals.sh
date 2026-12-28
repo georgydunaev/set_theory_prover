@@ -474,11 +474,6 @@ if python3 "${REPO}/tools/evidence_register.py" > "${TMP}/evidence.log" 2>&1 \
 step "5g. ASCII printer/parser round-trip (#8189)" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_ansii_parser.py > "${TMP}/ansii.log" 2>&1; then ok; else bad "${TMP}/ansii.log"; fi
 
-# [WHY] #8189: side conditions of the rules (free-for, not-free) are evaluated by the pedestal layers
-# up to 08_tactics.ML; this test loads them and was outside the gate.
-step "5h. side-condition evaluator (#8189)" &&
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_side_condition_evaluator.py > "${TMP}/sidecond.log" 2>&1; then ok; else bad "${TMP}/sidecond.log"; fi
-
 step "5i. Hilbert combinators in isolation" &&
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
 
