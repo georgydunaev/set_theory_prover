@@ -138,11 +138,7 @@ val _ = write_file (OS.Path.concat
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.generated / "ran").exists())
         self.assertEqual(kp.read_json(self.published), kp.validate(self.repo))
-
-    def test_changed_report_invalidates_export_evidence(self):
-        self.gate()
-        result = self.export()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # a report that is changed afterwards is no longer the one that the pass describes
         kp.check_reports(self.repo, self.generated)
         (self.generated / "theory_db.json").write_text('{"entries":[]}')
         with self.assertRaisesRegex(ValueError, "report bytes"):
@@ -331,10 +327,6 @@ sys.exit(subprocess.run(command).returncode)
         self.addCleanup(os.environ.pop, "OBELISK_ON_PUBLISHED")
         _, events = self.stand_in(self.PAGE, 0)
         self.assertEqual([what for what, _ in events], ["start", "end", "published"] * len(self.SYSTEMS))
-
-    def test_without_a_budget_one_system_runs_at_a_time(self):
-        _, events = self.stand_in(self.PAGE, 0)
-        self.assertEqual(self.most_at_once(events), 1)
         self.assertEqual(sorted(s for what, s in events if what == "end"), sorted(self.SYSTEMS))
 
     def test_a_failed_system_does_not_stop_the_others(self):

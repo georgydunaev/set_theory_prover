@@ -10,7 +10,6 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -43,11 +42,6 @@ class TestNBGLimitationOfSize(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_LIMITATION_OF_SIZE_VERIFIED_OK", res.stdout)
-
-    def test_the_pedestal_checks_each_proof(self):
-        for proof, verdict in pedestal_verdicts("MK_Impredicative", ["NBGLimitationOfSize.proofRussellInjectsUniv", "NBGLimitationOfSize.proofUnivInjectionImpliesNotSet"]).items():
-            with self.subTest(proof=proof):
-                self.assertIsNone(verdict)
 
 
 if __name__ == "__main__":

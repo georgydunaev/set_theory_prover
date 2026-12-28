@@ -19,4 +19,3 @@ PolyML.use "shared/libs/nat.ML";
 
 
 
-PolyML.use "shared/libs/topological.ML";

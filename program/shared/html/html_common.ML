@@ -274,6 +274,8 @@ val retired_outputs = [
   (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
   "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
   "metatheory.txt", "symbols.txt",
+  (* parts of MKTD1A_entries.md, entry for entry the same; nothing linked to them *)
+  "dependent_types.md", "metatheory.md",
   (* the MKTD3 library in one file, under the former name of its format (#8469) *)
   "MKTD3.nbg",
   "MKTD1A_entries.txt"]

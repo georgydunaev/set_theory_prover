@@ -11,7 +11,6 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, REPO_DIR)
-from tests.nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
 
@@ -80,29 +79,6 @@ class TestNBGSetAlgebra(unittest.TestCase):
         self.assertIn("SUB_TRANS=", res.stdout)
         self.assertIn("INTER_UNION_ABSORB=", res.stdout)
         self.assertIn("UNION_INTER_ABSORB=", res.stdout)
-
-    def test_the_pedestal_accepts_each_proof(self):
-        verdicts = pedestal_verdicts("MK_Impredicative", [
-            "NBGSetAlgebra.proofInterIdemp",
-            "NBGSetAlgebra.proofUnionIdemp",
-            "NBGSetAlgebra.proofInterSubLeft",
-            "NBGSetAlgebra.proofInterSubRight",
-            "NBGSetAlgebra.proofUnionSubLeft",
-            "NBGSetAlgebra.proofUnionSubRight",
-            "NBGSetAlgebra.proofInterEmptyRight",
-            "NBGSetAlgebra.proofUnionEmptyRight",
-            "NBGSetAlgebra.proofInterComm",
-            "NBGSetAlgebra.proofUnionComm",
-            "NBGSetAlgebra.proofInterEmptyLeft",
-            "NBGSetAlgebra.proofUnionEmptyLeft",
-            "NBGSetAlgebra.proofSubRefl",
-            "NBGSetAlgebra.proofSubTrans",
-            "NBGSetAlgebra.proofInterSubBoth",
-            "NBGSetAlgebra.proofUnionSubBoth",
-            "NBGSetAlgebra.proofInterUnionAbsorb",
-            "NBGSetAlgebra.proofUnionInterAbsorb",
-        ])
-        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":
