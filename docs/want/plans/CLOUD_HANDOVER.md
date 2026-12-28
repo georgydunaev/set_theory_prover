@@ -33,14 +33,11 @@ Delete this file when the issues in work are closed.
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
 
-## In work on the branch `claude/project-thread-il82xh` (2026-12-28, 15:10 UTC)
-- **#7, diagonal lemma.** Proved in Poly/ML, each file loaded on a saved state of the library: `thm_substitution_pairs_unique`
-  (`syntax_substitution_unique.ML`), `thm_derives_code_term_pairs` and `thm_diagonal_lemma` (`syntax_code_diagonal.ML`), all accepted by InT.
-  Open: the library load with the new entries (`bash tools/verify_pedestals.sh --changed`), the page export and `tools/check_statement_sizes.py`.
-- **#38, the list of T.** `program/experiments/mktd1_closure_list.ML` is written and compiles; its result `thm_closure_of_the_list` is NOT proved yet: no run has reached the end.
-  The first run stopped at formula 41 because the program did not know the axiom EpsIndAx (added since). The second run passed the first 40 of 183 formulas after 12 minutes, at 3.9 GB.
-  To run it again: `bash tools/heap_debug.sh save`, then in `program/` load the newest `build/heap/*.state` with `PolyML.SaveState.loadState` in `poly --maxheap 10500` and
-  `use "experiments/mktd1_closure_list.ML"`. Expect one hour or more and up to 12 GB; the lines that begin with # show the progress. Nothing is saved between runs, so a stopped run starts again.
+## In work (2026-12-28, 15:25 UTC)
+- **#7, diagonal lemma:** done. Not run for it: the page export (the next site run does it).
+- **#38, the list of T.** `thm_closure_of_the_list` is NOT proved yet. The work is done in pieces of a few minutes: `bash tools/heap_debug.sh save` once, then
+  `bash program/experiments/mktd1_closure_list.sh` again and again; each call saves what it proved (`build/heap/closure/`), and the next one goes on from there. When it says
+  "left 0": the same with `assemble`. In all 290 pieces of work (107 cited theorems, 183 closed formulas), about an hour of computing.
 - **#8** is not started. The bridge axiom needs the two proofs for Q6 and Q7 of PLAN 10 first, read by a second reader.
 
 What is "in work" is in the history only when a commit names its ticket. Otherwise start it again.

@@ -5,8 +5,8 @@
    premises are put together. Result:
      thm_closure_of_the_list             DerivesClosure(ContextMembers(l)),
      thm_provable_is_provable_from_list  D3 for this l, without the premise DerivesClosure.
-   Run in program/ after a saved state (tools/heap_debug.sh gen experiments/mktd1_closure_list.ML). The lines of the measurement begin with #.
-   With CLOSURE_COUNT=1 only the sizes are printed.
+   The work is done in pieces: bash program/experiments/mktd1_closure_list.sh. Each call proves some of the cited theorems and closed formulas in a few
+   minutes and saves the state of Poly/ML; the next call goes on from there, so nothing is proved twice. The lines of the measurement begin with #.
    [WHY] Not a part of the library: it takes minutes, and l and the constants for codes are definitions that only this result needs. *)
 use "experiments/mktd1_proof_codes_rules.ML";
 use "experiments/mktd1_proof_codes_translation.ML";
@@ -34,26 +34,43 @@ in
   val (names,axioms,nodes) = cone (map (fn (_,th) => ThmWithPrf.prf th) steps)
   val () = say (Int.toString (length steps) ^ " closed formulas: " ^ Int.toString nodes ^ " nodes, " ^ Int.toString (length names)
                 ^ " cited theorems, " ^ Int.toString (length axioms) ^ " definitions and axioms")
-  fun run () =
+  (* The cited theorems, each one after those that it cites: then a piece of work is one theorem, and can be stored. *)
+  val order =
     let
-      val {D,list,asContext,member} = axiomClass "axioms_of_closure" axioms
-      val () = say ("the class of the axioms: " ^ seconds start ^ " s")
-      val count = ref 0
-      fun keep nm th =
-        (count := !count + 1;
-         if size th > 3000 then say ("  " ^ nm ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ();
-         ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th)
-      val translation = translate {D = D,member = member,keep = keep}
-      (* the closed formula number i, with its code as in the premise *)
-      fun derived (i,(code,th)) =
-        let
-          val v = provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th))
-          val same = SyntaxImageKit.written code
-          val v = rw (eqSym same) (provable (D,code)) (writtenAs (provable (D,#2 (dest_eq (concl same)))) v)
-        in if i mod 10 = 0 then say ("formula " ^ Int.toString i ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ();
-           (code,ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v) end
-      val table = map derived (SyntaxStepShapeKit.indexed steps)
-      fun step p = case List.find (fn (code,_) => code = p) table of
+      val seen = ref ([] : string list) and result = ref ([] : string list)
+      fun visit nm = if List.exists (fn m => m = nm) (!seen) then () else
+        (seen := nm :: !seen; List.app visit (#1 (cone [ThmWithPrf.prf (ThmWithPrf.named_theorem nm)])); result := nm :: !result)
+    in List.app visit (List.rev names); List.rev (!result) end
+  val {D,list,asContext,member} = axiomClass "axioms_of_closure" axioms
+  val () = say ("the class of the axioms: " ^ seconds start ^ " s")
+  val count = ref 0
+  fun keep nm th = (count := !count + 1; ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th)
+  val translation = translate {D = D,member = member,keep = keep}
+  val table = ref ([] : (Class.Expression * Thm) list)
+  (* the closed formula number i, with its code as in the premise *)
+  fun derived (i,(code,th)) =
+    let
+      val v = provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th))
+      val same = SyntaxImageKit.written code
+      val v = rw (eqSym same) (provable (D,code)) (writtenAs (provable (D,#2 (dest_eq (concl same)))) v)
+    in table := (code,ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v) :: !table end
+  (* what is left to prove, with the names for the measurement *)
+  val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
+                  @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed steps))
+  (* work for about this many seconds; at least one piece *)
+  fun advance budget =
+    let
+      val begun = Time.now ()
+      fun go () = case !left of
+          [] => ()
+        | (nm,prove) :: rest =>
+            (prove (); left := rest;
+             say ("  " ^ nm ^ ": " ^ seconds begun ^ " s, peak " ^ peak () ^ ", left " ^ Int.toString (length rest));
+             if Time.< (Time.- (Time.now (),begun),Time.fromSeconds budget) then go () else ())
+    in go (); null (!left) end
+  fun assemble () =
+    let
+      fun step p = case List.find (fn (code,_) => code = p) (!table) of
           SOME (_,th) => th
         | NONE => (case p of
               EInject (HC (CpSymbol (symbol,_,[]))) =>                                                     (* the premise has the name of the code *)
@@ -92,5 +109,3 @@ in
     in say ("done: " ^ seconds start ^ " s, peak " ^ peak ()); (closure,last) end
 end
 end;
-
-val _ = if isSome (OS.Process.getEnv "CLOSURE_COUNT") then () else ignore (ClosureListExperiment.run ());
