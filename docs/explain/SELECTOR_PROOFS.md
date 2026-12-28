@@ -111,7 +111,8 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    given formula p it is used once for each quantifier.
 3. Numbers for formulas and proofs.
    - A finite set of numbers is named by two numbers, by Gödel's method with divisibility: done, `finite_sets_have_names`.
-   - Left: a pairing function on numbers, the number of a code and of a proof. This defines m.
+   - Codes and proofs are trees, built from two sets by pairs, and each tree has a number: done, `trees_have_numbers`, `number_is_unique`. The
+     relation m is `proof_names`: the name of (u, a) is the number of this pair.
 4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula. A *certificate* is a finite set of
    tuples "this is a formula", "this is the result of that substitution", "this is a proof of that", in which each tuple follows from
    others by one rule. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.) A certificate can be much
