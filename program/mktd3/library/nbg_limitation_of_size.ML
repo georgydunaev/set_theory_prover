@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_limitation_of_size.ML
+  set_theory_prover/program/mktd3/library/nbg_limitation_of_size.ML
   Von Neumann's Axiom of Limitation of Size & Russell Injection Theorems.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-637).
 **)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGQuotients (program/mktd3/nbg/nbg_quotients.ML).
+Unit test suite verifying NBGQuotients (program/mktd3/library/nbg_quotients.ML).
 Created for TKT-038, TKT-039, and TKT-040.
 Verifies Morse-Kelley class equivalence relations, equivalence classes [x]_R,
 canonical quotient class A/R, canonical projection pi_R : A -> A/R,
@@ -27,10 +27,10 @@ class TestNBGQuotients(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quotients.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGFunctions;

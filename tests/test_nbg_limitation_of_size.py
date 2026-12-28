@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGLimitationOfSize (program/mktd3/nbg/nbg_limitation_of_size.ML)
+Unit test suite verifying NBGLimitationOfSize (program/mktd3/library/nbg_limitation_of_size.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-637).
 """
 
@@ -23,7 +23,7 @@ class TestNBGLimitationOfSize(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_limitation_of_size.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_limitation_of_size.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGLimitationOfSize;

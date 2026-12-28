@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGFunctionSpaces (program/mktd3/nbg/nbg_function_spaces.ML)
+Unit test suite verifying NBGFunctionSpaces (program/mktd3/library/nbg_function_spaces.ML)
 Created for TKT-035, TKT-036, and TKT-037.
 Verifies Morse-Kelley class function spaces, identity maps, function application,
 composition, injectivity, surjectivity, bijections, and left/right inverse identities.
@@ -25,9 +25,9 @@ class TestNBGFunctionSpaces(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_function_spaces.ML')}";
         open ProofExpressions;
         open ProofExpressionTactics;
         open NBGFunctions;

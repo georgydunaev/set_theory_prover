@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_choice_theorems.ML
+  set_theory_prover/program/mktd3/library/nbg_choice_theorems.ML
   Global Choice (Hilbert Epsilon) and Definite Description Theorems in NBG.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-636).
 **)

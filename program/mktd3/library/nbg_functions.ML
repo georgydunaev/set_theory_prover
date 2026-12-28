@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_functions.ML
+  set_theory_prover/program/mktd3/library/nbg_functions.ML
   Single-Valued Functions, Injections & Endpoint Equality Combinators in NBG.
   Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-627).
 **)

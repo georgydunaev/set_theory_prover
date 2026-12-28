@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_ordinals.ML
+  set_theory_prover/program/mktd3/library/nbg_ordinals.ML
   Morse-Kelley Von Neumann Ordinals, Trichotomy, Burali-Forti & Transfinite Recursion.
   Architected & Implemented by Antigravity (Tickets TKT-044, TKT-045, TKT-046).
 
