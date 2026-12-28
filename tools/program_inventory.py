@@ -201,6 +201,7 @@ ROLES = {
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
+    "shared/libs/display_name.ML": ("tool", "names of variables written like LaTeX, and how a reader sees them"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
     "experiments/lcf.ML": ("experiment", "a separate LCF-style pedestal"),

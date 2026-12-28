@@ -54,8 +54,7 @@ fun outline_rows () =
                       EInject (HA (ApStmt (_, _, EInject (HQuote c)))) =>
                         Truth.Expression.dStr dStr_init c
                     | _ => Stmt.Expression.dStr dStr_init se) handle _ => "")
-        val fm = print ()
-        val _ = remember_statement label print
+        val fm = remember_statement label print
       in
         ("L." ^ Int.toString i, "Lem", label, fm, "")
       end
@@ -204,14 +203,16 @@ fun write_outline () : int =
           SOME key => key
         | NONE => (HashArray.update (keys, text, text); text)
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
-    fun sequent stmt = html_escape (strip_ansi (with_show_types false (fn () =>
-                            Stmt.Expression.dStr dStr_init stmt)))
+    (* the text that says which sequents are the same: the names are those of the syntax tree *)
+    fun plain show = strip_ansi (with_show_types false show)
+    (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)
+    fun shown_as key show = if DisplayName.may_occur key then plain (fn () => TreePrinter.names_shown show) else key
+    fun shown show = shown_as (plain show) show
+    fun sequent stmt = html_escape (shown (fn () => Stmt.Expression.dStr dStr_init stmt))
     fun example beforeStmt added afterStmt =
       htP "Premise" ^ htPre (sequent beforeStmt) ^
-      htP ("Append " ^ htElem "mark" (htCode (html_escape (strip_ansi
-        (with_show_types false (fn () => Ctx.Expression.dStr dStr_init added)))))) ^
+      htP ("Append " ^ htElem "mark" (htCode (html_escape (shown (fn () => Ctx.Expression.dStr dStr_init added))))) ^
       htP "Conclusion" ^ htPre (sequent afterStmt)
-    fun plain show = strip_ansi (with_show_types false show)
     (* The conclusion of an inference, computed once per shared proof object.
        [WHY] #8214: NodeMemo compares nodes by identity; it is only a cache here and cannot influence the pages. A node
        holds nothing but the conclusion and its text, which are functions of the proof alone; a
@@ -229,15 +230,15 @@ fun write_outline () : int =
                Prf_id (PAlias_prf (_, ps, body)) =>
                  Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
              | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p})
-    fun sequent_parts st =
+    fun sequent_parts text st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
-            SOME (plain (fn () => Theory.Expression.dStr dStr_init thy),
-                  plain (fn () => Ctx.Expression.dStr dStr_init ctx),
-                  plain (fn () => Truth.Expression.Expression.dStr dStr_init fm))
+            SOME (text (fn () => Theory.Expression.dStr dStr_init thy),
+                  text (fn () => Ctx.Expression.dStr dStr_init ctx),
+                  text (fn () => Truth.Expression.Expression.dStr dStr_init fm))
         | _ => NONE
     fun sequent_key st =
-      case sequent_parts st of
+      case sequent_parts plain st of
           SOME (t, c, f) => String.concatWith "\n" [t, c, f]
         | NONE => plain (fn () => Stmt.Expression.dStr dStr_init st)
     (* [WHY] A step whose sequent is the statement of another named result (an index theorem or a
@@ -252,9 +253,9 @@ fun write_outline () : int =
        which tools/render_proof_constructors.py reads. It used to parse the derivation HTML,
        which broke when the page format changed. *)
     fun sequent_text st =
-      case sequent_parts st of
+      case sequent_parts shown st of
           SOME (t, c, f) => "(" ^ t ^ "," ^ c ^ s_derives ^ f ^ ")"
-        | NONE => plain (fn () => Stmt.Expression.dStr dStr_init st)
+        | NONE => shown (fn () => Stmt.Expression.dStr dStr_init st)
     type constructor_example = {size: int, step: derivation_step, premises: derivation_step list}
     val constructor_examples : (string * constructor_example) list ref = ref []
     fun record_example (rule, size, step, premises) =
@@ -401,13 +402,15 @@ fun write_outline () : int =
                   (List.tabulate (root + 1, fn i => root - i))
         val _ = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
         val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
-        (* theory, context and formula of a step: the texts from its key (sequent_key) *)
+        (* theory, context and formula of a step: the texts from its key (sequent_key), with the names as they are shown *)
         fun parts ({key, proof, ...} : step) =
           case (#statement (node_of proof), Substring.position "\n" (Substring.full key)) of
-              (EInject (HA (ApStmt (_, ctx, fm))), (t, rest)) =>
+              (EInject (HA (ApStmt (thy, ctx, fm))), (t, rest)) =>
                 let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
-                in {theory = Substring.string t, context = (ctx, Substring.string c),
-                    formula = (fm, Substring.string (Substring.triml 1 f))} end
+                    fun part text show = shown_as (Substring.string text) show
+                in {theory = part t (fn () => Theory.Expression.dStr dStr_init thy),
+                    context = (ctx, part c (fn () => Ctx.Expression.dStr dStr_init ctx)),
+                    formula = (fm, part (Substring.triml 1 f) (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
         val names = DerivationNames.table ()
         fun grouped print = TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print)
@@ -599,8 +602,7 @@ fun write_outline () : int =
              List.exists (fn (_,_,entry,_,_) => entry = name) entryRows then NONE
           else let val fm = PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert name)
                    fun printFm () = with_show_types false (fn () => Truth.Expression.dStr dStr_init fm)
-                   val _ = remember_statement name printFm
-               in SOME (one ("", "Def", name, printFm (), "")) end
+               in SOME (one ("", "Def", name, remember_statement name printFm, "")) end
       | registeredRow _ = NONE
     val definitions = List.mapPartial registeredRow spec
     val statements = definitions @ List.map one entryRows

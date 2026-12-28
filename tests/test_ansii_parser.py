@@ -49,6 +49,7 @@ PolyML.use "mktd1/pedestal/01_core_ast.ML";
 PolyML.use "mktd1/pedestal/02_globvars.ML";
 PolyML.use "mktd1/pedestal/03_printers.ML";
 PolyML.use "mktd1/pedestal/04_subst.ML";
+PolyML.use "shared/libs/display_name.ML";
 PolyML.use "mktd1/ansii_parser.ML";
 
 fun assertTrue (name: string) (cond: bool) : unit =
