@@ -35,7 +35,7 @@ class CostPage(unittest.TestCase):
         runs.mkdir()
         line = "{}\tabc\t{}\t{}\t{}\t{}\n".format
         today, old = NOW.isoformat(), (NOW - timedelta(days=30)).isoformat()
-        (runs / "1.tsv").write_text(line(today, "--full (weekly run)", "4m. exporter (#8189)", "120", "PASS")
+        (runs / "1.tsv").write_text(line(today, "--full (scheduled full run)", "4m. exporter (#8189)", "120", "PASS")
                                     + line(today, "--changed", "4m. exporter (#8189)", "60", "FAIL")
                                     + line(today, "--changed", "5c. quick <step>", "1", "PASS")
                                     + line(today, "--changed", "4x. skipped", "0", "SKIP")
@@ -53,7 +53,7 @@ class CostPage(unittest.TestCase):
         ran = costs.operations(NOW - timedelta(days=7))
         self.assertEqual(costs.slowest(ran)[0], ("4m. exporter", "3.0 min", "2", "1.5 min"))
         self.assertEqual(costs.repeated(ran, self.site, since), [("4m. exporter", "2"), ("publish the pages of NBGT", "2")])
-        self.assertEqual(costs.full_runs(ran), [("2026-12-28", "weekly run")])
+        self.assertEqual(costs.full_runs(ran), [("2026-12-28", "scheduled full run")])
         self.assertIn(("site: MKTD3/", "2.0 MB"), costs.disk(self.site))
         page = costs.page(self.site, 7, NOW)
         self.assertIn("5c. quick &lt;step&gt;", page)

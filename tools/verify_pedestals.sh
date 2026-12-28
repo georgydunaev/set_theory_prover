@@ -47,11 +47,11 @@ REASON=""
 case "${MODE}" in
   fast|--changed) [ "$#" -le 1 ] || usage ;;
   --full)
-    # The weekly run (tools/regen_site_detached.sh) sets OBELISK_WEEKLY.
-    if [ -n "${OBELISK_WEEKLY:-}" ] && [ "$#" -eq 1 ]; then REASON="weekly run"
+    # The scheduled full run (tools/regen_site_detached.sh) sets OBELISK_FULL_RUN.
+    if [ -n "${OBELISK_FULL_RUN:-}" ] && [ "$#" -eq 1 ]; then REASON="scheduled full run"
     elif [ "$#" -eq 3 ] && [ "$2" = --because ] && [ -n "$3" ]; then REASON="$3"
     else
-      echo "Full runs are weekly (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
+      echo "Full runs have a schedule (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
       exit 2
     fi ;;
   *) usage ;;

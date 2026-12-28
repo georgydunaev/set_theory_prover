@@ -4,7 +4,7 @@
 #
 #   bash tools/publish_pdfs_detached.sh            # start (returns at once)
 #   bash tools/publish_pdfs_detached.sh --force    # rebuild all PDFs even if no source changed
-#   bash tools/publish_pdfs_detached.sh --outlines # the PDFs of the outlines too (the weekly run does this)
+#   bash tools/publish_pdfs_detached.sh --outlines # the PDFs of the outlines too (the full site run does this)
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/reference/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
@@ -199,7 +199,7 @@ fi
 
 # [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[mktd3|obt|html|pdf]"): the
 # outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
-# publishes the pages and then starts this lane again. Once a week (operator, 2026-12-28): they were half of all PDF builds.
+# publishes the pages and then starts this lane again. Only in the full run (operator, 2026-12-28): they were half of all PDF builds.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
 if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
     || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; }; then
