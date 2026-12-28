@@ -223,9 +223,7 @@ Schema split_kernel (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (M : 
       (eq_map (el H) (el H) (t. (gadd H x (gneg H t))) (P x) (gzero H) e)
       (eq_trans (el H) (gadd H x (gneg H (gzero H))) (gadd H x (gzero H)) x
         (eq_map (el H) (el H) (t. (gadd H x t)) (gneg H (gzero H)) (gzero H)
-          (eq_trans (el H) (gneg H (gzero H)) (gadd H (gzero H) (gneg H (gzero H))) (gzero H)
-            (eq_sym (el H) (gadd H (gzero H) (gneg H (gzero H))) (gneg H (gzero H)) (gzero_left H (gneg H (gzero H))))
-            (group_neg_right H (gzero H))))
+          (group_neg_zero H))
         (group_zero_right H x)))
     (snd (sp x))) ;
 
