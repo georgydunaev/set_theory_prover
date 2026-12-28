@@ -31,7 +31,7 @@ Delete this file when the issues in work are closed.
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). For the operator to confirm: `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. Open: the theory files and printers of the other systems |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
-| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. **Before the next publication** apply `docs/want/plans/derivation_names_site.patch` in the site repository in the same step: its present JavaScript cannot draw the new data. Open: names with parameters |
+| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
 
 What is "in work" is in the history only when a commit names its ticket. Otherwise start it again.
 
