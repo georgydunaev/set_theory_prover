@@ -540,7 +540,7 @@ and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_cha
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).
 
-`generated/certificates/mktd3_arithmetic.json` is a report on 11 theorems of arithmetic over the type `Nat` of MKTD3.
+The exporter `program/site/certificate_exporter.ML` writes a report (mktd3_arithmetic.json) on 11 theorems of arithmetic over the type `Nat` of MKTD3.
 Its statements and proof programs come from `PeanoInductiveRecursion.theorems`; the type checker accepts them in a
 context that declares only `False`, so they rest on no assumption.
 
