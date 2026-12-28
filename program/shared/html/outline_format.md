@@ -56,8 +56,8 @@ Layout:
   the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
   (`MKTD3_outline.html#Pairs__thm_dunaev_pair_injectivity`) and a comment `# Name__row` in the
   theory file. The derived names are for display only; the real names do not change;
-- a signature `{signature}` introduces symbols: it holds only types, constants and definitions, and the generator refuses any
-  other row in it. It gives no derived names: a row keeps those of the structure around the signature;
+- a signature `{signature}` introduces symbols: it holds only types, constants and definitions, with the lemmas `lem_X_membership` that
+  follow their definitions, and the generator refuses any other row in it. It gives no derived names: a row keeps those of the structure around the signature;
 - a place `[name]` is a line of its own. `[pedestal]` (MKTD1A) is the subsection with the rules of the pedestal.
   `[membership]` is where the lemmas `lem_X_membership` of the definitions above it stand, because their proofs cite
   axioms that come after those definitions.

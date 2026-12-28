@@ -1475,6 +1475,7 @@ fun outline_tree {spec : outline_spec_line list,
       let
         fun declares (OlItem {name, kind, ...}) =
               outline_kind_rank kind < 2 orelse hd (String.tokens Char.isSpace kind) = "Def" orelse
+              isSome (follows name) orelse   (* a lemma that states what its definition says *)
               raise Fail ("outline: the signature " ^ title ^ " has the row " ^ name ^ ", which is no declaration or definition")
           | declares (OlSection {children, ...}) = List.all declares children
           | declares (OlNote _) = true

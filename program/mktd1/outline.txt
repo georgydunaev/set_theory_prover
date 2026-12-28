@@ -242,16 +242,6 @@ thm_dependent_conditional_true
 thm_dependent_conditional_false
 def_reduced_var_subst
 thm_reduced_var_subst_laws
-== Pairs {Pairs}
-def_kuratowski_pair
-def_tagged_projection
-def_first_projection
-def_second_projection
-thm_dunaev_first_projection
-thm_dunaev_second_projection
-thm_dunaev_opair_injective
-thm_projections_of_pair
-
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
 def_limit_ordinal
@@ -282,6 +272,16 @@ thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
 
+= Ordered pairs {Pairs}
+def_kuratowski_pair
+def_tagged_projection
+def_first_projection
+def_second_projection
+thm_dunaev_first_projection
+thm_dunaev_second_projection
+thm_dunaev_opair_injective
+thm_projections_of_pair
+
 = Functions {Functions}
 == Kinds of functions and relations {signature}
 def_pure_part
@@ -303,9 +303,9 @@ thm_set_valued_domain
 thm_class_map_by_image
 thm_family_evaluation
 thm_evaluation_at_unique_pair
+thm_pure_graph_components
 lem_class_function_sub
 thm_class_function_agreement
-thm_pure_graph_components
 thm_class_function_value_is_set
 thm_class_function_pair_value
 thm_class_function_graph_pair
@@ -352,16 +352,16 @@ def_ordinal_successor_map
 def_ordinal_sum
 thm_ordinal_sum_in_on
 thm_ordinal_sum_members
+thm_ordinal_sum_contains_left
 thm_ordinal_sum_zero
+thm_ordinal_sum_right_monotone
 thm_ordinal_zero_sum
 thm_ordinal_sum_successor
 thm_ordinal_sum_one
 thm_ordinal_sum_limit
-thm_ordinal_sum_right_monotone
 thm_ordinal_sum_reflects_order
 thm_ordinal_sum_left_cancellation
 thm_ordinal_sum_left_monotone
-thm_ordinal_sum_contains_left
 thm_ordinal_sum_contains_right
 thm_ordinal_sum_associative
 thm_ordinal_sum_is_limit
@@ -528,9 +528,9 @@ thm_product_with_singleton_tag
 thm_class_product_empty
 thm_class_product_proper
 thm_class_sum_set
-thm_class_sum_monotone
 thm_class_sum_left_member
 thm_class_sum_right_member
+thm_class_sum_monotone
 thm_class_sum_cardinality_cong
 thm_class_sum_commutative
 thm_class_sum_associative
@@ -908,8 +908,8 @@ def_syntax_closed
 def_term_codes
 def_formula_codes
 def_argument_codes
-thm_syntax_codes_closed
 thm_syntax_code_induction
+thm_syntax_codes_closed
 thm_syntax_codes_in_hf
 thm_code_of_variable_x
 thm_code_of_no_self_member
