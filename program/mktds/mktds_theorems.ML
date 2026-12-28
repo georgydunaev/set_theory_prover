@@ -50,7 +50,8 @@ struct
       (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
       List.map sml_entry
         let
-          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSTheoryTowers MKTDSMetalemmaVerifier
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
+               MKTDSMetalemmaVerifier
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -88,6 +89,12 @@ struct
            ("arithmetic_has_instance_axioms", "PA has the instantiation axioms for its terms", arithmetic_has_instance_axioms),
            ("arithmetic_has_instances", "PA proves each instance of a universal formula at a numeral from the formula", arithmetic_has_instances),
            ("arithmetic_proves_zero_plus", "a proof by induction in PA: for all x, 0 + x = x", arithmetic_proves_zero_plus),
+           ("closed_terms_are_terms", "a closed term is a term of Peano arithmetic", closed_terms_are_terms),
+           ("closed_terms_have_no_variables", "the open variable is not free in a closed term", closed_terms_have_no_variables),
+           ("numerals_are_closed", "the numerals are closed terms", numerals_are_closed),
+           ("closed_terms_have_values", "for each closed term t, PA proves t = k for some numeral k", closed_terms_have_values),
+           ("different_numerals_refuted", "PA refutes each equation between two different numerals", different_numerals_refuted),
+           ("arithmetic_decides_equations", "PA proves or refutes each equation between closed terms", arithmetic_decides_equations),
            ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
            ("tower_begins", "the tower of theories begins with d", tower_begins),
            ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),
