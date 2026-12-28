@@ -30,6 +30,7 @@ Delete this file before the branch is merged.
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
 | #33 | The question is answered: yes. D1 for `thm_derivable_sequents_closed` is proved in one process in 6.6 minutes with 3.5 GB (PLAN 10, second measurement; `program/experiments/mktd1_proof_codes.ML`). So the size no longer blocks steps 4.6 to 4.10. Order: #35 (ready: what it needs is done), #34 and #36, #37, #38, then #7 and #8. For large theorems the code stands as a constant; that it equals Enc of the formula is written out only below 1000 nodes |
 | #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
+| #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). For the operator to confirm: `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. Open: the theory files and printers of the other systems |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Formulas, LaTeX and links come from the syntax tree (`program/mktd1/site/mktd1_tree_printer.ML`). Open: the handwritten formation rules (two scanners) and part 3, the tables of `symbol_pages.ML` |
 | #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. **Before the next publication** apply `docs/want/plans/derivation_names_site.patch` in the site repository in the same step: its present JavaScript cannot draw the new data. Open: names with parameters |
@@ -37,7 +38,7 @@ Delete this file before the branch is merged.
 What is "in work" is on this branch only when a commit names its ticket. Otherwise start it again.
 
 - Decided by the operator on 2026-12-27 (comments of the issues): #61 yes, merged here from the branch of the other session; #59 yes, done; #40 postponed.
-- Decided by the operator on 2026-12-28: #64 yes, for new names only (existing names stay, since a name is part of a statement and of its code). Order: the shape of a name and its one display function, then measure the cost, after #27 because both change the tree printer. Also: ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
+- Decided by the operator on 2026-12-28: #64 yes, for new names only (existing names stay, since a name is part of a statement and of its code). Also: ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
 - Repaired, wait for one real site run: #25.
 - Long programmes, not started here: all others.
 - Pull request #2 comes from another session; it is not touched here.
