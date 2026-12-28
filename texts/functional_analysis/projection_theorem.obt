@@ -187,7 +187,7 @@ Schema nearest_orthogonal (E : InnerProductSpace) (M : (Subset (vectors E))) (s 
 
 Schema part_unique (E : InnerProductSpace) (M : (Subset (vectors E))) (s : (SubspaceOf E M)) (x : (Vector E)) (u : (Vector E)) (v : (Vector E)) (a : (PartIn E M x u)) (b : (PartIn E M x v))
     : (Id (Vector E) v u) :=
-  (decomposition_unique (vectors E) (Cx E) (r. s. (ip E r s)) (r. s. t. ((((fst (fst (space_laws E))) r) s) t)) (r. e. (((snd (snd (snd (snd (snd (fst (space_laws E))))))) r) e)) (r. (M r)) (r. s'. p. q. (((((fst (snd s)) r) s') p) q))
+  (decomposition_unique (vectors E) (Cx E) (fn (r : (el (vectors E))) => (fn (s : (el (vectors E))) => (ip E r s))) (fst (fst (space_laws E))) (snd (snd (snd (snd (snd (fst (space_laws E))))))) (r. (M r)) (r. s'. p. q. (((((fst (snd s)) r) s') p) q))
     v (vsub E x v) u (vsub E x u) (fst b) (snd b) (fst a) (snd a) (eq_trans (Vector E) (gadd (vectors E) v (vsub E x v)) x (gadd (vectors E) u (vsub E x u)) (group_add_sub (vectors E) v x) (eq_sym (Vector E) (gadd (vectors E) u (vsub E x u)) x (group_add_sub (vectors E) u x)))) ;
 
 Schema part_exists (em : ExcludedMiddle) (E : InnerProductSpace) (h : (HilbertSpace E)) (M : (Subset (vectors E))) (cl : (ClosedSet E M)) (s : (SubspaceOf E M)) (x : (Vector E))

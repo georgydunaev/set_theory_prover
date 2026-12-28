@@ -26,7 +26,7 @@ abbrevFm SmallerForm (E : InnerProductSpace) (P : (Operator E)) (Q : (Operator E
 Schema projection_form (E : InnerProductSpace) (P : (Operator E)) (Pp : (OrthogonalProjection E P)) (x : (Vector E))
     : (Id (el (Cx E)) (ip E (P x) x) (creal E (nsq E (P x)))) :=
   (eq_trans (el (Cx E)) (ip E (P x) x) (ip E (P x) (P x)) (creal E (nsq E (P x)))
-    (projection_left (vectors E) (Cx E) (r. s. (ip E r s)) (r. s. m. ((((fst (snd (fst (space_laws E)))) r) s) m)) P (both (Additive (vectors E) (vectors E) P) (Idempotent (vectors E) P) (fst Pp) (fst (snd Pp))) (r. s. h. ((((snd (snd Pp)) r) s) h)) x x)
+    (projection_left (vectors E) (Cx E) (fn (r : (el (vectors E))) => (fn (s : (el (vectors E))) => (ip E r s))) (fst (snd (fst (space_laws E)))) P (both (Additive (vectors E) (vectors E) P) (Idempotent (vectors E) P) (fst Pp) (fst (snd Pp))) (r. s. h. ((((snd (snd Pp)) r) s) h)) x x)
     (eq_sym (el (Cx E)) (creal E (nsq E (P x))) (ip E (P x) (P x)) (fst ((snd (space_laws E)) (P x))))) ;
 
 # |x|^2 = |P x|^2 + |x - P x|^2, so |P x|^2 <= |x|^2.

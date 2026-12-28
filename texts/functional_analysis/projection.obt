@@ -30,42 +30,42 @@ Schema projection_kernel (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProjection 
       (group_neg_right H (P x)))) ;
 
 # (7.1), first equation
-Schema projection_left (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_right(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g x (gadd H y z)) (gadd K (g x y) (g x z))))
+Schema projection_left (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
+    (g_add_right : (AdditiveRight H K g))
     (P : (Map H H)) (Pp : (IsProjection H P))
-    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
+    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) ((g (P x)) w) (gzero K)))
     (x : (el H)) (y : (el H))
-    : (Id (el K) (g (P x) y) (g (P x) (P y))) :=
-  (group_sub_zero K (g (P x) y) (g (P x) (P y))
-    (eq_trans (el K) (gadd K (g (P x) y) (gneg K (g (P x) (P y)))) (g (P x) (gadd H y (gneg H (P y)))) (gzero K)
-      (eq_sym (el K) (g (P x) (gadd H y (gneg H (P y)))) (gadd K (g (P x) y) (gneg K (g (P x) (P y)))) (group_hom_sub H K (u. (g (P x) u)) (u. v. (g_add_right (P x) u v)) y (P y)))
+    : (Id (el K) ((g (P x)) y) ((g (P x)) (P y))) :=
+  (group_sub_zero K ((g (P x)) y) ((g (P x)) (P y))
+    (eq_trans (el K) (gadd K ((g (P x)) y) (gneg K ((g (P x)) (P y)))) ((g (P x)) (gadd H y (gneg H (P y)))) (gzero K)
+      (eq_sym (el K) ((g (P x)) (gadd H y (gneg H (P y)))) (gadd K ((g (P x)) y) (gneg K ((g (P x)) (P y)))) (group_hom_sub H K (u. ((g (P x)) u)) (u. v. (((g_add_right (P x)) u) v)) y (P y)))
       (P_orth x (gadd H y (gneg H (P y))) (projection_kernel H P Pp y)))) ;
 
 # (7.1), second equation
-Schema projection_right (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
+Schema projection_right (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
     (P : (Map H H)) (Pp : (IsProjection H P))
-    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
-    (g_add_left(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g (gadd H x y) z) (gadd K (g x z) (g y z))))
-    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) (g x y) (gzero K))) : (Id (el K) (g y x) (gzero K)))
+    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) ((g (P x)) w) (gzero K)))
+    (g_add_left : (AdditiveLeft H K g))
+    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) ((g x) y) (gzero K))) : (Id (el K) ((g y) x) (gzero K)))
     (x : (el H)) (y : (el H))
-    : (Id (el K) (g x (P y)) (g (P x) (P y))) :=
-  (group_sub_zero K (g x (P y)) (g (P x) (P y))
-    (eq_trans (el K) (gadd K (g x (P y)) (gneg K (g (P x) (P y)))) (g (gadd H x (gneg H (P x))) (P y)) (gzero K)
-      (eq_sym (el K) (g (gadd H x (gneg H (P x))) (P y)) (gadd K (g x (P y)) (gneg K (g (P x) (P y)))) (group_hom_sub H K (u. (g u (P y))) (u. v. (g_add_left u v (P y))) x (P x)))
+    : (Id (el K) ((g x) (P y)) ((g (P x)) (P y))) :=
+  (group_sub_zero K ((g x) (P y)) ((g (P x)) (P y))
+    (eq_trans (el K) (gadd K ((g x) (P y)) (gneg K ((g (P x)) (P y)))) ((g (gadd H x (gneg H (P x)))) (P y)) (gzero K)
+      (eq_sym (el K) ((g (gadd H x (gneg H (P x)))) (P y)) (gadd K ((g x) (P y)) (gneg K ((g (P x)) (P y)))) (group_hom_sub H K (u. ((g u) (P y))) (u. v. (((g_add_left u) v) (P y))) x (P x)))
       (g_zero (P y) (gadd H x (gneg H (P x))) (P_orth y (gadd H x (gneg H (P x))) (projection_kernel H P Pp x))))) ;
 
 # Corollary 7.4.14: an orthogonal projection is symmetric
-Schema projection_symmetric (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_right(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g x (gadd H y z)) (gadd K (g x y) (g x z))))
+Schema projection_symmetric (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
+    (g_add_right : (AdditiveRight H K g))
     (P : (Map H H)) (Pp : (IsProjection H P))
-    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
-    (g_add_left(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g (gadd H x y) z) (gadd K (g x z) (g y z))))
-    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) (g x y) (gzero K))) : (Id (el K) (g y x) (gzero K)))
+    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) ((g (P x)) w) (gzero K)))
+    (g_add_left : (AdditiveLeft H K g))
+    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) ((g x) y) (gzero K))) : (Id (el K) ((g y) x) (gzero K)))
     (x : (el H)) (y : (el H))
-    : (Id (el K) (g (P x) y) (g x (P y))) :=
-  (eq_trans (el K) (g (P x) y) (g (P x) (P y)) (g x (P y))
+    : (Id (el K) ((g (P x)) y) ((g x) (P y))) :=
+  (eq_trans (el K) ((g (P x)) y) ((g (P x)) (P y)) ((g x) (P y))
     (projection_left H K g g_add_right P Pp P_orth x y)
-    (eq_sym (el K) (g x (P y)) (g (P x) (P y)) (projection_right H K g P Pp P_orth g_add_left g_zero x y))) ;
+    (eq_sym (el K) ((g x) (P y)) ((g (P x)) (P y)) (projection_right H K g P Pp P_orth g_add_left g_zero x y))) ;
 
 # Corollary 7.2.9: Q x = x - P x is a projection ...
 Schema complement_idempotent (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProjection H P))
@@ -78,20 +78,20 @@ Schema complement_idempotent (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProject
       (group_zero_right H (gadd H x (gneg H (P x)))))) ;
 
 # ... and an orthogonal one
-Schema complement_orthogonal (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
+Schema complement_orthogonal (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
     (P : (Map H H)) (Pp : (IsProjection H P))
-    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) (g (P x) w) (gzero K)))
-    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) (g x y) (gzero K))) : (Id (el K) (g y x) (gzero K)))
+    (P_orth(x : (el H)) (w : (el H)) (e : (Id (el H) (P w) (gzero H))) : (Id (el K) ((g (P x)) w) (gzero K)))
+    (g_zero(x : (el H)) (y : (el H)) (e : (Id (el K) ((g x) y) (gzero K))) : (Id (el K) ((g y) x) (gzero K)))
     (x : (el H)) (w : (el H)) (e : (Id (el H) (gadd H w (gneg H (P w))) (gzero H)))
-    : (Id (el K) (g (gadd H x (gneg H (P x))) w) (gzero K)) :=
-  (eq_trans (el K) (g (gadd H x (gneg H (P x))) w) (g (gadd H x (gneg H (P x))) (P w)) (gzero K)
-    (eq_map (el H) (el K) (u. (g (gadd H x (gneg H (P x))) u)) w (P w) (group_sub_zero H w (P w) e))
+    : (Id (el K) ((g (gadd H x (gneg H (P x)))) w) (gzero K)) :=
+  (eq_trans (el K) ((g (gadd H x (gneg H (P x)))) w) ((g (gadd H x (gneg H (P x)))) (P w)) (gzero K)
+    (eq_map (el H) (el K) (u. ((g (gadd H x (gneg H (P x)))) u)) w (P w) (group_sub_zero H w (P w) e))
     (g_zero (P w) (gadd H x (gneg H (P x))) (P_orth w (gadd H x (gneg H (P x))) (projection_kernel H P Pp x)))) ;
 
 # Proposition 7.2.12. P, Q stand for P_U, P_V. The range of a projection is the set of the x with P x = x, so U c= V says
 # that P x = x gives Q x = x.
 Schema smaller_range (H : AbelianGroup)
-    (P(x : (el H)) : (el H)) (Q(x : (el H)) : (el H))
+    (P : (Map H H)) (Q : (Map H H))
     (P_idem(x : (el H)) : (Id (el H) (P (P x)) (P x)))
     (e(x : (el H)) (p : (Id (el H) (P x) x)) : (Id (el H) (Q x) x))
     (x : (el H))
@@ -100,7 +100,7 @@ Schema smaller_range (H : AbelianGroup)
 
 # (ii) gives (i)
 Schema smaller_range_converse (H : AbelianGroup)
-    (P(x : (el H)) : (el H)) (Q(x : (el H)) : (el H))
+    (P : (Map H H)) (Q : (Map H H))
     (e(x : (el H)) : (Id (el H) (Q (P x)) (P x)))
     (x : (el H)) (p : (Id (el H) (P x) x))
     : (Id (el H) (Q x) x) :=
@@ -111,42 +111,42 @@ Schema smaller_range_converse (H : AbelianGroup)
       p)) ;
 
 # (ii) gives (iii): for symmetric P and Q, if Q P = P then P Q = P
-Schema product_flip (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_left(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g (gadd H x y) z) (gadd K (g x z) (g y z))))
-    (g_definite(x : (el H)) (e : (Id (el K) (g x x) (gzero K))) : (Id (el H) x (gzero H)))
-    (P(x : (el H)) : (el H)) (Q(x : (el H)) : (el H))
-    (P_sym(x : (el H)) (y : (el H)) : (Id (el K) (g (P x) y) (g x (P y))))
-    (Q_sym(x : (el H)) (y : (el H)) : (Id (el K) (g (Q x) y) (g x (Q y))))
+Schema product_flip (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
+    (g_add_left : (AdditiveLeft H K g))
+    (g_definite : (Definite H K g))
+    (P : (Map H H)) (Q : (Map H H))
+    (P_sym : (Symmetric H K g P))
+    (Q_sym : (Symmetric H K g Q))
     (e(x : (el H)) : (Id (el H) (Q (P x)) (P x)))
     (x : (el H))
     : (Id (el H) (P (Q x)) (P x)) :=
   (inner_product_separates H K g g_add_left g_definite (P (Q x)) (P x) (y.
-    (eq_trans (el K) (g (P (Q x)) y) (g (Q x) (P y)) (g (P x) y)
-      (P_sym (Q x) y)
-      (eq_trans (el K) (g (Q x) (P y)) (g x (Q (P y))) (g (P x) y)
-        (Q_sym x (P y))
-        (eq_trans (el K) (g x (Q (P y))) (g x (P y)) (g (P x) y)
-          (eq_map (el H) (el K) (u. (g x u)) (Q (P y)) (P y) (e y))
-          (eq_sym (el K) (g (P x) y) (g x (P y)) (P_sym x y))))))) ;
+    (eq_trans (el K) ((g (P (Q x))) y) ((g (Q x)) (P y)) ((g (P x)) y)
+      ((P_sym (Q x)) y)
+      (eq_trans (el K) ((g (Q x)) (P y)) ((g x) (Q (P y))) ((g (P x)) y)
+        ((Q_sym x) (P y))
+        (eq_trans (el K) ((g x) (Q (P y))) ((g x) (P y)) ((g (P x)) y)
+          (eq_map (el H) (el K) (u. ((g x) u)) (Q (P y)) (P y) (e y))
+          (eq_sym (el K) ((g (P x)) y) ((g x) (P y)) ((P_sym x) y))))))) ;
 
 # (iii) gives (ii)
-Schema product_flip_converse (H : AbelianGroup) (K : AbelianGroup) (g(x : (el H)) (y : (el H)) : (el K))
-    (g_add_left(x : (el H)) (y : (el H)) (z : (el H)) : (Id (el K) (g (gadd H x y) z) (gadd K (g x z) (g y z))))
-    (g_definite(x : (el H)) (e : (Id (el K) (g x x) (gzero K))) : (Id (el H) x (gzero H)))
-    (P(x : (el H)) : (el H)) (Q(x : (el H)) : (el H))
-    (P_sym(x : (el H)) (y : (el H)) : (Id (el K) (g (P x) y) (g x (P y))))
-    (Q_sym(x : (el H)) (y : (el H)) : (Id (el K) (g (Q x) y) (g x (Q y))))
+Schema product_flip_converse (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K))
+    (g_add_left : (AdditiveLeft H K g))
+    (g_definite : (Definite H K g))
+    (P : (Map H H)) (Q : (Map H H))
+    (P_sym : (Symmetric H K g P))
+    (Q_sym : (Symmetric H K g Q))
     (e(x : (el H)) : (Id (el H) (P (Q x)) (P x)))
     (x : (el H))
     : (Id (el H) (Q (P x)) (P x)) :=
   (inner_product_separates H K g g_add_left g_definite (Q (P x)) (P x) (y.
-    (eq_trans (el K) (g (Q (P x)) y) (g (P x) (Q y)) (g (P x) y)
-      (Q_sym (P x) y)
-      (eq_trans (el K) (g (P x) (Q y)) (g x (P (Q y))) (g (P x) y)
-        (P_sym x (Q y))
-        (eq_trans (el K) (g x (P (Q y))) (g x (P y)) (g (P x) y)
-          (eq_map (el H) (el K) (u. (g x u)) (P (Q y)) (P y) (e y))
-          (eq_sym (el K) (g (P x) y) (g x (P y)) (P_sym x y))))))) ;
+    (eq_trans (el K) ((g (Q (P x))) y) ((g (P x)) (Q y)) ((g (P x)) y)
+      ((Q_sym (P x)) y)
+      (eq_trans (el K) ((g (P x)) (Q y)) ((g x) (P (Q y))) ((g (P x)) y)
+        ((P_sym x) (Q y))
+        (eq_trans (el K) ((g x) (P (Q y))) ((g x) (P y)) ((g (P x)) y)
+          (eq_map (el H) (el K) (u. ((g x) u)) (P (Q y)) (P y) (e y))
+          (eq_sym (el K) ((g (P x)) y) ((g x) (P y)) ((P_sym x) y))))))) ;
 
 # (ii) and (iii) give (iv): Q - P is a projection
 Schema difference_idempotent (H : AbelianGroup) (P : (Map H H)) (Pp : (IsProjection H P))
