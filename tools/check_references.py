@@ -22,6 +22,7 @@ Checks, for every file scanned:
      object of type Fm, so a letter there is stored @Fm.Expression.
   6. (the book and the hand-written pages of the two sites) a snake_case name of an entry or lemma (lem_) has a page on the
      site. A name that exists only in the code tells a reader nothing. The documents of this repository may name code.
+  7. (the hand-written pages of the Obelisk site, with llms.txt and llms-full.txt) every path program/... exists here.
 
 Usage:  python3 tools/check_references.py [--quiet]   exit 1 if anything is flagged
 """
@@ -186,6 +187,23 @@ def check_file(path, byname, known, book_chapter=False, published=None):
     return sorted(set(issues))
 
 
+PROGRAM_PATH = re.compile(r"(?<![\w/.-])program/[\w./-]*\w")
+
+
+def missing_program_paths(path):
+    """The paths program/... in a page that name no file or folder of this repository (check 7)."""
+    text = strip_comments(open(path, encoding="utf-8", errors="replace").read(), path)
+    return [(text.count("\n", 0, m.start()) + 1, m.group(0) + " does not exist")
+            for m in PROGRAM_PATH.finditer(text) if not os.path.exists(os.path.join(REPO_DIR, m.group(0)))]
+
+
+def hand_written_pages():
+    """The files of check 7. docs/ of the site holds renderings of documents and the list of removed files."""
+    site = os.path.join(WS, "obeliskproofassistant.github.io")
+    return ([f for f in site_files("obeliskproofassistant.github.io") if not f.startswith(os.path.join(site, "docs", ""))]
+            + [f for f in (os.path.join(site, n) for n in ("llms.txt", "llms-full.txt")) if os.path.isfile(f)])
+
+
 def _match(s, i, step):
     """Index of the bracket matching the one at s[i]; step +1 scans right from '[', -1 left from ']'."""
     depth = 0
@@ -268,6 +286,12 @@ def main():
     if not quiet:
         for msg in slots:
             print("  " + msg)
+    lost = [(f, i) for f in hand_written_pages() for i in missing_program_paths(f)]
+    total += len(lost)
+    print("%-55s %3d issues" % ("paths program/... on hand-written pages", len(lost)))
+    if not quiet:
+        for f, (ln, msg) in lost:
+            print("  %s:%d: %s" % (os.path.relpath(f, WS), ln, msg))
     for label, files in groups:
         book = label.startswith("foundations")
         public = not label.startswith("set_theory_prover")
