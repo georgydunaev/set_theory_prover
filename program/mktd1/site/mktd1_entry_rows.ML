@@ -265,7 +265,6 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val texts = texts_of ename
     fun render view = render_captured view base_href ename
     val displayNum = outline_position ename
-    val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
     val ml_label = title_to_ml_label title

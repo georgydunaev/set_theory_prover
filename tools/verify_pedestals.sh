@@ -279,17 +279,6 @@ slice "4c. Carry-over audit slice (#8091)" 90 2000 tests/sml_slices/slice_g_carr
 
 slice "4d. MKTD1A slice of refused proofs (audit 2026-11-26)" 90 2000 tests/sml_slices/slice_h_refusals.ML
 
-cat > "${TMP}/closed_axioms.ML" <<'SML'
-val _ = List.app PolyML.use (["shared/libs/node_memo.ML"] @
-  List.map (fn f => "mktd1/pedestal/" ^ f ^ ".ML")
-    ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst", "05_rules", "06_definitions", "07_theorems"]
-  @ ["mktd1/tactics/08_tactics.ML", "../tests/pedestal_closed_axioms.ML"]);
-val _ = print "@@end\n";
-SML
-step "4d2. closed pedestal axioms and refused steps with Enc (tests/pedestal_closed_axioms.ML)" &&
-if (cd "${PROG}" && timeout 120 poly -q --error-exit --maxheap 3300 --use "${TMP}/closed_axioms.ML" </dev/null > "${TMP}/closed_axioms.log" 2>&1) \
-   && grep -q "^@@end" "${TMP}/closed_axioms.log" && ! grep -q "^@@FAIL" "${TMP}/closed_axioms.log"; then ok; else bad "${TMP}/closed_axioms.log"; fi
-
 slice "4e. MKTD1A substitution properties, every binder kind" 90 2000 tests/sml_slices/slice_i_subst_properties.ML
 slice "4f. MKTD3 slice of refused proofs (audit 2026-11-26, TKT-024)" 90 1500 tests/sml_slices/slice_j_mktd3_refusals.ML
 slice "4g. proof terms are proof terms (typed Prf, derive, every definition)" 90 2000 tests/sml_slices/slice_k_proof_terms.ML

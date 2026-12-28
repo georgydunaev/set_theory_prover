@@ -59,7 +59,6 @@ val sec2_range_plain = sec_first_num 2 ^ "-" ^ sec_last_num (2, sec2_count);
 val sec3_range_plain = sec_first_num 3 ^ "-" ^ sec_last_num (3, sec3_count);
 val sec4_range_plain = sec_first_num 4 ^ "-" ^ sec_last_num (4, sec4_count);
 val sec5_range_plain = sec_first_num 5 ^ "-" ^ sec_last_num (5, sec5_count);
-val full_range_plain = sec_first_num 1 ^ "-" ^ sec_last_num (5, sec5_count);
 
 val sec1_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (1, sec1_count);
 val sec2_range_html = sec_first_num 2 ^ "&ndash;" ^ sec_last_num (2, sec2_count);
@@ -341,10 +340,6 @@ fun ref_entry (ename: string) : string =
 fun rel_entry (ename: string) : string * string =
   (("../" ^ entries_page ^ "#") ^ ename,
    entry_status ename ^ " " ^ ename ^ ": " ^ entry_title ename);
-
-fun tbl_entry (ename: string, note: string) : string * string =
-  ((entries_page ^ "#") ^ ename,
-   ename ^ " (" ^ note ^ ")");
 
 val dynamic_entries_lines : (int * string) list =
   let
