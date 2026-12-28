@@ -144,6 +144,7 @@ struct
             move (fn w => eq vr' (code_bind y' w)) (impE (allE (Var p') i) (andE2 th)) (andE1 th)))
         val h = assume (sub_ ve vc)
         val th = substitution_induction p (on_variable, on_absent, on_app, on_bind) h
-      in allSetIs [x, t] (allIs [e, c] (impI (concl h) th)) end
+        val h' = assume (sub_ vr' vc)
+      in allSetIs [x, t] (allIs [e, c, r] (impIs [concl h, concl h'] (impE (allE vr' th) h'))) end
   end
 end;

@@ -203,9 +203,10 @@ struct
     (* the code e is t, if both are results of one substitution *)
     fun same_result sets h1 h2 = case (concl h1, concl h2) of
         (Node (_, _, [r', c', x', t']), Node (_, _, [e', _, _, _])) =>
-          impE (allE r' (impE (at_with sets [x', t', e', c'] U.substitution_is_unique) h2)) h1          (* r' = e' *)
+          impEs (at_with sets [x', t', e', c', r'] U.substitution_is_unique) [h2, h1]          (* r' = e' *)
       | _ => raise MKTDS "same_result"
-    fun absent_in facts sets x t = up_to A.language (free x t) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x (A.raw_term t))
+    (* [WHY] The prover of side conditions takes it as a hypothesis that a variable is a set; given proves that. *)
+    fun absent_in facts sets x t = E.given sets (up_to A.language (free x t) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x (A.raw_term t)))
 
     (* PA proves "for all u, for all z, u + S(z) = n --> not s", if it refutes s(k) for each k < n *)
     val none_below_proved =
