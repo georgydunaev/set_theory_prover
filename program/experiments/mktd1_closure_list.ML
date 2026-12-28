@@ -24,7 +24,7 @@ local
   (* |- (the name, its code term) in CodeTermPairs *)
   fun nameTermFact name =
     let
-      val eq = writtenForm true [name] (SyntaxAxiomKit.L 0)
+      val eq = writtenForm true [name] (SyntaxSchemaKit.L 0)
       fun term s = if s = emp then ruleAt 0 [] [] else if s = num 1 then tagTerm 1 else let val (a,b) = pairParts s in pairTerm (term a) (term b) end
       val fact = term (#2 (dest_eq (concl eq)))
     in rw (eqSym eq) (isCodeTerm (name,codeTermOf fact)) fact end
@@ -41,7 +41,7 @@ in
       val count = ref 0
       fun keep nm th =
         (count := !count + 1;
-         if size th > 20000 then say ("  " ^ nm ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ();
+         if size th > 3000 then say ("  " ^ nm ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ();
          ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th)
       val translation = translate {D = D,member = member,keep = keep}
       (* the closed formula number i, with its code as in the premise *)

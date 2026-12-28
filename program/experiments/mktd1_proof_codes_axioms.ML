@@ -24,6 +24,7 @@ local
             | PPedestalDef_prf _ => add (formula q) | PEqElemAx_prf => add (formula q) | PHeredityAx_prf => add (formula q)
             | PPairSetAx_prf => add (formula q) | PPowSetAx_prf => add (formula q) | POmegaSetAx_prf => add (formula q)
             | PTarskiAx_prf => add (formula q) | PSizeLimElimAx_prf => add (formula q) | PSizeLimIntroAx_prf => add (formula q)
+            | PEpsIndAx_prf => add (formula q)
             | _ => ()) ns end
     in List.app visit roots; (!names,!axioms,!count) end
   fun seconds t = Time.fmt 2 (Time.- (Time.now (),t))
