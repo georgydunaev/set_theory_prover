@@ -123,7 +123,7 @@ class StepMemory(unittest.TestCase):
 
 class Gate(unittest.TestCase):
     def test_a_full_run_without_a_reason_is_refused(self):
-        environment = {k: v for k, v in os.environ.items() if k != "OBELISK_WEEKLY"}
+        environment = {k: v for k, v in os.environ.items() if k != "OBELISK_FULL_RUN"}
         for arguments in (["--full"], ["--full", "--because", ""], ["--full", "--because"], ["--changed", "x"]):
             run = subprocess.run(["bash", str(ROOT / "tools/verify_pedestals.sh"), *arguments], env=environment,
                                  capture_output=True, text=True, timeout=100)

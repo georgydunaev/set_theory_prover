@@ -12,7 +12,7 @@ repositories beside this one count too; files that git ignores, and those that t
 
 [WHY] The memory is compared by content, so it may be shared by all clones and branches. In the cloud each thread has a
 new clone; the memory is then in the folder that the project's threads share (SHARED). A step that the memory does not
-know runs. A test for a file that does not exist is not seen; the weekly full run is there for that.
+know runs. A test for a file that does not exist is not seen; the scheduled full run is there for that.
 """
 from datetime import datetime, timezone
 import hashlib

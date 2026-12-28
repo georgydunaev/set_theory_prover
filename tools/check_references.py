@@ -229,7 +229,7 @@ def main():
     quiet = "--quiet" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
     try:
-        check_reports(Path(REPO_DIR), Path(DB).parent, certified=False)   # the certificate is weekly (PROJECT.dev.md)
+        check_reports(Path(REPO_DIR), Path(DB).parent, certified=False)   # the certificate is that of the last full run (PROJECT.dev.md)
     except (OSError, ValueError) as exc:
         print("Report freshness: %s; run the pedestal gate and SML exporter." % exc)
         return 1
