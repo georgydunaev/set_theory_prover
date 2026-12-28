@@ -106,7 +106,6 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/surface/proof_expression_reader.ML",
   "bridge/variant_bridge.ML",
   "experiments/hol_definitions.ML",
-  "experiments/hol_universe_definitions.ML",
   "mktd1/library/ast_formatter.ML"
 ];
 

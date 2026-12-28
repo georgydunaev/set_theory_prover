@@ -103,6 +103,12 @@ class ReportConsistency(unittest.TestCase):
         self.assertEqual(slots('(\U0001d618,[G@Ctx.Expression]⊢[c@Fm.Expression])'), [])
         self.assertEqual(slots('([P@Fm]∧(\U0001d618,[]⊢⟦[P@Fm.Expression]⟧))'), [])
 
+    def test_program_path_on_a_page_exists(self):
+        page = self.directory / "page.html"
+        page.write_text("<!-- program/old.ML -->\n<code>program/mktd1/pedestal/typetheory.ML</code>, <code>program/mktd1/library/</code>\n"
+                        "<code>program/types/typetheory.ML</code>\n")
+        self.assertEqual(checker.missing_program_paths(str(page)), [(3, "program/types/typetheory.ML does not exist")])
+
 
 if __name__ == '__main__':
     unittest.main()
