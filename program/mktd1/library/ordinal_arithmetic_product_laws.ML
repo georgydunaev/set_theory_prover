@@ -86,7 +86,7 @@ in
     let val z0 = lift (gl_of ma) zeroOn
     in chain (by thm_ordinal_product_successor [ma,z0] [])
          (chain (congruence (fn t => ordSum (t,a)) (by thm_ordinal_product_zero [ma] []))
-                (use (freshAll thm_ordinal_zero_sum [a]) ma)) end))
+                (use (allE thm_ordinal_zero_sum [a]) ma)) end))
   val thm_ordinal_one_product = verify "thm_ordinal_one_product"
     (renamed [vb] (ordinalInduction [] vb (fn t => Eq (ordProd (one,t)) t) (fn onB => fn earlier =>
       let val b = subject onB val g = gl_of onB val m1 = lift g oneOn

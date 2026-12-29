@@ -4,10 +4,12 @@
 `use "FILE.obt";` stands alone on a line before the first block; the path starts at the directory of
 the file. program/obt/obt_files.ML checks a file after the statements of the files it uses.
 
-[WHY] A verdict is kept under a hash of the type checker and of every text that the check read, so it is
-the verdict of exactly this check. `fresh` ignores what is kept. The texts are read once and passed on
-as read: a file that changes meanwhile does not get the verdict of its old text.
+[WHY] A verdict is kept under a hash of the type checker, of the program that runs it, of the version of Poly/ML and
+of every text that the check read, so it is the verdict of exactly this check. `fresh` ignores what is kept. The type
+checker and the texts are read once and passed on as read: a file that changes meanwhile does not get the verdict of
+its old text. The hash is no signature (decision systems/signed-verdicts): it finds changes, not forgeries.
 """
+import functools
 import hashlib
 import json
 import os
@@ -15,9 +17,18 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from tools.polyml import poly_version  # noqa: E402
+
 STORE = os.path.join(REPO, "build", "obt_verdicts")
 CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_files.ML")]
+DRIVER = os.path.join(REPO, "tools", "theory_check.py")
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')
+
+
+def content(path):
+    with open(path, "rb") as f:
+        return f.read()
 
 
 class UseError(Exception):
@@ -48,7 +59,19 @@ class Files:
     def __init__(self):
         self.texts = {}
         self.direct = {}
-        self.checked = set()  # the keys of the checks made with this object
+        self.keys = {}
+        self.checked = {}     # path -> its verdicts, or None if the check did not end: the checks made with this object
+        self.seconds = {}     # path -> the time of that check
+        self.alone = set()    # files whose check did not end in a process with others
+
+    @functools.cached_property
+    def checker(self):
+        return [content(source) for source in CHECKER]
+
+    @functools.cached_property
+    def system(self):
+        """What decides a verdict besides the texts. [WHY] No commit: it changes with every other file, and does not show an edit."""
+        return [*self.checker, content(DRIVER), poly_version().encode()]
 
     def closure(self, path, above=()):
         """The files that `path` uses, directly or not, each after those it uses; then `path`."""
@@ -72,15 +95,17 @@ class Files:
         return "\n".join(self.texts[p] for p in self.closure(path))
 
     def key(self, path):
-        digest = hashlib.sha256()
-        parts = []
-        for source in CHECKER:
-            with open(source, "rb") as f:
-                parts.append(f.read())
-        parts += [self.texts[p].encode() for p in self.closure(path)]
-        for part in parts:
-            digest.update(len(part).to_bytes(8, "big") + part)
-        return digest.hexdigest()
+        path = os.path.realpath(path)
+        if path not in self.keys:
+            digest = hashlib.sha256()
+            for part in self.system + [self.texts[p].encode() for p in self.closure(path)]:
+                digest.update(len(part).to_bytes(8, "big") + part)
+            self.keys[path] = digest.hexdigest()
+        return self.keys[path]
+
+    def verdicts(self, path, fresh=False):
+        """The verdicts on `path` that need no new check, or None; `fresh`: only those of this object."""
+        return self.checked[path] if path in self.checked else None if fresh else remembered(self.key(path))
 
     def rules_of_used(self, path):
         """For each file that `path` uses: the number of its rules and the names of its axioms.

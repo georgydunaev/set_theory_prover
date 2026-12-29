@@ -54,20 +54,6 @@ struct
     (* lift  gl |- phi   to   hs @ gl |- phi *)
     fun lift (hs: Truth.Expression list) (th: Thm) : Thm = Weak (ctx_l hs) th
 
-    (* Rename the outer bound variables of a closed lemma to fresh ones, so it can be
-       instantiated with arbitrary terms without capture. *)
-    fun freshen (th: Thm) : Thm =
-      let
-        val (xs, _) = DefGen.strip_fora (concl th)
-        val fs = List.map (fn _ => DefGen.fresh_var ()) xs
-      in
-        DefGen.close_foralls fs (DefGen.inst_all th (List.map EVar fs))
-      end
-
-    val right_in_sound_l = RightInSound (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
-    val eq_refl_l = freshen thm_eq_refl
-    val eq_sym_l = freshen thm_eq_sym
-    val eq_trans_l = freshen thm_eq_trans
 
     fun lhs_rhs_eq (th: Thm) : Class.Expression * Class.Expression =
       case eqParts (concl th) of
@@ -80,18 +66,18 @@ struct
         | _ => raise EqSubstError "expected an equivalence"
 
     fun eq_refl (env: env) (t: Class.Expression) : Thm =
-      weak_g env (DefGen.inst_all eq_refl_l [t])
+      weak_g env (DefGen.inst_all thm_eq_refl [t])
 
     fun eq_sym (env: env) (th: Thm) : Thm =
       let val (s, t) = lhs_rhs_eq th
-      in MP th (weak_g env (DefGen.inst_all eq_sym_l [s, t])) end
+      in MP th (weak_g env (DefGen.inst_all thm_eq_sym [s, t])) end
 
     fun eq_trans (env: env) (th1: Thm) (th2: Thm) : Thm =
       let
         val (s, t) = lhs_rhs_eq th1
         val (_, u) = lhs_rhs_eq th2
       in
-        MP (AndR th1 th2) (weak_g env (DefGen.inst_all eq_trans_l [s, t, u]))
+        MP (AndR th1 th2) (weak_g env (DefGen.inst_all thm_eq_trans [s, t, u]))
       end
 
     fun iff_refl (env: env) (p: Truth.Expression) : Thm =
@@ -412,7 +398,7 @@ struct
                   val saved = !congruence_fuel
                   val _ = lemma_in_progress := nm :: !lemma_in_progress
                   val built = (SOME (!lemma_builder cert))
-                              handle Interrupt => raise Interrupt | _ => NONE
+                              handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => NONE
                   (* [WHY] A congruence lemma exists in the library only if a
                      proof needs it. It is registered (DefGen.verify: checkPipeline + slow_check)
                      when it is first built here, not for every definition in advance; the
@@ -426,7 +412,7 @@ struct
                                                then Thm.name_theorem label th
                                                else DefGen.verify label th)
                             | NONE => NONE
-                  val r = Option.map freshen named
+                  val r = named
                   val _ = lemma_in_progress := List.filter (fn n => n <> nm) (!lemma_in_progress)
                   val _ = congruence_fuel := saved
                   val _ = lemma_cache := (nm, r) :: !lemma_cache
@@ -451,7 +437,7 @@ struct
                   | SOME lem =>
                       (let val th = DefGen.inst_all lem (a1 @ a2) in
                          if strip_impls n (concl th) = SOME goal then SOME th else try cs
-                       end handle Interrupt => raise Interrupt | _ => try cs)
+                       end handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => try cs)
       in
         try (certs_for tag)
       end
@@ -660,7 +646,7 @@ struct
           else
             let
               val e = tcong env s s'
-              val ax = DefGen.inst_all right_in_sound_l [s, s']
+              val ax = DefGen.right_in_sound_at (s, s')
             in SOME (split_iff (inst (lo_class t) (MP e (weak_g env ax)))) end
         (* s' in t <-> s' in t' *)
         val th2 =
@@ -668,7 +654,7 @@ struct
           else
             let
               val e = tcong env t t'
-              val ax = DefGen.inst_all DefGen.left_in_sound_l [t, t']
+              val ax = DefGen.left_in_sound_at (t, t')
             in SOME (split_iff (inst (lo_class s') (MP e (weak_g env ax)))) end
       in
         case (th1, th2) of

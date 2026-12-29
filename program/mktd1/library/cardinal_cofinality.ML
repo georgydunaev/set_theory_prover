@@ -44,7 +44,7 @@ in
                      (exI wanted graph (andI member (allI vx (impI reached))))))
         val v = DefGen.fresh_var ()
         val ordinals = subI K on v (andE1 (part (hyp (In (EVar v) K :: g) (In (EVar v) K))))
-        val attained = use (freshAll lem_nonempty_ordinal_subclass_contains_intersection [K]) ordinals
+        val attained = use (allE lem_nonempty_ordinal_subclass_contains_intersection [K]) ordinals
         val facts = part (use attained (exI (#1 (dest_impl (concl attained))) a aInK))
         val inLeast = hyp (In (EVar v) least :: g) (In (EVar v) least)
         val below = subI least a v (use (allE (andE2 (fwd (elem def_unary_intersection_cert [K] (EVar v)) inLeast)) [a]) (at aInK inLeast))

@@ -74,10 +74,9 @@ struct
       | _ => err "dest_ex"
 
   fun mp thAB thA = MP thA thAB
-  fun allE_raw th ts = List.foldl (fn (t, th) => inst (lo t) th) th ts
   val allE_alias = alias_rule "all_elim" "gl |- forall x1..xn. A  ==>  gl |- A[t1..tn/x1..xn]"
   fun allE th [] = th
-    | allE th ts = allE_alias (fn [a] => allE_raw a ts | _ => bad "all_elim") [th]
+    | allE th ts = allE_alias (fn [a] => DefGen.inst_all a ts | _ => bad "all_elim") [th]
   fun allI v th = DefGen.close_forall_direct v th
   fun impI th = ImplR th
   (* closed or outer-context iff / implication applied in the context of the argument *)
@@ -159,7 +158,7 @@ struct
   fun elem cert args z = elem_alias (fn [] => DefGen.elem_iff cert args z | _ => bad "elem_iff") []
   val sub_iff_alias = alias_rule "sub_iff" "|- X c= Y <-> forall v. (v in X --> v in Y)"
   fun sub_iff X Y v =
-    sub_iff_alias (fn [] => allE_raw (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (v)) [X, Y]
+    sub_iff_alias (fn [] => DefGen.inst_all (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (v)) [X, Y]
                     | _ => bad "sub_iff") []
   (* (v in X) :: gl |- v in Y  ==>  gl |- X c= Y *)
   fun subI X Y v th = bwd (sub_iff X Y v) (allI v (impI th))

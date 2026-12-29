@@ -26,11 +26,11 @@ local
   fun badLaw _ = err "cofinality"
   fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
   fun cofinalIn (S,a) = And (Sub S a) (allIn vx a (fn x => Ex vy (And (In (EVar vy) S) (Sub x (EVar vy)))))
-  fun toCard gl X = lift gl (freshAll lem_class_injects_into_cardinality [X])                     (* X <~ |X| *)
+  fun toCard gl X = lift gl (allE lem_class_injects_into_cardinality [X])                     (* X <~ |X| *)
   fun sizeSub xy =                                                            (* X <~ Y  ==>  |X| c= |Y| *)
-    let val (x,y) = leParts xy in fwd (freshAll thm_class_le_iff_cardinality_sub [x,y]) xy end
-  fun sizeOn setX = use (freshAll thm_set_cardinality_in_on [valOf (setPart (concl setX))]) setX  (* |X| in ON *)
-  fun cofinalityFacts onA = use (freshAll thm_cofinality [subject onA]) onA
+    let val (x,y) = leParts xy in fwd (allE thm_class_le_iff_cardinality_sub [x,y]) xy end
+  fun sizeOn setX = use (allE thm_set_cardinality_in_on [valOf (setPart (concl setX))]) setX  (* |X| in ON *)
+  fun cofinalityFacts onA = use (allE thm_cofinality [subject onA]) onA
   (* the class of the ordinals whose least member is Cofinality(a) *)
   fun candidates a =
     case #2 (dest_eq (concl (unf def_cofinality_cert [a]))) of
@@ -71,7 +71,7 @@ in
         val c = CCard S
         val onC = sizeOn setS
       in withClassInjection S c (toCard g S) (fn g1 => fn i => fn iIn => fn iCancel =>
-         withClassInjection c S (lift g1 (freshAll thm_cardinality_injects [S])) (fn g2 => fn j => fn jIn => fn _ =>
+         withClassInjection c S (lift g1 (allE thm_cardinality_injects [S])) (fn g2 => fn j => fn jIn => fn _ =>
            let
              val uv = DefGen.fresh_var ()
              fun body z u = And (In u S) (Eq (i u) z)
@@ -133,7 +133,7 @@ in
             let val inS = TermRangeKit.valueInRange S (in_set (valueAt (c,a) mf (andE1 h))) (andE1 h)
             in exI (Ex vy (And (In (EVar vy) S) (Sub x (EVar vy)))) (app f y) (andI inS (andE2 h)) end)
           val cofinal = andI sub (allI vx (allE (allI xv (impI each)) [EVar vx]))
-          val upper = subTrans (sizeSub few) (use (freshAll lem_ordinal_cardinality_sub [c]) (lift g onC))
+          val upper = subTrans (sizeSub few) (use (allE lem_ordinal_cardinality_sub [c]) (lift g onC))
           val lower = citeLaw thm_cofinality_least [a,S] [lift g onA,cofinal]
         in exI (Ex vS (And (cofinalIn (EVar vS,a)) (Eq (CCard (EVar vS)) c))) S (andI cofinal (eqI upper lower)) end) end
       | _ => badLaw ()) | _ => badLaw ())
@@ -142,7 +142,7 @@ in
     (fn [a] => [In a on] | _ => badLaw ())
     (fn [a] => (fn [onA] =>
       choose (citeLaw thm_cofinal_subclass_exists [a] [onA]) (fn S => fn info =>
-        rw (andE2 info) (isCard (cf a)) (lift (gl_of info) (freshAll thm_cardinality_is_cardinal [S])))
+        rw (andE2 info) (isCard (cf a)) (lift (gl_of info) (allE thm_cardinality_is_cardinal [S])))
       | _ => badLaw ()) | _ => badLaw ())
 
   (* If succ a = K, then a is not in omega, and a u {a} <~ a, so K <~ a. *)
@@ -170,8 +170,8 @@ in
                   (fn _ => fn _ => fn mu => fn mv => fn same =>
                     let fun isA x = andE2 (fwd (elem def_singleton_cert [a] (subject x)) x)
                     in eqTrans (isA (at mu same)) (eqSym (isA (at mv same))) end)
-                val union = use (use (freshAll thm_infinite_class_union [a,sng a]) infA) (leTrans one infA)
-                val small = rw (lift gn equal) (le K a) (andE1 (fwd (freshAll thm_cardinality_eq_iff [succ a,a]) union))
+                val union = use (use (allE thm_infinite_class_union [a,sng a]) infA) (leTrans one infA)
+                val small = rw (lift gn equal) (le K a) (andE1 (fwd (allE thm_cardinality_eq_iff [succ a,a]) union))
                 val strict = fwd (unf def_card_less_cert [a,K]) (memberSmaller (onK,cardK) (lift gn m))
               in botE (negE strict small) goal end)
         end) end
@@ -194,12 +194,12 @@ in
                  val next = citeLaw thm_infinite_cardinal_successor_closed [K,x] [lift g onK,lift g cardK,lift g omK,mx]
              in choose (atMember (andE2 (andE1 info)) next) (fn _ => fn h =>
                   unionIntro (andE1 h) (into (andE2 h) (at (selfInSucc (in_set mx)) h))) end)
-          val law = use (freshAll thm_koenig_cofinality [S,K]) (andI setS covers)
+          val law = use (allE thm_koenig_cofinality [S,K]) (andI setS covers)
           val less = forMembers law (fn my => memberSmaller (onK,cardK) (into sub my))
           val setC = lift g (in_set (andE1 (andE1 (cofinalityFacts onK))))
           val few = rw (andE2 info) (le S c) (toCard g S)
           val some = exI (Ex vy (In (EVar vy) K)) emp (into (lift g omK) (lift g zeroOm))
-          val wider = use (use (use (freshAll thm_functions_monotone_domain [S,c,K]) setC) few) some
+          val wider = use (use (use (allE thm_functions_monotone_domain [S,c,K]) setC) few) some
           val h = le (F (c,K)) K
           val strict = fwd (unf def_card_less_cert [K,F (S,K)]) less
         in bwd (unf def_card_less_cert [K,F (c,K)])
@@ -214,8 +214,8 @@ in
         val g = gl_of inf
         val P = Power X val L = CCard P
         val onL = sizeOn (powSet setX)
-        val cardL = lift g (freshAll thm_cardinality_is_cardinal [P])
-        val infP = leTrans inf (lift g (freshAll thm_class_injects_into_power_class [X]))
+        val cardL = lift g (allE thm_cardinality_is_cardinal [P])
+        val infP = leTrans inf (lift g (allE thm_class_injects_into_power_class [X]))
         val omL = rw (lift g thm_omega_card_eq) (Sub om L) (sizeSub infP)
         val large = citeLaw thm_cardinal_less_cofinal_power [L] [onL,cardL,omL]
         val c = cf L
@@ -225,12 +225,12 @@ in
         val zero = subject zeroOm and one = subject oneOm
         val differ = let val e = Eq zero one in negI (zeroOne (hyp [e] e)) end
         val zeroL = into omL (lift g zeroOm) and oneL = into omL (lift g oneOm)
-        val back = lift g (freshAll thm_cardinality_injects [P])
+        val back = lift g (allE thm_cardinality_injects [P])
         val some = exI (Ex vy (In (EVar vy) L)) zero (lift gh zeroL)
-        val wider = use (use (use (freshAll thm_functions_monotone_domain [c,X,L]) (lift gh setX)) few) some
-        val size = use (use (use (freshAll thm_infinite_functions_cardinality [X,L,zero,one]) (andI inf setX))
+        val wider = use (use (use (allE thm_functions_monotone_domain [c,X,L]) (lift gh setX)) few) some
+        val size = use (use (use (allE thm_infinite_functions_cardinality [X,L,zero,one]) (andI inf setX))
                      (andI (andI zeroL oneL) (lift g differ))) back
-        val bound = leTrans (andE1 (fwd (freshAll thm_cardinality_eq_iff [F (X,L),P]) size)) (toCard g P)
+        val bound = leTrans (andE1 (fwd (allE thm_cardinality_eq_iff [F (X,L),P]) size)) (toCard g P)
         val strict = fwd (unf def_card_less_cert [L,F (c,L)]) large
       in bwd (unf def_card_less_cert [X,c]) (negI (negE (lift gh strict) (leTrans wider (lift gh bound)))) end
       | _ => badLaw ()) | _ => badLaw ())
@@ -242,8 +242,8 @@ in
       let
         val g = gl_of inf
         val K = eSuccCard X
-        val onK = use (freshAll thm_successor_cardinal_in_on [X]) setX
-        val cardK = lift g (freshAll thm_successor_cardinal_is_cardinal [X])
+        val onK = use (allE thm_successor_cardinal_in_on [X]) setX
+        val cardK = lift g (allE thm_successor_cardinal_is_cardinal [X])
         val nv = DefGen.fresh_var ()
         val omK = subI om K nv
           (let val m = hyp (In (EVar nv) om :: g) (In (EVar nv) om) val onN = omToOn m
@@ -259,7 +259,7 @@ in
                 val few = rw (andE2 info) (le S c) (toCard g S)
                 val less = citeLaw lessOrEqualThenLess [S,c,K]
                   [few,memberSmaller (onK,cardK) (lift g fewer)]
-                val top = use (use (use (freshAll thm_successor_cardinal_regular [X,S]) (lift g inf)) sub) less
+                val top = use (use (use (allE thm_successor_cardinal_regular [X,S]) (lift g inf)) sub) less
                 val next = citeLaw thm_infinite_cardinal_successor_closed [K,cup S] [lift g onK,cardK,omK,top]
                 val absurd = choose (atMember (andE2 (andE1 info)) next) (fn _ => fn h =>
                   absurdSelf (unionIntro (andE1 h) (into (andE2 h) (at (selfInSucc (in_set top)) h))))
@@ -276,7 +276,7 @@ in
         val e = hyp (same :: gl_of seq) same
         val g = gl_of e
         val seq = lift g seq
-        fun alephFacts onB = use (use (freshAll thm_aleph_is_cardinal [A,subject onB]) (at seq onB)) onB
+        fun alephFacts onB = use (use (allE thm_aleph_is_cardinal [A,subject onB]) (at seq onB)) onB
         fun alephOn onB = andE1 (andE1 (alephFacts onB))
         val onOm = lift g omOn
         val L = app A om
@@ -288,7 +288,7 @@ in
         val z = EVar zv and x = EVar xv
         val sub = subI S L zv (choose (unpack S (hyp (In z S :: g) (In z S))) (fn n => fn h =>
           rw (andE2 h) (In z L)
-            (use (use (use (freshAll thm_aleph_strictly_increasing [A,om,n]) (at seq h)) (at onOm h)) (andE1 h))))
+            (use (use (use (allE thm_aleph_strictly_increasing [A,om,n]) (at seq h)) (at onOm h)) (andE1 h))))
         val reached = Ex vy (And (In (EVar vy) S) (Sub x (EVar vy)))
         fun reach mn small =                                                       (* n in omega,  x c= A(n) *)
           exI reached (app A (subject mn)) (andI (TermRangeKit.valueInRange S (in_set (alephOn (omToOn mn))) mn) small)
@@ -309,7 +309,7 @@ in
              in reach next (inside inNext (alephOn onNext)) end))
         val cofinal = andI sub (allI vx (allE (allI xv (impI each)) [EVar vx]))
         val small = leTrans (leSub (citeLaw thm_cofinality_least [L,S] [onL,cofinal]))
-                      (leTrans (lift g (freshAll thm_cardinality_injects [S])) few)
+                      (leTrans (lift g (allE thm_cardinality_injects [S])) few)
         val large = citeLaw thm_cofinality_of_power_class [om] [lift g (Thm.OmegaSetAx ()),leRefl g om]
         val strict = fwd (unf def_card_less_cert [om,cf L]) (rw e (lt om (cf L)) large)
       in negI (negE strict small) end

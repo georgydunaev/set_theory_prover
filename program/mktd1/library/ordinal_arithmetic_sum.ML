@@ -39,7 +39,7 @@ in
   (* Use such a law: ms are the facts xi in ON, extras the further premises. *)
   fun by th ms extras =
     let val g = longest (ms @ extras)
-        val start = use (freshAll th (map subject ms)) (lift g (conjAll ms))
+        val start = use (allE th (map subject ms)) (lift g (conjAll ms))
     in List.foldl (fn (e,t) => use t (lift g e)) start extras end
 
   fun contradiction bot goal = botE bot goal
@@ -182,7 +182,7 @@ local
   val gA = [In a on]
   val g = closedS :: gA
   val onA = hyp g (In a on)
-  val core = solutionFacts (use (freshAll thm_ordinal_iteration_solution [S,a]) (in_set onA))
+  val core = solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set onA))
   fun sOn m = use (allE (lift (gl_of m) (hyp g closedS)) [subject m]) m
   val tv = DefGen.fresh_var ()
   fun step onB earlier =
@@ -196,8 +196,8 @@ local
         val inOnK = subI K on kv (choose (andE2 (fwd (kappa_iff K k) mk)) (fn c => fn info =>
           rw (eqSym (andE2 info)) (In k on) (sOn (earlier (andE1 info)))))
         val setK = famSet K (S,J) b (in_set onB)
-        val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
-        val total = use (freshAll lem_ordinal_binary_union [a,cup K]) (both onA unionOn)
+        val unionOn = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
+        val total = use (allE lem_ordinal_binary_union [a,cup K]) (both onA unionOn)
     in rw (eqSym eq) (In (app J b) on) total end
   val closed = ordinalInduction g tv (fn t => In (app J t) on) step
 in
@@ -213,20 +213,20 @@ local
   val mapValueAt = mapValue [] def_ordinal_successor_map_cert [] succ (fn m => in_set (succOn m))
   val S = eOrdinalSuccessorMap
   val value = DefGen.verify "lem_ordinal_successor_map_value" (renamed [vx] mapValueAt)
-  fun valueAt m = use (freshAll value [subject m]) m
+  fun valueAt m = use (allE value [subject m]) m
   val mapOn =
     let val xv = DefGen.fresh_var () val x = EVar xv val m = hyp [In x on] (In x on)
     in renamed [vx] (allI xv (impI (rw (eqSym (valueAt m)) (In (app S x) on) (succOn m)))) end
   fun sumDef a b = unf def_ordinal_sum_cert [a,b]
   val sumOn = law [va,vb] (fn [a,b] => fn [ma,mb] =>
-    let val closed = use (use (freshAll thm_ordinal_iteration_in_on [S,a]) ma) (lift (gl_of ma) mapOn)
+    let val closed = use (use (allE thm_ordinal_iteration_in_on [S,a]) ma) (lift (gl_of ma) mapOn)
     in rw (eqSym (lift (gl_of ma) (sumDef a b))) (In (ordSum (a,b)) on) (use (allE closed [b]) mb) end | _ => err "law" | _ => err "law")
   val thm_ordinal_sum_in_on = DefGen.verify "thm_ordinal_sum_in_on" sumOn
   fun sumIn ma mb = by thm_ordinal_sum_in_on [ma,mb] []
 
   fun recursion ma mb =   (* a + b = a U U{OrdSuccessorMap(J(c)) | c in b} *)
     let val a = subject ma and b = subject mb
-        val core = solutionFacts (use (freshAll thm_ordinal_iteration_solution [S,a]) (in_set ma))
+        val core = solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set ma))
     in equationAt core mb end
   (* z in J(b) --> z in a \/ exists c. c in b /\ z = a + c *)
   fun claim a b z cv = Or (In z a) (Ex cv (And (In (EVar cv) b) (Eq z (ordSum (a,EVar cv)))))

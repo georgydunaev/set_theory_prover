@@ -79,7 +79,7 @@ in
   val thm_countable_union = law1 "thm_countable_union" vI (fn I =>
     suppose [] (le I om) (fn few =>
       let val g = gl_of few
-      in use (use (freshAll thm_infinite_union_bound [om,I]) (leRefl g om)) few end))
+      in use (use (allE thm_infinite_union_bound [om,I]) (leRefl g om)) few end))
 
   val thm_successor_cardinal_regular = law2 "thm_successor_cardinal_regular" (vX,vB) (fn X => fn B =>
     let val K = eSuccCard X
@@ -90,15 +90,15 @@ in
         fun parts m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) (into sub m))
         val mz = hyp (In (EVar zv) B :: g) (In (EVar zv) B)
         val inOn_ = subI B on zv (andE1 (parts mz))
-        val setB = use (freshAll thm_smaller_class_is_set [B,K]) less
-        val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [B]) (andI setB inOn_)
+        val setB = use (allE thm_smaller_class_is_set [B,K]) less
+        val unionOn = use (allE lem_union_of_ordinal_set_in_on [B]) (andI setB inOn_)
         val few = bySize g X
-          (fn setX => fwd (use (freshAll thm_less_successor_cardinal_iff [X,B]) setX) (at less setX))
+          (fn setX => fwd (use (allE thm_less_successor_cardinal_iff [X,B]) setX) (at less setX))
           (fn properX =>
-            let val same = use (use (freshAll thm_proper_classes_same_cardinality [on,X])
+            let val same = use (use (allE thm_proper_classes_same_cardinality [on,X])
                   (at thm_burali_forti_on_proper properX)) properX
-            in leTrans (leSub (at inOn_ properX)) (andE1 (fwd (freshAll thm_cardinality_eq_iff [on,X]) same)) end)
-        val bound = freshAll thm_infinite_union_bound [X,B]
+            in leTrans (leSub (at inOn_ properX)) (andE1 (fwd (allE thm_cardinality_eq_iff [on,X]) same)) end)
+        val bound = allE thm_infinite_union_bound [X,B]
         val (wv,_) = dest_fora (#1 (dest_impl (#2 (dest_impl (#2 (dest_impl (concl bound)))))))
         val each = allI wv (impI (andE2 (parts (hyp (In (EVar wv) B :: g) (In (EVar wv) B)))))
         val small = use (use (use bound (at inf less)) few) each

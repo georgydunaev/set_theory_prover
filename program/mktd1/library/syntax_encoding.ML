@@ -106,7 +106,7 @@ in
   fun atCodes th ts =
     let val vs = map (fn _ => DefGen.fresh_var ()) ts
         val joined = DefGen.close_foralls vs (andI (allE th (map EVar vs)) someEquation)
-    in andE1 (allE_raw joined ts) end
+    in andE1 (DefGen.inst_all joined ts) end
   (* |- t = c, where c has the terms in kept, and no other term Enc(<e>) *)
   fun evaluateBut kept t =
     let
@@ -114,7 +114,7 @@ in
       fun refl () = if hasCode t then atCodes thm_eq_refl [t] else allE thm_eq_refl [t]
       fun trans first second =
         let val (a,b) = dest_eq (concl first) and (_,c) = dest_eq (concl second)
-        in use (atCodes eq_trans_l [a,b,c]) (andI first second) end
+        in use (atCodes thm_eq_trans [a,b,c]) (andI first second) end
       fun ofTree tree =
         let val first = equation tree
             val (_,r) = dest_eq (concl first)
@@ -140,7 +140,7 @@ in
     val formationSteps = ListPair.zip (syntaxSteps,SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
     (* th: |- forall xs. facts --> (code in K), at the parts of the facts *)
     fun step th [] = th
-      | step th facts = use (allE (EqSubst.freshen th) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
+      | step th facts = use (allE th (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
     fun formation former domain =
       let val tag = tagOf former
           fun fits ({domain = d,shape = Pair (Tag k,_),...} : step,_) = d = domain andalso k = tag
@@ -151,7 +151,7 @@ in
       #2 (valOf (List.find (fn ({domain = d,result,...} : step,_) => result = Arguments andalso d = domain) formationSteps))
     fun literal (IVariable_t (EInject (IName_Expre (HS s)))) = s | literal _ = err "membership of a code: a computed name"
     fun nameOfVariable x = nameMember (literal x)
-    fun variableMember x = let val m = nameOfVariable x in use (allE (EqSubst.freshen lem_variable_code) [#1 (dest_in (concl m))]) m end
+    fun variableMember x = let val m = nameOfVariable x in use (allE lem_variable_code [#1 (dest_in (concl m))]) m end
     fun symbolOf (FormulaTree (EInject (HP (TpSymbol (s,_,_))))) = s
       | symbolOf (FormulaTree (EInject (HP (TpBinder (s,_))))) = s
       | symbolOf (TermTree (EInject (HC (CpSymbol (s,_,_))))) = s

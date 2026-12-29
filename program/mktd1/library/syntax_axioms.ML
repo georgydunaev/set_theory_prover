@@ -253,14 +253,14 @@ local
     SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
   fun subject m = #1 (dest_in (concl m))
   fun apply' th [] = th
-    | apply' th facts = use (allE (EqSubst.freshen th) (map subject facts)) (joinAnd facts)
+    | apply' th facts = use (allE th (map subject facts)) (joinAnd facts)
   (* the formation step with this shape and these sorts, at the facts; a bound variable is given by its name *)
   fun formed (shape,sorts,result) facts =
     let
       fun byNames ({domain,...} : step) = map (fn Var => Name | s => s) domain
       fun fits (st : step,_) = #result st = result andalso byName st = shape andalso byNames st = sorts
       val (st,th) = case List.find fits formation of SOME found => found | NONE => err "no formation step for a code"
-      val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [subject f]) f | (_,f) => f) (#domain st,facts)
+      val codes = ListPair.map (fn (Var,f) => use (allE lem_variable_code [subject f]) f | (_,f) => f) (#domain st,facts)
     in apply' th codes end
   fun constantName name cert symbol string = DefGen.verify name
     (rw (eqSym (unf cert [])) (In symbol nameCodes) (nameMember string))

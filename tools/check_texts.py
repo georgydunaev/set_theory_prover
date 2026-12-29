@@ -10,9 +10,10 @@
 Detached results: testing/texts/{status.txt,report.txt,log.txt}.
 
 [WHY] (operator, 2026-12-19) Large texts must not slow down work on the infrastructure: they are checked
-completely at least once a week, not at every build. One file is checked at a time. The detached check runs at
-low priority and holds testing/poly.lock for one file only, so a site run waits for one file at most. A check by hand
-takes no lock, as ./obelisk compile takes none: it would wait for a whole site run. A file
+completely at least once a week, not at every build. The files are checked one after another in one process, and the file at
+which it stops gets a process of its own. The limits hold for each process. The detached check runs at low priority and
+holds testing/poly.lock for one process only, so a site run waits for SECONDS at most. A check by hand takes no lock, as
+./obelisk compile takes none: it would wait for a whole site run. A file
 over the limits is reported and not tried again: split it, or find what computes too long.
 """
 import argparse
@@ -27,7 +28,7 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from tools import theory_files  # noqa: E402
-from tools.theory_check import obt_verdicts  # noqa: E402
+from tools.theory_check import check_together, obt_verdicts, unchecked  # noqa: E402
 
 SECONDS, HEAP_MB = 300, 1500
 TESTING = os.path.join(os.environ.get("OBELISK_WS", "/botworkspace"), "testing")
@@ -55,10 +56,21 @@ def text_files(texts):
 
 def check(texts, fresh, lane):
     """(the lines of the report, the number of files that failed)"""
-    files, rows, failures = theory_files.Files(), [], 0
-    for path in text_files(texts):
-        shown, start, before = os.path.relpath(path, REPO), time.monotonic(), len(files.checked)
-        with lock(os.path.join(TESTING, "poly.lock")) if lane else contextlib.nullcontext():
+    files, paths, rows, failures = theory_files.Files(), list(text_files(texts)), [], 0
+
+    def turn():
+        return lock(os.path.join(TESTING, "poly.lock")) if lane else contextlib.nullcontext()
+    together = {}
+    for path in paths:
+        with contextlib.suppress(theory_files.UseError):    # reported below
+            together.update(dict.fromkeys(unchecked(files, path, fresh)))
+    together = list(together)
+    while len(together) > 1:
+        with turn():
+            together = check_together(files, together, SECONDS, HEAP_MB)
+    for path in paths:
+        shown = os.path.relpath(path, REPO)
+        with turn():
             blocks = obt_verdicts(path, timeout=SECONDS, heap=HEAP_MB, fresh=fresh, files=files, recheck=False)
         if blocks is None:
             problems = [f"the check did not end within {SECONDS} s and {HEAP_MB} MB"]
@@ -66,7 +78,8 @@ def check(texts, fresh, lane):
             problems = [f"{b['block']}: {b['problem']}" for b in blocks if b["problem"]]
         proved = [b["block"] for b in blocks or [] if b["kind"] == "theorem" and not b["problem"]]
         axioms = [b["block"] for b in blocks or [] if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]]
-        spent = f"{time.monotonic() - start:.0f} s" if len(files.checked) > before else "not changed"
+        real = os.path.realpath(path)
+        spent = f"{files.seconds[real]:.1f} s" if real in files.checked else "not changed"
         rows.append(f"{'FAIL' if problems else 'PASS'} {shown}: {len(proved)} theorems, "
                     f"{len(axioms)} axioms{' (' + ', '.join(axioms) + ')' if axioms else ''}; {spent}")
         rows += [f"     {p}" for p in problems]

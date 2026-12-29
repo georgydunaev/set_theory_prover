@@ -36,11 +36,11 @@ local
   fun suppose gl h k = impI (k (hyp (h :: gl) h))
 
   (* ---- cardinals in ON ---- *)
-  fun own K cardK = fwd (freshAll thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
+  fun own K cardK = fwd (allE thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
   fun sizeSub xy =                                                  (* X <~ Y  ==>  |X| c= |Y| *)
-    let val (x,y) = CardinalKit.leParts xy in fwd (freshAll thm_class_le_iff_cardinality_sub [x,y]) xy end
+    let val (x,y) = CardinalKit.leParts xy in fwd (allE thm_class_le_iff_cardinality_sub [x,y]) xy end
   (* a in ON  ==>  |a| c= a *)
-  fun cardSub onA = use (freshAll lem_ordinal_cardinality_sub [subject onA]) onA
+  fun cardSub onA = use (allE lem_ordinal_cardinality_sub [subject onA]) onA
   (* K a cardinal, x in K, x in ON, K <~ x  ==>  Bot *)
   fun noSmaller K cardK xIn onX small =
     let val g = gl_of small
@@ -51,7 +51,7 @@ local
     let val g = gl_of small
         val s1 = rw (lift g (own K cardK)) (Sub K (EInject (CHCard L))) (sizeSub small)
     in rw (lift g (own L cardL)) (Sub K L) s1 end
-  fun inNext onA = use (freshAll thm_in_own_successor_cardinal [subject onA]) onA
+  fun inNext onA = use (allE (Mktd1Reader.theorem "thm_in_own_successor_cardinal") [subject onA]) onA
   fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in ON /\ a <~ X *)
 
   (* ---- the members of A(b), for seq : isAlephSequence(A) and onB : b in ON ---- *)
@@ -90,14 +90,14 @@ local
             val b = subject onB
             fun next c = S (app A c)
             val K = TermRangeKit.rangeClass b next
-            fun nextOn cIn = use (freshAll thm_successor_cardinal_in_on [app A (subject cIn)]) (in_set (earlier cIn))
+            fun nextOn cIn = use (allE thm_successor_cardinal_in_on [app A (subject cIn)]) (in_set (earlier cIn))
             val setK = TermRangeKit.rangeSet (in_set onB) K next
             val kv = DefGen.fresh_var ()
             val mk = hyp (In (EVar kv) K :: g) (In (EVar kv) K)
             val inOnK = subI K on kv (choose (TermRangeKit.unpack K mk) (fn c => fn info =>
               rw (andE2 info) (In (EVar kv) on) (nextOn (andE1 info))))
-            val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
-            val total = use (freshAll lem_ordinal_binary_union [om,cup K]) (both (lift g omOn) unionOn)
+            val unionOn = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
+            val total = use (allE lem_ordinal_binary_union [om,cup K]) (both (lift g omOn) unionOn)
             fun there m = elim A seq onB m (inLeft (cup K)) (fn _ => fn cIn => fn zIn =>
               inRight om (unionIntro (TermRangeKit.valueInRange K (in_set (nextOn cIn)) cIn) zIn))
             fun back m = binCases (om,cup K) m (fromOmega A seq onB) (fn r =>
@@ -107,7 +107,7 @@ local
           in rw (eqSym (extensional g (app A b) (binCup (om,cup K)) there back)) (In (app A b) on) total end
       in allI vb (allE (ordinalInduction (gl_of seq) tv (fn t => In (app A t) on) step) [EVar vb]) end)
     | _ => err "lem_aleph_in_on"))
-  fun alephOn A seq onB = use (allE (use (freshAll lem_aleph_in_on [A]) (at seq onB)) [subject onB]) onB
+  fun alephOn A seq onB = use (allE (use (allE lem_aleph_in_on [A]) (at seq onB)) [subject onB]) onB
 in
   val thm_aleph_strictly_increasing = DefGen.verify "thm_aleph_strictly_increasing" (law [vF,vb,vc] (fn [A,b,c] =>
     suppose [] (eAlephSequence A) (fn seq => suppose (gl_of seq) (In b on) (fn onB => suppose (gl_of onB) (In c b) (fn cIn =>
@@ -120,9 +120,9 @@ in
         val L = app A b
         val onL = alephOn A seq onB
         val C = EInject (CHCard L)
-        val onC = use (freshAll thm_set_cardinality_in_on [L]) (in_set onL)
+        val onC = use (allE thm_set_cardinality_in_on [L]) (in_set onL)
         val goal = Eq C L
-        val large = freshAll lem_class_injects_into_cardinality [L]                  (* L <~ |L| *)
+        val large = allE lem_class_injects_into_cardinality [L]                  (* L <~ |L| *)
         val omL = omegaSub A seq onB
         val same = subCases onC onL (cardSub onL)
           (fn less => elim A seq onB less
@@ -133,9 +133,9 @@ in
                 val X = app A c
                 val onX = alephOn A seq (inOn cIn (at onB cIn))
                 val small = leTrans (leSub (stepSub A seq onB cIn)) (leTrans (at large m) (andE2 (nextParts X m)))
-              in botE (noSmaller (S X) (freshAll thm_successor_cardinal_is_cardinal [X]) (inNext onX) onX small) goal end))
+              in botE (noSmaller (S X) (allE thm_successor_cardinal_is_cardinal [X]) (inNext onX) onX small) goal end))
           (fn e => e)
-      in andI (andI onL (bwd (freshAll thm_cardinal_iff_own_cardinality [L]) same)) omL end)) | _ => err "aleph cardinal"))
+      in andI (andI onL (bwd (allE thm_cardinal_iff_own_cardinality [L]) same)) omL end)) | _ => err "aleph cardinal"))
 
   val thm_infinite_cardinal_is_aleph = DefGen.verify "thm_infinite_cardinal_is_aleph" (law [vF,vK] (fn [A,K] =>
     suppose [] (eAlephSequence A) (fn seq => suppose (gl_of seq) (And (And (In K on) (isCard K)) (Sub om K)) (fn hK =>
@@ -143,7 +143,7 @@ in
         val g = gl_of hK
         val onK = andE1 (andE1 hK) and cardK = andE2 (andE1 hK) and omK = andE2 hK
         val seq = lift g seq
-        fun cardAleph onB = andE2 (andE1 (use (use (freshAll thm_aleph_is_cardinal [A,subject onB]) (at seq onB)) onB))
+        fun cardAleph onB = andE2 (andE1 (use (use (allE thm_aleph_is_cardinal [A,subject onB]) (at seq onB)) onB))
         val found = Ex vb (And (In (EVar vb) on) (Eq K (app A (EVar vb))))
         val tv = DefGen.fresh_var () and sv = DefGen.fresh_var ()
         (* if K in A(b) then K is an earlier value *)
@@ -165,7 +165,7 @@ in
               val b = subject onB
               val m = hyp (In (EVar v) b :: gl_of onB) (In (EVar v) b)
               val onc = inOn m (at onB m)
-              val up = use (use (use (freshAll thm_aleph_strictly_increasing [A,b,EVar v]) (at seq m)) (at onB m)) m
+              val up = use (use (use (allE thm_aleph_strictly_increasing [A,b,EVar v]) (at seq m)) (at onB m)) m
           in subI b (app A b) v (subIn onc (alephOn A seq (at onB m)) (earlier m) up) end)
         val onNext = succOn onK
         val inside' = into (use (allE grows [succ K]) onNext) (selfInSucc (in_set onK))
@@ -174,18 +174,18 @@ in
   val thm_aleph_sequence_exists =
     let
       val {graph,value,...} = classFunctionGraph [] on S
-        (fn m => in_set (use (freshAll thm_successor_cardinal_in_on [subject m]) (in_set m)))
-      fun nextOn m = use (freshAll thm_successor_cardinal_in_on [subject m]) (in_set m)
+        (fn m => in_set (use (allE thm_successor_cardinal_in_on [subject m]) (in_set m)))
+      fun nextOn m = use (allE thm_successor_cardinal_in_on [subject m]) (in_set m)
       val xv = DefGen.fresh_var ()
       val mapOn = allI xv (impI (let val m = hyp [In (EVar xv) on] (In (EVar xv) on)
         in rw (eqSym (value m)) (In (app graph (EVar xv)) on) (nextOn m) end))
       val J = iteration (graph,om)
-      val closed = allE (EqSubst.freshen thm_ordinal_iteration_in_on) [graph,om]
+      val closed = allE thm_ordinal_iteration_in_on [graph,om]
       val (_,r) = dest_impl (concl closed)
       val (hMap,_) = dest_impl r
       val (mv,_) = dest_fora hMap
       val onJ = use (use closed omOn) (allI mv (allE mapOn [EVar mv]))
-      val core = OrdinalIterationLaws.solutionFacts (use (freshAll thm_ordinal_iteration_solution [graph,om]) (in_set omOn))
+      val core = OrdinalIterationLaws.solutionFacts (use (allE thm_ordinal_iteration_solution [graph,om]) (in_set omOn))
       val goal = unf def_aleph_sequence_cert [J]
       val (bv,_) = dest_fora (rhsOf goal)
       val all = generalize bv (fn b => suppose [] (In b on) (fn onB =>
