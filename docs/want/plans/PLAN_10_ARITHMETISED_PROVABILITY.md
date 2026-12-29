@@ -1,13 +1,10 @@
 # PLAN 10: Löb and Gödel II by arithmetisation through Enc (#8259)
 
-Operator decision, 2026-12-15 (#8259, option "Arithmetise via Enc"). Today `thm_loeb` and
-`thm_second_incompleteness` are postulates (`new_general_definition`, unchecked). The model article
-justifies them by property (ii) of `docs/reference/models/mktd1_model.tex` ("Truth of the postulated schemata
-under R"): replacing `Holds(T, .)` by ⊤ maps plain T-derivations to plain T-derivations, so T
-cannot tell `Holds(T, .)` from ⊤. They hold because T has no derivability conditions, not by
-diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This plan replaces
-them with pedestal theorems about an arithmetised provability predicate `Prov_T` on codes, and
-one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
+Operator decision, 2026-12-15 (#8259, option "Arithmetise via Enc"). Before 2026-12-28 `thm_loeb` and
+`thm_second_incompleteness` were unchecked postulates of F about `Holds(T, .)`, justified in the model article by an argument
+that was not shown for the present rules (GitHub #28). This plan replaces them with theorems about an arithmetised provability predicate `Prov_T` on codes.
+The bridge axiom, which was to connect `Prov_T` with `Holds(T, .)`, is not added: decision `mktd1/no-bridge` says why. The text on it below is kept
+for the case that it is needed later.
 
 Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 (#8263):
 `program/mktd1/library/syntax_codes.ML` has V_ω and its closure, unique reading, and the classes
@@ -95,10 +92,12 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    the result of putting the code term of c for y in c, and its second part is unique by `thm_substitution_pairs_unique` (`syntax_substitution_unique.ML`)
    and `thm_code_term_unique`. The premise on p, that x can be put for itself, excludes a formula variable with the name x. `DerivesDiagonalSteps(D)` has the premises of 4.7
    about substitution, the facts about code terms, and three closed formulas; a list l as in 4.10 has to supply them.
-6. **Löb and Gödel II** as pedestal theorems of T about `Prov_T`. Then the bridge axiom, the F-forms
-   `thm_loeb` and `thm_second_incompleteness` derived from them, the two postulates deleted from
-   `general_definition_allowlist`, and the model article's property (ii) argument replaced.
-   Update `docs/decided/decisions.txt` (`mktd1/assumed`, `mktd1/loeb-in-f`) and `docs/reference/extensions.txt`.
+6. **Löb and Gödel II** (done, GitHub #8): `thm_loeb` and `thm_second_incompleteness` in `program/mktd1/library/syntax_code_loeb.ML`, theorems of T. For a list l
+   with the code term k and a formula p with the code term t, in which x and y are not free: from `DerivesLoebSteps(l, k)`, if T derives from l
+   "if p is provable from l, then p", then p is provable from l. `DerivesLoebSteps(l, k)` has the premises of D3 and of the diagonal lemma, and three more closed
+   formulas: D2, D3 and `DerivesClosure` for the list, all three stated inside. The proof is the usual one: the diagonal lemma for "if x is provable, then p", then D1, D2 and D3.
+   The two postulates are deleted. Left (GitHub #111): the premise for one list l, by the program of 4.5; the closed formula for D3 has a proof of 3.5 million nodes,
+   that of 4.10 had 1.3 million.
 
 ## 4. What does not change
 

@@ -103,10 +103,8 @@ Reflective principles
   dependent entry).
 
 Löb's theorem and Gödel's second incompleteness theorem
-  Stated about Holds (thm_loeb, thm_second_incompleteness). They are theorems of arithmetic about
-  provability, but here they are unchecked postulates until their pedestal proofs exist. Whether
-  they express these theorems, or hold for a trivial reason, depends on which axioms about Holds
-  belong to 𝒯 (difference D7, decision mktd1/model-differences).
+  Theorems of 𝒯 about codes of formulas (thm_loeb, thm_second_incompleteness, program/mktd1/library/syntax_code_loeb.ML), no postulates
+  and no extension. Their premise says that the closed formulas which the proof needs are provable from the list of axioms.
 
 Coding of syntax by classes
   Enc codes expressions as classes, so that the theory can reason about its

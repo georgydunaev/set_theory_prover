@@ -298,9 +298,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   (`thm_universal_class_is_tight`).
 - **Unchecked postulates.** `PedestalDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
-  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,
-  the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`, and `thm_loeb` and
-  `thm_second_incompleteness` (`thm_loeb`, `thm_second_incompleteness`, postulated, not derived). Generated reports mark them
+  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`
+  and the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`. Generated reports mark them
   "Postulated (Unchecked Pedestal Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
