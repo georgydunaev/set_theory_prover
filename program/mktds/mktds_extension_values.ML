@@ -296,7 +296,7 @@ struct
         val su = set_ vu'
       in (allSetIs [y, r', c1] (impI (concl no) (put [no] [] [List.nth (sets, 2)] vc1)),
           allSetIs [y, r', e1, e2, c1, c2] (impIs [concl h1, concl h2] (put [] [h1, h2] sets (code_app vc1 vc2))),
-          allSetIs [y, r', u', e1, c1] (impIs [concl no_u, concl u_absent, concl h1] (put [no_u, no_u', u_absent] [h1] (su :: sets) (code_bind vu' vc1))),
+          allSetIs [y, r', u', e1, c1] (impIs [concl no_u, concl u_absent, concl h1] (put [no_u, no_u', u_absent] [h1] [su, hd sets, List.nth (sets, 2)] (code_bind vu' vc1))),
           allSetIs [y, r', c1] (put [] [] [List.nth (sets, 2)] (code_bind vy vc1))) end
     fun absent_elsewhere y s = sy "isAbsentElsewhere" [y, s]
     fun uses_no_other n y t = sy "usesNoOther" [n, y, t]
