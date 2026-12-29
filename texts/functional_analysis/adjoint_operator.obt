@@ -64,7 +64,7 @@ Schema adjoint_back (E : InnerProductSpace) (S : (Operator E)) (T : (Operator E)
 
 # (e): I* = I
 Schema adjoint_at_identity (E : InnerProductSpace) (x : (Vector E))
-    : (AdjointAt E (identity (vectors E)) x x) :=
+    : (AdjointAt E (identityOperator (vectors E)) x x) :=
   (fn (y : (Vector E)) => (refl (ip E x y))) ;
 
 # (f): if S R = I, then R* (S* x) = x; so (S^-1)* is the inverse of S*

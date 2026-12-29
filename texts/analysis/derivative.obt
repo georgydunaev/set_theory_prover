@@ -10,7 +10,7 @@ use "limit_in_field.obt";
 
 # ---- the definition ----
 
-abbrevTerm FieldMap (K : OrderedField) : (LargeType 0) := (Map (orderSpace K) (orderSpace K)) ;
+abbrevTerm FieldMap (K : OrderedField) : (LargeType 0) := (SpaceMap (orderSpace K) (orderSpace K)) ;
 abbrevFm IsSlope (K : OrderedField) (f : (FieldMap K)) (a : (rel (ring K))) (q : (FieldMap K)) :=
   (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (rsub (ring K) (f y) (f a)) (rmul (ring K) (q y) (rsub (ring K) y a)))) ;
 abbrevFm HasDerivative (K : OrderedField) (f : (FieldMap K)) (a : (rel (ring K))) (c : (rel (ring K))) :=

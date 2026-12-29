@@ -87,7 +87,7 @@ Schema tail_values_near (E : InnerProductSpace) (u : (Sequence E)) (x : (Vector 
     : (le E (dsq E x y) e) :=
   (exists_elim (N. a. (exists_elim (M. b. (transport (Vector E) (z. (le E (dsq E z y) e)) (u N) x (eq_sym (Vector E) x (u N) (fst a))
       (transport (Vector E) (z. (le E (dsq E (u N) z) e)) (u M) y (eq_sym (Vector E) y (u M) (fst b))
-        (near_trans E (u N) (u (nadd N M)) (u M) e (((snd a) 0) M)
+        (dsq_near_trans E (u N) (u (nadd N M)) (u M) e (((snd a) 0) M)
           (transport Nat (n. (le E (dsq E (u n) (u M)) (quarter E e))) (nadd M N) (nadd N M) (nadd_comm M N) (((snd b) N) 0)))))) k)) h) ;
 
 Schema tail_values_cauchy (E : InnerProductSpace) (u : (Sequence E)) (c : (IsCauchy E u))
@@ -100,7 +100,7 @@ Schema tail_values_cauchy (E : InnerProductSpace) (u : (Sequence E)) (c : (IsCau
 # In a complete space every Cauchy sequence has a limit.
 Schema complete_for_sequences (E : InnerProductSpace) (h : (NestedComplete E))
     : (SequentiallyComplete E) :=
-  (fn (u : (Sequence E)) => (fn (c : (IsCauchy E u)) => (exists_elim (x. m. (exists_intro (x. (Converges E u x)) x (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (y. a. (exists_elim (N. b. (exists_intro (N. (TailNear E u x e N)) N (fn (k : Nat) => (near_trans E (u (nadd N k)) (u N) x e (((snd b) k) 0) (transport (Vector E) (z. (le E (dsq E z x) (quarter E e))) y (u N) (fst b) (snd a)))))) (fst a))) ((((m (quarter E e)) (fquarter_pos (RealField E) e p)) (quarter E e)) (fquarter_pos (RealField E) e p))))))) 
+  (fn (u : (Sequence E)) => (fn (c : (IsCauchy E u)) => (exists_elim (x. m. (exists_intro (x. (Converges E u x)) x (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (y. a. (exists_elim (N. b. (exists_intro (N. (TailNear E u x e N)) N (fn (k : Nat) => (dsq_near_trans E (u (nadd N k)) (u N) x e (((snd b) k) 0) (transport (Vector E) (z. (le E (dsq E z x) (quarter E e))) y (u N) (fst b) (snd a)))))) (fst a))) ((((m (quarter E e)) (fquarter_pos (RealField E) e p)) (quarter E e)) (fquarter_pos (RealField E) e p))))))) 
     ((h (TailValues E u)) (tail_values_cauchy E u c))))) ;
 
 # ---- limits of sequences give nested sets, with countable choice ----

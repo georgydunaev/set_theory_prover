@@ -225,7 +225,7 @@ Schema square_scale (E : InnerProductSpace) (a : (el (Cx E))) (x : (Vector E))
                 (eq_sym (el (Cx E)) (creal E (nsq E x)) (ip E x x) (square_real E x)))
               (eq_sym (el (Cx E)) (creal E (rtimes E (csq E a) (nsq E x))) (ctimes E (creal E (csq E a)) (creal E (nsq E x)))
                 (creal_mul E (csq E a) (nsq E x))))))))) ;
-Schema norm_definite (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (NormOf E n)) (x : (Vector E))
+Schema inner_norm_definite (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (NormOf E n)) (x : (Vector E))
     (e : (Id (el (Rx E)) (n x) (gzero (Rx E))))
     : (Id (el (vectors E)) x (gzero (vectors E))) :=
   (square_definite E x (eq_trans (el (Rx E)) (nsq E x) (rtimes E (n x) (n x)) (gzero (Rx E)) (eq_sym (el (Rx E)) (rtimes E (n x) (n x)) (nsq E x) (fst (nq x))) (eq_trans (el (Rx E)) (rtimes E (n x) (n x)) (rtimes E (n x) (gzero (Rx E))) (gzero (Rx E)) (eq_map (el (Rx E)) (el (Rx E)) (t. (rtimes E (n x) t)) (n x) (gzero (Rx E)) e) (ring_mul_zero (ring (RealField E)) (n x))))) ;
