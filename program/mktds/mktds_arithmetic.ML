@@ -66,6 +66,9 @@ struct
       [("successor_axioms", fn (s, t) => [oneg (equal (succ s) pa_zero), oimp (equal (succ s) (succ t)) (equal s t)]),
        ("addition_axioms", fn (s, t) => [equal (plus s pa_zero) s, equal (plus s (succ t)) (succ (plus s t))]),
        ("multiplication_axioms", fn (s, t) => [equal (times s pa_zero) pa_zero, equal (times s (succ t)) (plus (times s t) s)])]
+    (* [WHY] The axiom of replacement has the premise "(for all y, c) --> (for all y, c)", which is provable. With it the axiom shows y and
+       c, so that a check of the axiom need not search for them: the search has no bound in the axiom itself. *)
+    fun shown_context y c = oimp (forall y c) (forall y c)
     val schemes =
       [("instantiation_axioms", class x (exs [y, c, t, e] (conjs [mem vy names, mem vt terms, substitution ve vc vy vt,
           eq vx (oimp (forall vy vc) ve)]))),
@@ -74,7 +77,7 @@ struct
        ("vacuous_axioms", class x (exs [y, a] (conjs [mem vy names, set va, sy "NotFreeIn" [vy, va], eq vx (oimp va (forall vy va))]))),
        ("reflexivity_axioms", class x (exs [t] (conj (mem vt terms) (eq vx (equal vt vt))))),
        ("replacement_axioms", class x (exs [y, c, s, t, a, b] (conjs [mem vy names, mem vs terms, mem vt terms,
-          substitution va vc vy vs, substitution vb vc vy vt, eq vx (oimp (equal vs vt) (oimp va vb))]))),
+          substitution va vc vy vs, substitution vb vc vy vt, eq vx (oimp (shown_context vy vc) (oimp (equal vs vt) (oimp va vb)))]))),
        ("induction_axioms", class x (exs [y, c, a, e] (conjs [mem vy names, substitution va vc vy pa_zero, substitution ve vc vy (succ (variable vy)),
           eq vx (oimp va (oimp (forall vy (oimp vc ve)) (forall vy vc)))])))] @
       List.map (fn (name, two) => (name, class x (exs [s, t] (conjs [mem vs terms, mem vt terms,
@@ -167,8 +170,11 @@ struct
            [y, a, b] [hy, is_set sets a, is_set sets b] end
     fun replacement hy hs ht ha hb = case (concl ha, concl hb) of      (* s = t --> c[s/y] --> c[t/y] *)
         (Node (_, _, [a, c, y, s]), Node (_, _, [b, _, _, t])) =>
-          axiom_proved "replacement_axioms" (oimp (equal s t) (oimp a b))
-            (List.map member_set [hy, hs, ht] @ substitution_sets ha @ substitution_sets hb) [y, c, s, t, a, b] [hy, hs, ht, ha, hb]
+          let
+            val sets = List.map member_set [hy, hs, ht] @ substitution_sets ha @ substitution_sets hb
+            val q = oimp (equal s t) (oimp a b)
+            val whole = axiom_proved "replacement_axioms" (oimp (shown_context y c) q) sets [y, c, s, t, a, b] [hy, hs, ht, ha, hb]
+          in in_pa sets q (App (Known whole, Lam (forall y c, Hyp (forall y c)))) end
       | _ => raise MKTDS "replacement"
     fun reflexivity ht = let val t = element ht in axiom_proved "reflexivity_axioms" (equal t t) [member_set ht] [t] [ht] end
     fun arithmetic (name, k) hs ht =     (* the member k of the pair of axioms with this name, for the terms s and t *)
