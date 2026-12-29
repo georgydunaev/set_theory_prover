@@ -850,7 +850,7 @@ ForaL  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, d, f, g, h, l, n
-  Library: entry_proofs.ML, syntax_encoding.ML, universe_definitions.ML
+  Library: entry_proofs.ML, syntax_encoding.ML
 ExisR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -862,7 +862,7 @@ ExisR  [core]
   Library: eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaR  [core]
   Spec:    Quantifier rules and instance guards
-  Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allR
   Recheck: none yet
@@ -1097,7 +1097,7 @@ Universe  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ah, ai, ak, al, an, ao, ap, aq, e, j, p, w
+  Tests:   slices ad, ah, ai, ak, al, an, ao, ap, aq, as, e, j, p, w
   Library: none
 SmallUniverse  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1106,7 +1106,7 @@ SmallUniverse  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, ap
+  Tests:   slices ao, ap, as
   Library: none
 TProp  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1115,7 +1115,7 @@ TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, ap, aq, e, j, m, p, r, s
+  Tests:   slices ao, ap, aq, as, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 TSet  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1124,7 +1124,7 @@ TSet  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, ap, e
+  Tests:   slices ao, ap, as, e
   Library: none
 TClass  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1133,7 +1133,7 @@ TClass  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ag, ah, ai, ao, ap, aq, ar, e, g, j, p, r, s, x
+  Tests:   slices ab, ac, ag, ah, ai, ao, ap, aq, ar, as, e, g, j, p, r, s, x
   Library: demo_types.ML, library_base.ML
 TSum  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1142,7 +1142,7 @@ TSum  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, ak, am, ao
+  Tests:   slices ai, ak, am, ao, as
   Library: none
 InL  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1277,7 +1277,7 @@ TNat  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, aq, e, j, p
+  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, aq, as, e, j, p
   Library: library_base.ML, peano_inductive_recursion.ML
 Var  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1286,7 +1286,7 @@ Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, aq, ar, e, g, j, m, p, r, s, x
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, aq, ar, as, e, g, j, m, p, r, s, x
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Const  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1295,7 +1295,7 @@ Const  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ae, ag, ah, ai, ao, ap, aq, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ae, ag, ah, ai, ao, ap, aq, as, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 NatLit  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1304,10 +1304,10 @@ NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, aq, e, j, p, w
+  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, aq, as, e, j, p, w
   Library: peano_inductive_recursion.ML
 Succ  [term former]
-  Spec:    Inductive data types, W-types, and identity transport
+  Spec:    Inductive data types, W-types, and identity transport; Conversion, normalization limits, and syntactic preservation
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
@@ -1322,7 +1322,7 @@ Pi  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ag, ak, al, ao, ap, ar, e, j, m, p, r, s
+  Tests:   slices ag, ak, al, ao, ap, ar, as, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Sigma  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1331,7 +1331,7 @@ Sigma  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ag, al, ap, aq, e, j, p, r, s
+  Tests:   slices ag, al, ap, aq, as, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Id  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1340,7 +1340,7 @@ Id  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, ap, aq, e, j, p, r, s
+  Tests:   slices ad, ae, ag, ah, ai, al, am, ap, aq, as, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Lam  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1349,7 +1349,7 @@ Lam  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, ar, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, ar, as, e, g, j, m, p, r, s
   Library: library_base.ML, peano_inductive_recursion.ML
 App  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1358,7 +1358,7 @@ App  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ag, ak, ao, ap, aq, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ad, ag, ak, ao, ap, aq, as, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Pair  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1367,7 +1367,7 @@ Pair  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, ah, al, j, p, r, s, x
+  Tests:   slices ac, ag, ah, al, as, j, p, r, s, x
   Library: library_base.ML
 Fst  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1376,7 +1376,7 @@ Fst  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, j, x
+  Tests:   slices ac, ag, as, j, x
   Library: library_base.ML
 Snd  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1385,7 +1385,7 @@ Snd  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, al, j
+  Tests:   slices ac, al, as, j
   Library: library_base.ML
 Transport  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1403,7 +1403,7 @@ Refl  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, aq, e, g, j, p, s, w
+  Tests:   slices ad, ae, ag, ah, ai, al, am, aq, as, e, g, j, p, s, w
   Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
