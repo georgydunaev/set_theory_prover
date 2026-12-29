@@ -10,6 +10,9 @@
 #   IsFieldCurve X f V  for each time t in V the curve f is smooth at t and its velocity is X(f(t))
 # Proved: sums, multiples and products with a smooth function are smooth fields (field_sum_smooth, field_multiple_smooth, field_product_smooth);
 # through each point runs an integral curve for short times (field_curve_exists).
+# Compared with C. Baer, Differential Geometry (lecture notes, version of July 6, 2023), section 1.5: IsVectorField is Definition 1.5.3, and IsSmoothField is
+# the description by coefficient functions in Remark 1.5.4, taken here as the definition, for smooth fields only and with coordinates in any normed space.
+# The notes call a map M -> TM a vector field; here there is no manifold TM. Integral curves are not in the notes.
 use "../analysis/smooth_curve.obt";
 use "velocity.obt";
 

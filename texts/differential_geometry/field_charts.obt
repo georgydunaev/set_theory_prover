@@ -5,6 +5,8 @@
 #   (HasFormNear), and field_smooth_from_charts proves that then X is a smooth field.
 # The form in another chart c(b) is y |-> D(h(y))(F(h(y))): h is the change of coordinates from c(b) to c(a), and D(x) is the derivative at x
 # of the change H from c(a) to c(b).
+# Compared with C. Baer, Differential Geometry (lecture notes, version of July 6, 2023): a supplement to Remark 1.5.4, which has the coefficient functions
+# in one chart. In the notes this statement is a case of the definition of a smooth map M -> TM, which does not depend on the charts.
 use "vector_field.obt";
 use "../analysis/inverse_class.obt";
 

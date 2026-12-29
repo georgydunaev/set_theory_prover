@@ -681,5 +681,7 @@ is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows only by `Dependent
 function that adds without a check is given out once, by `DependentDefinitions.takeAppendDefinition`, and the type
 checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
-contexts above are part of the base for the results checked in them. Not
+contexts above are part of the base for the results checked in them. A name is either declared (`assume`, `checkDecl`)
+or defined (`define`), in all signatures together, because conversion unfolds a definition in every signature (GitHub
+#207). A context written by hand is not recorded; for it only names that a definition mentions are refused. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
