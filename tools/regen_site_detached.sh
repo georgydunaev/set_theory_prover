@@ -239,15 +239,6 @@ if grep -q " ${SRC} ${MODE} PASS" "${RUNS}/history.log" 2>/dev/null \
 fi
 SHORT="${SRC}"
 
-# [WHY] #27: the site's JavaScript has to change in the same commit as the derivation data of MKTD1A that it draws, so
-# publish_system applies this patch. When it is on the site, delete it with its mention in docs/want/plans/CLOUD_HANDOVER.md.
-SITE_PATCH="${S}/docs/want/plans/derivation_names_site.patch"
-if [ ! -f "${SITE_PATCH}" ] || git -C "${T}/obeliskproofassistant.github.io" apply --check --reverse "${SITE_PATCH}" 2>/dev/null; then
-  SITE_PATCH=""
-elif ! git -C "${T}/obeliskproofassistant.github.io" apply --check "${SITE_PATCH}"; then
-  finish "FAIL nothing published: ${SITE_PATCH##*/} fits the site neither as new nor as applied; update or delete it" 1
-fi
-
 # [WHY] Generated pages are published as fast as possible, regardless of
 # the tests; the gate runs afterwards (or alongside, with >= 8 GiB) and gives the final status:
 # "PASS" or "PUBLISHED ..., checks: ... / gate FAIL" (published either way; each failure is a task).
@@ -324,16 +315,12 @@ site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
 publish_system() {   # SYSTEM
   MSG="Regenerate $1 from set_theory_prover ${SHORT} (${SUBJECT})"
   site_trees "$1"
-  if [ "$1" = MKTD1A ] && [ -n "${SITE_PATCH}" ]; then
-    git -C "${T}/obeliskproofassistant.github.io" apply "${SITE_PATCH}" || return 1
-    SITE_TREES="${SITE_TREES} $(git apply --numstat "${SITE_PATCH}" | cut -f3 | tr '\n' ' ')"
-  fi
   # shellcheck disable=SC2086
   commit_push obeliskproofassistant.github.io ${SITE_TREES} || return 1
   echo "[$(date +%H:%M:%S)] PUBLISHED $1"
 }
 export -f publish_system site_trees commit_push git_
-export T RUN SHORT SUBJECT SITE_PATCH OBELISK_ON_PUBLISHED=publish_system
+export T RUN SHORT SUBJECT OBELISK_ON_PUBLISHED=publish_system
 
 # [WHY] Publish first: the exporter refuses to run without a pedestal pass for HEAD, which only
 # the gate produces. Without one yet, export with the gate bypassed (no PEDESTAL_PASS.json is
