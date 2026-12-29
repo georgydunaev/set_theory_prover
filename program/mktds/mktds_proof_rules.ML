@@ -59,22 +59,19 @@ struct
     (* ---- codes ---- *)
     (* [WHY] The forms use the variables y, a, b, p, q, which do not occur in the terms that they are about: u, x, t are variables of other names. *)
     fun not_free_forms u =
-      [([y], conj (eq u (variable vy)) (neg (eq vx vy))), ([y], eq u (sy "code_const" [vy])),
-       ([a, b], conjs [eq u (code_app va vb), not_free vx va, not_free vx vb]),
-       ([a], eq u (code_bind vx va)), ([y, a], conj (eq u (code_bind vy va)) (not_free vx va))]
+      [([y], conjs [eq u (variable vy), set vy, neg (eq vx vy)]), ([y], conjs [eq u (sy "code_const" [vy]), set vy]),
+       ([a, b], conjs [eq u (code_app va vb), set va, set vb, not_free vx va, not_free vx vb]),
+       ([a], conjs [eq u (code_bind vx va), set va]), ([y, a], conjs [eq u (code_bind vy va), set vy, set va, not_free vx va])]
     val not_free_rules =
       let
         val forms = not_free_forms
-        val case_ = fn i => fn u => fn ts => fn ths => case_of (forms u) i ts (andIs (refl u :: ths))
-        val cases =
-          [fn (u, vs, _, facts) => case_ 0 u vs facts, fn (u, vs, _, _) => case_ 1 u vs [],
-           fn (u, vs, _, facts) => case_ 2 u vs facts, fn (u, vs, _, _) => case_ 3 u vs [], fn (u, vs, _, facts) => case_ 4 u vs facts]
-      in allSetI x (allI w (V.least_parts (not_free vx) (fn u => ors (List.map form (forms u))) cases)) end
+        fun case_ i keep (u, vs, sets, facts) = case_of (forms u) i vs (andIs (refl u :: List.map (is_set sets) vs @ (if keep then facts else [])))
+      in allSetI x (allI w (V.least_parts (not_free vx) (fn u => ors (List.map form (forms u))) [case_ 0 true, case_ 1 false, case_ 2 true, case_ 3 false, case_ 4 true])) end
     fun sub_ e c = A.substitution e c vx vt
     fun substitution_forms (e, c) =
       [([], conj (eq c (variable vx)) (eq e vt)), ([], conj (not_free vx c) (eq e c)),
        ([a, b, p, q], conjs [eq c (code_app va vb), eq e (code_app vp vq), sub_ vp va, sub_ vq vb]),
-       ([y, a, p], conjs [eq c (code_bind vy va), eq e (code_bind vy vp), neg (eq vy vx), not_free vy vt, sub_ vp va])]
+       ([y, a, p], conjs [eq c (code_bind vy va), eq e (code_bind vy vp), set vy, neg (eq vy vx), not_free vy vt, sub_ vp va])]
     val substitution_rules =
       let
         val h = assume (sub_ ve vc)
@@ -84,8 +81,8 @@ struct
            fn _ => fn (u, no) => case_of (substitution_forms (u, u)) 1 [] (andI2 no (refl u)),
            fn _ => fn ((a, a', h1, _), (b, b', h2, _)) =>
              case_of (substitution_forms (code_app a' b', code_app a b)) 2 [a, b, a', b'] (andIs [refl (code_app a b), refl (code_app a' b'), h1, h2]),
-           fn _ => fn (y, differ, no) => fn (a, a', h1, _) =>
-             case_of (substitution_forms (code_bind y a', code_bind y a)) 3 [y, a, a'] (andIs [refl (code_bind y a), refl (code_bind y a'), differ, no, h1])) h
+           fn sets => fn (y, differ, no) => fn (a, a', h1, _) =>
+             case_of (substitution_forms (code_bind y a', code_bind y a)) 3 [y, a, a'] (andIs [refl (code_bind y a), refl (code_bind y a'), is_set sets y, differ, no, h1])) h
       in allSetIs [x, t] (allIs [e, c] (impI (concl h) th)) end
 
     (* ---- proofs ---- *)

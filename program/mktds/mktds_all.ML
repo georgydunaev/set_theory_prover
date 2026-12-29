@@ -34,4 +34,5 @@ use "mktds/mktds_arithmetic_values.ML";
 use "mktds/mktds_arithmetic_truth.ML";
 use "mktds/mktds_arithmetic_formulas.ML";
 use "mktds/mktds_tree_order.ML";
+use "mktds/mktds_judgements.ML";
 use "mktds/mktds_theorems.ML";
