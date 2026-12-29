@@ -144,15 +144,17 @@ struct
     (* r is a closed term *)
     val r_term = R.closed_variable
     val vr_ = element r_term
-    val point_r = allInE P.point_in (allInE E.closed_terms_are_terms r_term)
-    val provable_reading =         (* for a closed term r: code_provable(r) holds <-> r is provable *)
+    fun point_theorem h = allInE P.point_in (allInE E.closed_terms_are_terms h)        (* |- the point of the closed term is in points *)
+    fun occurs_in v u = u = v orelse (case u of Node (_, _, us) => List.exists (occurs_in v) us | _ => false)
+    fun right_side_of th = #2 (F.sides th)
+    (* For a term with the point x: code_provable(t) holds <-> x is provable. th: the reading of code_provable(t); hx: |- x in points *)
+    fun provable_says hx th =
       let
-        val c = Pr.provable vr_
-        val th = R.reading (R.environment_of []) c
         val q = #2 (F.sides th)
-        val goal = provable_point (P.point vr_)
-        val all_ = (case q of Node (_, _, [p, _]) => p | _ => raise MKTDS "provable_reading")
-        fun meaning hf = at_points proof_number_meaning [hf, point_r]
+        val x = element hx
+        val goal = provable_point x
+        val all_ = (case q of Node (_, _, [p, _]) => p | _ => raise MKTDS "provable_says")
+        fun meaning hf = at_points proof_number_meaning [hf, hx]
         val out =
           let
             val h = assume q
@@ -160,17 +162,26 @@ struct
             val [z1, z2] = [fresh (), fresh ()]
             val (h1, h2) = (point_of (Var z1), point_of (Var z2))
             val p1 = assume (proof_number (Var z1))
-            val e = assume (eq (Var z1) (R.point_pair (Var z2) (P.point vr_)))
+            val e = assume (eq (Var z1) (R.point_pair (Var z2) x))
             val th = notE no (provable_by h2 (impE (iffE1 (meaning h2)) (move proof_number e p1)))
             val none = allInI z1 points (impI (concl p1) (allInI z2 points (impI (concl e) th)))
           in impI q (raa_not goal (impE h (renamed_to all_ none))) end
         val back =
           let val h = assume goal val every = assume all_
               val th = with_proof h (fn (hf, hp) =>
-                let val n = R.point_pair (element hf) (P.point vr_)
-                in impE (allInE (impE (allInE every (point [hf, point_r] n)) (impE (iffE2 (meaning hf)) hp)) hf) (refl n) end)
+                let val n = R.point_pair (element hf) x
+                in impE (allInE (impE (allInE every (point [hf, hx] n)) (impE (iffE2 (meaning hf)) hp)) hf) (refl n) end)
           in impI goal (impI all_ th) end
-      in E.given [A.member_set r_term] (F.iff_trans th (iffI out back)) end
+      in F.iff_trans th (iffI out back) end
+    val () = R.atoms := ("code_provable", fn env : R.environment => fn us =>
+      let val [t] = us
+          val c = Pr.provable t
+          val e = R.definition c
+          val th = move (fn w => iff (R.holds w (R.assignment_name (#hs env))) (right_side_of (R.reading env (definiens e)))) (sym e) (R.reading env (definiens e))
+          val sets = List.mapPartial (fn h => if occurs_in (element h) t then SOME (A.member_set h) else NONE) R.closed_variables
+      in E.given sets (provable_says (point (List.map point_theorem R.closed_variables) (R.value_name (R.value env t))) th) end) :: !R.atoms
+    val provable_reading =         (* for a closed term r: code_provable(r) holds <-> r is provable *)
+      R.reading (R.environment_of []) (Pr.provable vr_)
     (* for a tree t: "t is provable", with the quotation of t, is in h <-> the point of t is provable *)
     val provable_meaning =
       let

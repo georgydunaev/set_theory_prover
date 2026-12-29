@@ -51,7 +51,11 @@ struct
             | Node ("code_bind", _, [y, a]) => if x = y then use absent_own [x, a] [] else use absent_bind [x, y, a] [absent_in facts x a]
             | Node ("code_const", _, [y]) => use absent_const [x, y] []
             | Node ("code_var", _, [y]) => E.given [] (#not_free (MKTDSSideConditions.prover [F.apart x y]) x c)
-            | _ => let val e = R.definition c in move (not_free x) (sym e) (absent_in facts x (right_side e)) end end
+            | Node (f, _, us) =>
+                (case (SOME (#2 (F.lemma f)) handle MKTDS _ => NONE) of          (* [WHY] a pair names its parts more than once, so it is not opened *)
+                   SOME th => use th (x :: us) (List.map (absent_in facts x) us)
+                 | NONE => let val e = R.definition c in move (not_free x) (sym e) (absent_in facts x (right_side e)) end)
+            | _ => raise MKTDS "absent_in" end
     (* the variables of the formulas of the rules: names that code_step does not have free *)
     val rule_names = [F.x_, F.y_, F.z_, F.u_, F.w_, F.t_]
     val bound_name = F.n_
