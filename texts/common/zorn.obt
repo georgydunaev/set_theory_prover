@@ -1,0 +1,25 @@
+# texts/common/zorn.obt
+# The lemma of Zorn as a premise, and the case of relations ordered by inclusion.
+#
+# How to read the names:
+#   IsChain R C      any two elements of C are comparable for R
+#   ZornLaw A        if each chain in a set P with a reflexive and transitive relation R has an upper bound in P, then P has a maximal element m: every b in P with
+#                    R m b also has R b m
+#   Holds B C        the pairs that are in a relation of the set C: the union of C
+#
+# [WHY] The lemma is equivalent to the axiom of choice, so it is a premise of the theorems that use it, not an axiom of the library. R does not have to be
+# antisymmetric, because two relations with the same pairs are not proved to be equal here; for an antisymmetric R this is the usual lemma.
+use "classical.obt";
+
+abbrevFm IsChain (A : (LargeType 0)) (R : (Pi (a : A) -> (Pi (b : A) -> prop))) (C : (Pi (a : A) -> prop)) :=
+  (Forall (a : A) -> (Forall (b : A) -> (Forall (h : (C a)) -> (Forall (k : (C b)) -> (Or ((R a) b) ((R b) a)))))) ;
+abbrevFm UpperBoundIn (A : (LargeType 0)) (P : (Pi (a : A) -> prop)) (R : (Pi (a : A) -> (Pi (b : A) -> prop))) (C : (Pi (a : A) -> prop)) :=
+  (Exists (b : A) * (Both (P b) (Forall (a : A) -> (Forall (h : (C a)) -> ((R a) b))))) ;
+abbrevFm ChainsBounded (A : (LargeType 0)) (P : (Pi (a : A) -> prop)) (R : (Pi (a : A) -> (Pi (b : A) -> prop))) :=
+  (Forall (C : (Pi (a : A) -> prop)) -> (Forall (h : (Forall (a : A) -> (Forall (c : (C a)) -> (P a)))) -> (Forall (k : (IsChain A R C)) -> (UpperBoundIn A P R C)))) ;
+abbrevFm IsMaximal (A : (LargeType 0)) (P : (Pi (a : A) -> prop)) (R : (Pi (a : A) -> (Pi (b : A) -> prop))) (m : A) :=
+  (Both (P m) (Forall (b : A) -> (Forall (p : (P b)) -> (Forall (h : ((R m) b)) -> ((R b) m))))) ;
+abbrevFm IsPreorder (A : (LargeType 0)) (R : (Pi (a : A) -> (Pi (b : A) -> prop))) :=
+  (Both (Forall (a : A) -> ((R a) a)) (Forall (a : A) -> (Forall (b : A) -> (Forall (c : A) -> (Forall (h : ((R a) b)) -> (Forall (k : ((R b) c)) -> ((R a) c))))))) ;
+abbrevFm ZornLaw (A : (LargeType 0)) :=
+  (Forall (P : (Pi (a : A) -> prop)) -> (Forall (R : (Pi (a : A) -> (Pi (b : A) -> prop))) -> (Forall (o : (IsPreorder A R)) -> (Forall (h : (ChainsBounded A P R)) -> (Exists (m : A) * (IsMaximal A P R m)))))) ;
