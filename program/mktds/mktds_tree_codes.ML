@@ -24,9 +24,9 @@ struct
     (* isNumberOf(c, t): the closed term c has the number of the tree t as its value *)
     val () = define_form ("isNumberOf", ["c", "t"], conjs [mem vt trees, mem vc closed_terms, ex_in k numerals (conj (has vt vk) (is vc vk))])
     fun is_number c t = sy "isNumberOf" [c, t]
-    fun number_parts h = let val [ht, hc, th] = parts 3 (open_def_with [k] h) in (ht, hc, th) end
+    fun number_parts h = let val [ht, hc, th] = parts 3 (open_def_with [fresh ()] h) in (ht, hc, th) end
     (* from |- t in trees, |- c in closed_terms, |- k in numerals, |- has t k and |- PA proves c = k *)
-    fun number_by (ht, hc, hk, h, e) = let val (c, t) = (A.element hc, A.element ht)
+    fun number_by (ht, hc, hk, h, e) = let val (c, t, k) = (A.element hc, A.element ht, fresh ()) val vk = Var k
       in close_def_with [k] (is_number c t) (andIs [ht, hc, exInI k (conj (has t vk) (is c vk)) hk (andI2 h e)]) end
     (* use gets |- k in numerals, |- has t k and |- PA proves c = k *)
     fun with_value h use = members (#3 (number_parts h), fn (hk, th) => use (hk, andE1 th, andE2 th))
