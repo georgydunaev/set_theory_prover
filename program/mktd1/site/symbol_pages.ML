@@ -771,7 +771,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("let x = " ^ g_empty_set ^ " in {x}"),
    [("where-let.html", ("Implicit Let " ^ g_math_bold_small_phi ^ " where x = t")),
     ("explicit-substitution.html", ("Explicit Substitution " ^ g_math_bold_small_alpha ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket)),
-    rel_entry "axm_zeta", rel_entry "axm_zeta_class", ("binders.html", "Binders")]),
+    rel_entry "axm_zeta", rel_entry "axm_zeta_class", rel_entry "thm_forall_at_class", ("binders.html", "Binders")]),
   ("turnstile-derivability.html", g_right_tack, "Derivability of a statement (Holds)", "Metatheoretic predicate", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm"),
    ("Given a statement " ^ htCode example_sequent ^ ", " ^ htCode "Holds" ^ " asserts that its conclusion is derivable in its theory from its context. " ^
     "A formula writes " ^ htCode ("Holds" ^ example_sequent) ^ " as " ^ htCode example_sequent ^ ": there the turnstile stands for this predicate of three arguments, the theory, the context and the conclusion."),
