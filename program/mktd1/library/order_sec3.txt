@@ -1171,3 +1171,7 @@ axm_pair_set
 thm_set1_singleton
 thm_set2_pair
 thm_numeral_tags_distinct
+axm_sigma
+axm_sigma_class
+axm_zeta
+axm_zeta_class
