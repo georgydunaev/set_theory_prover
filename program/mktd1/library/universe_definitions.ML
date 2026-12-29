@@ -3203,6 +3203,7 @@ val (
   end;
 (* named for later proofs, as in class_equality.ML *)
 val thm_not_in_emptyset = DefGen.verify "lem_empty_set_has_no_member" thm_not_in_emptyset;
+val thm_in_bininter_iff = DefGen.verify "lem_member_of_intersection" thm_in_bininter_iff;
 val thm_subclass_emptyset_to_eq_emptyset = DefGen.verify "lem_subclass_of_empty_set_is_empty" thm_subclass_emptyset_to_eq_emptyset;
 val thm_emptyset_is_ordinal = DefGen.verify "lem_empty_set_is_ordinal" thm_emptyset_is_ordinal;
 val thm_in_imp_set = DefGen.verify "lem_member_is_set" thm_in_imp_set;
@@ -4569,6 +4570,8 @@ val (
      th_universe_eq_v_inter_on,
      th_universe_eq_canonical_v_inter_on)
   end;
+(* the name and the statement of the lemma that def_generators_apply.ML generates *)
+val thm_in_power_iff = DefGen.verify (DefGen.lemma_name "def_power_class" "membership") thm_in_power_iff;
 (* [WHY] Stated with MapsInto (def_maps_into) *)
 val thm_universe_eq_canonical_v_inter_on = EqSubst.fold_with fold_maps_into thm_universe_eq_canonical_v_inter_on;
 val thm_step3_u_sub_v_kappa = EqSubst.fold_with fold_maps_into thm_step3_u_sub_v_kappa;

@@ -76,8 +76,8 @@ local
   val differentNames = remembered (fn (s,t) => negI (absurdNames (Ident Fau (Eq (nameTerm s) (nameTerm t))))) : string * string -> Thm
   (* [WHY] A named lemma for each letter of the closed formulas that T uses (syntax_code_relations.ML): their instances use these facts often,
      and each proof goes through the eight bits. *)
-  val letterNames = map (fn s => (s,DefGen.verify ("lem_letter_" ^ s ^ "_is_name") (nameMember s))) ["x","y","s","p","q","u","v","a","b"]
-  val memberName = remembered (fn s => case List.find (fn (l,_) => l = s) letterNames of SOME (_,th) => th | NONE => nameMember s) : string -> Thm
+  val _ = List.app (fn s => ignore (nameMemberAs ("lem_letter_" ^ s ^ "_is_name") s)) ["x","y","s","p","q","u","v","a","b"]
+  val memberName = remembered nameMember : string -> Thm
   (* apply closure closed W, where each rule is taken out of closed once. [WHY] That goes through the conjunction of all rules, for each
      subformula again. *)
   fun rulesOf ({ruleAt,join} : closure) closed W =

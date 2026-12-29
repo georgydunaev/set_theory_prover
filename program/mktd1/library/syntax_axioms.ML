@@ -57,8 +57,12 @@ in
       fun four k m = let val (n,N) = dest_in (concl m) in use (allE (List.nth (lem_bits_longer,k)) [N,n]) m end
       fun add (c,rest) = into lem_byte_longer_is_name (four (ord c div 16) (four (ord c mod 16) rest))
     in List.foldr add rest (String.explode s) end
-  (* |- nameTerm s in NameCodes *)
-  val nameMember = nameMemberBefore emptyName
+  (* |- nameTerm s in NameCodes; nameMemberAs label s proves it once as the lemma label, which nameMember s then cites *)
+  local val named = ref ([] : (string * Thm) list) in
+    fun nameMember s = case List.find (fn (n,_) => n = s) (!named) of SOME (_,th) => th | NONE => nameMemberBefore emptyName s
+    fun nameMemberAs label s =
+      let val th = DefGen.verify label (nameMemberBefore emptyName s) in named := (s,th) :: !named; th end
+  end
 end
 end;
 
