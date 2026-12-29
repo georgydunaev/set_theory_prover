@@ -1,4 +1,12 @@
 # The Ricci and the scalar curvature of a metric in a chart: Bär, Differential Geometry, section 3.3, and local isometries (Lemma 3.1.11).
+#
+#   ricciAt K E m e w G GG x u v      ric(u, v) at the point x, for the Christoffel symbols G with the derivative GG
+#   scalarAt K E T m e w G GG x       scal at x; T turns linear forms into vectors with the metric
+#
+# Main statements: ricci_at_symmetric, ricci_at_orthonormal (3.3.3), ricci_at_planes (3.3.4), scalar_at_orthonormal (3.3.8), ricci_at_constant (constant K),
+# isometry_curvature (Lemma 3.1.11), isometry_ricci and isometry_scalar (so ric and scal do not depend on the chart), surface_ricci and surface_scalar (3.3.9).
+# Compared with the notes: one chart, on an open set of K^n; a local isometry is given by its reading h in the charts, with a smooth inverse j.
+# Premises: excluded middle and the supremum law; for the map T on K^n (inverse_on_power) also unique choice.
 use "chart_sectional.obt";
 use "christoffel_exists.obt";
 use "ricci_algebra.obt";
