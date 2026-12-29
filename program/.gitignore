@@ -1,4 +1,5 @@
 *.out
+# no longer written (#166); a clone that loaded MKTD1A before 2026-12-29 still has it in program/tmp/
 generated_getters.ML
 *.pdf
 *.ps
