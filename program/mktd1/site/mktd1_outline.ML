@@ -244,7 +244,9 @@ fun write_outline () : int =
                   in key_count := !key_count + 1; HashArray.update (keys, text, key); key end
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
-    fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
+    fun plain show =
+      let val text = without_colours (fn () => with_show_types false show)
+      in if CharVector.exists (fn c => c = c_esc orelse c = #"\r") text then strip_ansi text else text end
     (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)
     fun shown_as key show = if DisplayName.may_occur key then plain (fn () => TreePrinter.names_shown show) else key
     fun shown show = shown_as (plain show) show
@@ -292,16 +294,16 @@ fun write_outline () : int =
         | _ => NONE
     (* [WHY] The steps of a proof have the same few theories and contexts, so the texts printed last are kept. The trees are
        compared, not their places in memory: the result is the same however a proof shares them. *)
-    fun recent print =
+    fun recent text_of print =
       let val known = ref []
           fun text tree =
             case List.find (fn (other, _) => other = tree) (!known) of
                 SOME (_, t) => t
-              | NONE => let val t = plain (fn () => print dStr_init tree)
+              | NONE => let val t = text_of (fn () => print dStr_init tree)
                         in known := (tree, t) :: List.take (!known, Int.min (List.length (!known), 7)); t end
       in text end
-    val theory_text = recent Theory.Expression.dStr
-    val context_text = recent Ctx.Expression.dStr
+    val (theory_text, context_text) = (recent plain Theory.Expression.dStr, recent plain Ctx.Expression.dStr)
+    val (theory_shown, context_shown) = (recent shown Theory.Expression.dStr, recent shown Ctx.Expression.dStr)
     fun sequent_key st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
@@ -477,15 +479,15 @@ fun write_outline () : int =
                   (List.tabulate (root + 1, fn i => root - i))
         val _ = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
         val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
-        (* theory, context and formula of a step: the texts from its key (sequent_key), with the names as they are shown *)
+        (* theory, context and formula of a step, with the names as they are shown *)
         fun parts ({key, statement, ...} : step) =
-          case (statement, Substring.position "\n" (Substring.full (#text key))) of
-              (EInject (HA (ApStmt (thy, ctx, fm))), (t, rest)) =>
-                let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
-                    fun part text show = shown_as (Substring.string text) show
-                in {theory = part t (fn () => Theory.Expression.dStr dStr_init thy),
-                    context = (ctx, part c (fn () => Ctx.Expression.dStr dStr_init ctx)),
-                    formula = (fm, part (Substring.triml 1 f) (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
+          case statement of
+              EInject (HA (ApStmt (thy, ctx, fm))) =>
+                let (* [WHY] the text of the formula is the end of the key (sequent_key); it is not printed again for the test *)
+                    val before_ = size (theory_text thy) + size (context_text ctx) + 2
+                in {theory = theory_shown thy, context = (ctx, context_shown ctx),
+                    formula = (fm, shown_as (String.extract (#text key, before_, NONE))
+                                            (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
         val names = DerivationNames.table ()
         fun grouped print = without_colours (fn () => TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print))
