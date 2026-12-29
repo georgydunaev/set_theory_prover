@@ -19,25 +19,28 @@ struct
     fun choice_terms w h d = sy "hasChoiceTerms" [w, h, d]
     fun only_provable w b d = sy "provesOnlyProvable" [w, b, d]
     fun selector x t k q h = sy "consistency_selector" [x, t, k, q, h]
-    (* d proves that the term of h for (r, b), t and s proves a, if the case holds and the chosen one of t and s proves a *)
-    fun choice_axioms w h d (r, b, t, s, a) =
-      let val c = says w (r, b)
-          val result = says w (chosen h ((r, b), (t, s)), a)
-      in (proves d (oimp c (oimp (says w (t, a)) result)), proves d (oimp (oneg c) (oimp (says w (s, a)) result))) end
+    (* d proves that the term y proves a, if the case holds and the chosen one of t and s proves a *)
+    fun choice_axioms w (c, t, s, y) d a =
+      (proves d (oimp c (oimp (says w (t, a)) (says w (y, a)))), proves d (oimp (oneg c) (oimp (says w (s, a)) (says w (y, a)))))
     val prove = S.prove
   in
     (* ---- definitions ----
        k, q and h are operations on terms: k(t, s) applies a proof of an implication to a proof of its premise; q(t, a) proves "t is no proof
        of a" if this is so; h((r, b), (t, s)) is t if r is a proof of b, else s. *)
     val () = List.app define_form
-      [("hasProofTerms", ["w", "k", "d"], conjs
+      [("hasApplicationTerms", ["w", "k", "d"], all_sets [t, s, a, c]
+          (proves vd (oimp (says vw (vt, oimp va vc)) (oimp (says vw (vs, va)) (says vw (value vk (pair vt vs), vc)))))),
+       (* e is a formula of d, and y is the term t if e holds, else s *)
+       ("isChosenTerm", ["w", "e", "t", "s", "y", "d"], all_set a (let val (yes, no) = choice_axioms vw (ve, vt, vs, vy) vd va in conj yes no end)),
+       ("hasProofTerms", ["w", "k", "d"], conjs
           [all_sets [t, a] (conj (set (says vw (vt, va))) (set (value vk (pair vt va)))),
            all_set a (imp (proves vd va) (ex t (conj (set vt) (proves vd (says vw (vt, va)))))),
-           all_sets [t, s, a, c] (proves vd (oimp (says vw (vt, oimp va vc)) (oimp (says vw (vs, va)) (says vw (value vk (pair vt vs), vc)))))]),
+           sy "hasApplicationTerms" [vw, vk, vd]]),
        ("hasRefutationTerms", ["w", "q", "d"], all_sets [t, a] (conj (set (value vq (pair vt va)))
            (proves vd (oimp (oneg (says vw (vt, va))) (says vw (value vq (pair vt va), oneg (says vw (vt, va)))))))),
-       ("hasChoiceTerms", ["w", "h", "d"], all_sets [r, b, t, s, a] (conj (set (chosen vh ((vr, vb), (vt, vs))))
-           (let val (yes, no) = choice_axioms vw vh vd (vr, vb, vt, vs, va) in conj yes no end))),
+       ("hasChoiceTerms", ["w", "h", "d"], all_sets [r, b, t, s] (let val y = chosen vh ((vr, vb), (vt, vs)) in
+           conj (set y) (sy "isChosenTerm" [vw, says vw (vr, vb), vt, vs, y, vd]) end)),
+       ("isGeneralisedIn", ["c", "d"], imp (proves vd vc) (proves vd (sy "code_all" [vc]))),
        ("hasSelectorTerms", ["w", "k", "q", "h", "d"], conjs [proof_terms vw vk vd, refutation_terms vw vq vd, choice_terms vw vh vd]),
        ("provesOnlyProvable", ["w", "b", "d"], all_sets [t, a] (proves vd (oimp (says vw (vt, va)) (value vb va))))]
     (* Section 5.2 of the paper: if x is a proof of Bot, apply t, a proof of "Bot --> x is no proof of Bot", to x; else x is refuted. *)
@@ -69,10 +72,10 @@ struct
         val (applied, refuted) = (value vk (pair vt vx), value vq (pair vx code_bot))
         val sk = andE2 (at_with [st, sx] [vt, vx] formula_and_term)
         val (sq, by_q) = let val th = at_with [sx, bot_set] [vx, code_bot] (open_def h_refute) in (andE1 th, andE2 th) end
-        val by_k = at_with (sn :: bot_set :: sets) [vt, vx, code_bot, no_proof] application
-        val ts = [vx, code_bot, applied, refuted, no_proof]
-        val by_h = at_with (sn :: sk :: sq :: bot_set :: sets) ts (open_def h_choice)
-        val (s_sel, yes, no) = (andE1 by_h, andE1 (andE2 by_h), andE2 (andE2 by_h))
+        val by_k = at_with (sn :: bot_set :: sets) [vt, vx, code_bot, no_proof] (open_def application)
+        val by_h = at_with (sk :: sq :: bot_set :: sets) [vx, code_bot, applied, refuted] (open_def h_choice)
+        val both = allSetE (open_def (andE2 by_h)) sn
+        val (s_sel, yes, no) = (andE1 by_h, andE1 both, andE2 both)
         val whole = chosen vh ((vx, code_bot), (applied, refuted))
         val goal = says vw (whole, no_proof)
         fun plain_set (s, a, su) = let val th = says_set (su, is_set sets a) (s, a) in up_to_plain (set (plain (concl_of th))) th end
@@ -100,12 +103,13 @@ struct
        what isVerifier says of the formula "for all x, the selector proves that x is no proof of Bot". *)
     val consistency_scheme_has_selector_proof =
       let
-        val whole = sy "code_all" [selected]
-        val rest = [imp (proves vd selected) (proves vd whole), sy "isSeries" [vs, vi], sy "isSeries" [vf, vi], sy "isVerifier" [whole, vs, vf, vi, vp, vm]]
-        val [general, hs, hf, hv] = List.map assume rest
+        val whole = sy "code_all" [vc]
+        val rest = [eq vc selected, sy "isGeneralisedIn" [vc, vd], sy "isSeries" [vs, vi], sy "isSeries" [vf, vi], sy "isVerifier" [whole, vs, vf, vi, vp, vm]]
+        val [same, general, hs, hf, hv] = List.map assume rest
         val given = [set vx, set vt] @ system @ [first_term]
         val vars = [x, t, w, k, q, h, d]
-        val proved_ = impE general (impEs (at (List.map Var vars) consistency_scheme_selected) (List.map assume given))
+        val z = fresh ()
+        val proved_ = impE (open_def general) (impE (replace z (proves vd (Var z)) (sym same)) (impEs (at (List.map Var vars) consistency_scheme_selected) (List.map assume given)))
         val vv' = V "v"
         val u = V "u"
         fun goal u = sy "isSelectorProof" [u, vs, vf, vi, vp, vm, vd]
@@ -113,7 +117,7 @@ struct
         val th = with_proof proved_ (fn (u', hu) =>
           exI u (claim (Var u)) (Var u') (close_def_with [vv'] (claim (Var u')) (andIs [hs, hf,
             exI vv' (conj (sy "isVerifier" [Var vv', vs, vf, vi, vp, vm]) (proof (Var u') (Var vv') vd)) whole (andI2 hv hu)])))
-      in prove (vars @ [s, f, i, p, m]) (given @ rest) th end
+      in prove (vars @ [c, s, f, i, p, m]) (given @ rest) th end
 
     (* ---- form (7) gives form (6): what has a selector is provable ---- *)
     val explicit_gives_provable =
@@ -159,20 +163,22 @@ struct
             fun says' x = says b x
             val (ta, r_b) = (pair vt va, pair vr vb)
             val truth_of_all = shown (says' (vt, va))
-            val terms_ = close_def_with [t, a, s, c] (proof_terms b b d) (andIs
+            val terms_ = close_def_with [t, a] (proof_terms b b d) (andIs
               [allSetIs [t, a] (andI2 (box_is_set [] ta) (box_is_set [] ta)),
                allSetI a (impI (proves d va) (exI t (conj (set vt) (proves d (says' (vt, va)))) zero
                  (andI2 (is_set [] zero) (shown (says' (zero, va)))))),
-               allSetIs [t, s, a, c] (given [box_is_set [] (pair vt vs)]
-                 (shown (oimp (says' (vt, oimp va vc)) (oimp (says' (vs, va)) (says' (value b (pair vt vs), vc))))))])
+               close_def_with [t, s, a, c] (sy "hasApplicationTerms" [b, b, d]) (allSetIs [t, s, a, c] (given [box_is_set [] (pair vt vs)]
+                 (shown (oimp (says' (vt, oimp va vc)) (oimp (says' (vs, va)) (says' (value b (pair vt vs), vc)))))))])
             val refutes = let val a_no = oneg (says' (vt, va)) in close_def_with [t, a] (refutation_terms b b d)
               (allSetIs [t, a] (andI2 (box_is_set [] ta) (given [box_is_set [] ta]
                  (shown (oimp a_no (says' (value b ta, a_no))))))) end
             val chooses =
               let val u = pair r_b (pair vt vs)
-                  val (yes, no) = choice_axioms b b d (vr, vb, vt, vs, va)
+                  val y = value b u
+                  val (yes, no) = choice_axioms b (says' (vr, vb), vt, vs, y) d va
                   fun one q = given [box_is_set [] u] (case q of Node (_, _, [_, g]) => shown g | _ => raise MKTDS "chooses")
-              in close_def_with [r, b', t, s, a] (choice_terms b b d) (allSetIs [r, b', t, s, a] (andI2 (box_is_set [] u) (andI2 (one yes) (one no)))) end
+              in close_def_with [r, b', t, s] (choice_terms b b d) (allSetIs [r, b', t, s] (andI2 (box_is_set [] u)
+                   (close_def_with [a] (sy "isChosenTerm" [b, says' (vr, vb), vt, vs, y, d]) (allSetI a (andI2 (one yes) (one no)))))) end
             val link = close_def_with [t, a] (only_provable b b d) (allSetIs [t, a] (shown (oimp (says' (vt, va)) (value b va))))
             val same = sym (T.top_value (b, open_proof, is_set [] open_proof))
           in andIs [consistent_, close_def_with [] (sy "hasSelectorTerms" [b, b, b, b, d]) (andIs [terms_, refutes, chooses]), link, same] end

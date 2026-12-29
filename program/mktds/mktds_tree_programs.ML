@@ -61,12 +61,14 @@ struct
        ("isPairProgramClosed", ["r"], rule [j, k, x, y, z] [now vj vx vy, now vk vx vz] (form 4 [vj, vk], vx, pair vy vz)),
        ("isCompositionClosed", ["r"], rule [j, k, x, z, y] [now vk vx vz, now vj vz vy] (form 5 [vj, vk], vx, vy)),
        ("isRecursionBaseClosed", ["r"], rule [j, k, x, y] [base_input vx, now vj vx vy] (form 6 [vj, vk], vx, vy)),
-       ("isLeftClosed", ["r"], conj (rule [x] [leaf vx] (form 2 [], vx, vx)) (rule [a, b] [is_tree va, is_tree vb] (form 2 [], pair va vb, va))),
-       ("isRightClosed", ["r"], conj (rule [x] [leaf vx] (form 3 [], vx, vx)) (rule [a, b] [is_tree va, is_tree vb] (form 3 [], pair va vb, vb))),
+       ("isConstantClosed", ["r"], rule [a, x] [is_tree va, is_tree vx] (form 0 [va], vx, va)),
+       ("isLeftOfLeafClosed", ["r"], rule [x] [leaf vx] (form 2 [], vx, vx)),
+       ("isLeftOfPairClosed", ["r"], rule [a, b] [is_tree va, is_tree vb] (form 2 [], pair va vb, va)),
+       ("isRightOfLeafClosed", ["r"], rule [x] [leaf vx] (form 3 [], vx, vx)),
+       ("isRightOfPairClosed", ["r"], rule [a, b] [is_tree va, is_tree vb] (form 3 [], pair va vb, vb)),
        ("isComputationClosed", ["r"], conjs
-          [rule [a, x] [is_tree va, is_tree vx] (form 0 [va], vx, va), rule [x] [is_tree vx] (form 1 [], vx, vx),
-           rule [x] [leaf vx] (form 2 [], vx, vx), rule [a, b] [is_tree va, is_tree vb] (form 2 [], pair va vb, va),
-           rule [x] [leaf vx] (form 3 [], vx, vx), rule [a, b] [is_tree va, is_tree vb] (form 3 [], pair va vb, vb),
+          [sy "isConstantClosed" [vr], rule [x] [is_tree vx] (form 1 [], vx, vx), sy "isLeftOfLeafClosed" [vr], sy "isLeftOfPairClosed" [vr],
+           sy "isRightOfLeafClosed" [vr], sy "isRightOfPairClosed" [vr],
            sy "isPairProgramClosed" [vr], sy "isCompositionClosed" [vr], sy "isRecursionBaseClosed" [vr], sy "isRecursionStepClosed" [vr]])]
     val () = define_term ("tree_computations", [], least "isComputationClosed")
     val computation_induction = V'.pair_induction ("isComputationClosed", computations)
