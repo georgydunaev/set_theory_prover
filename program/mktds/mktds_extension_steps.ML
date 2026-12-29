@@ -60,39 +60,52 @@ struct
           val p = case q of Node (_, _, [Node (_, _, [_, Node (_, _, [_, Node (_, _, [Node (_, _, [_, p, _]), _])])]), _]) => p | _ => raise MKTDS "code_checked"
       in checked_reading (point (List.map (#2 o #2) (#values env)) p, hn, ha, hb) q end) :: !R.atoms
 
-    (* ---- one step ---- *)
+    (* ---- the rules, and one step ----
+       [WHY] A theorem for each rule: one formula with all rules has thousands of symbols, and each proof step with it is slow. *)
     val [hn, ha, hb, hc] = List.map point_of [vn, va, vb, vc]
     val short_env = R.environment_of [(F.n_, hn), (F.a_, ha), (F.b_, hb)]
     val s0 = R.assignment_name (#hs short_env)
-    val () = define_form ("isStepIn", ["h", "n", "a", "b"], R.holds Q.code_step s0)
-    fun step n (a, b) = sy "isStepIn" [vh, n, a, b]
-    val (step_meaning, step_general) =
+    val () = define_form ("ruleHoldsIn", ["h", "c", "n", "a", "b"], R.holds vc s0)
+    fun rule_holds c n (a, b) = sy "ruleHoldsIn" [vh, c, n, a, b]
+    (* for the formula c of a rule: |- rule_holds c n (a, b) <-> what it says; and the reading of c in any environment as rule_holds *)
+    val hs = assume (R.assignment vs)
+    fun value_ (x, h) = (x, (assume (eq (Model.row vs x) (element h)), h))
+    val values = List.map value_ [(F.n_, hn), (F.a_, ha), (F.b_, hb)]
+    val env : R.environment = {hs = hs, values = values, depth = 0}
+    fun meaning_of c =
       let
-        val hs = assume (R.assignment vs)
-        fun value_ (x, h) = (x, (assume (eq (Model.row vs x) (element h)), h))
-        val values = List.map value_ [(F.n_, hn), (F.a_, ha), (F.b_, hb)]
-        val env : R.environment = {hs = hs, values = values, depth = 0}
-        val th = R.reading env Q.code_step
+        val th = R.reading env c
         fun in_general th = allI s (impIs (concl hs :: List.map (fn (_, (e, _)) => concl e) values) th)
         val own = impEs (impE (allE s0 (in_general th)) (#hs short_env)) (List.map (fn x => #1 (R.value_in short_env x)) [F.n_, F.a_, F.b_])
-        val meaning = F.iff_trans (iffI (unfold [] (step vn (va, vb))) (fold [] (step vn (va, vb)))) own
-        val back = iffI (iffE2 meaning) (iffE1 meaning)
-      in (meaning, all_points [n, a, b] (in_general (F.iff_trans th back))) end
-    val () = R.atoms := ("code_step", fn env : R.environment => fn _ =>
+        val short = rule_holds c vn (va, vb)
+        val meaning = F.iff_trans (iffI (unfold [] short) (fold [] short)) own
+      in (meaning, all_points [n, a, b] (in_general (F.iff_trans th (iffI (iffE2 meaning) (iffE1 meaning))))) end
+    fun add_atom (f, general) = R.atoms := (f, fn env : R.environment => fn _ =>
       let val [(e1, h1), (e2, h2), (e3, h3)] = List.map (R.value_in env) [F.n_, F.a_, F.b_]
-      in impEs (allE (R.assignment_name (#hs env)) (at_points step_general [h1, h2, h3])) [#hs env, e1, e2, e3] end) :: !R.atoms
-    (* the step depends only on the members below n *)
+      in impEs (allE (R.assignment_name (#hs env)) (at_points general [h1, h2, h3])) [#hs env, e1, e2, e3] end) :: !R.atoms
+    val rule_meanings = List.map (fn r => let val (meaning, general) = meaning_of (G.rule_code r) in (add_atom (G.rule_symbol r, general); (r, meaning)) end) J.rules
+    fun step n (a, b) = rule_holds Q.code_step n (a, b)
+    val (step_meaning, step_general) = meaning_of Q.code_step                   (* one of the rules holds *)
+    val () = add_atom ("code_step", step_general)
+    (* a rule depends only on the members below n *)
     fun agree_below n (a, b) (a', b') = all_in k points (imp (less vk n) (iff (member_of vk (a, b)) (member_of vk (a', b'))))
+    val [ha', hb'] = List.map point_of [va', vb']
+    val agrees = assume (agree_below vn (va, vb) (va', vb'))
+    fun other_set th = allInE (allInI a points (allInE (allInI b points th) hb')) ha'
+    val rules_are_local =
+      let
+        fun leaf (u as Node ("isCheckedIn", _, [_, p, _, _, _])) u' =
+              let val here = allInE agrees (point [] p)
+              in by [iffI (unfold [] u) (fold [] u), iffI (unfold [] u') (fold [] u'), here] (iff u u') end
+          | leaf _ _ = raise MKTDS "rules_are_local"
+      in List.map (fn (r, meaning) =>
+           let val other = other_set meaning
+               val same = congruence leaf (#2 (sides meaning)) (#2 (sides other))
+           in F.iff_trans meaning (F.iff_trans same (iffI (iffE2 other) (iffE1 other))) end) rule_meanings end
     val step_is_local =
       let
-        val [ha', hb'] = List.map point_of [va', vb']
-        val agrees = assume (agree_below vn (va, vb) (va', vb'))
-        fun leaf (u as Node ("isCheckedIn", _, [_, p, _, _, _])) u' =
-              let val hp = point [] p
-                  val here = allInE agrees hp
-              in by [iffI (unfold [] u) (fold [] u), iffI (unfold [] u') (fold [] u'), here] (iff u u') end
-          | leaf _ _ = raise MKTDS "step_is_local"
-        val other = allInE (allInI a points (allInE (allInI b points step_meaning) hb')) ha'
+        val other = other_set step_meaning
+        fun leaf p q = valOf (List.find (fn th => concl th = iff p q) rules_are_local)
         val same = congruence leaf (#2 (sides step_meaning)) (#2 (sides other))
       in all_points [n, a, b, a', b'] (impI (concl agrees) (F.iff_trans step_meaning (F.iff_trans same (iffI (iffE2 other) (iffE1 other))))) end
   end

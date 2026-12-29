@@ -453,26 +453,65 @@ struct
     type environment = {hs : thm, values : (expr * (thm * thm)) list, depth : int}
     fun number i = V ("x" ^ Int.toString i)
     fun value_in ({values, ...} : environment) y = case List.find (fn (x, _) => x = y) values of SOME (_, p) => p | NONE => raise MKTDS "reading: a variable without a value"
-    val value_lemmas = ref [] : (string * thm) list ref
     fun value_name h = case concl h of Node (_, _, [_, _, _, m]) => m | _ => raise MKTDS "value_name"
-    fun value (env as {hs, ...} : environment) u =
-      let
-        val s = assignment_name hs
-        val ss = set_of_assignment hs
-        fun composed th us =
-          let val vs' = List.map (value env) us
-          in impEs (at_with (List.map (is_set []) us @ [ss]) (us @ [s] @ List.map value_name vs') th) vs' end
-      in case u of
-          Node ("code_var", _, [y]) => let val (e, hm) = value_in env y in impEs (allInE (allSetE (allE s value_of_variable) (is_set [] y)) hm) [hs, e] end
-        | Node ("pa_zero", _, _) => allSetE value_of_zero ss
-        | Node ("pa_succ", _, us) => composed value_of_successor us
-        | Node ("pa_plus", _, us) => composed value_of_sum us
-        | Node ("pa_times", _, us) => composed value_of_product us
-        | Node (f, _, us) => (case List.find (fn (g, _) => g = f) (!value_lemmas) of
-              SOME (_, th) => composed th us
-            | NONE => let val e = definition u val th = value env (definiens e) in move (fn w => has_value w s (value_name th)) (sym e) th end)
-        | _ => raise MKTDS "value"
+    val given = MKTDSArithmeticEquations.given
+    (* For the symbols pa_pair and number_f of terms there are symbols point_pair and point_f of points, each with two theorems: from the values m, n, ...
+       of its arguments the term has the value point_f(h, m, n, ...), and this is a point. [WHY] A rule written with S, + and * only has thousands of
+       symbols. *)
+    val value_lemmas = ref [("pa_zero", value_of_zero), ("pa_succ", value_of_successor), ("pa_plus", value_of_sum), ("pa_times", value_of_product)]
+    val point_lemmas = ref [("point_next", P.next_point), ("point_sum", P.sum_point), ("point_product", P.product_point)]
+    val renamed_law = MKTDSArithmeticLaws.renamed
+    fun entry table f = Option.map #2 (List.find (fn (g, _) => g = f) (!table))
+    fun point_symbol f = if f = F.pa_pair_name then SOME "point_pair" else if String.isPrefix "number_" f then SOME ("point_" ^ String.extract (f, 7, NONE)) else NONE
+    (* |- hasValue(u, s, m); leaf: for the parts u that are known; sets: |- isSet for the variables in u, ss: |- isSet(s) *)
+    fun value_from (leaf, sets, ss) u =
+      let val s = case concl ss of Node (_, _, [s]) => s | _ => raise MKTDS "value_from"
+      in case leaf u of
+          SOME h => h
+        | NONE => (case u of
+            Node (f, _, us) =>
+              (case (entry value_lemmas f, point_symbol f) of
+                 (SOME th, _) => let val vs' = List.map (value_from (leaf, sets, ss)) us
+                                 in impEs (at_with (List.map (is_set sets) us @ [ss]) (us @ [s] @ List.map value_name vs') th) vs' end
+               | (NONE, SOME g) => (add_point_symbol (f, g) (length us); value_from (leaf, sets, ss) u)
+               | (NONE, NONE) => let val e = definition u val th = value_from (leaf, sets, ss) (definiens e) in move (fn w => has_value w s (value_name th)) (sym e) th end)
+          | _ => raise MKTDS "value_from")
       end
+    and add_point_symbol (f, g) n =
+      let
+        fun first xs = List.take (xs, n)
+        val (us, ms) = (first [va, vb, vc, vd], List.map V (first ["m", "n", "p", "q"]))
+        val sets = List.map set_ us
+        val hs' = List.map (fn (u, m) => assume (has_value u vs (Var m))) (ListPair.zip (us, ms))
+        val u = sy f us
+        val e = definition u
+        val th = value_from (fn u => List.find (fn h => (case concl h of Node (_, _, [_, u', _, _]) => u' = u | _ => false)) hs', sets, set_ vs) (definiens e)
+        val body = value_name th
+        val () = define_term (g, "h" :: first ["m", "n", "p", "q"], body)
+        val v = sy g (vh :: List.map Var ms)
+        val e' = sym (unfold (body_variables v) v)
+        val value_theorem = given (sets @ [set_ vs]) (move (has_value u vs) e' (move (fn w => has_value w vs body) (sym e) th))
+        val hs_ = List.map (fn m => assume (mem (Var m) points)) ms
+        val point_theorem = move (fn w => mem w points) e' (is_point hs_ body)
+        fun names_of us = List.map (fn Var x => x | _ => raise MKTDS "add_point_symbol") us
+      in value_lemmas := (f, allSetIs (names_of us @ [s]) (allIs ms (impIs (List.map concl hs') value_theorem))) :: !value_lemmas;
+         point_lemmas := (g, List.foldr (fn (m, th) => allInI m points th) point_theorem ms) :: !point_lemmas end
+    (* |- u in points; hs: for the parts without a known symbol *)
+    and is_point hs u =
+      case List.find (fn h => element h = u) hs of
+        SOME h => h
+      | NONE => (case u of
+          Node ("point_zero", _, _) => P.zero_point
+        | Node (f, _, _ :: us) => (case entry point_lemmas f of
+              SOME th => List.foldl (fn (u, th) => allInE th (is_point hs u)) (renamed_law th) us | NONE => raise MKTDS ("is_point: " ^ f))
+        | Var _ => assume (mem u points)
+        | _ => raise MKTDS "is_point")
+    fun value (env as {hs, ...} : environment) u =
+      let val s = assignment_name hs
+          fun leaf (Node ("code_var", _, [y])) =
+                let val (e, hm) = value_in env y in SOME (impEs (allInE (allSetE (allE s value_of_variable) (is_set [] y)) hm) [hs, e]) end
+            | leaf _ = NONE
+      in value_from (leaf, [], set_of_assignment hs) u end
     (* the environment with the point of hm for the name y *)
     fun extended ({hs, values, depth} : environment) (y, hm) =
       let
@@ -585,39 +624,7 @@ struct
           val back = impI q' (allInI m points (allInE (assume q') (assume (mem (Var m) points))))
       in F.iff_trans th (iffI out back) end
 
-    (* ---- the value of a pair ---- *)
-    val renamed_law = MKTDSArithmeticLaws.renamed
-    val (value_of_pair, points_of_pairs) =
-      let
-        val [sa, sb] = List.map set_ [va, vb]
-        val (h1, h2) = (assume (has_value va vs vm), assume (has_value vb vs vn))
-        fun value_ u =            (* the values of a and b are known *)
-          if u = va then h1 else if u = vb then h2 else case u of
-            Node ("pa_zero", _, _) => allSetE value_of_zero (set_ vs)
-          | Node (f, _, us) =>
-              let val th = #2 (valOf (List.find (fn (g, _) => g = f) [("pa_succ", value_of_successor), ("pa_plus", value_of_sum), ("pa_times", value_of_product)]))
-                  val vs' = List.map value_ us
-              in impEs (at_with ([sa, sb, set_ vs] @ List.map (is_set [sa, sb]) us) (us @ [vs] @ List.map value_name vs') th) vs' end
-          | _ => raise MKTDS "value_of_pair"
-        fun opened_ u = case u of        (* down to S, + and * *)
-            Node (f, _, us) => if f = "pa_zero" orelse f = "pa_succ" orelse f = "pa_plus" orelse f = "pa_times" then Node (f, [], List.map opened_ us) else opened_ (definiens (definition u))
-          | _ => u
-        val u = sy F.pa_pair_name [va, vb]
-        val raw = opened_ u
-        val th = value_ raw
-        val body = value_name th
-        val () = define_term ("point_pair", ["h", "m", "n"], body)
-        val v = sy "point_pair" [vh, vm, vn]
-        val same = up_to [F.pa_pair_name] (has_value u vs body) th
-        val value_theorem = MKTDSArithmeticEquations.given [sa, sb, set_ vs] (move (has_value u vs) (sym (unfold [] v)) same)
-        val (hm, hn) = (assume (mem vm points), assume (mem vn points))
-        fun point_ w = if w = vm then hm else if w = vn then hn else case w of
-            Node ("point_zero", _, _) => P.zero_point | Node ("point_next", _, [_, a]) => allInE P.next_point (point_ a)
-          | Node ("point_sum", _, [_, a, b]) => allInE (allInE (renamed_law P.sum_point) (point_ a)) (point_ b)
-          | Node ("point_product", _, [_, a, b]) => allInE (allInE (renamed_law P.product_point) (point_ a)) (point_ b) | _ => raise MKTDS "points_of_pairs"
-      in (allSetIs [a, b, s] (allIs [m, n] (impIs [concl h1, concl h2] value_theorem)),
-          allInI m points (allInI n points (move (fn w => mem w points) (sym (unfold [] v)) (point_ body)))) end
-    val () = value_lemmas := (F.pa_pair_name, value_of_pair) :: !value_lemmas
+    val () = add_point_symbol (F.pa_pair_name, "point_pair") 2
     fun point_pair m n = sy "point_pair" [vh, m, n]
 
     (* ---- induction for a given formula ----

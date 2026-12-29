@@ -27,17 +27,7 @@ struct
   in
     val (zero_, next, sum, product, zero_point) = (P.zero_, P.next, P.sum, P.product, P.zero_point)
     val one_ = next zero_
-    (* ---- terms for points: |- u in points, from hs for the parts without a known symbol ---- *)
-    val point_laws = List.map (fn (f, th) => (f, law th)) [("point_next", P.next_point), ("point_sum", P.sum_point), ("point_product", P.product_point), ("point_pair", R.points_of_pairs)]
-    fun point hs u =
-      case List.find (fn h => element h = u) hs of
-        SOME h => h
-      | NONE => (case u of
-          Node ("point_zero", _, _) => zero_point
-        | Node (f, _, _ :: us) => (case List.find (fn (g, _) => g = f) point_laws of
-              SOME (_, th) => List.foldl (fn (u, th) => allInE th (point hs u)) th us | NONE => raise MKTDS ("point: " ^ f))
-        | Var x => assume (mem u points)
-        | _ => raise MKTDS "point")
+    val point = R.is_point
     fun at_points th hs = List.foldl (fn (h, th) => allInE th h) (law th) hs
     val [ha, hb, hc, hm, hn] = List.map (fn v => assume (mem v points)) [va, vb, vc, vm, vn]
     val in_env = R.environment_of
