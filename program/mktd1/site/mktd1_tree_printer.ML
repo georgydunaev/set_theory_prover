@@ -6,7 +6,7 @@
   capture prints a tree and returns the text and the list of its marks. A mark says what a piece of the text is: a sign with
   its page, a named symbol, the declaration of a bound variable, a bound variable, a free variable, a schema letter. The
   constructor of the tree gives the mark; no character of the text is read to find it. Unicode, ASCII and LaTeX are
-  written from the same marks (html, latex). How a variable is shown is computed from its name by DisplayName
+  written from the same marks (html, ascii, latex). How a variable is shown is computed from its name by DisplayName
   (shared/libs/display_name.ML); names_shown does it for plain text.
 **)
 
@@ -490,13 +490,12 @@ struct
 
   (* --------------------------- HTML, ASCII --------------------------- *)
 
-  datatype view = Unicode | Ascii
-
   fun ascii_sign text =
     let val (before_, core, after) = blanks text
     in if core = g_element_of orelse core = g_not_an_element_of orelse is_ansii_binary_infix_op core
        then " " ^ trim_spaces (unicode_op_to_ansii core) ^ " "
        else before_ ^ (if Char.isAlpha (String.sub (core, 0)) then word_to_ansii core else unicode_op_to_ansii core) ^ after end
+  fun ascii_text (m, text) = case m of Sign _ => ascii_sign text | RuleComma => text | _ => unicode_str_to_ansii text
 
   val rule_open = htSpanOpenA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] ^
                   htSpanOpenA [htAttr "class" "infer-num"]
@@ -504,28 +503,39 @@ struct
                  htSpanOpenA [htAttr "class" "infer-den"]
   val rule_close = htSpanClose ^ htSpanClose
 
-  (* occurrence writes the named symbols and the variables; it is given by the page, which knows the addresses *)
-  fun html view base_href occurrence ((body, items) : captured) : string =
+  fun rule_part m = case m of RuleOpen => SOME rule_open | RuleBar => SOME rule_bar | RuleClose => SOME rule_close
+                            | NoPremise => SOME "&nbsp;" | _ => NONE
+
+  (* The Unicode form. occurrence writes the named symbols and the variables; it is given by the page, which knows the
+     addresses. with_ascii: a mark whose ASCII form differs carries it in an attribute, from which js/formula_display.js of
+     the site makes the ASCII form with its links; its blanks outside the element are not in the attribute. *)
+  fun html with_ascii base_href occurrence ((body, items) : captured) : string =
     let
-      fun link href title label =
-        if href = "" then label
-        else htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link",
-                   htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] label
-      fun letter text = case view of Unicode => html_escape text | Ascii => html_escape (unicode_str_to_ansii text)
-      fun name text = case view of Unicode => DisplayName.html {old = html_escape, subscript = htSub} text | Ascii => letter text
-      fun token (m, text) =
+      fun other shown ascii =
+        if with_ascii andalso (ascii <> shown orelse DisplayName.is_new shown) then [htAttr "data-ascii" (html_escape ascii)] else []
+      fun link href title other label =
+        if href = "" then (if null other then label else htSpanA other label)
+        else htAA ([htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link",
+                    htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] @ other) label
+      fun name text = DisplayName.html {old = html_escape, subscript = htSub} text
+      fun token (item as (m, text)) =
         case m of
             Sign (href, title, _) =>
-              (case view of
-                   Ascii => link href title (html_escape (ascii_sign text))
-                 | Unicode => let val (a, core, b) = blanks text in a ^ link href title (html_escape core) ^ b end)
+              let val (a, core, b) = blanks text
+                  val ascii = ascii_text item
+              in a ^ link href title (other core (String.substring (ascii, size a, size ascii - size a - size b))) (html_escape core) ^ b end
           | Letter sort =>
               link (case sign_of text of SOME (href, _, _) => href | NONE => "symbols/variables.html")
-                   ("Free " ^ sort ^ " " ^ DisplayName.plain text) (name text)
-          | Occurrence (role as PrintOccurrence.Named _) => occurrence role text (letter text)
-          | Occurrence role => occurrence role text (name text)
-          | RuleOpen => rule_open | RuleComma => text | RuleBar => rule_bar | RuleClose => rule_close
-          | NoPremise => "&nbsp;"
+                   ("Free " ^ sort ^ " " ^ DisplayName.plain text) (other text (ascii_text item)) (name text)
+          | Occurrence role =>
+              occurrence role (other text (ascii_text item)) (case role of PrintOccurrence.Named _ => html_escape text | _ => name text)
+          | RuleComma => text
+          | _ => valOf (rule_part m)
     in OccurrenceText.expand items token (ansi_to_html body) end
+
+  (* the ASCII form: text, without links and colours; a rule keeps its line *)
+  fun ascii ((body, items) : captured) : string =
+    OccurrenceText.expand items (fn item => case rule_part (#1 item) of SOME part => part | NONE => html_escape (ascii_text item))
+      (html_escape (strip_ansi body))
 
 end;

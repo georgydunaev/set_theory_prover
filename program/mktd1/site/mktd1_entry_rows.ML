@@ -218,30 +218,38 @@ fun reference_page (key as (kind,s,n)) =
                             else observed_symbols := (key,page) :: !observed_symbols
                 in page end));
 
-(* One captured text as HTML. Bound variables link to their binders; a named symbol links to its page. *)
-fun render_captured view base name captured =
+(* One captured text as HTML, with the ASCII forms of its signs if with_ascii. Bound variables link to their binders; a named
+   symbol links to its page. *)
+fun render_with with_ascii base name captured =
   let val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
       val _ = formula_instance := !formula_instance + 1
-      fun link href label = htAA [htAttr "href" href, htAttr "class" "sym-link"] label
-      fun occurrence role text label =
+      fun occurrence role other label =
+        let fun link href = htAA ([htAttr "href" href, htAttr "class" "sym-link"] @ other) label in
         case role of
-            PrintOccurrence.Free => label
-          | PrintOccurrence.Declaration id => htSpanA [htAttr "id" (prefix ^ Int.toString id)] label
-          | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id) label
-          | PrintOccurrence.Named key => link (resolve_sym_href base (reference_page key)) label
+            PrintOccurrence.Free => if null other then label else htSpanA other label
+          | PrintOccurrence.Declaration id => htSpanA (htAttr "id" (prefix ^ Int.toString id) :: other) label
+          | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id)
+          | PrintOccurrence.Named key => link (resolve_sym_href base (reference_page key))
+        end
       (* in the two rules of abstraction X is the type of the bound variable *)
       fun titled (m as (TreePrinter.Letter "variable", "X")) =
             if name = "rul_forall_abstraction" orelse name = "rul_exists_abstraction"
             then (TreePrinter.Sign ("symbols/variables.html", "X specifies the type over which x ranges", ""), "X") else m
         | titled m = m
       val (body, items) = captured
-  in TreePrinter.html view base occurrence (body, Vector.map titled items) end;
+  in TreePrinter.html with_ascii base occurrence (body, Vector.map titled items) end;
+val render_captured = render_with false;
+(* Both forms for one page: the links stand on it once, in the Unicode form (decision mktd3/formula-signs). *)
+fun both_forms base name captured =
+  let val id = "signs-" ^ Int.toString (!formula_instance)
+  in {unicode = htSpanA [htAttr "id" id] (render_with true base name captured),
+      ascii = htSpanA [htAttr "data-signs" id] (TreePrinter.ascii captured)} end;
 
 fun texts_of name =
   case List.find (fn (key, _) => key = name) (!entry_occurrences) of
       SOME (_, texts) => texts
     | NONE => raise Fail ("no printed statement of the name " ^ name);
-fun render_formula view base name = render_captured view base name (#formula (texts_of name));
+fun render_formula base name = render_captured base name (#formula (texts_of name));
 
 val outline_positions = HashArray.hash 512 : string HashArray.hash;
 fun outline_position name = valOf (HashArray.sub (outline_positions, name));
@@ -251,24 +259,20 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
     val texts = texts_of ename
-    fun render view = render_captured view base_href ename
+    val both = both_forms base_href ename
     val displayNum = outline_position ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
     val ml_label = title_to_ml_label title
     val clean_status = html_escape (clean_plain_text status)
     val b_class = badge_class status
-    val html_formula = render TreePrinter.Unicode (#formula texts)
-    val ansii_formula = render TreePrinter.Ascii (#formula texts)
+    val {unicode = html_formula, ascii = ansii_formula} = both (#formula texts)
     val clean_ast = lookup_typed_ast clean_num
-    val html_ast = render TreePrinter.Unicode (#schema texts)
-    val ansii_ast = render TreePrinter.Ascii (#schema texts)
+    val {unicode = html_ast, ascii = ansii_ast} = both (#schema texts)
     val clean_judg = clean_plain_text judg_str
-    val html_judg = render TreePrinter.Unicode (#judgements texts)
-    val ansii_judg = render TreePrinter.Ascii (#judgements texts)
+    val {unicode = html_judg, ascii = ansii_judg} = both (#judgements texts)
     val clean_side = clean_plain_text side_cond
-    val html_side = render TreePrinter.Unicode (#side texts)
-    val ansii_side = render TreePrinter.Ascii (#side texts)
+    val {unicode = html_side, ascii = ansii_side} = both (#side texts)
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""

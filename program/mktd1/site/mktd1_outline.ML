@@ -121,9 +121,9 @@ fun outline_html_rows (rows) : string =
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (if outline_evidence (num, kind) = "" orelse proved then ""
        else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
-      "  " ^ render_formula TreePrinter.Unicode "" name ^ "\n" ^
+      "  " ^ render_formula "" name ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured TreePrinter.Unicode "" name (#side (texts_of name)))) ^ "\n") ^
+       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured "" name (#side (texts_of name)))) ^ "\n") ^
       (case discouraged_comment name of "" => "" | c => "  " ^ LinkedComment.outline_html name c ^ "\n") ^
       (if proved then outline_proof_line (Derivations.address (Derivations.the name)) else "")
     end) rows);
@@ -591,7 +591,7 @@ fun write_outline () : int =
         val header = page_start (html_escape name, "../")
         val key = name ^ "-statement"
         val _ = remember_statement key (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
-        val body = htPreA [htAttr "class" "outline"] (render_formula TreePrinter.Unicode ("../" ^ entries_page) key) ^
+        val body = htPreA [htAttr "class" "outline"] (render_formula ("../" ^ entries_page) key) ^
                    htH2 "Proof" ^ htP (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "All pedestal inference steps") ^
                    htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
         val statement_key = case Thm.Stmt_Expression th of
@@ -601,14 +601,13 @@ fun write_outline () : int =
         val number = outline_position name
         fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
                                       htTdA [htAttr "class" "field-value"] value)
-        fun formula label view cls =
-          field label (htDivA [htAttr "class" cls]
-            (render_formula view ("../" ^ entries_page) statement_key))
+        val {unicode, ascii} = both_forms ("../" ^ entries_page) statement_key (#formula (texts_of statement_key))
+        fun formula label form cls = field label (htDivA [htAttr "class" cls] form)
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
         val fields = field "Classification" "Library lemma" ^ reading ^ discouraged_row "../" name ^
-          formula "Formula (Unicode)" TreePrinter.Unicode "formula-unicode" ^
-          formula "Formula (ASCII)" TreePrinter.Ascii "formula-ansii" ^
+          formula "Formula (Unicode)" unicode "formula-unicode" ^
+          formula "Formula (ASCII)" ascii "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "Every pedestal inference step") ^
           Mktd1UsedBy.row "../" name
