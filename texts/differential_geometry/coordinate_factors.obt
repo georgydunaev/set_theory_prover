@@ -1,4 +1,17 @@
 # A smooth function near a point of K^n: Bär, Differential Geometry, Lemma 1.4.9.
+# If f is smooth on an open set that contains q, then near q  f(x) = f(q) + sum_i (x_i - q_i) Y_i(x)  with a smooth Y,
+# and sum_i z_i Y_i(q) is the derivative of f at q along z (coordinate_factors, the last statement).
+#
+# How to read the names:
+#   tupleOf K n c            the point of K^n with the coordinates c(0), ..., c(n-1)
+#   dotOf K n x c            sum_i x_i c(i)
+#   gradientOf K n D         x |-> the tuple of the values D(x)(e_i)
+#   segmentField K E G       the field (z, w, y) |-> (0, z, G(w)); from (z, q, 0) it reaches at the time 1 the integral of G(q + u z), u in [0, 1]
+#   FactorsNear K n f q D    the formula above on an open set around q
+#
+# [WHY] The notes integrate the derivative along the segment from q to x. Integrals are not in the library, so the integral is the value at the time 1
+# of a differential equation; that it depends smoothly on x is the theorem on smooth flows (smooth_flow.obt).
+# Compared with the notes: no chart, f is a function on K^n; the set is any open set, in place of a ball. Premises: excluded middle, the supremum law, unique choice.
 use "transport_back_derivative.obt";
 use "field_derivative.obt";
 

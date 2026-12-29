@@ -275,6 +275,8 @@ differential_geometry/chart_curvature | The curvature tensor in a chart
 differential_geometry/curvature_in_charts | The curvature does not depend on the chart
 differential_geometry/chart_sectional | Sectional curvature in a chart
 differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
+differential_geometry/coordinate_factors | A smooth function near a point of K^n
+differential_geometry/derivations | Derivations are directional derivatives
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
