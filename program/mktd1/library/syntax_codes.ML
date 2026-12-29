@@ -45,11 +45,15 @@ in
     fun numeralInOmega k = case List.find (fn (i,_) => i = k) (!known) of
         SOME (_,th) => th
       | NONE => let val th = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+                val th = DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_in_omega") th
                 in known := (k,th) :: !known; th end
   end
   (* the empty set and the numerals are sets, as members of omega: the way over V_omega cites many more theorems (#8552) *)
   val emptySet = in_set (andE1 omegaClosed)
-  fun numeralSet k = in_set (numeralInOmega k)
+  (* [WHY] Named (#29): the pages of the proofs about codes showed the way up to every tag they mention. *)
+  val numeralSets = List.tabulate (length numeral_certs,fn k =>
+    DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_is_set") (in_set (numeralInOmega k)))
+  fun numeralSet k = List.nth (numeralSets,k)
   (* |- seti in setk, for i < k *)
   fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
     (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (memberOfNumeral i (k - 1)))
@@ -133,6 +137,15 @@ in
     | sortClass _ Name = nameCodes
     | sortClass _ Var = variableCodes
   val leastClasses = (termCodes,formulaCodes,argumentCodes)
+  (* a word for the formation step, for names of lemmas; let and explicit substitution have a step for each sort of the value *)
+  fun stepName ({shape = Pair (Tag k,_),domain,...} : step) =
+        let val former = List.nth (List.filter (fn former => tagOf former = k) enc_formers,0)
+        in case domain of
+             [Var,Term,_] => former ^ "_of_term"
+           | [Var,Formula,_] => former ^ "_of_formula"
+           | _ => former end
+    | stepName {shape = Empty,...} = "empty_list"
+    | stepName _ = "longer_list"
 end
 end;
 
@@ -673,6 +686,11 @@ in
   in
     val thm_syntax_codes_closed = DefGen.verify "thm_syntax_codes_closed" (leastClause (syntaxClause leastClasses))
   end
+
+  (* The formation step number i of the codes, lem_formation_of_FORMER.
+     [WHY] Named (#29): each use took it out of the conjunction of all steps again. *)
+  val codeFormation = ListPair.map (fn (st,th) => DefGen.verify ("lem_formation_of_" ^ stepName st) th)
+    (syntaxSteps,syntaxStepsOf leastClasses thm_syntax_codes_closed)
 
   val thm_syntax_codes_in_hf = DefGen.verify "thm_syntax_codes_in_hf"
     (let

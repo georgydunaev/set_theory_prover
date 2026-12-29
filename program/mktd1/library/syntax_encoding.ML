@@ -137,7 +137,7 @@ in
   (* ---- membership: |- Enc(<e>) in FormulaCodes or TermCodes, for e without code variables ---- *)
   local
     fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = andI t (allAnd ts)
-    val formationSteps = ListPair.zip (syntaxSteps,SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
+    val formationSteps = ListPair.zip (syntaxSteps,codeFormation)
     (* th: |- forall xs. facts --> (code in K), at the parts of the facts *)
     fun step th [] = th
       | step th facts = use (allE (EqSubst.freshen th) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)

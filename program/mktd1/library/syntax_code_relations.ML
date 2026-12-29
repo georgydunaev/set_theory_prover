@@ -683,11 +683,10 @@ local
                          val m = if binds parts j then orI2 (Eq (List.nth (ts,valOf (boundLetter domain))) x) m else m
                      in go (j + 1,kinds,tl rest,f :: sorts,m :: others) end
                | go _ = err "notFreeTheorem"
-           in apply (notFreeClosure x) (freshAll thm_not_free_codes_closed [x]) (notFreeCodes x) i ts (go (0,parts,facts,[],[])) end) end
+           in CodeRules.notFreeRule x i ts (go (0,parts,facts,[],[])) end) end
   val substitutionPlaces = List.concat (map (fn (i,st) => if SyntaxRelationKit.isVariable st then [(i,0),(i,1)] else [(i,2)]) (indexed syntaxSteps))
   fun placeOf key = #1 (valOf (List.find (fn (_,k) => k = key) (indexed substitutionPlaces)))
-  fun bySubstitution (x,s) place ts facts =
-    apply (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place ts facts
+  val bySubstitution = CodeRules.substitutionRule
   fun openScope f = case concl f of
       EInject (HP (TpSymbol (_,_,vals))) => fwd (unf (#cert scopeSubstitution) (map (fn EInject (HLO (VClass t)) => t | _ => err "openScope") vals)) f
     | _ => err "openScope"

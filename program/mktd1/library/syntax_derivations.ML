@@ -230,7 +230,7 @@ in
       let
         fun at' (_,[]) = err "no formation step for the implication"
           | at' (i,(st : SyntaxCodeKit.step) :: rest) = if #shape st = implicationShape then i else at' (i + 1,rest)
-        val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,at' (0,syntaxSteps))
+        val th = List.nth (codeFormation,at' (0,syntaxSteps))
       in rw (eqSym (unf def_implication_code_cert [p,q])) (In (implicationCode (p,q)) formulaCodes) (use (allE th [p,q]) a) end))
 
   (* Ident: p, g |- p *)
@@ -360,7 +360,7 @@ local
         val shape' = Pair (Tag (tagOf former),Pair (Part 0,Part 1))
         fun place (_,[]) = err ("no formation step for " ^ former)
           | place (i,(st : SyntaxCodeKit.step) :: rest) = if #shape st = shape' then i else place (i + 1,rest)
-        val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,place (0,syntaxSteps))
+        val th = List.nth (codeFormation,place (0,syntaxSteps))
         val variable = use (freshAll lem_variable_code [x]) (andE1 a)
       in rw (eqSym (unf cert [x,p])) (In (symbol (x,p)) formulaCodes) (use (allE th [variableCode x,p]) (both variable (andE2 a))) end))
 in
@@ -492,7 +492,7 @@ end;
 
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
-  val formation = SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed
+  val formation = codeFormation
   (* the code symbol(ts) = shape(ts) is the code of a formula, for formula codes ts with the facts m *)
   fun isFormula cert (domain,shape) ts m =
     let

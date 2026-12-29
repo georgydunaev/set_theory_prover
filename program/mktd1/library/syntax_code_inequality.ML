@@ -278,7 +278,7 @@ local
     let fun go gl [] = prove (map (hyp gl) fs)
           | go gl (f :: rest) = impI (go (f :: gl) rest)
     in go [] fs end
-  val formation = SyntaxClosureKit.syntaxStepsOf leastClasses thm_syntax_codes_closed
+  val formation = codeFormation
   fun stepTheorem i =
     let
       val {domain,shape,result} = List.nth (syntaxSteps,i)

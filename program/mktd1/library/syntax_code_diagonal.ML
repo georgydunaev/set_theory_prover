@@ -241,13 +241,13 @@ in
     let
       val i = SyntaxClosureKit.stepNumber former [Var,Formula]
       val (x,p) = (subject xN,subject pF)
-      val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) i [x,p] [xN,pF,scope]
+      val m = CodeRules.notFreeRule y i [x,p] [xN,pF,scope]
       val eq = unf def [x,p]
     in rw (at (eqSym eq) m) (In (#1 (dest_eq (concl eq))) (notFreeCodes y)) m end
   (* the variable with the name n is in NotFreeCodes(y), for another name y *)
   fun variableNotFree y nN different =
     let val n = subject nN
-        val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
+        val m = CodeRules.notFreeRule y (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
         val eq = unf def_variable_code_cert [n]
     in rw (at (eqSym eq) m) (In (var n) (notFreeCodes y)) m end
   (* the logical axiom z, by the disjunction and the group that has it *)

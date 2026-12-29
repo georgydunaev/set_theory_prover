@@ -166,11 +166,10 @@ in
       fun inside m = andE2 (fwd (kappa_iff W (subject m)) m)
       fun known m = let val z = subject m val h = inside m in (andE1 h,use (allE (andE2 h) [#1 (pairParts z),#2 (pairParts z)]) (eqRefl (gl_of m) z)) end
       fun toS premise f = carry S (fn m => andE1 (inside m)) premise f
-      val closedS = freshAll thm_substitution_pairs_closed [x,s]
       val closed = closedI letterNames (substitutionRules (x,s)) (substitutionClosure (x,s)) [] W (fn i => fn ts => fn facts =>
         let
           val premises = #premises (List.nth (substitutionRules (x,s),i)) ts
-          val m = apply (substitutionClosure (x,s)) closedS S i ts (ListPair.map (fn (p,f) => toS p f) (premises,facts))
+          val m = CodeRules.substitutionRule (x,s) i ts (ListPair.map (fn (p,f) => toS p f) (premises,facts))
           val z = subject m
           val all = allI c (allI d (suppose (gl_of m) (Eq z (pr (EVar c,EVar d))) (fn e =>
             let val same = equalParts e in prove known i ts (map (fn f => at f e) facts) (eqSym (andE1 same),eqSym (andE2 same)) end)))

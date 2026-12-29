@@ -101,7 +101,7 @@ local
   fun stepOf former sorts = SyntaxClosureKit.stepNumber former sorts
   val emptyList = SyntaxClosureKit.argumentStepNumber 0 and longerList = SyntaxClosureKit.argumentStepNumber 1
   val operator = stepOf "operator" [Name,Arguments]
-  val formationSteps = SyntaxClosureKit.syntaxStepsOf leastClasses thm_syntax_codes_closed
+  val formationSteps = codeFormation
   fun formed i [] = List.nth (formationSteps,i)
     | formed i facts = use (allE (List.nth (formationSteps,i)) (map subject facts)) (joinAnd facts)
   (* the code of a symbol with the arguments in facts *)
@@ -110,9 +110,8 @@ local
   (* the same in NotFreeCodes(x): a fact is t in TermCodes and t in NotFreeCodes(x) *)
   fun notFreeOperator x gl name facts =
     let
-      val closed = lift gl (allE (EqSubst.freshen thm_not_free_codes_closed) [x])
-      fun step i ts parts = apply (notFreeClosure x) closed (notFreeCodes x) i ts parts
-      fun list [] = (lift gl (formed emptyList []),step emptyList [] [])
+      val step = CodeRules.notFreeRule x
+      fun list [] = (lift gl (formed emptyList []),lift gl (step emptyList [] []))
         | list ((f,n) :: rest) =
             let val (l,m) = list rest in (formed longerList [f,l],step longerList [subject f,subject l] [f,l,n,m]) end
       val (l,m) = list facts
