@@ -34,29 +34,9 @@ Type NormedSpace (K : OrderedField)
 End ;
 
 # The signs over an ordered field K. The subscript names the space: |x +_E y|_E is a number, and x, y are elements of (Vec E).
-# [WHY] No field_signs here: its names F, G and R are the names of spaces and maps in these texts.
 Notation normed_signs (K : OrderedField) ;
-  let Large := (LargeType 0) ;
-  let Ring := (ring K) ;
-  let Scalar := (rel Ring) ;
-  let Group := (additive Ring) ;
-  # [WHY] 0 and 1 are the numbers of K below, so the natural numbers 0 and 1 need names.
-  let zero := 0 ;
-  let one := 1 ;
-  let 0 := (rzero Ring) ;
-  let 1 := (rone Ring) ;
-  let x + y := (radd Ring x y) ;
-  let - x := (rneg Ring x) ;
+  open scalar_signs K ;
   let x - y := (rsub Ring x y) ;
-  let x * y := (rmul Ring x y) ;
-  let x = y := (Id Scalar x y) ;
-  let x ≠ y := (Not (x = y)) ;
-  let x <= y := (fle K x y) ;
-  let x < y := (flt K x y) ;
-  let inv x := (finv K x) ;
-  let max x y := (fmax K x y) ;
-  let |x| := (fabs K x) ;
-  let half := (fhalf K) ;
   let Vec E := (el (vecs E)) ;
   let 0_E := (gzero (vecs E)) ;
   let x +_E y := (gadd (vecs E) x y) ;
