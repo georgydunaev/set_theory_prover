@@ -14,6 +14,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import outline_parts
+
 # name of the picture, system, heading of the section (its beginning), first row, last row
 PICTURES = (
     ("mktd1a_class_axioms", "MKTD1A", "Classes and sets", "axm_comprehension_elim", "axm_pair_set"),
@@ -64,7 +66,11 @@ def main(site: Path, out: Path) -> int:
         page = browser.new_page(viewport={"width": 1500, "height": 1000}, device_scale_factor=2)
         # [WHY] An outline has megabytes: a screenshot of the whole page takes many seconds, one of a few rows none.
         for system in dict.fromkeys(picture[1] for picture in PICTURES):
-            page.goto((site / system / f"{system}_outline.html").resolve().as_uri(), timeout=90000)
+            address = (site / system / f"{system}_outline.html").resolve().as_uri()
+            # the whole outline at the address of its first part, where its styles are found
+            whole = outline_parts.published(site, system)
+            page.route(address, lambda route: route.fulfill(body=whole, content_type="text/html; charset=utf-8"))
+            page.goto(address, timeout=90000)
             page.add_style_tag(content=STYLE)
             wanted = [picture for picture in PICTURES if picture[1] == system]
             rows = [page.evaluate(ROWS, list(picture[2:])) for picture in wanted]

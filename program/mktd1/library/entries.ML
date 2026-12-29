@@ -348,7 +348,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1A ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all."),
+  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1A ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_emptyset_is_subclass and thm_emptyset_subset_all."),
   field_cmd         = Unit_id
 };
 
@@ -976,7 +976,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond ON)."),
+  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
   field_cmd         = Unit_id
 };
 
@@ -1145,7 +1145,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with isVStageSequence(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume isVStageSequence(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with isVStageSequence(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued, def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on assume isVStageSequence(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; thm_von_neumann_hierarchy_by_transfinite_recursion constructs the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -3414,7 +3414,16 @@ fun checked_class_law title witness () : Entry =
   field_opt_comment = NONE,
   field_cmd = Unit_id
 };
-(* The same for a theorem that is a component of a structure of the library, cited by its name. *)
+(* The same with a comment that the page shows. *)
+fun commented_class_law title comment witness () : Entry =
+{
+  field_title = title,
+  field_yty = YThm,
+  field_data = DFm (thm_to_entry_fm witness),
+  field_opt_comment = SOME comment,
+  field_cmd = Unit_id
+};
+(* The same as checked_class_law for a theorem that is a component of a structure of the library, cited by its name. *)
 fun named_class_law title name = checked_class_law title (ThmWithPrf.check (Prf_id (PThm_prf name)));
 
 (* [WHY] #8219: every pedestal axiom has an index entry; the statement is read from the pedestal rule
@@ -3473,7 +3482,7 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (credo_rul),
-  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory-stm_negation_completeness_of_full_theory and axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
+  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory and axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -3509,6 +3518,17 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* The axioms of the explicit substitution and the explicit let (LetSubst, let_subst.ML). axm_zeta is closed over the formula and the
+   class. The other three are schemes whose right side the rule computes, so their entries show an instance. *)
+fun let_subst_axm_entry (title : string, th : Thm, comment : string) () : Entry =
+{
+  field_title       = title,
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm th),
+  field_opt_comment = SOME (comment ^ " Part of the core (docs/reference/extensions.txt)."),
+  field_cmd         = Unit_id
+};
+
 (* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>), at one
    variable x and one symbol where the rule has such an argument.
    Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
@@ -3526,7 +3546,7 @@ fun description_binder_rul_entry () : Entry =
   field_title       = ("Definite description: " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is the unique class satisfying " ^ g_greek_small_phi),
   field_yty         = YDef,
   field_data        = DRul (description_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
+  field_opt_comment = SOME ("The binder definition def_description_binder of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
   field_cmd         = Unit_id
 };
 
@@ -3546,7 +3566,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("For a formula without free variables it holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). For a formula with free variables it can fail (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("It holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). The condition on free variables is needed (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3560,7 +3580,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; for a formula with free variables this can fail (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; the condition is needed (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -3624,7 +3644,7 @@ fun uniq_def_entry () : Entry =
   field_title       = ("Quantifier " ^ string_textquote NONE "unique"),
   field_yty         = YDef,
   field_data        = DRul (at_most_one_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_at_most_one of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
+  field_opt_comment = SOME ("The binder definition def_at_most_one_binder of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
   field_cmd         = Unit_id
 };
 
@@ -3714,40 +3734,15 @@ fun reduced_var_subst_laws_thm_entry () : Entry =
 };
 
 
-fun loeb_thm_entry () : Entry =
-{
-  field_title       = (
-      s_loeb ^ "'s theorem"
-    ),
-  field_yty         = YThm,
-  field_data        = DFm (loeb_thm_entry_fm),
-  field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
-    ),
-  field_cmd         = loeb_thm_entry_cmd
-};
-
-
-fun second_incompleteness_thm_entry () : Entry =
-{
-  field_title       = (
-      s_goedel ^ "'s second incompleteness theorem"
-    ),
-  field_yty         = YThm,
-  field_data        = DFm (second_incompleteness_thm_entry_fm),
-  field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
-    ),
-  field_cmd         = second_incompleteness_thm_entry_cmd
-};
-
+(* [WHY] The premise is said on the page: without it a reader would take the theorem for one about every list of axioms. *)
+fun loeb_comment what = "Proved in " ^ s_tau ^ " from the premise DerivesLoebSteps(l, k): the closed formulas that the derivability conditions and the diagonal lemma need are provable from the list l. " ^ what
 
 fun exis_uniq_def_entry () : Entry =
 {
   field_title       = ("Quantifier " ^ strquote "exists and unique"),
   field_yty         = YDef,
   field_data        = DRul (exists_unique_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_exists_unique of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
+  field_opt_comment = SOME ("The binder definition def_exists_unique_binder of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
   field_cmd         = Unit_id
 };
 
@@ -3866,9 +3861,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_tail", def_m_tail_entry),
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
+    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_w_type_introduction", "thm_w_type_induction", "thm_w_type_inversion"],
+    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_inversion", "thm_w_type_recursion", "thm_w_type_recursion_unique", "lem_w_type_congruence", "lem_w_type_membership"] }
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),
@@ -3902,7 +3901,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -3989,8 +3988,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_transfinite_approximation",  transfinite_approx_def_entry),
   ("def_transfinite_recursion_graph", transfinite_rec_graph_def_entry),
   ("def_von_neumann_step_generator",   von_neumann_step_g_def_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_approx_coherence_on_overlap"] }
   ("thm_transfinite_approx_coherence", transfinite_approx_coherence_thm_entry),
   ("thm_transfinite_recursion_equation", transfinite_recursion_equation_thm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_recursion_values_unique"] }
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
@@ -4055,7 +4058,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
   ("thm_set_rank_emptyset", checked_class_law "The rank of the empty set is 0" thm_set_rank_emptyset),
   ("thm_set_rank_singleton", checked_class_law "The rank of a singleton is the successor of the rank of its element" thm_set_rank_singleton),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = ["thm_set_rank_two"] }
   ("thm_set_rank_one", checked_class_law "The rank of the singleton of the empty set is 1" thm_set_rank_one),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = [] }
   ("thm_set_rank_two", checked_class_law "The rank of the singleton of the singleton of the empty set is 2" thm_set_rank_two),
   ("thm_class_universe_indexed_union_closed", checked_class_law "Every class-universe is closed under indexed unions" thm_class_universe_indexed_union_closed),
   ("thm_class_universe_eq_von_neumann_stage", checked_class_law "Every class-universe is the stage at its class of ordinals" thm_class_universe_eq_von_neumann_stage),
@@ -4335,6 +4342,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
      "thm_product_with_singleton_tag"),
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_class_sum_left_member", "thm_class_sum_right_member", "lem_class_sum_members"],
+    allowed = [] }
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
@@ -4356,8 +4365,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_class_sum", checked_class_law "An infinite class absorbs a smaller summand" thm_infinite_class_sum),
   ("thm_infinite_class_union", checked_class_law "An infinite class absorbs the union with a smaller class" thm_infinite_class_union),
   ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" thm_infinite_union_bound),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_infinite_union_bound"],
+    allowed = [] }
   ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" thm_countable_union),
   ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" thm_successor_cardinal_regular),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_functions_extensional"],
+    allowed = [] }
   ("thm_functions_agreeing_sub", checked_class_law "Class functions that agree on their domain: one inclusion" thm_functions_agreeing_sub),
   ("thm_functions_extensional", checked_class_law "Functions from X to A with the same values are equal" thm_functions_extensional),
   ("thm_power_class_injects_into_functions", checked_class_law "There are at least as many functions from X to A as subsets of X" thm_power_class_injects_into_functions),
@@ -4366,6 +4379,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
   ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
+  ("thm_cofinality_least", checked_class_law "The cofinality of an ordinal is contained in the cardinality of each cofinal subclass" thm_cofinality_least),
+  ("thm_cofinal_subclass_exists", checked_class_law "An ordinal has a cofinal subclass whose cardinality is the cofinality" thm_cofinal_subclass_exists),
+  ("thm_cofinality_is_cardinal", checked_class_law "The cofinality of an ordinal is a cardinal" thm_cofinality_is_cardinal),
+  ("thm_infinite_cardinal_successor_closed", checked_class_law "An infinite cardinal is closed under the successor of ordinals" thm_infinite_cardinal_successor_closed),
+  ("thm_cardinal_less_cofinal_power", checked_class_law "An infinite cardinal is smaller than its power with its cofinality as exponent" thm_cardinal_less_cofinal_power),
+  ("thm_cofinality_of_power_class", checked_class_law "An infinite set is smaller than the cofinality of the cardinality of its power class" thm_cofinality_of_power_class),
+  ("thm_cofinality_of_successor_cardinal", checked_class_law "The successor cardinal of an infinite set is its own cofinality" thm_cofinality_of_successor_cardinal),
   ("thm_functions_monotone_values", checked_class_law "The cardinal power is monotone in the base" thm_functions_monotone_values),
   ("thm_functions_monotone_domain", checked_class_law "The cardinal power is monotone in the exponent" thm_functions_monotone_domain),
   ("thm_functions_size_cong", checked_class_law "The size of the class of functions depends only on the sizes of the two classes" thm_functions_size_cong),
@@ -4383,6 +4403,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_aleph_is_cardinal", checked_class_law "Every aleph is a cardinal that includes omega" thm_aleph_is_cardinal),
   ("thm_aleph_strictly_increasing", checked_class_law "The sequence of the alephs is strictly increasing" thm_aleph_strictly_increasing),
   ("thm_infinite_cardinal_is_aleph", checked_class_law "Every cardinal that includes omega is an aleph" thm_infinite_cardinal_is_aleph),
+  ("thm_power_of_omega_is_not_aleph_omega", checked_class_law "The cardinality of the power class of omega is not the aleph with index omega" thm_power_of_omega_is_not_aleph_omega),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),
@@ -4608,7 +4629,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_conditional_code_term", named_definition "Code of the term for the code of the conditional class term" (PedestalDefinitions.lookup_cert "def_conditional_code_term")),
   ("def_at_most_one_code_term", named_definition "Code of the term for the code of the formula that says that there is at most one" (PedestalDefinitions.lookup_cert "def_at_most_one_code_term")),
   ("def_exists_unique_code_term", named_definition "Code of the term for the code of the formula that says that there is exactly one" (PedestalDefinitions.lookup_cert "def_exists_unique_code_term")),
-  ("def_description_code_term", named_definition "Code of the term for the code of the class term for the only set with a property" (PedestalDefinitions.lookup_cert "def_description_code_term")),
+  ("def_description_code_term", named_definition "Code of the term for the code of the class term for the only class with a property" (PedestalDefinitions.lookup_cert "def_description_code_term")),
   ("def_logical_axiom_code", named_definition "Code of a formula with the symbol LogicalAxiom" (PedestalDefinitions.lookup_cert "def_logical_axiom_code")),
   ("def_implication_axiom_step1_code", named_definition "The axiom form: if p, then if q, then p" (PedestalDefinitions.lookup_cert "def_implication_axiom_step1_code")),
   ("def_implication_axiom_step2_code", named_definition "The axiom form: if p gives that q gives u, and p gives q, then p gives u" (PedestalDefinitions.lookup_cert "def_implication_axiom_step2_code")),
@@ -4642,8 +4663,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_at_most_one_axiom_form_code", named_definition "The form of the axiom for there is at most one" (PedestalDefinitions.lookup_cert "def_at_most_one_axiom_form_code")),
   ("def_at_most_one_axiom_step_code", named_definition "The axiom form: the meaning of there is at most one" (PedestalDefinitions.lookup_cert "def_at_most_one_axiom_step_code")),
   ("def_exists_unique_axiom_step_code", named_definition "The axiom form: the meaning of there is exactly one" (PedestalDefinitions.lookup_cert "def_exists_unique_axiom_step_code")),
-  ("def_description_axiom_form_code", named_definition "The form of the axiom for the class term for the only set with a property" (PedestalDefinitions.lookup_cert "def_description_axiom_form_code")),
-  ("def_description_axiom_step_code", named_definition "The axiom form: the meaning of the class term for the only set with a property" (PedestalDefinitions.lookup_cert "def_description_axiom_step_code")),
+  ("def_description_axiom_form_code", named_definition "The form of the axiom for the class term for the only class with a property" (PedestalDefinitions.lookup_cert "def_description_axiom_form_code")),
+  ("def_description_axiom_step_code", named_definition "The axiom form: the meaning of the class term for the only class with a property" (PedestalDefinitions.lookup_cert "def_description_axiom_step_code")),
   ("def_derives_connective_axiom_steps", named_definition "The formulas about the axioms for implication, conjunction and disjunction are provable" (PedestalDefinitions.lookup_cert "def_derives_connective_axiom_steps")),
   ("def_derives_negation_axiom_steps", named_definition "The formulas about the axioms for negation and equivalence are provable" (PedestalDefinitions.lookup_cert "def_derives_negation_axiom_steps")),
   ("def_derives_schema_steps", named_definition "The formulas about comprehension, choice, substitution and let are provable" (PedestalDefinitions.lookup_cert "def_derives_schema_steps")),
@@ -4687,15 +4708,29 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_diagonal_unique", checked_class_law "The second part is unique" thm_diagonal_unique),
   ("thm_derives_code_term_pairs", checked_class_law "It is provable which pairs are in CodeTermPairs" thm_derives_code_term_pairs),
   ("thm_diagonal_lemma", checked_class_law "Diagonal lemma" thm_diagonal_lemma),
+  ("def_derives_closure_code", named_definition "Code of the formula DerivesClosure(D)" (PedestalDefinitions.lookup_cert "def_derives_closure_code")),
+  ("def_detachment_inside_step_code", named_definition "Detachment is provable about Provable" (PedestalDefinitions.lookup_cert "def_detachment_inside_step_code")),
+  ("def_provable_code_term", named_definition "The code term of a formula that says that a formula is provable" (PedestalDefinitions.lookup_cert "def_provable_code_term")),
+  ("def_provable_name", named_definition "The code of the name Provable" (PedestalDefinitions.lookup_cert "def_provable_name")),
+  ("def_context_members_name", named_definition "The code of the name ContextMembers" (PedestalDefinitions.lookup_cert "def_context_members_name")),
+  ("def_reflection_step_code", named_definition "What is provable is provably provable, as one closed formula" (PedestalDefinitions.lookup_cert "def_reflection_step_code")),
+  ("def_derives_loeb_steps", named_definition "The formulas for L\195\182b's theorem are provable" (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),
   ("def_ordinal_successor_map", named_definition "The successor map on the ordinals" def_ordinal_successor_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_sum_in_on", "thm_ordinal_sum_members"],
+    allowed = ["lem_ordinal_sum_congruence"] }
   ("def_ordinal_sum", named_definition "The sum of two ordinals" def_ordinal_sum_cert),
   ("def_ordinal_product_map", named_definition "The map that adds a to an ordinal" def_ordinal_product_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_product_in_on", "thm_ordinal_product_members"],
+    allowed = ["thm_ordinal_product_one_step", "lem_ordinal_product_congruence"] }
   ("def_ordinal_product", named_definition "The product of two ordinals" def_ordinal_product_cert),
   ("def_ordinal_power_map", named_definition "The map that multiplies an ordinal by a" def_ordinal_power_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_power_in_on", "thm_ordinal_power_zero", "thm_ordinal_power_successor",
+                                                                 "thm_ordinal_power_limit"],
+    allowed = ["lem_ordinal_power_expanded", "lem_ordinal_power_congruence"] }
   ("def_ordinal_power", named_definition "The power of two ordinals" def_ordinal_power_cert),
   ("thm_ordinal_iteration_solution", checked_class_law "The iteration of S from a set solves its recursion" thm_ordinal_iteration_solution),
   ("thm_ordinal_iteration_in_on", checked_class_law "An iteration of a map on the ordinals has ordinal values" thm_ordinal_iteration_in_on),
@@ -4774,6 +4809,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
+  ("axm_sigma", let_subst_axm_entry ("Explicit substitution in a formula", LetSubst.thm_sigma_example,
+     "Pedestal rule SigmaAx (PSigmaAx_prf). There is one axiom for each object-level formula " ^ g_greek_small_phi ^ ", object-level class t and variable x: " ^ g_greek_small_phi ^ " with the explicit substitution of t for x is equivalent to the formula that the substitution gives. The rule computes this formula and refuses a substitution that would capture a variable. The entry shows the instance with x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and the empty class.")),
+  ("axm_sigma_class", let_subst_axm_entry ("Explicit substitution in a class term", LetSubst.thm_sigma_class_example,
+     "Pedestal rule SigmaClassAx (PSigmaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x: A with the explicit substitution of t for x is equal to the class that the substitution gives. The rule computes this class and refuses a substitution that would capture a variable. The entry shows the instance with {x} and the empty class.")),
+  ("axm_zeta", let_subst_axm_entry ("Let-binding in a formula", Thm.ZetaAx_closed GlobVar.vx GlobVar.vt,
+     "Pedestal rule ZetaAx (PZetaAx_prf), for all distinct names of the bound variables x and t: a let-binding in a formula says that some class x is equal to t and satisfies the formula.")),
+  ("axm_zeta_class", let_subst_axm_entry ("Let-binding in a class term", LetSubst.thm_zeta_class_example,
+     "Pedestal rule ZetaClassAx (PZetaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x that is not free in t: the class A with x bound to t has as members the sets z that are in A for some x equal to t. The entry shows the instance with {x} and the empty class.")),
   ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),
   ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
   ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),
@@ -4793,8 +4836,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_class_epsilon", enc_axm_entry ("class_epsilon", "", [GlobVar.vx], "a choice term among classes")),
   ("axm_enc_operator", enc_axm_entry ("operator", "def_power_class", [], "a defined class operator")),
   ("axm_enc_predicate", enc_axm_entry ("predicate", "def_subclass", [], "a defined predicate")),
-  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description", [GlobVar.vx], "a defined class binder")),
-  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique", [GlobVar.vx], "a defined formula binder")),
+  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description_binder", [GlobVar.vx], "a defined class binder")),
+  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique_binder", [GlobVar.vx], "a defined formula binder")),
   ("axm_enc_class_conditional", enc_axm_entry ("class_conditional", "", [], "a conditional between classes")),
   ("axm_enc_formula_conditional", enc_axm_entry ("formula_conditional", "", [], "a conditional between formulas")),
   ("axm_enc_class_substitution", enc_axm_entry ("class_substitution", "class", [GlobVar.vx], "an explicit substitution in a class term")),
@@ -5005,10 +5048,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_reduced_var_subst_laws",       reduced_var_subst_laws_thm_entry),
 
   (* Section 5: Incompleteness-Related Statements *)
-  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
-  ("thm_loeb",                      loeb_thm_entry),
-  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
-  ("thm_second_incompleteness",      second_incompleteness_thm_entry)
+  ("thm_loeb", commented_class_law (s_loeb ^ "'s theorem") (loeb_comment "It is a theorem about codes of formulas, not about Holds.") thm_loeb),
+  ("thm_second_incompleteness", commented_class_law (s_goedel ^ "'s second incompleteness theorem") (loeb_comment "It is the case of falsity in thm_loeb.") thm_second_incompleteness)
 ]
 (* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
 @ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3))

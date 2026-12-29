@@ -26,14 +26,16 @@ in
     in negE (lift g (allE thm_not_in_emptyset [emp])) (rw (eqSym same) (In emp emp) (lift g zeroInOne)) end
   val oneOm = succOm zeroOm
   (* bc : B <~ A ==> A + B <~ A x omega:  x |-> (x,0), y |-> (y,1) *)
+  val lem_sum_injects_into_product_with_omega = CardinalKit.law2 "lem_sum_injects_into_product_with_omega" (vA,vB) (fn A => fn B =>
+    suppose [] (le B A) (fn bc =>
+      withClassInjection B A bc (fn g => fn h => fn hIn => fn hCancel =>
+        sumInjection g A B (prod (A,om)) (fn x => pr (x,emp)) (fn y => pr (h y,one))
+          (fn m => pairIn m (at zeroOm m)) (fn m => pairIn (hIn m) (at oneOm m))
+          (fn _ => fn _ => fn same => #1 (pairSplit same))
+          (fn mu => fn mv => fn same => hCancel mu mv (#1 (pairSplit same)))
+          (fn _ => fn _ => fn same => zeroOne (#2 (pairSplit same))))))
   fun sumIntoProduct bc =
-    let val (B,A) = leParts bc
-    in withClassInjection B A bc (fn g => fn h => fn hIn => fn hCancel =>
-         sumInjection g A B (prod (A,om)) (fn x => pr (x,emp)) (fn y => pr (h y,one))
-           (fn m => pairIn m (at zeroOm m)) (fn m => pairIn (hIn m) (at oneOm m))
-           (fn _ => fn _ => fn same => #1 (pairSplit same))
-           (fn mu => fn mv => fn same => hCancel mu mv (#1 (pairSplit same)))
-           (fn _ => fn _ => fn same => zeroOne (#2 (pairSplit same)))) end
+    let val (B,A) = leParts bc in use (freshAll lem_sum_injects_into_product_with_omega [A,B]) bc end
   fun productLe ac bd =
     let val (A,C) = leParts ac and (B,D) = leParts bd
         val g = gl_of (both ac bd)

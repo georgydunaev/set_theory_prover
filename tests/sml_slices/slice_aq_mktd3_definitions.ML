@@ -136,6 +136,8 @@ struct
     ("a declaration refuses a name of the context", (ignore (checkDecl ctx (ValDecl ("axm_example", TNat, NatLit 0))); false) handle TypeError _ => true),
     ("a theorem with the name of a definition", fails "already used"
       "definition ReadT : Class := EmptySet;\nterm theorem ReadT : (Id Class EmptySet EmptySet) := (refl EmptySet);\n"),
+    (* a proof of False, when a later file could add a definition of False unchecked (GitHub #124) *)
+    ("only the checker adds a definition", (ignore (DependentDefinitions.takeAppendDefinition ()); false) handle Fail _ => true),
     ("a label, twice read", reads label andalso reads label),
     ("a second label of one name", fails "has a label already" (label ^ label)),
     ("a label with an unknown reason", fails "unknown reason old" "discouraged ReadL : old use ReadM;\n"),

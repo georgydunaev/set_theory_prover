@@ -287,10 +287,10 @@ $\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\s
 \multicolumn{2}{@{}l}{\emph{(\code{docs/reference/extensions.txt}); the other four belong to the core.}}\\
 $\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
 $\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=(\mathrm{set}_{2},\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=(\mathrm{set}_{3},(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, $\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=(\mathrm{set}_{10},(\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)))$, \dots: one closed axiom of $\F$ for each former of $\Fm_0$ and $\Class_0$, with Dunaev pairs and the numerals $\mathrm{set}_{0},\dots,\mathrm{set}_{26}$ as tags; for $\bigwedge$ and $\bigvee$ one axiom for each number $n\ge1$ of members, $\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_1},\dots,\aq{\alpha_n}]})=(\mathrm{set}_{4},(\mathsf{Enc}(\alpha_1),\mathsf{Enc}(\q{\bigwedge[\aq{\alpha_2},\dots,\aq{\alpha_n}]})))$, and one for the empty list; parameters: the literal name $x$ (not a letter of the axiom), the definition of the symbol. The table of codes is in \emph{Semantic Models of MKTD1A} (\indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings; plan 10, \#8262) \\
-$\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
-$\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
-$\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ \\
-$\proofctor{ZetaClassAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ A) = \{z\mid \exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, $A,t\in\Class_0$, $x\notin\mathrm{FV}(t)$, $z$ fresh \\
+$\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ (\indexentry{axm_sigma}) \\
+$\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ (\indexentry{axm_sigma_class}) \\
+$\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ (\indexentry{axm_zeta}) \\
+$\proofctor{ZetaClassAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ A) = \{z\mid \exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, $A,t\in\Class_0$, $x\notin\mathrm{FV}(t)$, $z$ fresh (\indexentry{axm_zeta_class}) \\
 $\proofctor{ReflDec}$ & $p$ or $\neg p$, for $p$ one of $\mathsf{IFV}(v,\q{e})$, $\mathsf{CtxIFV}(v,[\q{\varphi_1},\dots,\q{\varphi_n}])$, $\mathsf{FFI}(\q{t},x,\q{e})$ with literal names and literal object-level codes (see below) \\
 \bottomrule
 \end{tabular}
@@ -466,10 +466,9 @@ $\F$. No non-logical axiom is stated in a theory variable.
 \code{PedestalDefinitions.new\_general\_definition} emits a closed statement without a conservativity
 check and is restricted by \code{general\_definition\_allowlist}
 (\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
-the reflective conditional schema \indexentry{def_class_conditional}, the reflective metatheoretic
+the reflective conditional schema \indexentry{def_class_conditional} and the reflective metatheoretic
 schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
-\indexentry{axm_meta_conecessitation}, and the
-reflected statements \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}. Every proof
+\indexentry{axm_meta_conecessitation}. Every proof
 depending on an allow-listed entry carries that dependency in \code{Thm.unchecked\_assumptions}.
 
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.

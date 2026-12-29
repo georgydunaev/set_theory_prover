@@ -97,52 +97,35 @@ abbrevFm converse_edge (R p x y : Class) := (And (Id Class p (DOPair x y)) (In (
 
 abbrevFm some_converse_edge (R p : Class) := (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R p x y)))));
 
-term theorem thm_rel_converse_edge :
-  (Pi (R s t : Class) (_ : (isSet s)) (_ : (isSet t)) ->
-    (Iff (In (DOPair s t) (RelConverse R)) (In (DOPair t s) R)))
-  := (fn (R s t : Class) (hs : (isSet s)) (ht : (isSet t)) =>
-       (typed (Iff (In (DOPair s t) (RelConverse R)) (In (DOPair t s) R))
-         (
-           (fn (h : (In (DOPair s t) (RelConverse R))) =>
-             (
-               (snd
-                 (typed
-                   (And (isSet (DOPair s t))
-                     (some_converse_edge R (DOPair s t)))
-                   h))
-               (In (DOPair t s) R)
-               (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y)))) =>
-                 (hx (In (DOPair t s) R)
-                   (fn (y : Class) (hy : (converse_edge R (DOPair s t) x y)) =>
-                     (transport Class (fn (q : Class) => (In (DOPair t q) R)) x s
-                       (eq_sym s x (fst (thm_dunaev_pair_injectivity s t x y (fst hy))))
-                       (transport Class (fn (q : Class) => (In (DOPair q x) R)) y t
-                         (eq_sym t y (snd (thm_dunaev_pair_injectivity s t x y (fst hy)))) (snd hy)))))))),
-           (fn (h : (In (DOPair t s) R)) =>
-             (typed (In (DOPair s t) (RelConverse R))
-               (typed
-                 (And (isSet (DOPair s t))
-                   (some_converse_edge R (DOPair s t)))
-                 ((thm_dunaev_pair_set s t (typed (And (isSet s) (isSet t)) (hs, ht))),
-                   (ex_intro Class
-                     (fn (x : Class) =>
-                       (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))
-                     s
-                     (ex_intro Class (fn (y : Class) => (converse_edge R (DOPair s t) s y)) t
-                       (typed (converse_edge R (DOPair s t) s t) ((refl (DOPair s t)), h)))))))))));
+term theorem thm_rel_converse_pair :
+  (Pi (R x y : Class) -> (Iff (In (DOPair x y) (RelConverse R)) (In (DOPair y x) R)))
+  := (fn (R s t : Class) =>
+       ((fn (h : (In (DOPair s t) (RelConverse R))) =>
+           ((snd (typed (And (isSet (DOPair s t)) (some_converse_edge R (DOPair s t))) h))
+             (In (DOPair t s) R)
+             (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y)))) =>
+               (hx (In (DOPair t s) R)
+                 (fn (y : Class) (hy : (converse_edge R (DOPair s t) x y)) =>
+                   (transport Class (fn (q : Class) => (In (DOPair t q) R)) x s
+                     (eq_sym s x (fst (thm_dunaev_pair_injectivity s t x y (fst hy))))
+                     (transport Class (fn (q : Class) => (In (DOPair q x) R)) y t
+                       (eq_sym t y (snd (thm_dunaev_pair_injectivity s t x y (fst hy)))) (snd hy)))))))),
+         (fn (h : (In (DOPair t s) R)) =>
+           (typed (In (DOPair s t) (RelConverse R))
+             (typed (And (isSet (DOPair s t)) (some_converse_edge R (DOPair s t)))
+               ((thm_dunaev_pair_swap_set t s (thm_member_is_set (DOPair t s) R h)),
+                 (ex_intro Class
+                   (fn (x : Class) => (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y)))) s
+                   (ex_intro Class (fn (y : Class) => (converse_edge R (DOPair s t) s y)) t
+                     (typed (converse_edge R (DOPair s t) s t) ((refl (DOPair s t)), h))))))))));
 
 term theorem thm_dunaev_rel_inverse_involutive :
-  (Pi (R s t : Class) (_ : (isSet s)) (_ : (isSet t)) ->
-    (Iff (In (DOPair s t) (RelConverse (RelConverse R))) (In (DOPair s t) R)))
-  := (fn (R s t : Class) (hs : (isSet s)) (ht : (isSet t)) =>
-       (typed (Iff (In (DOPair s t) (RelConverse (RelConverse R))) (In (DOPair s t) R))
-         (
-           (fn (h : (In (DOPair s t) (RelConverse (RelConverse R)))) =>
-             ((fst (thm_rel_converse_edge R t s ht hs))
-               ((fst (thm_rel_converse_edge (RelConverse R) s t hs ht)) h))),
-           (fn (h : (In (DOPair s t) R)) =>
-             ((snd (thm_rel_converse_edge (RelConverse R) s t hs ht))
-               ((snd (thm_rel_converse_edge R t s ht hs)) h))))));
+  (Pi (R x y : Class) -> (Iff (In (DOPair x y) (RelConverse (RelConverse R))) (In (DOPair x y) R)))
+  := (fn (R x y : Class) =>
+       ((fn (h : (In (DOPair x y) (RelConverse (RelConverse R)))) =>
+           ((fst (thm_rel_converse_pair R y x)) ((fst (thm_rel_converse_pair (RelConverse R) x y)) h))),
+         (fn (h : (In (DOPair x y) R)) =>
+           ((snd (thm_rel_converse_pair (RelConverse R) x y)) ((snd (thm_rel_converse_pair R y x)) h)))));
 
 term theorem thm_card_less_eq_by_relation :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (R x y)))))) (_ : (Pi (x : Class) -> (AtMostOne (fn (y : Class) => (R x y))))) (_ : (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (R x y))))) ->
@@ -373,23 +356,27 @@ term theorem thm_universe_inter_on_not_member :
                    ((thm_member_is_set (BinInter U ON) U h),
                      (thm_universe_inter_on_is_ordinal U t)))))))));
 
+# A preuniverse has each of its subclasses into which it does not inject as a member.
+term theorem thm_universe_smaller_subclass_is_member :
+  (Pi (U A : Class) (_ : (isClassPreuniverse U)) (_ : (Subclass A U)) (_ : (Not (CardLessEq U A))) -> (In A U))
+  := (fn (U A : Class) (pre : (isClassPreuniverse U)) (s : (Subclass A U)) (l : (Not (CardLessEq U A))) =>
+       (pst_dneg_elim (In A U)
+         (fn (n : (Not (In A U))) =>
+           ((fst
+              ((typed
+                 (Pi (B : Class) (_ : (Subclass B U)) ->
+                   (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
+                 (thm_preuniverse_tight U pre)) A s))
+             n
+             (typed (CardLess A U) l)))));
+
 term theorem thm_universe_card_less_eq_its_ordinals :
   (Pi (U : Class) (_ : (isClassPreuniverse U)) -> (CardLessEq U (BinInter U ON)))
   := (fn (U : Class) (pre : (isClassPreuniverse U)) =>
        (pst_dneg_elim (CardLessEq U (BinInter U ON))
          (fn (n : (Not (CardLessEq U (BinInter U ON)))) =>
-           (
-             (fst
-               (
-                 (typed
-                   (Pi (B : Class) (_ : (Subclass B U)) ->
-                     (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U)))
-                       (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                   (thm_preuniverse_tight U pre))
-                 (BinInter U ON)
-                 (thm_inter_subset_left U ON)))
-             (thm_universe_inter_on_not_member U (thm_preuniverse_trans U pre))
-             (typed (CardLess (BinInter U ON) U) n)))));
+           (thm_universe_inter_on_not_member U (thm_preuniverse_trans U pre)
+             (thm_universe_smaller_subclass_is_member U (BinInter U ON) pre (thm_inter_subset_left U ON) n)))));
 
 term theorem thm_ordinals_not_card_less_eq_ordinal :
   (Pi (a : Class) (_ : (In a ON)) -> (Not (CardLessEq ON a)))

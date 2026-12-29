@@ -72,7 +72,7 @@ Schema remainder_split (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpac
       (eq_sym (el (vecs E)) (gadd (vecs E) (nsub K E z y) (nsub K E y x)) (nsub K E z x) (group_sub_split (vecs E) z y x))
       (gcomm (vecs E) (nsub K E z y) (nsub K E y x))))
       (((fst l) (nsub K E y x)) (nsub K E z y))))
-      (group_sub_medial (vecs F) (nsub K F (f y) (f x)) (nsub K F (f z) (f y)) (M (nsub K E y x)) (M (nsub K E z y)))) ;
+      (group_sum_sub (vecs F) (nsub K F (f y) (f x)) (nsub K F (f z) (f y)) (M (nsub K E y x)) (M (nsub K E z y)))) ;
 Schema remainder_itself (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (M : (Fun K E F)) (l : (IsLinear K E F M)) (x : (el (vecs E))) : (Id (el (vecs F)) (remainder K E F f x M x) (gzero (vecs F))) :=
   (eq_trans (el (vecs F)) (nsub K F (nsub K F (f x) (f x)) (M (nsub K E x x))) (nsub K F (M (nsub K E x x)) (M (nsub K E x x))) (gzero (vecs F))
       (group_sub_eq (vecs F) (nsub K F (f x) (f x)) (M (nsub K E x x)) (M (nsub K E x x)) (M (nsub K E x x))

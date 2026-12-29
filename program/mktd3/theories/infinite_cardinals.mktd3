@@ -24,8 +24,8 @@ term theorem thm_block_start_is_ordinal :
   := (fn (b : Class) (hb : (In b ON)) => (thm_iteration_in_class ON EmptySet block_step b thm_blocks_iterable hb));
 
 term theorem thm_block_before :
-  (Pi (c b : Class) (_ : (In c ON)) (_ : (In b ON)) (_ : (In c b)) -> (Subclass (OrdSum (block_start c) (square c)) (block_start b)))
-  := (fn (c b : Class) (oc : (In c ON)) (hb : (In b ON)) (hc : (In c b)) => (thm_iteration_below_subset ON EmptySet block_step b c thm_blocks_iterable hb hc));
+  (Pi (c b : Class) (_ : (In b ON)) (_ : (In c b)) -> (Subclass (OrdSum (block_start c) (square c)) (block_start b)))
+  := (fn (c b : Class) (hb : (In b ON)) (hc : (In c b)) => (thm_iteration_below_subset ON EmptySet block_step b c thm_blocks_iterable hb hc));
 
 # z is at place d of block c, for some c in b.
 abbrevFm in_block (b z c d : Class) := (And (In c b) (And (In d (square c)) (Id Class z (OrdSum (block_start c) d))));
@@ -195,7 +195,7 @@ term theorem thm_pair_place_injective :
                (transport Class (fn (w : Class) => (Id Class (inner_place p) (OrdSum (OrdProduct (Succ w) (DunaevPr1 q)) (DunaevPr2 q)))) (upper q) (upper p) (eq_sym (upper p) (upper q) (fst both)) (snd both))))
             (thm_block_place_unique (fn (c : Class) => (block_start c)) (fn (c : Class) => (square c))
               (fn (c : Class) (oc : (In c ON)) => (thm_block_start_is_ordinal c oc)) (fn (c : Class) (oc : (In c ON)) => (thm_square_is_ordinal c oc))
-              (fn (c d : Class) (oc : (In c ON)) (od : (In d ON)) (h : (In c d)) => (thm_block_before c d oc od h))
+              (fn (c d : Class) (oc : (In c ON)) (od : (In d ON)) (h : (In c d)) => (thm_block_before c d od h))
               (upper p) (upper q) (inner_place p) (inner_place q) ou ov (thm_inner_place_in_square p op) (thm_inner_place_in_square q oq) e)))
          (thm_union_of_set_ordinals (DunaevPr1 p) (DunaevPr2 p) (fst op) (snd op)) (thm_union_of_set_ordinals (DunaevPr1 q) (DunaevPr2 q) (fst oq) (snd oq))));
 
@@ -260,7 +260,7 @@ term theorem thm_infinite_ordinal_square :
                        ((fn (ou : (In (upper p) ON)) =>
                           (ms_restrict (block_start (Succ (upper p))) b (pair_place p) (thm_blocks_stay_below b (upper p) hb inf hu (ih (upper p) hu) n)
                             (ms_restrict (OrdSum (block_start (upper p)) (square (upper p))) (block_start (Succ (upper p))) (pair_place p)
-                              (thm_block_before (upper p) (Succ (upper p)) ou (thm_successor_is_ordinal (upper p) ou) (thm_member_of_successor (upper p) (fst ou)))
+                              (thm_block_before (upper p) (Succ (upper p)) (thm_successor_is_ordinal (upper p) ou) (thm_member_of_successor (upper p) (fst ou)))
                               (thm_ordinal_sum_strictly_monotone (block_start (upper p)) (square (upper p)) (inner_place p) (thm_block_start_is_ordinal (upper p) ou) (thm_square_is_ordinal (upper p) ou)
                                 (thm_inner_place_in_square p (op p hp))))))
                          (on_below b (upper p) hb hu)))

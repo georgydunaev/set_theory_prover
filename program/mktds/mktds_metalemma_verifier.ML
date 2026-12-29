@@ -74,7 +74,7 @@ struct
             sy "isApplicationQuoted" [vr], sy "isBindingQuoted" [vr]])]
       val () = define_term ("quotations", [], least "isQuotationClosed")
     end
-    fun is_clause e = case e of Node ("isApplicationQuoted", _, _) => true | Node ("isBindingQuoted", _, _) => true | _ => false
+    fun is_clause e = case e of Node (_, [], [_]) => true | _ => false       (* a clause with a name of its own: isApplicationQuoted(r) *)
     fun opened_clause th = if is_clause (concl th) then open_def th else th
     val () = define_form ("isCodeClosed", ["r"], conjs
       [all_in y A.names (inr (A.variable vy)), all_in y A.names (inr (code_const vy)),
@@ -104,7 +104,7 @@ struct
                     Node ("In", _, [Node ("pair", _, [a, b]), k]) =>
                       if k = whole then let val th = impE (#2 (in_pairs sets spec (a, b))) (assume h) in (andE1 th, SOME (andE2 th)) end
                       else (assume h, NONE)
-                  | _ => raise MKTDS "pair_induction"
+                  | _ => (assume h, NONE)
                 val facts = List.map fact hs
                 val member = A.in_least (z, K) (is_set sets z) (fn (cs, lift) =>
                   impEs (at_with sets vs (opened_clause (List.nth (cs, i)))) (List.map (fn (m, SOME _) => lift m | (m, NONE) => m) facts))

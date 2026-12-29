@@ -121,25 +121,49 @@ local
         let val X = case concl less of EInject h => #1 (valOf (destHPLess h)) | _ => err "less"
         in rw (at (own k cardK) less) (In (CCard X) k)
              (fwd (freshAll thm_class_less_iff_cardinality_member [X,k]) less) end
-    in {onK = onK, omIn = omIn, power = power, sup = sup, below = below, inK = inK,
+    in {inaccessible = th, onK = onK, omIn = omIn, power = power, sup = sup, below = below, inK = inK,
         memberSmaller = memberSmaller, cardIn = cardIn} end
 
   (* a, b in k  ==>  a u b in k: it is the larger of the two *)
+  val lem_inaccessible_has_unions = lawUnder "lem_inaccessible_has_unions" [vK,va,vb]
+    (fn [k,a,b] => [eInaccessible k,In a k,In b k] | _ => err "inaccessible")
+    (fn [k,a,b] => (fn [th,ma,mb] =>
+        let
+          val ff = facts k th
+          val C = binCup (a,b)
+          val onA = #below ff ma and onB = #below ff mb
+          fun right sub = extensional (gl_of sub) C b (fn m => binCases (a,b) m (fn l => into sub l) (fn r => r)) (inRight a)
+          fun left sub = extensional (gl_of sub) C a (fn m => binCases (a,b) m (fn l => l) (fn r => into sub r)) (inLeft b)
+          fun take m eq = rw (eqSym eq) (In C k) (at m eq)
+        in byCases (trichotomy onA onB)
+             (fn lt => take mb (right (inside lt (at onB lt))))
+             (fn e => take mb (right (eq_sub1 e)))
+             (fn gt => take ma (left (inside gt (at onA gt)))) end
+      | _ => err "inaccessible") | _ => err "inaccessible")
   fun join ff ma mb =
-    let
-      val g = OrdinalArithmeticKit.longest [ma,mb]
-      val ma = lift g ma and mb = lift g mb
-      val a = subject ma and b = subject mb
-      val (_,k) = dest_in (concl ma)
-      val C = binCup (a,b)
-      val onA = #below ff ma and onB = #below ff mb
-      fun right sub = extensional (gl_of sub) C b (fn m => binCases (a,b) m (fn l => into sub l) (fn r => r)) (inRight a)
-      fun left sub = extensional (gl_of sub) C a (fn m => binCases (a,b) m (fn l => l) (fn r => into sub r)) (inLeft b)
-      fun take m eq = rw (eqSym eq) (In C k) (at m eq)
-    in byCases (trichotomy onA onB)
-         (fn lt => take mb (right (inside lt (at onB lt))))
-         (fn e => take mb (right (eq_sub1 e)))
-         (fn gt => take ma (left (inside gt (at onA gt)))) end
+    let val (a,k) = dest_in (concl ma)
+    in citeLaw lem_inaccessible_has_unions [k,a,subject mb] [#inaccessible ff,ma,mb] end
+  (* b in k  ==>  succ b in k:  otherwise succ b = k, and succ b c= P(b) *)
+  val lem_inaccessible_has_successors = lawUnder "lem_inaccessible_has_successors" [vK,vb]
+    (fn [k,b] => [eInaccessible k,In b k] | _ => err "inaccessible")
+    (fn [k,b] => (fn [th,m] =>
+        let
+          val ff = facts k th
+          val onK = #onK ff
+          val g = gl_of m
+          val onB = #below ff m
+          val S = succ b
+          val onS = succOn onB
+          val v = DefGen.fresh_var ()
+          val h = hyp (In (EVar v) S :: g) (In (EVar v) S)
+          val sub = subI S (Power b) v (succCases b h
+            (fn l => powIntro (inside l (at onB l)) (in_set l))
+            (fn e => powIntro (eq_sub1 e) (in_set (at h e))))
+          val less = smaller (leSub sub) (k,#power ff m)
+          fun tooLarge sub' = botE (negE (notLe (S,k) (at less sub')) (leSub sub')) (In S k)
+        in byCases (trichotomy onS (at onK m)) (fn l => l)
+             (fn e => tooLarge (eq_sub2 e)) (fn gt => tooLarge (inside gt (at onS gt))) end
+      | _ => err "inaccessible") | _ => err "inaccessible")
 in
   val lem_inaccessible_stage_smaller = law1 "lem_inaccessible_stage_smaller" vK (fn k =>
     suppose [] (eInaccessible k) (fn th =>
@@ -210,23 +234,7 @@ in
         val g0 = gl_of th
         val U = stage k
         val onK = #onK ff
-        (* b in k  ==>  succ b in k:  otherwise succ b = k, and succ b c= P(b) *)
-        fun next m =
-          let
-            val b = subject m
-            val g = gl_of m
-            val onB = #below ff m
-            val S = succ b
-            val onS = succOn onB
-            val v = DefGen.fresh_var ()
-            val h = hyp (In (EVar v) S :: g) (In (EVar v) S)
-            val sub = subI S (Power b) v (succCases b h
-              (fn l => powIntro (inside l (at onB l)) (in_set l))
-              (fn e => powIntro (eq_sub1 e) (in_set (at h e))))
-            val less = smaller (leSub sub) (k,#power ff m)
-            fun tooLarge sub' = botE (negE (notLe (S,k) (at less sub')) (leSub sub')) (In S k)
-          in byCases (trichotomy onS (at onK m)) (fn l => l)
-               (fn e => tooLarge (eq_sub2 e)) (fn gt => tooLarge (inside gt (at onS gt))) end
+        fun next m = citeLaw lem_inaccessible_has_successors [k,subject m] [th,m]
         fun out m k' = leave onK m k'
         fun put bIn sub setX = enter onK bIn sub setX
         val transitive = bwd (unf def_transitive_class_cert [U])

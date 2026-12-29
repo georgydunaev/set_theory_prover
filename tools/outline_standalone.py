@@ -19,6 +19,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urljoin
 
+import outline_parts
+
 SITE_URL = "https://obeliskproofassistant.github.io/"
 MATHEMATICS = "Mathematics"
 STYLESHEET = re.compile(r'<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]+)"[^>]*>')
@@ -49,8 +51,7 @@ def style(site: Path, page: str, href: str) -> str:
     return IMPORT.sub(lambda m: style(site, path, m[1]), text)
 
 
-def standalone(site: Path, page: str) -> str:
-    html = (site / page).read_text(encoding="utf-8")
+def standalone(site: Path, page: str, html: str) -> str:
     html = STYLESHEET.sub(lambda m: m[0] if local(site, page, m[1]) is None
                           else "<style>\n" + style(site, page, m[1]) + "\n</style>", html)
     scripts = []
@@ -78,7 +79,9 @@ def standalone(site: Path, page: str) -> str:
 def build(site: Path, system: str) -> bool:
     page = source(site, system).relative_to(site).as_posix()
     try:
-        text = standalone(site, page)
+        # an outline in parts is one file here
+        html = (site / page).read_text(encoding="utf-8") if system == MATHEMATICS else outline_parts.published(site, system)
+        text = standalone(site, page, html)
         target = site / "outlines" / (system + ".html")
         target.parent.mkdir(exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")

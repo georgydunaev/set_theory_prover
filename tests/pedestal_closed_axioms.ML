@@ -201,7 +201,7 @@ val with_members = List.concat (List.map (fn f => List.map (fn n => (f, n, [])) 
 val with_variable = List.map (fn f => (f, "", [vx]))
   ["variable", "formula_variable", "forall", "exists", "comprehension", "set_epsilon", "class_epsilon"]
 val with_name = [("operator", "def_power_class", []), ("operator", "def_empty_set", []), ("predicate", "def_subclass", []),
-                 ("class_binder", "def_description", [vx]), ("formula_binder", "def_exists_unique", [vx])]
+                 ("class_binder", "def_description_binder", [vx]), ("formula_binder", "def_exists_unique_binder", [vx])]
 val with_value = List.concat (List.map (fn f => [(f, "class", [vx]), (f, "formula", [vx])])
   ["class_substitution", "formula_substitution", "class_let", "formula_let"])
 val instances = plain @ with_members @ with_variable @ with_name @ with_value
@@ -269,8 +269,8 @@ val _ = List.app (fn (n, former, name, vars) =>
    ("a computed variable name", "variable", "", [computed_name]), ("a computed bound name", "exists", "", [computed_name]),
    ("an unknown symbol", "operator", "def_no_such", []), ("a predicate as an operator", "operator", "def_subclass", []),
    ("an operator as a predicate", "predicate", "def_power_class", []), ("an unknown binder", "class_binder", "def_no_such", [vx]),
-   ("a formula binder as a class binder", "class_binder", "def_exists_unique", [vx]),
-   ("a class binder as a formula binder", "formula_binder", "def_description", [vx]),
+   ("a formula binder as a class binder", "class_binder", "def_exists_unique_binder", [vx]),
+   ("a class binder as a formula binder", "formula_binder", "def_description_binder", [vx]),
    ("a value of another sort", "class_let", "theory", [vx]), ("a conjunction without the number of its members", "and", "", []),
    ("no members as a number", "and", "0", []), ("a number with a zero in front", "or", "02", []), ("a negative number", "and", "~1", []),
    ("a number with a letter behind it", "or", "2x", []), ("a number for the empty conjunction", "and_empty", "0", []),
@@ -304,7 +304,7 @@ val _ = raises "ZetaClassAx at Enc" (fn () => Thm.ZetaClassAx enc_xx empty vx vz
 val _ = raises "ZetaAx at a formula with Enc" (fn () => ZetaAx (Eq enc_xx enc_xx) (EVar vY) vx)
 val _ = raises "comprehension at a formula with Enc" (fn () => ComprIff (ClassBound vx (Eq enc_xx enc_xx)))
 val _ = raises "IfDef at Enc" (fn () => Thm.IfDef Top enc_xx empty vz)
-val _ = raises "BinderDef at a formula with Enc" (fn () => Thm.BinderDef "def_description" vx (Eq enc_xx enc_xx) [vy])
+val _ = raises "BinderDef at a formula with Enc" (fn () => Thm.BinderDef "def_description_binder" vx (Eq enc_xx enc_xx) [vy])
 val _ = raises "ForaL into Enc(<x in x>)"
           (fn () => Thm.ForaL (Fm_EQuote (In enc_xx (EVar vY))) (lo empty) vx (Thm.Ident Fau (In (eF (In empty empty)) (EVar vY))))
 val _ = raises "a definition whose right side has Enc"
@@ -460,5 +460,5 @@ val _ = List.app (fn (name, th) => (ignore (th ()); ok ("accepted: " ^ name)) ha
    ("ZetaAx", fn () => ZetaAx xin (EVar vY) vx),
    ("comprehension", fn () => ComprIff (ClassBound vx xin)),
    ("IfDef", fn () => Thm.IfDef Top (EVar vY) empty vz),
-   ("BinderDef", fn () => Thm.BinderDef "def_description" vx xin [vy])]
+   ("BinderDef", fn () => Thm.BinderDef "def_description_binder" vx xin [vy])]
 end;

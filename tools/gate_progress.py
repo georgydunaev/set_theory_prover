@@ -106,7 +106,7 @@ def main(log, pid):
         script = script.split('\nif [ "${MODE}" = "--full" ]')[0]
         if "--changed" not in sys.argv:
             script = script.split('\nif [ "${MODE}" != fast ]')[0]
-    titles = re.findall(r'^\s*step(?:_always)? "([^"]*)"', script, re.M)
+    titles = re.findall(r'^\s*(?:slice|step(?:_always)?) "([^"]*)"', script, re.M)
     try:
         with open(TIMES, encoding="utf-8") as f:
             times = json.load(f)
@@ -124,7 +124,8 @@ def main(log, pid):
                 if rest and rest[1] == "SKIP":      # it never began
                     steps.append({"title": title, "begin": now, "seconds": 0, "result": "SKIP"})
                 elif rest:
-                    steps[-1].update(seconds=int(rest[0]), result=rest[1])
+                    # not always the last one: slices run several at a time
+                    next(s for s in reversed(steps) if s["title"] == title).update(seconds=int(rest[0]), result=rest[1])
                 else:
                     steps.append({"title": title, "begin": begins.setdefault(title, now), "seconds": 0,
                                   "result": "running" if running else "stopped"})

@@ -355,7 +355,7 @@ struct
   end
 
   (* [WHY] Each system has its own complete record pages. Every record has
-     a page under MKTD3/ (MKTD3_html_generator.ML); a record of MKTD2 (mktd2_classification.ML,
+     a page under MKTD3/ (obt/site/mktd3_pages.ML); a record of MKTD2 (mktd2_classification.ML,
      #8231) also has one under MKTD2/ (MKTD2_html_generator.ML, which sets strictPages, so its
      links to MKTD2 records stay in MKTD2/). tools/publish_pages.py routes the logical names.
      Every link to a record goes through here. *)

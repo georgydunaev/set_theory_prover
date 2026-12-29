@@ -151,6 +151,34 @@ class TestTheoryFiles(unittest.TestCase):
             self.assertEqual(cli.main(["extract", self.path("program.obt"), "answer"]), 0)
         self.assertIn("answer = 6", out.getvalue())
 
+    def test_extract_prints_the_program_and_leaves_no_folder(self):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(tempfile, "tempdir", folder):
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["extract", self.path("nat.obt")]), 0)
+            self.assertEqual(os.listdir(folder), [])
+        self.assertIn("structure Extracted", out.getvalue())
+        self.assertIn("s_double", out.getvalue())
+        self.assertNotIn("[PASS]", out.getvalue())
+
+    def test_extract_does_not_overwrite_its_source(self):
+        source = self.path("nat.obt")
+        with tempfile.TemporaryDirectory() as folder:
+            link, folder_link, hard = (os.path.join(folder, n) for n in ("link.sml", "folder", "hard.sml"))
+            os.symlink(source, link)
+            os.symlink(os.path.dirname(source), folder_link)
+            os.link(source, hard)
+            around = os.path.join(os.path.dirname(source), "..", os.path.basename(os.path.dirname(source)), "nat.obt")
+            for target, output in ((source, source), (source, around), (source, link), (source, os.path.join(folder_link, "nat.obt")),
+                                   (source, hard), (os.path.join(folder_link, "nat.obt"), source)):
+                with self.subTest(target=target, output=output):
+                    messages = io.StringIO()
+                    with contextlib.redirect_stderr(messages):
+                        self.assertEqual(cli.main(["extract", target, "-o", output]), 2)
+                    self.assertIn("Output would overwrite", messages.getvalue())
+        with open(source, encoding="utf-8") as f:
+            self.assertEqual(f.read(), NAT)
+
 
 if __name__ == "__main__":
     unittest.main()

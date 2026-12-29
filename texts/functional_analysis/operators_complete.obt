@@ -4,7 +4,7 @@
 #
 # [WHY] There is no space of operators as a structure: it would need equality of functions. So the theorem speaks of sequences T(n) of operators, and
 # "|T(m) - T(n)| <= e" is stated as |T(m) x - T(n) x| <= e |x| for all x. That is the same by operator_norm_least and operator_norm_bound (operator_norm.obt).
-# How this differs from the notes: the scalars are any ordered field K, so complex spaces are not covered.
+# How this differs from the notes: the scalars are any ordered field K; complex_normed_space.obt has the complex ones.
 # Premises: F is complete (IsBanach), and UniqueChoice, for the function T whose value at x is the limit of the T(n) x.
 use "../analysis/normed_limits.obt";
 use "../common/classical.obt";

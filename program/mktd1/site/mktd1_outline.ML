@@ -80,7 +80,7 @@ val outline_spec = read_outline_spec "mktd1/outline.txt";
    it. The labels of unplaced lemmas come last, as those lemmas do in the outline. *)
 fun same_advice_above name use =
   let
-    val placed = List.mapPartial (fn OlsEntry e => SOME e | OlsHeading _ => NONE) outline_spec
+    val placed = List.mapPartial (fn OlsEntry e => SOME e | _ => NONE) outline_spec
     fun same e = case DiscouragedUsage.advice e of SOME a => #use a = use | NONE => false
   in case List.find same (placed @ List.map #1 (DiscouragedUsage.labels ())) of
          SOME e => if e = name then NONE else SOME e
@@ -132,12 +132,12 @@ fun theorem_page (number, title, row) =
   page_start ("Theorem " ^ number ^ " &mdash; " ^ title, "../") ^
   render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub;
 
-(* The first section of the outline: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
+(* The section at the line [pedestal] of outline.txt: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
    [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
    file when its constructors are not those of Prf_p. The group Axioms is left out: each of its rows is an
    entry in the section Axioms of the outline. *)
 val pedestal_rules_file = "docs/reference/proof_constructors.tsv";
-fun pedestal_rules () : outline_node list =
+fun pedestal_rule_groups () : outline_node list =
   let
     val input = TextIO.openIn ("../" ^ pedestal_rules_file)
     val lines = String.tokens (fn c => c = #"\n") (TextIO.inputAll input) before TextIO.closeIn input
@@ -160,12 +160,12 @@ fun pedestal_rules () : outline_node list =
     (* from the last line to the first: the rows below the heading, the groups below them *)
     fun add (line, (rows, groups)) =
       if String.isPrefix heading line then
-        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, namespace = NONE,
+        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, mark = Unmarked,
                         children = rows} :: groups)
       else if String.isPrefix "#" line then (rows, groups)
       else (row line :: rows, groups)
     val (_, groups) = List.foldr add ([], []) lines
-  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | OlItem _ => true) groups end;
+  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | _ => true) groups end;
 val pedestal_rules_title = "Rules of the pedestal";
 val pedestal_rules_notes =
   let val (gamma, delta) = (g_greek_cap_gamma, g_greek_cap_delta)
@@ -179,14 +179,11 @@ val pedestal_rules_notes =
    "The axioms of the pedestal are in the section Axioms.",
    "Every formula, term and context given to a rule must satisfy restriction R ([site:models/mktd1_model.pdf|model of " ^ nameMKTD1A ^ "])."]
   end;
-fun pedestal_rules_html rules =
-  htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-    (htSummaryA [htAttr "class" "ol-head"] pedestal_rules_title ^
-     String.concat (List.map (fn n => LinkedComment.outline_html pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^ outline_tree_html rules);
-fun pedestal_rules_text rules =
-  "\n# = " ^ pedestal_rules_title ^ "\n\n" ^
-  String.concat (List.map (fn n => LinkedComment.outline_text pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^
-  outline_tree_text_below 1 rules;
+fun pedestal_rules () : outline_node =
+  OlSection {title = pedestal_rules_title, expanded = true, mark = Unmarked,
+             children = List.map (fn n => OlNote {html = LinkedComment.outline_html pedestal_rules_title n ^ "\n",
+                                                  text = LinkedComment.outline_text pedestal_rules_title n ^ "\n"}) pedestal_rules_notes @
+                        pedestal_rule_groups ()};
 
 (* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
    chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1A;" line. Until PLAN 12
@@ -616,7 +613,7 @@ fun write_outline () : int =
       end
     (* [WHY] The outline is a tree of collapsible sections
        (program/mktd1/outline.txt). A membership lemma lem_X_membership belongs to its
-       definition def_X and follows it; congruence lemmas form the collapsed section "Congruence rules"; the
+       definition def_X and follows it, or stands at the line [membership]; congruence lemmas form the collapsed section "Congruence rules"; the
        spec places the other lemmas. Every axiom sits in "Axioms". *)
     val spec = outline_spec
     fun one (r as (_, kind, name, _, _)) =
@@ -686,9 +683,7 @@ fun write_outline () : int =
     (* The occurrence printer gives each defined head its pedestal registration key.
        Map the notation-page spelling of the same head back to that definition. *)
     fun definingRow (key,name) =
-      let val entry = if PedestalDefinitions.is_binder_definition name then name ^ "_binder" else name
-      in if List.exists (fn r => #name r = entry) statements then SOME (reference_page key, entry)
-         else NONE end
+      if List.exists (fn r => #name r = name) statements then SOME (reference_page key, name) else NONE
     val aliases = List.mapPartial definingRow symbol_definitions @
       List.mapPartial (fn r => if String.isPrefix "Def" (#kind r) then SOME ("definitions/" ^ #name r ^ ".html", #name r)
                                else NONE) statements @
@@ -743,7 +738,8 @@ fun write_outline () : int =
         fun allowed open_ = List.exists (fn (lv, t, st) => (lv = 1 andalso t = "Axioms") orelse st) open_
         fun walk [] _ acc = acc
           | walk (OlsHeading (n, t, _, st) :: r) open_ acc =
-              walk r ((n, t, Option.isSome st) :: List.filter (fn (lv, _, _) => lv < n) open_) acc
+              walk r ((n, t, case st of Structure _ => true | _ => false) :: List.filter (fn (lv, _, _) => lv < n) open_) acc
+          | walk (OlsPlace _ :: r) open_ acc = walk r open_ acc
           | walk (OlsEntry e :: r) open_ acc =
               walk r open_ (if not (allowed open_) andalso
                                List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
@@ -751,14 +747,13 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    (* the rules of the pedestal stand first and are numbered with the other rows *)
-    val rules = pedestal_rules ()
-    val numbered = outline_prepare {aliases = aliases, definitions = [], tree = rules @ outline_tree
-      {spec = spec, items = entryItems, lemmas = lemmaItems, follows = follows, extra = extra}}
-    val (rules, tree) = (List.take (numbered, length rules), List.drop (numbered, length rules))
+    val tree = outline_prepare {aliases = aliases, definitions = [], tree = outline_tree
+      {spec = spec, items = entryItems, lemmas = lemmaItems, places = [("pedestal", [pedestal_rules ()])],
+       follows = follows, extra = extra}}
     fun remember (OlSection {children,...}) = List.app remember children
       | remember (OlItem row) =
           HashArray.update (outline_positions, #name row, #shown (#number row))
+      | remember (OlNote _) = ()
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val plain = outline_text
@@ -767,9 +762,9 @@ fun write_outline () : int =
        generator = "set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
-       rules = pedestal_rules_text rules, tree = tree}
+       rules = "", tree = tree}
     val page =
-      outline_document (nameMKTD1A, outline_number_width numbered, pedestal_rules_html rules ^ outline_tree_html tree)
+      outline_document (nameMKTD1A, outline_number_width tree, outline_tree_html tree)
     val _ = write_both (outline_text_file nameMKTD1A) plain
     val _ = write_both (outline_source_file nameMKTD1A) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page

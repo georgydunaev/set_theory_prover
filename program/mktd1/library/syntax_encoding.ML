@@ -225,8 +225,8 @@ in
       fun value t = EInject (HLO (VClass t))
       fun binderOf name = PedestalDefinitions.binder_symbol name
       val term = EIf (inXY,CKappa (ClassBound vx (Sub x (Power y))),ELet (CEps (ClassBound vx inXY),value emp,vy))
-      val described = ESubst (EInject (HC (CpBinder (binderOf "def_description",ClassBound vx inXY))),value x,vy)
-      val unique = EInject (HP (TpBinder (binderOf "def_exists_unique",ClassBound vx inXY)))
+      val described = ESubst (EInject (HC (CpBinder (binderOf "def_description_binder",ClassBound vx inXY))),value x,vy)
+      val unique = EInject (HP (TpBinder (binderOf "def_exists_unique_binder",ClassBound vx inXY)))
       val formula = Iff (Impl (Ex vx inXY) Top)
         (And (Or Bot (Eq described term))
              (EIf (ESubst (Neg inXY,value (CEpsClass (ClassBound vy inXY)),vx),Fa vx (EVar vphi),ELet (unique,value emp,vy))))

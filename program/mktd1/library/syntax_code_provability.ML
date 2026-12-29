@@ -206,6 +206,8 @@ local
         termInstance = termInstance,freshInstance = freshInstance,instance = instance} end
 in
   val lem_context_members_code_closed = classClosed
+  (* for syntax_code_loeb.ML *)
+  structure SyntaxDerivedFactKit = struct val deriving = deriving val termOfShape = termOfShape end
 
   (* If T derives p in a for each member p of E, then T derives z in DerivableSequents(a) for each derivable sequent z of E. *)
   val thm_derives_derivable_sequents = law "thm_derives_derivable_sequents" [vD,vari "E",va,vz] (fn [D,E,a,z] =>

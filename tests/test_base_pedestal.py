@@ -35,21 +35,18 @@ class TestBasePedestal(unittest.TestCase):
         # a proof that the pedestal refuses, or that the search does not find, raises while loading
         code, out = poly(LIBRARY, "val _ = List.app (fn (_, th) => ignore (BasePedestal.concl th)) "
                                   "(BaseLibrary.theorems () @ BaseInference.theorems);\n"
-                                  'use "../tests/base_labels.ML";')
+                                  'use "../tests/base_labels.ML";\n'
+                                  # #8570: a second definition of a name would change what the statements before it say
+                                  + "open BaseNotation;\n" + "".join(
+            'val _ = (BaseLibrary.%s; print "\\n@@taken\\n") handle BaseHilbert.HILBERT m => print ("\\n@@refused " ^ m ^ "\\n");\n' % a
+            for a in ('define_pred "isSet" "x" (n "x" == n "x")', 'define_term "isSet" "x" (n "x")', 'define_pred "union" "x" Fals')))
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
         self.assertIn("@@ok base_labels", out)
         self.assertEqual([l for l in out.splitlines() if "@@FAIL" in l], [])
-
-    def test_a_definition_takes_a_new_name(self):
-        # #8570: a second definition of a name would change what the statements before it say
-        attempts = ['define_pred "isSet" "x" (n "x" == n "x")', 'define_term "isSet" "x" (n "x")', 'define_pred "union" "x" Fals']
-        code, out = poly(LIBRARY, "open BaseNotation;\n" + "".join(
-            'val _ = (BaseLibrary.%s; print "\\n@@taken\\n") handle BaseHilbert.HILBERT m => print ("\\n@@" ^ m ^ "\\n");\n' % a
-            for a in attempts))
-        self.assertEqual(code, 0, out[-3000:])
-        self.assertEqual([l for l in out.splitlines() if l.startswith("@@")],
-                         ["@@isSet: the name is already used"] * 2 + ["@@union: the name is already used"], out[-3000:])
+        self.assertNotIn("@@taken", out)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("@@refused ")],
+                         ["@@refused isSet: the name is already used"] * 2 + ["@@refused union: the name is already used"], out[-3000:])
 
     def test_pedestal_loads_alone(self):
         code, out = poly(["base/base_pedestal.ML"],

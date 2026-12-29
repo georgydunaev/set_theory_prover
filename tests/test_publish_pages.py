@@ -47,6 +47,19 @@ class PublishPagesTests(unittest.TestCase):
         self.assertTrue((self.root / "MKTD2_library.json").is_file())
         self.assertFalse(stage.exists())
 
+    def test_big_outline_has_parts_and_old_ones_go(self):
+        rows = "".join(f'<details class="ol-sec" open><summary class="ol-head">S{i} (1)</summary><span id="r{i}">{"x" * 300_000}'
+                       '</span></details>' for i in range(4))
+        outline = ('<html><head><title>MKTD2 outline</title></head><body><main><div class="outline">' + rows +
+                   '</div></main></body></html>')
+        for text, names in ((outline, ["outline-2.html", "outline-3.html", "outline-4.html", "outline.html"]),
+                            ("<body>small</body>", ["outline.html"])):
+            result = self.publish("MKTD2", self.stage({"MKTD2_outline.html": text}))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            tree = self.site / "MKTD2"
+            self.assertEqual(sorted(p.name for p in tree.iterdir() if p.is_symlink()), names)
+            self.assertEqual(len(list(tree.iterdir())), 2 * len(names))
+
     def test_nbgt_page_keeps_the_other_trees_and_links_to_them(self):
         other = self.site / "MKTD1A/MKTD1A_index.html"
         stale = self.site / "NBGT/old.html"
