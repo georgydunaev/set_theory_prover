@@ -16,7 +16,7 @@
 # [WHY] The theorems are stated for any smooth A with A(x, sv) = s^2 A(x, v) (IsSpray), because the proofs use nothing else of the connection.
 # The connection of Levi-Civita gives such a G (levi_civita_existence.obt computes it from the metric).
 use "../analysis/smooth_curve.obt";
-use "../analysis/smooth_flow.obt";
+use "../analysis/slower_run.obt";
 
 # ---- multiplication by a number is a bounded linear map ----
 
@@ -119,8 +119,6 @@ Schema geodesic_smooth (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLik
 # ---- the curve t |-> X(ct) ----
 
 abbrevTerm timesBy (K : OrderedField) (c : (rel (ring K))) : (Fun K (fieldNormed K) (fieldNormed K)) := (fn (u : (rel (ring K))) => (rmul (ring K) c u)) ;
-abbrevTerm rescaled (K : OrderedField) (E : (NormedSpace K)) (X : (Path K E)) (c : (rel (ring K))) : (Path K E) := (fn (u : (rel (ring K))) => (X (rmul (ring K) c u))) ;
-abbrevTerm rescaledVelocity (K : OrderedField) (E : (NormedSpace K)) (V : (Path K E)) (c : (rel (ring K))) : (Path K E) := (fn (u : (rel (ring K))) => (scaled E c (V (rmul (ring K) c u)))) ;
 Schema multiple_moved (K : OrderedField) (E : (NormedSpace K)) (c : (rel (ring K))) (t : (rel (ring K))) (v : (el (vecs E))) : (Id (el (vecs E)) (scaled E (rmul (ring K) c t) v) (scaled E t (scaled E c v))) := (eq_sym (el (vecs E)) (scaled E t (scaled E c v)) (scaled E (rmul (ring K) c t) v)
       (eq_trans (el (vecs E)) (scaled E t (scaled E c v)) (scaled E (rmul (ring K) t c) v) (scaled E (rmul (ring K) c t) v) (eq_sym (el (vecs E)) (scaled E (rmul (ring K) t c) v) (scaled E t (scaled E c v)) (mul_scaled K E t c v)) (eq_map (rel (ring K)) (el (vecs E)) (hole. (scaled E hole v)) (rmul (ring K) t c) (rmul (ring K) c t) (rmul_comm (ring K) t c)))) ;
 Schema rescaled_slope (K : OrderedField) (E : (NormedSpace K)) (X : (Path K E)) (c : (rel (ring K))) (u : (rel (ring K))) (v : (el (vecs E))) (h : (HasSlopeAt K E X (rmul (ring K) c u) v)) : (HasSlopeAt K E (rescaled K E X c) u (scaled E c v)) :=
