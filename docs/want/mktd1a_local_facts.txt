@@ -1,11 +1,11 @@
 General facts that the MKTD1A library (program/mktd1/library/*.ML) still proves inside a local ML function,
-again at each call (#8448). Work: prove each once as a theorem and let the function cite it (SeqKit.lawUnder,
+again at each call (#8448). A new one is proved once as a theorem, and the function cites it (SeqKit.lawUnder,
 SeqKit.citeLaw; examples in von_neumann_stages.ML). The number counts the uses in the file of the function.
 
 Not listed: functions that build proofs, cases or eliminations with a continuation, functions with a term or
-formula as parameter, facts about the fixed parameters of one construction, functions called once, functions
+formula as parameter, facts about the fixed parameters of one construction, functions called once, and functions
 that only unfold a definition (pure_part_elim and pi_parts in type_former_models.ML, homParts in
-w_type_recursion.ML), and the files syntax_*.ML, which were not searched.
+w_type_recursion.ML).
 
 type_former_models.ML        eval_by_sv 3: it takes the unfolded form of isSingleValued; the fact is
                              lem_single_valued_graph_value, which class_function_graphs.mktd1 proves later in the load order

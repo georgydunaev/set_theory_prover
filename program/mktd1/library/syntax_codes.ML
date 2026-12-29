@@ -53,6 +53,19 @@ in
   (* |- seti in setk, for i < k *)
   fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
     (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (memberOfNumeral i (k - 1)))
+  val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                (* set0 = the empty set *)
+  val lem_containing_empty_is_no_pair = SeqKit.lawUnder "lem_containing_empty_is_no_pair" [vn,va,vb]
+    (fn [n,_,_] => [In emp n] | _ => err "lem_containing_empty_is_no_pair")
+    (fn [n,a,b] => (fn [m] =>
+        let val g = Eq n (pr (a,b)) :: gl_of m
+        in negI (negE (lift g (freshAll lem_dunaev_pair_no_empty_member [a,b]))
+                   (rw (hyp g (Eq n (pr (a,b)))) (In emp (pr (a,b))) (lift g m))) end
+      | _ => err "lem_containing_empty_is_no_pair") | _ => err "lem_containing_empty_is_no_pair")
+  (* e : setk = (a,b) ==> Bot *)
+  fun numeralIsNoPair k e =
+    let val (a,b) = DunaevPairRules.pairParts (#2 (dest_eq (concl e)))
+    in if k = 0 then DunaevPairRules.emptyIsNoPair (eqTrans (lift (gl_of e) (eqSym emptyIsZero)) e)
+       else negE (lift (gl_of e) (SeqKit.citeLaw lem_containing_empty_is_no_pair [num k,a,b] [rw emptyIsZero (In emp (num k)) (memberOfNumeral 0 k)])) e end
   fun classConstant name = EInject (HC (CpSymbol (name,false,[])))
   val nameCodes = classConstant "NameCodes"
   val variableCodes = classConstant "VariableCodes"
@@ -382,14 +395,15 @@ local
              (fn e => k (at mIn e) (subTrans (at subA e) (monotone (at onN e) (at onM e) (eq_sub1 e))) (at subB e))
              (fn gt => k (at nIn gt) (at subA gt) (subTrans (at subB gt) (monotone (at onM gt) (at onN gt) (inside gt (at onN gt)))))
         end))
+  val lem_power_class_in_next_stage = law2 "lem_power_class_in_next_stage" (vX,vn) (fn S => fn n =>
+    suppose [] (In n om) (fn nIn => suppose (gl_of nIn) (Sub S (stage n)) (fn sub =>
+      let val v = DefGen.fresh_var ()
+          val g = In (EVar v) (pow S) :: gl_of sub
+          val m = hyp g (In (EVar v) (pow S))
+      in subI (pow S) (stage (ord_succ_of n)) v (nextStage (lift g nIn) (subTrans (powSub m) (lift g sub)) (in_set m)) end)))
   (* nIn : n in omega,  sub : S c= V(n)  ==>  succ n in omega, P(S) c= V(succ n) *)
   fun climb (nIn,sub) =
-    let val (S,_) = dest_sub (concl sub)
-        val v = DefGen.fresh_var ()
-        val g = In (EVar v) (pow S) :: gl_of sub
-        val m = hyp g (In (EVar v) (pow S))
-        val higher = nextStage (lift g nIn) (subTrans (powSub m) (lift g sub)) (in_set m)
-    in (at (succIn nIn) sub,subI (pow S) (#2 (dest_in (concl higher))) v higher) end
+    (succIn nIn,use (use (freshAll lem_power_class_in_next_stage [#1 (dest_sub (concl sub)),subject nIn]) nIn) sub)
 in
   val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (freshAll lem_ordinal_sub_stage [om]) omOn)
 

@@ -170,7 +170,6 @@ in
     val (va,vb,vu) = (vari "a",vari "b",vari "u")
     fun isCodeTerm ct = In (pr ct) codeTermPairs
     fun ruleAt i ts facts = apply codeTermClosure thm_code_term_pairs_closed codeTermPairs i ts facts
-    val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                       (* set0 = the empty set *)
     (* P(c,t) for every pair in CodeTermPairs, by induction: prove i ts facts is P at the pair of the rule i, from P at its premises *)
     fun forCodeTerms P prove =
       let
@@ -193,11 +192,7 @@ in
       in fn m => out (into sub m) end
     fun codeFact i = if i = 0 then lem_empty_set_code_is_term else numeralCodeTerm i
     (* e : c = (a,b) ==> Bot, for c the empty set (i = 0) or the tag i *)
-    fun noPair i e =
-      let val (_,p) = dest_eq (concl e) val (a,b) = pairParts p
-      in if i = 0 then emptyIsNoPair e
-         else negE (at (freshAll lem_dunaev_pair_no_empty_member [a,b]) e)
-                (rw e (In emp p) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
+    fun noPair i e = if i = 0 then emptyIsNoPair e else numeralIsNoPair i e
   in
     (* a code term is the code of a term *)
     val thm_code_term_is_term = law2 "thm_code_term_is_term" (vc,vt) (fn c => fn t =>
