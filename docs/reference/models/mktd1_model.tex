@@ -342,7 +342,7 @@ variable of a formula of $\Fm_0$ takes a term $t\in\Classp$ none of whose code v
 reserved eigenvariable name. By Lemma~\ref{lem:splice}(a), $t$ has the value of a term of
 $\Class_0$, and the substitution lemma applies: the pedestal refuses the instance when an object
 variable that may occur in the value of a code of $t$, or a code variable of $t$, would be captured.
-Every let, explicit substitution and evaluation that a rule receives as a parameter is
+Every let, explicit substitution and antiquotation that a rule receives as a parameter is
 checked against the three conditions defining $\mathcal L_R$ (\code{lr\_node} in
 \sourcefile{program/mktd1/pedestal/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
 of proof terms; \#8260); outside $\mathcal L_R$ the rule raises an exception. Each rule keeps
