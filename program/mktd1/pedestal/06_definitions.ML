@@ -233,7 +233,7 @@ struct
   fun free_at (ty: Huge.Col.Expression) (bound: TyVariable list) (v: Variable) : TyVariable list =
     let val w = TyVariable_id (v, ty) in if List.exists (fn u => u = w) bound then [] else [w] end
   fun is_object_sort ty = ty = TClass orelse ty = TTruth
-  (* [WHY] The type of a code variable may be computed, as in  all t : A.Expression  of axm_meta_instantiation, so its place
+  (* [WHY] The type of a code variable may be computed, as in  all t : A.Expression , so its place
      does not say it exactly: every binder of the name binds it, except one of sort Class or Truth. *)
   fun free_code ty (bound: TyVariable list) (v: Variable) : TyVariable list =
     if List.exists (fn TyVariable_id (w, u) => Variable_eq v w andalso not (is_object_sort u)) bound then [] else [TyVariable_id (v, ty)]
