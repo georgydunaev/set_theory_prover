@@ -646,14 +646,20 @@ struct
 
     (* ---- induction for a given formula ----
        says env y c t is what c says with t for y. from |- says 0, and for each point m, from |- says m, |- says (next m): |- all m. says m *)
-    val none_for_all =
+    val no_rows =                                                      (* all sets y. ∅ gives no value to y *)
       let val sy_ = set_ vy
           val u = row zero vy
           val z' = V "@e"
           val empty = allI z' (impI (mem (Var z') u) (raa (mem (Var z') zero) (MKTDSTruthClasses.not_in_empty (A.out_of (assume (mem (Var z') u))))))
           val back = allI z' (impI (mem (Var z') zero) (raa (mem (Var z') u) (MKTDSTruthClasses.not_in_empty (assume (mem (Var z') zero)))))
-          val e = impEs (at [u, zero] extensional) [empty, back]
-      in close_def_with [y] (assignment zero) (andI2 (is_set [] zero) (allSetI y (orI1 (mem u points) e))) end
+      in allSetI y (impEs (at [u, zero] extensional) [empty, back]) end
+    val none_for_all = close_def_with [y] (assignment zero) (andI2 (is_set [] zero) (allSetI y (orI1 (mem (row zero vy) points) (allSetE no_rows (set_ vy)))))
+    (* |- c holds without values <-> c in h, for |- c in codes *)
+    fun holds_is_member hc =
+      let val e = impEs (allE zero (allInE W.codes_keep hc)) [is_set [] zero, no_rows]
+          val u = holds (element hc) zero
+          val def = iffI (unfold [] u) (fold [] u)                  (* c holds <-> with_values(c, ∅) in h *)
+      in move (fn w => iff u (mem w vh)) e def end
     fun environment_of vs' : environment = List.foldl (fn (p, env) => extended env p) {hs = none_for_all, values = [], depth = 0} vs'
     fun at_depth_0 ({hs, values, ...} : environment) : environment = {hs = hs, values = values, depth = 0}
     fun reading_at env y c hm = reading (at_depth_0 (extended env (y, hm))) c

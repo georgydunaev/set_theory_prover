@@ -145,12 +145,114 @@ struct
     val r_term = R.closed_variable
     val vr_ = element r_term
     val point_r = allInE P.point_in (allInE E.closed_terms_are_terms r_term)
-    val provable_meaning =
+    val provable_reading =         (* for a closed term r: code_provable(r) holds <-> r is provable *)
       let
         val c = Pr.provable vr_
         val th = R.reading (R.environment_of []) c
         val q = #2 (F.sides th)
         val goal = provable_point (P.point vr_)
-      in (th, q, goal) end
+        val all_ = (case q of Node (_, _, [p, _]) => p | _ => raise MKTDS "provable_reading")
+        fun meaning hf = at_points proof_number_meaning [hf, point_r]
+        val out =
+          let
+            val h = assume q
+            val no = assume (neg goal)
+            val [z1, z2] = [fresh (), fresh ()]
+            val (h1, h2) = (point_of (Var z1), point_of (Var z2))
+            val p1 = assume (proof_number (Var z1))
+            val e = assume (eq (Var z1) (R.point_pair (Var z2) (P.point vr_)))
+            val th = notE no (provable_by h2 (impE (iffE1 (meaning h2)) (move proof_number e p1)))
+            val none = allInI z1 points (impI (concl p1) (allInI z2 points (impI (concl e) th)))
+          in impI q (raa_not goal (impE h (renamed_to all_ none))) end
+        val back =
+          let val h = assume goal val every = assume all_
+              val th = with_proof h (fn (hf, hp) =>
+                let val n = R.point_pair (element hf) (P.point vr_)
+                in impE (allInE (impE (allInE every (point [hf, point_r] n)) (impE (iffE2 (meaning hf)) hp)) hf) (refl n) end)
+          in impI goal (impI all_ th) end
+      in E.given [A.member_set r_term] (F.iff_trans th (iffI out back)) end
+    (* for a tree t: "t is provable", with the quotation of t, is in h <-> the point of t is provable *)
+    val provable_meaning =
+      let
+        val ht = assume (mem vt M.trees)
+        val hq = closed_number (quotation_number ht)
+        val hc = R.plain_is_code (R.over [] (Pr.provable vr_))
+        val i = F.iff_trans (let val i = R.holds_is_member hc in iffI (iffE2 i) (iffE1 i) end) provable_reading
+        val i = E.given [A.member_set r_term] i
+        val i = allInE (allInI (V "r") E.closed_terms i) hq
+        val q = mem (Pr.provable (Pr.quotation vt)) vh_
+      in allInI t M.trees (move (fn w => iff q (provable_point w)) (sym (is_tree_point vt)) i) end
+
+    (* ---- the second condition ---- *)
+    val proof_is_tree =             (* if "f is a proof of g" is true, f is a tree, and g too *)
+      let val h = assume (proves_point (vf, vg))
+          fun goal f = conj (tree f) (tree vg)
+          val th = by_rules [hf, hg] (goal vf) h (fn {points = ps, premises, equations, ...} =>
+                let val e = equation_of equations vf val hs = hf :: hg :: ps val ths = List.map #2 premises
+                in move goal (sym e) (andI2 (true_tree hs ths (right_side e)) (true_tree hs ths vg)) end)
+      in all_points [f, g] (impI (concl h) th) end
+    fun trees_of_proof hf hg h = let val th = impE (at_points proof_is_tree [hf, hg]) h in (andE1 th, andE2 th) end
+    val point_detachment =          (* for points a and c: if (a --> c) and a are provable, c is *)
+      let
+        val hc = point_of vc
+        val i = symbol "code_imp" [va, vc]
+        val (h1, h2) = (assume (provable_point i), assume (provable_point va))
+        val th = with_proof h1 (fn (hf, p1) => with_proof h2 (fn (hg, p2) =>
+          let val hs = [hf, hg, ha, hc]
+              val (t1, _) = trees_of_proof hf (point hs i) p1
+              val (t2, ta) = trees_of_proof hg ha p2
+              val tc = assume (tree vc)
+              val target = proves_point (symbol "by_mp" [element hf, element hg], vc)
+          in provable_by (point hs (symbol "by_mp" [element hf, element hg])) (by_theorem detachment [(3, va)] hs [p1, p2, t1, t2, ta, tc] target) end))
+      in all_points [a, c] (impIs [tree vc, concl h1, concl h2] th) end
+    val part = TP.part
+    fun part_of_implication sets (a, c) =         (* |- tree_part(a --> c) = (tree_part(a) --> tree_part(c)) *)
+      let
+        val raw = (case concl (unfold [] (oimp va vc)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "part_of_implication")
+        val k = (case raw of Node (_, _, [Node (_, _, [k, _]), _]) => k | _ => raise MKTDS "part_of_implication")
+        val ek = TP.is_part (M.tree [] k)
+        val e1 = trans (TP.part_app sets (k, a)) (cong (fn w => code_app w (part a)) ek)
+        val e2 = trans (TP.part_app sets (code_app k a, c)) (cong (fn w => code_app w (part c)) e1)
+      in up_to ["code_imp"] (eq (part (oimp a c)) (oimp (part a) (part c))) e2 end
+    val shown = MKTDSFreshNames.given_consistency
+    (* PA proves a, if a is in each complete extension h *)
+    fun by_completeness hc th = impE (allInE MKTDSCompleteExtensions.in_complete_extensions_is_provable hc) (allI (V "h") (impI (MKTDSCompleteExtensions.complete vh_) th))
+    val box = Pr.box
+    val no_values = R.none_for_all
+    fun holds c = R.holds c zero
+    fun symmetric i = iffI (iffE2 i) (iffE1 i)
+    (* for a set a: |- box(a) is a code without parameters, and |- box(a) holds in h <-> the tree part of a is provable *)
+    val quotation_formula_is_plain =
+      let val hc = R.over [] (Pr.provable vr_) in allInI (V "r") E.closed_terms (E.given [A.member_set r_term] hc) end
+    fun box_def a = unfold (body_variables (box a)) (box a)
+    fun box_is_plain sa = let val a = set_name sa val ht = TP.part_tree sa
+      in move (fn w => mem w R.plain_codes) (sym (box_def a)) (allInE quotation_formula_is_plain (closed_number (quotation_number ht))) end
+    and set_name sa = case concl sa of Node (_, _, [a]) => a | _ => raise MKTDS "set_name"
+    fun box_meaning sa =
+      let val a = set_name sa val i = allInE provable_meaning (TP.part_tree sa)
+          val i = move (fn w => iff (mem w vh_) (provable_point (tree_point (part a)))) (sym (box_def a)) i
+      in F.iff_trans (R.holds_is_member (R.plain_is_code (box_is_plain sa))) i end
+    (* (a --> b) holds <-> if a holds, b holds; for plain codes a and b *)
+    fun implication_holds (ha, hb) = impE (allE zero (allInE (allInE R.holds_implication (R.plain_is_code ha)) (R.plain_is_code hb))) no_values
+    fun holds_by_implication (ha, hb) f =       (* f proves |- b holds, from |- a holds *)
+      let val h = assume (holds (element ha)) in impE (iffE2 (implication_holds (ha, hb))) (impI (concl h) (f h)) end
+    fun plain_implication (ha, hb) = R.over [ha, hb] (oimp (element ha) (element hb))
+    (* |- PA proves c, from |- c in plain_codes and |- c holds in h *)
+    fun proved_by_completeness hc th = let val hk = R.plain_is_code hc in by_completeness hk (impE (iffE1 (R.holds_is_member hk)) th) end
+    val second_condition =          (* all sets a c. PA proves box(a --> c) --> box(a) --> box(c) *)
+      let
+        val [sa, sc] = List.map (assume o set) [va, vc]
+        val i = oimp va vc
+        val si = is_set [sa, sc] i
+        val (pi, pa_, pc) = (box_is_plain si, box_is_plain sa, box_is_plain sc)
+        val rest = plain_implication (pa_, pc)
+        val (tta, ttc) = (TP.part_tree sa, TP.part_tree sc)
+        val same = trans (cong tree_point (part_of_implication [sa, sc] (va, vc))) (point_of_tree_term [tta, ttc] (oimp (part va) (part vc)))
+        fun tree_is_true ht = move is_true (point_of_tree_term [ht] (J.says ("says_tree", [element ht]))) (allInE truths_are_true (J.state ("says_tree", [element ht]) [ht]))
+        val th = holds_by_implication (pi, rest) (fn h1 => holds_by_implication (pa_, pc) (fn h2 =>
+          let val p1 = move provable_point same (impE (iffE1 (box_meaning si)) h1)
+              val p2 = impE (iffE1 (box_meaning sa)) h2
+          in impE (iffE2 (box_meaning sc)) (impEs (at_points point_detachment (List.map tree_point_in [tta, ttc])) [tree_is_true ttc, p1, p2]) end))
+      in allSetIs [a, c] (shown (proved_by_completeness (plain_implication (pi, rest)) th)) end
   end
 end;
