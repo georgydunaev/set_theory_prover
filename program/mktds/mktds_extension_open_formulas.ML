@@ -92,10 +92,11 @@ struct
       in short env us th end) :: !R.atoms
     val () = atom "code_provable_at_numeral" (fn env => fn [r] => symbol_for (provable_at (closed_value_of env r) (value_at_n env)) | _ => raise MKTDS "")
 
-    (* ---- the formula "n_ is a proof of the formula with the number r" ---- *)
-    val () = define_term ("code_proof_of", ["r"], A.forall F.x_ (oimp (A.equal (v F.x_) (F.pa_pair xn (Var (V "r")))) (sy "code_proof_predicate" [])))
-    val () = constructors := !constructors @ ["code_proof_of"]
-    fun code_proof_of r = sy "code_proof_of" [r]
+    (* ---- the formula "t is a proof of the formula with the number s" ---- *)
+    val () = define_term ("code_is_proof_of", ["t", "s"], A.forall F.x_ (oimp (A.equal (v F.x_) (F.pa_pair (Var (V "t")) (Var (V "s")))) (sy "code_proof_predicate" [])))
+    val () = constructors := !constructors @ ["code_is_proof_of"]
+    fun code_is_proof_of (t, s) = sy "code_is_proof_of" [t, s]
+    fun code_proof_of r = code_is_proof_of (xn, r)
     fun proof_reading (hn, ha) th =       (* |- .. <-> n is a proof of a, from |- .. <-> for all x: if x = (n, a), x is the number of a proof *)
       let val (_, q) = F.sides th
           val (n, a) = (element hn, element ha)
@@ -106,10 +107,9 @@ struct
                 in impI (concl h) (renamed_to q (allInI z points (impI (concl e) (move proof_number (sym e) (impE (iffE2 i) h))))) end
       in F.iff_trans th (iffI out back) end
     fun point_of_value env u = R.is_point (List.map #2 (List.map #2 (#values env)) @ List.map point_theorem R.closed_variables) (R.value_name (R.value env u))
-    val () = atom "code_proof_of" (fn env : R.environment => fn [r] => (fn th =>
-          let val th = proof_reading (point_of_value env xn, point_of_value env r) th
-              val sets = List.mapPartial (fn h => if element h = r then SOME (A.member_set h) else NONE) R.closed_variables
-          in E.given sets th end) | _ => raise MKTDS "")
+    val () = atom "code_is_proof_of" (fn env : R.environment => fn [t, s] => (fn th =>
+          let val sets = List.mapPartial (fn h => if occurs_in (element h) s then SOME (A.member_set h) else NONE) R.closed_variables
+          in E.given sets (proof_reading (point_of_value env t, point_of_value env s) th) end) | _ => raise MKTDS "")
 
     (* ---- theorems of PA with the free variable n_ ----
        |- PA proves c, where prove gets what c says of each point n *)
