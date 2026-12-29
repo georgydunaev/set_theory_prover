@@ -42,7 +42,7 @@ in
 
   (* ---- the shapes of codes; the part 100 + i is the name number i ---- *)
   val symbolNames = [sethoodName,equalityName,atMostOneName,existsUniqueName,descriptionName]
-  val symbolStrings = [sethoodString,equalityString] @ map PedestalDefinitions.binder_symbol ["def_at_most_one","def_exists_unique","def_description"]
+  val symbolStrings = [sethoodString,equalityString] @ map PedestalDefinitions.binder_symbol ["def_at_most_one_binder","def_exists_unique_binder","def_description_binder"]
   val firstName = 100
   val lastTag = SyntaxCodeTermKit.lastTag
   val shapeOf = SyntaxCodeSubstitutionKit.remembered (fn (symbol,n) =>

@@ -3526,7 +3526,7 @@ fun description_binder_rul_entry () : Entry =
   field_title       = ("Definite description: " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is the unique class satisfying " ^ g_greek_small_phi),
   field_yty         = YDef,
   field_data        = DRul (description_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
+  field_opt_comment = SOME ("The binder definition def_description_binder of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
   field_cmd         = Unit_id
 };
 
@@ -3624,7 +3624,7 @@ fun uniq_def_entry () : Entry =
   field_title       = ("Quantifier " ^ string_textquote NONE "unique"),
   field_yty         = YDef,
   field_data        = DRul (at_most_one_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_at_most_one of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
+  field_opt_comment = SOME ("The binder definition def_at_most_one_binder of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
   field_cmd         = Unit_id
 };
 
@@ -3747,7 +3747,7 @@ fun exis_uniq_def_entry () : Entry =
   field_title       = ("Quantifier " ^ strquote "exists and unique"),
   field_yty         = YDef,
   field_data        = DRul (exists_unique_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_exists_unique of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
+  field_opt_comment = SOME ("The binder definition def_exists_unique_binder of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
   field_cmd         = Unit_id
 };
 
@@ -4826,8 +4826,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_class_epsilon", enc_axm_entry ("class_epsilon", "", [GlobVar.vx], "a choice term among classes")),
   ("axm_enc_operator", enc_axm_entry ("operator", "def_power_class", [], "a defined class operator")),
   ("axm_enc_predicate", enc_axm_entry ("predicate", "def_subclass", [], "a defined predicate")),
-  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description", [GlobVar.vx], "a defined class binder")),
-  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique", [GlobVar.vx], "a defined formula binder")),
+  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description_binder", [GlobVar.vx], "a defined class binder")),
+  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique_binder", [GlobVar.vx], "a defined formula binder")),
   ("axm_enc_class_conditional", enc_axm_entry ("class_conditional", "", [], "a conditional between classes")),
   ("axm_enc_formula_conditional", enc_axm_entry ("formula_conditional", "", [], "a conditional between formulas")),
   ("axm_enc_class_substitution", enc_axm_entry ("class_substitution", "class", [GlobVar.vx], "an explicit substitution in a class term")),
