@@ -6,6 +6,7 @@
    that proves the few formulas of code_rules proves the formula "NotFreeIn(x, c)" about the quotations; FreeForIn likewise. *)
 use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_arithmetic.ML";
+use "mktds/mktds_print.ML";
 structure MKTDSMetalemmaVerifier =
 struct
   local
@@ -24,22 +25,8 @@ struct
     fun code_const a = sy "code_const" [a]
   in
     (* ---- the signs ----
-       [WHY] The name of a symbol has 8 bits for each letter. A letter is a function on names, so that no definition is long. *)
-    local
-      fun letter_name c =
-        if Char.isUpper c then "capital_" ^ str (Char.toLower c) else if Char.isDigit c then "digit_" ^ str c
-        else if c = #"_" then "letter_underscore" else "letter_" ^ str c
-      fun bits c = List.tabulate (8, fn i => Word.andb (Word.>> (Word.fromInt (Char.ord c), Word.fromInt (7 - i)), 0w1) = 0w1)
-      val known : char list ref = ref []
-      fun letter (c, t) =
-        (if List.exists (fn d => d = c) (!known) then ()
-         else (known := c :: !known;
-               define_term (letter_name c, ["a"], List.foldr (fn (b, t) => if b then bit1 t else bit0 t) va (bits c)));
-         sy (letter_name c) [t])
-    in
-      fun sign_of s = code_const (List.foldr letter zero (String.explode s))
-      fun letters () = List.map letter_name (!known)
-    end
+       The sign of a symbol is the constant with its name as a list of bits (MKTDSPrint.name_code), which is shown as "code_var". *)
+    fun sign_of s = code_const (MKTDSPrint.name_code s)
     val quoted = [("empty_class", 0), ("bit0", 1), ("bit1", 1), ("code_var", 1), ("code_const", 1), ("code_app", 2), ("code_bind", 2),
                   ("NotFreeIn", 2), ("FreeForIn", 3)]
     fun quoted_name s = "quoted_" ^ s
@@ -47,7 +34,7 @@ struct
     val () = List.app (fn (s, n) =>
       let val args = List.take (["a", "b", "c"], n)
       in define_term (quoted_name s, args, List.foldl (fn (x, f) => code_app f (Var (V x))) (sign_of s) args) end) quoted
-    val quotation_symbols = List.map (quoted_name o #1) quoted @ letters ()
+    val quotation_symbols = List.map (quoted_name o #1) quoted
     val () = constructors := !constructors @ quotation_symbols
     fun quote s es = sy (quoted_name s) es
     val quoted_zero = quote "empty_class" []

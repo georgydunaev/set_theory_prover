@@ -363,3 +363,8 @@ mktds/mktds_extension_conditions | The third condition of Hilbert, Bernays and L
 Peano arithmetic proves: if a is provable, then it is provable that a is provable.
 mktds/mktds_provability_conditions | The theorems of Löb and Gödel for Peano arithmetic
 arithmetic_provability takes a set a to the formula "a is provable". It is a provability operator with fixed points, and no hypothesis is left.
+# The consistency of Peano arithmetic, number by number
+mktds/mktds_open_provability | Provable at each numeral
+open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
+mktds/mktds_consistency_selector | The consistency scheme and its selector
+Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
