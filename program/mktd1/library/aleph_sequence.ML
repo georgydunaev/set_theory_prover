@@ -18,7 +18,7 @@ in
     lhs = fn [A] => eAlephSequence A | _ => raise (excErr "isAlephSequence arity"),
     rhs = fn [A] => (fn [b,z,c] =>
         Fa b (Impl (In (EVar b) on) (Fa z (Iff (In (EVar z) (app A (EVar b)))
-          (Or (In (EVar z) om) (Ex c (And (In (EVar c) (EVar b)) (In (EVar z) (eSuccCard (app A (EVar c))))))))))
+          (Or (In (EVar z) om) (Ex c (And (In (EVar c) (EVar b)) (In (EVar z) (CardinalKit.eSuccCard (app A (EVar c))))))))))
       | _ => raise (excErr "isAlephSequence binders"))
       | _ => raise (excErr "isAlephSequence argument") }
 end;
@@ -26,7 +26,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
   val subject = OrdinalArithmeticKit.subject
-  val S = eSuccCard
+  val S = CardinalKit.eSuccCard
   fun at th m = lift (gl_of m) th
   val leTrans = CardinalKit.leTrans and leSub = CardinalKit.leSub and leRefl = CardinalKit.leRefl
   val isCard = CardinalKit.isCard
@@ -40,7 +40,7 @@ local
   fun sizeSub xy =                                                  (* X <~ Y  ==>  |X| c= |Y| *)
     let val (x,y) = CardinalKit.leParts xy in fwd (allE thm_class_le_iff_cardinality_sub [x,y]) xy end
   (* a in ON  ==>  |a| c= a *)
-  fun cardSub onA = use (allE lem_ordinal_cardinality_sub [subject onA]) onA
+  fun cardSub onA = use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [subject onA]) onA
   (* K a cardinal, x in K, x in ON, K <~ x  ==>  Bot *)
   fun noSmaller K cardK xIn onX small =
     let val g = gl_of small
@@ -52,7 +52,7 @@ local
         val s1 = rw (lift g (own K cardK)) (Sub K (EInject (CHCard L))) (sizeSub small)
     in rw (lift g (own L cardL)) (Sub K L) s1 end
   fun inNext onA = use (allE (Mktd1Reader.theorem "thm_in_own_successor_cardinal") [subject onA]) onA
-  fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in ON /\ a <~ X *)
+  fun nextParts X m = andE2 (fwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (subject m)) m)   (* a in ON /\ a <~ X *)
 
   (* ---- the members of A(b), for seq : isAlephSequence(A) and onB : b in ON ---- *)
   fun rule A seq onB z =
@@ -90,7 +90,7 @@ local
             val b = subject onB
             fun next c = S (app A c)
             val K = TermRangeKit.rangeClass b next
-            fun nextOn cIn = use (allE thm_successor_cardinal_in_on [app A (subject cIn)]) (in_set (earlier cIn))
+            fun nextOn cIn = use (allE (Mktd1Reader.theorem "thm_successor_cardinal_in_on") [app A (subject cIn)]) (in_set (earlier cIn))
             val setK = TermRangeKit.rangeSet (in_set onB) K next
             val kv = DefGen.fresh_var ()
             val mk = hyp (In (EVar kv) K :: g) (In (EVar kv) K)
@@ -133,7 +133,7 @@ in
                 val X = app A c
                 val onX = alephOn A seq (inOn cIn (at onB cIn))
                 val small = leTrans (leSub (stepSub A seq onB cIn)) (leTrans (at large m) (andE2 (nextParts X m)))
-              in botE (noSmaller (S X) (allE thm_successor_cardinal_is_cardinal [X]) (inNext onX) onX small) goal end))
+              in botE (noSmaller (S X) (allE (Mktd1Reader.theorem "thm_successor_cardinal_is_cardinal") [X]) (inNext onX) onX small) goal end))
           (fn e => e)
       in andI (andI onL (bwd (allE thm_cardinal_iff_own_cardinality [L]) same)) omL end)) | _ => err "aleph cardinal"))
 
@@ -174,8 +174,8 @@ in
   val thm_aleph_sequence_exists =
     let
       val {graph,value,...} = classFunctionGraph [] on S
-        (fn m => in_set (use (allE thm_successor_cardinal_in_on [subject m]) (in_set m)))
-      fun nextOn m = use (allE thm_successor_cardinal_in_on [subject m]) (in_set m)
+        (fn m => in_set (use (allE (Mktd1Reader.theorem "thm_successor_cardinal_in_on") [subject m]) (in_set m)))
+      fun nextOn m = use (allE (Mktd1Reader.theorem "thm_successor_cardinal_in_on") [subject m]) (in_set m)
       val xv = DefGen.fresh_var ()
       val mapOn = allI xv (impI (let val m = hyp [In (EVar xv) on] (In (EVar xv) on)
         in rw (eqSym (value m)) (In (app graph (EVar xv)) on) (nextOn m) end))
