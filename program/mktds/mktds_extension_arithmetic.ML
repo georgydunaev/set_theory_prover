@@ -535,6 +535,7 @@ struct
       in all_points [a, b, c, V "e"] all_ end
 
     (* ---- formulas that differ in the names of bound variables, and in parts that leaf proves equivalent: |- p <-> q ---- *)
+    fun cut h th = impE (impI (concl h) th) h
     fun iff_same p = iffI (impI p (assume p)) (impI p (assume p))
     fun congruence leaf p q =
       if p = q then iff_same p else case (p, q) of
@@ -552,9 +553,9 @@ struct
           in iffI (way (p, y, iffE1)) (way (q, x, iffE2)) end
       | (Node ("ExIn", [x], [t, a]), Node ("ExIn", [y], [_, b])) =>
           let val out = impI p (members (assume p, fn (hw, h) =>
-                    let val w = element hw in exInI y b hw (impE (iffE1 (congruence leaf (put [] w x a) (put [] w y b))) h) end))
+                    let val w = element hw in exInI y b hw (impE (iffE1 (cut hw (congruence leaf (put [] w x a) (put [] w y b)))) h) end))
               val back = impI q (members (assume q, fn (hw, h) =>
-                    let val w = element hw in exInI x a hw (impE (iffE2 (congruence leaf (put [] w x a) (put [] w y b))) h) end))
+                    let val w = element hw in exInI x a hw (impE (iffE2 (cut hw (congruence leaf (put [] w x a) (put [] w y b)))) h) end))
           in iffI out back end
       | _ => leaf p q
     fun other_names p q = congruence (fn _ => fn _ => raise MKTDS "other_names: different formulas") p q
