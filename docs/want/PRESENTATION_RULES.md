@@ -102,7 +102,8 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 - A formula is shown in Unicode and in ASCII, never in LaTeX. On the page of an entry or a symbol the ASCII forms and the
   rows "Formula with Sorts" are hidden at first; the buttons "Show ASCII" and "Show sorts" show and hide them (operator,
-  2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link to its symbol page.
+  2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link to its symbol page;
+  the ASCII form is text in the file, and `js/formula_display.js` gives it the links of the Unicode form (decision `mktd1/ascii`).
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
 - Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,

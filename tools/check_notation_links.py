@@ -98,13 +98,12 @@ def check(root, inventory):
         theorem = f"thm_dunaev_{name}_projection"
         assert f"pr{position}((A,B))={component}" in rows[theorem]["formula_unicode"], theorem
         html = (site / f"MKTD1A/definitions/{entry}.html").read_text()
-        for view in ("unicode", "ansii"):
-            blocks = re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', html, re.S)
-            assert blocks, (entry, view)
-            for block in blocks:
-                parts = Page(block).links
-                assert [f"{projection}.html", "pr("] in parts, (entry, view)
-                assert [f"{projection}.html", ")("] in parts, (entry, view)
+        blocks = re.findall(r'<div class="formula-unicode">(.*?)</div>', html, re.S)
+        assert blocks, entry
+        for block in blocks:
+            parts = Page(block).links
+            assert [f"{projection}.html", "pr("] in parts, entry
+            assert [f"{projection}.html", ")("] in parts, entry
     assert "TaggedElement(a,n)" in rows["def_mark"]["formula_unicode"]
     assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
@@ -120,12 +119,10 @@ def check(root, inventory):
     assert "FamEqOver(H,G,X)" in rows["thm_m_corecursion_unique"]["formula_unicode"]
     family = (site / "MKTD1A/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
-    for view in ("unicode", "ansii"):
-        blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
-                  if "isPureGraph" in b]
-        assert len(blocks) == 2, ("def_family", view)
-        for block in blocks:
-            assert [dest, "isPureGraph"] in Page(block).links, ("def_family", view)
+    blocks = [b for b in re.findall(r'<div class="formula-unicode">(.*?)</div>', family, re.S) if "isPureGraph" in b]
+    assert len(blocks) == 2, "def_family"
+    for block in blocks:
+        assert [dest, "isPureGraph"] in Page(block).links, "def_family"
     assert (site / "MKTD1A/definitions/def_pure_graph.html").is_file()
     stage = "../MKTD1A/definitions/def_von_neumann_stage_laws.html"
     application = "../MKTD1A/symbols/valof-op.html"

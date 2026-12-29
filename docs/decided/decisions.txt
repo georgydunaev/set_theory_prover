@@ -277,7 +277,7 @@ Operator, 2026-12-03 (D3). A defined predicate or operator is a generic head (Tp
 One sentence that says what the formula means, for readers who do not read the formal notation. It is written by hand in set_theory_prover/docs/reference/plain_words.txt and checked against the list of entries; the formula itself remains the exact statement.
 
 @ mktd1/ascii | What is the "ASCII" notation?
-The third notation of every formula, using only ASCII characters (for example "isCard(omega)"). It used to be labelled "ANSII", which was a misspelling.
+The third notation of every formula, using only ASCII characters (for example "isCard(omega)"). It used to be labelled "ANSII", which was a misspelling. On a page of MKTD1A it is written as text, without links of its own, as in MKTD2 and MKTD3 ([[mktd3/formula-signs]]); js/formula_display.js gives it the links of the Unicode form (operator, 2026-12-29). Context: the links stood on each page twice, and those of the ASCII form were about 12 of the 40 MB of the pages that have it.
 
 @ mktd1/commented-blocks | Where do the historical commented-out blocks of the pedestal go?
 Out of the sources (operator, 2026-12-05, ticket #8188, option a); git keeps them (56c729ec). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the pedestal sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). The pedestal sources hold no commented-out code.
