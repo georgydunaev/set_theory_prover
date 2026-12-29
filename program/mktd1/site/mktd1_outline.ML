@@ -183,7 +183,7 @@ fun pedestal_rules () : outline_node =
   OlSection {title = pedestal_rules_title, expanded = true, mark = Unmarked,
              children = List.map (fn n => OlNote {html = LinkedComment.outline_html pedestal_rules_title n ^ "\n",
                                                   text = LinkedComment.outline_text pedestal_rules_title n ^ "\n"}) pedestal_rules_notes @
-                        [OlNote {html = "", text = "\n"}] @ pedestal_rule_groups ()};
+                        pedestal_rule_groups ()};
 
 (* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
    chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1A;" line. Until PLAN 12
