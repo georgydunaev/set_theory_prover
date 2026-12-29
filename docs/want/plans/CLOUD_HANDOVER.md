@@ -62,7 +62,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: three more SML files are `.mktd1` sources now (see `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
+- Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: the next one named is `cardinal_regular` (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
 - Partly done, see the table above: #27 (open until the first publication of the site).
 - Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 

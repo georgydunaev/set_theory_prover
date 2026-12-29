@@ -1,0 +1,188 @@
+theory MKTD1A;
+# The successor cardinal of a class X (Hartogs): the ordinals that inject into X. For a set X it is the least cardinal
+# larger than X; for a proper class it is ON.
+section "Successor cardinals";
+
+definition def_successor_cardinal (X) : SuccCard(X) = {a | a in ON /\ a <= X};
+
+# The cardinality of an ordinal is contained in the ordinal.
+lemma lem_ordinal_cardinality_sub : forall a. a in ON --> |a| c= a
+proof
+  take a; assume o : a in ON;
+  have s : forall z. z in |a| --> z in a proof
+    take z; assume h : z in |a|;
+    have m : z in (ON n+ Inter({b | b in ON /\ a <= b})) by rewrite [unfold def_cardinality [a]] h;
+    note i = fwd (elem def_unary_intersection [{b | b in ON /\ a <= b}] [z]) (andE2 (fwd (lem_member_of_intersection [ON, Inter({b | b in ON /\ a <= b}), z]) m));
+    show z in a by use (inst (andE2 i) [a]) (bwd (compr [{b | b in ON /\ a <= b}] [a]) (andI (in_set o) (andI o (use (thm_subclass_implies_card_less_eq [a, a]) (eqSub1 (refl [a]))))));
+  qed;
+  show |a| c= a by subI s;
+qed;
+
+lemma lem_successor_cardinal_member : forall X a. a in SuccCard(X) <--> a in ON /\ a <= X
+proof
+  take X a;
+  have f : a in SuccCard(X) --> a in ON /\ a <= X proof
+    assume m : a in SuccCard(X);
+    show a in ON /\ a <= X by andE2 (fwd (elem def_successor_cardinal [X] [a]) m);
+  qed;
+  have b : a in ON /\ a <= X --> a in SuccCard(X) proof
+    assume m : a in ON /\ a <= X;
+    show a in SuccCard(X) by bwd (elem def_successor_cardinal [X] [a]) (andI (in_set (andE1 m)) m);
+  qed;
+  show a in SuccCard(X) <--> a in ON /\ a <= X by iff f b;
+qed;
+
+lemma lem_successor_cardinal_sub_ordinals : forall X. SuccCard(X) c= ON
+proof
+  take X;
+  have s : forall z. z in SuccCard(X) --> z in ON proof
+    take z; assume m : z in SuccCard(X);
+    show z in ON by andE1 (fwd (lem_successor_cardinal_member [X, z]) m);
+  qed;
+  show SuccCard(X) c= ON by subI s;
+qed;
+
+# SuccCard(X) is an ordinal class.
+lemma thm_successor_cardinal_ordinal : forall X. isOrdClass(SuccCard(X))
+proof
+  take X;
+  have t : forall B. B in SuccCard(X) --> B c= SuccCard(X) proof
+    take B; assume m : B in SuccCard(X);
+    note i = fwd (lem_successor_cardinal_member [X, B]) m;
+    have s : forall z. z in B --> z in SuccCard(X) proof
+      take z; assume h : z in B;
+      note l = use (thm_subclass_implies_card_less_eq [z, B]) (use (use (lem_ordinal_member_is_subclass [B, z]) (andE1 i)) h);
+      show z in SuccCard(X) by bwd (lem_successor_cardinal_member [X, z]) (andI (subE (use (thm_on_member_subclass [B]) (andE1 i)) h) (use (use (thm_card_less_eq_transitive [z, B, X]) l) (andE2 i)));
+    qed;
+    show B c= SuccCard(X) by subI s;
+  qed;
+  have e : forall B. B in SuccCard(X) --> isTransClass(B) proof
+    take B; assume m : B in SuccCard(X);
+    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (use (thm_in_on_to_ordinal [B]) (subE (lem_successor_cardinal_sub_ordinals [X]) m)));
+  qed;
+  show isOrdClass(SuccCard(X)) by bwd (unfold def_ordinal_class [SuccCard(X)]) (andI (bwd (unfold def_transitive_class [SuccCard(X)]) t) e);
+qed;
+
+# An ordinal z that injects into X is a member of |Y|: otherwise Y <= |Y| <= z <= X.
+lemma lem_successor_cardinal_sub_larger_set : forall X Y. Y set --> X < Y --> SuccCard(X) c= |Y|
+proof
+  take X Y; assume y : Y set; assume l : X < Y;
+  note c = use (lem_set_injects_into_ordinal_cardinal [Y]) y;
+  have s : forall z. z in SuccCard(X) --> z in |Y| proof
+    take z; assume m : z in SuccCard(X);
+    note i = fwd (lem_successor_cardinal_member [X, z]) m;
+    have above : |Y| c= z --> z in |Y| proof
+      assume h : |Y| c= z;
+      note t = use (use (thm_card_less_eq_transitive [Y, |Y|, z]) (andE2 c)) (use (thm_subclass_implies_card_less_eq [|Y|, z]) h);
+      show z in |Y| by botE (negE (fwd (unfold def_card_less [X, Y]) l) (use (use (thm_card_less_eq_transitive [Y, z, X]) t) (andE2 i)));
+    qed;
+    show z in |Y| by orE (use (use (thm_ordinal_member_or_includes [z, |Y|]) (andE1 i)) (andE1 c)) (id {z in |Y|}) above;
+  qed;
+  show SuccCard(X) c= |Y| by subI s;
+qed;
+
+lemma thm_successor_cardinal_set : forall X. X set --> SuccCard(X) set
+proof
+  take X; assume x : X set;
+  note p = use (lem_power_set_from_tarski [X]) x;
+  note s = use (use (lem_successor_cardinal_sub_larger_set [X, Power(X)]) p) (bwd (thm_cantor [X]) x);
+  show SuccCard(X) set by use (use (thm_set_from_injection_into_set [SuccCard(X), |Power(X)|]) (use (thm_subclass_implies_card_less_eq [SuccCard(X), |Power(X)|]) s)) (in_set (use (thm_set_cardinality_in_on [Power(X)]) p));
+qed;
+
+lemma thm_successor_cardinal_in_on : forall X. X set --> SuccCard(X) in ON
+proof
+  take X; assume x : X set;
+  show SuccCard(X) in ON by use (thm_set_ord_to_in_on [SuccCard(X)]) (andI (use (thm_successor_cardinal_set [X]) x) (thm_successor_cardinal_ordinal [X]));
+qed;
+
+# For a proper class the successor cardinal is ON.
+lemma thm_successor_cardinal_of_proper_class : forall X. X proper --> SuccCard(X) = ON
+proof
+  take X; assume p : X proper;
+  have s : forall z. z in ON --> z in SuccCard(X) proof
+    take z; assume m : z in ON;
+    have i : z c= |X| by rewrite [fwd (thm_proper_class_iff_cardinality_ordinals [X]) p] (use (thm_on_member_subclass [z]) m);
+    show z in SuccCard(X) by bwd (lem_successor_cardinal_member [X, z]) (andI m (use (use (thm_card_less_eq_transitive [z, |X|, X]) (use (thm_subclass_implies_card_less_eq [z, |X|]) i)) (thm_cardinality_injects [X])));
+  qed;
+  show SuccCard(X) = ON by eqI (lem_successor_cardinal_sub_ordinals [X]) (subI s);
+qed;
+
+lemma thm_set_less_than_successor_cardinal : forall X. X set --> X < SuccCard(X)
+proof
+  take X; assume x : X set;
+  have n : SuccCard(X) <= X --> Bot proof
+    assume h : SuccCard(X) <= X;
+    show Bot by negE (thm_not_in_self [SuccCard(X)]) (bwd (lem_successor_cardinal_member [X, SuccCard(X)]) (andI (use (thm_successor_cardinal_in_on [X]) x) h));
+  qed;
+  show X < SuccCard(X) by bwd (unfold def_card_less [X, SuccCard(X)]) (negI n);
+qed;
+
+# It is the least class larger than X.
+lemma thm_successor_cardinal_least : forall X Y. X < Y --> SuccCard(X) <= Y
+proof
+  take X Y; assume l : X < Y;
+  have a : Y set --> SuccCard(X) c= |Y| proof
+    assume y : Y set;
+    show SuccCard(X) c= |Y| by use (use (lem_successor_cardinal_sub_larger_set [X, Y]) y) l;
+  qed;
+  have b : ~(Y set) --> SuccCard(X) c= |Y| proof
+    assume y : ~(Y set);
+    show SuccCard(X) c= |Y| by rewrite [fwd (thm_proper_class_iff_cardinality_ordinals [Y]) (bwd (unfold def_is_proper_class [Y]) y)] (lem_successor_cardinal_sub_ordinals [X]);
+  qed;
+  have s : SuccCard(X) c= |Y| by cases a b;
+  show SuccCard(X) <= Y by use (use (thm_card_less_eq_transitive [SuccCard(X), |Y|, Y]) (use (thm_subclass_implies_card_less_eq [SuccCard(X), |Y|]) s)) (thm_cardinality_injects [Y]);
+qed;
+
+lemma thm_less_iff_successor_cardinal_le : forall X Y. X set --> (X < Y <--> SuccCard(X) <= Y)
+proof
+  take X Y; assume x : X set;
+  have b : SuccCard(X) <= Y --> X < Y proof
+    assume h : SuccCard(X) <= Y;
+    have n : Y <= X --> Bot proof
+      assume i : Y <= X;
+      show Bot by negE (fwd (unfold def_card_less [X, SuccCard(X)]) (use (thm_set_less_than_successor_cardinal [X]) x)) (use (use (thm_card_less_eq_transitive [SuccCard(X), Y, X]) h) i);
+    qed;
+    show X < Y by bwd (unfold def_card_less [X, Y]) (negI n);
+  qed;
+  show X < Y <--> SuccCard(X) <= Y by iff (thm_successor_cardinal_least [X, Y]) b;
+qed;
+
+# There is nothing between X and SuccCard(X).
+lemma thm_less_successor_cardinal_iff : forall X Y. X set --> (Y < SuccCard(X) <--> Y <= X)
+proof
+  take X Y; assume x : X set;
+  note d = unfold def_card_less [Y, SuccCard(X)];
+  have f : Y < SuccCard(X) --> Y <= X proof
+    assume l : Y < SuccCard(X);
+    have n : ~(Y <= X) --> Y <= X proof
+      assume i : ~(Y <= X);
+      show Y <= X by botE (negE (fwd d l) (use (thm_successor_cardinal_least [X, Y]) (bwd (unfold def_card_less [X, Y]) i)));
+    qed;
+    show Y <= X by classical n;
+  qed;
+  have b : Y <= X --> Y < SuccCard(X) proof
+    assume h : Y <= X;
+    have n : SuccCard(X) <= Y --> Bot proof
+      assume i : SuccCard(X) <= Y;
+      show Bot by negE (fwd (unfold def_card_less [X, SuccCard(X)]) (use (thm_set_less_than_successor_cardinal [X]) x)) (use (use (thm_card_less_eq_transitive [SuccCard(X), Y, X]) i) h);
+    qed;
+    show Y < SuccCard(X) by bwd d (negI n);
+  qed;
+  show Y < SuccCard(X) <--> Y <= X by iff f b;
+qed;
+
+lemma thm_successor_cardinal_is_cardinal : forall X. isCard(SuccCard(X))
+proof
+  take X;
+  have a : X set --> |SuccCard(X)| = SuccCard(X) proof
+    assume x : X set;
+    note o = use (thm_successor_cardinal_in_on [X]) x;
+    note s = use (use (lem_successor_cardinal_sub_larger_set [X, SuccCard(X)]) (in_set o)) (use (thm_set_less_than_successor_cardinal [X]) x);
+    show |SuccCard(X)| = SuccCard(X) by eqI (use (lem_ordinal_cardinality_sub [SuccCard(X)]) o) s;
+  qed;
+  have b : ~(X set) --> |SuccCard(X)| = SuccCard(X) proof
+    assume x : ~(X set);
+    show |SuccCard(X)| = SuccCard(X) by rewrite [use (thm_successor_cardinal_of_proper_class [X]) (bwd (unfold def_is_proper_class [X]) x)] (fwd (thm_proper_class_iff_cardinality_ordinals [ON]) thm_burali_forti_on_proper);
+  qed;
+  show isCard(SuccCard(X)) by bwd (thm_cardinal_iff_own_cardinality [SuccCard(X)]) (cases a b);
+qed;

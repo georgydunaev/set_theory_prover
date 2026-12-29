@@ -132,7 +132,7 @@ in
               val t = subject tIn
               val onA = at onA at_ and tIn = at tIn at_
               val sub = fwd (allE thm_class_le_iff_cardinality_sub [a,t]) at_
-              val subT = use (allE lem_ordinal_cardinality_sub [t]) (inOn tIn onA)
+              val subT = use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [t]) (inOn tIn onA)
               val aSub = rw (at own at_) (Sub a (CCard t)) sub
             in absurdSelf (into subT (into aSub tIn)) end
           (* m : w in a x a ==> rank w in a *)
@@ -220,7 +220,7 @@ in
               val onC = andE1 inC
               val toC = lift g (allE lem_class_injects_into_cardinality [b])
               val back = lift g (allE thm_cardinality_injects [b])
-            in subCases onC onB (use (allE lem_ordinal_cardinality_sub [b]) onB)
+            in subCases onC onB (use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [b]) onB)
                  (fn cIn =>
                    let
                      val omC = rw (at thm_omega_card_eq cIn) (Sub om c)
