@@ -192,6 +192,21 @@ struct
                 in move goal (sym e) (andI2 (true_tree hs ths (right_side e)) (true_tree hs ths vg)) end)
       in all_points [f, g] (impI (concl h) th) end
     fun trees_of_proof hf hg h = let val th = impE (at_points proof_is_tree [hf, hg]) h in (andE1 th, andE2 th) end
+    (* the parts of a tree are trees: from |- the pair (a, b) is a tree, hs: |- u in points for its variables *)
+    fun pair_trees hs h = case concl h of
+        Node (_, _, [_, Node (_, _, [_, u])]) =>
+          let val e = O.view u in case right_side e of
+              Node (_, _, [_, a, b]) =>
+                let val goal = conj (tree a) (tree b)
+                    val th = by_rules hs goal (move tree e h) (fn {premises = ps, ...} => andIs (List.map #2 ps))
+                in (andE1 th, andE2 th) end
+            | _ => raise MKTDS "pair_trees" end
+      | _ => raise MKTDS "pair_trees"
+    val implication_trees =          (* if (a --> c) is a tree, a and c are *)
+      let val hs = [ha, point_of vc] val h = assume (tree (symbol "code_imp" [va, vc]))
+          val (h1, h2) = pair_trees hs (#2 (pair_trees hs h))
+          val (_, h3) = pair_trees hs (#2 (pair_trees hs h1))
+      in all_points [a, c] (impI (concl h) (andI2 h3 h2)) end
     val point_detachment =          (* for points a and c: if (a --> c) and a are provable, c is *)
       let
         val hc = point_of vc
@@ -199,12 +214,12 @@ struct
         val (h1, h2) = (assume (provable_point i), assume (provable_point va))
         val th = with_proof h1 (fn (hf, p1) => with_proof h2 (fn (hg, p2) =>
           let val hs = [hf, hg, ha, hc]
-              val (t1, _) = trees_of_proof hf (point hs i) p1
+              val (t1, ti) = trees_of_proof hf (point hs i) p1
               val (t2, ta) = trees_of_proof hg ha p2
-              val tc = assume (tree vc)
-              val target = proves_point (symbol "by_mp" [element hf, element hg], vc)
-          in provable_by (point hs (symbol "by_mp" [element hf, element hg])) (by_theorem detachment [(3, va)] hs [p1, p2, t1, t2, ta, tc] target) end))
-      in all_points [a, c] (impIs [tree vc, concl h1, concl h2] th) end
+              val tc = andE2 (impE (at_points implication_trees [ha, hc]) ti)
+              val u = symbol "by_mp" [element hf, element hg]
+          in provable_by (point hs u) (by_theorem detachment [(3, va)] hs [p1, p2, t1, t2, ta, tc] (proves_point (u, vc))) end))
+      in all_points [a, c] (impIs [concl h1, concl h2] th) end
     val part = TP.part
     fun part_of_implication sets (a, c) =         (* |- tree_part(a --> c) = (tree_part(a) --> tree_part(c)) *)
       let
@@ -248,11 +263,10 @@ struct
         val rest = plain_implication (pa_, pc)
         val (tta, ttc) = (TP.part_tree sa, TP.part_tree sc)
         val same = trans (cong tree_point (part_of_implication [sa, sc] (va, vc))) (point_of_tree_term [tta, ttc] (oimp (part va) (part vc)))
-        fun tree_is_true ht = move is_true (point_of_tree_term [ht] (J.says ("says_tree", [element ht]))) (allInE truths_are_true (J.state ("says_tree", [element ht]) [ht]))
         val th = holds_by_implication (pi, rest) (fn h1 => holds_by_implication (pa_, pc) (fn h2 =>
           let val p1 = move provable_point same (impE (iffE1 (box_meaning si)) h1)
               val p2 = impE (iffE1 (box_meaning sa)) h2
-          in impE (iffE2 (box_meaning sc)) (impEs (at_points point_detachment (List.map tree_point_in [tta, ttc])) [tree_is_true ttc, p1, p2]) end))
+          in impE (iffE2 (box_meaning sc)) (impEs (at_points point_detachment (List.map tree_point_in [tta, ttc])) [p1, p2]) end))
       in allSetIs [a, c] (shown (proved_by_completeness (plain_implication (pi, rest)) th)) end
   end
 end;

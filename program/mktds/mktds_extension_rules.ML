@@ -19,7 +19,7 @@ struct
   in
     val vh_ = Var (V "h")
     fun number_says (s, us) = sy ("point_" ^ s) (vh_ :: us)            (* the number of the judgement (s, us) *)
-    val leaves = List.map (fn i => V ("v" ^ Int.toString i)) [0, 1, 2, 3, 4, 5]
+    val leaves = List.map (fn i => V ("v" ^ Int.toString i)) (List.tabulate (12, fn i => i))
     (* the variables of a rule, the number of its conclusion, and the numbers that must be true *)
     fun content th =
       let
