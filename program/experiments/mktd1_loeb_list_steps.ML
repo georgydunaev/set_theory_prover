@@ -63,7 +63,20 @@ in
 
   (* ---- p is provable from a, if its form w is ---- *)
   fun formRule given (a,p) = {premises = [One (given (a,formOf p))],result = given (a,p)}
-  fun formStepCode p = closed codes ["a"] {premises = [One (provableCode (letterA,termOfForm p))],result = provableCode (letterA,codeOfTerm p)}
+  (* t is the code term of the form of p *)
+  fun formStepCodeAt t p = closed codes ["a"] {premises = [One (provableCode (letterA,t))],result = provableCode (letterA,codeOfTerm p)}
+  fun formStepCode p = formStepCodeAt (termOfForm p) p
+  (* A constant for that code term, with its definition.
+     [WHY] It has up to 20000 pairs, and each time the code of the step is written out its size counts for each of its parts: some seconds. As a
+     constant it is written out only where the step is compared with its proof. *)
+  val formTerm = SyntaxCodeSubstitutionKit.remembered
+    let val count = ref 0
+    in fn p =>
+      let
+        val _ = count := !count + 1
+        val s = "FormTerm_" ^ Int.toString (!count) val t = termOfForm p val c = codeSymbol s []
+      in (c,unf (PedestalDefinitions.new_class_definition
+            {name = "def_form_term_" ^ Int.toString (!count),params = [],extra_bound = [],lhs = fn _ => c,rhs = fn _ => fn _ => t}) []) end end
   fun formStep (i,p) =
     let val same = ThmWithPrf.name_theorem ("lem_form_of_step_" ^ Int.toString i) (fullyWritten p)
     in check (formStepCode p) (theorem ["a"] (fn w => formRule provable (#var w "a",p)) (fn _ => fn [h] =>
@@ -90,5 +103,77 @@ in
   fun pairStep m =
     let val same = fullyWritten (subject m)
     in check (pairStepCode' m) (rw same (In (#2 (dest_eq (concl same))) codeTermPairs) m) end
+end
+end;
+
+(* The premise of Löb's theorem, from the proofs that the closed formulas are provable from the list: derivable p is |- Provable(ContextMembers(list),p).
+   [WHY] A function of these proofs: it can be tried without them. inT is ThmWithPrf.InT, but for such a trial. *)
+structure LoebListAssembly =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
+       SyntaxSortKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationMemberKit SyntaxContextCodeKit SyntaxProvabilityCodeKit SyntaxDiagonalKit
+       SyntaxLoebKit ProofCodesKit ClosureListKit LoebListSteps
+  val joinAnd = ClosureKit.joinAnd
+in
+  fun assemble {list,derivable : Class.Expression -> Thm,inT : Thm -> Thm} =
+    let
+      val start = Time.now ()
+      val D = contextMembers list
+      val closure = ThmWithPrf.name_theorem "thm_closure_of_loeb_list" (proveFrom {given = fn _ => NONE,step = derivable o #2} [] (derivesClosure D))
+      val _ = inT closure
+      val () = say ("DerivesClosure: " ^ seconds start ^ " s")
+      (* l derives DerivesClosure(ContextMembers(l)) *)
+      val within = law1 "lem_loeb_list_derives_its_closure" (vari "k") (fn k => suppose [] (isCodeTerm (list,k)) (fn kT =>
+        let
+          val gl = gl_of kT val M = membersCode k
+          val mV = closedValue (use (allE lem_context_members_code_closed [k]) (closedByTerm kT))
+          fun constant c = closedValue (closedCode [] c)
+          fun derived known whole facts goal = SyntaxImageKit.derive gl D known [mV] (lift gl whole) facts goal
+          val formFacts = map (fn p =>
+            let
+              val (t,def) = formTerm p
+              val w = rw (eqSym def) (isCodeTerm (formOf p,t)) (termFact (formOf p))
+              val step = rw (eqSym def) (provable (D,formStepCodeAt t p)) (derivable (formStepCode p))
+              val inside = use (use (use (allE thm_provable_is_provable [list,k,formOf p,t]) closure) (both kT (lift gl w)))
+                             (lift gl (rw (fullyWritten p) (provable (D,formOf p)) (derivable p)))
+            in (p,derived [closedValue (closedByTerm w),constant (codeOfTerm p)] step [inside] (provableCode (M,codeOfTerm p))) end) closureSteps
+          fun find x table = #2 (valOf (List.find (fn (y,_) => y = x) table))
+          fun group ((symbol,items),done) =
+            let val facts = map (fn Step p => find p formFacts | Group s => find s done) items
+                val known = List.mapPartial (fn Step p => SOME (constant (codeOfTerm p)) | _ => NONE) items
+            in (symbol,derived known (derivable (groupStepCode (symbol,items))) facts (groupCode symbol M)) :: done end
+        in find "DerivesClosure" (List.foldl group [] groups) end))
+      val () = (ignore (inT within); say ("the list derives DerivesClosure for itself: " ^ seconds start ^ " s"))
+      (* c in DerivedCodeTermPairs(D), for a pair c of pairFacts *)
+      fun pairMember c =
+        let val m = codeFact c val u = codeTermOf m
+            val th = use (allE thm_derives_member_by_term [D,c,u,codeTermClass]) (both m (derivable (memberCode (u,codeTermClass))))
+        in bwd (elem derivedPairsDef [D] c) (andI (andE1 (partsAreSets (in_set m))) th) end
+      val premise = law1 "thm_loeb_steps_of_the_list" (vari "k") (fn k => suppose [] (isCodeTerm (list,k)) (fn kT =>
+        let
+          fun given f =
+            if f = derivesClosure D then SOME closure
+            else if f = provable (D,derivesClosureCode (membersCode k)) then SOME (use (allE within [k]) kT)
+            else case f of
+              EInject (HP (TpIn _)) => SOME (pairMember (#1 (dest_in f)))
+            | _ => NONE
+        in proveFrom {given = given,step = derivable o #2} (gl_of kT) (derivesLoebSteps (list,k)) end))
+      val () = say ("the premises together: " ^ seconds start ^ " s")
+      (* th : Löb's theorem or the second one, with the terms ts for its letters after l and k; its first premise is DerivesLoebSteps(l,k) *)
+      fun without nm letters th = law nm (map vari ("k" :: letters)) (fn ts =>
+        let
+          val th = allE th (list :: ts)
+          fun conjuncts (EInject (HP (TpConj [a,b]))) = a :: conjuncts b | conjuncts f = [f]
+          val rest = tl (conjuncts (#1 (dest_impl (concl th))))
+        in suppose [] (conjAll rest) (fn h =>
+             let val facts = ClosureKit.splitAnd (length rest) h
+             in use th (joinAnd (use (allE premise [hd ts]) (hd facts) :: facts)) end) end)
+      val loeb = without "thm_loeb_for_the_list" ["p","t"] thm_loeb
+      val second = without "thm_second_incompleteness_for_the_list" ["t"] thm_second_incompleteness
+      (* [WHY] InT last: as in mktd1_closure_list.ML *)
+      val results = map inT [premise,loeb,second]
+      val () = List.app (fn th => say (Truth.Expression.dStr dStr_init (concl th) ^ "\n#  open hypotheses: " ^ Int.toString (length (gl_of th)))) results
+    in say ("done: " ^ seconds start ^ " s, peak " ^ peak ()); results end
 end
 end;
