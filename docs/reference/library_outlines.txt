@@ -30,6 +30,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/dependent_choice | Dependent choice, as a premise
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
@@ -208,6 +209,9 @@ functional_analysis/normal_spectral_radius | The norm of a normal operator is it
 functional_analysis/uniform_boundedness | The principle of uniform boundedness
 functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
 functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
+functional_analysis/geometric_tails | Sequences with small steps
+functional_analysis/open_mapping | The open mapping theorem
+functional_analysis/closed_graph | The closed graph theorem
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
