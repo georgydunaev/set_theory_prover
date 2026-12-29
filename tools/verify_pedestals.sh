@@ -396,7 +396,7 @@ FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_pro
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
   test_run_ml_safe test_skipped_tests test_cost_page test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
-  test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_outline_pdfs test_outline_parts test_outline_order test_type_sections test_statement_sizes"
+  test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_outline_pdfs test_outline_parts test_outline_order test_library_outlines test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
   test_true_vs_false_mk_statements
@@ -449,13 +449,20 @@ use "../tests/discouraged_usage.ML";
 use "../tests/ordered_pairs.ML";
 use "../tests/formula_lists.ML";
 use "../tests/recursion_without_choice.ML";
+val libraryNames = Thm.named_theorems ();
 use "experiments/mktd1_proof_codes.ML";   (* D1 of plan 10 for thm_eq_refl, the smallest case *)
-(* #8220: every named theorem re-derives to the statement stored under its name *)
+(* #8220: every named theorem re-derives to the statement stored under its name.
+   [WHY] The experiment deletes the proofs of its own facts after checking them (GitHub #111); the library deletes none. *)
 val _ = let val ns = Thm.named_theorems ()
-            fun ok n = let val th = Thm.named_theorem n
-                       in Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
+            val released = List.filter (fn n => (ignore (Thm.named_theorem n); false)
+                                          handle excErr m => String.isSuffix "was checked and released" m) ns
+            fun mem l n = List.exists (fn m => m = n) l
+            fun ok n = if mem released n then not (mem libraryNames n)
+                       else let val th = Thm.named_theorem n
+                            in Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
         in case List.filter (not o ok) ns of
-               [] => print ("named theorems re-derived: " ^ Int.toString (length ns) ^ "\n")
+               [] => print ("named theorems re-derived: " ^ Int.toString (length ns - length released) ^ ", released "
+                            ^ Int.toString (length released) ^ "\n")
              | bad => print ("named theorems FAILED: " ^ String.concatWith " " bad ^ "\n")
         end;
 SML
