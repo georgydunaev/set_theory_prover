@@ -49,7 +49,7 @@ Schema values_subspace (E : InnerProductSpace) (G : (Relation E)) (l : (IsLinear
 
 # ---- the values are closed ----
 # the x with a value z such that |z - y|^2 <= e
-abbrevTerm ValueNear (E : InnerProductSpace) (G : (Relation E)) (y : (Vector E)) : (Family E) :=
+abbrevTerm ValueNear (E : InnerProductSpace) (G : (Relation E)) (y : (Vector E)) : (SubsetFamily E) :=
   (fn (e : (el (Rx E))) => (fn (x : (Vector E)) => (Exists (z : (Vector E)) * (PointNear E (G x) y e z)))) ;
 
 Schema value_near_inhabited (E : InnerProductSpace) (G : (Relation E)) (y : (Vector E)) (c0 : ((Closure E (ValuesOf E G)) y))
