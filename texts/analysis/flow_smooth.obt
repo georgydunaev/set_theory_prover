@@ -9,7 +9,7 @@
 #   (flow_class)            HasSmoothFlow for each k, if F is smooth, E is a space like K^n and unique choice holds
 #
 # [WHY] The proof is by induction on k for all spaces E at once: the tangent map of the flow of F is the flow of the tangent map of F (tangent_value, flow_field.obt).
-# So C^k for the space E x E gives C^(k+1) for E. The radii depend on k. (smooth_flow, smooth_flow_global.obt) removes this by composing flows.
+# So C^k for the space E x E gives C^(k+1) for E. The radii depend on k.
 use "flow_field.obt";
 
 abbrevTerm scaledValues (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (c : (rel (ring K))) (f : (Fun K E F)) : (Fun K E F) := (fn (x : (el (vecs E))) => (scaled F c (f x))) ;

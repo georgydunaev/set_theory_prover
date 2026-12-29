@@ -6,7 +6,7 @@
 #                                  |p - o| + M b <= r and L b <= 1/2
 #   (solutions_near)               two solutions satisfy |X(u) - Y(u)| <= 2 |X(0) - Y(0)|
 #   (solution_unique)              so a solution is unique on [0, b]
-# Derivatives: solution_derivative.obt. Premises: em, excluded middle; complete, the law of the supremum; B, the space is complete; uc, unique choice.
+# Premises: em, excluded middle; complete, the law of the supremum; B, the space is complete; uc, unique choice.
 #
 # [WHY] The solution is the limit of the polygons with 2^n steps (approximate_solution.obt). The limit exists at each time, and unique choice gives the path.
 use "compare_paths.obt";

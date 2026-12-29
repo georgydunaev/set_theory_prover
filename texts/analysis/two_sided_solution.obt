@@ -1,11 +1,8 @@
 # texts/analysis/two_sided_solution.obt
-# Solutions of X'(t) = F(X(t)), X(0) = p for the times -b <= t <= b, and their derivative.
+# Solutions of X'(t) = F(X(t)), X(0) = p for the times -b <= t <= b.
 #
 #   (IsTwoSided K E F X p b M C)   X(0) = p, |X(t) - X(s)| <= M (t - s) and |X(t) - X(s) - (t - s) F(X(s))| <= C (t - s)^2 for -b <= s <= t <= b
 #   (two_sided_exists)             a two-sided solution exists under the premises of solution_exists.obt, with C = 2 L M
-#   (small_path)                   |Z(u)| <= 2 (d + g b), if |Z(0)| <= d and Z has the speed L m + g whenever |Z| <= m; L b <= 1/2
-#   (two_sided_near), (two_sided_unique)   solutions with near start points are near, and with the same start point equal
-#   (two_sided_derivative)         X has at each time s with -b < s < b the derivative F(X(s))
 #
 # [WHY] The part before the time 0 is a solution for -F, run backwards. At the time 0 the two parts are joined by follows_join (approximate_solution.obt).
 use "solution_exists.obt";

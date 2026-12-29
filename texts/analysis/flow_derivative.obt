@@ -5,7 +5,7 @@
 #   (LinearPath K E D X V b C)   V has the velocity D(X(u))(V(u))
 #   (linear_difference), (linear_multiple), (linear_small)   |V(u)| <= 2 |V(0)|, so V is determined by V(0)
 #   (flows_near), (flow_unique)  two solutions stay within twice the distance of the start points
-#   (flow_remainder)             |q' - q - V(b)| <= 8 Q b |p' - p|^2, if V(0) = p' - p and F has a remainder below Q |y - x|^2 on S
+#   (flow_error_small)           |q' - q - V(b)| <= 8 Q b |p' - p|^2, if V(0) = p' - p and F has a remainder below Q |y - x|^2 on S
 #
 # All times are short: L b <= 1/2, where L bounds D on S. For longer times flows are composed.
 use "path_velocity.obt";
