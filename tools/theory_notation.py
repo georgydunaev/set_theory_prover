@@ -474,9 +474,11 @@ def raw_end(r):
 
 
 def has_where(r):
-    k = 0
+    """[WHY] Outside of a Section, `where` may be a name of the file; the word that begins local names stands in no parentheses."""
+    k = depth = 0
     while r.word(k) not in (";", ""):
-        if r.word(k) == "where" and r.word(k - 1) != "(" and r.word(k + 2) != ")":
+        depth += {"(": 1, ")": -1}.get(r.word(k), 0)
+        if r.word(k) == "where" and not depth and r.word(k + 1) != ";":
             return True
         k += 1
     return False
