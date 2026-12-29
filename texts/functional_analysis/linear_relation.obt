@@ -66,7 +66,7 @@ Schema value_near_small (E : InnerProductSpace) (G : (Relation E)) (l : (IsLinea
   (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_intro (d. (Both (pos E d) (SmallSet E ((ValueNear E G y) d) e))) (quarter E (rtimes E m e)) (both (pos E (quarter E (rtimes E m e))) (SmallSet E ((ValueNear E G y) (quarter E (rtimes E m e))) e) (fquarter_pos (RealField E) (rtimes E m e) (fmul_pos (RealField E) m e (fst m0) p)) 
       (fn (x : (Vector E)) => (fn (x' : (Vector E)) => (fn (a : (((ValueNear E G y) (quarter E (rtimes E m e))) x)) => (fn (b : (((ValueNear E G y) (quarter E (rtimes E m e))) x')) => (exists_elim (z. u. (exists_elim (z'. v. (fcancel_le (RealField E) m (dsq E x x') e (fst m0)
         (fle_trans (RealField E) (rtimes E m (dsq E x x')) (dsq E z z') (rtimes E m e) ((((snd m0) (vsub E x x')) (vsub E z z')) (((((((fst l) x) x') z) z') (fst u)) (fst v)))
-          (near_trans E z y z' (rtimes E m e) (snd u) (near_flip E z' y (quarter E (rtimes E m e)) (snd v)))))) b)) a))))))))) ;
+          (dsq_near_trans E z y z' (rtimes E m e) (snd u) (dsq_near_flip E z' y (quarter E (rtimes E m e)) (snd v)))))) b)) a))))))))) ;
 
 # near x have near values
 Schema value_continuous (E : InnerProductSpace) (G : (Relation E)) (l : (IsLinearRelation E G)) (c : (el (Rx E))) (b : (ValuesBounded E G c)) (x : (Vector E)) (x' : (Vector E)) (z : (Vector E)) (z' : (Vector E)) (u : ((G x) z)) (v : ((G x') z')) (d : (el (Rx E)))

@@ -188,9 +188,9 @@ Schema pulled_sesquilinear (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGr
             (((snd (snd (snd gs))) (S x)) (T y)))))))) ;
 
 # the identity is complex linear
-abbrevTerm identity (H : AbelianGroup) : (Map H H) := (fn (x : (el H)) => x) ;
+abbrevTerm identityOperator (H : AbelianGroup) : (Map H H) := (fn (x : (el H)) => x) ;
 Schema identity_linear (H : AbelianGroup) (iH : (Map H H))
-    : (ComplexLinear H H iH iH (identity H)) :=
+    : (ComplexLinear H H iH iH (identityOperator H)) :=
   (pair (h. (Forall (x : (el H)) -> (Id (el H) (iH x) (iH x)))) (fn (x : (el H)) => (fn (y : (el H)) => (refl (gadd H x y)))) (fn (x : (el H)) => (refl (iH x)))) ;
 
 # If <x, S x> = <x, T x> for all x, then S = T.
@@ -199,7 +199,7 @@ Schema operator_from_quadratic_form (H : AbelianGroup) (K : AbelianGroup) (iH : 
     (T : (Map H H)) (Tl : (Linear H iH T)) (e(x : (el H)) : (Id (el K) ((g x) (S x)) ((g x) (T x)))) (x : (el H))
     : (Id (el H) (S x) (T x)) :=
   (separates_right H K g (fst (snd (fst gsd))) (snd gsd) (S x) (T x)
-    (w. (form_determined H K iH iK ks (Pulled H H K g (identity H) S) (pulled_sesquilinear H H K iH iH iK g (fst gsd) (identity H) (identity_linear H iH) S Sl) (Pulled H H K g (identity H) T) (pulled_sesquilinear H H K iH iH iK g (fst gsd) (identity H) (identity_linear H iH) T Tl) (x. (e x)) w x))) ;
+    (w. (form_determined H K iH iK ks (Pulled H H K g (identityOperator H) S) (pulled_sesquilinear H H K iH iH iK g (fst gsd) (identityOperator H) (identity_linear H iH) S Sl) (Pulled H H K g (identityOperator H) T) (pulled_sesquilinear H H K iH iH iK g (fst gsd) (identityOperator H) (identity_linear H iH) T Tl) (x. (e x)) w x))) ;
 
 # T is symmetric if and only if every <x, T x> is real, that is, its own conjugate (Remark 7.4.10, self-adjoint operators).
 Schema real_form_of_symmetric (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (g : (Form H K))
@@ -214,7 +214,7 @@ Schema symmetric_from_real_form (H : AbelianGroup) (K : AbelianGroup) (iH : (Map
     (e(x : (el H)) : (Id (el K) (conj ((g x) (T x))) ((g x) (T x))))
     : (Symmetric H K g T) :=
   (fn (x : (el H)) => (fn (y : (el H)) =>
-    (form_determined H K iH iK ks (Pulled H H K g T (identity H)) (pulled_sesquilinear H H K iH iH iK g gs T Tl (identity H) (identity_linear H iH)) (Pulled H H K g (identity H) T) (pulled_sesquilinear H H K iH iH iK g gs (identity H) (identity_linear H iH) T Tl) (x. (eq_trans (el K) ((g (T x)) x) (conj ((g x) (T x))) ((g x) (T x)) ((gh (T x)) x) (e x))) x y))) ;
+    (form_determined H K iH iK ks (Pulled H H K g T (identityOperator H)) (pulled_sesquilinear H H K iH iH iK g gs T Tl (identityOperator H) (identity_linear H iH)) (Pulled H H K g (identityOperator H) T) (pulled_sesquilinear H H K iH iH iK g gs (identityOperator H) (identity_linear H iH) T Tl) (x. (eq_trans (el K) ((g (T x)) x) (conj ((g x) (T x))) ((g x) (T x)) ((gh (T x)) x) (e x))) x y))) ;
 
 # T keeps inner products, and |T x| = |S x|
 abbrevFm KeepsProducts (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (g2 : (Form H2 K)) (T : (Map H H2)) :=

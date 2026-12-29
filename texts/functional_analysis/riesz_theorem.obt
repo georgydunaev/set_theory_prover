@@ -52,7 +52,7 @@ Schema bounded_kernel_near (E : InnerProductSpace) (f : (Map (vectors E) (Cx E))
     : (le E (csq E (f x)) e) :=
   (fle_trans (RealField E) (csq E (f x)) (rtimes E c (dsq E x y)) e
     (fle_eq (RealField E) (csq E (f (vsub E x y))) (csq E (f x)) (rtimes E c (dsq E x y)) (rtimes E c (dsq E x y)) (eq_map (el (Cx E)) (el (Rx E)) (h'. (csq E h')) (f (vsub E x y)) (f x) (functional_shift E f l x y k)) (refl (rtimes E c (dsq E x y))) ((snd b) (vsub E x y)))
-    (fle_trans (RealField E) (rtimes E c (dsq E x y)) (rtimes E c d) e (fmul_le (RealField E) (dsq E x y) d c (fst b) (near_flip E y x d n)) (fle_eq (RealField E) (rtimes E d c) (rtimes E c d) e e (rmul_comm (ring (RealField E)) d c) (refl e) m))) ;
+    (fle_trans (RealField E) (rtimes E c (dsq E x y)) (rtimes E c d) e (fmul_le (RealField E) (dsq E x y) d c (fst b) (dsq_near_flip E y x d n)) (fle_eq (RealField E) (rtimes E d c) (rtimes E c d) e e (rmul_comm (ring (RealField E)) d c) (refl e) m))) ;
 
 # The kernel of a bounded functional is closed.
 Schema bounded_kernel_closed (E : InnerProductSpace) (f : (Map (vectors E) (Cx E))) (l : (IsFunctional E f)) (c : (el (Rx E))) (b : (BoundedBy E f c))

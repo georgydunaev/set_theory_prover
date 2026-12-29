@@ -44,17 +44,17 @@ Schema dsq_triangle (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (z
   (fle_eq (RealField E) (nsq E (gadd (vectors E) (vsub E x y) (vsub E y z))) (dsq E x z) (gadd (Rx E) (gadd (Rx E) (dsq E x y) (dsq E x y)) (gadd (Rx E) (dsq E y z) (dsq E y z))) (gadd (Rx E) (gadd (Rx E) (dsq E x y) (dsq E x y)) (gadd (Rx E) (dsq E y z) (dsq E y z))) (eq_map (Vector E) (el (Rx E)) (u. (nsq E u)) (gadd (vectors E) (vsub E x y) (vsub E y z)) (vsub E x z) (group_sub_split (vectors E) x y z)) (refl (gadd (Rx E) (gadd (Rx E) (dsq E x y) (dsq E x y)) (gadd (Rx E) (dsq E y z) (dsq E y z)))) (square_of_sum_le E (vsub E x y) (vsub E y z))) ;
 
 # x and z are near if both are near y
-Schema near_trans (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (z : (Vector E)) (e : (el (Rx E))) (h : (le E (dsq E x y) (quarter E e))) (k : (le E (dsq E y z) (quarter E e)))
+Schema dsq_near_trans (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (z : (Vector E)) (e : (el (Rx E))) (h : (le E (dsq E x y) (quarter E e))) (k : (le E (dsq E y z) (quarter E e)))
     : (le E (dsq E x z) e) :=
   (fquarter_sum (RealField E) (dsq E x z) (dsq E x y) (dsq E y z) e (dsq_triangle E x y z) h k) ;
 
-Schema near_flip (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (e : (el (Rx E))) (h : (le E (dsq E x y) e))
+Schema dsq_near_flip (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (e : (el (Rx E))) (h : (le E (dsq E x y) e))
     : (le E (dsq E y x) e) :=
   (fle_eq (RealField E) (dsq E x y) (dsq E y x) e e (dsq_sym E x y) (refl e) h) ;
 
 Schema near_common (E : InnerProductSpace) (x : (Vector E)) (y : (Vector E)) (z : (Vector E)) (e : (el (Rx E))) (h : (le E (dsq E y x) (quarter E e))) (k : (le E (dsq E y z) (quarter E e)))
     : (le E (dsq E x z) e) :=
-  (near_trans E x y z e (near_flip E y x (quarter E e) h) k) ;
+  (dsq_near_trans E x y z e (dsq_near_flip E y x (quarter E e) h) k) ;
 
 # ---- sequences ----
 abbrevType Sequence (E : InnerProductSpace) := (Pi (n : Nat) -> (Vector E)) ;
@@ -78,7 +78,7 @@ Schema limit_unique (E : InnerProductSpace) (u : (Sequence E)) (x : (Vector E)) 
 # a sequence with a limit is a Cauchy sequence
 Schema convergent_cauchy (E : InnerProductSpace) (u : (Sequence E)) (x : (Vector E)) (h : (Converges E u x))
     : (IsCauchy E u) :=
-  (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (N. a. (exists_intro (M. (TailSmall E u e M)) N (fn (k : Nat) => (fn (l : Nat) => (near_trans E (u (nadd N k)) x (u (nadd N l)) e (a k) (near_flip E (u (nadd N l)) x (quarter E e) (a l))))))) ((h (quarter E e)) (fquarter_pos (RealField E) e p))))) ;
+  (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (N. a. (exists_intro (M. (TailSmall E u e M)) N (fn (k : Nat) => (fn (l : Nat) => (dsq_near_trans E (u (nadd N k)) x (u (nadd N l)) e (a k) (dsq_near_flip E (u (nadd N l)) x (quarter E e) (a l))))))) ((h (quarter E e)) (fquarter_pos (RealField E) e p))))) ;
 
 # ---- the inner product is continuous ----
 abbrevTerm csub (E : InnerProductSpace) (a : (el (Cx E))) (b : (el (Cx E))) : (el (Cx E)) := (gadd (Cx E) a (gneg (Cx E) b)) ;
@@ -166,7 +166,7 @@ Schema closure_contains (E : InnerProductSpace) (A : (Subset (vectors E)))
 
 Schema closure_closed (E : InnerProductSpace) (A : (Subset (vectors E)))
     : (ClosedSet E (Closure E A)) :=
-  (fn (x : (Vector E)) => (fn (h : ((Closure E (Closure E A)) x)) => (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (y. a. (exists_elim (z. b. (exists_intro (y. (PointNear E A x e y)) z (both (A z) (le E (dsq E z x) e) (fst b) (near_trans E z y x e (snd b) (snd a))))) (((fst a) (quarter E e)) (fquarter_pos (RealField E) e p)))) ((h (quarter E e)) (fquarter_pos (RealField E) e p))))))) ;
+  (fn (x : (Vector E)) => (fn (h : ((Closure E (Closure E A)) x)) => (fn (e : (el (Rx E))) => (fn (p : (pos E e)) => (exists_elim (y. a. (exists_elim (z. b. (exists_intro (y. (PointNear E A x e y)) z (both (A z) (le E (dsq E z x) e) (fst b) (dsq_near_trans E z y x e (snd b) (snd a))))) (((fst a) (quarter E e)) (fquarter_pos (RealField E) e p)))) ((h (quarter E e)) (fquarter_pos (RealField E) e p))))))) ;
 
 # a closed set contains the limits of its sequences
 Schema closed_limit (E : InnerProductSpace) (A : (Subset (vectors E))) (cl : (ClosedSet E A)) (u : (Sequence E)) (a : (Forall (n : Nat) -> (A (u n)))) (x : (Vector E)) (h : (Converges E u x))
@@ -178,4 +178,4 @@ Schema perp_closed (E : InnerProductSpace) (A : (Subset (vectors E)))
     : (ClosedSet E (Perp (vectors E) (Cx E) (form_of E) A)) :=
   (fn (x : (Vector E)) => (fn (h : ((Closure E (Perp (vectors E) (Cx E) (form_of E) A)) x)) => (fn (a : (Vector E)) => (fn (ha : (A a)) => (product_zero E x a (fzero_of_small (RealField E) (csq E (ip E x a)) (modulus_nonneg E (ip E x a)) (e. p.
     (exists_elim (d. s. (exists_elim (y. b. (fle_eq (RealField E) (csq E (ip E (vsub E x y) a)) (csq E (ip E x a)) e e (eq_map (el (Cx E)) (el (Rx E)) (u. (csq E u)) (ip E (vsub E x y) a) (ip E x a) (eq_trans (el (Cx E)) (ip E (vsub E x y) a) (gadd (Cx E) (ip E x a) (gneg (Cx E) (ip E y a))) (ip E x a) (group_hom_sub (vectors E) (Cx E) (r. (ip E r a)) (r. s. (ip_add_left E r s a)) x y) (eq_trans (el (Cx E)) (gadd (Cx E) (ip E x a) (gneg (Cx E) (ip E y a))) (gadd (Cx E) (ip E x a) (gneg (Cx E) (gzero (Cx E)))) (ip E x a) (eq_map (el (Cx E)) (el (Cx E)) (u. (gadd (Cx E) (ip E x a) (gneg (Cx E) u))) (ip E y a) (gzero (Cx E)) (((fst b) a) ha)) (ring_sub_zero (cf_ring (field_of E)) (ip E x a))))) (refl e)
-        (product_estimate E (vsub E x y) a d (nsq E a) e (near_flip E y x d (snd b)) (fle_refl (RealField E) (nsq E a)) (snd (snd s))))) ((h d) (fst s)))) (small_factor (RealField E) (nsq E a) e (square_nonneg E a) p))))))))) ;
+        (product_estimate E (vsub E x y) a d (nsq E a) e (dsq_near_flip E y x d (snd b)) (fle_refl (RealField E) (nsq E a)) (snd (snd s))))) ((h d) (fst s)))) (small_factor (RealField E) (nsq E a) e (square_nonneg E a) p))))))))) ;
