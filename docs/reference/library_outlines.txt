@@ -30,6 +30,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/dependent_choice | Dependent choice, as a premise
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
