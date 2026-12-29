@@ -70,7 +70,7 @@ class LibraryOutlines(unittest.TestCase):
             made = library_outlines.MktdsOutline(spec, folder, rows)
             page = made.page(made.libraries[0])
         self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', page), [("by_axiom", "1.1"), ("axiom_lemma", "1.2"), ("graph", "2.1"), ("code_eq", "2.2")])
-        for text in ('code_const("=")', "# Said of the file.", "# what it means", library_outlines.REST + " (1)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
+        for text in ('code_const("=")', "# Said of the file.", "# what it means", library_outlines.REST + " (2)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
                      '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
                      '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. '):
             self.assertIn(text, page)
