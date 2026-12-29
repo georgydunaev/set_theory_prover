@@ -1,8 +1,8 @@
 (* ========================================================================== *)
 (* File: program/mktd1/library/incompleteness.ML                                            *)
 (* Module: functor IncompletenessMKTD1APedestalFn                                *)
-(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation, axm_meta_generalisation, *)
-(*     axm_meta_conecessitation (universe_definitions.ML section 10).  thm_loeb and            *)
+(* Purpose: assembles the MKTD1A Thm value for axm_meta_conecessitation                      *)
+(*     (universe_definitions.ML section 10).  thm_loeb and                                   *)
 (*     thm_second_incompleteness are not here: they are proved in syntax_code_loeb.ML.        *)
 (* ========================================================================== *)
 
@@ -18,14 +18,8 @@ sig
   type truth_expression
   type pedestal_thm
   val verify_pedestal_thm : pedestal_thm -> bool
-  val fm_4_01 : unit -> truth_expression
-  val fm_4_02 : unit -> truth_expression
   val fm_4_03 : unit -> truth_expression
-  val build_thm_4_01 : unit -> pedestal_thm
-  val build_thm_4_02 : unit -> pedestal_thm
   val build_thm_4_03 : unit -> pedestal_thm
-  val build_sequent_4_01 : unit -> pedestal_thm
-  val build_sequent_4_02 : unit -> pedestal_thm
   val build_sequent_4_03 : unit -> pedestal_thm
   val build_sequent_4_04 : unit -> pedestal_thm
   val build_sequent_4_05 : unit -> pedestal_thm
@@ -39,24 +33,14 @@ struct
   (* [WHY] No call into IncompletenessMechanization here: its fm derivations are an informal
      outline, not pedestal proofs, so they cannot "verify" anything the pedestal relies on. *)
 
-  val thm_4_01_meta_instantiation : pedestal_thm = K.build_thm_4_01 ()
-  val thm_4_01_finiteness : pedestal_thm = thm_4_01_meta_instantiation
-  val thm_4_02_meta_generalisation : pedestal_thm = K.build_thm_4_02 ()
   val thm_4_03_meta_conecessitation : pedestal_thm = K.build_thm_4_03 ()
 
-  val sequent_4_01_instantiation : pedestal_thm = K.build_sequent_4_01 ()
-  val sequent_4_02_generalisation : pedestal_thm = K.build_sequent_4_02 ()
   val sequent_4_03_conecessitation : pedestal_thm = K.build_sequent_4_03 ()
   val sequent_4_04_at_most_one : pedestal_thm = K.build_sequent_4_04 ()
   val sequent_4_05_exists_unique : pedestal_thm = K.build_sequent_4_05 ()
 
   val all_pedestal_theorems : pedestal_thm list = [
-    thm_4_01_finiteness,
-    thm_4_01_meta_instantiation,
-    thm_4_02_meta_generalisation,
     thm_4_03_meta_conecessitation,
-    sequent_4_01_instantiation,
-    sequent_4_02_generalisation,
     sequent_4_03_conecessitation,
     sequent_4_04_at_most_one,
     sequent_4_05_exists_unique

@@ -155,8 +155,6 @@ axm_size_limitation_elim
 axm_size_limitation_intro
 axm_tarski_universes
 == Metalevel
-axm_meta_instantiation
-axm_meta_generalisation
 axm_meta_conecessitation
 == Coding of syntax by classes
 axm_enc_bot

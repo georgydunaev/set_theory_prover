@@ -246,7 +246,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". For a non-empty context " ^ s_context_variable ^ " see axm_meta_generalisation, which requires " ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ").")),
+  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". With a non-empty context " ^ s_context_variable ^ " the pedestal rule ForaR also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -3673,32 +3673,6 @@ fun unary_intersection_def_entry () : Entry =
 };
 
 
-fun instantiation_def_entry () : Entry =
-{
-  field_title       = (
-      "Instantiation"
-    ),
-  field_yty         = YAxm,
-  field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = SOME (("Unchecked postulate (side condition: t is free for v in " ^ g_greek_small_phi ^ "). One object-level instance is checked by the pedestal (sequent_4_01_instantiation).")),
-  field_cmd         = instantiation_def_entry_cmd
-};
-
-
-fun generalisation_def_entry () : Entry =
-{
-  field_title       = (
-      "Generalisation"
-    ),
-  field_yty         = YAxm,
-  (** field_data    = DShow (generalisation_def_entry_show), **)
-  field_data        = DFm (generalisation_def_entry_fm),
-  field_opt_comment = SOME (
-      ("Unchecked postulate. v must not be free in " ^ s_context_variable ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the pedestal (sequent_4_02_generalisation)."
-    ),
-  field_cmd         = generalisation_def_entry_cmd
-};
-
 fun conecessitation_def_entry () : Entry =
 {
   field_title       = (
@@ -3748,14 +3722,6 @@ fun exis_uniq_def_entry () : Entry =
 
 
 
-
-(* [WHY] Side conditions of entries that are not rules (rules carry theirs
-   in their SideCond list), shown with the entry in every view. *)
-fun entry_side_conditions (ename : string) : SideCond list =
-  case ename of
-    "axm_meta_instantiation" =>
-      [FFI (EVar GlobVar.vt, EVar GlobVar.vA, EVar GlobVar.vv, EVar GlobVar.vphi)]
-  | _ => [];
 
 (* The named theorems behind DunaevPair (library/ordered_pairs.ML): what proofs use of the pair instead of its construction. *)
 val pairTheorems = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
@@ -5040,8 +5006,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_dependent_conditional_false", if_dep_false_entry),
 
   (* Section 4: Metalogical Laws *)
-  ("axm_meta_instantiation",         instantiation_def_entry),
-  ("axm_meta_generalisation",        generalisation_def_entry),
   ("axm_meta_conecessitation",       conecessitation_def_entry),
   ("def_at_most_one_binder",           uniq_def_entry),
   ("def_exists_unique_binder",        exis_uniq_def_entry),

@@ -292,8 +292,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_binary_intersection",
             "def_is_cardinal",
             "def_dunaev_ordered_pair",
-            "axm_meta_instantiation",
-            "axm_meta_generalisation",
             "axm_meta_conecessitation",
             "def_class_eq",
             "def_singleton",
