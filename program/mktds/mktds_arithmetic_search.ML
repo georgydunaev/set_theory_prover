@@ -272,13 +272,17 @@ struct
 
     (* If n is the least number with r, then PA proves "the least y with r has q" if it proves q(n), and refutes it if it refutes q(n). *)
     val () = define_form ("canSearch", ["y", "z", "u", "r", "s", "q"], conjs conditions)
+    (* isLeastWith(n, a, y, u, r, s): PA proves a, which is r(n), and refutes r(k) for each k < n *)
+    val () = define_form ("isLeastWith", ["n", "a", "y", "u", "r", "s"], conjs [both_put va vn, shows va, refuted_below vn])
+    val first_with_r = sy "isLeastWith" [vn, va, vy, vu, vr, vs]
     val least_is_decided =
       let
         val e' = V "e"
         val (hn, cn) = let val h = assume (mem vn numerals) in (h, number_closed h) end
         val (rn, qn) = (Var (V "a"), Var (V "b"))
-        val hs_ = [both_put rn vn, shows rn, refuted_below vn, sub_ qn vq vy vn]
-        val [puts, yes_r, below_, put_q] = List.map assume hs_
+        val hs_ = [first_with_r, sub_ qn vq vy vn]
+        val [first_, put_q] = List.map assume hs_
+        val [puts, yes_r, below_] = parts 3 (open_def first_)
         val (put_r, put_s) = (andE1 puts, andE2 puts)
         val first_set = fn h => hd (parts 3 (open_def h))
         val sets = first_set put_r :: first_set put_q :: A.member_set cn :: conditions_sets

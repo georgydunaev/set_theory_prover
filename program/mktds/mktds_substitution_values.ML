@@ -74,7 +74,7 @@ struct
       (ex p (ex q (conjs [eq e (code_app vp vq), sub_ vp va, sub_ vq vb]))))
     fun bind_shape e c = all_sets [y, a] (imps [eq c (code_bind vy va), neg (eq vy vx)] (ex p (conj (eq e (code_bind vy vp)) (sub_ vp va))))
     fun shapes e c = conjs [imp (not_free vx c) (eq e c), imp (eq c (variable vx)) (eq e vt), app_shape e c, bind_shape e c]
-    val substitution_parts =
+    val result_shapes =
       let
         val pieces = List.map (assume o set) [va, vb, vy]
         fun other sets goal h = raa goal (T.codes_differ (pieces @ sets) (assume h))       (* c is a code of another kind *)
@@ -123,7 +123,17 @@ struct
         val h = assume (sub_ ve vc)
       in allSetIs [x, t] (allIs [e, c] (impI (concl h) (substitution_induction shapes (on_variable, on_absent, on_app, on_bind) h))) end
     fun parts_of h = let val (e, c) = case concl h of Node (_, _, [e, c, _, _]) => (e, c) | _ => raise MKTDS "parts_of"
-                     in parts 4 (impE (at_with [sx, st] [vx, vt, e, c] substitution_parts) h) end
+                     in parts 4 (impE (at_with [sx, st] [vx, vt, e, c] result_shapes) h) end
+    (* the same theorem with names for the shapes *)
+    val () = List.app define_form
+      [("isApplicationResult", ["e", "c", "x", "t"], app_shape ve vc), ("isBinderResult", ["e", "c", "x", "t"], bind_shape ve vc)]
+    val substitution_parts =
+      let
+        val h = assume (sub_ ve vc)
+        val [absent, itself, on_app, on_bind] = parts_of h
+        fun named s ys th = close_def_with ys (sy s [ve, vc, vx, vt]) th
+      in allSetIs [x, t] (allIs [e, c] (impI (concl h)
+           (andIs [absent, itself, named "isApplicationResult" [a, b, p, q] on_app, named "isBinderResult" [y, a, p] on_bind]))) end
 
     (* ---- one result ---- *)
     val substitution_is_unique =
