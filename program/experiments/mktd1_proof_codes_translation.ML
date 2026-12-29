@@ -360,6 +360,10 @@ local
     let fun clear t = Array.modify (fn _ => []) t
     in factCount := 0; clear freeFacts; clear images; clear freeContexts; clear contexts;
        Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
+  (* The same inside one theorem, where the contexts stay: the derivations of the theorem compare them by their numbers. *)
+  fun forgetOlder () = if !factCount < 100000 then () else
+    let fun clear t = Array.modify (fn _ => []) t
+    in factCount := 0; clear freeFacts; clear images; clear freeContexts; Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
   datatype value = Derived of derivation | Schema of Large.Obj.Expression -> value
 
   val rulesUsed = ref ([] : (string * int ref) list)
@@ -401,7 +405,8 @@ in
           SOME (_,r) => r
         | NONE => let val r = SyntaxNamedCodeKit.specialised (nm ^ "_for_" ^ suffix) D (SyntaxNamedCodeKit.ruleOf lemma)
                   in rules := (nm,r) :: !rules; r end end
-    fun rule goal name lemma ts facts = (tally name; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
+    val sinceKept = ref 0
+    fun rule goal name lemma ts facts = (tally name; sinceKept := !sinceKept + 1; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
     fun into g (d as {context,formula,sequent} : derivation) : derivation =
       if contextId context = contextId g then d else
       case (context,g) of
@@ -505,6 +510,10 @@ in
       | _ => make f
     val translated = ref ([] : (string * value) list)
     fun ofTree make f = let val t = formulaTree f in if isCoded t then Derived (make t) else no "an axiom at a formula without a code" end
+    (* [WHY] A long proof is named in parts of about 2000 steps, and the part is checked and released: the largest theorems have 385,000 nodes, and
+       the proof of one of them did not fit into 13 GB (GitHub #111). *)
+    fun inParts (d as {context,formula,sequent} : derivation) = if !sinceKept < 2000 then d else
+      (sinceKept := 0; forgetOlder (); {context = context,formula = formula,sequent = keep "part" sequent})
     val memo = table 65536 : derivation list ref table
     val schemas = table 16384 : value table
     val instancesMade = ref ([] : value table list)
@@ -522,7 +531,7 @@ in
                val known = remember memo [id] (fn () => ref [])
            in case List.find (fn d => within (#context d) g andalso same (#formula d,formula)) (!known) of
                 SOME d => Derived d
-              | NONE => let val d = derived ((if clash then apart else make) env g n) in known := d :: !known; Derived d end end
+              | NONE => let val d = inParts (derived ((if clash then apart else make) env g n)) in known := d :: !known; Derived d end end
       end
     (* The new name of the last rule is free in g, not in the hypotheses of the sequent, which are fewer: the node is translated in a context
        of its own, made of these hypotheses, and they are discharged and replaced by their values.
