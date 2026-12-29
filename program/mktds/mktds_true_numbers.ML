@@ -262,19 +262,23 @@ struct
     val step_symbols = ["code_step", "code_later_rules"]
     val () = constructors := !constructors @ step_symbols
     val code_step = sy "code_step" []
-    val rules_describe_true_numbers =
+    (* For the rules r :: rs from each place on: |- decided and |- holds(any (r :: rs), s) <-> holds(r, s) or holds(any rs, s), and at the end
+       |- decided(any rules, s). [WHY] a table, since each step needs the theorem of the next place *)
+    val (steps, all_decided) =
       let
         val env = G.environment_of G.rule_names h_env
         val (somewhere, sets) = (hd (#places env), #sets env)
-        (* For the rules r :: rs from each place on: |- decided and |- holds(any (r :: rs), s) <-> holds(r, s) or holds(any rs, s), and at the end
-           |- decided(any rules, s). [WHY] a table, since each step needs the theorem of the next place *)
         fun table [r] = ([], andE1 (truth_of_rule r))
           | table (r :: rs) =
               let val (steps, d) = table rs
                   val th = T.at_env sets somewhere T.disjunction_is_decided [G.rule_code r, any rs] [andE1 (truth_of_rule r), d]
               in (andE2 th :: steps, andE1 th) end
           | table [] = raise MKTDS "table"
-        val (steps, all_decided) = table rules
+      in table rules end
+    (* whatever a and b name, PA decides whether a rule reaches n *)
+    val step_is_decided = allIs [MKTDSProofCodes.s, n, a, b] (impI (concl h_env) (up_to step_symbols (decided code_step vs) all_decided))
+    val rules_describe_true_numbers =
+      let
         val goal = mem vn true_numbers
         fun out ([r], _) = formula_is_sound r (truth_of_rule r)
           | out (r :: rs, step :: steps) =

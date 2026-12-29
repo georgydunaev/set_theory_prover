@@ -300,9 +300,12 @@ struct
         fun leaf th = let val (y, h) = any_env envs in allInE (th y) h end
         fun binary th (h1, h2) = let val (y, h) = any_env envs val (a, _, p) = ends h1 val (b, _, q) = ends h2
           in impEs (at_sets [a, b, p, q] (allInE (at_sets [y] th) h)) [h1, h2] end
-        fun go u = case List.find (fn h => #1 (ends h) = u) parts of
+        (* [WHY] a table: a symbol is closed itself and in its definition, so nested quantifiers would take exponential time *)
+        val table = ref parts
+        fun go u = case List.find (fn h => #1 (ends h) = u) (!table) of
             SOME h => h
-          | NONE => (case u of
+          | NONE => let val h = closed_part u in (table := h :: !table; h) end
+        and closed_part u = (case u of
               Node ("code_app", _, [a, b]) => binary closing_application (go a, go b)
             | Node ("code_bind", _, [y, a]) =>
                 let val h = go a val (_, _, p) = ends h

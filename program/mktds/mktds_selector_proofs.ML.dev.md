@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_proof_formula.ML, mktds_proof_predicate.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -83,6 +83,14 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   the trees `says_...` are padded for this (comment there).
 - `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
   about the certificate. `code_step` is the disjunction of the 38 formulas, and `rules_describe_true_numbers` says what it means.
+- The proof predicate (`mktds_proof_formula.ML`): a certificate for x is the number y of a triple (a, b, c); the formula `code_certificate`
+  says what a, b and c are, and `code_proof_predicate` is `code_least` of it. `[WHY]` One number y for the three: `code_least` searches one number.
+- `[WHY]` `step_is_decided` has no hypothesis about a and b. The search meets numbers y that are no certificates, and PA must refute them.
+- `[WHY]` `code_certificate` has its variable as an argument, for the two copies that `code_least` needs. `closing` computes both instances at a
+  numeral, and they are the same term, so the pedestal needs no proof that they are equal.
+- `least_number` is an ML function: from a proof that a numeral has a property it gives the least one. It is used twice: for the least
+  certificate, and to prove by contradiction that a certificate is right about each number up to c.
+- `[WHY]` `closing_of` has a table. Without it nested quantifiers take exponential time, as a symbol is closed itself and in its definition.
 - `[WHY]` The search of `mktds_tree_order.ML` looks for the way first and proves it afterwards, with a table of answers. Building the theorems
   during the search took minutes for the axioms of PA.
 - `[WHY]` Bound names inside these theorems are unusual (`c'`, `p'`): a bound name catches a variable of a code that is put in later, and the
