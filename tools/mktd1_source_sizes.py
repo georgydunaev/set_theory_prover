@@ -25,7 +25,8 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "kuratowski_injectivity": 3235, "universal_class_cardinality": 4819,
                "universal_class_size": 3293, "cardinal_bounds": 4565, "empty_recursion_approximation": 2381,
                "projection_sets": 4241, "proper_universe": 2928, "regularity": 3967,
-               "family_models": 5103, "class_preuniverses": 4864}
+               "family_models": 5103, "class_preuniverses": 4864,
+               "universe_height": 6585, "cardinal_aleph_powers": 4966, "cardinal_induction_cases": 5821}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

@@ -29,7 +29,7 @@ local
       val kv = DefGen.fresh_var ()
       val k = EVar kv
       val sub = subI K on kv (andE1 (andE2 (fwd (kappa_iff K k) (hyp (In k K :: g) (In k K)))))
-      val least = use (freshAll lem_nonempty_ordinal_subclass_contains_intersection [K]) sub
+      val least = use (allE lem_nonempty_ordinal_subclass_contains_intersection [K]) sub
       val someMember = #1 (dest_impl (concl least))
       val covered = use (allE thm_every_set_in_von_neumann_stage [x]) (hyp g (Set x))
       val nonempty = choose covered (fn a => fn info =>
@@ -52,7 +52,7 @@ local
   (* The graph of the least stages. *)
   val rankExists =
     let
-      fun leastAt s = use (freshAll lem_least_stage [valOf (setPart (concl s))]) s
+      fun leastAt s = use (allE lem_least_stage [valOf (setPart (concl s))]) s
       fun setAt m = in_set (andE1 (andE1 (leastAt (in_set m))))
       val {graph,cf,value,inDomain,fromDomain,...} = classFunctionGraph [] eSets leastTerm setAt
       val dv = DefGen.fresh_var ()
@@ -120,7 +120,7 @@ local
           val z = EVar zv
           val onK = subI K on zv (choose (parts (hyp (In z K :: g) (In z K))) (fn _ => fn info =>
             rw (eqSym (andE2 info)) (In z on) (succOn (rankOn (in_set (andE1 info))))))
-          val onU = use (freshAll lem_union_of_ordinal_set_in_on [K]) (andI setK onK)
+          val onU = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK onK)
           val yv = DefGen.fresh_var ()
           val y = EVar yv
           val gy = In y x :: g
@@ -221,9 +221,9 @@ local
     let
       val g = [h]
       val core = hyp g h
-      val laws = use (freshAll lem_least_rank_laws [R]) (andE2 core)
-      val uniqueR = use (freshAll lem_rank_unique [R]) (andI (andE1 core) laws)
-      val below = use (freshAll thm_set_rank_graph_sub_witness [R])
+      val laws = use (allE lem_least_rank_laws [R]) (andE2 core)
+      val uniqueR = use (allE lem_rank_unique [R]) (andI (andE1 core) laws)
+      val below = use (allE thm_set_rank_graph_sub_witness [R])
                       (andI (andE1 (andE1 core)) laws)
       val zv = DefGen.fresh_var ()
       val z = EVar zv
@@ -250,7 +250,7 @@ in
   val thm_set_rank_is_least_stage =
     DefGen.verify "thm_set_rank_is_least_stage" (andE2 lem_canonical)
   val thm_set_rank_graph_laws = DefGen.verify "thm_set_rank_graph_laws"
-    (use (freshAll lem_least_rank_laws [eSetRankGraph]) thm_set_rank_is_least_stage)
+    (use (allE lem_least_rank_laws [eSetRankGraph]) thm_set_rank_is_least_stage)
 
   (* The ranks of {}, {y} and the first numerals, from the recursion law
      rank(x) = U {succ(rank(y)) | y in x}. *)
@@ -276,15 +276,15 @@ in
       choose (citeLaw lem_member_of_rank_family [x,#1 (dest_in (concl m))] [m]) (fn y => fn info =>
         k y (andE1 info) (andE2 info))
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-    fun setSingleton s = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [(valOf (setPart (concl s)))]) s
+    fun setSingleton s = use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [(valOf (setPart (concl s)))]) s
     val zv = DefGen.fresh_var ()
     val z = EVar zv
     val rankEmpty =
       let
         val U = cup (successors Q emp)
         val down = subI U emp zv (fromRank emp (hyp [In z U] (In z U)) (fn y => fn my => fn _ =>
-          botE (negE (lift (gl_of my) (freshAll thm_not_in_emptyset [y])) my) (In z emp)))
-      in eqTrans (rankEq setEmpty) (eqI down (freshAll thm_emptyset_subclass_all [U])) end
+          botE (negE (lift (gl_of my) (allE thm_not_in_emptyset [y])) my) (In z emp)))
+      in eqTrans (rankEq setEmpty) (eqI down (allE thm_emptyset_subclass_all [U])) end
     val thm_set_rank_singleton = DefGen.verify "thm_set_rank_singleton" (generalize vy (fn y =>
       let
         val g = [Set y]
@@ -302,7 +302,7 @@ in
     fun next s eq =
       let val (_,a) = dest_eq (concl eq)
           val y = valOf (setPart (concl s))
-          val law = use (freshAll thm_set_rank_singleton [y]) s
+          val law = use (allE thm_set_rank_singleton [y]) s
       in rw eq (Eq (rank (sng y)) (succ a)) law end
   in
     val thm_set_rank_emptyset = DefGen.verify "thm_set_rank_emptyset" rankEmpty

@@ -110,7 +110,7 @@ local
   (* the same in NotFreeCodes(x): a fact is t in TermCodes and t in NotFreeCodes(x) *)
   fun notFreeOperator x gl name facts =
     let
-      val closed = lift gl (allE (EqSubst.freshen thm_not_free_codes_closed) [x])
+      val closed = lift gl (allE thm_not_free_codes_closed [x])
       fun step i ts parts = apply (notFreeClosure x) closed (notFreeCodes x) i ts parts
       fun list [] = (lift gl (formed emptyList []),step emptyList [] [])
         | list ((f,n) :: rest) =
@@ -145,7 +145,7 @@ in
   (* the i-th pair of the rules is a set, from its premises *)
   (* m : (a,b) in K ==> a set /\ b set *)
   fun partSets m = partsAreSets (in_set m)
-  fun numeralCodeTerm k = use (freshAll lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
+  fun numeralCodeTerm k = use (allE lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
   fun rulePairSet i facts =
     if i = 0 then pairIsSet emptySet (in_set lem_empty_set_code_is_term)
     else if i < pairPlace then pairIsSet (numeralSet i) (in_set (numeralCodeTerm i))
@@ -189,33 +189,33 @@ in
           let val z = #result (List.nth (codeTermRules,i)) ts
               val ab = pairParts z
           in into' ab (rulePairSet i facts) (prove i ts (map out facts)) end)
-        val sub = use (freshAll thm_code_term_pairs_induction [W]) closed
+        val sub = use (allE thm_code_term_pairs_induction [W]) closed
       in fn m => out (into sub m) end
     fun codeFact i = if i = 0 then lem_empty_set_code_is_term else numeralCodeTerm i
     (* e : c = (a,b) ==> Bot, for c the empty set (i = 0) or the tag i *)
     fun noPair i e =
       let val (_,p) = dest_eq (concl e) val (a,b) = pairParts p
       in if i = 0 then emptyIsNoPair e
-         else negE (at (freshAll lem_dunaev_pair_no_empty_member [a,b]) e)
+         else negE (at (allE lem_dunaev_pair_no_empty_member [a,b]) e)
                 (rw e (In emp p) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
   in
     (* a code term is the code of a term *)
     val thm_code_term_is_term = law2 "thm_code_term_is_term" (vc,vt) (fn c => fn t =>
       suppose [] (isCodeTerm (c,t)) (forCodeTerms (fn (_,t) => In t termCodes) (fn i => fn ts => fn facts =>
         if i < pairPlace then codeFact i
-        else use (freshAll lem_pair_code_is_term (List.drop (ts,2))) (joinAnd facts))))
+        else use (allE lem_pair_code_is_term (List.drop (ts,2))) (joinAnd facts))))
 
     (* no name is free in a code term *)
     val thm_code_term_not_free = law3 "thm_code_term_not_free" (vx,vc,vt) (fn x => fn c => fn t =>
       suppose [] (isCodeTerm (c,t)) (fn m =>
         andE2 (forCodeTerms (fn (_,t) => And (In t termCodes) (In t (notFreeCodes x))) (fn i => fn ts => fn facts =>
-          if i = 0 then andI lem_empty_set_code_is_term (freshAll lem_empty_set_code_not_free [x])
+          if i = 0 then andI lem_empty_set_code_is_term (allE lem_empty_set_code_not_free [x])
           else if i < pairPlace then
-            andI (numeralCodeTerm i) (use (freshAll lem_numeral_code_not_free [x,digits i]) (nameMember (Int.toString i)))
+            andI (numeralCodeTerm i) (use (allE lem_numeral_code_not_free [x,digits i]) (nameMember (Int.toString i)))
           else
             let val (f,g) = (hd facts,List.nth (facts,1)) val (s,t) = (List.nth (ts,2),List.nth (ts,3))
-            in andI (use (freshAll lem_pair_code_is_term [s,t]) (andI (andE1 f) (andE1 g)))
-                    (use (freshAll lem_pair_code_not_free [x,s,t]) (joinAnd [andE1 f,andE1 g,andE2 f,andE2 g])) end) m)))
+            in andI (use (allE lem_pair_code_is_term [s,t]) (andI (andE1 f) (andE1 g)))
+                    (use (allE lem_pair_code_not_free [x,s,t]) (joinAnd [andE1 f,andE1 g,andE2 f,andE2 g])) end) m)))
 
     (* a code term of a pair is the code of the pair of a code term of the first and one of the second part *)
     local
@@ -321,7 +321,7 @@ in
             val before_k = if k > 0 then isTable (k - 1) else
               andI (domainSub [] emp emp (fn m => none m (In (#1 (pairParts (subject m))) emp)))
                    (singleValuedI emp (fn (x,y,z) => suppose [] (And (In (pr (x,y)) emp) (In (pr (x,z)) emp)) (fn h => none (andE1 h) (Eq y z))))
-            val th = use (use (freshAll lem_single_valued_one_more [if k = 0 then emp else tableAt (k - 1),setAt k,codeAt k])
+            val th = use (use (allE lem_single_valued_one_more [if k = 0 then emp else tableAt (k - 1),setAt k,codeAt k])
                               (if k = 0 then emptySet else numeralSet k)) before_k
             val sub = Sub (domain (tableAt k)) (num (k + 1))
           in andI (if k = lastTag then andE1 th
@@ -367,14 +367,14 @@ in
               val (c,s) = pairParts (subject member)
               fun other u m =
                 if i < pairPlace then
-                  let val either = use (freshAll lem_code_term_unique_or_pair [c,s,u]) (both (at member m) m)
+                  let val either = use (allE lem_code_term_unique_or_pair [c,s,u]) (both (at member m) m)
                       val (p,e) = dest_or (concl either) and gl = gl_of m
                   in orE either
                        (choose (hyp (p :: gl) p) (fn _ => fn ex => choose ex (fn _ => fn e => botE (noPair i e) (Eq s u))))
                        (hyp (e :: gl) e) end
                 else
                   let val [a,b,_,s2] = ts
-                  in choose (use (freshAll thm_code_term_of_pair [a,b,u]) m) (fn t1 => fn ex => choose ex (fn t2 => fn fact =>
+                  in choose (use (allE thm_code_term_of_pair [a,b,u]) m) (fn t1 => fn ex => choose ex (fn t2 => fn fact =>
                        let val [whole,first,second] = splitAnd 3 fact
                            fun same k m = use (allE (andE2 (at (List.nth (facts,k)) m)) [#2 (pairParts (subject m))]) m
                            val e1 = rw (same 0 first) (Eq s (pairCode (t1,s2))) (eqRefl (gl_of fact) s)
@@ -401,7 +401,7 @@ in
       suppose [] (And (In a dom) (In b dom)) (fn h =>
         termOf (andE1 h) (fn s => fn first => termOf (at (andE2 h) first) (fn t => fn second =>
           hasTerm (ruleAt pairPlace [a,b,s,t] [at first second,second])))))
-    fun pairIn a b = use (freshAll lem_pair_has_code_term [subject a,subject b]) (both a b)
+    fun pairIn a b = use (allE lem_pair_has_code_term [subject a,subject b]) (both a b)
     fun shapeIn gl facts shape =
       let fun go (Part i) = List.nth (facts,i)
             | go (Tag k) = lift gl (tagIn k)
@@ -415,13 +415,13 @@ in
       | memberIn k m =
           let val (x,a) = (subject m,num (k - 1))
               val m = rw (Thm.PedestalDef (List.nth (numeral_certs,k)) []) (In x (ord_succ_of a)) m
-              val m = rw (freshAll (Thm.PedestalDef def_successor_cert [va]) [a]) (In x (succ a)) m
+              val m = rw (allE (Thm.PedestalDef def_successor_cert [va]) [a]) (In x (succ a)) m
           in VonNeumannStageKit.succCases a m (memberIn (k - 1)) (fn e => rw (eqSym e) (In x dom) (at (tagIn (k - 1)) e)) end
     val bitsSub = subset (num 2) (memberIn 2)
   in
     val lem_pair_has_code_term = lem_pair_has_code_term
     val thm_name_codes_have_code_terms = DefGen.verify "thm_name_codes_have_code_terms"
-      (use (freshAll thm_name_codes_induction [dom])
+      (use (allE thm_name_codes_induction [dom])
         (NameClosureKit.nameClosedI [] dom emptyIn (fn facts =>
           List.foldr (fn (b,rest) => pairIn (into bitsSub b) rest) (hd facts) (tl facts))))
     val thm_variable_codes_have_code_terms = DefGen.verify "thm_variable_codes_have_code_terms"
@@ -442,10 +442,10 @@ in
          val closed = closedI [va,vb,vd] rules closure [] dom (fn i => fn _ => fn facts =>
            let val {domain,shape,...} = List.nth (syntaxSteps,i)
            in shapeIn (glOf facts) (ListPair.map (fn (s,m) => sortIn s m) (domain,facts)) shape end)
-       in use (freshAll thm_syntax_code_induction [dom,dom,dom]) closed end)
+       in use (allE thm_syntax_code_induction [dom,dom,dom]) closed end)
     val formulasIn = andE2 (andE1 thm_syntax_codes_have_code_terms)
     val thm_context_codes_have_code_terms = DefGen.verify "thm_context_codes_have_code_terms"
-      (use (freshAll thm_context_codes_induction [dom])
+      (use (allE thm_context_codes_induction [dom])
         (closedI (List.take (letterNames,2)) contextRules (conjunction contextRules (fn W => unf def_context_closed_cert [W])) [] dom
           (fn i => fn _ => fn facts => if i = 0 then emptyIn else pairIn (into formulasIn (hd facts)) (List.nth (facts,1)))))
     val thm_sequent_codes_have_code_terms = DefGen.verify "thm_sequent_codes_have_code_terms"

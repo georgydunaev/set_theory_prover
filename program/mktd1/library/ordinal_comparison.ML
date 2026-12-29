@@ -6,7 +6,7 @@ local
       val kv = DefGen.fresh_var () and av = DefGen.fresh_var ()
       val a = EVar av
       val stages = CKappa (ClassBound kv (property (EVar kv)))
-      val rule = allE (EqSubst.freshen thm_3_71_transitive_class_induction) [on,stages]
+      val rule = allE thm_3_71_transitive_class_induction [on,stages]
       val dom = EInject (CHBinInter (on,Power stages))
       val g = In a dom :: base
       val pair = andE2 (fwd (elem def_bininter_cert [on,Power stages] a) (hyp g (In a dom)))
@@ -36,7 +36,7 @@ local
                (fn gt => orI1 (Or (Eq b a) (In a b)) gt)
   fun transAt member =
     let val t = #1 (dest_in (concl member))
-        val ordT = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [t]) member
+        val ordT = use (allE thm_in_on_to_ordinal [t]) member
     in fwd (unf def_transitive_class_cert [t]) (andE1 (fwd (unf def_ordinal_class_cert [t]) ordT)) end
 
   (* When neither ordinal is an element of the other, compare each
@@ -100,7 +100,7 @@ local
           in use (earlier (andE1 facts)) (andE2 facts) end)
         val gy = In y s :: gn
         val onY = subE (hyp gy domain) (hyp gy (In y s))
-        val comparison = use (allE (use (allE (EqSubst.freshen lem_ordinal_trichotomy) [a])
+        val comparison = use (allE (use (allE lem_ordinal_trichotomy [a])
                                         (lift gy onA)) [y]) onY
         val (less,rest) = dest_or (concl comparison)
         val (equal,below) = dest_or rest
@@ -137,7 +137,7 @@ local
   val sub = Sub s on
   val nonempty = Ex vz (In z s)
   val base = [nonempty,sub]
-  val least = use (use (allE (EqSubst.freshen lem_nonempty_ordinal_subclass_has_least_element) [s])
+  val least = use (use (allE lem_nonempty_ordinal_subclass_has_least_element [s])
                        (hyp base sub)) (hyp base nonempty)
   val mv = DefGen.fresh_var ()
   val m = EVar mv
@@ -156,7 +156,7 @@ local
         val a = EVar v
         val ga = In a s :: gm
         val aOn = subE (hyp ga sub) (hyp ga (In a s))
-        val aOrd = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [a]) aOn
+        val aOrd = use (allE thm_in_on_to_ordinal [a]) aOn
         val transA = fwd (unf def_transitive_class_cert [a]) (andE1 (fwd (unf def_ordinal_class_cert [a]) aOrd))
         val order = use (allE (andE2 fact) [a]) (hyp ga (In a s))
         val ge = Eq m a :: ga and gl = In m a :: ga

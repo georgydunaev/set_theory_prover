@@ -795,7 +795,7 @@ local
       val Img = rangeClass (enabled x) ext
       val setImg = rangeSet thFib Img ext
       val U = EInject (CHUnion Img)
-      val setU = use (allE (EqSubst.freshen thm_union_set_from_tarski) [Img]) setImg
+      val setU = use (allE thm_union_set_from_tarski [Img]) setImg
       val zv = fresh ()
       val z = EVar zv
       val hz = In z W
@@ -844,7 +844,7 @@ local
         in use (allE atN [x]) (lift g' thX) end
       val (Img, setImg) = setRange setOm f
       val U = EInject (CHUnion Img)
-      val setU = use (allE (EqSubst.freshen thm_union_set_from_tarski) [Img]) setImg
+      val setU = use (allE thm_union_set_from_tarski [Img]) setImg
       val Tx = Tat x
       fun node u = pr (pr1 u, lab (pr2 u))
       val rv = fresh ()

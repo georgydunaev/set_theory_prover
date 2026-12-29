@@ -10,8 +10,8 @@ local
   val g = [In b on,closedS,In a on]
   val onA = hyp g (In a on) and onB = hyp g (In b on) and closed = hyp g closedS
   val J = iteration (S,a)
-  val inOnJ = use (use (freshAll thm_ordinal_iteration_in_on [S,a]) onA) closed
-  val eq = equationAt (solutionFacts (use (freshAll thm_ordinal_iteration_solution [S,a]) (in_set onA))) onB
+  val inOnJ = use (use (allE thm_ordinal_iteration_in_on [S,a]) onA) closed
+  val eq = equationAt (solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set onA))) onB
   val K = familyOf eq
   val members = generalize vz (fn z =>
     let
@@ -68,7 +68,7 @@ fun iteratedOperation {mapCert,mapOf,operation,opCert,start,startOn,step,stepOn,
       (renamed [va] (allI av (impI (renamed [vx] (mapValue base mapCert [a] (fn x => step (x,a))
          (fn m => in_set (stepOn m (lift (gl_of m) ma))))))))
     fun valueAt ma mx = let val g = longest [ma,mx]
-      in use (allE (use (freshAll value [subject ma]) (lift g ma)) [subject mx]) (lift g mx) end
+      in use (allE (use (allE value [subject ma]) (lift g ma)) [subject mx]) (lift g mx) end
     fun closedMap ma =
       let val a = subject ma val g0 = gl_of ma val xv = DefGen.fresh_var () val x = EVar xv
           val g = In x on :: g0 val mx = hyp g (In x on)
@@ -76,12 +76,12 @@ fun iteratedOperation {mapCert,mapOf,operation,opCert,start,startOn,step,stepOn,
     and renamed' v th = allI v (allE th [EVar v])
     fun defAt a b = unf opCert [a,b]
     val closed = DefGen.verify ("thm_ordinal_" ^ label ^ "_in_on") (law2 (va,vb) (fn (a,b) => fn (ma,mb) =>
-      let val th = use (use (freshAll thm_ordinal_iteration_in_on [mapOf a,start]) (lift (gl_of ma) startOn)) (closedMap ma)
+      let val th = use (use (allE thm_ordinal_iteration_in_on [mapOf a,start]) (lift (gl_of ma) startOn)) (closedMap ma)
       in rw (lift (gl_of ma) (eqSym (defAt a b))) (In (operation (a,b)) on) (use (allE th [b]) mb) end))
     fun opIn ma mb = by closed [ma,mb] []
     val members = DefGen.verify ("thm_ordinal_" ^ label ^ "_one_step") (law2 (va,vb) (fn (a,b) => fn (ma,mb) =>
       let val g = gl_of ma
-          val rule = use (allE (use (use (freshAll thm_ordinal_iteration_members [mapOf a,start])
+          val rule = use (allE (use (use (allE thm_ordinal_iteration_members [mapOf a,start])
                         (lift g startOn)) (closedMap ma)) [b]) mb
       in generalize vz (fn z =>
         let

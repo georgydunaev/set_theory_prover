@@ -115,7 +115,7 @@ in
           val pure = andE2 (andE2 (fwd (unf def_family_cert [f]) (andE1 (fwd (unf def_class_function_cert [f]) cfF))))
           val pairs = use (allE (at (fwd (unf def_pure_graph_cert [f]) pure) m) [p]) m
           val agreement = fwd (unf def_graph_agreement_cert [f,g])
-            (use (use (freshAll thm_class_function_agreement [f,g]) cfF) cfG)
+            (use (use (allE thm_class_function_agreement [f,g]) cfF) cfG)
           val inside = choose pairs (fn a => fn more => choose more (fn b => fn info =>
             let
               val eq = andE2 (andE2 info)
@@ -133,12 +133,12 @@ in
       suppose (gl_of h) (allIn vx X (fn x => Eq (app f x) (app g x))) (fn same =>
         let
           val F = facts (X,A) (at (andE1 h) same) and G = facts (X,A) (at (andE2 h) same)
-          fun half f g F G k = forMembers (use (freshAll thm_functions_agreeing_sub [X,f,g])
+          fun half f g F G k = forMembers (use (allE thm_functions_agreeing_sub [X,f,g])
             (andI (andI (#cf F) (#cf G)) (andI (#domain F) (#domain G)))) k
         in eqI (half f g F G (atMember same)) (half g f G F (fn m => eqSym (atMember same m))) end)) | _ => err "extensional")
   (* mf, mg : f, g in Functions(X,A);  k : m : x in X ==> f(x) = g(x) *)
   fun extensional (X,A) mf mg k =
-    forMembers (use (freshAll thm_functions_extensional [X,A,subject mf,subject mg]) (andI mf mg)) k
+    forMembers (use (allE thm_functions_extensional [X,A,subject mf,subject mg]) (andI mf mg)) k
 
   (* X set, p /= q in A: the subset S of X goes to the function that is p on S and q elsewhere *)
   val thm_power_class_injects_into_functions = law "thm_power_class_injects_into_functions" [vX,vA,vp,vq] (fn [X,A,p,q] =>
@@ -203,7 +203,7 @@ in
           val zv = DefGen.fresh_var () and yv = DefGen.fresh_var ()
           fun body f z = And (In z Q) (In (CPr2 z) (e (app f (CPr1 z))))
           fun code f = CKappa (ClassBound zv (body f (EVar zv)))
-          val setQ = use (use (freshAll thm_class_product_set [X,X]) (lift g0 setX)) (lift g0 setX)
+          val setQ = use (use (allE thm_class_product_set [X,X]) (lift g0 setX)) (lift g0 setX)
         in injection g0 F (Power Q) code
              (fn f => fn m =>
                let val g = In (EVar zv) (code f) :: gl_of m
@@ -241,10 +241,10 @@ in
         let
           val g = gl_of small
           val setX = lift g (andE2 inf)
-          val up = use (use (freshAll thm_functions_inject_into_power_of_square [X,A]) setX) small
+          val up = use (use (allE thm_functions_inject_into_power_of_square [X,A]) setX) small
           val square = squareLe (at (andE1 inf) small)
-          val upper = leTrans up (use (freshAll thm_power_class_monotone [prod (X,X),X]) square)
-          val lower = use (use (freshAll thm_power_class_injects_into_functions [X,A,p,q]) setX) (lift g pq)
+          val upper = leTrans up (use (allE thm_power_class_monotone [prod (X,X),X]) square)
+          val lower = use (use (allE thm_power_class_injects_into_functions [X,A,p,q]) setX) (lift g pq)
         in sameSize upper lower end))) | _ => err "functions cardinality")
 
   (* The diagonal step.  m : i in I,  large : not B <~ D,  every g with rel(g,v) has code g in D,
@@ -304,7 +304,7 @@ in
               fun rel i g v = And (In g P) (And (Eq (CPr1 (e g)) i) (Eq (app g i) v))
               fun pick i = diagonalChoice (gv,vv) (app G i) (rel i)
               fun chosen i = CEps (pick i)
-              fun parts mg = use (freshAll thm_sigma_proj [F,e (subject mg)]) (eIn mg)
+              fun parts mg = use (allE thm_sigma_proj [F,e (subject mg)]) (eIn mg)
               fun factAtVariable m =
                 let
                   val i = subject m
@@ -334,7 +334,7 @@ in
               val family = TypeFormerModels.family_intro TypeFormerModels.family_membership (f,G)
                 (eqTrans domain (eqSym domG)) (bwd over (allI xv (impI
                 (rw (eqSym (value mI)) (In (app f (EVar xv)) (app G (EVar xv))) (andE1 (fact mI))))))
-              val inP = bwd (freshAll thm_dependent_product_characterization [G,f])
+              val inP = bwd (allE thm_dependent_product_characterization [G,f])
                 (andI function family)
               val m = andE1 (andE1 (parts inP))
               val i = subject m

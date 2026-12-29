@@ -23,21 +23,19 @@ local
   (* [WHY] (d, e) is made of two marks (def_dunaev_ordered_pair), and every member of mark(d, n) is
      {0, n} or {{{{a}}}, n} with a in d; all of them lie in P(P(P(P(w)))).  With heredity this gives that (d, e) is
      a set; at a finite stage it gives that V_omega is closed under pairs (thm_hf_pair_closed). *)
-  val power_iff_l = EqSubst.freshen thm_in_power_iff
-  val emp_sub_l = EqSubst.freshen thm_emptyset_subclass_all
   val th_emp_set = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
   fun pow_in thSet thSub =
-    let val (t, S) = dest_sub (concl thSub) in bwd (allE power_iff_l [S, t]) (andI thSet thSub) end
+    let val (t, S) = dest_sub (concl thSub) in bwd (allE thm_in_power_iff [S, t]) (andI thSet thSub) end
   fun pair_set thA thB =
     let
       val ta = case setPart (concl thA) of SOME t => t | NONE => err "pair_set"
       val tb = case setPart (concl thB) of SOME t => t | NONE => err "pair_set"
     in
-      use (allE (EqSubst.freshen (PairSetAx (vA) (vB))) [ta, tb]) (andI thA thB)
+      use (allE (PairSetAx (vA) (vB)) [ta, tb]) (andI thA thB)
     end
   fun sng_set thA =
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
-    in use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [ta]) thA end
+    in use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [ta]) thA end
   (* gl |- a in S  ==>  gl |- {a} c= S *)
   val lem_singleton_of_member_is_subclass = lawUnder "lem_singleton_of_member_is_subclass" [va,vS]
     (fn [a,S] => [In a S] | _ => err "singleton")
@@ -66,7 +64,7 @@ local
     in citeLaw lem_pair_of_members_is_subclass [a, b, S] [thA, thB] end
   fun in_pow_sng thA = pow_in (sng_set (in_set thA)) (sng_sub thA)
   fun in_pow_pair thA thB = pow_in (pair_set (in_set thA) (in_set thB)) (pair_sub thA thB)
-  fun emp_in_pow gl S = pow_in (lift gl th_emp_set) (lift gl (allE emp_sub_l [S]))
+  fun emp_in_pow gl S = pow_in (lift gl th_emp_set) (lift gl (allE thm_emptyset_subclass_all [S]))
   fun union_sub thA thB =
     let
       val (A, S) = dest_sub (concl thA)
@@ -199,7 +197,7 @@ in
       val th_e = andE2 th_de
       val P = up (d, e)
       val W = EInject (CHUnion P)
-      val th_W_set = use (allE (EqSubst.freshen thm_union_set_from_tarski) [P]) (pair_set th_d th_e)
+      val th_W_set = use (allE thm_union_set_from_tarski [P]) (pair_set th_d th_e)
       (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
       fun comp_sub C thC orC =
         let
@@ -217,10 +215,10 @@ in
       val th_eW = comp_sub e th_e (orI2 (Eq e d))
       val powers = List.foldl (fn (_, S) => Power S) W [1, 2, 3, 4]
       val th_powers_set = #1 (List.foldl (fn (_, (th, S)) => (use (PowSetAx S) th, Power S)) (th_W_set, W) [1, 2, 3, 4])
-      val th_sub = use (allE (EqSubst.freshen lem_dunaev_pair_in_powers) [d, e, W]) (andI th_dW th_eW)
+      val th_sub = use (allE lem_dunaev_pair_in_powers [d, e, W]) (andI th_dW th_eW)
     in
       DefGen.verify "lem_dunaev_pair_set" (allI vd (allI ve (impI
-        (use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [pr (d, e), powers]) (andI th_sub th_powers_set)))))
+        (use (allE (HeredityAx (vA) (vB)) [pr (d, e), powers]) (andI th_sub th_powers_set)))))
     end
 end;
 

@@ -80,7 +80,7 @@ struct
   (* th at the classes args states the formula expected
      [WHY] Compared at arguments, since the bound names of a theorem are those of the file that proves it. *)
   fun check law th args expected =
-    if SeqKitBase.concl (SeqKitBase.allE (EqSubst.freshen th) args) = expected then ()
+    if SeqKitBase.concl (SeqKitBase.allE th args) = expected then ()
     else raise PairLawError (law ^ " does not state the formula in mktd1/library/ordered_pairs.ML")
 
   fun injectivity pair = Impl (Eq (pair (A, B)) (pair (C, D))) (And (Eq A C) (Eq B D))
@@ -145,7 +145,7 @@ struct
   local
     open GlobVar PairLaw SeqKitBase
     val sets = And (And (Set A) (Set B)) (And (Set C) (Set D))
-    val law = allE (EqSubst.freshen P.injective) [A, B, C, D]
+    val law = allE P.injective [A, B, C, D]
     val equal = Eq (pair (A, B)) (pair (C, D))
   in
     val injective_on_sets =
@@ -220,9 +220,9 @@ struct
 
   local
     open SeqKit
-    val first_l = EqSubst.freshen P.first_of_pair and second_l = EqSubst.freshen P.second_of_pair
-    val pair_set_l = EqSubst.freshen P.pair_set and set_iff_l = EqSubst.freshen P.set_iff
-    val injective_l = EqSubst.freshen P.injective and not_empty_l = EqSubst.freshen P.not_empty
+    val first_l = P.first_of_pair and second_l = P.second_of_pair
+    val pair_set_l = P.pair_set and set_iff_l = P.set_iff
+    val injective_l = P.injective and not_empty_l = P.not_empty
     fun sameContext (a, b) =
       let val gl = if length (gl_of a) >= length (gl_of b) then gl_of a else gl_of b in (lift gl a, lift gl b) end
     fun setTerm th = case setPart (concl th) of SOME t => t | NONE => raise Fail "PairRules: not a statement 't set'"

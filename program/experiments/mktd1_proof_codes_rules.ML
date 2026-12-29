@@ -215,8 +215,8 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxNameKit SyntaxRelationKit
   val (vm,vn,va,vb) = (vari "m",vari "n",vari "a",vari "b")
-  val injective = EqSubst.freshen DunaevPair.injective
-  val differentBits = use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)
+  val injective = DunaevPair.injective
+  val differentBits = use (allE lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)
   fun remember table (key : string) compute = case List.find (fn (k,_) => k = key) (!table) of
       SOME (_,v : Thm) => v | NONE => let val v = compute () in table := (key,v) :: !table; v end
   val lemmas = ref ([] : (string * Thm) list)
@@ -241,7 +241,7 @@ local
   fun lastStep k = lemma ("lem_name_not_empty_" ^ name k) (fn nm => law1 nm vm (fn m =>
     let val e = Ident Fau (Eq (bits_in_front k m) emp)
         val e = eqTrans (eqSym (at (bitsEqual k m) e)) e val (a,b) = pairOf (#1 (dest_eq (concl e)))
-    in negI (negE (at (freshAll lem_dunaev_pair_not_empty [a,b]) e) e) end))
+    in negI (negE (at (allE lem_dunaev_pair_not_empty [a,b]) e) e) end))
   val turned = law2 "lem_name_differs_turned" (vm,vn) (fn m => fn n => suppose [] (Neg (Eq m n)) (fn h =>
     let val f = Eq n m in negI (let val e = hyp (f :: gl_of h) f in negE (at h e) (eqSym e) end) end))
   fun letterStep c = lemma ("lem_name_letter_" ^ name (ord c)) (fn nm => law1 nm vm (fn m => suppose [] (In m nameCodes) (fn h =>
@@ -256,9 +256,9 @@ local
        | NONE => let val v = compute () in Array.update (differences,i,(key,v) :: Array.sub (differences,i)); v end end
   fun key ks = String.implode (map (fn k => chr (65 + k)) ks)
   fun differ (js,ks) = shared (key js ^ "/" ^ key ks) (fn () => case (js,ks) of
-      (j :: js,k :: ks) => if j = k then mp (allE_raw (sameStep j) [term js,term ks]) (differ (js,ks)) else allE_raw (differentStep j k) [term js,term ks]
-    | (j :: js,[]) => allE_raw (lastStep j) [term js]
-    | ([],_ :: _) => mp (allE_raw turned [term ks,emp]) (differ (ks,[]))
+      (j :: js,k :: ks) => if j = k then mp (DefGen.inst_all (sameStep j) [term js,term ks]) (differ (js,ks)) else DefGen.inst_all (differentStep j k) [term js,term ks]
+    | (j :: js,[]) => DefGen.inst_all (lastStep j) [term js]
+    | ([],_ :: _) => mp (DefGen.inst_all turned [term ks,emp]) (differ (ks,[]))
     | ([],[]) => err "namesDiffer: the names are equal")
 in
   (* |- ~ code of s = code of t *)
@@ -266,7 +266,7 @@ in
   (* |- code of s in NameCodes *)
   fun nameMember "" = nameMemberBefore emptyName ""
     | nameMember s = remember members s (fn () =>
-        let val rest = String.extract (s,1,NONE) in mp (allE_raw (letterStep (String.sub (s,0))) [nameTerm rest]) (nameMember rest) end)
+        let val rest = String.extract (s,1,NONE) in mp (DefGen.inst_all (letterStep (String.sub (s,0))) [nameTerm rest]) (nameMember rest) end)
   (* the same facts for constants a and b for the codes *)
   val lem_name_constant = law2 "lem_name_constant" (va,vm) (fn a => fn m => suppose [] (And (Eq a m) (In m nameCodes)) (fn h =>
     rw (eqSym (andE1 h)) (In a nameCodes) (andE2 h)))
@@ -332,8 +332,8 @@ local
         [] => prove ts []
       | ps => suppose [] (conjAll ps) (fn h => at (prove ts (splitAnd (length ps) h)) h))
   val formation = SyntaxClosureKit.syntaxStepsOf leastClasses thm_syntax_codes_closed
-  val closedNotFree = freshAll thm_not_free_codes_closed
-  val closedSubstitution = freshAll thm_substitution_pairs_closed
+  val closedNotFree = allE thm_not_free_codes_closed
+  val closedSubstitution = allE thm_substitution_pairs_closed
   fun sortFacts (st : step) ts = ListPair.map (fn (t,s) => In t (sortOf s)) (ts,#domain st)
   fun stepLaws (i,st as {domain,result,...} : step) =
     let
@@ -342,7 +342,7 @@ local
       val treeParts = List.filter (fn (_,s) => isTree s) (indexed domain)
       fun part ts i = List.nth (ts,i)
       val formed = lawFrom ("lem_code_formation_" ^ k) n (sortFacts st) (fn ts => fn facts =>
-        let val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [subject f]) f | (_,f) => f) (domain,facts)
+        let val codes = ListPair.map (fn (Var,f) => use (allE lem_variable_code [subject f]) f | (_,f) => f) (domain,facts)
             val th = List.nth (formation,i)
         in if null codes then th else use (allE th (map subject codes)) (joinAnd codes) end)
       fun rule y ts facts = apply (notFreeClosure y) (closedNotFree [y]) (notFreeCodes y) i ts facts
@@ -417,7 +417,7 @@ in
   local
     val vD = vari "D"
     val (F,G) = (formulaCodes,contextCodes)
-    fun by lemma ts facts = use (freshAll lemma ts) (joinAnd facts)
+    fun by lemma ts facts = use (allE lemma ts) (joinAnd facts)
     fun implF pF qF = by thm_implication_code_is_formula [subject pF,subject qF] [pF,qF]
     fun longer D pF gF = (* <p,g> is a context *)
       apply (conjunction contextRules (fn W => unf def_context_closed_cert [W])) thm_context_codes_closed contextCodes 1 [subject pF,subject gF] [pF,gF]
@@ -448,7 +448,7 @@ in
       let val iff = unf def_propositional_axiom_cert [z]
       in logical z (bwd iff (auto [byDefinition cert z ts facts] (rhsOf iff))) end
     fun axiomAt D gF z ax =
-      by SyntaxCalculusKit.lem_derivable_by_axiom [D,subject gF,z] [gF,use (freshAll thm_logical_axiom_is_formula [z]) ax,orI1 (In z D) ax]
+      by SyntaxCalculusKit.lem_derivable_by_axiom [D,subject gF,z] [gF,use (allE thm_logical_axiom_is_formula [z]) ax,orI1 (In z D) ax]
     val connectives = [(def_implication_axiom_cert,implicationAxiom),(def_conjunction_axiom_cert,conjunctionAxiom),
                        (def_disjunction_axiom_cert,disjunctionAxiom),(def_negation_axiom_cert,negationAxiom),
                        (def_biconditional_axiom_cert,biconditionalAxiom)]
@@ -550,7 +550,7 @@ in
               val iff = unf def_context_inclusion_cert [emp,g]
               val inclusion = bwd iff (let val (x,_) = dest_fora (rhsOf iff) in CardinalKit.generalize x (fn q =>
                 suppose (gl_of h) (And (In q F) (inContext q emp)) (fn m =>
-                  botE (negE (at (freshAll lem_empty_context_no_member [q]) m) (andE2 m)) (inContext q g))) end)
+                  botE (negE (at (allE lem_empty_context_no_member [q]) m) (andE2 m)) (inContext q g))) end)
               val emptyF = at (apply (conjunction contextRules (fn W => unf def_context_closed_cert [W])) thm_context_codes_closed contextCodes 0 [] []) h
             in include' D emptyF gF pF inclusion d end
         | _ => err "everywhere"))
@@ -581,11 +581,11 @@ in
       val (x,y,s) = (vari "x",vari "y",vari "s")
       fun instanceFact [x,s,p,q] facts = bwd (unf def_term_instance_cert [x,s,p,q]) (joinAnd facts) | instanceFact _ _ = err "instanceFact"
       fun all (x,p) = writtenTerm (universalCode (x,p)) and some (x,p) = writtenTerm (existentialCode (x,p))
-      val variableIsTerm = law1 "lem_translated_variable" y (fn y => suppose [] (In y nameCodes) (fn h => toWritten (use (freshAll thm_variable_code_is_term [y]) h)))
+      val variableIsTerm = law1 "lem_translated_variable" y (fn y => suppose [] (In y nameCodes) (fn h => toWritten (use (allE thm_variable_code_is_term [y]) h)))
       fun freshFact D [x,y,p,q] [xN,yN,pF,qF,pair,free] =
             let val v = SyntaxCodeKit.variableCode y
             in bwd (unf def_fresh_instance_cert [x,y,p,q])
-                 (joinAnd [yN,instanceFact [x,v,p,q] [xN,use (freshAll variableIsTerm [y]) yN,pF,qF,pair],
+                 (joinAnd [yN,instanceFact [x,v,p,q] [xN,use (allE variableIsTerm [y]) yN,pF,qF,pair],
                            fromWritten (universalCode (x,p)) free]) end
         | freshFact _ _ _ = err "freshFact"
       fun freshPremises (x,y,p,q) = [In x nameCodes,In y nameCodes,In p F,In q F,In (pr (p,q)) (substitutionPairs (x,SyntaxCodeKit.variableCode y)),

@@ -55,7 +55,7 @@ local
   fun valueAt thP single =
     let val (p, f) = dest_in (concl thP)
         val (x, b) = pairParts p
-        val law = allE (EqSubst.freshen (Mktd1Reader.theorem "lem_single_valued_graph_value")) [f, x, b]
+        val law = allE (Mktd1Reader.theorem "lem_single_valued_graph_value") [f, x, b]
     in use (use law single) thP end
 
   (* ---- set functions: gl |- f in Arrow(A, X) ---- *)
@@ -179,7 +179,7 @@ local
   val algebra = algebraFm (B, X, aF) (hxv, hkv)
   val g0 = [algebra]
   fun algAt thX thK = use (allE (lift (gl_of thX) (hyp g0 algebra)) [subject thX, subject thK]) (andI thX thK)
-  fun wIntro thX thF = use (allE w_intro_l [B, subject thX, subject thF]) (andI thX thF)
+  fun wIntro thX thF = use (allE thm_w_intro [B, subject thX, subject thF]) (andI thX thF)
 
   (* ---- Rec ---- *)
   val cxv = fresh () and cfv = fresh () and ckv = fresh () and cbv = fresh ()

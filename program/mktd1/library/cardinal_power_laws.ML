@@ -86,8 +86,8 @@ in
           val someB = choose some (fn _ => fn m => withClassInjection A B (at ab m) (fn g => fn _ => fn eIn => fn _ =>
             let val r = eIn (lift g m) in exI (hasMember B) (subject r) r end))
           fun one (X,Y,A,B) setX setY xy ab someB = leTrans
-            (use (use (freshAll thm_functions_monotone_values [X,A,B]) setX) ab)
-            (use (use (use (freshAll thm_functions_monotone_domain [X,Y,B]) setY) xy) someB)
+            (use (use (allE thm_functions_monotone_values [X,A,B]) setX) ab)
+            (use (use (use (allE thm_functions_monotone_domain [X,Y,B]) setY) xy) someB)
         in sameSize (one (X,Y,A,B) setX setY xy ab someB) (one (Y,X,B,A) setY setX yx ba some) end))) | _ => err "cong")
 
   (* (kappa mu)^nu = kappa^nu mu^nu *)
@@ -133,7 +133,7 @@ in
         val g0 = gl_of sets
         val setX = andE1 sets and setY = andE2 sets
         val P = prod (X,Y) and K = F (X,A)
-        val setP = use (use (freshAll thm_class_product_set [X,Y]) setX) setY
+        val setP = use (use (allE thm_class_product_set [X,Y]) setX) setY
         val inner = lambda (X,A) and outer = lambda (Y,K) and flat = lambda (P,A)
         fun ti f y x = app f (pr (x,y))
         fun inside get mf my = get (at setX my) (ti (subject mf) (subject my)) (fn mx => valueAt (P,A) mf (pairIn mx (at my mx)))
@@ -178,7 +178,7 @@ in
         val g0 = gl_of sets
         val setX = andE1 sets and setY = andE2 sets
         val S = csum (X,Y) and Q = prod (F (X,A),F (Y,A))
-        val setS = use (use (freshAll thm_class_sum_set [X,Y]) setX) setY
+        val setS = use (use (allE thm_class_sum_set [X,Y]) setX) setY
         val L1 = lambda (X,A) and L2 = lambda (Y,A) and L = lambda (S,A)
         fun t1 f x = app f (pr (x,tag0)) and t2 f y = app f (pr (y,tag1))
         fun one get mf = get (at setX mf) (t1 (subject mf)) (fn mx => valueAt (S,A) mf (inl Y mx))
@@ -267,7 +267,7 @@ in
                  (orE (at (either h mh) two)
                    (eqTrans (carry f (eqSym same) three) (eqSym three))
                    (eqTrans (at two four) (eqSym four))) end))
-        val down = use (use (freshAll thm_power_class_injects_into_functions [X,T,p,q]) setX)
+        val down = use (use (allE thm_power_class_injects_into_functions [X,T,p,q]) setX)
           (andI (andI pT qT) (andE2 pq))
       in sameSize up_ down end)) | _ => err "two values")
 end;

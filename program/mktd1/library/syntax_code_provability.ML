@@ -163,7 +163,7 @@ local
       val notFreeSteps = hd (splitAnd (3 + length contextSteps) (fwd (unf contextStepsDef [D]) contextFacts))
       val syntax = hd (splitAnd (2 + length notFreeGroupDefs) (fwd (unf notFreeStepsDef [D]) notFreeSteps))
       val substitutionSteps = hd (splitAnd 3 (fwd (unf axiomStepsDef [D]) axiomFacts))
-      fun law th ts facts = List.foldl (fn (f,th) => use th f) (freshAll th ts) facts
+      fun law th ts facts = List.foldl (fn (f,th) => use th f) (allE th ts) facts
       (* the instance of a step: others are the closed class terms before the code terms, with the proofs that they are closed *)
       fun instance kind (others,closed) ms facts =
         ruleFor kind (D,[],others @ map codeTermOf ms) (map (lift gl) closed @ map closedByTerm ms) (step D steps kind) facts
@@ -279,7 +279,7 @@ in
                   in provableAt classed eq th end)))
             in intoClass classed (resultSet i ts facts) th end)
         in suppose (gl_of given) (In z (derivableSequents E)) (fn m =>
-             outOfClass classed (into (use (freshAll thm_derivable_sequents_induction [E,W]) closed) m)) end))
+             outOfClass classed (into (use (allE thm_derivable_sequents_induction [E,W]) closed) m)) end))
     | _ => err "thm_derives_derivable_sequents")
 
   (* k and t are the code terms of the list l and of the formula code p *)
@@ -290,17 +290,17 @@ in
             val gl = gl_of h val steps = lift gl steps
             val (kT,pT) = (at (andE1 terms) h,at (andE2 terms) h)
             val a = membersCode k
-            val closedA = use (freshAll lem_context_members_code_closed [k]) (closedByTerm kT)
+            val closedA = use (allE lem_context_members_code_closed [k]) (closedByTerm kT)
             val members = generalize vp (fn q => suppose gl (In q (contextMembers l)) (fn m =>
-              use (use (freshAll thm_derives_context_members [D,l,k,q]) (at (hd (allSteps D steps)) m)) (both (at kT m) m)))
-            val fact = use (use (use (freshAll thm_derives_derivable_sequents [D,contextMembers l,a,pr (emp,p)]) steps) (both closedA members))
+              use (use (allE thm_derives_context_members [D,l,k,q]) (at (hd (allSteps D steps)) m)) (both (at kT m) m)))
+            val fact = use (use (use (allE thm_derives_derivable_sequents [D,contextMembers l,a,pr (emp,p)]) steps) (both closedA members))
                          (fwd (provableIff (contextMembers l,p)) h)
           in #instance (deriving gl D steps) ProvableStep ([a],[closedA]) [pT] [pairAt fact (lift gl (ruleAt 0 [] [])) pT] end)))
     | _ => err "thm_derives_provable")
 
   (* D3. Its premise about l is the one that step 4.10 proves for the list of T. *)
   val thm_provable_is_provable = law "thm_provable_is_provable" [vl,vk,vp,vt] (fn [l,k,p,t] =>
-      freshAll thm_derives_provable [contextMembers l,l,k,p,t]
+      allE thm_derives_provable [contextMembers l,l,k,p,t]
     | _ => err "thm_provable_is_provable")
 end;
 
@@ -323,7 +323,7 @@ local
       val S = derivableSequents a
       fun written (Member t,th) = rw (lift (gl_of th) (eqSym (withPairs t))) (In t S) th
         | written (_,th) = th
-      val th = use (allE (EqSubst.freshen lemma) (a :: ts)) (joinAnd (ListPair.map written (premises ts,facts)))
+      val th = use (allE lemma (a :: ts)) (joinAnd (ListPair.map written (premises ts,facts)))
       val same = withPairs (result ts)
     in rw (lift (gl_of th) same) (In (#2 (dest_eq (concl same))) S) th end
   fun prove step ts facts = case (step,ts,facts) of

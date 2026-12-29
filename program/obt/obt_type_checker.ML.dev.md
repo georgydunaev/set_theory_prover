@@ -20,7 +20,10 @@ many subtrees it has. There are no rules of `M` yet.
 their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
 first, and a file that uses a rejected one is refused. So a proof is checked once. The output lists the blocks of the file
 itself, and for each used file the number of rules it assumes and the names of its axioms: a theorem rests on them too. Verdicts of used files are kept in `build/obt_verdicts/`
-under a hash of the type checker and of all texts read.
+under a hash of the type checker, of `tools/theory_check.py`, of the version of Poly/ML and of all texts read; they are not signed
+(decision `systems/signed-verdicts`). Several files that need a check are checked in one Poly process (`ObtFiles.checkEach`): files whose
+lists of used files begin alike share the theory of that beginning, since the type checker goes through the blocks from left to right.
+The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and a numeral above 100000 is refused; the string `"ab"` is a

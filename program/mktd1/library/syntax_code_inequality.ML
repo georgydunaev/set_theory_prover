@@ -84,7 +84,7 @@ in
     suppose [] (bitListClosed W) (leastInduction elemIff bitLists W))
   fun longer bit n = apply bitListClosure thm_bit_lists_closed bitLists 1 [subject bit,subject n] [bit,n]
   val thm_name_codes_are_bit_lists = DefGen.verify "thm_name_codes_are_bit_lists"
-    (use (freshAll thm_name_codes_induction [bitLists])
+    (use (allE thm_name_codes_induction [bitLists])
       (NameClosureKit.nameClosedI [] bitLists (apply bitListClosure thm_bit_lists_closed bitLists 0 [] [])
         (fn n :: bits => List.foldr (fn (b,r) => longer b r) n bits | [] => err "thm_name_codes_are_bit_lists")))
 
@@ -109,7 +109,7 @@ in
                 val z = pr (x,y)
                 val th = exI (Ex b (Ex n (parts z))) x (exI (second z x) y (joinAnd [bit,rest,eqRefl (gl_of bit) z]))
               in into' (longer bit rest) (orI2 (Eq z emp) th) end)
-        in andE2 (andE2 (fwd (kappa_iff W c) (into (use (freshAll thm_bit_lists_induction [W]) closed) m))) end))
+        in andE2 (andE2 (fwd (kappa_iff W c) (into (use (allE thm_bit_lists_induction [W]) closed) m))) end))
   end
 
   (* DerivesUnequal(D,c,d), from  prove first second : Provable(D,<s is not equal to t>)  for the code terms s of c and t of d *)
@@ -191,7 +191,7 @@ in
               bwd (kappa_iff W x) (andI (lift gl setX) (allI w (suppose gl (And (In (EVar w) bitLists) (Neg (Eq x (EVar w)))) (fn h =>
                 let
                   val y = EVar w and goal = derivesUnequal (D,x,EVar w)
-                  val either = use (freshAll lem_bit_list_cases [y]) (andE1 h)
+                  val either = use (allE lem_bit_list_cases [y]) (andE1 h)
                   val (l,r) = dest_or (concl either) and gl = gl_of h
                   val e = hyp (l :: gl) l
                 in orE either (rw (eqSym e) goal (empty (at (andE2 h) e) e))
@@ -203,29 +203,29 @@ in
               if i = 0 then
                 byCases (gl_of steps) emp emptySet
                   (fn different => fn e => botE (negE different (eqSym e)) (derivesUnequal (D,emp,emp)))
-                  (fn _ => fn (bit,n,e) => use (freshAll thm_derives_empty_not_pair [D,subject bit,subject n]) (at steps e))
+                  (fn _ => fn (bit,n,e) => use (allE thm_derives_empty_not_pair [D,subject bit,subject n]) (at steps e))
               else
                 let
                   val [a,m] = ts val (aIn,mIn) = (hd facts,List.nth (facts,1))
                 in byCases (gl_of aIn) (pr (a,m)) (pairIsSet (in_set aIn) (in_set mIn))
-                  (fn _ => fn e => use (freshAll thm_derives_pair_not_empty [D,a,m]) (at steps e))
+                  (fn _ => fn e => use (allE thm_derives_pair_not_empty [D,a,m]) (at steps e))
                   (fn different => fn (bit,n,e) =>
                     let
                       val (b,n') = (subject bit,subject n) and gl = gl_of e
                       val goal = derivesUnequal (D,pr (a,m),pr (b,n'))
                       val same = Eq a b
                       val sameHere = hyp (same :: gl) same and notSame = hyp (Neg same :: gl) (Neg same)
-                      fun byPart th fact = use (freshAll th [D,a,m,b,n']) (andI (at steps fact) fact)
+                      fun byPart th fact = use (allE th [D,a,m,b,n']) (andI (at steps fact) fact)
                       val restDiffers = negI
                         (let val eq = hyp (Eq m n' :: same :: gl) (Eq m n')
-                             val pairs = use (use (freshAll lem_dunaev_pair_equal [a,m,b,n']) (at sameHere eq)) eq
+                             val pairs = use (use (allE lem_dunaev_pair_equal [a,m,b,n']) (at sameHere eq)) eq
                          in negE (at different eq) (eqTrans pairs (eqSym (at e eq))) end)
                       val ih = allE (andE2 (fwd (kappa_iff W m) (at mIn sameHere))) [n']
                     in cases gl same
                          (byPart thm_derives_second_parts_unequal (use ih (andI (at n sameHere) restDiffers)))
                          (byPart thm_derives_first_parts_unequal
-                           (use (freshAll thm_derives_bits_unequal [D,a,b]) (joinAnd [at steps notSame,at aIn notSame,at bit notSame,notSame]))) end) end)
-            val sub = use (freshAll thm_bit_lists_induction [W]) closed
+                           (use (allE thm_derives_bits_unequal [D,a,b]) (joinAnd [at steps notSame,at aIn notSame,at bit notSame,notSame]))) end) end)
+            val sub = use (allE thm_bit_lists_induction [W]) closed
             val all = andE2 (fwd (kappa_iff W c) (into sub (andE1 h)))
           in use (allE all [d]) (andE2 h) end)))
 
@@ -233,7 +233,7 @@ in
     val thm_derives_names_unequal = law3 "thm_derives_names_unequal" (vD,vc,vd) (fn D => fn c => fn d =>
       suppose [] (derivesPairFacts D) (fn steps =>
         suppose (gl_of steps) (conjAll [In c nameCodes,In d nameCodes,Neg (Eq c d)]) (fn h =>
-          use (use (freshAll thm_derives_bit_lists_unequal [D,c,d]) (at steps h))
+          use (use (allE thm_derives_bit_lists_unequal [D,c,d]) (at steps h))
             (joinAnd [into thm_name_codes_are_bit_lists (andE1 h),into thm_name_codes_are_bit_lists (andE1 (andE2 h)),andE2 (andE2 h)]))))
   end
 end;
@@ -297,8 +297,8 @@ local
   val vN = vari "N"
   val zeroInTwo = rw zero (In emp (num 2)) (memberOfNumeral 0 2)
   val bitStep = all [vN,p,q] (suppositions [In P (num 2),In Q (EVar vN)] (fn [b,n] => NameClosureKit.longerI (b,n) | _ => err "bitStep"))
-  val notEmpty = freshAll DunaevPair.not_empty [P,Q]
-  val differentBits = rw zero (Neg (Eq emp (num 1))) (use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1))
+  val notEmpty = allE DunaevPair.not_empty [P,Q]
+  val differentBits = rw zero (Neg (Eq emp (num 1))) (use (allE lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1))
   fun turned th = let val (a,b) = dest_eq (case concl th of EInject (HP (TpNeg f)) => f | _ => err "turned")
                   in negI (negE (lift [Eq b a] th) (eqSym (Ident Fau (Eq b a)))) end
   fun partsDiffer (a,c) pick =
@@ -307,7 +307,7 @@ local
          let val e = hyp (equal :: gl_of (hd facts)) equal
              val parts = equalParts e
          in negI (negE (at (hd facts) e) (pick parts)) end)) end
-  val variableTheorem = all [p] (suppositions [In P nameCodes] (fn facts => use (freshAll lem_variable_code [P]) (hd facts)))
+  val variableTheorem = all [p] (suppositions [In P nameCodes] (fn facts => use (allE lem_variable_code [P]) (hd facts)))
   fun definedBy cert = #2 (dest_eq (concl (unf cert [])))
 in
   val _ = List.app (fn (th,code) => SyntaxClosedFormulaKit.check code th)

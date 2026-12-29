@@ -105,7 +105,7 @@ in
         val place = if i = 0 then orI1 (inContext p g) (eqRefl gl p) else orI2 (Eq p q) (andE1 (inside (List.nth (facts,3))))
         val some = exI (somePlace z) p (exI (someFirst (z,p)) q (exI (someList (z,p,q)) g (andI (eqRefl gl z) place)))
       in bwd (kappa_iff W z) (andI (in_set m) (andI m some)) end)
-    val sub = use (freshAll thm_context_member_pairs_induction [W]) closed
+    val sub = use (allE thm_context_member_pairs_induction [W]) closed
     (* m : z in ContextMemberPairs;  k ts h, with h : z = <p,<q,g>> and (p = q or p in g), for ts = [p,q,g] *)
     fun byPlace m k =
       choose (andE2 (inside (into sub m))) (fn p => fn a => choose a (fn q => fn b => choose b (fn g => fn h => k [p,q,g] h)))
@@ -361,7 +361,7 @@ local
         fun place (_,[]) = err ("no formation step for " ^ former)
           | place (i,(st : SyntaxCodeKit.step) :: rest) = if #shape st = shape' then i else place (i + 1,rest)
         val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,place (0,syntaxSteps))
-        val variable = use (freshAll lem_variable_code [x]) (andE1 a)
+        val variable = use (allE lem_variable_code [x]) (andE1 a)
       in rw (eqSym (unf cert [x,p])) (In (symbol (x,p)) formulaCodes) (use (allE th [variableCode x,p]) (both variable (andE2 a))) end))
 in
   val thm_universal_code_is_formula =
@@ -576,13 +576,13 @@ local
 in
   val thm_not_free_in_empty_context = law1 "thm_not_free_in_empty_context" vy (fn y =>
     notFreeI [] (y,emp) (fn m =>
-      botE (negE (at (freshAll lem_empty_context_no_member [member m]) m) m) (In (member m) (notFreeCodes y))))
+      botE (negE (at (allE lem_empty_context_no_member [member m]) m) m) (In (member m) (notFreeCodes y))))
   val thm_not_free_in_longer_context = law3 "thm_not_free_in_longer_context" (vy,vq,vg) (fn y => fn q => fn g =>
     suppose [] (And (In q (notFreeCodes y)) (notFreeInContext (y,g))) (fn a =>
       notFreeI (gl_of a) (y,pr (q,g)) (fn m =>
         let
           val p = member m
-          val cases = use (freshAll lem_context_member_cases [p,q,g]) m
+          val cases = use (allE lem_context_member_cases [p,q,g]) m
           val (first,later) = dest_or (concl cases)
           fun under f k = k (hyp (f :: gl_of m) f)
         in orE cases

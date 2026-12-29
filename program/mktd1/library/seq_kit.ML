@@ -21,17 +21,15 @@ struct
 
   open SeqKitBase
 
-  val eq_sym_l = EqSubst.freshen thm_eq_sym
-  val eq_trans_l = EqSubst.freshen thm_eq_trans
   val eqSym_alias = alias_rule "eq_sym" "gl |- a = b  ==>  gl |- b = a"
   fun eqSym th =
-    eqSym_alias (fn [e] => let val (a, b) = dest_eq (concl e) in use (allE eq_sym_l [a, b]) e end
+    eqSym_alias (fn [e] => let val (a, b) = dest_eq (concl e) in use (allE thm_eq_sym [a, b]) e end
                   | _ => bad "eq_sym") [th]
   val eqTrans_alias = alias_rule "eq_trans" "gl |- a = b,  gl |- b = c  ==>  gl |- a = c"
   fun eqTrans th1 th2 =
     eqTrans_alias (fn [e1, e2] =>
                      let val (a, b) = dest_eq (concl e1) val (_, c) = dest_eq (concl e2)
-                     in use (allE eq_trans_l [a, b, c]) (andI e1 e2) end
+                     in use (allE thm_eq_trans [a, b, c]) (andI e1 e2) end
                    | _ => bad "eq_trans") [th1, th2]
   val eqRefl_alias = alias_rule "eq_refl" "gl |- t = t"
   fun eqRefl gl t = eqRefl_alias (fn [] => lift gl (allE thm_eq_refl [t]) | _ => bad "eq_refl") []
@@ -40,10 +38,9 @@ struct
   fun rw thEq q th =
     rw_alias (fn [e, a] => fwd (EqSubst.eq_subst_fm [e] (concl a) q) a | _ => bad "rewrite") [thEq, th]
 
-  val in_imp_set_l = EqSubst.freshen thm_in_imp_set
   val in_set_alias = alias_rule "in_set" "gl |- t in X  ==>  gl |- t set"
   fun in_set thIn =
-    in_set_alias (fn [i] => let val (t, X) = dest_in (concl i) in use (allE in_imp_set_l [t, X]) i end
+    in_set_alias (fn [i] => let val (t, X) = dest_in (concl i) in use (allE thm_in_imp_set [t, X]) i end
                    | _ => bad "in_set") [thIn]
 
   (* A law proved once and cited: forall names. h1 --> h2 --> ... --> goal, where hyps gives the h of the
@@ -61,7 +58,7 @@ struct
   (* Such a law at the terms ts, with the facts of its hypotheses, in the longest of their contexts. *)
   fun citeLaw th ts facts =
     let val g = List.foldl (fn (m, l) => if length (gl_of m) > length l then gl_of m else l) [] facts
-    in List.foldl (fn (m, t) => use t (lift g m)) (allE (EqSubst.freshen th) ts) facts end
+    in List.foldl (fn (m, t) => use t (lift g m)) (allE th ts) facts end
   (* the statement that the certificate of a predicate defines, at the terms ts *)
   fun predicateAt cert ts =
     case concl (unf cert ts) of EInject (HP (TpIff (p, _))) => p | _ => err "predicateAt"

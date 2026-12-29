@@ -1,0 +1,72 @@
+theory MKTD1A;
+# Induction on cardinals by the three cases zero, successor and limit.
+section "Limit cardinals";
+
+definition def_limit_cardinal (X) : isLimitCard(X) <--> isCard(X) /\ (~(X = EmptySet) /\ ~(exists m. m in ON /\ (isCard(m) /\ X = SuccCard(m))));
+
+# An ordinal is a member of its successor cardinal.
+lemma thm_in_own_successor_cardinal : forall X. X in ON --> X in SuccCard(X)
+proof
+  take X; assume h : X in ON;
+  show X in SuccCard(X) by bwd (elem def_successor_cardinal [X] [X]) (andI (in_set h) (andI h (use (thm_subclass_implies_card_less_eq [X, X]) (eqSub1 (refl [X])))));
+qed;
+
+# If {} is in P, if SuccCard(k) is in P for every cardinal k in P, and if every limit cardinal k is in P as soon as all smaller
+# cardinals are in P, then every cardinal that is a set is in P.
+lemma thm_cardinal_induction_by_cases : forall P. EmptySet in P --> (forall k. k in ON --> isCard(k) --> k in P --> SuccCard(k) in P) --> (forall k. k in ON --> isLimitCard(k) --> (forall m. m in k --> isCard(m) --> m in P) --> k in P) --> (forall k. k in ON --> isCard(k) --> k in P)
+proof
+  take P; assume z : EmptySet in P; assume s : forall k. k in ON --> isCard(k) --> k in P --> SuccCard(k) in P; assume l : forall k. k in ON --> isLimitCard(k) --> (forall m. m in k --> isCard(m) --> m in P) --> k in P;
+  have step : forall k. k in ON --> isCard(k) --> (forall m. m in k --> isCard(m) --> m in P) --> k in P proof
+    take k; assume o : k in ON; assume c : isCard(k); assume e : forall m. m in k --> isCard(m) --> m in P;
+    have zero : k = EmptySet --> k in P proof
+      assume i : k = EmptySet;
+      show k in P by rewrite [i] z;
+    qed;
+    have other : ~(k = EmptySet) --> k in P proof
+      assume n : ~(k = EmptySet);
+      have succ : (exists m. m in ON /\ (isCard(m) /\ k = SuccCard(m))) --> k in P proof
+        assume x : exists m. m in ON /\ (isCard(m) /\ k = SuccCard(m));
+        obtain b where w : b in ON /\ (isCard(b) /\ k = SuccCard(b)) by x;
+        have m : b in k by rewrite [andE2 (andE2 w)] (use (thm_in_own_successor_cardinal [b]) (andE1 w));
+        note cb = andE1 (andE2 w);
+        show k in P by rewrite [andE2 (andE2 w)] (use (use (use (inst s [b]) (andE1 w)) cb) (use (use (inst e [b]) m) cb));
+      qed;
+      have limit : ~(exists m. m in ON /\ (isCard(m) /\ k = SuccCard(m))) --> k in P proof
+        assume x : ~(exists m. m in ON /\ (isCard(m) /\ k = SuccCard(m)));
+        show k in P by use (use (use (inst l [k]) o) (bwd (unfold def_limit_cardinal [k]) (andI c (andI n x)))) e;
+      qed;
+      show k in P by cases succ limit;
+    qed;
+    show k in P by cases zero other;
+  qed;
+  show forall k. k in ON --> isCard(k) --> k in P by use (thm_cardinal_induction [P]) step;
+qed;
+
+lemma thm_limit_cardinal_closed : forall k. k in ON --> isLimitCard(k) --> (forall m. m in k /\ isCard(m) --> SuccCard(m) in k)
+proof
+  take k; assume o : k in ON; assume l : isLimitCard(k);
+  note lim = fwd (unfold def_limit_cardinal [k]) l;
+  note own = fwd (thm_cardinal_iff_own_cardinality [k]) (andE1 lim);
+  have closed : forall m. m in k /\ isCard(m) --> SuccCard(m) in k proof
+    take m; assume h : m in k /\ isCard(m);
+    have i : |m| in |k| by rewrite [own, fwd (thm_cardinal_iff_own_cardinality [m]) (andE2 h)] (andE1 h);
+    note up = use (thm_successor_cardinal_least [m, k]) (bwd (thm_class_less_iff_cardinality_member [m, k]) i);
+    have sub : SuccCard(m) c= k by rewrite [own, fwd (thm_cardinal_iff_own_cardinality [SuccCard(m)]) (thm_successor_cardinal_is_cardinal [m])] (fwd (thm_class_le_iff_cardinality_sub [SuccCard(m), k]) up);
+    note t = use (thm_successor_cardinal_in_on [m]) (in_set (andE1 h));
+    have same : SuccCard(m) = k --> SuccCard(m) in k proof
+      assume e : SuccCard(m) = k;
+      note w = andI (subE (use (thm_on_member_subclass [k]) o) (andE1 h)) (andI (andE2 h) (eqSym e));
+      show SuccCard(m) in k by botE (negE (andE2 (andE2 lim)) (exI {exists m. m in ON /\ (isCard(m) /\ k = SuccCard(m))} [m] w));
+    qed;
+    have more : k in SuccCard(m) --> SuccCard(m) in k proof
+      assume e : k in SuccCard(m);
+      show SuccCard(m) in k by botE (negE (thm_not_in_self [k]) (subE sub e));
+    qed;
+    have rest : SuccCard(m) = k \/ k in SuccCard(m) --> SuccCard(m) in k proof
+      assume r : SuccCard(m) = k \/ k in SuccCard(m);
+      show SuccCard(m) in k by orE r same more;
+    qed;
+    show SuccCard(m) in k by orE (use (inst (use (lem_ordinal_trichotomy [SuccCard(m)]) t) [k]) o) (id {SuccCard(m) in k}) rest;
+  qed;
+  show forall m. m in k /\ isCard(m) --> SuccCard(m) in k by closed;
+qed;
