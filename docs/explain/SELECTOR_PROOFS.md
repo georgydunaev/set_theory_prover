@@ -5,7 +5,7 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions and proofs:
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
 the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
-primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`;
+primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`; fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
@@ -120,7 +120,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The conditions of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
+The second and the third condition of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
 selector of the consistency scheme as a formula of PA, and that it is primitive recursive; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
@@ -138,7 +138,7 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
      relation m is `proof_names`: the name of (u, a) is the number of this pair.
 4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula.
    - A *judgement* is a statement such as "x is not free in c", "e is the result of that substitution", "u is a proof of a", written as a
-     tree. 38 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
+     tree. 50 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
      `mktds_judgement_rules.ML`.
    - A *certificate* for a number n is a finite set of numbers up to n: each of them is in the set exactly if a rule gives it from smaller
      members. So one certificate answers yes or no. One formula of PA with bounded quantifiers says "a rule gives n from smaller members":
@@ -148,5 +148,8 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
 5. `isProofPredicate(p, m, peano_arithmetic)`: done, `proof_predicate_of_arithmetic`, without hypotheses. Each number has a certificate, by
    `finite_sets_have_names`. Each certificate is right, by induction on the numbers up to n. The instance of p at a numeral is one code:
    `substitution_is_unique`.
+6. The first derivability condition: done, `theorems_are_provable`. If PA proves a, it proves `provability_of(a)`, the formula "a is provable".
+7. Fixed points: done, `fixed_points_exist`. The same method as in step 4 gives a formula for "w is the number of a diagonal pair of the formula with the number x".
+8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Not done.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

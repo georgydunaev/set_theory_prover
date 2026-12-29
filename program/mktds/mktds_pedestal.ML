@@ -221,7 +221,11 @@ struct
   (* ---- symbols and definitions ---- *)
   val defined : definition list ref = ref []                       (* the last one first *)
   fun definitions () = List.rev (!defined)
-  fun definition_of name = List.find (fn d : definition => #name d = name) (!defined)
+  (* [WHY] The same definitions, in 256 lists by a number computed from the name: sort_of looks up the symbol of each node,
+     and a search through the one list of 500 definitions took 97% of the time of a proof. A bad number only costs time. *)
+  val by_name : definition list Array.array = Array.array (256, [])
+  fun place name = CharVector.foldl (fn (c, n) => (31 * n + Char.ord c) mod 256) 0 name
+  fun definition_of name = List.find (fn d : definition => #name d = name) (Array.sub (by_name, place name))
   fun symbol_of name =
     case List.find (fn s : symbol => #name s = name) primitives of
       SOME s => SOME s
@@ -261,7 +265,8 @@ struct
         | Sub _ => false
     in
       if symbol_of name <> NONE then raise MKTDS ("defined before: " ^ name)
-      else if distinct args andalso sort_of body = result andalso ok [] body then defined := d :: !defined
+      else if distinct args andalso sort_of body = result andalso ok [] body then
+        (defined := d :: !defined; Array.update (by_name, place name, d :: Array.sub (by_name, place name)))
       else raise MKTDS ("not a definition: " ^ name)
     end
   (* [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured and
