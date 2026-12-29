@@ -65,13 +65,15 @@ struct
       in up_to (opened_names @ A.language) (not_free vz u) (#not_free (MKTDSSideConditions.prover (no @ sets)) vz raw) end
     val () = List.app (add_symbol (C.code, opened_absent)) symbols
     fun lemma f = case List.find (fn (g, _, _) => g = f) (!symbol_lemmas) of SOME (_, th, th') => (th, th') | NONE => raise MKTDS ("formulas: no lemma for " ^ f)
+    (* [WHY] with new names for its variables: a code put for the first variable may hold the second *)
+    fun in_codes f = MKTDSArithmeticLaws.renamed (#1 (lemma f))
     (* |- u in codes; hs: such theorems for the parts that are not opened *)
     fun code_of hs u =
       case List.find (fn h => A.element h = u) hs of
         SOME h => h
       | NONE => (case u of
           Node ("code_var", _, [x]) => C.code [name_of x] u
-        | Node (f, _, us) => List.foldl (fn (v, th) => allInE th (code_of hs v)) (#1 (lemma f)) us
+        | Node (f, _, us) => List.foldl (fn (v, th) => allInE th (code_of hs v)) (in_codes f) us
         | _ => raise MKTDS "code_of")
     (* |- NotFreeIn(x, u); hs: such theorems for the parts, sets: |- isSet for these *)
     fun absent_of sets hs x u =
@@ -94,7 +96,7 @@ struct
         | Node ("pa_plus", _, [s, t]) => E.plus_closed (closed_of hs s) (closed_of hs t)
         | Node ("pa_times", _, [s, t]) => E.times_closed (closed_of hs s) (closed_of hs t)
         | Node (f, _, us) => (case List.find (fn (g, _) => g = f) (!closed_lemmas) of
-              SOME (_, th) => List.foldl (fn (u, th) => allInE th (closed_of hs u)) th us | NONE => raise MKTDS ("closed_of: " ^ f))
+              SOME (_, th) => List.foldl (fn (u, th) => allInE th (closed_of hs u)) (MKTDSArithmeticLaws.renamed th) us | NONE => raise MKTDS ("closed_of: " ^ f))
         | _ => raise MKTDS "closed_of")
 
     (* ---- bounded quantifiers in codes ---- *)
@@ -135,8 +137,8 @@ struct
       | Known (c, _, _, _) => c
     (* |- the code is in codes; hs: for the parts of terms that are not opened *)
     fun form_code hs form =
-      let fun two f (p, q) = allInE (allInE (#1 (lemma f)) (form_code hs p)) (form_code hs q)
-          fun quantified f (x, t, p) = allInE (allInE (allInE (allInE (#1 (quantifier_lemma f)) (name_of x)) (name_of z_)) (code_of hs (variable t))) (form_code hs p)
+      let fun two f (p, q) = allInE (allInE (in_codes f) (form_code hs p)) (form_code hs q)
+          fun quantified f (x, t, p) = allInE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed (#1 (quantifier_lemma f))) (name_of x)) (name_of z_)) (code_of hs (variable t))) (form_code hs p)
       in case form of
            Equal (u, v) => code_of hs (A.equal u v)
          | Not p => allInE (#1 (lemma "code_neg")) (form_code hs p)

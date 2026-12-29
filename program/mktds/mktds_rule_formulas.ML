@@ -128,5 +128,42 @@ struct
         val u = code_checked vp
         fun says u = conj (decided u vs) (iff (holds u vs) own)
       in allIs [MKTDSProofCodes.s, p, q, n, a, b] (impIs (List.map concl [h, hp, no, hq, h1]) (up_to ["code_checked"] (says u) whole)) end
+    val hp = assume (mem vp V'.codes)
+    val opened_checked = fn q => fn th => up_to ["code_checked"] q th
+    val checked_code = allInI p V'.codes (opened_checked (mem (code_checked vp) V'.codes) (F.form_code [hp] (checked_form vp)))
+    val checked_absent = allInI p V'.codes (opened_checked (not_free F.z_ (code_checked vp)) (F.form_absent [A.member_set hp] [] F.z_ (checked_form vp)))
+
+    (* ---- the formulas of the rules ---- *)
+    fun tree_of u : judgement = ("says_tree", [u])
+    val leaves = List.tabulate (6, fn i => Var (V ("v" ^ Int.toString i)))
+    fun place_of u = let fun at (v :: vs, x :: xs) = if v = u then x else at (vs, xs) | at _ = raise MKTDS "place_of" in at (leaves, F.places) end
+    fun leaf u = variable (place_of u)
+    (* the atom "p is less than n, and in the set" for a term p; numbers: |- n, a, b in numerals *)
+    fun known_premise numbers p =
+      let val hc = F.code_of [] p
+      in F.Known (code_checked p, allInE checked_code hc, allInE checked_absent hc, fn env =>
+           let val (h, hq) = F.closed_code env p
+           in impEs (at_with [] ([#s env, p, A.element hq] @ List.map A.element numbers) checked_is_decided)
+                [checking_environment env numbers, hc, F.absent_of [] [] F.z_ p, hq, h] end) end
+    fun conjunction [p] = p | conjunction (p :: ps) = F.And (p, conjunction ps) | conjunction [] = raise MKTDS "conjunction"
+    fun rule_form numbers ({n, conclusion, premises, apart, ...} : rule) =
+      let
+        val us = List.take (leaves, n)
+        fun code_ j = C.tree_code leaf (says j)
+        val body = conjunction (F.Equal (variable F.n_, code_ (conclusion us)) ::
+          List.map (fn (u, v) => F.Not (F.Equal (leaf u, leaf v))) (apart us) @
+          List.map (known_premise numbers o code_) (List.map tree_of us @ premises us))
+      in List.foldr (fn (x, p) => F.Some (x, F.n_, p)) body (List.take (F.places, n)) end
+    fun rule_symbol ({name, ...} : rule) = "rule_" ^ name
+    fun rule_code r = sy (rule_symbol r) []
+    val h_env = assume (sy "isRuleEnvironment" [vs, vn, va, vb])
+    val env_numbers = numerals_of rule_names h_env
+    val () = List.app (fn r => define_term (rule_symbol r, [], F.code (rule_form env_numbers r))) rules
+    (* |- decided(rule, s) and (holds(rule, s) <-> what the rule says about n, a and b) *)
+    fun rule_truth r =
+      let val th = F.truth_of (environment_of rule_names h_env) (rule_form env_numbers r)
+          val c = rule_code r
+          val psi = #2 (F.sides (andE2 th))
+      in move (fn u => conj (decided u vs) (iff (holds u vs) psi)) (sym (unfold [] c)) th end
   end
 end;
