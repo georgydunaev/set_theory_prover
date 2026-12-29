@@ -1,4 +1,4 @@
-(* program/mktds/mktds_prover.ML: proof steps that search or rewrite. Load after mktds_deduction.ML. Untrusted: every
+(* program/mktds/mktds_prover.ML: proof steps that search or rewrite. Untrusted: every
    result is a value of MKTDSPedestal.thm.
 
    by facts p           p by propositional logic from the theorems facts, whose hypotheses stay
@@ -6,6 +6,7 @@
    obtain th k          uses a theorem "for some x, p": k gets a new variable w and p[w/x] |- p[w/x]
    opened names p       (q, |- p --> q, |- q --> p), where q is p with the constants and function symbols names replaced
                         by their definitions; below a binder nothing is replaced *)
+use "mktds/mktds_deduction.ML";
 structure MKTDSProver =
 struct
   local open MKTDSLanguage MKTDSPedestal MKTDSDeduction in

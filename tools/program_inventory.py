@@ -42,17 +42,19 @@ ROLES = {
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
-    "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
+    "mktds/mktds_all.ML": ("library", "loads the libraries of MKTDS"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
     "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
+    "mktds/mktds_base_proofs.ML": ("library", "the pedestal and theorems of BASE, loaded with that record, as one library"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that side conditions hold"),
     "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
     "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
+    "mktds/mktds_explicit_selectors.ML": ("library", "MKTDS the consistency results with explicit selectors: 's(x) is a proof of e(x)'"),
     "mktds/mktds_arithmetic.ML": ("library", "MKTDS Peano arithmetic as a coded theory: language, axioms, instances"),
     "mktds/mktds_arithmetic_equations.ML": ("library", "MKTDS Peano arithmetic decides each equation between closed terms"),
     "mktds/mktds_arithmetic_bounds.ML": ("library", "MKTDS Peano arithmetic decides a bounded quantifier if it decides the instances"),
@@ -60,8 +62,25 @@ ROLES = {
     "mktds/mktds_arithmetic_sets.ML": ("library", "MKTDS each finite set of numerals is named by two numbers, by divisibility"),
     "mktds/mktds_arithmetic_numbers.ML": ("library", "MKTDS the numbers of coded formulas and proofs"),
     "mktds/mktds_substitution_values.ML": ("library", "MKTDS a substitution in a code has one result"),
+    "mktds/mktds_tree_programs.ML": ("library", "MKTDS primitive recursive functions on trees; a primitive recursive selector for Peano arithmetic"),
     "mktds/mktds_arithmetic_model.ML": ("library", "MKTDS Peano arithmetic is consistent, by its standard model"),
     "mktds/mktds_arithmetic_search.ML": ("library", "MKTDS Peano arithmetic decides 'the least number with r has q'"),
+    "mktds/mktds_proof_rules.ML": ("library", "MKTDS how names, terms, substitutions and proofs are built, read backwards"),
+    "mktds/mktds_arithmetic_values.ML": ("library", "MKTDS numerals put for the variables of a code, by an environment"),
+    "mktds/mktds_arithmetic_truth.ML": ("library", "MKTDS truth of a formula in an environment, as provability in PA"),
+    "mktds/mktds_arithmetic_formulas.ML": ("library", "MKTDS what a given formula with bounded quantifiers says"),
+    "mktds/mktds_tree_order.ML": ("library", "MKTDS the number of a part of a tree is smaller"),
+    "mktds/mktds_judgements.ML": ("library", "MKTDS 50 rules for judgements about names, terms and proofs of PA"),
+    "mktds/mktds_judgement_rules.ML": ("library", "MKTDS each true judgement comes from smaller ones by a rule"),
+    "mktds/mktds_tree_proofs.ML": ("library", "MKTDS a tree that Peano arithmetic proves has a proof that is a tree"),
+    "mktds/mktds_tree_codes.ML": ("library", "MKTDS terms of PA for the numbers of trees"),
+    "mktds/mktds_rule_formulas.ML": ("library", "MKTDS a formula of PA for each rule"),
+    "mktds/mktds_true_numbers.ML": ("library", "MKTDS one formula says 'n is the number of a true judgement'"),
+    "mktds/mktds_proof_formula.ML": ("library", "MKTDS the formula 'x is the number of a proof and of its last formula'"),
+    "mktds/mktds_proof_predicate.ML": ("library", "MKTDS Peano arithmetic proves or refutes each instance of that formula, as it should"),
+    "mktds/mktds_diagonal_predicate.ML": ("library", "MKTDS Peano arithmetic decides which numbers are diagonal pairs of a given formula"),
+    "mktds/mktds_diagonal_lemma.ML": ("library", "MKTDS formulas of Peano arithmetic have fixed points (diagonal lemma)"),
+    "mktds/mktds_provability.ML": ("library", "MKTDS the provability formula of Peano arithmetic, and the first derivability condition"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
@@ -219,6 +238,7 @@ ROLES = {
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
     "shared/libs/marked_names.ML": ("tool", "marks names of variables written like LaTeX in the text that a printer returns"),
+    "shared/libs/libraries.ML": ("tool", "`use` at the beginning of a library: each library is loaded once, and no circles (tools/libraries.py)"),
     "shared/libs/display_name.ML": ("tool", "names of variables written like LaTeX, and how a reader sees them"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
@@ -283,6 +303,7 @@ def strip_comments(s):
         if depth and s.startswith("*)", i):
             depth -= 1
             i += 2
+            out.append("" if depth else " ")   # a comment separates words
             continue
         if not depth:
             out.append(c)

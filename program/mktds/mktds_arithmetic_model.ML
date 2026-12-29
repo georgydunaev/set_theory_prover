@@ -1,9 +1,11 @@
-(* program/mktds/mktds_arithmetic_model.ML: coded Peano arithmetic is consistent. Load after mktds_theory_towers.ML and
-   mktds_substitution_values.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_model.ML: coded Peano arithmetic is consistent. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   Choices: mktds_selector_proofs.ML.dev.md.
 
    The standard model: the numbers are the members of omega, with + and * defined by recursion. meaning(c, s) is the value of the code c
    at the assignment s. It is defined for all sets c, because the axioms of PA speak of all sets. Each axiom is true at each assignment,
    modus ponens keeps this, and code_bot is not true. *)
+use "mktds/mktds_theory_towers.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticModel =
 struct
   local
@@ -919,7 +921,7 @@ struct
         val e = values_equal sets (hs, ht) (assume h)
         val at_c = impE (iffE1 (substituted (set_of hy) hs sub_a ha)) (assume k)
         val th = impIs [h, k] (impE (iffE2 (substituted (set_of hy) ht sub_b ha)) (move (fn u => true_at c (update vs y u)) e at_c))
-      in is_axiom is_ (by_truth sets [th] (oimp (A.equal s1 t) (oimp a b))) end) | _ => raise MKTDS "scheme")
+      in is_axiom is_ (by_truth sets [th] (oimp (A.shown_context y c) (oimp (A.equal s1 t) (oimp a b)))) end) | _ => raise MKTDS "scheme")
     val induction_truths = scheme "induction_axioms" 4 (fn [y, c, a, e] => (fn th =>
       let
         val [hy, sub_a, sub_e, is_] = parts 4 th

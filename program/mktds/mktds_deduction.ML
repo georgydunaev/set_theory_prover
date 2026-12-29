@@ -1,6 +1,6 @@
-(* program/mktds/mktds_deduction.ML: derived rules of MKTDS, and the full unfolding of formulas. Load after
-   mktds_pedestal.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
-
+(* program/mktds/mktds_deduction.ML: derived rules of MKTDS, and the full unfolding of formulas. Untrusted: every theorem is a value of
+   MKTDSPedestal.thm. *)
+use "mktds/mktds_pedestal.ML";
 structure MKTDSDeduction =
 struct
   local open MKTDSLanguage MKTDSPedestal in

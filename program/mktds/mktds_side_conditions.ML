@@ -1,5 +1,4 @@
-(* program/mktds/mktds_side_conditions.ML: proofs in MKTDS that side conditions hold. Load after mktds_from_base.ML and
-   base/base_pairs.ML. Untrusted: a result is a theorem of the pedestal of MKTDS.
+(* program/mktds/mktds_side_conditions.ML: proofs in MKTDS that side conditions hold. Untrusted: a result is a theorem of the pedestal of MKTDS.
 
    The formula of a condition speaks about codes (MKTDSPedestal.statement): NotFreeIn and FreeForIn are least classes,
    so a proof follows the expression and uses one closure property at each node. That two names differ is found at the
@@ -7,6 +6,7 @@
 
    discharge_all proves all conditions of a theorem by one metalemma. metalemma_scheme proves, for all codes, that some
    conditions follow from others. *)
+use "mktds/mktds_from_base.ML";
 structure MKTDSSideConditions =
 struct
   local

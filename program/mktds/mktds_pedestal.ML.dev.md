@@ -14,6 +14,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_explicit_selectors.ML` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_bounds.ML` | PA decides a formula with a bounded quantifier (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -21,8 +22,25 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic_sets.ML` | two numbers name a finite set of numerals (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_numbers.ML` | the numbers of coded formulas and proofs (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_substitution_values.ML` | a substitution in a code has one result (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_tree_programs.ML` | primitive recursive functions on trees, and a primitive recursive selector (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_model.ML` | PA is consistent, by its standard model (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_search.ML` | PA decides "the least number with r has q" (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_rules.ML` | how names, terms, substitutions and proofs are built, read backwards (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_values.ML` | numerals put for the variables of a code, by an environment (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_truth.ML` | truth of a formula in an environment, as provability in PA (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_formulas.ML` | what a given formula with bounded quantifiers says (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_tree_order.ML` | the number of a part of a tree is smaller (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_judgements.ML` | 50 rules for judgements about names, terms and proofs of PA (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_judgement_rules.ML` | each true judgement comes from smaller ones by a rule (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_tree_proofs.ML` | a tree that PA proves has a proof that is a tree (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_rule_formulas.ML` | a formula of PA for each rule (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_true_numbers.ML` | one formula says 'n is the number of a true judgement' (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_formula.ML` | the formula "x is the number of a proof and of its last formula" (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_predicate.ML` | PA proves or refutes each instance of it, as it should (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_diagonal_predicate.ML` | PA decides which numbers are diagonal pairs of a given formula (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_diagonal_lemma.ML` | formulas of PA have fixed points (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_provability.ML` | the provability formula of PA, and the first derivability condition (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
