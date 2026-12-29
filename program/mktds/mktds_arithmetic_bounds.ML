@@ -151,7 +151,7 @@ struct
     fun body u t = oimp (equal (plus x_ u) t) vc
     val itself = E.given name_sets (allInE (at_with name_sets [vy] substitution_of_itself) hc)
     (* some name w is neither y nor z *)
-    fun third_name k =
+    fun third_name_of (vy, vz) k =
       let
         val candidates = [A.empty_name, A.name_bit0 A.empty_name, A.name_bit1 A.empty_name]
         val us = List.map A.element candidates
@@ -164,6 +164,7 @@ struct
         val one = by facts (Node ("Or", [], List.map q us))
         val some = orE (ex_in w names (q vw)) one (List.map (fn h => exInI w (q vw) h (assume (q (A.element h)))) candidates)
       in obtain some (fn (_, h) => let val [hw, no_y, no_z] = parts 3 h in k (hw, no_y, no_z) end) end
+    fun third_name k = third_name_of (vy, vz) k
     fun no_variables h names_ = List.map (fn s => E.not_free_in s h) names_
     (* |- isSubstitution(e, c, y, t); closed: theorems |- u in closed_terms about the variables for closed terms *)
     fun put_with facts subs sets (e, c, y, t) = E.given sets (A.substituted_with (facts, subs) sets e c y t)

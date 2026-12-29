@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_search.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -67,6 +67,9 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` The number of a pair is (m + n)² + m + 2, not Cantor's (m + n)(m + n + 1)/2 + m, because it is a term of PA.
 - Only trees have numbers. The propositional axioms of `peano_arithmetic` are for any sets, so a coded formula can have proofs through formulas
   that are no codes; `proof_names` does not name these proofs.
+- `[WHY]` `code_least(y, z, u, r, s, q)` has r twice, as r with the variable y and as s with the variable u. A theorem about two
+  substitutions one after the other is then not needed; for given formulas both codes are computed.
+- `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y", because then its base case and its step use the axioms for + directly.
 
 ## Towers of theories
 
