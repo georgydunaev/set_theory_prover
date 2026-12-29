@@ -119,6 +119,7 @@ analysis/path_derivative | Paths with a derivative
 analysis/integral_curve | Integral curves
 analysis/linear_equation | Linear equations
 analysis/linear_transport | The transport map of a linear equation
+analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/flow_smooth | The flow is smooth for short times
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
@@ -252,6 +253,7 @@ differential_geometry/field_curve_unique | Integral curves are unique
 differential_geometry/levi_civita | The Levi-Civita connection is unique
 differential_geometry/levi_civita_existence | The Levi-Civita connection exists
 # Geodesics
+differential_geometry/parallel_transport | Parallel transport in a chart
 differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
