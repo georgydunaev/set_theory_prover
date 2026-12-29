@@ -6,7 +6,7 @@ use "mktds/mktds_extension_truth.ML";
 structure MKTDSExtensionArithmetic =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
@@ -15,17 +15,14 @@ struct
     val [vk, vl, vm, vn, vp, vq] = List.map Var [k, l, m, n, p, q]
     val (vh, t) = (Var (V "h"), V "t")
     val vt = Var t
-    val element = A.element
-    val points = P.points
     val (n_, a_, b_, c_, d_) = (F.n_, F.a_, F.b_, F.c_, F.d_)
     val [xn, xa, xb, xc, xd] = List.map A.variable [n_, a_, b_, c_, d_]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     val law = MKTDSArithmeticLaws.renamed
     fun lhs th = case concl th of Node (_, _, [s, _]) => s | _ => raise MKTDS "lhs"
-    fun rhs th = case concl th of Node (_, _, [_, t]) => t | _ => raise MKTDS "rhs"
   in
+    (* the points, and the theorem or hypothesis that v is one *)
+    val (element, points) = (A.element, P.points)
+    fun point_of v = assume (mem v points)
     val (zero_, next, sum, product, zero_point) = (P.zero_, P.next, P.sum, P.product, P.zero_point)
     val one_ = next zero_
     val point = R.is_point
@@ -184,11 +181,11 @@ struct
     fun combine hs eqs (u, v) =
       let
         fun all_ f = List.foldr (fn (p, e) => sum (f p) e) zero_ eqs
-        val (left, right) = (all_ (fn (c, th) => product c (lhs th)), all_ (fn (c, th) => product c (rhs th)))
+        val (left, right) = (all_ (fn (c, th) => product c (lhs th)), all_ (fn (c, th) => product c (right_side th)))
         fun same [] = refl zero_
           | same ((c, th) :: more) =
               let val rest = same more
-              in trans (cong (fn w => sum (product c w) (lhs rest)) th) (cong (sum (product c (rhs th))) rest) end
+              in trans (cong (fn w => sum (product c w) (lhs rest)) th) (cong (sum (product c (right_side th))) rest) end
         val e = trans (ring hs (sum u right) (sum v left)) (cong (sum v) (same eqs))                    (* u + right = v + right *)
       in impE (at_points sums_cancel [point hs u, point hs v, point hs right]) e end
     (* Bot from |- S(u) = 0 *)
@@ -278,7 +275,7 @@ struct
       let val s = sum va vb
           val e = sym (pair_equation [] (va, vb))
           val v = R.point_pair va vb
-          val opened_ = rhs (pair_equation [] (va, vb))
+          val opened_ = right_side (pair_equation [] (va, vb))
           val hs = [ha, hb]
           val first = most_intro (next va, v) (point [] (next (product s s))) (trans (ring hs (sum (next va) (next (product s s))) opened_) e)
           (* b < S(S(s * s + a)): with b = 0 at once, else b at most b * b *)
@@ -307,8 +304,8 @@ struct
       let val c = sy f us
           val e = unfold (body_variables c) c
           val th = R.reading env (definiens e)
-          val whole = move (fn w => iff (R.holds w (R.assignment_name (#hs env))) (rhs th)) (sym e) th
-      in F.iff_trans whole (name_ env (rhs th)) end)
+          val whole = move (fn w => iff (R.holds w (R.assignment_name (#hs env))) (right_side th)) (sym e) th
+      in F.iff_trans whole (name_ env (right_side th)) end)
     fun value_at env u = R.value_name (R.value env u)
     fun by_form p_of f = named_atom f (fn env => fn q =>
       let val x = R.number (#depth env + 1)
@@ -527,6 +524,8 @@ struct
 
     (* ---- formulas that differ in the names of bound variables, and in parts that leaf proves equivalent: |- p <-> q ---- *)
     fun cut h th = impE (impI (concl h) th) h
+    (* [WHY] cut: MKTDSExtensionOrder.most_by takes for each variable the hypothesis that it is a point *)
+    fun cut_members (th, k) = members (th, fn (h, h') => cut h (k (h, h')))
     fun iff_same p = iffI (impI p (assume p)) (impI p (assume p))
     fun congruence leaf p q =
       if p = q then iff_same p else case (p, q) of

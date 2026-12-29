@@ -7,7 +7,7 @@ use "mktds/mktds_extension_values.ML";
 structure MKTDSExtensionPoints =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -23,17 +23,7 @@ struct
     val (names, codes, terms, element, shows, pa) = (A.names, V'.codes, A.terms, A.element, E.shows, A.pa)
     val (variable, sub_, forall, equal, succ, plus, times) = (A.variable, A.substitution, A.forall, A.equal, A.succ, A.plus, A.times)
     val parameters = Fr.parameters
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    val set_ = assume o set
     val set_of = A.member_set
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun same_class t u f g =
-      let
-        val b = V "@e"
-        fun way (t, u, f) = let val z = fresh () val h = mem (Var z) t in allI b (allE (Var b) (allI z (impI h (f (assume h))))) end
-      in impEs (at [t, u] extensional) [way (t, u, f), way (u, t, g)] end
   in
     (* ---- terms ---- *)
     val terms_are_codes = K.least_induction ("isTermClosed", terms) (fn u => mem u codes)

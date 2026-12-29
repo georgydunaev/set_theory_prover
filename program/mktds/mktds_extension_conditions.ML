@@ -4,7 +4,7 @@ use "mktds/mktds_extension_rules_provable.ML";
 structure MKTDSExtensionConditions =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure E = MKTDSArithmeticEquations
@@ -18,18 +18,12 @@ struct
     structure TP = MKTDSTreeProofs
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations
          MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
     fun code_tree hc = allInE M.codes_are_trees hc
     val (n_, p_, f_) = (F.n_, F.x_, F.y_)
     val v = A.variable
     fun number f us = sy ("number_" ^ f) us
     val r_ = element R.closed_variable
     val point_in_r = allInE P.point_in (allInE E.closed_terms_are_terms R.closed_variable)
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
     val point_r = P.point r_
   in
     (* ---- each true number is reflected ----
@@ -47,7 +41,7 @@ struct
           val h = assume (quotes_ (Var x) n)
           val u = provable_point (for_point (Var x))
           val z = fresh ()
-          val th = members (impE (allInE th q) h, fn (hf, p) => provable_by hf p)
+          val th = cut_members (impE (allInE th q) h, fn (hf, p) => provable_by hf p)
           val goal = reflected n
           val ys = body_variables goal
           val fold_ = fold ys goal
@@ -144,7 +138,7 @@ struct
           with_proof (impE (iffE1 (box_meaning sa)) h) (fn (hf, p) =>
             let
               val (tf, _) = trees_of_proof hf hA p
-            in members (impE (at_points quotations_exist [hf]) tf, fn (hq, h) =>
+            in cut_members (impE (at_points quotations_exist [hf]) tf, fn (hq, h) =>
               let
                 val q = quoted_from [hf] hq h
                 val hs = [hq, hf, hA, hr, hb, tree_point_in T_tree]

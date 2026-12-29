@@ -9,7 +9,7 @@ use "mktds/mktds_substitution_values.ML";
 structure MKTDSTreePrograms =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure S = MKTDSSelectorProofs
@@ -20,10 +20,6 @@ struct
     val [e, f, g, i, j, k, n, p, t, y', z1, z2] = List.map V ["e", "f", "g", "i", "j", "k", "n", "p", "t", "y'", "z1", "z2"]
     val [ve, vf, vg, vi, vj, vk, vn, vp, vt, vy', vz1, vz2] = List.map Var [e, f, g, i, j, k, n, p, t, y', z1, z2]
     val (trees, tree, numerals, sign_one, element, member_set) = (M.trees, M.tree, A.numerals, M.sign_one, A.element, A.member_set)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun inr t = mem t vr
-    fun least closed = class x (all r (imp (sy closed [vr]) (mem vx vr)))
   in
     (* ---- the programs ---- *)
     val tags =      (* seven different trees *)
@@ -476,6 +472,6 @@ struct
             val th' = move (fn w => computes (element hj') vn w) (sym s_is) th'
           in close_def_with [j, n] (sy "isPrimitiveRecursive" [chosen, numerals])
                (exInI j (all_in n numerals (computes vj vn (sy "value" [chosen, vn]))) hj' (allInI n numerals th')) end)
-      in S.prove [c, u, f] hs (andI2 selects recursive) end
+      in prove [c, u, f] hs (andI2 selects recursive) end
   end
 end;

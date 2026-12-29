@@ -13,6 +13,7 @@ use "mktds/mktds_side_conditions.ML";
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_prover.ML";
 use "mktds/mktds_proof_codes.ML";
+use "mktds/mktds_proof_steps.ML";
 use "mktds/mktds_selector_proofs.ML";
 use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_explicit_selectors.ML";

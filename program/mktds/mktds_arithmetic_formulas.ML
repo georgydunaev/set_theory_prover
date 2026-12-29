@@ -6,7 +6,7 @@ use "mktds/mktds_arithmetic_truth.ML";
 structure MKTDSArithmeticFormulas =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -18,13 +18,10 @@ struct
     val [k, l] = List.map MKTDSLanguage.V ["k", "l"]
     val [vk, vl] = List.map Var [k, l]
     val (numerals, names, shows, closes, environments, closed_terms) = (A.numerals, A.names, E.shows, W.closes, W.environments, E.closed_terms)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    val set_ = assume o set
   in
     (* ---- fixed names for the variables of formulas ---- *)
     val [x_, z_, y_, n_, a_, b_, d_, q_, u_, v0, v1, v2, v3, v4, v5, c_, w_, t_] =
       let
-        val (bit0, bit1) = (fn t => sy "bit0" [t], fn t => sy "bit1" [t])
         fun longer ts = List.concat (List.map (fn t => [bit0 t, bit1 t]) ts)
         val one_ = longer [zero]
         val two_ = longer one_

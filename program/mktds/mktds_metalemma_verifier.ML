@@ -10,19 +10,12 @@ use "mktds/mktds_print.ML";
 structure MKTDSMetalemmaVerifier =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure T = MKTDSTruthClasses
     val [p, q, t, w] = List.map V ["p", "q", "t", "w"]
     val [vp, vq, vt, vw] = List.map Var [p, q, t, w]
-    fun swap p z e th = impE (replace z p e) th
-    fun move f e th = let val z = fresh () in swap (f (Var z)) z e th end        (* f s, s = t: f t *)
-    fun prove xs hs th = allIs xs (impIs hs th)
-    fun bit0 a = sy "bit0" [a]
-    fun bit1 a = sy "bit1" [a]
-    fun not_free x c = sy "NotFreeIn" [x, c]
     fun free_for t x c = sy "FreeForIn" [t, x, c]
-    fun code_const a = sy "code_const" [a]
   in
     (* ---- the signs ----
        The sign of a symbol is the constant with its name as a list of bits (MKTDSPrint.name_code), which is shown as "code_var". *)
@@ -45,8 +38,6 @@ struct
     val codes = sy "codes" []
     fun is_name s x = mem (pair s x) name_quotations
     fun is_code t c = mem (pair t c) quotations
-    fun inr t = mem t vr
-    fun least closed = class x (all r (imp (sy closed [vr]) (mem vx vr)))
     local
       fun one_name (s, f) = all_sets [t, x] (imp (is_name vt vx) (inr (pair (quote s [vt]) (f vx))))
       fun bit (s, f) = all_sets [t, x] (imp (inr (pair vt vx)) (inr (pair (quote s [vt]) (f vx))))
@@ -80,7 +71,6 @@ struct
         val whole = pairs_with (#1 spec) (#2 spec) (#3 spec)
         val goal = sy closed_name [whole]
         val ys = body_variables goal
-        fun members (Node ("And", _, [p, q])) = p :: members q | members p = [p]
         fun walk i goal vs hs =
           if is_clause goal then let val ys = body_variables goal in close_def_with ys goal (walk i (definiens (unfold ys goal)) vs hs) end
           else case goal of
@@ -99,7 +89,7 @@ struct
                   impEs (at_with sets vs (opened_clause (List.nth (cs, i)))) (List.map (fn (m, SOME _) => lift m | (m, NONE) => m) facts))
               in impE (#1 (in_pairs sets spec (a, b))) (andI2 member (List.nth (cases, i) (vs, sets, facts))) end
           | _ => raise MKTDS "pair_induction"
-        val gs = members (definiens (unfold ys goal))
+        val gs = conjuncts (definiens (unfold ys goal))
         val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g [] []) (numbered gs)))
         val (a, b) = case A.element hm of Node (_, _, [a, b]) => (a, b) | _ => raise MKTDS "pair_induction"
       in andE2 (impE (#2 (in_pairs [] spec (a, b))) (A.least_in hm closed_)) end
@@ -248,7 +238,6 @@ struct
         val body = conj (pred (Var z)) (shape (Var z))
         val whole = class z body
         val th = allE whole th
-        fun members (Node ("And", _, [p, q])) = p :: members q | members p = [p]
         fun walk i goal vs sets hs =
           case goal of
             Node ("AllSet", [y], [g]) => allSetI y (walk i g (vs @ [Var y]) (assume (set (Var y)) :: sets) hs)
@@ -264,7 +253,7 @@ struct
               in impEs (class_intro z body u) [is_set sets u, andI2 own (List.nth (cases, i) (u, vs, sets, facts))] end
           | _ => raise MKTDS "least_parts"
         val premise = case concl th of Node ("Imp", _, [q, _]) => q | _ => raise MKTDS "least_parts"
-        val th = impE th (andIs (List.map (fn (i, g) => walk (i - 1) g [] [] []) (numbered (members premise))))
+        val th = impE th (andIs (List.map (fn (i, g) => walk (i - 1) g [] [] []) (numbered (conjuncts premise))))
       in impI (pred vw) (andE2 (impE (class_elim z body vw) th)) end
     (* the shapes: for codes built in a way, what holds of the parts *)
     fun built_app [a, b] = code_app a b | built_app _ = raise MKTDS "built"

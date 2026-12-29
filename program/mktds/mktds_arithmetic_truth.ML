@@ -7,7 +7,7 @@ use "mktds/mktds_arithmetic_values.ML";
 structure MKTDSArithmeticTruth =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -17,10 +17,6 @@ struct
     val [e, k, l, t] = List.map MKTDSLanguage.V ["e", "k", "l", "t"]
     val [ve, vk, vl, vt] = List.map Var [e, k, l, t]
     val (numerals, names, shows, closes, environments) = (A.numerals, A.names, E.shows, W.closes, W.environments)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun holds c s = sy "holds" [c, s]
-    fun decided c s = sy "decided" [c, s]
-    val set_ = assume o set
   in
     val () = List.app define_term
       [("code_and", ["a", "b"], oneg (oimp va (oneg vb))), ("code_or", ["a", "b"], oimp (oneg va) vb),

@@ -7,7 +7,7 @@ use "mktds/mktds_arithmetic_search.ML";
 structure MKTDSArithmeticValues =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -19,8 +19,6 @@ struct
     val [ve, vn, vp, vq, vt, vw, vk] = List.map Var [e, n, p, q, t, w, k]
     val (numerals, names, shows) = (A.numerals, A.names, E.shows)
     val sub_ = A.substitution
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun not_free x c = sy "NotFreeIn" [x, c]
   in
     (* ---- environments ----
        environments(y): those in which y has no value *)
@@ -55,7 +53,6 @@ struct
     (* ---- closing a code by an environment ---- *)
     val closings = sy "closings" []
     fun closes e c s = mem (pair (pair c s) e) closings
-    fun inr t = mem t vr
     val () = define_form ("isClosingStep", ["r"], all_sets [c, s, d, e, x, n]
       (imps [inr (pair (pair vc vs) vd), mem vx names, mem vn numerals, sub_ ve vd vx vn] (inr (pair (pair vc (entry vx vn vs)) ve))))
     val () = define_form ("isClosingClosed", ["r"], conj (all_set c (inr (pair (pair vc zero) vc))) (sy "isClosingStep" [vr]))

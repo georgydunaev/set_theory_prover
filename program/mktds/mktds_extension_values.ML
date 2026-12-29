@@ -8,7 +8,7 @@ use "mktds/mktds_complete_extensions.ML";
 structure MKTDSExtensionValues =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -22,25 +22,10 @@ struct
     val [ve, vk, vn, vp, vq, vt, vw] = List.map Var [e, k, n, p, q, t, w]
     val (names, codes, element) = (A.names, V'.codes, A.element)
     val (variable, sub_, forall) = (A.variable, A.substitution, A.forall)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun code_const y = sy "code_const" [y]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    val set_ = assume o set
     val set_of = A.member_set
     val out = A.out_of
     val (row, row2, update) = (Model.row, Model.row2, Model.update)
-    fun two_cases p yes no = orE2 (by [] (disj p (neg p))) (yes (assume p)) (no (assume (neg p)))
-    fun same_class t u f g =
-      let
-        val b = V "@e"
-        fun way (t, u, f) = let val z = fresh () val h = mem (Var z) t in allI b (allE (Var b) (allI z (impI h (f (assume h))))) end
-      in impEs (at [t, u] extensional) [way (t, u, f), way (u, t, g)] end
     fun into (u, t) su prove = A.into_class (u, t) su prove
-    fun give facts ws goal = case (goal, ws) of
-        (Node ("Ex", [y], [p]), w :: ws) => exI y p w (give facts ws (put [] w y p)) | _ => by facts goal
-    fun choose i prove goal = case goal of
-        Node ("Or", _, ps) => MKTDSDeduction.into i ps (prove (List.nth (ps, i - 1))) | _ => raise MKTDS "choose"
   in
     (* ---- the value of a name ---- *)
     val () = define_term ("value_or_variable", ["y", "t"], class z (disj (conj (eq vt zero) (mem vz (variable vy))) (conj (neg (eq vt zero)) (mem vz vt))))
@@ -69,7 +54,6 @@ struct
           if i <= 2 then obtain (assume p) (fn (_, h) => let val [s1, e, m] = parts 3 h in f i ([s1], e, m) end)
           else obtain (assume p) (fn (_, h) => obtain h (fn (_, h) => let val [s1, s2, e, m] = parts 4 h in f i ([s1, s2], e, m) end))) (numbered ps))
       | _ => raise MKTDS "by_cases"
-    fun set_name th = case concl th of Node (_, _, [u]) => u | _ => raise MKTDS "set_name"
     val code_names = ["code_var", "code_const", "code_app", "code_bind"]
     val zero_set = is_set [] zero
     fun kept_set ss sy_ = at_with [ss, sy_, zero_set] [set_name ss, set_name sy_, zero] Model.update_is_set

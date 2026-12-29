@@ -2,17 +2,15 @@
    Selector Proofs, and the Provability of Consistency" (arXiv:2403.12272). Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. Table of the paper's
    items: docs/explain/SELECTOR_PROOFS.md. *)
-use "mktds/mktds_proof_codes.ML";
+use "mktds/mktds_proof_steps.ML";
 structure MKTDSSelectorProofs =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     val [e, f, g, i, j, k, m, n, p, t] = List.map V ["e", "f", "g", "i", "j", "k", "m", "n", "p", "t"]
     val [ve, vf, vg, vi, vj, vk, vm, vn, vp, vt] = List.map Var [e, f, g, i, j, k, m, n, p, t]
-    fun value f a = sy "value" [f, a]
     fun series f i = sy "isSeries" [f, i]
     fun selector s f i d = sy "isSelector" [s, f, i, d]
-    fun instance e c t = sy "isInstance" [e, c, t]
     fun instances d i = sy "hasInstances" [d, i]
     fun predicate p m d = sy "isProofPredicate" [p, m, d]
     fun verifier v s f i p m = sy "isVerifier" [v, s, f, i, p, m]
@@ -86,7 +84,6 @@ struct
            all c (imps [disj (eq vc code_bot) (eq vc (box vb code_bot)), proves vd (oimp ve vc)] (proves vd (oimp (box vb va) vc)))])]
 
     (* statements as they are shown: all classes xs. hypotheses --> conclusion; then the facts are named *)
-    fun prove xs hs th = allIs xs (impIs hs th)
 
     (* ---- a selector proof with its verification in MKTDS (Example 3 of the paper) ---- *)
     val named_proofs = ["identity_proof", "double_negation_proof"]
