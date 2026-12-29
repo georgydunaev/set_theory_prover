@@ -60,6 +60,7 @@ ROLES = {
     "mktds/mktds_arithmetic_sets.ML": ("library", "MKTDS each finite set of numerals is named by two numbers, by divisibility"),
     "mktds/mktds_arithmetic_numbers.ML": ("library", "MKTDS the numbers of coded formulas and proofs"),
     "mktds/mktds_substitution_values.ML": ("library", "MKTDS a substitution in a code has one result"),
+    "mktds/mktds_arithmetic_model.ML": ("library", "MKTDS Peano arithmetic is consistent, by its standard model"),
     "mktds/mktds_arithmetic_search.ML": ("library", "MKTDS Peano arithmetic decides 'the least number with r has q'"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
