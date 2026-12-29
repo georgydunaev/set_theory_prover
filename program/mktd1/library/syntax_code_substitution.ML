@@ -32,7 +32,7 @@ local
   fun string t = case nibble t of
       NONE => ""
     | SOME (high,t) => (case nibble t of SOME (low,rest) => str (chr (16 * high + low)) ^ string rest | NONE => raise NoMatch)
-  val differentBits = use (freshAll lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)                 (* |- ~ set0 = set1 *)
+  val differentBits = use (allE lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)                 (* |- ~ set0 = set1 *)
   (* e : one name = another name ==> Bot *)
   fun absurdNames e =
     let
@@ -62,7 +62,7 @@ local
   fun formed i facts =
     let
       val {domain,...} : step = List.nth (syntaxSteps,i)
-      val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [subject f]) f | (_,f) => f) (domain,facts)
+      val codes = ListPair.map (fn (Var,f) => use (allE lem_variable_code [subject f]) f | (_,f) => f) (domain,facts)
       val th = List.nth (formation,i)
     in if null codes then th else use (allE th (map subject codes)) (joinAnd codes) end
   (* the name of the variable with this code *)
@@ -84,7 +84,7 @@ local
     let val once = remembered (ruleAt W closed)
     in apply {ruleAt = fn _ => fn _ => once,join = join} closed W end
   (* the rules of NotFreeCodes(y), for the code y of a name *)
-  val notFreeRulesAt = remembered (fn y => rulesOf (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y))
+  val notFreeRulesAt = remembered (fn y => rulesOf (notFreeClosure y) (allE thm_not_free_codes_closed [y]) (notFreeCodes y))
                          : Class.Expression -> int -> Class.Expression list -> Thm list -> Thm
 in
   (* the name with this code *)
@@ -147,7 +147,7 @@ in
   (* from  <c,t> in CodeTermPairs *)
   fun codeTermValue m : value =
     let val (c,t) = parts (subject m)
-    in {isTerm = use (freshAll thm_code_term_is_term [c,t]) m,notFree = fn y => SOME (use (freshAll thm_code_term_not_free [y,c,t]) m)} end
+    in {isTerm = use (allE thm_code_term_is_term [c,t]) m,notFree = fn y => SOME (use (allE thm_code_term_not_free [y,c,t]) m)} end
   (* the variable with the name n *)
   fun variableValue n : value =
     {isTerm = codeFact (Term,variableCode n),
@@ -156,7 +156,7 @@ in
   fun substituteBy (given : sort * Class.Expression -> (Thm * Thm * Thm) option) known ({isTerm,notFree} : value) x sort c : Thm * Thm * Thm =
     let
       val s = subject isTerm
-      val closed = freshAll thm_substitution_pairs_closed [x,s]
+      val closed = allE thm_substitution_pairs_closed [x,s]
       val rule = rulesOf (substitutionClosure (x,s)) closed (substitutionPairs (x,s))
       val table = ref (fn _ => err "substituteWith")
       val factOf = codeFactWith known
@@ -206,12 +206,12 @@ in
           val (i,place,_) = valOf (List.find (fn (_,_,{shape = Pair (Tag k,_),...} : step) => k = tagOf "forall" | _ => false) steps)
           val scope = orI2 (And (Eq y x) (Eq q p)) (both different (both pair (orI2 (In p (notFreeCodes x)) free)))
         in (formed i [yName,pF],formed i [yName,qF],
-            rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place [y,p,q] [yName,pF,qF,scope]) end
+            rulesOf (substitutionClosure (x,s)) (allE thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place [y,p,q] [yName,pF,qF,scope]) end
     | _ => err "quantifierImage"
   (* the same for the variable with the name x, whose image is s, and for the variable with another name *)
   local
     val (i,place,_) = valOf (List.find (fn (_,_,st : step) => isVariable st andalso #result st = Term) steps)
-    fun rule (x,s) = rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s))
+    fun rule (x,s) = rulesOf (substitutionClosure (x,s)) (allE thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s))
   in
     fun variableImage sTerm xName =
       let val x = subject xName in (formed i [xName],sTerm,rule (x,subject sTerm) place [] [xName,sTerm]) end
@@ -220,7 +220,7 @@ in
   end
   (* the same for a known term: it is its own image *)
   fun knownImage (x,s) (t : value) =
-    let val c = subject (#isTerm t) in (#isTerm t,#isTerm t,use (freshAll thm_substitution_not_free [x,s,c]) (closedFact t x)) end
+    let val c = subject (#isTerm t) in (#isTerm t,#isTerm t,use (allE thm_substitution_not_free [x,s,c]) (closedFact t x)) end
   fun substituteWith known (value : value) x =
     substituteBy (fn key => Option.map (knownImage (x,subject (#isTerm value))) (isKnown known key)) known value x
   val substitute = substituteWith []

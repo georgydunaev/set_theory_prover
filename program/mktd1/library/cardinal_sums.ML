@@ -28,7 +28,7 @@ in
   val tagsDiffer = DefGen.verify "lem_sum_tags_differ"
     (let val h = Eq tag0 tag1
          val m = rw (lift [h] zero) (In tag0 emp) (rw (eqSym (hyp [h] h)) (In tag0 tag0) (lift [h] zeroInOne))
-     in negI (negE (lift [h] (freshAll thm_not_in_emptyset [tag0])) m) end)
+     in negI (negE (lift [h] (allE thm_not_in_emptyset [tag0])) m) end)
 
   (* z in A + B  iff  z in A x {set0} or z in B x {set1} *)
   val lem_class_sum_members = law3 "lem_class_sum_members" (vA,vB,vz) (fn A => fn B => fn z =>
@@ -46,13 +46,13 @@ in
   val thm_class_sum_left_member = lawUnder "thm_class_sum_left_member" [vA,vB,vx]
     (fn [A,B,a] => [In a A] | _ => err "class sum")
     (fn [A,B,a] => (fn [m] =>
-        bwd (freshAll lem_class_sum_members [A,B,pr (a,tag0)])
+        bwd (allE lem_class_sum_members [A,B,pr (a,tag0)])
             (orI1 (In (pr (a,tag0)) (prod (B,sng tag1))) (pairIn m (at (selfIn tag0Set) m)))
       | _ => err "class sum") | _ => err "class sum")
   val thm_class_sum_right_member = lawUnder "thm_class_sum_right_member" [vA,vB,vx]
     (fn [A,B,b] => [In b B] | _ => err "class sum")
     (fn [A,B,b] => (fn [m] =>
-        bwd (freshAll lem_class_sum_members [A,B,pr (b,tag1)])
+        bwd (allE lem_class_sum_members [A,B,pr (b,tag1)])
             (orI2 (In (pr (b,tag1)) (prod (A,sng tag0))) (pairIn m (at (selfIn tag1Set) m)))
       | _ => err "class sum") | _ => err "class sum")
   fun inl B m =    (* m : a in A ==> (a,set0) in A + B *)
@@ -66,7 +66,7 @@ in
     let
       val (z,S) = dest_in (concl m)
       val (A,B) = sumParts S
-      val either = fwd (freshAll lem_class_sum_members [A,B,z]) m
+      val either = fwd (allE lem_class_sum_members [A,B,z]) m
       val (l,r) = dest_or (concl either)
       fun info b h =
         let val p = projections h
@@ -141,7 +141,7 @@ in
     suppose [] (Eq (CCard A) (CCard C)) (fn e1 => suppose (gl_of e1) (Eq (CCard B) (CCard D)) (fn e2 =>
       let
         val (ac,ca) = sizeParts (at e1 e2) and (bd,db) = sizeParts e2
-        fun mono (a,b,c,d) x y = use (use (freshAll thm_class_sum_monotone [a,b,c,d]) x) y
+        fun mono (a,b,c,d) x y = use (use (allE thm_class_sum_monotone [a,b,c,d]) x) y
       in sameSize (mono (A,B,C,D) ac bd) (mono (C,D,A,B) ca db) end))
     | _ => err "sum congruence")
 
@@ -151,7 +151,7 @@ in
       (fn _ => fn _ => fn same => #1 (pairSplit same)) (fn _ => fn _ => fn same => #1 (pairSplit same))
       (fn _ => fn _ => fn same => tagClash (eqSym same)))
   val thm_class_sum_commutative = law2 "thm_class_sum_commutative" (vA,vB) (fn A => fn B =>
-    sameSize (freshAll lem_class_sum_swap [A,B]) (freshAll lem_class_sum_swap [B,A]))
+    sameSize (allE lem_class_sum_swap [A,B]) (allE lem_class_sum_swap [B,A]))
 
   val thm_class_injects_into_sum = law2 "thm_class_injects_into_sum" (vA,vB) (fn A => fn B =>
     injection [] A (csum (A,B)) (fn x => pr (x,tag0)) (fn _ => fn m => inl B m)
@@ -202,11 +202,11 @@ in
   (* A + 0 has the size of A. *)
   val thm_class_sum_empty = law1 "thm_class_sum_empty" vA (fn A =>
     let
-      fun none m = negE (at (freshAll thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
+      fun none m = negE (at (allE thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
       val down = sumInjection [] A emp A (fn x => x) (fn x => x) (fn m => m)
         (fn m => botE (none m) (In (#1 (dest_in (concl m))) A)) (fn _ => fn _ => fn same => same)
         (fn _ => fn _ => fn same => same) (fn _ => fn mb => fn same => none (at mb same))
-    in sameSize down (freshAll thm_class_injects_into_sum [A,emp]) end)
+    in sameSize down (allE thm_class_injects_into_sum [A,emp]) end)
 
   (* A x (B + C) and (A x B) + (A x C) *)
   val lem_class_product_sum_split = law3 "lem_class_product_sum_split" (vA,vB,vC) (fn A => fn B => fn C =>
@@ -246,7 +246,7 @@ in
          cancel cancel (fn _ => fn _ => fn same => tagClash (#2 (pairSplit same))) end)
 
   val thm_class_product_distributive = law3 "thm_class_product_distributive" (vA,vB,vC) (fn A => fn B => fn C =>
-    sameSize (freshAll lem_class_product_sum_split [A,B,C]) (freshAll lem_class_product_sum_join [A,B,C]))
+    sameSize (allE lem_class_product_sum_split [A,B,C]) (allE lem_class_product_sum_join [A,B,C]))
 end;
 
 (* ---- Associativity; sums of sets ---- *)
@@ -260,7 +260,7 @@ local
   fun tagOf t m =
     let val (x,P) = dest_in (concl m) in citeLaw thm_product_with_singleton_tag [#1 (prodParts P),t,x] [m] end
   fun atTag setT K t = (* K <~ K x {t} *)
-    #2 (sizeParts (use (freshAll thm_class_product_singleton [K,t]) setT))
+    #2 (sizeParts (use (allE thm_class_product_singleton [K,t]) setT))
   fun apart e0 e1 = (* t = set0, t = set1 ==> Bot *)
     negE (at tagsDiffer e1) (eqTrans (eqSym (at e0 e1)) e1)
   fun inUnion A B x = elem def_binunion_cert [A,B] x
@@ -283,14 +283,14 @@ in
       fun sub L R k = let val h = In x L in subI L R xv (k (hyp [h] h)) end
       fun inU side m = bwd (inUnion PA PB x) (andI (in_set m) (side m))
       fun parts lem le1 le2 s1 s2 dis = use (use (use (use (use lem le1) le2) s1) s2) dis
-      val abU = parts (freshAll lem_class_sum_into_disjoint_parts [A,B,PA,PB,U]) (atTag tag0Set A tag0) bLe
+      val abU = parts (allE lem_class_sum_into_disjoint_parts [A,B,PA,PB,U]) (atTag tag0Set A tag0) bLe
         (sub PA U (inU (orI1 (In x PB)))) (sub PB U (inU (orI2 (In x PA)))) dis1
       val S = csum (B,C)
-      fun intoT side m = bwd (freshAll lem_class_sum_members [A,S,x]) (side m)
+      fun intoT side m = bwd (allE lem_class_sum_members [A,S,x]) (side m)
       (* m : x in K' x {1} with K' c= B + C  ==>  x in (B + C) x {1} *)
       fun deeper side m =
         let val p = projections m
-            val member = bwd (freshAll lem_class_sum_members [B,C,CPr1 x]) (side (#first p))
+            val member = bwd (allE lem_class_sum_members [B,C,CPr1 x]) (side (#first p))
             val q = pairIn member (#second p)
         in rw (eqSym (#whole p)) (In x (prod (S,one))) q end
       fun fromPB m = intoT (orI2 (In x PA)) (deeper (orI1 (In (CPr1 x) C1)) m)
@@ -306,12 +306,12 @@ in
         (fn m0 => apart (tagOf tag0 m0) (at (tagOf tag1 n) m0))
         (fn m1 => apart (tagOf tag0 (#first (projections m1))) (at (tagOf tag1 (#first (projections n))) m1)))
       val cW = leTrans (atTag tag1Set C tag1) (atTag tag1Set C1 tag1)
-    in parts (freshAll lem_class_sum_into_disjoint_parts [csum (A,B),C,U,W,T]) abU cW uT wT dis2 end)
+    in parts (allE lem_class_sum_into_disjoint_parts [csum (A,B),C,U,W,T]) abU cW uT wT dis2 end)
 
   val thm_class_sum_associative = law3 "thm_class_sum_associative" (vA,vB,vC) (fn A => fn B => fn C =>
     let
-      fun swap x y = freshAll lem_class_sum_swap [x,y]
-      fun assoc x y z = freshAll lem_class_sum_associate [x,y,z]
+      fun swap x y = allE lem_class_sum_swap [x,y]
+      fun assoc x y z = allE lem_class_sum_associate [x,y,z]
       val back = leTrans (swap A (csum (B,C))) (leTrans (assoc B C A) (leTrans (swap B (csum (C,A)))
                    (leTrans (assoc C A B) (swap C (csum (A,B))))))
     in sameSize (assoc A B C) back end)
@@ -322,16 +322,16 @@ in
       let
         val g = gl_of setB
         val L = prod (A,sng tag0) and R = prod (B,sng tag1)
-        fun small s K t setT = use (use (freshAll thm_class_product_set [K,sng t]) (lift g s)) (lift g (singletonSet setT))
-        val setPair = use (freshAll Thm.PairSetAx_closed [L,R]) (andI (small setA A tag0 tag0Set) (small setB B tag1 tag1Set))
+        fun small s K t setT = use (use (allE thm_class_product_set [K,sng t]) (lift g s)) (lift g (singletonSet setT))
+        val setPair = use (allE Thm.PairSetAx_closed [L,R]) (andI (small setA A tag0 tag0Set) (small setB B tag1 tag1Set))
         val F = up (L,R)
-        val setU = use (freshAll thm_union_set_from_tarski [F]) setPair
+        val setU = use (allE thm_union_set_from_tarski [F]) setPair
         val zv = DefGen.fresh_var ()
         val z = EVar zv
         val S = csum (A,B)
         val gz = In z S :: g
         val m = hyp gz (In z S)
-        val either = fwd (freshAll lem_class_sum_members [A,B,z]) m
+        val either = fwd (allE lem_class_sum_members [A,B,z]) m
         val rule = elem def_unary_union_cert [F] z
         val (l,r) = dest_or (concl either)
         fun inF setK K pick = bwd (elem def_upair_cert [L,R] K) (andI setK (pick (eqRefl (gl_of setK) K)))

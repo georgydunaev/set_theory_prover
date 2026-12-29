@@ -25,16 +25,16 @@ in
   (* V_omega, the class of hereditarily finite sets. It is no class-universe (thm_hf_not_class_universe). *)
   val hf = EInject (CHValOf (eVStageGraph, om))
   fun num k = set_numeral (IntInf.fromInt k)                                             (* k is a place in numeral_certs *)
-  val omegaClosed = fwd (freshAll (Thm.PedestalDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
+  val omegaClosed = fwd (allE (Thm.PedestalDef def_inductive_class_cert [vX,va]) [om]) thm_3_59_omega_inductive
   val successorDef = Thm.PedestalDef def_successor_cert [va]
-  fun toSuccessor a goal th = rw (eqSym (freshAll successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)
+  fun toSuccessor a goal th = rw (eqSym (allE successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)
   val lem_member_of_successor = DefGen.verify "lem_member_of_successor"
     (allI va (impI (toSuccessor (EVar va) (In (EVar va) (ord_succ_of (EVar va))) (selfInSucc (Ident Fau (Set (EVar va)))))))
   val lem_member_in_successor = DefGen.verify "lem_member_in_successor"
     (allI vb (allI va (impI (toSuccessor (EVar va) (In (EVar vb) (ord_succ_of (EVar va)))
       (oldInSucc (Ident Fau (In (EVar vb) (EVar va))))))))
-  fun selfInSuccessor s = use (freshAll lem_member_of_successor [valOf (setPart (concl s))]) s         (* a set ==> a in Succ(a) *)
-  fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (freshAll lem_member_in_successor [x,a]) m end
+  fun selfInSuccessor s = use (allE lem_member_of_successor [valOf (setPart (concl s))]) s         (* a set ==> a in Succ(a) *)
+  fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (allE lem_member_in_successor [x,a]) m end
   fun succIn m = use (allE (andE2 omegaClosed) [#1 (dest_in (concl m))]) m               (* n in omega ==> succ n in omega *)
   (* th says goal with the right side of the definition of setk instead of setk *)
   fun toNumeral k goal th = rw (eqSym (Thm.PedestalDef (List.nth (numeral_certs,k)) [])) goal th
@@ -391,7 +391,7 @@ local
         val higher = nextStage (lift g nIn) (subTrans (powSub m) (lift g sub)) (in_set m)
     in (at (succIn nIn) sub,subI (pow S) (#2 (dest_in (concl higher))) v higher) end
 in
-  val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (freshAll lem_ordinal_sub_stage [om]) omOn)
+  val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (allE lem_ordinal_sub_stage [om]) omOn)
 
   val thm_hf_empty_member = DefGen.verify "thm_hf_empty_member" (into thm_omega_sub_hf (andE1 omegaClosed))
 
@@ -414,7 +414,7 @@ in
         let val nIn = at nIn subB
             val (_,S) = dest_sub (concl subB)
             val setPair = pairIsSet (at (in_set (andE1 h)) subB) (at (in_set (andE2 h)) subB)
-            val low = use (freshAll DunaevPair.in_powers [a,b,S]) (both (at subA subB) subB)
+            val low = use (allE DunaevPair.in_powers [a,b,S]) (both (at subA subB) subB)
             val (nIn,high) = climb (climb (climb (climb (nIn,subRefl (gl_of subB) S))))
         in intoHf nIn (subTrans low high) setPair end)))
 
@@ -449,7 +449,7 @@ in
      [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
      doubles with every bit, and its number of nodes passes the 63-bit int (Overflow in the page generator). *)
   fun longerI (b,n) =
-    use (allE (EqSubst.freshen lem_one_bit_longer_member) [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
+    use (allE lem_one_bit_longer_member [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
   (* isNameClosed(N) from  empty in N  and  k [n in N,b1 in 2,...,b8 in 2] : the longer name in N *)
   fun nameClosedI gl N zero k =
     let
@@ -492,8 +492,8 @@ local
         and shapeOf s = fill (map (fn f => #1 (part (concl f))) facts) s
         and part f = case f of EInject (HP (TpIn ab)) => ab | _ => (valOf (setPart f),emp)
     in go shape end
-  val inHf = build (EqSubst.freshen thm_hf_pair_closed) (numeralInHf,thm_hf_empty_member)
-  val isSet = build (EqSubst.freshen DunaevPair.pair_set) (numeralSet,emptySet)
+  val inHf = build thm_hf_pair_closed (numeralInHf,thm_hf_empty_member)
+  val isSet = build DunaevPair.pair_set (numeralSet,emptySet)
   (* prove a formation step at the classes classOf, from the facts x_i in classOf(domain i) *)
   fun proveStep gl names classOf ({domain,...} : step) k =
     let
@@ -537,7 +537,7 @@ in
       in subI nameCodes N v (leaveNames (hyp (In (EVar v) nameCodes :: gl_of c) (In (EVar v) nameCodes)) c) end))
 
   val lem_name_codes_in_hf = DefGen.verify "lem_name_codes_in_hf"
-    (use (freshAll thm_name_codes_induction [hf])
+    (use (allE thm_name_codes_induction [hf])
        (nameClosedI [] hf thm_hf_empty_member (fn facts =>
           inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) nameShape)))
 
@@ -668,7 +668,7 @@ in
          | raise_ _ m = m
        fun prove (st as {domain,shape,...} : step) =
          proveStep [] names3 (sortClass classes) st (fn facts => inHf (ListPair.map (fn (s,m) => raise_ s m) (domain,facts)) shape)
-     in use (freshAll thm_syntax_code_induction [hf,hf,hf])
+     in use (allE thm_syntax_code_induction [hf,hf,hf])
           (syntaxClosedI classes (map prove syntaxSteps)) end)
 end;
 

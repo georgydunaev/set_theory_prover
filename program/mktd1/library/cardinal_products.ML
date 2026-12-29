@@ -57,12 +57,12 @@ in
 
   fun pairIn ma mb =
     let val (a,A) = dest_in (concl ma) and (b,B) = dest_in (concl mb)
-    in bwd (freshAll thm_pair_in_class_product [A,B,a,b]) (both ma mb) end
+    in bwd (allE thm_pair_in_class_product [A,B,a,b]) (both ma mb) end
   (* m : z in A x B  ==>  {first : pr1 z in A, second : pr2 z in B, whole : z = (pr1 z, pr2 z)} *)
   fun projections m =
     let val (z,P) = dest_in (concl m)
         val (A,B) = prodParts P
-        val h = use (freshAll lem_class_product_projections [A,B,z]) m
+        val h = use (allE lem_class_product_projections [A,B,z]) m
     in {first = andE1 h, second = andE1 (andE2 h), whole = andE2 (andE2 h)} end
   (* (a, b) = (c, d)  ==>  a = c,  b = d *)
   fun pairSplit same = let val h = equalParts same in (andE1 h,andE2 h) end
@@ -72,11 +72,11 @@ in
   (* Same cardinality from two injections. *)
   fun sameSize xy yx =
     let val (a,b) = leParts xy
-    in use (use (freshAll thm_cantor_bernstein [a,b]) xy) yx end
+    in use (use (allE thm_cantor_bernstein [a,b]) xy) yx end
   fun sizeParts e =
     let val (a,b) = dest_eq (concl e)
         fun k t = case t of EInject h => valOf (destCHCard h) | _ => err "cardinality"
-        val h = fwd (freshAll thm_cardinality_eq_iff [k a,k b]) e
+        val h = fwd (allE thm_cardinality_eq_iff [k a,k b]) e
     in (andE1 h,andE2 h) end
 end
 end;
@@ -105,7 +105,7 @@ in
     suppose [] (Eq (CCard A) (CCard C)) (fn e1 => suppose (gl_of e1) (Eq (CCard B) (CCard D)) (fn e2 =>
       let
         val (ac,ca) = sizeParts (at e1 e2) and (bd,db) = sizeParts e2
-        fun mono (a,b,c,d) x y = use (use (freshAll thm_class_product_monotone [a,b,c,d]) x) y
+        fun mono (a,b,c,d) x y = use (use (allE thm_class_product_monotone [a,b,c,d]) x) y
       in sameSize (mono (A,B,C,D) ac bd) (mono (C,D,A,B) ca db) end))
     | _ => err "product congruence")
 
@@ -116,7 +116,7 @@ in
         let val (e2,e1) = pairSplit same in samePair mu mv e1 e2 end))
 
   val thm_class_product_commutative = law2 "thm_class_product_commutative" (vA,vB) (fn A => fn B =>
-    sameSize (freshAll lem_class_product_swap [A,B]) (freshAll lem_class_product_swap [B,A]))
+    sameSize (allE lem_class_product_swap [A,B]) (allE lem_class_product_swap [B,A]))
 
   val lem_class_product_associate = law3 "lem_class_product_associate" (vA,vB,vC) (fn A => fn B => fn C =>
     injection [] (prod (prod (A,B),C)) (prod (A,prod (B,C)))
@@ -133,8 +133,8 @@ in
      the first one and three exchanges of factors. *)
   val thm_class_product_associative = law3 "thm_class_product_associative" (vA,vB,vC) (fn A => fn B => fn C =>
     let
-      fun swap x y = freshAll lem_class_product_swap [x,y]
-      fun assoc x y z = freshAll lem_class_product_associate [x,y,z]
+      fun swap x y = allE lem_class_product_swap [x,y]
+      fun assoc x y z = allE lem_class_product_associate [x,y,z]
       val back = leTrans (swap A (prod (B,C))) (leTrans (assoc B C A) (leTrans (swap B (prod (C,A)))
                    (leTrans (assoc C A B) (swap C (prod (A,B))))))
     in sameSize (assoc A B C) back end)
@@ -170,7 +170,7 @@ in
       val P = prod (A,emp)
       val zv = DefGen.fresh_var ()
       val z = EVar zv
-      fun none m = negE (at (freshAll thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
+      fun none m = negE (at (allE thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
       val m1 = hyp [In z P] (In z P) and m2 = hyp [In z emp] (In z emp)
     in eqI (subI P emp zv (botE (none (#second (projections m1))) (In z emp)))
            (subI emp P zv (botE (none m2) (In z P))) end)
@@ -191,7 +191,7 @@ in
         val setF = setOfRange (lift g0 setA) F row
           (fn m => andE2 (fwd (kappa_iff F (#1 (dest_in (concl m)))) m))
         val U = EInject (CHUnion F)
-        val setU = use (freshAll thm_union_set_from_tarski [F]) setF
+        val setU = use (allE thm_union_set_from_tarski [F]) setF
         val zv = DefGen.fresh_var ()
         val z = EVar zv
         val g = In z (prod (A,B)) :: g0
@@ -213,8 +213,8 @@ in
       let
         val P = prod (A,B)
         val g = Set P :: gl_of some
-        val inj = use (freshAll thm_class_injects_into_product [A,B]) some
-        val setA = use (use (freshAll thm_set_from_injection_into_set [A,P]) (lift g inj)) (hyp g (Set P))
+        val inj = use (allE thm_class_injects_into_product [A,B]) some
+        val setA = use (use (allE thm_set_from_injection_into_set [A,P]) (lift g inj)) (hyp g (Set P))
         fun properIff K = allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [K]
       in bwd (properIff P) (negI (negE (lift g (fwd (properIff A) p)) setA)) end)))
 end;

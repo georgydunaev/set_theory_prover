@@ -67,7 +67,7 @@ fun functionGraph base D term setAt =
           val reps = andE2 (fwd (elem def_big_domain_cert [graph] t) member)
       in choose reps (fn _ => fn pair => andE1 (decompose pair)) end
 
-    val evalRule = EqSubst.freshen thm_eval_unique_pair
+    val evalRule = thm_eval_unique_pair
     val nv = DefGen.fresh_var ()
     val n = EVar nv
     val gn = In n D :: base
@@ -113,7 +113,7 @@ val lem_card_less_eq_from_injection =
       (EInject (HPClassFunc G), Eq (dom G) D, Sub (img G D) C, EInject (HPInjective G))
     val g = [injF, subF, domF, cfF]
     val result = unf def_card_lesseq_cert [D,C]
-    val mapping = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [G,D,C])
+    val mapping = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [G,D,C])
                       (andI (andI (hyp g cfF) (hyp g domF)) (hyp g subF))
     val body = bwd result (exI (rhs result) G (andI mapping (hyp g injF)))
   in DefGen.verify "lem_card_less_eq_from_injection"
@@ -145,7 +145,7 @@ fun injectionCore base D C term range injective =
       let val m = andE1 info
           val eq = eqTrans (eqSym (value m)) (andE2 info)
       in rw eq (In n C) (range m) end)
-  in use (use (use (use (allE (EqSubst.freshen lem_card_less_eq_from_injection) [graph,D,C]) cf)
+  in use (use (use (use (allE lem_card_less_eq_from_injection [graph,D,C]) cf)
                    exactDomain) (subI im C nv bounded)) inj end
 
 (* D injects into C by the map u |-> term u.  range and injective are proved once, at fresh points, and
@@ -180,7 +180,7 @@ val comparisonByExtension =
     val le = EInject (HPLessEq (a,b))
     val order = unf def_card_lesseq_cert [a,b]
     val forward = choose (fwd order (hyp [le] le)) (fn g => fn pair =>
-      let val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [g,a,b]) (andE1 pair)
+      let val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [g,a,b]) (andE1 pair)
           val facts = andE1 mapping
       in exI extended g (andI (andI (andI (andE1 facts) (eq_sub2 (andE2 facts))) (andE2 mapping))
                               (andE2 pair)) end)
@@ -215,7 +215,7 @@ fun setOfRange setI D operation representatives =
   let
     val I = case concl setI of EInject h => valOf (destHPSet h) | _ => err "set domain"
     val base = gl_of setI
-    val transfer = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")) [D,I]) setI
+    val transfer = use (allE (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds") [D,I]) setI
     val (alpha,rule) = dest_fora (#1 (dest_impl (concl transfer)))
     val C = EVar alpha
     val (isOrdinal,injects) = dest_impl rule
@@ -225,7 +225,7 @@ fun setOfRange setI D operation representatives =
     val bounded = choose ex (fn j => fn contract =>
       let
         val g = gl_of contract
-        val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [j,I,C]) (andE1 contract)
+        val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [j,I,C]) (andE1 contract)
         val cf = andE1 (andE1 mapping)
         val domIncludes = eq_sub2 (andE2 (andE1 mapping))
         val imageBound = andE2 mapping
@@ -253,7 +253,7 @@ fun setOfRange setI D operation representatives =
             val z = EVar zv
             val gz = In z K :: gl_of member
             val ordinals = subI K on zv (andE1 (andE2 (fwd (kappa_iff K z) (hyp gz (In z K)))))
-            val least = use (allE (EqSubst.freshen lem_nonempty_ordinal_subclass_contains_intersection) [K]) ordinals
+            val least = use (allE lem_nonempty_ordinal_subclass_contains_intersection [K]) ordinals
             val wanted = #1 (dest_impl (concl least))
             val nonempty = choose (representatives member) (fn w => fn info =>
               let
@@ -365,13 +365,13 @@ val typeSizes =
         val intoUnion = elem def_unary_union_cert [family] z
         val ex = #2 (conjunction (rhs intoUnion))
       in bwd intoUnion (andI (in_set (lift g member)) (exI ex K (andI kMember zMember))) end)
-    val hered = EqSubst.freshen (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()))
+    val hered = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
     val sigmaSet = use (allE hered [S,cover]) (andI (subI S cover zv inCover) setCover)
     val P = CPi B
     val power = EInject (CHPower S)
     val gp = In z P :: gl
     val (small,sub,_,_) = TypeFormerModels.pi_parts (hyp gp (In z P))
-    val inPower = bwd (allE (EqSubst.freshen thm_in_power_iff) [S,z]) (andI small sub)
+    val inPower = bwd (allE thm_in_power_iff [S,z]) (andI small sub)
     val piSet = use (allE hered [P,power]) (andI (subI P power zv inPower)
                                                   (use (PowSetAx S) sigmaSet))
   in allI vF (impI (impI (andI sigmaSet piSet))) end
@@ -421,8 +421,8 @@ val piCharacterization =
   let
     val B = EVar vF and f = EVar vf
     val D = dom B
-    val sigmaPair = EqSubst.freshen thm_sigma_pair
-    val piApp = EqSubst.freshen thm_pi_app
+    val sigmaPair = thm_sigma_pair
+    val piApp = thm_pi_app
     val lhsFm = In f (CPi B)
     val rhsFm = And (EInject (HPFunc f)) (fmFamIn (f, B))
     (* (=>) f in Pi(B) -> rhsFm *)
@@ -630,8 +630,8 @@ val piFunctionAbstraction =
     val hFamIn = fwd (unf def_family_membership_over_cert [F,B,D]) (andE2 (andE2 h0))
     val r = eRestrict (F, D)
     val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
-    val sigmaPair = EqSubst.freshen thm_sigma_pair
-    val piExt = EqSubst.freshen piExtensionality
+    val sigmaPair = thm_sigma_pair
+    val piExt = piExtensionality
     val piRule = elem TypeFormerModels.def_pi_cert [B] r
     val (_, constraints) = conjunction (rhs piRule)
     val (_, tail) = conjunction constraints
@@ -724,7 +724,7 @@ val piFunctionAbstraction =
     val uv = DefGen.fresh_var ()
     val eu = EVar uv
     fun domainOf h inPi = #1 (TypeFormerModels.family_parts TypeFormerModels.family_membership (h, B)
-      (andE2 (fwd (allE (EqSubst.freshen piCharacterization) [B,h]) inPi)))
+      (andE2 (fwd (allE piCharacterization [B,h]) inPi)))
     val domF = domainOf f (andE1 pf)
     val domG = domainOf g (andE1 pg)
     val gu = In eu (dom g) :: ga

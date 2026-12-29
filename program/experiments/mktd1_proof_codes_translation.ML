@@ -344,7 +344,7 @@ local
   fun freeInContext _ Empty' = false | freeInContext y (More {first,rest,...}) = isFree y first orelse freeInContext y rest
   val freeContexts = table 4096 : Thm table
   fun notFreeInContext y g = remember freeContexts [nameNumber y,contextId g] (fn () => case g of
-      Empty' => freshAll thm_not_free_in_empty_context [nameTerm y]
+      Empty' => allE thm_not_free_in_empty_context [nameTerm y]
     | More {first,rest,code,...} => apply (SyntaxQuantifierKit.notFreeInContext (nameTerm y,code)) thm_not_free_in_longer_context
                                       [nameTerm y,codeOf first,contextCode rest] [notFree y first,notFreeInContext y rest])
   type derivation = {context : context, formula : tree, sequent : Thm}

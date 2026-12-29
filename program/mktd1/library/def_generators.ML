@@ -57,8 +57,16 @@ struct
     fun close_foralls (vs: Variable list) (th: Thm) : Thm =
       List.foldr (fn (v, acc) => close_forall_direct v acc) th vs
 
-    fun inst_all (th: Thm) ([] : Class.Expression list) : Thm = th
-      | inst_all th (t :: ts) = inst_all (inst (lo_class t) th) ts
+    (* A[t1..tn/x1..xn] from forall x1..xn. A.  [WHY] The pedestal's substitution fails if a variable
+       of a term would be captured; only then the quantified variables are first renamed to fresh
+       ones, because the renaming costs five or more steps for each variable. *)
+    fun inst_all (th: Thm) (ts : Class.Expression list) : Thm =
+      let
+        fun direct th = List.foldl (fn (t, th) => inst (lo_class t) th) th ts
+        fun renamed () =
+          let val fs = List.map (fn _ => fresh_var ()) (#1 (strip_fora (concl th)))
+          in close_foralls fs (List.foldl (fn (v, th) => inst (lo_class (EVar v)) th) th fs) end
+      in direct th handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => direct (renamed ()) end
 
     (* G |- P --> Q,  G |- Q --> R   ==>   G |- P --> R *)
     fun impl_trans (th_pq: Thm) (th_qr: Thm) : Thm =
@@ -121,8 +129,14 @@ struct
               end
       end
 
-    (* with fresh bound variables, so that no instance captures *)
-    val left_in_sound_l = LeftInSound (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
+    (* s = t --> forall z. (z in s <-> z in t), and s = t --> forall w. (s in w <-> t in w), as citations of the
+       two theorems. [WHY] inst_all renames only the leading quantified variables: if s or t has the inner
+       variable free, the statement at fresh variables is instantiated instead. *)
+    fun sound_at closed general ts = inst_all closed ts
+      handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
+           | _ => inst_all (general (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())) ts
+    fun left_in_sound_at (s: Class.Expression, t) : Thm = sound_at LeftInSound_closed LeftInSound [s, t]
+    fun right_in_sound_at (s: Class.Expression, t) : Thm = sound_at RightInSound_closed RightInSound [s, t]
 
     (* For F with definiens { w : Class | phi(w, X) }:
          |- (z in F(args)) <-> ((z set) /\ phi(z, args))                       *)
@@ -136,7 +150,7 @@ struct
             | _ => raise DefGenError ("elem_iff " ^ name ^ ": definiens is not a class comprehension")
         val Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _)) = bphi
         (* z in F(args) <-> z in K *)
-        val th_in_eq = inst (lo_class z) (MP th_eq (inst_all left_in_sound_l [lhs, rhs]))
+        val th_in_eq = inst (lo_class z) (MP th_eq (left_in_sound_at (lhs, rhs)))
         (* z in K <-> ((z set) /\ phi(z)) *)
         val th_compr = inst (lo_class z) (close_forall_direct w (ComprIff bphi))
       in

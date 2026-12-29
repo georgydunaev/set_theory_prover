@@ -156,8 +156,8 @@ local
 in
   val thm_code_term_closed = law2 "thm_code_term_closed" (vc,vt) (fn c => fn t =>
     suppose [] (In (pr (c,t)) codeTermPairs) (fn m =>
-      bwd (unf def_closed_term_code_cert [t]) (andI (use (freshAll thm_code_term_is_term [c,t]) m)
-        (generalize vx (fn x => use (freshAll thm_code_term_not_free [x,c,t]) m)))))
+      bwd (unf def_closed_term_code_cert [t]) (andI (use (allE thm_code_term_is_term [c,t]) m)
+        (generalize vx (fn x => use (allE thm_code_term_not_free [x,c,t]) m)))))
   fun closed name t = DefGen.verify name (closedCode [] t)
   val lem_name_codes_code_closed = closed "lem_name_codes_code_closed" nameClass
   val lem_variable_codes_code_closed = closed "lem_variable_codes_code_closed" variableClass
@@ -178,17 +178,17 @@ local
   fun isCodeTerm ct = In (pr ct) codeTermPairs
   (* m : (c,t) in CodeTermPairs *)
   fun read m = pairParts (#1 (dest_in (concl m)))
-  fun closedTerm m = closedValue (use (let val (c,t) = read m in freshAll thm_code_term_closed [c,t] end) m)
+  fun closedTerm m = closedValue (use (let val (c,t) = read m in allE thm_code_term_closed [c,t] end) m)
   (* t from  m : t is a code term of the pair (a,b):  k (first, second, t = PairCode(...)) *)
   fun takeApart m k =
     let val (c,t) = read m val (a,b) = pairParts c
-    in choose (use (freshAll thm_code_term_of_pair [a,b,t]) m) (fn _ => fn ex => choose ex (fn _ => fn fact =>
+    in choose (use (allE thm_code_term_of_pair [a,b,t]) m) (fn _ => fn ex => choose ex (fn _ => fn fact =>
          case splitAnd 3 fact of [eq,first,second] => k (first,second,eq) | _ => err "takeApart")) end
   (* first, second : t and u are code terms of c ==> t = u *)
   fun sameTerm first second =
     let val rule = fwd (unf TypeFormerModels.def_single_valued_cert [codeTermPairs]) thm_code_term_unique
         val (c,t) = read first val (_,u) = read second
-    in use (allE (EqSubst.freshen rule) [c,t,u]) (both first second) end
+    in use (allE rule [c,t,u]) (both first second) end
   (* fact : DerivesMember(D,c,r),  m : (c,t) in CodeTermPairs ==> Provable(D,<t is a member of r>) *)
   fun memberAt fact m =
     let val args = case concl fact of EInject (HP (TpSymbol (_,_,vals))) => map (fn EInject (HLO (VClass t)) => t | _ => err "memberAt") vals
@@ -282,7 +282,7 @@ in
   (* |- (setk, its code term) in CodeTermPairs *)
   fun tagTerm 0 = rw (eqSym zero) (isCodeTerm (num 0,emptySetCode)) (ruleAt 0 [] [])
     | tagTerm k = ruleAt k [] []
-  fun byTerm (D,c,t,r) isTerm th = use (freshAll thm_derives_member_by_term [D,c,t,r]) (both isTerm th)
+  fun byTerm (D,c,t,r) isTerm th = use (allE thm_derives_member_by_term [D,c,t,r]) (both isTerm th)
   fun nameStep i th = List.nth (splitAnd (length nameSteps) (fwd (unf def_derives_name_steps_cert [case concl th of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass D))]))) => D | _ => err "nameStep"]) th),i)
   (* m : b in 2 ==> goal, from  prove i (b = seti)  for i = 0, 1 *)
@@ -292,7 +292,7 @@ in
       fun go k m =
         let val a = num (k - 1)
             val m = rw (Thm.PedestalDef (List.nth (numeral_certs,k)) []) (In b (ord_succ_of a)) m
-            val m = rw (freshAll (Thm.PedestalDef def_successor_cert [va]) [a]) (In b (succ a)) m
+            val m = rw (allE (Thm.PedestalDef def_successor_cert [va]) [a]) (In b (succ a)) m
             fun none m = botE (negE (at (allE thm_not_in_emptyset [b]) m) (rw zero (In b emp) m)) goal
         in VonNeumannStageKit.succCases a m (if k = 1 then none else go (k - 1)) (prove (k - 1)) end
     in go 2 m end
@@ -309,10 +309,10 @@ in
             let
               val gl = gl_of h val r = oneBitLongerCode a
               val step = derive gl D [] [closedValue ca] (nameStep 3 steps) [] (pairStepCode (tagCode 2,a,r))
-              val two = lift gl (use (freshAll thm_code_term_closed [num 2,tagCode 2]) (tagTerm 2))
-              val cr = use (freshAll lem_one_bit_longer_code_closed [a]) ca
-              val bitFact = use (freshAll lem_derives_bit [D,b]) (andI steps bit)
-            in use (freshAll thm_derives_pair [D,tagCode 2,a,r,b,n]) (joinAnd [two,ca,cr,step,bitFact,rest]) end
+              val two = lift gl (use (allE thm_code_term_closed [num 2,tagCode 2]) (tagTerm 2))
+              val cr = use (allE lem_one_bit_longer_code_closed [a]) ca
+              val bitFact = use (allE lem_derives_bit [D,b]) (andI steps bit)
+            in use (allE thm_derives_pair [D,tagCode 2,a,r,b,n]) (joinAnd [two,ca,cr,step,bitFact,rest]) end
         | _ => err "thm_derives_one_bit_longer")
     | _ => err "thm_derives_one_bit_longer")
   (* m : c in K ==> DerivesMember(D,c,r), from the closure condition of the class of these c *)
@@ -329,20 +329,20 @@ in
           (fn n :: bits =>
             let
               val steps = at steps n val gl = gl_of n
-              val closedLonger = List.foldl (fn (_,cs) => use (freshAll lem_one_bit_longer_code_closed
+              val closedLonger = List.foldl (fn (_,cs) => use (allE lem_one_bit_longer_code_closed
                   [case concl (hd cs) of EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass t))]))) => t | _ => err "closed"]) (hd cs) :: cs)
                 [lem_name_codes_code_closed] (List.tabulate (8,fn i => i))                    (* the longest class first *)
               fun closedAt k = lift gl (List.nth (closedLonger,8 - k))
               fun add (bit,(k,setN,fact)) =
                 let val (b,_) = dest_in (concl bit) val n = valOf (setPart (concl setN))
                 in (k + 1,pairIsSet (in_set bit) setN,
-                    use (freshAll thm_derives_one_bit_longer [D,longerClass k,b,n]) (joinAnd [steps,closedAt k,bit,fact])) end
+                    use (allE thm_derives_one_bit_longer [D,longerClass k,b,n]) (joinAnd [steps,closedAt k,bit,fact])) end
               val (_,setN,fact) = List.foldr add (0,in_set n,outOfClass classed n) bits
               val c = valOf (setPart (concl setN))
-              val last = use (freshAll thm_derives_included [D,longerClass 8,nameClass,c]) (joinAnd [closedAt 8,closedAt 0,nameStep 4 steps,fact])
+              val last = use (allE thm_derives_included [D,longerClass 8,nameClass,c]) (joinAnd [closedAt 8,closedAt 0,nameStep 4 steps,fact])
             in intoClass classed setN last end
           | [] => err "thm_derives_name_codes")
-      in outOfClass classed (into (use (freshAll thm_name_codes_induction [derivedClass classed]) closed) m) end)))
+      in outOfClass classed (into (use (allE thm_name_codes_induction [derivedClass classed]) closed) m) end)))
   fun codeStep cert i n th = List.nth (splitAnd n (fwd (unf cert [case concl th of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass D))]))) => D | _ => err "codeStep"]) th),i)
   val thm_derives_variable_codes = law2 "thm_derives_variable_codes" (vD,vc) (fn D => fn c =>
@@ -350,8 +350,8 @@ in
       choose (andE2 (fwd (elem def_variable_codes_cert [] c) m)) (fn _ => fn fact =>
         let
           val steps = at steps fact and gl = gl_of fact val (n,_) = dest_in (concl (andE1 fact)) and k = tagOf "variable"
-          val name = use (use (freshAll thm_derives_name_codes [D,n]) (codeStep def_derives_variable_steps_cert 0 2 steps)) (andE1 fact)
-          val th = use (freshAll thm_derives_unary [D,num k,tagCode k,nameClass,variableClass,n])
+          val name = use (use (allE thm_derives_name_codes [D,n]) (codeStep def_derives_variable_steps_cert 0 2 steps)) (andE1 fact)
+          val th = use (allE thm_derives_unary [D,num k,tagCode k,nameClass,variableClass,n])
             (joinAnd [lift gl (tagTerm k),lift gl lem_name_codes_code_closed,lift gl lem_variable_codes_code_closed,
                       codeStep def_derives_variable_steps_cert 1 2 steps,name])
         in rw (eqSym (andE2 fact)) (derivesMember (D,c,variableClass)) th end))))
@@ -446,8 +446,8 @@ local
       val (T,F,L) = classes D
       fun included (A,B) = Sub A B
       val goal = And (And (included (termCodes,T)) (included (formulaCodes,F))) (included (argumentCodes,L))
-      fun sortFact steps (Name,m) = use (use (freshAll thm_derives_name_codes [D,subject m]) (codeStep def_derives_variable_steps_cert 0 2 (variableFact D steps))) m
-        | sortFact steps (Var,m) = use (use (freshAll thm_derives_variable_codes [D,subject m]) (variableFact D steps)) m
+      fun sortFact steps (Name,m) = use (use (allE thm_derives_name_codes [D,subject m]) (codeStep def_derives_variable_steps_cert 0 2 (variableFact D steps))) m
+        | sortFact steps (Var,m) = use (use (allE thm_derives_variable_codes [D,subject m]) (variableFact D steps)) m
         | sortFact _ (sort,m) = outOfClass (D,classCode sort) m
       val rules : rule list = map (fn ({domain,shape,...} : step) =>
         {letters = length domain, premises = fn ts => ListPair.map (fn (t,s) => Fact (In t (sortClass (classes D) s))) (ts,domain),
@@ -464,7 +464,7 @@ local
             val r = classCode result
             val facts = ListPair.map (sortFact steps) (domain,ms)
             val closedFacts = map (lift gl o closedLemma) (domain @ [result])
-            fun byLaw th args premises = use (freshAll th (D :: args)) (joinAnd premises)
+            fun byLaw th args premises = use (allE th (D :: args)) (joinAnd premises)
             fun tagged th k = byLaw th (num k :: tagCode k :: map classCode domain @ [r] @ ts) (lift gl (tagTerm k) :: closedFacts @ step :: facts)
             val th = case (shape,length domain) of
                 (Empty,_) => byTerm (D,emp,emptySetCode,r) (lift gl (ruleAt 0 [] [])) step
@@ -479,11 +479,11 @@ local
               | _ => byLaw thm_derives_pair (map classCode domain @ [r] @ ts) (closedFacts @ step :: facts)
           in intoClass (D,r) (setOf ms shape) th end
         val closed = closedI [va,vb,vd] rules closure (gl_of steps) emp prove
-        val th = use (freshAll thm_syntax_code_induction [T,F,L]) closed
+        val th = use (allE thm_syntax_code_induction [T,F,L]) closed
       in if concl th = goal then th else err "lem_derives_syntax_codes" end) end)
   fun sorted name (sort,K) choose = law2 name (vD,vc) (fn D => fn c =>
     suppose [] (derivesSyntaxSteps D) (fn steps => suppose (gl_of steps) (In c K) (fn m =>
-      outOfClass (D,classCode sort) (into (choose (use (freshAll lem_derives_syntax_codes [D]) steps)) m))))
+      outOfClass (D,classCode sort) (into (choose (use (allE lem_derives_syntax_codes [D]) steps)) m))))
 in
   val lem_derives_syntax_codes = lem_derives_syntax_codes
   val thm_derives_term_codes = sorted "thm_derives_term_codes" (SyntaxCodeKit.Term,termCodes) (andE1 o andE1)

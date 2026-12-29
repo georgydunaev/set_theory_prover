@@ -12,7 +12,7 @@ local
   fun img f d = EInject (CHImage (f,d))
   fun ordinalSub onA member =
     let val (t,a) = dest_in (concl member)
-    in use (use (freshAll lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
+    in use (use (allE lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
   fun inOn onA member =
     let val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
         val (_,a) = dest_in (concl member)
@@ -38,7 +38,7 @@ in
             val onC = rankOn m
         in bwd (kappa_iff S c) (andI (in_set onC) (andI onC
              (exI (cond c) (#1 (dest_in (concl m))) (andI m (eqRefl (gl_of m) c))))) end
-      val minimum = freshAll lem_nonempty_ordinal_subclass_has_least_element [S]
+      val minimum = allE lem_nonempty_ordinal_subclass_has_least_element [S]
       val nonempty = choose (hyp g0 some) (fn x => fn m =>
         exI (#1 (dest_impl (#2 (dest_impl (concl minimum))))) (app R x) (rankIn m))
       val found = use (use minimum subS) nonempty
@@ -117,7 +117,7 @@ in
                                             val m = hyp g (In (EVar lv) left)
                                             val f = andE2 (fwd (kappa_iff left (EVar lv)) m)
                                         in impI (use (allE (hyp g ranked) [EVar lv]) (andE1 f)) end)
-              val minimum = freshAll lem_least_rank_member [left,R]
+              val minimum = allE lem_least_rank_member [left,R]
               val (h1,tail) = dest_impl (concl minimum)
               val (h2,_) = dest_impl tail
               val (hv,_) = dest_fora h1
@@ -149,12 +149,12 @@ in
               val (i,outer) = dest_in (concl inner)
               val novel = andE2 (andE1 (stepAt mo))
               val onO = onOf mo
-              val inB = belowIntro r (use (allE (EqSubst.freshen thm_set_in_universal_class) [i]) (in_set inner)) inner onO
+              val inB = belowIntro r (use (allE thm_set_in_universal_class [i]) (in_set inner)) inner onO
               val moved = rw same (In (app F outer) (below (eRestrict (F,outer)) eSets)) inB
             in botE (negE novel moved) C end
           fun cancel u v mu mv same =
             let
-              val tri = use (allE (use (freshAll lem_ordinal_trichotomy [u]) (onOf mu)) [v]) (onOf mv)
+              val tri = use (allE (use (allE lem_ordinal_trichotomy [u]) (onOf mu)) [v]) (onOf mv)
               val (l,rest) = dest_or (concl tri)
               val (e,r') = dest_or rest
               val g = gl_of tri

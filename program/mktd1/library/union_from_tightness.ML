@@ -38,7 +38,7 @@ local
   fun into K t setT body = bwd (kappa_iff K t) (andI setT body)
   fun outof K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)
   fun wanted K t = second (rhs (kappa_iff K t))
-  fun inV setT = use (allE (EqSubst.freshen thm_set_in_universal_class) [case concl setT of EInject e => valOf (destHPSet e)
+  fun inV setT = use (allE thm_set_in_universal_class [case concl setT of EInject e => valOf (destHPSet e)
                                                         | _ => err "sethood"]) setT
   (* eq : a = b, setA : a set, fact : P(a)  ==>  P(b) *)
   fun transport P eq setA fact =
@@ -60,7 +60,7 @@ local
       val wideB = use (allE wide [B]) (bwd (properIff B) (hyp gn (Neg (Set B))))
       val absurd = choose (fwd (unf def_card_lesseq_cert [V,B]) wideB) (fn f => fn w =>
         let
-          val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,V,B]) (andE1 w)
+          val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,V,B]) (andE1 w)
           val domain = eq_sub2 (andE2 (andE1 mapping))
           val range = andE2 mapping
           val single = injective_values f (andE2 w)
@@ -116,9 +116,9 @@ local
     end
 
   fun setOf th = (case concl th of EInject e => valOf (destHPSet e) | _ => err "sethood", th)
-  val pairSet = EqSubst.freshen KuratowskiPair.pair_set
+  val pairSet = KuratowskiPair.pair_set
   fun setKpair setA setB = use (allE pairSet [#1 (setOf setA),#1 (setOf setB)]) (andI setA setB)
-  val pairInj = EqSubst.freshen KuratowskiPair.injective_on_sets
+  val pairInj = KuratowskiPair.injective_on_sets
 
   val x = EVar vx
   val tight = EInject (HPTight V)

@@ -31,7 +31,7 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   hypothesis of the block, a theorem named in the pedestal (`Thm.named_theorems`, cited by
   `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the
   file that proves it is translated), or a pedestal axiom with class parameters (`axiom`). A theorem
-  is instantiated with `[t1, ..., tn]` after its bound variables are made fresh; a fact as it is.
+  or a fact is instantiated with `[t1, ..., tn]`; its bound variables are renamed only if a term would be captured.
   `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a pedestal definition;
   `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `choice [{x | phi}]` gives the instance
   `(exists x. x set /\ phi) --> (eps x. phi) in {x | phi}` of the axiom of global choice; `eqSub1` and `eqSub2` turn

@@ -95,6 +95,28 @@ RECORDED = {
         ("thm_cardinality_of_universal_class", "(|V|=ON)"),
         ("thm_ordinals_cardinal", "isCard(ON)"),
     ],
+    "universe_height.mktd1": [
+        ("thm_class_universe_cardinality",
+         '(forall (U:Class)((U class-universe) --> (|U|=(U n+ ON))))'),
+        ("thm_class_universe_strong_limit",
+         '(forall (U:Class)((U class-universe) --> forall (x in U)(|Power(x)| in |U|)))'),
+        ("thm_class_universe_regular",
+         '(forall (U:Class)((U class-universe) --> forall (B:Class)((B c= |U|) --> ((B < |U|) --> (UnionB in |U|)))))'),
+        ("thm_inaccessible_above_ordinal",
+         '(forall (a in ON)exists (U:Class)((U universe) /\\ (a in |U|)))'),
+    ],
+    "cardinal_aleph_powers.mktd1": [
+        ("thm_aleph_power",
+         '(forall (F:Class)forall (Y:Class)(((F(EmptySet)=omega) /\\ forall (x in omega)(F((x u+ {x}))=SuccCard(F(x)))) --> (((omega <= Y) /\\ (Y set)) --> forall (x in omega)(|Functions(Y,F(x))|=|ClassProduct(Power(Y),F(x))|))))'),
+    ],
+    "cardinal_induction_cases.mktd1": [
+        ("thm_in_own_successor_cardinal",
+         '(forall (X in ON)(X in SuccCard(X)))'),
+        ("thm_cardinal_induction_by_cases",
+         '(forall (P:Class)((EmptySet in P) --> ((forall (k in ON)(isCard(k) --> ((k in P) --> (SuccCard(k) in P)))) --> ((forall (k in ON)(isLimitCard(k) --> ((forall (m in k)(isCard(m) --> (m in P))) --> (k in P)))) --> forall (k in ON)(isCard(k) --> (k in P))))))'),
+        ("thm_limit_cardinal_closed",
+         '(forall (k in ON)(isLimitCard(k) --> forall (m:Class)(((m in k) /\\ isCard(m)) --> (SuccCard(m) in k))))'),
+    ],
     "universal_class_size.mktd1": [
         ("thm_set_less_than_universal_class", "(forall (B in V)(B < V))"),
     ],

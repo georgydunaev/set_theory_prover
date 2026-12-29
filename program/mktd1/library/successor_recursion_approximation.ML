@@ -31,7 +31,7 @@ local
   fun setStep m =
     let val (x,_) = dest_in (concl m)
         val r = eRestrict (g,x)
-        val subset = allE (EqSubst.freshen thm_restrict_subclass) [g,x]
+        val subset = allE thm_restrict_subclass [g,x]
         val hereditary = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
         val small = use (allE hereditary [r,g]) (andI (lift (gl_of m) subset)
                                                      (lift (gl_of m) (andE2 oldFunction)))
@@ -63,7 +63,7 @@ local
         val equal = andE2 (fwd (elem def_singleton_cert [A] b) (hyp gr right))
     in orE either (use (allE trans [b]) (hyp (left :: gl) left)) (eq_sub1 equal) end
 
-  val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
+  val agreement = use (use (allE lem_class_function_agreement
                                [h,g]) hCF) (lift context oldCF)
   fun restriction sub =
     let val (b,_) = dest_sub (concl sub)

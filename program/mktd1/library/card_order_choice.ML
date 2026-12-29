@@ -15,12 +15,11 @@ local
   fun choose thEx k =
     let val v = DefGen.fresh_var ()
     in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
-  fun freshAll th ts = allE (EqSubst.freshen th) ts
   fun ctxOf th = gl_of th
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-  fun onSub m = use (freshAll thm_on_member_subclass [#1 (dest_in (concl m))]) m
-  fun inside m n = use (use (freshAll lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
+  fun onSub m = use (allE thm_on_member_subclass [#1 (dest_in (concl m))]) m
+  fun inside m n = use (use (allE lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = subE (onSub n) m
   fun absurdSelf m = negE (lift (ctxOf m) (allE thm_not_in_self [#1 (dest_in (concl m))])) m
   fun trichotomy ma mb =
@@ -28,10 +27,10 @@ local
     in use (allE (use (allE lem_ordinal_trichotomy [a]) ma) [b]) mb end
   fun inV m =
     let val (t,_) = dest_in (concl m)
-    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) (in_set m) end
+    in use (allE thm_set_in_universal_class [t]) (in_set m) end
   fun setInV s =
     let val t = valOf (setPart (concl s))
-    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) s end
+    in use (allE thm_set_in_universal_class [t]) s end
   (* Equality of set parameters transports any formula through its comprehension. *)
   fun transport property eq setLeft fact =
     let val (left,right) = dest_eq (concl eq)
@@ -247,7 +246,7 @@ local
       val inter = case rhs of EInject e => #2 (valOf (destCHBinInter e)) | _ => err "cardinality"
       val eligible = case inter of EInject e => valOf (destCHInter e) | _ => err "ordinal bounds"
       val decomposed = rw (lift (ctxOf m) cardDef) (In z rhs) m
-      val parts = fwd (allE (EqSubst.freshen thm_in_bininter_iff) [on,inter,z]) decomposed
+      val parts = fwd (allE thm_in_bininter_iff [on,inter,z]) decomposed
       fun notBelow aOn le =
         let val (a,_) = dest_in (concl aOn)
             val el = bwd (kappa_iff eligible a) (andI (in_set aOn) (andI aOn le))
@@ -309,7 +308,7 @@ local
     let val (A,Y) = dest_sub (concl sub)
     in use (allE (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A,Y]) (andI sub setY) end
   fun powSet setD = use (PowSetAx (valOf (setPart (concl setD)))) setD
-  fun imageSet F d setD = use (freshAll thm_set_image [F,d]) setD
+  fun imageSet F d setD = use (allE thm_set_image [F,d]) setD
   fun subTrans s1 s2 =
     let val (A,_) = dest_sub (concl s1) and (_,C) = dest_sub (concl s2)
         val v = DefGen.fresh_var ()
