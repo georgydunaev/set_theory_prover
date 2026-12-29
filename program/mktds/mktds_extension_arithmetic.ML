@@ -539,8 +539,8 @@ struct
           let val w = fresh ()
               val hw = assume (mem (Var w) t)
               val i = congruence leaf (put [] (Var w) x a) (put [] (Var w) y b)
-              val all_ = allI w (impI (concl hw) i)
-              fun way (p, y, f) = impI p (let val hy = assume (mem (Var y) t) in allInI y t (impE (f (impE (allE (Var y) all_) hy)) (allInE (assume p) hy)) end)
+              (* [WHY] y only at the end: the other formula can bind y inside *)
+              fun way (p, y, f) = impI p (let val th = allInI w t (impE (f i) (allInE (assume p) hw)) in allInI y t (allInE th (assume (mem (Var y) t))) end)
           in iffI (way (p, y, iffE1)) (way (q, x, iffE2)) end
       | (Node ("ExIn", [x], [t, a]), Node ("ExIn", [y], [_, b])) =>
           let val w = fresh ()

@@ -37,11 +37,14 @@ struct
       | ("proof_detachment", u :: v :: a :: c :: _) =>
           let val i = sy "point_code_imp" [vh_, c, a] in [at_most i u, at_most c v] end
       | _ => []
-    fun closed_rule (name, th) =
+    fun closed_rule_at fixed (name, th) =        (* fixed: terms in place of some variables *)
       let
         val {variables, conclusion, premises} = content th
-        val hv = List.map (point_of o Var) variables
-        val bounds = List.map assume (extra name)
+        fun in_place p = List.foldl (fn ((x, t), p) => put [] t x p) p fixed
+        val hv = List.map (point [] o in_place o Var) variables
+        val variables = List.filter (fn x => not (List.exists (fn (y, _) => x = y) fixed)) variables
+        val (conclusion, premises) = (in_place conclusion, List.map in_place premises)
+        val bounds = if null fixed then List.map assume (extra name) else []
         (* for a premise of proof_detachment: the pair of u and c --> a is less than that of (u, v) and a, and so for v and c *)
         val more = (case (name, hv, bounds) of
             ("proof_detachment", [hu, hv, ha, hc], [b1, b2]) =>
@@ -61,8 +64,13 @@ struct
         val at_c = allInE th c_point
         val th = impE at_c (build (#1 (case concl at_c of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "closed_rule")) hv)
       in all_points variables (impIs (List.map concl (bounds @ known)) th) end
+    fun closed_rule r = closed_rule_at [] r
     fun closed (name, th) = (name, closed_rule (name, th)) handle MKTDS m => raise MKTDS (name ^ ": " ^ m)
     val closed_rules = List.map closed rules_lead
     fun rule name = #2 (valOf (List.find (fn (s, _) => s = name) closed_rules)) handle Option => raise MKTDS ("no rule " ^ name)
+    fun rule_content name = content (#2 (valOf (List.find (fn (s, _) => s = name) rules_lead)))
+    (* axiom_instance for the term 0 *)
+    val zero_code = case #conclusion (rule_content "term_zero") of Node (_, _, [_, u]) => u | _ => raise MKTDS "zero_code"
+    val instance_with_zero = closed_rule_at [(List.nth (leaves, 2), zero_code)] (valOf (List.find (fn (s, _) => s = "axiom_instance") rules_lead))
   end
 end;
