@@ -119,7 +119,8 @@ struct
 
     val equation_is_decided =
       let
-        val [p, q] = List.map MKTDSLanguage.V ["p", "q"]
+        (* [WHY] names that no user of this theorem takes: a value p that contains q would be caught by "for all q" *)
+        val [p, q] = List.map MKTDSLanguage.V ["p'", "q'"]
         val [vp, vq] = List.map Var [p, q]
         val sets = own @ List.map set_ [va, vb]
         val (hp, hq) = (assume (mem vp E.closed_terms), assume (mem vq E.closed_terms))

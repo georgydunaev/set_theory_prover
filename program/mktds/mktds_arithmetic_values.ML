@@ -314,9 +314,9 @@ struct
             | Node (s, [], us) =>
                 (case (List.find (fn (r, _) => r = s) (!function_lemmas), us) of
                    (SOME (_, th), []) => leaf (fn y => at_sets [y] th)
-                 | (SOME (_, th), [a, b]) => binary th (go a, go b)
-                 | (SOME (_, th), [a]) => let val (y, h) = any_env envs val h1 = go a val (_, _, p) = ends h1
-                                          in impE (at_sets [a, p] (allInE (at_sets [y] th) h)) h1 end
+                 | (SOME (_, th), us) =>
+                     let val (y, h) = any_env envs val hs = List.map go us
+                     in impEs (at_sets (us @ List.map value hs) (allInE (at_sets [y] th) h)) hs end
                  | (_, us) =>
                      let
                        (* one step of the definition, for u and for the result *)
@@ -333,7 +333,7 @@ struct
       in go u end
     fun add_function (s, n) =
       let
-        val (xs, ys) = (List.take ([a, b], n), List.take ([V "p", V "q"], n))
+        val (xs, ys) = (List.take ([a, b, c, d], n), List.take (List.map V ["p", "q", "p'", "q'"], n))
         val (us, ts) = (List.map Var xs, List.map Var ys)
         val h = assume (mem vs (environments vy))
         val hs = List.map (fn (u, t) => assume (closes t u vs)) (ListPair.zip (us, ts))

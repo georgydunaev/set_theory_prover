@@ -46,20 +46,25 @@ struct
     val symbols = [("code_bot", 0), ("pa_zero", 0), ("pa_succ", 1), ("pa_plus", 2), ("pa_times", 2), ("pa_eq", 2), ("code_neg", 1), ("code_and", 2), ("code_or", 2),
                    (pa_pair_name, 2)]
     val opened_names = ["code_neg", "code_and", "code_or", pa_pair_name]
-    fun arguments n = List.map Var (List.take ([a, b], n))
-    val symbol_lemmas =
-      List.map (fn (f, n) =>
-        let
-          val us = arguments n
-          val u = sy f us
-          val hs = List.map (fn v => assume (mem v V.codes)) us
-          val in_codes = List.foldr (fn (Var x, th) => allInI x V.codes th | (_, th) => th) (C.code hs u) us
-          val no = List.map (fn v => assume (not_free vz v)) us
-          val sets = List.map set_ (vz :: us)
-          val raw = case #1 (opened (opened_names @ A.language) (not_free vz u)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "raw"
-          val absent = E.given sets (up_to (opened_names @ A.language) (not_free vz u) (#not_free (MKTDSSideConditions.prover (no @ sets)) vz raw))
-        in (f, in_codes, allSetIs (z :: List.map (fn Var x => x | _ => a) us) (impIs (List.map concl no) absent)) end) symbols
-    fun lemma f = case List.find (fn (g, _, _) => g = f) symbol_lemmas of SOME (_, th, th') => (th, th') | NONE => raise MKTDS ("formulas: no lemma for " ^ f)
+    (* [WHY] not a, b and y: the clauses of the class of codes bind them *)
+    fun arguments n = List.map (fn s => Var (MKTDSLanguage.V s)) (List.take (["p", "q", "p'", "q'"], n))
+    val symbol_lemmas = ref [] : (string * thm * thm) list ref
+    (* how |- u in codes and |- NotFreeIn(z, u) are proved, from such theorems hs for the arguments; sets: |- isSet for z and these *)
+    fun add_symbol (in_codes_, absent_) (f, n) =
+      let
+        val us = arguments n
+        val u = sy f us
+        val hs = List.map (fn v => assume (mem v V.codes)) us
+        fun name (Var x) = x | name _ = raise MKTDS "add_symbol"
+        val in_codes = List.foldr (fn (u, th) => allInI (name u) V.codes th) (in_codes_ hs u) us
+        val no = List.map (fn v => assume (not_free vz v)) us
+        val sets = List.map set_ (vz :: us)
+      in symbol_lemmas := (f, in_codes, allSetIs (z :: List.map name us) (impIs (List.map concl no) (E.given sets (absent_ sets no u)))) :: !symbol_lemmas end
+    fun opened_absent sets no u =
+      let val raw = case #1 (opened (opened_names @ A.language) (not_free vz u)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "raw"
+      in up_to (opened_names @ A.language) (not_free vz u) (#not_free (MKTDSSideConditions.prover (no @ sets)) vz raw) end
+    val () = List.app (add_symbol (C.code, opened_absent)) symbols
+    fun lemma f = case List.find (fn (g, _, _) => g = f) (!symbol_lemmas) of SOME (_, th, th') => (th, th') | NONE => raise MKTDS ("formulas: no lemma for " ^ f)
     (* |- u in codes; hs: such theorems for the parts that are not opened *)
     fun code_of hs u =
       case List.find (fn h => A.element h = u) hs of
@@ -79,15 +84,17 @@ struct
     val pair_closed =
       let val (ha, hb) = (assume (mem va closed_terms), assume (mem vb closed_terms))
       in allInI a closed_terms (allInI b closed_terms (up_to [pa_pair_name] (mem (pa_pair va vb) closed_terms) (MKTDSArithmeticLaws.closed [ha, hb] (MKTDSArithmeticNumbers.code_pair va vb)))) end
+    val closed_lemmas = ref [(pa_pair_name, pair_closed)]
     fun closed_of hs u =
       case List.find (fn h => A.element h = u) hs of
         SOME h => h
       | NONE => (case u of
-          Node ("pa_pair", _, [s, t]) => allInE (allInE pair_closed (closed_of hs s)) (closed_of hs t)
-        | Node ("pa_zero", _, _) => E.zero_closed
+          Node ("pa_zero", _, _) => E.zero_closed
         | Node ("pa_succ", _, [s]) => E.succ_closed (closed_of hs s)
         | Node ("pa_plus", _, [s, t]) => E.plus_closed (closed_of hs s) (closed_of hs t)
         | Node ("pa_times", _, [s, t]) => E.times_closed (closed_of hs s) (closed_of hs t)
+        | Node (f, _, us) => (case List.find (fn (g, _) => g = f) (!closed_lemmas) of
+              SOME (_, th) => List.foldl (fn (u, th) => allInE th (closed_of hs u)) th us | NONE => raise MKTDS ("closed_of: " ^ f))
         | _ => raise MKTDS "closed_of")
 
     (* ---- bounded quantifiers in codes ---- *)
@@ -101,11 +108,10 @@ struct
           val u = sy f [vy, vz, vp, vq]
           val (hy, hz, ha, hb) = (assume (mem vy names), assume (mem vz names), assume (mem vp V.codes), assume (mem vq V.codes))
           val in_codes = allInI y names (allInI z names (allInI p V.codes (allInI q V.codes (C.code [hy, hz, ha, hb] u))))
-          val sets = List.map set_ [vx, vy, vz, vp, vq]
-          fun absent facts x = E.given sets
+          fun absent facts x = let val sets = List.map set_ ((if x = vz then [] else [vx]) @ [vy, vz, vp, vq]) in E.given sets
             (let val opened_ = [bounded_all, bounded_ex] @ opened_names @ A.language
                  val raw = case #1 (opened opened_ (not_free x u)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "raw"
-             in up_to opened_ (not_free x u) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x raw) end)
+             in up_to opened_ (not_free x u) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x raw) end) end
           val own = allSetIs [y, z, p, q] (impI (neg (eq vy vz)) (absent [assume (neg (eq vy vz))] vz))
           val hs = List.map assume [neg (eq vx vy), neg (eq vx vz), not_free vx vp, not_free vx vq]
           val other = allSetIs [x, y, z, p, q] (impIs (List.map concl hs) (absent hs vx))
@@ -114,7 +120,9 @@ struct
 
     (* ---- formulas ----
        Known(c, facts, th): a code c with |- c in codes and |- NotFreeIn(z_, c), and for an environment the theorem that truth_of is to give *)
-    type environment = {s : expr, places : thm list, values : (thm * thm) list, sets : thm list}
+    (* places: |- s in environments(x) for the names x with no value yet; values: |- closes u c s and |- u in closed_terms for names and unknown
+       codes c; codes and absent: |- c in codes and |- NotFreeIn(z_, c) for these unknown codes *)
+    type environment = {s : expr, places : thm list, values : (thm * thm) list, sets : thm list, codes : thm list, absent : thm list}
     datatype form =
         Equal of expr * expr | Not of form | And of form * form | Or of form * form
       | All of expr * expr * form | Some of expr * expr * form                       (* the variable, and the variable that is the bound *)
@@ -128,33 +136,33 @@ struct
     (* |- the code is in codes; hs: for the parts of terms that are not opened *)
     fun form_code hs form =
       let fun two f (p, q) = allInE (allInE (#1 (lemma f)) (form_code hs p)) (form_code hs q)
-          fun quantified f (x, t, p) = allInE (allInE (allInE (allInE (#1 (quantifier_lemma f)) (name_of x)) (name_of z_)) (code_of [] (variable t))) (form_code hs p)
+          fun quantified f (x, t, p) = allInE (allInE (allInE (allInE (#1 (quantifier_lemma f)) (name_of x)) (name_of z_)) (code_of hs (variable t))) (form_code hs p)
       in case form of
            Equal (u, v) => code_of hs (A.equal u v)
          | Not p => allInE (#1 (lemma "code_neg")) (form_code hs p)
          | And p => two "code_and" p | Or p => two "code_or" p
          | All p => quantified bounded_all p | Some p => quantified bounded_ex p
          | Known (_, th, _, _) => th end
-    (* |- NotFreeIn(x, code): for x = z_, or for a name x that is bound nowhere in the formula; hs: for the parts of terms *)
-    fun form_absent hs x form =
+    (* |- NotFreeIn(x, code): for x = z_, or for a name x that is bound nowhere in the formula; hs: for the parts of terms, sets: |- isSet for these *)
+    fun form_absent sets hs x form =
       let
-        fun use th us ths = impEs (at_with (List.map (is_set []) us) us th) ths
-        fun two f (p, q) = use (#2 (lemma f)) [x, code p, code q] [form_absent hs x p, form_absent hs x q]
+        fun use th us ths = impEs (at_with (List.map (is_set sets) us) us th) ths
+        fun two f (p, q) = use (#2 (lemma f)) [x, code p, code q] [form_absent sets hs x p, form_absent sets hs x q]
         fun quantified f (y, t, p) =
           if x = z_ then use (#2 (quantifier_lemma f)) [y, z_, variable t, code p] [apart y z_]
-          else use (#3 (quantifier_lemma f)) [x, y, z_, variable t, code p] [apart x y, apart x z_, absent_of [] [] x (variable t), form_absent hs x p]
+          else use (#3 (quantifier_lemma f)) [x, y, z_, variable t, code p] [apart x y, apart x z_, absent_of sets [] x (variable t), form_absent sets hs x p]
       in case form of
-           Equal (u, v) => absent_of [] hs x (A.equal u v)
-         | Not p => use (#2 (lemma "code_neg")) [x, code p] [form_absent hs x p]
+           Equal (u, v) => absent_of sets hs x (A.equal u v)
+         | Not p => use (#2 (lemma "code_neg")) [x, code p] [form_absent sets hs x p]
          | And p => two "code_and" p | Or p => two "code_or" p
          | All p => quantified bounded_all p | Some p => quantified bounded_ex p
-         | Known (_, _, th, _) => if x = z_ then th else absent_of [] hs x (code form) end
+         | Known (_, _, th, _) => if x = z_ then th else absent_of sets hs x (code form) end
 
     (* ---- environments ---- *)
     fun place_of h = case concl h of Node (_, _, [_, Node (_, _, [x])]) => x | _ => raise MKTDS "place_of"
     fun place ({places, ...} : environment) x = case List.find (fn h => place_of h = x) places of SOME h => h | NONE => raise MKTDS "no place"
     (* the environment with the numeral of hk for the name x *)
-    fun extended (env as {s, places, values, sets} : environment) (x, hk) =
+    fun extended (env as {s, places, values, sets, codes, absent} : environment) (x, hk) =
       let
         val hx = name_of x
         val k = A.element hk
@@ -163,9 +171,9 @@ struct
         val sk = A.member_set hk
         fun stays (h, hc) =
           let val (c, _, e) = W.ends h
-          in (impEs (at_with [is_set [] c, ss] [c, s, e, x, k] W.closing_stays) [hc, hx, hk, h], hc) end
+          in (impEs (at_with [is_set sets c, ss] [c, s, e, x, k] W.closing_stays) [hc, hx, hk, h], hc) end
       in {s = W.entry x k s, places = List.mapPartial (fn h => let val y = place_of h in if y = x then NONE else SOME (W.longer y (hx, hk, h) (apart x y)) end) places,
-          values = (allInE (allInE (allInE W.closing_variable hx) hk) own, E.closed_numeral hk) :: List.map stays values, sets = sk :: sets} end
+          values = (allInE (allInE (allInE W.closing_variable hx) hk) own, E.closed_numeral hk) :: List.map stays values, sets = sk :: sets, codes = codes, absent = absent} end
     fun value_of ({values, ...} : environment) c = case List.find (fn (h, _) => #1 (W.ends h) = c) values of
         SOME p => p | NONE => raise MKTDS "value_of: a variable without a value"
     (* |- closes u' u s and |- u' in closed_terms *)
@@ -190,7 +198,7 @@ struct
 
     (* ---- |- decided(c, s) and (holds(c, s) <-> p) ---- *)
     fun known th k = let val (d, i) = (andE1 th, andE2 th) in andI2 d (iff_trans i k) end
-    fun truth_of (env as {s, places, sets, ...} : environment) form =
+    fun truth_of (env as {s, places, sets, codes, absent, ...} : environment) form =
       let
         val somewhere = hd places
         fun in_env th us hs = T.at_env sets somewhere th us hs
@@ -210,7 +218,7 @@ struct
             val all_ = close_def_with [k', l] (sy "decidedUpTo" [c, x, v, s]) (allInI k' numerals (impI below (andE1 inner)))
             val place_x = place env x
             val out = impEs (at_with [is_set [] (variable t)] [x, z_, s, c, variable t, v] (impE th N.hc))
-                        [name_of x, name_of z_, apart x z_, place_x, place env z_, form_code [] p, form_absent [] z_ p, hb, ht, all_]
+                        [name_of x, name_of z_, apart x z_, place_x, place env z_, form_code codes p, form_absent sets absent z_ p, hb, ht, all_]
           in (out, k', hk, below, andE2 inner) end
       in case form of
            Equal (u, v) =>
