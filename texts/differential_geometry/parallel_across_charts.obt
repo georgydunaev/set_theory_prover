@@ -15,8 +15,8 @@
 #
 # [WHY] The notes cover the curve by finitely many charts. Here interval_chain (mean_value.obt) does this: a relation between times that is transitive and holds
 # for near times holds for a and b. Two parallel fields over [r, m] and [m, t] that agree at m are glued by unique choice (glued_field).
-# Compared with the notes: the same proposition, for a compact interval. That a change of charts carries solutions to solutions is a premise here; it is the law by
-# which Christoffel symbols change.
+# Compared with the notes: the same proposition, for a compact interval. That a change of charts carries solutions to solutions is a premise here;
+# chart_change_transport.obt proves it from the law by which Christoffel symbols change.
 # Premises: em (excluded middle), complete (the law of the supremum), B (E is complete), and uc, uc' (unique choice).
 use "parallel_transport.obt";
 use "../common/choice_on_set.obt";
