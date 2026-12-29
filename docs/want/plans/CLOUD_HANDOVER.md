@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #8, #28 | In work after #38 and #33 | See below | See the pull requests |
+| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | See the issue | See the pull requests |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -58,8 +58,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 ### #38, #33 (done) and what follows
 - `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about ten minutes in three pieces and 12 GB of
   memory. To repeat it: `bash tools/heap_debug.sh save` once, `CLOSURE_MAXHEAP=11000 bash program/experiments/mktd1_closure_list.sh 200` until it says "left 0", then the same with `assemble`. The stored pieces (3 GB) are only on the disk of the container.
-- `DerivesDiagonalSteps` for the same list, the premise of `thm_diagonal_lemma`, is not proved. The list already has the axioms for it.
-- **#8:** the bridge axiom needs the two proofs for Q6 and Q7 of PLAN 10 first, read by a second reader. The open parts of #28 belong to it. Then #5.
+- **#8** and **#28** are done: PLAN 10, step 6, and the decision `mktd1/no-bridge`. What is left is **#111**, the premise `DerivesLoebSteps(l, k)` for one list.
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
@@ -82,11 +81,7 @@ Of the coordinating Claude session, not of the operator: the three naming detail
 subscript); for #58 the limit of 160 symbols is enough; #19 and #20 come last.
 
 ## Found on the way, for the operator
-0. The next full run will report statements above the limit of 160 symbols: in MKTD3 `dp_projection`,
+1. The next full run will report statements above the limit of 160 symbols: in MKTD3 `dp_projection`,
    `PartialOrder`, `Equivalence`, `w_rec_computation` and `w_ind_computation` (166 to 198). They have to be split; the pages are published all the same.
-1. `stm_semantic_completeness_of_full_theory` and `stm_negation_completeness_of_full_theory` range over all formulas,
-   but fail for formulas with free variables, such as x = ∅. The paper on the model now says so; the two statements
-   are unchanged. Decide whether they should be restricted to formulas without free variables.
-2. A doubt, from reading only: property (ii) in `mktd1_model.tex` (replace Holds(𝒯, ·) by ⊤). `quant_inst_guard` lets
-   a body with Holds take a reflective class term. After the replacement the body may be object-level, and then the
-   guard refuses the same term. The argument for `thm_loeb` and `thm_second_incompleteness` uses (ii).
+2. Settled (#28, #8): `stm_semantic_completeness_of_full_theory` and `stm_negation_completeness_of_full_theory` are stated for formulas without free
+   variables, and `thm_loeb` and `thm_second_incompleteness` are theorems about codes, so the model paper no longer needs its property (ii).

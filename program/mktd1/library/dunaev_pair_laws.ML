@@ -39,29 +39,31 @@ local
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
     in use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [ta]) thA end
   (* gl |- a in S  ==>  gl |- {a} c= S *)
-  fun sng_sub thA =
-    let
-      val (ta, S) = dest_in (concl thA)
-      val v = DefGen.fresh_var ()
-      val g = In (EVar v) (sng ta) :: gl_of thA
-      val th_eq = andE2 (fwd (elem def_singleton_cert [ta] (EVar v)) (hyp g (In (EVar v) (sng ta))))
-    in
-      subI (sng ta) S v (rw (eqSym th_eq) (In (EVar v) S) (lift g thA))
-    end
+  val lem_singleton_of_member_is_subclass = lawUnder "lem_singleton_of_member_is_subclass" [va,vS]
+    (fn [a,S] => [In a S] | _ => err "singleton")
+    (fn [a,S] => (fn [m] =>
+        let
+          val v = DefGen.fresh_var ()
+          val g = In (EVar v) (sng a) :: gl_of m
+          val same = andE2 (fwd (elem def_singleton_cert [a] (EVar v)) (hyp g (In (EVar v) (sng a))))
+        in subI (sng a) S v (rw (eqSym same) (In (EVar v) S) (lift g m)) end
+      | _ => err "singleton") | _ => err "singleton")
+  fun sng_sub thA = let val (a, S) = dest_in (concl thA) in citeLaw lem_singleton_of_member_is_subclass [a, S] [thA] end
+  val lem_pair_of_members_is_subclass = lawUnder "lem_pair_of_members_is_subclass" [va,vb,vS]
+    (fn [a,b,S] => [In a S,In b S] | _ => err "pair")
+    (fn [a,b,S] => (fn [thA,thB] =>
+        let
+          val v = DefGen.fresh_var ()
+          val z = EVar v
+          val g = In z (up (a,b)) :: gl_of thA
+          val either = andE2 (fwd (elem def_upair_cert [a,b] z) (hyp g (In z (up (a,b)))))
+          fun case' e m = let val g2 = e :: g in rw (eqSym (hyp g2 e)) (In z S) (lift g2 m) end
+        in subI (up (a,b)) S v (orE either (case' (Eq z a) thA) (case' (Eq z b) thB)) end
+      | _ => err "pair") | _ => err "pair")
+  (* gl |- a in S,  gl |- b in S  ==>  gl |- {a,b} c= S *)
   fun pair_sub thA thB =
-    let
-      val (ta, S) = dest_in (concl thA)
-      val (tb, _) = dest_in (concl thB)
-      val v = DefGen.fresh_var ()
-      val zv = EVar v
-      val g = In zv (up (ta, tb)) :: gl_of thA
-      val th_or = andE2 (fwd (elem def_upair_cert [ta, tb] zv) (hyp g (In zv (up (ta, tb)))))
-    in
-      subI (up (ta, tb)) S v
-        (orE th_or
-           (let val g2 = Eq zv ta :: g in rw (eqSym (hyp g2 (Eq zv ta))) (In zv S) (lift g2 thA) end)
-           (let val g2 = Eq zv tb :: g in rw (eqSym (hyp g2 (Eq zv tb))) (In zv S) (lift g2 thB) end))
-    end
+    let val (a, S) = dest_in (concl thA) and (b, _) = dest_in (concl thB)
+    in citeLaw lem_pair_of_members_is_subclass [a, b, S] [thA, thB] end
   fun in_pow_sng thA = pow_in (sng_set (in_set thA)) (sng_sub thA)
   fun in_pow_pair thA thB = pow_in (pair_set (in_set thA) (in_set thB)) (pair_sub thA thB)
   fun emp_in_pow gl S = pow_in (lift gl th_emp_set) (lift gl (allE emp_sub_l [S]))

@@ -39,13 +39,15 @@ in
   val oneOn = succOn zeroOn
   val one = succ emp
   (* zero belongs to every nonempty ordinal *)
+  val lem_ordinal_with_member_contains_zero = lawUnder "lem_ordinal_with_member_contains_zero" [va,vx]
+    (fn [a,r] => [In a on,In r a] | _ => err "ordinal")
+    (fn [a,_] => (fn [ma,m] =>
+        byCases (trichotomy (lift (gl_of m) zeroOn) ma) (fn l => l)
+          (fn eq => emptyMember (inEq (lift (gl_of eq) m) (eqSym eq)) (In emp a))
+          (fn gt => emptyMember gt (In emp a))
+      | _ => err "ordinal") | _ => err "ordinal")
   fun nonzero ma m =  (* m : r in a ==> 0 in a *)
-    let val g = longest [ma,m] val ma = lift g ma val m = lift g m
-        val (r,a) = dest_in (concl m)
-        val z0 = lift g zeroOn
-    in byCases (trichotomy z0 ma) (fn l => l)
-         (fn eq => emptyMember (inEq (lift (gl_of eq) m) (eqSym eq)) (In emp a))
-         (fn gt => emptyMember gt (In emp a)) end
+    let val (r,a) = dest_in (concl m) in citeLaw lem_ordinal_with_member_contains_zero [a,r] [ma,m] end
   fun oneCases m goal k = (* m : r in 1 ==> k (r = 0) *)
     succCases emp m (fn l => emptyMember l goal) k
 end

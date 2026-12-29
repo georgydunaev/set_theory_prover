@@ -41,22 +41,37 @@ local
   (* m : a in ON  ==>  V(a) = U {P(V(b)) | b in a} *)
   fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
 
+  fun closedParts u th =
+    let val pairful = andE1 (andE2 th) and powerful = andE1 (andE2 (andE2 th))
+    in {sub = fwd (unf def_transitive_class_cert [u]) (andE1 th),
+        pair = fwd (unf def_pairful_class_cert [u]) pairful,
+        power = fwd (unf def_powerful_class_cert [u]) powerful} end
+  val lem_member_of_closed_class_is_subclass = lawUnder "lem_member_of_closed_class_is_subclass" [vU,vx]
+    (fn [U,x] => [closedClass U,In x U] | _ => err "closed class")
+    (fn [U,x] => (fn [c,m] => use (allE (#sub (closedParts U c)) [x]) m | _ => err "closed class") | _ => err "closed class")
+  val lem_closed_class_has_pairs = lawUnder "lem_closed_class_has_pairs" [vU,vx,vy]
+    (fn [U,x,y] => [closedClass U,In x U,In y U] | _ => err "closed class")
+    (fn [U,x,y] => (fn [c,mx,my] => use (allE (#pair (closedParts U c)) [x,y]) (andI mx my) | _ => err "closed class")
+      | _ => err "closed class")
+  val lem_closed_class_has_power_classes = lawUnder "lem_closed_class_has_power_classes" [vU,vx]
+    (fn [U,x] => [closedClass U,In x U] | _ => err "closed class")
+    (fn [U,x] => (fn [c,m] => use (allE (#power (closedParts U c)) [x]) m | _ => err "closed class") | _ => err "closed class")
+  val lem_closed_class_has_smaller_sets = lawUnder "lem_closed_class_has_smaller_sets" [vU,vx,vy]
+    (fn [U,x,y] => [closedClass U,Sub x y,In y U] | _ => err "closed class")
+    (fn [U,x,y] => (fn [c,sub,m] =>
+        let val power = citeLaw lem_closed_class_has_power_classes [U,y] [c,m]
+        in into (citeLaw lem_member_of_closed_class_is_subclass [U,EInject (CHPower y)] [c,power])
+             (powIntro sub (subsetSet sub (in_set m))) end
+      | _ => err "closed class") | _ => err "closed class")
+
+  (* th : closedClass(u) *)
   fun facts u th =
-    let
-      val trans = andE1 th
-      val pairful = andE1 (andE2 th)
-      val powerful = andE1 (andE2 (andE2 th))
-      val closed = andE2 (andE2 (andE2 th))
-      val transLaw = fwd (unf def_transitive_class_cert [u]) trans
-      val pairLaw = fwd (unf def_pairful_class_cert [u]) pairful
-      val powerLaw = fwd (unf def_powerful_class_cert [u]) powerful
-      fun sub m = use (allE (at transLaw m) [name m]) m
-      fun power m = use (allE (at powerLaw m) [name m]) m
-    in {trans = trans, pairful = pairful, powerful = powerful, closed = closed, sub = sub, power = power,
-        pair = fn m => use (allE (at pairLaw m) [name m,name m]) (andI m m),
-        (* sub : X c= B,  m : B in u  ==>  X in u *)
-        down = fn xb => fn m => into (sub (power m)) (powIntro xb (subsetSet xb (in_set m)))}
-    end
+    {trans = andE1 th, pairful = andE1 (andE2 th), powerful = andE1 (andE2 (andE2 th)), closed = andE2 (andE2 (andE2 th)),
+     sub = fn m => citeLaw lem_member_of_closed_class_is_subclass [u,name m] [th,m],
+     power = fn m => citeLaw lem_closed_class_has_power_classes [u,name m] [th,m],
+     pair = fn m => citeLaw lem_closed_class_has_pairs [u,name m,name m] [th,m,m],
+     (* sub : X c= B,  m : B in u  ==>  X in u *)
+     down = fn sub => fn m => citeLaw lem_closed_class_has_smaller_sets [u,#1 (dest_sub (concl sub)),name m] [th,sub,m]}
 in
   val lem_closed_class_contains_small_subclasses =
     law "lem_closed_class_contains_small_subclasses" [vU,vS,vB] (fn [U,S,B] =>

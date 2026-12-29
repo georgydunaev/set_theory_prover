@@ -107,3 +107,8 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
   in
     (th_eq_refl, th_eq_sym, th_eq_trans)
   end;
+
+(* named, so that later proofs cite them instead of holding a copy of the proof (#8448) *)
+val thm_eq_refl = DefGen.verify "lem_class_equality_reflexive" thm_eq_refl;
+val thm_eq_sym = DefGen.verify "lem_class_equality_symmetric" thm_eq_sym;
+val thm_eq_trans = DefGen.verify "lem_class_equality_transitive" thm_eq_trans;

@@ -96,19 +96,9 @@ fun render_proof_term_row base_href ename =
     val prf_code =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
          witness (two hand-typed trees for thm_empty_set_is_subclass and thm_universal_class_is_class_universe differed from the pedestal proofs). *)
-      (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. *)
-      let
-        val premise_note =
-          if ename = "thm_loeb" then
-            ("(* " ^ nameMKTD1A ^ " pedestal proof: Incompleteness" ^ nameMKTD1A ^ "Pedestal.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
-          else if ename = "thm_second_incompleteness" then
-            ("(* " ^ nameMKTD1A ^ " pedestal proof: Incompleteness" ^ nameMKTD1A ^ "Pedestal.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
-          else ""
-      in
         case lookup_thm_pedestal_witness ename of
-            SOME th => premise_note ^ Thm.prf_tree_summary 4 (Thm.prf th)
+            SOME th => Thm.prf_tree_summary 4 (Thm.prf th)
           | NONE => lookup_prf_constructor ename
-      end
     (* [WHY] the node count is its own row (Pedestal Prf Nodes); not repeated in the proof term *)
     val prf_code =
       String.concatWith "\n"

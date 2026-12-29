@@ -3414,7 +3414,16 @@ fun checked_class_law title witness () : Entry =
   field_opt_comment = NONE,
   field_cmd = Unit_id
 };
-(* The same for a theorem that is a component of a structure of the library, cited by its name. *)
+(* The same with a comment that the page shows. *)
+fun commented_class_law title comment witness () : Entry =
+{
+  field_title = title,
+  field_yty = YThm,
+  field_data = DFm (thm_to_entry_fm witness),
+  field_opt_comment = SOME comment,
+  field_cmd = Unit_id
+};
+(* The same as checked_class_law for a theorem that is a component of a structure of the library, cited by its name. *)
 fun named_class_law title name = checked_class_law title (ThmWithPrf.check (Prf_id (PThm_prf name)));
 
 (* [WHY] #8219: every pedestal axiom has an index entry; the statement is read from the pedestal rule
@@ -3557,7 +3566,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("For a formula without free variables it holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). For a formula with free variables it can fail (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("It holds, because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2). The condition on free variables is needed (models/mktd1_model.pdf, the paragraph on three statements about " ^ s_fau ^ "). It is a statement about " ^ s_fau ^ ", not a rule of the pedestal. Negation-completeness (stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -3571,7 +3580,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; for a formula with free variables this can fail (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every formula without free variables; the condition is needed (models/mktd1_model.pdf). Classically it is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -3725,33 +3734,8 @@ fun reduced_var_subst_laws_thm_entry () : Entry =
 };
 
 
-fun loeb_thm_entry () : Entry =
-{
-  field_title       = (
-      s_loeb ^ "'s theorem"
-    ),
-  field_yty         = YThm,
-  field_data        = DFm (loeb_thm_entry_fm),
-  field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex)."
-    ),
-  field_cmd         = loeb_thm_entry_cmd
-};
-
-
-fun second_incompleteness_thm_entry () : Entry =
-{
-  field_title       = (
-      s_goedel ^ "'s second incompleteness theorem"
-    ),
-  field_yty         = YThm,
-  field_data        = DFm (second_incompleteness_thm_entry_fm),
-  field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e."
-    ),
-  field_cmd         = second_incompleteness_thm_entry_cmd
-};
-
+(* [WHY] The premise is said on the page: without it a reader would take the theorem for one about every list of axioms. *)
+fun loeb_comment what = "Proved in " ^ s_tau ^ " from the premise DerivesLoebSteps(l, k): the closed formulas that the derivability conditions and the diagonal lemma need are provable from the list l. " ^ what
 
 fun exis_uniq_def_entry () : Entry =
 {
@@ -4724,6 +4708,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_diagonal_unique", checked_class_law "The second part is unique" thm_diagonal_unique),
   ("thm_derives_code_term_pairs", checked_class_law "It is provable which pairs are in CodeTermPairs" thm_derives_code_term_pairs),
   ("thm_diagonal_lemma", checked_class_law "Diagonal lemma" thm_diagonal_lemma),
+  ("def_derives_closure_code", named_definition "Code of the formula DerivesClosure(D)" (PedestalDefinitions.lookup_cert "def_derives_closure_code")),
+  ("def_detachment_inside_step_code", named_definition "Detachment is provable about Provable" (PedestalDefinitions.lookup_cert "def_detachment_inside_step_code")),
+  ("def_provable_code_term", named_definition "The code term of a formula that says that a formula is provable" (PedestalDefinitions.lookup_cert "def_provable_code_term")),
+  ("def_provable_name", named_definition "The code of the name Provable" (PedestalDefinitions.lookup_cert "def_provable_name")),
+  ("def_context_members_name", named_definition "The code of the name ContextMembers" (PedestalDefinitions.lookup_cert "def_context_members_name")),
+  ("def_reflection_step_code", named_definition "What is provable is provably provable, as one closed formula" (PedestalDefinitions.lookup_cert "def_reflection_step_code")),
+  ("def_derives_loeb_steps", named_definition "The formulas for L\195\182b's theorem are provable" (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -5057,10 +5048,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_reduced_var_subst_laws",       reduced_var_subst_laws_thm_entry),
 
   (* Section 5: Incompleteness-Related Statements *)
-  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
-  ("thm_loeb",                      loeb_thm_entry),
-  DiscouragedUsage.row { reason = DiscouragedUsage.Unchecked, use = [], allowed = [] }
-  ("thm_second_incompleteness",      second_incompleteness_thm_entry)
+  ("thm_loeb", commented_class_law (s_loeb ^ "'s theorem") (loeb_comment "It is a theorem about codes of formulas, not about Holds.") thm_loeb),
+  ("thm_second_incompleteness", commented_class_law (s_goedel ^ "'s second incompleteness theorem") (loeb_comment "It is the case of falsity in thm_loeb.") thm_second_incompleteness)
 ]
 (* def_set3, def_set4, ...: the numerals that only the codes of syntax use *)
 @ List.map numeral_def_entry (List.tabulate (List.length numeral_certs - 3, fn i => i + 3))

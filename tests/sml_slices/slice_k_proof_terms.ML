@@ -82,12 +82,12 @@ struct
   (* 5. The unchecked flag: a theorem derived from an unchecked (allowlisted) statement carries it,
         and nothing outside the pedestal can remove it; a fully checked proof has none. *)
   val _ = PedestalDefinitions.new_general_definition
-            {name = "thm_loeb", bound_vars = [], body = fn _ => top}
-  val th_unchecked = Thm.PedestalDefByName "thm_loeb" []
+            {name = "axm_meta_conecessitation", bound_vars = [], body = fn _ => top}
+  val th_unchecked = Thm.PedestalDefByName "axm_meta_conecessitation" []
   val th_derived = Thm.MP th_unchecked (A1 c0 top top)
   val flag_cases = [
-    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["thm_loeb"]),
-    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["thm_loeb"]),
+    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["axm_meta_conecessitation"]),
+    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["axm_meta_conecessitation"]),
     ("a fully checked proof has no flag", Thm.unchecked_assumptions p_mp = []),
     ("a conservative definition is not flagged", Thm.unchecked_assumptions p_3_03 = [])
   ]

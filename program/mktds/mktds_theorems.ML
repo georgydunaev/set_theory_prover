@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_numbers.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_search.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -52,6 +52,7 @@ struct
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
                MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets MKTDSArithmeticNumbers
+               MKTDSSubstitutionValues MKTDSArithmeticSearch
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -120,6 +121,11 @@ struct
            ("trees_have_numbers", "each tree has a number", trees_have_numbers),
            ("number_is_unique", "if PA is consistent, two trees are equal exactly if their numbers are", number_is_unique),
            ("each_pair_has_a_name", "each pair of a proof and a formula, both trees, has a numeral as its name", each_pair_has_a_name),
+           ("substitution_parts", "what the result of a substitution is, for each kind of code", substitution_parts),
+           ("substitution_is_unique", "a substitution has one result", substitution_is_unique),
+           ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
+           ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
+            least_is_decided),
            ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
            ("tower_begins", "the tower of theories begins with d", tower_begins),
            ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),

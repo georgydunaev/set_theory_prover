@@ -2015,28 +2015,10 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. The axm_meta entries of section 4, thm_loeb and thm_second_incompleteness: Pedestal Certificates  *)
+(* 10. The axm_meta entries of section 4: Pedestal Certificates                         *)
 (*     and Multi-Step Sequent Derivations via IncompletenessMKTD1APedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
-
-val thm_loeb_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "thm_loeb",
-      bound_vars = [vphi],
-      body = fn _ => loeb_thm_entry_fm ()
-    }
-  end;
-
-val thm_second_incompleteness_cert : PedestalDefinitions.def_cert =
-  PedestalDefinitions.new_general_definition {
-    name = "thm_second_incompleteness",
-    bound_vars = [],
-    body = fn _ => second_incompleteness_thm_entry_fm ()
-  };
 
 structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
   struct
@@ -2055,8 +2037,6 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
     val fm_4_01 = instantiation_def_entry_fm
     val fm_4_02 = generalisation_def_entry_fm
     val fm_4_03 = conecessitation_def_entry_fm
-    val fm_5_01 = loeb_thm_entry_fm
-    val fm_5_02 = second_incompleteness_thm_entry_fm
 
     fun build_thm_4_01 () =
       let open GlobVar in
@@ -2078,14 +2058,6 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
           vGamma, vphi
         ]
       end
-
-    fun build_thm_5_01 () =
-      let open GlobVar in
-        Thm.PedestalDef thm_loeb_cert [vphi]
-      end
-
-    fun build_thm_5_02 () =
-      Thm.PedestalDef thm_second_incompleteness_cert []
 
     (* Multi-step 07_theorems.ML sequent derivations *)
     fun build_sequent_4_01 () =
@@ -2132,14 +2104,10 @@ val thm_4_01_finiteness : Thm = IncompletenessMKTD1APedestal.thm_4_01_finiteness
 val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1APedestal.thm_4_01_meta_instantiation;
 val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1APedestal.thm_4_02_meta_generalisation;
 val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1APedestal.thm_4_03_meta_conecessitation;
-val thm_5_01_loeb : Thm = IncompletenessMKTD1APedestal.thm_5_01_loeb;
-val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness;
 
 val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
 val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
-val opt_prf_5_01 : Thm option = SOME thm_5_01_loeb;
-val opt_prf_5_02 : Thm option = SOME thm_5_02_second_incompleteness;
 
 fun verify_meta_or_incompleteness_opt_prf (SOME th : Thm option) : unit =
       let
@@ -2161,12 +2129,6 @@ fun generalisation_def_entry_cmd () =
 
 fun conecessitation_def_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_4_03;
-
-fun loeb_thm_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_5_01;
-
-fun second_incompleteness_thm_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_5_02;
 
 
 (* -------------------------------------------------------------------------- *)
@@ -3239,6 +3201,19 @@ val (
      th_step1b_succ_in_u,
      th_step1c_kappa_limit)
   end;
+(* named for later proofs, as in class_equality.ML *)
+val thm_not_in_emptyset = DefGen.verify "lem_empty_set_has_no_member" thm_not_in_emptyset;
+val thm_subclass_emptyset_to_eq_emptyset = DefGen.verify "lem_subclass_of_empty_set_is_empty" thm_subclass_emptyset_to_eq_emptyset;
+val thm_emptyset_is_ordinal = DefGen.verify "lem_empty_set_is_ordinal" thm_emptyset_is_ordinal;
+val thm_in_imp_set = DefGen.verify "lem_member_is_set" thm_in_imp_set;
+val thm_in_on_to_set = DefGen.verify "lem_member_of_ordinals_is_set" thm_in_on_to_set;
+val thm_in_on_to_ordinal = DefGen.verify "lem_member_of_ordinals_is_ordinal" thm_in_on_to_ordinal;
+val thm_set_ord_to_in_on = DefGen.verify "lem_set_ordinal_in_ordinals" thm_set_ord_to_in_on;
+val thm_elem_of_ordinal_is_ordinal = DefGen.verify "lem_member_of_ordinal_is_ordinal" thm_elem_of_ordinal_is_ordinal;
+val thm_on_is_transitive = DefGen.verify "lem_ordinals_transitive" thm_on_is_transitive;
+val thm_step0_transitive_inter_on_is_ordinal = DefGen.verify "lem_transitive_inter_ordinals_is_ordinal" thm_step0_transitive_inter_on_is_ordinal;
+val thm_upair_diag_eq_singleton = DefGen.verify "lem_pair_of_equals_is_singleton" thm_upair_diag_eq_singleton;
+val thm_ord_succ_is_ordinal = DefGen.verify "lem_successor_of_ordinal_is_ordinal" thm_ord_succ_is_ordinal;
 val thm_emptyset_subclass_all = Thm.name_theorem "thm_empty_set_is_subclass" thm_emptyset_subclass_all;  (* #8220: cited by name *)
 val thm_on_is_ordinal = Thm.name_theorem "thm_ordinals_is_ordinal" thm_on_is_ordinal;  (* #8220: cited by name *)
 val thm_step1c_kappa_is_limit_ord = Thm.name_theorem "thm_universe_inter_on_is_limit_ordinal" thm_step1c_kappa_is_limit_ord;  (* #8220: cited by name *)
@@ -3400,6 +3375,23 @@ local
       EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))))) =>
         allE (allI w (ComprIff b)) [t]
     | _ => err "stage: kappa"
+  (* b in a --> x in P(V(b)) --> P(V(b)) set --> x in U {P(V(b)) | b in a}, with the binders of def_v_stage_laws *)
+  val lem_member_of_stage_family =
+    let
+      (* proved for a variable b that is not the binder of the family, then renamed *)
+      val w = DefGen.fresh_var ()
+      val a = EVar vA and b = EVar w and x = EVar vx
+      val P = pow (app b)
+      val K = CKappa (ClassBound vy (Exis (TyVariable_id (vb, TClass)) (And (In (EVar vb) a) (Eq (EVar vy) (pow (app (EVar vb)))))))
+      val g = [EInject (HPSet P), In x P, In b a]
+      val memberRule = kappaIff K P
+      val pK = bwd memberRule (andI (hyp g (EInject (HPSet P)))
+                 (exI (#2 (conj (iffRight memberRule))) b (andI (hyp g (In b a)) (eqRefl g P))))
+      val xP = hyp g (In x P)
+      val unionRule = elem def_unary_union_cert [K] x
+      val xU = bwd unionRule (andI (inSet xP) (exI (#2 (conj (iffRight unionRule))) P (andI pK xP)))
+    in DefGen.verify "lem_member_of_stage_family"
+         (allI vV (allI vA (allI vb (allE (allI w (allI vx (impI (impI (impI xU))))) [EVar vb])))) end
   (* gl |- isVStageSequence(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
   fun lawAt thLaws ordA =
     let val a = case concl ordA of EInject h => valOf (destHPOrd h) | _ => err "stage: ordinal"
@@ -3425,16 +3417,10 @@ local
   fun stageIntro law bIn xIn pSet =
     let
       val (x, _) = dest_in (concl xIn)
-      val (b, _) = dest_in (concl bIn)
-      val P = pow (app b)
-      val K = family law
-      val memberRule = kappaIff K P
-      val (_, ex) = conj (iffRight memberRule)
-      val pK = bwd memberRule (andI pSet (exI ex b (andI bIn (eqRefl (gl_of bIn) P))))
-      val unionRule = elem def_unary_union_cert [K] x
-      val (_, exU) = conj (iffRight unionRule)
-      val xU = bwd unionRule (andI (inSet xIn) (exI exU P (andI pK xIn)))
-    in rw (eqSym law) (In x (#1 (dest_eq (concl law)))) xU end
+      val (b, a) = dest_in (concl bIn)
+      val inFamily = allE (EqSubst.freshen lem_member_of_stage_family) [V, a, b, x]
+      val g = gl_of xIn
+    in rw (eqSym law) (In x (#1 (dest_eq (concl law)))) (use (use (use inFamily (lift g bIn)) xIn) (lift g pSet)) end
   (* V(b) c= V(c) for ordinals b c= c *)
   fun mono thLaws ordB ordC sub =
     let
@@ -6559,6 +6545,8 @@ val (
      th_von_neumann_step_g_empty,
      th_vn_hierarchy_combined)
   end;
+(* named for later proofs, as in class_equality.ML *)
+val thm_restrict_subclass = DefGen.verify "lem_restriction_is_subclass" thm_restrict_subclass;
 val thm_transfinite_approx_coherence =
   Thm.name_theorem "thm_transfinite_approx_coherence"
     (EqSubst.fold_with fold_graph_agree thm_transfinite_approx_coherence);  (* #8220: cited by name *)
