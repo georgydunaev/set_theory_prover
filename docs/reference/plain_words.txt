@@ -142,6 +142,9 @@ The power class of a set is a set.
 @ axm_regularity
 A class that contains every set all of whose elements it contains already contains all sets (∈-induction).
 
+@ def_class_eq
+Two classes X and Y are equal when each of them is a subclass of the other.
+
 @ def_transitive_class
 A class is transitive when every element of it is also a subclass of it.
 
