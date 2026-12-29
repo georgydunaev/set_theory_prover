@@ -18,7 +18,8 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
        CardinalKit CardinalMaps ClassProduct ClassSum InfiniteSquares FunctionsClass
   val subject = FunctionsClass.subject
-  val cf = eCofinality and F = eFunctions
+  fun cf a = EInject (HC (CpSymbol ("Cofinality",false,[lo a])))
+  val F = eFunctions
   val rangeClass = TermRangeKit.rangeClass and unpack = TermRangeKit.unpack
   (* theorems of inaccessible_stages.ML, which names them only inside its own block *)
   val memberIsSmaller = ThmWithPrf.check (Prf_id (PThm_prf "thm_member_of_cardinal_is_smaller"))
@@ -30,10 +31,10 @@ local
   fun sizeSub xy =                                                            (* X <~ Y  ==>  |X| c= |Y| *)
     let val (x,y) = leParts xy in fwd (allE thm_class_le_iff_cardinality_sub [x,y]) xy end
   fun sizeOn setX = use (allE thm_set_cardinality_in_on [valOf (setPart (concl setX))]) setX  (* |X| in ON *)
-  fun cofinalityFacts onA = use (allE thm_cofinality [subject onA]) onA
+  fun cofinalityFacts onA = use (allE (Mktd1Reader.theorem "thm_cofinality") [subject onA]) onA
   (* the class of the ordinals whose least member is Cofinality(a) *)
   fun candidates a =
-    case #2 (dest_eq (concl (unf def_cofinality_cert [a]))) of
+    case #2 (dest_eq (concl (unf (PedestalDefinitions.lookup_cert "def_cofinality") [a]))) of
         EInject h => valOf (destCHInter h) | _ => err "Cofinality"
   (* {f(u) | u in D} <~ D: global choice takes a preimage *)
   fun rangeSmall g D f =
@@ -51,7 +52,7 @@ local
   fun belowCandidate a m =
     let
       val K = candidates a and b = subject m and v = DefGen.fresh_var ()
-      val law = lift (gl_of m) (unf def_cofinality_cert [a])
+      val law = lift (gl_of m) (unf (PedestalDefinitions.lookup_cert "def_cofinality") [a])
       val least = #2 (dest_eq (concl law))
       val h = hyp (In (EVar v) least :: gl_of m) (In (EVar v) least)
       val below = subI least b v
@@ -133,7 +134,7 @@ in
             let val inS = TermRangeKit.valueInRange S (in_set (valueAt (c,a) mf (andE1 h))) (andE1 h)
             in exI (Ex vy (And (In (EVar vy) S) (Sub x (EVar vy)))) (app f y) (andI inS (andE2 h)) end)
           val cofinal = andI sub (allI vx (allE (allI xv (impI each)) [EVar vx]))
-          val upper = subTrans (sizeSub few) (use (allE lem_ordinal_cardinality_sub [c]) (lift g onC))
+          val upper = subTrans (sizeSub few) (use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [c]) (lift g onC))
           val lower = citeLaw thm_cofinality_least [a,S] [lift g onA,cofinal]
         in exI (Ex vS (And (cofinalIn (EVar vS,a)) (Eq (CCard (EVar vS)) c))) S (andI cofinal (eqI upper lower)) end) end
       | _ => badLaw ()) | _ => badLaw ())
@@ -242,12 +243,12 @@ in
       let
         val g = gl_of inf
         val K = eSuccCard X
-        val onK = use (allE thm_successor_cardinal_in_on [X]) setX
-        val cardK = lift g (allE thm_successor_cardinal_is_cardinal [X])
+        val onK = use (allE (Mktd1Reader.theorem "thm_successor_cardinal_in_on") [X]) setX
+        val cardK = lift g (allE (Mktd1Reader.theorem "thm_successor_cardinal_is_cardinal") [X])
         val nv = DefGen.fresh_var ()
         val omK = subI om K nv
           (let val m = hyp (In (EVar nv) om :: g) (In (EVar nv) om) val onN = omToOn m
-           in bwd (elem def_successor_cardinal_cert [X] (EVar nv))
+           in bwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (EVar nv))
                 (andI (in_set m) (andI onN (leTrans (leSub (inside m (at omOn m))) (at inf m)))) end)
         val facts = cofinalityFacts onK
       in subCases (andE1 (andE1 facts)) onK (andE2 (andE1 facts))

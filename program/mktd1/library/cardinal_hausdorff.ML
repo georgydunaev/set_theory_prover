@@ -13,8 +13,8 @@ local
   val subject = FunctionsClass.subject and law2 = CardinalKit.law2
   val F = eFunctions and S = eSuccCard
   fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
-  fun succParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)
-  fun succIntro X onA small = bwd (elem def_successor_cardinal_cert [X] (subject onA)) (andI (in_set onA) (andI onA small))
+  fun succParts X m = andE2 (fwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (subject m)) m)
+  fun succIntro X onA small = bwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (subject onA)) (andI (in_set onA) (andI onA small))
   (* m : a in ON  ==>  {a} <~ omega *)
   fun singletonSmall onA =
     let val a = subject onA
@@ -144,7 +144,7 @@ in
         val zeroK = smallOrdinal (lift g zeroOm) and oneK = smallOrdinal (lift g oneOm)
         val zero = subject zeroOm and one = subject oneOm
         val differ = let val e = Eq zero one in negI (zeroOne (hyp (e :: g) e)) end
-        val notBack = fwd (unf def_card_less_cert [X,K]) (use (allE thm_set_less_than_successor_cardinal [X]) (lift g (andE2 hX)))
+        val notBack = fwd (unf def_card_less_cert [X,K]) (use (allE (Mktd1Reader.theorem "thm_set_less_than_successor_cardinal") [X]) (lift g (andE2 hX)))
         val xk = let val either = lift g (allE thm_class_size_comparable [X,K])
                      val (l,r) = dest_or (concl either)
                  in orE either (hyp (l :: g) l) (let val h = hyp (r :: g) r in botE (negE (at notBack h) h) (le X K) end) end

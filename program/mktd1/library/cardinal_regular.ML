@@ -87,13 +87,13 @@ in
       let
         val g = gl_of less
         val zv = DefGen.fresh_var ()
-        fun parts m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) (into sub m))
+        fun parts m = andE2 (fwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (subject m)) (into sub m))
         val mz = hyp (In (EVar zv) B :: g) (In (EVar zv) B)
         val inOn_ = subI B on zv (andE1 (parts mz))
         val setB = use (allE thm_smaller_class_is_set [B,K]) less
         val unionOn = use (allE lem_union_of_ordinal_set_in_on [B]) (andI setB inOn_)
         val few = bySize g X
-          (fn setX => fwd (use (allE thm_less_successor_cardinal_iff [X,B]) setX) (at less setX))
+          (fn setX => fwd (use (allE (Mktd1Reader.theorem "thm_less_successor_cardinal_iff") [X,B]) setX) (at less setX))
           (fn properX =>
             let val same = use (use (allE thm_proper_classes_same_cardinality [on,X])
                   (at thm_burali_forti_on_proper properX)) properX
@@ -102,5 +102,5 @@ in
         val (wv,_) = dest_fora (#1 (dest_impl (#2 (dest_impl (#2 (dest_impl (concl bound)))))))
         val each = allI wv (impI (andE2 (parts (hyp (In (EVar wv) B :: g) (In (EVar wv) B)))))
         val small = use (use (use bound (at inf less)) few) each
-      in bwd (elem def_successor_cardinal_cert [X] (union B)) (andI (in_set unionOn) (andI unionOn small)) end))) end)
+      in bwd (elem (PedestalDefinitions.lookup_cert "def_successor_cardinal") [X] (union B)) (andI (in_set unionOn) (andI unionOn small)) end))) end)
 end;

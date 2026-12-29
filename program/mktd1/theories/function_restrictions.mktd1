@@ -1,0 +1,30 @@
+theory MKTD1A;
+# The restriction of a class function to a set in its domain is a function on that set. With the identity on V and the other
+# class functions of the library it gives members of Functions(a, B) for later files.
+section "Functions by restriction";
+
+lemma lem_restriction_is_function : forall F D. F class-function --> D set --> Restrict(F, D) function
+proof
+  take F D; assume c : F class-function; assume s : D set;
+  note r = lem_restriction_is_subclass [F, D];
+  have p : forall z. z in Restrict(F, D) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m : z in Restrict(F, D);
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by use (inst (fwd (unfold def_pure_graph [F]) (andE2 (andE2 (fwd (unfold def_family [F]) (andE1 (fwd (unfold def_class_function [F]) c)))))) [z]) (subE r m);
+  qed;
+  have u : forall x y z. (x, y) in Restrict(F, D) /\ (x, z) in Restrict(F, D) --> y = z proof
+    take x y z; assume m : (x, y) in Restrict(F, D) /\ (x, z) in Restrict(F, D);
+    show y = z by eqTrans (use (use (thm_class_function_pair_value [F, x, y]) c) (subE r (andE1 m))) (eqSym (use (use (thm_class_function_pair_value [F, x, z]) c) (subE r (andE2 m))));
+  qed;
+  show Restrict(F, D) function by bwd (unfold def_function [Restrict(F, D)]) (andI (use (use (lem_class_function_from_graph [Restrict(F, D)]) (bwd (unfold def_pure_graph [Restrict(F, D)]) p)) (bwd (unfold def_single_valued [Restrict(F, D)]) u)) (use (use (thm_set_restriction [F, D]) c) s));
+qed;
+
+lemma lem_restriction_in_functions : forall F a B. F class-function --> a set --> a c= Dom(F) --> (forall x. x in a --> F(x) in B) --> Restrict(F, a) in Functions(a, B)
+proof
+  take F a B; assume c : F class-function; assume s : a set; assume d : a c= Dom(F); assume h : forall x. x in a --> F(x) in B;
+  have v : forall x. x in a --> Restrict(F, a)(x) in B proof
+    take x; assume m : x in a;
+    show Restrict(F, a)(x) in B by rewrite [use (lem_restriction_value [F, a, x]) (andI c (andI m (subE d m)))] (use (inst h [x]) m);
+  qed;
+  note f = use (use (lem_restriction_is_function [F, a]) c) s;
+  show Restrict(F, a) in Functions(a, B) by bwd (elem def_functions_class [a, B] [Restrict(F, a)]) (andI (use (use (thm_set_restriction [F, a]) c) s) (andI f (andI (use (lem_restriction_domain [F, a]) (andI c d)) (bwd (unfold def_maps_into [Restrict(F, a), a, B]) v))));
+qed;
