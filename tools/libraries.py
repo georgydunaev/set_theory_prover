@@ -227,8 +227,6 @@ end;
         for f in loads:
             if f in done:
                 step_memory.write(self.memory / f"{s.keys[f]}.json", json.dumps({"library": f, "seconds": float(done[f])}) + "\n")
-                if f in stale or float(done[f]) >= 1:
-                    print(f"  {done[f]:>6} s  {'passed' if f in stale else 'loaded'}  {f}")
         for line in lines:
             if line[0] == "saved":
                 content = [*inside, *loads[:int(line[1])]]
@@ -238,6 +236,9 @@ end;
         for state, _ in self.states()[KEPT:]:
             state.unlink()
             state.with_suffix(".json").unlink()
+        for f in loads:
+            if f in done and (f in stale or float(done[f]) >= 1):
+                print(f"  {done[f]:>6} s  {'passed' if f in stale else 'loaded'}  {f}")
         text = log.read_text(errors="replace")
         if code == 0 and ["end"] in lines:
             if files:

@@ -209,6 +209,8 @@ use "mktds/mktds_proof_codes.ML";
 - Split a library that takes more than about ten seconds, or that others use only in part: each change then reaches less.
 - `tools/libraries.py` checks a changed library and all that use it, and nothing else; how it knows is in its first
   comment. A changed comment is no change. The loader is `program/shared/libs/libraries.ML`.
+- The first change of a library that few others use may load all others once (MKTDS: a minute), because a saved state
+  holds libraries in one order; each further change of the same library takes seconds.
 
 So far MKTDS has its libraries in this form.
 
