@@ -56,6 +56,7 @@ struct
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
                MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets MKTDSArithmeticNumbers
                MKTDSSubstitutionValues MKTDSArithmeticSearch
+          fun from_consistency th = MKTDSPedestal.impI (MKTDSPedestal.concl MKTDSArithmeticSets.hc) th
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -129,6 +130,26 @@ struct
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
+           ("name_rules", "each name is empty or a shorter name with a bit in front", MKTDSProofRules.name_rules),
+           ("term_rules", "each term of PA is a variable, zero, a successor, a sum or a product", MKTDSProofRules.term_rules),
+           ("proof_rules", "each proof is an axiom or a proof by modus ponens from two proofs", MKTDSProofRules.proof_rules),
+           ("closing_is_unique", "the numerals of an environment, put for its variables in a code, give one result", MKTDSArithmeticValues.closing_is_unique),
+           ("codes_are_closed", "in each code the numerals of an environment can be put for its variables", MKTDSArithmeticValues.codes_are_closed),
+           ("equation_is_decided", "an equation holds in an environment exactly if PA proves it for the values", MKTDSArithmeticTruth.equation_is_decided),
+           ("negation_is_decided", "if PA decides a, it decides not a, which holds exactly if a does not", MKTDSArithmeticTruth.negation_is_decided),
+           ("conjunction_is_decided", "if PA decides a and b, it decides 'a and b', which holds exactly if both hold",
+            MKTDSArithmeticTruth.conjunction_is_decided),
+           ("disjunction_is_decided", "if PA decides a and b, it decides 'a or b', which holds exactly if one of them holds",
+            MKTDSArithmeticTruth.disjunction_is_decided),
+           ("bounded_all_is_decided", "'for all y up to t, c' holds exactly if c holds for each numeral up to the value of t",
+            MKTDSArithmeticTruth.bounded_all_is_decided),
+           ("bounded_some_is_decided", "'for some y up to t, c' holds exactly if c holds for a numeral up to the value of t",
+            MKTDSArithmeticTruth.bounded_some_is_decided),
+           ("number_names_one_tree", "if PA is consistent and proves two codes of numbers equal, they are numbers of the same tree",
+            from_consistency MKTDSTrueNumbers.equal_trees),
+           ("rules_describe_true_numbers",
+            "if a and b name the smaller numbers of true judgements, one formula of PA says that n is the number of a true judgement",
+            from_consistency MKTDSTrueNumbers.rules_describe_true_numbers),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),

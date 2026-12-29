@@ -919,7 +919,7 @@ struct
         val e = values_equal sets (hs, ht) (assume h)
         val at_c = impE (iffE1 (substituted (set_of hy) hs sub_a ha)) (assume k)
         val th = impIs [h, k] (impE (iffE2 (substituted (set_of hy) ht sub_b ha)) (move (fn u => true_at c (update vs y u)) e at_c))
-      in is_axiom is_ (by_truth sets [th] (oimp (A.equal s1 t) (oimp a b))) end) | _ => raise MKTDS "scheme")
+      in is_axiom is_ (by_truth sets [th] (oimp (A.shown_context y c) (oimp (A.equal s1 t) (oimp a b)))) end) | _ => raise MKTDS "scheme")
     val induction_truths = scheme "induction_axioms" 4 (fn [y, c, a, e] => (fn th =>
       let
         val [hy, sub_a, sub_e, is_] = parts 4 th
