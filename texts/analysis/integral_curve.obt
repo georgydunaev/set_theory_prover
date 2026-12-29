@@ -13,6 +13,7 @@
 use "path_derivative.obt";
 use "two_sided_solution.obt";
 use "regular_near.obt";
+use "local_class.obt";
 
 abbrevFm IsIntegralCurve (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (F : (Fun K E E)) (X : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) := (Forall (u : (rel (ring K))) -> (Forall (i : (flt K a u)) -> (Forall (j : (flt K u b)) -> (Both (W (X u)) (IsDerivative K (fieldNormed K) E X u (multiples K E (F (X u)))))))) ;
 abbrevFm TameBall (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (F : (Fun K E E)) (o : (el (vecs E))) (r : (rel (ring K))) (M : (rel (ring K))) (L : (rel (ring K))) := (Both (Both (flt K (rzero (ring K)) r) (Within (el (vecs E)) (closedBall K E o r) W)) (Both (Both (fle K (rzero (ring K)) M) (fle K (rzero (ring K)) L)) (TameOn K E F (closedBall K E o r) M L))) ;
@@ -22,7 +23,6 @@ Schema locally_tame (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vec
 
 # ---- fields of class C^1 ----
 
-Schema center_in_ball (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (r : (rel (ring K))) (p : (flt K (rzero (ring K)) r)) : ((normBall K E a r) a) := (transport (rel (ring K)) (z. (flt K z r)) (rzero (ring K)) (norm E (nsub K E a a)) (eq_sym (rel (ring K)) (norm E (nsub K E a a)) (rzero (ring K)) (norm_sub_itself K E a)) p) ;
 Schema half_ball_inside (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (r : (rel (ring K))) (p : (flt K (rzero (ring K)) r)) : (Within (el (vecs E)) (closedBall K E a (rmul (ring K) (fhalf K) r)) (normBall K E a r)) := (half_ball_within K E (normBall K E a r) a r p (fn (x : (el (vecs E))) => (fn (h : ((normBall K E a r) x)) => h))) ;
 Schema bounded_near (K : OrderedField) (E : (NormedSpace K)) (F : (Fun K E E)) (a : (el (vecs E))) (r : (rel (ring K))) (p : (flt K (rzero (ring K)) r)) (L : (rel (ring K))) (L0 : (fle K (rzero (ring K)) L)) (lip : (LipschitzOn K E E F (normBall K E a r) L)) (x : (el (vecs E))) (h : ((closedBall K E a (rmul (ring K) (fhalf K) r)) x)) : (fle K (norm E (F x)) (radd (ring K) (rmul (ring K) L (rmul (ring K) (fhalf K) r)) (norm E (F a)))) :=
   (norm_same_below K E (gadd (vecs E) (nsub K E (F x) (F a)) (F a)) (F x) (radd (ring K) (rmul (ring K) L (rmul (ring K) (fhalf K) r)) (norm E (F a))) (radd (ring K) (rmul (ring K) L (rmul (ring K) (fhalf K) r)) (norm E (F a))) (vector_sub_add K E (F x) (F a))
