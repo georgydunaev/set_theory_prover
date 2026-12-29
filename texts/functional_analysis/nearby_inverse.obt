@@ -12,7 +12,7 @@
 # the series of Neumann.
 # Compared with the notes: M = 1 and L = 1 - T give the second part of Proposition 3.4.9, with the same bound; the notes prove it by the series in L(X).
 # The general case gives that the invertible operators are an open set, the first part of Proposition 3.4.11. Not here: that the series converges in the
-# operator norm and is the inverse, and that T |-> T^(-1) is continuous.
+# operator norm and is the inverse. That T |-> T^(-1) is continuous is in inverse_continuous.obt.
 # Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice) to have the inverse as a function.
 use "../analysis/contraction.obt";
 use "../analysis/nearly_linear.obt";

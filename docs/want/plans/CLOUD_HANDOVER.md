@@ -31,7 +31,7 @@ Delete this file when the issues in work are closed.
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). Settled (see Decisions): `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Theory files, NBGT, BASE and MKTD3 too (PR 79, 88, 90); closed |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Done: formulas, LaTeX, links and the formation rules come from syntax trees (`program/mktd1/site/mktd1_tree_printer.ML`); the symbol pages take their data from one table with a row for each symbol (`program/mktd1/site/symbol_ontology_registry.ML`) |
-| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
+| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's JavaScript reads the old and the new form of the data (website PR 15). Open: names with parameters |
 
 ## State of 2026-12-28, 15:36 UTC
 The operator asked to push everything and to start no new work; work under way goes on. This section says what is open and how to go on.

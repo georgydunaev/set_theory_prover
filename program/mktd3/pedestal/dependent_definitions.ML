@@ -415,11 +415,26 @@ struct
      properClassFalse m body is a syntactic sufficient condition: body is (a conjunction with)
      isSet(m) or m in X, a conjunction isSet(a) and m = a, a disjunction (Or, or its body orP) of two such bodies, or an
      existential over such a body (the impredicative encodings of andP, orP and existsP above).
-     omega is the one exception, false for proper m because V is inductive (Q := V); it is
-     listed in membershipGuardExceptions with that reason. *)
-  val membershipGuardExceptions : (string * string) list = [
-    ("omega", "forall Q (isIndClass Q -> m in Q) fails at Q = V, which is inductive")
-  ]
+     The least inductive class is the one exception: forall Q (isIndClass Q -> m in Q) is false for proper m,
+     because V is inductive (Q := V). isLeastInductive recognises it by its body and by the definitions of isIndClass
+     and Succ that the body depends on.
+     [WHY] GitHub #206: the exception was the name omega with any body, and omega := {z | not (z in z)} gave False. *)
+  local
+    fun inT (x, y) = App (App (Const "In", x), y)
+    fun lookup c = List.filter (fn d => definitionHead d = c) (definitionTable ())
+    fun succOf a = App (App (Const "BinUnion", a), App (Const "Singleton", a))
+    fun isSuccDefinition (DefOperator ("Succ", 1, body)) = body = succOf (Var "%1")
+      | isSuccDefinition _ = false
+    fun isIndClassDefinition (DefPred ("isIndClass", 1, body)) =
+          alphaEq body (Sigma ("_", inT (Const "EmptySet", Var "%1"),
+            Pi ("y", TClass, Pi ("_", inT (Var "y", Var "%1"), inT (App (Const "Succ", Var "y"), Var "%1")))))
+      | isIndClassDefinition _ = false
+    fun only test c = case lookup c of [d] => test d | _ => false
+  in
+    fun isLeastInductive (m : string) (body : Term) : bool =
+      alphaEq body (Pi ("Q", TClass, Pi ("_", App (Const "isIndClass", Var "Q"), inT (Var m, Var "Q"))))
+      andalso only isSuccDefinition "Succ" andalso only isIndClassDefinition "isIndClass"
+  end
 
   fun properClassFalse (m: string) (body: Term) : bool =
     let
@@ -452,9 +467,7 @@ struct
                    " is not false for a proper-class member (#8193)")
     in
       case d of
-        DefMember (c, _, body) =>
-          if List.exists (fn (e, _) => e = c) membershipGuardExceptions then NONE
-          else need ["%0"] body
+        DefMember (_, _, body) => if isLeastInductive "%0" body then NONE else need ["%0"] body
       | DefMemberTyped (_, _, body) => need ["%0"] body
       | DefPairMember (_, _, body) => need ["%x", "%y"] body
       | _ => NONE

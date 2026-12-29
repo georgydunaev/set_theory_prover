@@ -8,6 +8,8 @@
 # interval (interval_chain of mean_value.obt).
 #
 # [WHY] The statement needs that points are separated: on the line with two origins two integral curves can part at the origin.
+# Compared with C. Baer, Differential Geometry (lecture notes, version of July 6, 2023): not in the notes. They use the same argument for geodesics, in
+# Theorem 2.6.15, with the theorem of Picard and Lindelof.
 use "vector_field.obt";
 
 # ---- a property that does not change near any time of an interval ----

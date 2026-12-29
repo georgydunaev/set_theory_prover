@@ -97,6 +97,18 @@ struct
     else raise TypeError (name ^ ": the name is already used")
   fun projectionSignature ctx = List.app declared ctx
 
+  (* The names that assume and checkDecl have declared, in any signature. define refuses them.
+     [WHY] GitHub #207: conversion unfolds a definition by its name in every signature. With P declared in one signature
+     and defined in another, the definition changed what was already checked in the first one, and two such
+     definitions made a cycle P == Q == (P -> False), which proves False. So a name is declared or defined, never both. *)
+  local
+    val names : string list ref = ref []
+  in
+    fun wasDeclared name = List.exists (fn n => n = name) (!names)
+    fun extend (ctx : Context) (name, ty) : Context =
+      (if wasDeclared name then () else names := name :: !names; ctx @ [(name, ty)])
+  end
+
   (* Every free variable of a type in ctx and of the terms is the name of an entry of ctx.
      [WHY] openBinder keeps a new binder apart from the names of the entries only. That is enough because of this
      check at every public entry: a variable without an entry, in the context or in an expected type that is not
@@ -522,6 +534,11 @@ struct
         | SOME i =>
             let val (x', body') = openBinder ctx x body (freeVars dom)
             in both (SOME i, smallLevelOf signatureCtx ((x', dom) :: ctx) body') end
+      (* a proposition is at level 0 whatever it quantifies over (GitHub #208) *)
+      fun formed (SOME 0) = SOME 0
+        | formed other =
+            if (case eval [] (inferIn signatureCtx ctx a) of TProp => true | _ => false) handle TypeError _ => false
+            then SOME 0 else other
       fun byType () =
         case eval [] (inferIn signatureCtx ctx a) of
           SmallUniverse m => SOME m
@@ -535,8 +552,8 @@ struct
       | Universe _ => NONE
       | TSet => NONE
       | TClass => NONE
-      | Pi (x, d, b) => binder (x, d, b)
-      | Sigma (x, d, b) => binder (x, d, b)
+      | Pi (x, d, b) => formed (binder (x, d, b))
+      | Sigma (x, d, b) => formed (binder (x, d, b))
       | TSum (l, r) => both (level l, level r)
       | TList e => level e
       | TTree e => level e
@@ -692,7 +709,8 @@ struct
 
   (* [WHY] #8231: the strict rules of MKTD2 (docs/reference/rules/mktd2_rules.tex, R1, R4, R5, R7) as a
      pass over a term the liberal checker has accepted. Strict is a restriction of liberal, and
-     every type a term forms occurs in the term or in a definition it uses (checked separately), so
+     every type a term forms occurs in the term or in a definition it uses (checked separately), except the types of
+     Pair and Refl, which dataValue checks through their components (GitHub #211), so
      "liberal check + no violation" is the strict check, and the liberal rules stay unchanged.
      Motives of recursors and W arities are parts of their formers, not data values: they are
      walked, but R1 does not apply to them. Returns the violations, empty when strict.
@@ -734,6 +752,14 @@ struct
             | _ => if null (strictViolationsIn signatureCtx ctx ty) then []
                    else ["R7: " ^ termToString u ^ " : " ^ termToString ty ^ " is a symbol, used as a value"]
          end) handle TypeError msg => ["unclassified occurrence (" ^ msg ^ ")"]
+      (* R5: a component of a pair, and the subject of refl, is a value. A type is one only when it is small. *)
+      fun dataValue ctx u =
+        (case eval [] (inferIn signatureCtx ctx u) of
+           Universe _ =>
+             if Option.isSome (smallLevelOf signatureCtx ctx u) then []
+             else ["R5: the large type " ^ termToString u ^ " is used as a value"]
+         | _ => [])
+        handle TypeError msg => ["unclassified value (" ^ msg ^ ")"]
       fun appSpine (App (f, x)) = let val (h, xs) = appSpine f in (h, xs @ [x]) end
         | appSpine u = (u, [])
       (* the arguments of an application; an argument in a symbol-typed position instantiates a
@@ -812,7 +838,7 @@ struct
       | App _ =>
           let val (h, args) = appSpine t
           in headViolations ctx h (List.length args) @ spineArgs ctx h args @ valueOk ctx t end
-      | Pair (u, w) => walk ctx u @ walk ctx w
+      | Pair (u, w) => dataValue ctx u @ dataValue ctx w @ walk ctx u @ walk ctx w
       | Fst e => walk ctx e
       | Snd e => walk ctx e
       | TSum (a, b) => walk ctx a @ walk ctx b
@@ -824,7 +850,7 @@ struct
       | TList a => walk ctx a
       | Nil a => walk ctx a
       | Cons (a, h, tl) => List.concat (List.map (walk ctx) [a, h, tl])
-      | Refl e => walk ctx e
+      | Refl e => dataValue ctx e @ walk ctx e
       | _ => []
     end
 
@@ -916,7 +942,7 @@ struct
           val _ = sortOf ctx ty
           val _ = check ctx expr ty
         in
-          (name, ty) :: ctx
+          extend ctx (name, ty)
         end
 
     | FunDecl (name, params, retTy, body) =>
@@ -929,7 +955,7 @@ struct
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val _ = check ctx fullBody fullTy
         in
-          (name, fullTy) :: ctx
+          extend ctx (name, fullTy)
         end
 
     | TypeDecl (name, params, body) =>
@@ -951,12 +977,12 @@ struct
           val _ = requireSort params fullTy
           val _ = sortOf ctx fullTy
         in
-          (name, fullTy) :: ctx
+          extend ctx (name, fullTy)
         end
 
   (* ctx with one more symbol, a constant, an axiom or a proved theorem: its name is new and its type is a type. *)
   fun assume (ctx: Context) (name, ty) : Context =
-    (declaredNew ctx (name, ty); ignore (sortOf ctx ty); ctx @ [(name, ty)])
+    (declaredNew ctx (name, ty); ignore (sortOf ctx ty); extend ctx (name, ty))
 
   (* One definition in the context ctx: its symbol has a type; with every parameter (and the member) a class,
      or of its listed type, the body has the type of the defined side and no other free variable; and a
@@ -986,8 +1012,9 @@ struct
     end
 
   (* Adds a definition to the ones conversion unfolds, and its symbol to ctx.
-     [WHY] The symbol is new: no entry of ctx and no other definition has its name, so nothing already checked speaks of
-     it. The body is checked in ctx, without the symbol, so it uses earlier symbols only and unfolding ends.
+     [WHY] The symbol is new: no entry of ctx, no declaration of another signature and no other definition has its name,
+     and no other definition mentions it (a context written by hand is not recorded, so this is looked up), so nothing
+     already checked speaks of it. The body is checked in ctx, without the symbol, so it uses earlier symbols only and unfolding ends.
      Reading a file again gives the same definition, which is accepted and not added a second time. *)
   local
     val appendDefinition = takeAppendDefinition ()
@@ -1000,10 +1027,17 @@ struct
         val _ = declarationName c
         val _ = if Option.isSome (falseRule c) orelse c = "In" orelse List.exists (fn (n, _) => n = c) ctx orelse known ()
                 then raise TypeError ("definition " ^ c ^ ": the name is already used") else ()
+        fun mentions d' = List.exists (fn n => n = c) (constsOf (definitionBody d') @ constsOf (definitionType d'))
+        (* for a definition that is not in the table yet *)
+        fun unused () =
+          if wasDeclared c then raise TypeError ("definition " ^ c ^ ": the name is already used in another signature")
+          else case List.find mentions (definitionTable ()) of
+                 NONE => ()
+               | SOME d' => raise TypeError ("definition " ^ c ^ ": the name is already used in the definition of " ^ definitionHead d')
         val _ = checkDefinition ctx d
       in
         (case definitionsOf c of
-           [] => appendDefinition d
+           [] => (unused (); appendDefinition d)
          | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
          | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
         ctx @ [(c, ty)]

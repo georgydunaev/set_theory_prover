@@ -46,8 +46,11 @@ struct
         R.Scheme {name, cites, ...} => SOME (name, cites) | R.Theorem {name, cites, ...} => SOME (name, cites)
       | R.Discouraged _ => NONE) declarations
 
-    val entries : entry list = sets @ read_entries @
-      (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
+    (* [WHY] (operator, 2026-12-29) the formalisation of selector proofs is a library over MKTDS with an outline of its own, and the
+       pages of MKTDS do not repeat it: decision mktds/library *)
+    val system_entries : entry list = sets @ read_entries
+    (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
+    val library_entries : entry list =
       List.map sml_entry
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
@@ -162,5 +165,6 @@ struct
            demonstration ("inconsistency_scheme_example", "a theory with a name of a pair, that satisfies the hypotheses of inconsistency_scheme_only_instances",
             inconsistency_scheme_example)]
         end
+    val entries : entry list = system_entries @ library_entries
   end
 end;

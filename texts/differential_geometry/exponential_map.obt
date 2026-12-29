@@ -14,6 +14,10 @@
 #
 # "The geodesic lasts until the time 1" is stated by a run of the field (x, v) |-> (v, A(x, v)) (long_solution.obt), so the end point is c_v(1) with
 # its velocity. [WHY] A run has estimates at both ends of the interval, an integral curve only inside, and smooth_flow.obt is about runs.
+# Compared with C. Baer, Differential Geometry (lecture notes, version of July 6, 2023), for geodesics that stay in one chart: ExpSet and IsExpMap are
+# Definition 2.6.23, exponential_on_ray and exponential_at_zero are Remark 2.6.24 (1) and (2), the segment from 0 to v is (3), and the smooth map on an open
+# set is (4) for one point p. exponential_derivative is Lemma 2.6.26 and exponential_local_inverse is Corollary 2.6.27. The normal coordinates of Definition
+# 2.6.30 use an orthonormal basis of the tangent space as well, which is not here.
 use "geodesic.obt";
 use "../analysis/inverse_class.obt";
 

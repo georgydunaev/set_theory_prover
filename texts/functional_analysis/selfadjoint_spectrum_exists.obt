@@ -3,7 +3,7 @@
 # operator norm m of T. For S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24).
 # Compared with the notes: for a self-adjoint T this is the part of Theorem 7.4.15 that |z| = |T| for some z in the spectrum, and so a case of Theorem 6.1.8
 # (not empty). The notes have it for normal T, over the complex numbers, and prove it with the spectral radius r(T) (Theorem 6.2.6), so with complex
-# analysis. Here the scalars can be real too, and r(T) does not occur.
+# analysis; that is in normal_spectral_radius.obt. Here the scalars can be real too, and r(T) does not occur.
 #
 # How to read the names (shiftOf, SelfAdjoint, HasLowerBound, InResolventOf, InSpectrumOf are explained in selfadjoint_spectrum.obt):
 #   HasOperatorNorm E T m   m is the operator norm of T: m >= 0, and m^2 is the least d >= 0 with |T x|^2 <= d |x|^2 for all x

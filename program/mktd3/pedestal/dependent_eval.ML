@@ -53,7 +53,10 @@ struct
              takes one Pair away. In the model an element of a Sigma is a pair, and all proofs of an And are one. *)
           fun neutral t = case t of
               Var _ => true | App _ => true | Fst _ => true | Snd _ => true | SumRec _ => true | TreeRec _ => true
-            | WRec _ => true | ListRec _ => true | NatRec _ => true | Transport _ => true | _ => false
+            | WRec _ => true | ListRec _ => true | NatRec _ => true | Transport _ => true
+            (* an opaque constant; a defined one is unfolded below (GitHub #209) *)
+            | Const _ => not (Option.isSome (lookupDefinition t))
+            | _ => false
           fun parts x y p = loop x (normal (Fst p)) andalso loop y (normal (Snd p))
           fun structural () = case (a, b) of
               (Pi (x, a1, b1), Pi (y, a2, b2)) => binders x a1 b1 y a2 b2

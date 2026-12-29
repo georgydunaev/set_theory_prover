@@ -15,6 +15,9 @@
 #
 # [WHY] The theorems are stated for any smooth A with A(x, sv) = s^2 A(x, v) (IsSpray), because the proofs use nothing else of the connection.
 # The connection of Levi-Civita gives such a G (levi_civita_existence.obt computes it from the metric).
+# Compared with C. Baer, Differential Geometry (lecture notes, version of July 6, 2023): IsGeodesic is Definition 2.6.11 in the coordinates of one chart, where
+# the notes write c''_k + sum_ij G^k_ij(c) c'_i c'_j = 0. geodesic_exists and geodesics_agree are Theorem 2.6.15 for geodesics that stay in one chart, and
+# geodesic_rescaled is Remark 2.6.22. Not here: the metric, geodesics that leave the chart, and Lemma 2.6.13 (g(c', c') is constant).
 use "../analysis/smooth_curve.obt";
 use "../analysis/slower_run.obt";
 
