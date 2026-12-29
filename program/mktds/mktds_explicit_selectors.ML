@@ -7,12 +7,11 @@ use "mktds/mktds_truth_classes.ML";
 structure MKTDSExplicitSelectors =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure S = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
     val [e, f, h, i, k, m, p, q, t, w] = List.map V ["e", "f", "h", "i", "k", "m", "p", "q", "t", "w"]
     val [ve, vf, vh, vi, vk, vm, vp, vq, vt, vw] = List.map Var [e, f, h, i, k, m, p, q, t, w]
-    fun value f a = sy "value" [f, a]
     fun says w (t, a) = value w (pair t a)
     fun chosen h ((r, b), (t, s)) = value h (pair (pair r b) (pair t s))
     fun proof_terms w k d = sy "hasProofTerms" [w, k, d]
@@ -23,7 +22,6 @@ struct
     (* d proves that the term y proves a, if the case holds and the chosen one of t and s proves a *)
     fun choice_axioms w (c, t, s, y) d a =
       (proves d (oimp c (oimp (says w (t, a)) (says w (y, a)))), proves d (oimp (oneg c) (oimp (says w (s, a)) (says w (y, a)))))
-    val prove = S.prove
   in
     (* ---- definitions ----
        k, q and h are operations on terms: k(t, s) applies a proof of an implication to a proof of its premise; q(t, a) proves "t is no proof

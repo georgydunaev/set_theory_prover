@@ -4,7 +4,7 @@ use "mktds/mktds_extension_quotations.ML";
 structure MKTDSExtensionTrees =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure D = MKTDSTrueNumbers
@@ -21,13 +21,8 @@ struct
     structure S = MKTDSExtensionValues
     structure V = MKTDSArithmeticSearch
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs
-    val element = A.element
-    val points = P.points
     val trees = M.trees
     val (numerals, truths) = (A.numerals, J.truths)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
     val [k, l, m, n, t] = List.map V ["k", "l", "m", "n", "t"]
     val [vk, vl, vm, vn, vt] = List.map Var [k, l, m, n, t]
     val ht = assume (mem vt trees)

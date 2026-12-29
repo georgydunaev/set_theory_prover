@@ -4,7 +4,7 @@ use "mktds/mktds_extension_rules.ML";
 structure MKTDSExtensionInversion =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure J = MKTDSJudgements
@@ -12,14 +12,8 @@ struct
     structure R = MKTDSExtensionTruth
     structure O = MKTDSExtensionOrder
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     val n = V "n"
     val hn = point_of (Var n)
-    fun conjuncts q = case q of Node ("And", _, [p, q]) => p :: conjuncts q | _ => [q]
   in
     (* ---- the rule that reaches a true number ----
        reached_by_R(h, n): the rule R leads to n from smaller true numbers *)

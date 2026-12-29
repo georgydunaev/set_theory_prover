@@ -10,7 +10,7 @@ use "mktds/mktds_tree_order.ML";
 structure MKTDSJudgements =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -22,13 +22,10 @@ struct
     structure V' = MKTDSMetalemmaVerifier
     val [e, p, q, t] = List.map V ["e", "p", "q", "t"]
     val [ve, vp, vq, vt] = List.map Var [e, p, q, t]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     val (trees, names, terms, pa) = (M.trees, A.names, A.terms, A.pa)
-    fun not_free x c = sy "NotFreeIn" [x, c]
     fun tr u = mem u trees
     val variable = A.variable
     val sub_ = A.substitution
-    fun ors ps = Node ("Or", [], ps)
   in
     (* ---- parts of trees ---- *)
     val parts_are_trees =

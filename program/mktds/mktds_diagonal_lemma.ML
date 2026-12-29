@@ -8,7 +8,7 @@ use "mktds/mktds_diagonal_predicate.ML";
 structure MKTDSDiagonalLemma =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -32,9 +32,6 @@ struct
     val (numerals, shows, trees, has, codes) = (A.numerals, E.shows, M.trees, M.has, V'.codes)
     val (element, closed) = (A.element, E.closed_numeral)
     val sub_ = A.substitution
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun not_free x c = sy "NotFreeIn" [x, c]
     val [e_, k, l, n_] = List.map V ["e", "k", "l", "n"]
     val [vk, vl, vn_] = List.map Var [k, l, n_]
     fun result_of' h = case h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "result_of"

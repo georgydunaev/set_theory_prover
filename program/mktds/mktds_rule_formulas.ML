@@ -8,7 +8,7 @@ use "mktds/mktds_tree_codes.ML";
 structure MKTDSRuleFormulas =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -23,14 +23,8 @@ struct
     structure V' = MKTDSMetalemmaVerifier
     val [k, l, n, p, q] = List.map V ["k", "l", "n", "p", "q"]
     val [vk, vl, vn, vp, vq] = List.map Var [k, l, n, p, q]
-    val (succ, plus, times, numerals, shows, closed_terms) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun not_free x c = sy "NotFreeIn" [x, c]
+    open E.Numbers
     val variable = A.variable
-    fun holds c s = sy "holds" [c, s]
-    fun decided c s = sy "decided" [c, s]
   in
     (* ---- "p is less than n, and in the set" ---- *)
     val () = define_form ("isChecked", ["p", "n", "a", "b"], conj (O.less vp vn) (N.member_divides vp (va, vb)))

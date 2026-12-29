@@ -52,6 +52,7 @@ ROLES = {
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that side conditions hold"),
     "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
     "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
+    "mktds/mktds_proof_steps.ML": ("library", "MKTDS proof steps and terms that many libraries of coded theories use"),
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
     "mktds/mktds_explicit_selectors.ML": ("library", "MKTDS the consistency results with explicit selectors: 's(x) is a proof of e(x)'"),

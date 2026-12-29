@@ -7,14 +7,10 @@ use "mktds/mktds_selector_proofs.ML";
 structure MKTDSArithmetic =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure S = MKTDSSelectorProofs
     val [e, f, i, n, t] = List.map V ["e", "f", "i", "n", "t"]
     val [ve, vf, vi, vn, vt] = List.map Var [e, f, i, n, t]
-    fun swap p z e th = impE (replace z p e) th
-    fun value f a = sy "value" [f, a]
-    fun instance e c t = sy "isInstance" [e, c, t]
-    fun prove xs hs th = allIs xs (impIs hs th)
   in
     (* ---- the language ---- *)
     (* the constant that the pedestal writes in the code of an expression with n arguments and the symbol s *)
@@ -48,8 +44,6 @@ struct
     val terms = sy "pa_terms" []
     val numerals = sy "numerals" []
     val pa = sy "peano_arithmetic" []
-    fun inr t = mem t vr
-    fun least closed = class x (all r (imp (sy closed [vr]) (mem vx vr)))
     val () = List.app define_form
       [("isNameClosed", ["r"], conjs [inr zero, all_in a vr (inr (sy "bit0" [va])), all_in a vr (inr (sy "bit1" [va]))]),
        ("isNumeralClosed", ["r"], conj (inr pa_zero) (all_in a vr (inr (succ va))))]
@@ -61,7 +55,6 @@ struct
 
     (* ---- the axioms: classes of formulas ---- *)
     fun substitution e c y t = sy "isSubstitution" [e, c, y, t]
-    fun exs xs p = List.foldr (fn (x, p) => ex x p) p xs
     (* the pairs of axioms for S, + and *, for terms s and t *)
     val equations =
       [("successor_axioms", fn (s, t) => [oneg (equal (succ s) pa_zero), oimp (equal (succ s) (succ t)) (equal s t)]),
