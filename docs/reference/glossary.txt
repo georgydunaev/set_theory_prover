@@ -365,7 +365,7 @@ Judgements and Side Condition: what the letters of the formula stand for, for ex
 
 The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and the formula with sorts, 2 for judgements, which speak about expressions.
 
-Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and a page without the row Definitions Used is of an entry whose proof uses no definition.
+Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. An axiom about a defined symbol counts as the axiom alone; the definition of the symbol is linked in its formula. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and a page without the row Definitions Used is of an entry whose proof uses no definition.
 
 Pedestal Prf Nodes: the number of steps in the pedestal's [[derivation]], counted without sharing repeated parts.
 

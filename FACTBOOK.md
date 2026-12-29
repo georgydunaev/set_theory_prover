@@ -275,8 +275,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
   a binder of x) or as `P⦇t/x⦈`. The one pedestal rule `BinderDef` gives `(ℱ, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
-  `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
-  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (`def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  `def_at_most_one_binder` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique_binder`
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description_binder` (`ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
   `A = Class`.

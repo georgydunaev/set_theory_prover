@@ -1210,7 +1210,7 @@ fun ClassBound (x : Variable) (phi : Truth.Expression) : Fm_TyBound_t =
 val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
 val CHEpsClass : Fm_TyBound_t -> Class.Expre = HC o CpEpsClass;
-(* D11 option 2: iota is the binder symbol Description, defined by def_description *)
+(* D11 option 2: iota is the binder symbol Description, defined by def_description_binder *)
 val CHIota     : Fm_TyBound_t -> Class.Expre = fn b => HC (CpBinder ("Description", b));
 val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
 val destCHPower = destCH1 "Power";

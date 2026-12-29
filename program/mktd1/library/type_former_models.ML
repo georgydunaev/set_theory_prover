@@ -511,9 +511,9 @@ in
         case concl thEU of
             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
           | _ => err "eu_parts"
-      val th = fwd (Thm.BinderDef "def_exists_unique" yv phi []) thEU
+      val th = fwd (Thm.BinderDef "def_exists_unique_binder" yv phi []) thEU
       val zv = DefGen.fresh_var ()
-      val amoU = fwd (Thm.BinderDef "def_at_most_one" yv phi [zv]) (andE2 th)
+      val amoU = fwd (Thm.BinderDef "def_at_most_one_binder" yv phi [zv]) (andE2 th)
       fun amo t1 t2 th1 th2 = use (allE amoU [t1, t2]) (andI th1 th2)
     in
       (andE1 th, amo)
@@ -931,7 +931,7 @@ in
     let
       val G = EVar vG and A = EVar vA and f = EVar vf and g = EVar vg and x = EVar vx
       val phi = fmApproxOn (G, f, A)
-      val bdef = Thm.BinderDef "def_at_most_one" vf phi [vg]
+      val bdef = Thm.BinderDef "def_at_most_one_binder" vf phi [vg]
       val hboth = And phi (fmApproxOn (G, g, A))
       val gl = [hboth]
       val hh = hyp gl hboth
@@ -986,7 +986,7 @@ in
     let
       val G = EVar vG and F = EVar vF and H = EVar vH
       val phi = fmRecSolution (G, F)
-      val bdef = Thm.BinderDef "def_at_most_one" vF phi [vH]
+      val bdef = Thm.BinderDef "def_at_most_one_binder" vF phi [vH]
       val hboth = And phi (fmRecSolution (G, H))
       val gl = [hboth]
       val hh = hyp gl hboth
