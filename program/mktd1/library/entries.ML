@@ -4847,6 +4847,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_code_of_variable_x", checked_class_law "The code of a variable, written out" thm_code_of_variable_x),
   ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, by the code of its variable" thm_code_of_no_self_member),
   ("thm_code_of_no_self_member_is_formula_code", checked_class_law "The code of a formula with a binder is a member of FormulaCodes" thm_code_of_no_self_member_is_formula_code),
+  ("thm_forall_at_class", checked_class_law "What holds for all classes holds at a given class" thm_forall_at_class),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),

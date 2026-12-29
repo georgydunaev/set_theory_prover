@@ -204,6 +204,7 @@ rul_in_t
 thm_iff_conjunction
 thm_empty_conjunction
 thm_empty_disjunction
+thm_forall_at_class
 
 = Classes and sets {Classes}
 == Membership and comprehension
