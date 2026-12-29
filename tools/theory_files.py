@@ -18,6 +18,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
+from tools import theory_notation  # noqa: E402
 from tools.polyml import poly_version  # noqa: E402
 
 STORE = os.path.join(REPO, "build", "obt_verdicts")
@@ -57,7 +58,8 @@ class Files:
     """Theory files, each read once."""
 
     def __init__(self):
-        self.texts = {}
+        self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
+        self.notations = {}   # path -> its Notation blocks
         self.direct = {}
         self.keys = {}
         self.checked = {}     # path -> its verdicts, or None if the check did not end: the checks made with this object
@@ -78,16 +80,23 @@ class Files:
         path = os.path.realpath(path)
         if path in above:
             raise UseError("files use each other: " + " -> ".join(os.path.basename(p) for p in above + (path,)))
+        text = None
         if path not in self.texts:
             try:
                 with open(path, encoding="utf-8") as f:
-                    names, self.texts[path] = split(f.read(), path)
+                    names, text = split(f.read(), path)
             except OSError as e:
                 raise UseError(f"{path}: {e.strerror}" + (f" (used by {above[-1]})" if above else "")) from e
             self.direct[path] = [os.path.join(os.path.dirname(path), name) for name in names]
         order = []
         for used in self.direct[path]:
             order += [p for p in self.closure(used, above + (path,)) if p not in order]
+        if text is not None:
+            known = {name: value for p in order for name, value in self.notations[p].items()}
+            try:
+                self.texts[path], self.notations[path] = theory_notation.written_out(text, known, path)
+            except theory_notation.NotationError as e:
+                raise UseError(str(e)) from e
         return order + [path]
 
     def whole(self, path):

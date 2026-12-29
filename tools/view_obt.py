@@ -12,6 +12,7 @@ does) and knows no type: a name is coloured as a type when the file has a format
 import argparse
 import functools
 import html
+import itertools
 import os
 import re
 import sys
@@ -19,13 +20,17 @@ import unicodedata
 
 # A string is one piece: the \n in it is no Greek letter.
 TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?P<word>\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
-                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*|-])|(?P<space>\s+)|(?P<other>.)")
+                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|/=|<=|[():;.*|<=+/-])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
-               "discouraged": "comment", "checked": "comment"}
-SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
+               "discouraged": "comment", "checked": "comment",
+               "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
+# local notation (tools/theory_notation.py): words that are names in a block without `calc` or `where`
+PROOF_WORDS = {"calc", "by", "sym", "at", "where", "and"}
+SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡",
+           "<=": "≤", "/=": "≠"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {
@@ -53,7 +58,9 @@ def read_tokens(text):
         first = i == start
         if first and word in BLOCK_WORDS:
             code[i][2] = BLOCK_WORDS[word]
-            if i + 1 < len(code):
+            # let x + y := ..., let - x := ... and let |x| := ... declare a sign, no name
+            sign = word == "let" and (at(i + 1) in ("-", "|") or i + 2 < len(code) and code[i + 2][0] == "mark" and at(i + 2) != ":=")
+            if i + 1 < len(code) and word not in ("Section", "open", "End") and not sign:
                 code[i + 1][2] = "name"
             section = None
         elif word in SECTIONS and at(start) in ("Type", "Const"):
@@ -71,10 +78,27 @@ def read_tokens(text):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])
+    parameters = [set()]     # of the open sections, the innermost last
     for block in blocks:
-        bound = {block[i][1] for i in range(len(block) - 1) if block[i][0] == "word" and block[i][2] is None and (
-            block[i + 1][1] == "."
-            or (i > 0 and block[i - 1][1] == "(" and (block[i + 1][1] == ":" or is_premise(block, i - 1))))}
+        first = block[0][1] if block else ""
+        bound = {block[i][1] for i in range(len(block) - 1) if block[i][0] == "word" and block[i][2] is None and block[i + 1][1] == "."}
+        for i in range(len(block)):
+            if is_premise(block, i):
+                i += 1
+                while block[i][0] == "word":
+                    bound.add(block[i][1])
+                    i += 1
+        if first == "let":
+            bound |= {t[1] for t in itertools.takewhile(lambda t: t[1] != ":=", block) if t[0] == "word" and t[2] is None}
+        if first in ("Section", "Notation"):
+            parameters.append(parameters[-1] | bound)
+        elif first == "End" and len(parameters) > 1:
+            parameters.pop()
+        bound |= parameters[-1]
+        words = {t[1] for t in block}
+        for i, token in enumerate(block):
+            if token[2] is None and token[1] in PROOF_WORDS and {"calc", "where"} & words and (token[1] == "calc" or block[i - 1][1] != "("):
+                token[2] = "keyword"
         for token in block:
             if token[2] is None:
                 kind, word, _ = token
@@ -87,11 +111,13 @@ def read_tokens(text):
 
 
 def is_premise(code, i):
-    """( NAME : ... or ( NAME ( x : A ) ... : ..., with i at the first parenthesis"""
+    """( NAME : ..., ( NAME NAME ... : ... or ( NAME ( x : A ) ... : ..., with i at the first parenthesis"""
     word = lambda k: code[k][1] if k < len(code) else ""
-    if i + 1 >= len(code) or code[i + 1][0] != "word":
+    if word(i) != "(" or i + 1 >= len(code) or code[i + 1][0] != "word":
         return False
     k = i + 2
+    while k < len(code) and code[k][0] == "word":
+        k += 1
     while word(k) == "(":
         depth = 0
         while k < len(code):
@@ -108,6 +134,7 @@ USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
 @functools.lru_cache(maxsize=None)
 def declarations(text):
     """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give.
+    A name of a let stands as "let NAME", because it holds in its section only.
     [WHY] Remembered, because the pages of many files link to the names of the same used file; the caller changes nothing in it."""
     places, line, code = {}, 1, []
     for kind, word, role in read_tokens(text):
@@ -117,7 +144,7 @@ def declarations(text):
     start, rules = 0, False      # of the rule; whether a rule of a Type or Const block is read
     for i, (kind, word, role, line) in enumerate(code):
         if role == "name":
-            places.setdefault(word, line)
+            places.setdefault("let " + word if code[i - 1][1] == "let" else word, line)
             rules = code[i - 1][1] in ("Type", "Const")
         if role == "keyword" and word in SECTIONS:
             start = i + 1
@@ -198,10 +225,16 @@ def page(lines, title, numbers, stylesheet=None, links=None, above=""):
     """above: HTML between the title and the text."""
     links = links or {}
     words = {symbol: word for word, symbol in SYMBOLS.items()}
+    open_blocks = []         # the words Section, Notation, Type and Const whose End is still to come
 
     def piece(text, role, n):
+        if role == "keyword" and text in ("Section", "Notation", "Type", "Const"):
+            open_blocks.append(text)
+        elif role == "keyword" and text == "End" and open_blocks:
+            open_blocks.pop()
         shown = f'<span class="{role}">{html.escape(text)}</span>' if role else html.escape(text)
-        address = None if role in ("name", "bound", "comment", "keyword") else links.get(text) or links.get(words.get(text))
+        address = None if role in ("name", "bound", "comment", "keyword") else (
+            open_blocks[:1] in (["Section"], ["Notation"]) and links.get("let " + text)) or links.get(text) or links.get(words.get(text))
         return f'<a href="{html.escape(address)}">{shown}</a>' if address and address != f"#L{n}" else shown
 
     def body_of(line, n):
