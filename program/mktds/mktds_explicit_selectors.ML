@@ -41,7 +41,7 @@ struct
        ("hasChoiceTerms", ["w", "h", "d"], all_sets [r, b, t, s] (let val y = chosen vh ((vr, vb), (vt, vs)) in
            conj (set y) (sy "isChosenTerm" [vw, says vw (vr, vb), vt, vs, y, vd]) end)),
        ("isGeneralisedIn", ["c", "d"], imp (proves vd vc) (proves vd (sy "code_all" [vc]))),
-       ("hasSelectorTerms", ["w", "k", "q", "h", "d"], conjs [proof_terms vw vk vd, refutation_terms vw vq vd, choice_terms vw vh vd]),
+       ("hasSelectorTerms", ["w", "k", "q", "h", "d"], conjs [theory vd, proof_terms vw vk vd, refutation_terms vw vq vd, choice_terms vw vh vd]),
        (* t is a proof of "Bot --> x is no proof of Bot" *)
        ("isTermFromFalsity", ["t", "x", "w", "d"], conjs [set vt, set vx, proves vd (says vw (vt, oimp code_bot (oneg (says vw (vx, code_bot)))))]),
        ("provesOnlyProvable", ["w", "b", "d"], all_sets [t, a] (proves vd (oimp (says vw (vt, va)) (value vb va))))]
@@ -56,15 +56,16 @@ struct
     (* ---- the consistency scheme ---- *)
     val is_proof = says vw (vx, code_bot)                       (* x is a proof of Bot *)
     val no_proof = oneg is_proof
-    val system = [theory vd, sy "hasSelectorTerms" [vw, vk, vq, vh, vd]]
+    val system = [sy "hasSelectorTerms" [vw, vk, vq, vh, vd]]
     fun first_term t = sy "isTermFromFalsity" [t, vx, vw, vd]
     val [st, sx, first_proof] = parts 3 (open_def (assume (first_term vt)))
     val selected = sy "selected_consistency" [vx, vt, vw, vk, vq, vh]
     val bot_set = is_set [] code_bot
-    val [h_terms, h_refute, h_choice] = parts 3 (open_def (assume (List.last system)))
+    val [h_theory, h_terms, h_refute, h_choice] = parts 4 (open_def (assume (hd system)))
     val [formula_and_term, necessity, application] = parts 3 (open_def h_terms)
     fun says_set (st, sa) (t, a) = andE1 (at_with [st, sa] [t, a] formula_and_term)
     val s_is_proof = says_set (sx, bot_set) (vx, code_bot)
+    fun with_theory th = impE (impI (theory vd) th) h_theory           (* derive assumes that d is a theory *)
     (* d proves that the selector gives for x a proof of "x is no proof of Bot" *)
     val consistency_scheme_selected =
       let
@@ -86,13 +87,13 @@ struct
         val th = derive (formulas @ sets) vd goal (App (Classical goal, Lam (not_goal,
           let val x_no = Lam (is_proof, App (Hyp not_goal, App (App (Known yes, Hyp is_proof), App (App (Known by_k, Known first_proof), Hyp is_proof))))
           in App (Hyp not_goal, App (App (Known no, x_no), App (Known by_q, x_no))) end)))
-      in prove [x, t, w, k, q, h, d] (system @ [first_term vt]) (up_to ["selected_consistency", "consistency_selector"] (proves vd selected) th) end
+      in prove [x, t, w, k, q, h, d] (system @ [first_term vt]) (up_to ["selected_consistency", "consistency_selector"] (proves vd selected) (with_theory th)) end
     (* ... and the term t that it needs exists *)
     val consistency_scheme_has_selector =
       let
         val sx = assume (set vx)
         val sets = [sx, says_set (sx, bot_set) (vx, code_bot)]
-        val easy = derive sets vd (oimp code_bot no_proof) (Lam (code_bot, Lam (is_proof, Hyp code_bot)))
+        val easy = with_theory (derive sets vd (oimp code_bot no_proof) (Lam (code_bot, Lam (is_proof, Hyp code_bot))))
         val some = impE (at_with [is_set sets (oimp code_bot no_proof)] [oimp code_bot no_proof] necessity) easy
         val body = conj (set vt) (proves vd selected)
         val th = obtain some (fn (t', th) =>
@@ -153,7 +154,7 @@ struct
       let
         val open_proof = pair open_variable code_bot
         fun more (b, d, e) = conjs [neg (proves d code_bot), sy "hasSelectorTerms" [b, b, b, b, d], only_provable b b d, eq e (value b open_proof)]
-        fun last_part {b, known, shown, ...} =
+        fun last_part {b, known, shown, theory_d, ...} =
           let
             val d = T.example_both
             val b' = V "b"
@@ -183,7 +184,7 @@ struct
                    (close_def_with [a] (sy "isChosenTerm" [b, says' (vr, vb), vt, vs, y, d]) (allSetI a (andI2 (one yes) (one no)))))) end
             val link = close_def_with [t, a] (only_provable b b d) (allSetIs [t, a] (shown (oimp (says' (vt, va)) (value b va))))
             val same = sym (T.top_value (b, open_proof, is_set [] open_proof))
-          in andIs [consistent_, close_def_with [] (sy "hasSelectorTerms" [b, b, b, b, d]) (andIs [terms_, refutes, chooses]), link, same] end
+          in andIs [consistent_, close_def_with [] (sy "hasSelectorTerms" [b, b, b, b, d]) (andIs [theory_d, terms_, refutes, chooses]), link, same] end
       in T.example (zero, zero) T.top_values T.top_facts (fn _ => code_bot) (T.example_top, fn _ => []) more last_part end
     (* inconsistency_example, where no term is a proof of anything: w names always the formula Bot *)
     val no_selector_example =

@@ -93,7 +93,7 @@ models, not PA.
 ### Explicit selectors
 
 In the form (7) the theory d has terms for proofs: `value(w, (t, a))` is its formula "t is a proof of a". `hasSelectorTerms(w, k, q, h, d)` says
-what the short proof of Section 5.2 needs: each theorem of d has a term, k applies a proof of an implication, q(x, a) proves "x is no proof of a" if this
+what the short proof of Section 5.2 needs: d is a theory, each theorem of d has a term, k applies a proof of an implication, q(x, a) proves "x is no proof of a" if this
 is so, and h decides between two terms by the question whether r is a proof of b. The selector is `consistency_selector`: if x is a proof of ⊥, apply a proof of
 "⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
 

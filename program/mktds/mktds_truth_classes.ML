@@ -454,7 +454,7 @@ struct
             in allI c (impIs [c_cases, h] (orE2 (assume c_cases) (one code_bot) (one (box code_bot)))) end
           val formula_th = close_def_with [c] (sy "isProofFormula" [e, f, b, both]) (andIs
             [is_set [] e, shown [] [] (oimp e (box f)), shown [] [] (oimp e (box e)), shown [] [] (oimp (oneg e) (box (oneg e))), quantifier])
-          val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] [],
+          val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] [], theory_d = theory_both hts,
                                    box_of = fn (sf, f) => #1 (box_facts sf f)}
           val parts_ = andIs [theory_both hts, operator_th, fixed, formula_th, last_th]
           val (bb, dd, ee) = (V "b", V "d", V "e")
