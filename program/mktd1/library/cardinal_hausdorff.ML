@@ -72,7 +72,7 @@ in
             val fewer = bwd (unf def_card_less_cert [R,K])
               (negI (let val h = hyp (large :: g) large in negE (at notLarge h) (leTrans h (at few h)) end))
             val sub = subI R K uv (andE1 (valueFact f (hyp (In u R :: g) (In u R))))
-            val top = use (use (use (allE thm_successor_cardinal_regular [X,R]) (at inf mf)) sub) fewer
+            val top = use (use (use (allE (Mktd1Reader.theorem "thm_successor_cardinal_regular") [X,R]) (at inf mf)) sub) fewer
             val d = succ (cup R)
             val dIn = succClosed (at inf mf) top
             val my = hyp (In u Y :: g) (In u Y)

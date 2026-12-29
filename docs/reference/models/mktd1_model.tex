@@ -97,13 +97,13 @@ the base theory $\T$:
 \item \textbf{Denotation of syntax expressions.} A syntax variable (such as $p{:}\Fm$) receives an
       expression tree from $\rho$. Quotation $\q{\cdot}$ constructs a tree from its template by
       quasi-quotation: free syntax letters contribute their $\rho$-assigned trees, whereas class and
-      Boolean letters remain literal syntax variables inside the tree. Antiquotation $\aq{u}$
-      splices the tree denoted by $u$. Evaluation $\mathsf{eval}(u)$ interprets the tree denoted by
-      $u$ in $M$ under the current assignment $\rho$.
+      Boolean letters remain literal syntax variables inside the tree. Inside a
+      quotation, antiquotation $\aq{u}$ splices the tree denoted by $u$; outside every quotation, $\aq{u}$
+      interprets that tree in $M$ under the current assignment $\rho$.
 
       For example, with $p{:}\Fm$, $x,y{:}\Class$, and $\rho(p)=(x\in y)$, the bare slot $p$ and
       the quoted slot $\q{x\in y}$ supply the same formula tree; $\q{\neg\aq{p}}$ supplies the tree
-      $\neg(x\in y)$ with $x,y$ still literal; and $\mathsf{eval}(p)=1$ iff $\rho(x)$ belongs to
+      $\neg(x\in y)$ with $x,y$ still literal; and $\aq{p}=1$ iff $\rho(x)$ belongs to
       $\rho(y)$ in $M$. This matches the syntactic rule: substituting a
       code for a code variable also acts inside quotations, while a substitution for an object variable that is
       free in a quotation is refused (\#8194, \#8238).
@@ -132,7 +132,7 @@ $\bot$.
 
 \section{Well-definedness: a construction under restriction R}
 
-Structural recursion on AST size $|e|$ defines object-level truth, but fails on $\mathsf{eval}(p)$
+Structural recursion on AST size $|e|$ defines object-level truth, but fails on $\aq{p}$
 when $\rho(p)$ may be arbitrarily large and itself mention $\Holds(\F,\cdot)$. To prevent semantic
 circularity, valuation is constructed on a restricted fragment $\mathcal L_R$ under
 \emph{R-assignments}.
@@ -153,8 +153,8 @@ An expression belongs to $\mathcal L_R$ when every subexpression and literal tem
       finite context lists, conditionals, and certified local bindings. Inside any quotation
       template, every antiquotation splice is an R-variable or a literal quotation of an
       object-level tree.
-\item Evaluation $\mathsf{eval}(u)$ targets semantic sorts ($\Class$ or $\mathsf{Bool}$);
-      syntax-returning $\mathsf{eval}$ and arbitrary computed antiquotations are excluded.
+\item Outside every quotation, an antiquotation $\aq{u}$ has a semantic sort ($\Class$ or $\mathsf{Bool}$), and
+      $u$ is an R-variable or a literal quotation of an object-level tree; computed antiquotations are excluded.
 \item In any binding $x:=o$ (via $\mathsf{let}\ x=o\ \mathsf{in}\ e$ or explicit substitution
       $e\llparenthesis o/x\rrparenthesis$), if $x$ is a syntax variable then $o$ carries an
       inductive \emph{object-level code certificate} (an R-variable, literal object-level
@@ -166,14 +166,14 @@ an $\mathcal L_R$-admitted binding $x:=o$ evaluates $o$ to $a$, then $\rho[x:=a]
 R-assignment.
 
 \emph{Boundary example.} Let $H=\Holds(\F,[\,]\vdash\q{\top})$ and $r=\{z\mid H\wedge H\wedge H\}$.
-Both $\mathsf{let}\ x=\q{r}\ \mathsf{in}\ \mathsf{eval}(x)$ and
+Both $\mathsf{let}\ x=\q{r}\ \mathsf{in}\ \aq{x}$ and
 $\mathsf{let}\ x=\q{r}\ \mathsf{in}\ \q{( \aq{x},\aq{x} )}$ lie outside $\mathcal L_R$ because
 $\q{r}$ is not object-level code (the latter has three $\Holds$ nodes syntactically but would build
-a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mathsf{eval}(x)\in\mathcal L_R$.
+a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \aq{x}\in\mathcal L_R$.
 
 \paragraph{Lexicographic valuation $V(e,\rho)$.}
 Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
-of MKTD1A}} that $m(e)$ counts occurrences of the nine reflective nodes ($\Holds$, $\mathsf{eval}$,
+of MKTD1A}} that $m(e)$ counts occurrences of the eight reflective nodes ($\Holds$,
 $\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
 $\mathsf{Enc}$), including those inside quotations, and $|e|$ counts total AST nodes. For every
 syntax-valued $u\in\mathcal L_R$ denoting a tree $t$ under an R-assignment $\rho$, environment
@@ -186,7 +186,7 @@ well-defined by transfinite recursion on $\omega^2$:
       sorts range over object-level trees ($\Fm_0$, $\Class_0$, object-level contexts).
 \item Guarded $\mathsf{let}$ and explicit substitution evaluate on strictly smaller subexpressions
       under R-preserving environment updates.
-\item $\mathsf{eval}(u)$ evaluates its denoted tree $t$ with $m(t)\le m(u) < m(\mathsf{eval}(u))$,
+\item $\aq{u}$, outside every quotation, evaluates the tree $t$ that $u$ denotes, with $m(t)\le m(u) < m(\aq{u})$,
       strictly decreasing the first coordinate.
 \item $\Holds(\F,C\vdash u)$ checks validity of the denoted trees $\gamma_i,\varphi$ across all
       R-assignments; since the outer $\Holds$ contributes $+1$ to $m$, every recursive call has
@@ -342,7 +342,7 @@ variable of a formula of $\Fm_0$ takes a term $t\in\Classp$ none of whose code v
 reserved eigenvariable name. By Lemma~\ref{lem:splice}(a), $t$ has the value of a term of
 $\Class_0$, and the substitution lemma applies: the pedestal refuses the instance when an object
 variable that may occur in the value of a code of $t$, or a code variable of $t$, would be captured.
-Every let, explicit substitution and evaluation that a rule receives as a parameter is
+Every let, explicit substitution and antiquotation that a rule receives as a parameter is
 checked against the three conditions defining $\mathcal L_R$ (\code{lr\_node} in
 \sourcefile{program/mktd1/pedestal/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
 of proof terms; \#8260); outside $\mathcal L_R$ the rule raises an exception. Each rule keeps

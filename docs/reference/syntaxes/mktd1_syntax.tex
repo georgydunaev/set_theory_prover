@@ -170,7 +170,7 @@ clauses of Section~2 at base sorts and, for every $s\in S$, under:
 \begin{enumerate}[nosep]
 \item \emph{Variables:} for each variable name $x\in\Var$ declared at sort $s$, a variable node
       $x\in E_s$ (syntactic sort $\Expr{s}$);
-\item \emph{Antiquotation and evaluation:} $\aq{u}\in E_s$ and $\mathsf{eval}(u)\in E_s$ whenever
+\item \emph{Antiquotation:} $\aq{u}\in E_s$ whenever
       $u\in E_{\Expr{s}}$;
 \item \emph{Explicit substitution and explicit let:} $e\llparenthesis o/x\rrparenthesis\in E_s$ and
       $\mathsf{let}\ x=o\ \mathsf{in}\ e\in E_s$ whenever $e\in E_s$, $o\in E_{\Obj}$, and
@@ -183,7 +183,7 @@ clauses of Section~2 at base sorts and, for every $s\in S$, under:
 \end{definition}
 
 Quotation $\q{\cdot}$ raises the syntactic metalevel by one ($E_s \to E_{\Expr{s}}$); antiquotation
-$\aq{\cdot}$ and evaluation $\mathsf{eval}(\cdot)$ each lower it by one ($E_{\Expr{s}} \to E_s$).
+$\aq{\cdot}$ lowers it by one ($E_{\Expr{s}} \to E_s$).
 
 \paragraph{Binders, occurrences, and $\alpha$-equivalence.}
 The variable $x$ written immediately after a binder ($\forall$, $\exists$, $\{\cdot\mid\cdot\}$,
@@ -219,11 +219,11 @@ $\mathsf{FFI}(t,x,\varphi)$, FACTBOOK~\S6).
 \section{Object-level and reflective syntax}
 
 \begin{definition}[Object-level and reflective expressions]
-An expression $e$ is \emph{object-level} (stratum~$0$) if its syntax tree contains none of the nine
+An expression $e$ is \emph{object-level} (stratum~$0$) if its syntax tree contains none of the eight
 reflective constructors:
 \[
 \Holds,\quad \mathsf{FFI},\quad \mathsf{IFV},\quad \mathsf{CtxIFV},\quad \aq{\cdot},\quad
-\mathsf{eval},\quad \mathsf{FV},\quad \mathsf{CtxFV},\quad \mathsf{Enc}.
+\mathsf{FV},\quad \mathsf{CtxFV},\quad \mathsf{Enc}.
 \]
 Write $\Fm_0\subset E_{\mathsf{Bool}}$ for the set of object-level formulas and
 $\Class_0\subset E_{\Class}$ for the set of object-level class terms. A context
@@ -236,7 +236,7 @@ Stratum is orthogonal to metalevel: both $\varphi\in\Fm_0$ and $\Holds(S)\in E_{
 belong to $E_{\mathsf{Bool}}$ and therefore have syntactic sort $\Fm$ (metalevel~$1$). Being
 object-level is a decidable syntactic predicate on raw trees, not a separate grammar sort.
 For syntactic complexity measures after expanding acyclic defined symbols, $|e|$ counts total AST
-nodes and $m(e)$ counts occurrences of the nine reflective constructors above (including occurrences
+nodes and $m(e)$ counts occurrences of the eight reflective constructors above (including occurrences
 inside quotations).
 
 \section{Standard ML AST correspondence}
@@ -250,7 +250,7 @@ variables, structural context set-comparison and partial substitution in
 \toprule
 Mathematical syntax & Standard ML representation \\
 \midrule
-$E_s$ (trees of sort $\Expr{s}$) & \code{'a\_expre sion} (\code{'a expression}): \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ELOS}, \code{ESubst}, \code{ELet}, \code{EIf} \\
+$E_s$ (trees of sort $\Expr{s}$) & \code{'a\_expre sion} (\code{'a expression}): \code{EVar}, \code{EInject}, \code{EAnti}, \code{ELOS}, \code{ESubst}, \code{ELet}, \code{EIf} \\
 Quoted layer $\Expr{\Expr{s}}$ & \code{'w\_expression expre}: \code{HQuote}, \code{HSubst} \\
 Class terms $E_{\Class}$ & \code{Class\_p} injected by \code{HC}: \code{CpKappa}, \code{CpEps}, \code{CpEpsClass}, \code{CpBinder}, \code{CpSymbol}, \code{CpEnc}, \code{CpFV}, \code{CpCtxFV} \\
 Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \code{TpBot}, \code{TpTop}, \code{TpNeg}, \code{TpImpl}, \code{TpIff}, \code{TpConj}, \code{TpDisj}, \code{TpFora}, \code{TpExis}, \code{TpBinder}, \code{TpIn}, \code{TpSymbol}, \code{TpHolds}, \code{TpFFI}, \code{TpIFV}, \code{TpCtxIFV} \\

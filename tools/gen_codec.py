@@ -9,7 +9,7 @@ decoder back (program/mktd1/pedestal/sexp.ML). The encoding is injective, so
     dec o Sexp.fromString     loading it back (load, rejects anything else).
 
 [WHY monomorphisation] The AST is not uniform: 'a sion contains 'a sion expre sion
-(EAnti, EEval), and one fun-group in SML (and CakeML) is monomorphic. So one function
+(EAnti), and one fun-group in SML (and CakeML) is monomorphic. So one function
 is generated per ground type, and types whose metalevel exceeds MAX_EXPRE get an
 encoder and decoder that raise Sexp.Codec (no value of them exists in the library).
 

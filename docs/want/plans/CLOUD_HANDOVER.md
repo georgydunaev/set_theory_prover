@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | The closed formulas and the assembly are written (`mktd1_loeb_list.ML`); the proofs from the list have to run in pieces: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh`. Merge main first: a hash table for the names of theorems makes it several times faster, and finished proofs are released, so the memory stays bounded. On 2026-12-29 the first piece of `mktd1_loeb_list.ML` on main had no state after 9 minutes and 9.5 GB. A second program for the same result is on `claude/project-thread-7usxi3`, not merged and stopped in favour of this branch: `mktd1_closure_inside.ML` proves the helper theorems without `check`, and its list is made in about 3 minutes (4.1 million nodes, 2,186 definitions and axioms). A trial with the slower memory handling proved the largest cited theorem and 13 % of the nodes in 5 minutes. Its assembly was tried only on a part | See the pull requests |
+| `claude/project-thread-7usxi3` | #111 | The premise of `thm_loeb` for one list | Program on main: `mktd1_loeb_second_list.sh` (the proofs from the list, in stored pieces; then `assemble`). The list is made in 3 minutes (4.1 million nodes, 2,186 definitions and axioms); the first piece, with the largest theorem, takes 7 minutes. Two tables of finished proofs that held most of the memory are gone. The assembly was tried on a small part only. The other program for the same result, `mktd1_loeb_list.ML`, had no state after 9 minutes and 9.5 GB. |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -62,7 +62,8 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: the next one named is `cardinal_regular` (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
+- #4 is done (2026-12-29): `EEval`, `CF` and `CondFm` are deleted, `⟦𝛗⟧` is the only way down one metalevel.
+- Not started: #39, #18, #17, #15, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: the files named on the issue are done, `cardinal_regular` the last; the other SML files of the library are larger (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
 - Partly done, see the table above: #27 (open until the first publication of the site).
 - Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 

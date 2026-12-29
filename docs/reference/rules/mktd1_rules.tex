@@ -446,7 +446,7 @@ and no unchecked general definition (transitively across any $\proofctor{Thm}$ c
 $\mathsf{codes}(S)$ is the set of free variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and
 $\mathsf{Theory}$. It is undefined, and the rule is refused, if $S$ has a free variable of sort
 $\mathsf{Variable}$ or $\mathsf{Type}$, if one name is used at two sorts, or if $S$ contains a node
-whose variables the check does not see: $\mathsf{eval}$, a computed antiquotation, context or theory,
+whose variables the check does not see: a computed antiquotation, context or theory,
 $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$. So
 $\proofctor{Omnis}$ accepts a premise with free code variables, and the conclusion has the same free
 variables. The models paper proves this sound (lemma ``Instances of a plain derivation''). For a

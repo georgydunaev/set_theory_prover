@@ -145,7 +145,6 @@ local
     | judgements (FFI (t, c, x, f)) = [fn () => has_type t c, fn () => is_type c, fn () => is_variable x, fn () => is_formula f]
     | judgements (NFV (c, x, f)) =
         [fn () => is_type c, fn () => is_variable x, fn () => is_formula (EVar GlobVar.valpha), fn () => is_formula f]
-    | judgements (CondFm _) = []
     | judgements TransferableProof = []
   (* one judgement once, in the order of the side conditions *)
   fun without_repetition js =

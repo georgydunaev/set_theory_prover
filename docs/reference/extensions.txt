@@ -63,10 +63,10 @@ pedestal names refer to program/.
 
 3.1 Formulas about formulas (reflection).
 
-Quotation, antiquotation and evaluation
+Quotation and antiquotation
   The quotation ‹e› is an expression that names the formula or term e, one metalevel above e; antiquotation ⟦u⟧ is
-  the expression that u names; eval(u) evaluates u under the current assignment. Pedestal:
-  HQuote, EAnti, EEval. Status: experimental.
+  the expression that u names; outside a quotation it has the value of that expression. Pedestal:
+  HQuote, EAnti. Status: experimental.
 
 Theories as part of the language, and Holds
   Every statement names the theory it is derived in (𝒯, ℱ, or a variable 𝒲 of sort Theory), and the formula

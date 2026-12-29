@@ -780,31 +780,6 @@ fun EAnti___sion_dStr
 );
 
 
-fun EEval___sion_dStr
-  typ_arg
-  (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
-  orig_dsz
-(y:'a_Expre sion expre sion) = (
-      (
-   "eval"
- ^ "("  
- ^ (
-            (
-              a_EE_dStr
-              (
-                (set_stored_typ ( typ_arg)
-                orig_dsz
-                )
-                :dStr.state
-              )
-              y
-            )
-   )
- ^ ")"
-
-      )
-);
-
   
 fun ESubst__sion_dStr (is_let:bool) print_body dsz (iae,loe,v) = (
   (
@@ -870,8 +845,6 @@ fun sion_dStr
       (EInject___sion_dStr typ_arg orig_dsz a_Expre_dStr c)
   | EAnti (y:'a_Expre sion expre sion) =>
       (EAnti___sion_dStr typ_arg a_EE_dStr (flagoff orig_dsz) y)
-  | EEval (y:'a_Expre sion expre sion) =>
-      (EEval___sion_dStr typ_arg a_EE_dStr (flagoff orig_dsz) y)
   | ELOS loe => (
       let
         val loety = TLOE  (**???**)

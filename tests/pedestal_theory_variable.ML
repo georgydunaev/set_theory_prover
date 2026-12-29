@@ -74,5 +74,5 @@ val xin = EInject (HP (TpIn (CEVar vz, CEVar vz)))
 val ap : Truth.Expression = EAnti (EVar vphi)
 fun at B t = ForaL (Fm_EQuote B) (EInject (HLO (VClass t))) vz (Ident Fau B)
 val _ = refusedWith "reflective class term" "z in z -> [[phi]] at a class term that evaluates a code"
-          (fn () => at (Impl xin ap) (EEval (EVar vphi)))
+          (fn () => at (Impl xin ap) (EAnti (EAnti (EVar vphi))))
 end;

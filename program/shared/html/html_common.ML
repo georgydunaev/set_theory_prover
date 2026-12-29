@@ -1059,7 +1059,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("h",              "symbols/variables.html", "Class variable h (function / approximation)", "h"),
   ("I",              "symbols/variables.html", "Class variable I (index set)", "I"),
   ("R",              "symbols/variables.html", "Class variable R (rank operator graph or relation)", "R"),
-  ("eval",           "symbols/eval.html", "Metatheoretic formula valuation / truth evaluation (eval)", "\\mathsf{eval}"),
   ("let",            "symbols/let-binder.html", "Explicit let-binder let x = t in e", "\\mathsf{let}"),
   ("in",             "symbols/let-binder.html", "Scope keyword of the explicit let-binder", "\\mathsf{in}"),
   ("Type",           "symbols/type-sort.html", (nameMKTD1A ^ " type sort and " ^ nameMKTD3 ^ " universe levels"), "\\mathsf{Type}"),

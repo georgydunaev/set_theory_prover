@@ -95,6 +95,14 @@ RECORDED = {
         ("thm_cardinality_of_universal_class", "(|V|=ON)"),
         ("thm_ordinals_cardinal", "isCard(ON)"),
     ],
+    "cardinal_regular.mktd1": [
+        ("thm_infinite_union_bound",
+         '(forall (X:Class)forall (I:Class)((omega <= X) --> ((I <= X) --> ((forall (x in I)(x <= X)) --> (UnionI <= X)))))'),
+        ("thm_countable_union",
+         '(forall (I:Class)((I <= omega) --> ((forall (x in I)(x <= omega)) --> (UnionI <= omega))))'),
+        ("thm_successor_cardinal_regular",
+         '(forall (X:Class)forall (B:Class)((omega <= X) --> ((B c= SuccCard(X)) --> ((B < SuccCard(X)) --> (UnionB in SuccCard(X))))))'),
+    ],
     "cardinal_successor.mktd1": [
         ("lem_ordinal_cardinality_sub",
          '(forall (a in ON)(|a| c= a))'),

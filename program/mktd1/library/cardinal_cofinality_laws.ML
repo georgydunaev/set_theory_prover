@@ -260,7 +260,7 @@ in
                 val few = rw (andE2 info) (le S c) (toCard g S)
                 val less = citeLaw lessOrEqualThenLess [S,c,K]
                   [few,memberSmaller (onK,cardK) (lift g fewer)]
-                val top = use (use (use (allE thm_successor_cardinal_regular [X,S]) (lift g inf)) sub) less
+                val top = use (use (use (allE (Mktd1Reader.theorem "thm_successor_cardinal_regular") [X,S]) (lift g inf)) sub) less
                 val next = citeLaw thm_infinite_cardinal_successor_closed [K,cup S] [lift g onK,cardK,omK,top]
                 val absurd = choose (atMember (andE2 (andE1 info)) next) (fn _ => fn h =>
                   absurdSelf (unionIntro (andE1 h) (into (andE2 h) (at (selfInSucc (in_set top)) h))))

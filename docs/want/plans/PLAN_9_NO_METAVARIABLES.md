@@ -337,7 +337,7 @@ display changes (steps 7, 10, 11).
    `06_definitions.ML`) for `IFV`, `CtxIFV`, `FFI`; `tests/pedestal_refl_dec.ML`. `FV` and `CtxFV` are
    class terms, not formulas, so the rule does not apply to them: "v ∈ FV(𝛗)" is written
    `IFV(v, 𝛗)` (FACTBOOK §6). The arguments of these judgements now take part in `isFree` and
-   `simSubst` (`04_subst.ML`); before, both ignored them. Open: `CondFm` is still in `08_tactics.ML`;
+   `simSubst` (`04_subst.ML`); before, both ignored them. Open:
    a variable of sort `Variable` cannot yet be instantiated by a literal name.
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
    Written 2026-12-12 (#8239): the pedestal theorems are `Thm.A0_closed` … `Thm.IffIntro_closed`; the
@@ -388,9 +388,9 @@ display changes (steps 7, 10, 11).
     `Holds` are given up, not proved (§2.9.2). Open: `axm_meta_conecessitation` and
     `def_class_conditional` are still postulates.
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
-    `VDec` done 2026-12-13 (#8242). `EEval` no longer waits for
-    `axm_meta_instantiation` (deleted, step 10). Open: `rul_soundness_of_full_theory` and
-    `stm_semantic_completeness_of_full_theory` still use it, and codes of syntax depend on the constructors (GitHub #111).
+    Done: `VDec` 2026-12-13 (#8242), `EEval`, `CF` and `CondFm` 2026-12-29 (GitHub #4). The two statements about ℱ
+    that used `eval(𝛗)` are written with `⟦𝛗⟧`, and the condition `¬Ctx.IFV(x, Γ)` of the two quantifier
+    rules, which are stated for the empty context, is in their comments.
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
 
 Full MKTD1A loads (about 9 minutes) run only detached: `nohup timeout 900 …`, one at a time,

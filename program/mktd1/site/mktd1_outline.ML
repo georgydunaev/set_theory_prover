@@ -709,7 +709,7 @@ fun write_outline () : int =
         else if one_of ["quotation", "antiquotation", "metalevel-brackets"] then brackets ()
         else if one_of ["impl-conn", "iff-conn", "and-conn", "or-conn", "eq-pred", "neq-pred", "notin-pred", "turnstile-derivability"] then NfInfix glyph
         else if one_of ["neg-conn"] then NfPrefix glyph
-        else if one_of ["enc", "eval", "ifv-pred", "ffi-pred", "nfv-pred"] then NfCall glyph
+        else if one_of ["enc", "ifv-pred", "ffi-pred", "nfv-pred"] then NfCall glyph
         else if one_of ["forall-binder", "exists-binder", "eps-binder", "eps-class-binder"] then NfBinder glyph
         else if one_of ["top-const", "bot-const", "empty-list-const", "theory-tau", "theory-fau"] then NfSymbol glyph
         else if one_of ["let-binder"] then NfMixfix "let _ = _ in _"

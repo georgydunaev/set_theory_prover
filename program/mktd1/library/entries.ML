@@ -225,7 +225,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ForaR also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -235,7 +235,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ExisL also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -4330,11 +4330,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_class_product", checked_class_law "An infinite class absorbs a smaller nonempty factor" thm_infinite_class_product),
   ("thm_infinite_class_sum", checked_class_law "An infinite class absorbs a smaller summand" thm_infinite_class_sum),
   ("thm_infinite_class_union", checked_class_law "An infinite class absorbs the union with a smaller class" thm_infinite_class_union),
-  ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" thm_infinite_union_bound),
+  ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" (Mktd1Reader.theorem "thm_infinite_union_bound")),
   DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_infinite_union_bound"],
     allowed = [] }
-  ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" thm_countable_union),
-  ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" thm_successor_cardinal_regular),
+  ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" (Mktd1Reader.theorem "thm_countable_union")),
+  ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" (Mktd1Reader.theorem "thm_successor_cardinal_regular")),
   DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_functions_extensional"],
     allowed = [] }
   ("thm_functions_agreeing_sub", checked_class_law "Class functions that agree on their domain: one inclusion" thm_functions_agreeing_sub),

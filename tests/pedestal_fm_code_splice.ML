@@ -30,7 +30,7 @@ fun refused name f = (ignore (instance f); fail (name ^ ": accepted"))
                                  else fail (name ^ ": other error " ^ exnMessage e)
 val _ = refused "code with Holds"
           (EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), Fm_EQuote Top)))))))
-val _ = refused "code with eval" (EEval (EVar vq))
+val _ = refused "code with a computed antiquotation" (Neg (EAnti (EAnti (EVar vq))))
 val _ = refused "code forall (psi : Fm). [[psi]]" (Fora (TyVariable_id (vq, TTruth_Expression)) aq)
 val _ = refused "code forall (psi : Class). [[psi]]" (Fora (TyVariable_id (vq, TClass)) aq)
 val _ = refused "code forall (psi : Fm). x in [[psi]]"

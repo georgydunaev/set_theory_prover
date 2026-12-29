@@ -47,10 +47,10 @@ struct
   fun foraC v f = Fora (TyVariable_id (v, TClass)) f
   (* a reflective formula: an antiquotation of a formula variable *)
   val metaFm : Truth.Expression = EAnti (EVar vz)
-  val evalFm : Truth.Expression = EEval (EVar vz)
-  (* a reflective class term: the evaluation of a class-expression variable. [[z]] is admitted
+  val evalFm : Truth.Expression = EAnti (EAnti (EVar vz))
+  (* a reflective class term: a computed antiquotation. [[z]] is admitted
      (Class_0+, #8239); tests/pedestal_closed_axioms.ML tests it. *)
-  val evalC : Class.Expression = EEval (EVar vz)
+  val evalC : Class.Expression = EAnti (EAnti (EVar vz))
   val lvx = vx
   val lvy = vy
 
@@ -151,11 +151,7 @@ struct
         val lo_w : Large.Obj.Expression = EInject (HLO (VClass (CEVar w)))
         val xIsV : Truth.Expression expression = Fm_EQuote (Eq x classV)
     in [("a formula", isV),
-        ("eval of a conditional code", EEval (EIf (isV, Fm_EQuote Top, Fm_EQuote Bot))),
-        ("eval of a code with let", EEval (ELet (xIsV, lo_w, vx))),
-        ("eval of a conditional class code", Eq (EEval (EIf (isV, codeV classV, codeV classV))) classV),
-        ("eval of a class code with let", Eq (EEval (ELet (codeV x, lo_w, vx))) classV),
-        ("a let of a formula code", ELet (EEval (EVar GlobVar.vphi), EInject (HLO (VTruth_Expression (Fm_EQuote isV))), GlobVar.vphi)),
+        ("a let of a formula code", ELet (EAnti (EVar GlobVar.vphi), EInject (HLO (VTruth_Expression (Fm_EQuote isV))), GlobVar.vphi)),
         ("IFV", EInject (HP (TpIFV (EVar GlobVar.va, EInject (HLT (VTruth (Fm_EQuote isV))))))),
         ("Enc", Eq (EInject (HC (CpEnc (EInject (HLO (VTruth_Expression (Fm_EQuote isV))))))) classV)]
     end
