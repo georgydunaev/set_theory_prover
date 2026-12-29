@@ -539,11 +539,15 @@ in
               Schema f => let val made = table 16 in instancesMade := made :: !instancesMade; Schema (fn a => remember made [idOf (valueTree a)] (fn () => f a)) end
             | v => v)
          else
-           let val clash = case rule of
+           (* [WHY] The tables are for formulas, not for nodes: a derivation of the same formula in an end of g serves for each node, and a proof
+              with its aliases opened proves the same facts again and again (GitHub #111). So does a hypothesis with a value. *)
+           case List.find (fn (p,_) => same (p,formula)) env of SOME (_,v as Derived _) => v | _ =>
+           let val key = [idOf formula]
+               val clash = case rule of
                    PForaR_prf (_,y,_,_,_) => freeInContext (stringOf y) g | PExisL_prf (_,y,_,_,_) => freeInContext (stringOf y) g | _ => false
-               fun known t = case find t [id] of SOME l => !l | NONE => []
-               fun add t d = let val l = remember t [id] (fn () => ref []) in l := d :: !l end
-               fun fits (d : derivation) = within (#context d) g andalso same (#formula d,formula)
+               fun known t = case find t key of SOME l => !l | NONE => []
+               fun add t d = let val l = remember t key (fn () => ref []) in l := d :: !l end
+               fun fits (d : derivation) = within (#context d) g
                fun compute () =
                  let val before = !own val () = own := 1
                      val d as {context,formula,sequent} = derived ((if clash then apart else make) env g n)
