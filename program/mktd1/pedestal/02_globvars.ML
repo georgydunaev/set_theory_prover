@@ -88,17 +88,6 @@ val ctW = CEwVar vW;
 val ctX = CEwVar vX;
 val ctY = CEwVar vY;
 val ctZ = CEwVar vZ;
-
-
-
-
-(** Formula variables for demonstrations.  [WHY] D10 (2026-12-03): until then they were
-    "closed formulas" TpCF n, a temporary constructor outside the model; a formula variable
-    EAnti (EVar v) plays the same role in the propositional examples. **)
-
-fun CF (n:string) : Truth.Expression = EAnti (EVar (zero_name n));
-val II = (CF "II");
-val PP = (CF "PP");
 end;
 unmute ();
 

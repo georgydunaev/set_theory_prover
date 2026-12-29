@@ -270,7 +270,6 @@ struct
       (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
          quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
       | EAnti u => free_vars_ccode bound u
-      | EEval u => free_vars_ccode bound u
       | _ => []
 
   and free_vars_truth (bound: TyVariable list) (f: Truth.Expression) : TyVariable list =
@@ -310,7 +309,6 @@ struct
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
       | EAnti u => free_vars_fcode bound u
-      | EEval u => free_vars_fcode bound u
       | ESubst (p, va, b) => free_vars_lo bound va @ free_vars_truth (bind_value va b bound) p
       | ELet (p, va, b) => free_vars_lo bound va @ free_vars_truth (bind_value va b bound) p
       | _ => []
@@ -492,7 +490,7 @@ struct
      Verifies that an object-level class term or formula in Fm_0 (the pure
      set/class language of T and F) contains no reflective node: reflection,
      valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
-     TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
+     TpCtxIFV, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
      object-level definitions and on the axioms of class comprehension. *)
   fun level_class (code_ok: Variable -> bool) (bound: Variable list) (t: Class.Expression) : bool =
     case t of
@@ -583,10 +581,9 @@ struct
      (1) every syntax-valued expression is a variable, a literal quotation, a literal context, a
          conditional or a let/substitution of these, and every antiquotation is [[v]] for a
          variable v or the quotation of an object-level tree;
-     (2) eval returns a class or a formula, never syntax, and its argument is certified: it
+     (2) a let or explicit substitution of a syntax variable binds it to a certified code, which
          denotes an object-level tree under every R-assignment (a variable, the quotation of a
-         tree of Fm_0+ or Class_0+, or a conditional or let of certified codes);
-     (3) a let or explicit substitution of a syntax variable binds it to a certified code, and an
+         tree of Fm_0+ or Class_0+, or a conditional or let of certified codes), and an
          explicit substitution of x does not cross a quotation in which x occurs free.
      Binder type annotations are not walked: V never evaluates them. sv lists the variables
      bound by an explicit substitution around the current place. *)
@@ -636,7 +633,6 @@ struct
       | ESubst (p, va, x) => (lr_bind sv va; lr_fm_in (local_var (x, va) :: sv) p)
       | ELet (p, va, x) => (lr_bind sv va; lr_fm_in (drop (local_var (x, va)) sv) p)
       | EAnti u => splice_f u
-      | EEval u => lr_cert_f sv u
       | _ => lr_refuse "a formula of an unknown form"
     and lr_cl_in sv (t: Class.Expression) : unit =
       case t of
@@ -655,7 +651,6 @@ struct
       | ESubst (c, va, x) => (lr_bind sv va; lr_cl_in (local_var (x, va) :: sv) c)
       | ELet (c, va, x) => (lr_bind sv va; lr_cl_in (drop (local_var (x, va)) sv) c)
       | EAnti u => splice_c u
-      | EEval u => lr_cert_c sv u
       | _ => lr_refuse "a class term of an unknown form"
     and lr_binder sv (Fm_TyBound_id (TyBound_id (w, p))) = lr_fm_in (drop w sv) p
     (* item (1): syntax-valued formula and class codes *)
@@ -666,7 +661,6 @@ struct
       | EIf (p, a, b) => (lr_fm_in sv p; lr_fcode sv a; lr_fcode sv b)
       | ESubst (a, va, x) => (lr_bind sv va; lr_fcode (local_var (x, va) :: sv) a)
       | ELet (a, va, x) => (lr_bind sv va; lr_fcode (drop (local_var (x, va)) sv) a)
-      | EEval _ => lr_refuse "eval returns a formula code"
       | EAnti _ => lr_refuse "a computed antiquotation"
       | _ => lr_refuse "a formula code of an unknown form"
     and lr_ccode sv (u: Class.Expression expression) : unit =
@@ -676,30 +670,29 @@ struct
       | EIf (p, a, b) => (lr_fm_in sv p; lr_ccode sv a; lr_ccode sv b)
       | ESubst (a, va, x) => (lr_bind sv va; lr_ccode (local_var (x, va) :: sv) a)
       | ELet (a, va, x) => (lr_bind sv va; lr_ccode (drop (local_var (x, va)) sv) a)
-      | EEval _ => lr_refuse "eval returns a class code"
       | EAnti _ => lr_refuse "a computed antiquotation"
       | _ => lr_refuse "a class code of an unknown form"
-    (* items (2) and (3): certified codes denote object-level trees under R-assignments *)
+    (* item (2): certified codes denote object-level trees under R-assignments *)
     and lr_cert_f sv (u: Truth.Expression expression) : unit =
       case u of
         EVar _ => ()
       | EInject (HQuote f) =>
           if is_schematic_level_fm0 (fn _ => true) f then no_cross sv (free_vars_fm f)
-          else lr_refuse "eval or a syntax binding takes the quotation of a reflective formula"
+          else lr_refuse "a syntax binding takes the quotation of a reflective formula"
       | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_f sv a; lr_cert_f sv b)
       | ESubst (a, va, x) => (lr_bind sv va; lr_cert_f (local_var (x, va) :: sv) a)
       | ELet (a, va, x) => (lr_bind sv va; lr_cert_f (drop (local_var (x, va)) sv) a)
-      | _ => lr_refuse "eval or a syntax binding takes a formula code that is not certified object-level"
+      | _ => lr_refuse "a syntax binding takes a formula code that is not certified object-level"
     and lr_cert_c sv (u: Class.Expression expression) : unit =
       case u of
         EVar _ => ()
       | EInject (HQuote t) =>
           if is_schematic_level_class0 (fn _ => true) t then no_cross sv (free_vars_cl t)
-          else lr_refuse "eval or a syntax binding takes the quotation of a reflective class term"
+          else lr_refuse "a syntax binding takes the quotation of a reflective class term"
       | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_c sv a; lr_cert_c sv b)
       | ESubst (a, va, x) => (lr_bind sv va; lr_cert_c (local_var (x, va) :: sv) a)
       | ELet (a, va, x) => (lr_bind sv va; lr_cert_c (drop (local_var (x, va)) sv) a)
-      | _ => lr_refuse "eval or a syntax binding takes a class code that is not certified object-level"
+      | _ => lr_refuse "a syntax binding takes a class code that is not certified object-level"
     and lr_cert_ctx sv (c: Ctx.Expression) : unit =
       case c of
         EVar _ => ()
@@ -931,7 +924,7 @@ struct
       val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
-          raise PedestalDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+          raise PedestalDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/FFI/IFV).")
         else ()
       val lhs_fvs = free_vars_truth [] lhs_expr
       val rhs_fvs = free_vars_truth [] rhs_expr
@@ -967,7 +960,7 @@ struct
       val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
-          raise PedestalDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+          raise PedestalDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/FFI/IFV).")
         else ()
       val lhs_fvs = free_vars_class [] lhs_expr
       val rhs_fvs = free_vars_class [] rhs_expr
@@ -1003,7 +996,7 @@ struct
       val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
-          raise PedestalDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+          raise PedestalDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/FFI/IFV).")
         else ()
       (* [WHY] Closure and nonrecursion alone admit forall x. x in C <-> Top,
          including proper classes. User membership definitions must expose the

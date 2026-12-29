@@ -18,15 +18,14 @@ In metaprogramming and formal reflection, three groups of operations are often c
    $\operatorname{Enc} : A.\mathrm{Expression} \to \mathrm{Class}$: $\operatorname{Enc}(e)$ is a hereditary set in
    $\operatorname{Code}_A \subseteq V$ (`MKTD1A/symbols/enc.html`). So `‹x ∈ y›` names a formula, and `Enc(‹x ∈ y›)` is a
    set, the code of that formula. Both act on **syntax**, not on arbitrary classes.
-2. **Antiquotation (`⟦u⟧`, constructor `EAnti`) and evaluation (`eval(u)`, constructor `EEval`):** The dual of quotation (NOTATION.txt).
+2. **Antiquotation (`⟦u⟧`, constructor `EAnti`):** The dual of quotation (NOTATION.txt).
    Quotation `‹φ›` (LaTeX `\langle\varphi\rangle`) goes one metalevel up; antiquotation `⟦u⟧`
    (U+27E6/U+27E7, `MKTD1A/symbols/antiquotation.html`) takes `u : A.Expression` one metalevel down.
    Inside a quotation template ‹… ⟦u⟧ …› it splices the syntax tree $u$
-   (LaTeX $[\![ u ]\!]$). Evaluation is a different constructor with its own
-   notation, `eval(u)` (`EEval`). White square brackets have no other meaning, and angle brackets
+   (LaTeX $[\![ u ]\!]$). Outside a quotation it has the value of the expression that $u$ names. White square brackets have no other meaning, and angle brackets
    denote only quotation; the ordered pair is `(a, b)` (FACTBOOK §7).
 3. **Type-Indexed Expression Translation ($\mu_A$) vs. Assignment-Indexed Valuation ($\mu^{\mathrm{val}}_\rho$):**
-   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1A/symbols/mu-interpretation.html`, `MKTD1A/symbols/eval.html`): $\mu^{\mathrm{val}}_\rho(e) = \operatorname{Val}_\rho(\mu_A(e))$.
+   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1A/symbols/mu-interpretation.html`): $\mu^{\mathrm{val}}_\rho(e) = \operatorname{Val}_\rho(\mu_A(e))$.
 
 The pedestal of MKTD1A has no decoding from codes back to expressions (decision `mktd1/dec`). That decoding inverts coding
 is a theorem of the book about the metatheory (`thm:decode_encode` in `010_logic.tex`).
@@ -63,19 +62,19 @@ For each syntactic category $A.\mathrm{Expression}$ (such as $\mathrm{Class}.\ma
   `Enc_A` is injective on syntax: $\operatorname{Enc}_A(e_1) = \operatorname{Enc}_A(e_2) \implies e_1 = e_2$ as syntactic expressions. Because `Enc_A` takes an *already represented expression* $e : A.\mathrm{Expression}$ as input, coding $e$ requires no universal naming theorem for arbitrary semantic classes.
 - **Valid codes ($\operatorname{Code}_A$):** $\operatorname{Code}_A = \operatorname{im}(\operatorname{Enc}_A) \subseteq V$ is the set of the codes of category $A$.
 
-### 3.2 Antiquotation (`⟦u⟧`) and evaluation (`eval(u)`)
+### 3.2 Antiquotation (`⟦u⟧`)
 Quotation and antiquotation are written with different brackets (NOTATION.txt): quotation with angle
 brackets (`‹φ›`, LaTeX `\langle\varphi\rangle`), antiquotation with white square brackets (`⟦u⟧`,
 ASCII `[|u|]`).
 1. **Splicing inside a quotation:** in $\text{‹}\dots[\![ u]\!]\dots\text{›}$ the subterm
    $u : A.\mathrm{Expression}$ is placed into the quoted AST; for a variable $\varphi : \mathrm{Fm}$:
    $$\text{‹}\forall x : \mathrm{Class}.\;[\![ \varphi ]\!]\text{›} \;:\; \mathrm{Fm}.$$
-2. **Evaluation:** `eval(e)` (constructor `EEval`) evaluates `e` under the current assignment
+2. **Value outside a quotation:** `⟦u⟧` has the value of the expression $e$ named by `u` under the current assignment
    $\rho : \mathrm{Variable} \to \mathrm{Class}$; semantically it is $\operatorname{Val}_\rho(e)$, with
    $\operatorname{Val}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ and
    $\operatorname{Val}_\rho : \mathrm{Truth}.\mathrm{Expression} \to \mathrm{Bool}$.
 
-### 3.3 Reconciling the Two Conventions for $\mu$ and $\operatorname{eval}$
+### 3.3 Reconciling the Two Conventions for $\mu$
 Across the project documentation and symbol pages, the letter $\mu$ appears with two different subscript types. Both are mathematically sound once their signatures are distinguished:
 
 | Notation | Subscript Parameter | Exact Signature | Role & Where Used |

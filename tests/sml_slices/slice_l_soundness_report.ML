@@ -55,12 +55,12 @@ struct
   val clval = EInject (HLO (VClass emp))
 
   val reject = [
-    ("L_R: eval returning a formula code, Holds(F, [] |- eval(y))",
-     weak (holds_slot (EEval (EVar vy)))),
-    ("L_R: eval of the quotation of a reflective formula, eval(<Holds(F, [] |- T)>)",
-     weak (EEval (Fm_EQuote holdsF))),
-    ("L_R: let binding a syntax variable to a reflective code, let y = <Holds(F, [] |- T)> in eval(y)",
-     weak (ELet (EEval (EVar vy), fmexpr (Fm_EQuote holdsF), vy))),
+    ("L_R: an antiquotation returning a formula code, Holds(F, [] |- [[y]])",
+     weak (holds_slot (EAnti (EVar vy)))),
+    ("L_R: the antiquotation of a quoted reflective formula, [[<Holds(F, [] |- T)>]]",
+     weak (EAnti (Fm_EQuote holdsF))),
+    ("L_R: let binding a syntax variable to a reflective code, let y = <Holds(F, [] |- T)> in [[y]]",
+     weak (ELet (EAnti (EVar vy), fmexpr (Fm_EQuote holdsF), vy))),
     ("L_R: a computed antiquotation [[ [[y]] ]]",
      weak (EAnti (EAnti (EVar vy)))),
     ("L_R: explicit substitution crossing a quotation with x free, Holds(F, [] |- <x = 0>)(|0/x|)",
@@ -79,8 +79,8 @@ struct
   ]
 
   val accept = [
-    ("L_R: eval of a variable", weak (EEval (EVar vy))),
-    ("L_R: let y = <0 = 0> in eval(y)", weak (ELet (EEval (EVar vy), fmexpr (Fm_EQuote (eqf (emp, emp))), vy))),
+    ("L_R: the antiquotation of a variable", weak (EAnti (EVar vy))),
+    ("L_R: let y = <0 = 0> in [[y]]", weak (ELet (EAnti (EVar vy), fmexpr (Fm_EQuote (eqf (emp, emp))), vy))),
     ("L_R: explicit substitution (x = 0)(|0/x|)", weak (ESubst (eqf (x, emp), clval, vx))),
     ("L_R: let crossing a quotation, let x = 0 in Holds(F, [] |- <x = 0>)", weak (ELet (holds_x, clval, vx))),
     ("ForaR (x : Class) with a fresh eigenvariable",

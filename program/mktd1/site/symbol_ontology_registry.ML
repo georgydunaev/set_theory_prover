@@ -556,12 +556,6 @@ struct
      arguments = "1. Type expression A : Type.Expression",
      binder = "No " ^ g_em_dash ^ " Type-to-predicate embedding",
      laws = []},
-    {slug = "eval.html", form = "FormEval",
-     rule = ([is_expression "u" (expression_of "A")], (object (EEval (EVar vu)), sort (type_letter "A"))),
-     constructor = "EEval of 'a_expre sion expre sion  [EEval in datatype sion, typetheory.ML]",
-     arguments = "1. Expression u : A.Expression",
-     binder = "No " ^ g_em_dash ^ " Evaluation",
-     laws = ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"]},
     {slug = "fm-sort.html", form = "FormTypeConstructor",
      rule = a_sort TTruth_Expression,
      constructor = "OpConstructor (UExpression TTruth) (Fm " ^ g_identical_to ^ " Bool.Expression)  [UExpression in datatype Constructors, typetheory.ML]",
@@ -707,9 +701,7 @@ struct
     {id = "FormMetaHygiene", number = "F.16", title = "Metatheoretic Reflection, Derivability & Hygiene Formation Rule", rule = rule_of "ffi-pred.html",
      text = "Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, " ^ g_math_bold_small_phi ^ " : Fm), construct the metatheoretic formula Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ") : Fm, Fm.IFV(v, " ^ g_math_bold_small_phi ^ ") : Fm, NFV(X, x, " ^ g_math_bold_small_beta ^ ") : Fm, (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") : Fm, or coding term Enc(u) : Class."},
     {id = "FormExplicitSubstitution", number = "F.17", title = "Explicit Substitution Formation Rule", rule = rule_of "explicit-substitution.html",
-     text = "Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ " is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx."},
-    {id = "FormEval", number = "F.18", title = "Evaluation Formation and Typing Rule", rule = rule_of "eval.html",
-     text = "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment."}
+     text = "Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ " is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx."}
   ]
 
   fun formation_rule id =

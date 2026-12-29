@@ -338,13 +338,6 @@ end
 val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
-(* [WHY] rul_forall_abstraction/2.05 are shown for theorems (empty context); the pedestal rule with a context Gamma
-   also needs x not free in Gamma. *)
-val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
-  EInject (HP (TpCtxIFV (
-    EVar GlobVar.vx,
-    EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar GlobVar.vGamma)))))))))))));
-
 (* *)
 
 
@@ -439,7 +432,7 @@ fun FA_rul () : Rule = (
       )))
     );
     
-    val ur = ("FA", [sidconNFV, sidconCtxNFV], [BtoA], B_to_FxA);
+    val ur = ("FA", [sidconNFV], [BtoA], B_to_FxA);
   in
     ur
   end
@@ -460,7 +453,7 @@ fun EA_rul () : Rule = (
       )))
     );
     
-    val ur = ("EA", [sidconNFV, sidconCtxNFV], [AtoB], ExA_to_B);
+    val ur = ("EA", [sidconNFV], [AtoB], ExA_to_B);
   in
     ur
   end
@@ -1266,7 +1259,7 @@ fun soundness_of_T_axm_entry_fm () = (
 
        
     val eval_kon = (
-      (EEval
+      (EAnti
         (EVar vphi)
       )
     );
@@ -1309,7 +1302,7 @@ fun soundness_of_F_axm_entry_fm () = (
     );
     
     val kon = (
-      (EEval
+      (EAnti
         (EVar vphi)
       )
     );
@@ -1419,9 +1412,9 @@ fun soundness_def_entry_show () = (
 (*   1. Semantic Completeness / Omniscience (Entry stm_semantic_completeness_of_full_theory                      *)
 (*      stm_semantic_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
-(*        forall (phi:Fm) without free variables, eval(phi) ==> (F, [] |- phi) *)
+(*        forall (phi:Fm) without free variables, [[phi]] ==> (F, [] |- phi)   *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
-(*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
+(*      intended metatheoretic evaluation eval_M is                          *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry stm_negation_completeness_of_full_theory                          *)
 (*      stm_negation_completeness_of_full_theory, pedestal constructor              *)
@@ -1470,7 +1463,7 @@ fun semantic_completeness_of_F_axm_entry_fm () = (
     );
     
     val ant = (
-      (EEval 
+      (EAnti
         (EVar vphi)
       )
     );

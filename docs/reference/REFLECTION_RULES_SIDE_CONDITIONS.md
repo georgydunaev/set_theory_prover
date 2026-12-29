@@ -40,7 +40,7 @@ kept as it is.
 
 `PedestalDefinitions.is_object_level_fm0` and `is_object_level_class0` (`06_definitions.ML`) decide
 whether a formula or class term is object-level. They reject `TpHolds`, `TpFFI`, `TpIFV`,
-`TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, at any depth. The check is applied by
+`TpCtxIFV`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, at any depth. The check is applied by
 
 - every object-level definition (`PedestalDefinitions.new_pred_definition`, `new_class_definition`,
   `new_membership_class_definition`);
@@ -59,7 +59,7 @@ Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot 
 ## 3. Quantifier rules and statements inside `Holds`
 
 - Free variables (`04_subst.ML`): `Holds(stm)` asks the statement `stm` (its theory, context and
-  conclusion). On an antiquotation `EAnti` or an evaluation `EEval` the check conservatively says
+  conclusion). On an antiquotation `EAnti` the check conservatively says
   that every variable may occur. So the eigenvariable checks of `ForaR` and `ExisL` refuse a
   variable that occurs in a statement inside `Holds`, and refuse any variable when an
   antiquotation or evaluation is present.

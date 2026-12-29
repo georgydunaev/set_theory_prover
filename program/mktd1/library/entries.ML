@@ -225,7 +225,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ForaR also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -235,7 +235,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ExisL also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 

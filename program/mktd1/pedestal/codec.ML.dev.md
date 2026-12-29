@@ -26,7 +26,7 @@
    through `UnorderedList.fromList` / `fromListExpre` / `normExpre`, so the order of the
    arguments a user gives is not observable, not by `=` and not by a fold.
 4. Types above metalevel `MAX_EXPRE` (more than 3 `expre`) get an encoder and decoder that
-   raise `Sexp.Codec`: SML has no polymorphic recursion, so `EAnti`/`EEval` towers are
+   raise `Sexp.Codec`: SML has no polymorphic recursion, so `EAnti` towers are
    generated per level up to a bound.
 
 **Change.** After a datatype change in `typetheory.ML`, run `python3 tools/gen_codec.py`;

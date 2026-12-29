@@ -26,7 +26,7 @@ val _ = check "A13" (fn () => A13 c0) Top
 fun refused name th = (ignore (th ()); fail (name ^ ": accepted"))
                       handle e => if String.isSubstring "Fm_0+" (exnMessage e) then ok (name ^ ": refused")
                                   else fail (name ^ ": other error " ^ exnMessage e)
-val _ = refused "A1 at eval" (fn () => A1 c0 (EEval (EVar vx)) Top)
+val _ = refused "A1 at a computed antiquotation" (fn () => A1 c0 (EAnti (EAnti (EVar vx))) Top)
 val _ = refused "A12 at Holds"
           (fn () => A12 c0 (EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, c0, Fm_EQuote Top))))))))
 
@@ -97,7 +97,7 @@ val holds = EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, c0, Fm_EQuote Top)))
 fun name_of (IVariable_t ne) : Variable.Expression = EInject (IVariable_Expre (HQuote ne))
 val top_quote = EInject (HLT (VTruth (Fm_EQuote Top)))
 val reflective =
-  [("Holds", holds), ("eval", EEval (EVar vx)), ("IFV", EInject (HP (TpIFV (name_of vx, top_quote)))),
+  [("Holds", holds), ("a computed antiquotation", EAnti (EAnti (EVar vx))), ("IFV", EInject (HP (TpIFV (name_of vx, top_quote)))),
    ("FFI", EInject (HP (TpFFI (top_quote, EInject (HLT (VClass (EInject (HQuote (EVar vY))))), name_of vx)))),
    ("a bound code variable", Fora (TyVariable_id (GlobVar.valpha, TTruth_Expression)) a)]
 fun pedestal_refuses name ax f =
@@ -150,7 +150,7 @@ val _ = (ignore (at (In (EVar vz) (EVar vY)) (epsOf vphi)); ok "eps x. [[phi]] i
 val _ = refusedWith "reflective class term" "a code variable with a reserved name"
           (fn () => at (In (EVar vz) (EVar vY)) (epsOf (eigen_name "1")))
 val _ = refusedWith "reflective class term" "a class term that evaluates a code"
-          (fn () => at (In (EVar vz) (EVar vY)) (EEval (EVar vx)))
+          (fn () => at (In (EVar vz) (EVar vY)) (EAnti (EAnti (EVar vx))))
 val _ = refusedWith "bounded by a quantifier" "eps x. [[phi]] under a binder of an object variable"
           (fn () => at (all [vW] (In (EVar vz) (EVar vW))) (epsOf vphi))
 val _ = refusedWith "bounded by a quantifier" "eps x. [[phi]] under a binder named phi"
