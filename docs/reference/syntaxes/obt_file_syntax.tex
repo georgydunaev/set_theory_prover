@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/obt_file_syntax.tex
-% Source of truth: program/obt/obt_type_checker.ML (tokenize, readAfter) and tools/theory_files.py (use).
+% Source of truth: program/obt/obt_type_checker.ML (tokenize, readAfter), tools/theory_files.py (use) and tools/theory_notation.py (local notation).
 \input{file_syntax_common}
 \title{Syntax of \code{.obt} files}
 \begin{document}
@@ -23,6 +23,25 @@ The declaration \code{discouraged} says that new proofs should not cite an entry
 for the theorems of the file, and whether the reason exists is no question of syntax.
 The declaration \code{checked} stands in a file that a translator writes. \code{checked t : MKTD3 axioms a b;} says that the system MKTD3 checked the entry
 $t$ before the translation, and that its proof uses the axioms $a$ and $b$, directly or through the theorems that it cites. It has no meaning for the theorems of the file either.
+
+\section{Local notation}\label{sec:notation}
+The nonterminals from \code{notation} on describe abbreviations of the text. They are written out before anything else is read, and the rest of this article is about
+the result, which has none of them. \code{python3 tools/theory\_notation.py FILE.obt} prints it.
+\begin{itemize}[leftmargin=*]
+\item \code{Section (K : A) ; \dots\ End ;} Each declaration inside takes the parameters of the section, and of the sections around it, before its own; a \code{Thm} with
+ parameters becomes a \code{Schema}. A citation gives all arguments, also inside the section. \code{(x y : A)} stands for \code{(x : A) (y : A)}.
+\item \code{let}: from there to the end of the section, the name or the sign on the left stands for the term on the right, with the arguments put for the parameters.
+ \code{let inv x := (finv K x) ;} is used as \code{(inv a)}, and \code{let x + y := (radd R x y) ;} as \code{a + b}. A local name may be a numeral.
+\item \code{Notation N (K : A) ; \dots\ End ;} collects such definitions, and \code{open N t ;} makes them in a section, with $t$ for \code{K}, also in a file that uses this one.
+\item \code{where b := t and c := u}, behind a declaration, makes definitions for this declaration alone. They may use its parameters.
+\item Application binds more strongly than \code{*} and \code{/}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{/=}, \code{<=} and \code{<},
+ which are not repeated. \code{a - b + c} is \code{(a - b) + c}. In \code{- a * b} parentheses are required. As \code{|-} is one mark, \code{| -a|} is written with a space.
+\item \code{calc a = b by p = c by q} is a proof of \code{a = c}. The reason \code{p} is a proof of $s=t$, where $s$ and $t$ are the smallest parts that contain every difference
+ between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.
+ The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that the local sign \code{=} names.
+\end{itemize}
+A definition that uses a name $x$ is refused where $x$ is bound anew, and bound variables of a definition are renamed where an argument contains them. So a local name
+means the same everywhere. A variable with the name of a local name hides it.
 
 \section{Abstract terms}
 \begin{definition}

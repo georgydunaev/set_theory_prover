@@ -247,3 +247,19 @@ Schema ring_double (R : CommutativeRing) (x : (rel R))
     (eq_trans (rel R) (radd R (rmul R (rone R) x) (rmul R (rone R) x)) (radd R x (rmul R (rone R) x)) (radd R x x)
       (eq_map (rel R) (rel R) (u. (radd R u (rmul R (rone R) x))) (rmul R (rone R) x) x (rone_left R x))
       (eq_map (rel R) (rel R) (u. (radd R x u)) (rmul R (rone R) x) x (rone_left R x)))) ;
+
+# ---- notation ----
+
+# The signs for a ring R: open ring_signs R ; in a Section brings them in.
+Notation ring_signs (R : CommutativeRing) ;
+  let F := (rel R) ;
+  let G := (additive R) ;
+  let 0 := (rzero R) ;
+  let 1 := (rone R) ;
+  let x + y := (radd R x y) ;
+  let - x := (rneg R x) ;
+  let x - y := (radd R x (rneg R y)) ;
+  let x * y := (rmul R x y) ;
+  let x = y := (Id F x y) ;
+  let x /= y := (Not (Id F x y)) ;
+End ;
