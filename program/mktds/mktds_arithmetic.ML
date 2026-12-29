@@ -107,8 +107,8 @@ struct
               fun lift th = impE (allE (Var r) (out_of th)) hr
           in allI r (impI h (build (clauses hr, lift))) end
       | _ => raise MKTDS "in_least")
-    (* u in t and closed(r) give u in r *)
-    fun least_in th hr = case concl hr of Node (_, _, [r]) => impE (allE r (out_of th)) hr | _ => raise MKTDS "least_in"
+    (* u in t and closed(r, ...) give u in r *)
+    fun least_in th hr = case concl hr of Node (_, _, r :: _) => impE (allE r (out_of th)) hr | _ => raise MKTDS "least_in"
     fun member_set th = case concl th of Node ("In", _, [u, t]) => impE (at [u, t] member_is_set) th | _ => raise MKTDS "member_set"
     fun element th = case concl th of Node (_, _, [u, _]) => u | _ => raise MKTDS "element"
 
