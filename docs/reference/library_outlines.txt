@@ -31,6 +31,7 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/dependent_choice | Dependent choice, as a premise
+common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
@@ -212,6 +213,8 @@ functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space 
 functional_analysis/geometric_tails | Sequences with small steps
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
+functional_analysis/hahn_banach | The theorem of Hahn and Banach
+functional_analysis/functionals | Bounded functionals on a normed space
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records

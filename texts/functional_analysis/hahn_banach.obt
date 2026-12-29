@@ -1,4 +1,19 @@
 # texts/functional_analysis/hahn_banach.obt
+# S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24), Theorem 5.1.6 (Hahn-Banach, algebraic and
+# real): if l is linear on a subspace U of a real vector space V and l <= p there, for a sublinear p, then a linear L on V has L = l on U and L <= p (hahn_banach).
+#
+# How to read the names:
+#   V, m c x                a vector space: an abelian group with the multiples c x
+#   GraphOn K V             a relation G of vectors x and numbers r, read as "the functional has the value r at x"
+#   IsPartialFunctional G   G is a linear subspace of the pairs, and r <= p(x) for each G x r
+#   ExtendedBy G H          each pair of G is in H
+#   StaysBelow G w b        r + b <= p(x + w) for each G x r
+#   withVector G w b        the pairs x + c w, r + c b for G x r and a number c: the extension of G with the value b at w
+#
+# [WHY] A functional on a subspace is a relation, so no type of subspaces is needed. That it has one value at each x follows from r <= p(x) alone (one_value).
+# The number b lies between the r - p(x - w) and the p(y + w) - s (middle_value). A maximal functional is defined everywhere (maximal_everywhere).
+# Compared with the notes: the same theorem and proof. The scalars are any ordered field with suprema. hahn_banach_graph starts from a relation.
+# Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn for the relations), and uc (unique choice) for L as a function.
 use "../common/zorn.obt";
 use "../common/complete_ordered_field.obt";
 use "../common/ordered_field_estimates.obt";
