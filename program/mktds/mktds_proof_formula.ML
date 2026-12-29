@@ -80,10 +80,12 @@ struct
     val answer_form = triple y_ (member_form c_)
     val () = List.app define_term
       [("code_some_triple", ["y", "p"], F.code (triple vy (F.Known (vp, step_code, step_code, fn _ => step_code)))),
-       ("code_names_judgement", [], F.code named_form), ("code_is_correct", [], F.code correct_form),
+       ("code_names_judgement", [], F.code named_form), ("code_in_set", ["y"], F.code (member_form vy)),
+       ("code_is_correct", [], sy F.bounded_all [n_, z_, variable c_, sy "code_and"
+          [sy "code_or" [oneg code_step, sy "code_in_set" [n_]], sy "code_or" [oneg (sy "code_in_set" [n_]), code_step]]]),
        ("code_certificate", ["y"], sy "code_some_triple" [vy, sy "code_and" [sy "code_names_judgement" [], sy "code_is_correct" []]]),
-       ("code_answer", [], sy "code_some_triple" [y_, F.code (member_form c_)])]
-    val certificate_symbols = ["code_certificate", "code_answer", "code_some_triple", "code_names_judgement", "code_is_correct"]
+       ("code_answer", [], sy "code_some_triple" [y_, sy "code_in_set" [c_]])]
+    val certificate_symbols = ["code_certificate", "code_answer", "code_some_triple", "code_names_judgement", "code_is_correct", "code_in_set"]
     fun certificate y = sy "code_certificate" [y]
     val answer = sy "code_answer" []
     val () = constructors := !constructors @ certificate_symbols
