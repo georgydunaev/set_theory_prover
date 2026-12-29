@@ -208,7 +208,7 @@ in
                   val sub = subI (size c) L sv (inLeft tail (unionIntro inC (hyp (h :: gi) h)))
                   val le1 = leTrans (at (allE lem_class_injects_into_cardinality [P c]) info) (leSub sub)
                 in rw (andE2 info) (le x L) le1 end)))
-            val union = use (use (use (allE thm_infinite_union_bound [L,K]) omL) kL) each
+            val union = use (use (use (allE (Mktd1Reader.theorem "thm_infinite_union_bound") [L,K]) omL) kL) each
             val xv = DefGen.fresh_var ()
             val cover = subI (stage b) (cup K) xv
               (stageElim (stageLaw (at onB (hyp (In (EVar xv) (stage b) :: g) (In (EVar xv) (stage b)))))
