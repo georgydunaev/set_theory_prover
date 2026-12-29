@@ -4,8 +4,6 @@ use "mktd1/library/set_images.ML";
 use "mktd1/theories/empty_recursion_approximation.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit
-  fun conj (EInject (HP (TpConj [a,b]))) = (a,b) | conj _ = err "conjunction"
-  fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
   fun dom t = EInject (CHDom t)
   fun value f x = EInject (CHValOf (f,x))
   fun cf f = EInject (HPClassFunc f)
@@ -90,9 +88,9 @@ local
     in eqI (direction h g fwd) (direction g h bwd) end
 
   val rule = unf def_transfinite_approx_cert [G,h]
-  val (_,requirements) = iff (concl rule)
-  val (_,ordinalAndLaw) = conj requirements
-  val (_,law) = conj ordinalAndLaw
+  val (_,requirements) = dest_iff (concl rule)
+  val (_,ordinalAndLaw) = dest_and requirements
+  val (_,law) = dest_and ordinalAndLaw
   val (bv,zquant) = dest_fora law
   val (zv,body) = dest_fora zquant
   val b = EVar bv and z = EVar zv
@@ -118,7 +116,7 @@ local
                       (andE1 (fwd (unf def_class_function_cert [g]) oldCF))))
   val kDom = TypeFormerModels.pure_comps pure pair (fn ctx => fn small => fn _ =>
     let val dr = elem def_big_domain_cert [g] k
-        val ex = #2 (conj (#2 (iff (concl dr))))
+        val ex = #2 (dest_and (#2 (dest_iff (concl dr))))
     in bwd dr (andI small (exI ex (value g k) (lift ctx pair))) end)
   val oldR = eRestrict (g,A)
   val full = eqI (lift context (allE thm_restrict_subclass [g,A]))
@@ -150,8 +148,8 @@ local
   val facts = fwd (unf def_approximation_on_cert [G,g,A]) (hyp gs stage)
   val found = use (use (use (use expanded (hyp gs (cf G))) (hyp gs total)) (andE1 facts)) (andE2 facts)
   val (hv, body) = dest_ex (concl found)
-  val (_, afterApprox) = conj body
-  val (_, rest) = conj afterApprox
+  val (_, afterApprox) = dest_and body
+  val (_, rest) = dest_and afterApprox
   val target = Ex hv (And (fmApproxOn (G, EVar hv, S)) rest)
   val wv = DefGen.fresh_var ()
   val folded = exE_as wv found (fn row =>
@@ -176,7 +174,7 @@ local
       val amoP = fwd (Thm.BinderDef "def_at_most_one_binder" vf approx [wv])
                      (lift gs2 (allE thm_approximation_unique [G, ord_succ_of A]))
       val amoDefPQ = Thm.BinderDef "def_at_most_one_binder" hv phi [wv]
-      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
+      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (dest_iff (concl amoDefPQ))))))))
       val gb = hboth :: gs2
       val hb = hyp gb hboth
       val eqHW = use (allE (lift gb amoP) [EVar hv, EVar wv]) (andI (andE1 (andE1 hb)) (andE1 (andE2 hb)))

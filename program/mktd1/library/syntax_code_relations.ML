@@ -119,13 +119,9 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxStepKit SyntaxStepShapeKit
   val (vk,vt,vu) = (vari "k",vari "t",vari "u")
-  fun classSymbol t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
+  val classSymbol = CodeDefinitions.symbolString
   fun formulaSymbol f = case f of EInject (HP (TpSymbol (s,_,_))) => s | _ => err "the symbol of a formula"
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define name symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = name, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
+  val {defineAs = define, defined, ...} = CodeDefinitions.table ()
 in
   (* the code of the class term, or of the formula, with the symbol of K, or of f, for the codes ts of its arguments *)
   fun operatorApplied K ts = pr (num (tagOf "operator"),pr (nameTerm (classSymbol K),listOf ts))
@@ -214,7 +210,7 @@ in
                   scope "def_value_scope_code" "ValueScopeCode" NotFreeInValue]
     fun scopeStep which = #1 (#2 (valOf (List.find (fn (c,_) => c = which) scopes)))
   end
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () = defineCodeBy "ForAllVariableCode" (universalForm forAllDef)
   val () = uniform [("NotFreeCodesCode",([Term],Term)),("SubstitutionPairsCode",([Term,Term],Term)),
                     ("ScopeCode",([Term,Term,Term,Term,Term,Term],Formula))]
@@ -233,8 +229,6 @@ in
 
   (* The premises "the formulas of the group are provable from D".
      [WHY] In groups: one conjunction of all would exceed the limit of a statement, 160 symbols. *)
-  (* DerivesSteps -> _derives_steps *)
-  fun snake w = String.translate (fn c => if Char.isUpper c then "_" ^ str (Char.toLower c) else str c) w
   local
     val steps = indexed syntaxSteps
     fun split (_,[]) = [] | split (sts,(_,symbol,n) :: rest) = (symbol,List.take (sts,n)) :: split (List.drop (sts,n),rest)

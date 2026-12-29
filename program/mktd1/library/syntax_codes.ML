@@ -163,7 +163,7 @@ in
   fun clausesFormula clauses = conjAll (map clauseFormula clauses)
   fun splitAnd n th = if n <= 1 then [th] else andE1 th :: splitAnd (n - 1) (andE2 th)
   fun joinAnd [] = err "joinAnd" | joinAnd [t] = t | joinAnd (t :: ts) = both t (joinAnd ts)
-  fun splitFormula n f = if n <= 1 then [f] else let val (a,b) = conj f in a :: splitFormula (n - 1) b end
+  fun splitFormula n f = if n <= 1 then [f] else let val (a,b) = dest_and f in a :: splitFormula (n - 1) b end
   fun lettersOf f = case f of EInject (HP (TpFora _)) => let val (v,g) = dest_fora f in v :: lettersOf g end | _ => []
 
   (* the goal from the facts, by conjunctions, intersections and the definitions that iffOf knows *)
@@ -459,7 +459,7 @@ in
       let
         val z = pr (b,n)
         val rule = elem def_one_bit_longer_cert [N] z
-        val body = #2 (conj (rhsOf rule))
+        val body = #2 (dest_and (rhsOf rule))
         val (v,inner) = dest_ex body
         val atB = case Truth_Expression_subst (lo b) Nat.zero v inner of SOME f => f | NONE => err "lem_one_bit_longer_member"
         val setZ = pairIsSet (in_set (andE1 h)) (in_set (andE2 h))
@@ -473,7 +473,7 @@ in
   fun nameClosedI gl N zero k =
     let
       val rule = unf def_name_closed_cert [N]
-      val (L,_) = dest_sub (#2 (conj (rhsOf rule)))
+      val (L,_) = dest_sub (#2 (dest_and (rhsOf rule)))
       val v = DefGen.fresh_var ()
       (* m : t in OneBitLonger^i(N), the facts for the bits before it ==> t with these bits in front is in N *)
       fun peel 0 m bits = k (at' m m :: rev (map (at' m) bits))
@@ -565,7 +565,7 @@ in
     suppose [] (In n nameCodes) (fn m =>
       let val c = variableCode n
           val rule = elem def_variable_codes_cert [] c
-          val ex = #2 (conj (rhsOf rule))
+          val ex = #2 (dest_and (rhsOf rule))
       in bwd rule (andI (isSet [in_set m] variableShape) (exI ex n (andI m (eqRefl (gl_of m) c)))) end))
 
   val lem_variable_codes_in_hf = DefGen.verify "lem_variable_codes_in_hf"

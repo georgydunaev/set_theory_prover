@@ -36,6 +36,7 @@ local
   open GlobVar
   open ThmWithPrf
   open SeqKit
+  open SeqKit.Steps
   open TypeFormerModels
   open DunaevPairRules
   exception MTypeCorecursionError of string
@@ -43,28 +44,12 @@ local
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dom t = EInject (CHDom t)
-  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun root t = app (t, emp)
   fun mType Bc = mSymbol "MType" [Bc]
   fun dest_set f = case setPart f of SOME t => t | NONE => err "dest_set"
   fun fresh () = DefGen.fresh_var ()
   fun conj n th = if n = 0 then andE1 th else conj (n - 1) (andE2 th)
   fun last n th = if n = 0 then th else last (n - 1) (andE2 th)
-  (* the formula of an existential after instantiating its binder with t *)
-  fun witnessed fm t =
-    let val (v, body) = dest_ex fm
-    in case Truth_Expression_subst (lo t) Nat.zero v body of SOME f => f | NONE => err "witnessed" end
-  (* exI for n nested existentials: exIn fm [t1, ..., tn] th *)
-  fun exIn fm [] th = th
-    | exIn fm (t :: ts) th = exI fm t (exIn (witnessed fm t) ts th)
-  (* exE for n nested existentials; k receives the eigenvariables and the body *)
-  fun exEn 0 th k = k [] th
-    | exEn n th k =
-        let val w = fresh ()
-        in exE_as w th (fn h =>
-             exEn (n - 1) (hyp (h :: gl_of th) h) (fn ws => fn body => k (EVar w :: ws) body))
-        end
 
   val omegaInductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
   val setEmp0 = in_set (andE1 omegaInductive)

@@ -21,11 +21,7 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit SyntaxMemberKit SyntaxStepShapeKit
        SyntaxRelationCodeKit SyntaxContextCodeKit SyntaxProvabilityCodeKit SyntaxDiagonalKit
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = "def" ^ snake symbol, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
+  val {define, defined, ...} = CodeDefinitions.table ()
   val (vl,vk,vn,vm) = (vari "l",vari "k",vari "n",vari "m")
 in
   fun derivesClosureCode t = codeSymbol "DerivesClosureCode" [t]
@@ -71,7 +67,7 @@ in
   fun reflectionStepCode (n,m) = codeSymbol "ReflectionStepCode" [n,m]
   val reflectionStepDef = define "ReflectionStepCode" [vn,vm]
     (fn [n,m] => closed codes reflectionLetters (reflectionRule codes codesOfLoeb (n,m) (map letterCode reflectionLetters)) | _ => err "ReflectionStepCode")
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () = uniform [("DerivesClosureCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Formula))]
 
   (* ---- the premise ---- *)

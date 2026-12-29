@@ -81,5 +81,21 @@ struct
         EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (wv, _), _))))) =>
           allE (allI wv (ComprIff b)) [t]
       | _ => err "kappa_iff"
+
+  structure Steps =
+  struct
+    open Steps
+    fun setInV s =
+      let val t = valOf (setPart (concl s))
+      in use (allE thm_set_in_universal_class [t]) s end
+    (* Equality of set parameters transports any formula through its comprehension, even when the formula contains a choice term. *)
+    fun transport property eq setLeft fact =
+      let val (left,right) = dest_eq (concl eq)
+          val v = DefGen.fresh_var ()
+          val carrier = CKappa (ClassBound v (property (EVar v)))
+          val member = bwd (kappa_iff carrier left) (andI setLeft fact)
+          val moved = rw eq (In right carrier) member
+      in andE2 (fwd (kappa_iff carrier right) moved) end
+  end
 end
 end;

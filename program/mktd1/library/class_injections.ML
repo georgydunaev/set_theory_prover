@@ -45,7 +45,6 @@ local
       val right = andI (andE2 (andE1 h)) (eqSym (andE2 h))
     in allI vF (impI (allI av (allI bv (impI (use atA (andI left right)))))) end
 
-  fun dest_iff f = case f of EInject (HP (TpIff (l, r))) => (l, r) | _ => err "class_injections: dest_iff"
   fun dest_amo f = case f of
       EInject (HP (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), p))))) => (x, p)
     | _ => err "class_injections: at-most-one"

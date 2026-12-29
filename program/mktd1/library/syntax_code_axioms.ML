@@ -19,12 +19,8 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
        SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit
        SyntaxStepShapeKit SyntaxRelationCodeKit
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = "def" ^ snake symbol, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
-  fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
+  val {define, defined, ...} = CodeDefinitions.table ()
+  val relation = CodeDefinitions.relation
   fun distinct [] = [] | distinct (x :: xs) = x :: distinct (List.filter (fn y => y <> x) xs)
   fun placeIn xs x = let fun go (_,[]) = NONE | go (i,y :: ys) = if x = y then SOME i else go (i + 1,ys) in go (0,xs) end
 in
@@ -166,7 +162,7 @@ in
       in define symbol params (fn ts =>
            let val {letters,premises,...} = axiomRule codes (codesOfAxioms (byPlace names ts)) step letter
            in closed codes letters {premises = premises,result = result ts} end) end) (connectiveSteps @ schemaSteps)
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () = uniform (("LogicalAxiomCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Formula))
       :: map (fn (symbol,n) => (symbol ^ "Term",(List.tabulate (n + length (namesIn (shapeOf (symbol,n))),fn _ => SyntaxCodeKit.Term),
                                                  SyntaxCodeKit.Term))) (List.filter (fn (_,n) => n > 0) codeSymbols))

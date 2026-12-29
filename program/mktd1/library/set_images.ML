@@ -5,9 +5,7 @@ use "mktd1/theories/cardinal_bounds.mktd1";
 use "mktd1/library/ordinal_comparison.ML";
 use "mktd1/theories/class_function_graphs.mktd1";
 local
-open GlobVar ThmWithPrf SeqKit DunaevPairRules
-fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-fun conjunction fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
+open GlobVar ThmWithPrf SeqKit SeqKit.Steps DunaevPairRules
 fun dom t = EInject (CHDom t)
 fun app f x = EInject (CHValOf (f,x))
 fun img f t = EInject (CHImage (f,t))
@@ -15,24 +13,12 @@ fun afterWitness fm term =
   let val (v,body) = dest_ex fm
   in case Truth_Expression_subst (lo term) Nat.zero v body of
        SOME x => x | NONE => err "witness substitution" end
-fun choose thEx callback =
-  let val v = DefGen.fresh_var ()
-  in exE_as v thEx (fn h => callback (EVar v) (hyp (h :: gl_of thEx) h)) end
 fun inImage f D hx setValue =
   let val (x,_) = dest_in (concl hx)
       val e = elem def_relational_image_cert [f,D] (app f x)
-      val ex = #2 (conjunction (rhs e))
+      val ex = #2 (dest_and (rhsOf e))
   in bwd e (andI setValue (exI ex x (andI hx (eqRefl (gl_of hx) (app f x))))) end
 
-(* Equality of set parameters transports any object-level formula through its
-   comprehension, even when the formula contains a choice term. *)
-fun transport property eq setLeft fact =
-  let val (left,right) = dest_eq (concl eq)
-      val v = DefGen.fresh_var ()
-      val carrier = CKappa (ClassBound v (property (EVar v)))
-      val member = bwd (kappa_iff carrier left) (andI setLeft fact)
-      val moved = rw eq (In right carrier) member
-  in andE2 (fwd (kappa_iff carrier right) moved) end
 
 fun termGraph D term setValue =
   let
@@ -44,7 +30,7 @@ fun termGraph D term setValue =
           val p = pr (t,term t)
           val setP = pairIsSet (in_set member) (setValue member)
           val rule = kappa_iff graph p
-          val ex = #2 (conjunction (rhs rule))
+          val ex = #2 (dest_and (rhsOf rule))
       in bwd rule (andI setP (exI ex t (andI member (eqRefl (gl_of member) p)))) end
     fun decompose member =
       let val (p,_) = dest_in (concl member)
@@ -64,7 +50,7 @@ fun functionGraph base D term setAt =
     fun inDomain member =
       let val (t,_) = dest_in (concl member)
           val rule = elem def_big_domain_cert [graph] t
-          val ex = #2 (conjunction (rhs rule))
+          val ex = #2 (dest_and (rhsOf rule))
       in bwd rule (andI (in_set member) (exI ex (term t) (pairAt member))) end
     fun fromDomain member =
       let val (t,_) = dest_in (concl member)
@@ -77,7 +63,7 @@ fun functionGraph base D term setAt =
     val gn = In n D :: base
     val nD = hyp gn (In n D)
     val atN = allE evalRule [graph,n,term n]
-    val unique = #2 (conjunction (#2 (conjunction (#1 (dest_impl (concl atN))))))
+    val unique = #2 (dest_and (#2 (dest_and (#1 (dest_impl (concl atN))))))
     val (zv,body) = dest_fora unique
     val hz = #1 (dest_impl body)
     val nValue = use atN (andI (pairAt nD) (andI (setAt nD)
@@ -86,7 +72,7 @@ fun functionGraph base D term setAt =
     fun value member = use (allE values [#1 (dest_in (concl member))]) member
 
     val pure = unf def_pure_graph_cert [graph]
-    val (pv0,body) = dest_fora (rhs pure)
+    val (pv0,body) = dest_fora (rhsOf pure)
     val (hp,ex) = dest_impl body
     val pg = hyp (hp :: base) hp
     val normalized = choose (andE2 (fwd (kappa_iff graph (EVar pv0)) pg)) (fn t => fn info =>
@@ -94,7 +80,7 @@ fun functionGraph base D term setAt =
         (andI (in_set (andE1 info)) (andI (setAt (andE1 info)) (andE2 info)))))
     val pureGraph = bwd pure (allI pv0 (impI normalized))
     val singleRule = unf TypeFormerModels.def_single_valued_cert [graph]
-    val (xv,r1) = dest_fora (rhs singleRule)
+    val (xv,r1) = dest_fora (rhsOf singleRule)
     val (yv,r2) = dest_fora r1
     val (zv,r3) = dest_fora r2
     val both = #1 (dest_impl r3)
@@ -119,7 +105,7 @@ val lem_card_less_eq_from_injection =
     val result = unf def_card_lesseq_cert [D,C]
     val mapping = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [G,D,C])
                       (andI (andI (hyp g cfF) (hyp g domF)) (hyp g subF))
-    val body = bwd result (exI (rhs result) G (andI mapping (hyp g injF)))
+    val body = bwd result (exI (rhsOf result) G (andI mapping (hyp g injF)))
   in DefGen.verify "lem_card_less_eq_from_injection"
        (allI gv (allI dv (allI cv (impI (impI (impI (impI body))))))) end
 
@@ -264,7 +250,7 @@ fun setOfRange setI D operation representatives =
                 val inC = valueInC (andE1 info)
                 val value = app j w
                 val rule = kappa_iff K value
-                val ex = #2 (conjunction (#2 (conjunction (rhs rule))))
+                val ex = #2 (dest_and (#2 (dest_and (rhsOf rule))))
               in exI wanted value (bwd rule (andI (in_set inC) (andI (subE (lift (gl_of info) inON) inC)
                    (exI ex w (andI (andE1 info) (andI (andE2 info) (eqRefl (gl_of info) value))))))) end)
           in andE2 (andE2 (fwd (kappa_iff K (term y)) (use least nonempty))) end
@@ -308,7 +294,7 @@ fun setOfRange setI D operation representatives =
           val member = rw pairEq (In (pr (a,b)) F) (hyp g (In p F))
           val dRule = elem def_big_domain_cert [F] a
           val inDom = bwd dRule (andI (andE1 info)
-                         (exI (#2 (conjunction (rhs dRule))) b member))
+                         (exI (#2 (dest_and (rhsOf dRule))) b member))
           val setVa = use (allE (fwd (unf def_set_valued_cert [F]) (andE2 function)) [a]) inDom
           val eu = use (use (allE (fwd (unf def_has_concentrated_cert [F]) (andE1 family)) [a])
                               inDom) setVa
@@ -360,14 +346,14 @@ val typeSizes =
         val K = fibre a
         val setK = use (allE setOfFibre [a]) aIn
         val inFamily = kappa_iff family K
-        val exK = #2 (conjunction (rhs inFamily))
+        val exK = #2 (dest_and (rhsOf inFamily))
         val kMember = bwd inFamily (andI setK (exI exK a (andI aIn (eqRefl g K))))
         val inK = kappa_iff K z
-        val exZ = #2 (conjunction (rhs inK))
+        val exZ = #2 (dest_and (rhsOf inK))
         val zMember = bwd inK (andI (in_set (lift g member))
                        (exI exZ b (andI bIn (eqSym (andE1 info)))))
         val intoUnion = elem def_unary_union_cert [family] z
-        val ex = #2 (conjunction (rhs intoUnion))
+        val ex = #2 (dest_and (rhsOf intoUnion))
       in bwd intoUnion (andI (in_set (lift g member)) (exI ex K (andI kMember zMember))) end)
     val hered = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
     val sigmaSet = use (allE hered [S,cover]) (andI (subI S cover zv inCover) setCover)
@@ -416,7 +402,7 @@ end
 fun fold_forall_pred cert args v thImp =
   let
     val u = unf cert args
-    val (uv, _) = dest_fora (rhs u)
+    val (uv, _) = dest_fora (rhsOf u)
   in
     bwd u (allI uv (allE (allI v thImp) [EVar uv]))
   end
@@ -461,14 +447,14 @@ val piCharacterization =
             val hxD = hyp gx (In ex D)
             val appAt = use (allE (lift gx piApp) [B, f, ex]) (andI (lift gx hPi) hxD)
             val dRule = elem def_big_domain_cert [f] ex
-            val exFm = #2 (conjunction (rhs dRule))
+            val exFm = #2 (dest_and (rhsOf dRule))
           in
             subI D (dom f) xv (bwd dRule (andI (in_set hxD) (exI exFm (app f ex) (andE1 appAt))))
           end
         val domEq = eqI subDom1 subDom2
         (* f function *)
         val pureRule = unf def_pure_graph_cert [f]
-        val (pv, pureBody) = dest_fora (rhs pureRule)
+        val (pv, pureBody) = dest_fora (rhsOf pureRule)
         val (hpIn, pureEx) = dest_impl pureBody
         val pureProof =
           let
@@ -486,7 +472,7 @@ val piCharacterization =
             bwd pureRule (allI pv (impI norm))
           end
         val svRule = unf def_set_valued_cert [f]
-        val (svx, svBody) = dest_fora (rhs svRule)
+        val (svx, svBody) = dest_fora (rhsOf svRule)
         val xsv = EVar svx
         val svPrem = #1 (dest_impl svBody)
         val gsv = svPrem :: g0
@@ -495,7 +481,7 @@ val piCharacterization =
         val setFx = in_set fxInB
         val setValued = bwd svRule (allI svx (impI setFx))
         val concRule = unf def_has_concentrated_cert [f]
-        val (cvx, concBody1) = dest_fora (rhs concRule)
+        val (cvx, concBody1) = dest_fora (rhsOf concRule)
         val (cPrem1, concBody2) = dest_impl concBody1
         val (cPrem2, euFm) = dest_impl concBody2
         val (yv, phi) =
@@ -505,7 +491,7 @@ val piCharacterization =
         val uDef = Thm.BinderDef "def_exists_unique_binder" yv phi []
         val other = DefGen.fresh_var ()
         val amoDef = Thm.BinderDef "def_at_most_one_binder" yv phi [other]
-        val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
+        val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhsOf amoDef))))))
         val gc = cPrem2 :: cPrem1 :: g0
         val xcD = rw (lift gc domEq) (In (EVar cvx) D) (hyp gc cPrem1)
         val pairFx = andE1 (use (allE (lift gc piApp) [B, f, EVar cvx]) (andI (lift gc hPi) xcD))
@@ -516,7 +502,7 @@ val piCharacterization =
         val amoTh = bwd (lift gc amoDef) (allI yv (allI other (impI eqY)))
         val concTh = bwd concRule (allI cvx (impI (impI (bwd (lift gc uDef) (andI (exI (Ex yv phi) (app f (EVar cvx)) pairFx) amoTh)))))
         val flatRule = unf def_flat_cert [f]
-        val (fvx, flatBody1) = dest_fora (rhs flatRule)
+        val (fvx, flatBody1) = dest_fora (rhsOf flatRule)
         val (fPrem1, flatBody2) = dest_impl flatBody1
         val (fPrem2, flatConcl) = dest_impl flatBody2
         val gf = fPrem2 :: fPrem1 :: g0
@@ -544,9 +530,9 @@ val piCharacterization =
         val pureF = andE2 (andE2 (fwd (unf def_family_cert [f])
                       (andE1 (fwd (unf def_class_function_cert [f]) cfF))))
         val piRule = elem TypeFormerModels.def_pi_cert [B] f
-        val (_, constraints) = conjunction (rhs piRule)
-        val (_, tail) = conjunction constraints
-        val (totalFm, singleFm) = conjunction tail
+        val (_, constraints) = dest_and (rhsOf piRule)
+        val (_, tail) = dest_and constraints
+        val (totalFm, singleFm) = dest_and tail
         (* f c= Sigma(B) *)
         val zv = DefGen.fresh_var ()
         val ez = EVar zv
@@ -557,7 +543,7 @@ val piCharacterization =
         val pairIn = rw zPairEq (In (pr (k, app f k)) f) hzIn
         val kInDom = TypeFormerModels.pure_comps (lift gz pureF) pairIn (fn g1 => fn kSet => fn _ =>
           let val dr = elem def_big_domain_cert [f] k
-              val ex = #2 (conjunction (rhs dr))
+              val ex = #2 (dest_and (rhsOf dr))
           in bwd dr (andI kSet (exI ex (app f k) (lift g1 pairIn))) end)
         val kInD = rw (lift gz domEq) (In k D) kInDom
         val fkInB = use (allE (lift gz famIn) [k]) kInD
@@ -637,9 +623,9 @@ val piFunctionAbstraction =
     val sigmaPair = thm_sigma_pair
     val piExt = piExtensionality
     val piRule = elem TypeFormerModels.def_pi_cert [B] r
-    val (_, constraints) = conjunction (rhs piRule)
-    val (_, tail) = conjunction constraints
-    val (totalFm, singleFm) = conjunction tail
+    val (_, constraints) = dest_and (rhsOf piRule)
+    val (_, tail) = dest_and constraints
+    val (totalFm, singleFm) = dest_and tail
     (* r c= Sigma(B) *)
     val zv = DefGen.fresh_var ()
     val ez = EVar zv
@@ -718,7 +704,7 @@ val piFunctionAbstraction =
     val gv = vg
     val g = EVar gv
     val amoDef = Thm.BinderDef "def_at_most_one_binder" vf phi [gv]
-    val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
+    val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhsOf amoDef))))))
     val ga = amoPrem :: g0
     val ha = hyp ga amoPrem
     val pf = andE1 ha

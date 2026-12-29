@@ -20,7 +20,7 @@ in
               val z = ordSum (ordProd (a,c),r)
               val rule = prodRule g ma mb z
               val ex = rhsOf rule
-              val (_,innerEx) = conj (#2 (dest_ex ex))
+              val (_,innerEx) = dest_and (#2 (dest_ex ex))
               val (rv,_) = dest_ex innerEx
               val inner = Ex rv (And (In (EVar rv) a) (Eq z (ordSum (ordProd (a,c),EVar rv))))
           in bwd rule (exI ex c (andI cIn (exI inner r (andI rIn (eqRefl g z))))) end

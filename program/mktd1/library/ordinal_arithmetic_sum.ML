@@ -85,7 +85,7 @@ in
         let val p = subject m
             val parts = andE2 (fwd (fromMember p) m)
             val rule = toMember p
-            val ex = #2 (conj (rhsOf rule))
+            val ex = #2 (dest_and (rhsOf rule))
         in choose parts (fn x => fn info => bwd rule (andI (lift (gl_of info) (in_set m)) (exI ex x info))) end
       val inSymbol = elem cert args and inGraph = kappa_iff graph
       val same = extensional base symbol graph (move (inGraph,inSymbol)) (move (inSymbol,inGraph))
@@ -104,7 +104,7 @@ in
       val zeroQ = lift base (in_set zeroOm)
       val start = bwd (kappa_iff Q emp) (andI zeroQ (andI (lift base zeroOm) zero))
       val ind = unf def_inductive_class_cert [Q]
-      val (nv,_) = dest_fora (#2 (conj (rhsOf ind)))
+      val (nv,_) = dest_fora (#2 (dest_and (rhsOf ind)))
       val next = generalize nv (fn n =>
         let val g = In n Q :: base
             val parts = andE2 (fwd (kappa_iff Q n) (hyp g (In n Q)))
