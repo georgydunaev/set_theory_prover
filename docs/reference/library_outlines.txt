@@ -202,6 +202,7 @@ functional_analysis/spectral_radius | The spectral radius
 functional_analysis/spectral_radius_theorem | The spectral radius is the largest modulus in the spectrum
 functional_analysis/selfadjoint_spectrum | The spectrum of a self-adjoint operator
 functional_analysis/selfadjoint_spectrum_exists | The norm of a self-adjoint operator and its spectrum
+functional_analysis/normal_spectral_radius | The norm of a normal operator is its spectral radius
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
