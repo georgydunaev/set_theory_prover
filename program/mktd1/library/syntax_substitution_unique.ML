@@ -3,20 +3,24 @@
    thm_substitution_pairs_unique   SubstitutionPairs(x,s) is single-valued: from (c,d) and (c,e) in it follows d = e.
 
    lem_term_code_is_pair           the code of a term is a pair, so a list of terms with a first term has no tag before it.
-   lem_substitution_pair_cases     which rule gave (c,e): c has the shape of the rule, and e is made from images of the parts.
-   Then by induction on (c,d): the rule that gave (c,e) is that of (c,d), since the tags differ otherwise, and the parts have one image each.
-   [WHY] The cases are written without the sorts of the parts: two rules for one shape (the value of a let is a term or a
-   formula) are then one case, and no theorem is needed that a term is not a formula. *)
+   lem_substitution_in_KIND        what a substitution makes of a code of this kind: if (c,e) is in it and c has the shape of the
+                                   kind, with one of its tags, then e has the same shape, made from images of the parts.
+   lem_substitution_in_KIND_of_same_letter, _of_other_letter
+                                   the two cases of a kind with a bound variable: its letter is x, and what it binds stays;
+                                   or it is another letter, and what it binds has an image.
+   Then by induction on (c,d): the lemma of the kind of c gives the shape of e, and the parts have one image each.
+   [WHY] A lemma for each kind of shape, and not one lemma with a case for each rule: that statement had 2778 symbols.
+   The lemmas do not name the sorts of the parts: two rules for one shape (the value of a let is a term or a formula)
+   are then one, and no theorem is needed that a term is not a formula. *)
 structure SyntaxSubstitutionUniqueKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
-  val (vs,vt,va,vb,vc,ve) = (vari "s",vari "t",vari "a",vari "b",vari "c",vari "e")
+  val (vs,vt,va,vb,ve,vk) = (vari "s",vari "t",vari "a",vari "b",vari "e",vari "k")
   fun subject m = #1 (dest_in (concl m))
   fun isPair t = Ex va (Ex vb (Eq t (pr (EVar va,EVar vb))))
   fun aPair t (a,b) e = exI (isPair t) a (exI (Ex vb (Eq t (pr (a,EVar vb)))) b e)
   fun kappaIn W m = bwd (kappa_iff W (valOf (setPart (concl (andE1 m))))) m
-  fun law4 name (v,w,x,y) prove = law name [v,w,x,y] (fn [a,b,c,d] => prove (a,b,c,d) | _ => err "law4")
   fun proveStep classOf ({domain,...} : step) k =
     let val vs = List.take (letterNames,length domain)
     in if null vs then k []
@@ -30,7 +34,7 @@ in
       (* the parts of the sort T are in the class of pairs only; they are sets, and that is all that a step needs *)
       val everything = CKappa (ClassBound v (Set (EVar v)))
       val classes = (pairs,everything,everything)
-      val steps = map (fn (st as {domain,shape,result} : step) =>
+      val steps = map (fn (st as {shape,result,...} : step) =>
         proveStep (sortClass classes) st (fn facts =>
           let
             val gl = if null facts then [] else gl_of (hd facts)
@@ -70,47 +74,91 @@ in
              numeralIsNoPair i (eqTrans (at e p) p)))) end
     | tagIsNoTerm NONE _ _ = NONE
 
-  (* ---- the rules as cases ---- *)
-  (* The place in syntaxSteps, and Itself (x, with the image s), Other (another name) or Parts (every other step). *)
-  datatype kind = Itself | Other | Parts
-  val substitutionKinds = List.concat (map (fn st => if isVariable st then [(st,Itself),(st,Other)] else [(st,Parts)]) syntaxSteps)
-  fun shapeOf (st,Parts) = byName st | shapeOf (st : step,_) = #shape st
-  fun isLongerList (st : step,_) = case #shape st of Pair (Part _,Part _) => true | _ => false
-  fun lettersIn (_,Itself) = 0 | lettersIn (_,Other) = 1
-    | lettersIn (st : step,Parts) = length (#domain st) + length (trees (#domain st))
-  (* what the rule says of the parts ts and the images, without the sorts *)
-  fun relations (x,s) i (rule as (st : step,kind)) ts =
-    case kind of
-      Itself => []
-    | Other => [Fact (Neg (Eq (hd ts) x))]
-    | Parts => let val premises = #premises (List.nth (substitutionRules (x,s),i)) ts
-               in List.drop (premises,length (#domain st) + length (trees (#domain st)))
-                  @ (if isLongerList rule then [Fact (In (hd ts) termCodes)] else []) end
-  fun result (x,s) i ts = pairParts (#result (List.nth (substitutionRules (x,s),i)) ts)
-  (* "(c,e) is a result of the rule i" at the letters ts *)
-  fun factAt (x,s) (c,e) i ts =
-    let val (c',e') = result (x,s) i ts
-    in conjAll ([Eq c c',Eq e e'] @ map (premiseAt (substitutionPairs (x,s))) (relations (x,s) i (List.nth (substitutionKinds,i)) ts)) end
+  (* ---- the kinds of shapes ---- *)
+  (* The rules of substitution: for a formation step of a variable Itself (x, with the image s) and Other (another name), else Parts. *)
+  datatype rule = Itself | Other | Parts
+  val substitutionRulesOf = List.concat (map (fn st => if isVariable st then [(st,Itself),(st,Other)] else [(st,Parts)]) syntaxSteps)
+  (* The kind of a step: the shape without its tag, the parts that are trees, the letter of the bound variable. *)
+  datatype form = Tagged of shape | Untagged of shape
+  fun formOf st = case byName st of Pair (Tag _,rest) => Tagged rest | shape => Untagged shape
+  fun kindOf (st as {domain,...} : step) = (formOf st,map #1 (trees domain),boundLetter domain,isVariable st)
+  fun tagIn st = case byName st of Pair (Tag k,_) => SOME k | _ => NONE
+  fun different [] = [] | different (y :: ys) = y :: different (List.filter (fn z => z <> y) ys)
+  fun isLongerList st = case #shape (st : step) of Pair (Part _,Part _) => true | _ => false
+  (* t = <k,a> of the kind of st with the parts ps, where k is a term; k is not used without a tag *)
+  fun shapeWith st k ps = case formOf st of Tagged rest => pr (k,fill ps rest) | Untagged shape => fill ps shape
+  fun anyTag k tags =
+    let val fs = map (fn i => Eq k (num i)) tags in List.foldr (fn (f,g) => Or f g) (List.last fs) (List.take (fs,length fs - 1)) end
+  (* what the rule i says of the parts ps and the images qs, without the sorts *)
+  fun relations (x,s) i (st : step) (ps,qs) =
+    let val premises = #premises (List.nth (substitutionRules (x,s),i)) (ps @ qs)
+    in map (premiseAt (substitutionPairs (x,s))) (List.drop (premises,length (#domain st) + length (trees (#domain st)))) end
+  fun imageFact (x,s) i st k (ps,qs) e =
+    conjAll (Eq e (shapeWith st k (images (#domain st) (ps @ qs))) :: relations (x,s) i st (ps,qs))
+  fun imageLetters (st : step) = List.take (List.drop (letterNames,length (#domain st)),length (trees (#domain st)))
   fun existsFrom fact given [] = fact given
     | existsFrom fact given (v :: vs) = Ex v (existsFrom fact (given @ [EVar v]) vs)
-  fun caseAt xs ce i given =
-    existsFrom (factAt xs ce i) given (List.drop (List.take (letterNames,lettersIn (List.nth (substitutionKinds,i))),length given))
-  (* The case of each rule: the number of the first rule with the same case. *)
-  val places =
+  (* what the lemma says of e *)
+  fun conclusion (x,s) i st k ps e =
+    if isVariable st then Or (And (Eq (hd ps) x) (Eq e s)) (And (Neg (Eq (hd ps) x)) (Eq e (shapeWith st k ps)))
+    else existsFrom (fn qs => imageFact (x,s) i st k (ps,qs) e) [] (imageLetters st)
+
+  (* A part under a bound variable has an image by two rules: the letter of the variable is x, and the part stays; or it is another
+     letter, and the part has an image.  A lemma speaks of one of the two cases, or of a kind without a bound variable. *)
+  datatype letters = NoLetter | SameLetter | OtherLetter
+  (* the parts that are trees, by number: does the lemma say that they have an image *)
+  fun keeps letters (st : step) = map (fn (part,_) => letters <> SameLetter orelse not (binds (#domain st) part)) (trees (#domain st))
+  fun chosen flags ys = List.mapPartial (fn (true,y) => SOME y | _ => NONE) (ListPair.zip (flags,ys))
+  (* all images, from those that the lemma names: the part itself for the others *)
+  fun allImages letters (st : step) ps us =
     let
-      val xs = (EVar vx,EVar vs) and ce = (EVar vc,EVar ve)
-      val cases = List.tabulate (length substitutionKinds,fn i => (i,caseAt xs ce i []))
-    in map (fn (_,f) => #1 (valOf (List.find (fn (_,g) => f = g) cases))) cases end
-  fun placeOf i = List.nth (places,i)
-  val distinct = List.filter (fn i => placeOf i = i) (List.tabulate (length places,fn i => i))
-  (* [WHY] A balanced tree: in a list the proof of the last case would repeat the formulas of all others at each step. *)
-  datatype tree = Leaf of int | Fork of tree * tree
-  fun balanced [i] = Leaf i
-    | balanced is = let val half = length is div 2 in Fork (balanced (List.take (is,half)),balanced (List.drop (is,half))) end
-  fun has i (Leaf j) = i = j | has i (Fork (a,b)) = has i a orelse has i b
-  val allCases = balanced distinct
-  fun anyOf xs ce (Leaf i) = caseAt xs ce i []
-    | anyOf xs ce (Fork (a,b)) = Or (anyOf xs ce a) (anyOf xs ce b)
+      fun go (true :: flags,_ :: parts) (u :: us) = u :: go (flags,parts) us
+        | go (_ :: flags,(part,_) :: parts) us = List.nth (ps,part) :: go (flags,parts) us
+        | go _ _ = []
+    in go (keeps letters st,trees (#domain st)) us end
+  fun shortFact (x,s) letters (st : step) k ps us e =
+    let val parts = map (fn (part,_) => List.nth (ps,part)) (chosen (keeps letters st) (trees (#domain st)))
+    in conjAll (Eq e (shapeWith st k (images (#domain st) (ps @ allImages letters st ps us)))
+                :: ListPair.map (fn pair => In (pr pair) (substitutionPairs (x,s))) (parts,us)) end
+  fun shortConclusion (x,s) i letters st k ps e =
+    if isVariable st then conclusion (x,s) i st k ps e
+    else existsFrom (fn us => shortFact (x,s) letters st k ps us e) [] (chosen (keeps letters st) (imageLetters st))
+  (* th : conclusion ps e  ==>  shortConclusion ps e; the letter in ps is x for SameLetter, and other : the letter <> x for OtherLetter *)
+  fun shorter (x,s) i letters (st as {domain,...} : step) k ps e other th =
+    if letters = NoLetter then th
+    else
+      let
+        val parts = trees domain
+        val goal = shortConclusion (x,s) i letters st k ps e
+        fun pick us 0 fact =
+              let
+                val (image,given) = case splitAnd (1 + length parts) fact of a :: rest => (a,rest) | _ => err "shorter"
+                fun each ((r,(part,_)),given) prove =
+                  fn done => if not (binds domain part) then prove (done @ [List.nth (given,r)])
+                  else orE (List.nth (given,r))
+                    (let val a = hyp (#1 (dest_or (concl (List.nth (given,r)))) :: gl_of image) (#1 (dest_or (concl (List.nth (given,r)))))
+                     in if letters = SameLetter then prove (done @ [andE2 a]) else botE (negE (at other a) (andE1 a)) goal end)
+                    (let val b = hyp (#2 (dest_or (concl (List.nth (given,r)))) :: gl_of image) (#2 (dest_or (concl (List.nth (given,r)))))
+                     in if letters = SameLetter then botE (negE (andE1 b) (eqRefl (gl_of b) x)) goal
+                        else prove (done @ [andE1 (andE2 b)]) end)
+                fun finish done =
+                  let
+                    val gl = List.foldl (fn (f,g) => if length (gl_of f) > length g then gl_of f else g) (gl_of image) done
+                    val done = map (fn f => lift gl f) done
+                    val flags = keeps letters st
+                    val names = chosen flags us
+                    fun value us = shapeWith st k (images domain (ps @ us))
+                    val (_,image) = List.foldl (fn (((r,flag),f),(us,th)) => if flag then (us,th) else
+                        let val us = List.take (us,r) @ [#2 (dest_eq (concl f))] @ List.drop (us,r + 1) in (us,rw f (Eq e (value us)) th) end)
+                      (us,lift gl image) (ListPair.zip (indexed flags,done))
+                    val fact = joinAnd (image :: chosen flags done)
+                    fun close _ [] = fact
+                      | close given (u :: more) = exI (existsFrom (fn us => shortFact (x,s) letters st k ps us e) given
+                          (List.drop (chosen flags (imageLetters st),length given))) u (close (given @ [u]) more)
+                  in close [] names end
+              in List.foldr (fn (p,prove) => each (p,given) prove) finish (indexed parts) [] end
+          | pick us m fact = choose fact (fn u => fn h => pick (us @ [u]) (m - 1) h)
+      in pick [] (length parts) th end
 
   (* P(c,d) for every pair in SubstitutionPairs(x,s), by induction: prove i ts facts is P at the pair of the rule i, from its premises,
      where a premise (p,q) in SubstitutionPairs(x,s) is (p,q) in W;  known m = (its membership, P(p,q)).
@@ -137,26 +185,142 @@ in
       val sub = use (freshAll thm_substitution_pairs_induction [x,s,W]) closed
     in fn m => #2 (known (into sub m)) end
 
-  (* m : (c,e) in SubstitutionPairs(x,s)  ==>  the case of one of the rules *)
-  val lem_substitution_pair_cases = law4 "lem_substitution_pair_cases" (vx,vs,vc,ve) (fn (x,s,c,e) =>
-    suppose [] (In (pr (c,e)) (substitutionPairs (x,s))) (forSubstitutionPairs (x,s) (fn ce => anyOf (x,s) ce allCases)
-      (fn known => fn i => fn ts => fn facts => fn (eqC,eqD) =>
+  (* The lemma of the kind of the rule i with these tags (one tag: the lemma names it; more: a variable k).  The rule j of a pair
+     (c,d) gives c the tag of j: if that is no tag of the lemma, c cannot have its shape; if it is, the parts are equal. *)
+  fun substitutionIn name (i,tags,letters) =
+    let
+      val (st,_) = List.nth (substitutionRulesOf,i)
+      val n = length (#domain st)
+      val tagged = length tags > 1
+      val letterAt = if letters = SameLetter then boundLetter (#domain st) else NONE       (* the part that is x *)
+      val places = List.filter (fn r => SOME r <> letterAt) (List.tabulate (n,fn r => r))
+      val names = [vx,vs] @ (if tagged then [vk] else []) @ map (fn r => List.nth (letterNames,r)) places @ [ve]
+    in law name names (fn x :: s :: rest =>
+      let
+        val (k,rest) = if tagged then (hd rest,tl rest) else (case tags of [t] => num t | _ => emp,rest)
+        val (letterParts,e) = (List.take (rest,length places),List.last rest)
+        val ps = case letterAt of NONE => letterParts | SOME r => List.take (letterParts,r) @ [x] @ List.drop (letterParts,r)
+        val S = substitutionPairs (x,s)
+        (* what is known of the shape: the tag, or that the first part of a list is a term *)
+        val given = if tagged then [anyTag k tags] else if isLongerList st then [In (hd ps) termCodes] else []
+        fun underGiven gl prove = case given of [] => prove NONE | f :: _ => suppose gl f (prove o SOME)
+        fun P (c,d) = List.foldr (fn (f,g) => Impl f g) (Impl (Eq c (shapeWith st k ps)) (conclusion (x,s) i st k ps d)) given
+        val all = forSubstitutionPairs (x,s) P (fn known => fn j => fn ts => fn facts => fn (eqC,eqD) =>
+          let
+            val (st',rule) = List.nth (substitutionRulesOf,j)
+            val (c,d) = (#1 (dest_eq (concl eqC)),#1 (dest_eq (concl eqD)))
+            val goal = conclusion (x,s) i st k ps d
+          in underGiven (gl_of eqC) (fn fact =>
+            suppose (case fact of SOME f => gl_of f | NONE => gl_of eqC) (Eq c (shapeWith st k ps)) (fn h =>
+            let
+              val same = eqTrans (eqSym (at eqC h)) h                              (* the shape of the rule j = the shape of the kind *)
+              val firstIsTerm = if isLongerList st' then SOME (hd facts) else NONE
+              fun refuted bot = botE bot goal
+              fun byTag prove =                                                    (* prove t e, for each tag t of the kind, e : k = t *)
+                let
+                  fun go th [t] = prove t th
+                    | go th (t :: more) =
+                        let val (a,b) = dest_or (concl th) val gl = gl_of th
+                        in orE th (prove t (hyp (a :: gl) a)) (go (hyp (b :: gl) b) more) end
+                    | go _ [] = err "byTag"
+                in go (if tagged then at (valOf fact) h else eqRefl (gl_of h) k) tags end
+              (* the parts of the rule j are the parts ps:  th : body (the parts of j)  ==>  body ps *)
+              fun toParts equal body th =
+                #2 (List.foldl (fn ((r,q),(letters,th)) =>
+                      let val letters = List.take (letters,r) @ [List.nth (ps,r)] @ List.drop (letters,r + 1)
+                      in (letters,rw (at q th) (body letters) th) end) (List.take (ts,length ps),th) equal)
+              fun walk (Pair (a,b)) e = let val two = equalParts e in walk a (andE1 two) @ walk b (andE2 two) end
+                | walk (Part r) e = [(r,e)]
+                | walk _ _ = []
+              fun matches (tagEqual,equal) =                                       (* tagEqual : the tag of j = k *)
+                let
+                  fun finish body th = toParts equal (body k) (case tagEqual of SOME q => rw q (body k (List.take (ts,n))) th | NONE => th)
+                  val eqD = at eqD h
+                in
+                  case rule of
+                    Itself =>
+                      (* the letter is x itself *)
+                      let val isX = eqSym (#2 (hd equal))
+                      in orI1 (#2 (dest_or goal)) (andI isX eqD) end
+                  | Other => orI2 (#1 (dest_or goal)) (finish (fn k => fn ps => And (Neg (Eq (hd ps) x)) (Eq d (shapeWith st k ps)))
+                               (andI (at (List.nth (facts,1)) h) eqD))
+                  | Parts =>
+                      let
+                        val {domain,...} = st'
+                        val m = n + length (trees domain)
+                        val premises = List.drop (#premises (List.nth (substitutionRules (x,s),j)) ts,m)
+                        val related = ListPair.map (fn (p,f) => at (carry S (fn m => #1 (known m)) p f) h) (premises,List.drop (facts,m))
+                        val qs = List.drop (ts,n)
+                        val th = finish (fn k => fn ps => imageFact (x,s) i st k (ps,qs) d) (joinAnd (eqD :: related))
+                        fun close _ [] = th
+                          | close given (q :: more) =
+                              exI (existsFrom (fn qs => imageFact (x,s) i st k (ps,qs) d) given (List.drop (imageLetters st,length given))) q
+                                (close (given @ [q]) more)
+                      in close [] qs end
+                end
+            in
+              case (tagIn st',tags) of
+                (SOME t,_ :: _) =>
+                  if List.exists (fn u => u = t) tags then
+                    let val two = equalParts same
+                    in matches (SOME (andE1 two),walk (case formOf st of Tagged rest => rest | _ => Empty) (andE2 two)) end
+                  else byTag (fn u => fn q => refuted (numeralsDiffer t u (eqTrans (at (andE1 (equalParts same)) q) q)))
+              | (NONE,_ :: _) =>
+                  (case #shape st' of
+                     Empty => refuted (emptyIsNoPair same)
+                   | _ => byTag (fn u => fn q => refuted (valOf (tagIsNoTerm firstIsTerm u
+                            (eqTrans (eqSym q) (eqSym (at (andE1 (equalParts same)) q)))))))
+              | (_,[]) =>
+                  if kindOf st' = kindOf st then matches (NONE,walk (byName st) same)
+                  else refuted (valOf (clash (firstIsTerm,if isLongerList st then SOME (at (valOf fact) h) else NONE) (byName st',byName st) same))
+            end)) end)
+        val shape = shapeWith st k ps
+        fun finish fact =
+          let
+            val gl = case fact of SOME f => gl_of f | NONE => []
+            fun image other m =
+              let val th = all m
+              in shorter (x,s) i letters st k ps e other (use (case fact of SOME f => use th (at f m) | NONE => th) (eqRefl (gl_of m) shape)) end
+            val member = In (pr (shape,e)) S
+          in if letters <> OtherLetter then suppose gl member (fn m => image m m)
+             else suppose gl (Neg (Eq (List.nth (ps,valOf (boundLetter (#domain st)))) x)) (fn other => suppose (gl_of other) member (image other)) end
+      in underGiven [] finish end | _ => err "substitutionIn") end
+
+  (* The lemmas: name, the formers of its codes (none: a list), and the case of the bound letter.
+     [WHY] Formers of one shape share a lemma, as far as its statement keeps to the limit of 160 symbols. *)
+  val substitutionLemmas =
+    let
+      fun lemma (name,formers,letters) =
         let
-          val rule as (st,kind) = List.nth (substitutionKinds,i)
-          val ce = (#1 (dest_eq (concl eqC)),#1 (dest_eq (concl eqD)))
-          val place = placeOf i
-          val given = case kind of Itself => [] | Other => [List.nth (facts,1)]
-            | Parts => let val premises = #premises (List.nth (substitutionRules (x,s),i)) ts
-                           val n = length (#domain st) + length (trees (#domain st))
-                       in ListPair.map (fn (p,f) => carry (substitutionPairs (x,s)) (fn m => #1 (known m)) p f)
-                            (List.drop (premises,n),List.drop (facts,n)) @ (if isLongerList rule then [hd facts] else []) end
-          val fact = joinAnd ([eqC,eqD] @ given)
-          fun close given 0 = fact
-            | close given k = exI (caseAt (x,s) ce place given) (List.nth (ts,length given)) (close (given @ [List.nth (ts,length given)]) (k - 1))
-          val th = close [] (length ts)
-          fun inject (Leaf _) = th
-            | inject (Fork (a,b)) = if has place a then orI1 (anyOf (x,s) ce b) (inject a) else orI2 (anyOf (x,s) ce a) (inject b)
-        in inject allCases end)))
+          val tags = map tagOf formers
+          fun isRule (_,(st,_)) = case tagIn st of
+              SOME t => List.exists (fn u => u = t) tags
+            | NONE => null tags andalso isLongerList st = (name = "lem_substitution_in_longer_list")
+          val rules = map #1 (List.filter isRule (indexed substitutionRulesOf))
+          val kinds = different (map (fn i => kindOf (#1 (List.nth (substitutionRulesOf,i)))) rules)
+          val _ = if length kinds = 1 then () else err (name ^ ": its formers have different shapes")
+        in {rules = rules,letters = letters,tagged = length tags > 1,lemma = substitutionIn name (hd rules,tags,letters)} end
+      val bindings = ["formula_substitution","formula_let","class_substitution","class_let"]
+    in map lemma
+      ([("lem_substitution_in_constant",["bot","top","and_empty","or_empty"],NoLetter),
+        ("lem_substitution_in_negation",["neg"],NoLetter),
+        ("lem_substitution_in_connective",["impl","and","or","iff"],NoLetter),
+        ("lem_substitution_in_membership",["in"],NoLetter),
+        ("lem_substitution_in_variable",["variable","formula_variable"],NoLetter),
+        ("lem_substitution_in_symbol",["predicate","operator"],NoLetter),
+        ("lem_substitution_in_formula_conditional",["formula_conditional"],NoLetter),
+        ("lem_substitution_in_class_conditional",["class_conditional"],NoLetter),
+        ("lem_substitution_in_empty_list",[],NoLetter),
+        ("lem_substitution_in_longer_list",[],NoLetter),
+        ("lem_substitution_in_binder_of_same_letter",["forall","exists","comprehension","set_epsilon","class_epsilon"],SameLetter),
+        ("lem_substitution_in_binder_of_other_letter",["forall","exists","comprehension","set_epsilon","class_epsilon"],OtherLetter),
+        ("lem_substitution_in_named_binder_of_same_letter",["formula_binder","class_binder"],SameLetter),
+        ("lem_substitution_in_named_binder_of_other_letter",["formula_binder","class_binder"],OtherLetter),
+        ("lem_substitution_in_binding_of_same_letter",bindings,SameLetter)]
+       @ map (fn former => ("lem_substitution_in_" ^ former ^ "_of_other_letter",[former],OtherLetter)) bindings) end
+  fun lemmaFor i letters =
+    case List.find (fn {rules,letters = l,...} => l = letters andalso List.exists (fn j => j = i) rules) substitutionLemmas of
+      SOME {tagged,lemma,...} => (tagged,lemma) | NONE => err "a rule of substitution without a lemma"
 
   val thm_substitution_pairs_unique = law2 "thm_substitution_pairs_unique" (vx,vs) (fn x => fn s =>
     let
@@ -164,86 +328,78 @@ in
       fun P (c,d) = Fa ve (Impl (In (pr (c,EVar ve)) S) (Eq d (EVar ve)))
       val unique = forSubstitutionPairs (x,s) P (fn known => fn i => fn ts => fn facts => fn (eqC,eqD) =>
         let
-          val rule as (st,kind) = List.nth (substitutionKinds,i)
+          val (st as {domain,...},rule) = List.nth (substitutionRulesOf,i)
           val gl = gl_of eqC
-          val (c,d) = result (x,s) i ts
-          val n = length (#domain st)
-          (* fact: the case j at the letters us, for the same c *)
-          fun compare e j us fact =
+          val (c,d) = pairParts (#result (List.nth (substitutionRules (x,s),i)) ts)
+          val n = length domain
+          val ps = case rule of Itself => [x] | _ => List.take (ts,n)      (* Itself: the letter of the variable is x *)
+          val letterAt = boundLetter domain
+          (* m : (c,e) in S  ==>  the conclusion of the lemma for e;  other : the bound letter <> x, for OtherLetter *)
+          fun shapeOfImage letters ps e other m =
             let
-              val other as (_,kind') = List.nth (substitutionKinds,j)
+              val (tagged,lemma) = lemmaFor i letters
+              val tag = num (Option.getOpt (tagIn st,0))
+              val parts = if letters = SameLetter then List.take (ps,valOf letterAt) @ List.drop (ps,valOf letterAt + 1) else ps
+              val th = freshAll lemma ([x,s] @ (if tagged then [tag] else []) @ parts @ [e])
+              fun isTag fm = case (SOME (dest_or fm) handle _ => NONE) of
+                  SOME (a,b) => if a = Eq tag tag then orI1 b (eqRefl (gl_of m) tag) else orI2 a (isTag b)
+                | NONE => eqRefl (gl_of m) tag
+              val th = if tagged then use th (isTag (#1 (dest_impl (concl th)))) else if isLongerList st then use th (at (hd facts) m) else th
+              val th = case other of SOME f => use th (at f m) | NONE => th
+            in use th m end
+          fun compare e m =
+            let
               val goal = Eq d e
-              val count = length (relations (x,s) j other us)
-              val parts = splitAnd (2 + count) fact
-              val (same,image,given) = case parts of a :: b :: rest => (a,b,rest) | _ => err "compare"
-              fun terms (rule,m) = if isLongerList rule then SOME (m ()) else NONE
-              fun back q = rw (eqSym image) goal q                     (* q : d = the result of the rule j *)
-              fun namesEqual () = andE2 (equalParts same)              (* of two variables with one tag *)
+              fun with2 th left right = let val (a,b) = dest_or (concl th) val g = gl_of th
+                in orE th (left (hyp (a :: g) a)) (right (hyp (b :: g) b)) end
               fun refute no yes = botE (negE no yes) goal
-            in
-              case clash (terms (rule,fn () => at (hd facts) fact),terms (other,fn () => List.last given)) (shapeOf rule,shapeOf other) same of
-                SOME bot => botE bot goal
-              | NONE =>
-                 (case (kind,kind') of
-                    (Itself,Itself) => back (eqRefl (gl_of fact) d)
-                  | (Itself,Other) => refute (hd given) (eqSym (namesEqual ()))
-                  | (Other,Itself) => refute (at (List.nth (facts,1)) fact) (namesEqual ())
-                  | (Other,Other) => back (rw (namesEqual ()) (Eq d (fill us (#shape st))) (eqRefl (gl_of fact) d))
-                  | _ => back (equalImages us fact same given)) end
-          (* the parts of c are equal by the shape; then each image is unique; so the results are equal *)
-          and equalImages us fact same given =
-            let
-              val {domain,...} = st
-              fun walk (Pair (a,b)) e = let val two = equalParts e in walk a (andE1 two) @ walk b (andE2 two) end
-                | walk (Part k) e = [(k,e)]
-                | walk _ _ = []
-              val equal = walk (byName st) same                         (* part k of ts = part k of us *)
-              fun partEqual k = #2 (valOf (List.find (fn (j,_) => j = k) equal))
-              (* the relations of the rule j at the parts ts instead of us *)
-              fun replace k = List.take (ts,k) @ List.drop (us,k)
-              val place = placeOf i
-              fun relation r letters = premiseAt S (List.nth (relations (x,s) place (List.nth (substitutionKinds,place)) letters,r))
-              fun moved r th = List.foldl (fn (k,th) => rw (eqSym (partEqual k)) (relation r (replace (k + 1))) th) th (List.tabulate (n,fn k => k))
-              fun imageEqual (r,(k,_)) =
-                let
-                  val (q,q') = (List.nth (ts,n + r),List.nth (us,n + r))
-                  val goal = Eq q q'
-                  val f = at (List.nth (facts,n + length (trees domain) + r)) fact
-                  val f' = moved r (List.nth (given,r))
-                  fun unique m m' = use (allE (at (#2 (known (at m m'))) m') [q']) m'
-                in
-                  if not (binds domain k) then unique f f'
-                  else
+              fun premiseOf r = List.nth (facts,n + length (trees domain) + r)
+              (* the letter of the bound variable is x (same), or not (other) *)
+              fun byLetter r =
+                let val at_ = valOf letterAt
+                in with2 (at (premiseOf r) m)
+                  (fn a =>
                     let
-                      val (here,there) = dest_or (concl f) and (here',there') = dest_or (concl f')
-                      val g = gl_of f
-                      fun with2 h h' prove = let val gl = h' :: h :: g in prove (hyp gl h) (hyp gl h') end
-                    in
-                      orE f
-                        (orE (lift (here :: g) f')
-                           (with2 here here' (fn a => fn b => eqTrans (andE2 a) (eqSym (andE2 b))))
-                           (with2 here there' (fn a => fn b => botE (negE (andE1 b) (andE1 a)) goal)))
-                        (orE (lift (there :: g) f')
-                           (with2 there here' (fn a => fn b => botE (negE (andE1 a) (andE1 b)) goal))
-                           (with2 there there' (fn a => fn b => unique (andE1 (andE2 a)) (andE1 (andE2 b)))))
-                    end
-                end
-              val equalities = map (fn (r,(k,_)) => (n + r,imageEqual (r,(k,())))) (indexed (trees domain))
-              fun value letters = #2 (result (x,s) i letters)
-              fun step (k,e,(letters,th)) =
-                let val letters = List.take (letters,k) @ [List.nth (us,k)] @ List.drop (letters,k + 1)
-                in (letters,rw e (Eq d (value letters)) th) end
-            in #2 (List.foldl (fn ((k,e),acc) => step (k,e,acc)) (ts,eqRefl (gl_of fact) d) (equal @ equalities)) end
-          fun choices e j us 0 th = compare e j us th
-            | choices e j us k th = choose th (fn u => fn h => choices e j (us @ [u]) (k - 1) h)
-          fun eliminate e (Leaf j) th = choices e j [] (lettersIn (List.nth (substitutionKinds,j))) th
-            | eliminate e (Fork (l,r)) th =
-                let val (a,b) = dest_or (concl th) val gl = gl_of th
-                in orE th (eliminate e l (hyp (a :: gl) a)) (eliminate e r (hyp (b :: gl) b)) end
+                      val ps' = List.take (ps,at_) @ [x] @ List.drop (ps,at_ + 1)
+                      val m' = rw (andE1 a) (In (pr (fill ps' (byName st),e)) S) (at m a)
+                    in imagesOf SameLetter ps' (SOME (andE1 a)) (andE2 a) [] (shapeOfImage SameLetter ps' e NONE m') end)
+                  (fn b => imagesOf OtherLetter ps NONE (andE1 (andE2 b)) [] (shapeOfImage OtherLetter ps e (SOME (andE1 b)) (at m b))) end
+            in case rule of
+                Itself => with2 (shapeOfImage NoLetter ps e NONE m) (fn a => eqSym (andE2 a)) (fn b => refute (andE1 b) (eqRefl (gl_of b) x))
+              | Other => with2 (shapeOfImage NoLetter ps e NONE m) (fn a => refute (at (List.nth (facts,1)) a) (andE1 a)) (fn b => eqSym (andE2 b))
+              | Parts =>
+                  case List.find (fn (_,(part,_)) => binds domain part) (indexed (trees domain)) of
+                    SOME (r,_) => byLetter r
+                  | NONE => imagesOf NoLetter ps NONE m [] (shapeOfImage NoLetter ps e NONE m) end
+          (* the images us that the lemma names; under : what is known of the part under the bound variable *)
+          and imagesOf letters ps' letterIsX under us fact =
+            if length us < length (List.filter (fn b => b) (keeps letters st))
+            then choose fact (fn u => fn h => imagesOf letters ps' letterIsX under (us @ [u]) h)
+            else
+            (* each part has one image, so the results are equal *)
+            let
+              val flags = keeps letters st
+              val (image,given) = case splitAnd (1 + length us) fact of a :: rest => (a,rest) | _ => err "imagesOf"
+              val us = allImages letters st ps' us
+              fun unique m m' = use (allE (at (#2 (known (at m m'))) m') [#2 (pairParts (subject m'))]) m'
+              (* the images of the parts are equal: from given for the parts that the lemma names *)
+              fun equalities (_,[],_) = []
+                | equalities (r,(part,_) :: parts,given) =
+                    if not (List.nth (flags,r)) then at under fact :: equalities (r + 1,parts,given)
+                    else unique (if binds domain part then under else List.nth (facts,n + length (trees domain) + r)) (at (hd given) fact)
+                         :: equalities (r + 1,parts,tl given)
+              fun value ps qs = fill (images domain (ps @ qs)) (byName st)
+              val qs = List.drop (ts,n)
+              val start = eqRefl (gl_of fact) d
+              val start = case letterIsX of SOME same => rw (at same fact) (Eq d (value ps' qs)) start | NONE => start
+              val moved = List.foldl (fn ((r,q),(qs,th)) =>
+                  let val qs = List.take (qs,r) @ [List.nth (us,r)] @ List.drop (qs,r + 1) in (qs,rw q (Eq d (value ps' qs)) th) end)
+                (qs,start) (indexed (equalities (0,trees domain,given)))
+            in eqTrans (#2 moved) (eqSym image) end
           val (c',d') = (#1 (dest_eq (concl eqC)),#1 (dest_eq (concl eqD)))
         in generalize ve (fn e => suppose gl (In (pr (c',e)) S) (fn m =>
              let val m = rw (at eqC m) (In (pr (c,e)) S) m
-             in rw (eqSym (at eqD m)) (Eq d' e) (eliminate e allCases (use (at (freshAll lem_substitution_pair_cases [x,s,c,e]) m) m)) end)) end)
+             in rw (eqSym (at eqD m)) (Eq d' e) (compare e m) end)) end)
       val rule = unf TypeFormerModels.def_single_valued_cert [S]
       val names = ClosureKit.lettersOf (rhsOf rule)
       val (c,d,e) = case map EVar names of [c,d,e] => (c,d,e) | _ => err "isSingleValued"

@@ -684,9 +684,7 @@ fun write_outline () : int =
     (* The occurrence printer gives each defined head its pedestal registration key.
        Map the notation-page spelling of the same head back to that definition. *)
     fun definingRow (key,name) =
-      let val entry = if PedestalDefinitions.is_binder_definition name then name ^ "_binder" else name
-      in if List.exists (fn r => #name r = entry) statements then SOME (reference_page key, entry)
-         else NONE end
+      if List.exists (fn r => #name r = name) statements then SOME (reference_page key, name) else NONE
     val aliases = List.mapPartial definingRow symbol_definitions @
       List.mapPartial (fn r => if String.isPrefix "Def" (#kind r) then SOME ("definitions/" ^ #name r ^ ".html", #name r)
                                else NONE) statements @

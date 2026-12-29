@@ -171,6 +171,10 @@ struct
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
         | "axm_class_epsilon"             => SOME (Thm.EpsClassAx_closed vx)
+        | "axm_sigma"                     => SOME LetSubst.thm_sigma_example
+        | "axm_sigma_class"               => SOME LetSubst.thm_sigma_class_example
+        | "axm_zeta"                      => SOME (Thm.ZetaAx_closed vx vt)
+        | "axm_zeta_class"                => SOME LetSubst.thm_zeta_class_example
         | "axm_enc_bot" => SOME (Thm.EncAx "bot" "" [])
         | "axm_enc_top" => SOME (Thm.EncAx "top" "" [])
         | "axm_enc_neg" => SOME (Thm.EncAx "neg" "" [])
