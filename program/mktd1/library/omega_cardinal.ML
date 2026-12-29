@@ -596,8 +596,8 @@ local
                             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
                           | _ => err "exuniq shape"
       val g2 = Set (vof eI x) :: g
-      val th_eu_def = lift g2 (Thm.BinderDef "def_exists_unique" yv phi_y [])
-      val th_uq_def_gen = Thm.BinderDef "def_at_most_one" yv phi_y [vz]
+      val th_eu_def = lift g2 (Thm.BinderDef "def_exists_unique_binder" yv phi_y [])
+      val th_uq_def_gen = Thm.BinderDef "def_at_most_one_binder" yv phi_y [vz]
       val th_exy = exI (Ex yv phi_y) x (pair_in_I (lift g2 th_x_om))
       val uq_rhs = case concl th_uq_def_gen of EInject (HP (TpIff (_, r))) => r | _ => err "uq"
       val th_uq =

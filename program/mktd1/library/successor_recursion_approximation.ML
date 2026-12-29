@@ -171,16 +171,16 @@ local
       (* Unfold the uniqueness theorem with its own binder f. Instantiate
          the resulting universal statement at the extension witness h below. *)
       val approx = fmApproxOn (G, EVar vf, ord_succ_of A)
-      val amoP = fwd (Thm.BinderDef "def_at_most_one" vf approx [wv])
+      val amoP = fwd (Thm.BinderDef "def_at_most_one_binder" vf approx [wv])
                      (lift gs2 (allE thm_approximation_unique [G, ord_succ_of A]))
-      val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
+      val amoDefPQ = Thm.BinderDef "def_at_most_one_binder" hv phi [wv]
       val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
       val gb = hboth :: gs2
       val hb = hyp gb hboth
       val eqHW = use (allE (lift gb amoP) [EVar hv, EVar wv]) (andI (andE1 (andE1 hb)) (andE1 (andE2 hb)))
       val amoPQ = bwd (lift gs2 amoDefPQ)
                     (allI hv (allI wv (impI eqHW)))
-      val euPQ = bwd (lift gs2 (Thm.BinderDef "def_exists_unique" hv phi [])) (andI thEx amoPQ)
+      val euPQ = bwd (lift gs2 (Thm.BinderDef "def_exists_unique_binder" hv phi [])) (andI thEx amoPQ)
     in
       allI vG (allI vg (allI vA (impI (impI (impI euPQ)))))
     end

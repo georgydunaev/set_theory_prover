@@ -67,11 +67,9 @@ val sec4_range_html = sec_first_num 4 ^ "&ndash;" ^ sec_last_num (4, sec4_count)
 val sec5_range_html = sec_first_num 5 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 
-(* Binder certificates take a formula body as a schematic argument. The indexed
-   presentation has the suffix _binder; the certificate uses its shorter name. *)
+(* Binder certificates take a formula body as a schematic argument. *)
 fun definition_schema_entry name =
-  (String.isSuffix "_binder" name andalso PedestalDefinitions.is_binder_definition
-    (String.substring (name, 0, size name - size "_binder"))) orelse
+  PedestalDefinitions.is_binder_definition name orelse
   (PedestalDefinitions.is_registered name andalso Option.isSome
     (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert name)));
 
@@ -531,10 +529,11 @@ end;
 
 (* [WHY] An unchecked postulate enters a proof as a pedestal definition named after itself; listing
    it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
-   thm_loeb there). The certificate, not the name, says whether a definition is a postulate. *)
-fun is_unchecked_postulate (nm: string) : bool =
-  PedestalDefinitions.is_registered nm andalso
-  Option.isSome (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm));
+   thm_loeb there). The pedestal says for each proof on which postulates it rests: a proof that uses the rule IfDef uses
+   def_class_conditional as a definition, not as the unchecked schema of that name. *)
+fun split_postulates (th: Thm) (used_defs: string list) : string list * string list =
+  let val unchecked = Thm.unchecked_assumptions (Thm.prf th)
+  in List.partition (fn nm => List.exists (fn u => u = nm) unchecked) used_defs end;
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_pedestal_witness ename of
@@ -549,8 +548,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
     | SOME th =>
         let
           val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val postulates = List.filter is_unchecked_postulate used_defs
-          val defs = List.filter (not o is_unchecked_postulate) used_defs
+          val (postulates, defs) = split_postulates th used_defs
           val nodes = #3 (proof_walks ename th)
           fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
@@ -588,8 +586,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
     | SOME th =>
         let
           val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val postulates = List.filter is_unchecked_postulate used_defs
-          val defs = List.filter (not o is_unchecked_postulate) used_defs
+          val (postulates, defs) = split_postulates th used_defs
           val nodes = #3 (proof_walks ename th)
           fun link_item nm =
             let
@@ -600,6 +597,10 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
                  the list then names the entry itself, marked as such *)
               if has_entry then
                 htAA [htAttr "href" (base_href ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm)) ^ (if nm = ename then " (this entry)" else "")
+              (* a registered definition without an index entry has a page of its own (mktd1_symbol_index.ML, mktd1_outline.ML) *)
+              else if PedestalDefinitions.is_registered nm then
+                htAA [htAttr "href" ((if String.isPrefix "../" base_href then "../" else "") ^ "proofs/" ^ nm ^ ".html"),
+                      htAttr "class" "sym-link", htAttr "title" nm] (htCode (html_escape nm))
               else htCode (html_escape nm)
             end
           val axm_html =

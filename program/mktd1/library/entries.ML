@@ -3509,6 +3509,17 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* The axioms of the explicit substitution and the explicit let (LetSubst, let_subst.ML). axm_zeta is closed over the formula and the
+   class. The other three are schemes whose right side the rule computes, so their entries show an instance. *)
+fun let_subst_axm_entry (title : string, th : Thm, comment : string) () : Entry =
+{
+  field_title       = title,
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm th),
+  field_opt_comment = SOME (comment ^ " Part of the core (docs/reference/extensions.txt)."),
+  field_cmd         = Unit_id
+};
+
 (* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>), at one
    variable x and one symbol where the rule has such an argument.
    Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
@@ -3526,7 +3537,7 @@ fun description_binder_rul_entry () : Entry =
   field_title       = ("Definite description: " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is the unique class satisfying " ^ g_greek_small_phi),
   field_yty         = YDef,
   field_data        = DRul (description_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
+  field_opt_comment = SOME ("The binder definition def_description_binder of the binder symbol Description, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ g_greek_small_phi ^ ", then " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
   field_cmd         = Unit_id
 };
 
@@ -3624,7 +3635,7 @@ fun uniq_def_entry () : Entry =
   field_title       = ("Quantifier " ^ string_textquote NONE "unique"),
   field_yty         = YDef,
   field_data        = DRul (at_most_one_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_at_most_one of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
+  field_opt_comment = SOME ("The binder definition def_at_most_one_binder of the binder symbol AtMostOne, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body. The two bound variables may have any two different names."),
   field_cmd         = Unit_id
 };
 
@@ -3747,7 +3758,7 @@ fun exis_uniq_def_entry () : Entry =
   field_title       = ("Quantifier " ^ strquote "exists and unique"),
   field_yty         = YDef,
   field_data        = DRul (exists_unique_binder_rul),
-  field_opt_comment = SOME ("The binder definition def_exists_unique of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
+  field_opt_comment = SOME ("The binder definition def_exists_unique_binder of the binder symbol ExistsUnique, used through the pedestal rule BinderDef (PBinderDef_prf) for any object-level body " ^ g_greek_small_phi ^ ". P stands for the body."),
   field_cmd         = Unit_id
 };
 
@@ -4807,6 +4818,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
+  ("axm_sigma", let_subst_axm_entry ("Explicit substitution in a formula", LetSubst.thm_sigma_example,
+     "Pedestal rule SigmaAx (PSigmaAx_prf). There is one axiom for each object-level formula " ^ g_greek_small_phi ^ ", object-level class t and variable x: " ^ g_greek_small_phi ^ " with the explicit substitution of t for x is equivalent to the formula that the substitution gives. The rule computes this formula and refuses a substitution that would capture a variable. The entry shows the instance with x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and the empty class.")),
+  ("axm_sigma_class", let_subst_axm_entry ("Explicit substitution in a class term", LetSubst.thm_sigma_class_example,
+     "Pedestal rule SigmaClassAx (PSigmaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x: A with the explicit substitution of t for x is equal to the class that the substitution gives. The rule computes this class and refuses a substitution that would capture a variable. The entry shows the instance with {x} and the empty class.")),
+  ("axm_zeta", let_subst_axm_entry ("Let-binding in a formula", Thm.ZetaAx_closed GlobVar.vx GlobVar.vt,
+     "Pedestal rule ZetaAx (PZetaAx_prf), for all distinct names of the bound variables x and t: a let-binding in a formula says that some class x is equal to t and satisfies the formula.")),
+  ("axm_zeta_class", let_subst_axm_entry ("Let-binding in a class term", LetSubst.thm_zeta_class_example,
+     "Pedestal rule ZetaClassAx (PZetaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x that is not free in t: the class A with x bound to t has as members the sets z that are in A for some x equal to t. The entry shows the instance with {x} and the empty class.")),
   ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),
   ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
   ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),
@@ -4826,8 +4845,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_class_epsilon", enc_axm_entry ("class_epsilon", "", [GlobVar.vx], "a choice term among classes")),
   ("axm_enc_operator", enc_axm_entry ("operator", "def_power_class", [], "a defined class operator")),
   ("axm_enc_predicate", enc_axm_entry ("predicate", "def_subclass", [], "a defined predicate")),
-  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description", [GlobVar.vx], "a defined class binder")),
-  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique", [GlobVar.vx], "a defined formula binder")),
+  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description_binder", [GlobVar.vx], "a defined class binder")),
+  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique_binder", [GlobVar.vx], "a defined formula binder")),
   ("axm_enc_class_conditional", enc_axm_entry ("class_conditional", "", [], "a conditional between classes")),
   ("axm_enc_formula_conditional", enc_axm_entry ("formula_conditional", "", [], "a conditional between formulas")),
   ("axm_enc_class_substitution", enc_axm_entry ("class_substitution", "class", [GlobVar.vx], "an explicit substitution in a class term")),

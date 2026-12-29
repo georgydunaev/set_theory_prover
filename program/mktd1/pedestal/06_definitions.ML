@@ -47,6 +47,8 @@ sig
   val register_alias : string -> def_cert -> def_cert
   (* true for a name registered by register_alias (a second name of an existing definition) *)
   val is_alias : string -> bool
+  (* the name under which the definition was made; the name itself if it is no alias *)
+  val canonical_name : string -> string
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
@@ -106,7 +108,7 @@ sig
   val new_class_binder_definition :
     { name : string, symbol : string, var : Variable, body_var : Variable,
       aux_bound : Variable list, rhs : Class.Expression } -> binder_cert
-  (* As for predicates and operators, a binder definition has a name (def_description) and
+  (* As for predicates and operators, a binder definition has a name (def_description_binder) and
      defines a symbol (Description, the string carried by TpBinder / CpBinder).  The functions
      below take the definition name, except is_binder_symbol. *)
   val is_binder_symbol : string -> bool
@@ -1094,8 +1096,10 @@ struct
   (* [WHY] Generators that run over every registered name (mktd1/library/def_generators_apply.ML) must
      skip aliases: an alias is the same definition, and its generated lemma was proved again and
      shown under the alias name (outline_mktd1). *)
-  val alias_names : string list ref = ref []
-  fun is_alias (n: string) : bool = List.exists (fn a => a = n) (!alias_names)
+  val alias_names : (string * string) list ref = ref []  (* alias, canonical name *)
+  fun canonical_name (n: string) : string =
+    case List.find (fn (a, _) => a = n) (!alias_names) of SOME (_, c) => c | NONE => n
+  fun is_alias (n: string) : bool = List.exists (fn (a, _) => a = n) (!alias_names)
 
   fun register_alias (alias_name: string) (c: def_cert) : def_cert =
     let
@@ -1110,7 +1114,7 @@ struct
       val cert : def_cert = {name = alias_name, kind = #kind c,
                             unchecked_assumption = #unchecked_assumption c}
       val _ = enter (alias_name, cert)
-      val _ = alias_names := alias_name :: !alias_names
+      val _ = alias_names := (alias_name, canonical_name (#name c)) :: !alias_names
     in
       cert
     end
@@ -1604,9 +1608,9 @@ val def_classeq_cert : PedestalDefinitions.def_cert =
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
    ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
-     def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
-     def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
-     def_description   iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
+     def_at_most_one_binder    at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
+     def_exists_unique_binder  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
+     def_description_binder    iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
 val def_binder_at_most_one : PedestalDefinitions.binder_cert =
   let
     open GlobVar
@@ -1615,7 +1619,7 @@ val def_binder_at_most_one : PedestalDefinitions.binder_cert =
     val P_y = ESubst (P, EInject (HLO (VClass (EVar vy))), vx)
   in
     PedestalDefinitions.new_formula_binder_definition {
-      name = "def_at_most_one", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
+      name = "def_at_most_one_binder", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
       rhs = Fora (TyVariable_id (vx, TClass)) (Fora (TyVariable_id (vy, TClass))
               (hp (TpImpl (hp (TpConj [P, P_y]), EInject (HPEq (EVar vx, EVar vy))))))
     }
@@ -1629,7 +1633,7 @@ val def_binder_exists_unique : PedestalDefinitions.binder_cert =
     val P = EVar vP
   in
     PedestalDefinitions.new_formula_binder_definition {
-      name = "def_exists_unique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
+      name = "def_exists_unique_binder", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
       rhs = hp (TpConj [Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))])
     }
   end;
@@ -1644,7 +1648,7 @@ val def_binder_description : PedestalDefinitions.binder_cert =
                           Exis vtx (hp (TpConj [P, hp (TpIn (EVar vz, EVar vx))]))])
   in
     PedestalDefinitions.new_class_binder_definition {
-      name = "def_description", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
+      name = "def_description_binder", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
       rhs = EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), body)))))
     }
   end;
@@ -3030,8 +3034,8 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2): the defining-axiom rules
    UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (def_description_binder,
-   Quine's definite description) are replaced by the binder definitions def_at_most_one,
-   def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
+   Quine's definite description) are replaced by the binder definitions def_at_most_one_binder,
+   def_exists_unique_binder and def_description_binder below and the one rule BinderDef; the statements are the same. *)
 
 (** Rule: BinderDef (D11 option 2), the defining axiom of a registered
     binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound

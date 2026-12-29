@@ -135,6 +135,11 @@ axm_prop_iff_backward
 axm_prop_iff_intro
 == Quantifiers
 axm_discourse_non_empty
+== Explicit substitution and let
+axm_sigma
+axm_sigma_class
+axm_zeta
+axm_zeta_class
 == Classes and sets
 axm_comprehension_elim
 axm_comprehension_intro

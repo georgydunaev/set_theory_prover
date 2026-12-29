@@ -80,7 +80,7 @@ in
   val atMostOneName = codeSymbol "AtMostOneName" []
   val existsUniqueName = codeSymbol "ExistsUniqueName" []
   val descriptionName = codeSymbol "DescriptionName" []
-  val binderNames = [("def_at_most_one",atMostOneName),("def_exists_unique",existsUniqueName),("def_description",descriptionName)]
+  val binderNames = [("def_at_most_one_binder",atMostOneName),("def_exists_unique_binder",existsUniqueName),("def_description_binder",descriptionName)]
   (* [WHY] BinderDef is a schema for each registered binder; a binder without a schema below would be missing in Provable. *)
   val _ = if PedestalDefinitions.list_binder_names () = map #1 binderNames then ()
           else err "syntax_axioms.ML: a registered binder has no axiom schema on codes"
@@ -204,9 +204,9 @@ local
 in
   val def_sethood_name_cert = constant "def_sethood_name" sethoodName sethoodString
   val def_equality_name_cert = constant "def_equality_name" equalityName equalityString
-  val def_at_most_one_name_cert = binderConstant "def_at_most_one_name" atMostOneName "def_at_most_one"
-  val def_exists_unique_name_cert = binderConstant "def_exists_unique_name" existsUniqueName "def_exists_unique"
-  val def_description_name_cert = binderConstant "def_description_name" descriptionName "def_description"
+  val def_at_most_one_name_cert = binderConstant "def_at_most_one_name" atMostOneName "def_at_most_one_binder"
+  val def_exists_unique_name_cert = binderConstant "def_exists_unique_name" existsUniqueName "def_exists_unique_binder"
+  val def_description_name_cert = binderConstant "def_description_name" descriptionName "def_description_binder"
   val def_variable_code_cert = defineCode "VariableCode" "def_variable_code"
   val def_membership_code_cert = defineCode "MembershipCode" "def_membership_code"
   val def_sethood_code_cert = defineCode "SethoodCode" "def_sethood_code"
@@ -267,9 +267,9 @@ local
   val thm_sethood_name = constantName "lem_sethood_name_is_name" def_sethood_name_cert sethoodName sethoodString
   val thm_equality_name = constantName "lem_equality_name_is_name" def_equality_name_cert equalityName equalityString
   fun binderName name cert symbol binder = constantName name cert symbol (PedestalDefinitions.binder_symbol binder)
-  val thm_at_most_one_name = binderName "lem_at_most_one_name_is_name" def_at_most_one_name_cert atMostOneName "def_at_most_one"
-  val thm_exists_unique_name = binderName "lem_exists_unique_name_is_name" def_exists_unique_name_cert existsUniqueName "def_exists_unique"
-  val thm_description_name = binderName "lem_description_name_is_name" def_description_name_cert descriptionName "def_description"
+  val thm_at_most_one_name = binderName "lem_at_most_one_name_is_name" def_at_most_one_name_cert atMostOneName "def_at_most_one_binder"
+  val thm_exists_unique_name = binderName "lem_exists_unique_name_is_name" def_exists_unique_name_cert existsUniqueName "def_exists_unique_binder"
+  val thm_description_name = binderName "lem_description_name_is_name" def_description_name_cert descriptionName "def_description_binder"
   (* |- name in NameCodes *)
   fun nameFact name = valOf (List.find (fn th => #1 (dest_in (concl th)) = name)
     [thm_sethood_name,thm_equality_name,thm_at_most_one_name,thm_exists_unique_name,thm_description_name])
