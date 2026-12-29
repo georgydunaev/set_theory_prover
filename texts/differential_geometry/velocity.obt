@@ -13,7 +13,9 @@
 #
 # [WHY] The curve of curve_with_velocity is x^-1(x(m) + t u) where this is defined, and m elsewhere: the theory has no partial functions. So excluded middle (em)
 # and unique choice are premises there, and the curve is smooth only near the time 0.
-# Not compared with the notes, which were not at hand: the wording and the numbers of their statements.
+# Compared with the notes: tangent vectors are their classes of curves (Definition 1.3.1), and that the chart does not matter is Remark 1.3.2.
+# curve_with_velocity is the surjectivity in Lemma 1.3.5, with the same curve; velocity_of_image is the map of Lemma 1.3.8. Differences: their curves are defined
+# on (-e, e) and differentiable, here they are defined on all of K and smooth near t.
 use "differential.obt";
 use "../common/choice_on_set.obt";
 

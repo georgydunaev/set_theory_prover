@@ -11,7 +11,11 @@
 # a diffeomorphism is a bijection.
 #
 # [WHY] The differential is a relation here: as a function it would need a choice of the image for every v, and image_exists already has unique choice
-# as a premise. The statements on sums and compositions have no such premise. The notes were not at hand: the numbers of their statements are not given.
+# as a premise. The statements on sums and compositions have no such premise.
+# Compared with the notes: they define the differential by curves, c'(0) |-> (phi o c)'(0) (Lemma 1.3.8, Definition 1.3.9). Here it is given by the
+# formula at the end of the proof of that lemma; velocity_of_image (velocity.obt) is their definition as a theorem.
+# image_exists, image_unique, image_sum and image_multiple are Lemma 1.3.8, image_after is Theorem 1.3.13 (chain rule), and image_back is Remark 1.3.16 for
+# a diffeomorphism. Differences: phi is smooth on all of M, in the notes only near p; local diffeomorphisms and dim M = dim N are not treated.
 use "tangent_vectors.obt";
 
 # ---- the derivative of phi in two charts ----

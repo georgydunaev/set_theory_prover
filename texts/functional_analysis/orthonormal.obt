@@ -15,21 +15,21 @@ abbrevFm True := (Forall (C : prop) -> (Forall (c : C) -> C)) ;
 abbrevFm Absent (I : type) (a : I) (l : (List I)) := (list_rec (t. prop) True (b. t. h. (And (n : (Not (Id I a b))) * h)) l) ;
 abbrevFm Distinct (I : type) (l : (List I)) := (list_rec (t. prop) True (a. t. h. (And (n : (Absent I a t)) * h)) l) ;
 
-abbrevType Family (E : InnerProductSpace) (I : type) := (Pi (i : I) -> (Vector E)) ;
+abbrevType VectorFamily (E : InnerProductSpace) (I : type) := (Pi (i : I) -> (Vector E)) ;
 abbrevType Coefficients (E : InnerProductSpace) (I : type) := (Pi (i : I) -> (el (Cx E))) ;
 # Definition 7.2.1: <e_i, e_i> = 1, and <e_i, e_j> = 0 for i /= j
-abbrevFm Orthonormal (E : InnerProductSpace) (I : type) (e : (Family E I)) :=
+abbrevFm Orthonormal (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) :=
   (And (u : (Forall (i : I) -> (Id (el (Rx E)) (nsq E (e i)) (rone (ring (RealField E)))))) *
     (Forall (i : I) -> (Forall (j : I) -> (Forall (n : (Not (Id I i j))) -> (Id (el (Cx E)) (ip E (e i) (e j)) (gzero (Cx E))))))) ;
 # sum c_j e_j, sum |c_j|^2, and the c_j = <e_j, x>
-abbrevTerm Combination (E : InnerProductSpace) (I : type) (e : (Family E I)) (c : (Coefficients E I)) (l : (List I)) : (Vector E) :=
+abbrevTerm Combination (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (c : (Coefficients E I)) (l : (List I)) : (Vector E) :=
   (ListSum I (vectors E) (fn (i : I) => (smul E (c i) (e i))) l) ;
 abbrevTerm SquareSum (E : InnerProductSpace) (I : type) (c : (Coefficients E I)) (l : (List I)) : (el (Rx E)) :=
   (ListSum I (Rx E) (fn (i : I) => (csq E (c i))) l) ;
-abbrevTerm Coordinates (E : InnerProductSpace) (I : type) (e : (Family E I)) (x : (Vector E)) : (Coefficients E I) := (fn (i : I) => (ip E (e i) x)) ;
+abbrevTerm Coordinates (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (x : (Vector E)) : (Coefficients E I) := (fn (i : I) => (ip E (e i) x)) ;
 
 # e_a is orthogonal to every combination without the index a.
-Schema combination_orthogonal (E : InnerProductSpace) (I : type) (e : (Family E I)) (o : (Orthonormal E I e))
+Schema combination_orthogonal (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (o : (Orthonormal E I e))
     (c : (Coefficients E I)) (a : I) (l : (List I))
     : (Forall (d : (Absent I a l)) -> (Id (el (Cx E)) (ip E (e a) (Combination E I e c l)) (gzero (Cx E)))) :=
   (list_rec (t. (Forall (d : (Absent I a t)) -> (Id (el (Cx E)) (ip E (e a) (Combination E I e c t)) (gzero (Cx E)))))
@@ -52,7 +52,7 @@ Schema combination_orthogonal (E : InnerProductSpace) (I : type) (e : (Family E 
     l) ;
 
 # |sum c_j e_j|^2 = sum |c_j|^2 for distinct indices
-Schema combination_square (E : InnerProductSpace) (I : type) (e : (Family E I)) (o : (Orthonormal E I e))
+Schema combination_square (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (o : (Orthonormal E I e))
     (c : (Coefficients E I)) (l : (List I))
     : (Forall (d : (Distinct I l)) -> (Id (el (Rx E)) (nsq E (Combination E I e c l)) (SquareSum E I c l))) :=
   (list_rec (t. (Forall (d : (Distinct I t)) -> (Id (el (Rx E)) (nsq E (Combination E I e c t)) (SquareSum E I c t))))
@@ -84,7 +84,7 @@ Schema combination_square (E : InnerProductSpace) (I : type) (e : (Family E I)) 
     l) ;
 
 # <y, x> = sum |<e_j, x>|^2 for y = sum <e_j, x> e_j
-Schema combination_form (E : InnerProductSpace) (I : type) (e : (Family E I)) (x : (Vector E)) (l : (List I))
+Schema combination_form (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (x : (Vector E)) (l : (List I))
     : (Id (el (Cx E)) (ip E (Combination E I e (Coordinates E I e x) l) x) (creal E (SquareSum E I (Coordinates E I e x) l))) :=
   (list_rec (t. (Id (el (Cx E)) (ip E (Combination E I e (Coordinates E I e x) t) x) (creal E (SquareSum E I (Coordinates E I e x) t))))
     (eq_trans (el (Cx E)) (ip E (gzero (vectors E)) x) (gzero (Cx E)) (creal E (gzero (Rx E)))
@@ -106,7 +106,7 @@ Schema combination_form (E : InnerProductSpace) (I : type) (e : (Family E I)) (x
     l) ;
 
 # Proposition 7.2.2 (c): |x|^2 = sum |<e_j, x>|^2 + |x - sum <e_j, x> e_j|^2
-Schema orthonormal_expansion (E : InnerProductSpace) (I : type) (e : (Family E I)) (o : (Orthonormal E I e)) (x : (Vector E))
+Schema orthonormal_expansion (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (o : (Orthonormal E I e)) (x : (Vector E))
     (l : (List I)) (d : (Distinct I l))
     : (Id (el (Rx E)) (nsq E x) (gadd (Rx E) (SquareSum E I (Coordinates E I e x) l) (nsq E (gadd (vectors E) x (gneg (vectors E) (Combination E I e (Coordinates E I e x) l)))))) :=
   (eq_trans (el (Rx E)) (nsq E x) (nsq E (gadd (vectors E) (Combination E I e (Coordinates E I e x) l) (gadd (vectors E) x (gneg (vectors E) (Combination E I e (Coordinates E I e x) l))))) (gadd (Rx E) (SquareSum E I (Coordinates E I e x) l) (nsq E (gadd (vectors E) x (gneg (vectors E) (Combination E I e (Coordinates E I e x) l)))))
@@ -131,7 +131,7 @@ Schema orthonormal_expansion (E : InnerProductSpace) (I : type) (e : (Family E I
         ((combination_square E I e o (Coordinates E I e x) l) d)))) ;
 
 # Bessel's inequality: sum |<e_j, x>|^2 <= |x|^2
-Schema bessel_inequality (E : InnerProductSpace) (I : type) (e : (Family E I)) (o : (Orthonormal E I e)) (x : (Vector E))
+Schema bessel_inequality (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) (o : (Orthonormal E I e)) (x : (Vector E))
     (l : (List I)) (d : (Distinct I l))
     : (le E (SquareSum E I (Coordinates E I e x) l) (nsq E x)) :=
   (fle_eq (RealField E) (SquareSum E I (Coordinates E I e x) l) (SquareSum E I (Coordinates E I e x) l) (gadd (Rx E) (SquareSum E I (Coordinates E I e x) l) (nsq E (gadd (vectors E) x (gneg (vectors E) (Combination E I e (Coordinates E I e x) l))))) (nsq E x)
