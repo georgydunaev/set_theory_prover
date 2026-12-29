@@ -10,6 +10,7 @@ local
     let val seen = NodeMemo.new ThmWithPrf.node_hash : (Prf,unit) NodeMemo.table and nodes = ref ([] : Prf list)
         fun go q = NodeMemo.lookup seen q (fn () => (nodes := q :: !nodes; List.app go (ThmWithPrf.prev_proofs q)))
     in go p; !nodes end
+  fun citedBy p = List.mapPartial (fn Prf_id (PThm_prf nm) => SOME nm | _ => NONE) (distinct p)
   (* the cited theorems of these proofs, the definitions and closed axioms, and the number of nodes *)
   fun cone roots =
     let
@@ -75,6 +76,6 @@ in
         val line = List.find (String.isPrefix "VmHWM") (String.fields (fn c => c = #"\n") text)
     in String.concatWith " " (tl (String.tokens Char.isSpace (Option.getOpt (line,"VmHWM: unknown")))) end handle IO.Io _ => "unknown"
   fun size th = length (distinct (ThmWithPrf.prf th))
-  val (proofOf,cone,seconds) = (proofOf,cone,seconds)
+  val (proofOf,citedBy,cone,seconds) = (proofOf,citedBy,cone,seconds)
 end
 end;

@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | The closed formulas and the assembly are written (`mktd1_loeb_list.ML`); the proofs from the list have to run in pieces: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh` | See the pull requests |
+| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | The closed formulas and the assembly are written (`mktd1_loeb_list.ML`); the proofs from the list have to run in pieces: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh`. Merge main first: a hash table for the names of theorems makes it several times faster, and finished proofs are released, so the memory stays bounded | See the pull requests |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -56,7 +56,7 @@ deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` w
 the library checked as a whole as theory files or rendered. If `--changed` fails on main, look there first.
 
 ### #38, #33 (done) and what follows
-- `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about ten minutes in three pieces and 12 GB of
+- `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about three minutes in one piece and 11 GB of
   memory. To repeat it: `bash tools/heap_debug.sh save` once, `CLOSURE_MAXHEAP=11000 bash program/experiments/mktd1_closure_list.sh 200` until it says "left 0", then the same with `assemble`. The stored pieces (3 GB) are only on the disk of the container.
 - **#8** and **#28** are done: PLAN 10, step 6, and the decision `mktd1/no-bridge`. What is left is **#111**, the premise `DerivesLoebSteps(l, k)` for one list.
 - Not run for #7: the page export of MKTD1A (the next site run does it).

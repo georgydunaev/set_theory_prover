@@ -173,10 +173,10 @@ struct
      80% of the time of a proof on codes, which makes thousands of definitions (GitHub #38). *)
   type definition_index = (string * def_cert) list Array.array
   val registry : (string * def_cert) list ref = ref []
-  val by_name : definition_index = Array.array (16384, [])
-  val by_pred_symbol : definition_index = Array.array (16384, [])
-  val by_class_symbol : definition_index = Array.array (16384, [])
-  fun index_slot (s: string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 16384) 0 s
+  val by_name : definition_index = Array.array (65536, [])
+  val by_pred_symbol : definition_index = Array.array (65536, [])
+  val by_class_symbol : definition_index = Array.array (65536, [])
+  fun index_slot (s: string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 65536) 0 s
   fun entries_at (index: definition_index) (s: string) = Array.sub (index, index_slot s)
   fun enter (name: string, cert: def_cert) : unit =
     let
