@@ -10,6 +10,7 @@
 #
 # [WHY] The local form h is a map on the whole of E, and only its values near x(s) are given by phi. So that L is unique is a theorem: two forms
 # agree on the open set of the points x(t) where both are given by phi.
+# Not compared with the notes, which were not at hand: the wording and the numbers of their statements.
 use "../analysis/tangent_map.obt";
 use "smooth_atlas.obt";
 
