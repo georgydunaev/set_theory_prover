@@ -1,7 +1,8 @@
 %lexemes
 skip    [ \t\n\v\f\r]+
 skip    #[^\n]*
-MARK    :=|->|=>|=COMP=|\|-|/=|<=|[():;.*|<=+/-]
+NOTEQ   /=|\xe2\x89\xa0
+MARK    :=|->|=>|=COMP=|\|-|<=|[():;.*|<=+/-]
 STRING  "([^"\\\n]|\\["\\n])*"
 NUM     [0-9]+
 REASON  [a-z]+(-[a-z]+)+
@@ -41,9 +42,9 @@ names     <- 'where' meaning ('and' meaning)*
 let       <- 'let' meaning ';'
 open      <- 'open' NAME atom* ';'
 meaning   <- '-' NAME ':=' expr / '|' NAME '|' ':=' expr
-           / NAME ('=' / '/=' / '<=' / '<' / '+' / '-' / '*' / '/') NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
+           / NAME ('=' / NOTEQ / '<=' / '<' / '+' / '-' / '*' / '/') NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
 group     <- '(' NAME+ ':' expr ')' / '(' NAME ('(' NAME ':' expr ')')+ ':' expr ')'
-expr      <- 'calc' sum step+ / sum (('=' / '/=' / '<=' / '<') sum)?
+expr      <- 'calc' sum step+ / sum (('=' / NOTEQ / '<=' / '<') sum)?
 step      <- '=' sum 'by' 'sym'? apply ('at' sum)?
 sum       <- ('-' apply / product) (('+' / '-') product)*
 product   <- apply (('*' / '/') apply)*

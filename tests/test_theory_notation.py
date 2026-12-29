@@ -72,6 +72,10 @@ class TestTheoryNotation(unittest.TestCase):
         self.refuses(head + "Thm a : a / b := q ; End ;", "no notation /")
         self.refuses(head + "Thm a : inv := q ; End ;", "argument")
 
+    def test_not_equal_has_two_forms(self):
+        for sign in ("≠", "/="):
+            self.gives(f"Section (A : type) ; let x {sign} y := (n x y) ; Thm a : b ≠ c := q ; End ;", "Schema a (A : type) : (n b c) := q ;")
+
     def test_where(self):
         self.gives("Schema a (x : A) : (P b) := (q b c) where b := (f x) and c := (g b) ;",
                    "Schema a (x : A) : (P (f x)) := (q (f x) (g (f x))) ;")
