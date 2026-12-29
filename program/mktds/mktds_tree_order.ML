@@ -1,8 +1,9 @@
-(* program/mktds/mktds_tree_order.ML: trees compared by their numbers. Load after mktds_arithmetic_formulas.ML. Untrusted: every theorem
+(* program/mktds/mktds_tree_order.ML: trees compared by their numbers. Untrusted: every theorem
    is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    isBelow(s, t): the tree s has a smaller number than the tree t. A part is below the whole, and a pair grows with its parts. below finds
    such a proof for two given trees. *)
+use "mktds/mktds_arithmetic_numbers.ML";
 structure MKTDSTreeOrder =
 struct
   local

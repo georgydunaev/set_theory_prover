@@ -1,9 +1,11 @@
-(* program/mktds/mktds_arithmetic_numbers.ML: the number of a formula and of a proof. Load after mktds_arithmetic_sets.ML.
+(* program/mktds/mktds_arithmetic_numbers.ML: the number of a formula and of a proof.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    Codes, and proofs of coded formulas, are built from the empty set and {the empty set} by ordered pairs. Such a set is called a tree here.
    The number of the empty set is 0, of {the empty set} 1, and of (x, y) it is (m + n) * (m + n) + m + 2 for the numbers m and n of x
    and y. *)
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_sets.ML";
 structure MKTDSArithmeticNumbers =
 struct
   local

@@ -1,8 +1,10 @@
-(* program/mktds/mktds_theory_towers.ML: towers of theories. Load after mktds_arithmetic.ML and mktds_truth_classes.ML. Untrusted:
+(* program/mktds/mktds_theory_towers.ML: towers of theories. Untrusted:
    every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    T_0 = d, and T_(n+1) is T_n with one more axiom f(n). With f(n) = Con(T_n) and d = PA this is the series PA, PA + Con(PA), ... of
    Example 4 of Artemov's paper. *)
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic.ML";
 structure MKTDSTheoryTowers =
 struct
   local

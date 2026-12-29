@@ -1,9 +1,9 @@
 (* program/mktds/mktds_arithmetic_sets.ML: a finite set of numerals is named by two numbers, by divisibility (Gödel's beta function).
-   Load after mktds_arithmetic_laws.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_selector_proofs.ML.dev.md.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The numbers a and b name the set of the numerals u for which 1 + (u + 1) * b divides a. "Divides" and "is invertible" are said
    about closed terms and what PA proves about them. *)
+use "mktds/mktds_arithmetic_laws.ML";
 structure MKTDSArithmeticSets =
 struct
   local

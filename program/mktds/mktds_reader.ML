@@ -1,8 +1,10 @@
 (* program/mktds/mktds_reader.ML: reads .mktds files, the source format of MKTDS: theorem schemes and theorems with their proofs in
-   steps, and labels "usage discouraged". Load after mktds_side_conditions.ML and shared/libs/{display_name,discouraged_usage}.ML.
+   steps, and labels "usage discouraged".
    Untrusted: each step calls a rule of the pedestal, and a result is a value of MKTDSPedestal.thm.
    Grammar: docs/reference/syntaxes/grammars/mktds.peg; meaning: docs/reference/syntaxes/mktds_file_syntax.tex; choices:
    mktds_reader.ML.dev.md. *)
+use "mktds/mktds_schemes.ML";
+use "mktds/mktds_side_conditions.ML";
 structure MKTDSReader =
 struct
   local

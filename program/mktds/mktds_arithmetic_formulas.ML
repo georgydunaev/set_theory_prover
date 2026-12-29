@@ -1,7 +1,8 @@
-(* program/mktds/mktds_arithmetic_formulas.ML: what a given formula of PA with bounded quantifiers says about numerals. Load after
-   mktds_arithmetic_truth.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_formulas.ML: what a given formula of PA with bounded quantifiers says about numerals. Untrusted: every
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    truth_of goes through a formula once and gives |- decided(c, s) and |- holds(c, s) <-> p, where p speaks of closed terms only. *)
+use "mktds/mktds_arithmetic_truth.ML";
 structure MKTDSArithmeticFormulas =
 struct
   local

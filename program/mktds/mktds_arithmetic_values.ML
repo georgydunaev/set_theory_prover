@@ -1,8 +1,9 @@
-(* program/mktds/mktds_arithmetic_values.ML: codes under values for their variables. Load after mktds_proof_rules.ML.
+(* program/mktds/mktds_arithmetic_values.ML: codes under values for their variables.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    An environment is a list ((x, n), s) of names with numerals, and the empty set is the empty list. closings holds ((c, s), e) if e is c with
    the numerals of s put for the names, the numerals at the end of the list first. *)
+use "mktds/mktds_arithmetic_search.ML";
 structure MKTDSArithmeticValues =
 struct
   local

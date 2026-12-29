@@ -1,5 +1,6 @@
-(* program/mktds/mktds_diagonal_predicate.ML: PA decides "the number k is that of a diagonal pair of the tree with the number i". Load after
-   mktds_proof_predicate.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. *)
+(* program/mktds/mktds_diagonal_predicate.ML: PA decides "the number k is that of a diagonal pair of the tree with the number i". Untrusted:
+   every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_proof_predicate.ML";
 (* the numerals i of the tree c for x_, and k for the variable w: "k is the number of a diagonal pair of c". [WHY] Any numeral k: the search for the
    least one tries numerals that are no numbers of trees *)
 functor MKTDSDiagonalNumbers (val w : MKTDSLanguage.expr) =

@@ -1,9 +1,11 @@
-(* program/mktds/mktds_arithmetic_model.ML: coded Peano arithmetic is consistent. Load after mktds_theory_towers.ML and
-   mktds_substitution_values.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_model.ML: coded Peano arithmetic is consistent. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   Choices: mktds_selector_proofs.ML.dev.md.
 
    The standard model: the numbers are the members of omega, with + and * defined by recursion. meaning(c, s) is the value of the code c
    at the assignment s. It is defined for all sets c, because the axioms of PA speak of all sets. Each axiom is true at each assignment,
    modus ponens keeps this, and code_bot is not true. *)
+use "mktds/mktds_theory_towers.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticModel =
 struct
   local

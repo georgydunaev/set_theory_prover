@@ -1,8 +1,9 @@
-(* program/mktds/mktds_substitution_values.ML: a substitution has one result. Load after mktds_metalemma_verifier.ML.
+(* program/mktds/mktds_substitution_values.ML: a substitution has one result.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    isSubstitution(e, c, x, t) is a least class, so it says how a result is reached. substitution_parts says what the result is for each kind
    of code c, and substitution_is_unique that there is only one. *)
+use "mktds/mktds_metalemma_verifier.ML";
 structure MKTDSSubstitutionValues =
 struct
   local

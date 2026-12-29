@@ -1,6 +1,8 @@
 (* program/mktds/mktds_proof_predicate.ML: PA proves or refutes each instance of "x is the number of a proof and of its last formula", as it
-   should. Load after mktds_proof_formula.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   should. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_arithmetic_model.ML";
+use "mktds/mktds_proof_formula.ML";
 structure MKTDSCertificateLaws =
 struct
   local

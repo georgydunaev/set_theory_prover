@@ -1,8 +1,10 @@
-(* program/mktds/mktds_proof_rules.ML: how a name, a term and a proof of a coded theory are reached. Load after mktds_substitution_values.ML.
+(* program/mktds/mktds_proof_rules.ML: how a name, a term and a proof of a coded theory are reached.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The least classes say how a member gets in. Each theorem here says the converse: a member got in by one of the rules, from members. A formula
    of PA can check one such step. *)
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSProofRules =
 struct
   local

@@ -1,6 +1,6 @@
-(* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Load after
-   mktds_pedestal.ML and shared/libs/{unicodedefs,notation,display_name}.ML. Untrusted: display only. *)
-
+(* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Untrusted: display only. *)
+use "mktds/mktds_pedestal.ML";
+use "shared/libs/display_name.ML";
 structure MKTDSPrint =
 struct
   local open MKTDSLanguage in

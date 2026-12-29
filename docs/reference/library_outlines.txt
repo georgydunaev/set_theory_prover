@@ -4,7 +4,7 @@ beginning of its outline; an address in them becomes a link. "# Title" is a chap
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
 a last chapter of its library under its own name, so a new file needs no line here to be on the page.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
-The third field program/mktds stands for the files that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
+The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
 @ Analysis | Analysis | common numbers topology analysis
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.

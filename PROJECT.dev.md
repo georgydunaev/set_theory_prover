@@ -18,6 +18,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
+| Check the libraries of MKTDS that have changed and those that use them ("Libraries" below) | `python3 tools/libraries.py check mktds` (`list`: who uses whom; `run mktds FILE.ML`: with all libraries loaded) |
 | Test BASE | `python3 tests/test_base_pedestal.py` |
 | Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `DIHoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `SimplexTT/`, `ISABELLE/`, `Metamath/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
 | Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTDS\|MKTD1A\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN3\|LEAN4\|HoTT\|DIHoTT\|AnTT\|HiObTT\|CuAgda\|SimplexTT\|ISABELLE\|Metamath` (several: `--only "ROCQ LEAN4"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
@@ -65,6 +66,7 @@ last line (`tools/skipped_tests.py`).
   (`apt-get install strace`); without it every step runs and every system is rendered. A few quick steps run every time (`step_always`), and the slow tests only with `--full`. A step reads its
   own text in the gate, so a new step needs no list of files: write `step "ID. title" &&` before its `if`.
   `--changed` writes no `build/PEDESTAL_PASS.json`, because it did not run every step.
+- *Libraries.* Inside a step, `tools/libraries.py` loads only the libraries that a change can affect ("Libraries" below).
 - *Everything.* The gate without an option and `--full` skip nothing. `tools/regen_site_detached.sh --full` does
   every page, PDF and check, and the page of the costs. The site's `generated/PEDESTAL_PASS.json` names the last
   commit that passed it. The other site runs use `--changed` and leave the PDFs of the outlines to the full run.
@@ -189,6 +191,26 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 - Sidecars: `program/mktd1/pedestal/06_definitions.ML.dev.md`, `program/mktd3/pedestal/dependent_typechecker.ML.dev.md`,
   `program/mktd1/pedestal/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
   `program/mktd1/library/universe_definitions.ML.dev.md`.
+
+## Libraries
+
+(Operator, 2026-12-29; the reasons: decision `systems/libraries`.) A system has many small libraries instead of a large one. A library is a file that begins, after its first
+comment, with the libraries that it needs:
+
+```
+use "mktds/mktds_proof_codes.ML";
+```
+
+- A library is loaded once, also when several others use it. It must not use itself, not even through others.
+- Name what the file itself needs. What those libraries use comes with them. `tools/libraries.py` refuses a circle, and
+  a structure of a library that is not used.
+- A new library also gets a line in the file that loads all of them (`mktds_all.ML`), after those that it uses, and a row in
+  `ROLES` of `tools/program_inventory.py`.
+- Split a library that takes more than about ten seconds, or that others use only in part: each change then reaches less.
+- `tools/libraries.py` checks a changed library and all that use it, and nothing else; how it knows is in its first
+  comment. A changed comment is no change. The loader is `program/shared/libs/libraries.ML`.
+
+So far MKTDS has its libraries in this form.
 
 ## SML conventions
 

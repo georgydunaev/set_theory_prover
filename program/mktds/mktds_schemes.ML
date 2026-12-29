@@ -1,9 +1,11 @@
 (* program/mktds/mktds_schemes.ML: a theorem scheme that uses a theorem scheme, with the side conditions of the used one derived
-   from its own. Load after mktds_print.ML and mktds_deduction.ML. Untrusted: a result is a theorem of the pedestal of MKTDS.
+   from its own. Untrusted: a result is a theorem of the pedestal of MKTDS.
 
    [WHY] The pedestal removes a condition from a theorem only if the condition has no metavariable (discharge). But its
    rules add no condition that follows from those already there. So the instance is not made from the finished theorem:
    the proof of the used scheme is run again, for the instance, with the conditions of the using scheme given from the start. *)
+use "mktds/mktds_print.ML";
+use "mktds/mktds_deduction.ML";
 structure MKTDSSchemes =
 struct
   local

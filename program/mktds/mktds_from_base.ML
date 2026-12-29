@@ -1,9 +1,10 @@
-(* program/mktds/mktds_from_base.ML: theorems of BASE, proved again in MKTDS from their recorded proofs. Load after
-   mktds_deduction.ML, mktds_base_recorder.ML and the theorems of BASE. Untrusted.
+(* program/mktds/mktds_from_base.ML: theorems of BASE, proved again in MKTDS from their recorded proofs. Untrusted.
 
    theorem s: a closed proof tree s of BaseTrees, its statement in the normal form of MKTDSDeduction. The leaves of
    a tree are theorems of the pedestal of BASE: axioms of BASE under the rules mp, gen and the two instantiations.
    The instantiations are moved up to the axioms, where they choose the instance. *)
+use "mktds/mktds_deduction.ML";
+use "mktds/mktds_base_proofs.ML";
 structure MKTDSFromBase =
 struct
   local

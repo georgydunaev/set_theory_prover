@@ -1,8 +1,9 @@
-(* program/mktds/mktds_true_numbers.ML: the formulas of the rules describe the numbers of the true judgements. Load after
-   mktds_rule_formulas.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_true_numbers.ML: the formulas of the rules describe the numbers of the true judgements. Untrusted: every theorem is a
+   value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    If the set that a and b name agrees below n with the numbers of the true judgements, then one of the formulas of the rules holds at n if and only if
    n is such a number. *)
+use "mktds/mktds_rule_formulas.ML";
 structure MKTDSTrueNumbers =
 struct
   local
