@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_proof_formula.ML, mktds_proof_predicate.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_explicit_selectors.ML, mktds_tree_programs.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_proof_formula.ML, mktds_proof_predicate.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -33,6 +33,22 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
   sentences c that the proofs use. For each c it would be false: c = e contains the variable.
 - `[WHY]` `isProvabilityOperator` speaks of all sets a. A provability predicate of arithmetic is extended by reading every set that is no
   formula of arithmetic as ⊥ (an argument on paper).
+
+## Explicit selectors
+
+- `[WHY]` w takes the pair (t, a) to the formula "t is a proof of a", with t any set. The open variable is one of the terms, so one formula with the
+  variable x says something of all x, as with b.
+- `[WHY]` h decides only by formulas "r is a proof of b" and not by any formula: such a term is primitive recursive for these, and for any formula it need not exist.
+- `[WHY]` The selector contains a term t for a proof of "⊥ ⟶ x is no proof of ⊥". d proves this formula, so t exists, but the operations do not name it.
+  So `consistency_scheme_selected` has t as a variable, and `consistency_scheme_has_selector` says "for some t".
+
+## Primitive recursive functions
+
+- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. That the
+  two notions agree, by the numbers of `tree_numbers`, is an argument on paper.
+- `[WHY]` Functions are given by programs, and not as sets of pairs: then no set of all trees is needed.
+- `[WHY]` "left" and "right" leave a leaf as it is, and recursion treats an input without a second part as a leaf. So each program is total.
+- `instances_are_primitive_recursive` needs no recursion: c(n) contains the numeral n itself as a part.
 
 ## Examples
 

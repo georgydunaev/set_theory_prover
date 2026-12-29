@@ -454,7 +454,8 @@ struct
             in allI c (impIs [c_cases, h] (orE2 (assume c_cases) (one code_bot) (one (box code_bot)))) end
           val formula_th = close_def_with [c] (sy "isProofFormula" [e, f, b, both]) (andIs
             [is_set [] e, shown [] [] (oimp e (box f)), shown [] [] (oimp e (box e)), shown [] [] (oimp (oneg e) (box (oneg e))), quantifier])
-          val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] []}
+          val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] [], theory_d = theory_both hts,
+                                   box_of = fn (sf, f) => #1 (box_facts sf f)}
           val parts_ = andIs [theory_both hts, operator_th, fixed, formula_th, last_th]
           val (bb, dd, ee) = (V "b", V "d", V "e")
           fun statement (b, d, e) = conjs
@@ -469,20 +470,21 @@ struct
       val (example_top, example_atom, example_both) = (top, atom, both)
     end
     (* b(a) = (Bot --> Bot) for each a. So d proves b(Bot): the theory is consistent and "proves its inconsistency". *)
-    val consistency_example =
+    fun top_values _ y = eq y example_top
+    fun top_value (b, f, sf) =      (* |- value(b, f) = example_top *)
+      S.value_of_pairs [sf] (V "@x", V "@y", top_values () (Var (V "@y"))) (f, example_top) (refl example_top) (fn _ => fn out => out)
+    fun top_facts hts (b, f, sf) =
       let
-        fun values _ y = eq y example_top
-        fun facts hts (b, f, sf) =
-          let
-            val e = S.value_of_pairs [sf] (V "@x", V "@y", values () (Var (V "@y"))) (f, example_top) (refl example_top) (fn _ => fn out => out)
-            val v = value b f
-            val z = fresh ()
-            fun move q th = swap (q (Var z)) z (sym e) th
-            val k = List.concat (List.map (fn ht => truth_facts ht [] [example_top]) hts)
-            fun true_in ht = case concl ht of Node (_, _, [t, _]) => move (fn u => mem u t) (by k (mem example_top t)) | _ => raise MKTDS "facts"
-          in (move set (is_set [] example_top), List.map true_in hts) end
-      in example (zero, zero) values facts (fn _ => code_bot) (example_top, fn _ => []) (fn (_, d, _) => neg (proves d code_bot))
-           (fn {known, ...} => let val h = proves example_both code_bot in notI h (by (known (assume h)) (bot ())) end) end
+        val e = top_value (b, f, sf)
+        val v = value b f
+        val z = fresh ()
+        fun move q th = swap (q (Var z)) z (sym e) th
+        val k = List.concat (List.map (fn ht => truth_facts ht [] [example_top]) hts)
+        fun true_in ht = case concl ht of Node (_, _, [t, _]) => move (fn u => mem u t) (by k (mem example_top t)) | _ => raise MKTDS "facts"
+      in (move set (is_set [] example_top), List.map true_in hts) end
+    val consistency_example =
+      example (zero, zero) top_values top_facts (fn _ => code_bot) (example_top, fn _ => []) (fn (_, d, _) => neg (proves d code_bot))
+           (fn {known, ...} => let val h = proves example_both code_bot in notI h (by (known (assume h)) (bot ())) end)
     (* t0 makes the atom ∅ true, t1 does not; b(a) is a formula true in both if a is true in t0, else ∅.
        As in a Kripke model with two worlds: t1 sees t0, and t0 sees nothing. *)
     fun not_falsity_box (b, d) = neg (proves d (value b code_bot))
