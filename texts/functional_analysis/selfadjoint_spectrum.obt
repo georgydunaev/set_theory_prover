@@ -1,6 +1,9 @@
 # texts/functional_analysis/selfadjoint_spectrum.obt
 # The spectrum of a bounded self-adjoint operator T on a Hilbert space E: every s in it has conj(s) = s. For S. Beckus and E. Rosenberger,
-# Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24). Not compared with the notes, which were not at hand.
+# Functional Analysis 1 (lecture notes, University of Potsdam, Winter Term 2023/24), section 7.4.
+# Compared with the notes: adjoint_resolvent is Corollary 7.4.8 (the notes write S - z, here s - T), adjoint_inverse is Proposition 7.4.6 (f), and
+# lower_bound_inverse uses lower bounds as in Definition 3.4.7 and Proposition 3.4.8. The notes do not state that the spectrum of a self-adjoint operator
+# is real, nor selfadjoint_resolvent_by_bound.
 #
 # How to read the names (all bounds are squared, as in bounded_form.obt):
 #   shiftOf E T s            the operator s - T
