@@ -1,7 +1,8 @@
-(* program/mktds/mktds_extension_steps.ML: what the formula code_step says in a complete extension. Load after mktds_extension_arithmetic.ML.
+(* program/mktds/mktds_extension_steps.ML: what the formula code_step says in a complete extension.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    isStepIn(h, n, a, b): a rule leads to n from numbers that are smaller than n and in the set that a and b name. *)
+use "mktds/mktds_extension_arithmetic.ML";
 structure MKTDSExtensionSteps =
 struct
   local

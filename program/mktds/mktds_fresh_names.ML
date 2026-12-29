@@ -1,8 +1,8 @@
-(* program/mktds/mktds_fresh_names.ML: names that a code does not use, and variables put for such names. Load after
-   mktds_provability.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
+(* program/mktds/mktds_fresh_names.ML: names that a code does not use, and variables put for such names. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    codes_over(n) is the class of the codes whose variables, free or bound, have their names in the class n. parameters is an infinite class
    of names that no formula of these files uses. For each code there is a parameter that it does not use. *)
+use "mktds/mktds_provability.ML";
 structure MKTDSFreshNames =
 struct
   local

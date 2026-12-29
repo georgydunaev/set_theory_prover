@@ -1,7 +1,8 @@
-(* program/mktds/mktds_extension_truths.ML: the true numbers of a complete extension, and the rules that lead to them. Load after
-   mktds_extension_certificates.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
+(* program/mktds/mktds_extension_truths.ML: the true numbers of a complete extension, and the rules that lead to them.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    isTrueIn(h, n): n is in the set of some certificate. n is true exactly if a rule leads to n from smaller true numbers. *)
+use "mktds/mktds_extension_certificates.ML";
 structure MKTDSExtensionTruths =
 struct
   local

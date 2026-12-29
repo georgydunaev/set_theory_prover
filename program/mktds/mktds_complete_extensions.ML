@@ -1,9 +1,10 @@
-(* program/mktds/mktds_complete_extensions.ML: what is in each complete extension of PA is a theorem of PA. Load after mktds_fresh_names.ML.
+(* program/mktds/mktds_complete_extensions.ML: what is in each complete extension of PA is a theorem of PA.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    A complete extension is a class of codes with the theorems of PA, closed under modus ponens, that has each code or its negation, not both,
    and that refutes for each refuted "for all y, d" an instance d(p), where p is a parameter. If PA does not prove a, the extension is made in
    stages: stage n + 1 is a code that decides the code with the number n (Lindenbaum, Henkin). *)
+use "mktds/mktds_fresh_names.ML";
 structure MKTDSCompleteExtensions =
 struct
   local

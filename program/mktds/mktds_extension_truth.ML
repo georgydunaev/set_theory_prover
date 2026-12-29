@@ -1,8 +1,8 @@
-(* program/mktds/mktds_extension_truth.ML: what a formula of PA says about the points of a complete extension. Load after
-   mktds_extension_points.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
+(* program/mktds/mktds_extension_truth.ML: what a formula of PA says about the points of a complete extension. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    holdsIn(h, c, s): the formula c is in h, if its free variables have the points of the assignment s. The function reading goes through a formula
    and gives |- holdsIn(h, c, s) <-> p, where p speaks of points only. *)
+use "mktds/mktds_extension_points.ML";
 structure MKTDSExtensionTruth =
 struct
   local

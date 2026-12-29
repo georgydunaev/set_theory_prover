@@ -1,8 +1,9 @@
-(* program/mktds/mktds_extension_certificates.ML: certificates in a complete extension. Load after mktds_extension_steps.ML. Untrusted: every
+(* program/mktds/mktds_extension_certificates.ML: certificates in a complete extension. Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    isCorrectIn(h, a, b, c): the set that a and b name has each number up to c exactly if a rule leads to it from smaller members. Such sets exist
    for each c, and any two agree. isTrueIn(h, n): n is a member of such a set. *)
+use "mktds/mktds_extension_steps.ML";
 structure MKTDSExtensionCertificates =
 struct
   local

@@ -1,9 +1,10 @@
-(* program/mktds/mktds_extension_values.ML: codes with values put for their variables. Load after mktds_complete_extensions.ML. Untrusted:
+(* program/mktds/mktds_extension_values.ML: codes with values put for their variables. Untrusted:
    every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    An assignment s gives to a name y the code row(s, y), or ∅ if y keeps its variable. with_values(c, s) is the code c with these values for its
    free variables. It is defined by recursion on c for all of them at once, so that a formula with several values needs one theorem and not one
    for each substitution. *)
+use "mktds/mktds_complete_extensions.ML";
 structure MKTDSExtensionValues =
 struct
   local

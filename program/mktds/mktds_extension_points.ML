@@ -1,8 +1,9 @@
-(* program/mktds/mktds_extension_points.ML: the numbers of a complete extension of PA. Load after mktds_extension_values.ML. Untrusted: every
+(* program/mktds/mktds_extension_points.ML: the numbers of a complete extension of PA. Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    In a complete extension h each term is equal to a parameter. point(h, t) is one such parameter, the same for terms that h makes equal, by
    global choice. So the class points(h) with point_zero, point_next, point_sum and point_product is a model of PA, whose equality is "=". *)
+use "mktds/mktds_extension_values.ML";
 structure MKTDSExtensionPoints =
 struct
   local

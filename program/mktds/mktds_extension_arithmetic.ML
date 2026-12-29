@@ -1,7 +1,8 @@
-(* program/mktds/mktds_extension_arithmetic.ML: arithmetic of the points of a complete extension. Load after mktds_extension_truth.ML.
+(* program/mktds/mktds_extension_arithmetic.ML: arithmetic of the points of a complete extension.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
    The points with 0, next, sum and product are an ordered semiring. ring proves equations of polynomials. *)
+use "mktds/mktds_extension_truth.ML";
 structure MKTDSExtensionArithmetic =
 struct
   local
