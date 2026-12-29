@@ -269,10 +269,15 @@ class MktdsOutline(Outlines):
         self.paths = {name: name for name in self.rows}
 
     def file_of(self, theorem):
-        """The file whose program has the proof: it declares a value of this name."""
+        """The file whose program has the proof: that of the structure which the list of theorems names, or the one that declares a value of this name."""
         if not hasattr(self, "sources"):
             self.sources = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.ML"))
                             if p.stem not in ("mktds_all", "mktds_theorems")}
+            # ("name", "meaning", MKTDSStructure.value): the last structure of the entry has the proof
+            entries = re.findall(r'\("(\w+)",\s*"[^"]*",([^"]*?)\)(?:,|\])', (REPO / SML / "mktds_theorems.ML").read_text(encoding="utf-8"))
+            self.structures = {name: re.findall(r"\b(MKTDS\w+)\.", proof)[-1:] for name, proof in entries}
+        for structure in self.structures.get(theorem, []):
+            return next(name for name, text in self.sources.items() if re.search(rf"^structure {structure}\b", text, re.M))
         value = re.compile(rf"\bval (?:\([^)=]*\b{theorem}\b[^)=]*\)|{theorem}) *=")
         found = [name for name, text in self.sources.items() if value.search(text)]
         if len(found) != 1:

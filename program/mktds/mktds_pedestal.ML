@@ -226,11 +226,11 @@ struct
   val by_name : definition list Array.array = Array.array (256, [])
   fun place name = CharVector.foldl (fn (c, n) => (31 * n + Char.ord c) mod 256) 0 name
   fun definition_of name = List.find (fn d : definition => #name d = name) (Array.sub (by_name, place name))
-  fun symbol_of name =
-    case List.find (fn s : symbol => #name s = name) primitives of
-      SOME s => SOME s
-    | NONE => Option.map (fn d : definition => {name = name, vars = 0, args = Fixed (List.map (fn _ => Term) (#args d)),
-                                                result = #result d}) (definition_of name)
+  (* the symbols in the same way: the primitive ones, and one for each definition *)
+  val symbols : symbol list Array.array = Array.array (256, [])
+  fun enter_symbol (s : symbol) = Array.update (symbols, place (#name s), s :: Array.sub (symbols, place (#name s)))
+  val () = List.app enter_symbol primitives
+  fun symbol_of name = List.find (fn s : symbol => #name s = name) (Array.sub (symbols, place name))
   fun takes (Fixed sorts) given = sorts = given
     | takes (Any sort) given = List.all (fn s => s = sort) given
   fun sort_of e =
@@ -266,7 +266,8 @@ struct
     in
       if symbol_of name <> NONE then raise MKTDS ("defined before: " ^ name)
       else if distinct args andalso sort_of body = result andalso ok [] body then
-        (defined := d :: !defined; Array.update (by_name, place name, d :: Array.sub (by_name, place name)))
+        (defined := d :: !defined; Array.update (by_name, place name, d :: Array.sub (by_name, place name));
+         enter_symbol {name = name, vars = 0, args = Fixed (List.map (fn _ => Term) args), result = result})
       else raise MKTDS ("not a definition: " ^ name)
     end
   (* [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured and
