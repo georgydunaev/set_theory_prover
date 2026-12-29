@@ -1,0 +1,104 @@
+theory MKTD1A;
+# The height U n+ ON of a universe U is an inaccessible cardinal: |U| = U n+ ON is a strong limit, and regular (a subclass
+# smaller than |U| is bounded in it). U may be proper: then |U| = ON.
+section "The height of a universe";
+
+# k = U n+ ON is an ordinal and U <= k c= U, so |U| = |k|. If |k| were a member of k, then k would inject into a member of U,
+# so k would be a member of U and hence of itself.
+lemma thm_class_universe_cardinality : forall U. U class-universe --> |U| = U n+ ON
+proof
+  take U; assume h : U class-universe;
+  note c = andE2 (fwd (thm_class_universe_iff_grothendieck [U]) h);
+  have parts : forall x. x in U n+ ON --> x in U /\ x in ON proof
+    take x; assume m : x in U n+ ON;
+    show x in U /\ x in ON by andE2 (fwd (elem def_binary_intersection [U, ON] [x]) m);
+  qed;
+  have below : forall x. x in U n+ ON --> x in U proof
+    take x; assume m : x in U n+ ON;
+    show x in U by andE1 (use (inst parts [x]) m);
+  qed;
+  note sub = subI below;
+  have same : |U| = |U n+ ON| by bwd (thm_cardinality_eq_iff [U, U n+ ON]) (andI (use (lem_closed_class_injects_into_its_ordinals [U]) c) (use (thm_subclass_implies_card_less_eq [U n+ ON, U]) sub));
+  have isSet : U n+ ON in ON --> |U n+ ON| = U n+ ON proof
+    assume k : U n+ ON in ON;
+    have less : |U n+ ON| in U n+ ON --> |U n+ ON| = U n+ ON proof
+      assume m : |U n+ ON| in U n+ ON;
+      note back = andE2 (fwd (thm_cardinality_eq_iff [|U n+ ON|, U n+ ON]) (thm_cardinality_idempotent [U n+ ON]));
+      note kU = use (use (use (use (lem_closed_class_contains_small_subclasses [U, |U n+ ON|, U n+ ON]) c) (andE1 (use (inst parts [|U n+ ON|]) m))) sub) back;
+      show |U n+ ON| = U n+ ON by botE (negE (thm_not_in_self [U n+ ON]) (bwd (elem def_binary_intersection [U, ON] [U n+ ON]) (andI (in_set k) (andI kU k))));
+    qed;
+    have more : U n+ ON in |U n+ ON| --> |U n+ ON| = U n+ ON proof
+      assume m : U n+ ON in |U n+ ON|;
+      show |U n+ ON| = U n+ ON by botE (negE (thm_not_in_self [U n+ ON]) (subE (use (lem_ordinal_cardinality_sub [U n+ ON]) k) m));
+    qed;
+    have rest : |U n+ ON| = U n+ ON \/ U n+ ON in |U n+ ON| --> |U n+ ON| = U n+ ON proof
+      assume r : |U n+ ON| = U n+ ON \/ U n+ ON in |U n+ ON|;
+      show |U n+ ON| = U n+ ON by orE r (id {|U n+ ON| = U n+ ON}) more;
+    qed;
+    show |U n+ ON| = U n+ ON by orE (use (inst (use (lem_ordinal_trichotomy [|U n+ ON|]) (use (thm_set_cardinality_in_on [U n+ ON]) (in_set k))) [U n+ ON]) k) less rest;
+  qed;
+  have isOn : U n+ ON = ON --> |U n+ ON| = U n+ ON proof
+    assume e : U n+ ON = ON;
+    show |U n+ ON| = U n+ ON by rewrite [e] (fwd (thm_proper_class_iff_cardinality_ordinals [ON]) thm_burali_forti_on_proper);
+  qed;
+  show |U| = U n+ ON by eqTrans same (orE (use (lem_ordinal_class_cases [U n+ ON]) (use (thm_universe_inter_on_is_ordinal [U]) h)) isSet isOn);
+qed;
+
+# The power class of x is a member of U, and U is tight, so it is smaller than U.
+lemma thm_class_universe_strong_limit : forall U. U class-universe --> (forall x. x in U --> |Pow(x)| in |U|)
+proof
+  take U; assume h : U class-universe;
+  note c = andE2 (fwd (thm_class_universe_iff_grothendieck [U]) h);
+  note tight = fwd (unfold def_tight_class [U]) (use (thm_closed_class_is_tight [U]) c);
+  have small : forall x. x in U --> |Pow(x)| in |U| proof
+    take x; assume m : x in U;
+    note p = use (inst (fwd (unfold def_powerful_class [U]) (andE1 (andE2 (andE2 c)))) [x]) m;
+    note s = use (inst (fwd (unfold def_transitive_class [U]) (andE1 c)) [Pow(x)]) p;
+    show |Pow(x)| in |U| by fwd (thm_class_less_iff_cardinality_member [Pow(x), U]) (bwd (use (inst tight [Pow(x)]) s) p);
+  qed;
+  show forall x. x in U --> |Pow(x)| in |U| by small;
+qed;
+
+# B is smaller than U, so B is a member of U, and so is its union, which is an ordinal.
+lemma thm_class_universe_regular : forall U. U class-universe --> (forall B. B c= |U| --> B < |U| --> Union(B) in |U|)
+proof
+  take U; assume h : U class-universe;
+  note c = andE2 (fwd (thm_class_universe_iff_grothendieck [U]) h);
+  note tight = fwd (unfold def_tight_class [U]) (use (thm_closed_class_is_tight [U]) c);
+  note height = use (thm_class_universe_cardinality [U]) h;
+  have bounded : forall B. B c= |U| --> B < |U| --> Union(B) in |U| proof
+    take B; assume s : B c= |U|; assume l : B < |U|;
+    have parts : forall z. z in B --> z in U /\ z in ON proof
+      take z; assume m : z in B;
+      have k : z in U n+ ON by rewrite [height] (subE s m);
+      show z in U /\ z in ON by andE2 (fwd (elem def_binary_intersection [U, ON] [z]) k);
+    qed;
+    have inU : forall z. z in B --> z in U proof
+      take z; assume m : z in B;
+      show z in U by andE1 (use (inst parts [z]) m);
+    qed;
+    have inOn : forall z. z in B --> z in ON proof
+      take z; assume m : z in B;
+      show z in ON by andE2 (use (inst parts [z]) m);
+    qed;
+    have large : U <= B --> Bot proof
+      assume i : U <= B;
+      show Bot by negE (fwd (unfold def_card_less [B, |U|]) l) (use (use (thm_card_less_eq_transitive [|U|, U, B]) (thm_cardinality_injects [U])) i);
+    qed;
+    note b = fwd (use (inst tight [B]) (subI inU)) (bwd (unfold def_card_less [B, U]) (negI large));
+    note u = use (inst (use (thm_universe_union_closed_from_indexed_union [U]) (andI (andE1 c) (andE2 (andE2 (andE2 c))))) [B]) b;
+    note o = use (lem_union_of_ordinal_set_in_on [B]) (andI (in_set b) (subI inOn));
+    show Union(B) in |U| by rewrite [height] (bwd (elem def_binary_intersection [U, ON] [Union(B)]) (andI (in_set u) (andI u o)));
+  qed;
+  show forall B. B c= |U| --> B < |U| --> Union(B) in |U| by bounded;
+qed;
+
+# Tarski's axiom puts an ordinal a into a set u that is a universe; then a is in u n+ ON = |u|.
+lemma thm_inaccessible_above_ordinal : forall a. a in ON --> (exists U. U universe /\ a in |U|)
+proof
+  take a; assume h : a in ON;
+  obtain u where w : u universe /\ a in u by use (TarskiAx [a]) (in_set h);
+  note height = use (thm_class_universe_cardinality [u]) (andE1 (fwd (unfold def_universe [u]) (andE1 w)));
+  have m : a in |u| by rewrite [height] (bwd (elem def_binary_intersection [u, ON] [a]) (andI (in_set h) (andI (andE2 w) h)));
+  show exists U. U universe /\ a in |U| by exI {exists U. U universe /\ a in |U|} [u] (andI (andE1 w) m);
+qed;

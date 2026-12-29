@@ -343,7 +343,7 @@ in
         val un = andE1 h
         val k = CCard U
         val H = EInject (CHBinInter (U,on))
-        val height = use (allE thm_class_universe_cardinality [U]) un
+        val height = use (allE (Mktd1Reader.theorem "thm_class_universe_cardinality") [U]) un
         val idem = allE thm_cardinality_idempotent [U]                          (* ||U|| = |U| *)
         val onK = use (allE thm_set_cardinality_in_on [U]) (andE2 h)
         val cardK = bwd (allE thm_cardinal_iff_own_cardinality [k]) (lift (gl_of h) idem)
@@ -356,10 +356,10 @@ in
         val strongLimit = generalize (#1 (dest_fora strong)) (fn a => suppose (gl_of h) (In a k) (fn m =>
           let
             val aU = andE1 (andE2 (fwd (elem def_bininter_cert [U,on] a) (rw (at height m) (In a H) m)))
-            val small = use (allE (use (allE thm_class_universe_strong_limit [U]) (at un m)) [a]) aU
+            val small = use (allE (use (allE (Mktd1Reader.theorem "thm_class_universe_strong_limit") [U]) (at un m)) [a]) aU
           in bwd (allE thm_class_less_iff_cardinality_member [Power a,k])
                (rw (lift (gl_of m) (eqSym idem)) (In (CCard (Power a)) (CCard k)) small) end))
-        val regular = use (allE thm_class_universe_regular [U]) un
+        val regular = use (allE (Mktd1Reader.theorem "thm_class_universe_regular") [U]) un
       in bwd rule (andI (andI (andI onK cardK) omIn) (andI strongLimit regular)) end))
 end;
 

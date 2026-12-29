@@ -51,7 +51,7 @@ local
     let val g = gl_of small
         val s1 = rw (lift g (own K cardK)) (Sub K (EInject (CHCard L))) (sizeSub small)
     in rw (lift g (own L cardL)) (Sub K L) s1 end
-  fun inNext onA = use (allE thm_in_own_successor_cardinal [subject onA]) onA
+  fun inNext onA = use (allE (Mktd1Reader.theorem "thm_in_own_successor_cardinal") [subject onA]) onA
   fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in ON /\ a <~ X *)
 
   (* ---- the members of A(b), for seq : isAlephSequence(A) and onB : b in ON ---- *)

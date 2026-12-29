@@ -285,6 +285,7 @@ struct
          | "HeredityAx" => SOME (HeredityAx (f ()) (f ()))
          | "SizeLimIff" => SOME (SizeLimIff (f ()))
          | "EpsIndAx" => SOME Thm.EpsIndAx_closed
+         | "TarskiAx" => SOME (Thm.TarskiAx ())
          | _ => NONE
     end
 
