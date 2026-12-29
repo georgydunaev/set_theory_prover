@@ -54,7 +54,7 @@ It is discharged on an instance by the decision rules of §2.6.
 | `Γ : Ctx` | `TCtx_Expression` (exists) | lists of `Fm₀` codes | already guarded (`07_theorems.ML:272`) |
 | `v : Variable` | `TVariable` (exists) | user variable names (§2.4) | a literal name `⦃x⦄` |
 | `W : Theory` | new `TTheory` | `{𝒯, ℱ}` | `𝒯`, `ℱ`, or a variable |
-| `A : Type` | `TType` (exists; used by `axm_meta_instantiation`) | the annotations of `E_Ty` | a literal annotation |
+| `A : Type` | `TType` (exists; no entry quantifies over it since 2026-12-29) | the annotations of `E_Ty` | a literal annotation |
 
 Recommended first phase: quantifiers over syntax sorts range over object-level trees only (`Fm₀`,
 `Class₀`), as the model already assumes (model §2, "quantifiers over syntax sorts range over
@@ -81,7 +81,7 @@ current entry.
   for binders of code variables (`∀(𝛃 : Fm)`), in the usual way.
 - Substitution of an **object** variable `x` does not enter `⟦𝛗⟧`. It stays refused
   (`04_subst.ML:946`, #8111) when `x` may occur there. Schemata that need it use explicit
-  substitution `⟦𝛗⟧⦇t/x⦈`, as `axm_meta_instantiation` already does.
+  substitution `⟦𝛗⟧⦇t/x⦈`.
 
 ### 1.4 Strata
 
@@ -219,10 +219,16 @@ discharges.
    `(𝒯, C ⊢ u)` could be derived without a plain derivation, and S4 could not be applied.
    `ForaR` closes `𝛗` when it is a whole slot of `Holds` (`Holds(W, [𝛗] ⊢ 𝛗)`). **Open:** inside a
    compound quotation (`Holds(W, [] ⊢ ‹⟦𝛗⟧ ⟶ ⟦𝛗⟧›)`) the substitution is still refused.
-2. With 2.9.1 and S4, `axm_meta_instantiation` and `axm_meta_generalisation` become **theorems**:
-   derive the inner sequent once with variables, then apply `Omnis` and `ForaR`.
-   **Two obstacles found in step 9:** both schemas have `v : Variable` and `A : Type` free in the
-   inner sequent, which S4 does not cover; and `ForaR` does not enter a compound quotation.
+2. **Instantiation and generalisation, done 2026-12-29 (GitHub #3):** the postulates
+   `axm_meta_instantiation` and `axm_meta_generalisation` are deleted, also from the allow-list.
+   No proof cited them. The plan was to prove them with `Omnis` and `ForaR`. This is given up, not
+   done: both have `v : Variable` and `A : Type` free in the inner sequent, which S4 does not cover,
+   and `ForaR` does not enter a compound quotation. So no entry states them for `Holds(W, ·)` with a
+   quantified variable name, type, context or theory. What replaces them at object level:
+   - instantiation: the theorem `thm_forall_at_class`,
+     `∀(𝛗 : Fm) ∀(k : Class). (∀x. ⟦𝛗⟧) ⟶ let x = k in ⟦𝛗⟧`, with the fixed bound name `x`;
+   - generalisation: the rule `ForaR` (`rul_generalisation`). There is no theorem: the implication
+     `⟦𝛗⟧ ⟶ ∀x. ⟦𝛗⟧` is false when `x` is free in `𝛗`.
    **Class comprehension, done 2026-12-13 (#8241):** the postulate `axm_meta_class_comprehension` is
    deleted, also from `general_definition_allowlist` (`06_definitions.ML`). It quantified over the
    bound name (`v : Variable`), which no rule can derive from `ComprAx` (the name is an argument).
@@ -257,7 +263,7 @@ discharges.
 | S1 | Substitution lemma for code variables with capturing splice: `V(e[‹φ›/𝛗], ρ) = V(e, ρ[𝛗 := t])` for `φ ∈ Fm₀⁺` with value `t` at `ρ`, no code variable of `φ` captured. Written: model paper, lemma "Splicing a code". | `ForaL` with a code instance |
 | S2 | `ForaR`/`ExisL` over a syntax sort: the quantifier ranges over R-values (`Fm₀`, `Class₀`, `{𝒯, ℱ}`, user names, annotations). | `ForaR` over codes |
 | S3 | Name spaces: no R-value contains an eigenvariable name, so `y ∉ FV(ρ(𝛗))`. | eigenvariable condition with `⟦𝛗⟧` in the context |
-| S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ` of the variables of sorts `Fm`, `Class.Expression`, `Ctx` and `Theory` (false for `Variable` and `Type`). Written: model paper, lemma "Instances of a plain derivation". | `Omnis` on open premises; the clause `Holds(𝒯, ·)`; deriving `axm_meta_instantiation` |
+| S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ` of the variables of sorts `Fm`, `Class.Expression`, `Ctx` and `Theory` (false for `Variable` and `Type`). Written: model paper, lemma "Instances of a plain derivation". | `Omnis` on open premises; the clause `Holds(𝒯, ·)` |
 | S5 | Normal form: the two rewrites of §1.3 terminate, the normal form is unique, and valuation does not change. | structural equality |
 | S6 | `Fm₀⁺` comprehension holds in `M_κ`. Written: model paper, item "Comprehension". | `ComprAx` with `⟦𝛗⟧` |
 | S7 | The measure `(m(e), |e|)` still decreases: `⟦v⟧` with an R-variable splices a tree with `m = 0`; a quantifier over a syntax sort recurses on its body. | well-definedness of `V` |
@@ -377,10 +383,14 @@ display changes (steps 7, 10, 11).
    their codes (a repair), and `⟦𝛗⟧[x/x]` is `⟦𝛗⟧`. Open: the laws that wait for step 7 (§2.7.5).
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
    Done 2026-12-13. Also repaired: a body of Fm₀⁺ took a reflective class term in `ForaL`.
-10. Meta-schemata as theorems; shorter allow-list (§2.9.2). Comprehension done 2026-12-13; open:
-    `axm_meta_instantiation` and `axm_meta_generalisation` (the two obstacles of §2.9.2).
+10. Meta-schemata as theorems; shorter allow-list (§2.9.2). Comprehension done 2026-12-13.
+    `axm_meta_instantiation` and `axm_meta_generalisation` deleted 2026-12-29; their statements about
+    `Holds` are given up, not proved (§2.9.2). Open: `axm_meta_conecessitation` and
+    `def_class_conditional` are still postulates.
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
-    `VDec` done 2026-12-13 (#8242). `EEval` waits for `axm_meta_instantiation` (step 10).
+    `VDec` done 2026-12-13 (#8242). `EEval` no longer waits for
+    `axm_meta_instantiation` (deleted, step 10). Open: `rul_soundness_of_full_theory` and
+    `stm_semantic_completeness_of_full_theory` still use it, and codes of syntax depend on the constructors (GitHub #111).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
 
 Full MKTD1A loads (about 9 minutes) run only detached: `nohup timeout 900 …`, one at a time,

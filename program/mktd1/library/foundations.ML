@@ -339,7 +339,7 @@ val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVa
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
 (* [WHY] rul_forall_abstraction/2.05 are shown for theorems (empty context); the pedestal rule with a context Gamma
-   also needs x not free in Gamma (same formula as in axm_meta_generalisation). *)
+   also needs x not free in Gamma. *)
 val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
   EInject (HP (TpCtxIFV (
     EVar GlobVar.vx,
@@ -411,10 +411,8 @@ fun EI_rul () : Rule = (
 (*     freshness side condition sidconNFV = NFV(X, x, beta) ("variable x     *)
 (*     of type X does not occur free in formula beta"), while rul_generalisation           *)
 (*     (Generalisation_rul) has empty object-level side condition list []    *)
-(*     for Gamma = [] and is paired with its full context-indexed metatheory *)
-(*     counterpart axm_meta_generalisation (generalisation_def_entry_fm), *)
-(*     which explicitly requires the context freshness side condition        *)
-(*     not Ctx.IFV(v, Gamma) via TpNeg (TpCtxIFV (v, Gamma)).                *)
+(*     for Gamma = []. The pedestal rule ForaR has any context, in which     *)
+(*     the variable must not be free.                                        *)
 (* ========================================================================= *)
 
 fun FA_rul () : Rule = (

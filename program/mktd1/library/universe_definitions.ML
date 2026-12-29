@@ -407,110 +407,6 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression =
 (* 3. Section 4 Metalogical Definitions                                       *)
 (* -------------------------------------------------------------------------- *)
 
-(* axm_meta_instantiation:
-   Universal instantiation schema on the metalevel *)
-val def_meta_instantiation_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "axm_meta_instantiation",
-      bound_vars = [vTheory, vA, vG, vphi, vt, vv],
-      body = fn [gW, gA, gG, gphi, gt, gv] =>
-        let
-          val quantifiertypeA = EAnti (EVar gA)
-          val evaltypeA = EEval (EVar gA)
-          val quantifiertypeA_Expression = addexpr evaltypeA
-        in
-          Fora (TyVariable_id (gW, TTheory)) (
-          Fora (TyVariable_id (gA, TType)) (
-          Fora (TyVariable_id (gG, TCtx_Expression)) (
-          Fora (TyVariable_id (gphi, TTruth_Expression)) (
-          Fora (TyVariable_id (gt, quantifiertypeA_Expression)) (
-          Fora (TyVariable_id (gv, TVariable)) (
-            Holds (EInject (HA (ApStmt (
-              EVar gW,
-              EAnti (EVar gG),
-              Fm_EQuote (
-                Impl
-                  (Fora (TyVariable_id (IVariable_t (EVar gv), quantifiertypeA)) (EAnti (EVar gphi)))
-                  (ESubst (
-                    EAnti (EVar gphi),
-                    EInject (HLO (VClass (EAnti (EVar gt)))),
-                    (* [WHY] v : Variable, so the bound variable is IVariable_t (EVar v), as in the
-                       binder above (displayed as the variable-name brackets around v); an EAnti here
-                       would antiquote a Variable, which is not a Variable.Expression. *)
-                    IVariable_t (EVar gv)
-                  ))
-              )
-            ))))
-          ))))))
-        end
-       | _ => raise (excErr "axm_meta_instantiation: bound_vars mismatch")
-    }
-  end;
-
-fun instantiation_def_entry_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_meta_instantiation_cert;
-
-(* axm_meta_generalisation:
-   Context-indexed generalisation rule on the metalevel with context freshness side condition *)
-val def_meta_generalisation_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_general_definition {
-      name = "axm_meta_generalisation",
-      bound_vars = [vTheory, vA, vGamma, vphi, vv],
-      body = fn [gW, gA, gGamma, gphi, gv] =>
-        let
-          val localctx = EVar gGamma
-          val f000 =
-            EInject (HP (TpNeg (
-              EInject (HP (TpCtxIFV (
-                EVar gv,
-                EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar gGamma))))))
-              )))
-            )))
-          val f001 =
-            Holds (EInject (HA (ApStmt (EVar gW, localctx, EVar gphi)))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)
-          val f002 =
-            Holds (EInject (HA (ApStmt (EVar gW, localctx, Fm_EQuote (
-              Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
-            )))))
-        in
-          Fora (TyVariable_id (gW, TTheory)) (
-          Fora (TyVariable_id (gA, TType)) (
-          Fora (TyVariable_id (gGamma, TCtx)) (
-          Fora (TyVariable_id (gphi, TTruth_Expression)) (
-          Fora (TyVariable_id (gv, TVariable)) (
-            Impl f000 (Impl f001 f002)
-          )))))
-        end
-       | _ => raise (excErr "axm_meta_generalisation: bound_vars mismatch")
-    }
-  end;
-
-fun generalisation_def_entry_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_meta_generalisation_cert;
-
-fun generalisation_def_entry_show () = (
-  let
-    open GlobVar
-    val show_types_saved = !show_types
-    val _ = (show_types := (!demo_show_types))
-    val f : Truth.Expression = generalisation_def_entry_fm ()
-    val _ = Truth.Expression.show f
-    val _ = print_endl ""
-    val _ = print_endl (
-      "(A theory " ^ s_wau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
-    )
-    val _ = (show_types := show_types_saved)
-  in
-    ()
-  end
-);
-
 (* axm_meta_conecessitation:
    Co-necessitation rule for the non-r.e. theory of the intended model F *)
 val def_meta_conecessitation_cert : PedestalDefinitions.def_cert =
@@ -2015,7 +1911,7 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. The axm_meta entries of section 4: Pedestal Certificates                         *)
+(* 10. axm_meta_conecessitation (section 4): Pedestal Certificate                *)
 (*     and Multi-Step Sequent Derivations via IncompletenessMKTD1APedestalFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
@@ -2034,23 +1930,7 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
         Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th
       end
 
-    val fm_4_01 = instantiation_def_entry_fm
-    val fm_4_02 = generalisation_def_entry_fm
     val fm_4_03 = conecessitation_def_entry_fm
-
-    fun build_thm_4_01 () =
-      let open GlobVar in
-        Thm.PedestalDef def_meta_instantiation_cert [
-          vTheory, vA, vG, vphi, vt, vv
-        ]
-      end
-
-    fun build_thm_4_02 () =
-      let open GlobVar in
-        Thm.PedestalDef def_meta_generalisation_cert [
-          vTheory, vA, vGamma, vphi, vv
-        ]
-      end
 
     fun build_thm_4_03 () =
       let open GlobVar in
@@ -2060,29 +1940,6 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
       end
 
     (* Multi-step 07_theorems.ML sequent derivations *)
-    fun build_sequent_4_01 () =
-      let
-        open GlobVar
-        val fm_x_in_A = In ctx ctA
-        val fm_fora_x = Fora (TyVariable_id (vx, TClass)) fm_x_in_A
-        val th_id = Ident Fau fm_x_in_A
-        val th_fl = ForaL (Fm_EQuote fm_x_in_A) (EInject (HLO (VClass ctx))) vx th_id
-        val th_imp = ImplR th_fl
-        val fm_imp = Impl fm_fora_x fm_x_in_A
-      in
-        ForaR (Fm_EQuote fm_imp) vx vx TClass th_imp
-      end
-
-    fun build_sequent_4_02 () =
-      let
-        open GlobVar
-        val fm_x_in_A = In ctx ctA
-        val th_imp = ImplR (Ident Fau fm_x_in_A)
-        val fm_imp = Impl fm_x_in_A fm_x_in_A
-      in
-        ForaR (Fm_EQuote fm_imp) vx vx TClass th_imp
-      end
-
     fun build_sequent_4_03 () =
       let
         val th_top = A13 ectx
@@ -2100,13 +1957,8 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
   end
 );
 
-val thm_4_01_finiteness : Thm = IncompletenessMKTD1APedestal.thm_4_01_finiteness;
-val thm_4_01_meta_instantiation : Thm = IncompletenessMKTD1APedestal.thm_4_01_meta_instantiation;
-val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1APedestal.thm_4_02_meta_generalisation;
 val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1APedestal.thm_4_03_meta_conecessitation;
 
-val opt_prf_4_01 : Thm option = SOME thm_4_01_finiteness;
-val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
 
 fun verify_meta_or_incompleteness_opt_prf (SOME th : Thm option) : unit =
@@ -2120,12 +1972,6 @@ fun verify_meta_or_incompleteness_opt_prf (SOME th : Thm option) : unit =
       end
   | verify_meta_or_incompleteness_opt_prf NONE =
       raise Fail "Missing SOME (...) proof on Section 4/5 entry";
-
-fun instantiation_def_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_4_01;
-
-fun generalisation_def_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_4_02;
 
 fun conecessitation_def_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_4_03;
