@@ -159,6 +159,12 @@ class term that denotes c, built from ∅, the names `set1`, ..., of the tags an
 - A constant for a code is written out by the equality of the parts, with one rewrite at the end (`provableAt`). Before, each constant rewrote the whole statement, and one long axiom took more than 10 GB.
 - Equal parts of the stored proofs are merged before they are saved (10 GB became 2 GB), and the tables of a finished proof are emptied.
 
+**The fourth measurement** (2026-12-29, the present library, `--maxheap 11000`): `thm_closure_of_the_list` with its 183 closed formulas is proved in 2.5 minutes, in one piece with a peak of 10.5 GB.
+
+- The pedestal finds a named theorem by a hash of its name (`07_theorems.ML`). The walk through the list of names was about 80% of the time.
+- A finished proof is checked for T, as `InT` does, and then deleted (`release_proof`). The merging of equal parts before a state is saved is gone: it is not needed, and with larger tables it did not end.
+- The facts about codes (sorts, free names, substitutions) are forgotten when there are 100,000. With all of them, the 4.2 million nodes for Löb's theorem would need about 30 GB.
+
 **The second measurement of 4.5** (the same program, 2026-12-28): D1 for `thm_derivable_sequents_closed` is proved in 6.6 minutes with a peak of 3.5 GB (`--maxheap 3300`),
 and all named theorems of that process, the new ones included, derive their statements again from the stored proofs (102 s).
 

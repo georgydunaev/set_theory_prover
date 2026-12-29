@@ -35,13 +35,13 @@ in
       val within = law1 "lem_loeb_list_derives_its_closure" (vari "k") (fn k => suppose [] (isCodeTerm (list,k)) (fn kT =>
         let
           val gl = gl_of kT val M = membersCode k
-          val mV = closedValue (use (freshAll lem_context_members_code_closed [k]) (closedByTerm kT))
+          val mV = closedValue (use (allE lem_context_members_code_closed [k]) (closedByTerm kT))
           fun constant c = closedValue (closedCode [] c)
           fun derived known whole facts goal = SyntaxImageKit.derive gl D known [mV] (lift gl (derivable whole)) facts goal
           val formFacts = map (fn p =>
             let
               val w = termFact (formOf p) val t = codeTermOf w
-              val inside = use (use (use (freshAll thm_provable_is_provable [list,k,formOf p,t]) closure) (both kT (lift gl w)))
+              val inside = use (use (use (allE thm_provable_is_provable [list,k,formOf p,t]) closure) (both kT (lift gl w)))
                              (lift gl (rw (fullyWritten p) (provable (D,formOf p)) (derivable p)))
             in (p,derived [closedValue (closedByTerm w),constant (codeOfTerm p)] (formStepCode p) [inside] (provableCode (M,codeOfTerm p))) end) closureSteps
           fun find x table = #2 (valOf (List.find (fn (y,_) => y = x) table))
@@ -54,7 +54,7 @@ in
       (* c in DerivedCodeTermPairs(D), for a pair c of pairFacts *)
       fun pairMember c =
         let val m = codeFact c val u = codeTermOf m
-            val th = use (freshAll thm_derives_member_by_term [D,c,u,codeTermClass]) (both m (derivable (memberCode (u,codeTermClass))))
+            val th = use (allE thm_derives_member_by_term [D,c,u,codeTermClass]) (both m (derivable (memberCode (u,codeTermClass))))
         in bwd (elem derivedPairsDef [D] c) (andI (andE1 (partsAreSets (in_set m))) th) end
       val premise = law1 "thm_loeb_steps_of_the_list" (vari "k") (fn k => suppose [] (isCodeTerm (list,k)) (fn kT =>
         let
@@ -69,7 +69,7 @@ in
       (* th : Löb's theorem or the second one, with the terms ts for its letters after l and k; its first premise is DerivesLoebSteps(l,k) *)
       fun without nm letters th = law nm (map vari ("k" :: letters)) (fn ts =>
         let
-          val th = freshAll th (list :: ts)
+          val th = allE th (list :: ts)
           fun conjuncts (EInject (HP (TpConj [a,b]))) = a :: conjuncts b | conjuncts f = [f]
           val rest = tl (conjuncts (#1 (dest_impl (concl th))))
         in suppose [] (conjAll rest) (fn h =>

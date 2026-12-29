@@ -400,7 +400,8 @@ table under \code{nm} (re-entry is permitted only for the identical statement) a
 citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered strictly
 earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
 axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
-the stored proof (\#8220).
+the stored proof (\#8220). \code{release\_proof nm} checks the stored proof as $\proofctor{InT}$ does and then deletes it: the citation
+stays valid, but its proof and its footprints can no longer be read. Only the programs in \code{program/experiments} call it.
 
 \paragraph{Proof aliases ($\proofctor{Alias}$, $\proofctor{Slot}$).}
 A derived rule (an SML function from theorems to a theorem) is recorded as one node
