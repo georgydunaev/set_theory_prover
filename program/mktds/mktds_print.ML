@@ -1,6 +1,6 @@
-(* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Load after
-   mktds_pedestal.ML and shared/libs/{unicodedefs,notation,display_name}.ML. Untrusted: display only. *)
-
+(* program/mktds/mktds_print.ML: terms, formulas, side conditions and theorems of MKTDS as text. Untrusted: display only. *)
+use "mktds/mktds_pedestal.ML";
+use "shared/libs/display_name.ML";
 structure MKTDSPrint =
 struct
   local open MKTDSLanguage in
@@ -9,6 +9,35 @@ struct
     (* a sign of notation.ML, without the space that some of them carry, between two spaces *)
     fun between a sign b = a ^ " " ^ String.concat (String.tokens (fn c => c = #" ") sign) ^ " " ^ b
     fun commas ts = String.concatWith ", " ts
+    (* ---- "Bot" and '0101'b (operator, 2026-12-29) ----
+       A list of bits is made by bit0 and bit1 from the empty class. '0101'b is the list with these bits, the first one outside.
+       A name in quotation marks is the list of the bits of its characters, eight for each, the highest first, as the pedestal
+       writes it (MKTDSPedestal.statement; docs/reference/syntaxes/mktds_syntax.tex, section Codes).
+       [WHY] A list is shown as a name if all its characters are visible ASCII characters or spaces, else by its bits. So two
+       lists never look the same. The empty list stays the empty class, because most empty classes are no lists of bits. *)
+    fun bit_list bits = List.foldr (fn (b, t) => Node (if b then "bit1" else "bit0", [], [t])) (Node ("empty_class", [], [])) bits
+    fun name_code name =
+      let fun bits (_, 0, bs) = bs | bits (c, n, bs) = bits (c div 2, n - 1, (c mod 2 = 1) :: bs)
+      in bit_list (List.concat (List.map (fn c => bits (Char.ord c, 8, [])) (String.explode name))) end
+    fun bits_of e =
+      case e of
+        Node ("bit0", _, [t]) => Option.map (fn bs => false :: bs) (bits_of t)
+      | Node ("bit1", _, [t]) => Option.map (fn bs => true :: bs) (bits_of t)
+      | Node ("empty_class", _, _) => SOME []
+      | _ => NONE
+    fun name_of bits =
+      let
+        fun visible c = c >= 32 andalso c < 127 andalso c <> Char.ord #"\""
+        fun go ([], cs) = SOME (String.implode (List.rev cs))
+          | go (bs, cs) =
+              if length bs < 8 then NONE
+              else let val c = List.foldl (fn (b, c) => 2 * c + (if b then 1 else 0)) 0 (List.take (bs, 8))
+                   in if visible c then go (List.drop (bs, 8), Char.chr c :: cs) else NONE end
+      in go (bits, []) end
+    fun shown_bits bits =
+      case name_of bits of
+        SOME name => "\"" ^ name ^ "\""
+      | NONE => "'" ^ String.concat (List.map (fn b => if b then "1" else "0") bits) ^ "'b"
     fun term e =
       case e of
         Var x => variable x
@@ -26,7 +55,7 @@ struct
            | ("omega", []) => s_omega
            | ("choice", [a]) => s_eps_set ^ "(" ^ term a ^ ")"
            | ("empty_class", []) => s_empty_set
-           | _ => prefix s xs es)
+           | _ => (case bits_of e of SOME bits => shown_bits bits | NONE => prefix s xs es))
     and atom e = case e of Var _ => term e | Meta _ => term e | _ => "(" ^ term e ^ ")"
     and prefix s xs es =
       s ^ (if null xs andalso null es then ""

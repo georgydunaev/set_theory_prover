@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Local notation in theory files: tools/theory_notation.py writes it out, and the type checker reads the result."""
+import os
+import sys
+import tempfile
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from tools import theory_files, theory_notation, view_obt  # noqa: E402
+from tools.theory_check import obt_verdicts  # noqa: E402
+
+FIELD = os.path.join(REPO, "texts", "common", "ordered_field.obt")
+SIGNS = """Notation signs (M : Mon) ;
+let F := (el M) ;
+let 1 := (one M) ;
+let x * y := (mul M x y) ;
+let x = y := (Id F x y) ;
+End ;
+"""
+
+
+def words(text):
+    return [t[1] for t in theory_notation.Reader(text).tokens]
+
+
+def written(text, notations=None):
+    return theory_notation.written_out(text, notations or {}, "t.obt")[0]
+
+
+class TestTheoryNotation(unittest.TestCase):
+    def gives(self, text, expected):
+        self.assertEqual(words(written(text)), words(expected))
+
+    def refuses(self, text, message):
+        with self.assertRaises(theory_notation.NotationError) as caught:
+            written(text)
+        self.assertIn(message, str(caught.exception))
+
+    def test_a_text_without_the_forms_stays(self):
+        text = "# Section\nSchema a (where : A) : B := (f where) ;\nThm by : (at x) := sym ;\n"
+        self.assertEqual(written(text), text)
+        mixed = "Thm  a :  b := c ;  # kept\n" + "Section (A : type) ;\nThm d : A := e ;\nEnd ;\n"
+        self.assertTrue(written(mixed).startswith("Thm  a :  b := c ;  # kept\n"))
+
+    def test_sections(self):
+        self.gives("Section (A : type) ; Schema i (x y : A) : A := x ;\n"
+                   "Section (h : (P A)) ; Thm t : (P A) := h ; Axm a (f(x : A) : A) : (Q f) ; End ; Thm s : A := c ; End ; Thm u : B := b ;",
+                   "Schema i (A : type) (x : A) (y : A) : A := x ; Schema t (A : type) (h : (P A)) : (P A) := h ;\n"
+                   "Axm a (A : type) (h : (P A)) (f(x : A) : A) : (Q f) ; Schema s (A : type) : A := c ; Thm u : B := b ;")
+
+    def test_lines_keep_their_numbers(self):
+        text = SIGNS + "Section (M : Mon) ;\nopen signs M ;\n\nThm a :\n  1 = 1\n:= p ;\nEnd ;\nThm last : x := y ;\n"
+        result = written(text)
+        self.assertEqual(result.count("\n"), text.count("\n"))
+        line = lambda t, word: next(i for i, s in enumerate(t.split("\n")) if word in s)
+        for word in (" a ", " last "):
+            self.assertEqual(line(result, word), line(text, word))
+
+    def test_signs(self):
+        head = "Section (A : type) ; let x + y := (p x y) ; let x - y := (m x y) ; let - x := (n x) ; let x * y := (t x y) ;" \
+               "let x <= y := (le x y) ; let |x| := (abs x) ; let inv x := (i x) ; let two := (s 1) ; "
+        for term, expected in {
+                "a + b * c <= d": "(le (p a (t b c)) d)", "a + b + c": "(p (p a b) c)", "a - b - c": "(m (m a b) c)", "a - (b - c)": "(m a (m b c))",
+                "- a + b": "(p (n a) b)", "|a * b| * |c|": "(t (abs (t a b)) (abs c))", "inv a * b": "(t (i a) b)", "inv (a * b)": "(i (t a b))",
+                "f a + g (x. x + a)": "(p (f a) (g (x. (p x a))))", "(two)": "(s 1)", "(two a)": "((s 1) a)",
+                "(Sigma (x : A) * x * x)": "(Sigma (x : A) * (t x x))", "| -a|": "(abs (n a))"}.items():
+            with self.subTest(term=term):
+                self.gives(f"{head} Thm a : {term} := q ; End ;", f"Schema a (A : type) : {expected} := q ;")
+        self.refuses(head + "Thm a : - a * b := q ; End ;", "parentheses")
+        self.refuses(head + "Thm a : a <= b <= c := q ; End ;", "expected :=")
+        self.refuses(head + "Thm a : a / b := q ; End ;", "no notation /")
+        self.refuses(head + "Thm a : inv := q ; End ;", "argument")
+
+    def test_where(self):
+        self.gives("Schema a (x : A) : (P b) := (q b c) where b := (f x) and c := (g b) ;",
+                   "Schema a (x : A) : (P (f x)) := (q (f x) (g (f x))) ;")
+        self.refuses("Schema a (x : A) (y : (P b)) (z : A) : B := c where b := (f z) ;", "z has another meaning here")
+        self.refuses("Schema a (x : A) : B := c where x := y ;", "parameter")
+
+    def test_no_variable_is_captured(self):
+        """A local name means everywhere what it meant where it was declared."""
+        head = "Section (K : type) ; let F := (rel K) ; let ex y := (Ex (z : A) -> (R y z)) ; "
+        self.refuses(head + "Thm a : (All (K : type) -> F) := p ; End ;", "K has another meaning here")
+        self.refuses(head + "Thm a : (All (rel : type) -> F) := p ; End ;", "rel has another meaning here")
+        self.refuses(head + "Schema a (K : type) : F := p ; End ;", "declared twice")
+        self.gives(head + "Schema a (z : A) : (ex z) := p ; End ;",
+                   "Schema a (K : type) (z : A) : (Ex (z1 : A) -> (R z z1)) := p ;")
+        # a bound variable hides a local name, as an inner name does elsewhere
+        self.gives(head + "Thm a : (All (F : type) -> F) := p ; End ;", "Schema a (K : type) : (All (F : type) -> F) := p ;")
+
+    def test_notation_blocks(self):
+        _, notations = theory_notation.written_out(SIGNS, {}, "s.obt")
+        text = "Section (N : Ring) (x : A) ; open signs (mon N) ; Thm a : x * 1 = x := p ; End ;"
+        self.assertEqual(words(written(text, notations)), words(
+            "Schema a (N : Ring) (x : A) : (Id (el (mon N)) (mul (mon N) x (one (mon N))) x) := p ;"))
+        self.refuses(text, "no Notation signs")
+        self.refuses(SIGNS + SIGNS, "already")
+        self.refuses(SIGNS + "Section (N : Ring) ; open signs ; End ;", "1 argument")
+
+    def chain(self, steps):
+        return SIGNS + f"Section (M : Mon) ; open signs M ; Schema a (x y z : F) (e : x = y) : x = y := calc {steps} ; End ;"
+
+    def test_calc(self):
+        def proof(steps):
+            tokens = words(written(self.chain(steps)))
+            return " ".join(tokens[len(tokens) - tokens[::-1].index(":="):-1])
+
+        def core(text):
+            return " ".join(words(text))
+        self.assertEqual(proof("x = y by e"), "e")
+        self.assertEqual(proof("y = x by sym e"), core("(eq_sym (el M) x y e)"))
+        self.assertEqual(proof("z * x = z * y by e"),
+                         core("(eq_map (el M) (el M) (u. (mul M z u)) x y e)"))
+        self.assertEqual(proof("z * x = z * y by e at z * x"), "e")
+        self.assertEqual(proof("x = y by e = z by f a = x by g"),
+                         core("(eq_trans (el M) x y x e (eq_trans (el M) y z x (f a) g))"))
+        self.refuses(self.chain("x = x by e"), "same term")
+        self.refuses(self.chain("x * z = y * z by e at z"), "does not change a part")
+        self.refuses("Section (A : type) ; Thm a : A := calc x = y by e ; End ;", "calc needs")
+
+    def test_errors_name_the_place(self):
+        self.refuses("Section (A : type) ;\nThm a : A := ;\nEnd ;", "t.obt, line 2: expected a term")
+        self.refuses("Section (A : type) ;\nThm a : A := b ;", "expected End ;")
+        self.refuses("Section (A : type) ; Type T Formation T : type ; End ; End ;", "expected Schema")
+
+    def test_the_type_checker_decides(self):
+        """A wrong step is refused by the type checker, and a file sees the Notation blocks of the files it uses."""
+        with tempfile.TemporaryDirectory() as folder:
+            def verdict(name, proof):
+                path = os.path.join(folder, name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(f'use "{os.path.relpath(FIELD, folder)}";\nSection (K : OrderedField) ;\nopen field_signs K ;\n'
+                            f"Schema new (x y : F) (e : x = y) : 1 * x = y :=\n  calc 1 * x = x by {proof} = y by e ;\nEnd ;\n")
+                return obt_verdicts(path)
+            self.assertEqual([b["problem"] for b in verdict("right.obt", "rone_left R x")], [None])
+            self.assertIsNotNone(verdict("wrong.obt", "rone_left R y")[0]["problem"])
+            refused = verdict("unread.obt", "")
+            self.assertIn("line 5: expected a term", refused[0]["problem"])
+
+    def test_the_viewer(self):
+        with open(FIELD, encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual("".join(t[1] for t in view_obt.read_tokens(text)), text)
+        page = view_obt.page(view_obt.lines_of(text, True), "f.obt", True, None, view_obt.links_of(FIELD, text, True))
+        places = view_obt.declarations(text)
+        self.assertIn("field_signs", places)
+        row = next(line for line in page.split("\n") if "fmul_cancel</span>" in line)
+        self.assertIn('<a href="commutative_ring.html#L', row)     # F, from the signs of the ring
+        self.assertIn('<span class="mark">≠</span>', row)
+        self.assertIn('<span class="keyword">calc</span>', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

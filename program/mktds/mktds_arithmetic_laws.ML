@@ -1,9 +1,9 @@
 (* program/mktds/mktds_arithmetic_laws.ML: PA proves the laws of + and * for closed terms, and a procedure proves equations by them.
-   Load after mktds_arithmetic_equations.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_selector_proofs.ML.dev.md.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    Up to provable equality the closed terms are the natural numbers, so that later files calculate with them instead of a class of
    numbers of their own. *)
+use "mktds/mktds_arithmetic_equations.ML";
 structure MKTDSArithmeticLaws =
 struct
   local

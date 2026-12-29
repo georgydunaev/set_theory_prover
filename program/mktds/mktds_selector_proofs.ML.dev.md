@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_explicit_selectors.ML, mktds_tree_programs.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_proofs.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_proof_formula.ML, mktds_proof_predicate.ML, mktds_diagonal_predicate.ML, mktds_diagonal_lemma.ML, mktds_provability.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -34,6 +34,22 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 - `[WHY]` `isProvabilityOperator` speaks of all sets a. A provability predicate of arithmetic is extended by reading every set that is no
   formula of arithmetic as ⊥ (an argument on paper).
 
+## Explicit selectors
+
+- `[WHY]` w takes the pair (t, a) to the formula "t is a proof of a", with t any set. The open variable is one of the terms, so one formula with the
+  variable x says something of all x, as with b.
+- `[WHY]` h decides only by formulas "r is a proof of b" and not by any formula: such a term is primitive recursive for these, and for any formula it need not exist.
+- `[WHY]` The selector contains a term t for a proof of "⊥ ⟶ x is no proof of ⊥". d proves this formula, so t exists, but the operations do not name it.
+  So `consistency_scheme_selected` has t as a variable, and `consistency_scheme_has_selector` says "for some t".
+
+## Primitive recursive functions
+
+- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. That the
+  two notions agree, by the numbers of `tree_numbers`, is an argument on paper.
+- `[WHY]` Functions are given by programs, and not as sets of pairs: then no set of all trees is needed.
+- `[WHY]` "left" and "right" leave a leaf as it is, and recursion treats an input without a second part as a leaf. So each program is total.
+- `instances_are_primitive_recursive` needs no recursion: c(n) contains the numeral n itself as a part.
+
 ## Examples
 
 The hypotheses about a theory are satisfied together by examples, which are theorems: `selector_proof_example`,
@@ -45,7 +61,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `peano_arithmetic` is a least class: it contains the axioms of `scheme_names` and, with a, each "for all y, a". So generalisation
   is no rule of proof, and `arithmetic_generalisation` proves that it holds.
 - `[WHY]` The logical axioms and induction speak of all sets, not only of formulas of PA, because `isTheory` and `hasInstances` do. Only names
-  and terms are restricted. This proves no new formula of PA (an argument on paper): read each largest part that is no formula of PA
+  and terms are restricted. This proves no new formula of PA (an argument on paper; for trees
+  it is the theorem `tree_theory_proves_parts`): read each largest part that is no formula of PA
   as ⊥. That commutes with ⟶, with "for all y" and with the substitution of terms for variables, it keeps "y is not free in a", and so it takes
   axioms to axioms and proofs to proofs.
 - `[WHY]` The axioms for S, + and · are given for all terms s and t, not as universal sentences. The sentences follow by `arithmetic_generalisation`.
@@ -70,6 +87,47 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` `code_least(y, z, u, r, s, q)` has r twice, as r with the variable y and as s with the variable u. A theorem about two
   substitutions one after the other is then not needed; for given formulas both codes are computed.
 - `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y", because then its base case and its step use the axioms for + directly.
+- `[WHY]` The axiom of replacement is "(for all y, c) ⟶ (for all y, c)" ⟶ s = t ⟶ c(s) ⟶ c(t). The premise is provable, so the theory is the
+  same. It shows y and c: without it nothing in the axiom bounds the size of c, and a check of proofs in PA could not be a bounded formula.
+- Truth (`mktds_arithmetic_truth.ML`): `holds(c, s)` is "PA proves c with the numerals of the environment s put for its variables", and
+  `decided(c, s)` is "PA proves or refutes it". `[WHY]` No truth definition with sets: for formulas with bounded quantifiers this one has the
+  same laws, if PA is consistent.
+- `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
+  says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
+- Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;
+  `true_judgements` has the true ones. The list `rules` has 50 rules. Each is sound (`soundness`), and each true judgement comes by one of them
+  from judgements with smaller numbers (`by_rules`). `[WHY]` The numbers must get smaller, because the certificate is checked from below;
+  the trees `says_...` are padded for this (comment there).
+- `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
+  about the certificate. `code_step` is the disjunction of the 50 formulas, and `rules_describe_true_numbers` says what it means.
+- The proof predicate (`mktds_proof_formula.ML`): a certificate for x is the number y of a triple (a, b, c); the formula `code_certificate`
+  says what a, b and c are, and `code_proof_predicate` is `code_least` of it. `[WHY]` One number y for the three: `code_least` searches one number.
+- `[WHY]` `step_is_decided` has no hypothesis about a and b. The search meets numbers y that are no certificates, and PA must refute them.
+- `[WHY]` `code_certificate` has its variable as an argument, for the two copies that `code_least` needs. `closing` computes both instances at a
+  numeral, and they are the same term, so the pedestal needs no proof that they are equal.
+- `least_number` is an ML function: from a proof that a numeral has a property it gives the least one. It is used twice: for the least
+  certificate, and to prove by contradiction that a certificate is right about each number up to c.
+- `[WHY]` `closing_of` has a table. Without it nested quantifiers take exponential time, as a symbol is closed itself and in its definition.
+- `[WHY]` The search of `mktds_tree_order.ML` looks for the way first and proves it afterwards, with a table of answers. Building the theorems
+  during the search took minutes for the axioms of PA.
+- `[WHY]` Bound names inside these theorems are unusual (`c'`, `p'`): a bound name catches a variable of a code that is put in later, and the
+  pedestal then refuses the substitution ("term is not free").
+
+## Fixed points and provability in PA
+
+- A proof in PA of a tree can go through sets that are no trees, and such a proof has no number. `tree_part(c)` is c with each largest part
+  that is no tree replaced by one constant (`mktds_tree_proofs.ML`). It takes axioms to axioms, so a tree that PA proves has a proof that is a tree.
+- `[WHY]` "x and y are different" is a judgement with rules, not a side condition of the ML function that lists the rules: the third derivability
+  condition needs each rule as a formula of PA, with nothing outside.
+- `[WHY]` The quotation of a tree is a term built from 0, 1 and the term for pairs, not the numeral of its number. Rules on trees can check it, and the
+  quotation of a pair is made from those of its parts.
+- `MKTDSJudgementFormula` and `MKTDSJudgementPredicate` are functors: the certificate method gives a formula, and the theorem that PA decides it as it should, for
+  each kind of judgement. The instances are the proofs and the diagonal pairs (twice, as `code_least` needs two copies of its formula).
+- The diagonal formula says "w is the number of a pair (g, r), r is a quotation of c, and g is c with r put for x". `[WHY]` The pair: the premises of
+  a rule must have smaller numbers than its conclusion, so the conclusion shows r. The fixed point then speaks of the number of the pair (g, r), whose first part is g.
+- `[WHY]` The variable w gets any numeral, also one that is no number of a tree: the search for the least w tries them all (`number_of_pair_has_parts`).
+- `[WHY]` `least_is_equivalent` is an equivalence in PA. `least_is_decided` alone says nothing if PA does not decide q(n), as for the provability formula.
+- `provability_of(a)` speaks of `tree_part(a)`. `[WHY]` Then it is a formula for each set a, as `isProvabilityOperator` wants.
 
 ## The standard model of PA
 

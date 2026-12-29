@@ -1,7 +1,9 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_search.ML and
-   mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
-
+   read from library.mktds; the other theorems have their proofs in Standard ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
+use "mktds/mktds_reader.ML";
+use "mktds/mktds_explicit_selectors.ML";
+use "mktds/mktds_tree_programs.ML";
+use "mktds/mktds_provability.ML";
 structure MKTDSTheorems =
 struct
   local
@@ -53,9 +55,10 @@ struct
     val library_entries : entry list =
       List.map sml_entry
         let
-          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
+          open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSExplicitSelectors MKTDSTreePrograms MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
                MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets MKTDSArithmeticNumbers
                MKTDSSubstitutionValues MKTDSArithmeticSearch
+          fun from_consistency th = MKTDSPedestal.impI (MKTDSPedestal.concl MKTDSArithmeticSets.hc) th
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -87,6 +90,14 @@ struct
             inconsistency_scheme_only_instances),
            ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
             strong_proof_gives_selector),
+           ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a term t for: Bot --> x is no proof of Bot",
+            consistency_scheme_selected),
+           ("consistency_scheme_has_selector", "the term t exists, so the consistency scheme has an explicit selector", consistency_scheme_has_selector),
+           ("consistency_scheme_has_selector_proof", "the consistency scheme with its explicit selector has a selector proof",
+            consistency_scheme_has_selector_proof),
+           ("explicit_gives_provable", "if d proves that t is a proof of a, it proves that a is provable", explicit_gives_provable),
+           ("inconsistency_scheme_has_no_selector", "if d does not prove b(Bot), no term is a selector for the scheme 'x is no proof of b(Bot)'",
+            inconsistency_scheme_has_no_selector),
            ("numerals_are_terms", "the numerals are terms of Peano arithmetic", numerals_are_terms),
            ("arithmetic_is_theory", "coded Peano arithmetic contains propositional logic", arithmetic_is_theory),
            ("arithmetic_generalisation", "the rule of generalisation: if PA proves a, it proves 'for all y, a'", arithmetic_generalisation),
@@ -126,9 +137,54 @@ struct
            ("each_pair_has_a_name", "each pair of a proof and a formula, both trees, has a numeral as its name", each_pair_has_a_name),
            ("substitution_parts", "what the result of a substitution is, for each kind of code", substitution_parts),
            ("substitution_is_unique", "a substitution has one result", substitution_is_unique),
+           ("programs_have_one_result", "a program on trees has at most one result for each input", programs_have_one_result),
+           ("programs_are_total", "a program on trees has a result for each tree", programs_are_total),
+           ("instances_are_primitive_recursive", "for each code c one program computes c(n) from the numeral n", instances_are_primitive_recursive),
+           ("strong_proof_gives_primitive_recursive_selector", "if PA proves 'for all x, c', the instances of c have a primitive recursive selector",
+            strong_proof_gives_primitive_recursive_selector),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
+           ("name_rules", "each name is empty or a shorter name with a bit in front", MKTDSProofRules.name_rules),
+           ("term_rules", "each term of PA is a variable, zero, a successor, a sum or a product", MKTDSProofRules.term_rules),
+           ("proof_rules", "each proof is an axiom or a proof by modus ponens from two proofs", MKTDSProofRules.proof_rules),
+           ("closing_is_unique", "the numerals of an environment, put for its variables in a code, give one result", MKTDSArithmeticValues.closing_is_unique),
+           ("codes_are_closed", "in each code the numerals of an environment can be put for its variables", MKTDSArithmeticValues.codes_are_closed),
+           ("equation_is_decided", "an equation holds in an environment exactly if PA proves it for the values", MKTDSArithmeticTruth.equation_is_decided),
+           ("negation_is_decided", "if PA decides a, it decides not a, which holds exactly if a does not", MKTDSArithmeticTruth.negation_is_decided),
+           ("conjunction_is_decided", "if PA decides a and b, it decides 'a and b', which holds exactly if both hold",
+            MKTDSArithmeticTruth.conjunction_is_decided),
+           ("disjunction_is_decided", "if PA decides a and b, it decides 'a or b', which holds exactly if one of them holds",
+            MKTDSArithmeticTruth.disjunction_is_decided),
+           ("bounded_all_is_decided", "'for all y up to t, c' holds exactly if c holds for each numeral up to the value of t",
+            MKTDSArithmeticTruth.bounded_all_is_decided),
+           ("bounded_some_is_decided", "'for some y up to t, c' holds exactly if c holds for a numeral up to the value of t",
+            MKTDSArithmeticTruth.bounded_some_is_decided),
+           ("number_names_one_tree", "if PA is consistent and proves two codes of numbers equal, they are numbers of the same tree",
+            from_consistency MKTDSTrueNumbers.equal_trees),
+           ("rules_describe_true_numbers",
+            "if a and b name the smaller numbers of true judgements, one formula of PA says that n is the number of a true judgement",
+            from_consistency MKTDSTrueNumbers.rules_describe_true_numbers),
+           ("proof_predicate_of_arithmetic", "a formula of PA is its proof predicate: PA proves or refutes each instance, as it should",
+            MKTDSProofPredicate.proof_predicate_of_arithmetic),
+           ("consistency_instances_provable", "for each u with a number, PA proves that u is no proof of falsity",
+            MKTDSProofPredicate.consistency_instances_provable),
+           ("tree_theory_proves_parts", "if PA proves a, then PA with the axioms that are trees proves the tree part of a", MKTDSTreeProofs.tree_theory_proves_parts),
+           ("trees_have_tree_proofs", "if PA proves a tree, some tree is a proof of it", MKTDSTreeProofs.trees_have_tree_proofs),
+           ("least_is_equivalent", "if n is the least numeral for which PA proves r, then PA proves that q(n) is equivalent to 'the least number with r has q'",
+            from_consistency least_is_equivalent),
+           ("results_are_codes", "a term that is a code, put for a variable in a code, gives a code", results_are_codes),
+           ("substituted_variable_is_absent", "a variable that is not free in t is not free in c with t put for it", substituted_variable_is_absent),
+           ("number_of_pair_has_parts", "a tree with the number of a pair is a pair of trees", from_consistency MKTDSTrueNumbers.number_of_pair_has_parts),
+           ("trees_have_quotations", "each tree has a quotation", MKTDSDiagonalLemma.trees_have_quotations),
+           ("quotation_is_number", "the value of a quotation of a tree is the number of the tree", MKTDSDiagonalLemma.quotation_is_number),
+           ("quotation_is_unique", "a tree has one quotation", MKTDSProvability.quotation_is_unique),
+           ("fixed_points_exist", "the diagonal lemma: for a formula f and a formula a, some g is provably equivalent to: f of the number of g and its quotation, implies a",
+            MKTDSDiagonalLemma.fixed_points_exist),
+           ("provable_from_theorem", "if PA proves a and the closed term t has the number of a, PA proves the formula 'the formula with the number t is provable'",
+            MKTDSProvability.provable_from_theorem),
+           ("theorems_are_provable", "the first condition of Hilbert, Bernays and Loeb: if PA proves a, it proves that a is provable",
+            MKTDSProvability.theorems_are_provable),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
@@ -163,7 +219,10 @@ struct
            demonstration ("inconsistency_example", "a theory that satisfies the hypotheses of unprovability_of_inconsistency_not_provable",
             inconsistency_example),
            demonstration ("inconsistency_scheme_example", "a theory with a name of a pair, that satisfies the hypotheses of inconsistency_scheme_only_instances",
-            inconsistency_scheme_example)]
+            inconsistency_scheme_example),
+           demonstration ("consistency_selector_example", "a consistent theory that satisfies the hypotheses of consistency_scheme_has_selector",
+            consistency_selector_example),
+           demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
     val entries : entry list = system_entries @ library_entries
   end

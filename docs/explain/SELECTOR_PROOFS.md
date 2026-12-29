@@ -4,7 +4,8 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 [arXiv:2403.12272](https://arxiv.org/abs/2403.12272), 2024 ("the paper"). One lemma is from E. Gadsby, *Properties of Selector
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions and proofs:
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
-its standard model: `program/mktds/mktds_arithmetic_model.ML`;
+the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
+primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`; fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
@@ -59,21 +60,26 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 |---|---|---|
 | series {F(0), F(1), ...}, Section 1.2 | a class f with a set `value(f, n)` for each n in i, `isSeries` | f and i are any classes; the paper has primitive recursive series |
 | "u : F", proof predicate | `isProofOf(u, a, d)` | proofs are trees, not numbers |
-| selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term |
-| the formula "u : F" inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; not proved for a concrete d |
+| selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term: `isPrimitiveRecursive(s, i)`, below |
+| the formula "u : F" inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic` |
 | selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
 | Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
 | Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union`, `proof_in_tower`, `tower_is_consistent` | for any theory d and any added axioms f(0), f(1), ...; that f(n) is Con(PA_n) needs the proof predicate of PA |
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
-| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate is not defined in PA yet; see section 7 |
+| the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS, not in PA |
+| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
 | Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
 | second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
+| the same in the form (7), "s(x) is a proof of ¬ x:⊥" | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
+| ... as a selector proof ⟨s, v⟩ | `consistency_scheme_has_selector_proof` | hypothesis: s(n) and f(n) are what the selector and the scheme name at n (`isVerifier`) |
+| (7) gives (6), Section 4 | `explicit_gives_provable` | hypothesis: d proves b(a) from "t is a proof of a" |
+| {¬ x:□⊥} has no selector | `inconsistency_scheme_has_no_selector` | no term at all, primitive recursive or not |
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
@@ -81,8 +87,22 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
 Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`,
-`inconsistency_scheme_example`, `consistent_theory_proves_rules`. These are small
+`inconsistency_scheme_example`, `consistency_selector_example`, `no_selector_example`, `consistent_theory_proves_rules`. These are small
 models, not PA.
+
+### Explicit selectors
+
+In the form (7) the theory d has terms for proofs: `value(w, (t, a))` is its formula "t is a proof of a". `hasSelectorTerms(w, k, q, h, d)` says
+what the short proof of Section 5.2 needs: d is a theory, each theorem of d has a term, k applies a proof of an implication, q(x, a) proves "x is no proof of a" if this
+is so, and h decides between two terms by the question whether r is a proof of b. The selector is `consistency_selector`: if x is a proof of ⊥, apply a proof of
+"⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
+
+For PA these are hypotheses still. PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So a
+selector is a formula there and not a term, and q(x, ⊥) needs that PA proves its own Σ₁-completeness, which belongs to the conditions of Hilbert,
+Bernays and Löb.
+
+A primitive recursive function is given by a program on trees (`tree_programs`). Each program has exactly one result for each tree:
+`programs_have_one_result`, `programs_are_total`.
 
 ## 5. Remarks on the paper
 
@@ -100,8 +120,8 @@ models, not PA.
 
 ## 6. What is not formalised
 
-The proof predicate of Peano arithmetic, as a formula of PA, and the three conditions for it; the selector of Section 3; selectors that are
-primitive recursive terms; the coded theory MKTDS itself and its own consistency scheme.
+The second and the third condition of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
+selector of the consistency scheme as a formula of PA, and that it is primitive recursive; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
 
@@ -110,17 +130,26 @@ numerals name the pairs (u, a) where u is a proof of a, and the odd ones the oth
 argument on paper.) The paper means the usual numbering, so m has to be fixed first, by a definition that follows the way proofs are built.
 
 1. PA decides each equation between closed terms: done, `arithmetic_decides_equations`.
-2. PA decides each closed formula whose quantifiers are bounded by terms. The step for one quantifier is done, `bounded_all_decided`; for a
-   given formula p it is used once for each quantifier.
+2. PA decides each closed formula whose quantifiers are bounded by terms. Done for each given formula: one theorem
+   for each connective and quantifier, such as `bounded_some_is_decided`.
 3. Numbers for formulas and proofs.
    - A finite set of numbers is named by two numbers, by Gödel's method with divisibility: done, `finite_sets_have_names`.
    - Codes and proofs are trees, built from two sets by pairs, and each tree has a number: done, `trees_have_numbers`, `number_is_unique`. The
      relation m is `proof_names`: the name of (u, a) is the number of this pair.
 4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula.
-   - A *certificate* for a number n is a finite set of numbers of trees such as "x is not free in c", "e is the result of that substitution",
-     "u is a proof of a". It is right for all trees with numbers up to n: each of them is in the set exactly if a rule gives it from smaller
-     ones. So one certificate answers yes or no. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.)
+   - A *judgement* is a statement such as "x is not free in c", "e is the result of that substitution", "u is a proof of a", written as a
+     tree. 50 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
+     `mktds_judgement_rules.ML`.
+   - A *certificate* for a number n is a finite set of numbers up to n: each of them is in the set exactly if a rule gives it from smaller
+     members. So one certificate answers yes or no. One formula of PA with bounded quantifiers says "a rule gives n from smaller members":
+     done, `rules_describe_true_numbers`.
    - A certificate can be much larger than n, so the quantifier over certificates has no bound by a term. The formula p says "the least
-     certificate for n has n as a member". PA decides such a formula: done, `least_is_decided`.
-5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2, 4 and the fact that each number has a certificate. The instance
-   of p at a numeral is one code: done, `substitution_is_unique`.
+     certificate for n has n as a member". PA decides such a formula: `least_is_decided`. The formula is `code_proof_predicate`.
+5. `isProofPredicate(p, m, peano_arithmetic)`: done, `proof_predicate_of_arithmetic`, without hypotheses. Each number has a certificate, by
+   `finite_sets_have_names`. Each certificate is right, by induction on the numbers up to n. The instance of p at a numeral is one code:
+   `substitution_is_unique`.
+6. The first derivability condition: done, `theorems_are_provable`. If PA proves a, it proves `provability_of(a)`, the formula "a is provable".
+7. Fixed points: done, `fixed_points_exist`. The same method as in step 4 gives a formula for "w is the number of a diagonal pair of the formula with the number x".
+8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Not done.
+
+So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

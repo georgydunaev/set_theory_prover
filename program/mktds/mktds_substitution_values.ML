@@ -1,8 +1,9 @@
-(* program/mktds/mktds_substitution_values.ML: a substitution has one result. Load after mktds_metalemma_verifier.ML.
+(* program/mktds/mktds_substitution_values.ML: a substitution has one result.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    isSubstitution(e, c, x, t) is a least class, so it says how a result is reached. substitution_parts says what the result is for each kind
    of code c, and substitution_is_unique that there is only one. *)
+use "mktds/mktds_metalemma_verifier.ML";
 structure MKTDSSubstitutionValues =
 struct
   local
@@ -59,6 +60,16 @@ struct
         val (e, c) = case concl hm of Node (_, _, [e, c, _, _]) => (e, c) | _ => raise MKTDS "substitution_induction"
         val [se, sc, each] = parts 3 (open_def hm)
       in andE2 (impE (#2 (in_pairs [sc, se] spec (c, e))) (impE (allE whole each) closed_)) end
+
+    (* a variable that is not free in t is not free in c with t put for that variable *)
+    val substituted_variable_is_absent =
+      let
+        val (h, no_t) = (assume (sub_ ve vc), assume (not_free vx vt))
+        fun absent facts sets c = given sets (#not_free (MKTDSSideConditions.prover (facts @ sets)) vx c)
+        val th = substitution_induction (fn e => fn _ => not_free vx e)
+          (fn _ => no_t, fn _ => #2, fn sets => fn ((_, u', _, i1), (_, v', _, i2)) => absent [i1, i2] sets (code_app u' v'),
+           fn sets => fn (y, _, _) => fn (_, u', _, i) => absent [i] sets (code_bind y u')) h
+      in allSetIs [x, t] (allIs [e, c] (impIs [concl no_t, concl h] th)) end
 
     (* ---- what the result is ---- *)
     (* the parts of a code in which x is not free, by not_free_parts. [WHY] First for new variables, since not_free_parts binds a, b and y. *)

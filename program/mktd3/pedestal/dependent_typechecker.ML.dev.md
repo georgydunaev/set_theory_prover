@@ -119,7 +119,8 @@ context gives them. So `declared`, which every public `infer`, `check` and `sort
 entry with the name of a definition and a type other than its `definitionType`, and `In` with a type other than
 `Class -> Class -> Prop`; the names of bound variables do not matter. `checkDecl` refuses the name of a definition with every type, because conversion would not
 use the declared body, and `define` refuses `In`. `In` and `False` are the only constants without a definition in the bodies of the definitions;
-a further one needs its type in `declared`. Slice p has the proof of `False` that the check stops (#8513).
+a further one of the pedestal needs its type in `declared`. For a definition of a theory file `define` records the types of the declared
+names that it uses (`recordTypesUsed`, with the reason there), and `declared` refuses another type for them. Slice as has the proof of `False` that this stops. Slice p has the proof of `False` that the check stops (#8513).
 
 ## Executable natural-number fragment (2026-12-03)
 

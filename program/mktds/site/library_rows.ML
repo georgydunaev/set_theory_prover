@@ -5,11 +5,10 @@
    [WHY] A definition does not say which file made it, so the number of definitions is recorded after each file. *)
 
 use "shared/libs/000_use_all_libs.ML";
+use "shared/libs/libraries.ML";
 use "mktds/mktds_pedestal.ML";
 val definitions_after : (string * int) list ref = ref [];
-fun use file =
-  if file = "mktds/mktds_pedestal.ML" then ()
-  else (PolyML.use file; definitions_after := (file, length (MKTDSPedestal.definitions ())) :: !definitions_after);
+val () = Libraries.after := (fn file => definitions_after := (file, length (MKTDSPedestal.definitions ())) :: !definitions_after);
 use "mktds/mktds_all.ML";
 
 (* a row is a line of fields: Def, file, name, statement; or Thm, name, meaning, statement *)

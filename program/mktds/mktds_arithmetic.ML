@@ -1,8 +1,9 @@
-(* program/mktds/mktds_arithmetic.ML: Peano arithmetic, PA, as a coded theory. Load after mktds_selector_proofs.ML. Untrusted:
+(* program/mktds/mktds_arithmetic.ML: Peano arithmetic, PA, as a coded theory. Untrusted:
    every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The language: 0, S, +, *, =, falsity, implication and "for all", coded as the pedestal codes such expressions. The theory
    is the class peano_arithmetic of its axioms; modus ponens is the only rule. *)
+use "mktds/mktds_selector_proofs.ML";
 structure MKTDSArithmetic =
 struct
   local
@@ -66,6 +67,9 @@ struct
       [("successor_axioms", fn (s, t) => [oneg (equal (succ s) pa_zero), oimp (equal (succ s) (succ t)) (equal s t)]),
        ("addition_axioms", fn (s, t) => [equal (plus s pa_zero) s, equal (plus s (succ t)) (succ (plus s t))]),
        ("multiplication_axioms", fn (s, t) => [equal (times s pa_zero) pa_zero, equal (times s (succ t)) (plus (times s t) s)])]
+    (* [WHY] The axiom of replacement has the premise "(for all y, c) --> (for all y, c)", which is provable. With it the axiom shows y and
+       c, so that a check of the axiom need not search for them: the search has no bound in the axiom itself. *)
+    fun shown_context y c = oimp (forall y c) (forall y c)
     val schemes =
       [("instantiation_axioms", class x (exs [y, c, t, e] (conjs [mem vy names, mem vt terms, substitution ve vc vy vt,
           eq vx (oimp (forall vy vc) ve)]))),
@@ -74,7 +78,7 @@ struct
        ("vacuous_axioms", class x (exs [y, a] (conjs [mem vy names, set va, sy "NotFreeIn" [vy, va], eq vx (oimp va (forall vy va))]))),
        ("reflexivity_axioms", class x (exs [t] (conj (mem vt terms) (eq vx (equal vt vt))))),
        ("replacement_axioms", class x (exs [y, c, s, t, a, b] (conjs [mem vy names, mem vs terms, mem vt terms,
-          substitution va vc vy vs, substitution vb vc vy vt, eq vx (oimp (equal vs vt) (oimp va vb))]))),
+          substitution va vc vy vs, substitution vb vc vy vt, eq vx (oimp (shown_context vy vc) (oimp (equal vs vt) (oimp va vb)))]))),
        ("induction_axioms", class x (exs [y, c, a, e] (conjs [mem vy names, substitution va vc vy pa_zero, substitution ve vc vy (succ (variable vy)),
           eq vx (oimp va (oimp (forall vy (oimp vc ve)) (forall vy vc)))])))] @
       List.map (fn (name, two) => (name, class x (exs [s, t] (conjs [mem vs terms, mem vt terms,
@@ -104,8 +108,8 @@ struct
               fun lift th = impE (allE (Var r) (out_of th)) hr
           in allI r (impI h (build (clauses hr, lift))) end
       | _ => raise MKTDS "in_least")
-    (* u in t and closed(r) give u in r *)
-    fun least_in th hr = case concl hr of Node (_, _, [r]) => impE (allE r (out_of th)) hr | _ => raise MKTDS "least_in"
+    (* u in t and closed(r, ...) give u in r *)
+    fun least_in th hr = case concl hr of Node (_, _, r :: _) => impE (allE r (out_of th)) hr | _ => raise MKTDS "least_in"
     fun member_set th = case concl th of Node ("In", _, [u, t]) => impE (at [u, t] member_is_set) th | _ => raise MKTDS "member_set"
     fun element th = case concl th of Node (_, _, [u, _]) => u | _ => raise MKTDS "element"
 
@@ -167,8 +171,11 @@ struct
            [y, a, b] [hy, is_set sets a, is_set sets b] end
     fun replacement hy hs ht ha hb = case (concl ha, concl hb) of      (* s = t --> c[s/y] --> c[t/y] *)
         (Node (_, _, [a, c, y, s]), Node (_, _, [b, _, _, t])) =>
-          axiom_proved "replacement_axioms" (oimp (equal s t) (oimp a b))
-            (List.map member_set [hy, hs, ht] @ substitution_sets ha @ substitution_sets hb) [y, c, s, t, a, b] [hy, hs, ht, ha, hb]
+          let
+            val sets = List.map member_set [hy, hs, ht] @ substitution_sets ha @ substitution_sets hb
+            val q = oimp (equal s t) (oimp a b)
+            val whole = axiom_proved "replacement_axioms" (oimp (shown_context y c) q) sets [y, c, s, t, a, b] [hy, hs, ht, ha, hb]
+          in in_pa sets q (App (Known whole, Lam (forall y c, Hyp (forall y c)))) end
       | _ => raise MKTDS "replacement"
     fun reflexivity ht = let val t = element ht in axiom_proved "reflexivity_axioms" (equal t t) [member_set ht] [t] [ht] end
     fun arithmetic (name, k) hs ht =     (* the member k of the pair of axioms with this name, for the terms s and t *)
@@ -222,6 +229,15 @@ struct
       in define_term ("instance_selector", ["f", "u", "c"],
            class z (exs [k, w] (conjs [set (Var k), set (Var w), eq vz (pair (Var k) (Var w)),
              eq (Var w) (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)]))) end
+    (* |- its value at n is by_mp(by_axiom((all x. c) --> f(n)), u); the bound variables are named as pairs_with names them *)
+    fun instance_selector_value sets (f, u, c) n =
+      let
+        val (k, w) = (V "@k", V "@w")
+        fun at k = by_mp (by_axiom (oimp (code_all c) (value f k))) u
+        val chosen = sy "instance_selector" [f, u, c]
+        val def = unfold [V "@pair", k, w] chosen
+        val v = fresh ()
+      in swap (eq (value (Var v) n) (at n)) v (sym def) (S.value_of_pairs sets (k, w, eq (Var w) (at (Var k))) (n, at n) (refl (at n)) (fn _ => fn out => out)) end
     val strong_proof_gives_selector =
       let
         val chosen = sy "instance_selector" [vf, vu, vc]
@@ -237,12 +253,7 @@ struct
         val ax = impE (at_with (is_set sets q :: sets) [vd, q] axiom_lemma) (impE (at_with sets [vc, fn_] (allInE (open_def axioms_) hn)) inst)
         val here = by_mp (by_axiom q) vu
         val th = impEs (at_with (is_set sets (by_axiom q) :: is_set sets (code_all vc) :: sets) [vd, by_axiom q, vu, code_all vc, fn_] mp_lemma) [ax, hu]
-        val v = fresh ()
-        val s_is =      (* the value of the class at n; the bound variables are named as pairs_with names them *)
-          let val (k, w) = (V "@k", V "@w")
-              val body = eq (Var w) (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)
-              val def = unfold [V "@pair", k, w] chosen
-          in swap (eq (value (Var v) vn) here) v (sym def) (S.value_of_pairs sets (k, w, body) (vn, here) (refl here) (fn _ => fn out => out)) end
+        val s_is = instance_selector_value sets (vf, vu, vc) vn
         val z' = fresh ()
       in prove [f, u, c, i, d] hs (close_def_with [n] (sy "isSelector" [chosen, vf, vi, vd])
            (allInI n vi (swap (proof (Var z') fn_ vd) z' (sym s_is) th))) end

@@ -4,7 +4,7 @@ beginning of its outline; an address in them becomes a link. "# Title" is a chap
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
 a last chapter of its library under its own name, so a new file needs no line here to be on the page.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
-The third field program/mktds stands for the files that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
+The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
 @ Analysis | Analysis | common numbers topology analysis
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
@@ -123,6 +123,7 @@ analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/flow_smooth | The flow is smooth for short times
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
+analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
 # The rules of the structures, proved
@@ -260,7 +261,12 @@ differential_geometry/parallel_transport | Parallel transport in a chart
 differential_geometry/parallel_across_charts | Parallel transport across charts
 differential_geometry/chart_change_transport | Parallel fields under a change of charts
 differential_geometry/parallel_on_manifold | Parallel transport on a manifold
+differential_geometry/smooth_bounds | Bounds for parallel transport from smoothness
 differential_geometry/geodesic | Geodesics in a chart
+differential_geometry/geodesics_in_charts | Geodesics under a change of charts
+differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
+differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
+differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
 differential_geometry/second_fundamental_form | The second fundamental form
@@ -280,16 +286,19 @@ differential_geometry/chart_model | Charts as records
 A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
 One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
-Not formalised yet: a formula of Peano arithmetic that is its proof predicate. So the theorems about provability operators have their properties as hypotheses.
+A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. It has the first condition of Hilbert, Bernays and Löb (theorems_are_provable), and formulas have fixed points (fixed_points_exist). Not formalised yet: the second and the third condition. So the theorems about provability operators have their properties as hypotheses.
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
 The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
+A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. A list of bits is a set: bit0(a) or bit1(a) puts a bit in front of the list a, and ∅ is the empty list. '01'b is the list of the bits 0, 1.
 mktds/mktds_selector_proofs | Serial properties and selector proofs
 Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses
 Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
+mktds/mktds_explicit_selectors | Consistency with explicit selectors
+Form (7) of the paper: d proves "s(x) is a proof of e(x)". Here value(w, (t, a)) is the formula "the term t is a proof of a" of the coded theory d.
 mktds/mktds_theory_towers | Towers of theories
 Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
 # Peano arithmetic
@@ -302,9 +311,35 @@ The meaning of a code is defined by recursion for all sets, each axiom is true, 
 # Side conditions
 mktds/mktds_metalemma_verifier | A verifier of side conditions
 A coded theory that proves the clauses about codes proves each side condition that holds. A quotation is the coded term that denotes a name or a code.
-# Towards the proof predicate of Peano arithmetic
+# The proof predicate of Peano arithmetic
 mktds/mktds_arithmetic_bounds | Bounded quantifiers
 mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
+mktds/mktds_tree_programs | Primitive recursive functions on trees
+A program is a tree, and (j, (x, y)) in tree_computations means that the program j has the result y for the input x. The selector that a strong proof in Peano arithmetic gives is primitive recursive.
 mktds/mktds_arithmetic_search | The least number with a property
+mktds/mktds_proof_rules | How names, terms and proofs are built
+mktds/mktds_arithmetic_values | Numerals put for the variables of a code
+mktds/mktds_arithmetic_truth | Truth of formulas with bounded quantifiers
+It means that Peano arithmetic proves the formula with numerals put for its variables. Such a formula is proved or refuted.
+mktds/mktds_arithmetic_formulas | What a given formula says
+mktds/mktds_tree_order | The number of a part of a tree is smaller
+mktds/mktds_judgements | Rules for judgements about codes and proofs
+50 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
+mktds/mktds_tree_proofs | Proofs that are trees
+If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
+mktds/mktds_tree_codes | Terms for the numbers of trees
+mktds/mktds_rule_formulas | A formula of Peano arithmetic for each rule
+mktds/mktds_true_numbers | One formula for all rules
+mktds/mktds_proof_formula | The formula "x is a proof of y"
+Its variable x is the number of the pair of the proof and its last formula. The formula says that the least certificate for x answers yes.
+mktds/mktds_proof_predicate | It is a proof predicate
+Peano arithmetic proves the instances for pairs of a proof and its last formula, and refutes the instances for other pairs.
+mktds/mktds_diagonal_predicate | Diagonal pairs
+A diagonal pair of a formula c is c with a quotation of c put for its variable, and that quotation.
+mktds/mktds_diagonal_lemma | Fixed points
+The diagonal lemma: for a formula f and a sentence a some g is, provably in Peano arithmetic, equivalent to "f of the number of g and its quotation, implies a".
+mktds/mktds_provability | The provability formula
+If Peano arithmetic proves a, it proves the formula "a is provable".
