@@ -285,17 +285,24 @@ in
   fun byTerm (D,c,t,r) isTerm th = use (allE thm_derives_member_by_term [D,c,t,r]) (both isTerm th)
   fun nameStep i th = List.nth (splitAnd (length nameSteps) (fwd (unf def_derives_name_steps_cert [case concl th of
       EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass D))]))) => D | _ => err "nameStep"]) th),i)
-  (* m : b in 2 ==> goal, from  prove i (b = seti)  for i = 0, 1 *)
-  fun bitCases m goal prove =
+  val lem_member_of_two = law1 "lem_member_of_two" vb (fn b => suppose [] (In b (num 2)) (fn m =>
     let
-      val (b,_) = dest_in (concl m)
+      val goal = Or (Eq b (num 0)) (Eq b (num 1))
+      fun prove i e = if i = 0 then orI1 (Eq b (num 1)) e else orI2 (Eq b (num 0)) e
       fun go k m =
         let val a = num (k - 1)
             val m = rw (Thm.PedestalDef (List.nth (numeral_certs,k)) []) (In b (ord_succ_of a)) m
             val m = rw (allE (Thm.PedestalDef def_successor_cert [va]) [a]) (In b (succ a)) m
             fun none m = botE (negE (at (allE thm_not_in_emptyset [b]) m) (rw zero (In b emp) m)) goal
         in VonNeumannStageKit.succCases a m (if k = 1 then none else go (k - 1)) (prove (k - 1)) end
-    in go 2 m end
+    in go 2 m end))
+  (* m : b in 2 ==> goal, from  prove i (b = seti)  for i = 0, 1 *)
+  fun bitCases m goal prove =
+    let
+      val either = use (allE lem_member_of_two [#1 (dest_in (concl m))]) m
+      val (zero,one) = dest_or (concl either)
+      val gl = gl_of either
+    in orE either (prove 0 (hyp (zero :: gl) zero)) (prove 1 (hyp (one :: gl) one)) end
   (* a bit is a member of 2 *)
   val lem_derives_bit = law2 "lem_derives_bit" (vD,vb) (fn D => fn b =>
     suppose [] (And (derivesNameSteps D) (In b (num 2))) (fn h =>
