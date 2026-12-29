@@ -533,5 +533,73 @@ struct
                    val goal2 = names_extension (va, vb, vc, e) (element ha', Var y1)
                in exInI x1 (ex_in y1 points (names_extension (va, vb, vc, e) (Var x1, Var y1))) ha' (exInI y1 goal2 hu' (allInI x2 points (impI (concl small) body))) end) end)
       in all_points [a, b, c, V "e"] all_ end
+
+    (* ---- formulas that differ in the names of bound variables, and in parts that leaf proves equivalent: |- p <-> q ---- *)
+    fun iff_same p = iffI (impI p (assume p)) (impI p (assume p))
+    fun congruence leaf p q =
+      if p = q then iff_same p else case (p, q) of
+        (Node ("And", _, [a, b]), Node ("And", _, [c, d])) => F.iff_and (congruence leaf a c, congruence leaf b d)
+      | (Node ("Or", _, [a, b]), Node ("Or", _, [c, d])) => F.iff_or (congruence leaf a c, congruence leaf b d)
+      | (Node ("Imp", _, [a, b]), Node ("Imp", _, [c, d])) => R.iff_imp (congruence leaf a c, congruence leaf b d)
+      | (Node ("Not", _, [a]), Node ("Not", _, [b])) => F.iff_not (congruence leaf a b)
+      | (Node ("Iff", _, [a, b]), Node ("Iff", _, [c, d])) => by [congruence leaf a c, congruence leaf b d] (iff p q)
+      | (Node ("AllIn", [x], [t, a]), Node ("AllIn", [y], [_, b])) =>
+          let val w = fresh ()
+              val hw = assume (mem (Var w) t)
+              val i = congruence leaf (put [] (Var w) x a) (put [] (Var w) y b)
+              val all_ = allI w (impI (concl hw) i)
+              fun way (p, y, f) = impI p (let val hy = assume (mem (Var y) t) in allInI y t (impE (f (impE (allE (Var y) all_) hy)) (allInE (assume p) hy)) end)
+          in iffI (way (p, y, iffE1)) (way (q, x, iffE2)) end
+      | (Node ("ExIn", [x], [t, a]), Node ("ExIn", [y], [_, b])) =>
+          let val out = impI p (members (assume p, fn (hw, h) =>
+                    let val w = element hw in exInI y b hw (impE (iffE1 (congruence leaf (put [] w x a) (put [] w y b))) h) end))
+              val back = impI q (members (assume q, fn (hw, h) =>
+                    let val w = element hw in exInI x a hw (impE (iffE2 (congruence leaf (put [] w x a) (put [] w y b))) h) end))
+          in iffI out back end
+      | _ => leaf p q
+    fun other_names p q = congruence (fn _ => fn _ => raise MKTDS "other_names: different formulas") p q
+    fun renamed_to q th = impE (iffE1 (other_names (concl th) q)) th
+
+    (* ---- induction from all smaller points, and the least point ----
+       for a formula c with the variable y, and without w_: prove gets |- m in points and |- all k. k < m --> says k, and gives |- says m *)
+    val w_ = F.w_
+    fun strong_induction env (y, c) prove =
+      let
+        val claim = A.forall y (oimp (code_less (A.variable y) (A.variable w_)) c)
+        val hk = assume (mem (Var (fresh ())) points)
+        val k' = element hk
+        fun p hm = R.says env y c hm
+        fun below n = let val z = fresh () val hz = assume (mem (Var z) points) in (z, all_in z points (imp (less (Var z) n) (p hz))) end
+        fun plain n th = renamed_to (#2 (below n)) th
+        fun folded n prove_ =          (* prove_ |- k in points, |- k < n: |- says k *)
+          let val hz = assume (mem (Var (fresh ())) points) val z = case element hz of Var z => z | _ => raise MKTDS "strong_induction"
+              val h = assume (less (Var z) n)
+              val th = allInI z points (impI (concl h) (prove_ hz h))
+          in fn target => renamed_to target th end
+        fun at hn = R.says env w_ claim hn
+        val base = folded zero_ (fn hz => fn h => with_most h (fn (hj, e) => absurd (p hz) [hz, hj] [(one_, e)] (sum (element hz) (element hj)))) (at zero_point)
+        fun step (hm, ih) =
+          let val m' = element hm
+              val at_m = prove (hm, plain m' ih)
+          in folded (next m') (fn hz => fn h =>
+               orE2 (by [] (disj (eq (element hz) m') (neg (eq (element hz) m'))))
+                 (let val e = assume (eq (element hz) m')
+                      val z = fresh ()                           (* says m for m = z *)
+                      val general = p (assume (mem (Var z) points))
+                  in impE (replace z general (sym e)) at_m end)
+                 (let val no = assume (neg (eq (element hz) m'))
+                  in impE (allInE (plain m' ih) hz) (impEs (andE1 (at_points less_next [hz, hm])) [h, no]) end)) (at (allInE P.next_point hm)) end
+        val th = R.induction env (w_, claim) base step
+        val hm = assume (mem vm points)
+        val self = most_intro (next vm, next vm) zero_point (allInE P.sum_zero (point [] (next vm)))
+      in allInI m points (impE (allInE (plain (next vm) (allInE th (allInE P.next_point hm))) hm) self) end
+    (* goal, from |- says n and |- n in points: use gets |- m in points, |- says m and |- all k. k < m --> not (says k) *)
+    fun with_least env (y, c) goal (hn, h) use =
+      let
+        val no = assume (neg goal)
+        val none = strong_induction env (y, oneg c) (fn (hm, ih) =>
+          let val yes = R.says env y c hm
+          in notI yes (notE no (use (hm, assume yes, ih))) end)
+      in raa_not goal (notE (allInE none hn) h) end
   end
 end;
