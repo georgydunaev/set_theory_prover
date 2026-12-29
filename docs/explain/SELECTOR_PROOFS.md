@@ -64,7 +64,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
-| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names` | its proof predicate is not defined in PA yet; see section 7 |
+| PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate is not defined in PA yet; see section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |

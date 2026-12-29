@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_search.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_model.ML, mktds_arithmetic_search.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -54,8 +54,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   induction, and this is all that the decision of equations needs.
 - `[WHY]` `bounded_all(y, z, t, c)` is "for all y and z, y + z = t ⟶ c" and not "for all y, y ≤ t ⟶ c": it needs no quantifier inside the
   premise. Both say the same in PA.
-- The consistency of `peano_arithmetic` is not proved. It needs its standard model.
-- `[WHY]` No class of numbers with its own + and * is defined. The closed terms, up to equality proved by PA, serve as the numbers
+- `peano_arithmetic` is consistent: `arithmetic_is_consistent`, by its standard model, see "The standard model of PA" below.
+- `[WHY]` The files about proofs in PA use no class of numbers with its own + and *. The closed terms, up to equality proved by PA, serve as the numbers
   (`mktds_arithmetic_laws.ML`). If PA is consistent, this is right: PA refutes each equation between different numerals. If PA is not
   consistent, `isProofPredicate` holds without it. So `finite_sets_have_names` may assume that PA is consistent.
 - `calculate hs s t` proves an equation by normal sums of products. `law_at` gives the instance of a law; it takes 1 ms, `rewrite` of
@@ -70,6 +70,31 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` `code_least(y, z, u, r, s, q)` has r twice, as r with the variable y and as s with the variable u. A theorem about two
   substitutions one after the other is then not needed; for given formulas both codes are computed.
 - `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y", because then its base case and its step use the axioms for + directly.
+
+## The standard model of PA
+
+`mktds_arithmetic_model.ML` proves `isConsistent(peano_arithmetic)` without hypotheses. The argument on paper above (read what is no formula as ⊥) is not
+used: the model gives a truth value to every set.
+
+- `[WHY]` The meaning follows the four kinds of codes (variable, constant, application, binder) and not the grammar of terms and formulas. An
+  application is the value of a function, and the signs mean functions. So the substitution lemma and the lemma about names that are not free have one
+  case for each kind of code, and hold for all codes, as the axioms of PA demand. A definition by terms and formulas would need more cases: a
+  substitution for a variable in the place of a sign, for example.
+- A set that is no code means ∅, that is 0 or "false". A formula is true if ∅ is a member of its meaning. So 0 = ∅ and "false" are the same class,
+  which does no harm: no formula of PA is used as a number.
+- `[WHY]` An argument is cut down to its natural numbers, `number_part`, before a function takes it. The meaning of a junk code can be a proper class, and
+  a pair with a proper class is equal to another pair.
+- An equation is true if both sides have the same `number_part`. For terms this is equality of their values: `term_value_is_natural`.
+- `[WHY]` `recursion` proves one theorem on recursion along the elements of sets, with classes as values, for each step that is given. + and * on omega and
+  the meaning are its three uses. It takes the union of the partial solutions on transitive classes, which needs comprehension for formulas with quantifiers
+  over classes. The end of the recursion comes from regularity.
+- `[WHY]` Regularity is needed: a set a with a = (a ⟶ ⊥) would be a formula that is true exactly if it is false, and the propositional axioms for
+  a prove ⊥.
+- `[WHY]` An assignment s is a set of pairs (name, m) with m in the number of this name, not (name, number). So a name without a pair has the number 0, ∅
+  is an assignment, and an update is a class of pairs with a formula as its condition.
+- `update_twice` and `updates_commute` are equations of sets. So two assignments that agree are equal where this is needed, and no lemma says that the
+  meaning depends only on the numbers of the names.
+- `sum_value(k, m)` is m + k and `product_value(k, m)` is m · k: the recursion is on k, and its variable is the first argument.
 
 ## Towers of theories
 
