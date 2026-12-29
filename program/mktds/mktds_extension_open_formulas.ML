@@ -118,7 +118,9 @@ struct
         val (hall, th) = by_points (A.forall n_ c) (fn q => case q of
               Node (_, [x], [_, p]) => let val z = fresh () in allInI z points (prove (point_of (Var z)) (put [] (Var z) x p)) end | _ => raise MKTDS "open_theorem")
         val hc = R.over [] c
-        val sets = [A.member_set hc]
+        fun parts_of u = u :: (case u of Node ("code_imp", _, us) => List.concat (List.map parts_of us) | Node ("code_neg", _, us) => List.concat (List.map parts_of us)
+              | Node ("code_and", _, us) => List.concat (List.map parts_of us) | _ => [])
+        val sets = List.map (A.member_set o R.over []) (parts_of c)
         val s = allInE (at_with [is_set [] n_] [n_] K.substitution_of_itself) (R.plain_is_code hc)
         val hy = F.name_of n_
       in (hc, A.in_pa sets c (App (Known (K.instance_of hy (A.variable_term hy) s), Known th))) end
