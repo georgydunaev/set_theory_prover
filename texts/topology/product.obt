@@ -3,7 +3,7 @@
 #
 # A set W of pairs is open if around each of its points there is an open box U x V that is a subset of W. These are the unions of
 # open boxes, the product topology.
-# [WHY] The Hausdorff property needs a case distinction: from (x, y) /= (x', y') one gets x /= x' or y /= y' only if x = x'
+# [WHY] The Hausdorff property needs a case distinction: from (x, y) ≠ (x', y') one gets x ≠ x' or y ≠ y' only if x = x'
 # can be decided. The rules have no classical logic, so it is a parameter (Decidable). Classical logic gives it for every type,
 # ordered_field.obt for the elements of an ordered field, and decidable_power for the points of the powers.
 use "topological_space.obt";

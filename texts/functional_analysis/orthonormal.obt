@@ -17,7 +17,7 @@ abbrevFm Distinct (I : type) (l : (List I)) := (list_rec (t. prop) True (a. t. h
 
 abbrevType VectorFamily (E : InnerProductSpace) (I : type) := (Pi (i : I) -> (Vector E)) ;
 abbrevType Coefficients (E : InnerProductSpace) (I : type) := (Pi (i : I) -> (el (Cx E))) ;
-# Definition 7.2.1: <e_i, e_i> = 1, and <e_i, e_j> = 0 for i /= j
+# Definition 7.2.1: <e_i, e_i> = 1, and <e_i, e_j> = 0 for i ≠ j
 abbrevFm Orthonormal (E : InnerProductSpace) (I : type) (e : (VectorFamily E I)) :=
   (And (u : (Forall (i : I) -> (Id (el (Rx E)) (nsq E (e i)) (rone (ring (RealField E)))))) *
     (Forall (i : I) -> (Forall (j : I) -> (Forall (n : (Not (Id I i j))) -> (Id (el (Cx E)) (ip E (e i) (e j)) (gzero (Cx E))))))) ;

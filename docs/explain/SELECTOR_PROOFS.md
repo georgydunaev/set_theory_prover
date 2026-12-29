@@ -70,11 +70,12 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
 | the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS, not in PA |
 | PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
-| Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
+| Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis about d; for PA the theorem `provability_is_operator` |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
 | Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
-| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses |
+| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses about d |
+| the same for PA | `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | the same in the form (7), "s(x) is a proof of ¬ x:⊥" | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
 | ... as a selector proof ⟨s, v⟩ | `consistency_scheme_has_selector_proof` | hypothesis: s(n) and f(n) are what the selector and the scheme name at n (`isVerifier`) |
@@ -98,8 +99,12 @@ is so, and h decides between two terms by the question whether r is a proof of b
 "⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
 
 For PA these are hypotheses still. PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So a
-selector is a formula there and not a term, and q(x, ⊥) needs that PA proves its own Σ₁-completeness, which belongs to the conditions of Hilbert,
-Bernays and Löb.
+selector is a formula there and not a term. And q(x, ⊥) needs that PA proves: if x is no proof of ⊥, then this is provable for the numeral of x.
+Section 7, step 8 proves the same for true judgements ("x is a proof of a"), not for false ones.
+
+`isProofFormula(e, a, b, d)` is a hypothesis too. It does not fit the map b = `arithmetic_provability`: b(e) says of the open formula e that its closure is
+provable, and the condition "d proves ¬e ⟶ b(¬e)" means the instance at the numeral of x. For PA it needs a map b that puts the numerals of
+the free variables into the formula.
 
 A primitive recursive function is given by a program on trees (`tree_programs`). Each program has exactly one result for each tree:
 `programs_have_one_result`, `programs_are_total`.
@@ -120,7 +125,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The second and the third condition of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
+A map b for PA that reads the free variables of a formula as numerals, and with it `isProofFormula` for PA; the selector of Section 3; the
 selector of the consistency scheme as a formula of PA, and that it is primitive recursive; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
@@ -150,6 +155,11 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    `substitution_is_unique`.
 6. The first derivability condition: done, `theorems_are_provable`. If PA proves a, it proves `provability_of(a)`, the formula "a is provable".
 7. Fixed points: done, `fixed_points_exist`. The same method as in step 4 gives a formula for "w is the number of a diagonal pair of the formula with the number x".
-8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Not done.
+8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Done:
+   `second_derivability_condition`, `third_derivability_condition`. No proof in PA is written down. By a completeness theorem,
+   `in_complete_extensions_is_provable`, it is enough to show that the formula is in each complete extension of PA, and the numbers of such an extension are a model of
+   PA in which MKTDS can reason. The third condition is an induction along the 50 rules there: PA proves each rule as a formula, so from
+   "PA proves the premises" follows "PA proves the conclusion".
+9. All conditions together: `provability_is_operator`, `operator_has_fixed_points`.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

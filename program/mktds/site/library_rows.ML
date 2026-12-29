@@ -23,8 +23,21 @@ local
     in row ["Def", file_of i, name, P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d)))] end
   val first = length MKTDSProofCodes.system_definitions
   val all = MKTDSPedestal.definitions ()
+  (* [WHY] The proofs inside a complete extension define hundreds of abbreviations, many by a program. The outline shows those that a theorem of the
+     library leads to. *)
+  val reached : string list ref = ref []
+  fun reach (MKTDSLanguage.Var _) = ()
+    | reach (MKTDSLanguage.Node (name, _, parts)) =
+        (List.app reach parts;
+         if List.exists (fn s => s = name) (!reached) then ()
+         else case List.find (fn {name = s, ...} : MKTDSLanguage.definition => s = name) all of
+             SOME d => (reached := name :: !reached; reach (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))
+           | NONE => ())
+  val () = List.app (fn {theorem, ...} : MKTDSTheorems.entry => reach (MKTDSPedestal.concl theorem)) MKTDSTheorems.library_entries
+  fun shown (i, {name, ...} : MKTDSLanguage.definition) =
+    not (String.isPrefix "mktds/mktds_extension_" (file_of i)) orelse List.exists (fn s => s = name) (!reached)
 in
-  val () = List.app definition (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first))
+  val () = List.app definition (List.filter shown (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first)))
   val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, P.theorem theorem]) MKTDSTheorems.library_entries
   val () = TextIO.closeOut out
 end;

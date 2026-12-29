@@ -67,7 +67,7 @@ Schema norm_scaled_pos (K : OrderedField) (E : (NormedSpace K)) (t : (rel (ring 
   (eq_trans (rel (ring K)) (norm E (scaled E t x)) (rmul (ring K) (fabs K t) (norm E x)) (rmul (ring K) t (norm E x)) (norm_scaled K E t x)
     (eq_map (rel (ring K)) (rel (ring K)) (u. (rmul (ring K) u (norm E x))) (fabs K t) t (fabs_of_nonneg K t (fst h)))) ;
 
-# If D(x) /= 0, take e = |D(x)| / (|x| + 1) and t = d / (|x| + 1): then t |D(x)| = |D(t x)| <= e t |x| < t |D(x)|.
+# If D(x) ≠ 0, take e = |D(x)| / (|x| + 1) and t = d / (|x| + 1): then t |D(x)| = |D(t x)| <= e t |x| < t |D(x)|.
 Schema small_not_positive (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (D : (Fun K E F)) (hom : (IsHomogeneous K E F D)) (s : (SmallMap K E F D)) (x : (el (vecs E))) (n : (flt K (rzero (ring K)) (norm F (D x)))) : False :=
   (exists_elim (d. i.
     (flt_not_le K (rmul (ring K) (rmul (ring K) (finv K (normPlus K E x)) d) (rmul (ring K) (rmul (ring K) (finv K (normPlus K E x)) (norm F (D x))) (norm E x))) (rmul (ring K) (rmul (ring K) (finv K (normPlus K E x)) d) (norm F (D x)))
