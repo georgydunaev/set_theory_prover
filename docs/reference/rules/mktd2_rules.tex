@@ -89,28 +89,22 @@ term or record is accepted in MKTD2 iff:
 \section{Set-elemented types and smallness levels}
 
 \paragraph{Smallness levels (R6).}
-Define the partial smallness level $\ell_{\mathrm{sm}}(C,A)\in\mathbb N$ (unfolding defined type
-abbreviations first, \code{smallLevelOf}) by the rules:
-\begin{mathpar}
-\inferrule{ }{\ell_{\mathrm{sm}}(C,\Nat)=0}
-\and
-\inferrule{ }{\ell_{\mathrm{sm}}(C,\Prop)=0}
-\and
-\inferrule{C\vdash P:\Prop}{\ell_{\mathrm{sm}}(C,P)=0}
-\and
-\inferrule{ }{\ell_{\mathrm{sm}}(C,\Small m)=m+1}
-\and
-\inferrule{C\vdash A:\Small m}{\ell_{\mathrm{sm}}(C,A)=m}
-\and
-\inferrule{\ell_{\mathrm{sm}}(C,A)=m \\ \ell_{\mathrm{sm}}(C,x{:}A,\,B)=n}
-  {\ell_{\mathrm{sm}}(C,\Pi x{:}A.B)=\max(m,n)}
-\and
-\inferrule{\ell_{\mathrm{sm}}(C,A)=m \\ \ell_{\mathrm{sm}}(C,x{:}A,\,B)=n}
-  {\ell_{\mathrm{sm}}(C,\Sigma x{:}A.B)=\max(m,n)}
-\end{mathpar}
-and likewise $\max(m,n)$ for $\mathsf{Sum}(A,B)$ and $\W(A,B)$ (with $x{:}A$ for the arity body
-$B\,x$), and $\ell_{\mathrm{sm}}(C,A)$ for $\mathsf{List}(A)$ and $\mathsf{Tree}(A)$. Neither
-$\Class$ nor $\Set$ has a smallness level. Small universe typing is governed by:
+The partial smallness level $\ell_{\mathrm{sm}}(C,A)\in\mathbb N$ of a type $A$ (\code{smallLevelOf}) is
+computed from $A$ after defined type abbreviations are unfolded. The first case that applies gives the
+level, so $A$ has at most one:
+\begin{enumerate}[nosep]
+\item $\ell_{\mathrm{sm}}(C,P)=0$ for every proposition $P$, that is $C\vdash P:\Prop$, whatever $P$ quantifies over;
+\item $\ell_{\mathrm{sm}}(C,\Nat)=\ell_{\mathrm{sm}}(C,\Prop)=0$ and $\ell_{\mathrm{sm}}(C,\Small m)=m+1$; $\Class$ and
+      $\Set$ have no level;
+\item $\ell_{\mathrm{sm}}(C,\Pi x{:}A.B)=\ell_{\mathrm{sm}}(C,\Sigma x{:}A.B)=
+      \max(\ell_{\mathrm{sm}}(C,A),\ \ell_{\mathrm{sm}}(C,x{:}A,\,B))$, and likewise for $\mathsf{Sum}(A,B)$ and
+      $\W(A,B)$ (with $x{:}A$ for the arity body $B\,x$); $\ell_{\mathrm{sm}}(C,\mathsf{List}(A))=
+      \ell_{\mathrm{sm}}(C,\mathsf{Tree}(A))=\ell_{\mathrm{sm}}(C,A)$. There is no level when a part has none;
+\item $\ell_{\mathrm{sm}}(C,A)=m$ for any other $A$, such as a variable, whose \emph{inferred} type is $\Small m$.
+\end{enumerate}
+Case 4 reads the type that the checker infers, before (R6-level) below is used: $\Nat$ has the level $0$ only, although
+$\Nat:\Small n$ holds for every $n$. For $P=\Pi X{:}\Small 0.\,X=X$ case 1 gives $0$, and case 3 is not reached.
+Small universe typing is governed by:
 \begin{mathpar}
 \inferrule{n\in\mathbb N}{C\vdash \Small n : \Small{n+1}}\ \text{(R6-sort)}
 \and
@@ -205,7 +199,9 @@ type (\code{smallArities}; propositions count as level~$0$ in $\Small 0$).
 
 \item[R5. Large types are not values; schematic type polymorphism.]
 No term of a strict derivation contains $\LargeType i$, and no $\lambda$-abstraction computes a
-large type ($\lambda x{:}A.\,B$ with $B$ a non-small type is rejected). Polymorphism over arbitrary
+large type ($\lambda x{:}A.\,B$ with $B$ a non-small type is rejected). A type without a smallness level is
+no component of a pair $(t,u)$ and no subject of $\refl\,t$ (\code{dataValue}), also inside a proof: the type of
+$(\Class,\refl\,0)$ would contain $\LargeType 1$, so $\snd(\Class,\refl\,0)$ is rejected. Polymorphism over arbitrary
 types is purely schematic: a top-level schema may declare leading type parameters $X\type$ (or
 type-family parameters over strict domains), which are instantiated by strict type expressions at
 each use; internal quantification $\Pi(X\type)\dots$ inside terms does not exist.
