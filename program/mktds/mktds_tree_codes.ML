@@ -1,8 +1,10 @@
-(* program/mktds/mktds_tree_codes.ML: a term of PA for the number of a tree. Load after mktds_judgement_rules.ML. Untrusted: every theorem
+(* program/mktds/mktds_tree_codes.ML: a term of PA for the number of a tree. Untrusted: every theorem
    is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    For a function f of trees, such as code_imp, number_f is the same function of numbers, as a term of PA: if c and d are numbers of a and b,
    number_code_imp(c, d) is a number of code_imp(a, b). *)
+use "mktds/mktds_arithmetic_formulas.ML";
+use "mktds/mktds_tree_order.ML";
 structure MKTDSTreeCodes =
 struct
   local

@@ -1,8 +1,9 @@
-(* program/mktds/mktds_arithmetic.ML: Peano arithmetic, PA, as a coded theory. Load after mktds_selector_proofs.ML. Untrusted:
+(* program/mktds/mktds_arithmetic.ML: Peano arithmetic, PA, as a coded theory. Untrusted:
    every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The language: 0, S, +, *, =, falsity, implication and "for all", coded as the pedestal codes such expressions. The theory
    is the class peano_arithmetic of its axioms; modus ponens is the only rule. *)
+use "mktds/mktds_selector_proofs.ML";
 structure MKTDSArithmetic =
 struct
   local

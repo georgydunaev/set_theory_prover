@@ -1,8 +1,9 @@
-(* program/mktds/mktds_arithmetic_truth.ML: truth of formulas with bounded quantifiers, as provability in PA. Load after
-   mktds_arithmetic_values.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_truth.ML: truth of formulas with bounded quantifiers, as provability in PA. Untrusted: every theorem is a
+   value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    holds(c, s) says that PA proves c with the numerals of the environment s put for its variables, and decided(c, s) that PA proves or refutes
    it. If PA is consistent, holds follows the connectives and the bounded quantifiers, as truth does. *)
+use "mktds/mktds_arithmetic_values.ML";
 structure MKTDSArithmeticTruth =
 struct
   local

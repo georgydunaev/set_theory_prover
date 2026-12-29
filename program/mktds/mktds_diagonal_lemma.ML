@@ -1,9 +1,10 @@
-(* program/mktds/mktds_diagonal_lemma.ML: fixed points of formulas of PA. Load after mktds_diagonal_predicate.ML. Untrusted: every theorem is a
+(* program/mktds/mktds_diagonal_lemma.ML: fixed points of formulas of PA. Untrusted: every theorem is a
    value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    For a code c with the variable x_, a diagonal pair of c is (g, r), where r is a quotation of c and g is c with r put for x_. The formula
    searched(q) says of x_: the least number w of a diagonal pair of the code with the number x_ has the property q. With c = searched(q) --> a,
    the first part g of the least diagonal pair of c is a fixed point: PA proves g <-> (q(w) --> a), where w is the number of the pair (g, r). *)
+use "mktds/mktds_diagonal_predicate.ML";
 structure MKTDSDiagonalLemma =
 struct
   local

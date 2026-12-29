@@ -1,5 +1,6 @@
-(* program/mktds/mktds_arithmetic_equations.ML: PA decides each equation between closed terms. Load after mktds_arithmetic.ML.
+(* program/mktds/mktds_arithmetic_equations.ML: PA decides each equation between closed terms.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_arithmetic.ML";
 structure MKTDSArithmeticEquations =
 struct
   local

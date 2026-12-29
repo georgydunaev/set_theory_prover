@@ -1,9 +1,12 @@
-(* program/mktds/mktds_judgements.ML: the notion "u is a proof of a in PA" as a set of trees that a list of rules builds. Load after
-   mktds_tree_order.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_judgements.ML: the notion "u is a proof of a in PA" as a set of trees that a list of rules builds. Untrusted: every
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    A judgement is a tree that says one fact, such as "t is a term". true_judgements holds the judgements whose fact is true. Each rule leads
    from true judgements to a true judgement (rule_is_sound), and each true judgement is reached by a rule from judgements with smaller
    numbers (by_rules). So a formula of PA can check a finite list of judgements. *)
+use "mktds/mktds_proof_rules.ML";
+use "mktds/mktds_arithmetic_formulas.ML";
+use "mktds/mktds_tree_order.ML";
 structure MKTDSJudgements =
 struct
   local

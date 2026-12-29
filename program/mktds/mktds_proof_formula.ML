@@ -1,4 +1,4 @@
-(* program/mktds/mktds_proof_formula.ML: the formula "x is the number of a proof and of its last formula". Load after mktds_true_numbers.ML.
+(* program/mktds/mktds_proof_formula.ML: the formula "x is the number of a proof and of its last formula".
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    A certificate for x is a number y of a triple (a, b, c), where c is the number of the judgement "u proves a'" for the pair (u, a') with the
@@ -7,6 +7,7 @@
 
    The functor MKTDSJudgementFormula makes such a formula for each kind of judgement, from a formula that says that c_ is the number of the
    judgement about the numbers that the variables inputs have. *)
+use "mktds/mktds_true_numbers.ML";
 signature MKTDS_JUDGEMENT =
 sig
   val inputs : MKTDSLanguage.expr list                                   (* the names of the free variables of the formula *)

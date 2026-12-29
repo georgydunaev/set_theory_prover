@@ -1,6 +1,8 @@
 (* program/mktds/mktds_provability.ML: the formula "the formula with this quotation is provable in PA", and the first condition of Hilbert, Bernays
-   and Loeb for it. Load after mktds_diagonal_lemma.ML and mktds_tree_proofs.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   and Loeb for it. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_tree_proofs.ML";
+use "mktds/mktds_diagonal_lemma.ML";
 structure MKTDSProvability =
 struct
   local
