@@ -4570,8 +4570,8 @@ val (
      th_universe_eq_v_inter_on,
      th_universe_eq_canonical_v_inter_on)
   end;
-(* the name and the statement of the lemma that def_generators_apply.ML generates *)
-val thm_in_power_iff = DefGen.verify (DefGen.lemma_name "def_power_class" "membership") thm_in_power_iff;
+(* [WHY] Not lem_power_class_membership: def_generators_apply.ML gives that name to its own derivation, and a page shows one derivation for a name. *)
+val thm_in_power_iff = DefGen.verify "lem_member_of_power_class" thm_in_power_iff;
 (* [WHY] Stated with MapsInto (def_maps_into) *)
 val thm_universe_eq_canonical_v_inter_on = EqSubst.fold_with fold_maps_into thm_universe_eq_canonical_v_inter_on;
 val thm_step3_u_sub_v_kappa = EqSubst.fold_with fold_maps_into thm_step3_u_sub_v_kappa;

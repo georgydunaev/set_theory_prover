@@ -26,7 +26,7 @@ Named, not checked: read the section. Each system's rows follow.
 System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         27            27      0      3
 BASE      20        20         20            20      0      1
-MKTD1A    63        63         60            59     23     31
+MKTD1A    63        63         60            59     23     32
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_substitution_unique.ML, universe_definitions.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -1029,7 +1029,7 @@ IfDef  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices h, z
+  Tests:   slices h, o, z
   Library: conditional_from_comprehension.ML
 OmegaSetAx  [core]
   Spec:    Class-theory axioms and extension rules
@@ -1038,8 +1038,8 @@ OmegaSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
-  Library: cardinal_aleph_powers.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
+  Tests:   slices o
+  Library: cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -1084,9 +1084,9 @@ TarskiAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices k, z
-  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML, universe_height.ML
+  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 
-Rows: 63; with Lean 23, Recheck 3, Self 0, Tests 31, Library 42.
+Rows: 63; with Lean 23, Recheck 3, Self 0, Tests 32, Library 42.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
@@ -1395,7 +1395,7 @@ Transport  [term former]
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae, p
-  Library: library_base.ML
+  Library: library_base.ML, peano_inductive_recursion.ML
 Refl  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
