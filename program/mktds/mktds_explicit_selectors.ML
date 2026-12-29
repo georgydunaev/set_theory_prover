@@ -42,6 +42,8 @@ struct
            conj (set y) (sy "isChosenTerm" [vw, says vw (vr, vb), vt, vs, y, vd]) end)),
        ("isGeneralisedIn", ["c", "d"], imp (proves vd vc) (proves vd (sy "code_all" [vc]))),
        ("hasSelectorTerms", ["w", "k", "q", "h", "d"], conjs [proof_terms vw vk vd, refutation_terms vw vq vd, choice_terms vw vh vd]),
+       (* t is a proof of "Bot --> x is no proof of Bot" *)
+       ("isTermFromFalsity", ["t", "x", "w", "d"], conjs [set vt, set vx, proves vd (says vw (vt, oimp code_bot (oneg (says vw (vx, code_bot)))))]),
        ("provesOnlyProvable", ["w", "b", "d"], all_sets [t, a] (proves vd (oimp (says vw (vt, va)) (value vb va))))]
     (* Section 5.2 of the paper: if x is a proof of Bot, apply t, a proof of "Bot --> x is no proof of Bot", to x; else x is refuted. *)
     val () = define_term ("consistency_selector", ["x", "t", "k", "q", "h"],
@@ -55,18 +57,17 @@ struct
     val is_proof = says vw (vx, code_bot)                       (* x is a proof of Bot *)
     val no_proof = oneg is_proof
     val system = [theory vd, sy "hasSelectorTerms" [vw, vk, vq, vh, vd]]
-    val first_term = proves vd (says vw (vt, oimp code_bot no_proof))
+    fun first_term t = sy "isTermFromFalsity" [t, vx, vw, vd]
+    val [st, sx, first_proof] = parts 3 (open_def (assume (first_term vt)))
     val selected = sy "selected_consistency" [vx, vt, vw, vk, vq, vh]
     val bot_set = is_set [] code_bot
     val [h_terms, h_refute, h_choice] = parts 3 (open_def (assume (List.last system)))
     val [formula_and_term, necessity, application] = parts 3 (open_def h_terms)
     fun says_set (st, sa) (t, a) = andE1 (at_with [st, sa] [t, a] formula_and_term)
-    val sx = assume (set vx)
     val s_is_proof = says_set (sx, bot_set) (vx, code_bot)
     (* d proves that the selector gives for x a proof of "x is no proof of Bot" *)
     val consistency_scheme_selected =
       let
-        val st = assume (set vt)
         val sets = [st, sx, s_is_proof]
         val sn = is_set sets no_proof
         val (applied, refuted) = (value vk (pair vt vx), value vq (pair vx code_bot))
@@ -83,19 +84,20 @@ struct
         val formulas = [plain_set (vt, oimp code_bot no_proof, st), plain_set (applied, no_proof, sk), plain_set (refuted, no_proof, sq), plain_set (whole, no_proof, s_sel)]
         val not_goal = oneg goal
         val th = derive (formulas @ sets) vd goal (App (Classical goal, Lam (not_goal,
-          let val x_no = Lam (is_proof, App (Hyp not_goal, App (App (Known yes, Hyp is_proof), App (App (Known by_k, Known (assume first_term)), Hyp is_proof))))
+          let val x_no = Lam (is_proof, App (Hyp not_goal, App (App (Known yes, Hyp is_proof), App (App (Known by_k, Known first_proof), Hyp is_proof))))
           in App (Hyp not_goal, App (App (Known no, x_no), App (Known by_q, x_no))) end)))
-      in prove [x, t, w, k, q, h, d] ([set vx, set vt] @ system @ [first_term]) (up_to ["selected_consistency", "consistency_selector"] (proves vd selected) th) end
+      in prove [x, t, w, k, q, h, d] (system @ [first_term vt]) (up_to ["selected_consistency", "consistency_selector"] (proves vd selected) th) end
     (* ... and the term t that it needs exists *)
     val consistency_scheme_has_selector =
       let
-        val sets = [sx, s_is_proof]
+        val sx = assume (set vx)
+        val sets = [sx, says_set (sx, bot_set) (vx, code_bot)]
         val easy = derive sets vd (oimp code_bot no_proof) (Lam (code_bot, Lam (is_proof, Hyp code_bot)))
-        val all_ = at (List.map Var [x, t, w, k, q, h, d]) consistency_scheme_selected
         val some = impE (at_with [is_set sets (oimp code_bot no_proof)] [oimp code_bot no_proof] necessity) easy
         val body = conj (set vt) (proves vd selected)
         val th = obtain some (fn (t', th) =>
-          let val here = impEs (at [vx, Var t', vw, vk, vq, vh, vd] consistency_scheme_selected) (sx :: andE1 th :: List.map assume system @ [andE2 th])
+          let val here = impEs (at [vx, Var t', vw, vk, vq, vh, vd] consistency_scheme_selected) (List.map assume system @
+                             [close_def_with [] (first_term (Var t')) (andIs [andE1 th, sx, andE2 th])])
           in exI t body (Var t') (andI2 (andE1 th) here) end)
       in prove [x, w, k, q, h, d] (set vx :: system) th end
 
@@ -106,7 +108,7 @@ struct
         val whole = sy "code_all" [vc]
         val rest = [eq vc selected, sy "isGeneralisedIn" [vc, vd], sy "isSeries" [vs, vi], sy "isSeries" [vf, vi], sy "isVerifier" [whole, vs, vf, vi, vp, vm]]
         val [same, general, hs, hf, hv] = List.map assume rest
-        val given = [set vx, set vt] @ system @ [first_term]
+        val given = system @ [first_term vt]
         val vars = [x, t, w, k, q, h, d]
         val z = fresh ()
         val proved_ = impE (open_def general) (impE (replace z (proves vd (Var z)) (sym same)) (impEs (at (List.map Var vars) consistency_scheme_selected) (List.map assume given)))

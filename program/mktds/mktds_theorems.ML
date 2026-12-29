@@ -88,7 +88,7 @@ struct
             inconsistency_scheme_only_instances),
            ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
             strong_proof_gives_selector),
-           ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a given term t",
+           ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a term t for: Bot --> x is no proof of Bot",
             consistency_scheme_selected),
            ("consistency_scheme_has_selector", "the term t exists, so the consistency scheme has an explicit selector", consistency_scheme_has_selector),
            ("consistency_scheme_has_selector_proof", "the consistency scheme with its explicit selector has a selector proof",
