@@ -19,6 +19,7 @@ use "mktds/mktds_prover.ML";
 use "mktds/mktds_proof_codes.ML";
 use "mktds/mktds_selector_proofs.ML";
 use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_arithmetic.ML";
 use "mktds/mktds_arithmetic_equations.ML";
 use "mktds/mktds_theory_towers.ML";
