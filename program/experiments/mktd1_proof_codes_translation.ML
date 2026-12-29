@@ -71,15 +71,24 @@ local
   val factCount = ref 0                                                                    (* the facts since the last forgetFacts *)
   fun apply goal lemma ts facts = (factCount := !factCount + 1; if concl lemma = goal then lemma else applyRule goal (SyntaxNamedCodeKit.ruleOf lemma) ts facts)
 
+  (* [WHY] A named fact, and its proof is checked and released: such a proof has a step for each half letter, 60 kB, and with 25,000 pairs of names
+     they took two thirds of the memory (GitHub #111). *)
+  fun named nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
+  (* The fact that compute gives, with a name if it took five steps or more since the last names.
+     [WHY] The proof of a named part of a derivation is checked with the proofs of all facts that it cites: without names here, half of the time
+     went into checking the same facts again (GitHub #111). *)
+  val (factSteps,factNames) = (ref 0,ref 0)
+  fun inPart (compute : unit -> Thm) =
+    let val before = !factSteps val () = factSteps := 0 val th = compute () val steps = !factSteps + 1
+    in if steps < 5 then (factSteps := before + steps; th) else
+         (factSteps := before; factNames := !factNames + 1; named ("lem_code_fact_" ^ Int.toString (!factNames)) th) end
+
   fun definition c = case definitionOf c of SOME d => d | NONE => no "a name without a constant"
   val nameTerms = table 4096 : Class.Expression table
   fun nameTerm s = remember nameTerms [nameNumber s] (fn () => codeConstant (SyntaxNameKit.nameTerm s))
   val nameFacts = table 4096 : Thm table
   fun nameFact s = remember nameFacts [nameNumber s] (fn () => 
     let val (e,raw) = definition (nameTerm s) in use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s)) end)
-  (* [WHY] A named fact, and its proof is checked and released: such a proof has a step for each half letter, 60 kB, and with 25,000 pairs of names
-     they took two thirds of the memory (GitHub #111). *)
-  fun named nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
   val differences = table 65536 : Thm table
   fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t] (fn () =>
     let val (a,b) = (nameTerm s,nameTerm t) val ((e,m),(f,n)) = (definition a,definition b)
@@ -166,13 +175,13 @@ local
   fun partCode (Name' s) = nameTerm s | partCode (Tree t) = codeOf t
   fun sortFact (t as Node {step,parts,sort,...}) : Thm =
     case !sort of SOME th => th | NONE =>
-      let val th = apply (In (codeOf t) (sortOf (#result (Vector.sub (steps,step))))) (#formed (Vector.sub (R.stepRules,step))) (map partCode parts) (map partFact parts)
+      let val th = inPart (fn () => apply (In (codeOf t) (sortOf (#result (Vector.sub (steps,step))))) (#formed (Vector.sub (R.stepRules,step))) (map partCode parts) (map partFact parts))
       in sort := SOME th; th end
   and partFact (Name' s) = nameFact s
     | partFact (Tree t) = sortFact t
   val freeFacts = table 16384 : Thm table
   (* the code of t is in NotFreeCodes(y) *)
-  fun notFree y (t as Node {id,step,parts,...}) : Thm = remember freeFacts [nameNumber y,id] (fn () =>
+  fun notFree y (t as Node {id,step,parts,...}) : Thm = remember freeFacts [nameNumber y,id] (fn () => inPart (fn () =>
     let
       val goal = In (codeOf t) (notFreeCodes (nameTerm y))
       val _ = if isFree y t then no ("the name " ^ y ^ " is free") else ()
@@ -185,7 +194,7 @@ local
         (case parts of [Name' s] => apply goal rule [nameTerm s,nameTerm y] [nameFact y,nameFact s,namesDiffer (s,y)] | _ => no "a variable")
       else if bound = SOME y then apply goal (valOf binderNotFree) (map partCode parts) (map partFact parts @ trees true)
       else apply goal rule (map partCode parts @ [nameTerm y]) (nameFact y :: map partFact parts @ trees false)
-    end)
+    end))
   val images = table 16384 : (tree * Thm) table
   (* the tree t with s for x, and the fact that the two codes are in SubstitutionPairs(x,s) *)
   fun substitute x s (t as Node {id,step,parts,...}) : tree * Thm =
@@ -201,8 +210,8 @@ local
           (case List.nth (parts,b) of Name' y => [namesDiffer (y,x),notFree y s] | _ => no "a binder")
           val new' = treeOf step parts'
       in (new',
-          apply (image new') (valOf (#substitution (Vector.sub (R.stepRules,step)))) ([nameTerm x,codeOf s] @ map partCode parts @ map (codeOf o #1) new)
-            (map partFact parts @ map (sortFact o #1) new @ map #2 new @ scope)) end end) end
+          inPart (fn () => apply (image new') (valOf (#substitution (Vector.sub (R.stepRules,step)))) ([nameTerm x,codeOf s] @ map partCode parts @ map (codeOf o #1) new)
+            (map partFact parts @ map (sortFact o #1) new @ map #2 new @ scope))) end end) end
 
   (* ---- nodes of a proof ---- *)
   datatype node = Proof of {id : int, rule : Prf, below : node list, statement : (tree list * tree) option ref, stated : Stmt.Expression option ref,
@@ -359,13 +368,13 @@ local
      [WHY] Each one holds its whole proof, 4 kB, and most of them serve one theorem: without this, a proof of 4 million nodes needs 30 GB (GitHub #111).
      The trees stay, since their codes are constants, and a constant is defined only once. *)
   val forgotten = ref false                                                                (* forgetOlder has run since the last forgetFacts *)
-  fun forgetOlder () = if !factCount < 100000 then () else
+  fun forgetOlder () = if !factCount < 300000 then () else
     let fun clear t = Array.modify (fn _ => []) t
     in factCount := 0; forgotten := true; clear freeFacts; clear images; clear freeContexts;
        Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
   (* after a theorem; forgetOlder is for the middle of one, where the contexts stay: the derivations compare them by their numbers *)
-  fun forgetFacts () = if !factCount < 100000 andalso not (!forgotten) then () else
-    (factCount := 100000; forgetOlder (); forgotten := false; Array.modify (fn _ => []) contexts)
+  fun forgetFacts () = if !factCount < 300000 andalso not (!forgotten) then () else
+    (factCount := 300000; forgetOlder (); forgotten := false; Array.modify (fn _ => []) contexts)
   datatype value = Derived of derivation | Schema of Large.Obj.Expression -> value
 
   val rulesUsed = ref ([] : (string * int ref) list)
