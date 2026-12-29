@@ -10,7 +10,10 @@
 # Proved: the resolvent set is open (resolvent_near, resolvent_set_open), and |s| <= |T| for s in the spectrum (spectrum_below_norm).
 #
 # [WHY] Both are cases of nearby_inverse: t - T is near s - T if t is near s, and s - T is near s if |T| < |s|.
-# Not compared with the notes, which were not at hand: the numbers of the statements, and whether they write s - T or T - s.
+# Compared with the notes: Definition 6.1.1, the first part of Proposition 6.1.6 (the resolvent set is open) and, of Theorem 6.1.8, that the spectrum lies in
+# the closed ball of radius |T|. The notes write T - z, which has a bounded inverse if and only if z - T has one. They allow a closed operator T on a dense
+# subspace in 6.1.1 and 6.1.6; here T is bounded and defined on E. Their scalars are complex; here they can be real too. Not here: that the resolvent is
+# analytic and continuous (6.1.6), and that the spectrum is compact (6.1.8), of which only the two parts "closed" and "bounded" are proved.
 # Premises: E is complete, em (excluded middle), complete (the law of the supremum), uc (unique choice).
 use "complex_normed_space.obt";
 use "nearby_inverse.obt";

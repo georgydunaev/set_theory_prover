@@ -1,0 +1,13 @@
+MAYBE_A_BUG_01 - alphaEqEnv Var case matching logic bug
+
+Bug: The look function in alphaEqEnv Var case (dependent_substitution.ML lines 211-223)
+has overly restrictive matching: requires both x'=x and y'=y when either matches.
+
+Fix: Changed to independent checks - if x'=x then check y'=y, else if y'=y then accept.
+
+Affected test cases:
+- alphaEqEnv [(A, P)] (Var P) (Var P) now correctly returns true
+- alphaEqEnv [(A, B)] (Var B) (Var A) now correctly returns true
+- Soundness property preserved for [(B, P), (A, P)] renaming
+
+See test_soundness_audit.py and sml_slices for related test coverage.
