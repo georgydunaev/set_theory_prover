@@ -1,8 +1,9 @@
-(* program/mktds/mktds_arithmetic_bounds.ML: PA decides a formula with a bounded quantifier, if it decides the instances. Load after
-   mktds_arithmetic_equations.ML and mktds_metalemma_verifier.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_bounds.ML: PA decides a formula with a bounded quantifier, if it decides the instances. Untrusted: every
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    "For all y up to t, c" is coded as "for all y, for all z, y + z = t --> c", where z is not free in c: bounded_all(y, z, t, c). *)
+use "mktds/mktds_arithmetic_equations.ML";
+use "mktds/mktds_metalemma_verifier.ML";
 structure MKTDSArithmeticBounds =
 struct
   local

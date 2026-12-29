@@ -1,9 +1,11 @@
 (* program/mktds/mktds_tree_programs.ML: primitive recursive functions on trees, and the primitive recursive selector that a strong proof in
-   Peano arithmetic gives. Load after mktds_substitution_values.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   Peano arithmetic gives. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md.
 
    A program is a tree. The programs are the constants, the identity, the two parts of a pair, the pair of two programs, one program after
    another, and recursion on the second part of the input. Each program gives one result for each tree. *)
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSTreePrograms =
 struct
   local

@@ -1,9 +1,11 @@
-(* program/mktds/mktds_metalemma_verifier.ML: a coded theory proves every side condition that holds. Load after mktds_arithmetic.ML
-   and mktds_truth_classes.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_metalemma_verifier.ML: a coded theory proves every side condition that holds. Untrusted: every theorem is a value of
+   MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    A quotation of a name or code c is a closed term that denotes c, coded as the pedestal codes it. The relations name_quotations and
    quotations hold the pairs (quotation, c). The theorems say, for all names and codes: if NotFreeIn(x, c) holds, a coded theory
    that proves the few formulas of code_rules proves the formula "NotFreeIn(x, c)" about the quotations; FreeForIn likewise. *)
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic.ML";
 structure MKTDSMetalemmaVerifier =
 struct
   local

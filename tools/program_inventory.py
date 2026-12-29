@@ -42,11 +42,12 @@ ROLES = {
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
-    "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
+    "mktds/mktds_all.ML": ("library", "loads the libraries of MKTDS"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
     "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
+    "mktds/mktds_base_proofs.ML": ("library", "the pedestal and theorems of BASE, loaded with that record, as one library"),
     "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
     "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that side conditions hold"),
     "mktds/mktds_prover.ML": ("library", "MKTDS proof steps that search or rewrite: propositional logic, instances, definitions"),
@@ -237,6 +238,7 @@ ROLES = {
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
     "shared/libs/marked_names.ML": ("tool", "marks names of variables written like LaTeX in the text that a printer returns"),
+    "shared/libs/libraries.ML": ("tool", "`use` at the beginning of a library: each library is loaded once, and no circles (tools/libraries.py)"),
     "shared/libs/display_name.ML": ("tool", "names of variables written like LaTeX, and how a reader sees them"),
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
@@ -301,6 +303,7 @@ def strip_comments(s):
         if depth and s.startswith("*)", i):
             depth -= 1
             i += 2
+            out.append("" if depth else " ")   # a comment separates words
             continue
         if not depth:
             out.append(c)

@@ -1,8 +1,10 @@
-(* program/mktds/mktds_rule_formulas.ML: a formula of PA for each rule. Load after mktds_tree_codes.ML. Untrusted: every theorem is a value of
+(* program/mktds/mktds_rule_formulas.ML: a formula of PA for each rule. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    Numerals a and b name a finite set of numbers, as in namesSet. The formula of a rule has the free variables n_, a_ and b_, and says: n is the
    number of the conclusion for some values of the variables of the rule, and the numbers of the premises are less than n and in the set. *)
+use "mktds/mktds_judgement_rules.ML";
+use "mktds/mktds_tree_codes.ML";
 structure MKTDSRuleFormulas =
 struct
   local

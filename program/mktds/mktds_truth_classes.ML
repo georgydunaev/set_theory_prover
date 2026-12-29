@@ -1,9 +1,10 @@
-(* program/mktds/mktds_truth_classes.ML: examples that satisfy the hypotheses of mktds_selector_proofs.ML. Load after it.
+(* program/mktds/mktds_truth_classes.ML: examples that satisfy the hypotheses of mktds_selector_proofs.ML.
    Untrusted: every theorem is a value of MKTDSPedestal.thm.
 
    A truth class t for a class w of atoms holds the formulas that are true when the atoms in w are true and the others
    false. It exists for each w: a value is given by recursion on implications, and the recursion ends because no set is
    built from implications without end (regularity). A truth class is a consistent theory. *)
+use "mktds/mktds_selector_proofs.ML";
 structure MKTDSTruthClasses =
 struct
   local

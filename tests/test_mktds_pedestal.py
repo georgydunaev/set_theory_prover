@@ -2,6 +2,7 @@
 theorem must not be constructible outside the pedestal (each attempt must be a compile error)."""
 import os
 import subprocess
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,10 +20,11 @@ def poly(files, code=""):
 
 class TestMktdsPedestal(unittest.TestCase):
     def test_inferences(self):
-        code, out = poly(["shared/libs/000_use_all_libs.ML", "mktds/mktds_all.ML",
-                          os.path.join(ROOT, "tests", "mktds_pedestal.ML")])
-        self.assertEqual(code, 0, out[-3000:])
-        self.assertIn(END, out, out[-3000:])
+        # tools/libraries.py checks the libraries of MKTDS that have changed, and those that use them
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "libraries.py"), "run", "mktds",
+                            os.path.join(ROOT, "tests", "mktds_pedestal.ML")], capture_output=True, text=True, timeout=550)
+        out = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 0, out[-3000:])
         self.assertIn("@@ok ", out)
         self.assertEqual([l for l in out.splitlines() if "@@FAIL" in l], [])
 

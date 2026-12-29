@@ -399,6 +399,23 @@ local
         says "choice(T) = omega" (eq (choice T) (sy "omega" [])) andalso says "Subclass(T, x)" (sy "Subclass" [T, mvx]) andalso
         says "T[S/x] = S" (eq (Sub (T, Meta ("S", Term), mx)) (Meta ("S", Term))) andalso
         says "\\alpha_1 in A_{ij}" (mem (Var (MV "\\alpha_1")) (Meta ("A_{ij}", Term))) end)
+  (* ---- "Bot": the code of a name ---- *)
+  val coded_names = ["Bot", "Imp", "=", "+", "x", "\\alpha_1", "a name"]
+  val _ = check "the code of a name is that of the pedestal"
+    (List.all (fn n => K.statement (Distinct (V n, V "y")) = neg (eq (MKTDSPrint.name_code n) (MKTDSPrint.name_code "y"))) coded_names)
+  val _ = check "the code of a name is shown as a string"
+    (List.all (fn n => MKTDSPrint.scope (sy "code_const" [MKTDSPrint.name_code n]) = "code_const(\"" ^ n ^ "\")") coded_names)
+  val _ = check "other lists of bits are shown by their bits"
+    (let fun bit0 t = sy "bit0" [t]
+         val empty = sy "empty_class" []
+     in List.map MKTDSPrint.scope [empty, bit0 empty, sy "bit1" [bit0 empty], MKTDSPrint.name_code "\"", MKTDSPrint.name_code "\n", bit0 (Var x)]
+        = [s_empty_set, "'0'b", "'10'b", "'00100010'b", "'00001010'b", "bit0(x)"] end)
+  val _ = check "a string in a .mktds file is the code of the name"
+    (K.concl (read_scheme "scheme s \"\" : x = \"Bot\" --> x = \"Bot\" proof p = assume (x = \"Bot\"); done = impI (x = \"Bot\") p; qed done;")
+     = (let val p = eq (Var mx) (MKTDSPrint.name_code "Bot") in imp p p end))
+  val _ = check "bits in a .mktds file"
+    (K.concl (read_scheme "scheme s \"\" : x = '01'b --> x = '01'b proof p = assume (x = '01'b); done = impI (x = '01'b) p; qed done;")
+     = (let val p = eq (Var mx) (sy "bit0" [sy "bit1" [sy "empty_class" []]]) in imp p p end))
   val _ = check "a name written like LaTeX is shown with its letter"
     (MKTDSPrint.scope (mem (Var (V "\\alpha_1")) (Meta ("A_{ij}", Term))) = g_greek_small_alpha ^ "_1 " ^ String.concat (String.tokens Char.isSpace s_in) ^ " A_{ij}")
   val _ = List.app (fn (name, why, text) => not_read name why text)

@@ -1,5 +1,6 @@
-(* program/mktds/mktds_judgement_rules.ML: each true judgement is reached by one of the rules from judgements with smaller numbers. Load after
-   mktds_judgements.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. *)
+(* program/mktds/mktds_judgement_rules.ML: each true judgement is reached by one of the rules from judgements with smaller numbers.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_judgements.ML";
 structure MKTDSJudgementRules =
 struct
   local

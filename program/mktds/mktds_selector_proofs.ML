@@ -1,7 +1,8 @@
 (* program/mktds/mktds_selector_proofs.ML: serial properties and selector proofs, after S. Artemov, "Serial Properties,
-   Selector Proofs, and the Provability of Consistency" (arXiv:2403.12272). Load after mktds_proof_codes.ML. Untrusted: every
+   Selector Proofs, and the Provability of Consistency" (arXiv:2403.12272). Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md. Table of the paper's
    items: docs/explain/SELECTOR_PROOFS.md. *)
+use "mktds/mktds_proof_codes.ML";
 structure MKTDSSelectorProofs =
 struct
   local

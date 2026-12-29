@@ -1,7 +1,9 @@
-(* program/mktds/mktds_arithmetic_search.ML: PA decides "the least number with the property r has the property q". Load after
-   mktds_arithmetic_sets.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_search.ML: PA decides "the least number with the property r has the property q". Untrusted: every theorem
+   is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The quantifier over that number has no bound. PA needs only that a number is one of 0, ..., n or greater than n, for a numeral n. *)
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticSearch =
 struct
   local

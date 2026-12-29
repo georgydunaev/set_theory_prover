@@ -1,8 +1,9 @@
 (* program/mktds/mktds_explicit_selectors.ML: the consistency results with explicit selectors, "s(x) is a proof of e(x)", which is form (7) of
-   S. Artemov, arXiv:2403.12272. Load after mktds_truth_classes.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   S. Artemov, arXiv:2403.12272. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md.
 
    w assigns to each pair (t, a) the formula "t is a proof of a" of the coded theory d. The terms t may contain the open variable x. *)
+use "mktds/mktds_truth_classes.ML";
 structure MKTDSExplicitSelectors =
 struct
   local

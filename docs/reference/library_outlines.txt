@@ -4,7 +4,7 @@ beginning of its outline; an address in them becomes a link. "# Title" is a chap
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
 a last chapter of its library under its own name, so a new file needs no line here to be on the page.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
-The third field program/mktds stands for the files that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
+The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
 @ Analysis | Analysis | common numbers topology analysis
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
@@ -292,6 +292,7 @@ The proofs are programs in Standard ML, and the pedestal of MKTDS checks each st
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
+A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. A list of bits is a set: bit0(a) or bit1(a) puts a bit in front of the list a, and ∅ is the empty list. '01'b is the list of the bits 0, 1.
 mktds/mktds_selector_proofs | Serial properties and selector proofs
 Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses

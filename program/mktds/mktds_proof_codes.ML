@@ -1,9 +1,11 @@
-(* program/mktds/mktds_proof_codes.ML: proofs of a coded theory as sets. Load after mktds_side_conditions.ML and mktds_prover.ML.
+(* program/mktds/mktds_proof_codes.ML: proofs of a coded theory as sets.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    A coded theory is a class D of sets, its axioms. Any set may be a formula; code_bot and code_imp are the codes that the
    pedestal gives to falsity and implication (MKTDSPedestal.statement). The one rule is modus ponens. A proof is a set that
    says how its formula was reached: by_axiom(a), or by_mp(u, v). *)
+use "mktds/mktds_side_conditions.ML";
+use "mktds/mktds_prover.ML";
 structure MKTDSProofCodes =
 struct
   (* the definitions of the system itself: from here on, all definitions belong to the library Selector proofs (decision mktds/library) *)

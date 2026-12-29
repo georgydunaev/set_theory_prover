@@ -1,9 +1,10 @@
-(* program/mktds/mktds_tree_proofs.ML: a tree that PA proves has a proof that is a tree, so that the proof has a number. Load after
-   mktds_judgement_rules.ML and mktds_arithmetic_model.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_tree_proofs.ML: a tree that PA proves has a proof that is a tree, so that the proof has a number. Untrusted: every
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    The axioms of peano_arithmetic speak of all sets, so a proof of a tree can go through formulas that are no trees. tree_part(c) is c with
    each part that is no tree replaced by one constant. It takes axioms to axioms and keeps modus ponens. *)
+use "mktds/mktds_arithmetic_model.ML";
+use "mktds/mktds_judgement_rules.ML";
 structure MKTDSTreeProofs =
 struct
   local
