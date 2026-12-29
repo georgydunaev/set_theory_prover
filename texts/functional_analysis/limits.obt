@@ -69,7 +69,7 @@ abbrevFm IsCauchy (E : InnerProductSpace) (u : (Sequence E)) :=
   (Forall (e : (el (Rx E))) -> (Forall (p : (pos E e)) -> (Exists (N : Nat) * (TailSmall E u e N)))) ;
 
 # a sequence has at most one limit
-Schema limit_unique (E : InnerProductSpace) (u : (Sequence E)) (x : (Vector E)) (y : (Vector E)) (h : (Converges E u x)) (k : (Converges E u y))
+Schema sequence_limit_unique (E : InnerProductSpace) (u : (Sequence E)) (x : (Vector E)) (y : (Vector E)) (h : (Converges E u x)) (k : (Converges E u y))
     : (Id (Vector E) x y) :=
   (dsq_definite E x y (fzero_of_small (RealField E) (dsq E x y) (square_nonneg E (vsub E x y)) (e. p.
     (exists_elim (N. a. (exists_elim (M. b. (near_common E x (u (nadd N M)) y e (a M)
