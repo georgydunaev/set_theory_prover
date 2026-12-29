@@ -3862,12 +3862,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
-    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership"] }
+    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_w_type_introduction", "thm_w_type_induction", "thm_w_type_inversion"],
-    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_inversion", "thm_w_type_recursion", "thm_w_type_recursion_unique", "lem_w_type_congruence", "lem_w_type_membership"] }
+    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_type_congruence", "lem_w_type_membership"] }
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),
@@ -3901,7 +3901,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed", "lem_kuratowski_pair_congruence"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -4343,7 +4343,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_class_sum_left_member", "thm_class_sum_right_member", "lem_class_sum_members"],
-    allowed = [] }
+    allowed = ["lem_class_sum_congruence"] }
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
@@ -4714,7 +4714,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_provable_name", named_definition "The code of the name Provable" (PedestalDefinitions.lookup_cert "def_provable_name")),
   ("def_context_members_name", named_definition "The code of the name ContextMembers" (PedestalDefinitions.lookup_cert "def_context_members_name")),
   ("def_reflection_step_code", named_definition "What is provable is provably provable, as one closed formula" (PedestalDefinitions.lookup_cert "def_reflection_step_code")),
-  ("def_derives_loeb_steps", named_definition "The formulas for L\195\182b's theorem are provable" (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
+  ("def_derives_loeb_steps", named_definition ("The formulas for L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem are provable") (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),

@@ -45,11 +45,15 @@ in
     fun numeralInOmega k = case List.find (fn (i,_) => i = k) (!known) of
         SOME (_,th) => th
       | NONE => let val th = toNumeral k (In (num k) om) (if k = 0 then andE1 omegaClosed else succIn (numeralInOmega (k - 1)))
+                val th = DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_in_omega") th
                 in known := (k,th) :: !known; th end
   end
   (* the empty set and the numerals are sets, as members of omega: the way over V_omega cites many more theorems (#8552) *)
   val emptySet = in_set (andE1 omegaClosed)
-  fun numeralSet k = in_set (numeralInOmega k)
+  (* [WHY] Named (#29): the pages of the proofs about codes showed the way up to every tag they mention. *)
+  val numeralSets = List.tabulate (length numeral_certs,fn k =>
+    DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_is_set") (in_set (numeralInOmega k)))
+  fun numeralSet k = List.nth (numeralSets,k)
   (* |- seti in setk, for i < k *)
   fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
     (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (memberOfNumeral i (k - 1)))
