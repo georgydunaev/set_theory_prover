@@ -88,7 +88,8 @@ local
   fun nameTerm s = remember nameTerms [nameNumber s] (fn () => codeConstant (SyntaxNameKit.nameTerm s))
   val nameFacts = table 4096 : Thm table
   fun nameFact s = remember nameFacts [nameNumber s] (fn () => 
-    let val (e,raw) = definition (nameTerm s) in use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s)) end)
+    let val (e,raw) = definition (nameTerm s) in named ("lem_name_code_" ^ Int.toString (nameNumber s))
+         (use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s))) end)
   val differences = table 65536 : Thm table
   fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t] (fn () =>
     let val (a,b) = (nameTerm s,nameTerm t) val ((e,m),(f,n)) = (definition a,definition b)
