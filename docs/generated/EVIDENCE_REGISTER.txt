@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_substitution_unique.ML, universe_definitions.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -1039,7 +1039,7 @@ OmegaSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices o
-  Library: cardinal_aleph_powers.ML, cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -1084,7 +1084,7 @@ TarskiAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices k, z
-  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML, universe_height.ML
+  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 
 Rows: 63; with Lean 23, Recheck 3, Self 0, Tests 32, Library 42.
 

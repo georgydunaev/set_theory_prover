@@ -118,7 +118,8 @@ local
       val (l,m) = list facts
     in step operator [subject name,subject l] [name,l,m] end
   val emptySetName = nameMember (case emp of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the empty set")
-  val pairName = nameMember (case pr (emp,emp) of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the pair")
+  (* [WHY] Named (#29), as the code terms of the numerals below: every proof about code terms of pairs uses it. *)
+  val pairName = nameMemberAs "lem_pair_symbol_is_name" (case pr (emp,emp) of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the pair")
   fun fold def args K th = rw (eqSym (unf def args)) (In (#1 (dest_eq (concl (unf def args)))) K) th
   fun freeOf x t = In t (notFreeCodes x)
 in
@@ -145,7 +146,9 @@ in
   (* the i-th pair of the rules is a set, from its premises *)
   (* m : (a,b) in K ==> a set /\ b set *)
   fun partSets m = partsAreSets (in_set m)
-  fun numeralCodeTerm k = use (allE lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
+  val numeralCodeTerms = List.tabulate (pairPlace - 1,fn i => let val k = Int.toString (i + 1) in
+    DefGen.verify ("lem_code_term_of_" ^ k) (use (allE lem_numeral_code_is_term [digits (i + 1)]) (nameMember k)) end)
+  fun numeralCodeTerm k = List.nth (numeralCodeTerms,k - 1)
   fun rulePairSet i facts =
     if i = 0 then pairIsSet emptySet (in_set lem_empty_set_code_is_term)
     else if i < pairPlace then pairIsSet (numeralSet i) (in_set (numeralCodeTerm i))
@@ -170,7 +173,6 @@ in
     val (va,vb,vu) = (vari "a",vari "b",vari "u")
     fun isCodeTerm ct = In (pr ct) codeTermPairs
     fun ruleAt i ts facts = apply codeTermClosure thm_code_term_pairs_closed codeTermPairs i ts facts
-    val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                       (* set0 = the empty set *)
     (* P(c,t) for every pair in CodeTermPairs, by induction: prove i ts facts is P at the pair of the rule i, from P at its premises *)
     fun forCodeTerms P prove =
       let
@@ -193,11 +195,7 @@ in
       in fn m => out (into sub m) end
     fun codeFact i = if i = 0 then lem_empty_set_code_is_term else numeralCodeTerm i
     (* e : c = (a,b) ==> Bot, for c the empty set (i = 0) or the tag i *)
-    fun noPair i e =
-      let val (_,p) = dest_eq (concl e) val (a,b) = pairParts p
-      in if i = 0 then emptyIsNoPair e
-         else negE (at (allE lem_dunaev_pair_no_empty_member [a,b]) e)
-                (rw e (In emp p) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
+    fun noPair i e = if i = 0 then emptyIsNoPair e else numeralIsNoPair i e
   in
     (* a code term is the code of a term *)
     val thm_code_term_is_term = law2 "thm_code_term_is_term" (vc,vt) (fn c => fn t =>
