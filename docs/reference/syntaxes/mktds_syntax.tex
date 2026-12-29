@@ -161,7 +161,8 @@ $\ab{code\_app}(a,b)$ & $\langle 2,\langle a,b\rangle\rangle$ & $\ab{code\_bind}
 \end{center}
 The \emph{code of a name} is the list of the bits of its characters, eight for each, the highest first: the empty list is
 $\emptyset$, and a bit is put in front with $\ab{bit0}$ or $\ab{bit1}$ (\code{name}). We write
-$\nu(x)$ for it. The \emph{code of a ground expression} (\code{code}) is
+$\nu(x)$ for it, and the outlines and \code{.mktds} files write the name in quotation marks: \code{"Bot"} is $\nu(\code{Bot})$.
+A list of bits that is not made of visible characters is written with its bits: \code{'01'b} is $\ab{bit0}(\ab{bit1}(\emptyset))$. The \emph{code of a ground expression} (\code{code}) is
 \begin{align*}
 \ulcorner x\urcorner &= \ab{code\_var}(\nu(x))\quad\text{for a variable $x$ as a term},\\
 \ulcorner s\,(y_1\dots y_k)\,(e_1,\dots,e_n)\urcorner &=

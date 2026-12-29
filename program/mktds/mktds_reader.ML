@@ -19,7 +19,7 @@ struct
       | Discouraged of string * DiscouragedUsage.Advice
 
     (* ---- tokens ---- *)
-    datatype token = Name of string | Mark of string | Text of string | End
+    datatype token = Name of string | Mark of string | Text of string | Bits of bool list | End
     (* the token, and the places of the file where it begins and ends *)
     type place = {token : token, from : int, to : int}
     fun line_of text i = 1 + List.length (List.filter (fn c => c = #"\n") (String.explode (String.substring (text, 0, i))))
@@ -50,6 +50,10 @@ struct
                 let val j = span (fn d => d <> #"\"" andalso d <> #"\n") (i + 1)
                 in if j < n andalso String.sub (text, j) = #"\"" then upto (j + 1) (Text (String.substring (text, i + 1, j - i - 1)))
                    else refuse text i "a text in quotation marks ends in its line" end
+              else if c = #"'" then
+                let val j = span (fn d => d = #"0" orelse d = #"1") (i + 1)
+                in if j > i + 1 andalso starts j "'b" then upto (j + 2) (Bits (List.map (fn d => d = #"1") (String.explode (String.substring (text, i + 1, j - i - 1)))))
+                   else refuse text i "a list of bits is written as '0101'b" end
               else if starts i "exists!" then upto (i + 7) (Mark "exists!")
               else case (DisplayName.scan (String.explode rest) handle DisplayName.Malformed m => refuse text i m) of
                 SOME (name, _) => upto (i + size name) (Name name)
@@ -81,7 +85,7 @@ struct
         fun after () = case !left of _ :: p :: _ => #token p | _ => End
         fun here () = #from (hd (!left))
         fun fail m = refuse text (here ()) m
-        fun shown t = case t of Name s => s | Mark s => s | Text s => "\"" ^ s ^ "\"" | End => "the end of the file"
+        fun shown t = case t of Name s => s | Mark s => s | Text s => "\"" ^ s ^ "\"" | Bits bs => MKTDSPrint.shown_bits bs | End => "the end of the file"
         fun next () = let val p = hd (!left) in (if #token p = End then () else left := tl (!left); last := #to p; #token p) end
         fun at t = now () = t
         fun mark m = at (Mark m)
@@ -116,7 +120,10 @@ struct
         and term () =
           if taken (Mark "{") then
             let val x = variable () val _ = take_mark "|" val p = formula () val _ = take_mark "}" in class x p end
-          else
+          else case now () of
+            Text s => (ignore (next ()); MKTDSPrint.name_code s)
+          | Bits bs => (ignore (next ()); MKTDSPrint.bit_list bs)
+          | _ =>
             let val s = name () in
               if is_symbol s then
                 let val e = node s (arguments ())

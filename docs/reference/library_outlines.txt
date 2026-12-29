@@ -292,6 +292,7 @@ The proofs are programs in Standard ML, and the pedestal of MKTDS checks each st
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
+A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. A list of bits is a set: bit0(a) or bit1(a) puts a bit in front of the list a, and ∅ is the empty list. '01'b is the list of the bits 0, 1.
 mktds/mktds_selector_proofs | Serial properties and selector proofs
 Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses

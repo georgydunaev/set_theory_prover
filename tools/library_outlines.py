@@ -233,7 +233,8 @@ class Outlines:
 SIGNS = {"∈": "membership", "∉": "membership", "=": "equality", "≠": "equality", "⊥": "falsity", "¬": "negation", "∧": "conjunction",
          "∨": "disjunction", "⟶": "implication", "⟷": "equivalence", "⊆": "def_Subclass", "∅": "def_empty_class", "⋃": "def_union",
          "ω": "def_omega", "⟨": "def_pair", "⟩": "def_pair", "∃!": "exists_unique"}
-TOKEN = re.compile(r"∃!|[∀∃]|[^\W\d]\w*|[" + "".join(k for k in SIGNS if len(k) == 1 and not k.isalpha()) + "]")
+# [WHY] "Bot" and '01'b are lists of bits (mktds_print.ML), so "=" is no equality and gets no link.
+TOKEN = re.compile(r'"[^"]*"|' r"'[01]+'b|∃!|[∀∃]|[^\W\d]\w*|[" + "".join(k for k in SIGNS if len(k) == 1 and not k.isalpha()) + "]")
 
 
 class MktdsOutline(Outlines):
