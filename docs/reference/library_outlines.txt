@@ -212,6 +212,7 @@ functional_analysis/uniform_boundedness | The principle of uniform boundedness
 functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
 functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
 functional_analysis/geometric_tails | Sequences with small steps
+functional_analysis/baire | The category theorem of Baire
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
