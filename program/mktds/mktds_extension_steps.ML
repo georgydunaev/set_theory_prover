@@ -1,9 +1,8 @@
-(* program/mktds/mktds_extension_proofs.ML: what the formulas for proofs say in a complete extension. Load after
-   mktds_extension_arithmetic.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
+(* program/mktds/mktds_extension_steps.ML: what the formula code_step says in a complete extension. Load after mktds_extension_arithmetic.ML.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
-   isTrueIn(h, n): some certificate of the extension has n in its set. This class of points is closed under the rules of
-   mktds_judgements.ML, and each member is reached by a rule from smaller members. *)
-structure MKTDSExtensionProofs =
+   isStepIn(h, n, a, b): a rule leads to n from numbers that are smaller than n and in the set that a and b name. *)
+structure MKTDSExtensionSteps =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
