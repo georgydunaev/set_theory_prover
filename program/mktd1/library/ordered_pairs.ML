@@ -80,7 +80,7 @@ struct
   (* th at the classes args states the formula expected
      [WHY] Compared at arguments, since the bound names of a theorem are those of the file that proves it. *)
   fun check law th args expected =
-    if SeqKitBase.concl (SeqKitBase.allE (EqSubst.freshen th) args) = expected then ()
+    if SeqKitBase.concl (SeqKitBase.freshAll th args) = expected then ()
     else raise PairLawError (law ^ " does not state the formula in mktd1/library/ordered_pairs.ML")
 
   fun injectivity pair = Impl (Eq (pair (A, B)) (pair (C, D))) (And (Eq A C) (Eq B D))
@@ -145,7 +145,7 @@ struct
   local
     open GlobVar PairLaw SeqKitBase
     val sets = And (And (Set A) (Set B)) (And (Set C) (Set D))
-    val law = allE (EqSubst.freshen P.injective) [A, B, C, D]
+    val law = freshAll P.injective [A, B, C, D]
     val equal = Eq (pair (A, B)) (pair (C, D))
   in
     val injective_on_sets =

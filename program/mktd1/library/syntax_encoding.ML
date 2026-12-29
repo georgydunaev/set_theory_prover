@@ -137,10 +137,10 @@ in
   (* ---- membership: |- Enc(<e>) in FormulaCodes or TermCodes, for e without code variables ---- *)
   local
     fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = andI t (allAnd ts)
-    val formationSteps = ListPair.zip (syntaxSteps,codeFormation)
+    val formationSteps = ListPair.zip (syntaxSteps,SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
     (* th: |- forall xs. facts --> (code in K), at the parts of the facts *)
     fun step th [] = th
-      | step th facts = use (allE (EqSubst.freshen th) (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
+      | step th facts = use (freshAll th (map (fn f => #1 (dest_in (concl f))) facts)) (allAnd facts)
     fun formation former domain =
       let val tag = tagOf former
           fun fits ({domain = d,shape = Pair (Tag k,_),...} : step,_) = d = domain andalso k = tag
@@ -151,7 +151,7 @@ in
       #2 (valOf (List.find (fn ({domain = d,result,...} : step,_) => result = Arguments andalso d = domain) formationSteps))
     fun literal (IVariable_t (EInject (IName_Expre (HS s)))) = s | literal _ = err "membership of a code: a computed name"
     fun nameOfVariable x = nameMember (literal x)
-    fun variableMember x = let val m = nameOfVariable x in use (allE (EqSubst.freshen lem_variable_code) [#1 (dest_in (concl m))]) m end
+    fun variableMember x = let val m = nameOfVariable x in use (freshAll lem_variable_code [#1 (dest_in (concl m))]) m end
     fun symbolOf (FormulaTree (EInject (HP (TpSymbol (s,_,_))))) = s
       | symbolOf (FormulaTree (EInject (HP (TpBinder (s,_))))) = s
       | symbolOf (TermTree (EInject (HC (CpSymbol (s,_,_))))) = s

@@ -199,7 +199,7 @@ in
       val th_e = andE2 th_de
       val P = up (d, e)
       val W = EInject (CHUnion P)
-      val th_W_set = use (allE (EqSubst.freshen thm_union_set_from_tarski) [P]) (pair_set th_d th_e)
+      val th_W_set = use (freshAll thm_union_set_from_tarski [P]) (pair_set th_d th_e)
       (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
       fun comp_sub C thC orC =
         let
@@ -217,7 +217,7 @@ in
       val th_eW = comp_sub e th_e (orI2 (Eq e d))
       val powers = List.foldl (fn (_, S) => Power S) W [1, 2, 3, 4]
       val th_powers_set = #1 (List.foldl (fn (_, (th, S)) => (use (PowSetAx S) th, Power S)) (th_W_set, W) [1, 2, 3, 4])
-      val th_sub = use (allE (EqSubst.freshen lem_dunaev_pair_in_powers) [d, e, W]) (andI th_dW th_eW)
+      val th_sub = use (freshAll lem_dunaev_pair_in_powers [d, e, W]) (andI th_dW th_eW)
     in
       DefGen.verify "lem_dunaev_pair_set" (allI vd (allI ve (impI
         (use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [pr (d, e), powers]) (andI th_sub th_powers_set)))))

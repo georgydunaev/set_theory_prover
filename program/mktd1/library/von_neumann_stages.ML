@@ -19,7 +19,7 @@ local
   val a = EVar va
   val b = EVar vb
   val g = [In b a, In a on]
-  val ordA = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [a]) (hyp g (In a on))
+  val ordA = use (freshAll thm_in_on_to_ordinal [a]) (hyp g (In a on))
   val trans = fwd (unf def_transitive_class_cert [a]) (andE1 (fwd (unf def_ordinal_class_cert [a]) ordA))
 in
   val lem_ordinal_member_is_subclass = DefGen.verify "lem_ordinal_member_is_subclass"
@@ -43,7 +43,6 @@ in
   fun choose thEx k =
     let val v = DefGen.fresh_var ()
     in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
-  fun freshAll th ts = allE (EqSubst.freshen th) ts
   (* Give the leading universal quantifiers of a closed theorem stable names (#8211). *)
   fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
   (* forall v. P(v) from a proof k of P(w) at a fresh w: v may be spelled like a binder of the
@@ -60,7 +59,7 @@ in
   fun into sub m = subE (lift (gl_of m) sub) m
   fun setInV s =
     let val t = valOf (setPart (concl s))
-    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) s end
+    in use (freshAll thm_set_in_universal_class [t]) s end
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)
@@ -117,9 +116,9 @@ in
   fun transOrd ord =
     let val b = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
-  fun onSub m = use (allE (EqSubst.freshen thm_on_member_subclass) [#1 (dest_in (concl m))]) m
+  fun onSub m = use (freshAll thm_on_member_subclass [#1 (dest_in (concl m))]) m
   (* m : a in b,  n : b in ON  ==>  a c= b;  a in ON *)
-  fun inside m n = use (use (allE (EqSubst.freshen lem_ordinal_member_is_subclass) [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
+  fun inside m n = use (use (freshAll lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = into (onSub n) m
   fun trichotomy ma mb =
     let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)

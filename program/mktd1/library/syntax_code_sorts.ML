@@ -188,7 +188,7 @@ local
   fun sameTerm first second =
     let val rule = fwd (unf TypeFormerModels.def_single_valued_cert [codeTermPairs]) thm_code_term_unique
         val (c,t) = read first val (_,u) = read second
-    in use (allE (EqSubst.freshen rule) [c,t,u]) (both first second) end
+    in use (freshAll rule [c,t,u]) (both first second) end
   (* fact : DerivesMember(D,c,r),  m : (c,t) in CodeTermPairs ==> Provable(D,<t is a member of r>) *)
   fun memberAt fact m =
     let val args = case concl fact of EInject (HP (TpSymbol (_,_,vals))) => map (fn EInject (HLO (VClass t)) => t | _ => err "memberAt") vals

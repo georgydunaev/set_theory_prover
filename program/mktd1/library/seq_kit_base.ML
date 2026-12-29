@@ -26,6 +26,11 @@ struct
     (alias_notes := (nm, note) :: !alias_notes; fn rule => fn ths => Thm.alias nm rule ths)
   (* the alias of 08_tactics.ML, which is loaded before this file *)
   val _ = alias_notes := [("class_comprehension", "|- forall (phi : Fm) x. x in {x | phi} <-> (x set) /\\ phi")]
+  (* the aliases of eq_subst.ML *)
+  val _ = List.app (fn note => alias_notes := note :: !alias_notes)
+    [("rename_bound", "gl |- forall x1..xn. A  ==>  gl |- forall y1..yn. A[y1..yn/x1..xn]   (y1..yn new)"),
+     ("eq_in_left", "|- a = b --> (forall z. a in z <-> b in z)"),
+     ("eq_in_right", "|- a = b --> (forall z. z in a <-> z in b)")]
   fun bad nm = err ("alias " ^ nm ^ ": wrong number of premises")
 
   (* ---------------- toolkit ---------------- *)
@@ -78,6 +83,15 @@ struct
   val allE_alias = alias_rule "all_elim" "gl |- forall x1..xn. A  ==>  gl |- A[t1..tn/x1..xn]"
   fun allE th [] = th
     | allE th ts = allE_alias (fn [a] => allE_raw a ts | _ => bad "all_elim") [th]
+  (* The same rule. The outer bound variables get new names first, so that a variable of ts with the name of one is not captured.
+     [WHY] In one alias with allE: a derivation page showed 8 to 14 steps of renaming at each citation of a theorem (#29). *)
+  fun freshAll th ts =
+    let
+      fun rename a =
+        let val (xs,_) = DefGen.strip_fora (concl a)
+            val fs = List.map (fn _ => DefGen.fresh_var ()) xs
+        in List.foldr (fn (v, t) => DefGen.close_forall_direct v t) (allE_raw a (List.map EVar fs)) fs end
+    in if null ts then th else allE_alias (fn [a] => allE_raw (rename a) ts | _ => bad "all_elim") [th] end
   fun allI v th = DefGen.close_forall_direct v th
   fun impI th = ImplR th
   (* closed or outer-context iff / implication applied in the context of the argument *)

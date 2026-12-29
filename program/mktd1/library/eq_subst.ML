@@ -54,14 +54,21 @@ struct
     (* lift  gl |- phi   to   hs @ gl |- phi *)
     fun lift (hs: Truth.Expression list) (th: Thm) : Thm = Weak (ctx_l hs) th
 
+    (* A derived rule with one premise, or with none, as a proof alias: one step on a derivation page.
+       [WHY] The congruence lemmas and every citation at new names showed these steps in full (#29). *)
+    fun step nm rule th =
+      Thm.alias nm (fn [a] => rule a | _ => raise EqSubstError nm) [th]
+    fun axiom_step nm th = Thm.alias nm (fn [] => th () | _ => raise EqSubstError nm) []
+
     (* Rename the outer bound variables of a closed lemma to fresh ones, so it can be
        instantiated with arbitrary terms without capture. *)
     fun freshen (th: Thm) : Thm =
       let
         val (xs, _) = DefGen.strip_fora (concl th)
         val fs = List.map (fn _ => DefGen.fresh_var ()) xs
+        fun rename a = DefGen.close_foralls fs (DefGen.inst_all a (List.map EVar fs))
       in
-        DefGen.close_foralls fs (DefGen.inst_all th (List.map EVar fs))
+        if null xs then th else step "rename_bound" (fn a => rename a) th
       end
 
     val right_in_sound_l = RightInSound (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
@@ -80,18 +87,19 @@ struct
         | _ => raise EqSubstError "expected an equivalence"
 
     fun eq_refl (env: env) (t: Class.Expression) : Thm =
-      weak_g env (DefGen.inst_all eq_refl_l [t])
+      weak_g env (axiom_step "eq_refl" (fn () => DefGen.inst_all eq_refl_l [t]))
 
     fun eq_sym (env: env) (th: Thm) : Thm =
       let val (s, t) = lhs_rhs_eq th
-      in MP th (weak_g env (DefGen.inst_all eq_sym_l [s, t])) end
+      in step "eq_sym" (fn e => MP e (weak_g env (DefGen.inst_all eq_sym_l [s, t]))) th end
 
     fun eq_trans (env: env) (th1: Thm) (th2: Thm) : Thm =
       let
         val (s, t) = lhs_rhs_eq th1
         val (_, u) = lhs_rhs_eq th2
       in
-        MP (AndR th1 th2) (weak_g env (DefGen.inst_all eq_trans_l [s, t, u]))
+        Thm.alias "eq_trans" (fn [a, b] => MP (AndR a b) (weak_g env (DefGen.inst_all eq_trans_l [s, t, u]))
+          | _ => raise EqSubstError "eq_trans") [th1, th2]
       end
 
     fun iff_refl (env: env) (p: Truth.Expression) : Thm =
@@ -660,7 +668,7 @@ struct
           else
             let
               val e = tcong env s s'
-              val ax = DefGen.inst_all right_in_sound_l [s, s']
+              val ax = axiom_step "eq_in_left" (fn () => DefGen.inst_all right_in_sound_l [s, s'])
             in SOME (split_iff (inst (lo_class t) (MP e (weak_g env ax)))) end
         (* s' in t <-> s' in t' *)
         val th2 =
@@ -668,7 +676,7 @@ struct
           else
             let
               val e = tcong env t t'
-              val ax = DefGen.inst_all DefGen.left_in_sound_l [t, t']
+              val ax = axiom_step "eq_in_right" (fn () => DefGen.inst_all DefGen.left_in_sound_l [t, t'])
             in SOME (split_iff (inst (lo_class s') (MP e (weak_g env ax)))) end
       in
         case (th1, th2) of

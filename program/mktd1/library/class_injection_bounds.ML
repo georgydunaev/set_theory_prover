@@ -57,7 +57,7 @@ in
     val (ord,rest) = dest_impl p
     val small = #1 (dest_impl rest)
     val context = [small,ord,le x d]
-    val composed = use (use (allE (EqSubst.freshen thm_card_less_eq_transitive) [x,d,EVar v])
+    val composed = use (use (freshAll thm_card_less_eq_transitive [x,d,EVar v])
                             (hyp context (le x d))) (hyp context small)
     val inclusion = use transfer (allI v (impI (impI composed)))
   in DefGen.verify "lem_injection_implies_cardinality_inclusion" (allI vX (allI vD (impI inclusion))) end
@@ -65,8 +65,8 @@ in
   val lem_strict_cardinal_comparison_implies_class_comparison = let
     val small = EInject (HPLess (CCard x,CCard d))
     val g = [le d x,small]
-    val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [d,x]) (hyp g (le d x))
-    val injection = use (allE (EqSubst.freshen thm_subclass_implies_card_less_eq) [CCard d,CCard x]) inclusion
+    val inclusion = use (freshAll lem_injection_implies_cardinality_inclusion [d,x]) (hyp g (le d x))
+    val injection = use (freshAll thm_subclass_implies_card_less_eq [CCard d,CCard x]) inclusion
     val forbidden = fwd (unf def_card_less_cert [CCard x,CCard d]) (hyp g small)
     val result = bwd (unf def_card_less_cert [x,d]) (negI (negE forbidden injection))
   in DefGen.verify "lem_strict_cardinal_comparison_implies_class_comparison"
@@ -80,8 +80,8 @@ in
      (card_order_choice.ML, thm_card_less_order). *)
   val lem_card_le_implies_cardinal_le = let
     val g = [le x d]
-    val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [x,d]) (hyp g (le x d))
-    val injection = use (allE (EqSubst.freshen thm_subclass_implies_card_less_eq) [CCard x,CCard d]) inclusion
+    val inclusion = use (freshAll lem_injection_implies_cardinality_inclusion [x,d]) (hyp g (le x d))
+    val injection = use (freshAll thm_subclass_implies_card_less_eq [CCard x,CCard d]) inclusion
   in DefGen.verify "lem_card_le_implies_cardinal_le"
        (allI vX (allI vD (impI injection))) end
 
@@ -92,7 +92,7 @@ in
     val (ord,rest) = dest_impl p
     val small = #1 (dest_impl rest)
     val context = [small,ord,Set d,le x d]
-    val composed = use (use (allE (EqSubst.freshen thm_card_less_eq_transitive) [x,d,EVar v])
+    val composed = use (use (freshAll thm_card_less_eq_transitive [x,d,EVar v])
                             (hyp context (le x d))) (hyp context small)
     val setX = use transfer (allI v (impI (impI composed)))
   in DefGen.verify "thm_set_from_injection_into_set" (allI vX (allI vD (impI (impI setX)))) end
@@ -110,7 +110,7 @@ local
   val (_,rhs) = dest_eq (concl cardDef)
   val inter = case rhs of EInject e => #2 (valOf (destCHBinInter e)) | _ => err "cardinality"
   val eligible = case inter of EInject e => valOf (destCHInter e) | _ => err "ordinal bounds"
-  val bin = allE (EqSubst.freshen thm_in_bininter_iff) [on,inter,z]
+  val bin = freshAll thm_in_bininter_iff [on,inter,z]
   val av = DefGen.fresh_var ()
   val targetExists = Ex av (In (EVar av) eligible)
   val noTarget = Neg targetExists
@@ -136,13 +136,13 @@ local
   val impossibleTarget = exE_as binder (hyp gp targetExists) (fn h =>
     let val g = h :: gp
         val facts = fwd (kappa_iff eligible y) (hyp g h)
-        val setX = use (use (allE (EqSubst.freshen thm_set_from_injection_into_set) [x,y])
+        val setX = use (use (freshAll thm_set_from_injection_into_set [x,y])
                             (andE2 (andE2 facts))) (andE1 facts)
     in negE (fwd properDef (hyp g proper)) setX end)
   val equality = impI (use default (negI impossibleTarget))
   val same = Eq card on
   val ctx = [Set x,same]
-  val xInV = use (allE (EqSubst.freshen thm_set_in_universal_class) [x]) (hyp ctx (Set x))
+  val xInV = use (freshAll thm_set_in_universal_class [x]) (hyp ctx (Set x))
   val small = fwd (allE (SizeLimIff (DefGen.fresh_lvar ())) [x]) xInV
   val forbidden = fwd (unf def_card_less_cert [card,CCard eSets]) small
   val cardV = use (allE (allI vX equality) [eSets]) thm_v_is_proper_class
@@ -161,7 +161,7 @@ in
     val exists = cases [Set x] targetExists (hyp [targetExists,Set x] targetExists) (botE absurd targetExists)
     val zz = In z eligible
     val subset = subI eligible on vz (andE1 (andE2 (fwd (kappa_iff eligible z) (Ident Fau zz))))
-    val atInter = allE (EqSubst.freshen lem_nonempty_ordinal_subclass_contains_intersection) [eligible]
+    val atInter = freshAll lem_nonempty_ordinal_subclass_contains_intersection [eligible]
     val (v,_) = dest_ex (#1 (dest_impl (#2 (dest_impl (concl atInter)))))
     val ex = Ex v (In (EVar v) eligible)
     val renamed = exE_as binder exists (fn h => exI ex y (hyp (h :: [Set x]) h))

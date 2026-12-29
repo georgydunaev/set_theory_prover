@@ -145,7 +145,7 @@ fun injectionCore base D C term range injective =
       let val m = andE1 info
           val eq = eqTrans (eqSym (value m)) (andE2 info)
       in rw eq (In n C) (range m) end)
-  in use (use (use (use (allE (EqSubst.freshen lem_card_less_eq_from_injection) [graph,D,C]) cf)
+  in use (use (use (use (freshAll lem_card_less_eq_from_injection [graph,D,C]) cf)
                    exactDomain) (subI im C nv bounded)) inj end
 
 (* D injects into C by the map u |-> term u.  range and injective are proved once, at fresh points, and
@@ -253,7 +253,7 @@ fun setOfRange setI D operation representatives =
             val z = EVar zv
             val gz = In z K :: gl_of member
             val ordinals = subI K on zv (andE1 (andE2 (fwd (kappa_iff K z) (hyp gz (In z K)))))
-            val least = use (allE (EqSubst.freshen lem_nonempty_ordinal_subclass_contains_intersection) [K]) ordinals
+            val least = use (freshAll lem_nonempty_ordinal_subclass_contains_intersection [K]) ordinals
             val wanted = #1 (dest_impl (concl least))
             val nonempty = choose (representatives member) (fn w => fn info =>
               let
@@ -371,7 +371,7 @@ val typeSizes =
     val power = EInject (CHPower S)
     val gp = In z P :: gl
     val (small,sub,_,_) = TypeFormerModels.pi_parts (hyp gp (In z P))
-    val inPower = bwd (allE (EqSubst.freshen thm_in_power_iff) [S,z]) (andI small sub)
+    val inPower = bwd (freshAll thm_in_power_iff [S,z]) (andI small sub)
     val piSet = use (allE hered [P,power]) (andI (subI P power zv inPower)
                                                   (use (PowSetAx S) sigmaSet))
   in allI vF (impI (impI (andI sigmaSet piSet))) end
@@ -724,7 +724,7 @@ val piFunctionAbstraction =
     val uv = DefGen.fresh_var ()
     val eu = EVar uv
     fun domainOf h inPi = #1 (TypeFormerModels.family_parts TypeFormerModels.family_membership (h, B)
-      (andE2 (fwd (allE (EqSubst.freshen piCharacterization) [B,h]) inPi)))
+      (andE2 (fwd (freshAll piCharacterization [B,h]) inPi)))
     val domF = domainOf f (andE1 pf)
     val domG = domainOf g (andE1 pg)
     val gu = In eu (dom g) :: ga

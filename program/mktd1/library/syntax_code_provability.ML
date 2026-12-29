@@ -323,7 +323,7 @@ local
       val S = derivableSequents a
       fun written (Member t,th) = rw (lift (gl_of th) (eqSym (withPairs t))) (In t S) th
         | written (_,th) = th
-      val th = use (allE (EqSubst.freshen lemma) (a :: ts)) (joinAnd (ListPair.map written (premises ts,facts)))
+      val th = use (freshAll lemma (a :: ts)) (joinAnd (ListPair.map written (premises ts,facts)))
       val same = withPairs (result ts)
     in rw (lift (gl_of th) same) (In (#2 (dest_eq (concl same))) S) th end
   fun prove step ts facts = case (step,ts,facts) of

@@ -41,7 +41,7 @@ in
   local
     val contexts = conjunction contextRules (fn W => unf def_context_closed_cert [W])
     val members = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
-    fun rule lemma D ts facts = use (allE (EqSubst.freshen lemma) (D :: ts)) (joinAnd facts)
+    fun rule lemma D ts facts = use (freshAll lemma (D :: ts)) (joinAnd facts)
     fun lawAt law ts facts = use (freshAll law ts) (joinAnd facts)
     (* |- the context is the code of a context *)
     fun contextFact [] = apply contexts thm_context_codes_closed contextCodes 0 [] []

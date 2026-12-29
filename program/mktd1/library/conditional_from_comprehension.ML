@@ -94,7 +94,9 @@ local
     end
 
 in
-  fun if_true phi A B : Thm = (if_ax_guard "if_true" phi A B; branch true phi A B)
-  fun if_false phi A B : Thm = (if_ax_guard "if_false" phi A B; branch false phi A B)
+  val if_true_alias = alias_rule "if_true" "|- phi --> ((CIF phi THEN A ELSE B FI) = A)"
+  val if_false_alias = alias_rule "if_false" "|- ~phi --> ((CIF phi THEN A ELSE B FI) = B)"
+  fun if_true phi A B : Thm = (if_ax_guard "if_true" phi A B; if_true_alias (fn _ => branch true phi A B) [])
+  fun if_false phi A B : Thm = (if_ax_guard "if_false" phi A B; if_false_alias (fn _ => branch false phi A B) [])
 end
 end;

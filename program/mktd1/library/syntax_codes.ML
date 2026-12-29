@@ -137,15 +137,6 @@ in
     | sortClass _ Name = nameCodes
     | sortClass _ Var = variableCodes
   val leastClasses = (termCodes,formulaCodes,argumentCodes)
-  (* a word for the formation step, for names of lemmas; let and explicit substitution have a step for each sort of the value *)
-  fun stepName ({shape = Pair (Tag k,_),domain,...} : step) =
-        let val former = List.nth (List.filter (fn former => tagOf former = k) enc_formers,0)
-        in case domain of
-             [Var,Term,_] => former ^ "_of_term"
-           | [Var,Formula,_] => former ^ "_of_formula"
-           | _ => former end
-    | stepName {shape = Empty,...} = "empty_list"
-    | stepName _ = "longer_list"
 end
 end;
 
@@ -476,7 +467,7 @@ in
      [WHY] By the lemma, because its proof uses the fact on n more than once: written out here, the proof for a name
      doubles with every bit, and its number of nodes passes the 63-bit int (Overflow in the page generator). *)
   fun longerI (b,n) =
-    use (allE (EqSubst.freshen lem_one_bit_longer_member) [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
+    use (freshAll lem_one_bit_longer_member [#2 (dest_in (concl n)),subjectOf b,subjectOf n]) (both b n)
   (* isNameClosed(N) from  empty in N  and  k [n in N,b1 in 2,...,b8 in 2] : the longer name in N *)
   fun nameClosedI gl N zero k =
     let
@@ -686,11 +677,6 @@ in
   in
     val thm_syntax_codes_closed = DefGen.verify "thm_syntax_codes_closed" (leastClause (syntaxClause leastClasses))
   end
-
-  (* The formation step number i of the codes, lem_formation_of_FORMER.
-     [WHY] Named (#29): each use took it out of the conjunction of all steps again. *)
-  val codeFormation = ListPair.map (fn (st,th) => DefGen.verify ("lem_formation_of_" ^ stepName st) th)
-    (syntaxSteps,syntaxStepsOf leastClasses thm_syntax_codes_closed)
 
   val thm_syntax_codes_in_hf = DefGen.verify "thm_syntax_codes_in_hf"
     (let

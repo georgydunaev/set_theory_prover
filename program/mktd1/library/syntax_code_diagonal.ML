@@ -130,7 +130,7 @@ in
             val (t,S) = (#2 (pairParts (#1 (dest_in (concl term)))),fn t => substitutionPairs (y,t))
             val image' = rw (sameTerm term' (at term image')) (In (pr (c,e)) (S t)) image'
             val single = fwd (unf TypeFormerModels.def_single_valued_cert [S t]) (freshAll thm_substitution_pairs_unique [y,t])
-          in use (allE (EqSubst.freshen single) [c,d,e]) (both (at image image') image') end)))
+          in use (freshAll single [c,d,e]) (both (at image image') image') end)))
     | _ => err "thm_diagonal_unique")
 end;
 
@@ -241,13 +241,13 @@ in
     let
       val i = SyntaxClosureKit.stepNumber former [Var,Formula]
       val (x,p) = (subject xN,subject pF)
-      val m = CodeRules.notFreeRule y i [x,p] [xN,pF,scope]
+      val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) i [x,p] [xN,pF,scope]
       val eq = unf def [x,p]
     in rw (at (eqSym eq) m) (In (#1 (dest_eq (concl eq))) (notFreeCodes y)) m end
   (* the variable with the name n is in NotFreeCodes(y), for another name y *)
   fun variableNotFree y nN different =
     let val n = subject nN
-        val m = CodeRules.notFreeRule y (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
+        val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
         val eq = unf def_variable_code_cert [n]
     in rw (at (eqSym eq) m) (In (var n) (notFreeCodes y)) m end
   (* the logical axiom z, by the disjunction and the group that has it *)

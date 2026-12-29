@@ -250,10 +250,10 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit
   val formation = ListPair.zip (syntaxSteps,
-    codeFormation)
+    SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
   fun subject m = #1 (dest_in (concl m))
   fun apply' th [] = th
-    | apply' th facts = use (allE (EqSubst.freshen th) (map subject facts)) (joinAnd facts)
+    | apply' th facts = use (freshAll th (map subject facts)) (joinAnd facts)
   (* the formation step with this shape and these sorts, at the facts; a bound variable is given by its name *)
   fun formed (shape,sorts,result) facts =
     let

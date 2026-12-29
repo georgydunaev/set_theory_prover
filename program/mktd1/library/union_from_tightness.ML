@@ -38,7 +38,7 @@ local
   fun into K t setT body = bwd (kappa_iff K t) (andI setT body)
   fun outof K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)
   fun wanted K t = second (rhs (kappa_iff K t))
-  fun inV setT = use (allE (EqSubst.freshen thm_set_in_universal_class) [case concl setT of EInject e => valOf (destHPSet e)
+  fun inV setT = use (freshAll thm_set_in_universal_class [case concl setT of EInject e => valOf (destHPSet e)
                                                         | _ => err "sethood"]) setT
   (* eq : a = b, setA : a set, fact : P(a)  ==>  P(b) *)
   fun transport P eq setA fact =

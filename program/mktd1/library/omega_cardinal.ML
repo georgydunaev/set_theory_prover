@@ -57,7 +57,7 @@ local
     let
       val (y, _) = dest_in (concl thYx)
       val (x, _) = dest_in (concl thXon)
-      val th_ord_y = use (allE (EqSubst.freshen thm_elem_of_ordinal_is_ordinal) [x, y]) (andI (on_ord thXon) thYx)
+      val th_ord_y = use (freshAll thm_elem_of_ordinal_is_ordinal [x, y]) (andI (on_ord thXon) thYx)
     in
       use (allE thm_set_ord_to_in_on [y]) (andI (in_set thYx) th_ord_y)
     end
@@ -125,7 +125,7 @@ local
   val l1_base =
     let
       val gl = [Sub y emp, In y on]
-      val th = use (allE (EqSubst.freshen thm_subclass_emptyset_to_eq_emptyset) [y]) (hyp gl (Sub y emp))
+      val th = use (freshAll thm_subclass_emptyset_to_eq_emptyset [y]) (hyp gl (Sub y emp))
     in
       allI vy (impI (impI (orI1 (In y emp) th)))
     end
@@ -184,7 +184,7 @@ local
   val th_l2 =
     let
       val glP = [In x (Power eK)]
-      val th_pk = fwd (allE (EqSubst.freshen thm_in_power_iff) [eK, x]) (hyp glP (In x (Power eK)))
+      val th_pk = fwd (freshAll thm_in_power_iff [eK, x]) (hyp glP (In x (Power eK)))
       val glR = [In n om, In x on, In x (Power eK)]
       val glB = Neg (In n x) :: glR
       val glY = In y x :: glB
@@ -219,7 +219,7 @@ local
       val th_v_sub_k = mp (EpsIndAx eK) th_pk_sub_k
       val gl = [In a on]
       val th_a_set = in_set (hyp gl (In a on))
-      val th_a_v = use (allE (EqSubst.freshen thm_set_in_universal_class) [a]) th_a_set
+      val th_a_v = use (freshAll thm_set_in_universal_class [a]) th_a_set
       val th_a_k = fwd (k_at a) (subE (lift gl th_v_sub_k) th_a_v)
     in
       allI va (impI (mp (andE2 th_a_k) (hyp gl (In a on))))

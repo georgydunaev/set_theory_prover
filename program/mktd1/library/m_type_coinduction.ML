@@ -447,7 +447,7 @@ in
         in
           bwd iff (andI setP (exI exfm y (andI thYX (eqRefl g p))))
         end
-      val inst = allE (EqSubst.freshen thm_m_bisimulation) [B, R]
+      val inst = freshAll thm_m_bisimulation [B, R]
       (* the bisimulation hypothesis for R, proved for fresh t, u *)
       val tv = fresh () and uv = fresh ()
       val t = EVar tv and u = EVar uv

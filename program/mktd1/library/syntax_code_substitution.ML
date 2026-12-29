@@ -54,7 +54,7 @@ local
     | read (Empty,t) = if t = emp then [] else raise NoMatch
     | read (Pair (a,b),t) = let val (p,q) = parts t in read (a,p) @ read (b,q) end
   fun partAt found i = #2 (valOf (List.find (fn (j,_) => i = j) found))
-  val formation = codeFormation
+  val formation = SyntaxClosureKit.syntaxStepsOf leastClasses thm_syntax_codes_closed
   (* the steps, with the place of their first rule for substitution *)
   val steps =
     let fun go (_,_,[]) = [] | go (i,k,st :: rest) = (i,k,st) :: go (i + 1,if isVariable st then k + 2 else k + 1,rest)
@@ -78,6 +78,14 @@ local
      and each proof goes through the eight bits. *)
   val letterNames = map (fn s => (s,DefGen.verify ("lem_letter_" ^ s ^ "_is_name") (nameMember s))) ["x","y","s","p","q","u","v","a","b"]
   val memberName = remembered (fn s => case List.find (fn (l,_) => l = s) letterNames of SOME (_,th) => th | NONE => nameMember s) : string -> Thm
+  (* apply closure closed W, where each rule is taken out of closed once. [WHY] That goes through the conjunction of all rules, for each
+     subformula again. *)
+  fun rulesOf ({ruleAt,join} : closure) closed W =
+    let val once = remembered (ruleAt W closed)
+    in apply {ruleAt = fn _ => fn _ => once,join = join} closed W end
+  (* the rules of NotFreeCodes(y), for the code y of a name *)
+  val notFreeRulesAt = remembered (fn y => rulesOf (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y))
+                         : Class.Expression -> int -> Class.Expression list -> Thm list -> Thm
 in
   (* the name with this code *)
   val stringOfName = string
@@ -107,7 +115,7 @@ in
   (* c in its class, c in NotFreeCodes(y), for the code y of a name *)
   fun notFreeWith known y sort c : Thm * Thm =
     let
-      val ruleAt = CodeRules.notFreeRule y
+      val ruleAt = notFreeRulesAt y
       val table = ref (fn _ => err "notFreeWith")
       val factOf = codeFactWith known
       fun go (sort,c) = case isKnown known (sort,c) of
@@ -148,7 +156,8 @@ in
   fun substituteBy (given : sort * Class.Expression -> (Thm * Thm * Thm) option) known ({isTerm,notFree} : value) x sort c : Thm * Thm * Thm =
     let
       val s = subject isTerm
-      val rule = CodeRules.substitutionRule (x,s)
+      val closed = freshAll thm_substitution_pairs_closed [x,s]
+      val rule = rulesOf (substitutionClosure (x,s)) closed (substitutionPairs (x,s))
       val table = ref (fn _ => err "substituteWith")
       val factOf = codeFactWith known
       fun go (sort,c) =
@@ -197,12 +206,12 @@ in
           val (i,place,_) = valOf (List.find (fn (_,_,{shape = Pair (Tag k,_),...} : step) => k = tagOf "forall" | _ => false) steps)
           val scope = orI2 (And (Eq y x) (Eq q p)) (both different (both pair (orI2 (In p (notFreeCodes x)) free)))
         in (formed i [yName,pF],formed i [yName,qF],
-            CodeRules.substitutionRule (x,s) place [y,p,q] [yName,pF,qF,scope]) end
+            rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place [y,p,q] [yName,pF,qF,scope]) end
     | _ => err "quantifierImage"
   (* the same for the variable with the name x, whose image is s, and for the variable with another name *)
   local
     val (i,place,_) = valOf (List.find (fn (_,_,st : step) => isVariable st andalso #result st = Term) steps)
-    val rule = CodeRules.substitutionRule
+    fun rule (x,s) = rulesOf (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s))
   in
     fun variableImage sTerm xName =
       let val x = subject xName in (formed i [xName],sTerm,rule (x,subject sTerm) place [] [xName,sTerm]) end

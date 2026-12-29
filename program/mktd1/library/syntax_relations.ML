@@ -444,7 +444,7 @@ local
     let
       val {domain,...} = List.nth (syntaxSteps,i)
       val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [#1 (dest_in (concl f))]) f | (_,f) => f) (domain,facts)
-      val th = List.nth (codeFormation,i)
+      val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,i)
     in if null codes then th else use (allE th (map (fn f => #1 (dest_in (concl f))) codes)) (joinAnd codes) end
   fun stepIndex st = #1 (valOf (List.find (fn (_,t) => #shape t = #shape st andalso #domain t = #domain st) (indexed syntaxSteps)))
   (* the images among the letters of a rule for substitution, as facts "image in its sort" in the order of the parts *)
@@ -465,25 +465,6 @@ in
     leastClosed (List.take (letterNames,3)) (notFreeRules x) (notFree x) (fn i => fn _ => fn facts =>
       let val st = List.nth (syntaxSteps,i) in shapeSet (sets (length (#domain st)) facts) (byName st) end))
 
-  (* The rule number i of NotFreeCodes(x), at ts, from its premises: lem_not_free_FORMER. The same for SubstitutionPairs(x,s):
-     lem_substitution_FORMER, and for a variable _same (x itself) and _other.
-     [WHY] Named (#29): each use took the rule out of the conjunction of all rules again. *)
-  local
-    fun named name vs closure closed W i = law name vs (fn args => #ruleAt (closure args) (W args) (freshAll closed args) i)
-    fun atRule th args ts facts =
-      let val th = allE (freshAll th args) ts
-      in if null facts then th else let val h = joinAnd facts in use (at th h) h end end
-    val one = fn [x] => x | _ => err "NotFreeCodes" and two = fn [x,s] => (x,s) | _ => err "SubstitutionPairs"
-    val notFreeLemmas = map (fn (i,st) => named ("lem_not_free_" ^ stepName st) [vx] (notFreeClosure o one)
-      thm_not_free_codes_closed (notFreeCodes o one) i) (indexed syntaxSteps)
-  in
-    fun notFreeRule x i = atRule (List.nth (notFreeLemmas,i)) [x]
-    fun substitutionLemmas closed = map (fn (i,(st,kind)) =>
-      named ("lem_substitution_" ^ stepName st ^ (case kind of 0 => "_same" | 1 => "_other" | _ => "")) [vx,vs]
-        (substitutionClosure o two) closed (substitutionPairs o two) i) (indexed substitutionSteps)
-    fun substitutionRuleOf lemmas (x,s) i = atRule (List.nth (lemmas,i)) [x,s]
-  end
-
   val thm_not_free_codes_induction = law2 "thm_not_free_codes_induction" (vx,vR) (fn x => fn W =>
     suppose [] (notFreeClosed (x,W)) (leastInduction (elemOf (notFree x)) (notFreeCodes x) W))
 
@@ -497,8 +478,6 @@ in
          | _ => pairIsSet (shapeSet (sets n facts) (byName st))
                        (shapeSet (map in_set (imageFacts domain (List.take (facts,n + length (trees domain))))) (byName st))
       end))
-
-  val substitutionRule = substitutionRuleOf (substitutionLemmas thm_substitution_pairs_closed)
 
   val thm_substitution_pairs_induction = law3 "thm_substitution_pairs_induction" (vx,vs,vR) (fn x => fn s => fn W =>
     suppose [] (substitutionClosed (x,s,W)) (leastInduction (elemOf (substitution (x,s))) (substitutionPairs (x,s)) W))
@@ -550,13 +529,15 @@ in
       val v = DefGen.fresh_var ()
       fun diagonal t = In (pr (t,t)) (substitutionPairs (x,s))
       val W = CKappa (ClassBound v (And (In (EVar v) (notFreeCodes x)) (diagonal (EVar v))))
+      val notFreeHere = freshAll thm_not_free_codes_closed [x]
+      val pairsClosed = freshAll thm_substitution_pairs_closed [x,s]
       fun inside m = andE2 (fwd (kappa_iff W (#1 (dest_in (concl m)))) m)
       val closed = closedI (List.take (letterNames,3)) (notFreeRules x) (closedOf (notFree x)) [] W (fn i => fn ts => fn facts =>
         let
           val st as {domain,...} = List.nth (syntaxSteps,i)
           val n = length domain
           val notFreePremises = #premises (List.nth (notFreeRules x,i)) ts
-          val m = notFreeRule x i ts
+          val m = apply (closedOf (notFree x)) notFreeHere (notFreeCodes x) i ts
                     (ListPair.map (fn (p,f) => carry (notFreeCodes x) (fn h => andE1 (inside h)) p f) (notFreePremises,facts))
           val place = #1 (valOf (List.find (fn (_,(t,kind)) => kind <> 0 andalso stepIndex t = i) (indexed substitutionSteps)))
           val sortFacts = List.take (facts,n)
@@ -579,11 +560,11 @@ in
                                                  (fromMember (hyp (b :: gn) b)))) end
             end
           val m2 =
-            if isVariable st then substitutionRule (x,s) place ts facts
+            if isVariable st then apply (closedOf (substitution (x,s))) pairsClosed (substitutionPairs (x,s)) place ts facts
             else
               let val changes = ListPair.map change (trees domain,List.drop (facts,n))
                   val imageSorts = map (fn (j,_) => List.nth (sortFacts,j)) (trees domain)
-              in substitutionRule (x,s) place
+              in apply (closedOf (substitution (x,s))) pairsClosed (substitutionPairs (x,s)) place
                    (ts @ map (fn (j,_) => List.nth (ts,j)) (trees domain)) (sortFacts @ imageSorts @ changes) end
         in kappaIn W (andI (in_set m) (both m m2)) end)
       val sub = use (freshAll thm_not_free_codes_induction [x,W]) closed
@@ -621,7 +602,6 @@ in
              rw (eqSym (andE2 fact)) (In (EVar v) hf)
                 (pairIn (into contextsInHf (andE1 (andE1 fact))) (into formulasInHf (andE2 (andE1 fact))))))) end)
 end;
-structure CodeRules = struct val notFreeRule = notFreeRule val substitutionRule = substitutionRule end;
 
 (* [WHY] As in syntax_codes.ML: Prov_T is to be a formula of T, so these facts must hold in T. *)
 val _ = List.app (ignore o ThmWithPrf.InT)

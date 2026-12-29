@@ -61,7 +61,7 @@ struct
   (* Such a law at the terms ts, with the facts of its hypotheses, in the longest of their contexts. *)
   fun citeLaw th ts facts =
     let val g = List.foldl (fn (m, l) => if length (gl_of m) > length l then gl_of m else l) [] facts
-    in List.foldl (fn (m, t) => use t (lift g m)) (allE (EqSubst.freshen th) ts) facts end
+    in List.foldl (fn (m, t) => use t (lift g m)) (freshAll th ts) facts end
   (* the statement that the certificate of a predicate defines, at the terms ts *)
   fun predicateAt cert ts =
     case concl (unf cert ts) of EInject (HP (TpIff (p, _))) => p | _ => err "predicateAt"

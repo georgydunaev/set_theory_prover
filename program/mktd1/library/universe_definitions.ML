@@ -3152,7 +3152,7 @@ val (
       val universe = lift [fm_B_in_kappa, fm_U_univ] th_uuc_univ
       val powIn = use (allE (universe_elim_powerful_unfolded ctU universe) [ctB]) th_Bku_in_U
       val trans = andE1 (fwd (unf def_ordinal_class_cert [ctB]) th_Bku_ord)
-      val bound = use (allE (EqSubst.freshen thm_transitive_successor_sub_power) [ctB]) trans
+      val bound = use (freshAll thm_transitive_successor_sub_power [ctB]) trans
       val hereditary = universe_elim_hereditary_unfolded ctU universe
       val down = use (allE hereditary [EInject (CHPower ctB)]) powIn
     in use (allE down [e_succ_B]) bound end
@@ -3369,7 +3369,7 @@ local
   fun freshUse lemma args th = use (allE (lift (gl_of th) (EqSubst.freshen lemma)) args) th
   fun inSet th = let val (t, c) = dest_in (concl th) in freshUse thm_in_imp_set [t, c] th end
   fun eqSym th = let val (x, y) = dest_eq (concl th) in freshUse thm_eq_sym [x, y] th end
-  fun eqRefl g t = lift g (allE (EqSubst.freshen thm_eq_refl) [t])
+  fun eqRefl g t = lift g (freshAll thm_eq_refl [t])
   fun rw thEq q th = fwd (EqSubst.eq_subst_fm [thEq] (concl th) q) th
   fun kappaIff K t = case K of
       EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))))) =>
@@ -3418,7 +3418,7 @@ local
     let
       val (x, _) = dest_in (concl xIn)
       val (b, a) = dest_in (concl bIn)
-      val inFamily = allE (EqSubst.freshen lem_member_of_stage_family) [V, a, b, x]
+      val inFamily = freshAll lem_member_of_stage_family [V, a, b, x]
       val g = gl_of xIn
     in rw (eqSym law) (In x (#1 (dest_eq (concl law)))) (use (use (use inFamily (lift g bIn)) xIn) (lift g pSet)) end
   (* V(b) c= V(c) for ordinals b c= c *)
@@ -3435,7 +3435,7 @@ local
   fun powerSub thIn =
     let val (x, p) = dest_in (concl thIn)
         val a = case p of EInject h => valOf (destCHPower h) | _ => err "stage: power"
-    in use (allE (EqSubst.freshen thm_power_member_subclass) [a, x]) thIn end
+    in use (freshAll thm_power_member_subclass [a, x]) thIn end
 
   val zero =
     let
@@ -3446,10 +3446,10 @@ local
       val gx = h :: g
       val empty = stageElim (lift gx law) (hyp gx h) (fn _ => fn bIn => fn _ => fn _ =>
         let val (b, _) = dest_in (concl bIn)
-        in botE (negE (lift (gl_of bIn) (allE (EqSubst.freshen thm_not_in_emptyset) [b])) bIn)
+        in botE (negE (lift (gl_of bIn) (freshAll thm_not_in_emptyset [b])) bIn)
                 (In (EVar xv) emp) end)
       val down = subI (app emp) emp xv empty
-      val up = lift g (allE (EqSubst.freshen thm_emptyset_subclass_all) [app emp])
+      val up = lift g (freshAll thm_emptyset_subclass_all [app emp])
     in allI vV (impI (eqI down up)) end
 
   val successor =
@@ -4256,7 +4256,7 @@ val (
         val vbU = use (allE (lift g thAllB) [EVar bv]) (hyp g hb)
         val (vb, u) = dest_in (concl vbU)
         val sets = allI bv (impI (use (allE (lift g (EqSubst.freshen thm_in_imp_set)) [vb, u]) vbU))
-        val atV = use (allE (EqSubst.freshen thm_von_neumann_stage_limit) [ctV]) thLaws
+        val atV = use (freshAll thm_von_neumann_stage_limit [ctV]) thLaws
         val (_, kappa) = dest_in hb
       in use (allE atV [kappa]) (andI thLim sets) end
 
@@ -6577,7 +6577,7 @@ val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_rec
 val thm_von_neumann_hierarchy_by_recursion =
   Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion"
     (let open GlobVar SeqKitBase
-         val stage = allE (EqSubst.freshen thm_von_neumann_hierarchy_by_recursion)
+         val stage = freshAll thm_von_neumann_hierarchy_by_recursion
                           [EVar vF, EVar vV, EVar vA]
      in EqSubst.fold_with fold_fam_eq_over (allI vF (allI vV (allI vA stage))) end);  (* #8220: cited by name *)
 
