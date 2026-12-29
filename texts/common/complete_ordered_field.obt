@@ -155,14 +155,14 @@ abbrevFm IsSquareRoot (a r : F) := (Both (0 <= r) (sq r = a)) ;
 abbrevTerm betterRoot (a k s : F) : F := (s * k + a) * inv (s + k) ;
 
 # q (s + k) = s k + a
-Schema better_root_mul (a k s : F) (n : s + k /= 0) : (betterRoot K a k s) * (s + k) = s * k + a :=
+Schema better_root_mul (a k s : F) (n : s + k ≠ 0) : (betterRoot K a k s) * (s + k) = s * k + a :=
   calc (s * k + a) * inv (s + k) * (s + k)
     = (s * k + a) * (inv (s + k) * (s + k))  by rmul_assoc R (s * k + a) (inv (s + k)) (s + k)
     = (s * k + a) * 1                        by finv_left K (s + k) n
     = s * k + a                              by ring_one_right R (s * k + a) ;
 
 # (q - s) (s + k) = a - s^2
-Schema better_root_step (a k s : F) (n : s + k /= 0) : ((betterRoot K a k s) - s) * (s + k) = a - sq s :=
+Schema better_root_step (a k s : F) (n : s + k ≠ 0) : ((betterRoot K a k s) - s) * (s + k) = a - sq s :=
   calc ((betterRoot K a k s) - s) * (s + k)
     = (betterRoot K a k s) * (s + k) + (-s) * (s + k)  by ring_distrib_right R (betterRoot K a k s) (-s) (s + k)
     = s * k + a + (-s) * (s + k)                       by better_root_mul K a k s n
@@ -226,7 +226,7 @@ Schema better_root_identity (a k s : F) : a * sq (s + k) - sq (s * k + a) = (a -
     = (a - sq s) * (sq k - a)                                         by fproduct_of_differences K a (sq s) (sq k) ;
 
 # (a - q^2) (s + k)^2 = (a - s^2) (k^2 - a)
-Schema better_root_square (a k s : F) (n : s + k /= 0)
+Schema better_root_square (a k s : F) (n : s + k ≠ 0)
     : (a - sq (betterRoot K a k s)) * sq (s + k) = (a - sq s) * (sq k - a) :=
   calc (a - sq (betterRoot K a k s)) * sq (s + k)
     = a * sq (s + k) + (-sq (betterRoot K a k s)) * sq (s + k)

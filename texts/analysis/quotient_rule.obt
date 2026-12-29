@@ -1,5 +1,5 @@
 # texts/analysis/quotient_rule.obt
-# The derivative of 1/x and the quotient rule, for every ordered field K: if f and g have the derivatives c and d at a and g(a) /= 0, then
+# The derivative of 1/x and the quotient rule, for every ordered field K: if f and g have the derivatives c and d at a and g(a) ≠ 0, then
 #   (f/g)'(a) = (c g(a) - f(a) d) / g(a)^2.
 #
 # f/g is the function f(y) (g(y))^(-1). g may be 0 at other points: the rules do not say what 0^(-1) is, and the theorem does not depend on it.
@@ -36,7 +36,7 @@ Schema near_abs (K : OrderedField) (b : (rel (ring K))) (y : (rel (ring K))) (h 
           (fabs_triangle K y (rneg (ring K) (rsub (ring K) y b))))
         (fle_add_both K (fabs K y) (fabs K y) (fabs K (rsub (ring K) y b)) (halfAbs K b) (fle_refl K (fabs K y)) (fst h))))) ;
 
-# 0 < m <= |y| gives y /= 0 and |1/y| <= 1/m
+# 0 < m <= |y| gives y ≠ 0 and |1/y| <= 1/m
 Schema nonzero_of_abs (K : OrderedField) (m : (rel (ring K))) (y : (rel (ring K))) (h : (flt K (rzero (ring K)) m)) (k : (fle K m (fabs K y))) : (Nonzero K y) :=
   (fn (e : (Id (rel (ring K)) y (rzero (ring K)))) => (flt_not_le K (rzero (ring K)) m h
     (fle_eq K m m (fabs K y) (rzero (ring K)) (refl m) (eq_trans (rel (ring K)) (fabs K y) (fabs K (rzero (ring K))) (rzero (ring K))
@@ -81,7 +81,7 @@ Schema inverse_difference (K : OrderedField) (b : (rel (ring K))) (y : (rel (rin
       (ring_one_right (ring K) (finv K y)))))))
       (group_neg_sub (additive (ring K)) (finv K b) (finv K y)))))) ;
 
-# ---- 1/x is continuous at b /= 0 ----
+# ---- 1/x is continuous at b ≠ 0 ----
 
 abbrevTerm inverseMap (K : OrderedField) : (FieldMap K) := (fn (y : (rel (ring K))) => (finv K y)) ;
 # the bound of |inverseSlope| for |y - b| < |b|/2

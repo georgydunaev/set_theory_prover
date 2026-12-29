@@ -3,7 +3,7 @@
 # a continuous function. Everything holds for every ordered field K, not only for the real numbers.
 #
 # The limit itself is defined with open sets, in texts/topology/limit.obt, for the order topology of K (order_topology.obt).
-#   (LimitAt K K f a l)          f(x) tends to l as x tends to a, x /= a
+#   (LimitAt K K f a l)          f(x) tends to l as x tends to a, x ≠ a
 #   (LimitAlong T K D f a l)   for a function f on any space T, as x tends to a in the set D
 # K stands here for the space (orderSpace K). limit_from_balls and limit_to_balls say that for T = K this is the usual definition:
 #   for each e > 0 there is a d > 0 with |f(x) - l| < e for all x in D with |x - a| < d
@@ -41,7 +41,7 @@ Schema limit_to_balls (K : OrderedField) (D : (Sets (rel (ring K)))) (f : (Space
 
 # ---- uniqueness ----
 
-# K has no isolated point: a + e/2 is a point /= a that is nearer to a than e
+# K has no isolated point: a + e/2 is a point ≠ a that is nearer to a than e
 Schema fhalf_less (K : OrderedField) (e : (rel (ring K))) (h : (flt K (rzero (ring K)) e)) : (flt K (rmul (ring K) (fhalf K) e) e) :=
   (flt_eq K (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e (refl (rmul (ring K) (fhalf K) e)) (fhalf_sum K e)
     (fabove K (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e) (fhalf_of_pos K e h))) ;
