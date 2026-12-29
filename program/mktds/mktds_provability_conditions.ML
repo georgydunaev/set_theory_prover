@@ -32,7 +32,7 @@ struct
     fun not_free x c = sy "NotFreeIn" [x, c]
     fun code_tree hc = allInE M.codes_are_trees hc
     val (w_, y_, u_) = (F.w_, F.y_, F.u_)
-    val [hr, hr'] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     val [f, g, n, b] = List.map V ["f", "g", "n", "b"]
     val [vf, vg, vn, vb] = List.map Var [f, g, n, b]

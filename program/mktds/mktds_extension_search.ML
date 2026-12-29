@@ -123,12 +123,12 @@ struct
     (* ---- predicates inside formulas about provability ----
        [WHY] In a formula of PA the number of a predicate stands as a closed term: a variable r or r' with the hypothesis that its point is that of the
        predicate. with_numbers removes the hypotheses. *)
-    val [r, r'] = List.map element R.closed_variables
+    val [r, r'] = List.map element (List.take (R.closed_variables, 2))
     val (w1, w2) = (P.point r, P.point r')
     fun with_numbers (p1 : predicate, p2 : predicate) prove =
       let
         val (e1, e2) = (assume (eq w1 (#point p1)), assume (eq w2 (#point p2)))
-        val [h1, h2] = R.closed_variables
+        val [h1, h2] = List.take (R.closed_variables, 2)
         val th = E.given (List.map A.member_set [h1, h2]) (impIs [concl e1, concl e2] (prove (e1, e2)))
         val th = allInI (V "r") E.closed_terms (allInI (V "r'") E.closed_terms th)
         fun closed_ (p : predicate) = closed_number (quotation_number (#tree p))

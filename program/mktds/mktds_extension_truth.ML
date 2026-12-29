@@ -65,8 +65,8 @@ struct
       | is_name_code (Node ("empty_class", _, _)) = true | is_name_code _ = false
     val closed_over_plain = ref Fr.codes_over_are_codes             (* the theorem closed_are_plain, which needs over for its proof *)
     val over_lemmas = ref [] : (expr * thm) list ref
-    (* The variables r and r' stand for closed terms of PA, in formulas about the numbers of given trees. *)
-    val closed_variables = List.map (fn x => assume (mem (Var (V x)) MKTDSArithmeticEquations.closed_terms)) ["r", "r'"]
+    (* These variables stand for closed terms of PA, in formulas about the numbers of given trees. *)
+    val closed_variables = List.map (fn x => assume (mem (Var (V x)) MKTDSArithmeticEquations.closed_terms)) ["r", "r'", "r''"]
     val closed_variable = hd closed_variables
     fun closed_variable_for u = List.find (fn h => element h = u) closed_variables
     fun over hs u =
