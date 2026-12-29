@@ -14,7 +14,7 @@ Delete this file when the issues in work are closed.
 ## State
 | Issues | State |
 |---|---|
-| #28 | Done (pull request 183): the library loads and the page generator writes all pages |
+| #28 | Done: the texts are gone from the pages, two statements have the condition on free variables, and the paper needs no argument for `thm_loeb` |
 | #41, #42, #43 | Done and reviewed; all changed articles compile |
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-7usxi3` | #111 | The premise of `thm_loeb` for one list | See the issue | See the pull requests |
+| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | The closed formulas and the assembly are written (`mktd1_loeb_list.ML`); the proofs from the list have to run in pieces: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh` | See the pull requests |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -64,7 +64,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 ### Open issues without a branch
 - Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: three more SML files are `.mktd1` sources now (see `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
 - Partly done, see the table above: #27 (open until the first publication of the site).
-- Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
+- Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
