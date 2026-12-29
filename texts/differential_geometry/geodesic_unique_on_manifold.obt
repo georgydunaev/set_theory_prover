@@ -12,7 +12,8 @@
 #
 # [WHY] SameState is constant near each time. If the points agree, both curves are geodesics in one chart for times near s (geodesics_agree in geodesic.obt). If they
 # differ, they differ for near times, since points of M are separated (apart_steady). Then steady_on_interval gives the whole interval.
-# Compared with the notes: they give the proof for a connected interval with a maximal solution. Here the points of M are separated (PointsSeparated) by premise.
+# Compared with the notes: they solve the equation in one chart and do not write out the step to the whole interval, which needs that the points of M are separated
+# (PointsSeparated). The Christoffel symbols are given in each chart; that they come from a metric is not used, and T is open, since each time has a small interval in T.
 # Premises: em (excluded middle), complete (the law of the supremum), irr (proof irrelevance), and that E is like a space of finite dimension (FiniteLike).
 use "geodesics_in_charts.obt";
 use "field_curve_unique.obt";
