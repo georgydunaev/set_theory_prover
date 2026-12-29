@@ -67,11 +67,9 @@ val sec4_range_html = sec_first_num 4 ^ "&ndash;" ^ sec_last_num (4, sec4_count)
 val sec5_range_html = sec_first_num 5 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 
-(* Binder certificates take a formula body as a schematic argument. The indexed
-   presentation has the suffix _binder; the certificate uses its shorter name. *)
+(* Binder certificates take a formula body as a schematic argument. *)
 fun definition_schema_entry name =
-  (String.isSuffix "_binder" name andalso PedestalDefinitions.is_binder_definition
-    (String.substring (name, 0, size name - size "_binder"))) orelse
+  PedestalDefinitions.is_binder_definition name orelse
   (PedestalDefinitions.is_registered name andalso Option.isSome
     (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert name)));
 
@@ -599,6 +597,10 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
                  the list then names the entry itself, marked as such *)
               if has_entry then
                 htAA [htAttr "href" (base_href ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm)) ^ (if nm = ename then " (this entry)" else "")
+              (* a registered definition without an index entry has a page of its own (mktd1_symbol_index.ML, mktd1_outline.ML) *)
+              else if PedestalDefinitions.is_registered nm then
+                htAA [htAttr "href" ((if String.isPrefix "../" base_href then "../" else "") ^ "proofs/" ^ nm ^ ".html"),
+                      htAttr "class" "sym-link", htAttr "title" nm] (htCode (html_escape nm))
               else htCode (html_escape nm)
             end
           val axm_html =

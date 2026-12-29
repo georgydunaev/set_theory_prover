@@ -3509,6 +3509,17 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* The axioms of the explicit substitution and the explicit let (LetSubst, let_subst.ML). axm_zeta is closed over the formula and the
+   class. The other three are schemes whose right side the rule computes, so their entries show an instance. *)
+fun let_subst_axm_entry (title : string, th : Thm, comment : string) () : Entry =
+{
+  field_title       = title,
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm th),
+  field_opt_comment = SOME (comment ^ " Part of the core (docs/reference/extensions.txt)."),
+  field_cmd         = Unit_id
+};
+
 (* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>), at one
    variable x and one symbol where the rule has such an argument.
    Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
@@ -4807,6 +4818,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
+  ("axm_sigma", let_subst_axm_entry ("Explicit substitution in a formula", LetSubst.thm_sigma_example,
+     "Pedestal rule SigmaAx (PSigmaAx_prf). There is one axiom for each object-level formula " ^ g_greek_small_phi ^ ", object-level class t and variable x: " ^ g_greek_small_phi ^ " with the explicit substitution of t for x is equivalent to the formula that the substitution gives. The rule computes this formula and refuses a substitution that would capture a variable. The entry shows the instance with x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and the empty class.")),
+  ("axm_sigma_class", let_subst_axm_entry ("Explicit substitution in a class term", LetSubst.thm_sigma_class_example,
+     "Pedestal rule SigmaClassAx (PSigmaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x: A with the explicit substitution of t for x is equal to the class that the substitution gives. The rule computes this class and refuses a substitution that would capture a variable. The entry shows the instance with {x} and the empty class.")),
+  ("axm_zeta", let_subst_axm_entry ("Let-binding in a formula", Thm.ZetaAx_closed GlobVar.vx GlobVar.vt,
+     "Pedestal rule ZetaAx (PZetaAx_prf), for all distinct names of the bound variables x and t: a let-binding in a formula says that some class x is equal to t and satisfies the formula.")),
+  ("axm_zeta_class", let_subst_axm_entry ("Let-binding in a class term", LetSubst.thm_zeta_class_example,
+     "Pedestal rule ZetaClassAx (PZetaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x that is not free in t: the class A with x bound to t has as members the sets z that are in A for some x equal to t. The entry shows the instance with {x} and the empty class.")),
   ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),
   ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
   ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),

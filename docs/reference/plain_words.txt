@@ -3337,6 +3337,18 @@ The code of the formula ‹∀x ¬(x ∈ x)›, written with the code of the var
 @ thm_code_of_no_self_member_is_formula_code
 The code of the formula ‹∀x ¬(x ∈ x)› belongs to the class of codes of formulas. A statement of ℱ only.
 
+@ axm_sigma
+The formula x ∈ ω with the empty class substituted for x holds exactly when the empty class is a member of ω.
+
+@ axm_sigma_class
+The class {x} with the empty class substituted for x is equal to the class {∅}.
+
+@ axm_zeta
+For every formula 𝛗 and every class t: ⟦𝛗⟧ with x bound to t by a let holds exactly when there is a class x that is equal to t and ⟦𝛗⟧.
+
+@ axm_zeta_class
+The class {x} with x bound to the empty class by a let is the class of all sets z such that z ∈ {x} for some x equal to the empty class.
+
 @ axm_class_epsilon
 If some class has a property, the class epsilon names a class that has it; no set is required.
 
