@@ -4,10 +4,9 @@
 #   (FlowValue K E F S b p q)          a solution of X' = F(X) in S leads from p to q in the time b
 #   (short_times)                      a positive bound for the times b for which the next theorems hold
 #   (flow_value_exists), (flow_value_unique), (flow_values_near)
-#   (VariationValue K E F D S b p v w) along this solution, V' = D(X) V leads from v to w
-#   (variation_unique), (variation_difference), (variation_multiple), (variation_below)   w is linear in v and |w| <= 2 |v|
-#   (flow_remainder)                   |q' - q - w| <= 8 Q b |p' - p|^2 for v = p' - p
-#   (tangent_flow_value)               the flow of (x, v) |-> (F(x), D(x)(v)) consists of both values
+#   (VariationValue K E F D S b p v w)   there is a solution from p and a variation along it from v to w
+#   (HasVariation K E D X b v w)       along the solution X, V' = D(X) V leads from v to w
+#   (variation_unique), (variation_difference), (variation_multiple), (variation_below)   w is linear in v, and |w| <= 2 |v|
 use "regular_near.obt";
 
 abbrevFm FlowValue (K : OrderedField) (E : (NormedSpace K)) (F : (Fun K E E)) (S : (Sets (el (vecs E)))) (b : (rel (ring K))) (p : (el (vecs E))) (q : (el (vecs E))) := (Exists (X : (Path K E)) * (Exists (C : (rel (ring K))) * (IsFlow K E F S X b C p q))) ;
