@@ -29,6 +29,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+import outline_parts
 import view_obt
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
@@ -350,7 +351,6 @@ def links(row: list):
 
 
 def build(site: Path, system: str, faces: dict, rules: list) -> bool:
-    source = site / system / (system + "_outline.html")
     try:
         proofs = {}
         theory_file = site / "generated" / (system + ".obt")
@@ -359,7 +359,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 view_obt.fragments(theory_file.read_text(encoding="utf-8"), folder)
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
-        page = source.read_text(encoding="utf-8")
+        page = outline_parts.published(site, system)
         target = site / "outlines" / (system + ".pdf")
         numbers = int(NUMBERS.search(page)[1]) if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)

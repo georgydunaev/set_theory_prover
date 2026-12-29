@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 from urllib.parse import urldefrag
 
+import outline_parts
+
 
 class Page(HTMLParser):
     def __init__(self, source):
@@ -149,7 +151,7 @@ def check(root, inventory):
     occurrences = Counter()
     for path in [site / "MKTD1A/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
                  *sorted((site / "MKTD1A/definitions").glob("*.html"))]:
-        source = path.read_text()
+        source = outline_parts.published(site, path.parent.name) if path.name == "outline.html" else path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
         for href, text in page.links:
@@ -215,7 +217,7 @@ def check(root, inventory):
         assert "(G : A → B)" in by_name["def_card_less_eq"], system
         assert "Injective(G)" in by_name["def_card_less_eq"], system
     assert "EmptySet : Class" in empty_text and empty_statement in empty_text
-    outline_links = Page((mktd3 / "outline.html").read_text()).links
+    outline_links = Page(outline_parts.published(site, "MKTD3")).links
     assert ["definitions/EmptySet.html", "EmptySet"] in outline_links
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 

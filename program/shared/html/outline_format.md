@@ -46,6 +46,9 @@ Layout:
   title, its notes and its rows start where those of the section around it start;
 - `Proof.` and, below an unfolded proof, `QED.` have no indent of their own: they start where the kind (`Lem`,
   `Thm`) of the row they belong to starts, which depends on the section the row is in;
+- `tools/publish_pages.py` cuts an outline above 600,000 characters into parts, `outline.html`, `outline-2.html` and so on
+  (`tools/outline_parts.py`, decision `mktd1/outline-parts`). The generators write whole outlines, and links to a row are
+  always `outline.html#NAME`;
 - the download of an outline is a text file, `generated/MKTD1A_outline.txt` and so on (`outline_text_file`,
   `outline_tree_text`): the same rows without numbers, the lines after the first indented by two or more,
   section titles and remarks as comments. A system with a theory file of its own

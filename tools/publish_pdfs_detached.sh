@@ -201,8 +201,8 @@ fi
 # outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
 # publishes the pages and then starts this lane again. Only in the full run (operator, 2026-12-28): they were half of all PDF builds.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
-if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
-    || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; }; then
+if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline*.html' 'generated/*.obt' css \
+    || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/outline_parts.py tools/view_obt.py; }; then
   status "RUNNING build outline PDFs (${SITE_NAME} ${O_SHA})"
   if timeout 600 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
     NEW_STAMPS+=("outlines ${O_SHA}" "outlinetool ${S_SHA}")
