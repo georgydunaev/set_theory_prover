@@ -34,8 +34,9 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  \code{let inv x := (finv K x) ;} is used as \code{(inv a)}, and \code{let x + y := (radd R x y) ;} as \code{a + b}. A local name may be a numeral.
 \item \code{Notation N (K : A) ; \dots\ End ;} collects such definitions, and \code{open N t ;} makes them in a section, with $t$ for \code{K}, also in a file that uses this one.
 \item \code{where b := t and c := u}, behind a declaration, makes definitions for this declaration alone. They may use its parameters.
-\item Application binds more strongly than \code{*} and \code{/}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{/=}, \code{<=} and \code{<},
+\item Application binds more strongly than \code{*} and \code{/}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{NOTEQ}, \code{<=} and \code{<},
  which are not repeated. \code{a - b + c} is \code{(a - b) + c}. In \code{- a * b} parentheses are required. As \code{|-} is one mark, \code{| -a|} is written with a space.
+ \code{NOTEQ} is the sign $\neq$, given in the grammar by its three bytes, or \code{/=}, which means the same. The files of this repository write $\neq$.
 \item \code{calc a = b by p = c by q} is a proof of \code{a = c}. The reason \code{p} is a proof of $s=t$, where $s$ and $t$ are the smallest parts that contain every difference
  between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.
  The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that the local sign \code{=} names.

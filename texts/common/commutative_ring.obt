@@ -42,7 +42,7 @@ Notation ring_signs (R : CommutativeRing) ;
   let x - y := (radd R x (rneg R y)) ;
   let x * y := (rmul R x y) ;
   let x = y := (Id F x y) ;
-  let x /= y := (Not (Id F x y)) ;
+  let x ≠ y := (Not (Id F x y)) ;
 End ;
 
 # the elements of the ring, and the operations of its additive group

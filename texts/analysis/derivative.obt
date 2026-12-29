@@ -5,7 +5,7 @@
 #   f(y) - f(a) = q(y) (y - a) for all y                                          (Caratheodory)
 # [WHY] This form has no quotient, so sums, products and the chain rule are identities between continuous functions.
 # derivative_limit and derivative_from_limit say that it is the usual definition: c is the limit of (f(y) - f(a)) / (y - a) as
-# y tends to a, y /= a. From it the derivative is unique.
+# y tends to a, y ≠ a. From it the derivative is unique.
 use "limit_in_field.obt";
 
 # ---- the definition ----
@@ -30,7 +30,7 @@ abbrevTerm differenceQuotient (K : OrderedField) (f : (FieldMap K)) (a : (rel (r
 Schema fsub_ne_zero (K : OrderedField) (y : (rel (ring K))) (a : (rel (ring K))) (n : (Not (Id (rel (ring K)) y a))) : (Not (Id (rel (ring K)) (rsub (ring K) y a) (rzero (ring K)))) :=
   (fn (e : (Id (rel (ring K)) (rsub (ring K) y a) (rzero (ring K)))) => (n (group_sub_zero (additive (ring K)) y a e))) ;
 
-# r = q u and u /= 0 give q = r / u, and conversely
+# r = q u and u ≠ 0 give q = r / u, and conversely
 Schema fquotient_of_product (K : OrderedField) (r : (rel (ring K))) (q : (rel (ring K))) (u : (rel (ring K))) (n : (Not (Id (rel (ring K)) u (rzero (ring K))))) (e : (Id (rel (ring K)) r (rmul (ring K) q u))) : (Id (rel (ring K)) q (rmul (ring K) r (finv K u))) :=
   (eq_trans (rel (ring K)) q (rmul (ring K) q (rone (ring K))) (rmul (ring K) r (finv K u))
       (eq_sym (rel (ring K)) (rmul (ring K) q (rone (ring K))) q (ring_one_right (ring K) q))
@@ -53,7 +53,7 @@ Schema derivative_limit (K : OrderedField) (f : (FieldMap K)) (a : (rel (ring K)
       (y. n. (fquotient_of_product K (rsub (ring K) (f y) (f a)) (q y) (rsub (ring K) y a) (fsub_ne_zero K y a n) ((fst i) y)))
       (transport (rel (ring K)) (l. (LimitAt (orderSpace K) (orderSpace K) q a l)) (q a) c (snd (snd i)) (continuous_at_limit (orderSpace K) (orderSpace K) q a (fst (snd i)))))) h) ;
 
-# Conversely: the difference quotient, with the value c put in at y = a. The term added is c for y = a and 0 for y /= a, so no
+# Conversely: the difference quotient, with the value c put in at y = a. The term added is c for y = a and 0 for y ≠ a, so no
 # function has to be defined by cases.
 abbrevTerm onlyAt (K : OrderedField) (a : (rel (ring K))) (c : (rel (ring K))) (y : (rel (ring K))) : (rel (ring K)) := (rmul (ring K) c (rsub (ring K) (rone (ring K)) (rmul (ring K) (rsub (ring K) y a) (finv K (rsub (ring K) y a))))) ;
 abbrevTerm slopeWith (K : OrderedField) (f : (FieldMap K)) (a : (rel (ring K))) (c : (rel (ring K))) : (FieldMap K) :=
