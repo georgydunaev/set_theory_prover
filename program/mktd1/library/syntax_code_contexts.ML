@@ -9,6 +9,7 @@
                                 for all code terms s, t of the two sets the formula ContextInclusion(s,t), or NotFreeInContext(s,t), is provable from D.
    [WHY] ContextInclusion and NotFreeInContext have a universal quantifier, so T does not derive them by one rule for a member. The closed
    formulas say how they pass from a list to the list with one formula more, and the proofs are by induction on the list. *)
+use "mktd1/library/syntax_code_relations.ML";
 structure SyntaxContextCodeKit =
 struct
 local

@@ -1,4 +1,5 @@
 (* Laws of ordinal products, from the membership form thm_ordinal_product_members. *)
+use "mktd1/library/ordinal_arithmetic_product.ML";
 structure OrdinalProductKit =
 struct
 local

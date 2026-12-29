@@ -8,12 +8,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.libraries import Checker, System, Wrong   # noqa: E402
+from tools.libraries import Checker, System, Wrong, statements   # noqa: E402
 
 FILES = {
-    "before.ML": "val base = 1;\n",
+    "before.ML": 'use "shared/libs/libraries.ML";\nval base = 1;\n',
     "shared/libs/libraries.ML": (ROOT / "program/shared/libs/libraries.ML").read_text(encoding="utf-8"),
-    "all.ML": '(* everything *)\nuse "A.ML";\nuse "E.ML";\n',
+    "all.ML": '(* everything *)\nval use = Libraries.load;\nuse "A.ML";\nuse "E.ML";\n',
     "A.ML": 'use "B.ML";\nuse "C.ML";\nstructure A = struct val a = B.b + C.c end;\n',
     "B.ML": 'use "D.ML";\nstructure B = struct val b = D.d end;\n',
     "C.ML": 'use "D.ML";\nstructure C = struct val c = D.d end;\n',
@@ -37,7 +37,7 @@ class TestLibraries(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
 
     def checker(self):
-        system = System("toy", self.root / "program", "all.ML", "before.ML")
+        system = System("toy", self.root / "program", {"top": "all.ML", "before": "before.ML", "save": 3, "kept": 12})
         checker = Checker(system, self.root / "memory", self.root / "build")
         checker.again = False
         return checker
@@ -110,12 +110,22 @@ class TestLibraries(unittest.TestCase):
         with self.assertRaisesRegex(Wrong, "C.ML names D and does not use D.ML"):
             self.checker()
 
+    def test_only_the_statements_of_a_theory_file_reach_its_users(self):
+        text = ("theory MKTD1A;\n# a comment\ndefinition def_x : X = {};\n"
+                "lemma one : X = X\nproof\n have a : T proof show T by top; qed;\n show X = X by refl;\nqed;\n"
+                "rule two [x] : T proof show T by top; qed;\nlemma three : T by top;\n")
+        given = statements(text)
+        self.assertEqual(given, statements(text.replace("have a : T proof show T by top; qed;\n show", "show")))
+        for change in (("lemma one : X = X", "lemma one : X = {}"), ("X = {}", "X = V"), ("[x] : T proof show", "[x] : T proof have a : T by top; show"),
+                       ("lemma three : T", "lemma three : ~F")):
+            self.assertNotEqual(given, statements(text.replace(*change)), change)
+
     def test_the_loader_refuses_circles_too(self):
         # Without tools/libraries.py: the pages load the libraries with the loader alone.
         self.write("D.ML", 'use "A.ML";\n' + FILES["D.ML"])
         from tools.polyml import run_polyml
         code, out, err = run_polyml(f'OS.FileSys.chDir "{self.root / "program"}";\nuse "shared/libs/libraries.ML";\n'
-                                    'val () = Libraries.load "A.ML" handle e => print ("refused: " ^ exnMessage e ^ "\\n");')
+                                    'val use = Libraries.load;\nval () = use "A.ML" handle e => print ("refused: " ^ exnMessage e ^ "\\n");')
         self.assertIn("refused: ", out + err)
         self.assertIn("A.ML uses B.ML uses D.ML uses A.ML", out + err)
 

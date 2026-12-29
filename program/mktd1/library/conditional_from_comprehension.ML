@@ -15,7 +15,7 @@
   The case ~phi is the same with B.  Loaded before mktd1/library/universe_definitions.ML, so it uses only
   SeqKitBase.
 **)
-
+use "mktd1/library/seq_kit_base.ML";
 structure CondFromCompr =
 struct
 local

@@ -1,5 +1,7 @@
 (* ON succ(A), take x to G(g restricted to x). ON A the old recursion
    law identifies this value with g(x), so the new graph extends g. *)
+use "mktd1/library/set_images.ML";
+use "mktd1/theories/empty_recursion_approximation.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit
   fun conj (EInject (HP (TpConj [a,b]))) = (a,b) | conj _ = err "conjunction"

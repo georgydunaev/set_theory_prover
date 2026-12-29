@@ -13,6 +13,8 @@
    [WHY] These are theorems of T about codes: T proves Löb's theorem for each list l that satisfies the premises, and no axiom about Holds is used.
    [WHY] The formula p has neither x nor y free: x is the letter of the diagonal lemma here, and y the one inside it. A formula with these letters
    has to be renamed first; for closed formulas, where the theorem is used, this is no restriction. *)
+use "mktd1/library/syntax_code_provability.ML";
+use "mktd1/library/syntax_code_diagonal.ML";
 structure SyntaxLoebKit =
 struct
 local

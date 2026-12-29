@@ -10,6 +10,8 @@
      and unions of families indexed by its members, hence a universe (thm_class_universe_iff_grothendieck).
      For the last closure, a family indexed by i in V(k) has fewer than k ranks, so they have a bound in k.
    thm_class_universe_cardinality_inaccessible:  |U| is inaccessible for every universe U that is a set. *)
+use "mktd1/theories/cardinal_regular.mktd1";
+use "mktd1/theories/universe_height.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in

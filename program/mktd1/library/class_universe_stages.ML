@@ -4,6 +4,9 @@
    member t(i) of U that is not the value at i of any member of U sent into f(i).  The
    graph T of t belongs to U because it injects into d; the index j with e(T) in f(j)
    then contradicts the choice of t(j). *)
+use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/library/universe_hierarchy_closure.ML";
+use "mktd1/library/set_rank.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))

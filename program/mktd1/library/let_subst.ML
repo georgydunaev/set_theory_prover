@@ -20,7 +20,7 @@
   Trust: no new rules here. Everything is built with ThmWithPrf rules; the examples and the
   derived theorem are checked when this file is loaded.
 **)
-
+use "mktd1/library/universe_definitions.ML";
 structure LetSubst =
 struct
   local

@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/library/cardinal_powers.ML";
 # The restriction of a class function to a set in its domain is a function on that set. With the identity on V and the other
 # class functions of the library it gives members of Functions(a, B) for later files.
 section "Functions by restriction";

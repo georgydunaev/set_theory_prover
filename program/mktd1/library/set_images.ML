@@ -1,5 +1,9 @@
 (* Build an injection graph by comprehension from a set-valued expression on a
    class domain. The callbacks supply pedestal theorems for the range and injectivity. *)
+use "mktd1/library/class_injections.ML";
+use "mktd1/theories/cardinal_bounds.mktd1";
+use "mktd1/library/ordinal_comparison.ML";
+use "mktd1/theories/class_function_graphs.mktd1";
 local
 open GlobVar ThmWithPrf SeqKit DunaevPairRules
 fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"

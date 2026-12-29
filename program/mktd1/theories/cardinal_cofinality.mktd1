@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/function_restrictions.mktd1";
 # The cofinality of an ordinal a: the least ordinal b with a function g from b to a whose values are cofinal in a.
 # [WHY] x c= g(y), not x in g(y), so that a successor ordinal has its usual cofinality 1 (#8603).
 section "Cofinality";

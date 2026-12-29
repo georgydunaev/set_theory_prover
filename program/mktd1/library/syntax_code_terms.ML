@@ -10,6 +10,7 @@
    [WHY] A relation, not a function on codes: it is a least class as SubstitutionPairs is, and so has the same induction.
    [WHY] set0 has no rule of its own: it is the empty set, and with a second code term thm_code_term_unique would be false.
    A pair is neither empty (lem_dunaev_pair_not_empty) nor a later numeral (lem_dunaev_pair_no_empty_member). *)
+use "mktd1/library/syntax_encoding.ML";
 structure SyntaxCodeTermKit =
 struct
 local

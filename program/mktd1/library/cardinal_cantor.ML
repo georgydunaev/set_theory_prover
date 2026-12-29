@@ -1,5 +1,6 @@
 (* Cantor's theorem and its consequences for all classes: X < P(X) exactly when X is a set,
    all proper classes have the size of V, and there is no set of all cardinals. *)
+use "mktd1/library/cardinal_induction.ML";
 structure CardinalMaps = struct
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit

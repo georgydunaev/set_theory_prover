@@ -7,7 +7,7 @@
   use the same helpers; SeqKit opens it, so SeqKit.f keeps working for every f defined here.
   Conventions: see mktd1/library/seq_kit.ML.
 **)
-
+use "mktd1/library/def_generators.ML";
 local
   open GlobVar
   open ThmWithPrf

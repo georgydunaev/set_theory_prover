@@ -22,6 +22,8 @@
       P(B) c= U does not (Cantor).
   U is any class here, so the theorem also covers V.
 **)
+use "mktd1/library/class_universe_stages.ML";
+use "mktd1/library/cardinal_squares.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit
   val R = eSetRankGraph

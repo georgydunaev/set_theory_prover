@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/library/cardinal_cantor.ML";
 # The successor cardinal of a class X (Hartogs): the ordinals that inject into X. For a set X it is the least cardinal
 # larger than X; for a proper class it is ON.
 section "Successor cardinals";

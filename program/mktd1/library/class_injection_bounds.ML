@@ -1,5 +1,6 @@
 (* Injective class maps compose. In particular any class that injects into a
    set satisfies the same upper ordinal-injection bounds as that set. *)
+use "mktd1/library/set_images.ML";
 local
   open GlobVar ThmWithPrf SeqKit
   fun le a b = EInject (HPLessEq (a,b))

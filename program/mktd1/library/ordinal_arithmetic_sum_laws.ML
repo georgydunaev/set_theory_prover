@@ -1,4 +1,5 @@
 (* Laws of ordinal sums, from the membership form thm_ordinal_sum_members. *)
+use "mktd1/library/ordinal_arithmetic_sum.ML";
 structure OrdinalSumKit =
 struct
 local
