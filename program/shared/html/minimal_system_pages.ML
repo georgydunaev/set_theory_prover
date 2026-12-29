@@ -193,7 +193,7 @@ struct
             else
               let val (inner, rest) = section_tree (level + 1, rest)
                   val (others, rest) = section_tree (level, rest)
-              in (OlSection {title = title, expanded = true, namespace = NONE,
+              in (OlSection {title = title, expanded = true, mark = Unmarked,
                              children = List.map (fn rc => OlItem (row rc)) rs @ inner} :: others, rest) end
       val tree = #1 (section_tree (1, ListPair.zip (upto (List.length sections), sections)))
 

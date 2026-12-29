@@ -11,6 +11,8 @@ The generators supply the rows.
 = Section title               one "=" per level; expanded on the page
 == Subsection [closed]        [closed]: collapsed on the page
 == Pairs {Pairs}              {Name}: the section is a structure (see below)
+= Symbols {signature}         {signature}: the section holds only declarations and definitions (see below)
+[pedestal]                    a place for rows that the generator supplies (see below)
 entry_name                    places an entry or a constant
 ```
 
@@ -18,10 +20,12 @@ Layout:
 - only sections nest. A definition, a lemma and a theorem are rows of one form; a lemma stands before the
   theorems whose proofs cite it, and no row is grouped under another one;
 - every section is expanded by default except "Congruence rules" and "Other lemmas";
-- the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
+- MKTD1A has the order of decision `mktd1/outline-order`: types, variables and constants; the definitions that the axioms
+  and rules use; the axioms; the rules; then the subjects by size, each one beginning with its own definitions;
+- the outline of every other system starts with its rules; the rules are the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
   ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
-  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, `pedestal_rules` in `mktd1_outline.ML`);
-- after the rules come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
+  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, at the place `[pedestal]`; `pedestal_rules` in `mktd1_outline.ML`);
+- after the rules, and in MKTD1A at the beginning, come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec
   does not place (MKTD3: the pedestal type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
@@ -51,14 +55,19 @@ Layout:
 - a structure `{Name}` groups a constant with its axioms, definitions and theorems. Its rows get
   the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
   (`MKTD3_outline.html#Pairs__thm_dunaev_pair_injectivity`) and a comment `# Name__row` in the
-  theory file. The derived names are for display only; the real names do not change.
+  theory file. The derived names are for display only; the real names do not change;
+- a signature `{signature}` introduces symbols: it holds only types, constants and definitions, with the lemmas `lem_X_membership` that
+  follow their definitions, and the generator refuses any other row in it. It gives no derived names: a row keeps those of the structure around the signature;
+- a place `[name]` is a line of its own. `[pedestal]` (MKTD1A) is the subsection with the rules of the pedestal.
+  `[membership]` is where the lemmas `lem_X_membership` of the definitions above it stand, because their proofs cite
+  axioms that come after those definitions.
 
 Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;
 - an entry that is not placed appears in the section "Not yet sorted";
 - MKTD1A: every axiom is placed under the top-level section `Axioms` or inside a structure;
 - MKTD1A: no proof cites a later row, also not through a lemma that is not placed (`tests/test_outline_order.py`, not the generator);
-- MKTD1A lemmas: `lem_X_membership` follows `def_X` without being listed; congruence
+- MKTD1A lemmas: `lem_X_membership` follows `def_X` without being listed, or stands at the place `[membership]` if `def_X` is above it; congruence
   lemmas (built only when a proof needs them) form the collapsed section "Congruence rules";
   other unlisted lemmas go to the collapsed section "Other lemmas".
 
@@ -66,8 +75,8 @@ Mark a section [closed] only if, like "Congruence rules", it is not read on its 
 
 The readers see consecutive positions in the final outline, including declarations and lemmas.
 Use stable names in references. A formula occurrence links to the declaring or defining row.
-A row name opens its standalone page. MKTD1A definitions are grouped by subject before the axioms
-and theorems that cite them. Keep each defining formula after its prerequisites.
+A row name opens its standalone page. A subject of MKTD1A begins with its definitions, before the
+theorems that cite them. Keep each defining formula after its prerequisites.
 
 MKTD1A uses Def Schema for registered binder definitions parameterized by a formula body.
 The schema can be presented by a single formula quantifying over formula syntax.

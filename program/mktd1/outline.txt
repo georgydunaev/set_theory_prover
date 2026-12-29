@@ -1,10 +1,16 @@
 # MKTD1A outline sections (read by program/mktd1/site/mktd1_outline.ML, write_outline; format in
 # program/shared/html/outline_format.md). One "=" per level; every section is expanded on the page unless
-# marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
-# entry, a lemma like a theorem: a lemma stands before the theorems whose proofs cite it. The rows are
-# numbered in the final order.
+# marked "[closed]"; "{Name}" marks a structure, "{signature}" a signature, which holds only definitions. The line
+# [pedestal] stands for the rules of the pedestal, and [membership] for the lemmas lem_X_membership of the definitions
+# above the line. An entry name at the start of a line places that entry, a lemma like a theorem: a lemma stands
+# before the theorems whose proofs cite it. The rows are numbered in the final order.
+# The order (decision mktd1/outline-order): the symbols that the axioms and rules use, with their definitions; the axioms;
+# the rules; then the subjects, by the number of definitions that they need. A subject begins with its definitions.
 
-= Definitions
+= Definitions for the axioms and rules {signature}
+== Equality of classes
+def_subclass
+def_class_eq
 == Logical notation
 def_at_most_one_binder
 def_exists_unique_binder
@@ -14,10 +20,8 @@ def_is_set
 def_is_proper_class
 def_empty_set
 def_universal_class
-def_subclass
 def_transitive_class
 def_power_class
-thm_power_member_subclass
 def_unary_union
 def_unary_intersection
 def_binary_union
@@ -25,8 +29,8 @@ def_binary_intersection
 def_singleton_set
 def_unordered_pair
 def_class_conditional
-== Successors and finite tags
 def_successor
+== Finite tags
 def_set0
 def_set1
 def_set2
@@ -54,17 +58,12 @@ def_set23
 def_set24
 def_set25
 def_set26
+== Ordered pairs
 def_tagged_element
 def_mark
-== Ordered pairs
-def_kuratowski_pair
 def_dunaev_ordered_pair
-def_tagged_projection
-def_first_projection
-def_second_projection
-== Graphs and functions
+== Functions
 def_pure_graph
-def_pure_part
 def_big_domain
 def_value_at_arg
 def_relational_image
@@ -77,291 +76,25 @@ def_flat_values
 def_family
 def_class_function
 def_injective
-def_set_function
-def_semi_singleton
-def_semi_singleton_subclass
-def_graph_agreement
-def_domain_restriction
-def_total_on
-def_single_valued
-def_family_equality_over
-def_family_equality
-def_family_membership_over
-def_family_membership
-def_maps_into
-def_identity_class_function
 == Ordinals and natural numbers
 def_ordinal_class
 def_class_of_ordinals
-def_limit_ordinal
-def_nonempty_limit_ordinal_class
-def_natural_number_models
 def_inductive_class
 def_omega
-def_class_lists
-== Cardinals
-def_class_injection
+== Sizes of classes
 def_class_map
 def_card_less_eq
 def_cardinality
 def_card_less
-def_is_cardinal
-def_class_sum
-def_class_product
-def_ordinal_iteration_step
-def_ordinal_iteration_solution
-def_ordinal_iteration
-def_ordinal_successor_map
-def_ordinal_sum
-def_ordinal_product_map
-def_ordinal_product
-def_ordinal_power_map
-def_ordinal_power
-def_successor_cardinal
-def_limit_cardinal
-def_functions_class
-def_cofinality
-== Closure properties and universes
+== Universes
 def_hereditary_class
 def_powerful_class
 def_pairful_class
 def_tight_class
-def_indexed_union_closed
 def_class_preuniverse
 def_class_universe
 def_universe
-== Transfinite recursion and the cumulative hierarchy
-def_recursion_law
-def_transfinite_approximation
-def_approximation_on
-def_recursion_solution
-def_transfinite_recursion_graph
-def_von_neumann_step_generator
-def_von_neumann_stage_laws
-def_von_neumann_stage_graph
-def_set_rank_laws
-def_set_rank_graph
-== Dependent types and polynomial trees
-def_dependent_sum
-def_dependent_product
-def_function_space
-def_w_closed
-def_w_type
-def_w_recursion_law
-def_w_algebra_hom
-def_aleph_sequence
-def_inaccessible
-def_m_paths
-def_m_tail
-def_m_keys_enabled
-def_m_invariant
-def_m_type
-def_m_coalgebra_hom
-== Programs and their meaning
-def_one_branch
-def_two_branches
-def_state_relations
-def_program_labels
-def_label_branches
-def_program_signature
-def_programs
-def_step_program
-def_sequence_program
-def_if_program
-def_while_program
-def_relation_composition
-def_relation_choice
-def_loop_closed
-def_loop_relation
-def_identity_relation
-def_outcomes
-def_program_step
-def_program_algebra
-def_program_semantics
-def_skip_program
-def_branch_signature
-def_labelled_trees
-def_tree_recursion
-def_states
-def_expression_labels
-def_expressions
-def_variable_expression
-def_numeral_expression
-def_sum_expression
-def_expression_step
-def_expression_algebra
-def_expression_value
-def_condition_labels
-def_conditions
-def_equality_condition
-def_negated_condition
-def_condition_step
-def_condition_algebra
-def_condition_value
-def_updated
-def_assignment_relation
-def_assignment_program
-def_true_states
-def_if_zero_program
-def_hoare_triple
-== Cubical sets and Kan complexes
-def_substitutions
-def_cube_sizes
-def_cut
-def_walls
-def_open_box
-def_has_size
-def_moves_compose
-def_substitution_action
-def_cubical_set
-def_box_contents
-def_box_in
-def_has_walls
-def_filler
-def_kan_complex
-def_cube_on_box
-def_path_of_cubes
-def_join_law
-def_two_fillers
-def_join
-def_given_cube
-def_fill_cube
-def_moved_filler
-def_free_action
-def_new_cube
-def_free_closed
-def_free_kan
-def_cubical_map
-def_image_of_box
-def_filler_choice
-def_preserves_fillers
-def_free_extension
-def_related_box
-def_lifted_box
-def_given_value
-def_filled_value
-def_extension_closed
-def_extension
-def_extension_data
-def_uniquely_related
-def_chosen_filler
-def_chosen_fillers
-def_point_action
-== Paths, spheres and contractions
-def_shift_map
-def_prepend
-def_lifted_map
-def_at_end
-def_lifted_wall
-def_no_wall
-def_wall_above
-def_tube_value
-def_tube
-def_path_family
-def_fits_end
-def_tube_data
-def_fills_tube
-def_still_point
-def_paths_to
-def_path_action
-def_start_map
-def_contraction
-def_free_path_box
-def_filler_starts_at
-def_path_filler_from
-def_path_filler
-def_path_fillers
-def_contracts_in_free
-def_free_contraction
-def_contracted_cubes
-def_chain
-def_chain_point
-def_chain_action
-def_chain_square
-def_next_path
-def_path_to_base
-def_square_to_base
-def_chain_paths
-def_chain_contraction
-== Codes of syntax
-def_one_bit_longer
-def_name_closed
-def_name_codes
-def_variable_codes
-def_unary_closed
-def_binary_closed
-def_ternary_closed
-def_connective_closed
-def_atom_closed
-def_list_closed
-def_formula_binder_closed
-def_term_binder_closed
-def_syntax_closed
-def_term_codes
-def_formula_codes
-def_argument_codes
-def_other_name_closed
-def_not_free_binder_closed
-def_not_free_named_binder_closed
-def_not_free_binding_closed
-def_not_free_formula_binder_closed
-def_not_free_term_binder_closed
-def_not_free_closed
-def_not_free_codes
-def_related_in
-def_tagged_related
-def_nullary_compatible
-def_unary_compatible
-def_binary_compatible
-def_ternary_compatible
-def_connective_compatible
-def_variable_substitution
-def_symbol_compatible
-def_list_compatible
-def_scope_substitution
-def_binder_compatible
-def_named_binder_compatible
-def_binding_compatible
-def_formula_binder_compatible
-def_term_binder_compatible
-def_substitution_closed
-def_substitution_pairs
-def_context_closed
-def_context_codes
-def_sequent_codes
-def_context_member_closed
-def_context_member_pairs
-def_context_inclusion
-def_implication_code
-def_assumption_rule
-def_inclusion_rule
-def_detachment_rule
-def_discharge_rule
-def_propositional_rules
-def_universal_code
-def_existential_code
-def_not_free_in_context
-def_term_instance
-def_fresh_instance
-def_instance_rule
-def_generalization_rule
-def_witness_rule
-def_choice_of_name_rule
-def_quantifier_rules
-def_negation_code
-def_conjunction_code
-def_empty_conjunction_code
-def_disjunction_code
-def_empty_disjunction_code
-def_biconditional_code
-def_falsity_code
-def_truth_code
-def_implication_axiom
-def_conjunction_axiom
-def_disjunction_axiom
-def_negation_axiom
-def_biconditional_axiom
-def_propositional_axiom
+== Codes of names
 def_bit_0
 def_bit_1
 def_bits_00
@@ -378,60 +111,9 @@ def_bits_0110
 def_bits_0111
 def_bits_1000
 def_bits_1001
-def_bits_1010
-def_bits_1011
 def_bits_1100
-def_bits_1101
 def_bits_1110
 def_bits_1111
-def_sethood_name
-def_equality_name
-def_at_most_one_name
-def_exists_unique_name
-def_description_name
-def_variable_code
-def_membership_code
-def_sethood_code
-def_equality_code
-def_comprehension_code
-def_epsilon_code
-def_class_epsilon_code
-def_formula_substitution_code
-def_term_substitution_code
-def_formula_let_code
-def_term_let_code
-def_conditional_code
-def_at_most_one_code
-def_exists_unique_code
-def_description_code
-def_fresh_for_terms
-def_comprehension_axiom
-def_choice_axiom
-def_formula_substitution_axiom
-def_term_substitution_axiom
-def_formula_let_axiom
-def_term_let_axiom
-def_conditional_axiom
-def_at_most_one_axiom
-def_exists_unique_axiom
-def_description_axiom
-def_logical_axiom
-def_axiom_rule
-def_derivation_rules
-def_derivable_sequents
-def_provable
-def_empty_set_code
-def_numeral_code
-def_pair_code
-def_numeral_codes_1_to_6
-def_numeral_codes_7_to_11
-def_numeral_codes_12_to_16
-def_numeral_codes_17_to_21
-def_numeral_codes_22_to_26
-def_code_term_closed
-def_code_term_pairs
-== Metatheory
-def_reduced_var_subst
 
 = Axioms
 == Propositional logic
@@ -461,26 +143,17 @@ axm_zeta_class
 == Classes and sets
 axm_comprehension_elim
 axm_comprehension_intro
-thm_class_comprehension
 axm_equal_elements
-thm_left_in_sound
-thm_right_in_sound
-thm_class_comprehension_at_class
+axm_class_epsilon
+axm_global_choice
 axm_heredity
+axm_pair_set
 axm_exponent
 axm_regularity
+axm_omega_is_set
 axm_size_limitation_elim
 axm_size_limitation_intro
-thm_size_limitation
-axm_omega_is_set
 axm_tarski_universes
-axm_global_choice
-axm_class_epsilon
-thm_exists_via_epsilon
-thm_forall_via_epsilon
-thm_exists_via_class_epsilon
-thm_forall_via_class_epsilon
-axm_pair_set
 == Metalevel
 axm_meta_instantiation
 axm_meta_generalisation
@@ -513,10 +186,10 @@ axm_enc_class_substitution
 axm_enc_formula_substitution
 axm_enc_class_let
 axm_enc_formula_let
-thm_code_of_variable_x
-thm_code_of_no_self_member
 
-= Rules as entries
+= Rules
+[pedestal]
+== Rules as entries
 rul_modus_ponens
 rul_forall_instantiation
 rul_exists_instantiation
@@ -524,15 +197,22 @@ rul_forall_abstraction
 rul_exists_abstraction
 rul_generalisation
 rul_omnis
-rul_in_t
 rul_soundness_of_full_theory
+rul_in_t
 
-= Logical notation
+= Logic {Logic}
 thm_iff_conjunction
 thm_empty_conjunction
 thm_empty_disjunction
 
-= Classes and sets
+= Classes and sets {Classes}
+== Membership and comprehension
+thm_left_in_sound
+thm_right_in_sound
+thm_class_comprehension
+thm_class_comprehension_at_class
+== Members of the defined classes
+[membership]
 == Basic notions
 thm_set_in_universal_class
 thm_not_in_self
@@ -540,7 +220,13 @@ thm_v_is_proper_class
 thm_empty_set_is_subclass
 thm_extensionality
 thm_intensionality
+thm_power_member_subclass
 thm_transitive_class_induction
+== Quantifiers by choice
+thm_exists_via_epsilon
+thm_forall_via_epsilon
+thm_exists_via_class_epsilon
+thm_forall_via_class_epsilon
 == Operations on classes
 thm_inter_of_equals_right
 thm_inter_of_equals_left
@@ -553,21 +239,19 @@ thm_binary_union_member_cases
 thm_in_own_successor
 thm_subclass_of_successor
 thm_successor_member_cases
+thm_transitive_successor_sub_power
 thm_union
+== Conditional classes
 thm_simple_conditional_true
 thm_simple_conditional_false
 thm_dependent_conditional_true
 thm_dependent_conditional_false
-thm_set_valued_domain
-thm_class_map_by_image
-== Pairs {Pairs}
-thm_dunaev_first_projection
-thm_dunaev_second_projection
-thm_dunaev_opair_injective
-thm_projections_of_pair
-
+def_reduced_var_subst
+thm_reduced_var_subst_laws
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
+def_limit_ordinal
+def_nonempty_limit_ordinal_class
 thm_on_member_subclass
 thm_ordinals_is_ordinal
 lem_ordinal_member_is_subclass
@@ -581,6 +265,8 @@ thm_ordinal_successor_injective
 thm_limit_ordinal_successor
 thm_ordinals_inductive
 == Natural numbers {Nat}
+def_natural_number_models
+def_class_lists
 thm_set1_singleton
 thm_set2_pair
 thm_omega_inductive
@@ -592,30 +278,64 @@ thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
 
-= Functions
+= Ordered pairs {Pairs}
+def_kuratowski_pair
+def_tagged_projection
+def_first_projection
+def_second_projection
+thm_dunaev_first_projection
+thm_dunaev_second_projection
+thm_dunaev_opair_injective
+thm_projections_of_pair
+
+= Functions {Functions}
+== Kinds of functions and relations {signature}
+def_pure_part
+def_set_function
+def_semi_singleton
+def_semi_singleton_subclass
+def_graph_agreement
+def_domain_restriction
+def_total_on
+def_single_valued
+def_family_equality_over
+def_family_equality
+def_family_membership_over
+def_family_membership
+def_maps_into
+def_identity_class_function
+== Domains and values
+thm_set_valued_domain
+thm_class_map_by_image
 thm_family_evaluation
 thm_evaluation_at_unique_pair
+thm_pure_graph_components
 lem_class_function_sub
 thm_class_function_agreement
-thm_pure_graph_components
 thm_class_function_value_is_set
 thm_class_function_pair_value
 thm_class_function_graph_pair
-thm_function_space_monotone
-thm_function_space_value
-thm_function_space_domain_is_set
+thm_identity_class_function
+== Sets of values
+thm_size_limitation
 thm_set_by_ordinal_injection_bounds
 thm_set_image
 thm_set_restriction
 thm_set_domain
+== Extensionality
+lem_pure_graph_ext
+lem_family_ext
 
 = Transfinite recursion {TransfiniteRecursion}
+def_recursion_law
+def_transfinite_approximation
+def_approximation_on
+def_recursion_solution
+def_transfinite_recursion_graph
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
 thm_approx_coherence_on_overlap
-lem_pure_graph_ext
-lem_family_ext
 thm_approximation_unique
 lem_recursion_values_unique
 thm_recursion_graph_unique
@@ -626,25 +346,35 @@ thm_ordinal_recursion_approximation
 thm_transfinite_recursion
 
 = Ordinal arithmetic {OrdinalArithmetic}
+== Iteration
+def_ordinal_iteration_step
+def_ordinal_iteration_solution
+def_ordinal_iteration
 thm_ordinal_iteration_solution
 thm_ordinal_iteration_in_on
 thm_ordinal_iteration_members
+== Sums
+def_ordinal_successor_map
+def_ordinal_sum
 thm_ordinal_sum_in_on
 thm_ordinal_sum_members
+thm_ordinal_sum_contains_left
 thm_ordinal_sum_zero
+thm_ordinal_sum_right_monotone
 thm_ordinal_zero_sum
 thm_ordinal_sum_successor
 thm_ordinal_sum_one
 thm_ordinal_sum_limit
-thm_ordinal_sum_right_monotone
 thm_ordinal_sum_reflects_order
 thm_ordinal_sum_left_cancellation
 thm_ordinal_sum_left_monotone
-thm_ordinal_sum_contains_left
 thm_ordinal_sum_contains_right
 thm_ordinal_sum_associative
 thm_ordinal_sum_is_limit
 thm_ordinal_subtraction
+== Products
+def_ordinal_product_map
+def_ordinal_product
 thm_ordinal_product_in_on
 thm_ordinal_product_one_step
 thm_ordinal_product_members
@@ -667,6 +397,9 @@ thm_ordinal_product_associative
 thm_ordinal_product_is_limit
 thm_ordinal_division
 thm_ordinal_division_unique
+== Powers
+def_ordinal_power_map
+def_ordinal_power
 thm_ordinal_power_in_on
 thm_ordinal_power_one_step
 thm_ordinal_power_positive
@@ -684,7 +417,11 @@ thm_ordinal_power_of_sum
 thm_ordinal_power_of_product
 thm_ordinal_power_is_limit
 
-= Dependent types
+= Dependent types {DependentTypes}
+== Sums, products and function spaces
+def_dependent_sum
+def_dependent_product
+def_function_space
 thm_sigma_model
 thm_dependent_sum_pairs
 thm_dependent_sum_projections
@@ -694,13 +431,31 @@ thm_dependent_product_lambda
 thm_dependent_product_extensionality
 thm_dependent_product_abstraction
 thm_dependent_type_sizes
+thm_function_space_monotone
+thm_function_space_value
+thm_function_space_domain_is_set
 == Well-founded trees (W-types) {WTypes}
+def_w_closed
+def_w_type
+def_w_recursion_law
+def_w_algebra_hom
 thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
 thm_w_type_recursion
 thm_w_type_recursion_unique
+def_one_branch
+def_two_branches
+thm_w_recursion_no_branches
+thm_w_recursion_one_branch
+thm_w_recursion_two_branches
 == Non-well-founded trees (M-types) {MTypes}
+def_m_paths
+def_m_tail
+def_m_keys_enabled
+def_m_invariant
+def_m_type
+def_m_coalgebra_hom
 thm_m_root
 thm_m_branch
 thm_m_bisimulation
@@ -708,12 +463,16 @@ thm_m_corecursion
 thm_m_corecursion_unique
 
 = Cardinals {Cardinals}
+== Comparison of classes
+def_class_injection
 thm_card_less_eq_iff_injection_on_superdomain
 thm_subclass_implies_card_less_eq
 thm_card_less_eq_transitive
 thm_card_le_implies_cardinal_le
 thm_set_from_injection_into_set
 thm_set_less_than_universal_class
+== Cardinality
+def_is_cardinal
 thm_cardinality_of_universal_class
 thm_proper_class_iff_cardinality_ordinals
 thm_cardinality_injects
@@ -737,6 +496,7 @@ thm_member_of_cardinal_is_smaller
 thm_cardinal_induction
 thm_induction_on_set_size
 thm_least_size_member
+== Power classes
 thm_cantor_no_injection
 thm_cantor
 thm_class_injects_into_power_class
@@ -746,6 +506,9 @@ thm_no_largest_set_size
 thm_set_cardinals_proper
 thm_power_class_monotone
 thm_power_class_cardinality_cong
+== Successor cardinals
+def_successor_cardinal
+def_limit_cardinal
 thm_successor_cardinal_ordinal
 thm_successor_cardinal_set
 thm_successor_cardinal_in_on
@@ -755,6 +518,10 @@ thm_successor_cardinal_is_cardinal
 thm_successor_cardinal_least
 thm_less_iff_successor_cardinal_le
 thm_less_successor_cardinal_iff
+thm_in_own_successor_cardinal
+== Products and sums
+def_class_product
+def_class_sum
 thm_pair_in_class_product
 thm_class_product_set
 thm_class_product_monotone
@@ -767,14 +534,16 @@ thm_product_with_singleton_tag
 thm_class_product_empty
 thm_class_product_proper
 thm_class_sum_set
-thm_class_sum_monotone
 thm_class_sum_left_member
 thm_class_sum_right_member
+thm_class_sum_monotone
 thm_class_sum_cardinality_cong
 thm_class_sum_commutative
 thm_class_sum_associative
 thm_class_injects_into_sum
 thm_class_sum_empty
+thm_class_product_distributive
+== Infinite classes
 thm_exhaustion_by_rank
 thm_product_injects_into_ordinal_product
 thm_omega_closed_under_sum
@@ -793,6 +562,9 @@ thm_infinite_class_union
 thm_infinite_union_bound
 thm_countable_union
 thm_successor_cardinal_regular
+== Classes of functions
+def_functions_class
+def_cofinality
 thm_functions_agreeing_sub
 thm_functions_extensional
 thm_power_class_injects_into_functions
@@ -805,148 +577,35 @@ thm_cofinality_least
 thm_cofinal_subclass_exists
 thm_cofinality_is_cardinal
 thm_infinite_cardinal_successor_closed
+thm_functions_monotone_domain
 thm_cardinal_less_cofinal_power
 thm_cofinality_of_power_class
 thm_cofinality_of_successor_cardinal
 thm_functions_monotone_values
-thm_functions_monotone_domain
 thm_functions_size_cong
 thm_functions_into_product
 thm_functions_on_product
 thm_functions_on_sum
 thm_two_valued_functions
-thm_in_own_successor_cardinal
+== Limits and powers
 thm_cardinal_induction_by_cases
 thm_limit_cardinal_closed
 thm_functions_into_successor_bounded
 thm_hausdorff_formula
 thm_aleph_power
+== The sequence of alephs
+def_aleph_sequence
 thm_aleph_sequence_exists
 thm_aleph_is_cardinal
 thm_aleph_strictly_increasing
 thm_infinite_cardinal_is_aleph
 thm_power_of_omega_is_not_aleph_omega
-thm_class_product_distributive
 thm_omega_cardinal
 thm_ordinals_cardinal
 thm_universal_class_not_cardinal
 
-= Programs and their meaning {Programs}
-thm_w_recursion_no_branches
-thm_w_recursion_one_branch
-thm_w_recursion_two_branches
-thm_step_program
-thm_sequence_program
-thm_if_program
-thm_while_program
-thm_if_program_injective
-thm_if_program_distinct
-thm_meaning_is_relation
-thm_meaning_of_step
-thm_meaning_of_sequence
-thm_meaning_of_if
-thm_meaning_of_while
-thm_outcomes_of_if
-thm_while_unfolded
-== Expressions and conditions
-thm_variable_expression
-thm_numeral_expression
-thm_sum_expression
-thm_expression_value_in_omega
-thm_value_of_variable
-thm_value_of_numeral
-thm_value_of_sum
-thm_equality_condition
-thm_negated_condition
-thm_condition_value_is_truth_value
-thm_value_of_equality
-thm_value_of_negation
-== Assignments and tests
-thm_states_set
-thm_updated_state
-thm_updated_variable
-thm_other_variables_kept
-thm_assignment_program
-thm_meaning_of_assignment
-thm_assignment_result
-thm_true_states_power
-thm_true_states_of_equality
-thm_true_states_of_negation
-thm_if_zero_example
-thm_if_zero_example_values
-== Hoare triples
-thm_hoare_step
-thm_hoare_assignment
-thm_hoare_sequence
-thm_hoare_if
-thm_hoare_while
-thm_hoare_consequence
-
-= The free Kan complex {CubicalSets}
-== Substitutions of coordinates
-thm_composition_associative
-thm_substitution_composition
-thm_substitution_identity
-thm_substitution_has_size
-thm_open_box_stable
-== Coherence of Kan complexes
-thm_cube_fills_its_walls
-thm_join_contents
-thm_kan_coherence
-== The free Kan complex on a cubical set
-thm_given_cube_not_filler
-thm_moved_filler_action
-thm_free_closed
-thm_free_induction
-thm_free_cases
-thm_free_given_action
-thm_free_cubical_set
-thm_free_filler
-thm_free_kan_complex
-thm_free_coherence
-== Freeness
-thm_image_of_box
-thm_free_universal
-thm_kan_filler_choice
-thm_free_extends_to_kan
-thm_point_cubical_set
-thm_free_point_has_new_cube
-== Substitutions with a direction for paths
-thm_prepend_in_substitutions
-thm_prepend_eta
-thm_shift_prepend
-thm_prepend_then
-thm_lifted_map_in_substitutions
-thm_lifted_map_prepend
-thm_lifted_map_then
-thm_lifted_map_identity
-thm_end_then
-thm_lifted_map_end
-thm_shift_cut
-thm_lifted_cut
-== Spheres and contractions
-thm_end_of_moved_path
-thm_paths_cubical_set
-thm_start_map_cubical
-thm_sphere_filling
-thm_path_fillers_choice
-thm_free_contraction
-thm_free_spheres
-thm_parallel_cubes
-== Composites of paths
-thm_chain_cubical_set
-thm_point_of_path_moved
-thm_chain_paths
-thm_chain_contracts
-thm_chain_spheres
-thm_chain_coherence
-
 = Cumulative hierarchy and universes {Universes}
-thm_von_neumann_hierarchy_by_transfinite_recursion
-thm_von_neumann_stage_zero
-thm_von_neumann_stage_successor
-thm_von_neumann_stage_limit
-thm_identity_class_function
+== Tightness and regularity
 thm_omega_not_class_preuniverse
 thm_universal_tightness_iff_proper_class_injections
 thm_universal_class_is_tight
@@ -955,13 +614,20 @@ thm_tightness_implies_union
 thm_union_iff_tightness
 thm_epsilon_induction_iff_regularity
 thm_regularity
+== Stages of the hierarchy
+def_indexed_union_closed
+def_von_neumann_step_generator
+def_von_neumann_stage_laws
+def_von_neumann_stage_graph
+thm_von_neumann_hierarchy_by_transfinite_recursion
+thm_von_neumann_stage_zero
+thm_von_neumann_stage_successor
+thm_von_neumann_stage_limit
 thm_universal_class_is_class_universe
 thm_universe_inter_on_is_ordinal
 thm_universe_union_closed_from_indexed_union
 thm_universe_inter_on_is_limit_ordinal
 thm_von_neumann_stage_sub_universe
-thm_universe_sub_von_neumann_stage
-thm_universe_eq_von_neumann_stage_inter_on
 lem_von_neumann_stage_function_exists
 lem_stage_function_laws
 lem_stage_function_unique
@@ -970,6 +636,9 @@ thm_von_neumann_stage_graph_laws
 thm_every_set_in_von_neumann_stage
 thm_subclass_of_earlier_stage
 thm_von_neumann_stage_monotone
+== Rank of a set
+def_set_rank_laws
+def_set_rank_graph
 lem_set_rank_function_exists
 lem_set_rank_function_unique
 thm_set_rank_graph_is_class_function
@@ -979,6 +648,9 @@ thm_set_rank_emptyset
 thm_set_rank_singleton
 thm_set_rank_one
 thm_set_rank_two
+== Class universes
+thm_universe_sub_von_neumann_stage
+thm_universe_eq_von_neumann_stage_inter_on
 thm_class_universe_indexed_union_closed
 lem_indexed_union_closed_universe_eq_stage
 thm_class_universe_eq_von_neumann_stage
@@ -993,71 +665,445 @@ thm_class_universe_iff_grothendieck
 thm_class_universe_cardinality
 thm_class_universe_strong_limit
 thm_class_universe_regular
+def_inaccessible
 thm_inaccessible_above_ordinal
 thm_inaccessible_stage_is_class_universe
 thm_class_universe_cardinality_inaccessible
 
-= Codes of syntax
+= Programs and their meaning {Programs}
+== Programs
+def_state_relations
+def_program_labels
+def_label_branches
+def_program_signature
+def_programs
+def_step_program
+def_sequence_program
+def_if_program
+def_while_program
+thm_step_program
+thm_sequence_program
+thm_if_program
+thm_while_program
+thm_if_program_injective
+thm_if_program_distinct
+== Meaning of a program
+def_relation_composition
+def_relation_choice
+def_loop_closed
+def_loop_relation
+def_identity_relation
+def_outcomes
+def_program_step
+def_program_algebra
+def_program_semantics
+thm_meaning_is_relation
+thm_meaning_of_step
+thm_meaning_of_sequence
+thm_meaning_of_if
+thm_meaning_of_while
+thm_outcomes_of_if
+def_skip_program
+thm_while_unfolded
+== Expressions
+def_branch_signature
+def_labelled_trees
+def_tree_recursion
+def_states
+def_expression_labels
+def_expressions
+def_variable_expression
+def_numeral_expression
+def_sum_expression
+thm_variable_expression
+thm_numeral_expression
+thm_sum_expression
+def_expression_step
+def_expression_algebra
+def_expression_value
+thm_expression_value_in_omega
+thm_value_of_variable
+thm_value_of_numeral
+thm_value_of_sum
+== Conditions
+def_condition_labels
+def_conditions
+def_equality_condition
+def_negated_condition
+thm_equality_condition
+thm_negated_condition
+def_condition_step
+def_condition_algebra
+def_condition_value
+thm_condition_value_is_truth_value
+thm_value_of_equality
+thm_value_of_negation
+== Assignments and tests
+thm_states_set
+def_updated
+thm_updated_state
+thm_updated_variable
+thm_other_variables_kept
+def_assignment_relation
+def_assignment_program
+thm_assignment_program
+thm_meaning_of_assignment
+thm_assignment_result
+def_true_states
+thm_true_states_power
+thm_true_states_of_equality
+thm_true_states_of_negation
+def_if_zero_program
+thm_if_zero_example
+thm_if_zero_example_values
+== Hoare triples
+def_hoare_triple
+thm_hoare_step
+thm_hoare_assignment
+thm_hoare_sequence
+thm_hoare_if
+thm_hoare_while
+thm_hoare_consequence
+
+= The free Kan complex {CubicalSets}
+== Substitutions of coordinates
+thm_composition_associative
+def_substitutions
+thm_substitution_composition
+thm_substitution_identity
+def_cube_sizes
+def_cut
+thm_substitution_has_size
+def_walls
+def_open_box
+thm_open_box_stable
+== Coherence of Kan complexes
+def_has_size
+def_moves_compose
+def_substitution_action
+def_cubical_set
+def_box_contents
+def_box_in
+def_has_walls
+def_filler
+def_kan_complex
+def_cube_on_box
+thm_cube_fills_its_walls
+def_path_of_cubes
+def_join_law
+def_two_fillers
+def_join
+thm_join_contents
+thm_kan_coherence
+== The free Kan complex on a cubical set
+def_given_cube
+def_fill_cube
+def_moved_filler
+def_free_action
+def_new_cube
+def_free_closed
+def_free_kan
+thm_given_cube_not_filler
+thm_moved_filler_action
+thm_free_closed
+thm_free_induction
+thm_free_cases
+thm_free_given_action
+thm_free_cubical_set
+thm_free_filler
+thm_free_kan_complex
+thm_free_coherence
+== Freeness
+def_cubical_map
+def_image_of_box
+def_filler_choice
+def_preserves_fillers
+def_free_extension
+def_related_box
+def_lifted_box
+def_given_value
+def_filled_value
+def_extension_closed
+def_extension
+def_extension_data
+def_uniquely_related
+thm_image_of_box
+thm_free_universal
+def_chosen_filler
+def_chosen_fillers
+thm_kan_filler_choice
+thm_free_extends_to_kan
+def_point_action
+thm_point_cubical_set
+thm_free_point_has_new_cube
+== Substitutions with a direction for paths
+def_shift_map
+def_prepend
+def_lifted_map
+def_at_end
+thm_prepend_in_substitutions
+thm_prepend_eta
+thm_shift_prepend
+thm_prepend_then
+thm_lifted_map_in_substitutions
+thm_lifted_map_prepend
+thm_lifted_map_then
+thm_lifted_map_identity
+thm_end_then
+thm_lifted_map_end
+thm_shift_cut
+thm_lifted_cut
+== Spheres and contractions
+def_lifted_wall
+def_no_wall
+def_wall_above
+def_tube_value
+def_tube
+def_path_family
+def_fits_end
+def_tube_data
+def_fills_tube
+def_still_point
+def_paths_to
+def_path_action
+thm_end_of_moved_path
+thm_paths_cubical_set
+def_start_map
+thm_start_map_cubical
+def_contraction
+def_free_path_box
+def_filler_starts_at
+def_path_filler_from
+thm_sphere_filling
+def_path_filler
+def_path_fillers
+thm_path_fillers_choice
+def_contracts_in_free
+def_free_contraction
+def_contracted_cubes
+thm_free_contraction
+thm_free_spheres
+thm_parallel_cubes
+== Composites of paths
+def_chain
+def_chain_point
+def_chain_action
+thm_chain_cubical_set
+def_chain_square
+def_next_path
+def_path_to_base
+def_square_to_base
+thm_point_of_path_moved
+def_chain_paths
+thm_chain_paths
+def_chain_contraction
+thm_chain_contracts
+thm_chain_spheres
+thm_chain_coherence
+
+= Codes of syntax {Codes}
+== Names
+def_one_bit_longer
+def_name_closed
+def_name_codes
 thm_name_codes_closed
 thm_name_codes_induction
-thm_syntax_codes_closed
-thm_code_of_no_self_member_is_formula_code
+== Terms and formulas
+def_variable_codes
+def_unary_closed
+def_binary_closed
+def_ternary_closed
+def_connective_closed
+def_atom_closed
+def_list_closed
+def_formula_binder_closed
+def_term_binder_closed
+def_syntax_closed
+def_term_codes
+def_formula_codes
+def_argument_codes
 thm_syntax_code_induction
+thm_syntax_codes_closed
 thm_syntax_codes_in_hf
+thm_code_of_variable_x
+thm_code_of_no_self_member
+thm_code_of_no_self_member_is_formula_code
+== Free variables
+def_other_name_closed
+def_not_free_binder_closed
+def_not_free_named_binder_closed
+def_not_free_binding_closed
+def_not_free_formula_binder_closed
+def_not_free_term_binder_closed
+def_not_free_closed
+def_not_free_codes
 thm_not_free_codes_closed
 thm_not_free_codes_induction
 thm_not_free_codes_are_codes
+== Substitution
+def_related_in
+def_tagged_related
+def_nullary_compatible
+def_unary_compatible
+def_binary_compatible
+def_ternary_compatible
+def_connective_compatible
+def_variable_substitution
+def_symbol_compatible
+def_list_compatible
+def_scope_substitution
+def_binder_compatible
+def_named_binder_compatible
+def_binding_compatible
+def_formula_binder_compatible
+def_term_binder_compatible
+def_substitution_closed
+def_substitution_pairs
 thm_substitution_pairs_closed
 thm_substitution_pairs_induction
 thm_substitution_pairs_same_sort
 thm_substitution_not_free
+== Contexts and sequents
+def_context_closed
+def_context_codes
 thm_context_codes_closed
 thm_context_codes_induction
+def_sequent_codes
 thm_sequent_codes_in_hf
+def_context_member_closed
+def_context_member_pairs
 thm_context_member_pairs_closed
 thm_context_member_pairs_induction
+def_context_inclusion
 thm_context_inclusion_reflexive
 thm_context_inclusion_transitive
 thm_context_inclusion_cons
+== Rules for implication
+def_implication_code
 thm_implication_code_is_formula
+def_assumption_rule
+def_inclusion_rule
+def_detachment_rule
+def_discharge_rule
+def_propositional_rules
 thm_derivable_identity
 thm_derivable_cut
 thm_derivable_undischarge
+== Rules for the quantifiers
+def_universal_code
 thm_universal_code_is_formula
+def_existential_code
 thm_existential_code_is_formula
+def_not_free_in_context
 thm_not_free_in_empty_context
 thm_not_free_in_longer_context
+def_term_instance
+def_fresh_instance
+def_instance_rule
+def_generalization_rule
+def_witness_rule
+def_choice_of_name_rule
+def_quantifier_rules
 thm_derivable_instance_left
+== Propositional axioms
+def_negation_code
 thm_negation_code_is_formula
+def_conjunction_code
+def_empty_conjunction_code
 thm_conjunction_code_is_formula
 thm_empty_conjunction_code_is_formula
+def_disjunction_code
+def_empty_disjunction_code
 thm_disjunction_code_is_formula
 thm_empty_disjunction_code_is_formula
+def_biconditional_code
 thm_biconditional_code_is_formula
+def_falsity_code
 thm_falsity_code_is_formula
+def_truth_code
 thm_truth_code_is_formula
+def_implication_axiom
+def_conjunction_axiom
+def_disjunction_axiom
+def_negation_axiom
+def_biconditional_axiom
+def_propositional_axiom
 thm_propositional_axiom_is_formula
+== Names of the symbols {signature}
+def_bits_1010
+def_bits_1011
+def_bits_1101
+def_sethood_name
+def_equality_name
+def_at_most_one_name
+def_exists_unique_name
+def_description_name
+== Codes of the term and formula formers
+def_variable_code
 thm_variable_code_is_term
+def_membership_code
 thm_membership_code_is_formula
+def_sethood_code
 thm_sethood_code_is_formula
+def_equality_code
 thm_equality_code_is_formula
+def_comprehension_code
 thm_comprehension_code_is_term
+def_epsilon_code
 thm_epsilon_code_is_term
+def_class_epsilon_code
 thm_class_epsilon_code_is_term
+def_formula_substitution_code
 thm_formula_substitution_code_is_formula
+def_term_substitution_code
 thm_term_substitution_code_is_term
+def_formula_let_code
 thm_formula_let_code_is_formula
+def_term_let_code
 thm_term_let_code_is_term
+def_conditional_code
 thm_conditional_code_is_term
+def_at_most_one_code
 thm_at_most_one_code_is_formula
+def_exists_unique_code
 thm_exists_unique_code_is_formula
+def_description_code
 thm_description_code_is_term
+== Logical axioms
+def_fresh_for_terms
+def_comprehension_axiom
+def_choice_axiom
+def_formula_substitution_axiom
+def_term_substitution_axiom
+def_formula_let_axiom
+def_term_let_axiom
+def_conditional_axiom
+def_at_most_one_axiom
+def_exists_unique_axiom
+def_description_axiom
+def_logical_axiom
 thm_logical_axiom_is_formula
+== Derivations
+def_axiom_rule
+def_derivation_rules
+def_derivable_sequents
+def_provable
 thm_derivable_sequents_closed
 thm_derivable_sequents_induction
 thm_derivable_sequents_monotone
 thm_provable_axiom
 thm_provable_detachment
+== Terms for codes
+def_empty_set_code
+def_numeral_code
+def_pair_code
+def_numeral_codes_1_to_6
+def_numeral_codes_7_to_11
+def_numeral_codes_12_to_16
+def_numeral_codes_17_to_21
+def_numeral_codes_22_to_26
+def_code_term_closed
+def_code_term_pairs
 thm_code_term_pairs_closed
 thm_code_term_pairs_induction
 thm_code_term_is_term
@@ -1069,6 +1115,9 @@ thm_variable_codes_have_code_terms
 thm_syntax_codes_have_code_terms
 thm_context_codes_have_code_terms
 thm_sequent_codes_have_code_terms
+
+= Provability in the coded calculus {Provability}
+== Closed terms and derived members
 def_code_image
 def_name_codes_code
 def_variable_codes_code
@@ -1091,6 +1140,7 @@ thm_derives_included
 thm_derives_pair
 thm_derives_unary
 thm_derives_binary
+== Codes of terms and formulas
 def_derives_ternary_step
 thm_derives_ternary
 def_derives_name_steps
@@ -1111,6 +1161,7 @@ def_derives_syntax_steps
 thm_derives_term_codes
 thm_derives_formula_codes
 thm_derives_argument_codes
+== Unequal names
 def_bit_list_closed
 def_bit_lists
 thm_bit_lists_closed
@@ -1129,6 +1180,7 @@ thm_derives_empty_not_pair
 thm_derives_bits_unequal
 thm_derives_bit_lists_unequal
 thm_derives_names_unequal
+== Names of variables and scopes {signature}
 def_not_free_codes_code
 def_substitution_pairs_code
 def_letter_x_code
@@ -1146,6 +1198,8 @@ def_scope_name
 def_scope_code
 def_if_related_code
 def_if_not_free_code
+== Free variables and substitution
+=== Steps {signature}
 def_not_free_nullary_step_code
 def_not_free_unary_step_code
 def_not_free_binary_step_code
@@ -1173,6 +1227,7 @@ def_own_variable_step_code
 def_bound_scope_code
 def_part_scope_code
 def_value_scope_code
+=== What is not free
 def_derives_not_free_negation_steps
 def_derives_not_free_connective_steps
 def_derives_not_free_quantifier_steps
@@ -1190,6 +1245,7 @@ def_derives_own_operator_steps
 def_derives_own_term_binding_steps
 def_derives_not_free_steps
 thm_derives_not_free_codes
+=== Results of a substitution
 def_derives_substitution_negation_steps
 def_derives_substitution_connective_steps
 def_derives_substitution_quantifier_steps
@@ -1202,6 +1258,7 @@ def_derives_substitution_argument_steps
 def_derives_scope_steps
 def_derives_substitution_steps
 thm_derives_substitution_pairs
+== Contexts
 def_context_members
 def_context_codes_code
 def_context_member_pairs_code
@@ -1225,6 +1282,8 @@ thm_derives_context_member_pairs
 thm_derives_context_members
 thm_derives_context_inclusion
 thm_derives_not_free_in_context
+== Logical axioms
+=== Terms for the formers {signature}
 def_universal_code_term
 def_implication_code_term
 def_conjunction_code_term
@@ -1251,6 +1310,7 @@ def_conditional_code_term
 def_at_most_one_code_term
 def_exists_unique_code_term
 def_description_code_term
+=== Steps {signature}
 def_logical_axiom_code
 def_implication_axiom_step1_code
 def_implication_axiom_step2_code
@@ -1286,6 +1346,7 @@ def_at_most_one_axiom_step_code
 def_exists_unique_axiom_step_code
 def_description_axiom_form_code
 def_description_axiom_step_code
+=== The logical axioms are derived
 def_derives_connective_axiom_steps
 def_derives_negation_axiom_steps
 def_derives_schema_steps
@@ -1293,6 +1354,7 @@ def_derives_uniqueness_steps
 def_derives_axiom_steps
 def_derives_axiom
 thm_derives_logical_axioms
+== What is provable is provably provable
 def_derivable_sequents_code
 def_provable_code
 def_term_instance_code
@@ -1314,6 +1376,7 @@ def_derives_closure
 thm_derives_derivable_sequents
 thm_derives_provable
 thm_provable_is_provable
+== The diagonal lemma
 def_diagonal_pairs
 def_code_term_pairs_code
 def_diagonal_pairs_code
@@ -1331,7 +1394,6 @@ thm_derives_code_term_pairs
 thm_diagonal_lemma
 
 = Metatheory
-thm_reduced_var_subst_laws
 stm_semantic_completeness_of_full_theory
 stm_negation_completeness_of_full_theory
 stm_base_subtheory_of_full

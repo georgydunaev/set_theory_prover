@@ -19,7 +19,7 @@ PROOFS = Path(sibling("obeliskproofassistant.github.io")) / "MKTD1A/proofs"
 
 def rows(outline):
     lines = (line.strip() for line in outline.splitlines())
-    return [line for line in lines if line and line[0] not in "#="]
+    return [line for line in lines if line and line[0] not in "#=["]
 
 
 def later_citations(rows, cited):
@@ -43,7 +43,7 @@ def later_citations(rows, cited):
 
 class OutlineOrder(unittest.TestCase):
     def test_later_citations(self):
-        outline = "# comment\n= A\nthm_a\nthm_b\n== B\nthm_c\n"
+        outline = "# comment\n= A\n[pedestal]\nthm_a\nthm_b\n== B\nthm_c\n"
         self.assertEqual(rows(outline), ["thm_a", "thm_b", "thm_c"])
         cited = {"thm_a": {"lem_x"}, "lem_x": {"lem_y", "lem_x"}, "lem_y": {"thm_c"}, "thm_b": {"thm_a", "thm_c"}, "thm_c": {"thm_a"}}
         self.assertEqual(later_citations(rows(outline), cited), [("thm_a", "thm_c"), ("thm_b", "thm_c")])
