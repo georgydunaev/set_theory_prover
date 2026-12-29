@@ -286,7 +286,7 @@ differential_geometry/chart_model | Charts as records
 A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
 One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
-A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. Not formalised yet: the conditions of Hilbert, Bernays and Löb for it. So the theorems about provability operators have their properties as hypotheses.
+A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. It has the first condition of Hilbert, Bernays and Löb (theorems_are_provable), and formulas have fixed points (fixed_points_exist). Not formalised yet: the second and the third condition. So the theorems about provability operators have their properties as hypotheses.
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
 The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
 # Selector proofs
@@ -325,8 +325,10 @@ It means that Peano arithmetic proves the formula with numerals put for its vari
 mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-38 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+50 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
+mktds/mktds_tree_proofs | Proofs that are trees
+If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
 mktds/mktds_tree_codes | Terms for the numbers of trees
 mktds/mktds_rule_formulas | A formula of Peano arithmetic for each rule
 mktds/mktds_true_numbers | One formula for all rules
@@ -334,3 +336,9 @@ mktds/mktds_proof_formula | The formula "x is a proof of y"
 Its variable x is the number of the pair of the proof and its last formula. The formula says that the least certificate for x answers yes.
 mktds/mktds_proof_predicate | It is a proof predicate
 Peano arithmetic proves the instances for pairs of a proof and its last formula, and refutes the instances for other pairs.
+mktds/mktds_diagonal_predicate | Diagonal pairs
+A diagonal pair of a formula c is c with a quotation of c put for its variable, and that quotation.
+mktds/mktds_diagonal_lemma | Fixed points
+The diagonal lemma: for a formula f and a sentence a some g is, provably in Peano arithmetic, equivalent to "f of the number of g and its quotation, implies a".
+mktds/mktds_provability | The provability formula
+If Peano arithmetic proves a, it proves the formula "a is provable".

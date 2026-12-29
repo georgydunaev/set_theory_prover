@@ -31,7 +31,10 @@ struct
     fun choose i prove goal = case goal of
         Node ("Or", _, ps) => MKTDSDeduction.into i ps (prove (List.nth (ps, i - 1))) | _ => raise MKTDS "choose"
     fun some facts ws goal = case (goal, ws) of
-        (Node ("Ex", [y], [p]), w :: ws) => exI y p w (some facts ws (put [] w y p)) | _ => by facts goal
+        (Node ("Ex", [y], [p]), w :: ws) => exI y p w (some facts ws (put [] w y p))
+      | (Node ("And", _, [p as Node (s, _, _), q]), _) =>
+          if s = "isApplicationOf" orelse s = "isBinderOf" then andI2 (close_def_with [] p (by facts (definiens (unfold [] p)))) (by facts q) else by facts goal
+      | _ => by facts goal
     val set_ = assume o set
   in
     (* ---- the function ---- *)
@@ -42,17 +45,21 @@ struct
     fun is_bind c = ex y (ex a (conjs [tr vy, set va, eq c (code_bind vy va)]))
     val () = define_form ("isOtherSet", ["c"], conjs [neg (tr vc), neg (is_app vc), neg (is_bind vc)])
     fun other c = sy "isOtherSet" [c]
+    (* c is no tree, and an application or a binder. [WHY] names for these, since tree_step would have more than 160 symbols *)
+    val () = List.app define_form
+      [("isApplicationOf", ["c", "a", "b"], conjs [neg (tr vc), set va, set vb, eq vc (code_app va vb)]),
+       ("isBinderOf", ["c", "y", "a"], conjs [neg (tr vc), tr vy, set va, eq vc (code_bind vy va)])]
     val () = define_term ("tree_step", ["t", "c", "s"], class z (Node ("Or", [],
       [conj (tr vc) (mem vz vc),
-       ex a (ex b (conjs [neg (tr vc), set va, set vb, eq vc (code_app va vb), mem vz (code_app (Model.row2 vt va vs) (Model.row2 vt vb vs))])),
-       ex y (ex a (conjs [neg (tr vc), tr vy, set va, eq vc (code_bind vy va), mem vz (code_bind vy (Model.row2 vt va vs))])),
+       ex a (ex b (conj (sy "isApplicationOf" [vc, va, vb]) (mem vz (code_app (Model.row2 vt va vs) (Model.row2 vt vb vs))))),
+       ex y (ex a (conj (sy "isBinderOf" [vc, vy, va]) (mem vz (code_bind vy (Model.row2 vt va vs))))),
        conj (other vc) (mem vz junk)])))
     fun tree_step (t, c, s) = sy "tree_step" [t, c, s]
     (* the case i of a member: k gets the facts, without the last one, and |- z in ... *)
     fun by_cases goal th f = case concl th of
         Node ("Or", _, ps) => orE goal th (List.map (fn (i, p) =>
           if i = 1 orelse i = 4 then let val h = assume p in f i ([], [andE1 h], andE2 h) end
-          else obtain (assume p) (fn (v, h) => obtain h (fn (w, h) => let val hs = parts 5 h in f i ([Var v, Var w], List.take (hs, 4), List.last hs) end))) (numbered ps))
+          else obtain (assume p) (fn (v, h) => obtain h (fn (w, h) => f i ([Var v, Var w], parts 4 (open_def (andE1 h)), andE2 h)))) (numbered ps))
       | _ => raise MKTDS "by_cases"
     val code_names = ["code_app", "code_bind"]
     val (tree_row, tree_equation) = Model.recursion {rows = "tree_rows", value = "tree_value", attempt = "isTreeAttempt"} tree_step

@@ -106,7 +106,8 @@ struct
       in allSetIs [u, a, i] (allI e' (impIs [concl h_pair, concl h] th)) end
     val predicate_code = G.named_as (unfold [] predicate) (fn w => mem w codes)
       (S.code [MKTDSProofFormula.r_code, MKTDSProofFormula.s_code, MKTDSProofFormula.q_code] (definiens (unfold [] predicate)))
-    val provable_from_theorem =
+    fun given_consistency th = impE (impI (sy "isConsistent" [pa]) th) MKTDSArithmeticModel.arithmetic_is_consistent
+    val provable_from_theorem = given_consistency (
       let
         val h = assume (proves pa va)
         val hn = assume (C.is_number vt va)
@@ -136,7 +137,7 @@ struct
               val all_ = A.forall x_ (oimp predicate (not_the_formula vt))
               val th = A.in_pa sets (no all_) (Lam (all_, App (App (Known (K.instance_of hf (E.term_of ck) second),
                          App (App (Known (K.instance_of hx (E.term_of ci) first), Hyp all_), Known shown)), Known same)))
-            in G.named_as (unfold (body_variables (provable vt)) (provable vt)) shows th end)))))) end
+            in G.named_as (unfold (body_variables (provable vt)) (provable vt)) shows th end)))))) end)
 
     (* ---- the operator, and the first condition ----
        [WHY] Of the tree part of a, not of a: so it has a value for each set a, and is a formula with a number. *)
