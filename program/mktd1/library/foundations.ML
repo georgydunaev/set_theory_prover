@@ -1702,6 +1702,7 @@ fun example_theories () = (
 (* Each file names at its beginning the libraries that it uses (PROJECT.dev.md, "Libraries"), so that tools/libraries.py can check a
    part of the chain. A new file stands here after those that it uses. *)
 val use = Libraries.load;
+val () = CheckSelection.load := Libraries.load;
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";

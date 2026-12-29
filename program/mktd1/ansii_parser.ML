@@ -15,9 +15,7 @@
     - Enforces Class (TClass / OpClass) as the default type of all variables and
       class comprehensions {x | phi(x)}.
 **)
-use "mktd1/library/universe_definitions.ML";
 use "shared/libs/display_name.ML";
-use "mktd1/library/universe_definitions.ML";
 use "shared/libs/display_name.ML";
 signature ANSII_PARSER =
 sig

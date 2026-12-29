@@ -41,9 +41,11 @@ struct
   val passedUpto : bool ref = ref (upto = SOME "nothing")
 
   (* Load a library file of the linear chain unless the selected check stops before it. *)
+  (* How a file is loaded; foundations.ML sets it to Libraries.load. [WHY] Other systems load this file alone. *)
+  val load : (string -> unit) ref = ref PolyML.use
   fun useIfNeeded (file : string) : unit =
     if !passedUpto then print ("[check-selection] skipped " ^ file ^ "\n")
-    else (Libraries.load file;
+    else (!load file;
           case upto of SOME f => if f = file then passedUpto := true else () | NONE => ())
 
   (* [WHY] A theory file of the chain (.mktd1) is read by Mktd1Reader, which is itself a file of the
