@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+r"""Local notation in theory files (.obt): written out here, before the type checker reads the text.
+
+  python3 tools/theory_notation.py FILE.obt     # the file as the type checker reads it
+
+  Section (K : OrderedField) ;                  each block up to the End takes K as its first parameter
+  let R := (ring K) ;                           a local name; let inv x := (finv K x) ; has a parameter
+  let x + y := (radd R x y) ;                   an infix sign: = /= < <= + - * /, or - x, or |x|
+  Schema NAME (x y : F) ... := PROOF where a := t and b := u ;     names for this block alone
+  calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason
+  End ;
+  Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
+
+[WHY] The type checker keeps its small language: it never sees these forms, so an error here can make a proof fail or state
+something else than meant, but it proves nothing false. The command above prints what is checked. No line changes its
+number, and a block that uses none of the forms stays as it is written.
+The language: docs/reference/syntaxes/obt_file_syntax.tex, "Local notation". tools/theory_files.py calls `written_out`.
+"""
+import itertools
+import re
+import sys
+
+TOKEN = re.compile(r'(?P<skip>\s+|#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")'
+                   r"|(?P<name>\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
+                   r"|(?P<mark>:=|->|=>|=COMP=|\|-|/=|<=|[():;.*|\-<=+/])")
+LEVELS = [("=", "/=", "<", "<="), ("+", "-"), ("*", "/")]       # the loosest first; the first level is not repeated
+SIGNS = {sign for level in LEVELS for sign in level}
+BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf", "discouraged", "checked"}
+WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
+# These words end a term. Outside of the new forms they are names like any other.
+ENDS = {"where", "and", "by", "at"}
+
+
+class NotationError(Exception):
+    """A form that cannot be written out."""
+
+
+# ---- terms ----
+# ("atom", w): a name, a numeral or a string. ("app", [t, ...]). ("abs", [x, ...], t): an argument (x. y. t).
+# ("bind", h, x, A, separator, t): (h (x : A) -> t). Only before `expand`: ("sign", s, [t, ...]) and ("calc", t, [step, ...]).
+
+def shown(t):
+    if t[0] == "atom":
+        return t[1]
+    if t[0] == "app":
+        return "(" + " ".join(map(shown, t[1])) + ")"
+    if t[0] == "abs":
+        return "(" + "".join(x + ". " for x in t[1]) + shown(t[2]) + ")"
+    _, head, x, a, separator, body = t
+    return f"({head} ({x} : {shown(a)}) {separator} {shown(body)})"
+
+
+def free(t):
+    if t[0] == "atom":
+        return {t[1]}
+    if t[0] == "app":
+        return set().union(*map(free, t[1]))
+    if t[0] == "abs":
+        return free(t[2]) - set(t[1])
+    return {t[1]} | free(t[3]) | (free(t[5]) - {t[2]})
+
+
+def substitute(t, put):
+    """t with terms for its free names; a bound name of t that occurs in one of these terms is renamed."""
+    put = {x: u for x, u in put.items() if x in free(t)}
+    if not put:
+        return t
+    if t[0] == "atom":
+        return put[t[1]]
+    if t[0] == "app":
+        return ("app", [substitute(u, put) for u in t[1]])
+    names, body = (t[1], t[2]) if t[0] == "abs" else ([t[2]], t[5])
+    inside = {x: u for x, u in put.items() if x not in names}
+    taken, renamed = set().union(free(body), *map(free, inside.values())), []
+    for x in names:
+        renamed.append(new_name(x, taken | set(renamed)) if any(x in free(u) for u in inside.values()) else x)
+    body = substitute(body, {**inside, **{x: ("atom", y) for x, y in zip(names, renamed) if x != y}})
+    if t[0] == "abs":
+        return ("abs", renamed, body)
+    head = put.get(t[1], ("atom", t[1]))
+    if head[0] != "atom":
+        raise NotationError(f"{t[1]} binds a variable, so only a name can stand for it")
+    return ("bind", head[1], renamed[0], substitute(t[3], put), t[4], body)
+
+
+def new_name(x, taken):
+    return next(y for y in itertools.chain([x], (f"{x}{i}" for i in itertools.count(1))) if y not in taken)
+
+
+def same(t, u):
+    """Equal up to the names of bound variables."""
+    if t[0] != u[0]:
+        return False
+    if t[0] == "atom":
+        return t[1] == u[1]
+    if t[0] == "app":
+        return len(t[1]) == len(u[1]) and all(map(same, t[1], u[1]))
+    xs, ys = (t[1], u[1]) if t[0] == "abs" else ([t[2]], [u[2]])
+    if len(xs) != len(ys) or t[0] == "bind" and (t[1] != u[1] or not same(t[3], u[3])):
+        return False
+    taken, zs = free(t[-1]) | free(u[-1]) | set(xs) | set(ys), []
+    for x in xs:
+        zs.append(new_name(x, taken | set(zs)))
+    return same(*(substitute(v[-1], {x: ("atom", z) for x, z in zip(names, zs)}) for v, names in ((t, xs), (u, ys))))
+
+
+# ---- names in scope ----
+
+class Scope:
+    """bound: name -> a number for its binder. lets: name or sign -> (parameters, term, the binders of its free names)."""
+
+    def __init__(self, bound=None, lets=None):
+        self.bound, self.lets = bound or {}, lets or {}
+
+    count = itertools.count()
+
+    def binding(self, *names):
+        return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets)
+
+    def letting(self, name, parameters, term):
+        """The scope with one more local name; `term` is written out."""
+        if name in self.bound:
+            raise NotationError(f"{name} is a parameter here, so it cannot be a local name too")
+        binders = {x: self.bound.get(x) for x in free(term) - set(parameters)}
+        return Scope(self.bound, {**self.lets, name: (parameters, term, binders)})
+
+    def local(self, name):
+        return None if name in self.bound else self.lets.get(name)
+
+    def use(self, name, arguments):
+        """What the local name stands for, with these arguments."""
+        parameters, term, binders = self.lets[name]
+        for x, binder in binders.items():
+            # [WHY] A name of the definition must mean here what it meant there.
+            if self.bound.get(x) != binder:
+                raise NotationError(f"{name.split()[-1]} stands for a term with {x}, but {x} has another meaning here: rename the variable")
+        if len(arguments) < len(parameters):
+            raise NotationError(f"{name} takes {len(parameters)} argument(s): write ({name} ...)")
+        term = substitute(term, dict(zip(parameters, arguments)))
+        rest = arguments[len(parameters):]
+        return ("app", [term, *rest]) if rest else term
+
+    def sign(self, sign, arguments):
+        name = {"-": "prefix -", "|": "|x|"}[sign] if len(arguments) == 1 else sign
+        if name not in self.lets:
+            raise NotationError(f"no notation {name} here: a let or an open declares it")
+        return self.use(name, arguments)
+
+
+def expand(t, scope):
+    kind = t[0]
+    if kind == "atom":
+        return scope.use(t[1], []) if scope.local(t[1]) else t
+    if kind == "app":
+        head, arguments = t[1][0], [expand(u, scope) for u in t[1][1:]]
+        if head[0] == "atom" and scope.local(head[1]):
+            return scope.use(head[1], arguments)
+        return ("app", [expand(head, scope), *arguments])
+    if kind == "abs":
+        return ("abs", t[1], expand(t[2], scope.binding(*t[1])))
+    if kind == "bind":
+        _, head, x, a, separator, body = t
+        if scope.local(head):
+            raise NotationError(f"{head} is a local name, so it binds no variable")
+        return ("bind", head, x, expand(a, scope), separator, expand(body, scope.binding(x)))
+    if kind == "sign":
+        return scope.sign(t[1], [expand(u, scope) for u in t[2]])
+    return chain(expand(t[1], scope), [(expand(u, scope), back, expand(p, scope), place and expand(place, scope)) for u, back, p, place in t[2]], scope)
+
+
+def chain(first, steps, scope):
+    """calc: the steps put together by eq_trans, eq_map and eq_sym of texts/common/equality.obt."""
+    equality = scope.lets.get("=")
+    if not equality or equality[1][0] != "app" or len(equality[1][1]) != 4 or equality[1][1][0] != ("atom", "Id") \
+            or [("atom", x) for x in equality[0]] != equality[1][1][2:]:
+        raise NotationError("calc needs a notation let x = y := (Id A x y)")
+    kind = scope.sign("=", [first, first])[1][1]
+    eq = lambda name, *rest: ("app", [("atom", name), kind, *rest])
+    proofs, left = [], first
+    for right, back, proof, place in steps:
+        path = difference(left, right)
+        if path is None:
+            raise NotationError(f"calc: a step from {shown(left)} to the same term")
+        if place is not None:
+            path = next((path[:k] for k in range(len(path), -1, -1) if same(part(left, path[:k]), place)), None)
+            if path is None:
+                raise NotationError(f"calc: the step from {shown(left)} to {shown(right)} does not change a part {shown(place)}")
+        a, b = part(left, path), part(right, path)
+        if back:
+            proof = eq("eq_sym", b, a, proof)
+        if path:
+            u = new_name("u", free(left) | free(right))
+            proof = eq("eq_map", kind, ("abs", [u], replaced(left, path, ("atom", u))), a, b, proof)
+        proofs.append((left, right, proof))
+        left = right
+    result = proofs[-1][2]
+    for a, b, proof in reversed(proofs[:-1]):
+        result = eq("eq_trans", a, b, left, proof, result)
+    return result
+
+
+def difference(t, u):
+    """The path to the smallest part that contains every difference; None: there is none.
+    [WHY] It goes to arguments only, and not below a bound variable: eq_map could not name one."""
+    if same(t, u):
+        return None
+    if t[0] == u[0] == "app" and len(t[1]) == len(u[1]):
+        apart = [i for i, pair in enumerate(zip(t[1], u[1])) if not same(*pair)]
+        if len(apart) == 1 and apart[0] > 0 and t[1][apart[0]][0] != "abs" and u[1][apart[0]][0] != "abs":
+            return (apart[0], *difference(t[1][apart[0]], u[1][apart[0]]))
+    return ()
+
+
+def part(t, path):
+    for i in path:
+        t = t[1][i]
+    return t
+
+
+def replaced(t, path, u):
+    if not path:
+        return u
+    return ("app", [replaced(v, path[1:], u) if i == path[0] else v for i, v in enumerate(t[1])])
+
+
+# ---- reader ----
+
+class Reader:
+    def __init__(self, text, line=1):
+        self.tokens, at = [], 0
+        while at < len(text):
+            m = TOKEN.match(text, at)
+            if not m:
+                raise NotationError(f"line {line}: unexpected character {text[at]}")
+            if m.lastgroup != "skip":
+                self.tokens.append((m.lastgroup, m.group(), line, m.start(), m.end()))
+            line, at = line + m.group().count("\n"), m.end()
+        self.i = 0
+
+    def word(self, k=0):
+        return self.tokens[self.i + k][1] if self.i + k < len(self.tokens) else ""
+
+    def named(self, k=0):
+        return self.i + k < len(self.tokens) and self.tokens[self.i + k][0] == "name"
+
+    def line(self):
+        return self.tokens[min(self.i, len(self.tokens) - 1)][2]
+
+    def fail(self, what):
+        raise NotationError(f"expected {what}, found {self.word() or 'the end'}")
+
+    def take(self, *words):
+        if words and self.word() not in words:
+            self.fail(" or ".join(words))
+        self.i += 1
+        return self.tokens[self.i - 1][1]
+
+    def name(self):
+        return self.take() if self.named() else self.fail("a name")
+
+    # expression: signs between applications; (f a) * b may be written f a * b
+    def expression(self, level=0):
+        if self.word() == "calc" and self.named():
+            return self.calc()
+        if level == len(LEVELS):
+            return self.application()
+        if level == 1 and self.word() == "-":
+            self.take()
+            left = ("sign", "-", [self.application()])
+            if self.word() in LEVELS[2]:
+                # [WHY] - x * y is read in both ways, and the two are different terms.
+                self.fail(f"parentheses around the - or the {self.word()}")
+        else:
+            left = self.expression(level + 1)
+        while self.word() in LEVELS[level]:
+            sign = self.take()
+            left = ("sign", sign, [left, self.expression(level + 1)])
+            if level == 0:
+                break
+        return left
+
+    def begins_term(self):
+        """[WHY] | is not here: in |f x| it closes, so the argument |x| is written (|x|). |- is one sign, so | -x| has a space."""
+        return self.word() == "(" or self.i < len(self.tokens) and self.tokens[self.i][0] in ("name", "string") and self.word() not in ENDS
+
+    def application(self):
+        found = [self.term()]
+        while self.begins_term():
+            found.append(self.argument())
+        return found[0] if len(found) == 1 else ("app", found)
+
+    def term(self):
+        if self.word() == "|":
+            self.take()
+            t = ("sign", "|", [self.expression(1)])
+            self.take("|")
+            return t
+        if not self.begins_term():
+            self.fail("a term")
+        if self.word() != "(":
+            return ("atom", self.take())
+        self.take("(")
+        if self.named() and self.word(1) == "(" and self.named(2) and self.word(3) == ":":
+            head = self.name()
+            self.take("(")
+            x = self.name()
+            self.take(":")
+            a = self.expression()
+            self.take(")")
+            t = ("bind", head, x, a, self.take("->", "=>", "*", "|"), self.expression())
+        else:
+            t = self.expression()
+        self.take(")")
+        return t
+
+    def argument(self):
+        if not (self.word() == "(" and self.named(1) and self.word(2) == "."):
+            return self.term()
+        self.take("(")
+        names = []
+        while self.named() and self.word(1) == ".":
+            names.append(self.name())
+            self.take(".")
+        if len(set(names)) < len(names):
+            raise NotationError(f"a variable is bound twice in ({'. '.join(names)}. ...)")
+        t = ("abs", names, self.expression())
+        self.take(")")
+        return t
+
+    def calc(self):
+        """calc t = u by p = v by sym q at w"""
+        self.take("calc")
+        first, steps = self.expression(1), []
+        while self.word() == "=" or not steps:
+            self.take("=")
+            right = self.expression(1)
+            self.take("by")
+            back = self.word() == "sym"
+            if back:
+                self.take()
+            proof, place = self.application(), None
+            if self.word() == "at":
+                self.take()
+                place = self.expression(1)
+            steps.append((right, back, proof, place))
+        return ("calc", first, steps)
+
+    def parameters(self):
+        """(x y : A) (f (x : A) : B) ... as (name, its own parameters, type); (x y : A) gives two."""
+        found = []
+        while self.word() == "(":
+            self.take("(")
+            names, own = [self.name()], []
+            while self.named():
+                names.append(self.name())
+            while self.word() == "(" and len(names) == 1:
+                self.take("(")
+                x = self.name()
+                self.take(":")
+                own.append((x, self.expression()))
+                self.take(")")
+            self.take(":")
+            a = self.expression()
+            self.take(")")
+            found += [(x, own, a) for x in names]
+        return found
+
+    def definition(self):
+        """x + y := t, - x := t, |x| := t or NAME x ... := t, as (name, parameters, t)"""
+        if self.word() == "-":
+            self.take()
+            name, parameters = "prefix -", [self.name()]
+        elif self.word() == "|":
+            self.take()
+            name, parameters = "|x|", [self.name()]
+            self.take("|")
+        elif self.word(1) in SIGNS:
+            left, name = self.name(), self.take()
+            parameters = [left, self.name()]
+        else:
+            name, parameters = self.name(), []
+            while self.named():
+                parameters.append(self.name())
+        if len(set(parameters)) < len(parameters):
+            raise NotationError(f"two parameters of {name} have one name")
+        self.take(":=")
+        return name, parameters, self.expression()
+
+
+def let(scope, definition):
+    name, parameters, term = definition
+    return scope.letting(name, parameters, expand(term, scope.binding(*parameters)))
+
+
+def declared(parameters, scope):
+    """The parameters with their types written out, and the scope after them."""
+    found = []
+    for name, own, a in parameters:
+        if name in scope.bound:
+            raise NotationError(f"the parameter {name} is declared twice")
+        inside, written = scope, []
+        for x, b in own:
+            written.append(f"({x} : {shown(expand(b, inside))})")
+            inside = inside.binding(x)
+        found.append(f"({name}{''.join(written)} : {shown(expand(a, inside))})")
+        scope = scope.binding(name)
+    return found, scope
+
+
+def block(r, above, scope):
+    """One declaration with terms, written out; `above`: the parameters of the sections around it."""
+    word, name = r.take(), r.name()
+    parameters, statement, body, names = r.parameters(), None, None, []
+    if r.word() == ":":
+        r.take()
+        statement = r.expression()
+    if word != "Axm":
+        r.take(":=")
+        body = r.expression()
+    if r.word() == "where":
+        while r.word() in ("where", "and"):
+            r.take()
+            names.append(r.definition())
+    r.take(";")
+    # [WHY] The names after `where` may use every parameter, so the parameters get their binders first.
+    whole = scope.binding(*(x for x, _, _ in parameters))
+    lets = whole
+    for definition in names:
+        lets = let(lets, definition)
+    own, at = [], Scope(scope.bound, lets.lets)
+    for parameter in parameters:
+        if parameter[0] in at.bound:
+            raise NotationError(f"the parameter {parameter[0]} is declared twice")
+        own += declared([parameter], at)[0]
+        at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets)
+    written = ["Schema" if word == "Thm" and above + own else word, name, *above, *own]
+    if statement is not None:
+        written += [":", shown(expand(statement, lets))]
+    if body is not None:
+        written += [":=", shown(expand(body, lets))]
+    return " ".join(written) + " ;"
+
+
+def opened(r, scope, notations):
+    """open NAME t ... ; brings the names of a Notation block into the scope."""
+    r.take("open")
+    name, arguments = r.name(), []
+    while r.word() != ";":
+        arguments.append(expand(r.term(), scope))
+    r.take(";")
+    if name not in notations:
+        raise NotationError(f"no Notation {name} above or in a used file")
+    parameters, lets = notations[name]
+    if len(parameters) != len(arguments):
+        raise NotationError(f"open {name} takes {len(parameters)} argument(s)")
+    for key, (own, term, _) in lets.items():
+        put = dict(zip(parameters, arguments))
+        fresh = [new_name(x, free(term) | set(put).union(*map(free, arguments))) if x in put or any(x in free(u) for u in arguments) else x for x in own]
+        term = substitute(term, {x: ("atom", y) for x, y in zip(own, fresh)})
+        scope = scope.letting(key, fresh, substitute(term, put))
+    return scope
+
+
+def raw_end(r):
+    """Goes past a declaration that has none of the new forms."""
+    long = r.word() in ("Type", "Const")
+    while r.i < len(r.tokens):
+        last = r.word() == "End"
+        r.take()
+        if r.word() == ";" and (last or not long):
+            r.take()
+            return
+    r.fail(";")
+
+
+def has_where(r):
+    k = 0
+    while r.word(k) not in (";", ""):
+        if r.word(k) == "where" and r.word(k - 1) != "(" and r.word(k + 2) != ")":
+            return True
+        k += 1
+    return False
+
+
+# [WHY] Nearly all files use none of the forms; they are not read here.
+USED = re.compile(r"^\s*(?:Section|Notation)\b|\bwhere\b", re.M)
+
+
+def written_out(text, notations, shown_path):
+    """(the text for the type checker, the Notation blocks of the text). notations: those of the used files,
+    name -> (parameters, local names)."""
+    if not USED.search(re.sub(r"#[^\n]*", "", text)):
+        return text, {}
+    pieces, r, new, known = [], None, {}, dict(notations)
+    # sections: (the parameters written out, scope) of the open ones; the last is the innermost
+    sections, notation, at = [([], Scope())], None, 0
+
+    def put(start, end, written):
+        """The tokens from start to end become `written`, on the first line of them."""
+        nonlocal at
+        a, b = r.tokens[start][3], r.tokens[end - 1][4]
+        pieces.extend((text[at:a], written, "\n" * text.count("\n", a, b)))
+        at = b
+    try:
+        r = Reader(text)
+        while r.i < len(r.tokens):
+            start, word, (above, scope) = r.i, r.word(), sections[-1]
+            inside = len(sections) > 1 or notation is not None
+            if word == "Notation" and not inside:
+                r.take()
+                name, parameters = r.name(), r.parameters()
+                if name in known:
+                    raise NotationError(f"there is a Notation {name} already")
+                r.take(";")
+                notation = (name, [x for x, _, _ in parameters])
+                sections.append(([], declared(parameters, scope)[1]))
+                written = ""
+            elif word == "Section" and notation is None:
+                r.take()
+                own, scope = declared(r.parameters(), scope)
+                r.take(";")
+                sections.append((above + own, scope))
+                written = ""
+            elif word == "let" and inside:
+                r.take()
+                sections[-1] = (above, let(scope, r.definition()))
+                r.take(";")
+                written = ""
+            elif word == "open" and inside:
+                sections[-1] = (above, opened(r, scope, known))
+                written = ""
+            elif word == "End" and inside:
+                r.take()
+                r.take(";")
+                sections.pop()
+                if notation:
+                    new[notation[0]] = known[notation[0]] = (notation[1], scope.lets)
+                    notation = None
+                written = ""
+            elif notation is not None:
+                r.fail("let, open or End")
+            elif word in WITH_TERMS and (inside or has_where(r)):
+                written = block(r, above, scope)
+            elif word in BLOCKS and not (inside and word in ("Type", "Const")):
+                raw_end(r)
+                continue
+            else:
+                r.fail("Schema, Thm, Axm, an abbreviation, let, open, Section or End" if inside else "the first word of a declaration")
+            put(start, r.i, written)
+        if len(sections) > 1:
+            r.fail("End ;")
+    except NotationError as e:
+        line = r.line() if r else 0
+        raise NotationError(f"{shown_path}, " + (f"line {line}: " if r else "") + str(e)) from e
+    return "".join(pieces) + text[at:], new
+
+
+if __name__ == "__main__":
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from tools.theory_files import Files, UseError
+    if len(sys.argv) != 2:
+        sys.exit("usage: theory_notation.py FILE.obt")
+    try:
+        files = Files()
+        print(files.texts[files.closure(sys.argv[1])[-1]])
+    except UseError as error:
+        sys.exit(str(error))
