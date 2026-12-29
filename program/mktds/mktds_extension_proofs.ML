@@ -104,14 +104,13 @@ struct
     (* ---- the instances of "for all" ----
        The conclusion of the rule axiom_instance does not show the term t that is put for y. If t is not at most the result e, then 0 in place of t
        gives e as well. *)
-    val zero = zero_code
-    fun absent_from_zero hs ths z = move (fn w => judgement ("says_absent", [z, w])) (sym (R.definition zero))
-          (use_rule "absent_constant" hs ths (judgement ("says_absent", [z, definiens (R.definition zero)])))
+    fun absent_from_zero hs ths z = move (fn w => judgement ("says_absent", [z, w])) (sym (R.definition zero_code))
+          (use_rule "absent_constant" hs ths (judgement ("says_absent", [z, definiens (R.definition zero_code)])))
     val put_term_is_most = rule_induction ("says_substitution", names 4,
           sy "code_or" [code_most (v 3) (v 0), code_truth (number "says_substitution" [v 0, v 1, v 2, sy "number_pa_zero" []])]) (fn (hxs as [he, hc, hy, ht], h, ih) =>
         let
           val [e, c, y, t] = List.map element hxs
-          fun goal_at (e, c) = disj (at_most t e) (judgement ("says_substitution", [e, c, y, zero]))
+          fun goal_at (e, c) = disj (at_most t e) (judgement ("says_substitution", [e, c, y, zero_code]))
         in by_rules hxs (goal_at (e, c)) h (fn {rule, points = ps, premises, equations} =>
              let
                val hs = hxs @ ps
@@ -122,7 +121,7 @@ struct
                fun by_ih i = let val (less_, true_) = List.nth (premises, i) in (ih (List.map (point hs) (arguments_of true_), less_, true_), hd (arguments_of true_)) end
                val (p1, p2) = (case goal_at (e', c') of Node (_, _, [p1, p2]) => (p1, p2) | _ => raise MKTDS "put_term_is_most")
                fun small (h, part) = orI1 p2 (most_chain hs (h, O.most_by [] (part, e')))
-               fun with_zero more = orI2 p1 (use_rule rule hs (more @ facts) (put [] zero (V "t'") (judgement ("says_substitution", [e', c', y, Var (V "t'")]))))
+               fun with_zero more = orI2 p1 (use_rule rule hs (more @ facts) (put [] zero_code (V "t'") (judgement ("says_substitution", [e', c', y, Var (V "t'")]))))
              in shown (case rule of
                  "put_variable" => orI1 p2 (O.most_by [] (t, e'))
                | "put_absent" => with_zero []
@@ -147,7 +146,7 @@ struct
         val some = impE (at_points put_term_is_most (List.map (point hs) [e, c, y, t])) (List.last ths)
         val (p, q) = (case concl some of Node (_, _, [p, q]) => (assume p, assume q) | _ => raise MKTDS "instance")
         val with_term = by_theorem (rule "axiom_instance") [(2, t)] hs (p :: ths) target
-        val with_zero = by_theorem instance_with_zero [] hs (q :: use_rule "term_zero" hs [] (judgement ("says_term", [zero])) :: ths) target
+        val with_zero = by_theorem instance_with_zero [] hs (q :: use_rule "term_zero" hs [] (judgement ("says_term", [zero_code])) :: ths) target
       in all_points vs (impIs (List.map concl ths) (orE2 some with_term with_zero)) end
   end
 end;
