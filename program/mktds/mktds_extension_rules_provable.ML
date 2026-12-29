@@ -19,7 +19,6 @@ struct
     fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
     fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
   in
-    fun lap s f = f ()
     (* ---- one variable of a provable "for all x, a" ----
        x: the point of a name of rule_names; q: a quotation, with |- it is a tree and a term, and no variable occurs in it *)
     type quoted = {point : thm, is_tree : thm, is_term : thm, absent : thm, quotes : thm}
@@ -44,7 +43,7 @@ struct
     val T_opaque = fn x => (T_point, valOf (known T_facts (absent x T_point)), hd T_facts)
     fun opaque_quoted x (q : quoted) = (element (#point q), no_name q (point [] x) (true_tree [] name_facts x), #is_tree q)
     (* |- a with q for x is provable, from |- "for all x, a" is provable *)
-    fun instantiated hs (q : quoted) opaque th = lap "inst" (fn () =>
+    fun instantiated hs (q : quoted) opaque th =
       case concl th of
         Node (_, _, [_, Node (_, _, [_, x, a])]) =>
           let
@@ -53,7 +52,7 @@ struct
             val facts = substitution_facts hs x q (opaque x)
             val s = put_by hs facts (e, a, x, t)
           in impEs (at_points instance_is_provable (List.map (point hs) [x, a, t, e])) [th, valOf (known name_facts (judgement ("says_name", [x]))), #is_term q, s] end
-      | _ => raise MKTDS "instantiated")
+      | _ => raise MKTDS "instantiated"
     (* the premises of a provable a1 --> ... --> c, from |- each a is provable *)
     fun detached hs th ths = List.foldl (fn (h, th) => case concl th of
         Node (_, _, [_, Node (_, _, [_, a, c])]) => impEs (at_points point_detachment [point hs a, point hs c]) [th, h] | _ => raise MKTDS "detached") th ths
@@ -97,9 +96,9 @@ struct
             fun term_of_statement u = case u of Node ("point_code_for_term", _, [_, _, t]) => t | _ => raise MKTDS "rule_reflects"
             fun terms u = case u of Node ("point_code_imp", _, [_, a, b]) => term_of_statement a :: terms b | _ => [term_of_statement u]
             val ts = terms (case concl th of Node (_, _, [_, u]) => u | _ => raise MKTDS "rule_reflects")
-            val quotations_ = lap "quote" (fn () => List.map (fn (q, n) => quote_by all_ (List.map #quotes qs @ List.map #is_tree qs @ trees_) (q, n)) (ListPair.zipEq (ts, ps @ [c])))
+            val quotations_ = List.map (fn (q, n) => quote_by all_ (List.map #quotes qs @ List.map #is_tree qs @ trees_) (q, n)) (ListPair.zipEq (ts, ps @ [c]))
             val shown_ = ListPair.map (fn (h, hq) => use_reflected all_ h hq) (given_, quotations_)
-          in lap "end" (fn () => reflected_by all_ (List.last quotations_) (detached all_ th shown_)) end) []
+          in reflected_by all_ (List.last quotations_) (detached all_ th shown_) end) []
       in all_points vs (impIs (List.map concl (trees_ @ given_)) th) end
     fun named_rule (r : J.rule) = (#name r, rule_reflects r) handle MKTDS m => raise MKTDS (#name r ^ ": " ^ m)
   end

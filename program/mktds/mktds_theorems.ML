@@ -3,7 +3,7 @@
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
-use "mktds/mktds_provability.ML";
+use "mktds/mktds_provability_conditions.ML";
 structure MKTDSTheorems =
 struct
   local
@@ -185,6 +185,20 @@ struct
             MKTDSProvability.provable_from_theorem),
            ("theorems_are_provable", "the first condition of Hilbert, Bernays and Loeb: if PA proves a, it proves that a is provable",
             MKTDSProvability.theorems_are_provable),
+           ("in_complete_extensions_is_provable", "if each complete extension of PA has the formula a, PA proves a",
+            MKTDSFreshNames.given_consistency MKTDSCompleteExtensions.in_complete_extensions_is_provable),
+           ("second_derivability_condition", "the second condition: PA proves that if 'a implies c' and a are provable, c is provable",
+            MKTDSExtensionProvability.second_condition),
+           ("third_derivability_condition", "the third condition: PA proves that if a is provable, it is provable that a is provable",
+            MKTDSExtensionConditions.third_condition),
+           ("provability_has_fixed_points", "for each set a some g is provably equivalent to: g is provable, implies a",
+            MKTDSProvabilityConditions.provability_has_fixed_points),
+           ("arithmetic_provability_value", "the class arithmetic_provability gives a set a the formula 'a is provable'", MKTDSProvabilityConditions.operator_value),
+           ("provability_is_operator", "'a is provable in PA' satisfies the conditions of Hilbert, Bernays and Loeb", MKTDSProvabilityConditions.provability_is_operator),
+           ("operator_has_fixed_points", "'a is provable in PA' has the fixed points that the theorem of Loeb needs", MKTDSProvabilityConditions.operator_has_fixed_points),
+           ("loeb_for_arithmetic", "the theorem of Loeb for PA: if PA proves 'if a is provable, then a', it proves a", MKTDSProvabilityConditions.loeb_for_arithmetic),
+           ("arithmetic_does_not_prove_consistency", "the second incompleteness theorem for PA: PA does not prove that falsity is not provable",
+            MKTDSProvabilityConditions.arithmetic_does_not_prove_consistency),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
