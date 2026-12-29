@@ -129,8 +129,8 @@ in
           let
             val (t,S) = (#2 (pairParts (#1 (dest_in (concl term)))),fn t => substitutionPairs (y,t))
             val image' = rw (sameTerm term' (at term image')) (In (pr (c,e)) (S t)) image'
-            val single = fwd (unf TypeFormerModels.def_single_valued_cert [S t]) (freshAll thm_substitution_pairs_unique [y,t])
-          in use (allE (EqSubst.freshen single) [c,d,e]) (both (at image image') image') end)))
+            val single = fwd (unf TypeFormerModels.def_single_valued_cert [S t]) (allE thm_substitution_pairs_unique [y,t])
+          in use (allE single [c,d,e]) (both (at image image') image') end)))
     | _ => err "thm_diagonal_unique")
 end;
 
@@ -180,7 +180,7 @@ in
               val setC = pairIsSet (pairIsSet (andE1 (partSets f)) (andE1 (partSets g)))
                            (rw (lift gl (eqSym def)) (Set (pairCode (s,t))) (setAt (#2 (dest_eq (concl def)))))
             in bwd (iff c) (andI setC (rw (lift (gl_of fact) (eqSym same)) (derivesMember (D,c,r)) fact)) end)
-      in out (into (use (freshAll thm_code_term_pairs_induction [W]) closed) m) end)))
+      in out (into (use (allE thm_code_term_pairs_induction [W]) closed) m) end)))
 end;
 
 (* ---- what the diagonal lemma and Löb's theorem share: codes with the symbols of SyntaxImageKit, and logical axioms in a derivation from D ---- *)
@@ -219,19 +219,19 @@ in
   fun sorted facts t = case List.find (fn f => subject f = t) facts of
       SOME f => f
     | NONE => (case symbolOf t of
-          SOME (symbol,ts) => use (freshAll (uniformSort symbol) ts) (joinAnd (map (sorted facts) ts))
+          SOME (symbol,ts) => use (allE (uniformSort symbol) ts) (joinAnd (map (sorted facts) ts))
         | NONE => err "diagonal lemma: a code of an unknown sort")
   (* CodeImage(x,s,...) for such a code, from the images of its parts *)
   fun imaged (x,s) leaves t = case List.find (fn i => source i = t) leaves of
       SOME i => i
     | NONE => (case symbolOf t of
           SOME (symbol,ts) => let val all = map (imaged (x,s) leaves) ts
-                              in use (freshAll (uniformImage symbol) ([x,s] @ ts @ map target all)) (joinAnd all) end
+                              in use (allE (uniformImage symbol) ([x,s] @ ts @ map target all)) (joinAnd all) end
         | NONE => err "diagonal lemma: a part without an image")
   and source i = subject (hd (imageE i))
   fun closedImage (x,s) (v : S.value) =
-    let val t = subject (#isTerm v) in use (freshAll lem_closed_code_image [x,s,t]) (both (#isTerm v) (valOf (#notFree v x))) end
-  fun ownImage s xN sT = use (freshAll lem_variable_code_image [subject xN,s]) (both xN sT)
+    let val t = subject (#isTerm v) in use (allE lem_closed_code_image [x,s,t]) (both (#isTerm v) (valOf (#notFree v x))) end
+  fun ownImage s xN sT = use (allE lem_variable_code_image [subject xN,s]) (both xN sT)
   fun termInstanceOf xN sT image =
     case imageE image of
       [pF,qF,pair] => bwd (unf def_term_instance_cert [subject xN,subject sT,subject pF,subject qF]) (joinAnd [xN,sT,pF,qF,pair])
@@ -241,13 +241,13 @@ in
     let
       val i = SyntaxClosureKit.stepNumber former [Var,Formula]
       val (x,p) = (subject xN,subject pF)
-      val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) i [x,p] [xN,pF,scope]
+      val m = apply (notFreeClosure y) (allE thm_not_free_codes_closed [y]) (notFreeCodes y) i [x,p] [xN,pF,scope]
       val eq = unf def [x,p]
     in rw (at (eqSym eq) m) (In (#1 (dest_eq (concl eq))) (notFreeCodes y)) m end
   (* the variable with the name n is in NotFreeCodes(y), for another name y *)
   fun variableNotFree y nN different =
     let val n = subject nN
-        val m = apply (notFreeClosure y) (freshAll thm_not_free_codes_closed [y]) (notFreeCodes y) (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
+        val m = apply (notFreeClosure y) (allE thm_not_free_codes_closed [y]) (notFreeCodes y) (SyntaxClosureKit.stepNumber "variable" [Name]) [n] [nN,different]
         val eq = unf def_variable_code_cert [n]
     in rw (at (eqSym eq) m) (In (var n) (notFreeCodes y)) m end
   (* the logical axiom z, by the disjunction and the group that has it *)
@@ -269,7 +269,7 @@ in
   val comprehensionForms = #forms (valOf (List.find (fn a => #symbol a = "ComprehensionAxiom") axiomTable))
   fun axiomAt D ax =
     let val z = (case concl ax of EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass z))]))) => z | _ => err "LogicalAxiom")
-    in C.axiom D [] (use (freshAll thm_logical_axiom_is_formula [z]) ax) (orI1 (In z D) ax) end
+    in C.axiom D [] (use (allE thm_logical_axiom_is_formula [z]) ax) (orI1 (In z D) ax) end
 end
 end;
 
@@ -278,11 +278,11 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxNameKit SyntaxCodeTermKit SyntaxSortKit
        SyntaxImageKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit SyntaxDiagonalKit SyntaxDiagonalProofKit
   fun prove step ts facts = case (step,ts,facts) of
-      (DiagonalStep,_,[term,image]) => use (freshAll thm_diagonal_pair ts) (both term image)
+      (DiagonalStep,_,[term,image]) => use (allE thm_diagonal_pair ts) (both term image)
     | (SecondPartStep,_,[m]) => andE2 (partsAreSets (in_set m))
     | (SameSecondPartStep,[x,p,q,a],[m,inA]) =>
         generalize (vari "y") (fn y => suppose (gl_of m) (In (pr (p,y)) (diagonalPairs x)) (fn n =>
-          rw (use (freshAll thm_diagonal_unique [x,p,q,y]) (both (at m n) n)) (In y a) (at inA n)))
+          rw (use (allE thm_diagonal_unique [x,p,q,y]) (both (at m n) n)) (In y a) (at inA n)))
     | _ => err "a step for DiagonalPairs"
 in
   val _ =
@@ -327,9 +327,9 @@ in
           fun delta (a,w) = memberCode (pairCode (a,w),dc)
           fun bodyAt a w = implicationCode (delta (a,w),p)
           val dcV = closedValue (closedCode [closedValue (closedByTerm yTerm)] dc)
-          val vyT = at (use (freshAll thm_variable_code_is_term [Y]) (S.nameFact Y)) yTerm
+          val vyT = at (use (allE thm_variable_code_is_term [Y]) (S.nameFact Y)) yTerm
           val b = universalCode (x,bodyAt (var Y) (var x))
-          val bCode = use (freshAll thm_universal_code_is_formula [x,bodyAt (var Y) (var x)]) (both xN (sorted [#isTerm dcV,vxT,vyT,pF] (bodyAt (var Y) (var x))))
+          val bCode = use (allE thm_universal_code_is_formula [x,bodyAt (var Y) (var x)]) (both xN (sorted [#isTerm dcV,vxT,vyT,pF] (bodyAt (var Y) (var x))))
         in withTerm formulasHave bCode (fn bTerm =>
         let
           val tb = codeTermOf bTerm
@@ -339,10 +339,10 @@ in
           val (xN,yN,vxT,vyT,pF,dcV,different) = (up xN,up yN,up vxT,up vyT,up pF,upV dcV,up different)
           (* q, and <b,q> in SubstitutionPairs(y,tb) *)
           val image = imaged (Y,tb)
-            [ownImage tb yN (#isTerm bV),use (freshAll lem_other_variable_code_image [Y,tb,x]) (both xN different),closedImage (Y,tb) dcV,
-             imageI (Y,tb,formulaCodes) (pF,pF,use (freshAll thm_substitution_not_free [Y,tb,p]) (up pFree))] (bodyAt (var Y) (var x))
+            [ownImage tb yN (#isTerm bV),use (allE lem_other_variable_code_image [Y,tb,x]) (both xN different),closedImage (Y,tb) dcV,
+             imageI (Y,tb,formulaCodes) (pF,pF,use (allE thm_substitution_not_free [Y,tb,p]) (up pFree))] (bodyAt (var Y) (var x))
           val body = target image
-          val (_,qF,pair) = case imageE (use (freshAll lem_universal_code_image [Y,tb,x,bodyAt (var Y) (var x),body])
+          val (_,qF,pair) = case imageE (use (allE lem_universal_code_image [Y,tb,x,bodyAt (var Y) (var x),body])
               (joinAnd [xN,different,valOf (#notFree bV x),image])) of [a,b,c] => (a,b,c) | _ => err "thm_diagonal_lemma"
           val q = subject qF
         in withTerm formulasHave qF (fn qTerm => withTerm termsHave (at (#isTerm bV) qTerm) (fn bTermTerm =>
@@ -354,7 +354,7 @@ in
                                 closedValue (closedByTerm bTermTerm))
           val (substitutionSteps,codeTermSteps,first,second,same) = case apart 5 (unf diagonalStepsDef [D]) (up steps) of
               [a,b,c,d,e] => (a,b,c,d,e) | _ => err "thm_diagonal_lemma"
-          fun lawAt th ts facts = List.foldl (fn (f,th) => use th f) (freshAll th ts) facts
+          fun lawAt th ts facts = List.foldl (fn (f,th) => use th f) (allE th ts) facts
           (* D |- <b,q> is in DiagonalPairs(y) *)
           val self = derive gl D [] [yV,bV,qV,bbV] first
             [pairAt (lawAt thm_derives_code_term_pairs [D,pr (b,tb)] [codeTermSteps,bTerm]) bTerm bTermTerm,
@@ -370,7 +370,7 @@ in
               val (xN,yN,vxT,vyT,pF,qF,dcV) = (up xN,up yN,up vxT,up vyT,up pF,up qF,upV dcV)
               val (yV,bV,qV) = (upV yV,upV bV,upV qV) val different = up different
               val (rF,rPair) = case apart 5 (unf def_term_instance_cert [x,tq,p,r]) given of [_,_,_,a,b] => (a,b) | _ => err "thm_diagonal_lemma"
-              val kT = use (freshAll thm_comprehension_code_is_term [x,p]) (both xN pF)
+              val kT = use (allE thm_comprehension_code_is_term [x,p]) (both xN pF)
               val compr = ("comprehension",def_comprehension_code_cert)
               val kX = binderNotFree compr x xN pF (orI1 (In p (notFreeCodes x)) (eqRefl gl x))
               val kY = binderNotFree compr Y xN pF (orI2 (Eq x Y) (up pFree))
@@ -399,9 +399,9 @@ in
               val inK = C.detach D (sort (memberCode (tq,K))) (C.weaken D rF rest) (C.assumption D [rF] 0)
               val each = implies (delta (tb,var Y),memberCode (var Y,K))
               val A = universalCode (Y,each)
-              val aF = use (freshAll thm_universal_code_is_formula [Y,each]) (both yN (sort each))
+              val aF = use (allE thm_universal_code_is_formula [Y,each]) (both yN (sort each))
               val sameAt = derive gl D [] [yV,bV,qV,kV] (up same) [up self] (implies (memberCode (tq,K),A))
-              val stepA = {context = [],formula = use (freshAll thm_implication_code_is_formula [memberCode (tq,K),A]) (both (sort (memberCode (tq,K))) aF),
+              val stepA = {context = [],formula = use (allE thm_implication_code_is_formula [memberCode (tq,K),A]) (both (sort (memberCode (tq,K))) aF),
                            sequent = fwd (provableIff (D,implies (memberCode (tq,K),A))) sameAt} : C.derivation
               val allIn = C.detach D aF (C.weaken D rF stepA) inK
               (* from "for all y, if <b,y> is in DiagonalPairs(y'), then y is in {x | p}" to q *)
@@ -437,8 +437,8 @@ in
               val z = SyntaxAxiomKit.codeOf [q,r,truthCode] (List.nth (#2 biconditionalAxiom,2))
               val ax = logical z (let val iff = unf def_propositional_axiom_cert [z]
                                   in bwd iff (member (rhsOf iff) (schemaAxiom def_biconditional_axiom_cert z [q,r,truthCode] [qF,rF,truth])) end)
-              val iffF = use (freshAll thm_biconditional_code_is_formula [q,r]) (both qF rF)
-              val one = C.detach D (use (freshAll thm_implication_code_is_formula [implies (r,q),biconditionalCode (q,r)]) (both (sort (implies (r,q))) iffF))
+              val iffF = use (allE thm_biconditional_code_is_formula [q,r]) (both qF rF)
+              val one = C.detach D (use (allE thm_implication_code_is_formula [implies (r,q),biconditionalCode (q,r)]) (both (sort (implies (r,q))) iffF))
                           (axiomAt D ax) forward
             in bwd (provableIff (D,biconditionalCode (q,r))) (#sequent (C.detach D iffF one backward)) end))
           val result = joinAnd [up qF,qTerm,main]

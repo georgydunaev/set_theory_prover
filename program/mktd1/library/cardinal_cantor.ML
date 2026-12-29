@@ -12,7 +12,7 @@ in
     in classInjectionGraph base D C term (fn m => range (name m) m)
          (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
   (* setA : A set  ==>  {A} set *)
-  fun singletonSet setA = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [(valOf (setPart (concl setA)))]) setA
+  fun singletonSet setA = use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [(valOf (setPart (concl setA)))]) setA
 end
 end;
 
@@ -20,11 +20,11 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
   fun inPower setS sub =
     let val (S,X) = dest_sub (concl sub)
-    in bwd (freshAll thm_in_power_iff [X,S]) (both setS sub) end
+    in bwd (allE thm_in_power_iff [X,S]) (both setS sub) end
   fun powerSub m =
     let val (S,P) = dest_in (concl m)
         val X = case P of EInject h => valOf (destCHPower h) | _ => err "power"
-    in use (freshAll thm_power_member_subclass [X,S]) m end
+    in use (allE thm_power_member_subclass [X,S]) m end
 in
   (* Cantor: the power class of a set does not inject into the set. *)
   val thm_cantor_no_injection = law1 "thm_cantor_no_injection" vX (fn X =>
@@ -57,9 +57,9 @@ in
   (* X < P(X) exactly when X is a set. *)
   val thm_cantor = law1 "thm_cantor" vX (fn X =>
     DefGen.iff_intro
-      (freshAll thm_smaller_class_is_set [X,Power X])
+      (allE thm_smaller_class_is_set [X,Power X])
       (suppose [] (Set X) (fn s =>
-        bwd (unf def_card_less_cert [X,Power X]) (use (freshAll thm_cantor_no_injection [X]) s))))
+        bwd (unf def_card_less_cert [X,Power X]) (use (allE thm_cantor_no_injection [X]) s))))
 
   (* Every class injects into its power class by x |-> {x}. *)
   val thm_class_injects_into_power_class = law1 "thm_class_injects_into_power_class" vX (fn X =>
@@ -79,7 +79,7 @@ in
 
   (* V, the power classes and the class of set cardinals *)
   fun properIff K = allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [K]
-  fun cardOn p K = fwd (lift (gl_of p) (freshAll thm_proper_class_iff_cardinality_ordinals [K])) p
+  fun cardOn p K = fwd (lift (gl_of p) (allE thm_proper_class_iff_cardinality_ordinals [K])) p
 
   (* Limitation of size: all proper classes have the same cardinality. *)
   val thm_proper_classes_same_cardinality = law2 "thm_proper_classes_same_cardinality" (vX,vY) (fn X => fn Y =>
@@ -91,8 +91,8 @@ in
       let
         val P = Power X
         val g = Set P :: gl_of p
-        val setX = use (use (freshAll thm_set_from_injection_into_set [X,P])
-          (lift g (freshAll thm_class_injects_into_power_class [X]))) (hyp g (Set P))
+        val setX = use (use (allE thm_set_from_injection_into_set [X,P])
+          (lift g (allE thm_class_injects_into_power_class [X]))) (hyp g (Set P))
         val notSet = negI (negE (lift g (fwd (properIff X) p)) setX)
         val q = bwd (properIff P) notSet
       in eqTrans (cardOn q P) (eqSym (cardOn p X)) end))
@@ -103,8 +103,8 @@ in
       let
         val Y = EVar vY
         val wanted = Ex vY (And (Set Y) (lt X Y))
-        val setP = use (freshAll lem_power_set_from_tarski [X]) s
-      in exI wanted (Power X) (andI setP (bwd (freshAll thm_cantor [X]) s)) end))
+        val setP = use (allE lem_power_set_from_tarski [X]) s
+      in exI wanted (Power X) (andI setP (bwd (allE thm_cantor [X]) s)) end))
 
   (* The cardinals that are sets form a proper class. *)
   val thm_set_cardinals_proper = law "thm_set_cardinals_proper" [] (fn _ =>
@@ -113,12 +113,12 @@ in
       val C = CKappa (ClassBound vk (And (In k on) (isCard k)))
       val g = [Set C]
       val U = EInject (CHUnion C)
-      val setU = use (freshAll thm_union_set_from_tarski [C]) (hyp g (Set C))
+      val setU = use (allE thm_union_set_from_tarski [C]) (hyp g (Set C))
       val P = Power U
-      val setP = use (freshAll lem_power_set_from_tarski [U]) setU
+      val setP = use (allE lem_power_set_from_tarski [U]) setU
       val c = CCard P
-      val inOn = use (freshAll thm_set_cardinality_in_on [P]) setP
-      val inC = bwd (kappa_iff C c) (andI (in_set inOn) (andI inOn (lift g (freshAll thm_cardinality_is_cardinal [P]))))
+      val inOn = use (allE thm_set_cardinality_in_on [P]) setP
+      val inC = bwd (kappa_iff C c) (andI (in_set inOn) (andI inOn (lift g (allE thm_cardinality_is_cardinal [P]))))
       val zv = DefGen.fresh_var ()
       val z = EVar zv
       val rule = elem def_unary_union_cert [C] z
@@ -126,15 +126,15 @@ in
       val mz = hyp gz (In z c)
       val sub = subI c U zv (bwd rule (andI (in_set mz)
         (exI (#2 (conj (rhsOf rule))) c (andI (lift gz inC) mz))))
-      val small = leTrans (lift g (freshAll lem_class_injects_into_cardinality [P])) (leSub sub)
-      val absurd = negE (use (freshAll thm_cantor_no_injection [U]) setU) small
+      val small = leTrans (lift g (allE lem_class_injects_into_cardinality [P])) (leSub sub)
+      val absurd = negE (use (allE thm_cantor_no_injection [U]) setU) small
     in bwd (properIff C) (negI absurd) end)
 end;
 
 (* X <~ Y implies P(X) <~ P(Y): a subset s of X goes to its image under the injection. *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
-  fun powerParts X m = fwd (at (freshAll thm_in_power_iff [X,#1 (dest_in (concl m))]) m) m
+  fun powerParts X m = fwd (at (allE thm_in_power_iff [X,#1 (dest_in (concl m))]) m) m
 in
   val thm_power_class_monotone = law2 "thm_power_class_monotone" (vX,vY) (fn X => fn Y =>
     suppose [] (le X Y) (fn h => withClassInjection X Y h (fn g => fn f => fn valueIn => fn cancel =>
@@ -157,7 +157,7 @@ in
             val sub = subI D Y yv (choose (reps (hyp gy (In y D))) (fn x => fn info =>
               rw (andE2 info) (In y Y) (valueIn (into (andE2 parts) (andE1 info)))))
             val setD = setOfRange (andE1 parts) D f reps
-          in bwd (freshAll thm_in_power_iff [Y,D]) (andI setD sub) end
+          in bwd (allE thm_in_power_iff [Y,D]) (andI setD sub) end
         (* one half of injectivity: image s = image t ==> s c= t *)
         fun half s t ms mt same =
           let
@@ -178,8 +178,8 @@ in
   (* Equal cardinalities give power classes of equal cardinality. *)
   val thm_power_class_cardinality_cong = law2 "thm_power_class_cardinality_cong" (vX,vY) (fn X => fn Y =>
     suppose [] (Eq (CCard X) (CCard Y)) (fn e =>
-      let val both_ = fwd (freshAll thm_cardinality_eq_iff [X,Y]) e
-      in bwd (freshAll thm_cardinality_eq_iff [Power X,Power Y])
-           (andI (use (freshAll thm_power_class_monotone [X,Y]) (andE1 both_))
-                 (use (freshAll thm_power_class_monotone [Y,X]) (andE2 both_))) end))
+      let val both_ = fwd (allE thm_cardinality_eq_iff [X,Y]) e
+      in bwd (allE thm_cardinality_eq_iff [Power X,Power Y])
+           (andI (use (allE thm_power_class_monotone [X,Y]) (andE1 both_))
+                 (use (allE thm_power_class_monotone [Y,X]) (andE2 both_))) end))
 end;

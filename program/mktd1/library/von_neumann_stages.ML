@@ -19,7 +19,7 @@ local
   val a = EVar va
   val b = EVar vb
   val g = [In b a, In a on]
-  val ordA = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [a]) (hyp g (In a on))
+  val ordA = use (allE thm_in_on_to_ordinal [a]) (hyp g (In a on))
   val trans = fwd (unf def_transitive_class_cert [a]) (andE1 (fwd (unf def_ordinal_class_cert [a]) ordA))
 in
   val lem_ordinal_member_is_subclass = DefGen.verify "lem_ordinal_member_is_subclass"
@@ -43,7 +43,6 @@ in
   fun choose thEx k =
     let val v = DefGen.fresh_var ()
     in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
-  fun freshAll th ts = allE (EqSubst.freshen th) ts
   (* Give the leading universal quantifiers of a closed theorem stable names (#8211). *)
   fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
   (* forall v. P(v) from a proof k of P(w) at a fresh w: v may be spelled like a binder of the
@@ -60,7 +59,7 @@ in
   fun into sub m = subE (lift (gl_of m) sub) m
   fun setInV s =
     let val t = valOf (setPart (concl s))
-    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) s end
+    in use (allE thm_set_in_universal_class [t]) s end
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)
@@ -84,7 +83,7 @@ in
     in andE2 (fwd (kappa_iff carrier right) moved) end
 
   (* Powers and unions. *)
-  fun powSet setX = use (freshAll lem_power_set_from_tarski [valOf (setPart (concl setX))]) setX
+  fun powSet setX = use (allE lem_power_set_from_tarski [valOf (setPart (concl setX))]) setX
   fun powIntro sub setX =
     let val (x,d) = dest_sub (concl sub)
     in bwd (elem def_power_class_cert [d] x) (both setX sub) end
@@ -117,9 +116,9 @@ in
   fun transOrd ord =
     let val b = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
-  fun onSub m = use (allE (EqSubst.freshen thm_on_member_subclass) [#1 (dest_in (concl m))]) m
+  fun onSub m = use (allE thm_on_member_subclass [#1 (dest_in (concl m))]) m
   (* m : a in b,  n : b in ON  ==>  a c= b;  a in ON *)
-  fun inside m n = use (use (allE (EqSubst.freshen lem_ordinal_member_is_subclass) [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
+  fun inside m n = use (use (allE lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = into (onSub n) m
   fun trichotomy ma mb =
     let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
@@ -226,7 +225,7 @@ in
       val agreeOn = Fa tv (Impl (In t D) (Eq (app H t) (app F t)))
       val g = [agreeOn, Eq (dom H) D, classFn F, classFn H]
       val cfH = hyp g (classFn H)
-      val agreement = use (use (freshAll lem_class_function_agreement [H,F]) cfH) (hyp g (classFn F))
+      val agreement = use (use (allE lem_class_function_agreement [H,F]) cfH) (hyp g (classFn F))
       val pv = DefGen.fresh_var ()
       val p = EVar pv
       val m = hyp (In p H :: g) (In p H)
@@ -241,7 +240,7 @@ in
   fun classFnSub H F cfH cfF D domH same =
     let val t = EVar agreementVar
         val agree = allI agreementVar (impI (same (hyp (In t D :: gl_of cfH) (In t D))))
-    in use (use (use (use (freshAll lem_class_function_sub [H,F,D]) cfH) cfF) domH) agree end
+    in use (use (use (use (allE lem_class_function_sub [H,F,D]) cfH) cfF) domH) agree end
 
   (* The collected family {P(H(b)) | b in A}, with the binders of def_v_stage_laws. *)
   fun family H A = CKappa (ClassBound vy
@@ -302,7 +301,7 @@ local
       val law = unf def_von_neumann_step_g_cert [f]
       val (stepTerm,united) = dest_eq (concl law)
       val K = case united of EInject h => valOf (destCHUnion h) | _ => err "step union"
-      val domSet = use (freshAll thm_set_domain [f]) (hyp g (Set f))
+      val domSet = use (allE thm_set_domain [f]) (hyp g (Set f))
       fun operation b = pow (app f b)
       val wv = DefGen.fresh_var ()
       fun representatives m =
@@ -311,7 +310,7 @@ local
         in choose (andE2 (fwd (kappa_iff K y) m)) (fn b => fn info =>
              exI target b (andI (andE1 info) (eqSym (andE2 info)))) end
       val familySet = setOfRange domSet K operation representatives
-      val unionSet = use (freshAll thm_union_set_from_tarski [K]) familySet
+      val unionSet = use (allE thm_union_set_from_tarski [K]) familySet
     in renamed [vF] (allI fv (impI (rw (eqSym law) (Set stepTerm) unionSet))) end
 
   (* Restriction of a class function to a part of its domain. *)
@@ -377,7 +376,7 @@ local
       val large = hyp gp (Neg (Set A))
       fun memberOn m =
         use (allE thm_set_ord_to_in_on [#1 (dest_in (concl m))])
-            (andI (in_set m) (use (freshAll thm_elem_of_ordinal_is_ordinal [A,#1 (dest_in (concl m))])
+            (andI (in_set m) (use (allE thm_elem_of_ordinal_is_ordinal [A,#1 (dest_in (concl m))])
                                   (both ordA m)))
       val tv = DefGen.fresh_var () and zv = DefGen.fresh_var ()
       val t = EVar tv and z = EVar zv
@@ -423,7 +422,7 @@ local
           let val bOn = inOn (andE2 info) (into (andE2 facts) (andE1 info))
           in andE1 (fwd (unf def_ordinal_class_cert [b]) (ordOf bOn)) end)))
       val ordS = bwd rule (andI transitive memberTransitive)
-      val setS = use (freshAll thm_union_set_from_tarski [T]) (andE1 facts)
+      val setS = use (allE thm_union_set_from_tarski [T]) (andE1 facts)
     in renamed [vA] (allI Tv (impI (use (allE thm_set_ord_to_in_on [S]) (andI setS ordS)))) end
 in
   val lem_von_neumann_step_set = DefGen.verify "lem_von_neumann_step_set" stepSet
@@ -437,7 +436,7 @@ end;
 (* Existence of the stage function on ON. *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
-  fun setAt m = use (freshAll lem_von_neumann_step_set [#1 (dest_in (concl m))]) (in_set m)
+  fun setAt m = use (allE lem_von_neumann_step_set [#1 (dest_in (concl m))]) (in_set m)
   val {graph,cf,value,inDomain,fromDomain,...} = classFunctionGraph [] eSets eVonNeumannStepG setAt
   val dv = DefGen.fresh_var ()
   fun inclusion A B move = subI A B dv (move (hyp [In (EVar dv) A] (In (EVar dv) A)))
@@ -463,12 +462,12 @@ local
       val Rset = use (use (allE thm_set_restriction [F,q]) (lift gq Fcf)) (in_set mq)
       val step2 = value (setInV Rset)
       val qDom = rw (eqSym Fdom) (Sub q (dom F)) (onSub mq)
-      val domR = use (freshAll lem_restriction_domain [F,q]) (both Fcf qDom)
-      val onStage = freshAll thm_von_neumann_step_g_on_stage [Rq,F,q]
+      val domR = use (allE lem_restriction_domain [F,q]) (both Fcf qDom)
+      val onStage = allE thm_von_neumann_step_g_on_stage [Rq,F,q]
       val (bv,body) = dest_fora (#2 (conj (#1 (dest_impl (concl onStage)))))
       val values = generalize bv (fn b =>
         let val mb = hyp (In b q :: gq) (In b q)
-        in impI (use (freshAll lem_restriction_value [F,q,b])
+        in impI (use (allE lem_restriction_value [F,q,b])
                      (both Fcf (andI mb (into qDom mb)))) end)
       val step3 = use onStage (andI domR values)
       val equation = allI qv (impI (eqTrans step1 (eqTrans step2 step3)))
@@ -516,7 +515,7 @@ local
         (choose (representatives (hyp (In t T :: gx) (In t T))) (fn _ => fn info =>
            rw (andE2 info) (In t on) (succOn (andE1 (chosenAt (andE1 info))))))
       val S = cup T
-      val onS = use (freshAll lem_union_of_ordinal_set_in_on [T]) (andI setT ordinalsT)
+      val onS = use (allE lem_union_of_ordinal_set_in_on [T]) (andI setT ordinalsT)
       val gy = In y x :: gx
       val my = hyp gy (In y x)
       val at = chosenAt my
@@ -540,14 +539,14 @@ local
   (* At the proper class ON both sides of the stage equation are V. *)
   val laws =
     let
-      val value = use (freshAll (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) thm_burali_forti_on_proper
+      val value = use (allE (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) thm_burali_forti_on_proper
       val U = cup (family H on)
       val tv = DefGen.fresh_var ()
       val t = EVar tv
       val gu = In t U :: g0 and gt = In t eSets :: g0
       val down = setInV (in_set (hyp gu (In t U)))
       val mt = hyp gt (In t eSets)
-      val covered = use (allE (use (freshAll lem_stage_function_covers [H]) core) [t]) (in_set mt)
+      val covered = use (allE (use (allE lem_stage_function_covers [H]) core) [t]) (in_set mt)
       val up = choose covered (fn _ => fn info =>
         familyIntro H (andE1 info) (powIntro (andE2 info) (lift (gl_of info) (in_set mt)))
                     (powSet (stageIsSet H core (andE1 info))))
@@ -557,7 +556,7 @@ local
       fun equation A =
         let
           val g = ordP A :: g0
-          val split = use (freshAll lem_ordinal_class_cases [A]) (hyp g (ordP A))
+          val split = use (allE lem_ordinal_class_cases [A]) (hyp g (ordP A))
           val (l,r) = dest_or (concl split)
         in orE split (equationAt core (hyp (l :: g) l))
              (rw (eqSym (hyp (r :: g) r)) (stageEquation H A) (lift (r :: g) atOn)) end
@@ -608,9 +607,9 @@ local
       val H = EVar hv
       val g = [h]
       val coreH = hyp g h
-      val lawsH = use (freshAll lem_stage_function_laws [H]) coreH
-      val uniqueH = use (freshAll lem_stage_function_unique [H]) coreH
-      val below = use (freshAll thm_v_stage_graph_sub_witness [H])
+      val lawsH = use (allE lem_stage_function_laws [H]) coreH
+      val uniqueH = use (allE lem_stage_function_unique [H]) coreH
+      val below = use (allE thm_v_stage_graph_sub_witness [H])
                       (andI (andE1 (andE1 coreH)) lawsH)
       val zv = DefGen.fresh_var ()
       val z = EVar zv
@@ -633,10 +632,10 @@ in
   val thm_von_neumann_stage_graph_is_class_function =
     DefGen.verify "thm_von_neumann_stage_graph_is_class_function" (andE1 lem_canonical)
   val thm_von_neumann_stage_graph_laws = DefGen.verify "thm_von_neumann_stage_graph_laws"
-    (use (freshAll lem_stage_function_laws [stageGraph]) lem_canonical)
+    (use (allE lem_stage_function_laws [stageGraph]) lem_canonical)
   (* forall a. a in ON --> VStageGraph(a) set *)
   val lem_von_neumann_stage_set = DefGen.verify "lem_von_neumann_stage_set" stageSet
   (* forall x. x set --> exists a. a in ON /\ x c= VStageGraph(a) *)
   val thm_every_set_in_von_neumann_stage = DefGen.verify "thm_every_set_in_von_neumann_stage"
-    (use (freshAll lem_stage_function_covers [stageGraph]) lem_canonical)
+    (use (allE lem_stage_function_covers [stageGraph]) lem_canonical)
 end;

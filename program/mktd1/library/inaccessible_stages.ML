@@ -35,7 +35,7 @@ local
 in
   fun stage a = app V a
   fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
-  fun stageSet m = use (freshAll lem_von_neumann_stage_set [subject m]) m
+  fun stageSet m = use (allE lem_von_neumann_stage_set [subject m]) m
   val thm_subclass_of_earlier_stage = lawUnder "thm_subclass_of_earlier_stage" [va,vb,vx]
     (fn [a,b,x] => [In a on,In b a,Sub x (stage b),EInject (HPSet x)] | _ => err "stage")
     (fn _ => (fn [onA,bIn,sub,setX] =>
@@ -67,7 +67,7 @@ local
   fun rank x = app eSetRankGraph x
   fun dest_le th = leParts th
 
-  fun own K cardK = fwd (freshAll thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
+  fun own K cardK = fwd (allE thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
   fun notLe (X,Y) less = fwd (unf def_card_less_cert [X,Y]) less                        (* X < Y  ==>  not Y <~ X *)
   val thm_less_or_equal_then_less = lawUnder "thm_less_or_equal_then_less" [vX,vY,vK]
     (fn [X,Y,K] => [le X Y,lt Y K] | _ => err "less")
@@ -85,9 +85,9 @@ local
         let val h = le k a
             val gh = h :: gl_of m
             val mh = lift gh m
-            val s1 = fwd (freshAll thm_class_le_iff_cardinality_sub [k,a]) (hyp gh h)
+            val s1 = fwd (allE thm_class_le_iff_cardinality_sub [k,a]) (hyp gh h)
             val s2 = rw (lift gh (own k cardK)) (Sub k (CCard a)) s1
-            val s3 = use (freshAll lem_ordinal_cardinality_sub [a]) (inOn mh (lift gh onK))
+            val s3 = use (allE lem_ordinal_cardinality_sub [a]) (inOn mh (lift gh onK))
         in bwd (unf def_card_less_cert [a,k]) (negI (absurdSelf (into s3 (into s2 mh)))) end
       | _ => err "cardinal") | _ => err "cardinal")
   (* {f(v) | v in D} <~ D: global choice takes a preimage *)
@@ -120,7 +120,7 @@ local
       fun cardIn less =
         let val X = case concl less of EInject h => #1 (valOf (destHPLess h)) | _ => err "less"
         in rw (at (own k cardK) less) (In (CCard X) k)
-             (fwd (freshAll thm_class_less_iff_cardinality_member [X,k]) less) end
+             (fwd (allE thm_class_less_iff_cardinality_member [X,k]) less) end
     in {inaccessible = th, onK = onK, omIn = omIn, power = power, sup = sup, below = below, inK = inK,
         memberSmaller = memberSmaller, cardIn = cardIn} end
 
@@ -180,8 +180,8 @@ in
               let
                 val less = use (at (earlier cIn) cIn) (#inK ff cIn bIn)
                 val X = stage (subject cIn)
-                val up = use (freshAll thm_power_class_monotone [X,CCard X])
-                             (at (freshAll lem_class_injects_into_cardinality [X]) cIn)
+                val up = use (allE thm_power_class_monotone [X,CCard X])
+                             (at (allE lem_class_injects_into_cardinality [X]) cIn)
               in smaller up (k,#power ff (#cardIn ff less)) end
             val (C,few) = rangeSmall g b size
             val uv = DefGen.fresh_var ()
@@ -206,9 +206,9 @@ in
                   val sv = DefGen.fresh_var ()
                   val h = In (EVar sv) (size c)
                   val sub = subI (size c) L sv (inLeft tail (unionIntro inC (hyp (h :: gi) h)))
-                  val le1 = leTrans (at (freshAll lem_class_injects_into_cardinality [P c]) info) (leSub sub)
+                  val le1 = leTrans (at (allE lem_class_injects_into_cardinality [P c]) info) (leSub sub)
                 in rw (andE2 info) (le x L) le1 end)))
-            val union = use (use (use (freshAll thm_infinite_union_bound [L,K]) omL) kL) each
+            val union = use (use (use (allE thm_infinite_union_bound [L,K]) omL) kL) each
             val xv = DefGen.fresh_var ()
             val cover = subI (stage b) (cup K) xv
               (stageElim (stageLaw (at onB (hyp (In (EVar xv) (stage b) :: g) (In (EVar xv) (stage b)))))
@@ -279,7 +279,7 @@ in
               val (l,r) = dest_or (concl either)
               fun case' e m = let val he = hyp (e :: gl_of p) e in rw (eqSym he) (In (EVar v) S) (at m he) end
               val sub = subI (up (x,y)) S v (orE either (case' l xS) (case' r yS))
-            in put nextIn sub (andE1 (use (freshAll (Mktd1Reader.theorem "thm_unordered_set_pair") [x,y]) (andI (in_set (andE1 h)) (in_set (andE2 h))))) end))))))
+            in put nextIn sub (andE1 (use (allE (Mktd1Reader.theorem "thm_unordered_set_pair") [x,y]) (andI (in_set (andE1 h)) (in_set (andE2 h))))) end))))))
         val closedRule = unf def_indexed_union_closed_cert [U]
         val (iv,iRest) = dest_fora (rhsOf closedRule)
         val (fv,_) = dest_fora iRest
@@ -291,7 +291,7 @@ in
             in out iU (fn _ => fn bIn => fn ib =>
               let
                 val g = gl_of ib
-                val lessStage = use (allE (use (freshAll lem_inaccessible_stage_smaller [k]) (at th ib)) [subject bIn]) (lift g bIn)
+                val lessStage = use (allE (use (allE lem_inaccessible_stage_smaller [k]) (at th ib)) [subject bIn]) (lift g bIn)
                 val lessI = smaller (leSub ib) (k,lessStage)
                 fun height i = rank (app f i)
                 val (C,few) = rangeSmall g I height
@@ -303,7 +303,7 @@ in
                     val ex = #2 (conj (rhsOf rule))
                   in bwd rule (andI (valueIsSet f (at cf iIn) (into inDom iIn))
                        (exI ex i (andI iIn (eqRefl (gl_of iIn) t)))) end
-                fun least m = use (freshAll thm_set_rank_is_least_stage [subject m]) (in_set m)
+                fun least m = use (allE thm_set_rank_is_least_stage [subject m]) (in_set m)
                 fun heightIn iIn =
                   let val m = into values (value iIn) val l = least m
                   in out m (fn c => fn cIn => fn yc =>
@@ -333,8 +333,8 @@ in
                       val mono = monotone (#below ff hIn) (#below ff (lift gi bound)) under
                     in into mono (into (andE2 (andE1 (least (into values (value iIn))))) zf) end)))
               in put bound sub (subsetSet sub (stageSet (#below ff bound))) end) end) end)))
-        val omU = put (#omIn ff) (use (freshAll lem_ordinal_sub_stage [om]) (at omOn th)) (in_set (#omIn ff))
-      in bwd (freshAll thm_class_universe_iff_grothendieck [U])
+        val omU = put (#omIn ff) (use (allE lem_ordinal_sub_stage [om]) (at omOn th)) (in_set (#omIn ff))
+      in bwd (allE thm_class_universe_iff_grothendieck [U])
            (andI omU (andI transitive (andI pairful (andI powerful closed)))) end))
 
   val thm_class_universe_cardinality_inaccessible = law1 "thm_class_universe_cardinality_inaccessible" vU (fn U =>
@@ -343,10 +343,10 @@ in
         val un = andE1 h
         val k = CCard U
         val H = EInject (CHBinInter (U,on))
-        val height = use (freshAll thm_class_universe_cardinality [U]) un
-        val idem = freshAll thm_cardinality_idempotent [U]                          (* ||U|| = |U| *)
-        val onK = use (freshAll thm_set_cardinality_in_on [U]) (andE2 h)
-        val cardK = bwd (freshAll thm_cardinal_iff_own_cardinality [k]) (lift (gl_of h) idem)
+        val height = use (allE thm_class_universe_cardinality [U]) un
+        val idem = allE thm_cardinality_idempotent [U]                          (* ||U|| = |U| *)
+        val onK = use (allE thm_set_cardinality_in_on [U]) (andE2 h)
+        val cardK = bwd (allE thm_cardinal_iff_own_cardinality [k]) (lift (gl_of h) idem)
         val omU = universe_elim_omega_in U un
         val omIn = rw (eqSym height) (In om k)
           (bwd (elem def_bininter_cert [U,on] om) (andI (in_set omU) (andI omU (at omOn h))))
@@ -356,10 +356,10 @@ in
         val strongLimit = generalize (#1 (dest_fora strong)) (fn a => suppose (gl_of h) (In a k) (fn m =>
           let
             val aU = andE1 (andE2 (fwd (elem def_bininter_cert [U,on] a) (rw (at height m) (In a H) m)))
-            val small = use (allE (use (freshAll thm_class_universe_strong_limit [U]) (at un m)) [a]) aU
-          in bwd (freshAll thm_class_less_iff_cardinality_member [Power a,k])
+            val small = use (allE (use (allE thm_class_universe_strong_limit [U]) (at un m)) [a]) aU
+          in bwd (allE thm_class_less_iff_cardinality_member [Power a,k])
                (rw (lift (gl_of m) (eqSym idem)) (In (CCard (Power a)) (CCard k)) small) end))
-        val regular = use (freshAll thm_class_universe_regular [U]) un
+        val regular = use (allE thm_class_universe_regular [U]) un
       in bwd rule (andI (andI (andI onK cardK) omIn) (andI strongLimit regular)) end))
 end;
 

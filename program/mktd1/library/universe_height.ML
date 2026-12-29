@@ -20,7 +20,7 @@ local
   fun inter a b = EInject (CHBinInter (a,b))
   fun union a = EInject (CHUnion a)
   fun universe U = EInject (HPClassUniverse U)
-  fun closedOf U un = andE2 (fwd (freshAll thm_class_universe_iff_grothendieck [U]) un)
+  fun closedOf U un = andE2 (fwd (allE thm_class_universe_iff_grothendieck [U]) un)
   fun dest_iff f = case f of EInject (HP (TpIff p)) => p | _ => err "equivalence"
   fun inHeight U x xU xOn = bwd (elem def_bininter_cert [U,on] x) (andI (in_set xU) (andI xU xOn))
   fun heightParts U m = andE2 (fwd (elem def_bininter_cert [U,on] (#1 (dest_in (concl m)))) m)
@@ -37,30 +37,30 @@ in
         val card = CCard k
         val zv = DefGen.fresh_var ()
         val kSub = subI k U zv (andE1 (heightParts U (hyp (In (EVar zv) k :: g) (In (EVar zv) k))))
-        val sameSize = bwd (freshAll thm_cardinality_eq_iff [U,k])
-          (andI (use (freshAll lem_closed_class_injects_into_its_ordinals [U]) c) (leSub kSub))
-        val ordinal = use (freshAll thm_step0_transitive_inter_on_is_ordinal [U]) (andE1 c)
+        val sameSize = bwd (allE thm_cardinality_eq_iff [U,k])
+          (andI (use (allE lem_closed_class_injects_into_its_ordinals [U]) c) (leSub kSub))
+        val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [U]) (andE1 c)
         val goal = Eq card k
         val isSet = suppose g (In k on) (fn kOn =>
           let
-            val cardOn = use (freshAll thm_set_cardinality_in_on [k]) (in_set kOn)
-            val cardSub = use (freshAll lem_ordinal_cardinality_sub [k]) kOn
+            val cardOn = use (allE thm_set_cardinality_in_on [k]) (in_set kOn)
+            val cardSub = use (allE lem_ordinal_cardinality_sub [k]) kOn
             fun selfMember m = botE (absurdSelf m) goal
           in byCases (trichotomy cardOn kOn)
                (fn m =>
                  let
-                   val back = andE2 (fwd (freshAll thm_cardinality_eq_iff [card,k]) (freshAll thm_cardinality_idempotent [k]))
-                   val kIn = use (use (use (use (freshAll lem_closed_class_contains_small_subclasses [U,card,k])
+                   val back = andE2 (fwd (allE thm_cardinality_eq_iff [card,k]) (allE thm_cardinality_idempotent [k]))
+                   val kIn = use (use (use (use (allE lem_closed_class_contains_small_subclasses [U,card,k])
                      (at c m)) (andE1 (heightParts U m))) (at kSub m)) (at back m)
                  in selfMember (inHeight U k kIn (at kOn m)) end)
                (fn e => e)
                (fn m => selfMember (into cardSub m)) end)
         val isOn = suppose g (Eq k on) (fn e =>
           let
-            val cardOn = fwd (freshAll thm_proper_class_iff_cardinality_ordinals [on]) thm_burali_forti_on_proper
+            val cardOn = fwd (allE thm_proper_class_iff_cardinality_ordinals [on]) thm_burali_forti_on_proper
             val back = eqSym e
           in rw back (Eq (CCard k) k) (rw back (Eq (CCard k) on) (at cardOn e)) end)
-        val either = use (freshAll lem_ordinal_class_cases [k]) ordinal
+        val either = use (allE lem_ordinal_class_cases [k]) ordinal
         val (a,b) = dest_or (concl either)
         val own = orE either (use isSet (hyp (a :: g) a)) (use isOn (hyp (b :: g) b))
       in eqTrans sameSize own end))
@@ -71,7 +71,7 @@ in
         val un = at un m
         val pIn = use (allE (fwd (unf def_powerful_class_cert [U]) (universe_elim_powerful U un)) [x]) m
         val pSub = use (allE (fwd (unf def_transitive_class_cert [U]) (universe_elim_transitive U un)) [Power x]) pIn
-      in fwd (freshAll thm_class_less_iff_cardinality_member [Power x,U]) (bwd (tightRule U un pSub) pIn) end))))
+      in fwd (allE thm_class_less_iff_cardinality_member [Power x,U]) (bwd (tightRule U un pSub) pIn) end))))
 
   val thm_class_universe_regular = law1 "thm_class_universe_regular" vU (fn U =>
     suppose [] (universe U) (fn un =>
@@ -80,7 +80,7 @@ in
         let
           val g = gl_of less
           val un = lift g un
-          val height = use (freshAll thm_class_universe_cardinality [U]) un
+          val height = use (allE thm_class_universe_cardinality [U]) un
           val zv = DefGen.fresh_var ()
           val gz = In (EVar zv) B :: g
           val parts = heightParts U (rw (lift gz height) (In (EVar zv) k) (into sub (hyp gz (In (EVar zv) B))))
@@ -89,24 +89,24 @@ in
           val lessU = bwd (unf def_card_less_cert [B,U]) (negI (
             let val gh = le U B :: g
             in negE (lift gh (fwd (unf def_card_less_cert [B,card]) less))
-                 (leTrans (lift gh (freshAll thm_cardinality_injects [U])) (hyp gh (le U B))) end))
+                 (leTrans (lift gh (allE thm_cardinality_injects [U])) (hyp gh (le U B))) end))
           val bIn = fwd (tightRule U un inU) lessU
-          val closedUnion = freshAll (Mktd1Reader.theorem "thm_universe_union_closed_from_indexed_union") [U]
+          val closedUnion = allE (Mktd1Reader.theorem "thm_universe_union_closed_from_indexed_union") [U]
           val unionIn = use (allE (use closedUnion (let val c = closedOf U un in andI (andE1 c) (andE2 (andE2 (andE2 c))) end)) [B]) bIn
-          val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [B]) (andI (in_set bIn) inOn)
+          val unionOn = use (allE lem_union_of_ordinal_set_in_on [B]) (andI (in_set bIn) inOn)
         in rw (eqSym height) (In (union B) card) (inHeight U (union B) unionIn unionOn) end))) end))
 
   (* Tarski's axiom puts an ordinal a into a set u that is a universe; then a is in u n ON = |u|. *)
   val thm_inaccessible_above_ordinal = law1 "thm_inaccessible_above_ordinal" va (fn a =>
     suppose [] (In a on) (fn aOn =>
       let
-        val tarski = use (freshAll (Thm.TarskiAx ()) [a]) (in_set aOn)
+        val tarski = use (allE (Thm.TarskiAx ()) [a]) (in_set aOn)
         fun universeSet u = #1 (dest_iff (concl (unf def_universe_cert [u])))
         val goal = Ex vU (And (universeSet (EVar vU)) (In a (CCard (EVar vU))))
       in choose tarski (fn u => fn m =>
         let
           val un = andE1 (fwd (unf def_universe_cert [u]) (andE1 m))
-          val height = use (freshAll thm_class_universe_cardinality [u]) un
+          val height = use (allE thm_class_universe_cardinality [u]) un
           val member = rw (eqSym height) (In a (CCard u)) (inHeight u a (andE2 m) (at aOn m))
         in exI goal u (andI (andE1 m) member) end) end))
 end;

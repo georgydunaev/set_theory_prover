@@ -37,7 +37,7 @@ local
   fun subject m = #1 (dest_in (concl m))
   val successorOf = eSuccessorOf vm
   fun limitLaw k = unf def_limit_cardinal_cert [k]
-  fun inOwnSuccessor onA = use (freshAll thm_in_own_successor_cardinal [subject onA]) onA
+  fun inOwnSuccessor onA = use (allE thm_in_own_successor_cardinal [subject onA]) onA
 in
   val thm_cardinal_induction_by_cases = law1 "thm_cardinal_induction_by_cases" vP (fn P =>
     let
@@ -82,19 +82,19 @@ in
           val g = gl_of hm
           val onK = at hk hm
           val limitK = fwd (limitLaw k) hl
-          fun own c h = fwd (freshAll thm_cardinal_iff_own_cardinality [c]) h
+          fun own c h = fwd (allE thm_cardinal_iff_own_cardinality [c]) h
           val eqK = own k (at (andE1 limitK) hm) and eqM = own m (andE2 hm)
           val member = rw (eqSym eqK) (In (CCard m) (CCard k)) (rw (eqSym eqM) (In (CCard m) k) (andE1 hm))
-          val less = bwd (freshAll thm_class_less_iff_cardinality_member [m,k]) member
-          val above = use (freshAll thm_successor_cardinal_least [m,k]) less
+          val less = bwd (allE thm_class_less_iff_cardinality_member [m,k]) member
+          val above = use (allE thm_successor_cardinal_least [m,k]) less
           val T = S m
-          val eqT = own T (at (freshAll thm_successor_cardinal_is_cardinal [m]) hm)
-          val sub0 = fwd (freshAll thm_class_le_iff_cardinality_sub [T,k]) above
+          val eqT = own T (at (allE thm_successor_cardinal_is_cardinal [m]) hm)
+          val sub0 = fwd (allE thm_class_le_iff_cardinality_sub [T,k]) above
           val sub = rw eqK (Sub T k) (rw eqT (Sub T (CCard k)) sub0)
-          val onT = use (freshAll thm_successor_cardinal_in_on [m]) (in_set (andE1 hm))
+          val onT = use (allE thm_successor_cardinal_in_on [m]) (in_set (andE1 hm))
           val onM = andE1 (andE2 (fwd (elem def_successor_cardinal_cert [m] m)
                       (inOwnSuccessor (into (use (allE (at onTrans onK) [k]) onK) (andE1 hm)))))
-          val tri = use (allE (use (freshAll lem_ordinal_trichotomy [T]) onT) [k]) onK
+          val tri = use (allE (use (allE lem_ordinal_trichotomy [T]) onT) [k]) onK
           val (l,rest) = dest_or (concl tri)
           val (e,r) = dest_or rest
           val gr = rest :: g
@@ -104,5 +104,5 @@ in
                (let val h = hyp (e :: gr) e
                 in botE (negE (andE2 (andE2 (at limitK h))) (exI (successorOf k) m (andI (at onM h) (andI (at (andE2 hm) h) (eqSym h))))) goal end)
                (let val h = hyp (r :: gr) r
-                in botE (negE (lift (gl_of h) (freshAll thm_not_in_self [k])) (into sub h)) goal end)) end)))))
+                in botE (negE (lift (gl_of h) (allE thm_not_in_self [k])) (into sub h)) goal end)) end)))))
 end;

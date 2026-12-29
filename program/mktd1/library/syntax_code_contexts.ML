@@ -133,15 +133,15 @@ in
             (0,[pF,gC]) => inside pF (longerContext pF gC)
           | (_,pF :: qF :: gC :: _) => inside pF (longerContext qF gC)
           | _ => err "lem_context_member_parts")
-        val all = andE2 (fwd (kappa_iff W (pr (p,g))) (into (use (freshAll thm_context_member_pairs_induction [W]) closed) m))
+        val all = andE2 (fwd (kappa_iff W (pr (p,g))) (into (use (allE thm_context_member_pairs_induction [W]) closed) m))
       in use (allE all [p,g]) (eqRefl (gl_of m) (pr (p,g))) end))
   val thm_empty_context_inclusion = law1 "thm_empty_context_inclusion" vh (fn h =>
-    inclusionI [] (emp,h) (fn p => fn m => botE (negE (at (freshAll lem_empty_context_no_member [p]) m) (andE2 m)) (inContext p h)))
+    inclusionI [] (emp,h) (fn p => fn m => botE (negE (at (allE lem_empty_context_no_member [p]) m) (andE2 m)) (inContext p h)))
   val thm_longer_context_inclusion = law3 "thm_longer_context_inclusion" (vp,vg,vh) (fn p => fn g => fn h =>
     suppose [] (And (inContext p h) (contextInclusion (g,h))) (fn a =>
       inclusionI (gl_of a) (pr (p,g),h) (fn q => fn m =>
         let
-          val cases = use (freshAll lem_context_member_cases [q,p,g]) (andE2 m)
+          val cases = use (allE lem_context_member_cases [q,p,g]) (andE2 m)
           val (first,later) = dest_or (concl cases)
           val e = hyp (first :: gl_of m) first and n = hyp (later :: gl_of m) later
         in orE cases (rw (eqSym e) (inContext q h) (at (andE1 a) e))
@@ -185,13 +185,13 @@ in
             [pF,gW] =>
               let
                 val steps = at steps pF
-                val fact = use (freshAll thm_derives_pair [D,formulaClass,contextClass,contextClass,subject pF,subject gW])
+                val fact = use (allE thm_derives_pair [D,formulaClass,contextClass,contextClass,subject pF,subject gW])
                   (ClosureKit.joinAnd (map (fn th => at th pF) [lem_formula_codes_code_closed,contextClassClosed,contextClassClosed] @
                      [List.nth (allSteps D steps,2),sortMember D (syntaxFact D steps) (SyntaxCodeKit.Formula,pF),outOfClass classed gW]))
               in intoClass classed (pairIsSet (in_set pF) (in_set gW)) fact end
           | _ => intoClass classed emptySet
                    (byTerm (D,emp,emptySetCode,contextClass) (lift (gl_of steps) emptyTerm) (List.nth (allSteps D steps,1))))
-      in outOfClass classed (into (use (freshAll thm_context_codes_induction [W]) closed) m) end)))
+      in outOfClass classed (into (use (allE thm_context_codes_induction [W]) closed) m) end)))
 
   val thm_derives_context_member_pairs = law2 "thm_derives_context_member_pairs" (vD,vc) (fn D => fn c =>
     suppose [] (derivesContextSteps D) (fn steps => suppose (gl_of steps) (In c contextMemberPairs) (fn m =>
@@ -203,7 +203,7 @@ in
             val steps = at steps (hd facts) val gl = gl_of steps
             val syntax = syntaxFact D steps
             fun formula j = let val f = sortMember D syntax (SyntaxCodeKit.Formula,List.nth (facts,j)) in fn term => memberAt (at f (term j)) (term j) end
-            fun context j = let val f = use (use (freshAll thm_derives_context_codes [D,List.nth (ts,j)]) steps) (List.nth (facts,j))
+            fun context j = let val f = use (use (allE thm_derives_context_codes [D,List.nth (ts,j)]) steps) (List.nth (facts,j))
                             in fn term => memberAt (at f (term j)) (term j) end
             val sets = map in_set (if i = 0 then facts else List.take (facts,3))
             val (kind,shape,premises) =
@@ -214,14 +214,14 @@ in
             fun setAt (Part j) = List.nth (sets,j) | setAt (Pair (a,b)) = pairIsSet (setAt a) (setAt b) | setAt _ = err "a shape"
           in intoClass classed (setAt shape)
                (memberByStep gl (D,fill ts shape,pairClass) shape [] (ruleFor kind) ([],[]) (map #1 (indexed ts)) (step D steps kind) premises) end)
-      in outOfClass classed (into (use (freshAll thm_context_member_pairs_induction [W]) closed) m) end)))
+      in outOfClass classed (into (use (allE thm_context_member_pairs_induction [W]) closed) m) end)))
 
   (* the members of the list with the code term t *)
   val thm_derives_context_members = law "thm_derives_context_members" [vD,vl,vt,vp] (fn [D,l,t,p] =>
       suppose [] (derivesContextSteps D) (fn steps => suppose (gl_of steps) (And (isCodeTerm (l,t)) (In p (contextMembers l))) (fn h =>
         let
           val m = andE2 (fwd (elem def_context_members_cert [l] p) (andE2 h))
-          val fact = use (use (freshAll thm_derives_context_member_pairs [D,pr (p,l)]) (at steps h)) m
+          val fact = use (use (allE thm_derives_context_member_pairs [D,pr (p,l)]) (at steps h)) m
         in memberI (gl_of h) (D,p,membersCode t) (fn pT =>
              let val lT = at (andE1 h) pT
              in instance D (at steps pT) MemberOf [pT,lT] [pairAt (at fact pT) pT lT] end) end))
@@ -244,7 +244,7 @@ in
           [pF,gW] => let val both = andE2 (fwd (kappa_iff W (subject gW)) gW) val gC = andE1 both
                      in inside (longerContext pF gC) (fn sub => longer (sub,at pF sub,at gC sub) (at (andE2 both) sub)) end
         | _ => inside (lift gl emptyC) empty)
-    in andE2 (andE2 (fwd (kappa_iff W g) (into (use (freshAll thm_context_codes_induction [W]) closed) gC))) end
+    in andE2 (andE2 (fwd (kappa_iff W g) (into (use (allE thm_context_codes_induction [W]) closed) gC))) end
 
   val thm_derives_context_inclusion = law3 "thm_derives_context_inclusion" (vD,vg,vh) (fn D => fn g => fn h =>
     suppose [] (derivesContextSteps D) (fn steps => suppose (gl_of steps) (In g contextCodes) (fn gC =>
@@ -259,9 +259,9 @@ in
           let
             val (p,g) = (subject pF,subject gC) val list = pr (p,g)
             val pIn = included list sub (andI pF (firstInContext pF gC))
-            val shorter = use (freshAll thm_context_inclusion_cons [p,g]) (both pF gC)
-            val rest = use ih (use (freshAll thm_context_inclusion_transitive [g,list,h]) (both shorter sub))
-            val pFact = use (use (freshAll thm_derives_context_member_pairs [D,pr (p,h)]) (at steps sub)) pIn
+            val shorter = use (allE thm_context_inclusion_cons [p,g]) (both pF gC)
+            val rest = use ih (use (allE thm_context_inclusion_transitive [g,list,h]) (both shorter sub))
+            val pFact = use (use (allE thm_derives_context_member_pairs [D,pr (p,h)]) (at steps sub)) pIn
           in forTermsI (gl_of sub) (iff list) (list,h) (fn first => fn second => takeApart first (fn (pT,gT,eq) =>
                let val hT = at second eq
                in rw (eqSym eq) (goal (codeTermOf first,codeTermOf second))
@@ -285,12 +285,12 @@ in
             val shorter =
               let val iff = unf def_not_free_in_context_cert [y,g] val (x,_) = dest_fora (rhsOf iff)
               in bwd iff (generalize x (fn q => suppose (gl_of sub) (inContext q g) (fn m =>
-                   freeOf (laterInContext (andE1 (use (freshAll lem_context_member_parts [q,g]) m)) (at pF m) (at gC m) m)))) end
+                   freeOf (laterInContext (andE1 (use (allE lem_context_member_parts [q,g]) m)) (at pF m) (at gC m) m)))) end
             val rest = use ih shorter
           in forTermsI (gl_of sub) (iff list) (y,list) (fn yT => fn second => takeApart second (fn (pT,gT,eq) =>
                let
                  val yT = at yT eq
-                 val free = use (use (use (freshAll thm_derives_not_free_codes [D,y,codeTermOf yT,p]) (hd (allSteps D (at steps eq))))
+                 val free = use (use (use (allE thm_derives_not_free_codes [D,y,codeTermOf yT,p]) (hd (allSteps D (at steps eq))))
                                      (both (at yName eq) yT)) (at pFree eq)
                in rw (eqSym eq) (goal (codeTermOf yT,codeTermOf second))
                     (instance D (at steps eq) LongerNotFree [yT,pT,gT] [memberAt free pT,atTermsOf (iff g) rest yT gT]) end)) end
@@ -305,8 +305,8 @@ val _ = List.app (ignore o ThmWithPrf.InT)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxCodeTermKit
        SyntaxSortKit SyntaxImageKit SyntaxInstanceKit SyntaxStepShapeKit SyntaxPremiseKit SyntaxContextCodeKit
-  fun byLaw law ts [] = freshAll law ts
-    | byLaw law ts facts = use (freshAll law ts) (ClosureKit.joinAnd facts)
+  fun byLaw law ts [] = allE law ts
+    | byLaw law ts facts = use (allE law ts) (ClosureKit.joinAnd facts)
   fun prove kind ts facts = case (kind,ts,facts) of
       (FirstMember,_,[p,g]) => firstInContext p g
     | (LaterMember,_,[p,q,g,m]) => laterInContext p q g m
@@ -315,7 +315,7 @@ local
     | (EmptyNotFree,_,_) => byLaw thm_not_free_in_empty_context ts facts
     | (LongerNotFree,[x,p,g],_) => byLaw thm_not_free_in_longer_context [x,p,g] facts
     | (MemberOf,[p,g],[m]) =>
-        let val set = in_set (andE1 (use (freshAll lem_context_member_parts [p,g]) m)) in bwd (elem def_context_members_cert [g] p) (andI set m) end
+        let val set = in_set (andE1 (use (allE lem_context_member_parts [p,g]) m)) in bwd (elem def_context_members_cert [g] p) (andI set m) end
     | _ => err "a step for contexts"
   fun stepTheorem kind =
     let val letters = contextLetters kind

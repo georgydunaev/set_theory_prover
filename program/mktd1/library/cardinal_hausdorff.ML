@@ -21,7 +21,7 @@ local
         fun isA m = andE2 (fwd (elem def_singleton_cert [a] (subject m)) m)
     in injection (gl_of onA) (sng a) om (fn _ => emp) (fn _ => fn m => at zeroOm m)
          (fn _ => fn _ => fn mu => fn mv => fn same => eqTrans (isA (at mu same)) (eqSym (isA (at mv same)))) end
-  fun leftOf same = andE1 (fwd (freshAll thm_cardinality_eq_iff (let val (p,q) = dest_eq (concl same)
+  fun leftOf same = andE1 (fwd (allE thm_cardinality_eq_iff (let val (p,q) = dest_eq (concl same)
     fun arg t = case t of EInject a => valOf (destCHCard a) | _ => err "cardinality"
     in [arg p,arg q] end)) same)
   (* inf : omega <~ X,  m : a in SuccCard(X)  ==>  succ a in SuccCard(X):  a u {a} <~ a + {a} <~ X + X <~ X *)
@@ -32,10 +32,10 @@ local
       val (_,X) = leParts inf
       val a = subject m
       val info = succParts X m
-      val parts = use (use (freshAll thm_class_sum_monotone [a,sng a,X,X]) (andE2 info))
+      val parts = use (use (allE thm_class_sum_monotone [a,sng a,X,X]) (andE2 info))
                     (leTrans (singletonSmall (andE1 info)) inf)
-      val twice = leftOf (use (use (freshAll thm_infinite_class_sum [X,X]) inf) (leRefl g X))
-      val small = leTrans (lift g (freshAll thm_union_injects_into_sum [a,sng a])) (leTrans parts twice)
+      val twice = leftOf (use (use (allE thm_infinite_class_sum [X,X]) inf) (leRefl g X))
+      val small = leTrans (lift g (allE thm_union_injects_into_sum [a,sng a])) (leTrans parts twice)
     in succIntro X (succOn (andE1 info)) small end
 in
   val thm_functions_into_successor_bounded = law2 "thm_functions_into_successor_bounded" (vX,vY) (fn X => fn Y =>
@@ -72,7 +72,7 @@ in
             val fewer = bwd (unf def_card_less_cert [R,K])
               (negI (let val h = hyp (large :: g) large in negE (at notLarge h) (leTrans h (at few h)) end))
             val sub = subI R K uv (andE1 (valueFact f (hyp (In u R :: g) (In u R))))
-            val top = use (use (use (freshAll thm_successor_cardinal_regular [X,R]) (at inf mf)) sub) fewer
+            val top = use (use (use (allE thm_successor_cardinal_regular [X,R]) (at inf mf)) sub) fewer
             val d = succ (cup R)
             val dIn = succClosed (at inf mf) top
             val my = hyp (In u Y :: g) (In u Y)
@@ -144,8 +144,8 @@ in
         val zeroK = smallOrdinal (lift g zeroOm) and oneK = smallOrdinal (lift g oneOm)
         val zero = subject zeroOm and one = subject oneOm
         val differ = let val e = Eq zero one in negI (zeroOne (hyp (e :: g) e)) end
-        val notBack = fwd (unf def_card_less_cert [X,K]) (use (freshAll thm_set_less_than_successor_cardinal [X]) (lift g (andE2 hX)))
-        val xk = let val either = lift g (freshAll thm_class_size_comparable [X,K])
+        val notBack = fwd (unf def_card_less_cert [X,K]) (use (allE thm_set_less_than_successor_cardinal [X]) (lift g (andE2 hX)))
+        val xk = let val either = lift g (allE thm_class_size_comparable [X,K])
                      val (l,r) = dest_or (concl either)
                  in orE either (hyp (l :: g) l) (let val h = hyp (r :: g) r in botE (negE (at notBack h) h) (le X K) end) end
         val A = F (Y,K) and B = F (Y,X)
@@ -159,7 +159,7 @@ in
                (fn _ => fn _ => fn mk => fn ml => fn same =>
                  eqTrans (eqSym (get (#value L) (at mk same) (at y0 same)))
                    (eqTrans (applied same (subject y0)) (get (#value L) (at ml same) (at y0 same)))) end)
-        val widen = use (use (freshAll thm_functions_monotone_values [Y,X,K]) setY) xk
+        val widen = use (use (allE thm_functions_monotone_values [Y,X,K]) setY) xk
         val down = leTrans (productLe widen constant) (squareLe (leTrans (leTrans infX xk) constant))
         (* A <~ B x K *)
         val case1 = le K Y
@@ -167,8 +167,8 @@ in
           (let
              val h = hyp (case1 :: g) case1
              val g1 = gl_of h
-             val toPower = leTrans h (lift g1 (freshAll thm_class_injects_into_power_class [Y]))
-             val size = use (use (use (freshAll thm_infinite_functions_cardinality [Y,K,zero,one]) (at hY h))
+             val toPower = leTrans h (lift g1 (allE thm_class_injects_into_power_class [Y]))
+             val size = use (use (use (allE thm_infinite_functions_cardinality [Y,K,zero,one]) (at hY h))
                           (at (andI (andI zeroK oneK) differ) h)) toPower
              val two = withClassInjection om X (at infX h) (fn g2 => fn e => fn eIn => fn eCancel =>
                let
@@ -176,13 +176,13 @@ in
                  val same = Eq (e zero) (e one)
                  val hs = hyp (same :: g2) same
                  val apart = negI (zeroOne (eCancel (at zeroOm hs) (at oneOm hs) hs))
-               in use (use (freshAll thm_power_class_injects_into_functions [Y,X,e zero,e one]) (lift g2 setY))
+               in use (use (allE thm_power_class_injects_into_functions [Y,X,e zero,e one]) (lift g2 setY))
                     (andI (andI m0 m1) apart) end)
              val pad = injection g1 B (prod (B,K)) (fn f => pr (f,zero)) (fn _ => fn m => pairIn m (at zeroK m))
                (fn _ => fn _ => fn _ => fn _ => fn same => #1 (pairSplit same))
            in leTrans (leftOf size) (leTrans two pad) end)
           (let val h = hyp (Neg case1 :: g) (Neg case1)
-           in use (use (freshAll thm_functions_into_successor_bounded [X,Y]) (at infX h))
+           in use (use (allE thm_functions_into_successor_bounded [X,Y]) (at infX h))
                 (andI (at setY h) (bwd (unf def_card_less_cert [Y,K]) h)) end)
       in sameSize up_ down end)) end)
 end;

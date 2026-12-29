@@ -14,7 +14,7 @@ local
   fun cardOf X = EInject (CHCard X)
   fun partsOf same = let val (p,q) = dest_eq (concl same)
       fun arg t = case t of EInject a => valOf (destCHCard a) | _ => err "cardinality"
-    in fwd (freshAll thm_cardinality_eq_iff [arg p,arg q]) same end
+    in fwd (allE thm_cardinality_eq_iff [arg p,arg q]) same end
   fun leftOf same = andE1 (partsOf same) and rightOf same = andE2 (partsOf same)
   val zero = subject zeroOm and one = subject oneOm
   val differ = let val e = Eq zero one in negI (zeroOne (hyp [e] e)) end
@@ -24,8 +24,8 @@ local
       val g = gl_of setX
       val X = case concl setX of EInject h => valOf (destHPSet h) | _ => err "set"
       val K = S X
-      val notBack = fwd (unf def_card_less_cert [X,K]) (use (freshAll thm_set_less_than_successor_cardinal [X]) setX)
-      val either = lift g (freshAll thm_class_size_comparable [X,K])
+      val notBack = fwd (unf def_card_less_cert [X,K]) (use (allE thm_set_less_than_successor_cardinal [X]) setX)
+      val either = lift g (allE thm_class_size_comparable [X,K])
       val (l,r) = dest_or (concl either)
     in orE either (hyp (l :: g) l)
          (let val h = hyp (r :: g) r in botE (negE (at notBack h) h) (le X K) end) end
@@ -42,7 +42,7 @@ in
         val infY = andE1 hY and setY = andE2 hY
         fun size X = Eq (cardOf (F (Y,X))) (cardOf (prod (P,X)))
         fun claim X = And (And (le om X) (Set X)) (size X)
-        val toPower = lift g (freshAll thm_class_injects_into_power_class [Y])
+        val toPower = lift g (allE thm_class_injects_into_power_class [Y])
         val infP = leTrans infY toPower
         (* X x B ~> the first factor is padded with 0 *)
         fun pad X inf = withClassInjection om X inf (fn g1 => fn e => fn eIn => fn _ =>
@@ -51,7 +51,7 @@ in
                (fn _ => fn _ => fn _ => fn _ => fn same => #1 (pairSplit same)) end)
         val zeroCase =
           let
-            val power = use (use (use (freshAll thm_infinite_functions_cardinality [Y,om,zero,one]) hY)
+            val power = use (use (use (allE thm_infinite_functions_cardinality [Y,om,zero,one]) hY)
                           (lift g (andI (andI zeroOm oneOm) differ))) infP
             val refl = leRefl g om
             val setOm = lift g (Thm.OmegaSetAx ())
@@ -66,9 +66,9 @@ in
             val infX = andE1 hX and setX = andE2 hX
             val xk = belowSucc setX
             val infK = leTrans infX xk
-            val setK = use (freshAll thm_successor_cardinal_set [X]) setX
-            val haus = use (use (freshAll thm_hausdorff_formula [X,Y]) hX) (lift g1 hY)
-            val assoc = lift g1 (freshAll thm_class_product_associative [P,X,K])
+            val setK = use (allE thm_successor_cardinal_set [X]) setX
+            val haus = use (use (allE thm_hausdorff_formula [X,Y]) hX) (lift g1 hY)
+            val assoc = lift g1 (allE thm_class_product_associative [P,X,K])
             val up = leTrans (productLe (leftOf (andE2 ih)) (leRefl g1 K))
                        (leTrans (leftOf assoc)
                          (productLe (leRefl g1 P) (leTrans (productLe xk (leRefl g1 K)) (squareLe infK))))

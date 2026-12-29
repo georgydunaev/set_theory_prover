@@ -10,7 +10,7 @@ Builds on `PLAN_8_LEMMA_INPUT.md` (notation and proof steps) and `PLAN_11_THEORY
 
 A printer of the checked proofs was tried and gave 95 MB: every step with its whole sequent.
 Printed as proof terms with shared formulas it would still be about 14 MB, because the library's
-SML helpers (`rw`, `suppose`, `freshAll`, the `law` functions) rebuild a derivation at every call,
+SML helpers (`rw`, `suppose`, `allE`, the `law` functions) rebuild a derivation at every call,
 and because formulas are built with definitions unfolded and with fresh names. `MKTD3.mktd3` is
 small (about 0.6 MB for its library) because it is the source as written: lemmas are cited by
 name, repeated patterns are abbreviations (decision `mktd3/no-repetition`), and the pedestal

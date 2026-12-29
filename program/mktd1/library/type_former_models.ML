@@ -427,9 +427,7 @@ in
       allI vf (allI vx (allI vy (impI th_fin)))
     end
   val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" thm_eval_unique_pair  (* #8221: named where defined, so later uses cite it *)
-  val eval_l = EqSubst.freshen thm_eval_unique_pair
-  val sigma_pair_l = EqSubst.freshen thm_sigma_pair
-  val hered_l = EqSubst.freshen (HeredityAx (vA) (vB))
+  val hered_l = HeredityAx vA vB
 
   (* ================= Pi ================= *)
   fun total_on A f x y = Fa x (Impl (In (EVar x) A) (Ex y (In (pr (EVar x, EVar y)) f)))
@@ -483,7 +481,7 @@ in
       val (pxb, f) = dest_in (concl th_xb)
       val (x, b) = pairParts pxb
       val gl = gl_of th_xb
-      val thE = allE eval_l [f, x, b]
+      val thE = allE thm_eval_unique_pair [f, x, b]
       (* [WHY] formula equality is syntactic: generalise over the target's own binder name *)
       val (z, _) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl thE)))))))
       val hz = In (pr (x, EVar z)) f
@@ -525,7 +523,7 @@ in
       val (pxb, f) = dest_in (concl th_xb)
       val (x, b) = pairParts pxb
       val gl = gl_of th_xb
-      val thE = allE eval_l [f, x, b]
+      val thE = allE thm_eval_unique_pair [f, x, b]
       val (z, _) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl thE)))))))
       val hz = In (pr (x, EVar z)) f
       val g3 = hz :: gl
@@ -1029,7 +1027,7 @@ in
             val g2 = h :: gl
             val th_xy = hyp g2 h
             val (_, yt) = pairParts (#1 (dest_in h))
-            val th_sp = bwd (allE sigma_pair_l [B, x, yt]) (subE (lift g2 th_sub) th_xy)
+            val th_sp = bwd (allE thm_sigma_pair [B, x, yt]) (subE (lift g2 th_sub) th_xy)
             val th_yB = andE2 th_sp
             val th_eval = eval_by_sv th_xy (in_set th_yB) (lift g2 th_sv)
             val fx = app (f, x)
@@ -1041,7 +1039,6 @@ in
       allI vF (allI vf (allI vx (impI th)))
     end
   val thm_pi_app = DefGen.verify "lem_pi_app" thm_pi_app  (* #8221: named where defined, so later uses cite it *)
-  val pi_app_l = EqSubst.freshen thm_pi_app
 
   (* Lambda and beta for L = t intersect Sigma(B). TotalOn(L, Dom(B))
      supplies a pair in t with its second component in the required fibre. *)
@@ -1095,7 +1092,7 @@ in
               val g2 = member :: g1
               val inL = hyp g2 member
               val parts = inter_parts inL
-              val typed = bwd (allE sigma_pair_l [B, x, EVar y]) (andE2 parts)
+              val typed = bwd (allE thm_sigma_pair [B, x, EVar y]) (andE2 parts)
               val setY = in_set (andE2 typed)
               val lx = eval_by_sv inL setY (lift g2 th_svL)
               val tx = eval_by_sv (andE1 parts) setY (lift g2 th_sv)
@@ -1228,7 +1225,6 @@ in
       allI vF (allI va (allI vf (impI (bwd iffW (andI th_set (allI Xv (impI th_in)))))))
     end
   val thm_w_intro = DefGen.verify "lem_w_intro" thm_w_intro  (* #8221: named where defined, so later uses cite it *)
-  val w_intro_l = EqSubst.freshen thm_w_intro
 
   (* |- forall B w. (w in WType(B)) ->
                exists a f. ((w = (a, f)) /\ ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B))))) *)
@@ -1262,7 +1258,7 @@ in
           val th_h = hyp g1 hyp2
           val th_r = andE1 th_h
           val th_sW = arrow_mono (lift g1 th_QW) (andE2 th_h)
-          val th_rsW = use (allE w_intro_l [B, r, s]) (andI th_r th_sW)
+          val th_rsW = use (allE thm_w_intro [B, r, s]) (andI th_r th_sW)
           val prs = pr (r, s)
           val Grs = G prs
           val (_, gf) = dest_ex Grs

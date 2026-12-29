@@ -58,7 +58,7 @@ in
           [pF,gF,i] =>
             let val here = apply members thm_context_member_pairs_closed contextMemberPairs 0 [p,g] [pF,gF]
             in andI (use (allE (fwd (unf def_context_inclusion_cert [pr (p,g),h]) i) [p]) (both pF here))
-                 (use (freshAll thm_context_inclusion_transitive [g,pr (p,g),h]) (both (use (freshAll thm_context_inclusion_cons [p,g]) (both pF gF)) i)) end
+                 (use (allE thm_context_inclusion_transitive [g,pr (p,g),h]) (both (use (allE thm_context_inclusion_cons [p,g]) (both pF gF)) i)) end
         | _ => err "axiomClass"))
       fun go ((f,cert,g,_) :: rest,inclusion) =
             let val (p,tail) = (subject f,subject g)

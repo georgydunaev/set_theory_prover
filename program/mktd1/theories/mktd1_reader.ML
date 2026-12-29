@@ -281,9 +281,9 @@ struct
     let open GlobVar
         val f = DefGen.fresh_lvar
     in case w of
-           "PairSetAx" => SOME (EqSubst.freshen (PairSetAx (f ()) (f ())))
-         | "HeredityAx" => SOME (EqSubst.freshen (HeredityAx (f ()) (f ())))
-         | "SizeLimIff" => SOME (EqSubst.freshen (SizeLimIff (f ())))
+           "PairSetAx" => SOME (PairSetAx (f ()) (f ()))
+         | "HeredityAx" => SOME (HeredityAx (f ()) (f ()))
+         | "SizeLimIff" => SOME (SizeLimIff (f ()))
          | "EpsIndAx" => SOME Thm.EpsIndAx_closed
          | _ => NONE
     end
@@ -329,23 +329,21 @@ struct
       fun p (AProof th) = lift gl th | p _ = fail where_ (w ^ ": expected a proof argument")
       fun cs (AClasses ts) = ts | cs _ = fail where_ (w ^ ": expected [classes]")
       fun f (AFormula phi) = phi | f _ = fail where_ (w ^ ": expected {formula}")
-      fun instance (_, th) [] = th
-        | instance (fresh, th) [ts] = SeqKitBase.allE (if fresh then EqSubst.freshen th else th) (cs ts)
+      fun instance th [] = th
+        | instance th [ts] = SeqKitBase.allE th (cs ts)
         | instance _ _ = fail where_ (w ^ ": a theorem takes one instance [t1, ..., tn]")
       (* "andE3" -> SOME 3 *)
       fun memberNumber w =
         if String.isPrefix "andE" w andalso CharVector.all Char.isDigit (String.extract (w, 4, NONE))
         then Int.fromString (String.extract (w, 4, NONE)) else NONE
-      (* a fact is instantiated as it is; a theorem of the library first gets fresh bound variables *)
       fun named () =
         case List.find (fn (n, _) => n = w) (#facts env) of
-            SOME (_, th) => SOME (false, th)
-          | NONE => Option.map (fn th => (true, th)) (
-
+            SOME (_, th) => SOME th
+          | NONE =>
             if List.exists (fn n => n = w) (Thm.named_theorems ()) then SOME (Thm.check (Prf_id (PThm_prf w)))
             else case List.find (fn (n, _) => n = w) (valueTheorems ()) of
                      SOME (_, th) => SOME th
-                   | NONE => axiom w)
+                   | NONE => axiom w
       (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
          name or in an unfolded definition: both are shown *)
       fun applied step rule fact = step rule fact
