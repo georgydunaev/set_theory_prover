@@ -4,7 +4,7 @@ use "mktds/mktds_extension_reflection.ML";
 structure MKTDSExtensionRulesProvable =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure J = MKTDSJudgements
     structure M = MKTDSArithmeticNumbers
@@ -12,12 +12,6 @@ struct
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations
          MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
   in
     (* ---- one variable of a provable "for all x, a" ----
        x: the point of a name of rule_names; q: a quotation, with |- it is a tree and a term, and no variable occurs in it *)
@@ -84,7 +78,7 @@ struct
         val trees_ = List.map (fn v => assume (tree (Var v))) vs
         val given_ = List.map (assume o reflected) ps
         fun at_quotations (h :: more, t :: ts) k qs =
-              members (impE (at_points quotations_exist [h]) t, fn (hq, hq') => at_quotations (more, ts) k (quoted_from hs hq hq' :: qs))
+              cut_members (impE (at_points quotations_exist [h]) t, fn (hq, hq') => at_quotations (more, ts) k (quoted_from hs hq hq' :: qs))
           | at_quotations _ k qs = k (List.rev qs)
         val th = at_quotations (hs, trees_) (fn qs : quoted list =>
           let

@@ -7,17 +7,13 @@ use "mktds/mktds_extension_arithmetic.ML";
 structure MKTDSExtensionOrder =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic
     val [m, n, p, q, i, j] = List.map V ["m", "n", "p", "q", "i", "j"]
     val [vm, vn, vp, vq, vi, vj] = List.map Var [m, n, p, q, i, j]
-    val element = A.element
-    val points = P.points
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     val [hm, hn, hp, hq, hi, hj, ha, hb] = List.map (fn v => assume (mem v points)) [vm, vn, vp, vq, vi, vj, va, vb]
     val pair_ = R.point_pair
     val two = next one_

@@ -8,7 +8,7 @@ use "mktds/mktds_fresh_names.ML";
 structure MKTDSCompleteExtensions =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -25,15 +25,10 @@ struct
     val (names, codes, trees, numerals, has, element, shows, pa) = (A.names, V'.codes, M.trees, A.numerals, M.has, A.element, E.shows, A.pa)
     val (variable, sub_, forall) = (A.variable, A.substitution, A.forall)
     val parameters = Fr.parameters
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    val set_ = assume o set
     val set_of = A.member_set
     fun code_of h = element h
     fun both a b = oneg (oimp a (oneg b))
     fun result h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "result"
-    fun two_cases p yes no = orE2 (by [] (disj p (neg p))) (yes (assume p)) (no (assume (neg p)))
   in
     (* ---- derivations in PA ---- *)
     (* from a and b: a and b, and back *)
@@ -224,11 +219,6 @@ struct
             | _ => raise MKTDS "stage_step"))))
     fun stage n g = sy "stage_value" [n, g]
     val rows = sy "stage_rows" []
-    fun same_class t u f g =
-      let
-        val b = V "@e"
-        fun way (t, u, f) = let val z = fresh () val h = mem (Var z) t in allI b (allE (Var b) (allI z (impI h (f (assume h))))) end
-      in impEs (at [t, u] extensional) [way (t, u, f), way (u, t, g)] end
     val numeral_symbols = ["pa_zero", "pa_succ"]
     fun plain_numerals e = impE (#2 (opened numeral_symbols (concl e))) e
     fun numerals_differ sets goal e = raa goal (T.codes_differ sets (plain_numerals e))                (* 0 = S(n), S(n) = 0 *)

@@ -5,17 +5,13 @@ use "mktds/mktds_extension_order.ML";
 structure MKTDSExtensionRules =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     structure O = MKTDSExtensionOrder
     open MKTDSExtensionArithmetic MKTDSExtensionTruths
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun conjuncts q = case q of Node ("And", _, [p, q]) => p :: conjuncts q | _ => [q]
   in
     val vh_ = Var (V "h")
     fun number_says (s, us) = sy ("point_" ^ s) (vh_ :: us)            (* the number of the judgement (s, us) *)

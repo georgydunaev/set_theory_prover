@@ -4,7 +4,7 @@ use "mktds/mktds_judgements.ML";
 structure MKTDSJudgementRules =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -15,14 +15,12 @@ struct
     val [e, p, t, w] = List.map V ["e", "p", "t", "w"]
     val [ve, vp, vt, vw] = List.map Var [e, p, t, w]
     structure V' = MKTDSMetalemmaVerifier
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun tr u = mem u M.trees
     val below_ = O.below_
     fun below ts hyps (s, t) = case O.below ts hyps (s, t) of SOME th => th | NONE => raise MKTDS "no proof that a number is smaller"
     fun after ts s h t =      (* s is a part of s', h: |- s' is below r, and r is a part of t *)
       let val s' = (case concl h of Node (_, _, [s', _]) => s' | _ => raise MKTDS "after") val th = below ts [h] (s', t)
       in O.joined (s, s', t) (SOME (below ts [] (s, s')), SOME th) end
-    fun not_free x c = sy "NotFreeIn" [x, c]
     val sub_ = A.substitution
     val pa = A.pa
   in

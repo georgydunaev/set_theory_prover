@@ -7,15 +7,13 @@ use "mktds/mktds_metalemma_verifier.ML";
 structure MKTDSArithmeticBounds =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure S = MKTDSSelectorProofs
     structure V = MKTDSMetalemmaVerifier
     val [e, k, l, n, t, w] = List.map V ["e", "k", "l", "n", "t", "w"]
     val [ve, vk, vl, vn, vt, vw] = List.map Var [e, k, l, n, t, w]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun not_free x c = sy "NotFreeIn" [x, c]
     val sub_ = A.substitution
     val variable = A.variable
     val (succ, plus, equal, shows) = (A.succ, A.plus, A.equal, E.shows)
@@ -32,7 +30,6 @@ struct
         val whole = class x body
         val goal = sy closed_name [whole]
         val ys = body_variables goal
-        fun members (Node ("And", _, [p, q])) = p :: members q | members p = [p]
         fun walk i g facts =
           case g of
             Node ("AllIn", [y], [k, g]) =>
@@ -46,7 +43,7 @@ struct
                   List.foldl (fn ((h, SOME _), c) => allInE c (lift h) | ((h, NONE), c) => allInE c h) (List.nth (cs, i)) facts)
               in impEs (class_intro x body u) [su, andI2 own (List.nth (cases, i) facts)] end
           | _ => raise MKTDS "least_induction"
-        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (members (definiens (unfold ys goal))))))
+        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
         val h = assume (mem (Var x') least)
       in allInI x' least (andE2 (impE (class_elim x body (Var x')) (A.least_in h closed_))) end
     val code_induction = least_induction ("isCodeClosed", V.codes)

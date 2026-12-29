@@ -8,15 +8,12 @@ use "mktds/mktds_arithmetic.ML";
 structure MKTDSTheoryTowers =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure S = MKTDSSelectorProofs
     val [f, j, k, m, n] = List.map V ["f", "j", "k", "m", "n"]
     val [vf, vj, vk, vm, vn] = List.map Var [f, j, k, m, n]
-    fun swap p z e th = impE (replace z p e) th
-    fun value f a = sy "value" [f, a]
     fun next a = sy "successor" [a]
-    fun prove xs hs th = allIs xs (impIs hs th)
   in
     val omega = sy "omega" []
 

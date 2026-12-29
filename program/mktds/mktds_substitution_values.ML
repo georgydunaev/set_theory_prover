@@ -7,15 +7,13 @@ use "mktds/mktds_metalemma_verifier.ML";
 structure MKTDSSubstitutionValues =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure S = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
     structure V = MKTDSMetalemmaVerifier
     val [e, p, q, t, w] = List.map V ["e", "p", "q", "t", "w"]
     val [ve, vp, vq, vt, vw] = List.map Var [e, p, q, t, w]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun not_free x c = sy "NotFreeIn" [x, c]
     fun sub_ e c = A.substitution e c vx vt
     val variable = A.variable
     val (sx, st) = (assume (set vx), assume (set vt))
