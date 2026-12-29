@@ -127,6 +127,7 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   a rule must have smaller numbers than its conclusion, so the conclusion shows r. The fixed point then speaks of the number of the pair (g, r), whose first part is g.
 - `[WHY]` The variable w gets any numeral, also one that is no number of a tree: the search for the least w tries them all (`number_of_pair_has_parts`).
 - `[WHY]` `least_is_equivalent` is an equivalence in PA. `least_is_decided` alone says nothing if PA does not decide q(n), as for the provability formula.
+- The second and the third condition, and the fixed points of the operator: `mktds_complete_extensions.ML.dev.md`.
 - `provability_of(a)` speaks of `tree_part(a)`. `[WHY]` Then it is a formula for each set a, as `isProvabilityOperator` wants.
 
 ## The standard model of PA
