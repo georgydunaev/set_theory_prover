@@ -26,10 +26,6 @@ struct
   fun introImpls (hyps: (string * Type) list) (body: Expr) : Expr =
     List.foldr (fn ((h, ty), acc) => ELam (h, ty, acc)) body hyps
 
-  (* Construct an instance of NBG comprehension schema z in {x | phi} <-> (isSet(z) /\ phi[x:=z]) *)
-  fun proveFromComprehension (x: string) (phi: Type) (z: Term) : Expr =
-    EAxCompr (x, phi, z)
-
   (* Membership in a class that is defined by its members (ProofExpressions.memberFormula): from a proof
      of z in K a proof of the defining formula, and back. A comprehension {x | phi} is no such
      class; its members are reached by EAxCompr. *)
