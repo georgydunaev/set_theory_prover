@@ -50,7 +50,9 @@ where the memory limit is at least 8 GiB, so a test writes to temporary director
 files of `tests/sml_slices/` at a time (operator, 2026-12-28), elsewhere one. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
 `test_sml_modules.py` and one test of `test_file_commands.py` need `gcc`, which
-`mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
+`mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host. A test that lacks a program skips itself.
+The gate does not fail then: it names each such test with its reason, does not remember it as passed, and says so in its
+last line (`tools/skipped_tests.py`).
 
 **What runs again** (operator, 2026-12-21 and 2026-12-28). Pushing a branch waits for no check. Before a merge,
 `--changed` does again only what a change can affect:
@@ -65,7 +67,7 @@ no measure of speed: at least 100 s, or other work on the machine makes the test
   every page, PDF and check, and the page of the costs. The site's `generated/PEDESTAL_PASS.json` names the last
   commit that passed it. The other site runs use `--changed` and leave the PDFs of the outlines to the full run.
   At most one site run waits, because it takes the newest commit when its turn comes.
-  The full run takes place every two weeks, on a Sunday at 02:00, in the cloud (operator, 2026-12-28): `tools/full_run_cloud.sh`.
+  The full run takes place every two weeks, on a Monday between 03:00 and 05:00 (it starts at 03:17), in the cloud (operator, 2026-12-28): `tools/full_run_cloud.sh`.
 - *Costs.* The gate and the export write the time of each operation to `operations/` beside the gate's memory, and
   `python3 tools/cost_page.py SITE` makes the site's `costs/index.html` from them. The shares of tokens and credits are
   in `docs/reference/token_shares.tsv`, which says how to write it.

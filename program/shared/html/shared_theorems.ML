@@ -44,8 +44,8 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "equal_classes_same_elements", "thm_left_in_sound", ""),
   ("members_are_sets", "", "members_are_sets element_is_set", "", ""),
   ("empty_is_empty", "", "empty_is_empty", "", ""),
-  ("universal_class", "", "universal_class", "", "thm_every_set_in_v"),
-  ("universal_class_is_proper", "", "universal_class_is_proper", "", "thm_universal_class_proper"),
+  ("universal_class", "", "universal_class", "thm_set_in_universal_class", "thm_every_set_in_v"),
+  ("universal_class_is_proper", "", "universal_class_is_proper", "thm_v_is_proper_class", "thm_universal_class_proper"),
   ("", "russell_class_is_proper", "russell_class_is_proper", "", "thm_russell_class_not_set"),
   ("pairing", "", "pairing", "axm_pair_set", "axm_pair_set"),
   ("union", "union", "union union_is_set", "thm_union", "axm_union_set"),
@@ -66,7 +66,7 @@ val shared_theorems : (string * string * string * string * string) list = [
   (* regularity *)
   ("", "regularity", "regularity", "thm_regularity", "thm_minimal_member"),
   ("", "", "", "axm_regularity", "axm_regularity"),
-  ("no_self_member", "", "not_in_itself", "", "thm_no_class_in_itself"),
+  ("no_self_member", "", "not_in_itself", "thm_not_in_self", "thm_no_class_in_itself"),
   ("", "", "not_in_each_other", "", "thm_no_two_cycle"),
   (* inclusion *)
   ("", "", "empty_sub", "thm_empty_set_is_subclass", "thm_emptyset_subset_all thm_emptyset_is_subclass"),
@@ -84,6 +84,8 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "power_monotone", "", "thm_power_monotone"),
   (* the algebra of classes *)
   ("", "", "inter_idempotent", "", "thm_inter_idem"),
+  ("", "", "", "thm_inter_of_equals_right", "thm_inter_of_equals_right"),
+  ("", "", "", "thm_inter_of_equals_left", "thm_inter_of_equals_left"),
   ("", "", "inter_commutative", "", "thm_inter_comm"),
   ("", "", "inter_associative", "", "thm_inter_assoc_eq thm_inter_assoc"),
   ("", "", "inter_empty", "", "thm_inter_emptyset"),
@@ -106,6 +108,7 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "diff_of_join", "", "thm_difference_union"),
   ("", "", "diff_of_inter", "", "thm_difference_inter"),
   ("", "", "upair_commutative", "", "thm_upair_comm"),
+  ("", "", "", "thm_singleton_is_set", "thm_singleton_is_set"),
   (* pairs *)
   ("", "pair_is_set", "pair_of_sets_is_set", "", ""),
   ("", "pair_injective", "pair_injective", "", "thm_kuratowski_pair_injectivity"),
@@ -124,6 +127,29 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "", "thm_ordinals_is_ordinal", "thm_ordinals_is_ordinal"),
   ("", "", "", "thm_empty_limit_ordinal", "thm_empty_limit_ordinal"),
   ("", "", "", "thm_omega_not_class_preuniverse", "thm_omega_not_class_preuniverse"),
+  ("", "", "", "thm_burali_forti_on_proper", "thm_ordinals_proper"),
+  (* Ordinal arithmetic. Both columns define the sum, the product and the power by the same recursion:
+     F(b) is the union of a start and of all S(F(c)) for c in b. The number 1 is written Succ(0) in
+     MKTD1A and {0} in MKTD3. *)
+  ("", "", "", "thm_ordinal_sum_zero", "thm_ordinal_sum_zero"),
+  ("", "", "", "thm_ordinal_sum_successor", "thm_ordinal_sum_successor"),
+  ("", "", "", "thm_ordinal_sum_one", "thm_ordinal_sum_one"),
+  ("", "", "", "thm_ordinal_sum_left_monotone", "thm_ordinal_sum_left_monotone"),
+  ("", "", "", "thm_ordinal_sum_associative", "thm_ordinal_sum_associative"),
+  ("", "", "", "thm_ordinal_subtraction", "thm_ordinal_subtraction"),
+  ("", "", "", "thm_ordinal_product_zero", "thm_ordinal_product_zero"),
+  ("", "", "", "thm_ordinal_product_successor", "thm_ordinal_product_successor"),
+  ("", "", "", "thm_ordinal_product_one", "thm_ordinal_product_one"),
+  ("", "", "", "thm_ordinal_product_left_monotone", "thm_ordinal_product_left_monotone"),
+  ("", "", "", "thm_ordinal_product_distributive", "thm_ordinal_product_distributive"),
+  ("", "", "", "thm_ordinal_product_associative", "thm_ordinal_product_associative"),
+  ("", "", "", "thm_ordinal_division", "thm_ordinal_division"),
+  ("", "", "", "thm_ordinal_division_unique", "thm_ordinal_division_unique"),
+  ("", "", "", "thm_ordinal_power_zero", "thm_ordinal_power_zero"),
+  ("", "", "", "thm_ordinal_power_successor", "thm_ordinal_power_successor"),
+  ("", "", "", "thm_ordinal_power_left_monotone", "thm_ordinal_power_left_monotone"),
+  ("", "", "", "thm_ordinal_power_of_sum", "thm_ordinal_power_of_sum"),
+  ("", "", "", "thm_ordinal_power_of_product", "thm_ordinal_power_of_product"),
   (* cardinals *)
   ("", "", "", "thm_subclass_implies_card_less_eq", "thm_subclass_implies_card_less_eq"),
   ("", "", "", "thm_card_less_eq_transitive", "thm_card_less_eq_transitive"),
@@ -136,7 +162,8 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "", "thm_set_less_than_universal_class", "thm_set_less_than_universal_class"),
   ("", "", "", "thm_cardinality_of_universal_class", "thm_cardinality_of_universal_class"),
   ("", "", "", "thm_ordinals_cardinal", "thm_ordinals_is_cardinal thm_on_card"),
-  ("", "", "", "thm_universal_class_not_cardinal", "thm_v_not_card")
+  ("", "", "", "thm_universal_class_not_cardinal", "thm_v_not_card"),
+  ("", "", "", "thm_universal_class_is_tight", "thm_universal_class_tight")
 ];
 
 (* The names of a row in one system. *)

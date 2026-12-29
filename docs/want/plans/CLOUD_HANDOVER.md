@@ -8,7 +8,7 @@ Delete this file when the issues in work are closed.
 - `apt-get install -y polyml libpolyml-dev strace`; for the articles also
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
-  Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. Tests that need Rocq or CakeML are skipped.
+  Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. It installs Rocq (`coq`). Tests that need CakeML do not run, and the gate names them.
 - One large Poly/ML job at a time, with `--maxheap 3300`.
 
 ## State
@@ -19,9 +19,9 @@ Delete this file when the issues in work are closed.
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
 | #46 to #57 | Done and reviewed; the changed articles compile. The sources of HiObTT, CuAgda, ISABELLE and Metamath were searched, not read in full |
-| #63 | Recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined. Open: the consequences of the inequality of Koenig |
+| #63 | Done: recursion and ordinal arithmetic are done without choice; global choice is behind 117 named theorems instead of 331, and no statement changed. Cofinality is defined, and the consequences of the inequality of Koenig are theorems (`cardinal_cofinality_laws.ML`) |
 | #30 | Done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended); one metalemma for all conditions, shared parts of proofs, and metalemmas with metavariables (`program/mktds/mktds_side_conditions.ML`) |
-| #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. MKTDS has labels too. Theory files, NBGT and BASE too (PR 79). Open: more labels in MKTD1 |
+| #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. MKTDS has labels too. Theory files, NBGT and BASE too (PR 79). MKTD1A has labels for the definitions of the W-types, the M-types, the disjoint sum and the ordinal operations, and for theorems that another one replaces |
 | #61 | Done; merged here. Together with it #30 uses the rules of lists |
 | #31 | Done: the three articles, with the soundness proof on paper; the format `.mktds` (`program/mktds/mktds_reader.ML`, `library.mktds`, article `mktds_file_syntax.tex`). `tools/build_models.sh --publish` adds the articles to the index pages of the site together with their PDFs (`docs/want/plans/mktds_articles_site.patch`); delete the patch after that |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
@@ -63,15 +63,17 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 and #63 have parts on main (table above), and the rest is not started.
+- Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 has a part on main (table above), and the rest is not started.
 - Partly done, see the table above: #27 (open until the first publication of the site), #28.
-- Order that avoids conflicts: the MKTD1A library (#12, #29, #63, labels of #60, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
+- Order that avoids conflicts: the MKTD1A library (#12, #29, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.
 Of the operator, 2026-12-28:
 - #64 yes, for new names only: existing names stay, since a name is part of a statement and of its code. Also ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
-- Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Sunday at 02:00 in the cloud, first on 3 January 2027. It has never been tried as a whole.
+- Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Monday between 03:00 and 05:00 in the cloud, first on 4 January 2027. It has never been tried as a whole.
+  Tried in parts on 28 December, on local copies: the start script, the site run and the PDF lane with two small systems and three steps of the gate, and one export of all systems
+  (10 minutes). Not tried: the full gate beside the export, and all texts. The scheduled task was created on that day.
 - Sessions decide themselves and ask only when they cannot. Whoever solves an issue closes it.
 - The outline's header button starts with the buttons shown everywhere (site PR 2, merged).
 - #40 stays postponed.
@@ -80,6 +82,8 @@ Of the coordinating Claude session, not of the operator: the three naming detail
 subscript); for #58 the limit of 160 symbols is enough; #19 and #20 come last.
 
 ## Found on the way, for the operator
+0. The next full run will report statements above the limit of 160 symbols: `lem_substitution_pair_cases` of MKTD1A (2778), and in MKTD3 `dp_projection`,
+   `PartialOrder`, `Equivalence`, `w_rec_computation` and `w_ind_computation` (166 to 198). They have to be split; the pages are published all the same.
 1. `stm_semantic_completeness_of_full_theory` and `stm_negation_completeness_of_full_theory` range over all formulas,
    but fail for formulas with free variables, such as x = ∅. The paper on the model now says so; the two statements
    are unchanged. Decide whether they should be restricted to formulas without free variables.

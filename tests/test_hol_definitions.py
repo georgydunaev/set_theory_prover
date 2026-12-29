@@ -4,7 +4,7 @@ tests/test_hol_definitions.py — Verification Suite for:
   1. Item 11: Typing colon ':' notation (A:Prop), (x:Class), (p:Bool) across both variants.
   2. Item 12: thm_a03 eta-equivalence:
        (λ(A:Prop). (λ(B:Prop). (λ(p:(A ∧ B)). fst(p)))) ≡ (λ(A:Prop). (λ(B:Prop). fst))
-  3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/hol_definitions.ML`)
+  3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/experiments/hol_definitions.ML`)
      with 8 conservative definitions not hardcoded in the core AST.
   4. Item 14: `TpSymbol` pretty-printing (`Truth_Expre_dStr`) and simultaneous substitution
      (`Truth_Expre_simSubst`) in `program/mktd1/main/all.ML`.
@@ -93,16 +93,14 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("THM_A03_ETA_OK", proc.stdout)
 
-    def test_hol_universe_definitions_and_pedestal_definitions_opaque_store(self):
-        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and PedestalDefinitions (mktd1/main/all.ML + mktd1/library/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
+    def test_pedestal_definitions_opaque_store(self):
+        """PedestalDefinitions (mktd1/main/all.ML + mktd1/library/universe_definitions.ML) must register all universe-related definitions and reject ill-formed definitions."""
         poly_bin = get_poly_bin()
         if not poly_bin:
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
         use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "experiments/hol_definitions.ML";
-        val _ = if HOLUniverseDefinitions.runUniverseSelfTests () then print "HOL_UNIV_OK\\n" else print "HOL_UNIV_FAIL\\n";
-        val _ = print ("UNIV_STORE_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLUniverseDefinitions.universe_store) ^ "\\n");
         PolyML.use "mktd1/main/all.ML";
         val reg_names = PedestalDefinitions.list_registered_names ();
         val _ = print ("PEDESTAL_DEF_COUNT=" ^ Int.toString (List.length reg_names) ^ "\\n");
@@ -238,8 +236,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             timeout=900,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
-        self.assertIn("HOL_UNIV_OK", proc.stdout)
-        self.assertIn("UNIV_STORE_COUNT=21", proc.stdout)
         # [WHY] No fixed count: the pedestal-predefined symbols (TKT-8105) changed it; counts live in
         # the generated reports (AGENTS.md section 1).
         self.assertRegex(proc.stdout, r"PEDESTAL_DEF_COUNT=[1-9][0-9]*")

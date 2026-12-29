@@ -106,7 +106,6 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/surface/proof_expression_reader.ML",
   "bridge/variant_bridge.ML",
   "experiments/hol_definitions.ML",
-  "experiments/hol_universe_definitions.ML",
   "mktd1/library/ast_formatter.ML"
 ];
 
@@ -283,7 +282,7 @@ val generated_files : (string * string) list = [
   ("SYSTEM_outline.txt", "the outline of a system as plain text"),
   ("SYSTEM.obt, SYSTEM.mktd1, SYSTEM.mktd2, SYSTEM.mktd3, SYSTEM.nbgt, SYSTEM.zfct", "the theory file of a system; the ending names the format"),
   ("theory_db.json", "the entries of " ^ nameMKTD1A),
-  (nameMKTD1A ^ "_entries.md, proofs.md, symbols.md, dependent_types.md, metatheory.md, " ^ nameMKTD3 ^ "_library.md", "indexes as Markdown"),
+  (nameMKTD1A ^ "_entries.md, proofs.md, symbols.md, " ^ nameMKTD3 ^ "_library.md", "indexes as Markdown"),
   (nameMKTD1A ^ "_constructor_examples.json", "for constructors of proofs, an entry that uses each"),
   ("notation.txt", "the notation"),
   ("certificates/mktd3_arithmetic.json", "11 theorems of arithmetic over the type Nat of " ^ nameMKTD3 ^ ", with the proof programs that its checker accepted"),

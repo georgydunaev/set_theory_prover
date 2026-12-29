@@ -44,39 +44,6 @@ val html_footer =
 
 val html_footer_sub = html_footer;
 
-fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
-  let
-    val c_num = clean_plain_text num
-    val ename = lookup_entry_name c_num
-    val judg_str = lookup_judgements c_num
-    val c_title = clean_plain_text title
-    val c_status = clean_plain_text status
-    val c_formula = clean_plain_text formula
-    val c_ast = lookup_typed_ast c_num
-    val c_judg = clean_plain_text judg_str
-    val c_side = clean_plain_text side_cond
-    val c_comment = clean_plain_text comment_str
-    val c_proof = clean_plain_text proof_status
-    val axms_plain = format_axioms_used_plain ename
-    val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
-  in
-    "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
-    "  Name:            " ^ ename ^ "\n" ^
-    "  Formula [0]:     " ^ c_formula ^ "\n" ^
-    "  Proof Term:      " ^ lookup_prf_constructor ename ^ "\n" ^
-    (case axms_plain of
-         NONE => ""
-       | SOME (a, d, n) =>
-           "  Axioms Used:     " ^ a ^ "\n" ^
-           "  Definitions Used: " ^ d ^ "\n" ^
-           "  Pedestal Prf Nodes: " ^ n ^ "\n") ^
-    "  Schema of Types: " ^ c_ast ^ "\n" ^
-    (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
-    (if c_side = "" orelse hide_side then "" else (if ename = "rul_in_t" then "  Side condition:  " else "  Side Cond [1]:   ") ^ c_side ^ "\n") ^
-    (if c_comment = "" then "" else "  Pedestal Note:     " ^ c_comment ^ "\n") ^
-    "  Verification:    " ^ c_proof ^ "\n\n"
-  end;
-
 fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val c_num = clean_plain_text num
@@ -96,7 +63,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ g_em_dash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
-    "- **Schema of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
+    "- **Formula with Sorts (Unicode):** `" ^ c_ast ^ "`\n" ^
     "- **Proof Term:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
     (case axms_plain of
          NONE => ""
@@ -131,7 +98,7 @@ fun render_markdown_index (doc_title: string, doc_subtitle: string, entries) =
           end
       end
   in
-    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1A\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system theory file:** [" ^ nameMKTD3 ^ ".obt](" ^ nameMKTD3 ^ ".obt)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **Plain-Text Specification:** [") ^ entries_stem ^ ".txt](" ^ entries_stem ^ ".txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
+    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/pedestal/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1A\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system theory file:** [" ^ nameMKTD3 ^ ".obt](" ^ nameMKTD3 ^ ".obt)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n\n") ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =

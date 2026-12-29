@@ -430,7 +430,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   by one; on closed expressions `⟦‹e›⟧ = e`.
 - A letter has two sorts, one metalevel apart: what it stands for, and the letter as written. In
   A02, `𝛂` stands for a formula (`(𝛂 : Fm)`, row Judgements); written inside the formula it is an
-  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Schema of Types), and `⟦𝛂⟧` is
+  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Formula with Sorts), and `⟦𝛂⟧` is
   the formula it stands for. Likewise `(X : Class)` and `[X @ Class.Expression]`.
 - **Stratum of a formula**: whether it speaks only about classes. Stratum 0, the
   **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,

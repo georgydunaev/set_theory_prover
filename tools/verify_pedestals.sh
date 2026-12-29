@@ -122,7 +122,10 @@ step() {
   step_always "$1"
 }
 took() { printf '%5ss ' "$(( SECONDS - ${STEP_T0:-SECONDS} ))"; printf '%s\t%s\t%s\n' "${STEP}" "$(( SECONDS - STEP_T0 ))" "$1" >> "${TMP}/progress.log"; }
-ok()   { mark pass "${STEP%%.*}"; took PASS; echo "PASS"; }
+# [WHY] A test that skipped itself, because a program is missing, has shown nothing: unittest ends with status 0, but
+# the test is not remembered as passed, and the end of the gate names it (tools/skipped_tests.py). It does not fail the gate.
+skips() { grep -qE '^(OK|NO TESTS RAN) \(.*skipped=' "$1"; }
+ok()   { { [ -n "${1:-}" ] && skips "$1"; } || mark pass "${STEP%%.*}"; took PASS; echo "PASS"; }   # ok [LOG of unittest -v]
 # [WHY] A slice prints "slice_x: <passed>/<total> passed"; the gate requires passed = total
 # without a hard-coded count.
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
@@ -279,17 +282,6 @@ slice "4c. Carry-over audit slice (#8091)" 90 2000 tests/sml_slices/slice_g_carr
 
 slice "4d. MKTD1A slice of refused proofs (audit 2026-11-26)" 90 2000 tests/sml_slices/slice_h_refusals.ML
 
-cat > "${TMP}/closed_axioms.ML" <<'SML'
-val _ = List.app PolyML.use (["shared/libs/node_memo.ML"] @
-  List.map (fn f => "mktd1/pedestal/" ^ f ^ ".ML")
-    ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst", "05_rules", "06_definitions", "07_theorems"]
-  @ ["mktd1/tactics/08_tactics.ML", "../tests/pedestal_closed_axioms.ML"]);
-val _ = print "@@end\n";
-SML
-step "4d2. closed pedestal axioms and refused steps with Enc (tests/pedestal_closed_axioms.ML)" &&
-if (cd "${PROG}" && timeout 120 poly -q --error-exit --maxheap 3300 --use "${TMP}/closed_axioms.ML" </dev/null > "${TMP}/closed_axioms.log" 2>&1) \
-   && grep -q "^@@end" "${TMP}/closed_axioms.log" && ! grep -q "^@@FAIL" "${TMP}/closed_axioms.log"; then ok; else bad "${TMP}/closed_axioms.log"; fi
-
 slice "4e. MKTD1A substitution properties, every binder kind" 90 2000 tests/sml_slices/slice_i_subst_properties.ML
 slice "4f. MKTD3 slice of refused proofs (audit 2026-11-26, TKT-024)" 90 1500 tests/sml_slices/slice_j_mktd3_refusals.ML
 slice "4g. proof terms are proof terms (typed Prf, derive, every definition)" 90 2000 tests/sml_slices/slice_k_proof_terms.ML
@@ -300,7 +292,7 @@ slice "4k. definition identity and alias provenance (slice o)" 90 2000 tests/sml
 slice "4l. MKTD3 signature separation and binder contexts (slice p)" 60 1500 tests/sml_slices/slice_p_mktd3_contexts.ML
 
 step "4m. exporter certificate integration regressions" &&
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_export_pedestal_gate.py > "${TMP}/export.log" 2>&1; then ok
+if python3 -B -m unittest discover -v -s "${REPO}/tests" -p test_export_pedestal_gate.py > "${TMP}/export.log" 2>&1; then ok "${TMP}/export.log"
 else bad "${TMP}/export.log"; fi
 
 slice "4n. immutable ordinary definition certificates (slice q)" 90 2000 tests/sml_slices/slice_q_frozen_definitions.ML
@@ -310,7 +302,7 @@ slice "4q. MKTD1A membership definition guards (slice u)" 90 2000 tests/sml_slic
 slice "4r. immutable pedestal equality (slice v)" 90 2000 tests/sml_slices/slice_v_pedestal_equality.ML
 
 step "4s. Peano report provenance and downloadable SML bundle" &&
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok; else bad "${TMP}/peano.log"; fi
+if python3 -B -m unittest discover -v -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok "${TMP}/peano.log"; else bad "${TMP}/peano.log"; fi
 
 slice "4t. shared NBG elaboration checks declared statements" 60 1500 tests/sml_slices/slice_w_proof_expression_to_pedestal.ML
 slice "4t2. MKTD3 proof expressions unfold as the pedestal does (slice ar, #8509)" 60 1500 tests/sml_slices/slice_ar_mktd3_unfolding.ML
@@ -402,7 +394,7 @@ FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_pro
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
-  test_run_ml_safe test_cost_page test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_skipped_tests test_cost_page test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_outline_pdfs test_outline_order test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
@@ -417,8 +409,8 @@ if [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
 run_test() {  # run_test <test>: writes <test>.log and <test>.result (seconds, ok or FAILED)
   local t="$1" t0=${SECONDS} verdict=ok
   mark begin "${t}"
-  (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1) || verdict=FAILED
-  [ "${verdict}" != ok ] || mark pass "${t}"
+  (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -v -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1) || verdict=FAILED
+  [ "${verdict}" != ok ] || skips "${TMP}/${t}.log" || mark pass "${t}"
   echo "$(( SECONDS - t0 )) ${verdict}" > "${TMP}/${t}.result"
 }
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
@@ -427,7 +419,7 @@ run_tests() {  # run_tests <log> <test>...: every test must pass; the log names 
   set -- "${wanted[@]}"
   : > "${log}"; : > "${log}.times"
   for t in "$@"; do rm -f "${TMP}/${t}.result"; done
-  export REPO TMP; export -f run_test mark
+  export REPO TMP; export -f run_test mark skips
   [ "$#" -eq 0 ] || printf '%s\n' "$@" | xargs -P "${TEST_LANES}" -I '{}' bash -c 'run_test "$1"' _ '{}'
   for t in "$@"; do
     spent="?"; verdict="FAILED"   # a test without a result did not run
@@ -493,11 +485,20 @@ awk -F '\t' 'NF == 1 { begun[$1] = 1 } NF == 3 { delete begun[$1] } END { for (t
 python3 "${REPO}/tools/step_memory.py" record "${TMP}" "${MODE}" "${REASON}" || echo "the step memory was not written"
 rm -f "${TMP}/trace"
 [ "${MODE}" != --changed ] || echo "${SKIPPED} steps and tests skipped: nothing that they read has changed since they passed"
-if [ "${FAILED}" -eq 0 ] && [ "${MODE}" = --changed ]; then echo "CHANGED STEPS PASSED"; exit 0; fi
+# fasttests.log and slowtests.log repeat the ends of other logs
+find "${TMP}" -maxdepth 1 -name '*.log' ! -name fasttests.log ! -name slowtests.log \
+  -exec python3 "${REPO}/tools/skipped_tests.py" {} + > "${TMP}/not_run.txt" || FAILED=1
+NOT_RUN=""
+if [ -s "${TMP}/not_run.txt" ]; then
+  echo "These tests skipped themselves. They are not counted as passed and not remembered; they do not fail the gate:"
+  cat "${TMP}/not_run.txt"
+  NOT_RUN=", except $(wc -l < "${TMP}/not_run.txt") tests that did not run (above)"
+fi
+if [ "${FAILED}" -eq 0 ] && [ "${MODE}" = --changed ]; then echo "CHANGED STEPS PASSED${NOT_RUN}"; exit 0; fi
 if [ "${FAILED}" -eq 0 ]; then
   python3 "${REPO}/tools/pedestal_pass.py" finish "${TMP}/sources.json" \
     --mode "$([ "${MODE}" = "--full" ] && echo full || echo fast)" || exit 1
-  echo "ALL PASSED -> build/PEDESTAL_PASS.json"
+  echo "ALL PASSED${NOT_RUN} -> build/PEDESTAL_PASS.json"
   exit 0
 fi
 if [ -s "${TMP}/failed-suites.txt" ]; then

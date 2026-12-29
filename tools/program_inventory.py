@@ -230,7 +230,6 @@ ROLES = {
     "experiments/mktd1_proof_codes_rules.ML": ("experiment", "the lemmas for it, one for each rule and each former"),
     "experiments/mktd1_proof_codes_translation.ML": ("experiment", "the program from a proof in T to the proof for its code"),
     "experiments/hol_definitions.ML": ("experiment", "HOL-style definitional extension"),
-    "experiments/hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
 }
 
 USE = re.compile(r'(?:CheckSelection\.useIfNeeded|PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')

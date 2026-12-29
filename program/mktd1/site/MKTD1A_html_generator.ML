@@ -142,11 +142,6 @@ val _ =
       false
     )
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_entry_index "" dep_entries ^ html_footer)
-    val _ = write_both "dependent_types.md" (render_markdown_index (
-      ("Obelisk Proof Assistant " ^ g_em_dash ^ " Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " & Universes"),
-      "Directly generated from `mktd1/main/all.ML` via `mktd1/library/order_dependent_types.txt`.",
-      dep_entries
-    ))
 
     (* 5. Metatheory, Reflection & Incompleteness Index (generated/metatheory.html) *)
     val meta_order_names = read_entry_order_file "order_metatheory.txt"
@@ -163,11 +158,6 @@ val _ =
       false
     )
     val _ = write_both "metatheory.html" (meta_hdr ^ render_entry_index "" meta_entries ^ html_footer)
-    val _ = write_both "metatheory.md" (render_markdown_index (
-      ("Obelisk Proof Assistant " ^ g_em_dash ^ " Metatheory, Explicit Substitution & Incompleteness"),
-      "Directly generated from `mktd1/main/all.ML` via `mktd1/library/order_metatheory.txt`.",
-      meta_entries
-    ))
 
     (* 6. Algorithmic Symbol & Type Index (symbols.md) *)
     val _ = write_both "symbols.md" (render_symbols_markdown ())

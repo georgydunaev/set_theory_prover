@@ -27,7 +27,7 @@ CODE = re.compile(r"`[^`]*`")
 ADDRESS = re.compile(r"[a-z][a-z+.\-]*:|/")   # https:, mailto: and paths from the root of a server
 SKIPPED = re.compile(r"(^|/)(REMOVED_|CHANGELOG)|^(archive|generated|docs/generated|docs/decided)/")
 # Written by a build or a program, so absent in a fresh checkout; or not a path of ours.
-NOT_IN_GIT = {"build/PEDESTAL_PASS.json"}
+NOT_IN_GIT = {"build/PEDESTAL_PASS.json", "generated/PEDESTAL_PASS.json"}
 FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/order_secN.txt"}
 
 # [WHY] Folders of the operator's workspace outside the three repositories. A cloud session has only the
@@ -40,7 +40,8 @@ def main():
     repositories = [REPO_DIR, sibling("foundations"), sibling("obeliskproofassistant.github.io")]
     # [WHY] The site run works in the clones of <workspace>/testing/, which has no mybot or scripts beside them.
     bases = repositories + [workspace_dir(), os.path.dirname(workspace_dir()), os.path.join(REPO_DIR, "program"), os.path.join(REPO_DIR, "docs")]
-    absent = {n for n in NEIGHBOURS
+    # [WHY] testing/ is there during a site run, but on a new machine the files in it are not written yet.
+    absent = {"testing"} | {n for n in NEIGHBOURS
               if not any(os.path.isdir(os.path.join(b, n)) for b in (workspace_dir(), os.path.dirname(workspace_dir())))}
     wrong = unseen = documents = 0
     for repository in repositories:
@@ -67,7 +68,7 @@ def main():
                             place = f"{os.path.basename(repository)}/{name}:{number}"
                             if path.split("/")[0] in absent:
                                 unseen += 1
-                                print(f"{place}: not checked, its folder is not on this machine: {path}")
+                                print(f"{place}: not checked, its folder is not on this machine or is written by runs: {path}")
                             else:
                                 wrong += 1
                                 print(f"{place}: no file {path}")

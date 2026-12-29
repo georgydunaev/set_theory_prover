@@ -96,9 +96,7 @@ fun render_proof_term_row base_href ename =
     val prf_code =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
          witness (two hand-typed trees for thm_empty_set_is_subclass and thm_universal_class_is_class_universe differed from the pedestal proofs). *)
-      (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. Their informal
-         toy outline was retired on 2026-12-04:
-         no pedestal checks it, so it is not shown as part of a proof. *)
+      (* [WHY] thm_loeb and thm_second_incompleteness rest on unchecked postulates; the row says which. *)
       let
         val premise_note =
           if ename = "thm_loeb" then
@@ -265,7 +263,6 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val texts = texts_of ename
     fun render view = render_captured view base_href ename
     val displayNum = outline_position ename
-    val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
     val ml_label = title_to_ml_label title
@@ -287,16 +284,17 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
     val name_href = base_href ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
-       a formula and its schema are expressions (1); a side condition is a reflective formula (1);
+       a formula and the formula with sorts are expressions (1); a side condition is a reflective formula (1);
        judgements speak about expressions (2). Until 2026-11-28 the rows were numbered 0 and 1. *)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a formula"] "1")
+    (* css/formula_display.css of the site finds the rows that the button Show sorts hides by this title *)
     val badge0_schema = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the formula with the sort of each written symbol"] "1")
     val badge1_judg = (htSpanA [htAttr "class" "metalevel-badge lvl-2", htAttr "title" "Metalevel 2: judgements about the expressions of the formula"] "2")
     val badge1_side = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a side condition, a reflective formula"] "1")
     val schema_rows =
       if clean_ast = "" orelse clean_ast = clean_plain_text formula then ""   (* no symbol to annotate: the formula again *)
       else
-        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Schema of Types (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0_schema ^ html_ast) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Schema of Types (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0_schema ^ ansii_ast) ^ "\n              ") ^ "\n            ") ^ "\n"
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula with Sorts (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0_schema ^ html_ast) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula with Sorts (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0_schema ^ ansii_ast) ^ "\n              ") ^ "\n            ") ^ "\n"
     val judg_row =
       if clean_judg = "" then ""
       else
@@ -313,8 +311,8 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
       if clean_comment = "" then ""
       else
         "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Pedestal Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (LinkedComment.link_names (page_root base_href) ename html_comment) ^ "\n            ") ^ "\n"
-    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, schema of
-       types), then the proof (proof term, derivation, proof in the model, pedestal note), then what
+    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, formula
+       with sorts), then the proof (proof term, derivation, proof in the model, pedestal note), then what
        the proof uses, then where it is and how it was checked. *)
     val proof_term_row = render_proof_term_row base_href ename
     val axioms_used_row = render_axioms_used_html_row base_href ename ^ Mktd1UsedBy.row rel_root ename

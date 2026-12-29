@@ -764,12 +764,6 @@ struct
              | _ => lhs_sample = f)
       | _ => lhs_sample = f
 
-  fun is_bare_var_class (EVar _) : bool = true
-    | is_bare_var_class _ = false
-
-  fun all_bare_vars_class (ts: Class.Expression list) : bool =
-    List.all is_bare_var_class ts
-
   fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
     List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
 

@@ -3722,7 +3722,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex)."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -3736,7 +3736,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the pedestal, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the pedestal accepts this statement as an unchecked postulate of the same name, and it depends on thm_loeb. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as thm_loeb (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };
@@ -3866,9 +3866,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_tail", def_m_tail_entry),
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
+    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_w_type_introduction", "thm_w_type_induction", "thm_w_type_inversion"],
+    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_inversion", "thm_w_type_recursion", "thm_w_type_recursion_unique", "lem_w_type_congruence", "lem_w_type_membership"] }
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),
@@ -3902,7 +3906,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
-    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_congruence", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
+    allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "thm_class_universe_indexed_union_closed"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),
@@ -3989,8 +3993,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_transfinite_approximation",  transfinite_approx_def_entry),
   ("def_transfinite_recursion_graph", transfinite_rec_graph_def_entry),
   ("def_von_neumann_step_generator",   von_neumann_step_g_def_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_approx_coherence_on_overlap"] }
   ("thm_transfinite_approx_coherence", transfinite_approx_coherence_thm_entry),
   ("thm_transfinite_recursion_equation", transfinite_recursion_equation_thm_entry),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
+    allowed = ["lem_recursion_values_unique"] }
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
@@ -4055,7 +4063,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
   ("thm_set_rank_emptyset", checked_class_law "The rank of the empty set is 0" thm_set_rank_emptyset),
   ("thm_set_rank_singleton", checked_class_law "The rank of a singleton is the successor of the rank of its element" thm_set_rank_singleton),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = ["thm_set_rank_two"] }
   ("thm_set_rank_one", checked_class_law "The rank of the singleton of the empty set is 1" thm_set_rank_one),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_set_rank_singleton"],
+    allowed = [] }
   ("thm_set_rank_two", checked_class_law "The rank of the singleton of the singleton of the empty set is 2" thm_set_rank_two),
   ("thm_class_universe_indexed_union_closed", checked_class_law "Every class-universe is closed under indexed unions" thm_class_universe_indexed_union_closed),
   ("thm_class_universe_eq_von_neumann_stage", checked_class_law "Every class-universe is the stage at its class of ordinals" thm_class_universe_eq_von_neumann_stage),
@@ -4335,6 +4347,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
      "thm_product_with_singleton_tag"),
   ("thm_class_product_empty", checked_class_law "The product with the empty set is empty" thm_class_product_empty),
   ("thm_class_product_proper", checked_class_law "The product of a proper class and a nonempty class is proper" thm_class_product_proper),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_class_sum_left_member", "thm_class_sum_right_member", "lem_class_sum_members"],
+    allowed = [] }
   ("def_class_sum", named_definition "The disjoint sum of two classes" def_class_sum_cert),
   ("thm_class_sum_set", checked_class_law "The disjoint sum of two sets is a set" thm_class_sum_set),
   ("thm_class_sum_monotone", checked_class_law "Disjoint sums preserve the order of sizes" thm_class_sum_monotone),
@@ -4356,8 +4370,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_class_sum", checked_class_law "An infinite class absorbs a smaller summand" thm_infinite_class_sum),
   ("thm_infinite_class_union", checked_class_law "An infinite class absorbs the union with a smaller class" thm_infinite_class_union),
   ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" thm_infinite_union_bound),
+  DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_infinite_union_bound"],
+    allowed = [] }
   ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" thm_countable_union),
   ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" thm_successor_cardinal_regular),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_functions_extensional"],
+    allowed = [] }
   ("thm_functions_agreeing_sub", checked_class_law "Class functions that agree on their domain: one inclusion" thm_functions_agreeing_sub),
   ("thm_functions_extensional", checked_class_law "Functions from X to A with the same values are equal" thm_functions_extensional),
   ("thm_power_class_injects_into_functions", checked_class_law "There are at least as many functions from X to A as subsets of X" thm_power_class_injects_into_functions),
@@ -4366,6 +4384,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
   ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
+  ("thm_cofinality_least", checked_class_law "The cofinality of an ordinal is contained in the cardinality of each cofinal subclass" thm_cofinality_least),
+  ("thm_cofinal_subclass_exists", checked_class_law "An ordinal has a cofinal subclass whose cardinality is the cofinality" thm_cofinal_subclass_exists),
+  ("thm_cofinality_is_cardinal", checked_class_law "The cofinality of an ordinal is a cardinal" thm_cofinality_is_cardinal),
+  ("thm_infinite_cardinal_successor_closed", checked_class_law "An infinite cardinal is closed under the successor of ordinals" thm_infinite_cardinal_successor_closed),
+  ("thm_cardinal_less_cofinal_power", checked_class_law "An infinite cardinal is smaller than its power with its cofinality as exponent" thm_cardinal_less_cofinal_power),
+  ("thm_cofinality_of_power_class", checked_class_law "An infinite set is smaller than the cofinality of the cardinality of its power class" thm_cofinality_of_power_class),
+  ("thm_cofinality_of_successor_cardinal", checked_class_law "The successor cardinal of an infinite set is its own cofinality" thm_cofinality_of_successor_cardinal),
   ("thm_functions_monotone_values", checked_class_law "The cardinal power is monotone in the base" thm_functions_monotone_values),
   ("thm_functions_monotone_domain", checked_class_law "The cardinal power is monotone in the exponent" thm_functions_monotone_domain),
   ("thm_functions_size_cong", checked_class_law "The size of the class of functions depends only on the sizes of the two classes" thm_functions_size_cong),
@@ -4383,6 +4408,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_aleph_is_cardinal", checked_class_law "Every aleph is a cardinal that includes omega" thm_aleph_is_cardinal),
   ("thm_aleph_strictly_increasing", checked_class_law "The sequence of the alephs is strictly increasing" thm_aleph_strictly_increasing),
   ("thm_infinite_cardinal_is_aleph", checked_class_law "Every cardinal that includes omega is an aleph" thm_infinite_cardinal_is_aleph),
+  ("thm_power_of_omega_is_not_aleph_omega", checked_class_law "The cardinality of the power class of omega is not the aleph with index omega" thm_power_of_omega_is_not_aleph_omega),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),
@@ -4692,10 +4718,17 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),
   ("def_ordinal_successor_map", named_definition "The successor map on the ordinals" def_ordinal_successor_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_sum_in_on", "thm_ordinal_sum_members"],
+    allowed = ["lem_ordinal_sum_congruence"] }
   ("def_ordinal_sum", named_definition "The sum of two ordinals" def_ordinal_sum_cert),
   ("def_ordinal_product_map", named_definition "The map that adds a to an ordinal" def_ordinal_product_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_product_in_on", "thm_ordinal_product_members"],
+    allowed = ["thm_ordinal_product_one_step", "lem_ordinal_product_congruence"] }
   ("def_ordinal_product", named_definition "The product of two ordinals" def_ordinal_product_cert),
   ("def_ordinal_power_map", named_definition "The map that multiplies an ordinal by a" def_ordinal_power_map_cert),
+  DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_power_in_on", "thm_ordinal_power_zero", "thm_ordinal_power_successor",
+                                                                 "thm_ordinal_power_limit"],
+    allowed = ["lem_ordinal_power_expanded", "lem_ordinal_power_congruence"] }
   ("def_ordinal_power", named_definition "The power of two ordinals" def_ordinal_power_cert),
   ("thm_ordinal_iteration_solution", checked_class_law "The iteration of S from a set solves its recursion" thm_ordinal_iteration_solution),
   ("thm_ordinal_iteration_in_on", checked_class_law "An iteration of a map on the ordinals has ordinal values" thm_ordinal_iteration_in_on),

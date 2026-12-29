@@ -166,7 +166,7 @@ fi
 
 if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models docs/reference/references.bib tools/build_models.sh; then
   status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
-  timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
+  timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
 fi
 
@@ -175,7 +175,7 @@ fi
 # committed); this lane does not run Poly/ML.
 if changed tutorials set_theory_prover docs/explain/tutorials docs/reference/references.bib examples/tutorial tools/build_tutorials.sh; then
   status "RUNNING build tutorials (set_theory_prover ${S_SHA})"
-  timeout 300 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
+  timeout 900 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
   mkdir -p "${SITE}/tutorials"
   cp "${P}/set_theory_prover/docs/explain/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/mktd2_tutorial.pdf" \
      "${P}/set_theory_prover/docs/explain/tutorials/mktd3_tutorial.pdf" \
@@ -216,7 +216,12 @@ fi
 # change to commit, so it is built on every run, after mathematics/outline.html above.
 status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
 timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
-if changed book foundations .; then
+# [WHY] The book reads some of the generated statements only, and no test, document or script. Everything else counts as
+# an input, so a new kind of source is not missed.
+BOOK_STATEMENTS="$(cd "${P}/foundations" && grep -ohE '\\pedestalstmt\{[a-z][^}]*\}' ./*.tex | sed -E 's/.*\{(.*)\}/generated\/latex\/\1.tex/' | sort -u)"
+# shellcheck disable=SC2086
+if changed book foundations . ':!generated/latex' ':!tests' ':!docs' ':!*.md' ':!GOALS*.txt' ':!foundations' ':!*.py' \
+    || changed book foundations ${BOOK_STATEMENTS:-generated/latex}; then
   status "RUNNING build foundations book (foundations ${F_SHA})"
   OUT="${RUN}/book"; mkdir -p "${OUT}"
   pass() { (cd "${P}/foundations" && timeout 300 pdflatex -interaction=nonstopmode \
