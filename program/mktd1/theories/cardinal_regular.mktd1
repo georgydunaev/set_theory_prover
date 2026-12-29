@@ -1,0 +1,91 @@
+theory MKTD1A;
+# Unions of few small sets are small, and the successor of an infinite cardinal is regular.
+section "Unions of few small sets";
+# H(x) is an injective function from x to X, and u in x with x in I goes to the pair of x and H(x)(u). So the union injects into I x X.
+abbrevFm Good (h x) := h in Functions(x, X) /\ (forall u. forall v. u in x --> v in x --> h(u) = h(v) --> u = v);
+abbrevTerm H (x) := eps h. (Good(h, x));
+abbrevTerm W (u x) := (x, (H(x))(u));
+abbrevTerm R := {p | exists r. exists s. (s in I /\ r in s) /\ p = (r, W(r, s))};
+lemma thm_infinite_union_bound : forall X I. omega <= X --> I <= X --> (forall x. x in I --> x <= X) --> Union(I) <= X
+proof
+  take X I; assume inf : omega <= X; assume few : I <= X; assume small : forall x. x in I --> x <= X;
+  have good : forall a. a in I --> Good(H(a), a) proof
+    take a; assume m : a in I;
+    obtain g where w : g:a -> X /\ g injective by fwd (unfold def_card_less_eq [a, X]) (use (inst small [a]) m);
+    note k = fwd (thm_class_map_by_image [g, a, X]) (andE1 w);
+    note cf = andE1 (andE1 k);
+    note dom = eqSub2 (andE2 (andE1 k));
+    have val : forall u. u in a --> g(u) in X proof
+      take u; assume h : u in a;
+      show g(u) in X by subE (andE2 k) (use (use (lem_value_in_image [g, a, u]) h) (use (use (thm_class_function_value_is_set [g, u]) cf) (subE dom h)));
+    qed;
+    have one : forall u v. u in a --> v in a --> Restrict(g, a)(u) = Restrict(g, a)(v) --> u = v proof
+      take u v; assume hu : u in a; assume hv : v in a; assume h : Restrict(g, a)(u) = Restrict(g, a)(v);
+      note c = use (lem_restriction_value [g, a, u]) (andI cf (andI hu (subE dom hu)));
+      note b = use (lem_restriction_value [g, a, v]) (andI cf (andI hv (subE dom hv)));
+      show u = v by use (inst (use (lem_injective_values [g]) (andE2 w)) [u, v]) (andI (andI (subE dom hu) (subE dom hv)) (eqTrans (eqSym c) (eqTrans h b)));
+    qed;
+    note f = use (use (use (use (lem_restriction_in_functions [g, a, X]) cf) (in_set m)) dom) val;
+    show Good(H(a), a) by andE2 (fwd (compr [{h | Good(h, a)}] [H(a)]) (use (choice [{h | Good(h, a)}]) (exI {exists h. h set /\ (Good(h, a))} [Restrict(g, a)] (andI (in_set f) (andI f one)))));
+  qed;
+  have e : forall u. u in Union(I) --> (exists y. y in ClassProduct(I, X) /\ (u, y) in R) proof
+    take u; assume m : u in Union(I);
+    obtain x where h : x in I /\ u in x by andE2 (fwd (elem def_unary_union [I] [u]) m);
+    note j = andE2 (andE2 (andE2 (fwd (elem def_functions_class [x, X] [H(x)]) (andE1 (use (inst good [x]) (andE1 h))))));
+    have b : W(u, x) in ClassProduct(I, X) by bwd (thm_pair_in_class_product [I, X, x, (H(x))(u)]) (andI (andE1 h) (use (inst (fwd (unfold def_maps_into [H(x), x, X]) j) [u]) (andE2 h)));
+    have p : (u, W(u, x)) in R by bwd (compr [R] [(u, W(u, x))]) (andI (use (lem_dunaev_pair_set [u, W(u, x)]) (andI (in_set m) (in_set b))) (exI {exists r. exists s. (s in I /\ r in s) /\ (u, W(u, x)) = (r, W(r, s))} [u] (exI {exists s. (s in I /\ u in s) /\ (u, W(u, x)) = (u, W(u, s))} [x] (andI h (refl [(u, W(u, x))])))));
+    show exists y. y in ClassProduct(I, X) /\ (u, y) in R by exI {exists y. y in ClassProduct(I, X) /\ (u, y) in R} [W(u, x)] (andI b p);
+  qed;
+  have q : forall u z. (u, z) in R --> (exists x. (x in I /\ u in x) /\ z = W(u, x)) proof
+    take u z; assume m : (u, z) in R;
+    obtain v x where h : (x in I /\ v in x) /\ (u, z) = (v, W(v, x)) by andE2 (fwd (compr [R] [(u, z)]) m);
+    note s = use (thm_dunaev_opair_injective [u, z, v, W(v, x)]) (andE2 h);
+    show exists x. (x in I /\ u in x) /\ z = W(u, x) by rewrite [andE1 s] (exI {exists x. (x in I /\ v in x) /\ z = W(v, x)} [x] (andI (andE1 h) (andE2 s)));
+  qed;
+  have i : forall u v z. (u, z) in R --> (v, z) in R --> u = v proof
+    take u v z; assume mu : (u, z) in R; assume mv : (v, z) in R;
+    obtain x where a : (x in I /\ u in x) /\ z = W(u, x) by use (inst q [u, z]) mu;
+    obtain y where b : (y in I /\ v in y) /\ z = W(v, y) by use (inst q [v, z]) mv;
+    note s = use (thm_dunaev_opair_injective [x, (H(x))(u), y, (H(y))(v)]) (eqTrans (eqSym (andE2 a)) (andE2 b));
+    have w : v in x by rewrite [andE1 s] (andE2 (andE1 b));
+    have k : x in {s | (H(y))(v) = (H(s))(v)} by rewrite [andE1 s] (bwd (compr [{s | (H(y))(v) = (H(s))(v)}] [y]) (andI (in_set (andE1 (andE1 b))) (refl [(H(y))(v)])));
+    note t = eqTrans (andE2 s) (andE2 (fwd (compr [{s | (H(y))(v) = (H(s))(v)}] [x]) k));
+    show u = v by use (use (use (inst (andE2 (use (inst good [x]) (andE1 (andE1 a)))) [u, v]) (andE2 (andE1 a))) w) t;
+  qed;
+  note le = use (use (lem_card_less_eq_by_relation [R, Union(I), ClassProduct(I, X)]) e) i;
+  note mono = use (use (thm_class_product_monotone [I, X, X, X]) few) (use (thm_subclass_implies_card_less_eq [X, X]) (eqSub1 (refl [X])));
+  note square = andE1 (fwd (thm_cardinality_eq_iff [ClassProduct(X, X), X]) (use (thm_infinite_class_square [X]) inf));
+  show Union(I) <= X by use (use (thm_card_less_eq_transitive [Union(I), ClassProduct(I, X), X]) le) (use (use (thm_card_less_eq_transitive [ClassProduct(I, X), ClassProduct(X, X), X]) mono) square);
+qed;
+
+lemma thm_countable_union : forall I. I <= omega --> (forall x. x in I --> x <= omega) --> Union(I) <= omega
+proof
+  take I;
+  show I <= omega --> (forall x. x in I --> x <= omega) --> Union(I) <= omega by use (thm_infinite_union_bound [omega, I]) (use (thm_subclass_implies_card_less_eq [omega, omega]) (eqSub1 (refl [omega])));
+qed;
+
+# Every subclass of SuccCard(X) that is smaller than SuccCard(X) is bounded in it. X may be proper; then SuccCard(X) = ON.
+lemma thm_successor_cardinal_regular : forall X B. omega <= X --> B c= SuccCard(X) --> B < SuccCard(X) --> Union(B) in SuccCard(X)
+proof
+  take X B; assume inf : omega <= X; assume sub : B c= SuccCard(X); assume less : B < SuccCard(X);
+  have parts : forall z. z in B --> z in ON /\ z <= X proof
+    take z; assume m : z in B;
+    show z in ON /\ z <= X by fwd (lem_successor_cardinal_member [X, z]) (subE sub m);
+  qed;
+  have small : forall z. z in B --> z <= X proof take z; assume m : z in B; show z <= X by andE2 (use (inst parts [z]) m); qed;
+  have on : B c= ON proof
+    have o : forall z. z in B --> z in ON proof take z; assume m : z in B; show z in ON by andE1 (use (inst parts [z]) m); qed;
+    show B c= ON by subI o;
+  qed;
+  have a : X set --> B <= X proof
+    assume s : X set;
+    show B <= X by fwd (use (thm_less_successor_cardinal_iff [X, B]) s) less;
+  qed;
+  have b : ~(X set) --> B <= X proof
+    assume s : ~(X set);
+    note same = use (use (thm_proper_classes_same_cardinality [ON, X]) thm_burali_forti_on_proper) (bwd (unfold def_is_proper_class [X]) s);
+    show B <= X by use (use (thm_card_less_eq_transitive [B, ON, X]) (use (thm_subclass_implies_card_less_eq [B, ON]) on)) (andE1 (fwd (thm_cardinality_eq_iff [ON, X]) same));
+  qed;
+  note union = use (lem_union_of_ordinal_set_in_on [B]) (andI (use (thm_smaller_class_is_set [B, SuccCard(X)]) less) on);
+  show Union(B) in SuccCard(X) by bwd (lem_successor_cardinal_member [X, Union(B)]) (andI union (use (use (use (thm_infinite_union_bound [X, B]) inf) (cases a b)) small));
+qed;
