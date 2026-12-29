@@ -215,6 +215,7 @@ functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
+functional_analysis/complex_functionals | Functionals on a complex normed space
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
