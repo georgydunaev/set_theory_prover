@@ -63,8 +63,8 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 
 ### Open issues without a branch
 - Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 has a part on main (table above), and the rest is not started.
-- Partly done, see the table above: #27 (open until the first publication of the site), #28.
-- Order that avoids conflicts: the MKTD1A library (#12, #29, then #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
+- Partly done, see the table above: #27 (open until the first publication of the site).
+- Order that avoids conflicts: the MKTD1A library (#12, #29, then #21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.

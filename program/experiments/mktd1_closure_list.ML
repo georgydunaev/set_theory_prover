@@ -28,7 +28,11 @@ local
       fun term s = if s = emp then ruleAt 0 [] [] else if s = num 1 then tagTerm 1 else let val (a,b) = pairParts s in pairTerm (term a) (term b) end
       val fact = term (#2 (dest_eq (concl eq)))
     in rw (eqSym eq) (isCodeTerm (name,codeTermOf fact)) fact end
-  val steps = List.rev (!SyntaxClosedFormulaKit.proved)
+  (* [WHY] Without the two closed formulas for Löb's theorem (GitHub #111): the one for D3 cites the whole proof of D3, and with it the list
+     would have 2304 definitions and axioms instead of 663. *)
+  fun isForLoeb code = case code of
+      EInject (HC (CpSymbol (s,_,_))) => List.exists (fn t => s = t) ["DetachmentInsideStepCode","ReflectionStepCode"] | _ => false
+  val steps = List.filter (fn (code,_) => not (isForLoeb code)) (List.rev (!SyntaxClosedFormulaKit.proved))
 in
   val start = Time.now ()
   val (names,axioms,nodes) = cone (map (fn (_,th) => ThmWithPrf.prf th) steps)
