@@ -82,7 +82,7 @@ Of the coordinating Claude session, not of the operator: the three naming detail
 subscript); for #58 the limit of 160 symbols is enough; #19 and #20 come last.
 
 ## Found on the way, for the operator
-0. The next full run will report statements above the limit of 160 symbols: `lem_substitution_pair_cases` of MKTD1A (2778), and in MKTD3 `dp_projection`,
+0. The next full run will report statements above the limit of 160 symbols: in MKTD3 `dp_projection`,
    `PartialOrder`, `Equivalence`, `w_rec_computation` and `w_ind_computation` (166 to 198). They have to be split; the pages are published all the same.
 1. `stm_semantic_completeness_of_full_theory` and `stm_negation_completeness_of_full_theory` range over all formulas,
    but fail for formulas with free variables, such as x = ∅. The paper on the model now says so; the two statements
