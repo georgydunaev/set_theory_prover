@@ -230,20 +230,26 @@ fun write_outline () : int =
     type key = {number: int, text: string}
     datatype node = Node of {statement: Stmt.Expression, key: key option ref, premise: Prf -> node}
     fun statement_of (Node {statement, ...}) = statement
-    val nodes = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
+    (* the nodes and keys of one derivation, and the keys of the named results, which serve every derivation.
+       [WHY] Derivations share almost no step, because a named result is cited. Kept for all of them, the nodes and keys
+       filled the memory, and the garbage collection took a third of the time (GitHub #107). *)
+    fun new_nodes () = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
+    val nodes = ref (new_nodes ())
+    (* a citation states a named result, so its key is one of named_keys and serves every derivation *)
     val citations : node HashArray.hash = HashArray.hash 1024
-    val keys : key HashArray.hash = HashArray.hash 65536
+    val named_keys : key HashArray.hash = HashArray.hash 4096
+    val keys = ref named_keys   (* the named results are entered first *)
     val key_count = ref 0
     fun intern text =
-      case HashArray.sub (keys, text) of
-          SOME key => key
-        | NONE => let val key = {number = !key_count, text = text}
-                  in key_count := !key_count + 1; HashArray.update (keys, text, key); key end
+      case (HashArray.sub (named_keys, text), HashArray.sub (!keys, text)) of
+          (SOME key, _) => key
+        | (NONE, SOME key) => key
+        | (NONE, NONE) =>
+                  let val key = {number = !key_count, text = text}
+                  in key_count := !key_count + 1; HashArray.update (!keys, text, key); key end
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
-    fun plain show =
-      let val text = without_colours (fn () => with_show_types false show)
-      in if CharVector.exists (fn c => c = c_esc orelse c = #"\r") text then strip_ansi text else text end
+    fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
     (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)
     fun shown_as key show = if DisplayName.may_occur key then plain (fn () => TreePrinter.names_shown show) else key
     fun shown show = shown_as (plain show) show
@@ -281,7 +287,7 @@ fun write_outline () : int =
             (case HashArray.sub (citations, nm) of
                  SOME nd => nd
                | NONE => let val nd = new_node p in HashArray.update (citations, nm, nd); nd end)
-        | _ => NodeMemo.lookup nodes p (fn () => new_node p)
+        | _ => NodeMemo.lookup (!nodes) p (fn () => new_node p)
     fun sequent_parts text st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
@@ -291,16 +297,16 @@ fun write_outline () : int =
         | _ => NONE
     (* [WHY] The steps of a proof have the same few theories and contexts, so the texts printed last are kept. The trees are
        compared, not their places in memory: the result is the same however a proof shares them. *)
-    fun recent text_of print =
+    fun recent print =
       let val known = ref []
           fun text tree =
             case List.find (fn (other, _) => other = tree) (!known) of
                 SOME (_, t) => t
-              | NONE => let val t = text_of (fn () => print dStr_init tree)
+              | NONE => let val t = plain (fn () => print dStr_init tree)
                         in known := (tree, t) :: List.take (!known, Int.min (List.length (!known), 7)); t end
       in text end
-    val (theory_text, context_text) = (recent plain Theory.Expression.dStr, recent plain Ctx.Expression.dStr)
-    val (theory_shown, context_shown) = (recent shown Theory.Expression.dStr, recent shown Ctx.Expression.dStr)
+    val theory_text = recent Theory.Expression.dStr
+    val context_text = recent Ctx.Expression.dStr
     fun sequent_key st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
@@ -418,6 +424,7 @@ fun write_outline () : int =
     val read_back = ref 0
     fun write_derivation (result, th) =
       let
+        val _ = (nodes := new_nodes (); keys := HashArray.hash 1024)
         val name = Derivations.name result
         val steps = ref ([] : step list)   (* the last one first *)
         val count = ref 0
@@ -476,15 +483,15 @@ fun write_outline () : int =
                   (List.tabulate (root + 1, fn i => root - i))
         val _ = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
         val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
-        (* theory, context and formula of a step, with the names as they are shown *)
+        (* theory, context and formula of a step: the texts from its key (sequent_key), with the names as they are shown *)
         fun parts ({key, statement, ...} : step) =
-          case statement of
-              EInject (HA (ApStmt (thy, ctx, fm))) =>
-                let (* [WHY] the text of the formula is the end of the key (sequent_key); it is not printed again for the test *)
-                    val before_ = size (theory_text thy) + size (context_text ctx) + 2
-                in {theory = theory_shown thy, context = (ctx, context_shown ctx),
-                    formula = (fm, shown_as (String.extract (#text key, before_, NONE))
-                                            (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
+          case (statement, Substring.position "\n" (Substring.full (#text key))) of
+              (EInject (HA (ApStmt (thy, ctx, fm))), (t, rest)) =>
+                let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
+                    fun part text show = shown_as (Substring.string text) show
+                in {theory = part t (fn () => Theory.Expression.dStr dStr_init thy),
+                    context = (ctx, part c (fn () => Ctx.Expression.dStr dStr_init ctx)),
+                    formula = (fm, part (Substring.triml 1 f) (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
         val names = DerivationNames.table ()
         fun grouped print = without_colours (fn () => TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print))
