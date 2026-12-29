@@ -20,6 +20,9 @@ Checks, for every file scanned:
   5. (the report itself, D1, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
      conclusion, holds a letter stored @Fm in an entry's pedestal_ast_unicode: every slot holds an
      object of type Fm, so a letter there is stored @Fm.Expression.
+  6. (the book and the hand-written pages of the two sites) a snake_case name of an entry or lemma (lem_) has a page on the
+     site. A name that exists only in the code tells a reader nothing. The documents of this repository may name code.
+  7. (the hand-written pages of the Obelisk site, with llms.txt and llms-full.txt) every path program/... exists here.
 
 Usage:  python3 tools/check_references.py [--quiet]   exit 1 if anything is flagged
 """
@@ -72,6 +75,16 @@ def code_identifiers():
     return ids
 
 
+PAGE_NAME = re.compile(r"\b((?:def|axm|thm|rul|stm|lem)_[a-z0-9]+(?:_[a-z0-9]+)*)\b")
+
+
+def published_names():
+    """The names that have a page: the file names of the pages of the systems with entry names of this form."""
+    site = os.path.join(WS, "obeliskproofassistant.github.io")
+    return {f[:-len(".html")] for system in ("MKTD1A", "MKTD1B", "MKTD2", "MKTD3")
+            for _, _, files in os.walk(os.path.join(site, system)) for f in files if f.endswith(".html")}
+
+
 def book_files():
     root = os.path.join(WS, "foundations")
     main = open(os.path.join(root, "001_foundations.tex"), encoding="utf-8").read()
@@ -110,10 +123,11 @@ def site_files(repo):
 def stp_docs():
     root = REPO_DIR
     out = [os.path.join(root, f) for f in ("README.md", "FACTBOOK.md", "PROJECT.dev.md", "NOTATION.txt")]
-    for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/generated", "docs/explain"):
+    # [WHY] Not docs/generated/: programs write it from the code, and the site run does so after this check, so an unknown
+    # name there only says that an entry was renamed since the last run.
+    for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/explain"):
         p = os.path.join(root, d)
-        out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
-                and f != "MKTD3_AXIOM_FOOTPRINT.txt"]
+        out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))]
     return [f for f in out if os.path.isfile(f)]
 
 
@@ -128,7 +142,8 @@ def strip_comments(text, path):
     return text
 
 
-def check_file(path, byname, known, book_chapter=False):
+def check_file(path, byname, known, book_chapter=False, published=None):
+    """published: the names with a page, for a text whose readers do not see the code (check 6)."""
     raw = open(path, encoding="utf-8", errors="replace").read()
     text = re.sub(r"\\allowbreak\s*", "", strip_comments(raw, path).replace("\\_", "_"))
     issues = []
@@ -140,6 +155,11 @@ def check_file(path, byname, known, book_chapter=False):
         n = m.group(1)
         if n not in byname and n not in NOT_ENTRIES and n not in known:
             issues.append((line_of(m.start()), "unknown name " + n + " (not an entry, not in the code)"))
+    if published is not None:
+        for m in PAGE_NAME.finditer(text):
+            n = m.group(1)
+            if n not in published and n not in byname and (n in known or n.startswith("lem_")):
+                issues.append((line_of(m.start()), "%s has no page on the site: it exists only in the code, if at all" % n))
     pairs = [(m.group(1), m.group(2), m.start()) for m in NUM_NAME.finditer(text)]
     pairs += [(m.group(2), m.group(1), m.start()) for m in NAME_NUM.finditer(text)]
     for num, n, pos in pairs:
@@ -166,6 +186,23 @@ def check_file(path, byname, known, book_chapter=False):
                                "(add \\pedestalstmt{%s} or a '%% no-pedestalstmt: %s -- reason' line)" % (n, n, n)))
                 shown.add(n)  # one report per name and file
     return sorted(set(issues))
+
+
+PROGRAM_PATH = re.compile(r"(?<![\w/.-])program/[\w./-]*\w")
+
+
+def missing_program_paths(path):
+    """The paths program/... in a page that name no file or folder of this repository (check 7)."""
+    text = strip_comments(open(path, encoding="utf-8", errors="replace").read(), path)
+    return [(text.count("\n", 0, m.start()) + 1, m.group(0) + " does not exist")
+            for m in PROGRAM_PATH.finditer(text) if not os.path.exists(os.path.join(REPO_DIR, m.group(0)))]
+
+
+def hand_written_pages():
+    """The files of check 7. docs/ of the site holds renderings of documents and the list of removed files."""
+    site = os.path.join(WS, "obeliskproofassistant.github.io")
+    return ([f for f in site_files("obeliskproofassistant.github.io") if not f.startswith(os.path.join(site, "docs", ""))]
+            + [f for f in (os.path.join(site, n) for n in ("llms.txt", "llms-full.txt")) if os.path.isfile(f)])
 
 
 def _match(s, i, step):
@@ -237,6 +274,7 @@ def main():
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d
     byname = {e["name"]: e for e in es}
     known = code_identifiers()
+    published = published_names()
     groups = [
         ("foundations (book)", book_files()),
         ("obeliskproofassistant.github.io (hand-written pages)", site_files("obeliskproofassistant.github.io")),
@@ -249,10 +287,17 @@ def main():
     if not quiet:
         for msg in slots:
             print("  " + msg)
+    lost = [(f, i) for f in hand_written_pages() for i in missing_program_paths(f)]
+    total += len(lost)
+    print("%-55s %3d issues" % ("paths program/... on hand-written pages", len(lost)))
+    if not quiet:
+        for f, (ln, msg) in lost:
+            print("  %s:%d: %s" % (os.path.relpath(f, WS), ln, msg))
     for label, files in groups:
         book = label.startswith("foundations")
+        public = not label.startswith("set_theory_prover")
         found = [(f, check_file(f, byname, known,
-                                book and not f.endswith("001_foundations.tex"))) for f in files]
+                                book and not f.endswith("001_foundations.tex"), published if public else None)) for f in files]
         found = [(f, i) for f, i in found if i]
         n = sum(len(i) for _, i in found)
         total += n

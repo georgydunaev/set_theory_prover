@@ -1,6 +1,6 @@
 (* [WHY] "Symbol" has several senses (glossary entry "symbol"). Only a symbol of the theory or
    of its logic has defining laws; ':' or a parenthesis is notation, '@' only appears in printed
-   schemata of types. Each page states its kind and the formal system it belongs to, from this one
+   formulas with sorts. Each page states its kind and the formal system it belongs to, from this one
    table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
    searching page titles for "MKTD1A"/"MKTD3", in three separate places). *)
 datatype symbol_role =
@@ -12,7 +12,7 @@ datatype symbol_role =
   | RoleSortFamily   (* a family of sorts indexed by a sort (A to A.Expression); not itself a
                         sort, shown as "Typ Schema" *)
   | RoleVariable     (* letters used as variables *)
-  | RoleAnnotation   (* printer annotation, only in displayed schemata of types *)
+  | RoleAnnotation   (* printer annotation, only in displayed formulas with sorts *)
   | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
   | RoleOverview     (* a page that surveys several symbols *)
 
@@ -23,7 +23,6 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("antiquotation.html", [RoleMeta], InMKTD1A),
   ("metalevel-brackets.html", [RoleNotation], InMKTD1A),
   ("enc.html", [RoleMeta], InMKTD1A),
-  ("dec.html", [RoleMeta], InMKTD1A),
   ("emb.html", [RoleMeta], InMKTD1A),
   ("mu-interpretation.html", [RoleMetatheory], InNeither),
   ("eval.html", [RoleMeta], InMKTD1A),
@@ -54,6 +53,8 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("neg-conn.html", [RoleLogic], InMKTD1A),
   ("top-const.html", [RoleLogic], InMKTD1A),
   ("bot-const.html", [RoleLogic], InMKTD1A),
+  ("True.html", [RoleLogic], InMKTD3),
+  ("False.html", [RoleLogic], InMKTD3),
   ("unit-type.html", [RoleLogic], InMKTD3),
   ("void-type.html", [RoleLogic], InMKTD3),
   ("bool-true.html", [RoleMetatheory], InNeither),

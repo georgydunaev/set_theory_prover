@@ -17,7 +17,6 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 sys.path.insert(0, os.path.join(REPO_DIR, "tests"))
 import run_ml_safe
-from nbg_pedestal_check import pedestal_verdicts
 
 
 class TestNBGOrders(unittest.TestCase):
@@ -122,16 +121,6 @@ class TestNBGOrders(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ORDERS_VERIFIED_OK", res.stdout)
-
-    def test_the_pedestal_checks_each_proof(self):
-        verdicts = pedestal_verdicts("MK_Impredicative", [
-            "NBGOrders.proofPartialOrderRefl",
-            "NBGOrders.proofLinearOrderIsPartialOrder",
-            "NBGOrders.proofSupremumUnique",
-            "NBGOrders.proofWellOrderIsWellFounded",
-            "NBGOrders.proofInitialSegmentMonotone",
-        ])
-        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

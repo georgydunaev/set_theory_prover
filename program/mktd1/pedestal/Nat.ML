@@ -2,19 +2,6 @@
 
 (*-----------------------------*)
 
-fun Nat_toInt_hlp (acc:int) ((Nat_id n):Nat) : int =
-  case n of
-    pZ   => acc
-  | pS n => Nat_toInt_hlp (acc+1:int) (n:Nat)
-;
-
-val Nat_toInt = Nat_toInt_hlp 0;
-
-fun Nat_dStr (pp:dStr_state) (n:Nat) : string = Int.toString (Nat_toInt n);
-
-(*-----------------------------*)
-
-
 (*-----------------------------*)
 
 

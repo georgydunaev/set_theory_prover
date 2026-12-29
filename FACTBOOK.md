@@ -275,8 +275,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
   a binder of x) or as `P⦇t/x⦈`. The one pedestal rule `BinderDef` gives `(ℱ, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
-  `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
-  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (`def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  `def_at_most_one_binder` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique_binder`
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description_binder` (`ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
   `A = Class`.
@@ -298,9 +298,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   (`thm_universal_class_is_tight`).
 - **Unchecked postulates.** `PedestalDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
-  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,
-  the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`, and `thm_loeb` and
-  `thm_second_incompleteness` (`thm_loeb`, `thm_second_incompleteness`, postulated, not derived). Generated reports mark them
+  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`
+  and the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`. Generated reports mark them
   "Postulated (Unchecked Pedestal Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
@@ -430,7 +429,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   by one; on closed expressions `⟦‹e›⟧ = e`.
 - A letter has two sorts, one metalevel apart: what it stands for, and the letter as written. In
   A02, `𝛂` stands for a formula (`(𝛂 : Fm)`, row Judgements); written inside the formula it is an
-  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Schema of Types), and `⟦𝛂⟧` is
+  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Formula with Sorts), and `⟦𝛂⟧` is
   the formula it stands for. Likewise `(X : Class)` and `[X @ Class.Expression]`.
 - **Stratum of a formula**: whether it speaks only about classes. Stratum 0, the
   **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,
@@ -521,14 +520,15 @@ reads them and the printers write them.
 
 ## 9. SML constructor naming
 
-For a stem such as `EmptySet` or `In`:
-1. Pattern constructors: `Cp<Stem>` in `Class_p`, `Tp<Stem>` in `Truth_p` (e.g. `CpEmptySet`,
-   `TpIn`).
-2. Head-injected: `CH<Stem> = HC o Cp<Stem>` and `HP<Stem> = HP o Tp<Stem>` (e.g. `CHEmptySet`,
-   `HPIn`).
-3. Full expressions: `C<Stem>` (e.g. `CEmptySet`), `EP<Stem> = EInject o HP<Stem>`,
-   `F<Stem> = Fm_id o EP<Stem>` (e.g. `FIn`). Typed aliases spell out the argument sorts:
-   `CEmptySet_Class_Expression`, `FIn_Class_Class_Truth_Expression`.
+The name of a constructor or of the function that builds a node shows the stage. For a stem such as `Kappa` or `In`:
+1. Constructors of a node (stage 1a): `Cp<Stem>` in `Class_p`, `Tp<Stem>` in `Truth_p` (`CpKappa`, `TpIn`). A defined
+   symbol has no constructor of its own: its node is `CpSymbol` or `TpSymbol` with the name of the symbol, such as
+   `CpSymbol ("EmptySet", false, [])`.
+2. Heads (stage 1b): `CH<Stem>` is a node of `Class_p` under `HC`, `HP<Stem>` a node of `Truth_p` under `HP`
+   (`CHKappa = HC o CpKappa`, `CHEmptySet`, `HPIn = HP o TpIn`).
+3. Expressions (stage 1c): `C<Stem>` applies `EInject` to `CH<Stem>` (`CKappa`, `CEmptySet`); `EP<Stem>` applies it to
+   `HP<Stem>`, and `F<Stem> = Fm_id o EP<Stem>` (`FIn`), where `Fm_id` is the identity.
+4. Codes of formulas (stage 2): `<Stem>Term` in `05_rules.ML` (`NegTerm`, `ImplTerm`).
 
 ## 10. Points of view
 
@@ -540,12 +540,9 @@ and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_cha
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).
 
-Despite its name, `generated/certificates/recursion_theorem_zf.cert.json` is an
-arithmetic and induction check report. Its statements and proof programs come
-from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
-`verificationContext`. It does not certify the general ZF recursion theorem.
-The report lists actual helper assumptions and has no fabricated step counts or
-cryptographic seals. Both bundle-export entry points share its renderer.
+The exporter `program/site/certificate_exporter.ML` writes a report (mktd3_arithmetic.json) on 11 theorems of arithmetic over the type `Nat` of MKTD3.
+Its statements and proof programs come from `PeanoInductiveRecursion.theorems`; the type checker accepts them in a
+context that declares only `False`, so they rest on no assumption.
 
 
 ### Canonical hierarchy graph definitions
@@ -680,8 +677,9 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), and every Python and shell tool.
 
 **Why nothing else can produce a theorem.** `Thm` is opaque outside `ThmWithPrf`, and no other structure
-is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows: `DependentTypeChecker.define` checks a definition and adds it with
-`DependentDefinitions.appendDefinition`, which checks nothing and is not hidden by a signature. The pedestal has no global context,
+is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows only by `DependentTypeChecker.define`, which checks a definition before it adds it: the
+function that adds without a check is given out once, by `DependentDefinitions.takeAppendDefinition`, and the type
+checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.

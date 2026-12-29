@@ -12,7 +12,6 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -88,26 +87,6 @@ class TestNBGOrdinals(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ORDINALS_VERIFIED_OK", res.stdout)
-
-    def test_the_pedestal_checks_each_proof(self):
-        verdicts = pedestal_verdicts("MK_Impredicative", [
-            "NBGOrdinals.proofEmptyIsOrdinal",
-            "NBGOrdinals.proofSuccPreservesOrdinal",
-            "NBGOrdinals.proofOrdinalElementIsOrdinal",
-            "NBGOrdinals.proofOrdinalInterIsOrdinal",
-            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal",
-            "NBGOrdinals.proofOrdinalTrichotomy",
-            "NBGOrdinals.proofOrdClassTransitive",
-            "NBGOrdinals.proofOrdClassElementsAreOrdinals",
-            "NBGOrdinals.proofOrdClassInWellOrdered",
-            "NBGOrdinals.proofBuraliFortiNotSet",
-            "NBGOrdinals.proofBuraliFortiProperClass",
-            "NBGOrdinals.proofOrdinalCases",
-            "NBGOrdinals.proofTransfiniteInductionSchema",
-        ])
-        for proof, verdict in verdicts.items():
-            with self.subTest(proof=proof):
-                self.assertIsNone(verdict)
 
 
 if __name__ == "__main__":

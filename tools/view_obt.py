@@ -10,13 +10,15 @@ it; they belong to the viewer. On a page every name links to its declaration. Th
 does) and knows no type: a name is coloured as a type when the file has a formation rule for it.
 """
 import argparse
+import functools
 import html
 import os
 import re
 import sys
 import unicodedata
 
-TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
+# A string is one piece: the \n in it is no Greek letter.
+TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?P<word>\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
                    r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*|-])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
@@ -103,8 +105,10 @@ def is_premise(code, i):
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
 
 
+@functools.lru_cache(maxsize=None)
 def declarations(text):
-    """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give."""
+    """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give.
+    [WHY] Remembered, because the pages of many files link to the names of the same used file; the caller changes nothing in it."""
     places, line, code = {}, 1, []
     for kind, word, role in read_tokens(text):
         if kind not in ("space", "comment"):

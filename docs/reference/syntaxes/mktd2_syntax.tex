@@ -109,7 +109,7 @@ is also written $A+B$.
 \end{definition}
 
 The primitive base type $\Set$ (AST constructor \code{TSet}, written \code{SetSort} in program text) and the unary predicate symbol
-$\code{Const "Set"} : \Class\to\Prop$ are distinct syntactic expressions: the former is a base type
+$\code{Const "isSet"} : \Class\to\Prop$ are distinct syntactic expressions: the former is a base type
 annotation, whereas the latter is a constant symbol applied to class terms to form a proposition.
 
 \paragraph{Logical connectives as syntactic abbreviations.}
@@ -129,7 +129,7 @@ expressions $\Id_A(t,u)$.
 \section{Application spines, symbol syntax, and schema prefixes}\label{sec:schemata}
 
 Because MKTD2 treats predicates and class operations (such as $\code{In} : \Class\to\Class\to\Prop$
-or $\code{Set} : \Class\to\Prop$) as \emph{symbols} that may appear applied, as motives/arities, or
+or $\code{isSet} : \Class\to\Prop$) as \emph{symbols} that may appear applied, as motives/arities, or
 as schema instances rather than as first-class values, the syntax distinguishes maximal application
 spines and leading schema prefixes.
 
@@ -215,7 +215,7 @@ For W-encoded finite data, MKTD2 provides strict \code{DefTerm} definitions
 (\code{DependentEval.strictWDefinitions}: \code{NatWS}, \code{ListWS}, \code{TreeWS} and their
 constructors and eliminators) whose arity-family expressions syntactically target $\Small 0$ rather
 than $\LargeType 0$. Surface \code{.mktd3} files checked via \code{./obelisk compile --strict}
-elaborate surface set-binders into $\Class$-binders guarded by $\code{Const "Set"}$ inside this
+elaborate surface set-binders into $\Class$-binders guarded by $\code{Const "isSet"}$ inside this
 grammar.
 
 \paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.

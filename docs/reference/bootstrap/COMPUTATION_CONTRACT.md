@@ -1,7 +1,7 @@
 # MKTD3 computation: implemented contract and mathematical limits
 
 The executable core consists of variables, lambda/application, Pi/Sigma, pairs
-and projections, let, universes, primitive Nat, List, Sum and Tree, identity/reflexivity,
+and projections, let, universes, primitive Nat, List, Sum and Tree, W-types, identity/reflexivity,
 Prop-only equality transport, and their structural recursors. The stage-zero
 ODL loader expands checked nonrecursive definitions with checked ascriptions.
 It accepts no postulate declarations. Primitive Class/Set carriers are not
@@ -15,7 +15,7 @@ algorithms for enumerating their inhabitants or deciding membership.
   binders, proof constructors, neutral eliminators and type annotations. It
   uses normal-order head reduction followed by recursive normalization and
   function eta contraction. It handles beta, let, pair projections, NatRec,
-  ListRec, SumRec, TreeRec and reflexivity transport. Each phase shares its caller's budget.
+  ListRec, SumRec, TreeRec, WRec (on `sup`) and reflexivity transport. Each phase shares its caller's budget.
 - Mathematical `definitionTable` constants are not automatically expanded by
   computational normalization. `convFuel` compares computational normal forms,
   checks common subterms, and exposes registered definitions as needed, with
@@ -23,8 +23,10 @@ algorithms for enumerating their inhabitants or deciding membership.
   exposure makes membership rules visible after an argument such as V unfolds.
   Structural `unfoldDefs` is also bounded. Conversion remains a bounded
   decision procedure: an exhausted search is distinct from inequality.
-- Function eta is included. Sigma eta and arbitrary extensional equality are
-  not newly assumed. Numerals have no largest value (`IntInf.int`), so a
+- Function eta is included in normalization and conversion. Sigma eta (uniqueness of
+  pairs) is part of conversion only: `convFuel` accepts `p = (fst p, snd p)` for a neutral
+  `p`, and `normalizeFuel` does not contract such a pair. Arbitrary extensional equality
+  is not assumed. Numerals have no largest value (`IntInf.int`), so a
   successor of a literal is a literal.
 - `EvalFuelExhausted` is an explicit failure, never an accepted proof, a returned
   partial normal form, or a claim that two terms are unequal. The budget counts
@@ -49,7 +51,7 @@ of well-typed divergent programs or proofs of strong normalization.
 Let `K = Kappa (fn (x : Class) => In x x)` and `R = In K K`.
 The registered comprehension rule, followed by beta reduction, gives
 
-    R  -->  Sigma (_ : Set K). R
+    R  -->  Sigma (_ : isSet K). R
 
 Conjunction is represented by that Sigma. Its right component again contains
 R, so unrestricted reduction under every constructor can repeat forever. Every

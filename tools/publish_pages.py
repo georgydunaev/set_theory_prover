@@ -25,6 +25,7 @@ import shutil
 import sys
 import tempfile
 
+import outline_parts
 from site_sections import DECISION_SECTIONS, SECTIONS
 
 ONE, TWO = "MKTD1A", "MKTD3"
@@ -194,6 +195,14 @@ def publish(owner, stage, root):
                     html = layout.markup(path.read_text(), logical, target, owner if shared else system)
                     if "data-theory=" not in html and not shared:
                         html = html.replace("<body", f'<body data-theory="{system}"', 1)
+                    if logical == f"{owner}_outline.html":
+                        # [WHY] a big outline has several pages (decision mktd1/outline-parts)
+                        html, *others = outline_parts.checked_split(html, owner)
+                        for number, page in enumerate(others, 2):
+                            part = f"{owner}/{outline_parts.file_name(owner, number)}"
+                            links[part] = stored(part)
+                            written |= {part, stored(part)}
+                            (prepared / stored(part)).write_text(page)
                     out.write_text(html)
                 elif logical == "theory_db.json":
                     out.write_text(layout.report_text(path.read_text()))

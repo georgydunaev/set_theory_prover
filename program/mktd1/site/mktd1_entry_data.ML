@@ -59,7 +59,6 @@ val sec2_range_plain = sec_first_num 2 ^ "-" ^ sec_last_num (2, sec2_count);
 val sec3_range_plain = sec_first_num 3 ^ "-" ^ sec_last_num (3, sec3_count);
 val sec4_range_plain = sec_first_num 4 ^ "-" ^ sec_last_num (4, sec4_count);
 val sec5_range_plain = sec_first_num 5 ^ "-" ^ sec_last_num (5, sec5_count);
-val full_range_plain = sec_first_num 1 ^ "-" ^ sec_last_num (5, sec5_count);
 
 val sec1_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (1, sec1_count);
 val sec2_range_html = sec_first_num 2 ^ "&ndash;" ^ sec_last_num (2, sec2_count);
@@ -68,11 +67,9 @@ val sec4_range_html = sec_first_num 4 ^ "&ndash;" ^ sec_last_num (4, sec4_count)
 val sec5_range_html = sec_first_num 5 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 
-(* Binder certificates take a formula body as a schematic argument. The indexed
-   presentation has the suffix _binder; the certificate uses its shorter name. *)
+(* Binder certificates take a formula body as a schematic argument. *)
 fun definition_schema_entry name =
-  (String.isSuffix "_binder" name andalso PedestalDefinitions.is_binder_definition
-    (String.substring (name, 0, size name - size "_binder"))) orelse
+  PedestalDefinitions.is_binder_definition name orelse
   (PedestalDefinitions.is_registered name andalso Option.isSome
     (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert name)));
 
@@ -132,7 +129,7 @@ fun is_trivial_side_condition (sc: string) : bool =
   end;
 
 (* The texts of an entry. Each function below prints the same trees of the pedestal, so the formula, the judgements, the side
-   condition and the schema of types cannot diverge; inside TreePrinter.capture the texts carry the marks of the trees. *)
+   condition and the formula with sorts cannot diverge; inside TreePrinter.capture the texts carry the marks of the trees. *)
 local
   open TreePrinter
   val quoted_formula = Truth.Expression.Expression.dStr dStr_init
@@ -342,10 +339,6 @@ fun rel_entry (ename: string) : string * string =
   (("../" ^ entries_page ^ "#") ^ ename,
    entry_status ename ^ " " ^ ename ^ ": " ^ entry_title ename);
 
-fun tbl_entry (ename: string, note: string) : string * string =
-  ((entries_page ^ "#") ^ ename,
-   ename ^ " (" ^ note ^ ")");
-
 val dynamic_entries_lines : (int * string) list =
   let
     fun read_lines path =
@@ -517,7 +510,7 @@ fun lookup_prf_constructor (ename: string) : string = EntryProofs.summary ename;
 
 (* [WHY] #8212: the export renders every entry several times (index page, proof page, Markdown,
    text, JSON), and each rendering walked the whole derivation tree again. The large recursion
-   proofs (thm_successor_recursion_approximation-thm_ordinal_recursion_approximation) cost seconds per walk, which pushed the export past its 900 s limit on
+   proofs (thm_successor_recursion_approximation, thm_limit_recursion_approximation, thm_ordinal_recursion_approximation) cost seconds per walk, which pushed the export past its 900 s limit on
    2026-12-08. The walks are pure functions of the proof, so each runs once per entry. *)
 local
   val proof_walk_cache : (string * (string list * string list * int * string list)) list ref = ref []
@@ -536,10 +529,11 @@ end;
 
 (* [WHY] An unchecked postulate enters a proof as a pedestal definition named after itself; listing
    it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
-   thm_loeb there). The certificate, not the name, says whether a definition is a postulate. *)
-fun is_unchecked_postulate (nm: string) : bool =
-  PedestalDefinitions.is_registered nm andalso
-  Option.isSome (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm));
+   thm_loeb there). The pedestal says for each proof on which postulates it rests: a proof that uses the rule IfDef uses
+   def_class_conditional as a definition, not as the unchecked schema of that name. *)
+fun split_postulates (th: Thm) (used_defs: string list) : string list * string list =
+  let val unchecked = Thm.unchecked_assumptions (Thm.prf th)
+  in List.partition (fn nm => List.exists (fn u => u = nm) unchecked) used_defs end;
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_pedestal_witness ename of
@@ -554,8 +548,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
     | SOME th =>
         let
           val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val postulates = List.filter is_unchecked_postulate used_defs
-          val defs = List.filter (not o is_unchecked_postulate) used_defs
+          val (postulates, defs) = split_postulates th used_defs
           val nodes = #3 (proof_walks ename th)
           fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
@@ -593,8 +586,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
     | SOME th =>
         let
           val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val postulates = List.filter is_unchecked_postulate used_defs
-          val defs = List.filter (not o is_unchecked_postulate) used_defs
+          val (postulates, defs) = split_postulates th used_defs
           val nodes = #3 (proof_walks ename th)
           fun link_item nm =
             let
@@ -605,6 +597,10 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
                  the list then names the entry itself, marked as such *)
               if has_entry then
                 htAA [htAttr "href" (base_href ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm)) ^ (if nm = ename then " (this entry)" else "")
+              (* a registered definition without an index entry has a page of its own (mktd1_symbol_index.ML, mktd1_outline.ML) *)
+              else if PedestalDefinitions.is_registered nm then
+                htAA [htAttr "href" ((if String.isPrefix "../" base_href then "../" else "") ^ "proofs/" ^ nm ^ ".html"),
+                      htAttr "class" "sym-link", htAttr "title" nm] (htCode (html_escape nm))
               else htCode (html_escape nm)
             end
           val axm_html =

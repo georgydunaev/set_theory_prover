@@ -9,90 +9,7 @@
 val fst = (fn (x,_)=>x);
 val snd = (fn (_,y)=>y);
 
-
-fun Variable_toString dsz w = Variable.dStr dsz w;
-
-
-fun Variable_toColoredString _ dsz w = Variable.dStr dsz w;
-
-(*
-CEInject (CHVar v)
-|->
-CEVar v
-*)
-
-fun Class_Expression_to_Variable (t:Class.Expression) : Variable option =
-  case t of
-    EVar v  => SOME (v)
-  | _       => NONE
-;
-
-
 fun Variable_eq x y = (x=y);
-
-fun List_in (x:TyVariable) (l:BoundVars) : bool = (
-  case x of
-    TyVariable_id (v,ty) => (
-  case l of
-    []     => false
-  | he::ta => if (he = x) then true else (List_in x ta)
-));
-
-
-fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
-  case x of
-    (EInject (HSI (SYpConstructor smty))) => (
-  case smty of
-    UCtx        => FREE_OBJ_VAR_COLOR 
-  | UTheory     => FREE_OBJ_VAR_COLOR
-  | UPrf        => FREE_OBJ_VAR_COLOR
-  | URestr      => FREE_OBJ_VAR_COLOR
-  | UStmt       => FREE_OBJ_VAR_COLOR
-(**)
-  | UTruth      => FREE_FM_VAR_COLOR
-(**)
-  | _           => FREE_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Small_Type_color_freevar"
-);
-
-fun Large_Type_color_freevar (x:Huge_Col_Expre sion) = (
-  case x of
-    (EInject (HHI ty)) => (
-  case ty of
-    OpClass          => FREE_OBJ_VAR_COLOR
-  | OpSet            => FREE_OBJ_VAR_COLOR
-  | OpFamily         => FREE_OBJ_VAR_COLOR
-  | OpConstructor UTruth => FREE_FM_VAR_COLOR
-  | _                => FREE_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Large_Type_color_freevar"
-);
-
-fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
-  case x of
-    (EInject (HSI smty)) => (
-  case smty of
-(*
-  | SYpTruth       => BOUND_FM_VAR_COLOR
-*)
-    _            => BOUND_OBJ_VAR_COLOR 
-  )
-  | _ => ERROR "match: Small_Type_color_boundvar"
-);
-
-fun Large_Type_color_boundvar (e:Huge_Col_Expre sion) =
-  case e of
-    EInject (HHI ty) => (
-      case ty of
-        OpClass         => BOUND_OBJ_VAR_COLOR
-      | OpSet           => BOUND_OBJ_VAR_COLOR
-      | OpFamily        => BOUND_OBJ_VAR_COLOR
-      | OpConstructor UTruth => BOUND_FM_VAR_COLOR
-      | _               => BOUND_OBJ_VAR_COLOR
-    )
-  | _ => BOUND_OBJ_VAR_COLOR
-;
 
 (*-----------------------------*)
 
@@ -105,42 +22,6 @@ fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (
 
 (*-----------------------------*)
 
-fun   VariabOc_toString dsz vy =   Variable.dStr dsz vy;
-
-
-val Class_Expression_dStr_ref =
-  ref (fn (dsz:dStr.state) => fn (t:Class.Expression) => "[CMetaType case is not yet defined]");
-
-
-
-
-(****)
-
-(****)
-
-fun isSmall (e:Huge_Col_Expre sion) : bool =
-  case e of
-    EInject (HHI ty) => (
-      case ty of
-        _ => false
-    )
-  | _ => false
-;
-
-fun type2color (lty:Huge_Col_Expre sion) =
-  if (isSmall lty) then SMALL_TYPE_COLOR else TYPE_COLOR;
-
-(*
-Printing the application of a syntactic functional symbol or of a semantical function-like entity:
-*)
-fun fofx (f:string) (x:string) : string =
-  f ^ "(" ^ x ^ ")"
-;
-
-fun colfofx col (f:string) (x:string) : string =
-  fofx (Colorise col f) x
-;
-
 fun Small_Type_Expression_pp (_:dStr.state) (_ : Small_Col_Expre sion expre sion) : string =
   "Small_Type_Expression_pp:WIP";
 
@@ -152,38 +33,6 @@ fun Small_Type_pp (_:dStr.state) (e:Small_Col_Expre sion) : string =
         _ => "(Small_Type?)"
     )
   | _ => "(Small_Type?)"
-(** with term-to-type shift: **)
-and
-  Huge_Col_Expre_pp
-    (dsz:dStr.state)
-    (lih:Huge_Col_Expre) : string =
-  case lih of
-    (HHI x) => (
-  case x of
-    OpConstructor UTruth  => "Truth"
-  | OpClass  => "Class"
-  | OpSet    => "Set" (*this type has b*)
-  | OpFamily => "Family"
-  | _        => "(Huge.Col.Expression(*Type*)?)"
-  )
-and
-  Large_Type_pp dsz li =
-    case li of
-      EVar       v   => (Variable_toColoredString (TYPE_COLOR) dsz (*(#field_cur dsz):Nat.t*) v )
-    | EInject lih =>
-    (*if true then*)
-        (Huge_Col_Expre_pp dsz (*cntinc st*) lih)^""^"Term"
-
-  (*
-  ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
-  *)
-    | EAnti att => (ERROR "WIP: Large_TypeTerm_pp: EAnti")
-    | EEval att => (ERROR "WIP: Large_TypeTerm_pp: EEval")
-    | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
-    | ESubst _  => (ERROR "WIP: Large_TypeTerm_pp: ESubst")
-    | ELet _    => (ERROR "WIP: Large_TypeTerm_pp: ELet")
-    | EIf _     => (ERROR "WIP: Large_TypeTerm_pp: EIf")
-  (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
 
 (*(s:udStr.state)*)
@@ -418,79 +267,10 @@ fun
 typeof_ref := typeof_fn;
 
 
-val flag_print_code_decode : bool ref = ref false;
-
-(*
-flag_print_code_decode := true;
-*)
-
-
 fun make_err (dsz:dStr.state)(*(cur:Nat.t) bound*) sy v =
   ("The argument has type " ^ (Huge.Col.Expression.dStr (dsz:dStr.state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
-(* USE METAPROGRAMMING HERE! *)
-(*("^prefix^ty2)^" f)*)
-(*(prefix^ty2) is actually a constructor name*)
-fun entry ty1 prefix ty2 = (
-let
-val functna = ty1^"2"^prefix^ty2
-val functargs = "(dsz:dStr.state)(*(cur:Nat.t) bound*) (sva:"^ty1^")"
-in
-"\
-\fun "^functna^" "^functargs^" : "^ty2^".Expression"^" =\n\
-\  case sva of\n\
-\    "^(prefix^ty2)^" f => f\n\
-\  | "^prefix^"Dec ((EInject (CpEnc ((*VSet*) sva))), T"^ty2^") => "^functna^" "^functargs^"\n\
-\  | _ => raise(excErr (make_err (dsz:dStr.state) \""^ty2^"\" (VSet sva)) )\n\
-\(**)\n\
-\;\n"
-(*\fun Value2VClass TODO*)
-(*
-(*(cur:Nat.t) bound*)
-\ \n\
-\fun Value2V"^ty2^" bound (va:Large.Obj.Expression) : "^ty2^" =\n\
-\  \n\
-\;
-*)
-end);
-
-
-val smalltypes = [(*"Truth",*)(*"Class",*)
-"Ctx","Theory","Prf","Restr","Stmt.Expression"(*,"Value","Huge.Col.Expression(*Type*)"*)];
-
-
-val _ = (OS.FileSys.mkDir "tmp" handle _ => ());
-val outstreamfilename = "tmp/generated_getters.ML";
-
-	val out_stream = TextIO.openOut(outstreamfilename);
-	val _ = TextIO.output(out_stream, "(** This file is automatically generated **)\n");
-        val tmpl = (List.map (fn s => (entry "Small_Obj_Expression" "SE" s)) smalltypes);
-        val tmps = (String.concatWith "\n" tmpl);
-
-        val _ = TextIO.output(out_stream, tmps);
-
-        val _ = TextIO.closeOut(out_stream);
-(* global search: grep -rni "text" /path/to/folder/  *)
-(*PolyML.use "tmp/generated_getters.ML";*)
-
-(* ======== *)
-
-
-
-
-(* For encoding functions *)
-fun optbegin (s:string) : string = (
-  (if !flag_print_code_decode then (s ^ "(" ) else "" )
-);
-
-fun optend (s:string) : string = (
-  (if !flag_print_code_decode then ( ")" ^ s ) else "" )
-);
-
-
-(**
-**)
 fun print_constructor (constructor:string) (body:string) : string =
 (
   (*(constructor ^ "(" ^ body ^ ")")*)
@@ -498,206 +278,10 @@ fun print_constructor (constructor:string) (body:string) : string =
 );
 
 
-(**
-
-In texts in natural languages about programming, names of collections ("int", "char", "string", etc) are usually highlighted or separated from the rest of the text via something: boldness, evironments, parentheses, color, etc.
-
-
-Moreover, if mixing of objects and collections is forbidden, then
-it is natural to require some kind of symbol which takes a collection and produces a corresponding object with the meaning "".
-
-t
-So 
-
-"n:int"
-"0:int"
-"<int>:Type"
-"int:---"
-"<Type>:Type"
-.
-
-Representation in memory:
-(n@Int.Expression)
-(<n>:Int.Expression)
-
-a type int === 
-
-"int" is a "type specifier", a piece of syntax
-So certain strings are type specifiers. =Name?
-
-=======================================================
-Sometimes a type of a term is specified, sometimes not.
-=======================================================
-
-":int" is an example of "type specification".
-specify : Term * Type -> ?....
-
-
-Examples of use
-
-1) "
-===Main types===
-The C language provides the four basic arithmetic type specifiers {{code|char}}, {{code|int}}, {{code|float}} and {{code|double}} (as well as the Boolean type {{code|bool}}), and the modifiers {{code|signed}}, {{code|unsigned}}, {{code|short}}, and {{code|long}}. The following table lists the permissible combinations in specifying a large set of storage size-specific declarations.
-"
-
-2) "
-... results in: 
-\226\128\156error: cannot convert \226\128\152std::string\226\128\153 to \226\128\152char\226\128\153 ...\226\128\157.
-"
-
-3)
-"
-std::vector<char> 
-"
-
-4)
-"
-int a[10][8];  // array of 10 elements, each of type 'array of 8 int elements'
-"
-
-5)
-https://stackoverflow.com/a/26389105/4944714
-https://stackoverflow.com/questions/1675351/typedef-struct-vs-struct-definitions
-**)
-
-(*
-"
-typedef (struct node_s {
-    int data;
-    ((struct node_s) * ) next; /* can't use just "node *next" here */
-}) node_t;
-"
-*)
-
-
-(**
-         Small_Col_Expression === Small_Type
-Type === Huge_Col_Expression === Large_Type
-
-Types:
-
-(:Small.Obj)
-(:Small.Col)
-(:Large.Obj)
-
-(<Small.Obj>:Type)
-(<Small.Obj>:Huge_Col_Expression)
-"(Small.Obj:Huge_Col)" is problematic
-
-
-  Char:Small.Col
-<Char>:Small.Col.Expression
-<Char>:Small.Col.Expression(*Type*)
-
-"a type char"
-
-
-Not a type:
-":Huge.Col"
-E.g. 
-"(Huge.Col:?)" or "(<Huge.Col>:?.Expression)" are problematic.
-
-
-Both types:
-(:Large.Obj)
-and
-(:Class)
-are modelled as
-"(fun (_:Class) => true)"
-predicate.
-
-Both types:
-(:Small.Obj)
-and
-(:Set)
-are modelled as
-"(fun (X:Class) => exists Y, (X in Y) )"
-predicate.
-
-
-(
-(if b then 1 else 'a')
-:
-[|if b then <Nat> else <Char>|]
-)
-
-(
-<(if b then 1 else 'a')>
-:
-[|(if b then <Nat> else <Char>)|].Expression
-)
-
-
-[|-|] is a functional symbol, not just a constant for a function, because it works also on the type Huge.Col.Expression, with the output that is in Huge.Col, which is not a type.
-
-A phrase "the type bool" looks like "<bool>"
-
-
-Question:
-Small.Obj === Set
-or
-Small.Obj =/= Set
-?
-
-Answer:
-incorrect?
-<Small.Obj> =/= <Set>
-.
-
-Is functinal symbol "typ" needed?
-(
-typ 
-@ 
-(Huge.Col.Expression -> Huge.Col.Expression.Expression)
-)
-
-usually:
-< > : A -> A.Expression
-
-But a collection is not supposed to have type.
-Different types may be modelled as the same collection.
-(Many-to-one correspondence)
-
-So "<nat>" seems to be problematic...?
-
-(< > : (A            -> A.Expression           ))
-(< > @ (A.Expression -> A.Expression.Expression))
-
-((_+1):(Nat           ->Nat           ))
-((_+1)@(Nat.Expression->Nat.Expression))
-
-
-When e.g. "isFree" or "typeof" function goes inside "<Set>" or "<nat>", it, maybe, needs to treat insides differently? (e.g. like constants)
-(because they don't have a displayed type!)
-Probably no...
-
-
-     V @     Class.Expression
- VC(V) @ Large.Obj.Expression
-   Set @ Huge.Col.Expression
-
- Class @ Huge.Col.Expression
- 
-   V : Class
- Set : ?????
- 
-What if get rid of ":" completely what so ever?
-
-"(x @ Class.Expression) in (y @ Class.Expression)"
-
-"forall ((x @ Variable) : (Class @ Huge.Col.Expression), (x @ Class.Expression) in (V @ Class.Expression)"
-
-"forall (x @ Class.Variable), (x @ Class.Expression) in (V @ Class.Expression)"
-
-**)
-
 fun Small_Term_Expre_dStr
   (dsz:dStr.state)
   ((HST sva):Small_Term_Expre)
   : string = (
-(*
-  (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLO (VSmall_Obj (EInject (HSO sva))))))) ^
-*)
   (
   case sva of
   (*|  VVariable v => "(todo Large.Term.Expression.dStr)"*)
@@ -751,7 +335,6 @@ fun Small_Term_Expre_dStr
     )
   | _ => "(Small_Term)"
   )
-(*  ^ (optend "")*)
 );
 
 val _ = (Small.Term.Expre.dStr_ref := Small_Term_Expre_dStr);
@@ -766,9 +349,6 @@ fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
   ((HSO sva):Small_Obj_Expre)
   : string = (
-(*
-  (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLO (VSmall_Obj (EInject (HSO sva))))))) ^
-*)
   (
   case sva of
   (*|  VVariable v => "(todo Large.Obj.Expression.dStr)"*)
@@ -821,7 +401,6 @@ fun Small_Obj_Expre_dStr
     )
   | _ => "(Small_Obj)"
   )
-(*  ^ (optend "")*)
 );
 val _ = (Small.Obj.Expre.dStr_ref := Small_Obj_Expre_dStr);
 
@@ -834,7 +413,6 @@ val _ : unit =
 
 
 fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string = (
-(*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
     VTruth     f => (** Fm === Bool.Expression (Directive 16: FV/FFI apply to Fm, never Bool) **)
@@ -884,7 +462,6 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
       )
   | VFamily _ => "(Family)"
   )
-(*  ^ (optend "")*)
 );
 
 val _ = (Large.Term.Expre.dStr_ref := Large_Term_Expre_dStr);
@@ -928,7 +505,6 @@ fun lte_sort_prefix_and_body (dsz:dStr.state) (lme:Large.Term.Expre sion) : (str
 
 
 fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
-(*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
     VTruth     f => 
@@ -960,7 +536,6 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
       )
   | VFamily _ => "(Family)"
   )
-(*  ^ (optend "")*)
 );
 
 val _ = (Large.Obj.Expre.dStr_ref := Large_Obj_Expre_dStr);
@@ -1007,10 +582,6 @@ Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
 fun Colorise_Pred_Const s = (
   Colorise PRED_CONST_COLOR s
-);
-
-fun Colorise_Func_Const s = (
-  Colorise FUNC_CONST_COLOR s
 );
 
 fun Colorise_Pred_Symb s = (
@@ -1652,7 +1223,6 @@ val tag_Variable : Variable Universal.tag = Universal.tag ();
 val tag_Class : Class.Expression Universal.tag = Universal.tag ();
 val tag_Truth_Expression : Truth.Expression Universal.tag = Universal.tag ();
 
-val tvar  = Universal.tagInject tag_Variable;
 val class = Universal.tagInject tag_Class    ; 
 val fm    = Universal.tagInject tag_Truth_Expression;
 

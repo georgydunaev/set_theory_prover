@@ -16,27 +16,18 @@ term theorem thm_universe_subset_by_ordinals :
          (fn (x : Class) (hx : (In x U)) =>
            (thm_membership_induction (fn (w : Class) => (Pi (_ : (In w U)) -> (In w W)))
              (fn (v : Class) (sv : (isSet v)) (ih : (Pi (y : Class) (_ : (In y v)) (_ : (In y U)) -> (In y W))) (hv : (In v U)) =>
-               (pst_dneg_elim (In v W)
-                 (fn (n : (Not (In v W))) =>
-                   ((fst
-                       ((typed
-                          (Pi (B : Class) (_ : (Subclass B W)) ->
-                            (And (Pi (_ : (Not (In B W))) -> (Not (CardLess B W))) (Pi (_ : (Not (CardLess B W))) -> (Not (In B W)))))
-                          (thm_preuniverse_tight W pW))
-                         v
-                         (typed (Subclass v W) (fn (y : Class) (hy : (In y v)) => (ih y hy (thm_universe_member_member U v y pU hv hy))))))
-                     n
-                     (typed (CardLess v W)
-                       (fn (le : (CardLessEq W v)) =>
-                         (thm_universe_not_card_less_eq_member U v pU hv
-                           (thm_card_less_eq_transitive U (BinInter U ON) v (thm_universe_card_less_eq_its_ordinals U pU)
-                             (thm_card_less_eq_transitive (BinInter U ON) W v
-                               (thm_subclass_implies_card_less_eq (BinInter U ON) W
-                                 (typed (Subclass (BinInter U ON) W)
-                                   (fn (z : Class) (hz : (In z (BinInter U ON))) =>
-                                     (thm_subset_member (BinInter W ON) W (thm_inter_subset_left W ON) z
-                                       (thm_subset_member (BinInter U ON) (BinInter W ON) s z hz)))))
-                               le)))))))))
+               (thm_universe_smaller_subclass_is_member W v pW
+                 (typed (Subclass v W) (fn (y : Class) (hy : (In y v)) => (ih y hy (thm_universe_member_member U v y pU hv hy))))
+                 (fn (le : (CardLessEq W v)) =>
+                   (thm_universe_not_card_less_eq_member U v pU hv
+                     (thm_card_less_eq_transitive U (BinInter U ON) v (thm_universe_card_less_eq_its_ordinals U pU)
+                       (thm_card_less_eq_transitive (BinInter U ON) W v
+                         (thm_subclass_implies_card_less_eq (BinInter U ON) W
+                           (typed (Subclass (BinInter U ON) W)
+                             (fn (z : Class) (hz : (In z (BinInter U ON))) =>
+                               (thm_subset_member (BinInter W ON) W (thm_inter_subset_left W ON) z
+                                 (thm_subset_member (BinInter U ON) (BinInter W ON) s z hz)))))
+                         le))))))
              x (thm_member_is_set x U hx) hx))));
 
 subsection "The universal class injects into the ordinals";

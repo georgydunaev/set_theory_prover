@@ -14,6 +14,7 @@
 \newcommand{\sourcefile}[2]{\code{#2}}
 
 \newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
 \newtheorem{remark}{Remark}
 \newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
@@ -31,6 +32,12 @@
 % A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML), as in mktd3_rules.tex.
 \newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
+% The coding of functions and pairs by sets.
+\newcommand{\lamset}{\mathsf{lam}}
+\newcommand{\appset}{\mathsf{app}}
+\newcommand{\Piset}{\boldsymbol{\Pi}}
+\newcommand{\Sigmaset}{\boldsymbol{\Sigma}}
+\newcommand{\pairset}[2]{\langle #1,#2\rangle}
 
 \title{Models of MKTD3}
 \author{Obelisk project (set\_theory\_prover)}
@@ -106,8 +113,8 @@ so false decodes to the empty carrier and true to the singleton $\{\ast\}$).
       conservatively assigns $\Class:\LargeType 1$), and $V_{\lambda_i}\in V_{\lambda_{i+1}}$.
 \item \emph{Small universe hierarchy and one-way subsumption:} $U_n = V_{\mu_n}\in V_{\mu_{n+1}} = U_{n+1}$;
       $\omega,\{0,1\}\in V_{\mu_0}=U_0$; every proposition decodes to a subset of $\{\ast\}\in U_0$;
-      since each $\mu_m$ is strongly inaccessible, $U_m$ is closed under set-theoretic dependent
-      products, dependent sums, disjoint unions, finite sequences, binary trees and well-founded
+      since each $\mu_m$ is strongly inaccessible, $U_m$ is closed under dependent
+      products and sums (Lemma~\ref{lem:coding}(3)), disjoint unions, finite sequences, binary trees and well-founded
       W-trees over families in $U_m$; $U_m\subseteq U_n$ for $m\le n$; and
       $U_m\subseteq V_\kappa\subseteq V_{\lambda_0}\subseteq V_{\lambda_i}$, validating one-way
       subsumption from $\Small m$ into $\LargeType i$. Neither $V_\kappa$ nor $\mathcal P(V_\kappa)$
@@ -116,35 +123,68 @@ so false decodes to the empty carrier and true to the singleton $\{\ast\}$).
 
 \section{Denotation of types and terms, and soundness of conversion}
 
+\paragraph{Functions and pairs.}
+A proposition is a small type, so a variable $X{:}\Small 0$ may be replaced by one. Then $\Pi n{:}\Nat.\,X$, a type
+of data functions, becomes a proposition. If functions were their graphs, the value would change with it, from the set
+that contains the constant function $\ast$ on $\omega$ to the truth value $1=\{\emptyset\}$. The following coding of functions, due to
+Aczel \cite{Aczel99}, gives both the same value. Pairs are coded in the same way, since
+$\Sigma x{:}A.\,B$ is a proposition when $A$ and $B$ are.
+
+\begin{definition}
+For a set $A$ and sets $b(a)$, $a\in A$, let
+\[
+ \lamset(A,b)=\{(a,y)\mid a\in A,\ y\in b(a)\},\qquad \appset(f,a)=\{y\mid (a,y)\in f\}.
+\]
+For sets $a,b$ let $\pairset ab=(\{0\}\times a)\cup(\{1\}\times b)$, with the projections $\appset(p,0)$ and $\appset(p,1)$.
+For sets $B(a)$, $a\in A$, let
+\[
+ \Piset(A,B)=\{\lamset(A,b)\mid b(a)\in B(a)\text{ for all }a\in A\},\qquad
+ \Sigmaset(A,B)=\{\pairset ab\mid a\in A,\ b\in B(a)\}.
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:coding}
+\begin{enumerate}[nosep]
+\item $\appset(\lamset(A,b),a)=b(a)$ for $a\in A$. If $f\in\Piset(A,B)$, then $\appset(f,a)\in B(a)$ for $a\in A$, and
+      $f=\lamset(A,a\mapsto\appset(f,a))$; so two elements of $\Piset(A,B)$ with the same values are equal.
+      The projections of $\pairset ab$ are $a$ and $b$, and every $p\in\Sigmaset(A,B)$ is the pair of its projections.
+\item If every $B(a)$ is $0$ or $1$, then $\Piset(A,B)$ is $1$ if every $B(a)$ is $1$, and $0$ otherwise. If also $A$ is $0$ or $1$, then
+      $\Sigmaset(A,B)$ is $1$ if $A=1$ and $B(\ast)=1$, and $0$ otherwise.
+\item If $\lambda$ is strongly inaccessible, $A\in V_\lambda$ and every $B(a)\in V_\lambda$, then $\Piset(A,B)$ and $\Sigmaset(A,B)$ are in $V_\lambda$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) is immediate from the definitions. (2) If some $B(a)=0$, there is no $b$, and $\Piset(A,B)=0$. Otherwise the only
+$b$ has $b(a)=\emptyset$ for all $a$, and $\lamset(A,b)=\emptyset$. For $\Sigmaset$: $\pairset\emptyset\emptyset=\emptyset$. (3) As $|A|<\lambda$ and $\lambda$ is
+regular, there is a limit ordinal $\beta<\lambda$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Every $\lamset(A,b)$ and every $\pairset ab$ is a subset of $V_\beta$,
+so both sets are subsets of $V_{\beta+1}\in V_\lambda$.
+\end{proof}
+
+\paragraph{The interpretation.}
 Let $\rho$ assign to each local variable (\termctor{Var}) $(x{:}A)\in C$ an element
 $\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and suppose every postulated constant (\termctor{Const})
 $(c{:}A)\in\Sigma_0$ is assigned an element $\llbracket c\rrbracket\in\mathrm{El}(\llbracket A\rrbracket)$
 (verified in Section~\ref{sec:constants}). Direct acyclic defined constants $c:=t$ denote
-$\llbracket t\rrbracket$. Every term whose type is a proposition ($A:\Prop$) denotes $\ast=\emptyset$.
-For non-propositional terms and type formers, $\llbracket\cdot\rrbracket_\rho$ is defined
-compositionally using ambient ZFC ordered pairs $(a,b)$:
+$\llbracket t\rrbracket$. The value $\llbracket\cdot\rrbracket_\rho$ is defined
+compositionally. No clause asks whether a type is a proposition; that every proof denotes
+$\ast=\emptyset$ follows from Theorem~\ref{thm:sound}, because a true proposition has no other element. The pairs $(a,b)$ are those of ZFC:
 \begin{itemize}[nosep]
 \item \emph{Arithmetic} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $\llbracket\underline k\rrbracket=k\in\omega$,
       $\llbracket\mathsf{succ}\,t\rrbracket=\llbracket t\rrbracket+1$, and
       $\llbracket\natrec(P,b_0,s_0,t)\rrbracket = r(\llbracket t\rrbracket)$ where
-      $r(0)=\llbracket b_0\rrbracket$ and $r(k+1)=\llbracket s_0\rrbracket(k)(r(k))$.
-\item \emph{Dependent products} (\termctor{Pi}, \termctor{Lam}, \termctor{App}): if $B$ has sort $\Prop$, $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = 1$
-      iff $\llbracket B\rrbracket_{\rho[x\mapsto a]}=1$ for all
-      $a\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and $0$ otherwise; if $B$ has a computational
-      sort, it is the ZFC set of dependent functions $f$ on
-      $\mathrm{El}(\llbracket A\rrbracket_\rho)$ with
-      $f(a)\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})$. For data functions,
-      $\llbracket\lambda x{:}A.\,t\rrbracket_\rho = (a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$
-      and $\llbracket f\,u\rrbracket_\rho = \llbracket f\rrbracket_\rho(\llbracket u\rrbracket_\rho)$.
-\item \emph{Dependent sums} (\termctor{Sigma}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}): if both $A$ and $B$ have sort $\Prop$,
-      $\llbracket\Sigma x{:}A.\,B\rrbracket_\rho = 1$ iff both equal $1$, else $0$; otherwise
-      $\{(a,b)\mid a\in\mathrm{El}(\llbracket A\rrbracket_\rho),\
-      b\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})\}$, with
-      $\llbracket(t,u)\rrbracket=(\llbracket t\rrbracket,\llbracket u\rrbracket)$ and ambient
-      projections for $\fst,\snd$.
+      $r(0)=\llbracket b_0\rrbracket$ and $r(k+1)=\appset(\appset(\llbracket s_0\rrbracket,k),r(k))$.
+\item \emph{Dependent products} (\termctor{Pi}, \termctor{Lam}, \termctor{App}):
+      $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = \Piset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket B\rrbracket_{\rho[x\mapsto a]})$,
+      $\llbracket\lambda x{:}A.\,t\rrbracket_\rho = \lamset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$
+      and $\llbracket f\,u\rrbracket_\rho = \appset(\llbracket f\rrbracket_\rho,\llbracket u\rrbracket_\rho)$. If $B$ is a proposition,
+      the product is $1$ iff $B$ is true for all $a$ (Lemma~\ref{lem:coding}(2)).
+\item \emph{Dependent sums} (\termctor{Sigma}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}):
+      $\llbracket\Sigma x{:}A.\,B\rrbracket_\rho = \Sigmaset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket B\rrbracket_{\rho[x\mapsto a]})$,
+      $\llbracket(t,u)\rrbracket=\pairset{\llbracket t\rrbracket}{\llbracket u\rrbracket}$, and $\fst,\snd$ are the
+      projections. If $A$ and $B$ are propositions, the sum is $1$ iff both are true.
 \item \emph{Identity} (\termctor{Id}, \termctor{Refl}, \termctor{Transport}): $\llbracket\Id_A(t,u)\rrbracket_\rho = 1$ if
       $\llbracket t\rrbracket_\rho = \llbracket u\rrbracket_\rho$ and $0$ otherwise; both
-      $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ inhabit $\Prop$-types and denote $\ast$.
+      $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ are proofs, and their value is $\ast$.
 \item \emph{Lists, sums, and binary trees} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}): $\llbracket\mathsf{List}(A)\rrbracket$ is the set of
       finite sequences over $\mathrm{El}(\llbracket A\rrbracket)$ ($\mathsf{nil}=\langle\rangle$,
       $\mathsf{cons}$ prepends, $\mathsf{listrec}$ recurses on length);
@@ -156,28 +196,29 @@ compositionally using ambient ZFC ordered pairs $(a,b)$:
 \item \emph{W-types} (\termctor{TW}, \termctor{Sup}, \termctor{WRec}): for $\mathsf{W}(A,B)$ at universe cardinal $\lambda\in\{\mu_m,\lambda_i\}$,
       define transfinite stages $W_0=\emptyset$,
       $W_{\alpha+1}=W_\alpha\cup\{(a,f)\mid a\in\mathrm{El}(\llbracket A\rrbracket),\
-      f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\alpha\}$, and
+      f\in\Piset(B_a,W_\alpha)\}$ with $B_a=\appset(\llbracket B\rrbracket,a)$, and
       $W_\delta=\bigcup_{\alpha<\delta}W_\alpha$ at limit $\delta$, putting
       $\llbracket\mathsf{W}(A,B)\rrbracket = W_\lambda$. Because every arity carrier lies in
-      $V_\lambda$ and $\lambda$ is regular, every $f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\lambda$
-      has bounded stage image in some $W_\alpha$ ($\alpha<\lambda$), so $W_\lambda$ is a fixed point
+      $V_\lambda$ and $\lambda$ is regular, the values of every $f\in\Piset(B_a,W_\lambda)$
+      lie in one $W_\alpha$ with $\alpha<\lambda$, so $W_\lambda$ is
       closed under $\llbracket\mathsf{sup}(A,B,x_0,s_0)\rrbracket = (\llbracket x_0\rrbracket,\llbracket s_0\rrbracket)$
-      with $W_\lambda\subseteq V_\lambda$, and $\mathsf{wrec}$ is defined by transfinite recursion
-      $r((a,f))=\llbracket e\rrbracket(a)(f)(r\circ f)$ on minimal stage rank.
+      with $W_\lambda\subseteq V_\lambda$. It is the least set closed in this way, so it does not depend on the choice of $\lambda$.
+      $\mathsf{wrec}$ is defined by transfinite recursion on the least stage:
+      $r((a,f))$ is the value of $\llbracket e\rrbracket$ at $a$, at $f$ and at $\lamset(B_a,\,b\mapsto r(\appset(f,b)))$.
 \item \emph{Local binding} (\termctor{Let}):
       $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho = \llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
 \end{itemize}
 Strong inaccessibility of each $\lambda_i$ (and $\mu_m$) ensures that dependent function spaces,
 dependent sums, finite sequences, tagged unions, binary trees and $W_{\lambda_i}$ remain inside
-$V_{\lambda_i}$ (with propositional domains/codomains contributing $\{\emptyset\}$ or $\{\ast\}\in V_{\lambda_0}$).
+$V_{\lambda_i}$; the truth values are in $V_{\mu_0}$.
 
 \paragraph{Semantic soundness of conversion.}
 Structural induction on capture-avoiding substitution yields
-$\llbracket t[u/x]\rrbracket_\rho = \llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$.
-Consequently every generating rule of $\conv$ holds as a set-theoretic equality of denotations:
-$\beta$ and $\zeta$ by the substitution lemma; $\eta$ by function extensionality on ZFC graphs;
-$(\fst\,p,\snd\,p)\conv p$ because every element of $\llbracket\Sigma x{:}A.B\rrbracket$ is a pair, or
-is $\ast$ when both components are propositions;
+$\llbracket t[u/x]\rrbracket_\rho = \llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$, also when a
+proposition replaces a variable for small types, since no clause depends on the sort of a type.
+Consequently every generating rule of $\conv$ holds for typed terms as a set-theoretic equality of denotations:
+$\beta$ and $\zeta$ by the substitution lemma and Lemma~\ref{lem:coding}(1); $\eta$ and
+$(\fst\,p,\snd\,p)\conv p$ by Lemma~\ref{lem:coding}(1);
 $\fst/\snd$ and the five recursor equations by the defining clauses of pairs and $r$; acyclic
 $\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ (as well as any
 recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
@@ -185,7 +226,8 @@ recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
 \section{Constants, registered definitions, and postulates}\label{sec:constants}
 
 \paragraph{Constants and registered definitions.}
-Interpret the class-theoretic constants of $\Sigma_0$ directly in the internal structure $M_\kappa$:
+Interpret the class-theoretic constants of $\Sigma_0$ directly in the internal structure $M_\kappa$. A constant of a function type is
+the function described here, coded with $\lamset$ in each argument:
 $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}$ as membership on $\mathcal P(V_\kappa)$
 ($X\in V_\kappa\wedge X\in Y$), $\modellink{MKTD3/symbols/True.html}{\code{True}}=1$,
 $\modellink{MKTD3/symbols/False.html}{\code{False}}=0$ (\code{false\_intro} and \code{false\_elim} denote $\ast$: no
@@ -229,8 +271,8 @@ $\ast\in\mathrm{El}(1)$:
 \item \emph{Classical logic, funext, and proof irrelevance:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}} and
       \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} hold because
-      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} holds because function
-      spaces denote ZFC function graphs and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
+      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} holds because functions
+      with the same values are equal (Lemma~\ref{lem:coding}(1)) and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
       holds because all proof terms denote $\ast$.
 \item \emph{Morse--Kelley, Tarski, and global choice axioms:}
       \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},
@@ -256,7 +298,7 @@ $\ast\in\mathrm{El}(1)$:
 Call $\rho$ \emph{typed for $C$} if $\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for every
 $(x{:}A)\in C$.
 
-\begin{theorem}[Semantic soundness of the reference typing rules]
+\begin{theorem}[Semantic soundness of the reference typing rules]\label{thm:sound}
 If $C\vdash t\Rightarrow A$ or $C\vdash t\Leftarrow A$ in $\Sigma_0$, then for every assignment
 $\rho$ typed for $C$, $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ (and
 if $A$ is a sort $s\in\mathcal S$, $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$). In
@@ -266,9 +308,8 @@ $\Sigma_0$.
 \begin{proof}
 By structural induction on the typing derivation. Variables and constants (\termctor{Var}, \termctor{Const}) hold by typedness of
 $\rho$ and Section~\ref{sec:constants}; sorts and base types (\termctor{TProp}, \termctor{TSet}, \termctor{TClass}, \termctor{TNat}, \termctor{Universe}, \termctor{SmallUniverse}), smallness and one-way subsumption by
-Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections (\termctor{Pi}, \termctor{Sigma}, \termctor{Lam}, \termctor{App}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}) by the function-space and
-Cartesian-product clauses together with the semantic substitution lemma and strong-inaccessibility
-closure; $\Id$-formation (\termctor{Id}) because $\llbracket\Id_A(t,u)\rrbracket_\rho\in\{0,1\}=\llbracket\Prop\rrbracket$; $\refl$ and $\mathsf{transport}$ (\termctor{Refl}, \termctor{Transport}) because semantic conversion gives
+Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections (\termctor{Pi}, \termctor{Sigma}, \termctor{Lam}, \termctor{App}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}) by Lemma~\ref{lem:coding}
+together with the semantic substitution lemma; part (2) puts products and sums with sort $\Prop$ into $\{0,1\}$, part (3) the others into their universes; $\Id$-formation (\termctor{Id}) because $\llbracket\Id_A(t,u)\rrbracket_\rho\in\{0,1\}=\llbracket\Prop\rrbracket$; $\refl$ and $\mathsf{transport}$ (\termctor{Refl}, \termctor{Transport}) because semantic conversion gives
 $\llbracket u\rrbracket=\llbracket v\rrbracket$ and $\llbracket P\,x\rrbracket=\llbracket P\,y\rrbracket$,
 each inhabited by $\ast$; the five recursors and constructors (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}, \termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}, \termctor{TW}, \termctor{Sup}, \termctor{WRec}) by induction on $\omega$, list length,
 sum tag, tree depth, and W-stage ordinal $\alpha<\lambda$; $\mathsf{let}$ (\termctor{Let}) by the substitution lemma

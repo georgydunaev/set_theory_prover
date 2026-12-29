@@ -238,8 +238,8 @@ Specific targets, in order.
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
      (mktd1/library/grothendieck_universe.ML); the universes are those that contain omega.
-  d. Long term: prove thm_loeb and thm_second_incompleteness in the pedestal. This needs coding of syntax inside the theory,
-     starting from the small case of SubstVar.
+  d. Prove thm_loeb and thm_second_incompleteness in the pedestal. Done 2026-12-28 as theorems of 𝒯 about codes, from the premise
+     DerivesLoebSteps(l, k) (mktd1/library/syntax_code_loeb.ML). Open: prove this premise for one list l (GitHub #111).
 
 How to tell it is achieved.
   - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list
@@ -258,7 +258,7 @@ Meaning. Output: every checked statement can be read in ordinary notation and pa
 paper. Input, later: a mathematician writes statements and proofs in a notation close to the
 textbook and gets error messages in mathematical words.
 
-Where we are. Entry pages show Unicode, LaTeX and ASCII forms and a plain-words row; the book
+Where we are. Entry pages show Unicode and ASCII forms and a plain-words row; the book
 includes the generated LaTeX statements. The printer still flattens the syntax tree to a string
 and scans it again (#8097). There is a parser (program/mktd1/ansii_parser.ML) but no documented input
 language.

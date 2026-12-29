@@ -16,6 +16,30 @@ term theorem thm_unit_eta :
           (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p) (refl Tt)))
       (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q)) u));
 
+# A function on Empty, Unit or Bool has the values of the function given by its cases. The induction principles below use this.
+term theorem thm_empty_function_values :
+  (Pi (T : LargeType 0) (s : (Pi (_ : Empty) -> T)) (e : Empty) -> (Id T (EmptyElim T e) (s e)))
+  := (fn (T : LargeType 0) (s : (Pi (_ : Empty) -> T)) (e : Empty) =>
+       (wrec Unit (fn (w_u : Unit) => Unit) (fn (w_e : Empty) => (Id T (EmptyElim T e) (s e)))
+         (fn (w_ax : Unit) (w_as : (Pi (w_ay : Unit) -> Empty)) (w_ak : (Pi (w_ay : Unit) -> (Id T (EmptyElim T e) (s e)))) => (w_ak Tt))
+         e));
+
+term theorem thm_unit_function_values :
+  (Pi (T : LargeType 0) (s : (Pi (_ : Unit) -> T)) (y : Unit) -> (Id T (s Tt) (s y)))
+  := (fn (T : LargeType 0) (s : (Pi (_ : Unit) -> T)) (y : Unit) =>
+       (transport Unit (fn (w_y : Unit) => (Id T (s Tt) (s w_y))) Tt y (thm_unit_eta y) (refl (s Tt))));
+
+term theorem thm_bool_function_values :
+  (Pi (T : LargeType 0) (s : (Pi (_ : Bool) -> T)) (b : Bool) ->
+    (Id T (sum_rec Unit Unit (fn (w_b : Bool) => T) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) b) (s b)))
+  := (fn (T : LargeType 0) (s : (Pi (_ : Bool) -> T)) (b : Bool) =>
+       (sum_rec Unit Unit
+         (fn (w_b : Bool) =>
+           (Id T (sum_rec Unit Unit (fn (w_b2 : Bool) => T) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b) (s w_b)))
+         (fn (w_v : Unit) => (thm_unit_function_values T (fn (w_u : Unit) => (s (inl Unit Unit w_u))) w_v))
+         (fn (w_v : Unit) => (thm_unit_function_values T (fn (w_u : Unit) => (s (inr Unit Unit w_u))) w_v))
+         b));
+
 term theorem thm_natw_zero_not_succ :
   (Pi (n : NatW) (h : (Id NatW (SuccW n) ZeroW)) -> False)
   := (fn (n : NatW) (h : (Id NatW (SuccW n) ZeroW)) =>
@@ -53,12 +77,7 @@ term theorem thm_natw_induction :
                        (fn (w_f : (Pi (_ : Empty) -> NatW)) => (Id NatW ZeroW (sup Bool NatArity (inl Unit Unit Tt) w_f)))
                        (fn (w_e : Empty) => (EmptyElim NatW w_e)) s
                        (pst_funext Empty (fn (w_fx : Empty) => NatW) (fn (w_e : Empty) => (EmptyElim NatW w_e)) s
-                         (fn (w_e : Empty) =>
-                           (wrec Unit (fn (w_u : Unit) => Unit)
-                             (fn (w_e2 : Empty) => (Id NatW ((fn (w_e : Empty) => (EmptyElim NatW w_e)) w_e) (s w_e)))
-                             (fn (w_ax : Unit) (w_as : (Pi (w_ay : Unit) -> Empty)) (w_ak : (Pi (w_ay : Unit) -> (Id NatW ((fn (w_e : Empty) => (EmptyElim NatW w_e)) w_e) (s w_e)))) =>
-                               (w_ak Tt))
-                             w_e)))
+                         (thm_empty_function_values NatW s))
                        (refl ZeroW)))
                    pz))
                (fn (u : Unit) (s : (Pi (w_y : (NatArity (inr Unit Unit u))) -> NatW)) (k : (Pi (w_y : (NatArity (inr Unit Unit u))) -> (P (s w_y)))) =>
@@ -71,9 +90,7 @@ term theorem thm_natw_induction :
                          (Id NatW (SuccW (s Tt)) (sup Bool NatArity (inr Unit Unit Tt) w_f)))
                        (fn (w_y : Unit) => (s Tt)) s
                        (pst_funext Unit (fn (w_fx : Unit) => NatW) (fn (w_y : Unit) => (s Tt)) s
-                         (fn (w_y : Unit) =>
-                           (transport Unit (fn (w_y2 : Unit) => (Id NatW (s Tt) (s w_y2))) Tt w_y (thm_unit_eta w_y)
-                             (refl (s Tt)))))
+                         (thm_unit_function_values NatW s))
                        (refl (SuccW (s Tt)))))
                    (ps (s Tt) (k Tt))))
                x)
@@ -123,12 +140,7 @@ term theorem thm_listw_induction :
                          (Id (ListW A) (NilW A) (sup (Sum Unit A) (ListArity A) (inl Unit A Tt) w_f)))
                        (fn (w_e : Empty) => (EmptyElim (ListW A) w_e)) s
                        (pst_funext Empty (fn (w_fx : Empty) => (ListW A)) (fn (w_e : Empty) => (EmptyElim (ListW A) w_e)) s
-                         (fn (w_e : Empty) =>
-                           (wrec Unit (fn (w_u : Unit) => Unit)
-                             (fn (w_e2 : Empty) => (Id (ListW A) ((fn (w_e : Empty) => (EmptyElim (ListW A) w_e)) w_e) (s w_e)))
-                             (fn (w_ax : Unit) (w_as : (Pi (w_ay : Unit) -> Empty)) (w_ak : (Pi (w_ay : Unit) -> (Id (ListW A) ((fn (w_e : Empty) => (EmptyElim (ListW A) w_e)) w_e) (s w_e)))) =>
-                               (w_ak Tt))
-                             w_e)))
+                         (thm_empty_function_values (ListW A) s))
                        (refl (NilW A))))
                    pn))
                (fn (h : A) (s : (Pi (w_y : (ListArity A (inr Unit A h))) -> (ListW A))) (k : (Pi (w_y : (ListArity A (inr Unit A h))) -> (P (s w_y)))) =>
@@ -138,9 +150,7 @@ term theorem thm_listw_induction :
                        (Id (ListW A) (ConsW A h (s Tt)) (sup (Sum Unit A) (ListArity A) (inr Unit A h) w_f)))
                      (fn (w_y : Unit) => (s Tt)) s
                      (pst_funext Unit (fn (w_fx : Unit) => (ListW A)) (fn (w_y : Unit) => (s Tt)) s
-                       (fn (w_y : Unit) =>
-                         (transport Unit (fn (w_y2 : Unit) => (Id (ListW A) (s Tt) (s w_y2))) Tt w_y (thm_unit_eta w_y)
-                           (refl (s Tt)))))
+                       (thm_unit_function_values (ListW A) s))
                      (refl (ConsW A h (s Tt))))
                    (pc h (s Tt) (k Tt))))
                x)
@@ -195,12 +205,7 @@ term theorem thm_treew_induction :
                        (Id (TreeW A) (LeafW A a) (sup (Sum A Unit) (TreeArity A) (inl A Unit a) w_f)))
                      (fn (w_e : Empty) => (EmptyElim (TreeW A) w_e)) s
                      (pst_funext Empty (fn (w_fx : Empty) => (TreeW A)) (fn (w_e : Empty) => (EmptyElim (TreeW A) w_e)) s
-                       (fn (w_e : Empty) =>
-                         (wrec Unit (fn (w_u : Unit) => Unit)
-                           (fn (w_e2 : Empty) => (Id (TreeW A) ((fn (w_e : Empty) => (EmptyElim (TreeW A) w_e)) w_e) (s w_e)))
-                           (fn (w_ax : Unit) (w_as : (Pi (w_ay : Unit) -> Empty)) (w_ak : (Pi (w_ay : Unit) -> (Id (TreeW A) ((fn (w_e : Empty) => (EmptyElim (TreeW A) w_e)) w_e) (s w_e)))) =>
-                             (w_ak Tt))
-                           w_e)))
+                       (thm_empty_function_values (TreeW A) s))
                      (refl (LeafW A a)))
                    (pl a)))
                (fn (u : Unit) (s : (Pi (w_y : (TreeArity A (inr A Unit u))) -> (TreeW A))) (k : (Pi (w_y : (TreeArity A (inr A Unit u))) -> (P (s w_y)))) =>
@@ -224,23 +229,7 @@ term theorem thm_treew_induction :
                            (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt)))
                              (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
                          s
-                         (fn (w_b : Bool) =>
-                           (sum_rec Unit Unit
-                             (fn (w_b3 : Bool) =>
-                               (Id (TreeW A)
-                                 (
-                                   (fn (w_b : Bool) =>
-                                     (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt)))
-                                       (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
-                                   w_b3)
-                                 (s w_b3)))
-                             (fn (w_v : Unit) =>
-                               (transport Unit (fn (w_v2 : Unit) => (Id (TreeW A) (s (inl Unit Unit Tt)) (s (inl Unit Unit w_v2))))
-                                 Tt w_v (thm_unit_eta w_v) (refl (s (inl Unit Unit Tt)))))
-                             (fn (w_v : Unit) =>
-                               (transport Unit (fn (w_v2 : Unit) => (Id (TreeW A) (s (inr Unit Unit Tt)) (s (inr Unit Unit w_v2))))
-                                 Tt w_v (thm_unit_eta w_v) (refl (s (inr Unit Unit Tt)))))
-                             w_b)))
+                         (thm_bool_function_values (TreeW A) s))
                        (refl (BranchW A (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt))))))
                    (pb (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt)) (k (inl Unit Unit Tt)) (k (inr Unit Unit Tt)))))
                x)
