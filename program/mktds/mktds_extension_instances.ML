@@ -126,5 +126,44 @@ struct
           (of_term is_numeral_ (pa_pair (next_numeral xx) (succ xy)))))
           (fn ([h1, h2, _], [h, e]) => (fn _ => move is_numeral (sym e) (impE (at_points next_is_numeral [h1, h2]) (said h (point [h1, h2] (pair_ (element h1) (element h2))))))
             | _ => raise MKTDS "next_numeral_proved")
+    val change_numeral = change_lemma is_numeral_
+    val numeral_is_proved =           (* all n q k. q is the numeral of n, and k that of q --> PA proves that q is the numeral of n *)
+      with_numbers (is_numeral_, is_numeral_) (fn es =>
+        let
+          fun goal w (k, q) = provable_point (symbol "code_for_term" [w, p_pair k q])
+          fun own n (w, _) = all_in q points (imp (numeral vq n) (all_in k points (imp (numeral vk vq) (goal w (vk, vq)))))
+          val r = element (hd R.closed_variables)
+          val claim = A.forall F.u_ (oimp (code_numeral (v F.u_) xn) (A.forall F.t_ (oimp (code_numeral (v F.t_) (v F.u_))
+                (Pr.provable (number "code_for_term" [r, number "pa_pair" [v F.t_, v F.u_]])))))
+          val w0 = #point is_numeral_
+          fun prove_ hm use =
+            let val (h1, h2) = (assume (numeral vq (element hm)), assume (numeral vk vq))
+            in all_points [q] (impI (concl h1) (all_points [k] (impI (concl h2) (use (h1, name_of_numeral [hq] h1, name_of_numeral [hk, hq] h2))))) end
+          (* s and t are names of q and m, and PA proves "s is the numeral of t": the same for k and q *)
+          fun shown_ hs m (n1, n2) (s1, s2) th =
+            let val ((s, _), (t, _)) = (named_parts s1, named_parts s2)
+                val whole = pair_ vq m
+            in use_law change_numeral hs [p_pair s t, p_pair vk vq, whole] [name_by hs [s1, s2] (p_pair s t, whole), name_by hs [n2, n1] (p_pair vk vq, whole), th] end
+          val base = prove_ zero_point (fn (h1, n1, n2) =>
+            let val hs = [hk, hq]
+                val e = is_zero_numeral hs h1
+                val s1 = move (named (symbol "number_pa_zero" [])) (sym e) (name_by hs [] (symbol "number_pa_zero" [], n0))
+            in shown_ hs zero_ (n1, n2) (s1, zero_is_named) zero_numeral_proved end)
+          fun step (hm, ih) =
+            let val m = element hm in prove_ (point [hm] (next m)) (fn (h1, n1, n2) =>
+              let val hs = [hm, hk, hq]
+              in next_parts hs h1 (goal w0 (vk, vq)) (fn hq' => fn e => fn kq => members (at_points numerals_exist [hq'], fn (hk', kk) =>
+                   let val hs = hq' :: hk' :: hs
+                       val (q', k') = (element hq', element hk')
+                       val th = impE (at_points (impE (at_points ih [hq']) kq) [hk']) kk
+                       val (m1, m2) = (name_of_numeral hs kk, name_of_numeral hs kq)
+                       val th = follow [is_numeral_] hs next_numeral_proved [m1, m2] [th]
+                       val s1 = move (named (symbol "number_pa_succ" [k'])) (sym e) (name_by hs [m1] (symbol "number_pa_succ" [k'], next_point q'))
+                   in shown_ hs (next m) (n1, n2) (s1, name_by hs [m2] (next_point q', next m)) th end)) end) end
+          val (w1, w2) = (P.point r, P.point (element (hd (tl R.closed_variables))))
+          fun there m th = moved_to (own m) (is_numeral_, is_numeral_) es th
+          fun here m th = moved (own m) es (renamed_to (own m (w1, w2)) th)
+          val th = number_induction claim (fn m => own m (w1, w2)) (there zero_ base) (fn (hm, ih) => there (next (element hm)) (step (hm, here (element hm) ih)))
+        in moved (fn ws => all_in n points (own vn ws)) es (renamed_to (all_in n points (own vn (w1, w2))) th) end)
   end
 end;
