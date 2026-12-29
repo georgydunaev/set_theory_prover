@@ -113,9 +113,11 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    - A finite set of numbers is named by two numbers, by Gödel's method with divisibility: done, `finite_sets_have_names`.
    - Codes and proofs are trees, built from two sets by pairs, and each tree has a number: done, `trees_have_numbers`, `number_is_unique`. The
      relation m is `proof_names`: the name of (u, a) is the number of this pair.
-4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula. A *certificate* is a finite set of
-   tuples "this is a formula", "this is the result of that substitution", "this is a proof of that", in which each tuple follows from
-   others by one rule. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.) A certificate can be much
-   larger than the proof, so the quantifier over certificates has no bound by a term. Rosser's method helps: p says "some certificate
-   answers yes, and no smaller one answers no". PA decides that for each number, since each question has a certificate for one answer.
-5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2, 4 and the fact that each question has a certificate.
+4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula.
+   - A *certificate* for a number n is a finite set of numbers of trees such as "x is not free in c", "e is the result of that substitution",
+     "u is a proof of a". It is right for all trees with numbers up to n: each of them is in the set exactly if a rule gives it from smaller
+     ones. So one certificate answers yes or no. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.)
+   - A certificate can be much larger than n, so the quantifier over certificates has no bound by a term. The formula p says "the least
+     certificate for n has n as a member". PA decides such a formula: done, `least_is_decided`.
+5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2, 4 and the fact that each number has a certificate. The instance
+   of p at a numeral is one code: done, `substitution_is_unique`.
