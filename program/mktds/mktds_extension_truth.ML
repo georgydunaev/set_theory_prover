@@ -637,7 +637,7 @@ struct
     fun induction env (y, c) base step =
       let
         val s = assignment_name (#hs env)
-        val m = V "m"
+        val m = fresh ()
         val hm = assume (mem (Var m) points)
         val at_m = reading_at env y c hm
         val hn = allInE P.next_point hm
@@ -645,7 +645,11 @@ struct
         val base' = impE (iffE2 (reading_at env y c P.zero_point)) base
         val ih = assume (holds c (update s y (Var m)))
         val step' = allInI m points (impI (concl ih) (impE (iffE2 at_n) (step (hm, impE (iffE1 at_m) ih))))
-        val th = impEs (allE s (allInE (allInE point_induction (is_plain y)) (over [] c))) [#hs env, base', step']
-      in allInI m points (impE (iffE1 at_m) (allInE th hm)) end
+        val th = impE (impE (allE s (allInE (allInE point_induction (is_plain y)) (over [] c))) (#hs env)) base'
+        (* the bound variable of the theorem has another name *)
+        val premise = case concl th of Node (_, _, [p, _]) => p | _ => raise MKTDS "induction"
+        val m' = case premise of Node (_, [m'], _) => m' | _ => raise MKTDS "induction"
+        val hm' = assume (mem (Var m') points)
+      in allInI m points (impE (iffE1 at_m) (allInE (impE th (allInI m' points (allInE step' hm'))) hm)) end
   end
 end;
