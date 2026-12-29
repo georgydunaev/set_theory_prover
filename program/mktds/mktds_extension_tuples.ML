@@ -33,8 +33,8 @@ struct
     (* ---- predicates ---- *)
     (* given: |- names are absent from parts of the formula c, as absent_in takes them *)
     type predicate = {code : expr, plain : thm, tree : thm, point : expr, known : expr -> expr * thm * thm}
-    fun predicate_of given_ c : predicate =
-      let val plain = R.over [] c
+    fun opaque_code given_ plain : predicate =
+      let val c = element plain
           val tree = allInE M.codes_are_trees (R.plain_is_code plain)
           val is_tree_ = truth [tree] ("says_tree", [c]) []
           val point_ = tree_point c
@@ -45,6 +45,7 @@ struct
                   SOME y => let val th = truth [tree] ("says_absent", [y, c]) [absent_in (given_ y) y c] in (table := (x, th) :: !table; th) end
                 | NONE => raise MKTDS "predicate_of: another name")
       in {code = c, plain = plain, tree = tree, point = point_, known = fn x => (point_, absent_ x, is_tree_)} end
+    fun predicate_of given_ c = opaque_code given_ (R.over [] c)
     fun define_predicate given_ (name, c) = (define_term (name, [], c); constructors := !constructors @ [name]; predicate_of given_ (sy name []))
     (* a symbol for what the predicate says of the number n *)
     fun name_predicate (p : predicate) symbol_ =
