@@ -96,14 +96,14 @@ struct
                                else let val e = R.definition u in trans e (view (definiens e)) end
       | _ => refl u
     fun shape u = definiens (view u)
-    val answers = ref [] : ((expr * expr) * bool) list ref
+    val answers = ref [] : (((expr * expr) list * expr * expr) * bool) list ref
     fun facts_of hyps = List.map (fn h => case concl h of Node (_, _, [_, s, t]) => (s, t) | _ => raise MKTDS "less_by") hyps
     fun can_most hyps (s, t) = s = t orelse s = zero_ orelse can hyps (s, t) orelse
           List.exists (fn (s', r) => s' = s andalso can_most (List.filter (fn h => h <> (s', r)) hyps) (r, t)) hyps
     and can hyps (s, t) =
-      case List.find (fn (x, _) => x = (s, t)) (!answers) of
+      case List.find (fn ((hs, s', t'), _) => s' = s andalso t' = t andalso hs = hyps) (!answers) of
         SOME (_, b) => b
-      | NONE => let val b = s <> t andalso look hyps (s, t) in (if null hyps then answers := ((s, t), b) :: !answers else (); b) end
+      | NONE => let val b = s <> t andalso look hyps (s, t) in (answers := ((hyps, s, t), b) :: !answers; b) end
     and look hyps (s, t) = case shape t of
         Node ("point_pair", _, [_, c, d]) =>
           can_most hyps (s, c) orelse can_most hyps (s, d) orelse

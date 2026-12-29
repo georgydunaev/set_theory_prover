@@ -543,11 +543,11 @@ struct
               fun way (p, y, f) = impI p (let val hy = assume (mem (Var y) t) in allInI y t (impE (f (impE (allE (Var y) all_) hy)) (allInE (assume p) hy)) end)
           in iffI (way (p, y, iffE1)) (way (q, x, iffE2)) end
       | (Node ("ExIn", [x], [t, a]), Node ("ExIn", [y], [_, b])) =>
-          let val out = impI p (members (assume p, fn (hw, h) =>
-                    let val w = element hw in exInI y b hw (impE (iffE1 (cut hw (congruence leaf (put [] w x a) (put [] w y b)))) h) end))
-              val back = impI q (members (assume q, fn (hw, h) =>
-                    let val w = element hw in exInI x a hw (impE (iffE2 (cut hw (congruence leaf (put [] w x a) (put [] w y b)))) h) end))
-          in iffI out back end
+          let val w = fresh ()
+              val hw = assume (mem (Var w) t)
+              val all_ = allI w (impI (concl hw) (congruence leaf (put [] (Var w) x a) (put [] (Var w) y b)))     (* [WHY] once, else the time doubles at each level *)
+              fun way (p, y, b, f) = impI p (members (assume p, fn (hw, h) => exInI y b hw (impE (f (impE (allE (element hw) all_) hw)) h)))
+          in iffI (way (p, y, b, iffE1)) (way (q, x, a, iffE2)) end
       | _ => leaf p q
     fun other_names p q = congruence (fn _ => fn _ => raise MKTDS "other_names: different formulas") p q
     fun renamed_to q th = impE (iffE1 (other_names (concl th) q)) th
