@@ -118,7 +118,8 @@ local
       val (l,m) = list facts
     in step operator [subject name,subject l] [name,l,m] end
   val emptySetName = nameMember (case emp of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the empty set")
-  val pairName = nameMember (case pr (emp,emp) of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the pair")
+  (* [WHY] Named (#29), as the code terms of the numerals below: every proof about code terms of pairs uses it. *)
+  val pairName = nameMemberAs "lem_pair_symbol_is_name" (case pr (emp,emp) of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the pair")
   fun fold def args K th = rw (eqSym (unf def args)) (In (#1 (dest_eq (concl (unf def args)))) K) th
   fun freeOf x t = In t (notFreeCodes x)
 in
@@ -145,7 +146,9 @@ in
   (* the i-th pair of the rules is a set, from its premises *)
   (* m : (a,b) in K ==> a set /\ b set *)
   fun partSets m = partsAreSets (in_set m)
-  fun numeralCodeTerm k = use (allE lem_numeral_code_is_term [digits k]) (nameMember (Int.toString k))
+  val numeralCodeTerms = List.tabulate (pairPlace - 1,fn i => let val k = Int.toString (i + 1) in
+    DefGen.verify ("lem_code_term_of_" ^ k) (use (allE lem_numeral_code_is_term [digits (i + 1)]) (nameMember k)) end)
+  fun numeralCodeTerm k = List.nth (numeralCodeTerms,k - 1)
   fun rulePairSet i facts =
     if i = 0 then pairIsSet emptySet (in_set lem_empty_set_code_is_term)
     else if i < pairPlace then pairIsSet (numeralSet i) (in_set (numeralCodeTerm i))
