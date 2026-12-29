@@ -20,8 +20,8 @@ struct
     fun place i = List.nth (F.places, i)
     fun names n = List.take (F.places, n)
     val v = variable o place
-    fun arguments_of th = case concl th of Node (_, _, [_, Node (_, _, _ :: us)]) => us | _ => raise MKTDS "arguments_of"
   in
+    fun arguments_of th = case concl th of Node (_, _, [_, Node (_, _, _ :: us)]) => us | _ => raise MKTDS "arguments_of"
     fun symbol f us = sy ("point_" ^ f) (vh_ :: us)
     fun judgement (s, us) = is_true (number_says (s, us))
     (* ---- rules applied ---- *)
