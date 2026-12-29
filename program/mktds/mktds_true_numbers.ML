@@ -117,25 +117,24 @@ struct
             val back = L.symmetric hs e
           in close_def_with [] (G.checked vp vn va vb) (andI2 (moved_less hs back less) (moved_member hs (va, vb) back here)) end))
       in allIs [p, j, n, t, a, b] (impIs (List.map concl ([hj, h, hn, h0, hb, h'] @ List.take (closed_abn, 2))) th) end
-    (* the number of "x is a tree": x has a number *)
-    val tree_numbers_known =
+    (* a tree with the number of a pair is a pair of trees with the numbers c and d *)
+    fun parts_form (c, d) u = ex_in a trees (ex_in b trees (conjs [eq u (pair va vb), is_number c va, is_number d vb]))
+    val number_of_pair_has_parts =
       let
-        val c = C.tree_code (fn u => u) (says ("says_tree", [vk]))
-        val (hj, hk, h) = (assume (mem vj truths), assume (mem vk numerals), assume (is_number c vj))
-        val goal = ex t (conj (mem vt trees) (is_number vk vt))
+        val (cc, cd, h) = (assume (mem vc closed_terms), assume (mem vd closed_terms), assume (is_number (F.pa_pair vc vd) vj))
+        val goal = parts_form (vc, vd) vj
         val tj = #1 (C.number_parts h)
-        val ck = number_closed hk
         val th = C.with_value h (fn (hm, km, e) =>
           let
             val m = A.element hm
-            val pair_ = M.code_pair p0 vk
-            val hs = [ck, number_closed hm]
-            val e' = up_to ["number_says_tree", F.pa_pair_name] (is pair_ m) e
+            val pair_ = M.code_pair vc vd
+            val hs = [cc, cd, number_closed hm]
+            val e' = up_to [F.pa_pair_name] (is pair_ m) e
             fun impossible number eq_ use =      (* j is 0 or {0} *)
               let val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 number) number
               in N.absurd goal (use (move (fn w => is pair_ w) same e')) end
-            val down = M.number_pair p0 vk
-            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at N.succ_not_zero hs [succ down] [e])
+            val down = M.number_pair vc vd
+            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at N.succ_not_zero hs [succ down] [L.chain hs [L.calculate hs (succ (succ down)) pair_, e]])
             val case1 = fn eq_ => impossible O.number_1 eq_ (fn e =>
               L.law_at N.succ_not_zero hs [down] [L.law_at N.plus_cancels hs [succ p0, succ down, p0]
                 [L.chain hs [L.calculate hs (plus (succ p0) (succ down)) pair_, e, L.calculate hs (succ p0) (plus (succ p0) p0)]]])
@@ -147,12 +146,25 @@ struct
                   val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 r) r
                   val e3 = L.chain hs [move (fn w => is pair_ w) same e', L.symmetric hs e2]
                   val two = succ (succ p0)
-                  val (u1, u2) = (M.number_pair p0 vk, M.number_pair x y)
+                  val (u1, u2) = (M.number_pair vc vd, M.number_pair x y)
                   val inside = L.law_at N.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
-                  val both = L.law_at (impE M.number_pair_injective hc) hs [p0, vk, x, y] [inside]
-                  val s = A.element h2
-                in exI t (conj (mem vt trees) (is_number vk vt)) s (andI2 h2 (C.number_by (h2, ck, #1 n2, #2 n2, andE2 both))) end)))))
+                  val both = L.law_at (impE M.number_pair_injective hc) hs [vc, vd, x, y] [inside]
+                  val (s, t) = (A.element h1, A.element h2)
+                in exInI a (ex_in b trees (conjs [eq vj (pair va vb), is_number vc va, is_number vd vb])) h1
+                     (exInI b (conjs [eq vj (pair s vb), is_number vc s, is_number vd vb]) h2 (andIs [eq_,
+                       C.number_by (h1, cc, #1 n1, #2 n1, andE1 both), C.number_by (h2, cd, #1 n2, #2 n2, andE2 both)])) end)))))
           in R.alternatives goal (allInE R.tree_forms tj) [case0, case1, case2] end)
+      in allIs [j, c, d] (impIs [concl cc, concl cd, concl h] th) end
+    (* use gets |- a in trees, |- b in trees, |- j = (a, b), |- isNumberOf(c, a) and |- isNumberOf(d, b), from |- isNumberOf(pa_pair c d, j) *)
+    fun with_parts_of (cc, cd) h use =
+      members (impEs (at_with [] [#2 (ends h), A.element cc, A.element cd] number_of_pair_has_parts) [cc, cd, h], fn (ha, th) =>
+        members (th, fn (hb, th) => let val [e, n1, n2] = parts 3 th in use (ha, hb, e, n1, n2) end))
+    (* the number of "x is a tree": x has a number *)
+    val tree_numbers_known =
+      let
+        val (hj, hk, h) = (assume (mem vj truths), assume (mem vk numerals), assume (is_number (C.tree_code (fn u => u) (says ("says_tree", [vk]))) vj))
+        val h' = up_to ["number_says_tree"] (is_number (F.pa_pair p0 vk) vj) h
+        val th = with_parts_of (E.zero_closed, number_closed hk) h' (fn (_, hb, _, _, no) => exI t (conj (mem vt trees) (is_number vk vt)) (A.element hb) (andI2 hb no))
       in allIs [j, k] (impIs [concl hj, concl hk, concl h] th) end
 
     (* ---- one rule ---- *)

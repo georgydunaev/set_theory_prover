@@ -14,8 +14,8 @@ struct
     structure V = MKTDSMetalemmaVerifier
     structure U = MKTDSSubstitutionValues
     fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    val [e, k, l, n] = List.map MKTDSLanguage.V ["e", "k", "l", "n"]
-    val [ve, vk, vl, vn] = List.map Var [e, k, l, n]
+    val [e, k, l, n, t] = List.map MKTDSLanguage.V ["e", "k", "l", "n", "t"]
+    val [ve, vk, vl, vn, vt] = List.map Var [e, k, l, n, t]
     val (succ, plus, equal, shows, numerals) = (A.succ, A.plus, A.equal, E.shows, A.numerals)
     val p0 = A.pa_zero
     val number_closed = E.closed_numeral
@@ -208,6 +208,42 @@ struct
     (* [WHY] The prover of side conditions takes it as a hypothesis that a variable is a set; given proves that. *)
     fun absent_in facts sets x t = E.given sets (up_to A.language (free x t) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x (A.raw_term t)))
 
+    val closed_terms_are_codes =
+      E.closed_term_induction (t, fn u => mem u V.codes) (code [] p0) (fn (_, p) => code [p] (succ (A.element p)))
+        (fn ((_, p), (_, q)) => code [p, q] (plus (A.element p) (A.element q))) (fn ((_, p), (_, q)) => code [p, q] (A.times (A.element p) (A.element q)))
+    (* what results from a code is a code, if the term is one *)
+    val results_are_codes =
+      let
+        val ht = assume (mem vt V.codes)
+        val sets = [assume (set vx), A.member_set ht]
+        fun p c = all e (imp (sub_ ve c vx vt) (mem ve V.codes))
+        fun each c use = let val h = assume (sub_ ve c vx vt) in allI e (impI (concl h) (use (List.map (E.given sets) (U.parts_of h)))) end
+        fun becomes same h = move (fn w => mem w V.codes) (sym same) h
+        fun unchanged absent hc = each (A.element hc) (fn ps => becomes (impE (hd ps) absent) hc)
+        fun bad _ = raise MKTDS "results_are_codes"
+        fun name_or_class f = fn [(h, _)] => f h | _ => bad ()
+        val var_case = name_or_class (fn h =>
+          let val u = A.element h
+          in K.by_cases vx u (fn same => move (p o A.variable) same (each (A.variable vx) (fn ps => becomes (impE (List.nth (ps, 1)) (refl (A.variable vx))) ht)))
+               (fn no => unchanged (absent_in [no] (A.member_set h :: sets) vx (A.variable u)) (code [h] (A.variable u))) end)
+        val const_case = name_or_class (fn h =>
+          let val c = sy "code_const" [A.element h] in unchanged (absent_in [] (A.member_set h :: sets) vx c) (code [h] c) end)
+        val app_case = K.binary (fn (h1, i1) => fn (h2, i2) =>
+          let val us = [A.element h1, A.element h2] val c = sy "code_app" us
+          in each c (fn ps => obtain (impE (at_with (A.member_set h1 :: A.member_set h2 :: sets) us (List.nth (ps, 2))) (refl c)) (fn (_, th) => obtain th (fn (_, th) =>
+               let val [same, s1, s2] = parts 3 th
+                   fun ih i s = impE (allE (case concl s of Node (_, _, [r, _, _, _]) => r | _ => bad ()) i) s
+                   val (k1, k2) = (ih i1 s1, ih i2 s2)
+               in becomes same (code [k1, k2] (sy "code_app" [A.element k1, A.element k2])) end))) end)
+        val bind_case = K.binder (fn h => fn (ha, i1) =>
+          let val (u, a') = (A.element h, A.element ha)
+              fun c u = sy "code_bind" [u, a']
+              val own = A.member_set h :: A.member_set ha :: sets
+          in K.by_cases vx u (fn same => unchanged (move (fn w => free vx (c w)) same (absent_in [] own vx (c vx))) (code [h, ha] (c u)))
+               (fn no => each (c u) (fn ps => obtain (impEs (at_with own [u, a'] (List.nth (ps, 3))) [refl (c u), notI (eq u vx) (notE no (sym (assume (eq u vx))))]) (fn (r, th) =>
+                 let val k1 = impE (allE (Var r) i1) (andE2 th) in becomes (andE1 th) (code [h, k1] (sy "code_bind" [u, Var r])) end))) end)
+      in allSetI x (allInI t V.codes (K.code_induction p [var_case, const_case, app_case, bind_case])) end
+
     (* PA proves "for all u, for all z, u + S(z) = n --> not s", if it refutes s(k) for each k < n *)
     val none_below_proved =
       let
@@ -275,45 +311,54 @@ struct
     (* isLeastWith(n, a, y, u, r, s): PA proves a, which is r(n), and refutes r(k) for each k < n *)
     val () = define_form ("isLeastWith", ["n", "a", "y", "u", "r", "s"], conjs [both_put va vn, shows va, refuted_below vn])
     val first_with_r = sy "isLeastWith" [vn, va, vy, vu, vr, vs]
-    val least_is_decided =
+    val instance_hypotheses = [first_with_r, sub_ (Var (V "b")) vq vy vn]
+    (* the two implications in PA itself, for a q(n) that PA need not decide *)
+    val least_is_equivalent =
       let
         val e' = V "e"
         val (hn, cn) = let val h = assume (mem vn numerals) in (h, number_closed h) end
         val (rn, qn) = (Var (V "a"), Var (V "b"))
-        val hs_ = [first_with_r, sub_ qn vq vy vn]
+        val hs_ = instance_hypotheses
         val [first_, put_q] = List.map assume hs_
         val [puts, yes_r, below_] = parts 3 (open_def first_)
         val (put_r, put_s) = (andE1 puts, andE2 puts)
         val first_set = fn h => hd (parts 3 (open_def h))
         val sets = first_set put_r :: first_set put_q :: A.member_set cn :: conditions_sets
-        val facts = conditions_facts @ closed_facts sets cn
+        (* y and z are not free in q(n), and it is a code *)
+        val y_absent = impEs (at_with sets [vy, vn, qn, vq] U.substituted_variable_is_absent) [E.not_free_in (A.member_set hy) cn, put_q]
+        val z_absent = impEs (at_with sets [vy, vz, vn, qn, vq] K.substitution_keeps_absence) [E.not_free_in (A.member_set hz) cn, put_q, assume (free vz vq)]
+        val qn_code = impE (allE qn (allInE (allInE (at_with sets [vy] results_are_codes) (allInE closed_terms_are_codes cn)) (List.last code_facts))) put_q
+        val no_q = no qn
+        val facts = y_absent :: z_absent :: conditions_facts @ closed_facts sets cn
         val none_n = impE (allInE (impEs (at_with conditions_sets [vy, vz, vu, vr, vs, vq] none_below_proved) given_) hn) below_
         val g = fails y_ (vr, vq)
+        fun case_ q = oimp no_q q                  (* [WHY] numerals_split proves "not q(n) --> g" for all y, and y is not free in q(n) *)
         fun g_at t (r, q) = fails t (r, q)
         (* g(k), for the numeral k with the theorem ck, from r(k) and q(k) *)
         fun put_g more ck (p1, p2) =
           let val t = A.element ck
               val sets = first_set p1 :: first_set p2 :: A.member_set ck :: more @ conditions_sets
               fun code_of h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "code_of"
-          in put_in (conditions_facts @ closed_facts sets ck) [p1, p2] sets (g_at t (code_of p1, code_of p2), g, vy, t) end
+          in fn context => put_in (y_absent :: conditions_facts @ closed_facts sets ck) [p1, p2] sets (context (g_at t (code_of p1, code_of p2)), context g, vy, t) end
         (* yes *)
         val gn = put_g [] cn (put_r, put_q)
         val whole = A.forall vy g
-        val yes = A.in_pa sets (no whole) (Lam (whole, App (App (App (App (Known (K.instance_of hy (E.term_of cn) gn), Hyp whole), Known yes_r), Known none_n), Known (assume (shows qn)))))
+        val yes = A.in_pa sets (oimp qn (no whole)) (Lam (qn, Lam (whole,
+                    App (App (App (App (Known (K.instance_of hy (E.term_of cn) (gn (fn q => q))), Hyp whole), Known yes_r), Known none_n), Hyp qn))))
         (* no: PA proves "for all y, g", by numerals_split *)
-        val no_q = assume (shows (no qn))
-        val g_code = code (List.take (given_, 3) @ code_facts) g
-        val g_absent = absent_in conditions_facts conditions_sets vz g
+        val split_code = code (qn_code :: List.take (given_, 3) @ code_facts) (case_ g)
+        val split_absent = absent_in facts sets vz (case_ g)
         val up_to_n =
           let
-            val (hk, hb, hs) = (assume (mem vk numerals), assume (ex_in l numerals (is (plus vk vl) vn)), assume (sub_ ve g vy vk))
+            val (hk, hb, hs) = (assume (mem vk numerals), assume (ex_in l numerals (is (plus vk vl) vn)), assume (sub_ ve (case_ g) vy vk))
             val ck = number_closed hk
             val goal = shows ve
-            fun result h th = move shows (sym (same_result (is_set conditions_sets g :: A.member_set ck :: conditions_sets) hs h)) th
-            val g_n = A.in_pa sets (g_at vn (rn, qn)) (Lam (rn, Lam (none_below vn, Known no_q)))
+            fun result h th = move shows (sym (same_result (is_set sets (case_ g) :: A.member_set ck :: sets) hs h)) th
+            fun at t q = case_ (g_at t q)
+            val g_n = A.in_pa sets (at vn (rn, qn)) (Lam (no_q, Lam (rn, Lam (none_below vn, Hyp no_q))))
             val at_n =     (* k = n *)
               let val e1 = assume (eq vk vn)
-              in result (move (fn w => sub_ (g_at w (rn, qn)) g vy w) (sym e1) gn) (move (fn w => shows (g_at w (rn, qn))) (sym e1) g_n) end
+              in result (move (fn w => sub_ (at w (rn, qn)) (case_ g) vy w) (sym e1) (gn case_)) (move (fn w => shows (at w (rn, qn))) (sym e1) g_n) end
             val smaller_ =
               obtain (impE (allInE (open_def_with [k, l, e'] below_) hk) (assume (smaller vk vn))) (fn (rk, th) =>
                 obtain (allInE (allInE (at_with conditions_sets [vy] K.closed_terms_can_be_put) ck) (List.last code_facts)) (fn (qk, h2) =>
@@ -321,9 +366,9 @@ struct
                     val (h1, refuted_) = (andE1 (andE1 th), andE2 th)
                     val (r, q) = (Var rk, Var qk)
                     val more = [first_set h1, first_set h2]
-                    val sets = more @ A.member_set ck :: conditions_sets
-                    val shown = A.in_pa sets (g_at vk (r, q)) (Lam (r, Lam (none_below vk, App (Classical (no q), Lam (no (no q), App (Known refuted_, Hyp r))))))
-                  in E.given more (result (put_g [] ck (h1, h2)) shown) end))
+                    val sets = more @ A.member_set ck :: sets
+                    val shown = A.in_pa sets (at vk (r, q)) (Lam (no_q, Lam (r, Lam (none_below vk, App (Classical (no q), Lam (no (no q), App (Known refuted_, Hyp r)))))))
+                  in E.given more (result (put_g [first_set put_q] ck (h1, h2) case_) shown) end))
             val split = members (hb, fn (hl, e1) =>
               let
                 fun claim l = imp (is (plus vk l) vn) goal
@@ -332,7 +377,7 @@ struct
                 val same = impE (allInE (allInE (impE numerals_are_different N.hc) hk) hn) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), given p0])
               in impE (allInE (N.numeral_cases l claim (impI (concl (given p0)) (impE (impI (eq vk vn) at_n) same))
                    (fn h => impI (concl (given (succ (A.element h)))) (impE (impI (smaller vk vn) smaller_) (exInI l (is (plus vk (succ vl)) vn) h (given (succ (A.element h))))))) hl) e1 end)
-            val all_ = sy "instancesProved" [vy, vn, g]
+            val all_ = sy "instancesProved" [vy, vn, case_ g]
           in close_def_with [k, e', l] all_ (allInI k numerals (allI e' (impIs [concl hb, concl hs] split))) end
         val above_n =       (* n + S(z) = y, and no smaller u has s: but n has it *)
           let
@@ -343,16 +388,36 @@ struct
             val first_ = put_in facts [put_s] sets (A.forall vz body, A.forall vz (oimp (equal (plus (A.variable vu) (succ z_)) y_) (no vs)), vu, vn)
             val second = put_in facts [] sets (body, body, vz, z_)
             val contra = App (App (App (Known (K.instance_of hz term_z second), App (Known (K.instance_of hu (E.term_of cn) first_), Hyp (none_below y_))), Hyp e1), Known yes_r)
-          in A.generalised hy (A.generalised hz (A.in_pa sets (oimp e1 g)
-               (Lam (e1, Lam (vr, Lam (none_below y_, App (Classical (no vq), Lam (no (no vq), contra)))))))) end
-        val all_g = impEs (allInE (impEs (at_with (is_set conditions_sets g :: conditions_sets) [vy, vz, g] numerals_split)
-                      [hy, hz, apart, g_code, g_absent]) hn) [up_to_n, above_n]
-        val no_ = A.in_pa sets (no (no whole)) (Lam (no whole, App (Hyp (no whole), Known all_g)))
+          in A.generalised hy (A.generalised hz (A.in_pa sets (oimp e1 (case_ g))
+               (Lam (e1, Lam (no_q, Lam (vr, Lam (none_below y_, App (Classical (no vq), Lam (no (no vq), contra))))))))) end
+        val all_g = impEs (allInE (impEs (at_with (is_set sets (case_ g) :: sets) [vy, vz, case_ g] numerals_split)
+                      [hy, hz, apart, split_code, split_absent]) hn) [up_to_n, above_n]
+        val constant = A.axiom_proved "vacuous_axioms" (oimp no_q (A.forall vy no_q)) sets [vy, no_q] [hy, is_set sets no_q, absent_in facts sets vy no_q]
+        val no_ = A.in_pa sets (oimp no_q (no (no whole))) (Lam (no_q, Lam (no whole, App (Hyp (no whole),
+                    App (App (Known (A.distribution sets hy (no_q, g)), Known all_g), App (Known constant, Hyp no_q))))))
         fun named q th = up_to ["code_least", "code_neg"] q th
-        val th = andI2 (impI (shows qn) (named (shows least) yes)) (impI (shows (oneg qn)) (named (shows (oneg least)) (impE (impI (concl no_q) no_) (named (concl no_q) (assume (shows (oneg qn)))))))
+        val th = andI2 (named (shows (oimp qn least)) yes) (named (shows (oimp (oneg qn) (oneg least))) no_)
         val able = sy "canSearch" [vy, vz, vu, vr, vs, vq]
         val opened_ = parts (length conditions) (open_def (assume able))
         val th = List.foldl (fn (h, th) => impE (impI (concl h) th) h) th opened_
       in impI (concl N.hc) (allIs [y, z, u, r, s, q] (impI able (allInI n numerals (allIs [a, b] (impIs hs_ th))))) end
+    val least_is_decided =
+      let
+        val able = assume (sy "canSearch" [vy, vz, vu, vr, vs, vq])
+        val hn = assume (mem vn numerals)
+        val hs_ = List.map assume instance_hypotheses
+        val qn = Var (V "b")
+        val both = impEs (List.foldl (fn (v, th) => allE v th) (allInE (impE (at_with [] [vy, vz, vu, vr, vs, vq] (impE least_is_equivalent N.hc)) able) hn) [va, qn]) hs_
+        (* the conditions on the names and codes say that they are sets *)
+        val sets = hd (parts 3 (open_def (List.last hs_))) :: List.map A.member_set (List.take (parts (length conditions) (open_def able), 3)
+                     @ List.take (List.drop (parts (length conditions) (open_def able), 6), 3))
+        (* [WHY] code_least has six arguments, too many for the lemmas of is_set, so it is opened here *)
+        val whole = no (A.forall vy (fails y_ (vr, vq)))
+        fun named q th = up_to ["code_least", "code_neg"] q th
+        fun plain p = if p = qn then p else no qn
+        fun way (p, q, q') h = let val hp = assume (shows p)
+          in impI (concl hp) (named (shows q) (A.in_pa sets q' (App (Known (named (shows (oimp (plain p) q')) h), Known (named (shows (plain p)) hp))))) end
+        val th = andI2 (way (qn, least, whole) (andE1 both)) (way (oneg qn, oneg least, no whole) (andE2 both))
+      in impI (concl N.hc) (allIs [y, z, u, r, s, q] (impI (concl able) (allInI n numerals (allIs [a, b] (impIs instance_hypotheses th))))) end
   end
 end;

@@ -116,22 +116,39 @@ struct
     fun second_part hs (hr, hr', e) use = members (allInE (L.law_at O.second_below hs [element hr] []) hr', fn (hl, th) =>
       use (hl :: hs, succ (element hl), L.chain (hl :: hs) [th, e]))
     fun at_most hs (hr, n) (w, e) = G.below_by hs (hr, n) (L.closed hs w, e)
+
+    (* |- c in true_numbers <-> the fact of the judgement about the trees ts, for |- c in numerals and |- isNumberOf(c, the judgement) *)
+    fun fact_of (kind_, us) = conjs (#4 (kind kind_) us)
+    fun judgement_is_true (judgement, ts) (hc_, no) =
+      let
+        val c = element hc_
+        val fact = fact_of judgement
+        val judged = says judgement
+        val out = impI (true_number c) (D.out_numbers (assume (true_number c)) (fn (hj, no') =>
+          let val same = impEs (at_with [] [c, c, element hj, judged] D.equal_trees) [no', no, L.reflexive [number_closed hc_] c]
+          in List.last (true_facts (List.map A.member_set ts) (move (fn w => mem w truths) same hj)) end))
+        val back = impI fact (D.into_numbers hc_ (state judgement (ts @ [assume fact])) no)
+      in iffI out back end
   end
 end;
 
-(* What the theorem needs for a kind of judgement: the numerals that the variables of the formula get, the judgement and its arguments as trees, and
-   how the numerals name the arguments *)
+(* What the theorem needs for a kind of judgement: the numerals that the variables of the formula get, a statement (fact) about them, and that a
+   number c of the judgement is the number of a true one exactly if the fact holds. What it means that c is a number of the judgement is left to
+   the instance: a theorem no. *)
 signature MKTDS_JUDGEMENT_NUMBERS =
 sig
   val numbers : (MKTDSLanguage.expr * MKTDSPedestal.thm) list                 (* the names, and |- a variable is a numeral *)
-  val trees : MKTDSPedestal.thm list                                            (* |- the arguments of the judgement are trees *)
-  val judgement : MKTDSJudgements.judgement
+  val fact : MKTDSLanguage.expr
   type parts
   val with_parts : (parts -> MKTDSPedestal.thm) -> MKTDSPedestal.thm
-  (* from |- the named_form for the numeral c: |- c is a number of the judgement; hs: |- the terms are closed *)
+  (* use gets |- c in numerals and no for some c *)
+  val with_judgement : parts -> (MKTDSPedestal.thm * MKTDSPedestal.thm -> MKTDSPedestal.thm) -> MKTDSPedestal.thm
+  (* from |- the named_form for the numeral c, and |- c in numerals: no; hs: |- the terms are closed *)
   val named_out : parts -> MKTDSPedestal.thm list -> MKTDSPedestal.thm * MKTDSPedestal.thm -> MKTDSPedestal.thm
-  (* and back: the formula, |- c is a number of the judgement *)
-  val named_in : parts -> MKTDSPedestal.thm list -> MKTDSLanguage.expr * MKTDSPedestal.thm -> MKTDSPedestal.thm
+  (* and back: the formula, |- c in numerals and no *)
+  val named_in : parts -> MKTDSPedestal.thm list -> MKTDSLanguage.expr * MKTDSPedestal.thm * MKTDSPedestal.thm -> MKTDSPedestal.thm
+  (* |- c in true_numbers <-> fact, from |- c in numerals and no *)
+  val judgement_is_true : MKTDSPedestal.thm * MKTDSPedestal.thm -> MKTDSPedestal.thm
 end;
 signature MKTDS_JUDGEMENT_FORMULA =
 sig
@@ -206,20 +223,7 @@ struct
     val is_certificate_truth = F.truth_of env (P.certificate_form P.y_)
     val answer_truth = F.truth_of env P.answer_form
     val [certificate_says, answer_says] = List.map (fn th => #2 (F.sides (andE2 th))) [is_certificate_truth, answer_truth]      (* with j free *)
-    (* ---- the judgement ---- *)
-    val judgement as (kind_, us) = K.judgement
-    val sets_us = List.map A.member_set K.trees
-    val judged = says judgement
-    val fact = conjs (#4 (kind kind_) us)
-    (* |- c true <-> the fact, for a number c of the judgement *)
-    fun judgement_is_true (hc_, no) =
-      let
-        val c = element hc_
-        val out = impI (true_number c) (D.out_numbers (assume (true_number c)) (fn (hj, no') =>
-          let val same = impEs (at_with [] [c, c, element hj, judged] D.equal_trees) [no', no, L.reflexive [number_closed hc_] c]
-          in List.last (true_facts sets_us (move (fn w => mem w truths) same hj)) end))
-        val back = impI fact (D.into_numbers hc_ (state judgement (K.trees @ [assume fact])) no)
-      in iffI out back end
+    val fact = K.fact
 
     (* If j is a certificate, the answer is yes exactly if the judgement is true. *)
     val h_certificate = assume certificate_says
@@ -232,7 +236,7 @@ struct
           val hs = closed_all (hj :: hc_ :: ha' :: hb' :: hks)
           (* c is a number of the judgement *)
           val no = K.named_out known hs (named, hc_)
-          val truth_ = judgement_is_true (hc_, no)
+          val truth_ = K.judgement_is_true (hc_, no)
           (* the members of the set are the true numbers, up to c: else take the least number for which this fails *)
           val abc = List.map number_closed [ha', hb', hc_]
           fun right m = iff (in_set m (a', b')) (true_number m)
@@ -288,10 +292,9 @@ struct
         in iffI out back end))))
 
     (* ---- some j is a certificate ---- *)
-    val certificate_exists = K.with_parts (fn known => O.with_number (M.tree K.trees judged) (fn pc as (hc_, _, _) =>
+    val certificate_exists = K.with_parts (fn known => K.with_judgement known (fn (hc_, no) =>
       let
         val c = element hc_
-        val no = C.numeral_number pc
         val named_set = allInE (allE D.true_numbers (impE N.finite_sets_have_names hc)) hc_
         val goal = ex_in j numerals certificate_says
       in members (named_set, fn (ha0, th) => members (th, fn (hb0, names) =>
@@ -317,7 +320,7 @@ struct
               val g1 = some_body says_y hc_
               val g2 = some_body g1 ha'
               val [_, named, correct] = (case some_body g2 hb' of Node (_, _, [p, Node (_, _, [q, r])]) => [p, q, r] | _ => raise MKTDS "certificate_exists")
-              val named_ = K.named_in known hs (named, no)
+              val named_ = K.named_in known hs (named, hc_, no)
               (* the set of a and b is that of a0 and b0 *)
               fun same_set hm =
                 let
@@ -394,6 +397,14 @@ struct
     val (r_decided, r_means) = truth_of_code r_closed is_certificate_truth (r_part, certificate_says)
     val (q_decided, q_means) = truth_of_code q_closed answer_truth (q_part, answer_says)
     fun at_numeral hn th = allInE (allInI j numerals th) hn       (* th for the numeral n in place of j *)
+
+    (* |- closes e predicate s1, with the code e written out *)
+    val explicit_closing =
+      let fun closed_ parts_ c = W.closing_of (#places env1) (#sets env1) (parts_ @ step_closing1 :: List.map #1 (#values env1)) c
+          fun named (c, form) = let val h = closed_ [] (F.code form) val (_, s, e) = W.ends h in P.folded (fn c => W.closes e c s) c h end
+          val h = closed_ (List.map named P.parts_of) P.least_certificate
+          val (_, s, e) = W.ends h
+      in up_to [#predicate P.names] (W.closes e P.predicate s) h end
 
     (* ---- the theorem ---- *)
     (* [WHY] a theorem with a variable: up_to would open each negation inside the long code that is put for it *)
@@ -483,15 +494,16 @@ struct
     val h_name = assume (has (pair vu va) vi)
     val ht = #1 (M.numbered h_name)
     val (hu, ha) = let val th = impE (at_with sets_ua [vu, va] parts_are_trees) ht in (andE1 th, andE2 th) end
-    val proved = proof vu va A.pa
-    val judgement = ("says_proof", [vu, va])
+    val (judgement, trees) = (("says_proof", [vu, va]), [hu, ha])
     val judged = says judgement
+    val fact = fact_of judgement
+    val judgement_is_true = judgement_is_true (judgement, trees)
     (* use gets the numerals of u and a, and PA |- their pair is i *)
     fun with_parts use = O.with_number hu (fn pu => O.with_number ha (fn pa => O.with_pair (pu, pa) (fn (r, e) =>
       use (pu, pa, move (fn w => is (code_pair (element (#1 pu)) (element (#1 pa))) w) (sym (O.same_number (hi, h_name, ht) r)) e))))
     type parts = (thm * thm * thm) * (thm * thm * thm) * thm
     val numbers = [(P.x_, hi)]
-    val trees = [hu, ha]
+    fun with_judgement _ use = O.with_number (M.tree trees judged) (fn pc => use (#1 pc, C.numeral_number pc))
     fun named_out (pu, pa, e_i) hs (named, hc_) =
       members (named, fn (hf, th) => members (andE2 th, fn (hg, th) =>
             let
@@ -504,8 +516,8 @@ struct
               val own = C.number_of [numbered hf pu ef, numbered hg pa eg] judged
               val hw = #2 (C.number_parts own)
             in C.with_value own (fn (hk, k1, e) => C.number_by (#1 (C.number_parts own), number_closed hc_, hk, k1, L.chain (number_closed hk :: hw :: hs) [e2, e])) end))
-    fun named_in (pu, pa, e_i) hs (named, no) =
-      let val c = (case concl no of Node (_, _, [c, _]) => c | _ => raise MKTDS "named_in") in
+    fun named_in (pu, pa, e_i) hs (named, hc_, no) =
+      let val c = element hc_ in
         let
           val (hku, hka) = (#1 pu, #1 pa)
           val hs = closed_all [hku, hka] @ hs
@@ -579,34 +591,3 @@ struct
         [is_set [] code_bot, proof_predicate_of_arithmetic, open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent]
   end
 end;
-
-(* the numerals w of the tree d for the first variable, and i of the tree c for x_: "d is a diagonal pair of c" *)
-functor MKTDSDiagonalNumbers (val w : MKTDSLanguage.expr) =
-struct
-  local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
-    structure A = MKTDSArithmetic
-    structure L = MKTDSArithmeticLaws
-    structure M = MKTDSArithmeticNumbers
-    structure C = MKTDSTreeCodes
-    structure D = MKTDSTrueNumbers
-    val closed = MKTDSArithmeticEquations.closed_numeral
-    fun named (t, k) = let val h = assume (M.has t (Var (V k))) val (ht, hk) = M.numbered h in (hk, h, ht) end
-  in
-    val (vd, vc) = (Var (V "d'"), Var (V "c'"))            (* [WHY] the definitions bind the usual names *)
-    val (pd, pc) = (named (vd, "w'"), named (vc, "i"))
-    val numbers = [(w, #1 pd), (MKTDSCertificates.x_, #1 pc)]
-    val trees = [#3 pd, #3 pc]
-    val judgement = ("says_diagonal", [vd, vc])
-    type parts = thm                                        (* |- a term is a number of the judgement *)
-    fun with_parts use = use (C.number_of [C.numeral_number pd, C.numeral_number pc] (says judgement))
-    fun named_out own hs (named, hc_) = let val hw = #2 (C.number_parts own)
-      in C.with_value own (fn (hk, k1, e) => C.number_by (#1 (C.number_parts own), closed hc_, hk, k1, L.chain (closed hk :: hw :: hs) [named, e])) end
-    fun named_in own _ (_, no) =
-      let fun ends th = case concl th of Node (_, _, [t, u]) => (t, u) | _ => raise MKTDS "named_in"
-          val ((c, judged), (code, _)) = (ends no, ends own)
-      in impEs (at_with [] [c, code, judged] D.equal_numbers) [no, own] end
-  end
-end;
-structure MKTDSDiagonalPredicate = MKTDSJudgementPredicate (structure P0 = MKTDSDiagonalFormula structure K = MKTDSDiagonalNumbers (val w = MKTDSCertificates.w_));
-structure MKTDSDiagonalCopyPredicate = MKTDSJudgementPredicate (structure P0 = MKTDSDiagonalCopy structure K = MKTDSDiagonalNumbers (val w = MKTDSCertificates.t_));

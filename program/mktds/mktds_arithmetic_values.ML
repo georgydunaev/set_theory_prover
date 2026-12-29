@@ -224,10 +224,7 @@ struct
         val sets = [hc, A.member_set he, A.member_set hx, A.member_set hn, hs]
         val th = closes_more sets (h, hx, hn, put_in [E.not_free_in (A.member_set hx) he] [] sets ve vx vn)
       in allSetIs [c, s] (allIs [e, x, n] (impIs (List.map concl [he, hx, hn, h]) th)) end
-    val closed_terms_are_codes =
-      let val code = C.code
-      in E.closed_term_induction (t, fn u => mem u V.codes) (code [] A.pa_zero) (fn (_, p) => code [p] (A.succ (A.element p)))
-           (fn ((_, p), (_, q)) => code [p, q] (A.plus (A.element p) (A.element q))) (fn ((_, p), (_, q)) => code [p, q] (A.times (A.element p) (A.element q))) end
+    val closed_terms_are_codes = C.closed_terms_are_codes
     fun numeral_code h = allInE closed_terms_are_codes (E.closed_numeral h)
     val closing_keeps_absence =
       let
