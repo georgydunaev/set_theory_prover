@@ -101,7 +101,15 @@ struct
 
   fun check s = case shape s of Bad why => raise Malformed why | _ => s
   fun is_new s = case shape s of New _ => true | _ => false
-  fun may_occur s = CharVector.exists (fn c => c = #"\\") s orelse String.isSubstring "_{" s
+  (* [WHY] one pass: it reads long printed texts, and String.isSubstring took a tenth of the time of a derivation page (GitHub #107) *)
+  fun may_occur s =
+    let val n = String.size s
+        fun at i = i < n andalso
+          (case String.sub (s, i) of
+               #"\\" => true
+             | #"_" => (i + 1 < n andalso String.sub (s, i + 1) = #"{") orelse at (i + 1)
+             | _ => at (i + 1))
+    in at 0 end
 
   fun scan cs =
     let

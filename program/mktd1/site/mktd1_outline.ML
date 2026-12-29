@@ -442,25 +442,25 @@ fun write_outline () : int =
                             | (NONE, Prf_id (PThm_prf nm)) => SOME (Derivations.the nm)
                             | _ => NONE
             val place =
-            case (cited, step_of key) of
-                (SOME other, _) => Result other
-              | (NONE, SOME i) => Step i
-              | (NONE, NONE) =>
-                  let
-                    (* a proof alias is one step citing its premises; its body is on its page *)
-                    val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
-                    val premises = List.map (fn q => visit false (q, premise q)) children
-                  in
-                    (* the sequent of this step may have been derived for one of its premises *)
-                    case step_of key of
-                        SOME i => Step i
-                      | NONE =>
-                          let val i = !count
-                          in count := i + 1;
-                             steps := {proof = p, statement = statement, key = key, premises = premises} :: !steps;
-                             print_step (key, i);
-                             Step i end
-                  end
+              case (cited, step_of key) of
+                  (SOME other, _) => Result other
+                | (NONE, SOME i) => Step i
+                | (NONE, NONE) =>
+                    let
+                      (* a proof alias is one step citing its premises; its body is on its page *)
+                      val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
+                      val premises = List.map (fn q => visit false (q, premise q)) children
+                    in
+                      (* the sequent of this step may have been derived for one of its premises *)
+                      case step_of key of
+                          SOME i => Step i
+                        | NONE =>
+                            let val i = !count
+                            in count := i + 1;
+                               steps := {proof = p, statement = statement, key = key, premises = premises} :: !steps;
+                               print_step (key, i);
+                               Step i end
+                    end
           in (place, statement) end
         val (conclusion, proved_statement) = visit true (Thm.prf th, node_of (Thm.prf th))
         val root = case conclusion of Step i => i | Result other => raise Fail (name ^ " cites " ^ Derivations.name other)
