@@ -226,46 +226,89 @@ struct
       | Node ("singleton", _, _) => (u, refl u)
       | Node (_, [], us) => let val def = unfold (body_variables u) u val (v, e) = view (definiens def) in (v, trans def e) end
       | _ => (u, refl u)
-    fun joined ts (s, t, u) (first, second) = case (first, second) of       (* s <= t and t <= u, not both equations: NONE stands for = *)
+    fun joined (s, t, u) (first, second) = case (first, second) of       (* s <= t and t <= u, not both equations: NONE stands for = *)
         (NONE, th) => valOf th | (th, NONE) => valOf th
       | (SOME th1, SOME th2) => impEs (at_with [] [s, t, u] below_is_transitive) [th1, th2]
-    fun at_trees ts th us = List.foldl (fn (u, th) => allInE th (M.tree ts u)) th us
-    fun at_most ts hyps (s, t) = if s = t then SOME NONE else (case below ts hyps (s, t) of SOME th => SOME (SOME th) | NONE => NONE)
-    and below ts hyps (s, t) =
-      if s = t orelse (has_variables s andalso not (has_variables t)) then NONE
-      else
-        let
-          val target = below_ s t
-          fun first_of [] = NONE | first_of (f :: fs) = (case f () of SOME th => SOME th | NONE => first_of fs)
-          fun by_hyp h () = case concl h of
-              Node (_, _, [s', r]) => if s' <> s then NONE else
-                (case at_most ts (List.filter (fn h' => concl h' <> concl h) hyps) (r, t) of SOME rest => SOME (joined ts (s, r, t) (SOME h, rest)) | NONE => NONE)
-            | _ => NONE
-          fun by_parts () =
+    (* |- u in trees, from the theorems ts. [WHY] one lemma for each symbol: M.tree opens the definitions again at each use, and that made up most
+       of the time of the search *)
+    val tree_lemmas = ref [] : (string * thm) list ref
+    fun tree_from ts u =
+      case List.find (fn h => A.element h = u) ts of
+        SOME h => h
+      | NONE => (case u of
+          Node ("singleton", _, _) => M.tree ts u
+        | Node (f, [], us) =>
             let
-              val (t', e') = view t
+              val n = length us
+              val xs = List.take (List.map V ["p", "q", "p'", "q'"], n)
+              val key = f ^ Int.toString n
+              val th = case List.find (fn (g, _) => g = key) (!tree_lemmas) of
+                  SOME (_, th) => th
+                | NONE =>
+                    let val hs = List.map (fn x => assume (mem (Var x) trees)) xs
+                        val th = L.renamed (List.foldr (fn (x, th) => allInI x trees th) (M.tree hs (Node (f, [], List.map Var xs))) xs)
+                    in (tree_lemmas := (key, th) :: !tree_lemmas; th) end
+            in List.foldl (fn (u, th) => allInE th (tree_from ts u)) th us end
+        | _ => M.tree ts u)
+    fun at_trees ts th us = List.foldl (fn (u, th) => allInE th (tree_from ts u)) th us
+    (* The pairs that a comparison opens, looked for without proofs first. [WHY] a branch that fails late would else have built theorems in vain. *)
+    fun shape u = case u of
+        Node ("pair", _, _) => u | Node ("empty_class", _, _) => u
+      | Node ("singleton", _, [Node ("singleton", _, [t])]) => pair t t | Node ("singleton", _, _) => u
+      | Node (_, [], us) => shape (definiens (unfold (body_variables u) u))
+      | _ => u
+    (* [WHY] a table of the answers: the same two trees are compared again on many branches, which made the search exponential *)
+    val answers = ref [] : (((expr * expr) list * expr * expr) * bool) list ref
+    fun can_most hyps (s, t) = s = t orelse can hyps (s, t)
+    and can hyps (s, t) =
+      case List.find (fn ((hs, s', t'), _) => s' = s andalso t' = t andalso hs = hyps) (!answers) of
+        SOME (_, b) => b
+      | NONE => let val b = look hyps (s, t) in (answers := ((hyps, s, t), b) :: !answers; b) end
+    and look hyps (s, t) =
+      s <> t andalso not (has_variables s andalso not (has_variables t)) andalso
+        (List.exists (fn (s', r) => s' = s andalso can_most (List.filter (fn h => h <> (s', r)) hyps) (r, t)) hyps orelse
+         (case shape t of
+            Node ("pair", _, [c, d]) =>
+              can_most hyps (s, c) orelse can_most hyps (s, d) orelse
+                (case shape s of
+                   Node ("pair", _, [a, b]) => (a, b) <> (c, d) andalso can_most hyps (a, c) andalso can_most hyps (b, d)
+                 | Node ("empty_class", _, _) => true | Node ("singleton", _, _) => true | _ => false)
+          | Node ("singleton", _, _) => s = zero
+          | _ => false))
+    fun facts_of hyps = List.map (fn h => case concl h of Node (_, _, [s, t]) => (s, t) | _ => raise MKTDS "below") hyps
+    (* the proof, along the way that the search finds *)
+    fun at_most ts hyps (s, t) = if s = t then NONE else SOME (prove_below ts hyps (s, t))
+    and prove_below ts hyps (s, t) =
+      let
+        val known = facts_of hyps
+        fun without h = List.filter (fn h' => concl h' <> concl h) hyps
+        fun usable h = case concl h of Node (_, _, [s', r]) => s' = s andalso can_most (facts_of (without h)) (r, t) | _ => false
+      in case List.find usable hyps of
+          SOME h => (case concl h of
+            Node (_, _, [_, r]) => joined (s, r, t) (SOME h, at_most ts (without h) (r, t)) | _ => raise MKTDS "prove_below")
+        | NONE =>
+            let val (t', e') = view t
             in case t' of
                 Node ("pair", _, [c, d]) =>
                   let
-                    fun by_part (part, th) () = case at_most ts hyps (s, part) of
-                        SOME le => SOME (move (fn w => below_ s w) (sym e') (joined ts (s, part, t') (le, SOME (at_trees ts th [c, d])))) | NONE => NONE
-                    fun by_pair () =
-                      let val (s', e) = view s
-                      in case s' of
-                          Node ("pair", _, [a, b]) =>
-                            (case (at_most ts hyps (a, c), at_most ts hyps (b, d)) of
-                               (SOME NONE, SOME NONE) => NONE
-                             | (SOME (SOME h1), SOME NONE) => SOME (impE (allInE (at_with [] [a, c] (#first pairs_grow)) (M.tree ts b)) h1)
-                             | (SOME NONE, SOME (SOME h2)) => SOME (impE (allInE (at_with [] [b, d] (#second pairs_grow)) (M.tree ts a)) h2)
-                             | (SOME (SOME h1), SOME (SOME h2)) => SOME (impEs (at_with [] [a, b, c, d] (#both pairs_grow)) [h1, h2])
-                             | _ => NONE)
-                        | Node ("empty_class", _, _) => SOME (at_trees ts zero_below_pairs [c, d])
-                        | Node ("singleton", _, _) => SOME (at_trees ts one_below_pairs [c, d])
-                        | _ => NONE end
-                    fun turned_pair () = case by_pair () of SOME th => SOME (turned (s, #1 (view s), #2 (view s)) (t, t', e') th) | NONE => NONE
-                  in first_of [turned_pair, by_part (c, first_part_is_below), by_part (d, second_part_is_below)] end
-              | Node ("singleton", _, _) => if s = zero then SOME zero_below_one else NONE
-              | _ => NONE end
-        in case List.find (fn h => concl h = target) hyps of SOME h => SOME h | NONE => first_of (List.map by_hyp hyps @ [by_parts]) end
+                    fun by_part (part, th) = move (fn w => below_ s w) (sym e') (joined (s, part, t') (at_most ts hyps (s, part), SOME (at_trees ts th [c, d])))
+                  in if can_most known (s, c) then by_part (c, first_part_is_below)
+                     else if can_most known (s, d) then by_part (d, second_part_is_below)
+                     else
+                       let
+                         val (s', e) = view s
+                         val th = case s' of
+                             Node ("pair", _, [a, b]) => (case (at_most ts hyps (a, c), at_most ts hyps (b, d)) of
+                                 (SOME h1, NONE) => impE (allInE (at_with [] [a, c] (#first pairs_grow)) (tree_from ts b)) h1
+                               | (NONE, SOME h2) => impE (allInE (at_with [] [b, d] (#second pairs_grow)) (tree_from ts a)) h2
+                               | (SOME h1, SOME h2) => impEs (at_with [] [a, b, c, d] (#both pairs_grow)) [h1, h2]
+                               | _ => raise MKTDS "prove_below")
+                           | Node ("empty_class", _, _) => at_trees ts zero_below_pairs [c, d]
+                           | Node ("singleton", _, _) => at_trees ts one_below_pairs [c, d]
+                           | _ => raise MKTDS "prove_below"
+                       in turned (s, s', e) (t, t', e') th end end
+              | _ => zero_below_one end
+      end
+    fun below ts hyps (s, t) = (answers := []; if can (facts_of hyps) (s, t) then SOME (prove_below ts hyps (s, t)) else NONE)
   end
 end;

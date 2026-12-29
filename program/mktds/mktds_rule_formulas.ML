@@ -159,6 +159,7 @@ struct
     val h_env = assume (sy "isRuleEnvironment" [vs, vn, va, vb])
     val env_numbers = numerals_of rule_names h_env
     val () = List.app (fn r => define_term (rule_symbol r, [], F.code (rule_form env_numbers r))) rules
+    val () = constructors := !constructors @ List.map rule_symbol rules
     (* |- decided(rule, s) and (holds(rule, s) <-> what the rule says about n, a and b) *)
     fun rule_truth r =
       let val th = F.truth_of (environment_of rule_names h_env) (rule_form env_numbers r)

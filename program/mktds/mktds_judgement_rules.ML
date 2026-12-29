@@ -19,7 +19,7 @@ struct
     fun below ts hyps (s, t) = case O.below ts hyps (s, t) of SOME th => th | NONE => raise MKTDS "no proof that a number is smaller"
     fun after ts s h t =      (* s is a part of s', h: |- s' is below r, and r is a part of t *)
       let val s' = (case concl h of Node (_, _, [s', _]) => s' | _ => raise MKTDS "after") val th = below ts [h] (s', t)
-      in O.joined ts (s, s', t) (SOME (below ts [] (s, s')), SOME th) end
+      in O.joined (s, s', t) (SOME (below ts [] (s, s')), SOME th) end
     fun not_free x c = sy "NotFreeIn" [x, c]
     val sub_ = A.substitution
     val pa = A.pa
@@ -264,7 +264,7 @@ struct
                         (* (v, c --> a) and (w, c) are below ((v, w), a), which is below (u', a) *)
                         fun first_step (_, th) k x = impE (allE x (allInE (allInE (allInE th (M.tree ts v)) (M.tree ts w)) ta)) (andE2 k)
                         fun up th = case concl th of Node (_, _, [s, m]) =>
-                              O.joined ts (s, m, pair u' a) (SOME th, SOME (below ts [] (m, pair u' a))) | _ => raise MKTDS "by_rules"
+                              O.joined (s, m, pair u' a) (SOME th, SOME (below ts [] (m, pair u' a))) | _ => raise MKTDS "by_rules"
                         val hyps = [up (first_step (#first O.doubled_pairs) k1 (oimp c a)), up (first_step (#second O.doubled_pairs) k2 c), andE2 k2]
                       in at e (finish "proof_detachment" hyps [v, w, a, c] ts [P ts h1, P ts h2] []) end | _ => bad ())] end
              | _ => raise MKTDS "by_rules" end

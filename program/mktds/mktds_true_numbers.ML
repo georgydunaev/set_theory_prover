@@ -218,7 +218,10 @@ struct
         val has_n = impEs (at_with [] [vn, #2 (ends h0)] number_of_numeral) [hn, h0]
         val whole = says (conclusion us)
         fun numbers_ [] known k = k known
-          | numbers_ (t :: ts) known k = O.with_number t (fn p => numbers_ ts (known @ [p]) k)
+          | numbers_ (t :: ts) known k =          (* one numeral for a tree that stands for two variables *)
+              case List.find (fn p : thm * thm * thm => concl (#3 p) = concl t) known of
+                SOME p => numbers_ ts (known @ [p]) k
+              | NONE => O.with_number t (fn p => numbers_ ts (known @ [p]) k)
       in numbers_ ts [] (fn known =>
            let
              val numbers = List.map C.numeral_number known
@@ -251,5 +254,43 @@ struct
            in impE (iffE2 i) (intro known (#2 (F.sides i))) end) end
     val rule_truths = List.map (fn r => (#name r, G.rule_truth r)) rules
     fun truth_of_rule (r : rule) = #2 (valOf (List.find (fn (s, _) => s = #name r) rule_truths))
+
+    (* ---- all rules ---- *)
+    fun any [r] = G.rule_code r | any (r :: rs) = sy "code_or" [G.rule_code r, any rs] | any [] = raise MKTDS "any"
+    val () = define_term ("code_step", [], any rules)
+    val code_step = sy "code_step" []
+    val step_definition = unfold [] code_step
+    val rules_describe_true_numbers =
+      let
+        val env = G.environment_of G.rule_names h_env
+        val (somewhere, sets) = (hd (#places env), #sets env)
+        (* For the rules r :: rs from each place on: |- decided and |- holds(any (r :: rs), s) <-> holds(r, s) or holds(any rs, s), and at the end
+           |- decided(any rules, s). [WHY] a table, since each step needs the theorem of the next place *)
+        fun table [r] = ([], andE1 (truth_of_rule r))
+          | table (r :: rs) =
+              let val (steps, d) = table rs
+                  val th = T.at_env sets somewhere T.disjunction_is_decided [G.rule_code r, any rs] [andE1 (truth_of_rule r), d]
+              in (andE2 th :: steps, andE1 th) end
+          | table [] = raise MKTDS "table"
+        val (steps, all_decided) = table rules
+        val goal = mem vn true_numbers
+        fun out ([r], _) = formula_is_sound r (truth_of_rule r)
+          | out (r :: rs, step :: steps) =
+              let val h = assume (holds (any (r :: rs)) vs)
+              in impI (concl h) (orE2 (impE (iffE1 step) h) (impE (formula_is_sound r (truth_of_rule r)) (assume (holds (G.rule_code r) vs)))
+                   (impE (out (rs, steps)) (assume (holds (any rs) vs)))) end
+          | out _ = raise MKTDS "out"
+        fun enter (r : rule) h ([_], _) = h
+          | enter r h (r' :: rs, step :: steps) =
+              impE (iffE2 step) (if #name r = #name r' then orI1 (holds (any rs) vs) h else orI2 (holds (G.rule_code r') vs) (enter r h (rs, steps)))
+          | enter _ _ _ = raise MKTDS "enter"
+        val whole = holds (any rules) vs
+        val back = let val m = assume goal in impI goal (out_numbers m (fn (hj, h0) =>
+          impE (R.by_rules hj (fn j => imp (is_number vn j) whole) (fn reached =>
+            let val h = assume (is_number vn (says (#conclusion (#rule reached) (#us reached))))
+            in impI (concl h) (enter (#rule reached) (formula_is_complete truth_of_rule reached h) (rules, steps)) end)) h0)) end
+        val th = andI2 all_decided (iffI (out (rules, steps)) back)
+        val th = move (fn u => conj (decided u vs) (iff (holds u vs) goal)) (sym step_definition) th
+      in allIs [MKTDSProofCodes.s, n, a, b] (impIs [concl h_env, concl h_agrees] th) end
   end
 end;

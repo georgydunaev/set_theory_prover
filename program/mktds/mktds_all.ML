@@ -36,4 +36,7 @@ use "mktds/mktds_arithmetic_formulas.ML";
 use "mktds/mktds_tree_order.ML";
 use "mktds/mktds_judgements.ML";
 use "mktds/mktds_judgement_rules.ML";
+use "mktds/mktds_tree_codes.ML";
+use "mktds/mktds_rule_formulas.ML";
+use "mktds/mktds_true_numbers.ML";
 use "mktds/mktds_theorems.ML";
