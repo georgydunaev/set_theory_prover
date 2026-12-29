@@ -259,6 +259,7 @@ differential_geometry/levi_civita_existence | The Levi-Civita connection exists
 differential_geometry/parallel_transport | Parallel transport in a chart
 differential_geometry/parallel_across_charts | Parallel transport across charts
 differential_geometry/chart_change_transport | Parallel fields under a change of charts
+differential_geometry/parallel_on_manifold | Parallel transport on a manifold
 differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
