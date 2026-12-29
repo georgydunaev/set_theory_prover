@@ -40,4 +40,6 @@ use "mktds/mktds_judgement_rules.ML";
 use "mktds/mktds_tree_codes.ML";
 use "mktds/mktds_rule_formulas.ML";
 use "mktds/mktds_true_numbers.ML";
+use "mktds/mktds_proof_formula.ML";
+use "mktds/mktds_proof_predicate.ML";
 use "mktds/mktds_theorems.ML";

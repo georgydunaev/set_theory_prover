@@ -21,15 +21,16 @@ struct
     val set_ = assume o set
   in
     (* ---- fixed names for the variables of formulas ---- *)
-    val [x_, z_, y_, n_, a_, b_, d_, q_, u_, v0, v1, v2, v3, v4, v5] =
+    val [x_, z_, y_, n_, a_, b_, d_, q_, u_, v0, v1, v2, v3, v4, v5, c_] =
       let
         val (bit0, bit1) = (fn t => sy "bit0" [t], fn t => sy "bit1" [t])
         fun longer ts = List.concat (List.map (fn t => [bit0 t, bit1 t]) ts)
         val one_ = longer [zero]
         val two_ = longer one_
-      in zero :: one_ @ two_ @ longer two_ end
+        val three_ = longer two_
+      in zero :: one_ @ two_ @ three_ @ [bit0 (hd three_)] end
     val places = [v0, v1, v2, v3, v4, v5]
-    val all_names = [x_, z_, y_, n_, a_, b_, d_, q_, u_] @ places
+    val all_names = [x_, z_, y_, n_, a_, b_, d_, q_, u_, c_] @ places
     val name_theorems = List.map (fn x => (x, C.name [] x)) all_names
     fun name_of x = #2 (valOf (List.find (fn (y, _) => y = x) name_theorems))
     val apart_ = ref [] : ((expr * expr) * thm) list ref

@@ -72,6 +72,8 @@ ROLES = {
     "mktds/mktds_tree_codes.ML": ("library", "MKTDS terms of PA for the numbers of trees"),
     "mktds/mktds_rule_formulas.ML": ("library", "MKTDS a formula of PA for each rule"),
     "mktds/mktds_true_numbers.ML": ("library", "MKTDS one formula says 'n is the number of a true judgement'"),
+    "mktds/mktds_proof_formula.ML": ("library", "MKTDS the formula 'x is the number of a proof and of its last formula'"),
+    "mktds/mktds_proof_predicate.ML": ("library", "MKTDS Peano arithmetic proves or refutes each instance of that formula, as it should"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),

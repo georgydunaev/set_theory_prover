@@ -33,6 +33,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_rule_formulas.ML` | a formula of PA for each rule (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_true_numbers.ML` | one formula says 'n is the number of a true judgement' (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_formula.ML` | the formula "x is the number of a proof and of its last formula" (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_predicate.ML` | PA proves or refutes each instance of it, as it should (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |

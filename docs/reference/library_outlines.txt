@@ -286,7 +286,7 @@ differential_geometry/chart_model | Charts as records
 A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
 One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
-Not formalised yet: a formula of Peano arithmetic that is its proof predicate. So the theorems about provability operators have their properties as hypotheses.
+A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. Not formalised yet: the conditions of Hilbert, Bernays and Löb for it. So the theorems about provability operators have their properties as hypotheses.
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
 The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
 # Selector proofs
@@ -308,7 +308,7 @@ The meaning of a code is defined by recursion for all sets, each axiom is true, 
 # Side conditions
 mktds/mktds_metalemma_verifier | A verifier of side conditions
 A coded theory that proves the clauses about codes proves each side condition that holds. A quotation is the coded term that denotes a name or a code.
-# Towards the proof predicate of Peano arithmetic
+# The proof predicate of Peano arithmetic
 mktds/mktds_arithmetic_bounds | Bounded quantifiers
 mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
@@ -326,3 +326,7 @@ mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_codes | Terms for the numbers of trees
 mktds/mktds_rule_formulas | A formula of Peano arithmetic for each rule
 mktds/mktds_true_numbers | One formula for all rules
+mktds/mktds_proof_formula | The formula "x is a proof of y"
+Its variable x is the number of the pair of the proof and its last formula. The formula says that the least certificate for x answers yes.
+mktds/mktds_proof_predicate | It is a proof predicate
+Peano arithmetic proves the instances for pairs of a proof and its last formula, and refutes the instances for other pairs.

@@ -39,6 +39,15 @@ struct
       in exInI l (is (plus k vl) t) hl (L.chain hs [L.symmetric hs (L.rewritten hs [e1] (plus k (A.element hw))), e]) end)
     fun some_less p n a = ex_in k numerals (conj (T.below vk n) (is (plus p (succ vk)) n))
     fun some_factor p a b = ex_in k numerals (conj (T.below vk a) (is (times (N.member_modulus p b) vk) a))
+    (* from |- p is in the set of a and b: use gets a numeral k, |- k is at most a, and |- PA proves modulus * k = a; hs: for p, a and b *)
+    fun numeral_factor hs (p, a, b) h use = members (open_def_with [fresh ()] h, fn (hl, e) => members (allInE E.closed_terms_have_values hl, fn (hk, e1) =>
+      let
+        val (l', k') = (A.element hl, A.element hk)
+        val hs = hl :: E.closed_numeral hk :: hs
+        val m = N.member_modulus p b
+        val e2 = L.chain hs [L.symmetric hs (L.rewritten hs [e1] (times m l')), e]
+        val w = times (times (succ p) b) k'
+      in use (hk, below_by hs (hk, a) (L.closed hs w, L.chain hs [L.calculate hs (plus k' w) (times m k'), e2]), e2) end))
     val checked_meaning =
       let
         val given_ = [mem vp closed_terms, mem vn closed_terms, mem va closed_terms, mem vb closed_terms]
@@ -64,15 +73,8 @@ struct
                 val w = succ vp
               in exInI k (conj (T.below vk vn) (is (plus vp (succ vk)) vn)) hk
                    (andI2 (below_by hs (hk, vn) (L.closed hs w, L.chain hs [L.calculate hs (plus k' w) (plus vp (succ k')), e2])) e2) end))
-            val second = members (open_def_with [q] (andE2 h), fn (hl, e) => value hl (fn (hk, e1) =>
-              let
-                val (l', k') = (A.element hl, A.element hk)
-                val hs = hl :: E.closed_numeral hk :: hs
-                val m = N.member_modulus vp vb
-                val e2 = L.chain hs [L.symmetric hs (L.rewritten hs [e1] (times m l')), e]
-                val w = times (times (succ vp) vb) k'
-              in exInI k (conj (T.below vk va) (is (times m vk) va)) hk
-                   (andI2 (below_by hs (hk, va) (L.closed hs w, L.chain hs [L.calculate hs (plus k' w) (times m k'), e2])) e2) end))
+            val second = numeral_factor hs (vp, va, vb) (andE2 h) (fn (hk, small, e) =>
+              exInI k (conj (T.below vk va) (is (times (N.member_modulus vp vb) vk) va)) hk (andI2 small e))
           in andI2 first second end
       in allIs [p, n, a, b] (impIs given_ (iffI (impI some out) (impI (checked vp vn va vb) back))) end
 
