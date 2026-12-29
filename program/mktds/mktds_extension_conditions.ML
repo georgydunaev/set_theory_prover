@@ -114,7 +114,7 @@ struct
         val th = allInI x points (impI given_ (renamed_to goal said))
         val th = E.given [A.member_set R.closed_variable] (shown (proved_by_completeness hc (impE (iffE2 i) th)))
       in allInI (V "r") E.closed_terms (andI2 (E.given [A.member_set R.closed_variable] hc) th) end
-    val third_condition =              (* all sets a. PA proves box(a) --> box(box(a)) *)
+    val third_derivability_condition =              (* all sets a. PA proves box(a) --> box(box(a)) *)
       let
         val sa = assume (set va)
         val ta = TP.part_tree sa
@@ -148,10 +148,10 @@ struct
               let
                 val q = quoted_from [hf] hq h
                 val hs = [hq, hf, hA, hr, hb, tree_point_in T_tree]
-                val ih = impE (allInE true_is_reflected (point hs (element (point hs (case concl p of Node (_, _, [_, n]) => n | _ => raise MKTDS "third_condition"))))) p
+                val ih = impE (allInE true_is_reflected (point hs (element (point hs (case concl p of Node (_, _, [_, n]) => n | _ => raise MKTDS "third_derivability_condition"))))) p
                 val inst = instantiated hs q (fn _ => opaque) start
-                val t = (case concl inst of Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, _, t]), _])]) => t | _ => raise MKTDS "third_condition")
-                val n = (case concl p of Node (_, _, [_, n]) => n | _ => raise MKTDS "third_condition")
+                val t = (case concl inst of Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, _, t]), _])]) => t | _ => raise MKTDS "third_derivability_condition")
+                val n = (case concl p of Node (_, _, [_, n]) => n | _ => raise MKTDS "third_derivability_condition")
                 val hq' = quote_by hs [h, quoted_a, #is_tree q, tf, truth [t_r] ("says_tree", [r]) [], truth [ta] ("says_tree", [a]) []] (t, n)
                 val th = detached hs inst [use_reflected hs ih hq']                                (* the point of b is provable *)
                 val th = move (fn w => provable_point (tree_point w)) (sym (box_def va)) th

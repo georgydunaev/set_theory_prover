@@ -265,7 +265,7 @@ struct
     fun plain_implication (ha, hb) = R.over [ha, hb] (oimp (element ha) (element hb))
     (* |- PA proves c, from |- c in plain_codes and |- c holds in h *)
     fun proved_by_completeness hc th = let val hk = R.plain_is_code hc in by_completeness hk (impE (iffE1 (R.holds_is_member hk)) th) end
-    val second_condition =          (* all sets a c. PA proves box(a --> c) --> box(a) --> box(c) *)
+    val second_derivability_condition =          (* all sets a c. PA proves box(a --> c) --> box(a) --> box(c) *)
       let
         val [sa, sc] = List.map (assume o set) [va, vc]
         val i = oimp va vc

@@ -169,13 +169,13 @@ struct
     val () = define_term ("arithmetic_provability", [], operator_pairs)
     val operator = sy "arithmetic_provability" []
     fun box_set sa = A.member_set (box_is_plain sa)
-    val operator_value =               (* all sets a. arithmetic_provability gives a the formula "a is provable" *)
+    val arithmetic_provability_value =               (* all sets a. arithmetic_provability gives a the formula "a is provable" *)
       let val sa = assume (set va)
           val th = SP.value_of_pairs [sa, box_set sa] pair_rule (va, box va) (refl (box va)) (fn _ => fn h => h)
       in allSetI a (move (fn w => eq (sy "value" [w, va]) (box va)) (sym (unfold (MKTDSArithmeticModel.own_names operator) operator)) th) end
     fun value_box u = sy "value" [operator, u]
     (* |- p with value(operator, u) in place of box(u) for the sets us, from |- p. p: the boxes as functions *)
-    fun as_value su p th = move p (sym (allSetE operator_value su)) th
+    fun as_value su p th = move p (sym (allSetE arithmetic_provability_value su)) th
     val provability_is_operator =
       let
         val c = V "c"
@@ -185,9 +185,9 @@ struct
         val three = allSetIs [a, c]
           (as_value (is_set [sa, sc] (oimp va vc)) (fn w => shows (oimp w (oimp (value_box va) (value_box vc))))
             (as_value sa (fn w => shows (oimp (box (oimp va vc)) (oimp w (value_box vc))))
-              (as_value sc (fn w => shows (oimp (box (oimp va vc)) (oimp (box va) w))) (at_with [sa, sc] [va, vc] second_condition))))
+              (as_value sc (fn w => shows (oimp (box (oimp va vc)) (oimp (box va) w))) (at_with [sa, sc] [va, vc] second_derivability_condition))))
         val four = allSetI a
-          (let val th = as_value (box_set sa) (fn w => shows (oimp (box va) w)) (allSetE MKTDSExtensionConditions.third_condition sa)
+          (let val th = as_value (box_set sa) (fn w => shows (oimp (box va) w)) (allSetE MKTDSExtensionConditions.third_derivability_condition sa)
            in as_value sa (fn w => shows (oimp w (value_box w))) th end)
       in close_def_with [a, c] (sy "isProvabilityOperator" [operator, pa]) (andIs [one, two, three, four]) end
     val operator_has_fixed_points =

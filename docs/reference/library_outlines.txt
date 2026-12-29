@@ -350,23 +350,7 @@ If Peano arithmetic proves a, it proves the formula "a is provable".
 mktds/mktds_fresh_names | Names that a code does not use
 mktds/mktds_complete_extensions | Complete extensions of Peano arithmetic
 A completeness theorem: what is in each complete extension is provable. So a proof in Peano arithmetic can be found by reasoning about such an extension.
-mktds/mktds_extension_values | Values for the variables of a code
-mktds/mktds_extension_points | The numbers of a complete extension
-mktds/mktds_extension_truth | What a formula says about them
-mktds/mktds_extension_arithmetic | Arithmetic and induction for them
-mktds/mktds_extension_steps | What the formula for the rules says
-mktds/mktds_extension_certificates | Certificates
-mktds/mktds_extension_truths | True numbers
-mktds/mktds_extension_order | The number of a part is smaller
-mktds/mktds_extension_rules | Each rule leads to true numbers
-mktds/mktds_extension_inversion | Induction along the rules
-mktds/mktds_extension_proofs | Trees, substitutions and proofs
-mktds/mktds_extension_quotations | Quotations
-mktds/mktds_extension_trees | The numbers of given trees
 mktds/mktds_extension_provability | The second condition of Hilbert, Bernays and Löb
-mktds/mktds_extension_substitution | Substitutions in given terms
-mktds/mktds_extension_reflection | Peano arithmetic proves each rule
-mktds/mktds_extension_rules_provable | The rules keep provable truth
 mktds/mktds_extension_conditions | The third condition of Hilbert, Bernays and Löb
 Peano arithmetic proves: if a is provable, then it is provable that a is provable.
 mktds/mktds_provability_conditions | The theorems of Löb and Gödel for Peano arithmetic
