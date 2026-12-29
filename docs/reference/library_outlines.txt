@@ -314,3 +314,15 @@ mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
 mktds/mktds_arithmetic_search | The least number with a property
+mktds/mktds_proof_rules | How names, terms and proofs are built
+mktds/mktds_arithmetic_values | Numerals put for the variables of a code
+mktds/mktds_arithmetic_truth | Truth of formulas with bounded quantifiers
+It means that Peano arithmetic proves the formula with numerals put for its variables. Such a formula is proved or refuted.
+mktds/mktds_arithmetic_formulas | What a given formula says
+mktds/mktds_tree_order | The number of a part of a tree is smaller
+mktds/mktds_judgements | Rules for judgements about codes and proofs
+38 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
+mktds/mktds_tree_codes | Terms for the numbers of trees
+mktds/mktds_rule_formulas | A formula of Peano arithmetic for each rule
+mktds/mktds_true_numbers | One formula for all rules
