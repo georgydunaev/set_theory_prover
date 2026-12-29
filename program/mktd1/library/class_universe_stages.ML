@@ -107,9 +107,9 @@ local
                   val inside = cases gc (In c D) (hyp (In c D :: gc) (In c D))
                     (botE (negE (hyp ga (Neg goal))
                        (exI goal c (andI (hyp ga (In c u)) (hyp ga (Neg (In c D)))))) (In c D))
-                  val cover = use (freshAll thm_subclass_implies_card_less_eq [u,D])
+                  val cover = use (allE thm_subclass_implies_card_less_eq [u,D])
                                   (subI u D cv inside)
-                  val through = use (use (freshAll thm_card_less_eq_transitive [u,D,app f i]) cover)
+                  val through = use (use (allE thm_card_less_eq_transitive [u,D,app f i]) cover)
                                     (lift gn bounded)
                   val found = cases gm goal (hyp (goal :: gm) goal)
                     (botE (negE (lift gn (smallAt (valueIn m))) through) goal)
@@ -145,7 +145,7 @@ local
               val graphBound = classInjectionGraph g2 T d (fn p => CEps (origin p))
                                  (fn m => andE1 (preimage m)) sameImage
               val gT = le u T :: g2
-              val tooLarge = use (use (freshAll thm_card_less_eq_transitive [u,T,d])
+              val tooLarge = use (use (allE thm_card_less_eq_transitive [u,T,d])
                                       (hyp gT (le u T))) (lift gT graphBound)
               val graphIn = tightIn graphSub (negI (negE (lift gT (smallAt dIn)) tooLarge))
 
@@ -172,7 +172,7 @@ local
                             val setI = in_set (andE1 iInfo)
                             val sets = andI (andI setI (in_set (andE1 (newAt (andE1 iInfo)))))
                                             (andI (lift gl (in_set jd)) (hyp gl (Set x)))
-                            val parts = use (use (freshAll KuratowskiPair.injective_on_sets [i,t i,j,x])
+                            val parts = use (use (allE KuratowskiPair.injective_on_sets [i,t i,j,x])
                                                  sets) (andE2 iInfo)
                           in eqSym (transport (fn k => Eq (t k) x) (andE1 parts) setI (andE2 parts)) end)
                       in impI (impI eq) end)
@@ -196,8 +196,8 @@ local
       val u = EVar uv
       val g = [universe u]
       val un = hyp g (universe u)
-      val closed = use (freshAll lem_closed [u]) un
-      val both = use (freshAll lem_indexed_union_closed_universe_eq_stage [stageGraph,eSetRankGraph,u])
+      val closed = use (allE lem_closed [u]) un
+      val both = use (allE lem_indexed_union_closed_universe_eq_stage [stageGraph,eSetRankGraph,u])
         (andI (lift g thm_von_neumann_stage_graph_laws)
               (andI (lift g thm_set_rank_graph_laws) (andI un closed)))
     in renamed [vU] (allI uv (impI (andE2 both))) end
@@ -219,7 +219,7 @@ local
     let
       val hf = app stageGraph om
       val g = [universe hf]
-      val absent = use (freshAll lem_outside [om]) thm_3_63_omega_in_on
+      val absent = use (allE lem_outside [om]) thm_3_63_omega_in_on
     in negI (negE (lift g absent) (universe_elim_omega_in hf (hyp g (universe hf)))) end
 in
   val thm_class_universe_indexed_union_closed = lem_closed

@@ -121,9 +121,9 @@ fun outline_html_rows (rows) : string =
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (if outline_evidence (num, kind) = "" orelse proved then ""
        else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
-      "  " ^ render_formula TreePrinter.Unicode "" name ^ "\n" ^
+      "  " ^ render_formula "" name ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured TreePrinter.Unicode "" name (#side (texts_of name)))) ^ "\n") ^
+       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else render_captured "" name (#side (texts_of name)))) ^ "\n") ^
       (case discouraged_comment name of "" => "" | c => "  " ^ LinkedComment.outline_html name c ^ "\n") ^
       (if proved then outline_proof_line (Derivations.address (Derivations.the name)) else "")
     end) rows);
@@ -230,15 +230,23 @@ fun write_outline () : int =
     type key = {number: int, text: string}
     datatype node = Node of {statement: Stmt.Expression, key: key option ref, premise: Prf -> node}
     fun statement_of (Node {statement, ...}) = statement
-    val nodes = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
+    (* the nodes and keys of one derivation, and the keys of the named results, which serve every derivation.
+       [WHY] Derivations share almost no step, because a named result is cited. Kept for all of them, the nodes and keys
+       filled the memory, and the garbage collection took a third of the time (GitHub #107). *)
+    fun new_nodes () = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
+    val nodes = ref (new_nodes ())
+    (* a citation states a named result, so its key is one of named_keys and serves every derivation *)
     val citations : node HashArray.hash = HashArray.hash 1024
-    val keys : key HashArray.hash = HashArray.hash 65536
+    val named_keys : key HashArray.hash = HashArray.hash 4096
+    val keys = ref named_keys   (* the named results are entered first *)
     val key_count = ref 0
     fun intern text =
-      case HashArray.sub (keys, text) of
-          SOME key => key
-        | NONE => let val key = {number = !key_count, text = text}
-                  in key_count := !key_count + 1; HashArray.update (keys, text, key); key end
+      case (HashArray.sub (named_keys, text), HashArray.sub (!keys, text)) of
+          (SOME key, _) => key
+        | (NONE, SOME key) => key
+        | (NONE, NONE) =>
+                  let val key = {number = !key_count, text = text}
+                  in key_count := !key_count + 1; HashArray.update (!keys, text, key); key end
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
     fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
@@ -279,7 +287,7 @@ fun write_outline () : int =
             (case HashArray.sub (citations, nm) of
                  SOME nd => nd
                | NONE => let val nd = new_node p in HashArray.update (citations, nm, nd); nd end)
-        | _ => NodeMemo.lookup nodes p (fn () => new_node p)
+        | _ => NodeMemo.lookup (!nodes) p (fn () => new_node p)
     fun sequent_parts text st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
@@ -416,6 +424,7 @@ fun write_outline () : int =
     val read_back = ref 0
     fun write_derivation (result, th) =
       let
+        val _ = (nodes := new_nodes (); keys := HashArray.hash 1024)
         val name = Derivations.name result
         val steps = ref ([] : step list)   (* the last one first *)
         val count = ref 0
@@ -440,25 +449,25 @@ fun write_outline () : int =
                             | (NONE, Prf_id (PThm_prf nm)) => SOME (Derivations.the nm)
                             | _ => NONE
             val place =
-            case (cited, step_of key) of
-                (SOME other, _) => Result other
-              | (NONE, SOME i) => Step i
-              | (NONE, NONE) =>
-                  let
-                    (* a proof alias is one step citing its premises; its body is on its page *)
-                    val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
-                    val premises = List.map (fn q => visit false (q, premise q)) children
-                  in
-                    (* the sequent of this step may have been derived for one of its premises *)
-                    case step_of key of
-                        SOME i => Step i
-                      | NONE =>
-                          let val i = !count
-                          in count := i + 1;
-                             steps := {proof = p, statement = statement, key = key, premises = premises} :: !steps;
-                             print_step (key, i);
-                             Step i end
-                  end
+              case (cited, step_of key) of
+                  (SOME other, _) => Result other
+                | (NONE, SOME i) => Step i
+                | (NONE, NONE) =>
+                    let
+                      (* a proof alias is one step citing its premises; its body is on its page *)
+                      val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
+                      val premises = List.map (fn q => visit false (q, premise q)) children
+                    in
+                      (* the sequent of this step may have been derived for one of its premises *)
+                      case step_of key of
+                          SOME i => Step i
+                        | NONE =>
+                            let val i = !count
+                            in count := i + 1;
+                               steps := {proof = p, statement = statement, key = key, premises = premises} :: !steps;
+                               print_step (key, i);
+                               Step i end
+                    end
           in (place, statement) end
         val (conclusion, proved_statement) = visit true (Thm.prf th, node_of (Thm.prf th))
         val root = case conclusion of Step i => i | Result other => raise Fail (name ^ " cites " ^ Derivations.name other)
@@ -582,7 +591,7 @@ fun write_outline () : int =
         val header = page_start (html_escape name, "../")
         val key = name ^ "-statement"
         val _ = remember_statement key (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
-        val body = htPreA [htAttr "class" "outline"] (render_formula TreePrinter.Unicode ("../" ^ entries_page) key) ^
+        val body = htPreA [htAttr "class" "outline"] (render_formula ("../" ^ entries_page) key) ^
                    htH2 "Proof" ^ htP (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "All pedestal inference steps") ^
                    htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
         val statement_key = case Thm.Stmt_Expression th of
@@ -592,14 +601,13 @@ fun write_outline () : int =
         val number = outline_position name
         fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
                                       htTdA [htAttr "class" "field-value"] value)
-        fun formula label view cls =
-          field label (htDivA [htAttr "class" cls]
-            (render_formula view ("../" ^ entries_page) statement_key))
+        val {unicode, ascii} = both_forms ("../" ^ entries_page) statement_key (#formula (texts_of statement_key))
+        fun formula label form cls = field label (htDivA [htAttr "class" cls] form)
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
         val fields = field "Classification" "Library lemma" ^ reading ^ discouraged_row "../" name ^
-          formula "Formula (Unicode)" TreePrinter.Unicode "formula-unicode" ^
-          formula "Formula (ASCII)" TreePrinter.Ascii "formula-ansii" ^
+          formula "Formula (Unicode)" unicode "formula-unicode" ^
+          formula "Formula (ASCII)" ascii "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "Every pedestal inference step") ^
           Mktd1UsedBy.row "../" name

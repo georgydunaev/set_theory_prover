@@ -54,7 +54,7 @@ in
       fun go t =
         let val (first,second) = pairParts t val (first,second) = (!table first,!table second)
         in if isRefl first andalso isRefl second then eqRefl [] t
-           else use (use (freshAll lem_dunaev_pair_equal [#1 (dest_eq (concl first)),#1 (dest_eq (concl second)),sideOf first,sideOf second]) first) second end
+           else use (use (allE lem_dunaev_pair_equal [#1 (dest_eq (concl first)),#1 (dest_eq (concl second)),sideOf first,sideOf second]) first) second end
         handle NotAPair => (case definition t of SOME def => eqTrans def (!table (sideOf def)) | NONE => eqRefl [] t)
       val () = table := remembered go
     in !table t end
@@ -134,7 +134,7 @@ in
     | _ => err "lem_other_variable_code_image")
   val lem_closed_code_image = law "lem_closed_code_image" [vx,vs,vt] (fn [x,s,t] =>
       suppose [] (And (In t termCodes) (In t (notFreeCodes x))) (fn h =>
-        imageI (x,s,termCodes) (andE1 h,andE1 h,use (freshAll thm_substitution_not_free [x,s,t]) (andE2 h)))
+        imageI (x,s,termCodes) (andE1 h,andE1 h,use (allE thm_substitution_not_free [x,s,t]) (andE2 h)))
     | _ => err "lem_closed_code_image")
   (* below the quantifier for another name y, which is not free in s *)
   val lem_universal_code_image = law "lem_universal_code_image" [vx,vs,vy,vp,vq] (fn [x,s,y,p,q] =>
@@ -153,22 +153,22 @@ in
       val table = ref (fn _ => err "images")
       fun go (sort,t) =
         case isKnown known (sort,t) of
-          SOME v => use (freshAll lem_closed_code_image [x,s,t]) (both (#isTerm v) (closedFact v x))
+          SOME v => use (allE lem_closed_code_image [x,s,t]) (both (#isTerm v) (closedFact v x))
         | NONE =>
             (case symbolOf t of
                NONE => err "images: a code that is not written with symbols"
              | SOME ("VariableCode",[n]) =>
-                 if n = x then use (freshAll lem_variable_code_image [x,s]) (both (nameFact x) (#isTerm value))
-                 else use (freshAll lem_other_variable_code_image [x,s,n]) (both (nameFact n) (namesDiffer n x))
+                 if n = x then use (allE lem_variable_code_image [x,s]) (both (nameFact x) (#isTerm value))
+                 else use (allE lem_other_variable_code_image [x,s,n]) (both (nameFact n) (namesDiffer n x))
              | SOME ("UniversalCode",[y,p]) =>
                  let val image = !table (Formula,p)
-                 in use (freshAll lem_universal_code_image [x,s,y,p,target image])
+                 in use (allE lem_universal_code_image [x,s,y,p,target image])
                       (joinAnd [nameFact y,namesDiffer y x,closedFact value y,image]) end
              | SOME (symbol,ts) =>
                  (case lookup uniformCodes symbol of
                     SOME (sorts,_) =>
                       let val all = ListPair.map (!table) (sorts,ts)
-                      in use (freshAll (uniformImage symbol) ([x,s] @ ts @ map target all)) (joinAnd all) end
+                      in use (allE (uniformImage symbol) ([x,s] @ ts @ map target all)) (joinAnd all) end
                   | NONE =>
                       let val eq = valOf (lookup codeDefinitions symbol) ts val u = sideOf eq
                       in case symbolOf u of
@@ -202,7 +202,7 @@ in
         | (NONE,SOME (symbol,[])) => constantSort (sort,symbol)
         | (NONE,SOME (symbol,ts as _ :: _)) =>
             (case lookup uniformCodes symbol of
-               SOME (sorts,_) => use (freshAll (uniformSort symbol) ts) (joinAnd (ListPair.map (!table) (sorts,ts)))
+               SOME (sorts,_) => use (allE (uniformSort symbol) ts) (joinAnd (ListPair.map (!table) (sorts,ts)))
              | NONE => byWriting (sort,t))
         | _ => byWriting (sort,t)
       val () = table := remembered go

@@ -40,11 +40,12 @@ local
   (* ---- the pages ---- *)
   fun show () = let val old = !show_types in show_types := false; Truth.Expression.dStr dStr_init proved before show_types := old end
   val shown = TreePrinter.capture show
-  fun page view = TreePrinter.html view "" (fn _ => fn _ => fn label => label) shown
+  val page = TreePrinter.html false "" (fn _ => fn _ => fn label => label) shown
+  val ascii = TreePrinter.ascii shown
   val gamma = g_greek_cap_gamma
-  val _ = (has (gamma ^ htSub "1") (page TreePrinter.Unicode); has ("A" ^ htSub "ij") (page TreePrinter.Unicode);
-           has "u_0" (page TreePrinter.Unicode); has_no "\\" (page TreePrinter.Unicode); has_no "_{" (page TreePrinter.Unicode))
-  val _ = (has "\\Gamma_1" (page TreePrinter.Ascii); has "A_{ij}" (page TreePrinter.Ascii); has_no htSubOpen (page TreePrinter.Ascii))
+  val _ = (has (gamma ^ htSub "1") page; has ("A" ^ htSub "ij") page;
+           has "u_0" page; has_no "\\" page; has_no "_{" page)
+  val _ = (has "\\Gamma_1" ascii; has "A_{ij}" ascii; has_no htSubOpen ascii; has_no "<a" ascii)
   val tex = TreePrinter.latex shown
   val _ = (has "\\Gamma_1 " tex; has "A_{ij} " tex; has "u\\_0" tex)
   (* plain text: the search data and the derivations *)

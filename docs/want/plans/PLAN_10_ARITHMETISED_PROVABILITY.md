@@ -96,7 +96,7 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    with the code term k and a formula p with the code term t, in which x and y are not free: from `DerivesLoebSteps(l, k)`, if T derives from l
    "if p is provable from l, then p", then p is provable from l. `DerivesLoebSteps(l, k)` has the premises of D3 and of the diagonal lemma, and three more closed
    formulas: D2, D3 and `DerivesClosure` for the list, all three stated inside. The proof is the usual one: the diagonal lemma for "if x is provable, then p", then D1, D2 and D3.
-   The two postulates are deleted. Left (GitHub #111): the premise for one list l, by the program of 4.5; the closed formula for D3 has a proof of 3.5 million nodes,
+   The two postulates are deleted. Left (GitHub #111): the premise for one list l, by the program of 4.5; the closed formula for D3 has a proof of 2.3 million nodes (3.5 million before #29),
    that of 4.10 had 1.3 million.
 
 ## 4. What does not change

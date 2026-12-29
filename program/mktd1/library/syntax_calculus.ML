@@ -19,7 +19,7 @@ local
   fun ruleLemma (i,name) = law1 name vD (fn D =>
     let
       val W = derivableSequents D
-      val parts = closedParts def_derivation_rules_cert [D,W] 3 (freshAll thm_derivable_sequents_closed [D])
+      val parts = closedParts def_derivation_rules_cert [D,W] 3 (allE thm_derivable_sequents_closed [D])
       val named = List.nth (parts,0) :: closedParts def_propositional_rules_cert [W] 4 (List.nth (parts,1))
                   @ closedParts def_quantifier_rules_cert [W] 4 (List.nth (parts,2))
     in fwd (if i = 0 then unf def_axiom_rule_cert [D,W] else unf (List.nth (ruleCerts,i - 1)) [W]) (List.nth (named,i)) end)
@@ -41,8 +41,8 @@ in
   local
     val contexts = conjunction contextRules (fn W => unf def_context_closed_cert [W])
     val members = conjunction contextMemberRules (fn W => unf def_context_member_closed_cert [W])
-    fun rule lemma D ts facts = use (allE (EqSubst.freshen lemma) (D :: ts)) (joinAnd facts)
-    fun lawAt law ts facts = use (freshAll law ts) (joinAnd facts)
+    fun rule lemma D ts facts = use (allE lemma (D :: ts)) (joinAnd facts)
+    fun lawAt law ts facts = use (allE law ts) (joinAnd facts)
     (* |- the context is the code of a context *)
     fun contextFact [] = apply contexts thm_context_codes_closed contextCodes 0 [] []
       | contextFact (f :: rest) =
@@ -108,8 +108,8 @@ in
     fun ofFresh (x,y,p,q) fresh = List.nth (splitAnd 3 (fwd (unf def_fresh_instance_cert [x,y,p,q]) fresh),1)
     (* |- NotFreeInContext(y,g), from  p in NotFreeCodes(y)  for the members p of g, the first one first *)
     fun freeOfContext y facts = #2 (List.foldr (fn (f,(g,free)) =>
-        (pr (subject f,g),use (freshAll thm_not_free_in_longer_context [y,subject f,g]) (both f free)))
-      (emp,freshAll thm_not_free_in_empty_context [y]) facts)
+        (pr (subject f,g),use (allE thm_not_free_in_longer_context [y,subject f,g]) (both f free)))
+      (emp,allE thm_not_free_in_empty_context [y]) facts)
     (* fresh : FreshInstance(x,y,p,q),  free : NotFreeInContext(y,g);  from g |- q to g |- for all x, p *)
     fun generalize D (x,y,p,q) fresh free ({context,sequent,...} : derivation) : derivation =
       let val g = contextFact context
@@ -146,7 +146,7 @@ local
   (* p --> q --> p *)
   val () = derived gl (discharge D (discharge D (assumption D [Q,P] 1))) (implicationCode (p,implicationCode (q,p)))
   (* from p --> q and p to q, with r in front, and a cut with q *)
-  val pq = use (freshAll thm_implication_code_is_formula [p,q]) (andI P Q)
+  val pq = use (allE thm_implication_code_is_formula [p,q]) (andI P Q)
   val byDetachment = detach D Q (assumption D [pq,P] 0) (assumption D [pq,P] 1)
   val () = derived gl (weaken D R byDetachment) q
   val () = derived gl (cut D byDetachment (assumption D [Q,pq,P] 0)) q

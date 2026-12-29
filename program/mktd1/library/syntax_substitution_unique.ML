@@ -43,18 +43,11 @@ in
             val t = fill (map subject facts) shape
             val s = set shape
           in if result = Term then kappaIn pairs (andI s (aPair t (pairParts t) (eqRefl gl t))) else kappaIn everything (andI s s) end)) syntaxSteps
-      val sub = andE1 (andE1 (use (freshAll thm_syntax_code_induction [pairs,everything,everything]) (SyntaxClosureKit.syntaxClosedI classes steps)))
+      val sub = andE1 (andE1 (use (allE thm_syntax_code_induction [pairs,everything,everything]) (SyntaxClosureKit.syntaxClosedI classes steps)))
     in suppose [] (In t termCodes) (fn m => andE2 (fwd (kappa_iff pairs t) (into sub m))) end)
 
-  val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                         (* set0 = the empty set *)
-  (* e : set_i = (a,b) ==> Bot *)
-  fun numeralIsNoPair i e =
-    let val (a,b) = pairParts (#2 (dest_eq (concl e)))
-    in if i = 0 then emptyIsNoPair (eqTrans (at (eqSym emptyIsZero) e) e)
-       else negE (at (freshAll lem_dunaev_pair_no_empty_member [a,b]) e)
-              (rw e (In emp (pr (a,b))) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
   fun numeralsDiffer i j e =
-    if i < j then negE (at (use (freshAll lem_member_not_equal [num i,num j]) (memberOfNumeral i j)) e) e else numeralsDiffer j i (eqSym e)
+    if i < j then negE (at (use (allE lem_member_not_equal [num i,num j]) (memberOfNumeral i j)) e) e else numeralsDiffer j i (eqSym e)
   (* e : t = u, with t of the shape a and u of the shape b.  SOME proof of Bot, if the shapes differ at a tag; first and second
      are the facts "is the code of a term" of the first part of a list. *)
   fun clash (first,second) (a,b) e =
@@ -70,7 +63,7 @@ in
     | _ => NONE
   and tagIsNoTerm (SOME m) i e =
         let val m = if length (gl_of m) < length (gl_of e) then at m e else m
-        in SOME (choose (use (at (freshAll lem_term_code_is_pair [subject m]) m) m) (fn _ => fn ex => choose ex (fn _ => fn p =>
+        in SOME (choose (use (at (allE lem_term_code_is_pair [subject m]) m) m) (fn _ => fn ex => choose ex (fn _ => fn p =>
              numeralIsNoPair i (eqTrans (at e p) p)))) end
     | tagIsNoTerm NONE _ _ = NONE
 
@@ -173,7 +166,7 @@ in
       fun inside m = andE2 (fwd (kappa_iff W (subject m)) m)
       fun known m = let val z = subject m val h = inside m in (andE1 h,use (allE (andE2 h) [#1 (pairParts z),#2 (pairParts z)]) (eqRefl (gl_of m) z)) end
       fun toS premise f = carry S (fn m => andE1 (inside m)) premise f
-      val closedS = freshAll thm_substitution_pairs_closed [x,s]
+      val closedS = allE thm_substitution_pairs_closed [x,s]
       val closed = closedI letterNames (substitutionRules (x,s)) (substitutionClosure (x,s)) [] W (fn i => fn ts => fn facts =>
         let
           val premises = #premises (List.nth (substitutionRules (x,s),i)) ts
@@ -182,7 +175,7 @@ in
           val all = allI c (allI d (suppose (gl_of m) (Eq z (pr (EVar c,EVar d))) (fn e =>
             let val same = equalParts e in prove known i ts (map (fn f => at f e) facts) (eqSym (andE1 same),eqSym (andE2 same)) end)))
         in kappaIn W (andI (in_set m) (andI m all)) end)
-      val sub = use (freshAll thm_substitution_pairs_induction [x,s,W]) closed
+      val sub = use (allE thm_substitution_pairs_induction [x,s,W]) closed
     in fn m => #2 (known (into sub m)) end
 
   (* The lemma of the kind of the rule i with these tags (one tag: the lemma names it; more: a variable k).  The rule j of a pair
@@ -340,7 +333,7 @@ in
               val (tagged,lemma) = lemmaFor i letters
               val tag = num (Option.getOpt (tagIn st,0))
               val parts = if letters = SameLetter then List.take (ps,valOf letterAt) @ List.drop (ps,valOf letterAt + 1) else ps
-              val th = freshAll lemma ([x,s] @ (if tagged then [tag] else []) @ parts @ [e])
+              val th = allE lemma ([x,s] @ (if tagged then [tag] else []) @ parts @ [e])
               fun isTag fm = case (SOME (dest_or fm) handle _ => NONE) of
                   SOME (a,b) => if a = Eq tag tag then orI1 b (eqRefl (gl_of m) tag) else orI2 a (isTag b)
                 | NONE => eqRefl (gl_of m) tag

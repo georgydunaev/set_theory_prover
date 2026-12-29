@@ -294,17 +294,17 @@ local
           val (syntax,pairs) = case List.take (ClosureKit.splitAnd notFreePremises (fwd (unf notFreeStepsDef [D]) notFreeSteps),2) of
               [a,b] => (a,b) | _ => err "DerivesNotFreeSteps"
           fun sorted i = memberAt (sortMember D syntax (#2 (List.nth (#letters axiom,i)),sort i)) (term i)
-          fun notFree y m cT = memberAt (use (use (use (freshAll thm_derives_not_free_codes [D,subject (sort y),codeTermOf (term y),subject m])
+          fun notFree y m cT = memberAt (use (use (use (allE thm_derives_not_free_codes [D,subject (sort y),codeTermOf (term y),subject m])
                                                    notFreeSteps) (both (sort y) (term y))) m) cT
           fun substituted x sT m pT qT =
-            pairAt (use (use (use (freshAll thm_derives_substitution_pairs
+            pairAt (use (use (use (allE thm_derives_substitution_pairs
                                      [D,subject (sort x),setOfCodeTerm sT,codeTermOf (term x),codeTermOf sT,subject m]) steps)
                              (ClosureKit.joinAnd [sort x,term x,sT])) m) pT qT
           fun condition (c,f) =
             let val f = lift gl f in case c of
               NotFreeIn (i,y) => [notFree y f (term i)]
             | Unequal (x,y) =>
-                [unequalAt (use (use (freshAll thm_derives_names_unequal [D,subject (sort x),subject (sort y)]) pairs)
+                [unequalAt (use (use (allE thm_derives_names_unequal [D,subject (sort x),subject (sort y)]) pairs)
                               (ClosureKit.joinAnd [sort x,sort y,f])) (term x) (term y)]
             | Substituted (x,s,p,q) => [substituted x (term s) f (term p) (term q)]
             | FreshAt (x,y,p,q) =>
@@ -349,7 +349,7 @@ in
   val schemaLemmas = map derivesSchema axiomTable
   val thm_derives_logical_axioms = law2 "thm_derives_logical_axioms" (vD,vz) (fn D => fn z =>
     suppose [] (derivesAxiomSteps D) (fn steps => suppose (gl_of steps) (axiomSymbol "LogicalAxiom" z) (fn h =>
-      let fun by lemma h = use (use (freshAll lemma [D,z]) (at steps h)) h
+      let fun by lemma h = use (use (allE lemma [D,z]) (at steps h)) h
       in cases ((fn h => cases (map by connectiveLemmas) (fwd (unf def_propositional_axiom_cert [z]) h)) :: map by schemaLemmas)
            (fwd (unf def_logical_axiom_cert [z]) h) end)))
 end;
@@ -382,7 +382,7 @@ local
     in go (fs,i) end
   fun variableTerm yName =
     let val y = #1 (dest_in (concl yName))
-    in rw (unf def_variable_code_cert [y]) (In (variableCode y) termCodes) (use (freshAll thm_variable_code_is_term [y]) yName) end
+    in rw (unf def_variable_code_cert [y]) (In (variableCode y) termCodes) (use (allE thm_variable_code_is_term [y]) yName) end
   fun numberOf symbol table = valOf (Option.map #1 (List.find (fn (_,a : axiom) => #symbol a = symbol) (indexed table)))
   fun stepTheorem (st as {axiom,form,used,place,...} : axiomStep) =
     let val {symbol,letters,fresh,forms,conditions} = axiom

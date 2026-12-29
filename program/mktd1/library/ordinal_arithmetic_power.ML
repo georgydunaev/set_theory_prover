@@ -118,7 +118,7 @@ in
       let val a = hd xs val pos = hd es val g = gl_of pos val ma = lift g (hd ms)
       in chain (by thm_ordinal_power_successor [ma,lift g zeroOn] [pos])
            (chain (congruence (fn t => ordProd (t,a)) (by thm_ordinal_power_zero [ma] []))
-                  (use (freshAll thm_ordinal_one_product [a]) ma)) end))
+                  (use (allE thm_ordinal_one_product [a]) ma)) end))
   val thm_ordinal_one_power = verify "thm_ordinal_one_power"
     (renamed [vb] (ordinalInduction [] vb (fn t => Eq (ordPow (one,t)) one) (fn onB => fn earlier =>
       let val b = subject onB val g = gl_of onB val m1 = lift g oneOn
@@ -203,7 +203,7 @@ in
                          val rOn = inOn (lift gg rIn) (lift gg pb)
                          val z = chain (chain eq (congruence (fn x => ordSum (ordProd (ab,x),r)) w0))
                                   (chain (congruence (fn x => ordSum (x,r)) (by thm_ordinal_product_zero [lift gg pb] []))
-                                         (use (freshAll thm_ordinal_zero_sum [r]) rOn))
+                                         (use (allE thm_ordinal_zero_sum [r]) rOn))
                      in replaceBy z (into grow (lift gg rIn)) end))
                   (fn e => fn eIn => fn wIn' =>
                      let val gg = gl_of wIn' val eOn = inOn eIn (lift gg onC) val ma' = lift gg ma

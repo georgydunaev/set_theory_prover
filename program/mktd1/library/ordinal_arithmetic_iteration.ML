@@ -93,8 +93,8 @@ local
   val g = [And (Set A) (Set B)]
   val sets = hyp g (And (Set A) (Set B))
   val setA = andE1 sets and setB = andE2 sets
-  val pairSet = andE1 (use (freshAll (Mktd1Reader.theorem "thm_unordered_set_pair") [A,B]) sets)
-  val unionSet = use (freshAll thm_union_set_from_tarski [up (A,B)]) pairSet
+  val pairSet = andE1 (use (allE (Mktd1Reader.theorem "thm_unordered_set_pair") [A,B]) sets)
+  val unionSet = use (allE thm_union_set_from_tarski [up (A,B)]) pairSet
   fun inPair t setT eqs = bwd (elem def_upair_cert [A,B] t) (andI setT eqs)
   fun toUnion m = binCases (A,B) m
     (fn l => unionIntro (lift (gl_of l) (inPair A setA (orI1 (Eq A B) (eqRefl g A)))) l)
@@ -136,7 +136,7 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
   fun binSet sa sb =
-    use (freshAll lem_binary_union_set [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
+    use (allE lem_binary_union_set [valOf (setPart (concl sa)),valOf (setPart (concl sb))]) (both sa sb)
   (* a family with fresh binders *)
   fun family (S,F,D) = familyWith (DefGen.fresh_var (),DefGen.fresh_var ()) (S,F,D)
   (* K = family of S F D.  bIn : c in D, zIn : z in S(F(c)), set : S(F(c)) set ==> z in U K *)
@@ -216,14 +216,14 @@ local
   val stepSet =
     let val f = EVar fnv
         val gf = Set f :: base
-        val domSet = use (freshAll thm_set_domain [f]) (hyp gf (Set f))
+        val domSet = use (allE thm_set_domain [f]) (hyp gf (Set f))
         val law = stepLaw f
         val K = familyOf law
-        val unionSet = use (freshAll thm_union_set_from_tarski [K]) (famSet K (S,f) (dom f) domSet)
+        val unionSet = use (allE thm_union_set_from_tarski [K]) (famSet K (S,f) (dom f) domSet)
     in rw (lift gf (eqSym law)) (Set (stepOf f)) (binSet (lift gf setA) unionSet) end
   val lem_ordinal_iteration_step_set = DefGen.verify "lem_ordinal_iteration_step_set"
     (renamed [vS,va,vf] (allI sv (allI av (allI fnv (impI (impI stepSet))))))
-  fun setAt m = use (use (freshAll lem_ordinal_iteration_step_set [S,a,#1 (dest_in (concl m))])
+  fun setAt m = use (use (allE lem_ordinal_iteration_step_set [S,a,#1 (dest_in (concl m))])
                          (lift (gl_of m) setA)) (in_set m)
   val {graph,cf,value,inDomain,fromDomain,...} = classFunctionGraph base eSets stepOf setAt
   val domEq = extensional base (dom graph) eSets fromDomain inDomain
@@ -250,12 +250,12 @@ local
           val Rset = use (use (allE thm_set_restriction [F,q]) (lift gq Fcf)) (in_set mq)
           val step2 = value (setInV Rset)
           val qDom = rw (eqSym Fdom) (Sub q (dom F)) (onSub mq)
-          val domR = use (freshAll lem_restriction_domain [F,q]) (both Fcf qDom)
+          val domR = use (allE lem_restriction_domain [F,q]) (both Fcf qDom)
           val lawR = lift gq (stepLaw Rq)
           val Kr = familyOf lawR
           val Kq = familyWith (vy,vc) (S,F,q)
           val step3 = stepCong a (Kr,S,Rq) (Kq,F) domR (fn m =>
-            use (freshAll lem_restriction_value [F,q,#1 (dest_in (concl m))])
+            use (allE lem_restriction_value [F,q,#1 (dest_in (concl m))])
                 (both Fcf (andI m (into qDom m))))
         in impI (eqTrans step1 (eqTrans step2 (eqTrans lawR step3))) end)
     in exI target F (bwd goal (andI (andI Fcf Fdom) equation)) end)
@@ -297,7 +297,7 @@ local
   val S = EVar sv and a = EVar av
   val base = [Set a]
   val hv = DefGen.fresh_var ()
-  val existsH = use (freshAll lem_ordinal_iteration_solution_exists [S,a]) (hyp base (Set a))
+  val existsH = use (allE lem_ordinal_iteration_solution_exists [S,a]) (hyp base (Set a))
   val J = iteration (S,a)
   val core = exE_as hv existsH (fn h =>
     let
@@ -316,7 +316,7 @@ local
       val inEvery = generalize Vv (fn V =>
         let val p = isSolution (S,a,V)
             val gp = p :: gz
-            val sub = use (use (freshAll lem_ordinal_iteration_solution_unique [S,a,H,V]) (lift gp solH))
+            val sub = use (use (allE lem_ordinal_iteration_solution_unique [S,a,H,V]) (lift gp solH))
                           (hyp gp p)
         in impI (into sub (lift gp mz)) end)
       val above = subI H J zv (bwd rule (andI (in_set mz) inEvery))

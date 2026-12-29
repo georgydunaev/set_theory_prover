@@ -126,7 +126,7 @@ in
         ([a,p,q],[pF,qF]) =>
           suppose (gl_of pF) (provable (a,pairsOf (implicationCode (p,q)))) (fn h => suppose (gl_of h) (provable (a,p)) (fn h' =>
             let val gl = gl_of h' val same = lift gl (eqSym (withPairs (implicationCode (p,q))))
-            in use (freshAll thm_provable_detachment [a,p,q])
+            in use (allE thm_provable_detachment [a,p,q])
                  (ClosureKit.joinAnd [lift gl pF,lift gl qF,rw same (provable (a,implicationCode (p,q))) (lift gl h),h']) end))
       | _ => err "detachment inside"))
   val _ =
@@ -138,7 +138,7 @@ in
          (fn value => fn facts => case (map value reflectionLetters,facts) of
              ([l,k,p,t],[kT,pT,closure]) =>
                let
-                 val th = use (use (freshAll thm_provable_is_provable [l,k,p,t]) closure) (both kT pT)
+                 val th = use (use (allE thm_provable_is_provable [l,k,p,t]) closure) (both kT pT)
                  (* the code ProvableCode(ContextMembersCode(k),t), written with pairs and with the written names *)
                  val eq = withoutProvableCode (fn c => if c = provableName then SOME eqN else if c = membersName then SOME eqM else NONE)
                             (provableCode (membersCode k,t))
@@ -177,12 +177,12 @@ local
       val D = contextMembers l and M = membersCode k
       val (closure,_,inside,reflection,within) = case apart 5 (unf loebStepsDef [l,k]) steps of
           [a,b,c,d,e] => (a,b,c,d,e) | _ => err "DerivesLoebSteps"
-      val closedM = use (freshAll lem_context_members_code_closed [k]) (closedByTerm kT)
+      val closedM = use (allE lem_context_members_code_closed [k]) (closedByTerm kT)
       fun under gl th = lift gl th
       (* D1 inside: from h : D |- p, D |- "p is provable" *)
       fun necessitation cT h =
         let val gl = gl_of h val c = setOfCodeTerm cT
-        in use (use (use (freshAll thm_provable_is_provable [l,k,c,codeTermOf cT]) (under gl closure)) (both (under gl kT) (under gl cT))) h end
+        in use (use (use (allE thm_provable_is_provable [l,k,c,codeTermOf cT]) (under gl closure)) (both (under gl kT) (under gl cT))) h end
       (* D2 inside: D |- "p --> q is provable" --> "p is provable" --> "q is provable" *)
       fun detachment (pF,pT) (qF,qT) cT =
         let
@@ -206,7 +206,7 @@ local
                fun up th = under gl th
                val codeTermSteps = hd (tl (apart 5 (unf diagonalStepsDef [D]) (up (hd (tl (apart 5 (unf loebStepsDef [l,k]) steps))))))
                fun termFact m m' =
-                 pairAt (use (use (freshAll thm_derives_code_term_pairs [D,subject m]) codeTermSteps) (up m)) (up m) (up m')
+                 pairAt (use (use (allE thm_derives_code_term_pairs [D,subject m]) codeTermSteps) (up m)) (up m) (up m')
                fun named (symbol,def) m = rw (at (eqSym (unf def [])) m) (isCodeTerm (symbol,codeTermOf m)) m
                val step = use (allE (up reflection) [codeTermOf nT,codeTermOf mT])
                  (both (named (provableSymbol,provableNameDef) (up nT)) (named (membersSymbol,membersNameDef) (up mT)))
@@ -230,14 +230,14 @@ in
           fun known th = splitAnd 6 (lift gl th)
           val (steps,kT,pF,pT,freeX,freeY) = case known h of [a,b,c,d,e,f] => (a,b,c,d,e,f) | _ => err "Loeb"
           val xN = lift gl (S.nameFact X)
-          val vxT = use (freshAll thm_variable_code_is_term [X]) xN
-          val mV = closedValue (use (freshAll lem_context_members_code_closed [k]) (closedByTerm kT))
+          val vxT = use (allE thm_variable_code_is_term [X]) xN
+          val mV = closedValue (use (allE lem_context_members_code_closed [k]) (closedByTerm kT))
           val R = implies (given (var X),p)
           (* the instance of "if x is provable, then p" at s *)
           fun instanceOf sT =
             let val s = subject sT
                 val image = imaged (X,s) [ownImage s xN sT,closedImage (X,s) mV,
-                              imageI (X,s,formulaCodes) (pF,pF,use (freshAll thm_substitution_not_free [X,s,p]) (lift (gl_of sT) freeX))] R
+                              imageI (X,s,formulaCodes) (pF,pF,use (allE thm_substitution_not_free [X,s,p]) (lift (gl_of sT) freeX))] R
             in termInstanceOf (lift (gl_of sT) xN) sT image end
           (* y is not free in it *)
           val freeR =
@@ -247,11 +247,11 @@ in
               val (uF,uFree) = S.notFreeWith [closedValue (closedByTerm kT)] Y formula (#2 (dest_eq (concl eq)))
               fun back K th = rw (lift gl (eqSym eq)) (In u K) (lift gl th)
               val i = SyntaxClosureKit.stepNumber "impl" [formula,formula]
-              val th = apply (notFreeClosure Y) (freshAll thm_not_free_codes_closed [Y]) (notFreeCodes Y) i [u,p]
+              val th = apply (notFreeClosure Y) (allE thm_not_free_codes_closed [Y]) (notFreeCodes Y) i [u,p]
                          [back formulaCodes uF,pF,back (notFreeCodes Y) uFree,freeY]
             in rw (lift gl (eqSym (unf def_implication_code_cert [given (var X),p]))) (In R (notFreeCodes Y)) th end
           val diagonalSteps = List.nth (apart 5 (unf loebStepsDef [l,k]) steps,1)
-          val lemma = use (freshAll thm_diagonal_lemma [D,X,R]) (joinAnd [diagonalSteps,lift gl (S.namesDiffer X Y),instanceOf vxT,freeR])
+          val lemma = use (allE thm_diagonal_lemma [D,X,R]) (joinAnd [diagonalSteps,lift gl (S.namesDiffer X Y),instanceOf vxT,freeR])
         in choose lemma (fn _ => fn ex => choose ex (fn _ => fn fact =>
         let
           val (qF,qT,equivalence) = case splitAnd 3 fact of [a,b,c] => (a,b,c) | _ => err "Loeb"
@@ -272,7 +272,7 @@ in
           val (kT,pT,qT,nT,mT,kTT,qTT,uT,gT) = (up kT,up pT,up qT,up nT,up mT,up kTT,up qTT,up uT,up gT)
           val {necessitation,detachment,reflect,...} = conditions (l,k) steps kT (nT,mT)
           fun sort t = sorted [up (#isTerm mV),isTerm qT,isTerm pT,isTerm uT,isTerm gT,isTerm aT,pF,qF,
-                                use (freshAll thm_biconditional_code_is_formula [q,g]) (both qF gF)] t
+                                use (allE thm_biconditional_code_is_formula [q,g]) (both qF gF)] t
           fun derived th = let val (_,p) = provableParts th in {context = [],formula = sort p,sequent = fwd (provableIff (D,p)) (up th)} : C.derivation end
           fun concluded ({formula,sequent,...} : C.derivation) = bwd (provableIff (D,subject formula)) sequent
           fun mp (d1 : C.derivation) d2 = case symbolOf (subject (#formula d1)) of
@@ -308,8 +308,8 @@ in
           val (steps,kT,fT) = case splitAnd 3 (up h) of [a,b,c] => (a,b,c) | _ => err "consistency"
           val u = provableCode (membersCode k,t)
           val fF = up thm_falsity_code_is_formula
-          val uF = sorted [#isTerm (closedValue (use (freshAll lem_context_members_code_closed [k]) (closedByTerm kT))),#isTerm (closedValue (closedByTerm fT))] u
-          val nF = use (freshAll thm_negation_code_is_formula [u]) uF
+          val uF = sorted [#isTerm (closedValue (use (allE lem_context_members_code_closed [k]) (closedByTerm kT))),#isTerm (closedValue (closedByTerm fT))] u
+          val nF = use (allE thm_negation_code_is_formula [u]) uF
           fun free y =
             let val eq = unf def_falsity_code_cert []
                 val (_,th) = S.notFreeIn y formula (#2 (dest_eq (concl eq)))
@@ -318,9 +318,9 @@ in
           val iff = unf def_propositional_axiom_cert [z]
           val truth = up thm_truth_code_is_formula
           val ax = axiomAt D (logical z (bwd iff (member (rhsOf iff) (schemaAxiom def_negation_axiom_cert z [u,truthCode,truthCode] [uF,truth,truth]))))
-          val iF = use (freshAll thm_implication_code_is_formula [u,falsityCode]) (both uF fF)
+          val iF = use (allE thm_implication_code_is_formula [u,falsityCode]) (both uF fF)
           val th = C.detach D iF ax {context = [],formula = nF,sequent = fwd (provableIff (D,negationCode u)) h'}
-        in use (use (freshAll thm_loeb [l,k,falsityCode,t]) (joinAnd [steps,kT,fF,fT,free X,free Y]))
+        in use (use (allE thm_loeb [l,k,falsityCode,t]) (joinAnd [steps,kT,fF,fT,free X,free Y]))
              (bwd (provableIff (D,implies (u,falsityCode))) (#sequent th)) end))
     | _ => err "thm_second_incompleteness")
 end;

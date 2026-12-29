@@ -78,7 +78,7 @@ local
         in andE2 (fwd (kappa_iff pred t) (subE (lift (gl_of member) contained) member)) end
       val stepBound = step x xk smaller
       val closed = subI carrier pred xi (bwd (kappa_iff pred x) (andI (in_set xk) stepBound))
-      val all = use (allE (EqSubst.freshen thm_3_71_transitive_class_induction) [k,pred])
+      val all = use (allE thm_3_71_transitive_class_induction [k,pred])
                     (andI trans closed)
       val mapDef = unf def_maps_into_cert [f,k,u]
       val (v,body) = dest_fora (iffBody mapDef)
@@ -100,7 +100,7 @@ local
     (* V(x) = U {P(V(b)) | b in x}: each P(V(b)) is in u, and u is closed under indexed unions *)
     fun step x member smaller = let
       val both = andE2 (fwd (elem def_bininter_cert [u,on] x) member)
-      val ord = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [x]) (andE2 both)
+      val ord = use (allE thm_in_on_to_ordinal [x]) (andE2 both)
       val law = use (allE (lift (gl_of member) laws) [x]) ord
     in indexedValues u closed (andE1 both) law (pow o app f) (fn bIn => powerIn u powerful (smaller bIn)) end
   in allI vF (allI vU (impI (boundByInduction u f k trans step))) end
@@ -121,7 +121,7 @@ local
         val ry = app r y
         val ord = use (allE (andE1 laws) [y]) (in_set yIn)
         val tr = andE1 (fwd (unf def_ordinal_class_cert [ry]) ord)
-        val bound = use (allE (EqSubst.freshen thm_transitive_successor_sub_power) [ry]) tr
+        val bound = use (allE thm_transitive_successor_sub_power [ry]) tr
         (* ry + 1 c= P(ry), so ry + 1 is in P(P(ry)), a member of u *)
         val powerRank = powerIn u powerful (smaller yIn)
         val succSet = use (allE (HeredityAx (vA) (vB)) [succ ry,pow ry])
@@ -145,7 +145,7 @@ local
     val stages = use (allE stageBound [f,u]) (andI stage weak)
     val ranks = use (allE rankBound [r,f,u]) (andI rank weak)
     val direct = EqSubst.fold_with fold_maps_into thm_universe_eq_v_inter_on
-    val result = use (allE (EqSubst.freshen direct) [f,r,u])
+    val result = use (allE direct [f,r,u])
                      (andI stage (andI rank (andI (andE1 cls) (andI stages ranks))))
   in allI vF (allI vR (allI vU (impI result))) end
 
@@ -155,8 +155,8 @@ local
     val (fi,imp) = dest_fora body
     val d = EVar di and f = EVar fi
     val h = #1 (dest_impl imp)
-    val imageSet = use (allE (EqSubst.freshen thm_set_image) [f,d]) (in_set (andE1 (hyp [h] h)))
-    val unionSet = use (allE (EqSubst.freshen thm_union_set_from_tarski) [img f d]) imageSet
+    val imageSet = use (allE thm_set_image [f,d]) (in_set (andE1 (hyp [h] h)))
+    val unionSet = use (allE thm_union_set_from_tarski [img f d]) imageSet
     val inV = use (allE thm_set_in_universal_class [union (img f d)]) unionSet
   in bwd rule (allI di (allI fi (impI inV))) end
 

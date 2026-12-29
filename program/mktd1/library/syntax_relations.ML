@@ -423,7 +423,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
   val vR = vari "R" and vs = vari "s"
-  val pairInHf = EqSubst.freshen thm_hf_pair_closed
+  val pairInHf = thm_hf_pair_closed
   (* the shape at ts is a set, when the ts are *)
   fun shapeSet sets shape =
     case shape of Part i => List.nth (sets,i) | Tag k => numeralSet k | Empty => emptySet
@@ -443,7 +443,7 @@ local
   fun formed i facts =
     let
       val {domain,...} = List.nth (syntaxSteps,i)
-      val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [#1 (dest_in (concl f))]) f | (_,f) => f) (domain,facts)
+      val codes = ListPair.map (fn (Var,f) => use (allE lem_variable_code [#1 (dest_in (concl f))]) f | (_,f) => f) (domain,facts)
       val th = List.nth (SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed,i)
     in if null codes then th else use (allE th (map (fn f => #1 (dest_in (concl f))) codes)) (joinAnd codes) end
   fun stepIndex st = #1 (valOf (List.find (fn (_,t) => #shape t = #shape st andalso #domain t = #domain st) (indexed syntaxSteps)))
@@ -490,7 +490,7 @@ in
       val closed = closedI (List.take (letterNames,3)) (notFreeRules x) (closedOf (notFree x)) [] W (fn i => fn _ => fn facts =>
         let val m = formed i (List.take (facts,length (#domain (List.nth (syntaxSteps,i)))))
         in kappaIn W (andI (in_set m) (someSort m)) end)
-      val sub = use (freshAll thm_not_free_codes_induction [x,W]) closed
+      val sub = use (allE thm_not_free_codes_induction [x,W]) closed
     in suppose [] (In c (notFreeCodes x)) (fn m => andE2 (fwd (kappa_iff W c) (into sub m))) end)
 
   (* the two codes of a substitution pair are of the same sort *)
@@ -520,7 +520,7 @@ in
            | 1 => let val m = formed step [hd facts] in member m m end
            | _ => member (formed step (List.take (facts,n))) (formed step (imageFacts domain (List.take (facts,n + length (trees domain)))))
         end)
-      val sub = use (freshAll thm_substitution_pairs_induction [x,s,W]) closed
+      val sub = use (allE thm_substitution_pairs_induction [x,s,W]) closed
     in suppose [] (In z (substitutionPairs (x,s))) (fn m => andE2 (fwd (kappa_iff W z) (into sub m))) end)
 
   (* a substitution for a name that is not free changes nothing *)
@@ -529,8 +529,8 @@ in
       val v = DefGen.fresh_var ()
       fun diagonal t = In (pr (t,t)) (substitutionPairs (x,s))
       val W = CKappa (ClassBound v (And (In (EVar v) (notFreeCodes x)) (diagonal (EVar v))))
-      val notFreeHere = freshAll thm_not_free_codes_closed [x]
-      val pairsClosed = freshAll thm_substitution_pairs_closed [x,s]
+      val notFreeHere = allE thm_not_free_codes_closed [x]
+      val pairsClosed = allE thm_substitution_pairs_closed [x,s]
       fun inside m = andE2 (fwd (kappa_iff W (#1 (dest_in (concl m)))) m)
       val closed = closedI (List.take (letterNames,3)) (notFreeRules x) (closedOf (notFree x)) [] W (fn i => fn ts => fn facts =>
         let
@@ -567,7 +567,7 @@ in
               in apply (closedOf (substitution (x,s))) pairsClosed (substitutionPairs (x,s)) place
                    (ts @ map (fn (j,_) => List.nth (ts,j)) (trees domain)) (sortFacts @ imageSorts @ changes) end
         in kappaIn W (andI (in_set m) (both m m2)) end)
-      val sub = use (freshAll thm_not_free_codes_induction [x,W]) closed
+      val sub = use (allE thm_not_free_codes_induction [x,W]) closed
     in suppose [] (In c (notFreeCodes x)) (fn m => andE2 (inside (into sub m))) end)
 
   val thm_context_codes_closed = DefGen.verify "thm_context_codes_closed"
@@ -594,7 +594,7 @@ in
        fun pairIn ma mb = use (allE pairInHf [#1 (dest_in (concl ma)),#1 (dest_in (concl mb))]) (both ma mb)
        val closed = closedI (List.take (letterNames,2)) contextRules (closedOf contexts) [] hf (fn i => fn _ => fn facts =>
          if i = 0 then thm_hf_empty_member else pairIn (into formulasInHf (hd facts)) (List.nth (facts,1)))
-       val contextsInHf = use (freshAll thm_context_codes_induction [hf]) closed
+       val contextsInHf = use (allE thm_context_codes_induction [hf]) closed
        val v = DefGen.fresh_var ()
        val m = Ident Fau (In (EVar v) sequentCodes)
      in subI sequentCodes hf v

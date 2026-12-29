@@ -119,9 +119,9 @@ class TestTheoryFiles(unittest.TestCase):
         checked = []
         check = theory_check.obt_check
 
-        def counted(texts, *rest, **options):
-            checked.append(texts[-1])
-            return check(texts, *rest, **options)
+        def counted(files, paths, *rest, **options):
+            checked.extend(paths)
+            return check(files, paths, *rest, **options)
         with mock.patch.object(theory_check, "obt_check", counted):
             self.verdicts("both.obt")
             self.assertEqual(len(checked), 4)
@@ -144,6 +144,41 @@ class TestTheoryFiles(unittest.TestCase):
                 with open(self.path("nat.obt"), "w", encoding="utf-8") as f:
                     f.write(NAT)
             self.assertEqual(len(checked), 4)  # every file stands on nat.obt
+
+    def test_files_checked_in_one_process_have_the_verdicts_of_separate_checks(self):
+        paths = [self.path(n) for n in ("both.obt", "clash.obt", "const_clash.obt", "right_const.obt", "type_clash.obt", "opens.obt",
+                                        "uses_false.obt")]
+        together = theory_files.Files()
+        theory_check.obt_check(together, paths, 110)
+        for path in paths:
+            with self.subTest(path):
+                alone = theory_files.Files()
+                theory_check.obt_check(alone, [path], 110)
+                self.assertEqual(together.checked[os.path.realpath(path)], alone.checked[os.path.realpath(path)])
+
+    def test_a_file_that_ends_the_process_takes_no_other_with_it(self):
+        files = theory_files.Files()
+        start = b"in case clash of"
+        self.assertEqual(files.checker[1].count(start), 1)
+        files.checker[1] = files.checker[1].replace(
+            start, b'val _ = if String.isSubstring "Thm two" text then OS.Process.exit OS.Process.failure else () ' + start)
+        names = ("left.obt", "opaque.obt", "opens.obt", "right.obt", "both.obt")
+        together = list(dict.fromkeys(p for n in names for p in theory_check.unchecked(files, self.path(n), fresh=True)))
+        with contextlib.redirect_stderr(io.StringIO()) as messages:
+            while len(together) > 1:
+                together = theory_check.check_together(files, together, 110)
+            answers = {n: theory_check.obt_verdicts(self.path(n), fresh=True, files=files) for n in names}
+        self.assertEqual([n for n in names if answers[n] is None], ["opaque.obt", "opens.obt"])
+        self.assertEqual([b["problem"] for n in names for b in answers[n] or []], [None] * 7)
+        self.assertEqual(messages.getvalue().count("[COMPILE ERROR]"), 1)  # tried once on its own, not once for each user
+
+    def test_a_verdict_is_of_one_version_of_the_checker(self):
+        keys = [theory_files.Files().key(self.path("nat.obt"))]
+        with mock.patch.object(theory_files, "poly_version", lambda: "another"):
+            keys.append(theory_files.Files().key(self.path("nat.obt")))
+        with mock.patch.object(theory_files, "DRIVER", self.path("nat.obt")):
+            keys.append(theory_files.Files().key(self.path("nat.obt")))
+        self.assertEqual(len(set(keys)), 3)
 
     def test_extract(self):
         out = io.StringIO()

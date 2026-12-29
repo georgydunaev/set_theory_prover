@@ -57,8 +57,12 @@ in
       fun four k m = let val (n,N) = dest_in (concl m) in use (allE (List.nth (lem_bits_longer,k)) [N,n]) m end
       fun add (c,rest) = into lem_byte_longer_is_name (four (ord c div 16) (four (ord c mod 16) rest))
     in List.foldr add rest (String.explode s) end
-  (* |- nameTerm s in NameCodes *)
-  val nameMember = nameMemberBefore emptyName
+  (* |- nameTerm s in NameCodes; nameMemberAs label s proves it once as the lemma label, which nameMember s then cites *)
+  local val named = ref ([] : (string * Thm) list) in
+    fun nameMember s = case List.find (fn (n,_) => n = s) (!named) of SOME (_,th) => th | NONE => nameMemberBefore emptyName s
+    fun nameMemberAs label s =
+      let val th = DefGen.verify label (nameMemberBefore emptyName s) in named := (s,th) :: !named; th end
+  end
 end
 end;
 
@@ -253,14 +257,14 @@ local
     SyntaxClosureKit.syntaxStepsOf (termCodes,formulaCodes,argumentCodes) thm_syntax_codes_closed)
   fun subject m = #1 (dest_in (concl m))
   fun apply' th [] = th
-    | apply' th facts = use (allE (EqSubst.freshen th) (map subject facts)) (joinAnd facts)
+    | apply' th facts = use (allE th (map subject facts)) (joinAnd facts)
   (* the formation step with this shape and these sorts, at the facts; a bound variable is given by its name *)
   fun formed (shape,sorts,result) facts =
     let
       fun byNames ({domain,...} : step) = map (fn Var => Name | s => s) domain
       fun fits (st : step,_) = #result st = result andalso byName st = shape andalso byNames st = sorts
       val (st,th) = case List.find fits formation of SOME found => found | NONE => err "no formation step for a code"
-      val codes = ListPair.map (fn (Var,f) => use (freshAll lem_variable_code [subject f]) f | (_,f) => f) (#domain st,facts)
+      val codes = ListPair.map (fn (Var,f) => use (allE lem_variable_code [subject f]) f | (_,f) => f) (#domain st,facts)
     in apply' th codes end
   fun constantName name cert symbol string = DefGen.verify name
     (rw (eqSym (unf cert [])) (In symbol nameCodes) (nameMember string))

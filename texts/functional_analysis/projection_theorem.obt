@@ -100,7 +100,7 @@ abbrevFm DistanceTo (E : InnerProductSpace) (A : (Subset (vectors E))) (x0 : (Ve
   (Exists (y : (Vector E)) * (Both (A y) (Id (el (Rx E)) r (dsq E x0 y)))) ;
 abbrevFm IsDistance (E : InnerProductSpace) (A : (Subset (vectors E))) (x0 : (Vector E)) (d : (el (Rx E))) :=
   (IsInfimum (RealField E) (r. (DistanceTo E A x0 r)) d) ;
-abbrevTerm AlmostNearest (E : InnerProductSpace) (A : (Subset (vectors E))) (x0 : (Vector E)) (d : (el (Rx E))) : (Family E) :=
+abbrevTerm AlmostNearest (E : InnerProductSpace) (A : (Subset (vectors E))) (x0 : (Vector E)) (d : (el (Rx E))) : (SubsetFamily E) :=
   (fn (e : (el (Rx E))) => (fn (y : (Vector E)) => (Both (A y) (Within E x0 d e y)))) ;
 abbrevFm HasVector (E : InnerProductSpace) (A : (Subset (vectors E))) := (Exists (x : (Vector E)) * (A x)) ;
 
