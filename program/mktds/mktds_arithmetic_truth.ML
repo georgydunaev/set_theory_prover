@@ -218,8 +218,7 @@ struct
         val all_no = close_def_with [k, l] (decided_up_to (oneg vc) vy vb vs) (allInI k numerals (impI (concl h_below) d'))
         val nc = oneg vc
         val hn = MKTDSArithmeticSearch.code [hc] nc
-        val absent' = up_to ["code_neg", "code_imp", "implication_sign", "code_bot"] (not_free vz nc)
-                        (E.given sets (#not_free (MKTDSSideConditions.prover (absent :: sets)) vz (A.raw_term nc)))
+        val absent' = up_to ["code_neg"] (not_free vz nc) (MKTDSArithmeticSearch.absent_in [absent] sets vz (oimp vc code_bot))
         val both = impEs (at_with sets [vy, vz, vs, nc, vt, vb] (impE quantifier_is_decided N.hc)) [hy, hz, apart, env_y, env_z, hn, absent', hb, ht, all_no]
         val whole = sy "bounded_all" [vy, vz, vt, nc]
         val (d, th) = negated sets env_y whole (andE1 both)
