@@ -77,10 +77,14 @@ local
   val nameFacts = table 4096 : Thm table
   fun nameFact s = remember nameFacts [nameNumber s] (fn () => 
     let val (e,raw) = definition (nameTerm s) in use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s)) end)
-  val differences = table 4096 : Thm table
+  (* [WHY] A named fact, and its proof is checked and released: such a proof has a step for each half letter, 60 kB, and with 25,000 pairs of names
+     they took two thirds of the memory (GitHub #111). *)
+  fun named nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
+  val differences = table 65536 : Thm table
   fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t] (fn () =>
     let val (a,b) = (nameTerm s,nameTerm t) val ((e,m),(f,n)) = (definition a,definition b)
-    in use (allE SyntaxNameStepKit.lem_name_constants_differ [a,b,m,n]) (joinAnd [e,f,SyntaxNameStepKit.namesDiffer (s,t)]) end)
+    in named ("lem_names_differ_" ^ Int.toString (nameNumber s) ^ "_" ^ Int.toString (nameNumber t))
+         (use (allE SyntaxNameStepKit.lem_name_constants_differ [a,b,m,n]) (joinAnd [e,f,SyntaxNameStepKit.namesDiffer (s,t)])) end)
 
   val trees = table 1048576 : tree table
   val treeCount = ref 0
