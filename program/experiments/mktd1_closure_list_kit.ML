@@ -31,21 +31,31 @@ in
         | NONE => let val (a,b) = pairParts c in pairTerm (!table a) (!table b) end
       val () = table := SyntaxCodeSubstitutionKit.remembered go
     in fn c => !table c end
-  (* |- c = c', where c' is the code c written with pairs, the empty set and tags *)
-  val fullyWritten = SyntaxCodeSubstitutionKit.remembered (fn c =>
-    let
-      fun bits t = case t of
-          EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass m))]))) =>
-            Option.map (fn k => bitsEqual k m) (List.find (fn k => bits_in_front k m = t) (List.tabulate (16,fn k => k)))
-        | _ => NONE
-      fun constant t = case t of
-          EInject (HC (CpSymbol (symbol,_,[]))) => if String.isSuffix "Name" symbol then SOME (unf (certOf symbol) []) else NONE
-        | _ => NONE
-    in writtenBy (fn t => if t = num 0 then SOME (Thm.PedestalDef (hd numeral_certs) [])
-         else if List.exists (fn k => t = num k) (List.tabulate (lastTag,fn i => i + 1)) then NONE
-         else case symbolOf t of
-           SOME (s,ts) => Option.map (fn form => form ts) (lookup codeDefinitions s)
-         | NONE => (case constant t of SOME eq => SOME eq | NONE => bits t)) c end)
+  (* |- c = c', where c' is the code c written with pairs, the empty set and tags.
+     [WHY] A named lemma for each name and each code without parameters: a name is four bits at a time some hundred steps, and the same names are in
+     every closed formula. *)
+  local
+    val tags = List.tabulate (lastTag,fn i => num (i + 1))
+    fun bits t = case t of
+        EInject (HC (CpSymbol (_,_,[EInject (HLO (VClass m))]))) =>
+          Option.map (fn k => bitsEqual k m) (List.find (fn k => bits_in_front k m = t) (List.tabulate (16,fn k => k)))
+      | _ => NONE
+    fun next t = if t = num 0 then SOME (Thm.PedestalDef (hd numeral_certs) []) else if List.exists (fn k => t = k) tags then NONE else case symbolOf t of
+        SOME (s,ts) => Option.map (fn form => form ts) (lookup codeDefinitions s)
+      | NONE => (case t of
+            EInject (HC (CpSymbol (symbol,_,[]))) => if String.isSuffix "Name" symbol then SOME (unf (certOf symbol) []) else NONE
+          | _ => bits t)
+    fun hasParameters t = case symbolOf t of SOME (_,_ :: _) => true | _ => false
+    val count = ref 0
+    val byParts = ref (fn _ => err "fullyWritten") : (Class.Expression -> Thm) ref
+    val lemmaOf = SyntaxCodeSubstitutionKit.remembered (fn t =>
+      let val eq = valOf (next t)
+          val rest = if isSome (bits t) then writtenBy next (#2 (dest_eq (concl eq))) else !byParts (#2 (dest_eq (concl eq)))
+      in count := !count + 1; ThmWithPrf.name_theorem ("lem_written_code_" ^ Int.toString (!count)) (eqTrans eq rest) end)
+    val () = byParts := writtenBy (fn t => if t = num 0 orelse hasParameters t then next t else Option.map (fn _ => lemmaOf t) (next t))
+  in
+    val fullyWritten = SyntaxCodeSubstitutionKit.remembered (fn c => !byParts c)
+  end
   (* |- (c, a code term of c) in CodeTermPairs, for a code without variables *)
   val codeFact = SyntaxCodeSubstitutionKit.remembered (fn c =>
     let val eq = fullyWritten c val fact = termFact (#2 (dest_eq (concl eq)))

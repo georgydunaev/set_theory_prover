@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
-# program/experiments/mktd1_closure_list.sh -- one piece of the proof that DerivesClosure holds for the list of T (GitHub #38).
+# program/experiments/mktd1_closure_list.sh -- one piece of the proof that DerivesClosure holds for the list of T (GitHub #38), or, with
+# CLOSURE_LIST=loeb, that the premise of Löb's theorem holds for a list (GitHub #111).
 #
 #   bash program/experiments/mktd1_closure_list.sh [SECONDS]     # default 180: work that long, then save the state and stop
 #   bash program/experiments/mktd1_closure_list.sh assemble      # when nothing is left: the theorem from its parts
 #
-# Before the first call: bash tools/heap_debug.sh save. The state is in build/heap/closure/, piece.0.state after the first call, then piece.1.state, ...; the
+# Before the first call: bash tools/heap_debug.sh save. The state is in build/heap/closure/ or build/heap/loeb/, piece.0.state after the first call, then piece.1.state, ...; the
 # last one holds everything, and the one before it is deleted.
 # [WHY] The state depends on the Poly/ML binary and on the state of heap_debug.sh; do not save that one again while this work goes on.
 # [WHY] Before a state is saved, equal parts of the proofs are merged (PolyML.shareCommonData): the proofs of 227 pieces of work had 10 GB before and 2 GB after it.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DIR="${REPO}/build/heap/closure"; mkdir -p "${DIR}"
+case "${CLOSURE_LIST:-closure}" in
+  closure) DIR="${REPO}/build/heap/closure"; LOAD='use "experiments/mktd1_closure_list.ML"'; STRUCTURE=ClosureListExperiment ;;
+  loeb) DIR="${REPO}/build/heap/loeb"; LOAD='use "experiments/mktd1_loeb_list.ML"'; STRUCTURE=LoebListExperiment ;;
+  *) echo "CLOSURE_LIST is closure or loeb" >&2; exit 2 ;;
+esac
+mkdir -p "${DIR}"
 WHAT="${1:-180}"
 HEAP="${CLOSURE_MAXHEAP:-8000}"
 exec 9>"${DIR}/lock"; flock -n 9 || { echo "another piece is running" >&2; exit 1; }
@@ -26,13 +32,13 @@ save() {  # the code that saves piece number $1 on top of the state of heap_debu
 }
 if [ -z "${N}" ]; then
   BASE="$(ls -t "${REPO}"/build/heap/mktd1.*.state | head -1)"
-  run "${BASE}" 'use "experiments/mktd1_closure_list.ML"; '"$(save 0)" | grep --line-buffered -E '^#|rror|failed' || true
+  run "${BASE}" "${LOAD}; $(save 0)" | grep --line-buffered -E '^#|rror|failed' || true
   N=-1
 elif [ "${WHAT}" = assemble ]; then
-  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.assemble ())" | grep --line-buffered -E '^#|rror|failed'
+  run "${DIR}/piece.${N}.state" "ignore (${STRUCTURE}.assemble ())" | grep --line-buffered -E '^#|rror|failed'
   exit 0
 else
-  run "${DIR}/piece.${N}.state" "ignore (ClosureListExperiment.advance ${WHAT}); $(save $((N + 1)))" | grep --line-buffered -E '^#|rror|failed' || true
+  run "${DIR}/piece.${N}.state" "ignore (${STRUCTURE}.advance ${WHAT}); $(save $((N + 1)))" | grep --line-buffered -E '^#|rror|failed' || true
 fi
 # a state that was not written to its end never gets the name of a piece
 [ -s "${DIR}/piece.$((N + 1)).tmp" ] || { echo "no new state" >&2; exit 1; }
