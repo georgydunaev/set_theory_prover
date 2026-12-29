@@ -4,6 +4,8 @@ use "mktds/mktds_reader.ML";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
 use "mktds/mktds_provability_conditions.ML";
+use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_open_provability.ML";
 structure MKTDSTheorems =
 struct
   local
