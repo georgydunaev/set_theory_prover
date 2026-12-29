@@ -19,7 +19,7 @@ struct
     fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
     fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
   in
-    fun lap s f = let val t = Time.now () val r = f () in print ("# lap " ^ s ^ " " ^ Time.toString (Time.- (Time.now (), t)) ^ "\n"); r end
+    fun lap s f = f ()
     (* ---- one variable of a provable "for all x, a" ----
        x: the point of a name of rule_names; q: a quotation, with |- it is a tree and a term, and no variable occurs in it *)
     type quoted = {point : thm, is_tree : thm, is_term : thm, absent : thm, quotes : thm}
