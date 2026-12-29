@@ -8,6 +8,7 @@
 
   OBELISK_CHECK_UPTO="mktd1/library/<file>.ML" (set by the driver for MKTD1A) stops the library chain of
   mktd1/library/foundations.ML after that file: the chain is linear, each file may use only earlier ones.
+  OBELISK_CHECK_UPTO=nothing (tools/libraries.py) loads no file of the chain.
 
   [WHY] OS.Process.getEnv is read here only, so the rest of the program sees plain values
   (precedent: OBELISK_SKIP_PEDESTAL_GATE, OBELISK_GEN_DIR).
@@ -37,12 +38,12 @@ struct
     | SOME f => SOME f
 
   (* set once the file named by OBELISK_CHECK_UPTO has been loaded *)
-  val passedUpto : bool ref = ref false
+  val passedUpto : bool ref = ref (upto = SOME "nothing")
 
   (* Load a library file of the linear chain unless the selected check stops before it. *)
   fun useIfNeeded (file : string) : unit =
     if !passedUpto then print ("[check-selection] skipped " ^ file ^ "\n")
-    else (PolyML.use file;
+    else (Libraries.load file;
           case upto of SOME f => if f = file then passedUpto := true else () | NONE => ())
 
   (* [WHY] A theory file of the chain (.mktd1) is read by Mktd1Reader, which is itself a file of the

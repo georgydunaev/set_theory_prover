@@ -3,6 +3,10 @@
    and enumerates V by all ordinals with a breadth-first choice (so V <~ ON).
    Together with X <~ |X| this gives |X| <~ |Y| --> X <~ Y and the cardinal order
    theorem thm_card_less_order. *)
+use "mktd1/theories/universal_class_tightness.mktd1";
+use "mktd1/library/omega_cardinal.ML";
+use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/library/von_neumann_stages.ML";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules
   fun le a b = EInject (HPLessEq (a,b))

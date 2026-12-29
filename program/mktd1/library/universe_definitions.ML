@@ -1,4 +1,7 @@
 (* ========================================================================== *)
+use "mktd1/library/incompleteness.ML";
+use "mktd1/library/union_from_tarski.ML";
+use "mktd1/library/numerals.ML";
 (* program/mktd1/library/universe_definitions.ML                                      *)
 (*                                                                            *)
 (* HOL4-Inspired Safe Conservative Definitions for All 52 Definitions in      *)

@@ -1,6 +1,7 @@
 (* The product of two classes, A x B = { z | exists a in A, b in B, z = (a, b) }, with Dunaev
    pairs; its size is the product of the cardinalities.  The laws of multiplication hold for all
    classes; equality of cardinal numbers is |X| = |Y|. *)
+use "mktd1/library/cardinal_cantor.ML";
 structure ClassProduct = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps

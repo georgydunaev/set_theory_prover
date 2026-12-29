@@ -13,6 +13,10 @@
        inject into a member of a, and a does not inject into them.  thm_exhaustion_by_rank gives
        a x a <~ a.
    (4) A set X has the size of the ordinal |X|; a proper class has the size of every proper class. *)
+use "mktd1/library/ordinal_arithmetic_product_laws.ML";
+use "mktd1/theories/cardinal_successor.mktd1";
+use "mktd1/library/cardinal_sums.ML";
+use "mktd1/library/cardinal_squares.ML";
 structure InfiniteSquares = struct
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit

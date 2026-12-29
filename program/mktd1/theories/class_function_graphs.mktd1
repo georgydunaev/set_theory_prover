@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/library/type_former_models.ML";
 # A class of pairs of sets that gives each first component one second component is a class function,
 # and its value there is that second component.
 section "Class functions from their graphs";

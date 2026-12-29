@@ -1,5 +1,6 @@
 (* The limit clauses of the three operations, and limits among their values.
    Together with the zero and successor laws they are the usual recursion clauses. *)
+use "mktd1/library/ordinal_arithmetic_power.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit OrdinalProductKit OrdinalPowerKit
   val verify = DefGen.verify

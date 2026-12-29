@@ -12,6 +12,7 @@
    [WHY] For the substitution under a binder the cases are three formulas about ScopeSubstitution, not three formulas for each binder.
    [WHY] The formulas are written once (SyntaxStepShapeKit), for codes and for the formulas themselves: the proofs at the end of this
    file, that the codes in the premises are the codes of theorems of T, use the second reading. *)
+use "mktd1/library/syntax_code_inequality.ML";
 structure SyntaxStepShapeKit =
 struct
 local

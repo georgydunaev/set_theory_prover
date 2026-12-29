@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/dunaev_pair_parts.mktd1";
 # The model of a dependent sum: for a family F, a pair (x, y) belongs to the class of the pairs (a, b)
 # with a in Dom(F) and b in F(a) exactly when x in Dom(F) and y in F(x).
 section "Sums of families";

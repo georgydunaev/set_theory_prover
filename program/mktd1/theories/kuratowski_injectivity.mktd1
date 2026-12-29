@@ -1,4 +1,6 @@
 theory MKTD1A;
+use "mktd1/theories/unordered_set_pair.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # KuratowskiPair of mktd1/library/ordered_pairs.ML: the definition, and that the pair of two sets determines them.
 section "Kuratowski pairs";
 

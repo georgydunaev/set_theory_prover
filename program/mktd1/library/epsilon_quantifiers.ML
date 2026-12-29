@@ -21,6 +21,8 @@
    [WHY] The quantifiers stay primitive: these are theorems, not
    definitions to unfold, since eliminating nested quantifiers into eps-terms copies the
    matrix at each level and grows formulas exponentially. *)
+use "mktd1/library/let_subst.ML";
+use "mktd1/library/seq_kit.ML";
 local
   open GlobVar ThmWithPrf SeqKit
   fun setP t = EInject (HPSet t)

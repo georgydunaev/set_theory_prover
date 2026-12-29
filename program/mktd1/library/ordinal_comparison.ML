@@ -1,4 +1,5 @@
 (* Membership induction on ON, with a comprehension as the induction class. *)
+use "mktd1/library/seq_kit.ML";
 local
   open GlobVar ThmWithPrf SeqKit
   fun induction base resultVar property step =

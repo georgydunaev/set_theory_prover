@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/mktd1_reader.ML";
 # The empty graph is a recursion approximation on zero for every generator.
 section "Empty recursion approximation";
 

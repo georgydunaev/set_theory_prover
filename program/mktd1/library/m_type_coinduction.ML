@@ -16,6 +16,7 @@
   instantiation at the end: the definitions involved bind t, b, p, q, i, a, z, c, X, and an
   eigenvariable spelled like one of those binders would be captured on instantiation.
 **)
+use "mktd1/library/type_former_models.ML";
 structure MTypeCoinduction =
 struct
 local

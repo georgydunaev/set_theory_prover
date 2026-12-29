@@ -2,6 +2,7 @@
      a ^ b = 1 U U{(a ^ c) * a | c in b}.
    The exponent 0 gives 1 for every base; the base 0 gives 0 ^ b = 1 for every b, so the
    successor and limit laws ask for a nonempty base, and the laws of exponents hold for all. *)
+use "mktd1/library/ordinal_arithmetic_product_laws.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
 in

@@ -24,6 +24,8 @@
   |V| = ON when V injects into no ordinal.  In that form it does not give the union axiom without
   axm_tarski_universes (docs/explain/papers/math/union_and_size.tex); the tightness of V does.
 **)
+use "mktd1/theories/universal_class_tightness.mktd1";
+use "mktd1/library/ordered_pairs.ML";
 local
   open GlobVar ThmWithPrf SeqKit
   val V = eSets

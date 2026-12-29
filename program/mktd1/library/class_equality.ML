@@ -14,7 +14,7 @@
   hierarchy block of universe_definitions.ML (steps 1, 2 and 7); they moved here unchanged so
   that eq_subst.ML can be loaded before universe_definitions.ML.
 **)
-
+use "mktd1/library/def_generators.ML";
 val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
   let
     open GlobVar

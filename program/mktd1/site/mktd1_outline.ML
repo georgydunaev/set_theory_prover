@@ -195,7 +195,9 @@ fun mktd1_source_bundle () : string =
           val text = TextIO.inputAll ins before TextIO.closeIn ins
       in String.fields (fn c => c = #"\n") text end
     fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD1A;"
-    fun file path = ("# ---- " ^ path ^ " ----") :: List.filter (not o theoryLine) (lines path)
+    (* [WHY] one file has no other files to use *)
+    fun useLine l = String.isPrefix "use \"mktd1/" l
+    fun file path = ("# ---- " ^ path ^ " ----") :: List.filter (fn l => not (theoryLine l orelse useLine l)) (lines path)
     val header =
       ["theory MKTD1A;",
        "# The part of the MKTD1A library written as source text (PLAN 12, #8480), in the order of the",

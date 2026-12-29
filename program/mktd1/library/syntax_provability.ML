@@ -6,6 +6,7 @@
    Provable(D,p)            the sequent with the empty context and the conclusion p is in it; Prov_T of the plan.
    [WHY] D holds the codes of the axioms of T without a letter and of its definitions. The definition of Provable is one of them, and it
    cannot contain its own code, so D is a parameter (plan 10, Q5). *)
+use "mktd1/library/syntax_axioms.ML";
 structure SyntaxProvabilityKit =
 struct
 local

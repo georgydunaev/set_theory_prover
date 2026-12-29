@@ -1699,6 +1699,9 @@ fun example_theories () = (
 
 (* [WHY] useIfNeeded (shared/libs/check_selection.ML): the chain is linear; a selected check stops after
    the file named by OBELISK_CHECK_UPTO. Without it every file loads, as before. *)
+(* Each file names at its beginning the libraries that it uses (PROJECT.dev.md, "Libraries"), so that tools/libraries.py can check a
+   part of the chain. A new file stands here after those that it uses. *)
+val use = Libraries.load;
 val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
@@ -1820,6 +1823,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_expressions.mk
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_assignments.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/hoare_triples.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
+val use = PolyML.use;
 
 (** All 52 conservative definitions in entries.ML are certified and registered
     in program/mktd1/pedestal/06_definitions.ML and program/mktd1/library/universe_definitions.ML

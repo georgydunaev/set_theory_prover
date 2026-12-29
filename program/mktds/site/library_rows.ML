@@ -5,7 +5,7 @@
    [WHY] A definition does not say which file made it, so the number of definitions is recorded after each file. *)
 
 use "shared/libs/000_use_all_libs.ML";
-use "shared/libs/libraries.ML";
+val use = Libraries.load;
 use "mktds/mktds_pedestal.ML";
 val definitions_after : (string * int) list ref = ref [];
 val () = Libraries.after := (fn file => definitions_after := (file, length (MKTDSPedestal.definitions ())) :: !definitions_after);

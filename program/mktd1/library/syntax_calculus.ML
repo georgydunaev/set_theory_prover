@@ -5,6 +5,7 @@
                                       result is.  The codes may be variables, so the functions serve every instance of step 4.
    [WHY] A derivation holds the facts "p is the code of a formula" for its context and its conclusion, because each rule has them as
    premises. All its theorems may stand under hypotheses; a rule takes the longest list of hypotheses of its premises. *)
+use "mktd1/library/syntax_provability.ML";
 structure SyntaxCalculusKit =
 struct
 local
