@@ -21,7 +21,8 @@
 #   3. If (r T)^(2^n) is small, (r' T)^(2^n) is at most 1/2 (near_small_operator), and two more squares make it small. So SmallPower goes from r = 0 to r = q.
 #   4. T has a bounded inverse, so |v| <= |q T v| for some q, and then |v| <= |(q T)^(2^n) v| <= |v| / 8. So v = 0 for all v.
 # [WHY] The theorem does not need that E is complete, because the solutions in 1 and 2 come from the inverses of s - T; so it holds for each Banach space E.
-# Not compared with the notes, which were not at hand: their proof and the numbers of the statements.
+# Compared with the notes: this is "non-empty" in Theorem 6.1.8. The notes prove it with the theorem of Liouville and Corollary 5.2.2 of the theorem of
+# Hahn and Banach, and assume that the space is complete. That the vector different from 0 and the complex scalars are needed: Remarks 6.1.7 and 6.1.11.
 # Premises: em (excluded middle), complete (the law of the supremum for the real scalars), and ii: the scalars have a number i with i i = -1. Without i the
 # scalars can be real, and then the theorem is false (a quarter turn of the plane). No choice is used.
 use "resolvent_set.obt";

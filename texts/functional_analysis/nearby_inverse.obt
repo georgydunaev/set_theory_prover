@@ -9,7 +9,10 @@
 # Proved: L has a bounded inverse, with the bound b / (1 - b c) (nearby_inverse). With M = 1: 1 - T has the inverse bound 1 / (1 - |T|) for |T| < 1.
 #
 # [WHY] No series: the solution of L(x) = y is the fixed point of x |-> x + A(y - L(x)) (contraction.obt), and its iterates from 0 are the partial sums of
-# the series of Neumann. Not compared with the notes, which were not at hand: how they prove this, and the numbers of their statements.
+# the series of Neumann.
+# Compared with the notes: M = 1 and L = 1 - T give the second part of Proposition 3.4.9, with the same bound; the notes prove it by the series in L(X).
+# The general case gives that the invertible operators are an open set, the first part of Proposition 3.4.11. Not here: that the series converges in the
+# operator norm and is the inverse, and that T |-> T^(-1) is continuous.
 # Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice) to have the inverse as a function.
 use "../analysis/contraction.obt";
 use "../analysis/nearly_linear.obt";
