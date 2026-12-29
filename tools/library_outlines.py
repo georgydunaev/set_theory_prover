@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""The outlines of the libraries, the theories that texts/ builds on MKTD3: SITE/<FOLDER>/<FOLDER>_outline.html, in the format of the
-outlines of the systems.
+"""The outlines of the libraries, the theories that texts/ builds on MKTD3 and program/mktds/ on MKTDS: SITE/<FOLDER>/<FOLDER>_outline.html, in
+the format of the outlines of the systems.
 
     python3 tools/library_outlines.py --folders  # the folders on the site
-    python3 tools/library_outlines.py SITE       # after the formalised texts (tools/papers_index.py), whose pages the rows link
+    python3 tools/library_outlines.py SITE [FOLDER...]   # all or some; after the formalised texts (tools/papers_index.py), whose pages the rows link
 
 The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
 block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
 the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
+The library over MKTDS has its proofs in Standard ML; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
 """
-# [WHY] (operator, 2026-12-29) decision mktd3/libraries: a library is no system, so it has an outline and no pages of entries, rules or models.
+# [WHY] (operator, 2026-12-29) decisions mktd3/libraries and mktds/library: a library is no system, so it has an outline and no pages of entries, rules or models.
 import html
 import os
 import re
@@ -30,6 +31,7 @@ SPEC = REPO / "docs/reference/library_outlines.txt"
 CORE = "mktd3_types.obt"           # the rules of MKTD3
 CORE_ROWS = {"prop": "Prop"}       # the rows of its outline that have another name than the symbol
 REST = "Further files"
+SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|abbrev\w+)\s+([^\s:(]+)")
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
@@ -40,6 +42,7 @@ LOADS = ("shared/libs/000_use_all_libs.ML", "shared/html/html_common.ML", "share
 class Library:
     def __init__(self, folder, title, texts):
         self.folder, self.title, self.texts, self.about, self.chapters = folder, title, texts, [], []
+        self.comments = {}      # file -> the lines of the comment of its section
 
     def files(self):
         return [name for _, files in self.chapters for name, _ in files]
@@ -57,11 +60,15 @@ def libraries(spec, texts):
             continue
         elif line.startswith("#"):
             found[-1].chapters.append((parts[0], []))
+        elif found[-1].chapters and len(parts) == 1:
+            found[-1].comments.setdefault(found[-1].files()[-1], []).append(line)
         elif found[-1].chapters:
             found[-1].chapters[-1][1].append((parts[0], parts[1]))
         else:
             found[-1].about.append(line)
     for library in found:
+        if library.texts == [SML]:
+            continue
         there = {f"{t}/{p.stem}" for t in library.texts for p in (Path(texts) / t).glob("*.obt")}
         listed = library.files()
         for name in sorted(set(listed) - there):
@@ -133,7 +140,7 @@ def comment(text):
 class Outlines:
     def __init__(self, spec, texts, site):
         self.texts, self.site = Path(texts).resolve(), Path(site)
-        self.libraries = libraries(spec, self.texts)
+        self.libraries = [library for library in libraries(spec, self.texts) if library.texts != [SML]]
         self.files = theory_files.Files()
         self.paths = {name: str(self.texts / (name + ".obt")) for library in self.libraries for name in library.files()}
         order = list(dict.fromkeys(p for path in self.paths.values() for p in self.files.closure(path)))
@@ -222,19 +229,111 @@ class Outlines:
                 f'&middot; [{links}]</nav></header><main><div class="outline" style="--numbers: {width}ch">{"".join(body)}</div></main></body></html>\n')
 
 
+# The sign of a formula of MKTDS -> its row in the outline of MKTDS. A quantifier over sets or over the elements of a class has a row of its own.
+SIGNS = {"∈": "membership", "∉": "membership", "=": "equality", "≠": "equality", "⊥": "falsity", "¬": "negation", "∧": "conjunction",
+         "∨": "disjunction", "⟶": "implication", "⟷": "equivalence", "⊆": "def_Subclass", "∅": "def_empty_class", "⋃": "def_union",
+         "ω": "def_omega", "⟨": "def_pair", "⟩": "def_pair", "∃!": "exists_unique"}
+TOKEN = re.compile(r"∃!|[∀∃]|[^\W\d]\w*|[" + "".join(k for k in SIGNS if len(k) == 1 and not k.isalpha()) + "]")
+
+
+class MktdsOutline(Outlines):
+    """The library over MKTDS: its rows are definitions and theorems of Standard ML files."""
+
+    def __init__(self, spec, site, rows):
+        """rows: the lines that program/mktds/site/library_rows.ML writes."""
+        self.site = Path(site)
+        self.libraries = [library for library in libraries(spec, TEXTS) if library.texts == [SML]]
+        core = outline_parts.published(self.site, "MKTDS") if (self.site / "MKTDS/MKTDS_outline.html").exists() else ""
+        self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
+        self.rows, self.own = {}, set()
+        library, = self.libraries
+        for line in rows:
+            kind, first, second, statement = line.split("\t")
+            if kind == "Def":
+                name, file, notes = second, first.removesuffix(".ML"), []
+            else:
+                name, file, notes = first, self.file_of(first), [second]
+            if name in self.own:
+                raise SystemExit(f"library_outlines: two rows have the name {name}")
+            self.own.add(name)
+            self.rows.setdefault(file, []).append((kind, name, notes, statement))
+        listed = library.files()
+        for name in sorted(set(listed) - set(self.rows)):
+            print(f"library_outlines: {library.folder}: no rows from {name}")
+        rest = sorted(set(self.rows) - set(listed))
+        if rest:
+            print(f"library_outlines: {library.folder}: without a chapter: {', '.join(rest)}")
+            library.chapters.append((REST, [(name, name.split("/")[1].replace("_", " ").capitalize()) for name in rest]))
+        library.chapters = [(t, [f for f in files if f[0] in self.rows]) for t, files in library.chapters]
+        self.paths = {name: name for name in self.rows}
+
+    def file_of(self, theorem):
+        """The file whose program has the proof: it declares a value of this name."""
+        if not hasattr(self, "sources"):
+            self.sources = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.ML"))
+                            if p.stem not in ("mktds_all", "mktds_theorems")}
+        value = re.compile(rf"\bval (?:\([^)=]*\b{theorem}\b[^)=]*\)|{theorem}) *=")
+        found = [name for name, text in self.sources.items() if value.search(text)]
+        if len(found) != 1:
+            raise SystemExit(f"library_outlines: the proof of {theorem} is in {found or 'no file'}")
+        return found[0]
+
+    def statement(self, text):
+        """A formula with links. A name with @, which a program has chosen, is shown with a prime."""
+        text = re.sub(r"@(\w+)", r"\1′", text)
+
+        def link(m):
+            word, after = m[0], text[m.end():]
+            if word in ("∀", "∃"):
+                bounded = "in" if re.match(r"[\w′]+ ∈", after) else "sets" if re.match(r"[\w′]+ set\.", after) else ""
+                row = ("forall" if word == "∀" else "exists") + (f"_{bounded}" if bounded else "")
+            elif word in self.own and after[:1] != "′":
+                return f'<a href="#{word}" class="sym-link">{word}</a>'
+            else:
+                row = SIGNS.get(word, f"def_{word}")
+            return f'<a href="../MKTDS/outline.html#{row}" class="sym-link">{word}</a>' if row in self.core else word
+        return TOKEN.sub(link, html.escape(text, quote=False))
+
+    def section(self, library, number, name, title):
+        out = [comment("# " + line) for line in library.comments.get(name, [])]
+        for i, (kind, row, notes, statement) in enumerate(self.rows[name], 1):
+            out.append(f'<span id="{row}"><span class="ol-num">{number}.{i} </span><span class="ol-kind ol-{kind}">{kind} </span>'
+                       f'<a class="ol-name" href="#{row}">{row}</a>\n' + "".join("  " + comment("# " + n) for n in notes) +
+                       f"  {self.statement(statement)}\n</span>")
+        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +
+                "".join(out) + "</details>")
+
+
+def mktds_rows():
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp) / "rows"
+        code, out, err = run_polyml(f'val _ = OS.FileSys.chDir "program";\nval library_rows_output = {sml_string(str(output))};\n'
+                                    'use "mktds/site/library_rows.ML";', timeout=400, heap=2200)
+        if code:
+            raise SystemExit(f"library_outlines: the library over MKTDS was not loaded:\n{out[-3000:]}\n{err}")
+        return output.read_text(encoding="utf-8").split("\n")[:-1]
+
+
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.stderr.write(__doc__)
         return 2
     if sys.argv[1] == "--folders":
         print(" ".join(re.findall(r"^@ (\w+)", SPEC.read_text(encoding="utf-8"), re.M)))
         return 0
     site = Path(sys.argv[1])
-    made = Outlines(SPEC.read_text(encoding="utf-8"), TEXTS, site)
-    for library in made.libraries:
-        pages = outline_parts.checked_split(made.page(library), library.folder)
-        outline_parts.write(site, library.folder, pages)
-        print(f"{library.folder}: {sum(len(made.rows[made.paths[n]]) for n in library.files())} rows, {len(pages)} pages")
+    spec, wanted = SPEC.read_text(encoding="utf-8"), sys.argv[2:]
+    known = {library.folder: library.texts == [SML] for library in libraries(spec, TEXTS)}
+    if set(wanted) - set(known):
+        raise SystemExit(f"library_outlines: no such library: {', '.join(sorted(set(wanted) - set(known)))}")
+    wanted = wanted or list(known)
+    for made in ([Outlines(spec, TEXTS, site)] if any(not known[f] for f in wanted) else []) + (
+            [MktdsOutline(spec, site, mktds_rows())] if any(known[f] for f in wanted) else []):
+        for library in made.libraries:
+            if library.folder in wanted:
+                pages = outline_parts.checked_split(made.page(library), library.folder)
+                outline_parts.write(site, library.folder, pages)
+                print(f"{library.folder}: {sum(len(made.rows[made.paths[n]]) for n in library.files())} rows, {len(pages)} pages")
     return 0
 
 

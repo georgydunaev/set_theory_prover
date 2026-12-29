@@ -1,8 +1,10 @@
-The outlines of the libraries: theories that are built on MKTD3 in texts/, and that are no systems of their own. Read by tools/library_outlines.py.
+The outlines of the libraries: theories that are built on MKTD3 in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
 "@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
 beginning of its outline; an address in them becomes a link. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
 a last chapter of its library under its own name, so a new file needs no line here to be on the page.
+Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
+The third field program/mktds stands for the files that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
 @ Analysis | Analysis | common numbers topology analysis
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
@@ -253,3 +255,36 @@ differential_geometry/curvature_determined | The curvature tensor from its value
 differential_geometry/sectional_determines | The sectional curvature determines the curvature tensor
 # The rules of the structures, proved
 differential_geometry/chart_model | Charts as records
+
+@ SelectorProofs | Selector proofs | program/mktds
+A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
+One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
+A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
+Not formalised yet: a formula of Peano arithmetic that is its proof predicate. So the theorems about provability operators have their properties as hypotheses.
+Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
+The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
+# Selector proofs
+mktds/mktds_proof_codes | Coded theories and their proofs
+Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
+mktds/mktds_selector_proofs | Serial properties and selector proofs
+Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
+mktds/mktds_truth_classes | Examples that satisfy the hypotheses
+Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
+mktds/mktds_theory_towers | Towers of theories
+Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
+# Peano arithmetic
+mktds/mktds_arithmetic | Peano arithmetic as a coded theory
+Here is also Proposition 2(i) of the paper: a strong proof gives a selector.
+mktds/mktds_arithmetic_equations | Equations between closed terms
+mktds/mktds_arithmetic_laws | Laws of addition and multiplication
+mktds/mktds_arithmetic_model | The standard model and consistency
+The meaning of a code is defined by recursion for all sets, each axiom is true, and so Peano arithmetic is consistent.
+# Side conditions
+mktds/mktds_metalemma_verifier | A verifier of side conditions
+A coded theory that proves the clauses about codes proves each side condition that holds. A quotation is the coded term that denotes a name or a code.
+# Towards the proof predicate of Peano arithmetic
+mktds/mktds_arithmetic_bounds | Bounded quantifiers
+mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
+mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
+mktds/mktds_substitution_values | The result of a substitution
+mktds/mktds_arithmetic_search | The least number with a property
