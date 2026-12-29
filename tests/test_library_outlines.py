@@ -56,9 +56,27 @@ class LibraryOutlines(unittest.TestCase):
         self.assertIn('href="../One/outline.html#Same"', two)
         self.assertNotIn('href="@', one + two)
 
+    def test_the_library_over_mktds(self):
+        spec = "@ Lib | Lib | program/mktds\nAbout.\n# Chapter\nmktds/mktds_proof_codes | Codes\nSaid of the file.\n"
+        rows = ["Def\tmktds/mktds_proof_codes.ML\tby_axiom\t∀a. by_axiom(a) = ⟨∅, a⟩",
+                "Def\tmktds/mktds_other.ML\tgraph\tgraph = {@pair | ∃z ∈ @pair. isSet(z)}",
+                "Thm\taxiom_lemma\twhat it means\t⊢ ∀a set. isSet(by_axiom(a))"]
+        with tempfile.TemporaryDirectory() as folder:
+            system = Path(folder) / "MKTDS"
+            system.mkdir()
+            (system / "MKTDS_outline.html").write_text("".join(f'<span id="{n}"><span class="ol-num">1.1 </span></span>' for n in ("def_isSet", "forall_sets", "exists_in")),
+                                                       encoding="utf-8")
+            made = library_outlines.MktdsOutline(spec, folder, rows)
+            page = made.page(made.libraries[0])
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', page), [("by_axiom", "1.1"), ("axiom_lemma", "1.2"), ("graph", "2.1")])
+        for text in ("# Said of the file.", "# what it means", library_outlines.REST + " (1)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
+                     '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
+                     '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. '):
+            self.assertIn(text, page)
+
     def test_the_list_of_the_libraries_can_be_read(self):
         found = library_outlines.libraries(library_outlines.SPEC.read_text(encoding="utf-8"), library_outlines.TEXTS)
-        self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry"])
+        self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "SelectorProofs"])
 
 
 if __name__ == "__main__":

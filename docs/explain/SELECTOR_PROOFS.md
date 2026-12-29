@@ -7,6 +7,8 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions
 its standard model: `program/mktds/mktds_arithmetic_model.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
+The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
+
 ## 1. The idea of the paper
 
 A serial property is a series of sentences F(0), F(1), F(2), ... There are three ways to say that a theory S proves it:
