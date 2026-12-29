@@ -6,7 +6,7 @@
 #   (fromPower K n)   the map back
 #   (power_link)      both maps are inverse to each other, toPower is linear, and |x|_2^2 <= |x|_1^2 <= C |x|_2^2 for some C >= 1
 #   (power_maps_bounded), (hilbert_maps_bounded)   both maps are bounded linear maps, for each norm m with m(x)^2 = <x, x>
-# So limits, derivatives and smooth maps of texts/analysis/ mean the same for both norms.
+# Bounded linear maps are smooth (smooth_linear of smooth_map.obt), so a map is smooth for one norm if it is for the other. This consequence is not written out here.
 #
 # [WHY] The two spaces are built by the same recursion, but the smallest normed space there is K^0 and here it is K^1. So toPower is a map between two
 # types, and not the identity.
