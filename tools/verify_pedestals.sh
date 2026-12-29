@@ -449,13 +449,20 @@ use "../tests/discouraged_usage.ML";
 use "../tests/ordered_pairs.ML";
 use "../tests/formula_lists.ML";
 use "../tests/recursion_without_choice.ML";
+val libraryNames = Thm.named_theorems ();
 use "experiments/mktd1_proof_codes.ML";   (* D1 of plan 10 for thm_eq_refl, the smallest case *)
-(* #8220: every named theorem re-derives to the statement stored under its name *)
+(* #8220: every named theorem re-derives to the statement stored under its name.
+   [WHY] The experiment deletes the proofs of its own facts after checking them (GitHub #111); the library deletes none. *)
 val _ = let val ns = Thm.named_theorems ()
-            fun ok n = let val th = Thm.named_theorem n
-                       in Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
+            val released = List.filter (fn n => (ignore (Thm.named_theorem n); false)
+                                          handle excErr m => String.isSuffix "was checked and released" m) ns
+            fun mem l n = List.exists (fn m => m = n) l
+            fun ok n = if mem released n then not (mem libraryNames n)
+                       else let val th = Thm.named_theorem n
+                            in Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
         in case List.filter (not o ok) ns of
-               [] => print ("named theorems re-derived: " ^ Int.toString (length ns) ^ "\n")
+               [] => print ("named theorems re-derived: " ^ Int.toString (length ns - length released) ^ "\nnamed theorems not re-derived, because "
+                            ^ "their proofs were released: " ^ Int.toString (length released) ^ String.concat (List.map (fn n => " " ^ n) released) ^ "\n")
              | bad => print ("named theorems FAILED: " ^ String.concatWith " " bad ^ "\n")
         end;
 SML
@@ -471,7 +478,7 @@ SML
      && grep -q "^formula_lists: OK" "${TMP}/all.log" \
      && grep -q "^recursion_without_choice: OK" "${TMP}/all.log" \
      && grep -q "^#  done: " "${TMP}/all.log" \
-     && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
+     && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; grep "^named theorems " "${TMP}/all.log" | sed 's/^/    /'; else bad "${TMP}/all.log"; fi
 fi
 if [ "${MODE}" = "--full" ]; then
   # shellcheck disable=SC2086
