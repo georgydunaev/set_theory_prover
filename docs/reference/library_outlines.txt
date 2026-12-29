@@ -123,6 +123,7 @@ analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/flow_smooth | The flow is smooth for short times
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
+analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
 analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
@@ -266,6 +267,8 @@ differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/geodesics_in_charts | Geodesics under a change of charts
 differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
 differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
+differential_geometry/metric_inverse | The inverse of a metric
+differential_geometry/christoffel_exists | A metric has smooth Christoffel symbols
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds

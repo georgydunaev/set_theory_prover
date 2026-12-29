@@ -11,6 +11,9 @@ missing case and about rules that may disagree: `obt_warnings.ML.dev.md`.
 `docs/reference/syntaxes/grammars/obt.peg`, explained in `docs/reference/syntaxes/obt_file_syntax.tex` with the abstract term of
 each written term; `tests/test_file_syntaxes.py` runs the grammar on every `.obt` file. A change of the syntax changes the grammar too.
 
+`Section`, `Notation`, `let`, `open`, `where` and `calc` never reach the type checker: `tools/theory_notation.py` writes them out when
+`tools/theory_files.py` reads the file (decision `mktd3/local-notation`). A program that gives a file to `ObtTypeChecker.read` takes its text from there.
+
 `W` and `M` (well-founded trees, and possibly infinite ones) are written with `|` and no other mark: an element of
 `(W (x : A) | (B x))` is no pair, as one of `(Sigma (x : A) * (B x))` is. Each `x` is a constructor, and `(B x)` says how
 many subtrees it has. There are no rules of `M` yet.
