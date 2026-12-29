@@ -193,10 +193,13 @@ functional_analysis/symmetric_norm | The norm of a symmetric operator
 # Spectrum
 functional_analysis/eigenvalue | Eigenvalues
 functional_analysis/resolvent_set | The resolvent set and the spectrum
+functional_analysis/inverse_continuous | The inverse and the resolvent are continuous
 functional_analysis/imaginary_unit | Square roots on the unit circle
 functional_analysis/complex_numbers_unit | The complex numbers have the number i
-functional_analysis/uniform_lower_bound | One lower bound for a square of operators
+functional_analysis/uniform_lower_bound | One lower bound for a disc of operators
 functional_analysis/spectrum_not_empty | The spectrum is not empty
+functional_analysis/spectral_radius | The spectral radius
+functional_analysis/spectral_radius_theorem | The spectral radius is the largest modulus in the spectrum
 functional_analysis/selfadjoint_spectrum | The spectrum of a self-adjoint operator
 functional_analysis/selfadjoint_spectrum_exists | The norm of a self-adjoint operator and its spectrum
 # The rules of the structures, proved
