@@ -3,6 +3,7 @@
    and every law below follows from the membership form
      z in a + b  <->  z in a \/ exists c. c in b /\ z = a + c
    by induction on ON, without a split into zero, successor and limit cases. *)
+use "mktd1/library/ordinal_arithmetic_iteration.ML";
 structure OrdinalArithmeticKit =
 struct
 local

@@ -19,7 +19,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
-from mktd1_source_sizes import DELETED_SML  # noqa: E402
+from mktd1_source_sizes import DELETED_SML, size  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
@@ -328,7 +328,7 @@ class TestMktd1Reader(unittest.TestCase):
             with self.subTest(name):
                 budget = (os.path.getsize(sml_file(name)) if os.path.exists(sml_file(name))
                           else DELETED_SML[name[: -len(".mktd1")]])
-                self.assertLessEqual(os.path.getsize(os.path.join(THEORIES, name)), budget)
+                self.assertLessEqual(size(name), budget)
 
 
 if __name__ == "__main__":

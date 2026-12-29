@@ -28,6 +28,8 @@
   parameter spelled like one of those binders would be captured when a definition is unfolded
   (compare m_type_coinduction.ML). Statements are renamed by instantiation at the end.
 **)
+use "mktd1/library/m_type_coinduction.ML";
+use "mktd1/library/ordinal_arithmetic_sum.ML";
 structure MTypeCorecursion =
 struct
 local

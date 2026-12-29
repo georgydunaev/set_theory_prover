@@ -9,6 +9,8 @@
    thm_infinite_cardinal_is_aleph: every cardinal in On that includes omega is A(b) for some b in ON.
    The last one is an induction on b: if K in A(b), then K in SuccCard(A(c)) for some c in b, so
    K c= A(c), and either K = A(c) or K in A(c).  Every a is a subclass of A(a), so K in A(succ K). *)
+use "mktd1/library/cardinal_powers.ML";
+use "mktd1/theories/cardinal_induction_cases.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in

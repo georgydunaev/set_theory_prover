@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/function_restrictions.mktd1";
 # An injection of one class into another from a relation between them.
 section "Injections from relations";
 abbrevTerm C (x) := eps t. (t in B /\ (x, t) in R);

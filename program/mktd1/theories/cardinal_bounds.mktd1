@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/class_maps.mktd1";
 # Downward size bounds (#8162): ordinal injection bounds reverse inclusion on cardinalities
 # and transfer sethood through limitation of size.
 section "Downward cardinal bounds";

@@ -3,6 +3,7 @@
    These values satisfy SetRankLaws over VStageGraph, and epsilon-induction shows that
    every class function satisfying SetRankLaws has the same values; hence the graph of
    the least stages is SetRankGraph. *)
+use "mktd1/library/von_neumann_stages.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun stage a = app stageGraph a

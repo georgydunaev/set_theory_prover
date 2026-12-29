@@ -10,7 +10,7 @@
     lem_dunaev_pair_no_empty_member  no member of a pair is empty
     lem_dunaev_pair_set              a pair of sets is a set
 **)
-
+use "mktd1/theories/unordered_set_pair.mktd1";
 exception DunaevPairLawsError of string
 
 local

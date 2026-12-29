@@ -1,4 +1,6 @@
 theory MKTD1A;
+use "mktd1/theories/cubical_substitutions.mktd1";
+use "mktd1/theories/program_expressions.mktd1";
 # Assignments x := e and conditions as parts of programs (decision mktd1/program-expressions). The states are the functions from
 # a set N of names of variables to the natural numbers. AssignmentProgram(N, x, e) is the atomic step that changes the value of x
 # to the value of e, and TrueStates(N, b) is the set of states given to IfProgram and WhileProgram for the condition b.

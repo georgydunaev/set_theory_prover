@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/library/class_injection_bounds.ML";
 # Every set-sized subclass of a proper tight class belongs to it; induction equates the class to V.
 section "Proper tight classes and universes";
 

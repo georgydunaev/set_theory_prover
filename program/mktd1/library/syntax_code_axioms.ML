@@ -12,6 +12,7 @@
    [WHY] The formulas and their proofs come from the tables of the axioms (syntax_derivations.ML, syntax_axioms.ML), by one program: a form
    added to a table needs no proof by hand.
    [WHY] The names of the five symbols are parameters: written out, a name with 14 letters is a term of 112 pairs. *)
+use "mktd1/library/syntax_code_relations.ML";
 structure SyntaxAxiomStepKit =
 struct
 local

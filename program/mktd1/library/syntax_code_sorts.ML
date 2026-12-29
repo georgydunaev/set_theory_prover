@@ -10,6 +10,7 @@
    [WHY] The formation steps are premises: they are theorems of T, but that T proves them is the work of D1 (steps 4.5 and 4.10).
    [WHY] The parts of a step are put in one after the other: "if p in a, then if q in b, then ..." needs no rule for conjunctions.
    [WHY] A name is made longer by one bit eight times, as in isNameClosed: one formula for eight bits would have nine quantifiers. *)
+use "mktd1/library/syntax_code_images.ML";
 structure SyntaxSortKit =
 struct
 local

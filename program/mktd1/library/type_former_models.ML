@@ -25,7 +25,7 @@
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
 **)
-
+use "mktd1/library/ordered_pairs.ML";
 structure TypeFormerModels =
 struct
 local

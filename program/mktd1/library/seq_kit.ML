@@ -11,7 +11,7 @@
   - MP needs identical contexts, so binary helpers lift the shorter context with Weak/InCtx;
   - formula equality is syntactic (no alpha-equivalence): bound-variable names must match.
 **)
-
+use "mktd1/library/universe_definitions.ML";
 local
   open GlobVar
   open ThmWithPrf

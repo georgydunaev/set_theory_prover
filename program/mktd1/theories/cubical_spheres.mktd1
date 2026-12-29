@@ -1,4 +1,6 @@
 theory MKTD1A;
+use "mktd1/theories/cubical_free_maps.mktd1";
+use "mktd1/theories/cubical_tube.mktd1";
 # In a Kan complex that contracts to a point every sphere has a filler, and the free Kan complex on K contracts if K does.
 abbrevTerm Then (s t) := RelationComposition(s, t);
 abbrevTerm M := Substitutions;

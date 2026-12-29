@@ -3,6 +3,7 @@
      forall G b. (exists f. ApproxOn(G, f, b)) --> ApproxOn(G, Union({f | ApproxOn(G, f, b)}), b)
    [WHY] #8603: both gluing proofs below took eps f. ApproxOn(G, f, succ(b)) here, which needs
    axm_global_choice; the union needs comprehension only. *)
+use "mktd1/library/successor_recursion_approximation.ML";
 fun approximationsOn (G,b) =
   let open GlobVar SeqKit in CKappa (ClassBound vf (fmApproxOn (G,EVar vf,b))) end
 fun approximationUnion (G,b) = EInject (CHUnion (approximationsOn (G,b)))

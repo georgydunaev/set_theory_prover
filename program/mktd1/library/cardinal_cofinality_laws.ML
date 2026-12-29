@@ -14,6 +14,10 @@
    thm_power_of_omega_is_not_aleph_omega:
                                     A the sequence of the alephs  -->  |P(omega)| /= A(omega)
    [WHY] A file of its own, after inaccessible_stages.ML: it cites thm_member_of_cardinal_is_smaller. *)
+use "mktd1/theories/cardinal_cofinality.mktd1";
+use "mktd1/library/cardinal_power_laws.ML";
+use "mktd1/library/aleph_sequence.ML";
+use "mktd1/library/inaccessible_stages.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
        CardinalKit CardinalMaps ClassProduct ClassSum InfiniteSquares FunctionsClass

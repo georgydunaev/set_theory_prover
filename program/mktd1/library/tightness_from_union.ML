@@ -14,6 +14,8 @@
    does not disturb them.  Only the two rules that put a context behind another one (PInCtx and PCut)
    can leave H inside the context; arrange then derives the same formula in the wanted context, through
    implications.  A node that does not depend on the theorem is kept, with H added by PInCtx. *)
+use "mktd1/library/union_from_tightness.ML";
+use "mktd1/library/card_order_choice.ML";
 structure HypothesisForTheorem =
 struct
 local

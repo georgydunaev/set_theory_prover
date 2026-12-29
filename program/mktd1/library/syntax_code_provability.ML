@@ -8,6 +8,8 @@
    [WHY] The induction is on the derivable sequents, for the class of the sequents z such that T derives "z is derivable" at every code term
    of z. A letter that is not in the result of a rule (p in the detachment of q) gets a code term from the theorems of syntax_code_terms.ML.
    [WHY] The rule for axioms has a disjunction as a premise. It gives two closed formulas, because T derives one of the two cases. *)
+use "mktd1/library/syntax_code_contexts.ML";
+use "mktd1/library/syntax_code_axioms.ML";
 structure SyntaxProvabilityCodeKit =
 struct
 local

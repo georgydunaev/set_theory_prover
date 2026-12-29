@@ -17,6 +17,7 @@
    Unique reading is thm_dunaev_opair_injective with lem_dunaev_pair_not_empty and, for two tags,
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
+use "mktd1/library/inaccessible_stages.ML";
 structure SyntaxCodeKit =
 struct
 local

@@ -8,6 +8,7 @@
    the names (thm_name_codes_are_bit_lists).
    [WHY] The formula for the first parts and the one for the second parts are two formulas: T derives the inequality of one of the parts,
    and which one depends on the names. *)
+use "mktd1/library/syntax_code_sorts.ML";
 structure SyntaxInequalityKit =
 struct
 local

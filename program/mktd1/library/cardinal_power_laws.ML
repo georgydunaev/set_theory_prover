@@ -13,6 +13,7 @@
 
    Every map below sends p to the function x |-> term p x.  The pedestal chooses that function with
    eps instead of writing its graph, so that the same p always gives the same term. *)
+use "mktd1/library/cardinal_powers.ML";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
   val law3 = CardinalKit.law3

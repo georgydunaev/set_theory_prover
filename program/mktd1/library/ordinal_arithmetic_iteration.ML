@@ -3,6 +3,7 @@
      F(b) = a U U{S(F(c)) | c in b}      for every ordinal b,
    for any set a and any S.  Existence comes from thm_transfinite_recursion;
    the canonical graph is the intersection of all solutions, as for VStageGraph. *)
+use "mktd1/library/von_neumann_stages.ML";
 structure OrdinalIterationKit =
 struct
 local
