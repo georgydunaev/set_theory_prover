@@ -342,7 +342,9 @@ local
     (contextCount := !contextCount + 1;
      let val code = codeConstant (pr (codeOf p,contextCode g))
      in More {id = !contextCount,first = p,rest = g,code = code,length = lengthOf g + 1,
-              fact = apply (In code contextCodes) R.lem_translated_context [contextCode g,codeOf p] [contextFact g,sortFact p]} end))
+              (* [WHY] Named: each step below cites it, and its proof holds the sorts of all formulas in g. *)
+              fact = named ("lem_context_" ^ Int.toString (!contextCount))
+                       (apply (In code contextCodes) R.lem_translated_context [contextCode g,codeOf p] [contextFact g,sortFact p])} end))
   (* g is an end of h *)
   fun within g h = lengthOf g <= lengthOf h andalso
     (contextId g = contextId h orelse (case h of More {rest,...} => within g rest | Empty' => false))
@@ -356,14 +358,14 @@ local
   (* Forget the facts about codes when there are many.
      [WHY] Each one holds its whole proof, 4 kB, and most of them serve one theorem: without this, a proof of 4 million nodes needs 30 GB (GitHub #111).
      The trees stay, since their codes are constants, and a constant is defined only once. *)
-  fun forgetFacts () = if !factCount < 100000 then () else
-    let fun clear t = Array.modify (fn _ => []) t
-    in factCount := 0; clear freeFacts; clear images; clear freeContexts; clear contexts;
-       Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
-  (* The same inside one theorem, where the contexts stay: the derivations of the theorem compare them by their numbers. *)
+  val forgotten = ref false                                                                (* forgetOlder has run since the last forgetFacts *)
   fun forgetOlder () = if !factCount < 100000 then () else
     let fun clear t = Array.modify (fn _ => []) t
-    in factCount := 0; clear freeFacts; clear images; clear freeContexts; Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
+    in factCount := 0; forgotten := true; clear freeFacts; clear images; clear freeContexts;
+       Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
+  (* after a theorem; forgetOlder is for the middle of one, where the contexts stay: the derivations compare them by their numbers *)
+  fun forgetFacts () = if !factCount < 100000 andalso not (!forgotten) then () else
+    (factCount := 100000; forgetOlder (); forgotten := false; Array.modify (fn _ => []) contexts)
   datatype value = Derived of derivation | Schema of Large.Obj.Expression -> value
 
   val rulesUsed = ref ([] : (string * int ref) list)
@@ -405,8 +407,8 @@ in
           SOME (_,r) => r
         | NONE => let val r = SyntaxNamedCodeKit.specialised (nm ^ "_for_" ^ suffix) D (SyntaxNamedCodeKit.ruleOf lemma)
                   in rules := (nm,r) :: !rules; r end end
-    val sinceKept = ref 0
-    fun rule goal name lemma ts facts = (tally name; sinceKept := !sinceKept + 1; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
+    val own = ref 0                                                                        (* the steps since the last named part, see recent *)
+    fun rule goal name lemma ts facts = (tally name; own := !own + 1; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
     fun into g (d as {context,formula,sequent} : derivation) : derivation =
       if contextId context = contextId g then d else
       case (context,g) of
@@ -510,10 +512,11 @@ in
       | _ => make f
     val translated = ref ([] : (string * value) list)
     fun ofTree make f = let val t = formulaTree f in if isCoded t then Derived (make t) else no "an axiom at a formula without a code" end
-    (* [WHY] A long proof is named in parts of about 2000 steps, and the part is checked and released: the largest theorems have 385,000 nodes, and
-       the proof of one of them did not fit into 13 GB (GitHub #111). *)
-    fun inParts (d as {context,formula,sequent} : derivation) = if !sinceKept < 2000 then d else
-      (sinceKept := 0; forgetOlder (); {context = context,formula = formula,sequent = keep "part" sequent})
+    (* [WHY] A long proof is made in parts: a derivation that took 30 steps or more gets a name, and its proof is checked and released. A shorter one
+       stays in the table recent for a while and is then made again when it is needed. The table of all derivations held every step of a theorem,
+       and the 359,000 nodes of thm_derives_substitution_pairs did not fit into 13 GB (GitHub #111). *)
+    val recent = table 16384 : derivation list ref table
+    val recentCount = ref 0
     val memo = table 65536 : derivation list ref table
     val schemas = table 16384 : value table
     val instancesMade = ref ([] : value table list)
@@ -528,10 +531,17 @@ in
          else
            let val clash = case rule of
                    PForaR_prf (_,y,_,_,_) => freeInContext (stringOf y) g | PExisL_prf (_,y,_,_,_) => freeInContext (stringOf y) g | _ => false
-               val known = remember memo [id] (fn () => ref [])
-           in case List.find (fn d => within (#context d) g andalso same (#formula d,formula)) (!known) of
-                SOME d => Derived d
-              | NONE => let val d = inParts (derived ((if clash then apart else make) env g n)) in known := d :: !known; Derived d end end
+               fun known t = case find t [id] of SOME l => !l | NONE => []
+               fun add t d = let val l = remember t [id] (fn () => ref []) in l := d :: !l end
+               fun fits (d : derivation) = within (#context d) g andalso same (#formula d,formula)
+               fun compute () =
+                 let val before = !own val () = own := 1
+                     val d as {context,formula,sequent} = derived ((if clash then apart else make) env g n)
+                 in if !own >= 30 then
+                      let val d = {context = context,formula = formula,sequent = keep "part" sequent} in own := before; add memo d; forgetOlder (); d end
+                    else (own := before + !own; recentCount := !recentCount + 1;
+                          if !recentCount mod 5000 = 0 then Array.modify (fn _ => []) recent else (); add recent d; d) end
+           in Derived (case List.find fits (known memo) of SOME d => d | NONE => (case List.find fits (known recent) of SOME d => d | NONE => compute ())) end
       end
     (* The new name of the last rule is free in g, not in the hypotheses of the sequent, which are fewer: the node is translated in a context
        of its own, made of these hypotheses, and they are discharged and replaced by their values.
@@ -664,7 +674,7 @@ in
     and named' nm (Derived {context,formula,sequent}) = Derived {context = context,formula = formula,sequent = keep nm sequent}
       | named' nm (Schema f) = let val known = table 16 in Schema (fn a => remember known [idOf (valueTree a)] (fn () => named' nm (f a))) end
     (* [WHY] The nodes of a finished proof do not come back, but these tables keep all their sequents: gigabytes for a large proof *)
-    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear schemas; clear instances; List.app clear (!instancesMade); forgetFacts () end
+    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear recent; clear schemas; clear instances; List.app clear (!instancesMade); forgetFacts () end
   in {named = theorem,proof = fn nm => ofProof nm,forget = forget,instance = instance,ofCode = ofCode,apply = apply'} end
   fun provableByCode D (Derived {context = Empty',formula,sequent}) = bwd (unf def_provable_cert [D,codeOf formula]) sequent
     | provableByCode _ _ = no "a theorem with a quantifier over formulas has no code"
