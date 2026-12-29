@@ -30,15 +30,48 @@ struct
         in (List.mapPartial cited blocks @ names, blocks :: read) end
     in List.rev (#2 (List.foldl one ([], []) texts)) end
 
-  (* The verdicts on the file `text`, which uses the files `used` (in an order in which each stands after those it uses). *)
-  fun check (used : string list, text : string) : Verdict list =
+  (* What a file finds after the files it uses: the names it may cite, their theory, and why they do not fit together. *)
+  type After = { cited : string list, theory : Theory, clash : string option }
+
+  val nothing : After = { cited = [], theory = empty, clash = NONE }
+
+  (* after one more used file *)
+  fun useFile ({ cited = names, theory, clash } : After, text : string) : After =
     let
-      val all = readAll (used @ [text])
-      val before' = List.map withoutProof (List.concat (List.take (all, length used)))
-      val (theory, verdicts) = checkFrom empty before'
-      val _ =
-        case List.find (fn (v : Verdict) => isSome (#problem v)) verdicts of
-            SOME { block, problem, ... } => raise ObtError ("the used files do not fit together: " ^ block ^ ": " ^ valOf problem)
-          | NONE => ()
-    in #2 (checkFrom theory (List.last all)) end
+      val blocks = readAfter names text
+      val names' = List.mapPartial cited blocks @ names
+    in
+      if isSome clash then { cited = names', theory = theory, clash = clash } else
+      let val (theory', verdicts) = checkFrom theory (List.map withoutProof blocks)
+      in { cited = names', theory = theory',
+           clash = case List.find (fn (v : Verdict) => isSome (#problem v)) verdicts of
+                       SOME { block, problem, ... } => SOME ("the used files do not fit together: " ^ block ^ ": " ^ valOf problem)
+                     | NONE => NONE }
+      end
+    end
+
+  (* The verdicts on the file `text`, which uses the files that `After` stands for. *)
+  fun check ({ cited = names, theory, clash } : After, text : string) : Verdict list =
+    let val blocks = readAfter names text
+    in case clash of SOME m => raise ObtError m | NONE => #2 (checkFrom theory blocks) end
+
+  (* Checks files, each given as (its number, the texts it uses, its text), the used texts in an order in which each stands
+     after those it uses, and reports each at once.
+     [WHY] checkFrom goes through the blocks from left to right, and a Theory is a value that nothing changes. So files
+     whose lists of used texts begin alike share the theory of that beginning, and only then: a theory depends on the order
+     of its rules. One such list is kept; neighbours should begin alike. *)
+  fun checkEach (report : int * Verdict list -> unit) (files : (int * string list * string) list) : unit =
+    let
+      fun along (_, _, []) = []
+        | along (before', (text, after) :: kept, used :: rest) =
+            if text = used then (text, after) :: along (after, kept, rest) else along (before', [], used :: rest)
+        | along (before', [], used :: rest) =
+            let val after = useFile (before', used) in (used, after) :: along (after, [], rest) end
+      fun one ((number, used, text), kept) =
+        let
+          val kept' = along (nothing, kept, used)
+          val after = case List.rev kept' of (_, last) :: _ => last | [] => nothing
+        in report (number, check (after, text)); kept' end
+        handle ObtError m => (report (number, [{ block = "file", part = "syntax", kind = "file", problem = SOME m }]); kept)
+    in ignore (List.foldl one [] files) end
 end;

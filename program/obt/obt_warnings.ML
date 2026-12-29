@@ -390,7 +390,7 @@ struct
 
   (* ---- a file ---- *)
 
-  (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.check; the type checker accepts them all. *)
+  (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.checkEach; the type checker accepts them all. *)
   fun warnings (used : string list, text : string) : Warning list =
     let
       val all = ObtFiles.readAll (used @ [text])

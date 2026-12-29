@@ -19,6 +19,14 @@ def find_poly_binary() -> str:
     raise RuntimeError("Poly/ML binary ('poly') not found on PATH or /botworkspace/installed/poly")
 
 
+def poly_version() -> str:
+    """What `poly -v` prints; empty if there is no Poly/ML."""
+    try:
+        return subprocess.run([find_poly_binary(), "-v"], capture_output=True, text=True).stdout.strip()
+    except (OSError, RuntimeError):
+        return ""
+
+
 def run_polyml(sml_code: str, timeout: int = 100, heap: int = 1500) -> Tuple[int, str, str]:
     marker = "OBELISK_RUN_COMPLETE_" + secrets.token_hex(16)
     full_script = sml_code + f'\nval _ = print "\\n{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
