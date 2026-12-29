@@ -1,4 +1,26 @@
 # texts/schroedinger/product_formula.obt
+# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the proof of the Lie-Trotter product formula, first part: when do the
+# powers F(h)^n of a family F(h) of bounded operators approach a semigroup T(n h)?
+#
+#   steps_add_up          |F^n f - T^n f| <= n B e, if the powers of F have the bound B and |(F - T) T^j f| <= e for each j < n
+#   converges_along       so F(h)^n f and T(h)^n f are near for small h and all n with n h <= b, if |F(h) y - T(h) y| <= h e for y = T(s) f, 0 <= s <= b
+#   agrees_along_path     this premise holds for f in a domain D, if |F(h) u - T(h) u| = o(h) for each u in D, is at most h C |u|_D, and s -> T(s) f is
+#                         continuous into D
+#   converges_everywhere  from a dense set of f to all f
+#   formula_from_powers   the statement with h = t/n: F(t/n)^n x -> T(t) x, uniformly for 0 <= t <= b (ProductFormula)
+#
+# How to read the names:
+#   TimeFamily K E          operators S(h) for all numbers h; only h >= 0 is used
+#   IsSemigroup T           T(0) = 1 and T(s + t) = T(s) T(t) for s, t >= 0
+#   PowersBounded F b B     |F(h)^n| <= B if n h <= b
+#   StepNear F T e h x      |F(h) x - T(h) x| <= h e
+#   stepOf K t n            t / (n + 1)
+#   D, J                    a normed space and the inclusion of D in E, for the domain with its graph norm
+#
+# [WHY] The sum of telescope.obt is not written down: steps_add_up is an induction on n that adds one term of it to the estimate in each step.
+# [WHY] The thesis uses that {T(s) f} is compact in the graph norm, with a finite net. Here the interval [0, b] is passed through directly
+# (interval_chain of mean_value.obt), so compactness needs no definition.
+# Premises: em (excluded middle) and complete (the law of the supremum).
 use "../functional_analysis/dense_convergence.obt";
 use "../functional_analysis/spectral_radius.obt";
 use "../analysis/mean_value.obt";
