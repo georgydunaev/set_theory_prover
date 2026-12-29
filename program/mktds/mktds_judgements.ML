@@ -94,14 +94,13 @@ struct
         val ts = List.take (hs, length us)
         val sets = List.map A.member_set ts
         val u = says (s, us)
-        val forms = List.map form kinds
-        val (xs, _) = List.nth (forms, position s)
       in A.into_class (u, truths) (is_set sets u) (fn goal =>
            let
              (* the form at u: the class variable is replaced *)
              val p = case goal of Node ("Or", _, ps) => List.nth (ps, position s) | _ => raise MKTDS "state"
-             fun body (Node ("Ex", [_], [p])) = body p | body p = p
-           in by [R.ex_intro xs (body p) us (andIs (refl u :: hs))] goal end) end
+             fun body (Node ("Ex", [x], [p])) = let val (xs, p) = body p in (x :: xs, p) end | body p = ([], p)
+             val (xs, p) = body p
+           in by [R.ex_intro xs p us (andIs (refl u :: hs))] goal end) end
     fun fact_list n th = if n = 1 then [th] else andE1 th :: fact_list (n - 1) (andE2 th)
     (* from |- u in true_judgements: goal, where use (s, us) e hs proves it for the case u = says (s, us), with |- e and the facts hs *)
     fun by_kinds h goal use =
@@ -169,5 +168,109 @@ struct
     fun true_facts sets h = case A.element h of
         Node (s, _, us) => fact_list (length (facts (s, us))) (impE (at_with (List.map (is_set sets) us) us (#2 (valOf (List.find (fn (s', _) => s' = s) fact_theorems)))) h)
       | _ => raise MKTDS "true_facts"
+
+    (* ---- the rules ----
+       A rule has n variables, which stand for trees; a conclusion; premises; pairs of variables that must be different; and a proof of the
+       fact of the conclusion from the facts of the premises. rules_of us are the parts of a rule at the terms us. *)
+    type judgement = string * expr list
+    type rule = {name : string, n : int, conclusion : expr list -> judgement, premises : expr list -> judgement list, apart : expr list -> (expr * expr) list,
+                 prove : expr list * thm list * thm list * thm list -> thm list}
+    fun put_in facts subs sets (c, y, t) = E.given sets (S.substitution_theorem_with (facts, subs) sets y t c)
+    fun bad _ = raise MKTDS "rule"
+    val (N, T) = (fn u => ("says_name", [u]), fn u => ("says_term", [u]))
+    fun absent_ x c = ("says_absent", [x, c])
+    fun put_ (e, c, y, t) = ("says_substitution", [e, c, y, t])
+    fun ax u = ("says_axiom", [u])
+    fun pr_ (u, a) = ("says_proof", [u, a])
+    fun rule name n conclusion premises prove : rule =
+      {name = name, n = n, conclusion = conclusion, premises = premises, apart = fn _ => [], prove = prove}
+    fun with_apart f ({name, n, conclusion, premises, prove, ...} : rule) : rule =
+      {name = name, n = n, conclusion = conclusion, premises = premises, apart = f, prove = prove}
+    val none = fn _ => []
+    fun tree_rule name n f = rule name n (fn us => ("says_tree", [f us])) none (fn _ => [])
+    fun from_name name f close = rule name 1 (fn us => N (f (hd us))) (fn us => [N (hd us)]) (fn (_, _, hs, _) => [close (hd hs)])
+    fun one1 us = hd us
+    val tree_rules = [tree_rule "tree_zero" 0 (fn _ => zero), tree_rule "tree_one" 0 (fn _ => one zero), tree_rule "tree_pair" 2 (fn us => pair (hd us) (List.nth (us, 1)))]
+    val name_rules =
+      [rule "name_empty" 0 (fn _ => N zero) none (fn _ => [A.empty_name]), from_name "name_bit0" (fn u => sy "bit0" [u]) A.name_bit0, from_name "name_bit1" (fn u => sy "bit1" [u]) A.name_bit1]
+    fun two_terms name f close = rule name 2 (fn [a, b] => T (f a b) | _ => bad ()) (fn us => List.map T us) (fn (_, _, [h, h'], _) => [close h h'] | _ => bad ())
+    val term_rules =
+      [rule "term_variable" 1 (fn us => T (variable (one1 us))) (fn us => [N (one1 us)]) (fn (_, _, hs, _) => [A.variable_term (hd hs)]),
+       rule "term_zero" 0 (fn _ => T A.pa_zero) none (fn _ => [A.zero_term]),
+       rule "term_successor" 1 (fn us => T (A.succ (one1 us))) (fn us => [T (one1 us)]) (fn (_, _, hs, _) => [A.succ_term (hd hs)]),
+       two_terms "term_sum" A.plus A.plus_term, two_terms "term_product" A.times A.times_term]
+    fun no_free facts sets x c = E.given sets (#not_free (MKTDSSideConditions.prover (facts @ sets)) x c)
+    val sets_of = List.map A.member_set
+    val absence_rules =
+      [with_apart (fn [x, y] => [(x, y)] | _ => bad ()) (rule "absent_variable" 2 (fn [x, y] => absent_ x (variable y) | _ => bad ()) none
+         (fn ([x, y], ts, _, no) => [no_free no (sets_of ts) x (variable y)] | _ => bad ())),
+       rule "absent_constant" 2 (fn [x, y] => absent_ x (sy "code_const" [y]) | _ => bad ()) none (fn ([x, y], ts, _, _) => [no_free [] (sets_of ts) x (sy "code_const" [y])] | _ => bad ()),
+       rule "absent_application" 3 (fn [x, a, b] => absent_ x (code_app a b) | _ => bad ()) (fn [x, a, b] => [absent_ x a, absent_ x b] | _ => bad ())
+         (fn ([x, a, b], ts, hs, _) => [no_free hs (sets_of ts) x (code_app a b)] | _ => bad ()),
+       rule "absent_bound" 2 (fn [x, a] => absent_ x (code_bind x a) | _ => bad ()) none (fn ([x, a], ts, _, _) => [no_free [] (sets_of ts) x (code_bind x a)] | _ => bad ()),
+       rule "absent_binder" 3 (fn [x, y, a] => absent_ x (code_bind y a) | _ => bad ()) (fn [x, y, a] => [absent_ x a] | _ => bad ())
+         (fn ([x, y, a], ts, hs, _) => [K.by_cases x y (fn e => move (fn w => not_free x (code_bind w a)) e (no_free [] (sets_of ts) x (code_bind x a)))
+                                          (fn no => no_free (no :: hs) (sets_of ts) x (code_bind y a))] | _ => bad ())]
+    val substitution_rules =
+      [rule "put_variable" 2 (fn [x, t] => put_ (t, variable x, x, t) | _ => bad ()) none (fn ([x, t], ts, _, _) => [put_in [] [] (sets_of ts) (variable x, x, t)] | _ => bad ()),
+       rule "put_absent" 3 (fn [x, t, c] => put_ (c, c, x, t) | _ => bad ()) (fn [x, t, c] => [absent_ x c] | _ => bad ())
+         (fn ([x, t, c], ts, hs, _) => [put_in hs [] (sets_of ts) (c, x, t)] | _ => bad ()),
+       rule "put_application" 6 (fn [x, t, a, b, p, q] => put_ (code_app p q, code_app a b, x, t) | _ => bad ())
+         (fn [x, t, a, b, p, q] => [put_ (p, a, x, t), put_ (q, b, x, t)] | _ => bad ())
+         (fn ([x, t, a, b, _, _], ts, hs, _) => [put_in [] hs (sets_of ts) (code_app a b, x, t)] | _ => bad ()),
+       with_apart (fn [x, _, y, _, _] => [(y, x)] | _ => bad ()) (rule "put_binder" 5 (fn [x, t, y, a, p] => put_ (code_bind y p, code_bind y a, x, t) | _ => bad ())
+         (fn [x, t, y, a, p] => [absent_ y t, put_ (p, a, x, t)] | _ => bad ())
+         (fn ([x, t, y, a, _], ts, [h, h'], no) => [put_in (List.map turned_ no @ no @ [h]) [h'] (sets_of ts) (code_bind y a, x, t)] | _ => bad ()))]
+    (* ---- the axioms of PA ---- *)
+    val forall = A.forall
+    fun member name q ts us hs = [A.axiom_member name q (sets_of ts) us (hs @ sets_of ts @ [refl q])]
+    fun propositional_rule name n f = rule name n (fn us => ax (f us)) none (fn (us, ts, _, _) => member "propositional_axioms" (f us) ts (List.take (us @ [hd us, hd us], 3)) [])
+    fun equation_rule name (scheme, k) n =     (* n = 1: the second term occurs nowhere, and is taken 0 *)
+      let fun q us = List.nth (#2 (valOf (List.find (fn (s, _) => s = scheme) A.equations)) (hd us, if n = 1 then A.pa_zero else List.nth (us, 1)), k)
+      in rule name n (fn us => ax (q us)) (fn us => List.map T us)
+           (fn (us, ts, hs, _) => let val us' = if n = 1 then us @ [A.pa_zero] else us in member scheme (q us) ts us' (if n = 1 then hs @ [A.zero_term] else hs) end) end
+    val distribution = fn (y, a, b) => oimp (forall y (oimp a b)) (oimp (forall y a) (forall y b))
+    val axiom_rules =
+      [propositional_rule "axiom_first" 2 (fn us => sy "axiom_k" us), propositional_rule "axiom_second" 3 (fn us => sy "axiom_s" us),
+       propositional_rule "axiom_classical" 1 (fn us => sy "axiom_dn" us),
+       rule "axiom_instance" 4 (fn [y, c, t, e] => ax (oimp (forall y c) e) | _ => bad ()) (fn [y, c, t, e] => [N y, T t, put_ (e, c, y, t)] | _ => bad ())
+         (fn (_, _, [hy, ht, hs], _) => [A.instantiation_member hy ht hs] | _ => bad ()),
+       rule "axiom_distribution" 3 (fn [y, a, b] => ax (distribution (y, a, b)) | _ => bad ()) (fn us => [N (hd us)])
+         (fn (us as [y, a, b], ts, hs, _) => member "distribution_axioms" (distribution (y, a, b)) ts us hs | _ => bad ()),
+       rule "axiom_vacuous" 2 (fn [y, a] => ax (oimp a (forall y a)) | _ => bad ()) (fn [y, a] => [N y, absent_ y a] | _ => bad ())
+         (fn (us as [y, a], ts, hs, _) => member "vacuous_axioms" (oimp a (forall y a)) ts us hs | _ => bad ()),
+       rule "axiom_reflexivity" 1 (fn us => ax (A.equal (hd us) (hd us))) (fn us => [T (hd us)]) (fn (us, ts, hs, _) => member "reflexivity_axioms" (A.equal (hd us) (hd us)) ts us hs),
+       rule "axiom_replacement" 6 (fn [y, c, s, t, a, b] => ax (oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b))) | _ => bad ())
+         (fn [y, c, s, t, a, b] => [N y, T s, T t, put_ (a, c, y, s), put_ (b, c, y, t)] | _ => bad ())
+         (fn (us as [y, c, s, t, a, b], ts, hs, _) => member "replacement_axioms" (oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b))) ts us hs | _ => bad ()),
+       rule "axiom_induction" 4 (fn [y, c, a, e] => ax (oimp a (oimp (forall y (oimp c e)) (forall y c))) | _ => bad ())
+         (fn [y, c, a, e] => [N y, put_ (a, c, y, A.pa_zero), put_ (e, c, y, A.succ (variable y))] | _ => bad ())
+         (fn (us as [y, c, a, e], ts, hs, _) => member "induction_axioms" (oimp a (oimp (forall y (oimp c e)) (forall y c))) ts us hs | _ => bad ()),
+       equation_rule "axiom_not_zero" ("successor_axioms", 0) 1, equation_rule "axiom_injective" ("successor_axioms", 1) 2,
+       equation_rule "axiom_plus_zero" ("addition_axioms", 0) 1, equation_rule "axiom_plus_successor" ("addition_axioms", 1) 2,
+       equation_rule "axiom_times_zero" ("multiplication_axioms", 0) 1, equation_rule "axiom_times_successor" ("multiplication_axioms", 1) 2,
+       rule "axiom_general" 2 (fn [y, a] => ax (forall y a) | _ => bad ()) (fn [y, a] => [N y, ax a] | _ => bad ())
+         (fn ([y, a], ts, [hy, ha], _) => [A.in_least (forall y a, pa) (is_set (sets_of ts) (forall y a)) (fn (cs, lift) => allInE (allInE (List.last cs) hy) (lift ha))] | _ => bad ())]
+    val proof_rules =
+      [rule "proof_axiom" 1 (fn us => pr_ (by_axiom (hd us), hd us)) (fn us => [ax (hd us)]) (fn (us, ts, hs, _) => [impE (at_with (sets_of ts) [pa, hd us] axiom_lemma) (hd hs)]),
+       rule "proof_detachment" 4 (fn [u, v, a, c] => pr_ (by_mp u v, a) | _ => bad ()) (fn [u, v, a, c] => [pr_ (u, oimp c a), pr_ (v, c)] | _ => bad ())
+         (fn ([u, v, a, c], ts, hs, _) => [impEs (at_with (sets_of ts) [pa, u, v, c, a] mp_lemma) hs] | _ => bad ())]
+    val rules : rule list = tree_rules @ name_rules @ term_rules @ absence_rules @ substitution_rules @ axiom_rules @ proof_rules
+    (* |- the conclusion is true, from the variables as trees, the true premises, and the theorems not u = v *)
+    fun rule_is_sound ({conclusion, premises, prove, ...} : rule) us (ts, hs, no) =
+      let
+        val sets = sets_of ts
+        fun main ((s, vs), h) = List.drop (true_facts sets h, length vs)
+        val (s, vs) = conclusion us
+      in state (s, vs) (List.map (M.tree ts) vs @ prove (us, ts, List.concat (List.map main (ListPair.zip (premises us, hs))), no)) end
+    fun new_variables n = List.tabulate (n, fn _ => Var (fresh ()))
+    val soundness =
+      List.map (fn r as {name, n, premises, apart, ...} : rule =>
+        let
+          val us = List.tabulate (n, fn i => Var (MKTDSLanguage.V ("v" ^ Int.toString i)))
+          val ts = List.map (assume o tr) us
+          val hs = List.map (assume o true_) (premises us)
+          val no = List.map (fn (u, v) => assume (neg (eq u v))) (apart us)
+        in (name, rule_is_sound r us (ts, hs, no) handle MKTDS m => raise MKTDS (name ^ ": " ^ m)) end) rules
   end
 end;
