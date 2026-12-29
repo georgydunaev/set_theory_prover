@@ -84,7 +84,9 @@ struct
     fun facts (s, us) = List.map tr us @ #4 (kind s) us
     fun form (s, _, _, _) = let val us = arguments s in (List.map (fn Var x => x | _ => a) us, andIs_ (eq vz (says (s, us)) :: facts (s, us))) end
     and andIs_ ps = conjs ps
-    val () = define_term ("true_judgements", [], class z (ors (List.map (R.form o form) kinds)))
+    fun true_kind s = "true_" ^ s          (* true_says_name(z): z is says_name(a) for a name a, and so for each kind *)
+    val () = List.app (fn (k as (s, _, _, _)) => define_form (true_kind s, ["z"], R.form (form k))) kinds
+    val () = define_term ("true_judgements", [], class z (ors (List.map (fn (s, _, _, _) => sy (true_kind s) [vz]) kinds)))
     val truths = sy "true_judgements" []
     fun true_ (s, us) = mem (says (s, us)) truths
     fun position s = let fun at i ((s', _, _, _) :: ks) = if s' = s then i else at (i + 1) ks | at _ [] = raise MKTDS "position" in at 0 kinds end
@@ -97,10 +99,13 @@ struct
       in A.into_class (u, truths) (is_set sets u) (fn goal =>
            let
              (* the form at u: the class variable is replaced *)
-             val p = case goal of Node ("Or", _, ps) => List.nth (ps, position s) | _ => raise MKTDS "state"
+             val whole = case goal of Node ("Or", _, ps) => List.nth (ps, position s) | _ => raise MKTDS "state"
+             val ys = body_variables whole            (* new names at each call, so they are kept *)
+             val definition = unfold ys whole
+             val p = case concl definition of Node ("Eq", _, _) => raise MKTDS "state" | Node (_, _, [_, p]) => p | _ => raise MKTDS "state"
              fun body (Node ("Ex", [x], [p])) = let val (xs, p) = body p in (x :: xs, p) end | body p = ([], p)
              val (xs, p) = body p
-           in by [R.ex_intro xs p us (andIs (refl u :: hs))] goal end) end
+           in by [close_def_with ys whole (R.ex_intro xs p us (andIs (refl u :: hs)))] goal end) end
     fun fact_list n th = if n = 1 then [th] else andE1 th :: fact_list (n - 1) (andE2 th)
     (* from |- u in true_judgements: goal, where use (s, us) e hs proves it for the case u = says (s, us), with |- e and the facts hs *)
     fun by_kinds h goal use =
@@ -111,7 +116,7 @@ struct
             fun go us th = if length us = n
               then let val e :: hs = fact_list (1 + length (facts (s, us))) th in use (s, us) e hs end
               else obtain th (fn (w, th) => go (us @ [Var w]) th)
-          in go [] (assume p) end
+          in go [] (open_def (assume p)) end
       in orE goal th (List.map case_ (ListPair.zip (kinds, case concl th of Node ("Or", _, ps) => ps | _ => raise MKTDS "by_kinds"))) end
     (* different tags *)
     fun different_tags sets (s, t) = (* |- not s = t *)

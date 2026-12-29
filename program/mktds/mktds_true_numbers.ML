@@ -160,7 +160,6 @@ struct
     val h_agrees = assume (agrees vn va vb)
     val [hn, ha, hb] = G.env_numbers
     val closed_ab = List.map number_closed [ha, hb]
-    fun parts_of (r : rule) us = List.map (fn u => ("says_tree", [u])) us @ #premises r us
     fun code_ h = case concl h of Node (_, _, c :: _) => c | _ => raise MKTDS "code_"          (* c, for isNumberOf(c, t) and isChecked(c, n, a, b) *)
     (* if the formula of a rule holds, n is the number of a true judgement *)
     fun formula_is_sound (r as {n = m, conclusion, premises, apart, ...} : rule) truth =
@@ -174,9 +173,8 @@ struct
             val aparts = length (apart (List.map A.element hks))
             val facts = parts (1 + aparts + m + length (premises (List.map A.element hks))) th
             val e = hd facts
-            val differ = List.take (tl facts, aparts)
-            val checks = List.drop (facts, 1 + aparts)
-            val (tree_checks, checks) = (List.take (checks, m), List.drop (checks, m))
+            val (tree_checks, others) = (List.take (tl facts, m), List.drop (facts, 1 + m))
+            val (differ, checks) = (List.take (others, aparts), List.drop (others, aparts))
             val cks = List.map number_closed hks
             fun trees_ (hk :: hks, h :: hs) known k_ =
                   true_for (F.closed_of cks (code_ h)) h (fn (hj, no) =>
@@ -236,7 +234,8 @@ struct
                let val own = number (says p)
                in impEs (at_with [] [code_ own, says p, vn, whole, va, vb] true_is_checked) ([h, own, hn, h0, smaller (says p), h_agrees] @ closed_ab) end
              val tree_facts = List.map (fn t => state ("says_tree", [A.element t]) [t]) ts
-             val body = andIs (e :: List.map different (ListPair.zip (apart us, no)) @ List.map check (ListPair.zip (parts_of r us, tree_facts @ hs)))
+             val body = andIs (e :: List.map (fn (u, h) => check (("says_tree", [u]), h)) (ListPair.zip (us, tree_facts)) @
+                                List.map different (ListPair.zip (apart us, no)) @ List.map check (ListPair.zip (premises us, hs)))
              fun at_most (hk, k1, t) = O.with_below (smaller (A.element t)) (fn (m1, m2, (hl, e)) =>
                let
                  val w = succ (A.element hl)
@@ -257,9 +256,12 @@ struct
 
     (* ---- all rules ---- *)
     fun any [r] = G.rule_code r | any (r :: rs) = sy "code_or" [G.rule_code r, any rs] | any [] = raise MKTDS "any"
-    val () = define_term ("code_step", [], any rules)
+    val (first_rules, later_rules) = (List.take (rules, 20), List.drop (rules, 20))         (* [WHY] two definitions: at most 160 symbols *)
+    val () = define_term ("code_later_rules", [], any later_rules)
+    val () = define_term ("code_step", [], List.foldr (fn (r, q) => sy "code_or" [G.rule_code r, q]) (sy "code_later_rules" []) first_rules)
+    val step_symbols = ["code_step", "code_later_rules"]
+    val () = constructors := !constructors @ step_symbols
     val code_step = sy "code_step" []
-    val step_definition = unfold [] code_step
     val rules_describe_true_numbers =
       let
         val env = G.environment_of G.rule_names h_env
@@ -290,7 +292,7 @@ struct
             let val h = assume (is_number vn (says (#conclusion (#rule reached) (#us reached))))
             in impI (concl h) (enter (#rule reached) (formula_is_complete truth_of_rule reached h) (rules, steps)) end)) h0)) end
         val th = andI2 all_decided (iffI (out (rules, steps)) back)
-        val th = move (fn u => conj (decided u vs) (iff (holds u vs) goal)) (sym step_definition) th
+        val th = up_to step_symbols (conj (decided code_step vs) (iff (holds code_step vs) goal)) th
       in allIs [MKTDSProofCodes.s, n, a, b] (impIs [concl h_env, concl h_agrees] th) end
   end
 end;

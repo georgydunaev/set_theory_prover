@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_search.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_substitution_values.ML, mktds_arithmetic_search.ML, mktds_proof_rules.ML, mktds_arithmetic_values.ML, mktds_arithmetic_truth.ML, mktds_arithmetic_formulas.ML, mktds_tree_order.ML, mktds_judgements.ML, mktds_judgement_rules.ML, mktds_tree_codes.ML, mktds_rule_formulas.ML, mktds_true_numbers.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -70,6 +70,23 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` `code_least(y, z, u, r, s, q)` has r twice, as r with the variable y and as s with the variable u. A theorem about two
   substitutions one after the other is then not needed; for given formulas both codes are computed.
 - `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y", because then its base case and its step use the axioms for + directly.
+- `[WHY]` The axiom of replacement is "(for all y, c) ⟶ (for all y, c)" ⟶ s = t ⟶ c(s) ⟶ c(t). The premise is provable, so the theory is the
+  same. It shows y and c: without it nothing in the axiom bounds the size of c, and a check of proofs in PA could not be a bounded formula.
+- Truth (`mktds_arithmetic_truth.ML`): `holds(c, s)` is "PA proves c with the numerals of the environment s put for its variables", and
+  `decided(c, s)` is "PA proves or refutes it". `[WHY]` No truth definition with sets: for formulas with bounded quantifiers this one has the
+  same laws, if PA is consistent.
+- `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
+  says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
+- Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;
+  `true_judgements` has the true ones. The list `rules` has 38 rules. Each is sound (`soundness`), and each true judgement comes by one of them
+  from judgements with smaller numbers (`by_rules`). `[WHY]` The numbers must get smaller, because the certificate is checked from below;
+  the trees `says_...` are padded for this (comment there).
+- `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
+  about the certificate. `code_step` is the disjunction of the 38 formulas, and `rules_describe_true_numbers` says what it means.
+- `[WHY]` The search of `mktds_tree_order.ML` looks for the way first and proves it afterwards, with a table of answers. Building the theorems
+  during the search took minutes for the axioms of PA.
+- `[WHY]` Bound names inside these theorems are unusual (`c'`, `p'`): a bound name catches a variable of a code that is put in later, and the
+  pedestal then refuses the substitution ("term is not free").
 
 ## Towers of theories
 

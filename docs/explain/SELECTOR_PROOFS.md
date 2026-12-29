@@ -107,16 +107,19 @@ numerals name the pairs (u, a) where u is a proof of a, and the odd ones the oth
 argument on paper.) The paper means the usual numbering, so m has to be fixed first, by a definition that follows the way proofs are built.
 
 1. PA decides each equation between closed terms: done, `arithmetic_decides_equations`.
-2. PA decides each closed formula whose quantifiers are bounded by terms. The step for one quantifier is done, `bounded_all_decided`; for a
-   given formula p it is used once for each quantifier.
+2. PA decides each closed formula whose quantifiers are bounded by terms. Done for each given formula: one theorem
+   for each connective and quantifier, such as `bounded_some_is_decided`.
 3. Numbers for formulas and proofs.
    - A finite set of numbers is named by two numbers, by Gödel's method with divisibility: done, `finite_sets_have_names`.
    - Codes and proofs are trees, built from two sets by pairs, and each tree has a number: done, `trees_have_numbers`, `number_is_unique`. The
      relation m is `proof_names`: the name of (u, a) is the number of this pair.
 4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula.
-   - A *certificate* for a number n is a finite set of numbers of trees such as "x is not free in c", "e is the result of that substitution",
-     "u is a proof of a". It is right for all trees with numbers up to n: each of them is in the set exactly if a rule gives it from smaller
-     ones. So one certificate answers yes or no. That a number is a certificate is said with bounded quantifiers. (A plan; not proved.)
+   - A *judgement* is a statement such as "x is not free in c", "e is the result of that substitution", "u is a proof of a", written as a
+     tree. 38 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
+     `mktds_judgement_rules.ML`.
+   - A *certificate* for a number n is a finite set of numbers up to n: each of them is in the set exactly if a rule gives it from smaller
+     members. So one certificate answers yes or no. One formula of PA with bounded quantifiers says "a rule gives n from smaller members":
+     done, `rules_describe_true_numbers`. That each n has a certificate, and that it is right, is not proved yet.
    - A certificate can be much larger than n, so the quantifier over certificates has no bound by a term. The formula p says "the least
      certificate for n has n as a member". PA decides such a formula: done, `least_is_decided`.
 5. `isProofPredicate(p, m, peano_arithmetic)` follows from 2, 4 and the fact that each number has a certificate. The instance

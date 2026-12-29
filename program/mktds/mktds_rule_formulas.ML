@@ -85,26 +85,38 @@ struct
 
     (* ---- environments ----
        isCheckingEnvironment(s, n, a, b): s has the numerals n, a, b for n_, a_, b_, and no value for the names that the formulas bind *)
-    fun environment_facts bound (s, n, a, b) =
-      List.map (fn x => mem s (W.environments x)) bound @ [mem n numerals, mem a numerals, mem b numerals,
-        W.closes n (variable F.n_) s, W.closes a (variable F.a_) s, W.closes b (variable F.b_) s]
+    fun open_places bound s = List.map (fn x => mem s (W.environments x)) bound
+    val () = define_form ("hasNumerals", ["s", "n", "a", "b"], conjs [mem vn numerals, mem va numerals, mem vb numerals,
+        W.closes vn (variable F.n_) vs, W.closes va (variable F.a_) vs, W.closes vb (variable F.b_) vs])
     val inner_names = [F.z_, F.d_, F.q_]
     val rule_names = inner_names @ F.places
-    val () = define_form ("isCheckingEnvironment", ["s", "n", "a", "b"], conjs (environment_facts inner_names (vs, vn, va, vb)))
-    val () = define_form ("isRuleEnvironment", ["s", "n", "a", "b"], conjs (environment_facts rule_names (vs, vn, va, vb)))
+    val () = define_form ("isCheckingEnvironment", ["s", "n", "a", "b"], conjs (open_places inner_names vs @ [sy "hasNumerals" [vs, vn, va, vb]]))
+    val () = define_form ("isRuleEnvironment", ["s", "n", "a", "b"], conjs (open_places F.places vs @ [sy "isCheckingEnvironment" [vs, vn, va, vb]]))
+    (* the theorems of an environment: for the names inner_names or rule_names, in this order, then the six of hasNumerals *)
+    fun opened_environment h =
+      let
+        fun last hs = List.last hs fun front hs = List.take (hs, length hs - 1)
+      in case concl h of
+          Node ("isRuleEnvironment", _, _) =>
+            let val hs = parts (length F.places + 1) (open_def_with [] h) val inner = opened_environment (last hs)
+                val m = length inner_names
+            in List.take (inner, m) @ front hs @ List.drop (inner, m) end
+        | _ => let val hs = parts (length inner_names + 1) (open_def_with [] h) in front hs @ parts 6 (open_def_with [] (last hs)) end end
     fun environment_of bound h : F.environment =
       let
         val s = case concl h of Node (_, _, s :: _) => s | _ => raise MKTDS "environment_of"
         val m = length bound
-        val th = parts (m + 6) (open_def_with [] h)
+        val th = opened_environment h
         val numbers = List.take (List.drop (th, m), 3)
       in {s = s, places = List.take (th, m), values = ListPair.zip (List.drop (th, m + 3), List.map E.closed_numeral numbers),
           sets = List.map A.member_set (hd th :: numbers), codes = [], absent = []} end
-    fun numerals_of bound h = List.take (List.drop (parts (length bound + 6) (open_def_with [] h), length bound), 3)
+    fun numerals_of bound h = List.take (List.drop (opened_environment h, length bound), 3)
     (* |- isCheckingEnvironment for a longer environment; numbers: |- n, a, b in numerals *)
     fun checking_environment (env as {s, ...} : F.environment) numbers =
       close_def_with [] (sy "isCheckingEnvironment" (s :: List.map A.element numbers))
-        (andIs (List.map (F.place env) inner_names @ numbers @ List.map (fn x => #1 (F.value_of env (variable x))) [F.n_, F.a_, F.b_]))
+        (andIs (List.map (F.place env) inner_names @
+           [close_def_with [] (sy "hasNumerals" (s :: List.map A.element numbers))
+              (andIs (numbers @ List.map (fn x => #1 (F.value_of env (variable x))) [F.n_, F.a_, F.b_]))]))
 
     (* for an unknown code p with the value q: "p is less than n, and in the set" is decided, and holds as it should *)
     val checked_is_decided =
@@ -151,20 +163,52 @@ struct
         val us = List.take (leaves, n)
         fun code_ j = C.tree_code leaf (says j)
         val body = conjunction (F.Equal (variable F.n_, code_ (conclusion us)) ::
+          List.map (known_premise numbers o code_ o tree_of) us @
           List.map (fn (u, v) => F.Not (F.Equal (leaf u, leaf v))) (apart us) @
-          List.map (known_premise numbers o code_) (List.map tree_of us @ premises us))
+          List.map (known_premise numbers o code_) (premises us))
       in List.foldr (fn (x, p) => F.Some (x, F.n_, p)) body (List.take (F.places, n)) end
+    (* ---- shorter codes ----
+       [WHY] A statement has at most 160 symbols, and the code of a rule had up to 668. code_place_i is a variable, code_some_i(p) is "for some
+       v_i up to n, p", and code_some_trees_m(e, p) is "for some v_0, ..., v_(m-1) up to n: e, each v_i is the number of a tree, and p". *)
+    val numbered = ListPair.zip (List.tabulate (6, Int.toString), F.places)
+    val () = List.app (fn (i, x) => define_term ("code_place_" ^ i, [], variable x)) (("n", F.n_) :: numbered)
+    val () = List.app (fn (i, x) => define_term ("code_some_" ^ i, ["p"], sy F.bounded_ex [x, F.z_, variable F.n_, vp])) numbered
+    fun short u =
+      let fun named [] = NONE | named ((i, x) :: rest) = if u = variable x then SOME (sy ("code_place_" ^ i) []) else named rest
+          fun some [] = NONE
+            | some ((i, x) :: rest) = (case u of
+                Node (f, _, [y, z, t, p]) => if f = F.bounded_ex andalso y = x andalso z = F.z_ andalso t = variable F.n_
+                                             then SOME (sy ("code_some_" ^ i) [short p]) else some rest
+              | _ => NONE)
+      in case named (("n", F.n_) :: numbered) of
+           SOME v => v
+         | NONE => (case some numbered of SOME v => v | NONE => (case u of Node (f, xs, us) => Node (f, xs, List.map short us) | _ => u)) end
+    fun conjunction_code ps = List.foldr (fn (p, NONE) => SOME p | (p, SOME q) => SOME (sy "code_and" [p, q])) NONE ps
+    fun some_trees m (e, p) =
+      let val trees_ = List.map (fn u => code_checked (short (C.tree_code leaf (says (tree_of u))))) (List.take (leaves, m))
+      in List.foldr (fn ((i, _), q) => sy ("code_some_" ^ i) [q]) (valOf (conjunction_code (e :: trees_ @ [p]))) (List.take (numbered, m)) end
+    val () = List.app (fn m => define_term ("code_some_trees_" ^ Int.toString m, ["p", "q"], some_trees m (vp, vq))) [1, 2, 3, 4, 5, 6]
+    fun shorter m u =
+      let
+        val u = short u
+        fun inside 0 u = u | inside i (Node (_, _, [p])) = inside (i - 1) p | inside _ _ = raise MKTDS "shorter"
+        fun after 0 u = SOME u | after i (Node ("code_and", _, [_, q])) = after (i - 1) q | after _ _ = NONE
+      in if m = 0 then u else case (inside m u, after (m + 1) (inside m u)) of
+           (Node (_, _, [e, _]), SOME p) => sy ("code_some_trees_" ^ Int.toString m) [e, p] | _ => u end
+    val short_symbols = List.concat (List.map (fn (i, _) => ["code_place_" ^ i, "code_some_" ^ i]) numbered) @ ["code_place_n"] @
+                        List.map (fn m => "code_some_trees_" ^ Int.toString m) [1, 2, 3, 4, 5, 6]
+    val () = constructors := !constructors @ short_symbols
     fun rule_symbol ({name, ...} : rule) = "rule_" ^ name
     fun rule_code r = sy (rule_symbol r) []
     val h_env = assume (sy "isRuleEnvironment" [vs, vn, va, vb])
     val env_numbers = numerals_of rule_names h_env
-    val () = List.app (fn r => define_term (rule_symbol r, [], F.code (rule_form env_numbers r))) rules
+    val () = List.app (fn r => define_term (rule_symbol r, [], shorter (#n r) (F.code (rule_form env_numbers r)))) rules
     val () = constructors := !constructors @ List.map rule_symbol rules
     (* |- decided(rule, s) and (holds(rule, s) <-> what the rule says about n, a and b) *)
     fun rule_truth r =
       let val th = F.truth_of (environment_of rule_names h_env) (rule_form env_numbers r)
           val c = rule_code r
           val psi = #2 (F.sides (andE2 th))
-      in move (fn u => conj (decided u vs) (iff (holds u vs) psi)) (sym (unfold [] c)) th end
+      in up_to (rule_symbol r :: short_symbols) (conj (decided c vs) (iff (holds c vs) psi)) th end
   end
 end;

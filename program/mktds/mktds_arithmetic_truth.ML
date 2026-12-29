@@ -238,5 +238,17 @@ struct
         val u = sy "bounded_ex" [vy, vz, vt, vc]
         fun says u = conj (decided u vs) (iff (holds u vs) some)
       in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impIs given_ (up_to ["bounded_ex"] (says u) (andI2 d (iffI out back))))))) end
+
+    (* ---- the two theorems with one premise, for the page ----
+       canBound(y, z, s, c, t, b): what they assume; b is the value of the term t *)
+    val () = define_form ("canBound", ["y", "z", "s", "c", "t", "b"],
+      conjs [mem vy names, mem vz names, neg (eq vy vz), mem vs (environments vy), mem vs (environments vz), mem vc V.codes, not_free vz vc,
+             mem vb E.closed_terms, closes vb vt vs, decided_up_to vc vy vb vs])
+    val [bounded_all_is_decided, bounded_some_is_decided] =
+      List.map (fn th =>
+        let val h = assume (sy "canBound" [vy, vz, vs, vc, vt, vb])
+        in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impI (concl h)
+             (impEs (at_with [set_ vt] [vy, vz, vs, vc, vt, vb] (impE th N.hc)) (parts 10 (open_def h))))))) end)
+        [quantifier_is_decided, some_is_decided]
   end
 end;
