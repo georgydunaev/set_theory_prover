@@ -3,22 +3,11 @@ again at each call (#8448). Work: prove each once as a theorem and let the funct
 SeqKit.citeLaw; examples in von_neumann_stages.ML). The number counts the uses in the file of the function.
 
 Not listed: functions that build proofs, cases or eliminations with a continuation, functions with a term or
-formula as parameter, facts about the fixed parameters of one construction, functions called once, and the files
-syntax_*.ML, which were not searched.
+formula as parameter, facts about the fixed parameters of one construction, functions called once, functions
+that only unfold a definition (pure_part_elim and pi_parts in type_former_models.ML, homParts in
+w_type_recursion.ML), and the files syntax_*.ML, which were not searched.
 
-omega_cardinal.ML            val_I 8, pair_of_I 6, pair_in_I 5 (the identity on omega), img_intro 3, sng_sub 2,
-                             inj_sv 3 (thm_class_function_value_is_set, proved later in the load order)
-type_former_models.ML        pure_part_elim 4, w_below 4, eval_by_sv 3, pi_parts 2
-universe_definitions.ML      stageIntro 3
-m_type_coinduction.ML        evalPair 2, baseStep 2
-m_type_corecursion.ML        succNotEmp 2
-w_type_recursion.ML          evaluation (states lem_single_valued_graph_value, proved later in the load order), homParts 3
-von_neumann_stages.ML        familyIntro 2, inRestriction 2
-set_rank.ML                  successorIn 3, fromRank 2, next 2
-card_order_choice.ML         distinctByNovelty 2, imageMono 2
-ordinal_arithmetic_iteration.ML  famIntro 2, stepCong 2
-ordinal_arithmetic_product_laws.ML  nonzero 3
-ordinal_arithmetic_power.ML  powBase 7, powStep 10
-cardinal_infinite_squares.ML sumIntoProduct 2
-grothendieck_universe.ML     facts 4
-inaccessible_stages.ML       join 3, next 2
+type_former_models.ML        eval_by_sv 3: it takes the unfolded form of isSingleValued; the fact is
+                             lem_single_valued_graph_value, which class_function_graphs.mktd1 proves later in the load order
+ordinal_arithmetic_iteration.ML  famIntro 2, stepCong 2: the family {S(F(c)) | c in D} comes with other bound names at
+                             each use, and the pedestal compares formulas with their bound names
