@@ -160,13 +160,12 @@ struct
            in impEs (at_with [] ([#s env, p, A.element hq] @ List.map A.element numbers) checked_is_decided)
                 [checking_environment env numbers, hc, F.absent_of [] [] F.z_ p, hq, h] end) end
     fun conjunction [p] = p | conjunction (p :: ps) = F.And (p, conjunction ps) | conjunction [] = raise MKTDS "conjunction"
-    fun rule_form numbers ({n, conclusion, premises, apart, ...} : rule) =
+    fun rule_form numbers ({n, conclusion, premises, ...} : rule) =
       let
         val us = List.take (leaves, n)
         fun code_ j = C.tree_code leaf (says j)
         val body = conjunction (F.Equal (variable F.n_, code_ (conclusion us)) ::
           List.map (known_premise numbers o code_ o tree_of) us @
-          List.map (fn (u, v) => F.Not (F.Equal (leaf u, leaf v))) (apart us) @
           List.map (known_premise numbers o code_) (premises us))
       in List.foldr (fn (x, p) => F.Some (x, F.n_, p)) body (List.take (F.places, n)) end
     (* ---- shorter codes ----
