@@ -228,6 +228,15 @@ struct
       in define_term ("instance_selector", ["f", "u", "c"],
            class z (exs [k, w] (conjs [set (Var k), set (Var w), eq vz (pair (Var k) (Var w)),
              eq (Var w) (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)]))) end
+    (* |- its value at n is by_mp(by_axiom((all x. c) --> f(n)), u); the bound variables are named as pairs_with names them *)
+    fun instance_selector_value sets (f, u, c) n =
+      let
+        val (k, w) = (V "@k", V "@w")
+        fun at k = by_mp (by_axiom (oimp (code_all c) (value f k))) u
+        val chosen = sy "instance_selector" [f, u, c]
+        val def = unfold [V "@pair", k, w] chosen
+        val v = fresh ()
+      in swap (eq (value (Var v) n) (at n)) v (sym def) (S.value_of_pairs sets (k, w, eq (Var w) (at (Var k))) (n, at n) (refl (at n)) (fn _ => fn out => out)) end
     val strong_proof_gives_selector =
       let
         val chosen = sy "instance_selector" [vf, vu, vc]
@@ -243,12 +252,7 @@ struct
         val ax = impE (at_with (is_set sets q :: sets) [vd, q] axiom_lemma) (impE (at_with sets [vc, fn_] (allInE (open_def axioms_) hn)) inst)
         val here = by_mp (by_axiom q) vu
         val th = impEs (at_with (is_set sets (by_axiom q) :: is_set sets (code_all vc) :: sets) [vd, by_axiom q, vu, code_all vc, fn_] mp_lemma) [ax, hu]
-        val v = fresh ()
-        val s_is =      (* the value of the class at n; the bound variables are named as pairs_with names them *)
-          let val (k, w) = (V "@k", V "@w")
-              val body = eq (Var w) (by_mp (by_axiom (oimp (code_all vc) (value vf (Var k)))) vu)
-              val def = unfold [V "@pair", k, w] chosen
-          in swap (eq (value (Var v) vn) here) v (sym def) (S.value_of_pairs sets (k, w, body) (vn, here) (refl here) (fn _ => fn out => out)) end
+        val s_is = instance_selector_value sets (vf, vu, vc) vn
         val z' = fresh ()
       in prove [f, u, c, i, d] hs (close_def_with [n] (sy "isSelector" [chosen, vf, vi, vd])
            (allInI n vi (swap (proof (Var z') fn_ vd) z' (sym s_is) th))) end

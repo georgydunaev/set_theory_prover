@@ -296,6 +296,8 @@ mktds/mktds_selector_proofs | Serial properties and selector proofs
 Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses
 Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
+mktds/mktds_explicit_selectors | Consistency with explicit selectors
+Form (7) of the paper: d proves "s(x) is a proof of e(x)". Here value(w, (t, a)) is the formula "the term t is a proof of a" of the coded theory d.
 mktds/mktds_theory_towers | Towers of theories
 Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
 # Peano arithmetic
@@ -313,6 +315,8 @@ mktds/mktds_arithmetic_bounds | Bounded quantifiers
 mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
+mktds/mktds_tree_programs | Primitive recursive functions on trees
+A program is a tree, and (j, (x, y)) in tree_computations means that the program j has the result y for the input x. The selector that a strong proof in Peano arithmetic gives is primitive recursive.
 mktds/mktds_arithmetic_search | The least number with a property
 mktds/mktds_proof_rules | How names, terms and proofs are built
 mktds/mktds_arithmetic_values | Numerals put for the variables of a code

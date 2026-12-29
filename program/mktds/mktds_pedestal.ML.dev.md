@@ -14,6 +14,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_explicit_selectors.ML` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_bounds.ML` | PA decides a formula with a bounded quantifier (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -21,6 +22,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic_sets.ML` | two numbers name a finite set of numerals (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_numbers.ML` | the numbers of coded formulas and proofs (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_substitution_values.ML` | a substitution in a code has one result (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_tree_programs.ML` | primitive recursive functions on trees, and a primitive recursive selector (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_model.ML` | PA is consistent, by its standard model (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_search.ML` | PA decides "the least number with r has q" (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_proof_rules.ML` | how names, terms, substitutions and proofs are built, read backwards (`mktds_selector_proofs.ML.dev.md`) | no |

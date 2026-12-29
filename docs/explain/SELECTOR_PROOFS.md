@@ -4,7 +4,8 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 [arXiv:2403.12272](https://arxiv.org/abs/2403.12272), 2024 ("the paper"). One lemma is from E. Gadsby, *Properties of Selector
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions and proofs:
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
-its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`;
+the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
+primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
@@ -59,7 +60,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 |---|---|---|
 | series {F(0), F(1), ...}, Section 1.2 | a class f with a set `value(f, n)` for each n in i, `isSeries` | f and i are any classes; the paper has primitive recursive series |
 | "u : F", proof predicate | `isProofOf(u, a, d)` | proofs are trees, not numbers |
-| selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term |
+| selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term: `isPrimitiveRecursive(s, i)`, below |
 | the formula "u : F" inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic` |
 | selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
 | Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
@@ -67,6 +68,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves "e(x) is provable", form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
+| the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS, not in PA |
 | PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
@@ -74,6 +76,10 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
 | second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
+| the same in the form (7), "s(x) is a proof of ¬ x:⊥" | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
+| ... as a selector proof ⟨s, v⟩ | `consistency_scheme_has_selector_proof` | hypothesis: s(n) and f(n) are what the selector and the scheme name at n (`isVerifier`) |
+| (7) gives (6), Section 4 | `explicit_gives_provable` | hypothesis: d proves b(a) from "t is a proof of a" |
+| {¬ x:□⊥} has no selector | `inconsistency_scheme_has_no_selector` | no term at all, primitive recursive or not |
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
@@ -81,8 +87,22 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
 Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`,
-`inconsistency_scheme_example`, `consistent_theory_proves_rules`. These are small
+`inconsistency_scheme_example`, `consistency_selector_example`, `no_selector_example`, `consistent_theory_proves_rules`. These are small
 models, not PA.
+
+### Explicit selectors
+
+In the form (7) the theory d has terms for proofs: `value(w, (t, a))` is its formula "t is a proof of a". `hasSelectorTerms(w, k, q, h, d)` says
+what the short proof of Section 5.2 needs: each theorem of d has a term, k applies a proof of an implication, q(x, a) proves "x is no proof of a" if this
+is so, and h decides between two terms by the question whether r is a proof of b. The selector is `consistency_selector`: if x is a proof of ⊥, apply a proof of
+"⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
+
+For PA these are hypotheses still. PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So a
+selector is a formula there and not a term, and q(x, ⊥) needs that PA proves its own Σ₁-completeness, which belongs to the conditions of Hilbert,
+Bernays and Löb.
+
+A primitive recursive function is given by a program on trees (`tree_programs`). Each program has exactly one result for each tree:
+`programs_have_one_result`, `programs_are_total`.
 
 ## 5. Remarks on the paper
 
@@ -100,8 +120,8 @@ models, not PA.
 
 ## 6. What is not formalised
 
-The conditions of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; selectors that are
-primitive recursive terms; the coded theory MKTDS itself and its own consistency scheme.
+The conditions of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
+selector of the consistency scheme as a formula of PA, and that it is primitive recursive; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
 
