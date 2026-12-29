@@ -271,6 +271,8 @@ differential_geometry/metric_inverse | The inverse of a metric
 differential_geometry/christoffel_exists | A metric has smooth Christoffel symbols
 differential_geometry/field_derivative | Second derivatives and derivatives along a field
 differential_geometry/lie_bracket | The Lie bracket of vector fields
+differential_geometry/chart_curvature | The curvature tensor in a chart
+differential_geometry/curvature_in_charts | The curvature does not depend on the chart
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
