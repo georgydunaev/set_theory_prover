@@ -16,7 +16,7 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxNameKit SyntaxCodeTermKit SyntaxEncodingKit SyntaxProvabilityKit SyntaxImageKit
        SyntaxSortKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit SyntaxContextCodeKit SyntaxPremiseKit SyntaxProvabilityCodeKit
-       SyntaxDiagonalKit SyntaxLoebKit ClosureListKit
+       SyntaxSchemaKit SyntaxAxiomStepKit SyntaxMemberKit SyntaxDiagonalKit SyntaxLoebKit ClosureListKit
   val va = vari "a"
   fun symbolIn f = case f of EInject (HP (TpSymbol (s,_,_))) => s | _ => err "symbolIn"
   fun distinctOf xs = List.rev (List.foldl (fn (x,seen) => if List.exists (fn y => y = x) seen then seen else x :: seen) [] xs)

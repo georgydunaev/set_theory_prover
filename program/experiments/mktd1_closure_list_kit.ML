@@ -74,14 +74,15 @@ in
   (* given f: a proof of f, if f is not taken apart; step (D,p): a proof that the closed formula with the code p is provable from D. gl is the context. *)
   fun proveFrom {given : Truth.Expression -> Thm option,step : Class.Expression * Class.Expression -> Thm} gl f =
     let
-      fun provableStep (D,p) = step (D,p) handle NoStep => (case p of
-          EInject (HC (CpSymbol (symbol,_,[]))) =>                                                       (* the premise has the name of the code *)
-            let val eq = unf (certOf symbol) [] in rw (eqSym eq) (provable (D,p)) (provableStep (D,#2 (dest_eq (concl eq)))) end
-        | _ => err "a closed formula without a proof")
       fun prove f = case given f of SOME th => lift gl th | NONE => (case f of
           EInject (HP (TpConj [a,b])) => andI (prove a) (prove b)
         | EInject (HP (TpSymbol ("Provable",_,vals))) =>
-            (case relationArguments vals of [D,p] => lift gl (provableStep (D,p)) | _ => err "Provable")
+            (case relationArguments vals of
+               [D,p] => (lift gl (step (D,p)) handle NoStep => (case p of
+                   EInject (HC (CpSymbol (symbol,_,[]))) =>                                               (* the premise has the name of the code *)
+                     let val eq = unf (certOf symbol) [] val q = #2 (dest_eq (concl eq)) in rw (lift gl (eqSym eq)) f (prove (provable (D,q))) end
+                 | _ => err "a closed formula without a proof"))
+             | _ => err "Provable")
         | EInject (HP (TpSymbol (symbol,_,vals))) =>
             let val iff = unf (certOf symbol) (relationArguments vals) in bwd iff (prove (rhsOf iff)) end
         | EInject (HP (TpFora _)) => forNames f
