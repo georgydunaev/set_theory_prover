@@ -123,6 +123,7 @@ analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/flow_smooth | The flow is smooth for short times
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
+analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
 # The rules of the structures, proved
@@ -260,7 +261,10 @@ differential_geometry/parallel_transport | Parallel transport in a chart
 differential_geometry/parallel_across_charts | Parallel transport across charts
 differential_geometry/chart_change_transport | Parallel fields under a change of charts
 differential_geometry/parallel_on_manifold | Parallel transport on a manifold
+differential_geometry/smooth_bounds | Bounds for parallel transport from smoothness
 differential_geometry/geodesic | Geodesics in a chart
+differential_geometry/geodesics_in_charts | Geodesics under a change of charts
+differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
 differential_geometry/second_fundamental_form | The second fundamental form
