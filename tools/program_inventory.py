@@ -194,6 +194,7 @@ ROLES = {
     "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1A pages: registered symbols, symbol index, glossary, decisions"),
     "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
+    "obt/site/library_rows.ML": ("generator", "the rows of the theory files of texts/ in the notation of MKTD3, for tools/library_outlines.py"),
     "obt/site/mktd3_pages.ML": ("generator", "the MKTD3 pages: the notation of MKTD3 for obt/site/type_theory_pages.ML"),
     "shared/html/marked_signs.ML": ("generator", "a printed formula whose signs carry their ASCII form and the entry that explains them"),
     "mktd3/site/formula_signs.ML": ("generator", "a term of MKTD2 or MKTD3 as a list of signs with their Unicode form, ASCII form and link"),

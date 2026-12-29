@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""The outlines of the libraries, the theories that texts/ builds on MKTD3: SITE/<FOLDER>/<FOLDER>_outline.html, in the format of the
+outlines of the systems.
+
+    python3 tools/library_outlines.py --folders  # the folders on the site
+    python3 tools/library_outlines.py SITE       # after the formalised texts (tools/papers_index.py), whose pages the rows link
+
+The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
+block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
+the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
+"""
+# [WHY] (operator, 2026-12-29) decision mktd3/libraries: a library is no system, so it has an outline and no pages of entries, rules or models.
+import html
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(REPO), str(REPO / "tools")]
+import outline_parts  # noqa: E402
+import theory_files  # noqa: E402
+import view_obt  # noqa: E402
+from tools.polyml import run_polyml  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
+
+TEXTS = REPO / "texts"
+SPEC = REPO / "docs/reference/library_outlines.txt"
+CORE = "mktd3_types.obt"           # the rules of MKTD3
+CORE_ROWS = {"prop": "Prop"}       # the rows of its outline that have another name than the symbol
+REST = "Further files"
+URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
+BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|abbrev\w+)\s+([^\s:(]+)")
+ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
+LOADS = ("shared/libs/000_use_all_libs.ML", "shared/html/html_common.ML", "shared/html/minimal_system_pages.ML", "obt/obt_type_checker.ML",
+         "obt/obt_files.ML", "obt/site/mktd3_pages.ML", "obt/site/library_rows.ML")
+
+
+class Library:
+    def __init__(self, folder, title, texts):
+        self.folder, self.title, self.texts, self.about, self.chapters = folder, title, texts, [], []
+
+    def files(self):
+        return [name for _, files in self.chapters for name, _ in files]
+
+
+def libraries(spec, texts):
+    """The libraries of the text spec, each with every file of its folders of texts."""
+    found = []
+    for line in spec.splitlines():
+        line = line.strip()
+        parts = [p.strip() for p in line.lstrip("@#").split("|")]
+        if line.startswith("@"):
+            found.append(Library(parts[0], parts[1], parts[2].split()))
+        elif not line or not found:
+            continue
+        elif line.startswith("#"):
+            found[-1].chapters.append((parts[0], []))
+        elif found[-1].chapters:
+            found[-1].chapters[-1][1].append((parts[0], parts[1]))
+        else:
+            found[-1].about.append(line)
+    for library in found:
+        there = {f"{t}/{p.stem}" for t in library.texts for p in (Path(texts) / t).glob("*.obt")}
+        listed = library.files()
+        for name in sorted(set(listed) - there):
+            print(f"library_outlines: {library.folder}: no such file: {name}")
+        if len(set(listed)) != len(listed):
+            raise SystemExit(f"library_outlines: {library.folder}: a file is listed twice")
+        library.chapters = [(t, [f for f in files if f[0] in there]) for t, files in library.chapters]
+        library.chapters = [c for c in library.chapters if c[1]]
+        rest = sorted(there - set(listed))
+        if rest:
+            print(f"library_outlines: {library.folder}: without a chapter: {', '.join(rest)}")
+            library.chapters.append((REST, [(name, name.split("/")[1].replace("_", " ").capitalize()) for name in rest]))
+    return found
+
+
+def comments(text):
+    """The comment at the beginning of a theory file, up to an empty line or a [WHY], and name -> the comment above a block."""
+    head, above, lines = [], {}, text.split("\n")
+    for line in lines:
+        said = line[1:].strip()
+        if not line.startswith("#") or said.startswith("[WHY]") or (head and not said):
+            break
+        if not re.fullmatch(r"\S+\.obt", said):
+            head.append(line)
+    block = []
+    for line in lines:
+        m = BLOCK.match(line)
+        if m:
+            above.setdefault(m[1], block)
+        block = block + [line] if line.startswith("#") and not re.match(r"#\s*-{3,}", line) else []
+    return head, above
+
+
+def proof_lines(text):
+    """name -> (first, last line) of the proof of a theorem."""
+    found = {}
+    for m in re.finditer(r"^(?:Thm|Schema|abbrevPrf) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+        found[m[1]] = (text.count("\n", 0, m.start(2)) + 1, text.count("\n", 0, m.end(2)) + 1)
+    return found
+
+
+def rows_of(paths, files):
+    """path -> [(kind, name, symbol, html)] for theory files, each of which stands after those it uses."""
+    number = {path: i for i, path in enumerate(paths)}
+    with tempfile.TemporaryDirectory() as tmp:
+        jobs = []
+        for path, i in number.items():
+            copy = Path(tmp) / f"{i}.obt"
+            copy.write_text(files.texts[path], encoding="utf-8")
+            jobs.append(f"({sml_string(str(copy))}, {[number[p] for p in files.closure(path)[:-1]]})")
+        output = Path(tmp) / "rows"
+        loads = "\n".join(f"use {sml_string(name)};" for name in LOADS)
+        code, out, err = run_polyml(f'val _ = OS.FileSys.chDir "program";\n{loads}\n'
+                                    f"val _ = LibraryRows.write {sml_string(str(output))} [{', '.join(jobs)}];", timeout=300, heap=1500)
+        if code:
+            raise SystemExit(f"library_outlines: the theory files were not read:\n{out[-3000:]}\n{err}")
+        found = {path: [] for path in paths}
+        for line in output.read_text(encoding="utf-8").split("\n")[:-1]:
+            i, *row = line.split("\t")
+            found[paths[int(i)]].append(row)
+    return found
+
+
+def comment(text):
+    link = lambda m: f'<a href="{m[0]}" target="_blank" rel="noopener">{m[0]}</a>'
+    return f'<span class="ol-comment">{URL.sub(link, html.escape(text))}</span>\n'
+
+
+class Outlines:
+    def __init__(self, spec, texts, site):
+        self.texts, self.site = Path(texts).resolve(), Path(site)
+        self.libraries = libraries(spec, self.texts)
+        self.files = theory_files.Files()
+        self.paths = {name: str(self.texts / (name + ".obt")) for library in self.libraries for name in library.files()}
+        order = list(dict.fromkeys(p for path in self.paths.values() for p in self.files.closure(path)))
+        self.rows = rows_of(order, self.files)
+        core = outline_parts.published(self.site, "MKTD3") if (self.site / "MKTD3/MKTD3_outline.html").exists() else ""
+        self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
+        self.ids = {}       # path -> {symbol: (folder of the library, id of its row)}
+        for library in self.libraries:
+            taken = set()
+            for name in library.files():
+                here = self.ids[self.paths[name]] = {}
+                for _, row, _, _ in self.rows[self.paths[name]]:
+                    free = row if row not in taken else f"{name.split('/')[1]}-{row}"
+                    if free in taken:
+                        raise SystemExit(f"library_outlines: two rows have the name {free}")
+                    taken.add(free)
+                    here[row] = (library.folder, free)
+
+    def scope(self, path):
+        """symbol -> (folder, id), for the names that the file may use."""
+        found = {}
+        for used in self.files.closure(path):
+            found.update(self.ids.get(used, {}))
+        return found
+
+    def core_row(self, symbol):
+        row = symbol if symbol in self.core else CORE_ROWS.get(symbol, symbol)
+        # [WHY] The outline of MKTD3 has no row for some of its rules; all of them stand at its beginning.
+        return "../MKTD3/outline.html" + (f"#{html.escape(row)}" if row in self.core else "")
+
+    def section(self, library, number, name, title):
+        path = self.paths[name]
+        with open(path, encoding="utf-8") as f:
+            source = f.read()
+        head, above = comments(source)
+        lines, proofs, scope = view_obt.declarations(source), proof_lines(source), self.scope(path)
+        page = f"../texts/{name}.html"
+        core = view_obt.declarations(next((self.files.texts[p] for p in self.files.closure(path) if p.endswith("/" + CORE)), ""))
+
+        def link(m):
+            symbol = html.unescape(m[1])
+            if symbol in scope:
+                folder, row = scope[symbol]
+                address = f"#{html.escape(row)}" if folder == library.folder else f"../{folder}/outline.html#{html.escape(row)}"
+            elif symbol in core:
+                address = self.core_row(symbol)
+            else:
+                unknown.update({symbol} - {"type", "app"})      # words of the theory files that no block declares
+                return m[3]
+            return f'<a href="{address}"{m[2]}>{m[3]}</a>'
+        out, said, unknown = [], set(), set()
+        for i, (kind, row, symbol, statement) in enumerate(self.rows[path], 1):
+            line = lines.get(row) or lines.get(re.sub(r"(_computation|_uniqueness)?(_\d+)?$", "", row)) or lines[symbol]
+            notes = [] if symbol in said else above.get(symbol, [])
+            said.add(symbol)
+            out.append(f'<span id="{html.escape(self.ids[path][row][1])}"><span class="ol-num">{number}.{i} </span>'
+                       f'<span class="ol-kind ol-{kind}">{kind} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>\n' +
+                       "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n")
+            if row in proofs:
+                first, last = proofs[row]
+                out.append(f'<span class="ol-proof">Proof. <a class="ol-dots" href="{page}#L{first}" data-last="L{last}" title="Show the proof">'
+                           "(...)</a> QED.</span>\n")
+            out.append("</span>")
+        if unknown:
+            print(f"library_outlines: {name}: no row for {', '.join(sorted(unknown))}")
+        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[path])})</summary>' +
+                "".join(comment(n) for n in head) + "".join(out) + "</details>")
+
+    def page(self, library):
+        body, number, width = [comment("# " + line) for line in library.about], 0, 0
+        for title, files in library.chapters:
+            sections = []
+            for name, name_shown in files:
+                number += 1
+                width = max(width, len(f"{number}.{len(self.rows[self.paths[name]])} "))
+                sections.append(self.section(library, number, name, name_shown))
+            count = sum(len(self.rows[self.paths[name]]) for name, _ in files)
+            body.append(f'<details class="ol-sec" open><summary class="ol-head">{html.escape(title)} ({count})</summary>{"".join(sections)}</details>')
+        title, downloads = html.escape(library.title), [("html", "html"), ("pdf", "pdf")]
+        links = "|".join(f'<a href="../outlines/{library.folder}.{end}" download>{shown}</a>' for shown, end in downloads)
+        return ('<!DOCTYPE html>\n<!-- generated by set_theory_prover/tools/library_outlines.py -->\n<html lang="en"><head><meta charset="UTF-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                f'<title>{title} outline</title><link rel="stylesheet" href="../css/obelisk_pages.css"><link rel="stylesheet" href="../css/formula_display.css">'
+                f'<script src="../js/formula_display.js" defer></script></head><body data-theory="{library.folder}" class="outline-page">'
+                f'<header class="outline-heading"><h1>{title} outline</h1><nav aria-label="Outline navigation"><a href="../index.html">Obelisk home</a> '
+                f'&middot; [{links}]</nav></header><main><div class="outline" style="--numbers: {width}ch">{"".join(body)}</div></main></body></html>\n')
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.stderr.write(__doc__)
+        return 2
+    if sys.argv[1] == "--folders":
+        print(" ".join(re.findall(r"^@ (\w+)", SPEC.read_text(encoding="utf-8"), re.M)))
+        return 0
+    site = Path(sys.argv[1])
+    made = Outlines(SPEC.read_text(encoding="utf-8"), TEXTS, site)
+    for library in made.libraries:
+        pages = outline_parts.checked_split(made.page(library), library.folder)
+        outline_parts.write(site, library.folder, pages)
+        print(f"{library.folder}: {sum(len(made.rows[made.paths[n]]) for n in library.files())} rows, {len(pages)} pages")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
