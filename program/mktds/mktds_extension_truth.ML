@@ -63,9 +63,13 @@ struct
     (* |- u in plain_codes, for a closed code u: a theorem for each symbol, where the arguments that are codes are variables *)
     fun is_name_code (Node (f, _, [u])) = (f = "bit0" orelse f = "bit1") andalso is_name_code u
       | is_name_code (Node ("empty_class", _, _)) = true | is_name_code _ = false
+    val closed_over_plain = ref Fr.codes_over_are_codes             (* the theorem closed_are_plain, which needs over for its proof *)
     val over_lemmas = ref [] : (expr * thm) list ref
+    (* The variable r stands for a closed term of PA, in formulas about the number of a given tree. *)
+    val closed_variable = assume (mem (Var (V "r")) MKTDSArithmeticEquations.closed_terms)
+    fun is_closed_variable u = (u = element closed_variable)
     fun over hs u =
-      case List.find (fn h => element h = u) hs of
+      case List.find (fn h => element h = u) (if is_closed_variable u then [allInE (!closed_over_plain) closed_variable] else hs) of
         SOME h => h
       | NONE => (case u of
           Node ("code_var", _, [y]) => Fr.over_clause plain 0 u [is_plain y]
@@ -89,6 +93,14 @@ struct
                     in (if null (hyps th) then over_lemmas := (key, th) :: !over_lemmas else (); th) end
             in List.foldl (fn (u, th) => allInE th (over hs u)) (MKTDSArithmeticLaws.renamed th) (List.filter is_code us) end
         | _ => raise MKTDS "over: no code")
+
+    val closed_are_plain =
+      let val E_ = MKTDSArithmeticEquations.closed_term_induction
+          fun p u = mem u plain_codes
+          val t = V "t'"
+      in E_ (t, p) (over [] A.pa_zero) (fn (_, h) => over [h] (succ (element h))) (fn ((_, h), (_, k)) => over [h, k] (plus (element h) (element k)))
+           (fn ((_, h), (_, k)) => over [h, k] (times (element h) (element k))) end
+    val () = closed_over_plain := closed_are_plain
 
     (* ---- assignments of points ---- *)
     val () = List.app define_form
@@ -506,11 +518,16 @@ struct
               SOME th => List.foldl (fn (u, th) => allInE th (is_point hs u)) (renamed_law th) us | NONE => raise MKTDS ("is_point: " ^ f))
         | Var _ => assume (mem u points)
         | _ => raise MKTDS "is_point")
+    fun closed_value hs =          (* |- r has the value point_of(h, r) *)
+      let val (u, s) = (element closed_variable, assignment_name hs)
+          val keep = given [set_of closed_variable] (at_with [set_of_assignment hs] [s] (allInE W.closed_terms_keep closed_variable))
+          val ht = allInE MKTDSArithmeticEquations.closed_terms_are_terms closed_variable
+      in is_folded (has_value u s (P.point u)) (andI2 (move (fn w => mem w terms) (sym keep) ht) (cong P.point keep)) end
     fun value (env as {hs, ...} : environment) u =
       let val s = assignment_name hs
           fun leaf (Node ("code_var", _, [y])) =
                 let val (e, hm) = value_in env y in SOME (impEs (allInE (allSetE (allE s value_of_variable) (is_set [] y)) hm) [hs, e]) end
-            | leaf _ = NONE
+            | leaf u = if is_closed_variable u then SOME (closed_value hs) else NONE
       in value_from (leaf, [], set_of_assignment hs) u end
     (* the environment with the point of hm for the name y *)
     fun extended ({hs, values, depth} : environment) (y, hm) =

@@ -256,6 +256,31 @@ struct
          K.binder (fn hy => fn (ha, i) =>
            let val h1 = use i (updated h_s (set_of hy) none_is_value)
            in enter (at_with [set_of hy, set_of ha, ss] [element hy, element ha, vs] values_of_binder) (S.code [hy, h1] (code_bind (element hy) (element h1))) end)] end
+    val codes_keep =         (* all c in codes. for each set s that gives no variable a value: with_values(c, s) = c *)
+      let
+        fun none s = all_set y (eq (row s vy) zero)
+        fun claim c = all s (imps [set vs, none vs] (eq (with_values c vs) c))
+        val h0 = assume (none vs)
+        fun enter th = allI s (impIs [set vs, none vs] th)
+        fun use i (hs, h) = case concl hs of Node (_, _, [s]) => impEs (allE s i) [hs, h] | _ => raise MKTDS "codes_keep"
+        fun kept_none sy_ =          (* also update(s, y, ∅) gives none *)
+          let val z = V "z" val sz = set_ (Var z) val y = element_of sy_ val sets = [ss, sy_, sz]
+              val same = move (fn w => eq (row (kept vs y) w) zero) (sym (assume (eq (Var z) y))) (at_with (is_set [] zero :: sets) [vs, y, zero] Model.update_same)
+              val other = fn no => trans (impE (at_with (is_set [] zero :: sets) [vs, y, zero, Var z] Model.update_other) no) (allSetE h0 sz)
+              val th = allSetI z (two_cases (eq (Var z) y) (fn _ => same) other)
+          in allSetI (V "y") (allSetE th (set_ vy)) end
+        and element_of sy_ = case concl sy_ of Node (_, _, [y]) => y | _ => raise MKTDS "codes_keep"
+      in K.code_induction claim
+        [Fr.leaf (fn hy => enter (trans (at_with [set_of hy, ss] [element hy, vs] values_of_variable)
+            (trans (cong (value_or (element hy)) (allSetE h0 (set_of hy))) (allE (element hy) value_of_none)))),
+         Fr.leaf (fn hy => enter (at_with [set_of hy, ss] [element hy, vs] values_of_constant)),
+         K.binary (fn (ha, i1) => fn (hb, i2) =>
+           let val (e1, e2) = (use i1 (ss, h0), use i2 (ss, h0)) val (a, b) = (element ha, element hb)
+           in enter (trans (at_with [set_of ha, set_of hb, ss] [a, b, vs] values_of_application)
+                (trans (cong (fn w => code_app w (with_values b vs)) e1) (cong (code_app a) e2))) end),
+         K.binder (fn hy => fn (ha, i) =>
+           let val e = use i (kept_set ss (set_of hy), kept_none (set_of hy))
+           in enter (trans (at_with [set_of hy, set_of ha, ss] [element hy, element ha, vs] values_of_binder) (cong (code_bind (element hy)) e)) end)] end
     val closed_terms_keep =                                          (* all t in closed_terms. all sets s. with_values(t, s) = t *)
       let
         fun p t = all_set s (eq (with_values t vs) t)
