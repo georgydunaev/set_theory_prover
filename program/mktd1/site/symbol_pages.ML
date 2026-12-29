@@ -1268,7 +1268,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "Dom" then (
         htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_big_domain" ^ ("):" ^ htStrongClose ^ " Domain of a class relation: " ^ htCode ("Dom(F) = {x | " ^ g_there_exists ^ "(y:Class)((x,y) " ^ g_element_of ^ " F)}") ^ ".")
     ) else if sym = "valOf" then (
-        htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "thm_dependent_conditional_true" ^ ("):" ^ htStrongClose ^ " Value / fiber evaluation of a class relation at argument " ^ htCode "x" ^ ": " ^ htCode ("F(x) = " ^ g_n_ary_union ^ "{y | (x,y) " ^ g_element_of ^ " F}") ^ ".")
+        htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_value_at_arg" ^ ("):" ^ htStrongClose ^ " Value / fiber evaluation of a class relation at argument " ^ htCode "x" ^ ": " ^ htCode ("F(x) = " ^ g_n_ary_union ^ "{y | (x,y) " ^ g_element_of ^ " F}") ^ " if F pairs x with a set, and the universal class otherwise.")
     ) else if sym = "singleton" then (
         (htStrongOpen ^ "[Defined Unary Postfix Predicate Symbol (Syntactic Type: Class.Expression " ^ g_rightwards_arrow ^ " Fm)] Formal Definition (") ^ ref_entry "def_is_singleton" ^ ("):" ^ htStrongClose ^ " " ^ htCode (g_for_all ^ "(s:Class)((s singleton) " ^ g_long_left_right_arrow ^ " " ^ g_there_exists ^ "(y:Class)((y set) " ^ g_logical_and ^ " (s = {y})))") ^ ".")
     ) else if sym = "set-valued" then (
