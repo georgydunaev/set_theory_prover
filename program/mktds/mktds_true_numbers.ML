@@ -1,7 +1,7 @@
 (* program/mktds/mktds_true_numbers.ML: the formulas of the rules describe the numbers of the true judgements. Load after
    mktds_rule_formulas.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
-   If the set that a and b name agrees below n with the numbers of the true judgements, then one of the 38 formulas holds at n if and only if
+   If the set that a and b name agrees below n with the numbers of the true judgements, then one of the formulas of the rules holds at n if and only if
    n is such a number. *)
 structure MKTDSTrueNumbers =
 struct
@@ -117,25 +117,24 @@ struct
             val back = L.symmetric hs e
           in close_def_with [] (G.checked vp vn va vb) (andI2 (moved_less hs back less) (moved_member hs (va, vb) back here)) end))
       in allIs [p, j, n, t, a, b] (impIs (List.map concl ([hj, h, hn, h0, hb, h'] @ List.take (closed_abn, 2))) th) end
-    (* the number of "x is a tree": x has a number *)
-    val tree_numbers_known =
+    (* a tree with the number of a pair is a pair of trees with the numbers c and d *)
+    fun parts_form (c, d) u = ex_in a trees (ex_in b trees (conjs [eq u (pair va vb), is_number c va, is_number d vb]))
+    val number_of_pair_has_parts =
       let
-        val c = C.tree_code (fn u => u) (says ("says_tree", [vk]))
-        val (hj, hk, h) = (assume (mem vj truths), assume (mem vk numerals), assume (is_number c vj))
-        val goal = ex t (conj (mem vt trees) (is_number vk vt))
+        val (cc, cd, h) = (assume (mem vc closed_terms), assume (mem vd closed_terms), assume (is_number (F.pa_pair vc vd) vj))
+        val goal = parts_form (vc, vd) vj
         val tj = #1 (C.number_parts h)
-        val ck = number_closed hk
         val th = C.with_value h (fn (hm, km, e) =>
           let
             val m = A.element hm
-            val pair_ = M.code_pair p0 vk
-            val hs = [ck, number_closed hm]
-            val e' = up_to ["number_says_tree", F.pa_pair_name] (is pair_ m) e
+            val pair_ = M.code_pair vc vd
+            val hs = [cc, cd, number_closed hm]
+            val e' = up_to [F.pa_pair_name] (is pair_ m) e
             fun impossible number eq_ use =      (* j is 0 or {0} *)
               let val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 number) number
               in N.absurd goal (use (move (fn w => is pair_ w) same e')) end
-            val down = M.number_pair p0 vk
-            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at N.succ_not_zero hs [succ down] [e])
+            val down = M.number_pair vc vd
+            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at N.succ_not_zero hs [succ down] [L.chain hs [L.calculate hs (succ (succ down)) pair_, e]])
             val case1 = fn eq_ => impossible O.number_1 eq_ (fn e =>
               L.law_at N.succ_not_zero hs [down] [L.law_at N.plus_cancels hs [succ p0, succ down, p0]
                 [L.chain hs [L.calculate hs (plus (succ p0) (succ down)) pair_, e, L.calculate hs (succ p0) (plus (succ p0) p0)]]])
@@ -147,12 +146,25 @@ struct
                   val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 r) r
                   val e3 = L.chain hs [move (fn w => is pair_ w) same e', L.symmetric hs e2]
                   val two = succ (succ p0)
-                  val (u1, u2) = (M.number_pair p0 vk, M.number_pair x y)
+                  val (u1, u2) = (M.number_pair vc vd, M.number_pair x y)
                   val inside = L.law_at N.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
-                  val both = L.law_at (impE M.number_pair_injective hc) hs [p0, vk, x, y] [inside]
-                  val s = A.element h2
-                in exI t (conj (mem vt trees) (is_number vk vt)) s (andI2 h2 (C.number_by (h2, ck, #1 n2, #2 n2, andE2 both))) end)))))
+                  val both = L.law_at (impE M.number_pair_injective hc) hs [vc, vd, x, y] [inside]
+                  val (s, t) = (A.element h1, A.element h2)
+                in exInI a (ex_in b trees (conjs [eq vj (pair va vb), is_number vc va, is_number vd vb])) h1
+                     (exInI b (conjs [eq vj (pair s vb), is_number vc s, is_number vd vb]) h2 (andIs [eq_,
+                       C.number_by (h1, cc, #1 n1, #2 n1, andE1 both), C.number_by (h2, cd, #1 n2, #2 n2, andE2 both)])) end)))))
           in R.alternatives goal (allInE R.tree_forms tj) [case0, case1, case2] end)
+      in allIs [j, c, d] (impIs [concl cc, concl cd, concl h] th) end
+    (* use gets |- a in trees, |- b in trees, |- j = (a, b), |- isNumberOf(c, a) and |- isNumberOf(d, b), from |- isNumberOf(pa_pair c d, j) *)
+    fun with_parts_of (cc, cd) h use =
+      members (impEs (at_with [] [#2 (ends h), A.element cc, A.element cd] number_of_pair_has_parts) [cc, cd, h], fn (ha, th) =>
+        members (th, fn (hb, th) => let val [e, n1, n2] = parts 3 th in use (ha, hb, e, n1, n2) end))
+    (* the number of "x is a tree": x has a number *)
+    val tree_numbers_known =
+      let
+        val (hj, hk, h) = (assume (mem vj truths), assume (mem vk numerals), assume (is_number (C.tree_code (fn u => u) (says ("says_tree", [vk]))) vj))
+        val h' = up_to ["number_says_tree"] (is_number (F.pa_pair p0 vk) vj) h
+        val th = with_parts_of (E.zero_closed, number_closed hk) h' (fn (_, hb, _, _, no) => exI t (conj (mem vt trees) (is_number vk vt)) (A.element hb) (andI2 hb no))
       in allIs [j, k] (impIs [concl hj, concl hk, concl h] th) end
 
     (* ---- one rule ---- *)
@@ -162,7 +174,7 @@ struct
     val closed_ab = List.map number_closed [ha, hb]
     fun code_ h = case concl h of Node (_, _, c :: _) => c | _ => raise MKTDS "code_"          (* c, for isNumberOf(c, t) and isChecked(c, n, a, b) *)
     (* if the formula of a rule holds, n is the number of a true judgement *)
-    fun formula_is_sound (r as {n = m, conclusion, premises, apart, ...} : rule) truth =
+    fun formula_is_sound (r as {n = m, conclusion, premises, ...} : rule) truth =
       let
         val h = assume (holds (G.rule_code r) vs)
         val cn = number_closed hn
@@ -170,11 +182,9 @@ struct
         fun true_for hc h k = obtain (impEs (at_with [] [code_ h, vn, va, vb] checked_is_true) ([hc, h, h_agrees] @ abn)) (fn (_, th) => k (andE1 th, andE2 th))
         fun finish hks th =
           let
-            val aparts = length (apart (List.map A.element hks))
-            val facts = parts (1 + aparts + m + length (premises (List.map A.element hks))) th
+            val facts = parts (1 + m + length (premises (List.map A.element hks))) th
             val e = hd facts
-            val (tree_checks, others) = (List.take (tl facts, m), List.drop (facts, 1 + m))
-            val (differ, checks) = (List.take (others, aparts), List.drop (others, aparts))
+            val (tree_checks, checks) = (List.take (tl facts, m), List.drop (facts, 1 + m))
             val cks = List.map number_closed hks
             fun trees_ (hk :: hks, h :: hs) known k_ =
                   true_for (F.closed_of cks (code_ h)) h (fn (hj, no) =>
@@ -193,13 +203,9 @@ struct
                             let val same = impEs (at_with [] [code_ own, code_ own, A.element hj, says p] equal_trees) [no, own, L.reflexive [hc] (code_ own)]
                             in premises_ (ps, checks) (hs @ [move (fn w => mem w truths) same hj]) k end) end
                    | premises_ _ _ _ = raise MKTDS "formula_is_sound"
-                 fun number_at x = valOf (List.find (fn h => #2 (ends h) = x) numbers)
-                 fun different ((x, y), no) =
-                   let val e = assume (eq x y) val (h1, h2) = (number_at x, number_at y)
-                   in notI (concl e) (notE no (impEs (at_with [] [code_ h1, code_ h2, y] equal_numbers) [move (fn w => is_number (code_ h1) w) e h1, h2])) end
                in premises_ (premises xs, checks) [] (fn hs =>
                     let
-                      val th = rule_is_sound r xs (ts, hs, List.map different (ListPair.zip (apart xs, differ)))
+                      val th = rule_is_sound r xs (ts, hs)
                       val own = number (A.element th)
                       val cc = #2 (C.number_parts own)
                     in into_numbers hn th (C.with_value own (fn (hk, k1, e1) =>
@@ -208,9 +214,9 @@ struct
           | go i hks th = obtain th (fn (_, h) => go (i - 1) (hks @ [andE1 h]) (andE2 (andE2 h)))
       in impI (concl h) (go m [] (impE (iffE1 (andE2 truth)) h)) end
     (* if n is the number of a true judgement that the rule reaches, the formula of the rule holds *)
-    fun formula_is_complete truth_of_rule ({rule = r, us, trees = ts, premises = hs, apart = no, smaller} : R.reached) h0 =
+    fun formula_is_complete truth_of_rule ({rule = r, us, trees = ts, premises = hs, smaller} : R.reached) h0 =
       let
-        val {n = m, conclusion, premises, apart, ...} = r
+        val {n = m, conclusion, premises, ...} = r
         val truth = truth_of_rule r
         val cn = number_closed hn
         val has_n = impEs (at_with [] [vn, #2 (ends h0)] number_of_numeral) [hn, h0]
@@ -224,18 +230,13 @@ struct
            let
              val numbers = List.map C.numeral_number known
              fun number u = C.number_of numbers u
-             fun number_at x = valOf (List.find (fn h => #2 (ends h) = x) numbers)
              val own = number whole
              val e = impEs (at_with [] [vn, code_ own, whole] equal_numbers) [h0, own]
-             fun different ((x, y), d) =
-               let val (h1, h2) = (number_at x, number_at y) val e = assume (is (code_ h1) (code_ h2))
-               in notI (concl e) (notE d (impEs (at_with [] [code_ h1, code_ h2, x, y] equal_trees) [h1, h2, e])) end
              fun check (p, h) =
                let val own = number (says p)
                in impEs (at_with [] [code_ own, says p, vn, whole, va, vb] true_is_checked) ([h, own, hn, h0, smaller (says p), h_agrees] @ closed_ab) end
              val tree_facts = List.map (fn t => state ("says_tree", [A.element t]) [t]) ts
-             val body = andIs (e :: List.map (fn (u, h) => check (("says_tree", [u]), h)) (ListPair.zip (us, tree_facts)) @
-                                List.map different (ListPair.zip (apart us, no)) @ List.map check (ListPair.zip (premises us, hs)))
+             val body = andIs (e :: List.map (fn (u, h) => check (("says_tree", [u]), h)) (ListPair.zip (us, tree_facts)) @ List.map check (ListPair.zip (premises us, hs)))
              fun at_most (hk, k1, t) = O.with_below (smaller (A.element t)) (fn (m1, m2, (hl, e)) =>
                let
                  val w = succ (A.element hl)
@@ -256,7 +257,7 @@ struct
 
     (* ---- all rules ---- *)
     fun any [r] = G.rule_code r | any (r :: rs) = sy "code_or" [G.rule_code r, any rs] | any [] = raise MKTDS "any"
-    val (first_rules, later_rules) = (List.take (rules, 20), List.drop (rules, 20))         (* [WHY] two definitions: at most 160 symbols *)
+    val (first_rules, later_rules) = (List.take (rules, 26), List.drop (rules, 26))         (* [WHY] two definitions: at most 160 symbols *)
     val () = define_term ("code_later_rules", [], any later_rules)
     val () = define_term ("code_step", [], List.foldr (fn (r, q) => sy "code_or" [G.rule_code r, q]) (sy "code_later_rules" []) first_rules)
     val step_symbols = ["code_step", "code_later_rules"]

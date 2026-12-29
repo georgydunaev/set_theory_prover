@@ -60,6 +60,16 @@ struct
         val [se, sc, each] = parts 3 (open_def hm)
       in andE2 (impE (#2 (in_pairs [sc, se] spec (c, e))) (impE (allE whole each) closed_)) end
 
+    (* a variable that is not free in t is not free in c with t put for that variable *)
+    val substituted_variable_is_absent =
+      let
+        val (h, no_t) = (assume (sub_ ve vc), assume (not_free vx vt))
+        fun absent facts sets c = given sets (#not_free (MKTDSSideConditions.prover (facts @ sets)) vx c)
+        val th = substitution_induction (fn e => fn _ => not_free vx e)
+          (fn _ => no_t, fn _ => #2, fn sets => fn ((_, u', _, i1), (_, v', _, i2)) => absent [i1, i2] sets (code_app u' v'),
+           fn sets => fn (y, _, _) => fn (_, u', _, i) => absent [i] sets (code_bind y u')) h
+      in allSetIs [x, t] (allIs [e, c] (impIs [concl no_t, concl h] th)) end
+
     (* ---- what the result is ---- *)
     (* the parts of a code in which x is not free, by not_free_parts. [WHY] First for new variables, since not_free_parts binds a, b and y. *)
     fun part_lemma i built n =
