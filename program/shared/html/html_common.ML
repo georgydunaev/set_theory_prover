@@ -1050,7 +1050,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("ProvableName", "definitions/def_provable_name.html", "ProvableName: code of the name Provable", "\\mathrm{ProvableName}"),
   ("ContextMembersName", "definitions/def_context_members_name.html", "ContextMembersName: code of the name ContextMembers", "\\mathrm{ContextMembersName}"),
   ("ReflectionStepCode", "definitions/def_reflection_step_code.html", "ReflectionStepCode(n, m): code of the closed formula that what is provable from a list is provably provable from it, for the code terms n and m of the names Provable and ContextMembers", "\\mathrm{ReflectionStepCode}"),
-  ("DerivesLoebSteps", "definitions/def_derives_loeb_steps.html", "DerivesLoebSteps(l, k): the formulas for L\195\182b's theorem are provable from the members of l, where k is the code term of l", "\\mathrm{DerivesLoebSteps}"),
+  ("DerivesLoebSteps", "definitions/def_derives_loeb_steps.html", "DerivesLoebSteps(l, k): the formulas for L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem are provable from the members of l, where k is the code term of l", "\\mathrm{DerivesLoebSteps}"),
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),

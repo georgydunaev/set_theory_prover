@@ -3867,7 +3867,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_w_type_introduction", "thm_w_type_induction", "thm_w_type_inversion"],
-    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_inversion", "thm_w_type_recursion", "thm_w_type_recursion_unique", "lem_w_type_congruence", "lem_w_type_membership"] }
+    allowed = ["lem_w_intro", "lem_w_induction", "lem_w_type_congruence", "lem_w_type_membership"] }
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),
@@ -4714,7 +4714,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_provable_name", named_definition "The code of the name Provable" (PedestalDefinitions.lookup_cert "def_provable_name")),
   ("def_context_members_name", named_definition "The code of the name ContextMembers" (PedestalDefinitions.lookup_cert "def_context_members_name")),
   ("def_reflection_step_code", named_definition "What is provable is provably provable, as one closed formula" (PedestalDefinitions.lookup_cert "def_reflection_step_code")),
-  ("def_derives_loeb_steps", named_definition "The formulas for L\195\182b's theorem are provable" (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
+  ("def_derives_loeb_steps", named_definition ("The formulas for L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem are provable") (PedestalDefinitions.lookup_cert "def_derives_loeb_steps")),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),

@@ -8,7 +8,11 @@ local
   open DiscouragedUsage
   fun cited name = EntryProofs.cited (Thm.named_theorem name)
   val names = Thm.named_theorems ()
-  val citations = List.map (fn n => (n, cited n)) names
+  (* [WHY] With OBELISK_ALL_CONGRUENCE=1 (verify_pedestals.sh) every definition has a congruence lemma, made from the definition itself.
+     Such a lemma is a check and no use of the definition, unless a label names it. *)
+  val generated = List.map (fn nm => DefGen.lemma_name nm "congruence") DefGenApplied.congruence_theorems
+  val named = List.concat (List.map (fn (_, { allowed, ... } : Advice) => allowed) (labels ()))
+  val citations = List.map (fn n => (n, cited n)) (List.filter (fn n => not (member generated n) orelse member named n) names)
   val entries = List.map #1 entry_registry
   val found = faults { labels = labels (), known = fn x => member entries x orelse member names x, citations = citations }
 
