@@ -133,27 +133,27 @@ in
           val k = inter U on
           val goal = le U k
           val weak = andI (#trans ff) (andI (#powerful ff) (#closed ff))
-          val ordinal = use (freshAll thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
-          val either = use (freshAll lem_ordinal_class_cases [k]) ordinal
+          val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
+          val either = use (allE lem_ordinal_class_cases [k]) ordinal
           val (small,large) = dest_or (concl either)
           val whenLarge =
             let
               val gl = large :: g
               val v = DefGen.fresh_var ()
               val gv = In (EVar v) U :: gl
-              val inV = subI U eSets v (use (allE (EqSubst.freshen thm_set_in_universal_class) [EVar v]) (in_set (hyp gv (In (EVar v) U))))
+              val inV = subI U eSets v (use (allE thm_set_in_universal_class [EVar v]) (in_set (hyp gv (In (EVar v) U))))
               val toOn = leTrans (leSub inV) (lift gl thm_universe_injects_into_ordinals)
             in rw (eqSym (hyp gl large)) goal toOn end
           val whenSmall =
             let
               val gk = small :: g
               val kOn = hyp gk small
-              val ranks = use (freshAll lem_closed_class_contains_ranks [R,V,U])
+              val ranks = use (allE lem_closed_class_contains_ranks [R,V,U])
                               (andI (lift gk thm_set_rank_graph_laws) (lift gk weak))
-              val stages = use (freshAll lem_closed_class_contains_stages [V,U])
+              val stages = use (allE lem_closed_class_contains_stages [V,U])
                               (andI (lift gk thm_von_neumann_stage_graph_laws) (lift gk weak))
-              fun least m = andE1 (use (at (freshAll thm_set_rank_is_least_stage [name m]) m) (in_set m))
-              val ex = freshAll thm_exhaustion_by_rank [k,U,R]
+              fun least m = andE1 (use (at (allE thm_set_rank_is_least_stage [name m]) m) (in_set m))
+              val ex = allE thm_exhaustion_by_rank [k,U,R]
               val step = use ex kOn
               val (ranked,rest) = dest_impl (concl step)
               val (noInjection,_) = dest_impl rest
@@ -198,7 +198,7 @@ in
                   val kv = DefGen.fresh_var ()
                   val inK = hyp (In (EVar kv) k :: gh) (In (EVar kv) k)
                   val kSub = subI k U kv (andE1 (andE2 (fwd (elem def_bininter_cert [U,on] (EVar kv)) inK)))
-                  val kIn = use (use (use (use (freshAll lem_closed_class_contains_small_subclasses [U,seg,k])
+                  val kIn = use (use (use (use (allE lem_closed_class_contains_small_subclasses [U,seg,k])
                                  (lift gh c)) (lift gh segIn)) kSub) (hyp gh h)
                   val kOn' = lift gh kOn
                   val self = bwd (elem def_bininter_cert [U,on] k) (andI (in_set kOn') (andI kIn kOn'))
@@ -215,8 +215,8 @@ in
         val k = inter U on
         val rule = unf def_tight_class_cert [U]
         val (bv,_) = dest_fora (rhsOf rule)
-        val ordinal = use (freshAll thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
-        val intoK = use (freshAll lem_closed_class_injects_into_its_ordinals [U]) c
+        val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
+        val intoK = use (allE lem_closed_class_injects_into_its_ordinals [U]) c
         val law = generalize bv (fn B => suppose (gl_of c) (Sub B U) (fn sub =>
           let
             val g = gl_of sub
@@ -226,8 +226,8 @@ in
               let
                 val gh = gl_of h
                 val none = fwd lessRule h
-                val setB = use (freshAll thm_smaller_class_is_set [B,U]) h
-                val both' = use (freshAll lem_set_injects_into_ordinal_cardinal [B]) setB
+                val setB = use (allE thm_smaller_class_is_set [B,U]) h
+                val both' = use (allE lem_set_injects_into_ordinal_cardinal [B]) setB
                 val cardOn = andE1 both'
                 val card = CCard B
                 val goal = In card k
@@ -235,9 +235,9 @@ in
                 fun impossible kSub =
                   let val gi = gl_of kSub
                       val chain = leTrans (leTrans (lift gi intoK) (leSub kSub))
-                                          (lift gi (freshAll thm_cardinality_injects [B]))
+                                          (lift gi (allE thm_cardinality_injects [B]))
                   in botE (negE (lift gi none) chain) goal end
-                val either = use (at (freshAll lem_ordinal_class_cases [k]) h) (lift gh ordinal)
+                val either = use (at (allE lem_ordinal_class_cases [k]) h) (lift gh ordinal)
                 val (inOnH,eqOn) = dest_or (concl either)
                 val gl = inOnH :: gh and gr = eqOn :: gh
                 val kIn = hyp gl inOnH
@@ -247,14 +247,14 @@ in
                      (fn m => impossible (inside m (at cardOn m))))
                   (rw (eqSym (hyp gr eqOn)) goal (lift gr cardOn))
                 val cardIn = andE1 (andE2 (fwd (elem def_bininter_cert [U,on] card) member))
-              in use (use (use (use (freshAll lem_closed_class_contains_small_subclasses [U,card,B])
+              in use (use (use (use (allE lem_closed_class_contains_small_subclasses [U,card,B])
                    (lift gh c)) cardIn) (lift gh sub)) (andE2 both') end)
             val back = suppose g (In B U) (fn m =>
               let
                 val h = le U B
                 val gh = h :: gl_of m
                 val inj = leTrans (leSub (#sub ff (#power ff (lift gh m)))) (hyp gh h)
-                val cantor = use (freshAll thm_cantor_no_injection [B]) (in_set (lift gh m))
+                val cantor = use (allE thm_cantor_no_injection [B]) (in_set (lift gh m))
               in bwd lessRule (negI (negE cantor inj)) end)
           in DefGen.iff_intro ahead back end))
       in bwd rule law end))
@@ -266,12 +266,12 @@ in
       val ahead = suppose [] universe (fn un =>
         andI (universe_elim_omega_in U un) (andI (universe_elim_transitive U un)
           (andI (universe_elim_pairful U un) (andI (universe_elim_powerful U un)
-            (use (freshAll thm_class_universe_indexed_union_closed [U]) un)))))
+            (use (allE thm_class_universe_indexed_union_closed [U]) un)))))
       val back = suppose [] conditions (fn h =>
         let
           val c = andE2 h
           val ff = facts U c
-          val tight = use (freshAll thm_closed_class_is_tight [U]) c
+          val tight = use (allE thm_closed_class_is_tight [U]) c
           val rule = unf def_hereditary_class_cert [U]
           val (bv,body) = dest_fora (rhsOf rule)
           val (_,inner) = dest_impl body

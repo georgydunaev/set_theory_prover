@@ -86,7 +86,7 @@ local
     let val (b,_) = dest_in (concl member)
         val gl = gl_of member
         val available = use (allE (hyp base cover) [b]) member
-        val selected = use (allE (EqSubst.freshen lem_union_of_approximations) [G,succ b]) available
+        val selected = use (allE lem_union_of_approximations [G,succ b]) available
         val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
         val inside = bwd (elem def_binunion_cert [b,sng b] b)
           (andI (in_set member) (orI2 (In b b) singleton))
@@ -104,11 +104,11 @@ local
   val hDom = andE1 (andE2 info)
   val hCF = andE1 (fwd (unf def_function_cert [h]) (andE1 info))
   fun evalH m = use (allE (andE2 (andE2 info)) [#1 (dest_in (concl m))]) m
-  val coherence = EqSubst.freshen lem_approx_coherence_on_overlap
+  val coherence = lem_approx_coherence_on_overlap
   fun restriction t ap b subL subD =
     let val gl = gl_of subL
         val td = dom t
-        val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
+        val agreement = use (use (allE lem_class_function_agreement
                                    [h,t]) hCF) (andE1 (func t ap))
         val pv = DefGen.fresh_var ()
         val p = EVar pv and k = CPr1 (EVar pv)
@@ -201,7 +201,7 @@ local
   val assumptions = [total,generator]
   fun existsAt a = Ex j (atStage a f)
   val stages = CKappa (ClassBound i (existsAt x))
-  val induction = allE (EqSubst.freshen thm_3_71_transitive_class_induction) [on,stages]
+  val induction = allE thm_3_71_transitive_class_induction [on,stages]
   val (inter,_) = dest_sub (#2 (conjunct (#1 (dest_impl (concl induction)))))
   val power = EInject (CHPower stages)
   val gl = In L inter :: assumptions
@@ -215,7 +215,7 @@ local
   val extended = exE_as w old (fn row =>
     let val g = row :: gx
         val witness = hyp g row
-        val extend = allE (EqSubst.freshen lem_successor_recursion_approximation) [G,EVar w,x]
+        val extend = allE lem_successor_recursion_approximation [G,EVar w,x]
         val next = use (use (use extend (hyp g generator)) (hyp g total)) witness
         val u = DefGen.fresh_var ()
     in exE_as u next (fn r =>
@@ -296,7 +296,7 @@ val thm_transfinite_recursion =
         val succInOn = use (allE (lift gl onInd) [b]) member
         val available = use (allE (use (use (allE lem_ordinal_recursion_approximation [G])
                               (lift gl hCF)) (lift gl hTot)) [succ b]) succInOn
-        val selected = use (allE (EqSubst.freshen lem_union_of_approximations) [G, succ b]) available
+        val selected = use (allE lem_union_of_approximations [G, succ b]) available
         val stSel = fwd (unf def_approximation_on_cert [G, localGraph b, succ b]) selected
         val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
         val inside = bwd (elem def_binunion_cert [b, sng b] b)
@@ -318,12 +318,12 @@ val thm_transfinite_recursion =
     val dv = DefGen.fresh_var ()
     fun inclusion A B move = subI A B dv (move (hyp (In (EVar dv) A :: base) (In (EVar dv) A)))
     val domEq = eqI (inclusion (dom graph) on fromDomain) (inclusion on (dom graph) inDomain)
-    val coherence = EqSubst.freshen lem_approx_coherence_on_overlap
+    val coherence = lem_approx_coherence_on_overlap
     fun restriction t ap b subOn subD =
       let
         val gl = gl_of subOn
         val td = dom t
-        val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
+        val agreement = use (use (allE lem_class_function_agreement
                                    [graph, t]) (lift gl cf)) (andE1 (func t ap))
         val pv = DefGen.fresh_var ()
         val p = EVar pv and k = CPr1 (EVar pv)

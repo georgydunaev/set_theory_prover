@@ -14,7 +14,11 @@ Delete this file when the issues in work are closed.
 ## State
 | Issues | State |
 |---|---|
+<<<<<<< HEAD
 | #28 | Done: the texts are gone from the pages, two statements have the condition on free variables, and the paper needs no argument for `thm_loeb` |
+=======
+| #28 | Done (pull request 183): the library loads and the page generator writes all pages |
+>>>>>>> origin/main
 | #41, #42, #43 | Done and reviewed; all changed articles compile |
 | #44, #45 | Done and reviewed; all changed articles compile |
 | #62 | Done and reviewed: `compile.obt` refuses the same left sides as `./obelisk extract`. The tests of theory files pass |
@@ -27,7 +31,7 @@ Delete this file when the issues in work are closed.
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
 | #33 to #38, #7 | Done: PLAN 10, section 5, with the figures |
-| #12 | First round done: 31 facts are theorems now. Left: 32 facts, listed in `docs/want/mktd1a_local_facts.txt` |
+| #12 | First round done: 31 facts are theorems now. Left: 3 facts, each with its reason, listed in `docs/want/mktd1a_local_facts.txt` |
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). Settled (see Decisions): `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Theory files, NBGT, BASE and MKTD3 too (PR 79, 88, 90); closed |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Done: formulas, LaTeX, links and the formation rules come from syntax trees (`program/mktd1/site/mktd1_tree_printer.ML`); the symbol pages take their data from one table with a row for each symbol (`program/mktd1/site/symbol_ontology_registry.ML`) |
@@ -39,7 +43,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | See the issue | See the pull requests |
+| `claude/project-thread-7usxi3` | #111 | The premise of `thm_loeb` for one list | See the issue | See the pull requests |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -62,9 +66,15 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
+<<<<<<< HEAD
 - Not started: #39, #29, #21, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #12 has a part on main (table above), and the rest is not started.
 - Partly done, see the table above: #27 (open until the first publication of the site).
 - Order that avoids conflicts: the MKTD1A library (#12, #29, then #21) in one thread at a time; #3 and #4; #17 before #18 and #15.
+=======
+- Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: three more SML files are `.mktd1` sources now (see `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
+- Partly done, see the table above: #27 (open until the first publication of the site).
+- Order that avoids conflicts: the MKTD1A library (#12, #21) in one thread at a time; #3 and #4 after #8; #17 before #18 and #15.
+>>>>>>> origin/main
 
 ### Decisions
 Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed.

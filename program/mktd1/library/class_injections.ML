@@ -6,12 +6,10 @@
 local
   open GlobVar ThmWithPrf SeqKitBase
   (* SeqKit (mktd1/library/seq_kit.ML) loads later; its equality helpers, from mktd1/library/class_equality.ML *)
-  val eq_sym_l = EqSubst.freshen thm_eq_sym
-  val eq_trans_l = EqSubst.freshen thm_eq_trans
-  fun eqSym th = let val (x, y) = dest_eq (concl th) in use (allE eq_sym_l [x, y]) th end
+  fun eqSym th = let val (x, y) = dest_eq (concl th) in use (allE thm_eq_sym [x, y]) th end
   fun eqTrans th1 th2 =
     let val (x, y) = dest_eq (concl th1) val (_, z) = dest_eq (concl th2)
-    in use (allE eq_trans_l [x, y, z]) (andI th1 th2) end
+    in use (allE thm_eq_trans [x, y, z]) (andI th1 th2) end
   fun eqRefl gl t = lift gl (allE thm_eq_refl [t])
   val F = EVar vF
   val av = DefGen.fresh_var ()
@@ -76,11 +74,11 @@ in
 
   (* From (f injective): forall a b (((a in Dom f) /\ (b in Dom f)) /\ f(a) = f(b) -> a = b). *)
   fun injective_values f inj =
-    use (allE (lift (gl_of inj) (EqSubst.freshen lem_injective_values)) [f]) inj
+    use (allE (lift (gl_of inj) lem_injective_values) [f]) inj
   (* The converse, from a theorem of that form (any names for the two bound variables). *)
   fun injective_from_values f th =
     let
-      val inst = allE (lift (gl_of th) (EqSubst.freshen lem_injective_from_values)) [f]
+      val inst = allE (lift (gl_of th) lem_injective_from_values) [f]
       val (p, _) = dest_impl (concl inst)
       val (a', rest) = dest_fora p
       val (b', _) = dest_fora rest

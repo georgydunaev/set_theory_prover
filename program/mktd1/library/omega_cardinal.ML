@@ -57,7 +57,7 @@ local
     let
       val (y, _) = dest_in (concl thYx)
       val (x, _) = dest_in (concl thXon)
-      val th_ord_y = use (allE (EqSubst.freshen thm_elem_of_ordinal_is_ordinal) [x, y]) (andI (on_ord thXon) thYx)
+      val th_ord_y = use (allE thm_elem_of_ordinal_is_ordinal [x, y]) (andI (on_ord thXon) thYx)
     in
       use (allE thm_set_ord_to_in_on [y]) (andI (in_set thYx) th_ord_y)
     end
@@ -125,7 +125,7 @@ local
   val l1_base =
     let
       val gl = [Sub y emp, In y on]
-      val th = use (allE (EqSubst.freshen thm_subclass_emptyset_to_eq_emptyset) [y]) (hyp gl (Sub y emp))
+      val th = use (allE thm_subclass_emptyset_to_eq_emptyset [y]) (hyp gl (Sub y emp))
     in
       allI vy (impI (impI (orI1 (In y emp) th)))
     end
@@ -184,7 +184,7 @@ local
   val th_l2 =
     let
       val glP = [In x (Power eK)]
-      val th_pk = fwd (allE (EqSubst.freshen thm_in_power_iff) [eK, x]) (hyp glP (In x (Power eK)))
+      val th_pk = fwd (allE thm_in_power_iff [eK, x]) (hyp glP (In x (Power eK)))
       val glR = [In n om, In x on, In x (Power eK)]
       val glB = Neg (In n x) :: glR
       val glY = In y x :: glB
@@ -219,7 +219,7 @@ local
       val th_v_sub_k = mp (EpsIndAx eK) th_pk_sub_k
       val gl = [In a on]
       val th_a_set = in_set (hyp gl (In a on))
-      val th_a_v = use (allE (EqSubst.freshen thm_set_in_universal_class) [a]) th_a_set
+      val th_a_v = use (allE thm_set_in_universal_class [a]) th_a_set
       val th_a_k = fwd (k_at a) (subE (lift gl th_v_sub_k) th_a_v)
     in
       allI va (impI (mp (andE2 th_a_k) (hyp gl (In a on))))
@@ -288,8 +288,6 @@ local
       val (b, gA) = dest_in (concl thB)
       val A = case gA of EInject h__ => (case destCHImage h__ of SOME (_, A) => A | NONE => err "img_elim") | _ => err "img_elim"
     in andE2 (fwd (elem def_relational_image_cert [g, A] b) thB) end
-  val not_in_self_l = EqSubst.freshen thm_not_in_self
-  val not_in_emp_l = EqSubst.freshen thm_not_in_emptyset
 
   val l3_base =
     let
@@ -308,7 +306,7 @@ local
             val th_set = inj_val_set (lift g th_inj) th_pd
             val th_in_img = img_intro f th_pX th_set
           in
-            negE (lift g (allE not_in_emp_l [vof f p])) (subE (lift g th_img) th_in_img)
+            negE (lift g (allE thm_not_in_emptyset [vof f p])) (subE (lift g th_img) th_in_img)
           end)
     in
       allI vf (allI vX (negI th_bot))
@@ -378,7 +376,7 @@ local
           val (tt, _) = dest_in (concl thT)
           val th_tt = rw th_eq (In tt tt) thRT
         in
-          botE (negE (allE (lift g not_in_self_l) [tt]) th_tt) c
+          botE (negE (allE (lift g thm_not_in_self) [tt]) th_tt) c
         end
       val c_ne = Ex vu (In u X')
       val th_d_ne =
@@ -464,7 +462,7 @@ local
           let
             val g = h :: gl
             val hh = hyp g h
-            val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,n]) (andE1 hh)
+            val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,om,n]) (andE1 hh)
             (* def_card_less_eq gives a class-map (so a class-function) and injectivity;
                the local invariant hP uses their conjunction, a class-injection *)
             val th_inj = bwd (unf def_class_injection_cert [f]) (andI (andE1 (andE1 mapping)) (andE2 hh))
@@ -705,7 +703,7 @@ local
       val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l4"
     in
       let val exact = eqI (subI (dom eI) om vx (dom_I_elim (hyp [In x (dom eI)] (In x (dom eI))))) th_om_sub_dom
-          val mapping = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [eI,om,om]) (andI (andI th_I_cf exact) th_img_sub)
+          val mapping = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [eI,om,om]) (andI (andI th_I_cf exact) th_img_sub)
       in bwd e (exI exf eI (andI mapping th_I_inj)) end
     end
 
@@ -717,13 +715,12 @@ local
       val (_, rhs) = dest_eq (concl th_cdef)
       val eInter = case rhs of EInject h__ => (case destCHBinInter h__ of SOME (_, i) => i | NONE => err "card rhs") | _ => err "card rhs"
       val eS = case eInter of EInject h__ => (case destCHInter h__ of SOME s => s | NONE => err "card inter") | _ => err "card inter"
-      val bininter_l = EqSubst.freshen thm_in_bininter_iff
       val inter_iff = elem def_unary_intersection_cert [eS] z
       val card_om = EInject (CHCard om)
       (* |omega| c= omega *)
       val g1 = [In z card_om]
       val th_z_rhs = rw (lift g1 th_cdef) (In z rhs) (hyp g1 (In z card_om))
-      val th_z_inter = andE2 (fwd (allE bininter_l [on, eInter, z]) th_z_rhs)
+      val th_z_inter = andE2 (fwd (allE thm_in_bininter_iff [on, eInter, z]) th_z_rhs)
       val th_all = andE2 (fwd inter_iff th_z_inter)
       val th_om_S = bwd (kappa_iff eS om) (andI (lift g1 (Thm.OmegaSetAx ())) (andI (lift g1 thm_3_63_omega_in_on) (lift g1 th_l4)))
       val th_sub1 = subI card_om om vz (mp (allE th_all [om]) th_om_S)
@@ -747,7 +744,7 @@ local
                  let
                    val g5 = h :: g4
                    val hh = hyp g5 h
-                   val mapping = fwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,y]) (andE1 hh)
+                   val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,om,y]) (andE1 hh)
                    val th_fimg_y = andE2 mapping
                    val th_fimg_z =
                      subI (img f om) z vq
@@ -755,7 +752,7 @@ local
                         in subE (hyp g6 (Sub y z)) (subE (lift g6 th_fimg_y) (hyp g6 (In q (img f om)))) end)
                    val e = unf def_card_lesseq_cert [om, z]
                    val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l5 le"
-                   val newMap = bwd (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_class_map_by_image")) [f,om,z]) (andI (andE1 mapping) th_fimg_z)
+                   val newMap = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,om,z]) (andI (andE1 mapping) th_fimg_z)
                    val th_le_z = bwd e (exI exf f (andI newMap (andE2 hh)))
                    val th_not = mp (allE (lift g5 th_l3) [z]) (lift g5 th_zom)
                  in
@@ -765,7 +762,7 @@ local
              botE th_bot (In z y)
            end)
       val th_z_inter2 = bwd inter_iff (andI (in_set th_zom) (allI vy (impI th_zy)))
-      val th_z_rhs2 = bwd (allE bininter_l [on, eInter, z]) (andI th_z_on th_z_inter2)
+      val th_z_rhs2 = bwd (allE thm_in_bininter_iff [on, eInter, z]) (andI th_z_on th_z_inter2)
       val th_z_card = rw (eqSym (lift g2 th_cdef)) (In z card_om) th_z_rhs2
       val th_sub2 = subI om card_om vz th_z_card
     in

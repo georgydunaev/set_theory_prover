@@ -294,7 +294,7 @@ in
         in derive (gl_of h) D (List.take (closed,params)) (List.drop (closed,params)) (hd rest) (tl rest) result end)
       val th = List.foldr (fn (v,th) => allI v th) th vs
     in fn (D,ps,ts) => fn closed => fn whole => fn facts =>
-         instance (fn given => use (freshAll th (D :: ps @ ts)) (joinAnd given)) (closed @ whole :: facts) end
+         instance (fn given => use (allE th (D :: ps @ ts)) (joinAnd given)) (closed @ whole :: facts) end
 end
 end;
 
@@ -314,7 +314,7 @@ in
   (* fact : DerivesMember(D,(p,q),r) ==> Provable(D,<PairCode(t,u) is a member of r>), for the code terms t of p and u of q *)
   fun pairAt fact first second =
     memberAt fact (ruleAt pairPlace [setOfCodeTerm first,setOfCodeTerm second,codeTermOf first,codeTermOf second] [first,second])
-  fun closedByTerm m = use (freshAll thm_code_term_closed [setOfCodeTerm m,codeTermOf m]) m
+  fun closedByTerm m = use (allE thm_code_term_closed [setOfCodeTerm m,codeTermOf m]) m
   fun closedTag k = closedByTerm (tagTerm k)
   fun closedSort Name = lem_name_codes_code_closed
     | closedSort Var = lem_name_codes_code_closed
@@ -330,7 +330,7 @@ in
     let
       val steps = at steps m
       fun nameSteps () = List.nth (splitAnd 2 (fwd (unf def_derives_variable_steps_cert [D]) (variableFact D steps)),0)
-      fun by law premise = use (use (freshAll law [D,subject m]) premise) m
+      fun by law premise = use (use (allE law [D,subject m]) premise) m
     in case sort of
          Name => by thm_derives_name_codes (nameSteps ())
        | Var => by thm_derives_name_codes (nameSteps ())
@@ -476,7 +476,7 @@ in
                   val premises = List.concat (map part (indexed (ListPair.zip (domain,sorts))))
                     @ (if SyntaxRelationKit.isVariable st then
                          let val y = hd ts
-                             val unequal = use (use (freshAll thm_derives_names_unequal [D,y,x]) (lift gl pairs))
+                             val unequal = use (use (allE thm_derives_names_unequal [D,y,x]) (lift gl pairs))
                                              (ClosureKit.joinAnd [lift gl (hd sorts),lift gl xName,lift gl (List.nth (facts,1))])
                          in [fn term => unequalAt (at unequal (term X)) (term 0) (term X)] end
                        else [])
@@ -494,7 +494,7 @@ in
                   in orE either (rw (eqSym e) goal (prove (gl_of e) Own (free (gl_of e) either))) (prove (gl_of f) Other (free (gl_of f) f)) end
             in intoClass (D,r) (setOf sorts shape) th end)
         in suppose gl (In c (notFreeCodes x)) (fn m =>
-             outOfClass (D,r) (into (use (freshAll thm_not_free_codes_induction [x,W]) closed) m)) end))
+             outOfClass (D,r) (into (use (allE thm_not_free_codes_induction [x,W]) closed) m)) end))
     | _ => err "thm_derives_not_free_codes")
 end;
 
@@ -525,7 +525,7 @@ in
           val W = derivedClass (D,r)
           fun stepAt i = groupStep D substitutionStepsDef 1 substitutionGroupDefs (substitutionGroups @ [(scopeGroup,[])]) steps i
           fun names m = sortMember D (at syntax m) (Name,m)
-          fun unequal yIn different = use (use (freshAll thm_derives_names_unequal [D,subject yIn,x]) (at pairs different))
+          fun unequal yIn different = use (use (allE thm_derives_names_unequal [D,subject yIn,x]) (at pairs different))
             (ClosureKit.joinAnd [at yIn different,at xName different,different])
           (* Provable(D,<ScopeSubstitution(...)>) at the code terms yT, pT, qT of y, p, q, from either: the premise of the rule *)
           fun scopeAt sort yIn pIn qIn either (yT,pT,qT) =
@@ -563,7 +563,7 @@ in
                   (* fact : c in NotFreeCodes(n), n a name with the code term nT *)
                   fun freeAt nIn nT cT fact =
                     let val c = subject fact
-                    in memberAt (use (use (use (freshAll thm_derives_not_free_codes [D,setOfCodeTerm nT,codeTermOf nT,c]) (at notFreeSteps fact))
+                    in memberAt (use (use (use (allE thm_derives_not_free_codes [D,setOfCodeTerm nT,codeTermOf nT,c]) (at notFreeSteps fact))
                          (andI (at nIn fact) (at nT fact))) fact) (at cT fact) end
                   val f = hyp (pFree :: gl_of h') pFree and g = hyp (sFree :: gl_of h') sFree
                 in orE reason (conclude NotFreeInPart f (freeAt xName xT pT f)) (conclude NotFreeInValue g (freeAt yIn yT sT g)) end
@@ -617,7 +617,7 @@ in
                         (by (substitutionRuleFor st) (parameters gl st) order (stepAt i) (Pair (left,right)) (List.concat (map part (indexed domain)))) end
             end)
         in suppose gl (In z (substitutionPairs (x,s))) (fn m =>
-             outOfClass (D,r) (into (use (freshAll thm_substitution_pairs_induction [x,s,W]) closed) m)) end))
+             outOfClass (D,r) (into (use (allE thm_substitution_pairs_induction [x,s,W]) closed) m)) end))
     | _ => err "thm_derives_substitution_pairs")
 end;
 
@@ -683,11 +683,11 @@ local
                          val m = if binds parts j then orI2 (Eq (List.nth (ts,valOf (boundLetter domain))) x) m else m
                      in go (j + 1,kinds,tl rest,f :: sorts,m :: others) end
                | go _ = err "notFreeTheorem"
-           in apply (notFreeClosure x) (freshAll thm_not_free_codes_closed [x]) (notFreeCodes x) i ts (go (0,parts,facts,[],[])) end) end
+           in apply (notFreeClosure x) (allE thm_not_free_codes_closed [x]) (notFreeCodes x) i ts (go (0,parts,facts,[],[])) end) end
   val substitutionPlaces = List.concat (map (fn (i,st) => if SyntaxRelationKit.isVariable st then [(i,0),(i,1)] else [(i,2)]) (indexed syntaxSteps))
   fun placeOf key = #1 (valOf (List.find (fn (_,k) => k = key) (indexed substitutionPlaces)))
   fun bySubstitution (x,s) place ts facts =
-    apply (substitutionClosure (x,s)) (freshAll thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place ts facts
+    apply (substitutionClosure (x,s)) (allE thm_substitution_pairs_closed [x,s]) (substitutionPairs (x,s)) place ts facts
   fun openScope f = case concl f of
       EInject (HP (TpSymbol (_,_,vals))) => fwd (unf (#cert scopeSubstitution) (map (fn EInject (HLO (VClass t)) => t | _ => err "openScope") vals)) f
     | _ => err "openScope"

@@ -14,7 +14,6 @@ in
   fun lt a b = EInject (HPLess (a,b))
   fun isCard a = EInject (HPCard a)
   fun proper a = EInject (HPProper a)
-  fun freshAll th ts = allE (EqSubst.freshen th) ts
   fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
   (* Prove P(X1,..,Xn) at fresh variables, then quantify under the given names: the names may
      be spelled like binders of the definitions unfolded in the proof. *)
@@ -55,7 +54,7 @@ in
     in cases gl s (whenSet (hyp (s :: gl) s))
          (cut (bwd (lift g rule) (hyp g (Neg s))) whenProper) end
   and cut th k = use (suppose (gl_of th) (concl th) k) th
-  fun leRefl gl a = use (freshAll (lift [] thm_subclass_implies_card_less_eq) [a,a])
+  fun leRefl gl a = use (allE (lift [] thm_subclass_implies_card_less_eq) [a,a])
     (let val v = DefGen.fresh_var () in subI a a v (hyp (In (EVar v) a :: gl) (In (EVar v) a)) end)
   fun subRefl gl a =
     let val v = DefGen.fresh_var () in subI a a v (hyp (In (EVar v) a :: gl) (In (EVar v) a)) end
@@ -71,9 +70,9 @@ in
   fun leTrans ab bc =
     let val (a,b) = leParts ab and (_,c) = leParts bc
         val g = gl_of (both ab bc)
-    in use (use (freshAll thm_card_less_eq_transitive [a,b,c]) (lift g ab)) (lift g bc) end
+    in use (use (allE thm_card_less_eq_transitive [a,b,c]) (lift g ab)) (lift g bc) end
   fun leSub sub = let val (a,b) = dest_sub (concl sub)
-    in use (freshAll thm_subclass_implies_card_less_eq [a,b]) sub end
+    in use (allE thm_subclass_implies_card_less_eq [a,b]) sub end
 end
 end;
 
@@ -90,21 +89,21 @@ in
       val z = EVar zv
       val g = [In z card]
       val m = rw (lift g df) (In z rhs) (hyp g (In z card))
-    in subI card on zv (andE1 (fwd (freshAll thm_in_bininter_iff [on,inter,z]) m)) end)
+    in subI card on zv (andE1 (fwd (allE thm_in_bininter_iff [on,inter,z]) m)) end)
 
   (* X <~ Y  iff  |X| c= |Y| *)
   val thm_class_le_iff_cardinality_sub = law2 "thm_class_le_iff_cardinality_sub" (vX,vY) (fn X => fn Y =>
     let
-      val ahead = freshAll lem_injection_implies_cardinality_inclusion [X,Y]
+      val ahead = allE lem_injection_implies_cardinality_inclusion [X,Y]
       val back = suppose [] (Sub (CCard X) (CCard Y)) (fn sub =>
-        leTrans (at (freshAll lem_class_injects_into_cardinality [X]) sub)
-          (leTrans (leSub sub) (at (freshAll thm_cardinality_injects [Y]) sub)))
+        leTrans (at (allE lem_class_injects_into_cardinality [X]) sub)
+          (leTrans (leSub sub) (at (allE thm_cardinality_injects [Y]) sub)))
     in DefGen.iff_intro ahead back end)
 
   val thm_cantor_bernstein = law2 "thm_cantor_bernstein" (vX,vY) (fn X => fn Y =>
     suppose [] (le X Y) (fn xy => suppose (gl_of xy) (le Y X) (fn yx =>
       let fun inclusion m = let val (a,b) = leParts m
-            in use (freshAll lem_injection_implies_cardinality_inclusion [a,b]) m end
+            in use (allE lem_injection_implies_cardinality_inclusion [a,b]) m end
       in eqI (at (inclusion xy) yx) (inclusion yx) end)))
 
   (* |X| = |Y|  iff  X <~ Y and Y <~ X *)
@@ -114,16 +113,16 @@ in
       fun leOf sub = let val (a,b) = dest_sub (concl sub) in
         case (a,b) of
           (EInject p, EInject q) =>
-            bwd (freshAll thm_class_le_iff_cardinality_sub [valOf (destCHCard p), valOf (destCHCard q)]) sub
+            bwd (allE thm_class_le_iff_cardinality_sub [valOf (destCHCard p), valOf (destCHCard q)]) sub
         | _ => err "leOf" end
       val ahead = suppose [] same (fn e => andI (leOf (eq_sub1 e)) (leOf (eq_sub2 e)))
       val back = suppose [] (And (le X Y) (le Y X)) (fn h =>
-        use (use (freshAll thm_cantor_bernstein [X,Y]) (andE1 h)) (andE2 h))
+        use (use (allE thm_cantor_bernstein [X,Y]) (andE1 h)) (andE2 h))
     in DefGen.iff_intro ahead back end)
 
   val thm_cardinality_idempotent = law1 "thm_cardinality_idempotent" vX (fn X =>
-    use (use (freshAll thm_cantor_bernstein [CCard X,X]) (freshAll thm_cardinality_injects [X]))
-        (freshAll lem_class_injects_into_cardinality [X]))
+    use (use (allE thm_cantor_bernstein [CCard X,X]) (allE thm_cardinality_injects [X]))
+        (allE lem_class_injects_into_cardinality [X]))
 
   (* C is a cardinal iff |C| = C *)
   val thm_cardinal_iff_own_cardinality = law1 "thm_cardinal_iff_own_cardinality" vX (fn C =>
@@ -131,14 +130,14 @@ in
       val df = unf def_is_cardinal_cert [C]
       val ahead = suppose [] (isCard C) (fn h =>
         choose (fwd df h) (fn K => fn e =>
-          let val idem = at (freshAll thm_cardinality_idempotent [K]) e
+          let val idem = at (allE thm_cardinality_idempotent [K]) e
           in eqTrans (eqTrans (eqSym (rw e (Eq (CCard (CCard K)) (CCard C)) (eqRefl (gl_of e) (CCard (CCard K)))))
                 idem) e end))
       val back = suppose [] (Eq (CCard C) C) (fn h => bwd df (exI (rhsOf df) C h))
     in DefGen.iff_intro ahead back end)
 
   val thm_cardinality_is_cardinal = law1 "thm_cardinality_is_cardinal" vX (fn X =>
-    bwd (freshAll thm_cardinal_iff_own_cardinality [CCard X]) (freshAll thm_cardinality_idempotent [X]))
+    bwd (allE thm_cardinal_iff_own_cardinality [CCard X]) (allE thm_cardinality_idempotent [X]))
 end;
 
 (* ---- The order of sizes is total, and it is membership of cardinalities ---- *)
@@ -146,13 +145,13 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
-    in use (use (freshAll lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
-  fun cardOf setX = use (freshAll lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
+    in use (use (allE lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
+  fun cardOf setX = use (allE lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
   fun properCard X properX =
-    fwd (lift (gl_of properX) (freshAll thm_proper_class_iff_cardinality_ordinals [X])) properX
+    fwd (lift (gl_of properX) (allE thm_proper_class_iff_cardinality_ordinals [X])) properX
   (* p : |X| = ON  ==>  |Y| c= |X| *)
   fun belowProper Y eqX =
-    let val sub = lift (gl_of eqX) (freshAll thm_cardinality_sub_ordinals [Y])
+    let val sub = lift (gl_of eqX) (allE thm_cardinality_sub_ordinals [Y])
     in subTrans sub (eq_sub2 eqX) end
 in
   val thm_set_cardinality_in_on = law1 "thm_set_cardinality_in_on" vX (fn X =>
@@ -168,7 +167,7 @@ in
           let
             val onB = andE1 (cardOf setY)
             val onA = at (andE1 (cardOf setX)) setY
-            val tri = use (allE (use (freshAll lem_ordinal_trichotomy [a]) onA) [b]) onB
+            val tri = use (allE (use (allE lem_ordinal_trichotomy [a]) onA) [b]) onB
             val (l,rest) = dest_or (concl tri)
             val (e,r) = dest_or rest
             val g = gl_of tri
@@ -182,9 +181,9 @@ in
 
   (* Any two classes are comparable in size. *)
   val thm_class_size_comparable = law2 "thm_class_size_comparable" (vX,vY) (fn X => fn Y =>
-    let val either = freshAll lem_cardinality_sub_comparable [X,Y]
+    let val either = allE lem_cardinality_sub_comparable [X,Y]
         val (l,r) = dest_or (concl either)
-        fun down a b h = bwd (lift [concl h] (freshAll thm_class_le_iff_cardinality_sub [a,b])) h
+        fun down a b h = bwd (lift [concl h] (allE thm_class_le_iff_cardinality_sub [a,b])) h
     in orE either (orI1 (le Y X) (down X Y (hyp [l] l))) (orI2 (le X Y) (down Y X (hyp [r] r))) end)
 
   (* X < Y  iff  |X| in |Y|, also when Y is proper *)
@@ -192,7 +191,7 @@ in
     let
       val a = CCard X and b = CCard Y
       val df = unf def_card_less_cert [X,Y]
-      val iffSub = freshAll thm_class_le_iff_cardinality_sub [Y,X]
+      val iffSub = allE thm_class_le_iff_cardinality_sub [Y,X]
       val ahead = suppose [] (lt X Y) (fn less =>
         let
           val g0 = gl_of less
@@ -204,7 +203,7 @@ in
             (fn setY =>
               let
                 val onA = at (andE1 (cardOf setX)) setY and onB = andE1 (cardOf setY)
-                val tri = use (allE (use (freshAll lem_ordinal_trichotomy [a]) onA) [b]) onB
+                val tri = use (allE (use (allE lem_ordinal_trichotomy [a]) onA) [b]) onB
                 val (l,rest) = dest_or (concl tri)
                 val (e,r) = dest_or rest
                 val g = gl_of tri
@@ -219,21 +218,21 @@ in
         bwd df (negI (let val g = le Y X :: gl_of m
                           val sub = fwd iffSub (hyp g (le Y X))
                           val self = subE sub (lift g m)
-                      in negE (lift g (freshAll thm_not_in_self [a])) self end)))
+                      in negE (lift g (allE thm_not_in_self [a])) self end)))
     in DefGen.iff_intro ahead back end)
 
   (* Only sets are smaller than some class. *)
   val thm_smaller_class_is_set = law2 "thm_smaller_class_is_set" (vX,vY) (fn X => fn Y =>
     suppose [] (lt X Y) (fn less => bySize (gl_of less) X (fn s => s) (fn p =>
       let val sub = belowProper Y (properCard X p)
-          val back = bwd (freshAll thm_class_le_iff_cardinality_sub [Y,X]) sub
+          val back = bwd (allE thm_class_le_iff_cardinality_sub [Y,X]) sub
       in botE (negE (at (fwd (unf def_card_less_cert [X,Y]) less) p) back) (Set X) end)))
 end;
 
 (* ---- Induction on cardinals ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
-  fun cardOf setX = use (freshAll lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
+  fun cardOf setX = use (allE lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
 in
   (* Strong induction on the cardinals that are sets: if a cardinal k has P as soon as every
      smaller cardinal has P, then every set cardinal has P. *)
@@ -274,7 +273,7 @@ in
               val below = generalize vY (fn y => suppose (gl_of size) (Set y) (fn setY =>
                 suppose (gl_of setY) (lt y x) (fn less =>
                   let
-                    val member = fwd (freshAll thm_class_less_iff_cardinality_member [y,x]) less
+                    val member = fwd (allE thm_class_less_iff_cardinality_member [y,x]) less
                     val inA = rw (at size less) (In (CCard y) a) member
                   in use (use (allE (earlier inA) [y]) (at setY less)) (eqRefl (gl_of less) (CCard y)) end)))
             in use rule below end))) end)
@@ -300,7 +299,7 @@ in
             val onC = andE1 (cardOf (in_set m))
         in bwd (kappa_iff S (CCard x)) (andI (in_set onC) (andI onC
              (exI (sizeOf (CCard x)) x (andI m (eqRefl (gl_of m) (CCard x)))))) end
-      val minimum = freshAll lem_nonempty_ordinal_subclass_has_least_element [S]
+      val minimum = allE lem_nonempty_ordinal_subclass_has_least_element [S]
       val g0 = [some]
       val nonempty = choose (hyp g0 some) (fn x => fn m =>
         exI (#1 (dest_impl (#2 (dest_impl (concl minimum))))) (CCard x) (sizeIn m))
@@ -316,9 +315,9 @@ in
               val g = gl_of either
               val cb = Sub c b
               val sub = orE either (eq_sub1 (hyp (e :: g) e))
-                (use (use (freshAll lem_ordinal_member_is_subclass [b,c])
+                (use (use (allE lem_ordinal_member_is_subclass [b,c])
                    (at (andE1 (cardOf (in_set m))) (hyp (l :: g) l))) (hyp (l :: g) l))
               val xb = rw (eqSym (at (andE2 xInfo) sub)) (Sub (CCard x) b) sub
-            in bwd (freshAll thm_class_le_iff_cardinality_sub [x,y]) xb end))
+            in bwd (allE thm_class_le_iff_cardinality_sub [x,y]) xb end))
         in exI least x (andI (andE1 xInfo) bound) end))) end)
 end;

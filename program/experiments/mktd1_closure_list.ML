@@ -32,7 +32,7 @@ in
       val () = say ("the premises together: " ^ seconds start ^ " s")
       val closure = ThmWithPrf.name_theorem "thm_closure_of_the_list" (rw asContext (derivesClosure (contextMembers list)) th)
       val last = law3 "thm_provable_is_provable_from_list" (vari "k",vari "p",vari "t") (fn k => fn p => fn t =>
-        use (freshAll thm_provable_is_provable [list,k,p,t]) closure)
+        use (allE thm_provable_is_provable [list,k,p,t]) closure)
       (* [WHY] InT last: a statement of T does not combine with one of F. It refuses Omnis, Credo, Enc and unchecked assumptions. *)
       val (closure,last) = (ThmWithPrf.InT closure,ThmWithPrf.InT last)
       val () = List.app (fn th => say (Truth.Expression.dStr dStr_init (concl th) ^ "\n#  open hypotheses: " ^ Int.toString (length (gl_of th)))) [closure,last]
