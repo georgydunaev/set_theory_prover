@@ -2771,7 +2771,7 @@ The code of the class term that is the code of the formula that says that there 
 The code of the class term that is the code of the formula that says that there is exactly one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_description_code_term
-The code of the class term that is the code of the class term for the only set with a property, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+The code of the class term that is the code of the class term for the only class with a property, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_logical_axiom_code
 The code of the formula that says that z is a logical axiom, for the code t of the class term z.
@@ -2873,10 +2873,10 @@ The code of the closed formula that says that every formula of this form is a lo
 The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is exactly one.
 
 @ def_description_axiom_form_code
-The code of the class term for the form of the axiom for the class term for the only set with a property, at the letters of the closed formula, for the codes k, m, n of the names of its symbols.
+The code of the class term for the form of the axiom for the class term for the only class with a property, at the letters of the closed formula, for the codes k, m, n of the names of its symbols.
 
 @ def_description_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the class term for the only set with a property.
+The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the class term for the only class with a property.
 
 @ def_derives_connective_axiom_steps
 The 10 formulas that say that the forms of the axioms for implication, conjunction and disjunction are logical axioms are provable from D.
@@ -2888,7 +2888,7 @@ The 8 formulas that say that the forms of the axioms for negation and equivalenc
 The 9 formulas that say that the forms of the axioms for comprehension, choice, substitution, let and the conditional class term are logical axioms are provable from D, where a and b stand for the names of the two symbols in them.
 
 @ def_derives_uniqueness_steps
-The 3 formulas that say that the axioms for there is at most one, for there is exactly one and for the only set with a property are logical axioms are provable from D, where b, c, d and e stand for the names of four symbols.
+The 3 formulas that say that the axioms for there is at most one, for there is exactly one and for the only class with a property are logical axioms are provable from D, where b, c, d and e stand for the names of four symbols.
 
 @ def_derives_axiom_steps
 The formulas about substitution and the formulas about all forms of the logical axioms are provable from D.

@@ -6,6 +6,7 @@ compared with the sources.
 2. "C of T": C is a constructor in typetheory.ML and T is the type of its argument there.
 3. "C in datatype D": D has the constructor C. "[in datatype D" speaks of the name before the bracket.
 4. The arguments of a row name the letters of its formation rule, with the same sorts.
+5. Every bracket in a hover text of the symbol tables (shared/html/html_common.ML) is closed (#172).
 
 [WHY] SML has no reflection, so the per-symbol constructor strings cannot be produced from the
 datatypes at run time. This check reads the datatype sources instead and fails the gate when a
@@ -164,6 +165,35 @@ def check_statements():
             yield f"{place}: {wrong}"
 
 
+TABLES = REPO / "program" / "shared/html/html_common.ML"
+CLOSED_BY = {")": "(", "]": "[", "}": "{"}
+
+
+def unbalanced(text: str) -> bool:
+    opened = []
+    for c in text:
+        if c in CLOSED_BY.values():
+            opened.append(c)
+        elif c in CLOSED_BY and (not opened or opened.pop() != CLOSED_BY[c]):
+            return True
+    return bool(opened)
+
+
+def check_hover_texts(source: str):
+    """The rows (symbol, address, hover text, LaTeX) of the tables stand on one line each."""
+    for table in ("shared_word_symbols", "shared_utf8_operators"):
+        start = source.index(f"val {table} ")
+        rows = re.findall(r"^  (\((?!\*).*)$", source[start:source.index("\n]", start)], re.M)
+        if not rows:
+            yield f"{table}: no rows found"
+        for row in rows:
+            m = re.fullmatch(r'\((.*?),\s*"[^"]*\.html",\s*(.*),\s*"(?:[^"\\]|\\.)*"\),?', row)
+            if not m:
+                yield f"{table}: the row cannot be read: {row}"
+            elif unbalanced(text_of(m.group(2))):
+                yield f"{table}, {m.group(1)}: a bracket of the hover text is not closed: {text_of(m.group(2))}"
+
+
 def main() -> int:
     defined = set()
     for rel in SOURCES:
@@ -185,9 +215,14 @@ def main() -> int:
         print("Symbol documentation contradicts the pedestal or the formation rule:")
         for line in wrong:
             print("  " + line)
-    if missing or wrong:
+    hover = list(check_hover_texts(TABLES.read_text(encoding="utf-8")))
+    if hover:
+        print("Hover texts of the symbol tables are wrong:")
+        for line in hover:
+            print("  " + line)
+    if missing or wrong or hover:
         return 1
-    print(f"OK: {len(cited)} cited pedestal names all defined; constructors, types and letters agree")
+    print(f"OK: {len(cited)} cited pedestal names all defined; constructors, types and letters agree; brackets of hover texts closed")
     return 0
 
 
