@@ -101,7 +101,7 @@ struct
         SOME (_, th) => th
       | NONE =>
           let
-            val xs = List.take ([a, b, c], n)
+            val xs = List.take ([a, b, c, d], n)
             val t = Node (s, [], List.map Var xs)
             val e = unfold (body_variables t) t
             val z = fresh ()

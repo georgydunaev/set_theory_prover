@@ -30,4 +30,5 @@ use "mktds/mktds_arithmetic_numbers.ML";
 use "mktds/mktds_substitution_values.ML";
 use "mktds/mktds_arithmetic_search.ML";
 use "mktds/mktds_proof_rules.ML";
+use "mktds/mktds_arithmetic_values.ML";
 use "mktds/mktds_theorems.ML";

@@ -1,8 +1,8 @@
-(* program/mktds/mktds_arithmetic_truth.ML: formulas under values for their variables. Load after mktds_proof_rules.ML.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
+(* program/mktds/mktds_arithmetic_truth.ML: truth of formulas with bounded quantifiers, as provability in PA. Load after
+   mktds_arithmetic_values.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
-   An environment is a list ((x, n), s) of names with numerals, and the empty set is the empty list. closings holds ((c, s), e) if e is c with
-   the numerals of s put for the names, the numerals at the end of the list first. *)
+   holds(c, s) says that PA proves c with the numerals of the environment s put for its variables, and decided(c, s) that PA proves or refutes
+   it. If PA is consistent, holds follows the connectives and the bounded quantifiers, as truth does. *)
 structure MKTDSArithmeticTruth =
 struct
   local
@@ -12,278 +12,231 @@ struct
     structure K = MKTDSArithmeticBounds
     structure N = MKTDSArithmeticSets
     structure V = MKTDSMetalemmaVerifier
-    structure U = MKTDSSubstitutionValues
-    structure C = MKTDSArithmeticSearch
-    val [e, n, p, q, t, w, k] = List.map V ["e", "n", "p", "q", "t", "w", "k"]
-    val [ve, vn, vp, vq, vt, vw, vk] = List.map Var [e, n, p, q, t, w, k]
-    val (numerals, names, shows) = (A.numerals, A.names, E.shows)
-    val sub_ = A.substitution
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
+    structure W = MKTDSArithmeticValues
+    val [e, k, l, t] = List.map MKTDSLanguage.V ["e", "k", "l", "t"]
+    val [ve, vk, vl, vt] = List.map Var [e, k, l, t]
+    val (numerals, names, shows, closes, environments) = (A.numerals, A.names, E.shows, W.closes, W.environments)
     fun not_free x c = sy "NotFreeIn" [x, c]
+    fun holds c s = sy "holds" [c, s]
+    fun decided c s = sy "decided" [c, s]
+    val set_ = assume o set
   in
-    (* ---- environments ----
-       environments(y): those in which y has no value *)
-    fun entry x n s = pair (pair x n) s
-    fun environments y = sy "environments" [y]
-    val () = define_form ("isEnvironmentClosed", ["r", "y"], conj (mem zero vr)
-      (all_in x names (all_in n numerals (all_in s vr (imp (neg (eq vx vy)) (mem (entry vx vn vs) vr))))))
-    val () = define_term ("environments", ["y"], class x (all r (imp (sy "isEnvironmentClosed" [vr, vy]) (mem vx vr))))
-    val empty_environment = A.in_least (zero, environments vy) (is_set [] zero) (fn (cs, _) => hd cs)
-    fun longer y (hx, hn, hs) differ =       (* |- entry x n s in environments(y) *)
-      let val u = entry (A.element hx) (A.element hn) (A.element hs)
-      in A.in_least (u, environments y) (is_set (List.map A.member_set [hx, hn, hs]) u)
-           (fn (cs, lift) => impE (allInE (allInE (allInE (List.last cs) hx) hn) (lift hs)) differ) end
-    (* |- all s in environments(y). p(s): next gets x in names, n in numerals, s in environments(y) with p(s), and not x = y *)
-    fun environment_induction y p at0 next =
-      let
-        val (s', x', n') = (fresh (), fresh (), fresh ())
-        val body = conj (mem (Var s') (environments y)) (p (Var s'))
-        val whole = class s' body
-        val (hx, hn, hs) = (assume (mem (Var x') names), assume (mem (Var n') numerals), assume (mem (Var s') whole))
-        val differ = assume (neg (eq (Var x') y))
-        val both = impE (class_elim s' body (Var s')) hs
-        val (m, ih) = (andE1 both, andE2 both)
-        val new = longer y (hx, hn, m) differ
-        fun enter h th = impEs (class_intro s' body (A.element h)) [A.member_set h, andI2 h th]
-        val empty_ = E.given [] (allE y (allI (V "y") empty_environment))
-        val closed_ = close_def_with [x', n', s'] (sy "isEnvironmentClosed" [whole, y])
-          (andI2 (enter empty_ at0) (allInI x' names (allInI n' numerals (allInI s' whole (impI (concl differ) (enter new (next (hx, hn, m, ih, differ))))))))
-        val h = assume (mem vs (environments y))
-      in allInI s (environments y) (andE2 (impE (class_elim s' body vs) (A.least_in h closed_))) end
+    val () = List.app define_term
+      [("code_and", ["a", "b"], oneg (oimp va (oneg vb))), ("code_or", ["a", "b"], oimp (oneg va) vb),
+       ("bounded_ex", ["y", "z", "t", "c"], oneg (sy "bounded_all" [vy, vz, vt, oneg vc]))]
+    val () = constructors := !constructors @ ["code_and", "code_or", "bounded_all", "bounded_ex"]
+    fun undecided_ e = disj (shows e) (shows (oneg e))
+    fun value_with p c s = ex e (conjs [set ve, closes ve c s, p ve])
+    val () = List.app define_form [("holds", ["c", "s"], value_with shows vc vs), ("decided", ["c", "s"], value_with undecided_ vc vs)]
+    fun by_value (symbol, p) sets h th = let val (c, s, e') = W.ends h
+      in close_def_with [e] (sy symbol [c, s]) (exI e (conjs [set ve, closes ve c s, p ve]) e' (andIs [is_set sets e', h, th])) end
+    val holds_by = by_value ("holds", shows)
+    val decided_by = by_value ("decided", undecided_)
+    (* k gets |- isSet e, |- closes e c s and |- p(e) for a new e *)
+    fun with_value th k = obtain (open_def_with [e] th) (fn (_, h) => let val [se, h1, h2] = parts 3 h in k (se, h1, h2) end)
+    fun moved f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
+    (* env: |- s in environments(y); h: |- closes e c s; h': |- closes e' c s. Then |- e = e' *)
+    fun one_value sets env h h' =
+      let val (c, _, e1) = W.ends h val (_, _, e2) = W.ends h'
+          val y = #1 (W.any_env [env])
+      in impEs (at_with (List.map (is_set sets) [c, e1, e2]) [c, e1, e2] (allInE (at_with [is_set sets y] [y] W.closing_is_unique) env)) [h, h'] end
+    (* th: |- p(c, s) for holds or decided; h: |- closes e c s. Then |- shows e, or |- undecided_ e *)
+    fun at_value p sets env h th = with_value th (fn (se, h1, h2) => moved p (one_value (se :: sets) env h1 h) h2)
 
-    (* ---- closing a code by an environment ---- *)
-    val closings = sy "closings" []
-    fun closes e c s = mem (pair (pair c s) e) closings
-    fun inr t = mem t vr
-    val () = define_form ("isClosingStep", ["r"], all_sets [c, s, d, e, x, n]
-      (imps [inr (pair (pair vc vs) vd), mem vx names, mem vn numerals, sub_ ve vd vx vn] (inr (pair (pair vc (entry vx vn vs)) ve))))
-    val () = define_form ("isClosingClosed", ["r"], conj (all_set c (inr (pair (pair vc zero) vc))) (sy "isClosingStep" [vr]))
-    val () = define_term ("closings", [], class x (all r (imp (sy "isClosingClosed" [vr]) (mem vx vr))))
-    fun clause i z sets vs ths = V.clause closings i z sets vs ths
-    fun closes_nothing sc = let val c = (case concl sc of Node (_, _, [c]) => c | _ => raise MKTDS "closes_nothing")
-                            in clause 0 (pair (pair c zero) c) [sc] [c] [] end
-    fun ends h = case A.element h of Node (_, _, [Node (_, _, [c, s]), e]) => (c, s, e) | _ => raise MKTDS "ends"
-    fun is_set_of th = case concl th of Node ("isSet", _, [u]) => u | _ => raise MKTDS "is_set_of"
-    fun result_sets h = let val [se, sd, _] = parts 3 (open_def h) in [se, sd] end          (* of a substitution *)
-    (* h: d is c closed by s; hs: e is d with n put for x *)
-    fun closes_more sets (h, hx, hn, hs) =
-      let val (c, s, d) = ends h
-          val e = case concl hs of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "closes_more"
-          val (x, n) = (A.element hx, A.element hn)
-          val sets = List.map A.member_set [hx, hn] @ result_sets hs @ sets
-      in clause 1 (pair (pair c (entry x n s)) e) sets [c, s, d, e, x, n] [h, hx, hn, hs] end
-    (* what a closing by the empty environment, and by a longer one, is *)
-    val vv = Var (V "v")
-    fun some_step (c, e, x, n, s) = ex (V "v") (conj (closes vv c s) (sub_ e vv x n))
-    val closing_parts =
+    (* env: |- s in environments(y), sets: for y and s and the variables of the codes *)
+    val hs = assume (mem vs (environments vy))
+    val own = List.map set_ [vy, vs]
+    fun general xs th = allSetI y (allInI s (environments vy) (allSetIs xs th))
+    fun contradiction sets goal no yes = N.absurd goal (A.in_pa sets code_bot (App (Known no, Known yes)))
+    val falsity_is_decided =
+      let val h = W.closing_of [hs] own [] code_bot
+      in general [] (decided_by [] h (orI2 (shows code_bot) (A.in_pa [] (oneg code_bot) (Lam (code_bot, Hyp code_bot))))) end
+    val falsity_does_not_hold =
+      let val h = W.closing_of [hs] own [] code_bot
+          val yes = assume (holds code_bot vs)
+      in impI (concl N.hc) (general [] (notI (concl yes) (N.absurd (bot ()) (at_value shows own hs h yes)))) end
+    val implication_is_decided =
       let
-        (* [WHY] names of their own for the inner quantifiers: they would catch the variables of the codes put for u and e *)
-        val [c, x, n, s] = List.map V ["c'", "x'", "n'", "s'"]
-        val [vc, vx, vn, vs] = List.map Var [c, x, n, s]
-        fun says u e = conj (all_set c (imp (eq u (pair vc zero)) (eq e vc)))
-          (all_sets [c, x, n, s] (imp (eq u (pair vc (entry vx vn vs))) (some_step (vc, e, vx, vn, vs))))
-        val (u', e') = (u, e)
-        val h = assume (mem (pair (Var u') (Var e')) closings)
-        val own = List.map (assume o set) [vc, vx, vn, vs]
-        fun first ([c1], sets, _) =
-              andI2 (allSetI c (impI (eq (pair c1 zero) (pair vc zero)) (#1 (pair_parts (own @ sets) (assume (eq (pair c1 zero) (pair vc zero)))))))
-                (allSetIs [c, x, n, s] (let val e = eq (pair c1 zero) (pair vc (entry vx vn vs))
-                    in impI e (raa (some_step (vc, c1, vx, vn, vs)) (notE (impE (at_with own [pair vx vn, vs] MKTDSSideConditions.pair_is_not_empty) (is_set own (pair vx vn)))
-                         (sym (#2 (pair_parts (own @ sets) (assume e)))))) end))
-          | first _ = raise MKTDS "closing_parts"
-        fun second ([c1, s1, d1, e1, x1, n1], sets, [(m, _), _, _, (hs, _)]) =
+        val sets = own @ List.map set_ [va, vb]
+        val (d1, d2) = (assume (decided va vs), assume (decided vb vs))
+        val u = oimp va vb
+        fun prove (s1, h1, p1) (s2, h2, p2) =
+          let
+            val (e1, e2) = (#3 (W.ends h1), #3 (W.ends h2))
+            val sets = s1 :: s2 :: sets
+            val h = W.closing_of [hs] sets [h1, h2] u
+            val (ca, cb, cu) = (holds va vs, holds vb vs, holds u vs)
+            val in_ = A.in_pa [s1, s2]
+            fun yes th = decided_by sets h (orI1 (shows (oneg (oimp e1 e2))) th)
+            fun result d th = andI2 d (by th (iff cu (imp ca cb)))
+            val (y1, y2, n1, n2) = (assume (shows e1), assume (shows e2), assume (shows (oneg e1)), assume (shows (oneg e2)))
+            fun not_holds c h no = notI c (contradiction sets (bot ()) no (at_value shows sets hs h (assume c)))
+            val b_true =
+              let val th = in_ (oimp e1 e2) (Lam (e1, Known y2))
+              in result (yes th) [holds_by sets h th, holds_by sets h2 y2] end
+            val a_false =
+              let val th = in_ (oimp e1 e2) (Lam (e1, App (Classical e2, Lam (oneg e2, App (Known n1, Hyp e1)))))
+              in result (yes th) [holds_by sets h th, not_holds ca h1 n1] end
+            val refuted =
+              let val th = in_ (oneg (oimp e1 e2)) (Lam (oimp e1 e2, App (Known n2, App (Hyp (oimp e1 e2), Known y1))))
+              in result (decided_by sets h (orI2 (shows (oimp e1 e2)) th)) [not_holds cu h th, holds_by sets h1 y1, not_holds cb h2 n2] end
+          in orE2 p2 b_true (orE2 p1 refuted a_false) end
+        val th = with_value d1 (fn v1 => with_value d2 (fn v2 => prove v1 v2))
+      in impI (concl N.hc) (general [a, b] (impIs [concl d1, concl d2] th)) end
+    (* the theorem th about the codes us, at the environment env *)
+    fun at_env sets env th us hs = let val y = #1 (W.any_env [env])
+      in impEs (at_with (List.map (is_set sets) us) us (allInE (at_with [is_set sets y] [y] (impE th N.hc)) env)) hs end
+    fun implied sets env (a, b) (d1, d2) = let val th = at_env sets env implication_is_decided [a, b] [d1, d2] in (andE1 th, andE2 th) end
+    val negation_is_decided =
+      let
+        val sets = own @ [set_ va]
+        val d = assume (decided va vs)
+        val (dn, th) = implied sets hs (va, code_bot) (d, allInE (at_with own [vy] falsity_is_decided) hs)
+        val no = allInE (at_with own [vy] (impE falsity_does_not_hold N.hc)) hs
+        fun says u = conj (decided u vs) (iff (holds u vs) (neg (holds va vs)))
+        val whole = andI2 dn (by [th, no] (iff (holds (oimp va code_bot) vs) (neg (holds va vs))))
+      in impI (concl N.hc) (general [a] (impI (concl d) (up_to ["code_neg"] (says (oneg va)) whole))) end
+    fun negated sets env a d = let val th = at_env sets env negation_is_decided [a] [d] in (andE1 th, andE2 th) end
+    fun connective symbol build result =
+      let
+        val sets = own @ List.map set_ [va, vb]
+        val (d1, d2) = (assume (decided va vs), assume (decided vb vs))
+        val (d, ths) = build sets (d1, d2)
+        fun says u = conj (decided u vs) (iff (holds u vs) (result (holds va vs, holds vb vs)))
+        val u = sy symbol [va, vb]
+        val u' = definiens (unfold [] u)
+      in impI (concl N.hc) (general [a, b] (impIs [concl d1, concl d2] (up_to [symbol] (says u) (andI2 d (by ths (iff (holds u' vs) (result (holds va vs, holds vb vs)))))))) end
+    val conjunction_is_decided = connective "code_and" (fn sets => fn (d1, d2) =>
+      let val (n, t1) = negated sets hs vb d2
+          val (i, t2) = implied sets hs (va, oneg vb) (d1, n)
+          val (d, t3) = negated sets hs (oimp va (oneg vb)) i
+      in (d, [t1, t2, t3]) end) (fn (p, q) => conj p q)
+    val disjunction_is_decided = connective "code_or" (fn sets => fn (d1, d2) =>
+      let val (n, t1) = negated sets hs va d1
+          val (d, t2) = implied sets hs (oneg va, vb) (n, d2)
+      in (d, [t1, t2]) end) (fn (p, q) => disj p q)
+    val () = List.app W.add_function [("code_and", 2), ("code_or", 2)]
+
+    val equation_is_decided =
+      let
+        val [p, q] = List.map MKTDSLanguage.V ["p", "q"]
+        val [vp, vq] = List.map Var [p, q]
+        val sets = own @ List.map set_ [va, vb]
+        val (hp, hq) = (assume (mem vp E.closed_terms), assume (mem vq E.closed_terms))
+        val (h1, h2) = (assume (closes vp va vs), assume (closes vq vb vs))
+        val sets = List.map A.member_set [hp, hq] @ sets
+        val h = W.closing_of [hs] sets [h1, h2] (A.equal va vb)
+        val (c, e1) = (A.equal va vb, A.equal vp vq)
+        val d = decided_by sets h (allInE (allInE E.arithmetic_decides_equations hp) hq)
+        val truth = iffI (impI (holds c vs) (at_value shows sets hs h (assume (holds c vs)))) (impI (shows e1) (holds_by sets h (assume (shows e1))))
+      in general [a, b] (allInI p E.closed_terms (allInI q E.closed_terms (impIs [concl h1, concl h2] (andI2 d truth)))) end
+
+    (* ---- bounded quantifiers ---- *)
+    fun entry y k s = W.entry y k s
+    fun below k t = ex_in l numerals (shows (A.equal (A.plus k vl) t))
+    fun each t p = all_in k numerals (imp (below vk t) (p vk))
+    (* decidedUpTo(c, y, t, s): each instance of c with y up to t is decided *)
+    val () = define_form ("decidedUpTo", ["c", "y", "t", "s"], each vt (fn k => decided vc (entry vy k vs)))
+    fun decided_up_to c y t s = sy "decidedUpTo" [c, y, t, s]
+    val quantifier_is_decided =
+      let
+        val given_ = [mem vy names, mem vz names, neg (eq vy vz), mem vs (environments vy), mem vs (environments vz), mem vc V.codes, not_free vz vc,
+                      mem vb E.closed_terms, closes vb vt vs, decided_up_to vc vy vb vs]
+        val given_hs = List.map assume given_
+        val [hy, hz, apart, env_y, env_z, hc, absent, he, ht, all_decided] = given_hs
+        val st = set_ vt
+        val sets = st :: List.map A.member_set [hy, hz, hc, he, env_y]
+        val whole = sy "bounded_all" [vy, vz, vt, vc]
+        val th = obtain (allInE (allInE (at_with sets [vy] W.codes_are_closed) hc) env_y) (fn (c', h) =>
+          let
+            val c' = Var c'
+            val (hc', h1) = (andE1 h, andE2 h)
+            val sets = A.member_set hc' :: sets
+            val absent' = impEs (at_with sets [vc, c'] (allInE (at_with sets [vy, vz] W.closing_keeps_absence) env_y)) [absent, h1]
+            val closed_ = W.closing_of [env_y, env_z] sets [h1, ht] whole
+            val e' = #3 (W.ends closed_)
+            val five = [hy, hz, apart, hc', absent']
+            fun use th = impEs (at_with sets [vy, vz, c', vb] th) (five @ [he])
+            val opened_ = open_def_with [k, l] all_decided
+            fun name_env hk = W.longer vz (hy, hk, env_z) apart             (* the longer environment, as one without z *)
+            fun some_value hk k_ = obtain (allInE (allInE (at_with sets [vy] W.codes_with_closed_terms) (E.closed_numeral hk)) hc') (fn (d, h) =>
+              let val sd = A.member_set (andE1 h)
+              in k_ (Var d, sd, andE2 h, W.closes_more sets (h1, hy, hk, andE2 h)) end)
+            val truth = each vb (fn k => holds vc (entry vy k vs))
+            val yes = assume truth
+            val shows_all =
               let
-                val u = pair c1 (entry x1 n1 s1)
-                val sets' = own @ sets
-                val (no, yes) = (eq u (pair vc zero), eq u (pair vc (entry vx vn vs)))
-                val (q1, q2) = pair_parts sets' (assume yes)
-                val (q3, q4) = pair_parts sets' q2
-                val (q5, q6) = pair_parts sets' q3
-                val h1 = move (fn w => closes d1 vc w) q4 (move (fn w => closes d1 w s1) q1 m)
-                val h2 = move (fn w => sub_ e1 d1 vx w) q6 (move (fn w => sub_ e1 d1 w n1) q5 hs)
-              in andI2 (allSetI c (impI no (raa (eq e1 vc) (notE (impE (at_with sets' [pair x1 n1, s1] MKTDSSideConditions.pair_is_not_empty) (is_set sets' (pair x1 n1)))
-                          (#2 (pair_parts sets' (assume no)))))))
-                   (allSetIs [c, x, n, s] (impI yes (exI (V "v") (conj (closes vv vc vs) (sub_ e1 vv vx vn)) d1 (andI2 h1 h2)))) end
-          | second _ = raise MKTDS "closing_parts"
-        val th = V.pair_induction ("isClosingClosed", closings) (u', e', says (Var u') (Var e')) [first, second] h
-      in allSetIs [u', e'] (impI (concl h) th) end
-    fun part_of_parts u th = impE (at_with [is_set [assume (set vc), assume (set vx), assume (set vn), assume (set vs)] u, assume (set ve)] [u, ve] closing_parts) th
-    val closing_nothing = allSetIs [c, e] (impI (closes ve vc zero)
-      (impE (at_with [assume (set vc)] [vc] (andE1 (part_of_parts (pair vc zero) (assume (closes ve vc zero))))) (refl (pair vc zero))))
-    val closing_longer =
-      let val u = pair vc (entry vx vn vs)
-      in allSetIs [c, x, n, s, e] (impI (closes ve vc (entry vx vn vs))
-           (impE (at_with (List.map (assume o set) [vc, vx, vn, vs]) [vc, vx, vn, vs] (andE2 (part_of_parts u (assume (closes ve vc (entry vx vn vs)))))) (refl u))) end
-    val someone = List.map (assume o set)
-    fun closed_by_nothing h = let val (c, _, e) = ends h in impE (at_with (someone [c, e]) [c, e] closing_nothing) h end      (* |- e = c *)
-    (* k gets d with |- closes d c s and |- e is d with n put for x *)
-    fun closed_by_more sets h k = case ends h of
-        (c, Node (_, _, [Node (_, _, [x, n]), s]), e) => obtain (impE (at_with sets [c, x, n, s, e] closing_longer) h) (fn (_, th) => k (andE1 th, andE2 th))
-      | _ => raise MKTDS "closed_by_more"
-    fun set_of_result h = let val (_, _, e) = ends h in e end
-    fun put_in facts subs sets c x n = E.given sets (MKTDSSelectorProofs.substitution_theorem_with (facts, subs) sets x n c)
-
-    (* all s in environments(y). p(s), for a statement p about codes: the longer list is handled by next, which gets what the induction gives *)
-    fun over_environments p at0 next = environment_induction vy p at0 next
-
-    val closing_is_unique =
+                val (hk, hb) = (assume (mem vk numerals), assume (below vk vb))
+                val (d', d) = let val d = fresh () in (d, Var d) end
+                val hs' = assume (A.substitution d c' vy vk)
+                val h = impE (allInE yes hk) hb
+                val th = at_value shows sets (name_env hk) (W.closes_more sets (h1, hy, hk, hs')) h
+                val sd = hd (W.result_sets hs')
+              in impE (use K.bounded_all_proved) (close_def_with [k, d', l] (sy "instancesProved" [vy, vb, c'])
+                   (allInI k numerals (allI d' (impIs [concl hb, concl hs'] (E.given [sd] th))))) end
+            fun refuted hk hb no =        (* one instance that does not hold *)
+              some_value hk (fn (d, sd, s1, h) =>
+                let
+                  val sets = sd :: sets
+                  val p = at_value undecided_ sets (name_env hk) h (impE (allInE opened_ hk) hb)
+                  val n = orE2 p (raa (shows (oneg d)) (notE no (holds_by sets h (assume (shows d))))) (assume (shows (oneg d)))
+                in obtain hb (fn (l', hl) => impEs (at_with [] [A.element hk, Var l', d] (use K.bounded_all_refuted)) [hk, andE1 hl, andE2 hl, s1, n]) end)
+            val cu = holds whole vs
+            val out =
+              let
+                val (hk, hb) = (assume (mem vk numerals), assume (below vk vb))
+                val goal = holds vc (entry vy vk vs)
+                val no = assume (neg goal)
+                val th = at_value shows sets env_y closed_ (assume cu)
+              in impI cu (allInI k numerals (impI (concl hb) (raa_not goal (contradiction sets (bot ()) (refuted hk hb no) th)))) end
+            val back = impI truth (holds_by sets closed_ shows_all)
+            val d =
+              let
+                val open_goal = assume (neg (decided whole vs))
+                val all_ = 
+                  let
+                    val (hk, hb) = (assume (mem vk numerals), assume (below vk vb))
+                    val goal = holds vc (entry vy vk vs)
+                    val no = assume (neg goal)
+                  in allInI k numerals (impI (concl hb) (raa_not goal (notE open_goal (decided_by sets closed_ (orI2 (shows e') (refuted hk hb no)))))) end
+              in raa_not (decided whole vs) (notE open_goal (decided_by sets closed_ (orI1 (shows (oneg e')) (impE (impI truth shows_all) all_)))) end
+          in andI2 d (iffI out back) end)
+      in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impIs given_ th)))) end
+    val some_is_decided =
       let
-        val own = someone [vc, ve, vw]
-        fun p s = all_sets [c, e, w] (imps [closes ve vc s, closes vw vc s] (eq ve vw))
-        val at0 = allSetIs [c, e, w] (impIs [closes ve vc zero, closes vw vc zero]
-          (trans (closed_by_nothing (assume (closes ve vc zero))) (sym (closed_by_nothing (assume (closes vw vc zero))))))
-        fun next (hx, hn, hs, ih, _) =
-          let
-            val (x, n, s) = (A.element hx, A.element hn, A.element hs)
-            val sets = List.map A.member_set [hx, hn, hs] @ own
-            val (h1, h2) = (closes ve vc (entry x n s), closes vw vc (entry x n s))
-          in allSetIs [c, e, w] (impIs [h1, h2] (closed_by_more sets (assume h1) (fn (m1, s1) => closed_by_more sets (assume h2) (fn (m2, s2) =>
-               let
-                 val (d1, d2) = (set_of_result m1, set_of_result m2)
-                 val more = result_sets s1 @ result_sets s2 @ sets
-                 val same = impEs (at_with more [vc, d1, d2] ih) [m1, m2]
-                 val s2' = move (fn w => sub_ vw w x n) (sym same) s2
-               in sym (impEs (at_with sets [x, n, ve, d1, vw] U.substitution_is_unique) [s1, s2']) end)))) end
-      in allSetI y (over_environments p at0 next) end
-
-    (* ---- closing the parts of a code ---- *)
-    val closing_application =
-      let
-        val own = someone [va, vb, vp, vq]
-        fun p s = all_sets [a, b, V "p", V "q"] (imps [closes vp va s, closes vq vb s] (closes (code_app vp vq) (code_app va vb) s))
-        fun wrap s th = allSetIs [a, b, V "p", V "q"] (impIs [closes vp va s, closes vq vb s] th)
-        val at0 =
-          let val (e1, e2) = (closed_by_nothing (assume (closes vp va zero)), closed_by_nothing (assume (closes vq vb zero)))
-              val whole = closes_nothing (is_set own (code_app va vb))
-          in wrap zero (move (fn w => closes (code_app vp w) (code_app va vb) zero) (sym e2) (move (fn w => closes (code_app w vb) (code_app va vb) zero) (sym e1) whole)) end
-        fun next (hx, hn, hs, ih, _) =
-          let
-            val (x, n, s) = (A.element hx, A.element hn, A.element hs)
-            val sets = List.map A.member_set [hx, hn, hs] @ own
-            val s' = entry x n s
-          in wrap s' (closed_by_more sets (assume (closes vp va s')) (fn (m1, s1) => closed_by_more sets (assume (closes vq vb s')) (fn (m2, s2) =>
-               let
-                 val (d1, d2) = (set_of_result m1, set_of_result m2)
-                 val more = result_sets s1 @ result_sets s2 @ sets
-                 val inner = impEs (at_with more [va, vb, d1, d2] ih) [m1, m2]
-               in closes_more (is_set more (code_app va vb) :: more) (inner, hx, hn, put_in [] [s1, s2] more (code_app d1 d2) x n) end))) end
-      in allSetI y (over_environments p at0 next) end
-    val closing_binder =
-      let
-        val own = someone [vy, va, vp]
-        fun p s = all_sets [a, V "p"] (imp (closes vp va s) (closes (code_bind vy vp) (code_bind vy va) s))
-        fun wrap s th = allSetIs [a, V "p"] (impI (closes vp va s) th)
-        val at0 = wrap zero (move (fn w => closes (code_bind vy w) (code_bind vy va) zero) (sym (closed_by_nothing (assume (closes vp va zero)))) (closes_nothing (is_set own (code_bind vy va))))
-        fun next (hx, hn, hs, ih, differ) =
-          let
-            val (x, n, s) = (A.element hx, A.element hn, A.element hs)
-            val sets = List.map A.member_set [hx, hn, hs] @ own
-            val s' = entry x n s
-            val absent = E.not_free_in (assume (set vy)) (E.closed_numeral hn)
-          in wrap s' (closed_by_more sets (assume (closes vp va s')) (fn (m1, s1) =>
-               let
-                 val d1 = set_of_result m1
-                 val more = result_sets s1 @ sets
-               in closes_more (is_set more (code_bind vy va) :: more) (impE (at_with more [va, d1] ih) m1, hx, hn, put_in [differ, absent] [s1] more (code_bind vy d1) x n) end)) end
-      in allSetI y (over_environments p at0 next) end
-    (* what has no variables, and a variable without a value *)
-    val closing_constant =
-      let
-        val own = someone [vc]
-        val none = all_set w (not_free vw vc)
-        fun p s = closes vc vc s
-        fun next (hx, hn, hs, ih, _) =
-          let val sets = List.map A.member_set [hx, hn, hs] @ own
-          in closes_more sets (ih, hx, hn, put_in [allSetE (assume none) (A.member_set hx)] [] sets vc (A.element hx) (A.element hn)) end
-      in allSetIs [y, c] (impI none (over_environments p (closes_nothing (hd own)) next)) end
-    val closing_unknown =
-      let
-        val own = someone [vy]
-        val u = A.variable vy
-        fun next (hx, hn, hs, ih, differ) =
-          let val sets = List.map A.member_set [hx, hn, hs] @ own
-          in closes_more (is_set sets u :: sets) (ih, hx, hn, put_in [differ] [] sets u (A.element hx) (A.element hn)) end
-      in allSetI y (over_environments (fn s => closes u u s) (closes_nothing (is_set own u)) next) end
-
-    (* ---- closed terms, codes and absent variables ---- *)
-    (* the value of the variable y under the environment that begins with y *)
-    val closing_variable =
-      let
-        val hx = assume (mem vy names)
-        val hn = assume (mem vn numerals)
-        val hs = assume (mem vs (environments vy))
-        val sets = List.map A.member_set [hx, hn, hs]
-        val u = A.variable vy
-        val th = closes_more (is_set sets u :: sets) (allInE (at_with sets [vy] closing_unknown) hs, hx, hn, put_in [] [] sets u vy vn)
-      in allInI y names (allInI n numerals (allInI s (environments vy) th)) end
-    (* a closed value stays as it is under a longer environment *)
-    val closing_stays =
-      let
-        val h = assume (closes ve vc vs)
-        val [hc, he, hx, hn, hs] = List.map assume [set vc, mem ve E.closed_terms, mem vx names, mem vn numerals, set vs]
-        val sets = [hc, A.member_set he, A.member_set hx, A.member_set hn, hs]
-        val th = closes_more sets (h, hx, hn, put_in [E.not_free_in (A.member_set hx) he] [] sets ve vx vn)
-      in allSetIs [c, s] (allIs [e, x, n] (impIs (List.map concl [he, hx, hn, h]) th)) end
-    val closed_terms_are_codes =
-      let val code = C.code
-      in E.closed_term_induction (t, fn u => mem u V.codes) (code [] A.pa_zero) (fn (_, p) => code [p] (A.succ (A.element p)))
-           (fn ((_, p), (_, q)) => code [p, q] (A.plus (A.element p) (A.element q))) (fn ((_, p), (_, q)) => code [p, q] (A.times (A.element p) (A.element q))) end
-    fun numeral_code h = allInE closed_terms_are_codes (E.closed_numeral h)
-    val closing_keeps_absence =
-      let
-        val hz = assume (set vz)
-        fun p s = all_sets [c, e] (imps [not_free vz vc, closes ve vc s] (not_free vz ve))
-        val own = hz :: someone [vc, ve]
-        val no = assume (not_free vz vc)
-        val at0 = let val h = assume (closes ve vc zero)
-                  in allSetIs [c, e] (impIs [concl no, concl h] (move (fn w => not_free vz w) (sym (closed_by_nothing h)) no)) end
-        fun next (hx, hn, hs, ih, _) =
-          let
-            val (x, n, s) = (A.element hx, A.element hn, A.element hs)
-            val sets = List.map A.member_set [hx, hn, hs] @ own
-            val h = assume (closes ve vc (entry x n s))
-          in allSetIs [c, e] (impIs [concl no, concl h] (closed_by_more sets h (fn (m1, s1) =>
-               let val d = set_of_result m1
-                   val more = result_sets s1 @ sets
-                   val no_d = impEs (at_with more [vc, d] ih) [no, m1]
-               in impEs (at_with more [x, vz, n, ve, d] K.substitution_keeps_absence) [E.not_free_in hz (E.closed_numeral hn), s1, no_d] end))) end
-      in allSetIs [y, z] (over_environments p at0 next) end
-    (* a code with a closed term put for a variable is a code *)
-    val codes_with_closed_terms =
-      let
-        val (sy_, ht) = (assume (set vy), assume (mem vt E.closed_terms))
-        fun q c = conj (mem ve V.codes) (sub_ ve c vy vt)
-        val body = fn c => ex e (q c)
-        fun var_case facts =
-          let val h = K.first (hd facts) val u = A.element h val sets = [sy_, A.member_set ht, A.member_set h]
-              val c = A.variable u
-              fun is e he sc = exI e (q c) (A.element he) (andI2 he sc)
-          in K.by_cases vy u (fn eq_ => move (body o A.variable) eq_ (exI e (q (A.variable vy)) vt (andI2 (allInE closed_terms_are_codes ht) (put_in [] [] sets (A.variable vy) vy vt))))
-               (fn no => is e (C.code [h] c) (put_in [no] [] sets c vy vt)) end
-        fun const_case facts =
-          let val h = K.first (hd facts) val c = sy "code_const" [A.element h]
-          in exI e (q c) c (andI2 (C.code [h] c) (put_in [] [] [sy_, A.member_set ht, A.member_set h] c vy vt)) end
-        val app_case = K.binary (fn (h1, p1) => fn (h2, p2) => obtain p1 (fn (d1, k1) => obtain p2 (fn (d2, k2) =>
-          let val c = code_app (A.element h1) (A.element h2)
-              val sets = List.map A.member_set [ht, h1, h2, andE1 k1, andE1 k2] @ [sy_]
-              val d = code_app (Var d1) (Var d2)
-          in exI e (q c) d (andI2 (C.code [andE1 k1, andE1 k2] d) (put_in [] [andE2 k1, andE2 k2] sets c vy vt)) end)))
-        val bind_case = K.binder (fn h => fn (ha, p1) =>
-          let val (u, a) = (A.element h, A.element ha)
-              val sets = [sy_] @ List.map A.member_set [ht, h, ha]
-          in K.by_cases vy u (fn eq_ => move (fn w => body (code_bind w a)) eq_ (exI e (q (code_bind vy a)) (code_bind vy a)
-                  (andI2 (move (fn w => mem (code_bind w a) V.codes) (sym eq_) (C.code [h, ha] (code_bind u a))) (put_in [] [] sets (code_bind vy a) vy vt))))
-               (fn no => obtain p1 (fn (d1, k1) => let val d = code_bind u (Var d1) in exI e (q (code_bind u a)) d
-                  (andI2 (C.code [h, andE1 k1] d) (put_in [no, E.not_free_in (A.member_set h) ht] [andE2 k1] (A.member_set (andE1 k1) :: sets) (code_bind u a) vy vt)) end)) end)
-      in allSetI y (allInI t E.closed_terms (K.code_induction body [var_case, const_case, app_case, bind_case])) end
-    val codes_are_closed =
-      let
-        val hc = assume (mem vc V.codes)
-        fun q s = conj (mem ve V.codes) (closes ve vc s)
-        fun p s = ex e (q s)
-        fun next (hx, hn, hs, ih, _) = obtain ih (fn (d, k) => obtain (allInE (allInE (at_with [A.member_set hx] [A.element hx] codes_with_closed_terms) (E.closed_numeral hn)) (andE1 k)) (fn (e', k') =>
-          let val sets = List.map A.member_set [hx, hn, hs, hc]
-          in exI e (q (entry (A.element hx) (A.element hn) (A.element hs))) (Var e') (andI2 (andE1 k') (closes_more sets (andE2 k, hx, hn, andE2 k'))) end))
-      in allSetI y (allInI c V.codes (over_environments p (exI e (q zero) vc (andI2 hc (closes_nothing (A.member_set hc)))) next)) end
+        val given_ = [mem vy names, mem vz names, neg (eq vy vz), mem vs (environments vy), mem vs (environments vz), mem vc V.codes, not_free vz vc,
+                      mem vb E.closed_terms, closes vb vt vs, decided_up_to vc vy vb vs]
+        val given_hs = List.map assume given_
+        val [hy, hz, apart, env_y, env_z, hc, absent, hb, ht, all_decided] = given_hs
+        val sets = set_ vt :: List.map A.member_set [hy, hz, hc, hb, env_y]
+        val hk = assume (mem vk numerals)
+        val h_below = assume (below vk vb)
+        val s' = entry vy vk vs
+        val env' = W.longer vz (hy, hk, env_z) apart
+        val at_k = impE (allInE (open_def_with [k, l] all_decided) hk) h_below
+        val (d', no) = negated (A.member_set env' :: sets) env' vc at_k            (* under the longer environment: not c holds iff c does not *)
+        val all_no = close_def_with [k, l] (decided_up_to (oneg vc) vy vb vs) (allInI k numerals (impI (concl h_below) d'))
+        val nc = oneg vc
+        val hn = MKTDSArithmeticSearch.code [hc] nc
+        val absent' = up_to ["code_neg", "code_imp", "implication_sign", "code_bot"] (not_free vz nc)
+                        (E.given sets (#not_free (MKTDSSideConditions.prover (absent :: sets)) vz (A.raw_term nc)))
+        val both = impEs (at_with sets [vy, vz, vs, nc, vt, vb] (impE quantifier_is_decided N.hc)) [hy, hz, apart, env_y, env_z, hn, absent', hb, ht, all_no]
+        val whole = sy "bounded_all" [vy, vz, vt, nc]
+        val (d, th) = negated sets env_y whole (andE1 both)
+        val some = ex_in k numerals (conj (below vk vb) (holds vc s'))
+        val truth = holds (oneg whole) vs
+        val all_ = each vb (fn k => holds nc (entry vy k vs))
+        val out = impI truth (raa_not some (notE (impE (iffE1 th) (assume truth)) (impE (iffE2 (andE2 both))
+                    (allInI k numerals (impI (concl h_below) (raa_not (holds nc s')
+                      (let val yes = by [no, assume (neg (holds nc s'))] (holds vc s')
+                       in notE (assume (neg some)) (exInI k (conj (below vk vb) (holds vc s')) hk (andI2 h_below yes)) end)))))))
+        val back = impI some (impE (iffE2 th) (notI (holds whole vs) (obtain (assume some) (fn (k', h) =>
+                    let val (hk', h) = (andE1 h, andE2 h)
+                        val no' = impE (impE (allE (Var k') (allI k (impI (concl hk) (impI (concl h_below) no)))) hk') (andE1 h)
+                        val n' = impE (allInE (impE (iffE1 (andE2 both)) (assume (holds whole vs))) hk') (andE1 h)
+                    in by [no', n', andE2 h] (bot ()) end))))
+        val u = sy "bounded_ex" [vy, vz, vt, vc]
+        fun says u = conj (decided u vs) (iff (holds u vs) some)
+      in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impIs given_ (up_to ["bounded_ex"] (says u) (andI2 d (iffI out back))))))) end
   end
 end;
