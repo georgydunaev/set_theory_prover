@@ -9,8 +9,8 @@
 #   (exponential_on_ray)            exp_p(sv) = c_v(s) for 0 <= s <= 1
 #   (exponential_at_zero)           exp_p(0) = p
 #   (exponential_derivative)        the derivative of exp_p at 0 is the identity
-#   (exponential_in_coordinates)    all this for Christoffel symbols on an open set of K^n
 #   (exponential_local_inverse)     exp_p has a smooth inverse near 0: these are the normal coordinates at p
+#   (exponential_in_coordinates)    all this for Christoffel symbols on an open set of K^n
 #
 # "The geodesic lasts until the time 1" is stated by a run of the field (x, v) |-> (v, A(x, v)) (long_solution.obt), so the end point is c_v(1) with
 # its velocity. [WHY] A run has estimates at both ends of the interval, an integral curve only inside, and smooth_flow.obt is about runs.
