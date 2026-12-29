@@ -653,15 +653,13 @@ in
 end
 ;
 
-(*
-\209\131 \209\130\208\181\209\128\208\188\208\176 \208\188\208\189\208\190\208\179\208\190 \208\191\208\181\209\128\208\181\208\188\208\181\208\189\208\189\209\139\209\133, \209\131 \208\176\208\186\208\186\209\131\208\188\209\131\208\187\209\143\209\130\208\190\209\128\208\176 \209\130\208\190\208\182\208\181.
-\208\181\209\129\208\187\208\184 \208\191\208\181\209\128\208\181\209\129\208\181\208\186\208\176\209\142\209\130\209\129\209\143 \208\187\208\184\209\129\209\130\209\139, \209\130\208\190 \208\191\208\190\208\180\209\129\209\130\208\176\208\189\208\190\208\178\208\186\208\176 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\176.
-*)
-(**
-!!!!
-todo: simultaneous substitution may not be successful for classes!!!
-Remark: consider situation with several substitution of the same variable!!! (might be forbidden)
-**)
+(* [WHY] Where a variable is replaced, acc lists the variables bound there. If one of them is free in the replacement,
+   the substitution would capture it: the result is NONE. The result is also NONE where the replacement has another
+   sort than the variable, and where the variable may occur in a part that substitution does not enter. A rule that
+   gets NONE raises an error, so a refused substitution proves nothing. A code spliced for a code variable is the one
+   exception: it is captured on purpose (fm_code_enters below).
+   If a list of substitutions names one variable twice, the first one counts (Variable_simSubst, active_subst).
+   The rules only use lists with one substitution. *)
 (**
 "acc" is a list of previously bounded variables.
 I cannot have classes containing them be inserted in formula.
@@ -792,8 +790,10 @@ in
       (* [WHY] SOUNDNESS (#8109): the variable matches but the object has another sort (e.g. a
          context for a Class variable). Skipping it left the variable in place,
          so ForaL/ExisR "instantiated" without substituting. Refuse instead. *)
+      (* [WHY] The quotation counter aqtcnt is not tested here: every caller in the pedestal starts a simSubst.state
+         with Nat.zero, and nothing raises it. *)
       if ((Variable_eq v x)) andalso not ((typeof va) = a) then NONE
-      else if ((Variable_eq v x)) andalso ((typeof va) = a) then   (*andalso (lvl = Nat.zero) ? no... double check*)
+      else if ((Variable_eq v x)) andalso ((typeof va) = a) then
       let
         val t = (conve va)
       in
@@ -1326,7 +1326,9 @@ fun
   (xm:Variable)
   (A:Truth.Expression)
   : Truth.Expression option =
-  Truth.Expression.simSubst (ssz_cons [] [RSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:Nat.t) *)
+  (* At the root of A no variable is bound yet and no quotation is entered. The argument lvl is not used: every
+     caller passes Nat.zero. *)
+  Truth.Expression.simSubst (ssz_cons [] [RSubst (xm,va)] Nat.zero) A
 ;
 
 fun
