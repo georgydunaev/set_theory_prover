@@ -27,17 +27,29 @@ struct
     (* ---- rules applied ---- *)
     fun tree u = judgement ("says_tree", [u])
     fun known ths p = List.find (fn th => concl th = p) ths
-    (* |- u is a tree, for u built with symbols from the known trees *)
+    (* |- u is a tree, for u built with symbols from the known trees. tree_lemmas: for a symbol f, "if v0, ... are trees, f(v0, ...) is a tree",
+       made at the first use, so that a term is not unfolded each time. *)
+    val tree_lemmas = ref [] : (string * thm) list ref
     fun true_tree hs ths u = case known ths (tree u) of
         SOME th => th
-      | NONE =>
-          let val e = O.view u
-              val u' = definiens e
-          in move tree (sym e) (case u' of
-               Node ("point_pair", _, [_, a, b]) => impEs (at_points (rule "tree_pair") [point hs a, point hs b]) [true_tree hs ths a, true_tree hs ths b]
-             | Node ("point_zero", _, _) => rule "tree_zero"
-             | Node ("point_next", _, _) => rule "tree_one"
-             | _ => raise MKTDS "true_tree: not a known tree") end
+      | NONE => (case u of
+          Node ("point_pair", _, [_, a, b]) => impEs (at_points (rule "tree_pair") [point hs a, point hs b]) [true_tree hs ths a, true_tree hs ths b]
+        | Node ("point_zero", _, _) => rule "tree_zero"
+        | Node ("point_next", _, _) => rule "tree_one"
+        | Node ("point_of_tree", _, _) => raise MKTDS "true_tree: not a known tree"
+        | Node (f, _, _ :: us) =>
+            let val th = (case List.find (fn (g, _) => f = g) (!tree_lemmas) of SOME (_, th) => th | NONE => add_tree_lemma f (length us))
+            in impEs (at_points th (List.map (point hs) us)) (List.map (true_tree hs ths) us) end
+        | _ => raise MKTDS "true_tree: not a known tree")
+    and add_tree_lemma f n =
+      let
+        val vs = List.take (leaves, n)
+        val us = List.map Var vs
+        val e = O.view (sy f (vh_ :: us))
+        val given_ = List.map (assume o tree) us
+        val th = move tree (sym e) (true_tree (List.map (fn v => assume (mem (Var v) points)) vs) given_ (definiens e))
+        val th = all_points vs (impIs (List.map concl given_) th)
+      in (tree_lemmas := (f, th) :: !tree_lemmas; th) end
     (* |- the judgement target, from a theorem of the form of a rule and the known true judgements; hidden: values for the variables that the
        conclusion does not show. Judgements about trees are proved, and so are premises about sizes. *)
     fun by_theorem th hidden hs ths target =
