@@ -2,8 +2,6 @@ rul_soundness_of_full_theory
 stm_semantic_completeness_of_full_theory
 stm_negation_completeness_of_full_theory
 stm_base_subtheory_of_full
-axm_meta_instantiation
-axm_meta_generalisation
 axm_meta_conecessitation
 def_at_most_one_binder
 def_exists_unique_binder

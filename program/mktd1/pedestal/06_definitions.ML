@@ -233,7 +233,7 @@ struct
   fun free_at (ty: Huge.Col.Expression) (bound: TyVariable list) (v: Variable) : TyVariable list =
     let val w = TyVariable_id (v, ty) in if List.exists (fn u => u = w) bound then [] else [w] end
   fun is_object_sort ty = ty = TClass orelse ty = TTruth
-  (* [WHY] The type of a code variable may be computed, as in  all t : A.Expression  of axm_meta_instantiation, so its place
+  (* [WHY] The type of a code variable may be computed, as in  all t : A.Expression , so its place
      does not say it exactly: every binder of the name binds it, except one of sort Class or Truth. *)
   fun free_code ty (bound: TyVariable list) (v: Variable) : TyVariable list =
     if List.exists (fn TyVariable_id (w, u) => Variable_eq v w andalso not (is_object_sort u)) bound then [] else [TyVariable_id (v, ty)]
@@ -1059,9 +1059,10 @@ struct
          derived from rule IfDef (mktd1/theories/type_conditionals.mktd1) *)
       "def_class_conditional",
       (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/theories/family_models.mktd1). *)
-      (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
-         content is thm_class_comprehension_at_class, a theorem (mktd1/library/epsilon_quantifiers.ML) *)
-      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"
+      (* a reflective principle. The one for class comprehension left this list on 2026-12-13 (#8241) and the one for instantiation
+         on 2026-12-29 (#3): their contents are the theorems thm_class_comprehension_at_class and thm_forall_at_class
+         (mktd1/library/epsilon_quantifiers.ML). The one for generalisation left it on 2026-12-29 too: its content is the rule ForaR. *)
+      "axm_meta_conecessitation"
       (* the definitions of the binders AtMostOne and ExistsUnique are instances of the rule BinderDef *)
       (* thm_loeb and thm_second_incompleteness left this list on 2026-12-28: they are theorems of T about codes (mktd1/library/syntax_code_loeb.ML) *) ]
 

@@ -26,7 +26,7 @@ In metaprogramming and formal reflection, three groups of operations are often c
    notation, `eval(u)` (`EEval`). White square brackets have no other meaning, and angle brackets
    denote only quotation; the ordered pair is `(a, b)` (FACTBOOK §7).
 3. **Type-Indexed Expression Translation ($\mu_A$) vs. Assignment-Indexed Valuation ($\mu^{\mathrm{val}}_\rho$):**
-   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` and `axm_meta_generalisation` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1A/symbols/mu-interpretation.html`, `MKTD1A/symbols/eval.html`): $\mu^{\mathrm{val}}_\rho(e) = \operatorname{Val}_\rho(\mu_A(e))$.
+   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`MKTD1A/symbols/mu-interpretation.html`, `MKTD1A/symbols/eval.html`): $\mu^{\mathrm{val}}_\rho(e) = \operatorname{Val}_\rho(\mu_A(e))$.
 
 The pedestal of MKTD1A has no decoding from codes back to expressions (decision `mktd1/dec`). That decoding inverts coding
 is a theorem of the book about the metatheory (`thm:decode_encode` in `010_logic.tex`).
@@ -54,7 +54,7 @@ Under this architecture:
 
 ## 3. Exact Signatures of Coding, Antiquotation, Translation, and Valuation
 
-To prevent any ambiguity between the book (`010_logic.tex`, `130_classes_as_types.tex`), the index (`axm_meta_instantiation`, `axm_meta_generalisation`), and the symbol pages (`generated/symbols/*.html`), every reflection operator is equipped with its explicit domain, codomain, valid-code carrier, and parameters:
+To prevent any ambiguity between the book (`010_logic.tex`, `130_classes_as_types.tex`), the index, and the symbol pages (`generated/symbols/*.html`), every reflection operator is equipped with its explicit domain, codomain, valid-code carrier, and parameters:
 
 ### 3.1 Syntactic Coding (`Enc`)
 For each syntactic category $A.\mathrm{Expression}$ (such as $\mathrm{Class}.\mathrm{Expression}$, $\mathrm{Variable}.\mathrm{Expression}$, or $\mathrm{Truth}.\mathrm{Expression} = \mathrm{Fm}$):
@@ -80,7 +80,7 @@ Across the project documentation and symbol pages, the letter $\mu$ appears with
 
 | Notation | Subscript Parameter | Exact Signature | Role & Where Used |
 | :--- | :--- | :--- | :--- |
-| **$\mu_A$** (Type-Indexed Translation) | Type / Conglomerate $A : \mathrm{Type}$ (e.g. $A = \mathrm{Variable}$) | $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Syntactic coercion/translation from $A$-expressions into class expressions (`130_classes_as_types.tex`; `axm_meta_generalisation`: $\mu_{\mathrm{Variable}} : \mathrm{Variable}.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$) |
+| **$\mu_A$** (Type-Indexed Translation) | Type / Conglomerate $A : \mathrm{Type}$ (e.g. $A = \mathrm{Variable}$) | $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Syntactic coercion/translation from $A$-expressions into class expressions (`130_classes_as_types.tex`: $\mu_{\mathrm{Variable}} : \mathrm{Variable}.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$) |
 | **$\operatorname{Val}_\rho$** (Semantic Valuation) | Assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Val}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ | Tarski semantic evaluation of a class expression under assignment $\rho$ (`010_logic.tex`, `130_classes_as_types.tex`) |
 | **$\mu^{\mathrm{val}}_\rho$** (Written $\mu_A$ on symbol pages with $A = \rho$) | Assignment $A = \rho : \mathrm{Variable} \to \mathrm{Class}$ | $\mu^{\mathrm{val}}_\rho : A.\mathrm{Expression} \to \mathrm{Class}$ | Combined valuation shorthand $\mu^{\mathrm{val}}_\rho(e) := \operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1A/symbols/mu-interpretation.html`) |
 
@@ -105,11 +105,11 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
 1. **Finite ML Stratification for Bounded-Depth Meta-Reasoning (`small_explanation.txt`):**
    In `program/mktd1/library/small_explanation.txt`, Georgy Dunaev observed that standard proof-assistant work operates across a fixed, bounded number of meta-levels:
    - **Level 1 (`Term` / `A.Expression`):** Object-language formulas and class expressions of MK/NBG.
-   - **Level 2 (`TermTerm`):** Meta-level inference schemas (`axm_meta_instantiation`, `axm_meta_generalisation`) and sequent rules.
+   - **Level 2 (`TermTerm`):** Meta-level inference schemas (`axm_meta_conecessitation`) and sequent rules.
    - **Level 3 (`TermTermTerm`):** Tactics and external certificate exporters.
    Fixing a finite ML stratification (`Term`, `TermTerm`) eliminates polymorphic recursion for the bounded-depth fragment ($k \le 2$) used in everyday pedestal rules.
 2. **First-Order Set Coding (`Enc_A : A.Expression → Class`) for Arbitrary Finite Depth:**
-   Finite depth of each individual syntax tree does *not* imply a single uniform depth bound for an open-ended grammar closed under arbitrary nested quotation. Whenever expressions of arbitrary finite nesting depth must be represented uniformly (as in reflection and Gödel/Löb diagonalization, including `axm_meta_instantiation` and `thm_loeb`), Obelisk encodes syntax trees into the single first-order carrier `Class` via $\operatorname{Enc}_A : A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq V_\omega \subseteq \mathrm{Class}$. Because hereditary sets in $V_\omega$ can have arbitrary finite rank while all inhabiting the same type `Class`, nested codes $\operatorname{Enc}(\text{‹}\dots\text{›}) : \mathrm{Class}$ require no infinite tower of ML type constructors.
+   Finite depth of each individual syntax tree does *not* imply a single uniform depth bound for an open-ended grammar closed under arbitrary nested quotation. Whenever expressions of arbitrary finite nesting depth must be represented uniformly (as in reflection and Gödel/Löb diagonalization, including `thm_loeb`), Obelisk encodes syntax trees into the single first-order carrier `Class` via $\operatorname{Enc}_A : A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq V_\omega \subseteq \mathrm{Class}$. Because hereditary sets in $V_\omega$ can have arbitrary finite rank while all inhabiting the same type `Class`, nested codes $\operatorname{Enc}(\text{‹}\dots\text{›}) : \mathrm{Class}$ require no infinite tower of ML type constructors.
 
 ---
 
@@ -164,6 +164,6 @@ val () = check (VerifiedTheorems.citationContext record_O11) proof_O11 stmt_O11;
 | **Quotation** | $\text{‹}e\text{›}$ | the expression that names $e$ : $A.\mathrm{Expression}$ | Raises the metalevel by one |
 | **Coding** | $\operatorname{Enc}_A(e)$ | $A.\mathrm{Expression} \to \operatorname{Code}_A \subseteq \mathrm{Class}$ | Defined on all finite AST expressions $e : A.\mathrm{Expression}$; injective on syntax |
 | **Syntactic Antiquotation (Splicing)** | $[\![ u ]\!]$ (inside $\text{‹}\dots\text{›}$) | $A.\mathrm{Expression} \to A$ | Splices the expression $u$ into the surrounding quotation; lowers the metalevel by one |
-| **Type-Indexed Expression Translation** | $\mu_A(e)$ | $A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Translates typed $A$-expressions into class expressions (`130_classes_as_types.tex` `axm_meta_generalisation`) |
+| **Type-Indexed Expression Translation** | $\mu_A(e)$ | $A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Translates typed $A$-expressions into class expressions (`130_classes_as_types.tex`) |
 | **Semantic Valuation** | $[\![ e ]\!]_\rho = \operatorname{Val}_\rho(e)$ | $\mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ (or $\mathrm{Fm} \to \mathrm{Bool}$) | Evaluates syntax in the model under assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$; not injective ($0+0 \neq 0$) |
 | **Assignment-Indexed Valuation** | $\mu^{\mathrm{val}}_\rho(e)$ (written $\mu_A(e)$ with $A=\rho$) | $A.\mathrm{Expression} \to \mathrm{Class}$ | Shorthand for $\operatorname{Val}_\rho(\mu_A(e))$ (`MKTD1A/symbols/mu-interpretation.html`) |
