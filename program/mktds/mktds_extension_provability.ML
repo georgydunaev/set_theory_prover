@@ -56,7 +56,19 @@ struct
     fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
     (* a reading with a symbol u for what it says *)
     fun with_symbol u q = let val ys = body_variables u in F.iff_trans (other_names q (right_side (unfold ys u))) (iffI (fold ys u) (unfold ys u)) end
-    val () = R.atoms := named_atom "code_proof_predicate" (fn env => with_symbol (proof_number (element (#2 (R.value_in env F.x_))))) :: !R.atoms
+    (* the reading of the formula c, which is written with the one symbol f and has the only free variable x, as holds_ n, where n is the value of x.
+       [WHY] It is an instance of one theorem in any environment; named_atom would go through the formula each time. *)
+    fun one_variable_atom (f, x, c) holds_ =
+      let
+        val (s, n) = (V "s", V "n")
+        val (hs, hn) = (assume (R.assignment (Var s)), point_of (Var n))
+        val e = assume (eq (MKTDSArithmeticModel.row (Var s) x) (element hn))
+        val th = R.reading {hs = hs, values = [(x, (e, hn))], depth = 0} c
+        val general = all_points [n] (allI s (impIs [concl hs, concl e] (F.iff_trans th (with_symbol (holds_ (element hn)) (#2 (F.sides th))))))
+      in R.atoms := (f, fn env : R.environment => fn _ =>
+           let val (e, h) = R.value_in env x
+           in impEs (allE (R.assignment_name (#hs env)) (at_points general [h])) [#hs env, e] end) :: !R.atoms end
+    val () = one_variable_atom ("code_proof_predicate", F.x_, predicate) proof_number
     (* for points f and g: the pair (f, g) is such a number <-> the judgement "f is a proof of g" is true *)
     val proof_number_meaning =
       let

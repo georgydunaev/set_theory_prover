@@ -46,20 +46,11 @@ struct
                 | NONE => raise MKTDS "predicate_of: another name")
       in {code = c, plain = plain, tree = tree, point = point_, known = fn x => (point_, absent_ x, is_tree_)} end
     fun define_predicate given_ (name, c) = (define_term (name, [], c); constructors := !constructors @ [name]; predicate_of given_ (sy name []))
-    (* a symbol for what the predicate says of the number n. [WHY] The reading of the predicate in any environment is an instance of one theorem;
-       name_reading would go through its formula each time. *)
+    (* a symbol for what the predicate says of the number n *)
     fun name_predicate (p : predicate) symbol_ =
-      let
-        val f = (case #code p of Node (f, _, _) => f | _ => raise MKTDS "name_predicate")
-        val (vs, hs, hn) = (Var (V "s"), assume (R.assignment (Var (V "s"))), point_of (Var (V "n")))
-        val e = assume (eq (MKTDSArithmeticModel.row vs bound_name) (element hn))
-        val th = R.reading {hs = hs, values = [(bound_name, (e, hn))], depth = 0} (#code p)
-        val () = define_form (symbol_, ["h", "n"], #2 (F.sides th))
-        val u = sy symbol_ [vh_, element hn]
-        val general = all_points [V "n"] (allI (V "s") (impIs [concl hs, concl e] (F.iff_trans th (with_symbol u (#2 (F.sides th))))))
-      in R.atoms := (f, fn env : R.environment => fn _ =>
-           let val (e, h) = R.value_in env bound_name
-           in impEs (allE (R.assignment_name (#hs env)) (at_points general [h])) [#hs env, e] end) :: !R.atoms end
+      let val f = (case #code p of Node (f, _, _) => f | _ => raise MKTDS "name_predicate")
+          val () = define_form (symbol_, ["h", "n"], #2 (F.sides (R.reading (R.environment_of [(bound_name, point_of (Var (V "n")))]) (#code p))))
+      in one_variable_atom (f, bound_name, #code p) (fn n => sy symbol_ [vh_, n]) end
     val truth_predicate = predicate_of (fn _ => step_facts) T
     fun of_term (p : predicate) t = sy "code_for_term" [#code p, t]                    (* the formula *)
     fun of_point (p : predicate) t = symbol "code_for_term" [#point p, t]              (* its number *)
