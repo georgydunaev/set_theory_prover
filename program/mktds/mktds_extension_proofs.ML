@@ -4,18 +4,14 @@ use "mktds/mktds_extension_inversion.ML";
 structure MKTDSExtensionProofs =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     structure O = MKTDSExtensionOrder
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion
-    val element = A.element
-    val points = P.points
     val variable = A.variable
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun number f us = sy ("number_" ^ f) us
     fun place i = List.nth (F.places, i)
     fun names n = List.take (F.places, n)

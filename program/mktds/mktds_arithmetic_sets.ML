@@ -7,7 +7,7 @@ use "mktds/mktds_arithmetic_laws.ML";
 structure MKTDSArithmeticSets =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -20,8 +20,6 @@ struct
     fun closed_ x = assume (mem (Var x) closed_terms)
     fun number x = assume (mem (Var x) numerals)
     val number_closed = E.closed_numeral
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))      (* from "some x in t. p": the two facts about x *)
     fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     val inconsistent = shows code_bot
   in

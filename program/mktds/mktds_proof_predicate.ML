@@ -6,7 +6,7 @@ use "mktds/mktds_proof_formula.ML";
 structure MKTDSCertificateLaws =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -23,10 +23,7 @@ struct
     val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun holds c s = sy "holds" [c, s]
     fun number x = assume (mem (Var x) numerals)
     structure P = MKTDSCertificates
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
@@ -170,7 +167,7 @@ end;
 functor MKTDSJudgementPredicate (structure P0 : MKTDS_JUDGEMENT_FORMULA structure K : MKTDS_JUDGEMENT_NUMBERS) =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -189,10 +186,7 @@ struct
     val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun holds c s = sy "holds" [c, s]
     fun number x = assume (mem (Var x) numerals)
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
     fun opened_pairs q th = up_to [F.pa_pair_name] q th
@@ -463,7 +457,7 @@ end;
 structure MKTDSProofNumbers =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -480,10 +474,7 @@ struct
     val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun holds c s = sy "holds" [c, s]
     fun number x = assume (mem (Var x) numerals)
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
     fun opened_pairs q th = up_to [F.pa_pair_name] q th
@@ -539,7 +530,7 @@ structure MKTDSProofPredicate =
 struct
   structure Instances = MKTDSJudgementPredicate (structure P0 = MKTDSProofFormula structure K = MKTDSProofNumbers)
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -556,10 +547,7 @@ struct
     val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun holds c s = sy "holds" [c, s]
     fun number x = assume (mem (Var x) numerals)
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
     fun opened_pairs q th = up_to [F.pa_pair_name] q th

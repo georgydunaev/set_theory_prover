@@ -6,7 +6,7 @@ use "mktds/mktds_extension_certificates.ML";
 structure MKTDSExtensionTruths =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure J = MKTDSJudgements
@@ -18,12 +18,7 @@ struct
     val vh = Var (V "h")
     val [a', b', c'] = List.map V ["a'", "b'", "c'"]
     val [va', vb', vc'] = List.map Var [a', b', c']
-    val element = A.element
-    val points = P.points
     val variable = A.variable
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun point_of v = assume (mem v points)
     val [hk, hm, hn, hp, ha, hb, hc, hd_] = List.map point_of [vk, vm, vn, vp, va, vb, vc, vd]
     val pair_ = R.point_pair
   in

@@ -6,7 +6,7 @@ use "mktds/mktds_provability.ML";
 structure MKTDSFreshNames =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
@@ -21,13 +21,7 @@ struct
     val [ve, vk, vm, vn, vp, vq, vt, vw] = List.map Var [e, k, m, n, p, q, t, w]
     val (names, codes, trees, numerals, has, element) = (A.names, V'.codes, M.trees, A.numerals, M.has, A.element)
     val (variable, sub_) = (A.variable, A.substitution)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun code_const y = sy "code_const" [y]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    val set_ = assume o set
     val set_of = A.member_set
-    fun inr u = mem u vr
   in
     fun given_consistency th = impE (impI (consistent A.pa) th) MKTDSArithmeticModel.arithmetic_is_consistent
 
@@ -46,7 +40,6 @@ struct
         val whole = class x body
         val goal = sy "isCodeClosedOver" [whole, n]
         val ys = body_variables goal
-        fun members (Node ("And", _, [p, q])) = p :: members q | members p = [p]
         fun walk i g facts =
           case g of
             Node ("AllIn", [y], [k, g]) =>
@@ -60,7 +53,7 @@ struct
                   List.foldl (fn ((h, SOME _), c) => allInE c (lift h) | ((h, NONE), c) => allInE c h) (List.nth (cs, i)) facts)
               in impEs (class_intro x body u) [su, andI2 own (List.nth (cases, i) facts)] end
           | _ => raise MKTDS "induction_over"
-        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (members (definiens (unfold ys goal))))))
+        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
         val h = assume (mem (Var x') least)
       in allInI x' least (andE2 (impE (class_elim x body (Var x')) (A.least_in h closed_))) end
     (* |- u in codes_over(n), by the clause i, from hs for its parts *)

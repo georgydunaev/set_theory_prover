@@ -4,17 +4,12 @@ use "mktds/mktds_extension_proofs.ML";
 structure MKTDSExtensionQuotations =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     fun names n = List.take (F.places, n)
     fun v i = A.variable (List.nth (F.places, i))
     fun number f us = sy ("number_" ^ f) us

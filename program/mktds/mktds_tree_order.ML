@@ -7,7 +7,7 @@ use "mktds/mktds_arithmetic_numbers.ML";
 structure MKTDSTreeOrder =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -20,8 +20,6 @@ struct
     val number_closed = E.closed_numeral
     fun is s t = shows (A.equal s t)
     fun closed_ x = assume (mem (Var x) closed_terms)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
     val code_pair = M.code_pair
     fun sides th = case concl th of Node (_, _, [_, Node (_, _, [s, t])]) => (s, t) | _ => raise MKTDS "sides"
     fun square u = times u u

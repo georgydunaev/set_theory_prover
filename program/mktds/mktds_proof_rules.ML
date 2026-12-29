@@ -8,7 +8,7 @@ use "mktds/mktds_substitution_values.ML";
 structure MKTDSProofRules =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure K = MKTDSArithmeticBounds
     structure S = MKTDSSelectorProofs
@@ -16,9 +16,6 @@ struct
     structure U = MKTDSSubstitutionValues
     val [e, p, q, t, w] = List.map V ["e", "p", "q", "t", "w"]
     val [ve, vp, vq, vt, vw] = List.map Var [e, p, q, t, w]
-    fun ors ps = Node ("Or", [], ps)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    val [bit0, bit1] = List.map (fn s => fn t => sy s [t]) ["bit0", "bit1"]
     val variable = A.variable
     (* |- p1 or ... or pn from |- pi, i = 0, 1, ... *)
     fun into ps i th = by [th] (ors ps)
@@ -50,7 +47,6 @@ struct
          two 3 A.plus, two 4 A.times] end
 
     (* |- some xs. p from th: |- p at the terms ts *)
-    fun exs xs p = List.foldr (fn (x, p) => ex x p) p xs
     fun ex_intro [] _ [] th = th
       | ex_intro (x :: xs) p (t :: ts) th = exI x (exs xs p) t (ex_intro xs (put [] t x p) ts th)
       | ex_intro _ _ _ _ = raise MKTDS "ex_intro"

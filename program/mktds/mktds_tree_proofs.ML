@@ -8,7 +8,7 @@ use "mktds/mktds_judgement_rules.ML";
 structure MKTDSTreeProofs =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure M = MKTDSArithmeticNumbers
     structure E = MKTDSArithmeticEquations
@@ -18,25 +18,16 @@ struct
     structure Model = MKTDSArithmeticModel
     val [e, k, t, w] = List.map V ["e", "k", "t", "w"]
     val [ve, vk, vt, vw] = List.map Var [e, k, t, w]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
     val (trees, names, pa) = (M.trees, A.names, A.pa)
     fun tr u = mem u trees
-    fun not_free x c = sy "NotFreeIn" [x, c]
     val sub_ = A.substitution
-    fun right_of e = case concl e of Node (_, _, [_, u]) => u | _ => raise MKTDS "right_of"
-    fun both p yes no = orE2 (by [] (disj p (neg p))) (yes (assume p)) (no (assume (neg p)))
     fun into (u, t) su prove = A.into_class (u, t) su prove
     val out = A.out_of
-    (* |- goal, from a proof of its member i *)
-    fun choose i prove goal = case goal of
-        Node ("Or", _, ps) => MKTDSDeduction.into i ps (prove (List.nth (ps, i - 1))) | _ => raise MKTDS "choose"
     fun some facts ws goal = case (goal, ws) of
         (Node ("Ex", [y], [p]), w :: ws) => exI y p w (some facts ws (put [] w y p))
       | (Node ("And", _, [p as Node (s, _, _), q]), _) =>
           if s = "isApplicationOf" orelse s = "isBinderOf" then andI2 (close_def_with [] p (by facts (definiens (unfold [] p)))) (by facts q) else by facts goal
       | _ => by facts goal
-    val set_ = assume o set
   in
     (* ---- the function ---- *)
     val junk = sy "code_const" [zero]
@@ -95,11 +86,6 @@ struct
     (* |- row2(rows, c, ∅) = tree_part(c) *)
     fun row_is sets c = trans (tree_row [is_set sets c, is_set [] zero] (c, zero)) (sym (part_def c))
     fun part_is sets c = trans (part_def c) (at_with [is_set sets c, is_set [] zero] [c, zero] tree_equation)       (* tree_part(c) = tree_step(...) *)
-    fun same_class t u f g =
-      let
-        val b = V "@e"
-        fun way (t, u, f) = let val z = fresh () val h = mem (Var z) t in allI b (allE (Var b) (allI z (impI h (f (assume h))))) end
-      in impEs (at [t, u] extensional) [way (t, u, f), way (u, t, g)] end
     (* |- tree_part(c) = u from the case i of the step: forth for a member in this case, back for the member of u; not_case j h: Bot in the case j *)
     fun part_by sets c i u forth back not_case =
       let val step = tree_step (rows, c, zero)
@@ -143,7 +129,7 @@ struct
               | not_case _ (_, facts, _) = let val [_, n, _] = parts 3 (open_def_with [fresh (), fresh (), fresh ()] (hd facts))
                                            in notE n (some (sets @ [refl c]) [va, vb] (case concl n of Node (_, _, [p]) => p | p => p)) end
           in part_by sets c 2 u forth back not_case end
-      in allSetIs [a, b] (both (tr c) yes no) end
+      in allSetIs [a, b] (two_cases (tr c) yes no) end
     fun part_app sets (a, b) = at_with (List.map (is_set sets) [a, b]) [a, b] part_of_application
     val part_of_binder =               (* all y in trees, sets a. tree_part(code_bind(y, a)) = code_bind(y, tree_part(a)) *)
       let
@@ -165,7 +151,7 @@ struct
               | not_case _ (_, facts, _) = let val [_, _, n] = parts 3 (open_def_with [fresh (), fresh (), fresh ()] (hd facts))
                                            in notE n (some [hy, sa, refl c] [vy, va] (case concl n of Node (_, _, [p]) => p | p => p)) end
           in part_by sets c 3 (code_bind vy (part va)) forth back not_case end
-      in allInI y trees (allSetI a (both (tr c) yes no)) end
+      in allInI y trees (allSetI a (two_cases (tr c) yes no)) end
     fun part_bind sets hy a = at_with [is_set sets a] [a] (allInE part_of_binder hy)
     val part_of_other =                (* all sets c. isOtherSet(c) --> tree_part(c) = the constant *)
       let
@@ -179,8 +165,8 @@ struct
     (* p(c) for a set c: c is a tree; or an application of sets, or a binder of a set with a tree as its name; or another set *)
     fun by_shape sc p on_tree on_app on_bind on_other =
       let val c = case concl sc of Node (_, _, [c]) => c | c => c
-      in both (tr c) on_tree (fn n1 => both (is_app c) (fn h => obtain h (fn (a, h) => obtain h (fn (b, h) => on_app (Var a, Var b) (parts 3 h))))
-           (fn n2 => both (is_bind c) (fn h => obtain h (fn (y, h) => obtain h (fn (a, h) => on_bind (Var y, Var a) (parts 3 h))))
+      in two_cases (tr c) on_tree (fn n1 => two_cases (is_app c) (fn h => obtain h (fn (a, h) => obtain h (fn (b, h) => on_app (Var a, Var b) (parts 3 h))))
+           (fn n2 => two_cases (is_bind c) (fn h => obtain h (fn (y, h) => obtain h (fn (a, h) => on_bind (Var y, Var a) (parts 3 h))))
              (fn n3 => on_other (impE (at_with [sc] [c] part_of_other) (close_def_with [a, b, y] (other c) (andIs [n1, n2, n3])))))) end
 
     (* ---- rules for codes, as theorems with variables ----
@@ -232,7 +218,7 @@ struct
                   val (ta, na) = (andE1 (known ha), andE2 (known ha))
                   val sets = [A.member_set hy, sa, sy_, A.member_set ta]
               in result e (part_bind sets hy a) (M.tree [hy, ta] (code_bind y (part a)), fn h =>
-                   both (eq vx y) (fn e => move (fn w => not_free vx (code_bind w (part a))) e (use sets absent_own_binder [vx, part a] []))
+                   two_cases (eq vx y) (fn e => move (fn w => not_free vx (code_bind w (part a))) e (use sets absent_own_binder [vx, part a] []))
                      (fn no => use sets absent_binder [vx, y, part a] [no, impE (allSetE na sy_) (by [U.absent_part 2 sets [y, a] h, no] (not_free vx a))])) end
           | on_bind _ _ = raise MKTDS "on_bind"
         fun on_other e = result (refl vc) e (junk_is_tree, fn _ => no_free [] [sy_] vx junk)
@@ -260,7 +246,7 @@ struct
              let val sets' = List.map (set_part o is_set sets) [a, a', b, b'] @ sets @ own
              in result (part_app sets (a', b'), part_app sets (a, b)) (use sets' put_application [vx, vt, part a, part b, part a', part b'] [i1, i2]) end,
            fn sets => fn (y, differ, no) => fn (a, a', _, i1) =>
-             both (tr y)
+             two_cases (tr y)
                (fn hy =>
                   let val sets' = List.map (set_part o is_set sets) [a, a'] @ sets @ own
                   in result (part_bind sets hy a', part_bind sets hy a) (use sets' put_binder [vx, vt, y, part a, part a'] [differ, no, i1]) end)
@@ -299,7 +285,7 @@ struct
       in case u of
            Node ("code_imp", _, [p, q]) =>
              let val (ep, eq_) = (part_of ts sets p, part_of ts sets q)
-             in trans (use sets part_of_implication [p, q] []) (trans (cong (fn w => oimp w (part q)) ep) (cong (oimp (right_of ep)) eq_)) end
+             in trans (use sets part_of_implication [p, q] []) (trans (cong (fn w => oimp w (part q)) ep) (cong (oimp (right_side ep)) eq_)) end
          | Node ("code_forall", _, [y, p]) =>
              let val hy = valOf (List.find (fn h => A.element h = y) ts)
              in trans (use sets (allInE part_of_general hy) [p] []) (cong (A.forall y) (part_of ts sets p)) end
@@ -319,7 +305,7 @@ struct
         (* |- x in the class s, for the axiom x = q with other parts: |- tree_part(x) in PA from |- q' in PA *)
         fun from (e, q) ts sets th =      (* e: |- x = q', where q opens to the same formula *)
           let val e = up_to axiom_names (eq vx q) e val e' = trans (cong part e) (part_of ts sets q)
-          in move (fn w => mem w pa) (sym e') (up_to axiom_names (mem (right_of e') pa) th) end
+          in move (fn w => mem w pa) (sym e') (up_to axiom_names (mem (right_side e') pa) th) end
         fun sub_part ts h = case concl h of         (* the substitution for the parts *)
             Node (_, _, [e, c, x, t]) =>
               impE (allE c (allE e (allInE (allInE part_of_substitution (M.tree ts x)) (M.tree ts t)))) h
@@ -345,27 +331,27 @@ struct
             | _ => raise MKTDS "propositional")
         fun instance m = R.opened_form 4 (out m) (fn ([y, c, t, e'], [hy, ht, hs, e]) =>
               let val ts = [N hy, term_tree ht] val sets = set_parts hs
-              in from (e, right_of e) ts (sets @ sets_of_ ts) (A.instantiation_member hy ht (sub_part ts hs)) end
+              in from (e, right_side e) ts (sets @ sets_of_ ts) (A.instantiation_member hy ht (sub_part ts hs)) end
             | _ => raise MKTDS "instance")
         fun distribution m = R.opened_form 4 (out m) (fn ([y, a, b], [hy, sa, sb, e]) =>
-              let val ts = [N hy] val sets = [sa, sb] val q = right_of e val q' = right_of (part_of ts sets q)
+              let val ts = [N hy] val sets = [sa, sb] val q = right_side e val q' = right_side (part_of ts sets q)
               in from (e, q) ts sets (member "distribution_axioms" q' ts (part_sets sets) [y, part a, part b] [hy]) end
             | _ => raise MKTDS "distribution")
         fun vacuous m = R.opened_form 4 (out m) (fn ([y, a], [hy, sa, no, e]) =>
-              let val ts = [N hy] val sets = [sa] val q = right_of e val q' = right_of (part_of ts sets q)
+              let val ts = [N hy] val sets = [sa] val q = right_side e val q' = right_side (part_of ts sets q)
               in from (e, q) ts sets (member "vacuous_axioms" q' ts (part_sets sets) [y, part a] [hy, part_absent sa (A.member_set hy) no]) end
             | _ => raise MKTDS "vacuous")
         fun replacement m = R.opened_form 6 (out m) (fn ([y, c, s, t, a, b], [hy, h1, h2, ha, hb, e]) =>
-              let val ts = [N hy, term_tree h1, term_tree h2] val sets = set_parts ha @ set_parts hb val q = right_of e val q' = right_of (part_of ts sets q)
+              let val ts = [N hy, term_tree h1, term_tree h2] val sets = set_parts ha @ set_parts hb val q = right_side e val q' = right_side (part_of ts sets q)
               in from (e, q) ts sets (member "replacement_axioms" q' ts (part_sets sets) [y, part c, s, t, part a, part b] [hy, h1, h2, sub_part ts ha, sub_part ts hb]) end
             | _ => raise MKTDS "replacement")
         fun induction_ m = R.opened_form 4 (out m) (fn ([y, c, a, e'], [hy, h0, h1, e]) =>
-              let val ts = [N hy] val sets = set_parts h0 @ set_parts h1 val q = right_of e val q' = right_of (part_of ts sets q)
+              let val ts = [N hy] val sets = set_parts h0 @ set_parts h1 val q = right_side e val q' = right_side (part_of ts sets q)
               in from (e, q) ts sets (member "induction_axioms" q' ts (part_sets sets) [y, part c, part a, part e'] [hy, sub_part ts h0, sub_part ts h1]) end
             | _ => raise MKTDS "induction")
         (* an axiom without unknown formulas is a tree *)
         fun plain name m =
-          let fun same ts e = let val hx = move tr (sym e) (M.tree ts (right_of e)) in move (fn w => mem w pa) (sym (is_part hx)) (in_scheme m name) end
+          let fun same ts e = let val hx = move tr (sym e) (M.tree ts (right_side e)) in move (fn w => mem w pa) (sym (is_part hx)) (in_scheme m name) end
           in if name = "reflexivity_axioms" then R.opened_form 2 (out m) (fn (_, [ht, e]) => same [term_tree ht] e | _ => raise MKTDS "plain")
              else R.opened_form 3 (out m) (fn (_, [h1, h2, h]) => R.alternatives (p vx) h [same [term_tree h1, term_tree h2], same [term_tree h1, term_tree h2]]
                                              | _ => raise MKTDS "plain") end
