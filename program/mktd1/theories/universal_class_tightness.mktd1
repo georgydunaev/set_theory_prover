@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/universal_class_size.mktd1";
 # Tightness at V splits into Cantor's inequality for sets and the global assertion that every
 # proper class admits an injection from all sets.
 section "Tightness of the universal class";

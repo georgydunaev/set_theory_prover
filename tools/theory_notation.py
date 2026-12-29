@@ -6,9 +6,11 @@ r"""Local notation in theory files (.obt): written out here, before the type che
   Section (K : OrderedField) ;                  each block up to the End takes K as its first parameter
   let R := (ring K) ;                           a local name; let inv x := (finv K x) ; has a parameter
   let x + y := (radd R x y) ;                   an infix sign: = ≠ < <= + - * /, or - x, or |x|
+  let x +_E y := (gadd (vecs E) x y) ;          a sign with a subscript, which is a parameter: a +_F b, |a|_F, 0_F
   Schema NAME (x y : F) ... := PROOF where a := t and b := u ;     names for this block alone
-  calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason
+  calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason; also with =_E
   End ;
+  (Forall (x y : A) (h : B) -> C)               a binder with several variables
   Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
 
 [WHY] The type checker keeps its small language: it never sees these forms, so an error here can make a proof fail or state
@@ -22,13 +24,24 @@ import sys
 
 TOKEN = re.compile(r'(?P<skip>\s+|#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")'
                    r"|(?P<name>\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
-                   r"|(?P<mark>:=|->|=>|=COMP=|\|-|≠|/=|<=|[():;.*|\-<=+/])")
+                   r"|(?P<mark>(?:≠|/=|<=|[=<+\-*/|])_[A-Za-z0-9']+|:=|->|=>|=COMP=|\|-|≠|/=|<=|[():;.*|\-<=+/])")
 LEVELS = [("=", "≠", "<", "<="), ("+", "-"), ("*", "/")]       # the loosest first; the first level is not repeated
 SIGNS = {sign for level in LEVELS for sign in level}
 BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf", "discouraged", "checked"}
 WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
 # These words end a term. Outside of the new forms they are names like any other.
-ENDS = {"where", "and", "by", "at"}
+ENDS = {"where", "and", "by", "at", "in"}
+NUMBERED = re.compile(r"([0-9]+_)([A-Za-z0-9']+)")             # 0_E
+
+
+def split(word):
+    """A sign without its subscript, and the subscript: +_E gives +_ and E, + gives + and "". """
+    sign, line, subscript = word.partition("_")
+    return (sign + line, subscript) if sign in SIGNS or sign == "|" else (word, "")
+
+
+def base(word):
+    return split(word)[0].rstrip("_")
 
 
 class NotationError(Exception):
@@ -37,7 +50,8 @@ class NotationError(Exception):
 
 # ---- terms ----
 # ("atom", w): a name, a numeral or a string. ("app", [t, ...]). ("abs", [x, ...], t): an argument (x. y. t).
-# ("bind", h, x, A, separator, t): (h (x : A) -> t). Only before `expand`: ("sign", s, [t, ...]) and ("calc", t, [step, ...]).
+# ("bind", h, x, A, separator, t): (h (x : A) -> t). Only before `expand`: ("sign", s, [t, ...]) and ("calc", t, [step, ...], s).
+# A sign with a subscript is s = "+_", and the subscript is its last argument. In calc, s is the subscript of =, or "".
 
 def shown(t):
     if t[0] == "atom":
@@ -122,6 +136,9 @@ class Scope:
         if name in self.bound:
             raise NotationError(f"{name} is a parameter here, so it cannot be a local name too")
         binders = {x: self.bound.get(x) for x in free(term) - set(parameters)}
+        subscript = split(name.removeprefix("prefix ").removeprefix("|x"))[1]
+        if subscript:
+            binders[subscript] = self.bound.get(subscript)
         return Scope(self.bound, {**self.lets, name: (parameters, term, binders)})
 
     def local(self, name):
@@ -140,8 +157,13 @@ class Scope:
         rest = arguments[len(parameters):]
         return ("app", [term, *rest]) if rest else term
 
-    def sign(self, sign, arguments):
+    def sign(self, sign, arguments, subscript=""):
+        """subscript: as it is written; what a sign means with this subscript goes before what it means with any."""
         name = {"-": "prefix -", "|": "|x|"}[sign] if len(arguments) == 1 else sign
+        if subscript and f"{name}_{subscript}" in self.lets:
+            name = f"{name}_{subscript}"
+        elif subscript:
+            name, arguments = name + "_", [*arguments, expand(("atom", subscript), self)]
         if name not in self.lets:
             raise NotationError(f"no notation {name} here: a let or an open declares it")
         return self.use(name, arguments)
@@ -150,7 +172,10 @@ class Scope:
 def expand(t, scope):
     kind = t[0]
     if kind == "atom":
-        return scope.use(t[1], []) if scope.local(t[1]) else t
+        if scope.local(t[1]):
+            return scope.use(t[1], [])
+        number = t[1] not in scope.bound and NUMBERED.fullmatch(t[1])
+        return scope.use(number[1], [expand(("atom", number[2]), scope)]) if number and number[1] in scope.lets else t
     if kind == "app":
         head, arguments = t[1][0], [expand(u, scope) for u in t[1][1:]]
         if head[0] == "atom" and scope.local(head[1]):
@@ -164,20 +189,22 @@ def expand(t, scope):
             raise NotationError(f"{head} is a local name, so it binds no variable")
         return ("bind", head, x, expand(a, scope), separator, expand(body, scope.binding(x)))
     if kind == "sign":
-        return scope.sign(t[1], [expand(u, scope) for u in t[2]])
-    return chain(expand(t[1], scope), [(expand(u, scope), back, expand(p, scope), place and expand(place, scope)) for u, back, p, place in t[2]], scope)
+        subscript = t[2][-1][1] if t[1].endswith("_") else ""
+        return scope.sign(t[1].rstrip("_"), [expand(u, scope) for u in (t[2][:-1] if subscript else t[2])], subscript)
+    steps = [(expand(u, scope), back, expand(p, scope), place and expand(place, scope), a and expand(a, scope)) for u, back, p, place, a in t[2]]
+    return chain(expand(t[1], scope), steps, scope, t[3])
 
 
-def chain(first, steps, scope):
+def chain(first, steps, scope, subscript):
     """calc: the steps put together by eq_trans, eq_map and eq_sym of texts/common/equality.obt."""
-    equality = scope.lets.get("=")
+    equality = scope.lets.get(f"=_{subscript}" if subscript else "=") or scope.lets.get("=_" if subscript else "=")
     if not equality or equality[1][0] != "app" or len(equality[1][1]) != 4 or equality[1][1][0] != ("atom", "Id") \
-            or [("atom", x) for x in equality[0]] != equality[1][1][2:]:
+            or [("atom", x) for x in equality[0][:2]] != equality[1][1][2:]:
         raise NotationError("calc needs a notation let x = y := (Id A x y)")
-    kind = scope.sign("=", [first, first])[1][1]
-    eq = lambda name, *rest: ("app", [("atom", name), kind, *rest])
+    kind = scope.sign("=", [first, first], subscript)[1][1]
+    eq = lambda name, *rest: ("app", [("atom", name), *rest])
     proofs, left = [], first
-    for right, back, proof, place in steps:
+    for right, back, proof, place, of in steps:
         path = difference(left, right)
         if path is None:
             raise NotationError(f"calc: a step from {shown(left)} to the same term")
@@ -187,15 +214,15 @@ def chain(first, steps, scope):
                 raise NotationError(f"calc: the step from {shown(left)} to {shown(right)} does not change a part {shown(place)}")
         a, b = part(left, path), part(right, path)
         if back:
-            proof = eq("eq_sym", b, a, proof)
+            proof = eq("eq_sym", of or kind, b, a, proof)
         if path:
             u = new_name("u", free(left) | free(right))
-            proof = eq("eq_map", kind, ("abs", [u], replaced(left, path, ("atom", u))), a, b, proof)
+            proof = eq("eq_map", of or kind, kind, ("abs", [u], replaced(left, path, ("atom", u))), a, b, proof)
         proofs.append((left, right, proof))
         left = right
     result = proofs[-1][2]
     for a, b, proof in reversed(proofs[:-1]):
-        result = eq("eq_trans", a, b, left, proof, result)
+        result = eq("eq_trans", kind, a, b, left, proof, result)
     return result
 
 
@@ -265,20 +292,25 @@ class Reader:
             return self.calc()
         if level == len(LEVELS):
             return self.application()
-        if level == 1 and self.word() == "-":
-            self.take()
-            left = ("sign", "-", [self.application()])
-            if self.word() in LEVELS[2]:
+        if level == 1 and base(self.word()) == "-":
+            sign, subscript = self.sign()
+            left = ("sign", sign, [self.application(), *subscript])
+            if base(self.word()) in LEVELS[2]:
                 # [WHY] - x * y is read in both ways, and the two are different terms.
                 self.fail(f"parentheses around the - or the {self.word()}")
         else:
             left = self.expression(level + 1)
-        while self.word() in LEVELS[level]:
-            sign = self.take()
-            left = ("sign", sign, [left, self.expression(level + 1)])
+        while base(self.word()) in LEVELS[level]:
+            sign, subscript = self.sign()
+            left = ("sign", sign, [left, self.expression(level + 1), *subscript])
             if level == 0:
                 break
         return left
+
+    def sign(self):
+        """The sign without its subscript, and the subscript as a list of terms: none or one."""
+        sign, subscript = split(self.take())
+        return sign, [("atom", subscript)] if subscript else []
 
     def begins_term(self):
         """[WHY] | is not here: in |f x| it closes, so the argument |x| is written (|x|). |- is one sign, so | -x| has a space."""
@@ -293,26 +325,42 @@ class Reader:
     def term(self):
         if self.word() == "|":
             self.take()
-            t = ("sign", "|", [self.expression(1)])
-            self.take("|")
-            return t
+            t = self.expression(1)
+            if base(self.word()) != "|":
+                self.fail("|")
+            sign, subscript = self.sign()
+            return ("sign", sign, [t, *subscript])
         if not self.begins_term():
             self.fail("a term")
         if self.word() != "(":
             return ("atom", self.take())
         self.take("(")
-        if self.named() and self.word(1) == "(" and self.named(2) and self.word(3) == ":":
-            head = self.name()
-            self.take("(")
-            x = self.name()
-            self.take(":")
-            a = self.expression()
-            self.take(")")
-            t = ("bind", head, x, a, self.take("->", "=>", "*", "|"), self.expression())
+        if self.named() and self.variables(1):
+            head, bound = self.name(), []
+            while self.word() == "(":
+                self.take("(")
+                names = [self.name()]
+                while self.named():
+                    names.append(self.name())
+                self.take(":")
+                a = self.expression()
+                self.take(")")
+                bound += [(x, a) for x in names]
+            separator, t = self.take("->", "=>", "*", "|"), self.expression()
+            for x, a in reversed(bound):
+                t = ("bind", head, x, a, separator, t)
         else:
             t = self.expression()
         self.take(")")
         return t
+
+    def variables(self, k):
+        """(x y ... : follows, k tokens from here."""
+        if self.word(k) != "(" or not self.named(k + 1):
+            return False
+        while self.named(k + 1):
+            k += 1
+        return self.word(k + 1) == ":"
 
     def argument(self):
         if not (self.word() == "(" and self.named(1) and self.word(2) == "."):
@@ -329,22 +377,26 @@ class Reader:
         return t
 
     def calc(self):
-        """calc t = u by p = v by sym q at w"""
+        """calc t = u by p = v by sym q at w in A"""
         self.take("calc")
         first, steps = self.expression(1), []
-        while self.word() == "=" or not steps:
-            self.take("=")
+        equals = self.word() if base(self.word()) == "=" else "="
+        while self.word() == equals or not steps:
+            self.take(equals)
             right = self.expression(1)
             self.take("by")
             back = self.word() == "sym"
             if back:
                 self.take()
-            proof, place = self.application(), None
+            proof, place, of = self.application(), None, None
             if self.word() == "at":
                 self.take()
                 place = self.expression(1)
-            steps.append((right, back, proof, place))
-        return ("calc", first, steps)
+            if self.word() == "in":
+                self.take()
+                of = self.application()
+            steps.append((right, back, proof, place, of))
+        return ("calc", first, steps, split(equals)[1])
 
     def parameters(self):
         """(x y : A) (f (x : A) : B) ... as (name, its own parameters, type); (x y : A) gives two."""
@@ -367,21 +419,27 @@ class Reader:
         return found
 
     def definition(self):
-        """x + y := t, - x := t, |x| := t or NAME x ... := t, as (name, parameters, t)"""
-        if self.word() == "-":
-            self.take()
-            name, parameters = "prefix -", [self.name()]
+        """x + y := t, - x := t, |x| := t or NAME x ... := t, as (name, parameters, t). A subscript is the last parameter."""
+        if base(self.word()) == "-":
+            name, subscript = split(self.take())
+            name, parameters = "prefix " + name, [self.name()]
         elif self.word() == "|":
             self.take()
-            name, parameters = "|x|", [self.name()]
-            self.take("|")
-        elif self.word(1) in SIGNS:
-            left, name = self.name(), self.take()
+            parameters = [self.name()]
+            if base(self.word()) != "|":
+                self.fail("|")
+            name, subscript = split(self.take())
+            name = "|x" + name
+        elif base(self.word(1)) in SIGNS:
+            left, (name, subscript) = self.name(), split(self.take())
             parameters = [left, self.name()]
         else:
-            name, parameters = self.name(), []
+            name, subscript, parameters = self.name(), "", []
+            if NUMBERED.fullmatch(name):
+                name, subscript = NUMBERED.fullmatch(name).groups()
             while self.named():
                 parameters.append(self.name())
+        parameters += [subscript] if subscript else []
         if len(set(parameters)) < len(parameters):
             raise NotationError(f"two parameters of {name} have one name")
         self.take(":=")
@@ -389,7 +447,11 @@ class Reader:
 
 
 def let(scope, definition):
+    """[WHY] With C declared, let x +_C y defines the sign for this C only: then the numbers, the complex numbers and the
+    vectors of any space can all have their +."""
     name, parameters, term = definition
+    if name.endswith("_") and (parameters[-1] in scope.bound or parameters[-1] in scope.lets):
+        name, parameters = name + parameters[-1], parameters[:-1]
     return scope.letting(name, parameters, expand(term, scope.binding(*parameters)))
 
 

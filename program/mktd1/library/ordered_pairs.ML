@@ -23,7 +23,7 @@
   [WHY] The structures name theorems proved elsewhere and copy no proof. The definitions of the tags and of the Dunaev
   pair stay in mktd1/pedestal/06_definitions.ML, because the definitions of the pedestal use the pair.
 **)
-
+use "mktd1/theories/projection_sets.mktd1";
 signature TAGGED_ELEMENT =
 sig
   val element : Class.Expression * Class.Expression -> Class.Expression  (* (a, n): the set a with the tag n *)

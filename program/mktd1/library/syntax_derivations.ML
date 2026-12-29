@@ -4,6 +4,7 @@
    ContextInclusion(g,h)    every formula code in the list g is in the list h.
    [WHY] Contexts are lists, and the structural rules of the pedestal may add, repeat and reorder their formulas. One rule of
    Prf_T by ContextInclusion covers them all, so no rule speaks of the place of a formula in its context. *)
+use "mktd1/library/syntax_relations.ML";
 structure SyntaxDerivationKit =
 struct
 local

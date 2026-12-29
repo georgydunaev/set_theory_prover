@@ -1,5 +1,6 @@
 (* The disjoint sum of two classes, A + B = (A x {set0}) u (B x {set1}); its size is the sum of the
    cardinalities.  The laws of addition and distributivity hold for all classes. *)
+use "mktd1/library/cardinal_products.ML";
 structure ClassSum = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct

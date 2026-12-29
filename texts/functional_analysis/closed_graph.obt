@@ -7,9 +7,46 @@
 # Compared with the notes: the same theorem, for T defined on the whole space, as in the notes. bounded_is_closed is the converse of Remark 4.4.3.
 # Premises: em (excluded middle), complete (the law of the supremum), A and B (both spaces are complete), and dc (dependent choice for numbered pairs).
 use "open_mapping.obt";
-abbrevFm IsClosedOperator (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (T : (Fun K E F)) :=
-  (KeepsLimits K E F (x. y. (Id (el (vecs F)) (T x) y))) ;
-Schema bounded_is_closed (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (T : (Fun K E F)) (l : (IsLinear K E F T)) (b : (Bounded K E F T)) : (IsClosedOperator K E F T) :=
-  (graph_keeps_limits K E F T l b) ;
-Schema closed_graph (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (A : (IsBanach K E)) (F : (NormedSpace K)) (B : (IsBanach K F)) (dc : (DependentChoice (NumberedOf (PointPair K F E)))) (T : (Fun K E F)) (l : (IsLinear K E F T)) (c : (IsClosedOperator K E F T)) : (Bounded K E F T) :=
-  (exists_elim (D. d. (bounded K E F T D (fn (x : (el (vecs E))) => (exists_elim (y. j. (fle_eq K (norm F y) (norm F (T x)) (rmul (ring K) D (norm E x)) (rmul (ring K) D (norm E x)) (norm_eq K F y (T x) (eq_sym (el (vecs F)) (T x) y (fst j))) (refl (rmul (ring K) D (norm E x))) (snd j))) ((snd d) x))))) (small_preimages em K complete F B E A dc (y. x. (Id (el (vecs F)) (T x) y)) (both (Forall (x : (el (vecs F))) -> (Forall (x' : (el (vecs F))) -> (Forall (y : (el (vecs E))) -> (Forall (y' : (el (vecs E))) -> (Forall (g : (Id (el (vecs F)) (T y) x)) -> (Forall (g' : (Id (el (vecs F)) (T y') x')) -> (Id (el (vecs F)) (T (gadd (vecs E) y y')) (gadd (vecs F) x x')))))))) (Forall (c : (rel (ring K))) -> (Forall (x : (el (vecs F))) -> (Forall (y : (el (vecs E))) -> (Forall (g : (Id (el (vecs F)) (T y) x)) -> (Id (el (vecs F)) (T (scaled E c y)) (scaled F c x)))))) (fn (y : (el (vecs F))) => (fn (y' : (el (vecs F))) => (fn (x : (el (vecs E))) => (fn (x' : (el (vecs E))) => (fn (g : (Id (el (vecs F)) (T x) y)) => (fn (g' : (Id (el (vecs F)) (T x') y')) => (eq_trans (el (vecs F)) (T (gadd (vecs E) x x')) (gadd (vecs F) (T x) (T x')) (gadd (vecs F) y y') (((fst l) x) x') (eq_map2 (el (vecs F)) (el (vecs F)) (el (vecs F)) (a. b. (gadd (vecs F) a b)) (T x) y (T x') y' g g')))))))) (fn (c : (rel (ring K))) => (fn (y : (el (vecs F))) => (fn (x : (el (vecs E))) => (fn (g : (Id (el (vecs F)) (T x) y)) => (eq_trans (el (vecs F)) (T (scaled E c x)) (scaled F c (T x)) (scaled F c y) (((snd l) c) x) (eq_map (el (vecs F)) (el (vecs F)) (z. (scaled F c z)) (T x) y g))))))) (fn (x : (el (vecs E))) => (exists_intro (x'. (Id (el (vecs F)) (T x) x')) (T x) (refl (T x)))) (fn (v : (NormSequence K F)) => (fn (u : (NormSequence K E)) => (fn (g : (Forall (n : Nat) -> (Id (el (vecs F)) (T (u n)) (v n)))) => (fn (y : (el (vecs F))) => (fn (x : (el (vecs E))) => (fn (k : (HasLimit K F v y)) => (fn (h : (HasLimit K E u x)) => (((((((c u) v) g) x) y) h) k)))))))))) ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
+open normed_signs K ;
+
+abbrevFm IsClosedOperator (T : Fun K E F) := KeepsLimits K E F (x. y. T x =_F y) ;
+Schema bounded_is_closed (T : Fun K E F) (l : IsLinear K E F T) (b : Bounded K E F T) : IsClosedOperator K E F T :=
+  graph_keeps_limits K E F T l b ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema closed_graph (complete : SupremumLaw K) (E : NormedSpace K) (A : IsBanach K E) (F : NormedSpace K)
+    (B : IsBanach K F) (dc : DependentChoice (NumberedOf (PointPair K F E))) (T : Fun K E F) (l : IsLinear K E F T)
+    (c : IsClosedOperator K E F T) : Bounded K E F T :=
+  (exists_elim
+    (D. d. (bounded K E F T D
+        (fn (x : Vec E) =>
+          (exists_elim
+            (y. j. (fle_eq K (|y|_F) (|T x|_F) (D * |x|_E) (D * |x|_E)
+                (norm_eq K F y (T x) (eq_sym (Vec F) (T x) y (fst j)))
+                (refl (D * |x|_E))
+                (snd j)))
+            ((snd d) x)))))
+    (small_preimages em K complete F B E A dc (y. x. T x =_F y)
+      (both
+        (Forall (x x' : Vec F) (y y' : Vec E) (g : T y =_F x) (g' : T y' =_F x') ->
+          T (y +_E y') =_F x +_F x')
+        (Forall (c : Scalar) (x : Vec F) (y : Vec E) (g : T y =_F x) -> T (c *_E y) =_F c *_F x)
+        (fn (y y' : Vec F) (x x' : Vec E) (g : T x =_F y) (g' : T x' =_F y') =>
+          (calc T (x +_E x')
+            =_F T x +_F T x'  by ((fst l) x) x'
+            =_F y +_F y'      by eq_map2 (Vec F) (Vec F) (Vec F) (a. b. a +_F b) (T x) y (T x') y' g g'))
+        (fn (c : Scalar) (y : Vec F) (x : Vec E) (g : T x =_F y) =>
+          (calc T (c *_E x)
+            =_F c *_F T x  by ((snd l) c) x
+            =_F c *_F y    by g)))
+      (fn (x : Vec E) => exists_intro (x'. T x =_F x') (T x) (refl (T x)))
+      (fn (v : NormSequence K F) (u : NormSequence K E) (g : (Forall (n : Nat) -> T (u n) =_F v n)) (y : Vec F) (x : Vec E) (k : HasLimit K F v y) (h : HasLimit K E u x) =>
+        ((((((c u) v) g) x) y) h) k))) ;
+
+End ;

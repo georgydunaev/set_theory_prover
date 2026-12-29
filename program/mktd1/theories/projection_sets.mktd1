@@ -1,4 +1,6 @@
 theory MKTD1A;
+use "mktd1/theories/kuratowski_injectivity.mktd1";
+use "mktd1/theories/dunaev_pair_parts.mktd1";
 # Sethood of tagged projections and of both kinds of pairs; relational value at a proper class.
 section "Sethood of projections";
 

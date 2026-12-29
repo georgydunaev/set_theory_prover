@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/cubical_spheres.mktd1";
 # The infinite chain of paths 0 -> 1 -> 2 -> ... contracts in its free Kan complex. All composites of paths of the chain, their
 # associators, pentagons and higher cells live there, so all of them exist.
 abbrevTerm Then (s t) := RelationComposition(s, t);

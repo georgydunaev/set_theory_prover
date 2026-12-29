@@ -8,7 +8,7 @@
    LogicalAxiom(z)                             of one of these or of an axiom for the connectives.
    [WHY] An axiom of T without such a letter is one closed formula, and so is a definition: their codes are members of the parameter D of
    Prov_T. ReflDec is a statement about quoted syntax, which is not in Fm_0, so it has no code. *)
-
+use "mktd1/library/syntax_derivations.ML";
 (* the code of a given name, as EncAx writes it, is in NameCodes *)
 structure SyntaxNameKit =
 struct

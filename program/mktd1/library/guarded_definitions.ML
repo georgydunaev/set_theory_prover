@@ -5,6 +5,7 @@
     Registration freezes syntax through PedestalDefinitions. No new axiom or proof
     constructor is introduced: branch proofs use the conditional laws derived from IfDef (D12) and derived
     equality transitivity. Load after eq_subst.ML. **)
+use "mktd1/library/eq_subst.ML";
 signature GUARDED_DEFINITIONS =
 sig
   type conditional

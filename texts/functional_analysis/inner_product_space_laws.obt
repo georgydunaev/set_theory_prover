@@ -4,7 +4,15 @@
 # Used by the structure (inner_product_space.obt) and by its review (inner_product_space_model.obt).
 use "complex_field.obt";
 
-abbrevFm SquaredNorm (Z : ComplexField) (H : AbelianGroup) (g : (Form H (additive (cf_ring Z)))) (q : (Map H (additive (ring (cf_reals Z))))) :=
-  (Forall (x : (el H)) -> (And (e : (Id (rel (cf_ring Z)) ((cf_real Z) (q x)) ((g x) x))) * (fle (cf_reals Z) (rzero (ring (cf_reals Z))) (q x)))) ;
-abbrevFm SpaceLaws (Z : ComplexField) (H : AbelianGroup) (scale : (Scaling (additive (cf_ring Z)) H)) (g : (Form H (additive (cf_ring Z)))) (q : (Map H (additive (ring (cf_reals Z))))) :=
-  (And (ip : (InnerProduct H (additive (cf_ring Z)) (cf_conj Z) scale (RingMul (cf_ring Z)) g)) * (SquaredNorm Z H g q)) ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+abbrevFm SquaredNorm (H : AbelianGroup) (g : Form H (additive (cf_ring Z))) (q : Map H Group) :=
+  (Forall (x : el H) -> (And (e : complex (q x) =_Z (g x) x) * 0 <= q x)) ;
+abbrevFm SpaceLaws (H : AbelianGroup) (scale : Scaling (additive (cf_ring Z)) H) (g : Form H (additive (cf_ring Z)))
+    (q : Map H Group) :=
+  (And (ip : InnerProduct H (additive (cf_ring Z)) (cf_conj Z) scale (RingMul (cf_ring Z)) g) *
+    SquaredNorm Z H g q) ;
+
+End ;

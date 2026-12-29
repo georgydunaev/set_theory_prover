@@ -76,6 +76,33 @@ class TestTheoryNotation(unittest.TestCase):
         for sign in ("≠", "/="):
             self.gives(f"Section (A : type) ; let x {sign} y := (n x y) ; Thm a : b ≠ c := q ; End ;", "Schema a (A : type) : (n b c) := q ;")
 
+    def test_subscripts(self):
+        """The subscript is the last parameter of the sign, so one definition serves every space."""
+        head = "Section (K : type) ; let F := (rel K) ; let x + y := (p x y) ; let x +_E y := (add E x y) ; let -_E x := (neg E x) ;" \
+               "let c *_E x := (sc E c x) ; let |x|_E := (norm E x) ; let 0_E := (zero E) ; let x =_E y := (Id (vec E) x y) ; let P := (prod K) ;"
+        for term, expected in {
+                "|c *_A x +_A y|_A + |z|_B": "(p (norm A (add A (sc A c x) y)) (norm B z))", "x +_P 0_P": "(add (prod K) x (zero (prod K)))",
+                "f 0_A x =_A -_A y": "(Id (vec A) (f (zero A) x) (neg A y))", "1_A": "1_A"}.items():
+            with self.subTest(term=term):
+                self.gives(f"{head} Thm a : {term} := q ; End ;", f"Schema a (K : type) : {expected} := q ;")
+        self.refuses(head + "Thm a : x <_A y := q ; End ;", "no notation <_")
+        self.gives(head + "Thm a : x =_A z := calc c *_A x =_A d *_A x by sym e in F =_A z by h ; End ;",
+                   "Schema a (K : type) : (Id (vec A) x z) := (eq_trans (vec A) (sc A c x) (sc A d x) z\n"
+                   "(eq_map (rel K) (vec A) (u. (sc A u x)) c d (eq_sym (rel K) d c e)) h) ;")
+
+    def test_a_subscript_with_its_own_meaning(self):
+        """With C declared, the definition is for this subscript only, and goes before the one for any subscript."""
+        head = "Section (K : type) ; let x +_E y := (add E x y) ; let 0_E := (zero E) ; let C := (cx K) ; let x +_C y := (plus x y) ;" \
+               "let -_C x := (minus x) ; let 0_C := (nil C) ; let x =_C y := (Id C x y) ;"
+        self.gives(head + "Thm a : f (a +_C -_C b) (a +_B 0_B) 0_C := calc a =_C b by p =_C c by q ; End ;".replace("+_C -_C b", "+_C (-_C b)"),
+                   "Schema a (K : type) : (f (plus a (minus b)) (add B a (zero B)) (nil (cx K))) := (eq_trans (cx K) a b c p q) ;")
+        self.refuses(head + "Thm a : (All (C : B) -> (P (x +_C y))) := p ; End ;", "C has another meaning here")
+
+    def test_a_binder_with_several_variables(self):
+        self.gives("Section (A : type) ; Thm a : (All (x y : A) (h : (P x)) -> (Q h y)) := (fn (x y : A) => f (x y) (z. z)) ; End ;",
+                   "Schema a (A : type) : (All (x : A) -> (All (y : A) -> (All (h : (P x)) -> (Q h y))))\n"
+                   ":= (fn (x : A) => (fn (y : A) => (f (x y) (z. z)))) ;")
+
     def test_where(self):
         self.gives("Schema a (x : A) : (P b) := (q b c) where b := (f x) and c := (g b) ;",
                    "Schema a (x : A) : (P (f x)) := (q (f x) (g (f x))) ;")

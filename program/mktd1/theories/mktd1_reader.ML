@@ -3,7 +3,8 @@
   PLAN 12 (#8480): the reader of .mktd1 files, the MKTD1A library as source text.
   Declarations, each ending with ";":
       theory MKTD1A;
-      use "file.mktd1";
+      use "mktd1/library/set_images.ML";   a library that this file needs (shared/libs/libraries.ML), before all else
+      use "file.mktd1";                    the entries of a file in the same folder, as if they stood here
       section "Title";   subsection "Title";
       abbrevFm NAME (x y) := FORMULA;      abbrevTerm NAME (x y) := CLASS;
       definition NAME (x y) : LHS <--> RHS;
@@ -33,7 +34,8 @@
   and mktd1/ansii_parser.ML, whose procedures it names; the later library files cite the lemmas it
   reads with Mktd1Reader.theorem.
 **)
-
+use "mktd1/library/seq_kit.ML";
+use "mktd1/ansii_parser.ML";
 structure Mktd1Reader =
 struct
   exception Mktd1Error of string
@@ -69,7 +71,8 @@ struct
                    if ok s then AnsiiParser.declareOperator (s, inf, length args) else ()
                | _ => ())
     end handle _ => ()
-  val _ = List.app syncDefinedHead (PedestalDefinitions.list_registered_names ())
+  fun syncDefinedHeads () = List.app syncDefinedHead (PedestalDefinitions.list_registered_names ())
+  val _ = syncDefinedHeads ()
 
   (* ---- text ---- *)
 
@@ -892,7 +895,9 @@ struct
               | go (d :: ds) =
                   (case firstWord d of
                        ("theory", _) => fail p "a file names its theory once, in its first declaration"
-                     | ("use", q) => file (dirOf p ^ quoted p q) @ go ds
+                     | ("use", q) =>
+                         if String.isPrefix "mktd1/" (quoted p q) then (Libraries.load (quoted p q); syncDefinedHeads (); go ds)
+                         else file (dirOf p ^ quoted p q) @ go ds
                      | ("section", q) => Section (1, quoted p q) :: go ds
                      | ("subsection", q) => Section (2, quoted p q) :: go ds
                      | (kw, rest) =>
@@ -946,11 +951,13 @@ struct
   (* [WHY] the files read by useIfNeeded, in the order of the library chain: the MKTD1A site
      generator writes them as one file, MKTD1A.mktd1, the "mktd1" download of the outline (#8483) *)
   val chain : string list ref = ref []
+  val _ = Libraries.read := (fn path =>
+    ((* [WHY] definitions made by SML files after the reader was loaded *)
+     syncDefinedHeads ();
+     ignore (readEntries path); chain := !chain @ [path]))
   fun useIfNeeded (path : string) : unit =
     if !CheckSelection.passedUpto then print ("[check-selection] skipped " ^ path ^ "\n")
-    else ((* [WHY] definitions made by SML files after the reader was loaded *)
-          List.app syncDefinedHead (PedestalDefinitions.list_registered_names ());
-          ignore (readEntries path); chain := !chain @ [path];
+    else (Libraries.load path;
           case CheckSelection.upto of SOME f => if f = path then CheckSelection.passedUpto := true else () | NONE => ())
 end;
 val _ = CheckSelection.theoryReader := Mktd1Reader.useIfNeeded;

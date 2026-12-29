@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/cardinal_successor.mktd1";
 # Induction on cardinals by the three cases zero, successor and limit.
 section "Limit cardinals";
 

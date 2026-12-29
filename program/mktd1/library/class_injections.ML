@@ -3,6 +3,8 @@
    and a class-injection is an injective class-function (def_class_injection). Proofs use the
    value form: two arguments in the domain with equal values are equal. The two lemmas below
    translate between the forms; the helpers apply them to a given F. *)
+use "mktd1/library/seq_kit_base.ML";
+use "mktd1/library/class_equality.ML";
 local
   open GlobVar ThmWithPrf SeqKitBase
   (* SeqKit (mktd1/library/seq_kit.ML) loads later; its equality helpers, from mktd1/library/class_equality.ML *)

@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/cubical_kan.mktd1";
 # The free Kan complex on a cubical set (K, A). Its cubes are the cubes of K and the fillers of boxes, moved by substitutions.
 # The class is the least one with these cubes, as for a W-type; the action is given by a formula, without recursion.
 section "The free Kan complex";

@@ -6,6 +6,7 @@
      X <~ Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.
    The cardinals that are sets are therefore well-ordered by membership, which gives induction on
    cardinals and induction on the size of sets. *)
+use "mktd1/library/card_order_choice.ML";
 structure CardinalKit = struct
 local
   open GlobVar ThmWithPrf SeqKit

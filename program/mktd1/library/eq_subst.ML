@@ -33,7 +33,8 @@
   Loaded by mktd1/library/foundations.ML after mktd1/library/class_equality.ML (thm_eq_refl, thm_eq_sym,
   thm_eq_trans) and before mktd1/library/universe_definitions.ML.
 **)
-
+use "mktd1/library/conditional_from_comprehension.ML";
+use "mktd1/library/class_equality.ML";
 structure EqSubst =
 struct
   local

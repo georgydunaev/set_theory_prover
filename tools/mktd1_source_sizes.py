@@ -43,12 +43,18 @@ def citing(name):
             and any(re.search(r"\b%s\b" % re.escape(lemma), text(other)) for lemma in lemmas)]
 
 
+def size(name):
+    """[WHY] The lines that name the used libraries do not count: the budget is about the proofs, and the SML files had none."""
+    with open(os.path.join(THEORIES, name), "rb") as f:
+        return sum(len(line) for line in f if not line.startswith(b'use "'))
+
+
 def rows():
     for name in sorted(os.listdir(THEORIES)):
         if name.endswith(".mktd1"):
             stem = name[: -len(".mktd1")]
             sml = os.path.join(LIBRARY, stem + ".ML")
-            src = os.path.getsize(os.path.join(THEORIES, name))
+            src = size(name)
             if os.path.exists(sml):
                 yield name, src, os.path.getsize(sml), ""
             else:

@@ -25,7 +25,9 @@
   Contexts are hypothesis lists with the newest hypothesis first (ImplR discharges the head).
   Bound-variable names matter: the pedestal compares formulas syntactically, not up to renaming.
 **)
-
+use "mktd1/library/class_injections.ML";
+use "mktd1/theories/class_maps.mktd1";
+use "mktd1/library/ordered_pairs.ML";
 structure OmegaCardinal =
 struct
 local

@@ -32,14 +32,20 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  parameters becomes a \code{Schema}. A citation gives all arguments, also inside the section. \code{(x y : A)} stands for \code{(x : A) (y : A)}.
 \item \code{let}: from there to the end of the section, the name or the sign on the left stands for the term on the right, with the arguments put for the parameters.
  \code{let inv x := (finv K x) ;} is used as \code{(inv a)}, and \code{let x + y := (radd R x y) ;} as \code{a + b}. A local name may be a numeral.
+ A sign may have a subscript, which is its last parameter: \code{let x +\_E y := (gadd (vecs E) x y) ;} is used as \code{a +\_G b}, for any name \code{G}. The norm is written
+ \code{|a|\_G} and a numeral \code{0\_G}. No blank stands between the sign and the subscript.
+ Where the subscript is a name declared before, as in \code{let C := (cf\_ring Z) ; let x +\_C y := (radd C x y) ;}, the definition is for \code{+\_C} only, and goes before
+ the one for any subscript.
 \item \code{Notation N (K : A) ; \dots\ End ;} collects such definitions, and \code{open N t ;} makes them in a section, with $t$ for \code{K}, also in a file that uses this one.
 \item \code{where b := t and c := u}, behind a declaration, makes definitions for this declaration alone. They may use its parameters.
 \item Application binds more strongly than \code{*} and \code{/}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{NOTEQ}, \code{<=} and \code{<},
  which are not repeated. \code{a - b + c} is \code{(a - b) + c}. In \code{- a * b} parentheses are required. As \code{|-} is one mark, \code{| -a|} is written with a space.
  \code{NOTEQ} is the sign $\neq$, given in the grammar by its three bytes, or \code{/=}, which means the same. The files of this repository write $\neq$.
+\item \code{(Forall (x y : A) (h : B) -> C)} stands for \code{(Forall (x : A) -> (Forall (y : A) -> (Forall (h : B) -> C)))}, and likewise with every binder.
 \item \code{calc a = b by p = c by q} is a proof of \code{a = c}. The reason \code{p} is a proof of $s=t$, where $s$ and $t$ are the smallest parts that contain every difference
  between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.
- The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that the local sign \code{=} names.
+ Where that part has another type than \code{a}, the step ends with \code{in A}, which names it. All steps have the same sign, \code{=} or \code{=\_E}.
+ The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that this local sign names.
 \end{itemize}
 A definition that uses a name $x$ is refused where $x$ is bound anew, and bound variables of a definition are renamed where an argument contains them. So a local name
 means the same everywhere. A variable with the name of a local name hides it.

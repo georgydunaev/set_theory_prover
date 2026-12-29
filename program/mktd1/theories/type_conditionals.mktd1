@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/mktd1_reader.ML";
 # The conditionals over types (#8183). In MKTD1A a type is a class and Bool is {T, F}, so the
 # conditional of types is the class conditional (rule IfDef), and each Boolean value has its own
 # theorem; the selected element lies in the selected type. MKTD3 proves the same rules.

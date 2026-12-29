@@ -46,6 +46,16 @@ Notation group_signs (G : AbelianGroup) ;
   let x ≠ y := (Not (x = y)) ;
 End ;
 
+# The signs of several groups: the subscript names the group.
+Notation groups_signs ;
+  let 0_G := (gzero G) ;
+  let x +_G y := (gadd G x y) ;
+  let -_G x := (gneg G x) ;
+  let x -_G y := (gadd G x (gneg G y)) ;
+  let x =_G y := (Id (el G) x y) ;
+  let x ≠_G y := (Not (x =_G y)) ;
+End ;
+
 Section (G : AbelianGroup) ;
 open group_signs G ;
 

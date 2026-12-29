@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/program_semantics.mktd1";
 # The substitutions of the coordinates of cubes: the maps s : omega -> omega with s(0) = 0 and s(1) = 1. The numbers 0 and 1
 # are the ends of a path, the other numbers are the directions. RelationComposition(s, t) is "first s, then t". A face, a constant
 # cube, a renaming and a diagonal are substitutions, so one action describes them all (decision mktd1/cubical-sets).
