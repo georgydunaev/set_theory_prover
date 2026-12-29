@@ -43,7 +43,7 @@ Notation group_signs (G : AbelianGroup) ;
   let - x := (gneg G x) ;
   let x - y := (gadd G x (gneg G y)) ;
   let x = y := (Id E x y) ;
-  let x /= y := (Not (x = y)) ;
+  let x ≠ y := (Not (x = y)) ;
 End ;
 
 Section (G : AbelianGroup) ;

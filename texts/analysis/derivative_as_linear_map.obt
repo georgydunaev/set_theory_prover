@@ -60,7 +60,7 @@ Schema field_derivative_to_map (K : OrderedField) (f : (FieldMap K)) (a : (rel (
   (both (IsLinear K (fieldNormed K) (fieldNormed K) (multipleOf K c)) (SmallRemainder K (fieldNormed K) (fieldNormed K) f a (multipleOf K c)) (multiple_linear K c)
     (field_small_remainder K f a c (field_derivative_small K f a c h))) ;
 
-# Conversely: for y /= a the estimate |r(y)| <= (e/2) |y - a| gives |q(y) - c| < e for the difference quotient q.
+# Conversely: for y ≠ a the estimate |r(y)| <= (e/2) |y - a| gives |q(y) - c| < e for the difference quotient q.
 Schema quotient_close (K : OrderedField) (f : (FieldMap K)) (a : (rel (ring K))) (c : (rel (ring K))) (e : (rel (ring K))) (p : (flt K (rzero (ring K)) e)) (y : (rel (ring K))) (n : (Not (Id (rel (ring K)) y a)))
     (k : (EstimateAt K f a c (rmul (ring K) (fhalf K) e) y)) : (flt K (distance K c ((differenceQuotient K f a) y)) e) :=
   (or_elim (fle K e (fabs K (rsub (ring K) ((differenceQuotient K f a) y) c))) (flt K (fabs K (rsub (ring K) ((differenceQuotient K f a) y) c)) e) (flt K (fabs K (rsub (ring K) ((differenceQuotient K f a) y) c)) e)

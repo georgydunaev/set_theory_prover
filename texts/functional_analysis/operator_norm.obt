@@ -145,7 +145,7 @@ Schema multiple_bound (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace
     (eq_sym (rel (ring K)) (norm F (scaled F a (T x))) (rmul (ring K) (fabs K a) (norm F (T x))) (norm_scaled K F a (T x))) (eq_sym (rel (ring K)) (rmul (ring K) (rmul (ring K) (fabs K a) n) (norm E x)) (rmul (ring K) (fabs K a) (rmul (ring K) n (norm E x))) (rmul_assoc (ring K) (fabs K a) n (norm E x)))
     (fmul_le K (norm F (T x)) (rmul (ring K) n (norm E x)) (fabs K a) (fabs_nonneg K a) (h x)))) ;
 
-# a bound c of a T gives the bound c/|a| of T, for a /= 0
+# a bound c of a T gives the bound c/|a| of T, for a ≠ 0
 Schema bound_of_multiple (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (a : (rel (ring K))) (T : (Fun K E F)) (c : (rel (ring K))) (p : (flt K (rzero (ring K)) (fabs K a))) (h : (BoundedBy K E F (operatorMultiple K E F a T) c)) : (BoundedBy K E F T (fquot K c (fabs K a))) :=
   (fn (x : (el (vecs E))) => (fle_eq K (fquot K (rmul (ring K) (fabs K a) (norm F (T x))) (fabs K a)) (norm F (T x)) (rmul (ring K) (finv K (fabs K a)) (rmul (ring K) c (norm E x))) (rmul (ring K) (fquot K c (fabs K a)) (norm E x))
     (eq_trans (rel (ring K)) (fquot K (rmul (ring K) (fabs K a) (norm F (T x))) (fabs K a)) (rmul (ring K) (finv K (fabs K a)) (rmul (ring K) (fabs K a) (norm F (T x)))) (norm F (T x))

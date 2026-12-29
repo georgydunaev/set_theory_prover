@@ -5,7 +5,7 @@ r"""Local notation in theory files (.obt): written out here, before the type che
 
   Section (K : OrderedField) ;                  each block up to the End takes K as its first parameter
   let R := (ring K) ;                           a local name; let inv x := (finv K x) ; has a parameter
-  let x + y := (radd R x y) ;                   an infix sign: = /= < <= + - * /, or - x, or |x|
+  let x + y := (radd R x y) ;                   an infix sign: = ≠ < <= + - * /, or - x, or |x|
   Schema NAME (x y : F) ... := PROOF where a := t and b := u ;     names for this block alone
   calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason
   End ;
@@ -22,8 +22,8 @@ import sys
 
 TOKEN = re.compile(r'(?P<skip>\s+|#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")'
                    r"|(?P<name>\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
-                   r"|(?P<mark>:=|->|=>|=COMP=|\|-|/=|<=|[():;.*|\-<=+/])")
-LEVELS = [("=", "/=", "<", "<="), ("+", "-"), ("*", "/")]       # the loosest first; the first level is not repeated
+                   r"|(?P<mark>:=|->|=>|=COMP=|\|-|≠|/=|<=|[():;.*|\-<=+/])")
+LEVELS = [("=", "≠", "<", "<="), ("+", "-"), ("*", "/")]       # the loosest first; the first level is not repeated
 SIGNS = {sign for level in LEVELS for sign in level}
 BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf", "discouraged", "checked"}
 WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
@@ -233,7 +233,8 @@ class Reader:
             if not m:
                 raise NotationError(f"line {line}: unexpected character {text[at]}")
             if m.lastgroup != "skip":
-                self.tokens.append((m.lastgroup, m.group(), line, m.start(), m.end()))
+                # /= is another way to write ≠, for a keyboard without this sign
+                self.tokens.append((m.lastgroup, "≠" if m.group() == "/=" else m.group(), line, m.start(), m.end()))
             line, at = line + m.group().count("\n"), m.end()
         self.i = 0
 
