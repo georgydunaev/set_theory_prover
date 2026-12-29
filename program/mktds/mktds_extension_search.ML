@@ -136,11 +136,11 @@ struct
     fun moved own (e1, e2) th = (* from r and r' to the points of the predicates *)
       let val th = move (fn w => own (w, w2)) e1 th in case concl e1 of Node (_, _, [_, p1]) => move (fn w => own (p1, w)) e2 th | _ => raise MKTDS "moved" end
     fun moved_to own (p1 : predicate, p2 : predicate) (e1, e2) th = (* first r', then r *)
-      move (fn w => own (w1, w)) (sym e2) (move (fn w => own (w, #point p2)) (sym e1) th)
+      move (fn w => own (w1, w)) (sym e2) (move (fn w => own (w, #point p2)) (sym e1) (renamed_to (own (#point p1, #point p2)) th))
     val [xy', xu, xw, xt] = List.map v [F.y_, F.u_, F.w_, F.t_]
     fun provable_for w t = provable_point (symbol "code_for_term" [w, t])
     fun code_provable_for r t = Pr.provable (number "code_for_term" [r, t])
-    fun all_steps w t = all_in s points (all_in k points (imp (numeral vk vs) (provable_for w (p_pair vt vk))))
+    fun all_steps w u = let val j = V "j" in all_in s points (all_in j points (imp (numeral (Var j) vs) (provable_for w (p_pair u (Var j))))) end
     fun search_own (w1, w2) b = all_in x points (all_in t points (imps [numeral vt vx, all_steps w1 vt] (all_in k points (imp (numeral vk b) (provable_for w2 (p_pair vt vk))))))
     val search_code = code_all_ [F.y_, F.u_] (oimp (code_numeral xu xy') (oimp
           (code_all_ [F.w_, F.t_] (oimp (code_numeral xt xw) (code_provable_for r (number "pa_pair" [xu, xt]))))
@@ -219,5 +219,40 @@ struct
                  | (_, Node (_, _, [p, q])) => orE2 th (by_name r (assume p)) (cases more (assume q)) | _ => raise MKTDS "untrue_after_search")
                | cases [] _ = raise MKTDS "untrue_after_search"
            in cases no_steps (impE (at_points some_rule [hx]) h_true) end)) | _ => raise MKTDS "untrue_after_search")
+    fun close_refuted_below n th =        (* |- refuted_below n, from the same with one implication after the other *)
+      let val h1 = assume (less vx n) val h2 = assume (neg (is_true vx))
+      in renamed_to (refuted_below n) (all_points [x] (impIs [concl h1, concl h2] (impEs (at_points th [hx]) [h1, h2]))) end
+    val untrue_is_refuted =           (* all numbers n. n is not true --> PA proves so for each numeral of n *)
+      with_numbers (truth_, truth_) (fn es =>
+        let
+          val claim = oimp (oneg (code_truth xn)) (A.forall F.u_ (oimp (code_numeral xu xn) (Pr.provable (number "code_neg" [number "code_for_term" [r, xu]]))))
+          fun own n (w, _) = imp (neg (is_true n)) (all_in k points (imp (numeral vk n) (provable_point (p_not (symbol "code_for_term" [w, vk])))))
+          fun below_ n ws = all_in x points (imp (less vx n) (own vx ws))
+          val th = strong_induction env0 (bound_name, claim) (fn (hm, below) =>
+            let
+              val m = element hm
+              val below = moved (below_ m) es (renamed_to (below_ m (w1, w2)) below)
+              val no = assume (neg (is_true m))
+              val (i, hi) = (V "i", point_of (Var (V "i")))          (* [WHY] not k, which search_is_provable binds *)
+              val vi = Var i
+              val h = assume (numeral vi m)
+              val hs = [hm, hi]
+              val name = name_of_numeral hs h
+              val below = close_refuted_below m below
+              val steps = let val h' = assume (numeral vt vs)
+                          in all_points [s, t] (impI (concl h') (impEs (at_points step_is_impossible [hm, hi, hs_, ht]) [name, below, no, name_of_numeral [ht, hs_] h'])) end
+              val steps = renamed_to (all_steps (#point no_step) vi) steps
+              val b = bound_number m
+              val th = members (at_points numerals_exist [point hs b], fn (hq, kq) =>
+                let val hs = hq :: hs
+                    val none = impE (at_points (impEs (at_points search_is_provable [point hs b, hm, hi]) [h, steps]) [hq]) kq
+                    val named_b = name_of_numeral (point hs b :: hs) kq
+                    val u = term_tuple (List.map (fn _ => vi) us)
+                    val same = use_law same_value_is_proved hs [element hq, u, b] [named_b, name_by hs [name] (u, b)]
+                in follow [none_below, truth_] hs untrue_after_search [name, named_b] [same, none] end)
+              val th = impI (concl no) (all_points [i] (impI (concl h) th))
+              val target = R.says env0 bound_name claim hm
+            in renamed_to target (moved_to (own m) (truth_, truth_) es th) end)
+        in moved (fn ws => all_in n points (own vn ws)) es (renamed_to (all_in n points (own vn (w1, w2))) th) end)
   end
 end;
