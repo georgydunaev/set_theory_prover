@@ -193,7 +193,12 @@ functional_analysis/symmetric_norm | The norm of a symmetric operator
 # Spectrum
 functional_analysis/eigenvalue | Eigenvalues
 functional_analysis/resolvent_set | The resolvent set and the spectrum
+functional_analysis/imaginary_unit | Square roots on the unit circle
+functional_analysis/complex_numbers_unit | The complex numbers have the number i
+functional_analysis/uniform_lower_bound | One lower bound for a square of operators
+functional_analysis/spectrum_not_empty | The spectrum is not empty
 functional_analysis/selfadjoint_spectrum | The spectrum of a self-adjoint operator
+functional_analysis/selfadjoint_spectrum_exists | The norm of a self-adjoint operator and its spectrum
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
