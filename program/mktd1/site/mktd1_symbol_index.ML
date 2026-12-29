@@ -59,7 +59,7 @@ fun write_symbol_references () =
                   val _ = remember_statement path (fn () => Truth.Expression.dStr dStr_init fm)
                 in
                   [htH2 "Defining formula",
-                   htPre (render_formula TreePrinter.Unicode ("../" ^ entries_page) path)]
+                   htPre (render_formula ("../" ^ entries_page) path)]
                 end
         val index =
           if null entries then []

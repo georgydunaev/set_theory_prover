@@ -46,13 +46,6 @@ in
       val sub = andE1 (andE1 (use (allE thm_syntax_code_induction [pairs,everything,everything]) (SyntaxClosureKit.syntaxClosedI classes steps)))
     in suppose [] (In t termCodes) (fn m => andE2 (fwd (kappa_iff pairs t) (into sub m))) end)
 
-  val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                         (* set0 = the empty set *)
-  (* e : set_i = (a,b) ==> Bot *)
-  fun numeralIsNoPair i e =
-    let val (a,b) = pairParts (#2 (dest_eq (concl e)))
-    in if i = 0 then emptyIsNoPair (eqTrans (at (eqSym emptyIsZero) e) e)
-       else negE (at (allE lem_dunaev_pair_no_empty_member [a,b]) e)
-              (rw e (In emp (pr (a,b))) (at (rw emptyIsZero (In emp (num i)) (memberOfNumeral 0 i)) e)) end
   fun numeralsDiffer i j e =
     if i < j then negE (at (use (allE lem_member_not_equal [num i,num j]) (memberOfNumeral i j)) e) e else numeralsDiffer j i (eqSym e)
   (* e : t = u, with t of the shape a and u of the shape b.  SOME proof of Bot, if the shapes differ at a tag; first and second
