@@ -179,8 +179,8 @@ val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "isFunc";
 
 val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
 val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
-(* [WHY] D11 option 2: at most one and exists unique are binder symbols defined by def_at_most_one
-   and def_exists_unique (06_definitions.ML); the constructors TpUniq / TpExisUniq are retired. *)
+(* [WHY] D11 option 2: at most one and exists unique are binder symbols defined by def_at_most_one_binder
+   and def_exists_unique_binder (06_definitions.ML); the constructors TpUniq / TpExisUniq are retired. *)
 val HPUniq     : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("AtMostOne", b));
 val HPExisUniq : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("ExistsUnique", b));
 val HPHolds    : Stmt.Expression -> Truth.Expre = HP o TpHolds;

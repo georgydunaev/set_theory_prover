@@ -50,7 +50,12 @@ struct
     ("checked alias is not a postulate",
       List.null (Thm.unchecked_assumptions (proof "CheckedAlias" (PedestalDefinitions.def_vars checked_alias)))),
     ("alias preserves formula", PedestalDefinitions.def_formula alias2 = PedestalDefinitions.def_formula postulate),
-    ("alias remains visible in definitions", Thm.defs_used (Thm.prf p2) = ["UncheckedAliasTwice"])
+    ("an alias is reported by its canonical name", Thm.defs_used (Thm.prf (Thm.AndR p1 p2)) = ["thm_loeb"]),
+    ("IfDef uses the definition, not the unchecked schema",
+      let val p = Thm.prf (Thm.IfDef Top (EVar vA) (EVar vB) vz)
+      in Thm.defs_used p = ["def_class_conditional"] andalso null (Thm.unchecked_assumptions p) andalso null (Thm.principles_used p) end),
+    ("an axiom about a defined symbol uses no definition",
+      List.all (fn th => null (Thm.defs_used (Thm.prf th))) [Thm.PairSetAx_closed, Thm.OmegaSetAx ()])
   ]
   val _ = List.app (fn (label, ok) => if ok then () else print ("[FAIL] " ^ label ^ "\n")) results
   val passed = List.length (List.filter #2 results)

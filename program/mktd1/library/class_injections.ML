@@ -33,7 +33,7 @@ local
           EInject (HP (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), p))))) => (x, p)
         | _ => err "class_injections: at-most-one"
       val wv = DefGen.fresh_var ()
-    in fwd (lift (gl_of amo) (Thm.BinderDef "def_at_most_one" xv phi [wv])) amo end
+    in fwd (lift (gl_of amo) (Thm.BinderDef "def_at_most_one_binder" xv phi [wv])) amo end
 
   val values =
     let
@@ -59,7 +59,7 @@ local
       val (yv, amo) = dest_fora (#2 (dest_iff (concl injIff)))
       val (xv, phi) = dest_amo amo
       val wv = DefGen.fresh_var ()
-      val amoDef = lift g0 (Thm.BinderDef "def_at_most_one" xv phi [wv])
+      val amoDef = lift g0 (Thm.BinderDef "def_at_most_one_binder" xv phi [wv])
       val (_, r1) = dest_fora (#2 (dest_iff (concl amoDef)))
       val (_, r2) = dest_fora r1
       val both = #1 (dest_impl r2)
