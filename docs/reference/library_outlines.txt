@@ -274,6 +274,10 @@ differential_geometry/lie_bracket | The Lie bracket of vector fields
 differential_geometry/chart_curvature | The curvature tensor in a chart
 differential_geometry/curvature_in_charts | The curvature does not depend on the chart
 differential_geometry/chart_sectional | Sectional curvature in a chart
+differential_geometry/trace | The trace of a linear map
+differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
+differential_geometry/ricci | The Ricci and scalar curvature in a chart
+differential_geometry/flat_metric | Flat metrics
 differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
