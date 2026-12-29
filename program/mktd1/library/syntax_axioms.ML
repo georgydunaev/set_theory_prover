@@ -13,14 +13,13 @@
 structure SyntaxNameKit =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit SyntaxCodeKit NameClosureKit
+  open GlobVar ThmWithPrf SeqKit CardinalKit SyntaxCodeKit NameClosureKit
   val zeroInTwo = memberOfNumeral 0 2
   (* a = b, b = c, ... ==> a = the last *)
   fun chain [e] = e
     | chain (e :: rest) = eqTrans e (chain rest)
     | chain [] = err "chain"
   val oneInTwo = memberOfNumeral 1 2
-  fun withBits k n = List.foldr (fn (b,r) => pr (num b,r)) n (four_bits k)
   (* lem_bits_0000, ..., lem_bits_1111:  |- Bits0111(n) = (set0,(set1,(set1,(set1,n)))), by the definitions of two bits and of one bit *)
   val lem_bits = List.tabulate (16, fn k =>
     let
@@ -44,18 +43,19 @@ in
   (* the code of the name s *)
   val nameTerm = nameTermBefore emp
   val emptyName = #1 (nameClosedE thm_name_codes_closed)
+  (* lem_bits_0000_longer, ..., lem_bits_1111_longer:  n in N ==> Bits0111(n) is in the class of four bits longer than N.
+     [WHY] Named (#29): the code of a name has two of these steps for each character, and proofs that cite many names repeated them. *)
+  val lem_bits_longer = List.tabulate (16, fn k => law2 ("lem_bits_" ^ bits_digits 4 k ^ "_longer") (vN,vn) (fn N => fn n =>
+    suppose [] (In n N) (fn m =>
+      let val longer = List.foldr longerI m (map (fn b => if b = 1 then oneInTwo else zeroInTwo) (four_bits k))
+          val (_,class) = dest_in (concl longer)
+      in rw (eqSym (bitsEqual k n)) (In (bits_in_front k n) class) longer end)))
+  val lem_byte_longer_is_name = DefGen.verify "lem_byte_longer_is_name" (andE2 (fwd (unf def_name_closed_cert [nameCodes]) thm_name_codes_closed))
   (* rest : n in NameCodes ==> nameTermBefore n s in NameCodes, by the lemmas above *)
   fun nameMemberBefore rest s =
     let
-      val (_,lengthen) = nameClosedE thm_name_codes_closed
-      fun by k n = eqSym (bitsEqual k n)
-      fun add (c,rest) =
-        let
-          val (high,low) = (ord c div 16,ord c mod 16)
-          val n = #1 (dest_in (concl rest))
-          val lowTerm = bits_in_front low n
-          val longer = lengthen (rest :: map (fn b => if b = 1 then oneInTwo else zeroInTwo) (four_bits high @ four_bits low))
-        in rw (by high lowTerm) (In (bits_in_front high lowTerm) nameCodes) (rw (by low n) (In (withBits high lowTerm) nameCodes) longer) end
+      fun four k m = let val (n,N) = dest_in (concl m) in use (allE (List.nth (lem_bits_longer,k)) [N,n]) m end
+      fun add (c,rest) = into lem_byte_longer_is_name (four (ord c div 16) (four (ord c mod 16) rest))
     in List.foldr add rest (String.explode s) end
   (* |- nameTerm s in NameCodes *)
   val nameMember = nameMemberBefore emptyName
