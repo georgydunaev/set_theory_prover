@@ -63,10 +63,10 @@ struct
 
     (* ---- judgements ----
        [WHY] The arguments stand in an order, and some of them several times, for which the premises of each rule have smaller numbers than its
-       conclusion: a premise fits into the conclusion part by part. S(variable u) is there since "S(y) is put for y" is a premise of the axiom
-       of induction. *)
+       conclusion: a premise fits into the conclusion part by part. 0 and S(variable u) are there since "0 is put for y" and "S(y) is put for y"
+       are premises of the axiom of induction. *)
     val tags = let fun next 0 t = [] | next n t = t :: next (n - 1) (pair zero t) in zero :: next 6 (one zero) end
-    fun padded u = pair u (pair u (pair (A.succ (variable u)) (pair u u)))
+    fun padded u = pair u (pair u (pair (pair A.pa_zero (A.succ (variable u))) (pair u u)))
     val kinds =     (* the name, the number of arguments, the body, and the facts that make it true *)
       [("says_tree", 1, fn us => hd us, fn us => []),
        ("says_name", 1, fn us => hd us, fn us => [mem (hd us) names]),
