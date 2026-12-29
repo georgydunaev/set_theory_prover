@@ -49,7 +49,7 @@ class ExportPedestalGateTests(unittest.TestCase):
         shutil.copy(ROOT / "tools/pedestal_pass.py", self.repo / "tools")
         shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
-        for name in ("tools/publish_pages.py", "tools/site_sections.py", "tools/render_inputs.py", "tools/step_memory.py",
+        for name in ("tools/publish_pages.py", "tools/outline_parts.py", "tools/site_sections.py", "tools/render_inputs.py", "tools/step_memory.py",
                      "tools/verify_pedestals.sh", "program/shared/html/symbol_systems.ML"):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.repo / name)
