@@ -264,6 +264,8 @@ differential_geometry/parallel_on_manifold | Parallel transport on a manifold
 differential_geometry/smooth_bounds | Bounds for parallel transport from smoothness
 differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/geodesics_in_charts | Geodesics under a change of charts
+differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
+differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
