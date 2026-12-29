@@ -248,18 +248,13 @@ local
     nameMemberBefore h (str c))))
   fun nibbles s = List.concat (map (fn c => [ord c div 16,ord c mod 16]) (String.explode s))
   val term = List.foldr (fn (k,n) => bits_in_front k n) emp
-  val differences = Array.array (4096,[]) : (string * Thm) list Array.array
   val members = ref ([] : (string * Thm) list)
-  fun shared key compute =
-    let val i = CharVector.foldl (fn (c,h) => (h * 31 + ord c) mod 4096) 0 key val cell = ref (Array.sub (differences,i))
-    in case List.find (fn (k,_) => k = key) (!cell) of SOME (_,v) => v
-       | NONE => let val v = compute () in Array.update (differences,i,(key,v) :: Array.sub (differences,i)); v end end
-  fun key ks = String.implode (map (fn k => chr (65 + k)) ks)
-  fun differ (js,ks) = shared (key js ^ "/" ^ key ks) (fn () => case (js,ks) of
+  (* [WHY] No table of these facts: with one, their proofs took two thirds of the memory of a long run, 60 kB for a pair of names (GitHub #111). *)
+  fun differ (js,ks) = case (js,ks) of
       (j :: js,k :: ks) => if j = k then mp (DefGen.inst_all (sameStep j) [term js,term ks]) (differ (js,ks)) else DefGen.inst_all (differentStep j k) [term js,term ks]
     | (j :: js,[]) => DefGen.inst_all (lastStep j) [term js]
     | ([],_ :: _) => mp (DefGen.inst_all turned [term ks,emp]) (differ (ks,[]))
-    | ([],[]) => err "namesDiffer: the names are equal")
+    | ([],[]) => err "namesDiffer: the names are equal"
 in
   (* |- ~ code of s = code of t *)
   fun namesDiffer (s,t) = differ (nibbles s,nibbles t)
