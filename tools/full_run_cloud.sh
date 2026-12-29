@@ -7,10 +7,10 @@
 #
 # The run is tools/regen_site_detached.sh --full: it renders and checks everything and pushes the generated files to the
 # main branches. This script prepares for it what the operator's container has: the programs, and a remote "gitlab" in the
-# three repositories, which here is GitHub. The schedule itself is a scheduled task of the cloud project, on Sundays.
+# three repositories, which here is GitHub. The schedule itself is a scheduled task of the cloud project, on Mondays.
 #
-# [WHY] (operator, 2026-12-28) Every two weeks. A schedule cannot say that, so the task starts every Sunday and this
-# script stops in the other weeks. A run that failed leaves no DONE, so the next Sunday repeats it.
+# [WHY] (operator, 2026-12-28) Every two weeks. A schedule cannot say that, so the task starts every Monday and this
+# script stops in the other weeks. A run that failed leaves no DONE, so the next Monday repeats it.
 # [WHY] --wait returns after 9 minutes because a command in a cloud session may run for 10. The machine stops soon after
 # the session has ended its turn, so the session waits until the run has finished.
 set -u
@@ -40,7 +40,9 @@ if [ "${1:-}" != --now ] && [ -n "$(find "${DONE}" -mtime -13 2>/dev/null)" ]; t
   echo "not due: the last full run was on $(cat "${DONE}")"; exit 4
 fi
 
-PACKAGES=(polyml libpolyml-dev strace gcc biber lmodern texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
+# coq: tests/test_base_rocq.py checks the theorems of BASE in Rocq. No package has CakeML: the gate names the tests that
+# did not run without it, and --wait prints their names.
+PACKAGES=(polyml libpolyml-dev strace gcc coq biber lmodern texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
           texlive-science texlive-bibtex-extra texlive-plain-generic)
 if ! dpkg -s "${PACKAGES[@]}" >/dev/null 2>&1; then
   export DEBIAN_FRONTEND=noninteractive

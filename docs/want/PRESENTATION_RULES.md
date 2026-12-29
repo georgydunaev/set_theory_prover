@@ -82,7 +82,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 - Everything in `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `DIHoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `SimplexTT/`, `ISABELLE/`, `Metamath/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
-  CSS or JS to hide or swap formula tokens.
+  CSS or JS to hide or swap formula tokens (whole rows may be hidden, see "Formulas").
 - Regenerate with
   `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
@@ -100,14 +100,16 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 - A statement has at most 160 symbols: a name, a number or a sign is one symbol (operator, 2026-12-24; `tools/check_statement_sizes.py`). A larger one is split: name its parts by definitions, and prove a long conjunction as several theorems. The entries that were larger when the limit was set are in `tests/oversized_statements.txt`; no name is added there.
 
-- A formula is shown in Unicode and in ASCII, both always visible, never in LaTeX; no button hides a notation. Every token of both is a link to its symbol page.
+- A formula is shown in Unicode and in ASCII, never in LaTeX. On the page of an entry or a symbol the ASCII forms and the
+  rows "Formula with Sorts" are hidden at first; the buttons "Show ASCII" and "Show sorts" show and hide them (operator,
+  2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link to its symbol page.
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
 - Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
   `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets
   `⟦…⟧`.
 - Every printed row carries a small badge with the metalevel of what it shows (FACTBOOK §6): `1` for
-  a formula, its schema of types and a side condition, `2` for judgments.
+  a formula, the formula with sorts and a side condition, `2` for judgments.
 - In plain-text rule displays, premises and conclusion are separated by the inference bar ` ─── `,
   not by `⊢`.
 
@@ -126,14 +128,14 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 - Index pages (`MKTD1A/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `MKTD1A/proofs/index.html`,
   `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
-  statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
+  statement, formula with sorts, proof term, what the proof uses) is only on the entry's own page: no page holds the
   tables of several entries. A link to an entry in a formula leads to its own page.
 - The page of one entity (entry, lemma, record, symbol, declaration, derivation, proof) has no header: no title, no
   navigation, no provenance line. Its title is the title of the browser tab. Index pages and outlines have a header.
 - The own page of an axiom, definition, lemma or theorem has the row "Used by": how many proofs cite it themselves, and links to
   them, the most used first; more than 20 are folded. Each system whose proofs are kept has a page of its most used entries
   (`program/shared/html/used_by.ML`).
-- The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
+- The own page of an axiom or theorem that several systems have shows the field "In Systems": all six
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a
   theorem that another one already has.

@@ -32,8 +32,8 @@ in
       val th = provableByCode D v
       val f = case ThmWithPrf.derive (#2 p) of EInject (HA (ApStmt (_,_,f))) => mk_anti f | _ => err "a statement"
       val (_,code) = dest_eq (concl (SyntaxEncodingKit.evaluate (SyntaxEncodingKit.encFormula f)))
-      (* the statement with the code written out, as the equations of Enc give it, for a small theorem *)
-      val th = if nodes < 1000 then writtenAs (SyntaxProvabilityKit.provable (D,code)) th else th
+      (* the statement with the code that the equations of Enc give for the formula *)
+      val th = provableAt (D,code) th
       val th = ThmWithPrf.InT th
       val {nodes = opened,trees,names = ns,contexts,rules} = statistics ()
     in print ("#  done: " ^ seconds start ^ " s, results " ^ Int.toString (!made) ^ " nodes, opened nodes " ^ Int.toString opened ^ ", trees " ^ Int.toString trees

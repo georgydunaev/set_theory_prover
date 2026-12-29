@@ -1,4 +1,4 @@
-# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
+# program/mktds/mktds_proof_codes.ML, mktds_selector_proofs.ML, mktds_truth_classes.ML, mktds_arithmetic.ML, mktds_arithmetic_equations.ML, mktds_arithmetic_bounds.ML, mktds_arithmetic_laws.ML, mktds_arithmetic_sets.ML, mktds_arithmetic_numbers.ML, mktds_theory_towers.ML, mktds_metalemma_verifier.ML
 
 What the theorems mean, and the paper they come from: `docs/explain/SELECTOR_PROOFS.md`. Nothing here is trusted: the
 definitions pass `MKTDSPedestal.define`, the theorems are values of `MKTDSPedestal.thm`. The pedestal was not changed for them.
@@ -55,6 +55,18 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `[WHY]` `bounded_all(y, z, t, c)` is "for all y and z, y + z = t ⟶ c" and not "for all y, y ≤ t ⟶ c": it needs no quantifier inside the
   premise. Both say the same in PA.
 - The consistency of `peano_arithmetic` is not proved. It needs its standard model.
+- `[WHY]` No class of numbers with its own + and * is defined. The closed terms, up to equality proved by PA, serve as the numbers
+  (`mktds_arithmetic_laws.ML`). If PA is consistent, this is right: PA refutes each equation between different numerals. If PA is not
+  consistent, `isProofPredicate` holds without it. So `finite_sets_have_names` may assume that PA is consistent.
+- `calculate hs s t` proves an equation by normal sums of products. `law_at` gives the instance of a law; it takes 1 ms, `rewrite` of
+  `mktds_arithmetic_equations.ML`, which builds a proof inside PA, takes much longer.
+- `[WHY]` "a is invertible modulo m" is a * x + m * y = m * z + 1. With y, no subtraction is needed, and products of invertible numbers
+  are invertible by a calculation; prime numbers and greatest common divisors do not occur.
+- `[WHY]` One relation, `tree_numbers`, gives the numbers of names, codes and proofs: all of them are trees, sets built from ∅ and {∅} by
+  pairs. The other signs {{∅}} and {{{∅}}} of the pedestal are pairs themselves, (∅, ∅) and ({∅}, {∅}).
+- `[WHY]` The number of a pair is (m + n)² + m + 2, not Cantor's (m + n)(m + n + 1)/2 + m, because it is a term of PA.
+- Only trees have numbers. The propositional axioms of `peano_arithmetic` are for any sets, so a coded formula can have proofs through formulas
+  that are no codes; `proof_names` does not name these proofs.
 
 ## Towers of theories
 

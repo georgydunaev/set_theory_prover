@@ -498,9 +498,9 @@ val piCharacterization =
           case euFm of
               EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), p))))) => (v, p)
             | _ => err "piCharacterization: ExistsUnique"
-        val uDef = Thm.BinderDef "def_exists_unique" yv phi []
+        val uDef = Thm.BinderDef "def_exists_unique_binder" yv phi []
         val other = DefGen.fresh_var ()
-        val amoDef = Thm.BinderDef "def_at_most_one" yv phi [other]
+        val amoDef = Thm.BinderDef "def_at_most_one_binder" yv phi [other]
         val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
         val gc = cPrem2 :: cPrem1 :: g0
         val xcD = rw (lift gc domEq) (In (EVar cvx) D) (hyp gc cPrem1)
@@ -713,7 +713,7 @@ val piFunctionAbstraction =
     (* Uniqueness: AtMostOne f. phi *)
     val gv = vg
     val g = EVar gv
-    val amoDef = Thm.BinderDef "def_at_most_one" vf phi [gv]
+    val amoDef = Thm.BinderDef "def_at_most_one_binder" vf phi [gv]
     val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
     val ga = amoPrem :: g0
     val ha = hyp ga amoPrem
@@ -735,7 +735,7 @@ val piFunctionAbstraction =
       (fold_forall_pred def_family_equality_over_cert [f,g,dom g] uv (impI fgAtU))
     val fgEq = use (allE (lift ga piExt) [B, f, g]) (andI (andI (andE1 pf) (andE1 pg)) famFG)
     val amoTh = bwd (lift g0 amoDef) (allI vf (allI gv (impI fgEq)))
-    val euDef = lift g0 (Thm.BinderDef "def_exists_unique" vf phi [])
+    val euDef = lift g0 (Thm.BinderDef "def_exists_unique_binder" vf phi [])
   in
     allI vG (allI vF (impI (bwd euDef (andI exTh amoTh))))
   end

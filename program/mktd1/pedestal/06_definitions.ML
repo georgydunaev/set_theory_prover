@@ -47,6 +47,8 @@ sig
   val register_alias : string -> def_cert -> def_cert
   (* true for a name registered by register_alias (a second name of an existing definition) *)
   val is_alias : string -> bool
+  (* the name under which the definition was made; the name itself if it is no alias *)
+  val canonical_name : string -> string
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
@@ -106,7 +108,7 @@ sig
   val new_class_binder_definition :
     { name : string, symbol : string, var : Variable, body_var : Variable,
       aux_bound : Variable list, rhs : Class.Expression } -> binder_cert
-  (* As for predicates and operators, a binder definition has a name (def_description) and
+  (* As for predicates and operators, a binder definition has a name (def_description_binder) and
      defines a symbol (Description, the string carried by TpBinder / CpBinder).  The functions
      below take the definition name, except is_binder_symbol. *)
   val is_binder_symbol : string -> bool
@@ -164,7 +166,33 @@ struct
     kind : def_kind
   }
 
+  (* The definitions, the newest one first, and the same entries by their names and by the symbols that they define.
+     [WHY] SOUNDNESS: enter is the only function that writes here, and an entry is compared as before; the hash only says where to look.
+     A symbol is entered first: if the program is interrupted in between, the symbol counts as defined and never gets a definition.
+     [WHY] An index: every formula of a new definition asks for each of its symbols. With a list alone, the search was
+     80% of the time of a proof on codes, which makes thousands of definitions (GitHub #38). *)
+  type definition_index = (string * def_cert) list Array.array
   val registry : (string * def_cert) list ref = ref []
+  val by_name : definition_index = Array.array (16384, [])
+  val by_pred_symbol : definition_index = Array.array (16384, [])
+  val by_class_symbol : definition_index = Array.array (16384, [])
+  fun index_slot (s: string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 16384) 0 s
+  fun entries_at (index: definition_index) (s: string) = Array.sub (index, index_slot s)
+  fun enter (name: string, cert: def_cert) : unit =
+    let
+      fun add index key = Array.update (index, index_slot key, (name, cert) :: entries_at index key)
+      fun add_class (EInject (HC (CpSymbol (sym, _, _)))) = add by_class_symbol sym
+        | add_class _ = raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
+    in
+      (case #kind cert of
+           PredDef {lhs = EInject (HP (TpSymbol (sym, _, _))), ...} => add by_pred_symbol sym
+         | PredDef _ => raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
+         | ClassDef {lhs, ...} => add_class lhs
+         | MembershipClassDef {lhs_class, ...} => add_class lhs_class
+         | GeneralDef _ => ());
+      add by_name name;
+      registry := (name, cert) :: !registry
+    end
 
   datatype binder_rhs = BinderFormula of Truth.Expression | BinderClass of Class.Expression
   type binder_cert = {
@@ -738,27 +766,28 @@ struct
              | _ => lhs_sample = f)
       | _ => lhs_sample = f
 
-  fun is_bare_var_class (EVar _) : bool = true
-    | is_bare_var_class _ = false
-
-  fun all_bare_vars_class (ts: Class.Expression list) : bool =
-    List.all is_bare_var_class ts
-
   fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
     List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
 
+  (* only a symbol has a definition (see enter), so another expression is the head of none *)
   fun is_pred_head_registered (lhs_sample: Truth.Expression) : bool =
-    List.exists
-      (fn (_, c) => case #kind c of
-         PredDef {lhs, ...} => same_pred_head lhs_sample lhs
-       | _ => false) (!registry)
+    case lhs_sample of
+        EInject (HP (TpSymbol (sym, _, _))) =>
+          List.exists
+            (fn (_, c) => case #kind c of
+               PredDef {lhs, ...} => same_pred_head lhs_sample lhs
+             | _ => false) (entries_at by_pred_symbol sym)
+      | _ => false
 
   fun is_class_head_registered (lhs_sample: Class.Expression) : bool =
-    List.exists
-      (fn (_, c) => case #kind c of
-         ClassDef {lhs, ...} => same_class_head lhs_sample lhs
-       | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
-       | _ => false) (!registry)
+    case lhs_sample of
+        EInject (HC (CpSymbol (sym, _, _))) =>
+          List.exists
+            (fn (_, c) => case #kind c of
+               ClassDef {lhs, ...} => same_class_head lhs_sample lhs
+             | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
+             | _ => false) (entries_at by_class_symbol sym)
+      | _ => false
 
   fun is_user_pred_symbol_registered (sym: string) : bool =
     is_pred_head_registered (EInject (HP (TpSymbol (sym, false, []))))
@@ -851,13 +880,13 @@ struct
           raise PedestalDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
 
   fun lookup_raw (name: string) : def_cert option =
-    Option.map #2 (List.find (fn (nm, _) => nm = name) (!registry))
+    Option.map #2 (List.find (fn (nm, _) => nm = name) (entries_at by_name name))
 
   fun is_registered (name: string) : bool =
     Option.isSome (lookup_raw name)
 
   fun list_registered_names () : string list =
-    List.map #1 (!registry)
+    List.rev (List.map #1 (!registry))
 
   fun validate_name_and_vars (name: string) (all_lvars: Variable list) : unit =
     if String.size name = 0 then
@@ -916,7 +945,7 @@ struct
         unchecked_assumption = NONE,
         kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -952,7 +981,7 @@ struct
         unchecked_assumption = NONE,
         kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1014,7 +1043,7 @@ struct
           rhs = rhs_expr
         }
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1032,10 +1061,9 @@ struct
       (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/theories/family_models.mktd1). *)
       (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
          content is thm_class_comprehension_at_class, a theorem (mktd1/library/epsilon_quantifiers.ML) *)
-      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
+      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"
       (* the definitions of the binders AtMostOne and ExistsUnique are instances of the rule BinderDef *)
-      (* thm_loeb / thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
-      "thm_loeb", "thm_second_incompleteness" ]
+      (* thm_loeb and thm_second_incompleteness left this list on 2026-12-28: they are theorems of T about codes (mktd1/library/syntax_code_loeb.ML) *) ]
 
   fun new_general_definition {name, bound_vars, body} : def_cert =
     let
@@ -1059,7 +1087,7 @@ struct
         unchecked_assumption = SOME name,
         kind = GeneralDef {bound_vars = bound_vars, body = body}
       }
-      val _ = registry := (!registry) @ [(name, cert)]
+      val _ = enter (name, cert)
     in
       cert
     end
@@ -1067,8 +1095,10 @@ struct
   (* [WHY] Generators that run over every registered name (mktd1/library/def_generators_apply.ML) must
      skip aliases: an alias is the same definition, and its generated lemma was proved again and
      shown under the alias name (outline_mktd1). *)
-  val alias_names : string list ref = ref []
-  fun is_alias (n: string) : bool = List.exists (fn a => a = n) (!alias_names)
+  val alias_names : (string * string) list ref = ref []  (* alias, canonical name *)
+  fun canonical_name (n: string) : string =
+    case List.find (fn (a, _) => a = n) (!alias_names) of SOME (_, c) => c | NONE => n
+  fun is_alias (n: string) : bool = List.exists (fn (a, _) => a = n) (!alias_names)
 
   fun register_alias (alias_name: string) (c: def_cert) : def_cert =
     let
@@ -1082,8 +1112,8 @@ struct
          through multiple aliases; a new display name is not a checked proof. *)
       val cert : def_cert = {name = alias_name, kind = #kind c,
                             unchecked_assumption = #unchecked_assumption c}
-      val _ = registry := (!registry) @ [(alias_name, cert)]
-      val _ = alias_names := alias_name :: !alias_names
+      val _ = enter (alias_name, cert)
+      val _ = alias_names := (alias_name, canonical_name (#name c)) :: !alias_names
     in
       cert
     end
@@ -1577,9 +1607,9 @@ val def_classeq_cert : PedestalDefinitions.def_cert =
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
    ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
-     def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
-     def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
-     def_description   iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
+     def_at_most_one_binder    at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
+     def_exists_unique_binder  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
+     def_description_binder    iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
 val def_binder_at_most_one : PedestalDefinitions.binder_cert =
   let
     open GlobVar
@@ -1588,7 +1618,7 @@ val def_binder_at_most_one : PedestalDefinitions.binder_cert =
     val P_y = ESubst (P, EInject (HLO (VClass (EVar vy))), vx)
   in
     PedestalDefinitions.new_formula_binder_definition {
-      name = "def_at_most_one", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
+      name = "def_at_most_one_binder", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
       rhs = Fora (TyVariable_id (vx, TClass)) (Fora (TyVariable_id (vy, TClass))
               (hp (TpImpl (hp (TpConj [P, P_y]), EInject (HPEq (EVar vx, EVar vy))))))
     }
@@ -1602,7 +1632,7 @@ val def_binder_exists_unique : PedestalDefinitions.binder_cert =
     val P = EVar vP
   in
     PedestalDefinitions.new_formula_binder_definition {
-      name = "def_exists_unique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
+      name = "def_exists_unique_binder", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
       rhs = hp (TpConj [Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))])
     }
   end;
@@ -1617,7 +1647,7 @@ val def_binder_description : PedestalDefinitions.binder_cert =
                           Exis vtx (hp (TpConj [P, hp (TpIn (EVar vz, EVar vx))]))])
   in
     PedestalDefinitions.new_class_binder_definition {
-      name = "def_description", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
+      name = "def_description_binder", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
       rhs = EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), body)))))
     }
   end;
@@ -3003,8 +3033,8 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2): the defining-axiom rules
    UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (def_description_binder,
-   Quine's definite description) are replaced by the binder definitions def_at_most_one,
-   def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
+   Quine's definite description) are replaced by the binder definitions def_at_most_one_binder,
+   def_exists_unique_binder and def_description_binder below and the one rule BinderDef; the statements are the same. *)
 
 (** Rule: BinderDef (D11 option 2), the defining axiom of a registered
     binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound

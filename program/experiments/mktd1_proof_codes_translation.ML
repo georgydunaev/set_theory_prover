@@ -50,7 +50,7 @@ local
        | NONE => (nameCount := !nameCount + 1; Array.update (nameTable,i,(s,!nameCount) :: Array.sub (nameTable,i)); !nameCount) end
   (* Constants for the codes of names, formulas, terms and contexts: codeConstant t is a new symbol, defined as t.
      [WHY] An instance of a theorem copies the terms that were put in before, so with the codes written out one step costs the size of its
-     context times the number of its letters, about 200 kB; with constants every statement is short. The definitions are conservative; writtenAs
+     context times the number of its letters, about 200 kB; with constants every statement is short. The definitions are conservative; provableAt
      removes them from the statement of a finished theorem. *)
   val constants = Array.array (65536,[]) : (string * (Thm * Class.Expression)) list Array.array
   val constantCount = ref 0
@@ -66,7 +66,6 @@ local
   fun definitionOf t = case t of
       EInject (HC (CpSymbol (s,_,[]))) => Option.map #2 (List.find (fn (z,_) => z = s) (Array.sub (constants,slotOf s)))
     | _ => NONE
-  val adapt = SyntaxNamedCodeKit.adapt definitionOf
   (* the lemma for the facts, with the conclusion goal, of which the codes are constants *)
   val applyRule = SyntaxNamedCodeKit.apply definitionOf
   fun apply goal lemma ts facts = if concl lemma = goal then lemma else applyRule goal (SyntaxNamedCodeKit.ruleOf lemma) ts facts
@@ -360,7 +359,6 @@ local
   fun isStep k (Node {step,...}) = step = k
 in
   val treeOfFormula = formulaTree
-  val writtenAs = adapt
   (* the facts about codes that are proved so far, by their kinds *)
   fun facts () =
     let fun all f t = Array.foldl (fn (l,r) => map (f o #2) l @ r) [] t
@@ -629,9 +627,20 @@ in
       case value [] Empty' (nodeOf p) of
         Derived {context,formula,sequent} => Derived {context = context,formula = formula,sequent = keep nm sequent}
       | v => v
-  in {named = theorem,proof = fn nm => ofProof nm} end
+    (* [WHY] The nodes of a finished proof do not come back, but these tables keep all their sequents: gigabytes for a large proof *)
+    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear schemas; clear instances end
+  in {named = theorem,proof = fn nm => ofProof nm,forget = forget} end
   fun provableByCode D (Derived {context = Empty',formula,sequent}) = bwd (unf def_provable_cert [D,codeOf formula]) sequent
     | provableByCode _ _ = no "a theorem with a quantifier over formulas has no code"
+  (* th : |- Provable(D,c), for the constant c of a code, becomes |- Provable(D,code), for a code that is the same when it is written out.
+     [WHY] By the equality of the parts, and one rewrite at the end: adapt rewrites the whole statement for each constant, which for the code of
+     a long axiom took more than 10 GB. *)
+  fun provableAt (D,code) th =
+    let
+      val c = case concl th of EInject (HP (TpSymbol (_,_,[_,EInject (HLO (VClass c))]))) => c | _ => no "no statement about Provable"
+      val (short,same) = (SyntaxImageKit.writtenBy (Option.map #1 o definitionOf) c,SyntaxImageKit.written code)
+      val _ = if #2 (dest_eq (concl short)) = #2 (dest_eq (concl same)) then () else no "a derivation of another formula"
+    in rw (eqTrans short (eqSym same)) (SyntaxProvabilityKit.provable (D,code)) th end
   fun codeOfFormula f = codeOf (formulaTree f)
   fun sortOfFormula f = sortFact (formulaTree f)
 end

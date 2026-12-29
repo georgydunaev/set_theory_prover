@@ -39,7 +39,7 @@ sig
   val axioms_used : Prf -> string list
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
-     general definitions on PedestalDefinitions.general_definition_allowlist (thm_loeb, thm_second_incompleteness, ...).
+     general definitions on PedestalDefinitions.general_definition_allowlist (axm_meta_conecessitation, ...).
      Computed from the proof inside the sealed Thm, so no code outside the pedestal can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
@@ -459,14 +459,14 @@ struct
 
   (* [WHY] #8220: a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
-     nodes for about 16 thousand distinct sequents in def_transfinite_approximation-thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
+     nodes for about 16 thousand distinct sequents in the entries on transfinite recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
      Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
      statement (no cycles: a name can only cite names entered before it).  The footprints
      (axioms, definitions, extensions, the InT condition) are those of the stored proof, computed
      once per name; nothing a citation stands for is hidden. *)
   type named_entry = {stmt : Stmt.Expression, proof : Prf,
-                      axioms : string list option ref, defs : string list option ref,
+                      axioms : string list option ref, defs : string list option ref, unchecked : string list option ref,
                       exts : string list option ref, in_t : bool ref, size : LargeInt.int option ref}
   val named_table : (string * named_entry) list ref = ref []
   fun named_entry (nm : string) : named_entry =
@@ -486,14 +486,17 @@ struct
 
   (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules of its first 24 nodes; NONE
      when the whole subproof has no more than these, then NodeMemo does not store it (node_memo.ML).  The hash is
-     never trusted, so the catch-all is harmless. *)
+     never trusted, so the catch-all is harmless.
+     [WHY] The names count with all their letters: the steps of a proof on codes differ only in the constants that they cite, and with the
+     length alone thousands of them were in one bucket (GitHub #38). *)
   fun node_hash (p : Prf) : int option =
     let
+      fun name_hash (s : string) = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 1000003) 0 s
       fun mark (Prf_id q) =
         case q of
-            PPedestalDef_prf (nm, _) => 100 + String.size nm
-          | PThm_prf nm => 200 + String.size nm
-          | PAlias_prf (nm, _, _) => 300 + String.size nm
+            PPedestalDef_prf (nm, _) => 100 + name_hash nm
+          | PThm_prf nm => 200 + name_hash nm
+          | PAlias_prf (nm, _, _) => 300 + name_hash nm
           | PSlot_prf i => 400 + i
           | _ => ProofPasses.ctor_index q
       fun go (_, [], _) = NONE
@@ -532,12 +535,12 @@ struct
             else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
         | NONE =>
             named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
-                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
+                                 unchecked = ref NONE, exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
      (st, Prf_id (PThm_prf nm)))
 
   (* [WHY] D7: T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
-     Credo, and the general definitions that are unchecked assumptions (thm_loeb, thm_second_incompleteness, ...), are
+     Credo, and the general definitions that are unchecked assumptions (axm_meta_conecessitation, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
   fun InT_guard (pp : Prf) : unit =
@@ -1009,72 +1012,95 @@ struct
   fun merge_unique_strs (l1: string list) (l2: string list) : string list =
     List.foldl (fn (s, acc) => add_unique_str s acc) l1 l2;
 
-  fun axioms_used (p : Prf) : string list =
-    List.foldl (fn (q, acc) => merge_unique_strs acc (axioms_used_by_rule q)) [] (distinct_nodes p)
-  and axioms_used_by_rule (Prf_id p : Prf) : string list =
+  (* The axiom or the definition that one step of a proof uses itself.
+     [WHY] No catch-all, as in rule_principle: a new rule must be classified here.
+     An axiom about a defined symbol (axm_pair_set, axm_omega_is_set) counts as the axiom alone.
+     A definition is reported by the name of its entry, not by an alias. *)
+  datatype rule_use = UsesAxiom of string | UsesDefinition of string | UsesNothing
+  fun rule_use (Prf_id p : Prf) : rule_use =
     case p of
-        PA0_prf => ["axm_discourse_non_empty"]
-      | PA1_prf => ["axm_prop_weakening"]
-      | PA2_prf => ["axm_prop_frege"]
-      | PA3_prf => ["axm_prop_conj_left"]
-      | PA4_prf => ["axm_prop_conj_right"]
-      | PA5_prf => ["axm_prop_conj_intro"]
-      | PA6_prf => ["axm_prop_disj_left"]
-      | PA7_prf => ["axm_prop_disj_right"]
-      | PA8_prf => ["axm_prop_disj_elim"]
-      | PA9_prf => ["axm_prop_neg_elim"]
-      | PA10_prf => ["axm_prop_neg_intro"]
-      | PA11_prf => ["axm_prop_ex_falso"]
-      | PA12_prf => ["axm_prop_excluded_middle"]
-      | PA13_prf => ["axm_prop_verum"]
-      | PIffFwd_prf => ["axm_prop_iff_forward"]
-      | PIffBwd_prf => ["axm_prop_iff_backward"]
-      | PIffIntro_prf => ["axm_prop_iff_intro"]
-      | PComprElimAx_prf _ => ["axm_comprehension_elim"]
-      | PComprIntroAx_prf _ => ["axm_comprehension_intro"]
-      | PEpsIndAx_prf => ["axm_regularity"]
-      | PPowSetAx_prf => ["axm_exponent"]
-      | PEqElemAx_prf => ["axm_equal_elements"]
-      | PHeredityAx_prf => ["axm_heredity"]
-      | PSizeLimElimAx_prf => ["axm_size_limitation_elim"]
-      | PSizeLimIntroAx_prf => ["axm_size_limitation_intro"]
-      | PPairSetAx_prf => ["axm_pair_set"]
-      | POmegaSetAx_prf => ["axm_omega_is_set"]
-      | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
-      | PIfDef_prf _ => []
-      | PTarskiAx_prf => ["axm_tarski_universes"]
-      | PEpsChoiceAx_prf _ => ["axm_global_choice"]
-      | PEpsClassAx_prf _ => ["axm_class_epsilon"]
-      | PEncAx_prf (former, _, _) => ["axm_enc_" ^ former]
-      | PSigmaAx_prf _ => ["axm_sigma"]
-      | PSigmaClassAx_prf _ => ["axm_sigma_class"]
-      | PZetaAx_prf _ => ["axm_zeta"]
-      | PZetaClassAx_prf _ => ["axm_zeta_class"]
-      | PBinderDef_prf _ => []
-      | _ => [];
+        PPedestalDef_prf (nm, _) => UsesDefinition (PedestalDefinitions.canonical_name nm)
+      | PBinderDef_prf (nm, _, _, _) => UsesDefinition nm
+      | PIfDef_prf _ => UsesDefinition "def_class_conditional"
+      | PA0_prf => UsesAxiom "axm_discourse_non_empty"
+      | PA1_prf => UsesAxiom "axm_prop_weakening"
+      | PA2_prf => UsesAxiom "axm_prop_frege"
+      | PA3_prf => UsesAxiom "axm_prop_conj_left"
+      | PA4_prf => UsesAxiom "axm_prop_conj_right"
+      | PA5_prf => UsesAxiom "axm_prop_conj_intro"
+      | PA6_prf => UsesAxiom "axm_prop_disj_left"
+      | PA7_prf => UsesAxiom "axm_prop_disj_right"
+      | PA8_prf => UsesAxiom "axm_prop_disj_elim"
+      | PA9_prf => UsesAxiom "axm_prop_neg_elim"
+      | PA10_prf => UsesAxiom "axm_prop_neg_intro"
+      | PA11_prf => UsesAxiom "axm_prop_ex_falso"
+      | PA12_prf => UsesAxiom "axm_prop_excluded_middle"
+      | PA13_prf => UsesAxiom "axm_prop_verum"
+      | PIffFwd_prf => UsesAxiom "axm_prop_iff_forward"
+      | PIffBwd_prf => UsesAxiom "axm_prop_iff_backward"
+      | PIffIntro_prf => UsesAxiom "axm_prop_iff_intro"
+      | PComprElimAx_prf _ => UsesAxiom "axm_comprehension_elim"
+      | PComprIntroAx_prf _ => UsesAxiom "axm_comprehension_intro"
+      | PEpsIndAx_prf => UsesAxiom "axm_regularity"
+      | PPowSetAx_prf => UsesAxiom "axm_exponent"
+      | PEqElemAx_prf => UsesAxiom "axm_equal_elements"
+      | PHeredityAx_prf => UsesAxiom "axm_heredity"
+      | PSizeLimElimAx_prf => UsesAxiom "axm_size_limitation_elim"
+      | PSizeLimIntroAx_prf => UsesAxiom "axm_size_limitation_intro"
+      | PPairSetAx_prf => UsesAxiom "axm_pair_set"
+      | POmegaSetAx_prf => UsesAxiom "axm_omega_is_set"
+      | PTarskiAx_prf => UsesAxiom "axm_tarski_universes"
+      | PEpsChoiceAx_prf _ => UsesAxiom "axm_global_choice"
+      | PEpsClassAx_prf _ => UsesAxiom "axm_class_epsilon"
+      | PEncAx_prf (former, _, _) => UsesAxiom ("axm_enc_" ^ former)
+      | PSigmaAx_prf _ => UsesAxiom "axm_sigma"
+      | PSigmaClassAx_prf _ => UsesAxiom "axm_sigma_class"
+      | PZetaAx_prf _ => UsesAxiom "axm_zeta"
+      | PZetaClassAx_prf _ => UsesAxiom "axm_zeta_class"
+      | PThm_prf _ => UsesNothing  (* uses_of reads the stored proof *)
+      | PAlias_prf _ => UsesNothing  (* premises and body are visited through distinct_nodes *)
+      | PSlot_prf _ => UsesNothing
+      | POmnis_prf _ => UsesNothing
+      | PCredo_prf _ => UsesNothing
+      | PInT_prf _ => UsesNothing
+      | PWeakening_prf _ => UsesNothing
+      | PWeak_prf _ => UsesNothing
+      | PInCtx_prf _ => UsesNothing
+      | PMP_prf _ => UsesNothing
+      | PIdent_prf _ => UsesNothing
+      | PCut_prf _ => UsesNothing
+      | PConjL_prf _ => UsesNothing
+      | PConjR_prf _ => UsesNothing
+      | PDisjR_prf _ => UsesNothing
+      | PDisjL_prf _ => UsesNothing
+      | PImplL_prf _ => UsesNothing
+      | PImplR_prf _ => UsesNothing
+      | PNegL_prf _ => UsesNothing
+      | PNegR_prf _ => UsesNothing
+      | PForaL_prf _ => UsesNothing
+      | PExisR_prf _ => UsesNothing
+      | PForaR_prf _ => UsesNothing
+      | PExisL_prf _ => UsesNothing
+      | PReflDec_prf _ => UsesNothing
 
-  fun defs_used (p : Prf) : string list =
-    List.foldl (fn (q, acc) => merge_unique_strs acc (defs_used_by_rule q)) [] (distinct_nodes p)
-  and defs_used_by_rule (Prf_id p : Prf) : string list =
-    case p of
-        PPedestalDef_prf (nm, _) => [nm]
-      | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
-      | PBinderDef_prf (nm, _, _, _) => [nm]
-      | PPairSetAx_prf => ["def_unordered_pair"]
-      | _ => [];
+  (* The names that [own] gives for the steps of a proof, each once. A citation adds those of the stored proof, kept in [cell]. *)
+  fun uses_of (cell : named_entry -> string list option ref) (own : Prf -> string option) (p : Prf) : string list =
+    let
+      fun step (Prf_id (PThm_prf nm), acc) =
+            let val e = named_entry nm in merge_unique_strs acc (cached (cell e) (fn () => uses_of cell own (#proof e))) end
+        | step (q, acc) = (case own q of SOME name => add_unique_str name acc | NONE => acc)
+    in List.foldl step [] (distinct_nodes p) end
 
+  val axioms_used = uses_of #axioms (fn q => case rule_use q of UsesAxiom a => SOME a | _ => NONE)
+  val defs_used = uses_of #defs (fn q => case rule_use q of UsesDefinition d => SOME d | _ => NONE)
 
-  fun unchecked_assumptions (p : Prf) : string list =
-    (* [WHY] Filtering display names against the allowlist let aliases erase
-       unchecked provenance. Read the immutable origin from each certificate. *)
-    List.foldl
-      (fn (nm, acc) =>
-        if PedestalDefinitions.is_registered nm then
-          (case PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm) of
-             SOME origin => merge_unique_strs acc [origin]
-           | NONE => acc)
-        else acc)
-      [] (defs_used p)
+  (* [WHY] Read from the certificate that a step cites, not from the names in defs_used: an alias must not hide a
+     postulate, and the rule IfDef is no use of the unchecked schema def_class_conditional. *)
+  val unchecked_assumptions = uses_of #unchecked
+    (fn Prf_id (PPedestalDef_prf (nm, _)) =>
+          if PedestalDefinitions.is_registered nm
+          then PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm) else NONE
+      | _ => NONE)
 
   (* [WHY] #8225: a citation counts 1 in the proof as written; expanded, it counts the size of the
      proof it stands for, computed once per name. The expanded size grows exponentially with the

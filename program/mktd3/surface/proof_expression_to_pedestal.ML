@@ -670,22 +670,4 @@ struct
   fun elaborateAndCheck (p: string * ProofExpressions.TheoryLevel * ProofExpressions.Expr) : string option =
     #2 (elaborateWith [] p)
 
-  (* a .mktd3 file: theorems in order, each may cite the earlier ones *)
-  fun elaborateFile (progs: (string * ProofExpressions.TheoryLevel * ProofExpressions.Expr) list) : (string * string option) list =
-    let
-      fun go [] _ acc = List.rev acc
-        | go ((n, l, p) :: rest) prev acc =
-            let
-              val (termOpt, err) = elaborateWith prev (n, l, p)
-              val prev' =
-                case termOpt of
-                  SOME t => prev @ [(n, ProofExpressions.typeCheckWithSortAndTheory l [] (List.map (fn (a, b, _) => (a, b)) prev) p, t)]
-                | NONE => prev
-            in
-              go rest prev' ((n, err) :: acc)
-            end
-    in
-      go progs [] []
-    end
-
 end;

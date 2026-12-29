@@ -104,15 +104,15 @@ struct
          lhs = fn [a] => EInject (HPUniverse a) | _ => raise Fail "arity",
          rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [vx]),
     ("BinderDef at most one with equal variables (would read !x.phi as trivially true)",
-       fn () => Thm.BinderDef "def_at_most_one" vx (inF x z) [vx]),
+       fn () => Thm.BinderDef "def_at_most_one_binder" vx (inF x z) [vx]),
     ("BinderDef at most one: second variable free in the body",
-       fn () => Thm.BinderDef "def_at_most_one" vx (inF x y) [vy]),
+       fn () => Thm.BinderDef "def_at_most_one_binder" vx (inF x y) [vy]),
     ("BinderDef at most one: phi[y/x] would capture y",
-       fn () => Thm.BinderDef "def_at_most_one" vx (exisC vy (inF x y)) [vy]),
+       fn () => Thm.BinderDef "def_at_most_one_binder" vx (exisC vy (inF x y)) [vy]),
     ("BinderDef at most one with a reflective body",
-       fn () => Thm.BinderDef "def_at_most_one" vx metaFm [vy]),
+       fn () => Thm.BinderDef "def_at_most_one_binder" vx metaFm [vy]),
     ("BinderDef exists unique with a reflective body",
-       fn () => Thm.BinderDef "def_exists_unique" vx metaFm []),
+       fn () => Thm.BinderDef "def_exists_unique_binder" vx metaFm []),
     ("PedestalDefByName: unknown definition",
        fn () => Thm.PedestalDefByName "NoSuchDefinition" []),
     ("ImplL/Cut with mismatched contexts",
@@ -186,9 +186,9 @@ struct
     ("ZetaAx with a fresh let-variable",
        fn () => ZetaAx (inF x z) y vx),
     ("BinderDef at most one with a fresh second variable",
-       fn () => Thm.BinderDef "def_at_most_one" vx (inF x z) [vy]),
+       fn () => Thm.BinderDef "def_at_most_one_binder" vx (inF x z) [vy]),
     ("BinderDef exists unique on an object-level body",
-       fn () => Thm.BinderDef "def_exists_unique" vx (inF x z) [])
+       fn () => Thm.BinderDef "def_exists_unique_binder" vx (inF x z) [])
   ]
 
   fun run () : bool =

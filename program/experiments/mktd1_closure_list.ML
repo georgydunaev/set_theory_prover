@@ -34,29 +34,42 @@ in
   val (names,axioms,nodes) = cone (map (fn (_,th) => ThmWithPrf.prf th) steps)
   val () = say (Int.toString (length steps) ^ " closed formulas: " ^ Int.toString nodes ^ " nodes, " ^ Int.toString (length names)
                 ^ " cited theorems, " ^ Int.toString (length axioms) ^ " definitions and axioms")
+  (* The closed formulas in the premise f. The list has the axioms for all proved closed formulas, but those for the diagonal lemma are not proved from it here. *)
+  fun codesIn f = case f of
+      EInject (HP (TpConj [a,b])) => codesIn a @ codesIn b
+    | EInject (HP (TpSymbol ("Provable",_,vals))) => written' (List.nth (relationArguments vals,1))
+    | EInject (HP (TpSymbol (symbol,_,vals))) => codesIn (rhsOf (unf (certOf symbol) (relationArguments vals)))
+    | EInject (HP (TpFora _)) => codesIn (#2 (dest_impl (concl (allE (Ident Fau f) (map (codeTermOf o nameTermFact) symbolNames)))))
+    | _ => err "a premise of another form"
+  and written' p = if List.exists (fn (code,_) => code = p) steps then [p] else (case p of
+      EInject (HC (CpSymbol (symbol,_,[]))) => written' (#2 (dest_eq (concl (unf (certOf symbol) []))))
+    | _ => err "a closed formula without a proof")
+  val needed = let val codes = codesIn (derivesClosure emp) in List.filter (fn (code,_) => List.exists (fn c => c = code) codes) steps end
+  val () = say (Int.toString (length needed) ^ " of them are in the premise DerivesClosure")
   (* The cited theorems, each one after those that it cites: then a piece of work is one theorem, and can be stored. *)
   val order =
     let
+      val (names,_,_) = cone (map (fn (_,th) => ThmWithPrf.prf th) needed)
       val seen = ref ([] : string list) and result = ref ([] : string list)
       fun visit nm = if List.exists (fn m => m = nm) (!seen) then () else
         (seen := nm :: !seen; List.app visit (#1 (cone [ThmWithPrf.prf (ThmWithPrf.named_theorem nm)])); result := nm :: !result)
     in List.app visit (List.rev names); List.rev (!result) end
   val {D,list,asContext,member} = axiomClass "axioms_of_closure" axioms
   val () = say ("the class of the axioms: " ^ seconds start ^ " s")
+  (* [WHY] Checked for T at once: the pedestal remembers it for a named theorem, so the last InT is short. *)
+  fun inT th = (ignore (ThmWithPrf.InT th); th)
   val count = ref 0
-  fun keep nm th = (count := !count + 1; ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th)
+  fun keep nm th = (count := !count + 1; inT (ThmWithPrf.name_theorem ("derivable_in_list_" ^ Int.toString (!count)) th))
   val translation = translate {D = D,member = member,keep = keep}
   val table = ref ([] : (Class.Expression * Thm) list)
   (* the closed formula number i, with its code as in the premise *)
   fun derived (i,(code,th)) =
     let
-      val v = provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th))
-      val same = SyntaxImageKit.written code
-      val v = rw (eqSym same) (provable (D,code)) (writtenAs (provable (D,#2 (dest_eq (concl same)))) v)
-    in table := (code,ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v) :: !table end
+      val v = provableAt (D,code) (provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th)))
+    in table := (code,inT (ThmWithPrf.name_theorem ("lem_step_from_list_" ^ Int.toString i) v)) :: !table end
   (* what is left to prove, with the names for the measurement *)
   val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
-                  @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed steps))
+                  @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed needed))
   (* work for about this many seconds; at least one piece *)
   fun advance budget =
     let
@@ -64,7 +77,7 @@ in
       fun go () = case !left of
           [] => ()
         | (nm,prove) :: rest =>
-            (prove (); left := rest;
+            (prove (); #forget translation (); left := rest;
              say ("  " ^ nm ^ ": " ^ seconds begun ^ " s, peak " ^ peak () ^ ", left " ^ Int.toString (length rest));
              if Time.< (Time.- (Time.now (),begun),Time.fromSeconds budget) then go () else ())
     in go (); null (!left) end
@@ -101,11 +114,12 @@ in
              in back [] same end)) end
       val th = prove (derivesClosure D)
       val () = say ("the premises together: " ^ seconds start ^ " s")
-      val closure = ThmWithPrf.InT (ThmWithPrf.name_theorem "thm_closure_of_the_list"
-                      (rw asContext (derivesClosure (contextMembers list)) th))
+      val closure = ThmWithPrf.name_theorem "thm_closure_of_the_list" (rw asContext (derivesClosure (contextMembers list)) th)
       val last = law3 "thm_provable_is_provable_from_list" (vari "k",vari "p",vari "t") (fn k => fn p => fn t =>
         use (freshAll thm_provable_is_provable [list,k,p,t]) closure)
-      val _ = ThmWithPrf.InT last
+      (* [WHY] InT last: a statement of T does not combine with one of F. It refuses Omnis, Credo, Enc and unchecked assumptions. *)
+      val (closure,last) = (ThmWithPrf.InT closure,ThmWithPrf.InT last)
+      val () = List.app (fn th => say (Truth.Expression.dStr dStr_init (concl th) ^ "\n#  open hypotheses: " ^ Int.toString (length (gl_of th)))) [closure,last]
     in say ("done: " ^ seconds start ^ " s, peak " ^ peak ()); (closure,last) end
 end
 end;

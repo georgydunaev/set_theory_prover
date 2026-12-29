@@ -29,11 +29,6 @@ fun Unit_Expression_Expression_Expression_Expression_dStr x y =
 
 (* Asterisk = <*> *)
 
-fun Unit_dStr (pp:dStr_state) (u:Unit) : string =
-  case u of
-    Asterisk => "*" (* Alternatives are: either "*" or "()". *)
-;
-
 fun Unit_Expre_dStr (pp:dStr_state) (uh:Unit.Expre) : string =
   case uh of
     (numeral Asterisk) => Expression_surround pp s_star (*"Asterisk"*)
@@ -62,9 +57,6 @@ val _ = Unit.Expression.Expression.Expression.dStr_ref := Unit_Expression_Expres
 
 val     EAsterisk = NumQuote     Asterisk;
 val    EEAsterisk = Unit_EQuote    EAsterisk;
-val   EEEAsterisk = Unit_EQuote   EEAsterisk;
-val  EEEEAsterisk = Unit_EQuote  EEEAsterisk;
-
 
 val    EEAsterisk = Unit_EQuote    EAsterisk;
 val   REEAsterisk = EAnti    EEAsterisk;

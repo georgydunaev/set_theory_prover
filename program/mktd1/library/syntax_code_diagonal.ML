@@ -183,17 +183,18 @@ in
       in out (into (use (freshAll thm_code_term_pairs_induction [W]) closed) m) end)))
 end;
 
-(* ---- the closed formulas are proved in T, and their codes are the codes in the premises ---- *)
+(* ---- what the diagonal lemma and Löb's theorem share: codes with the symbols of SyntaxImageKit, and logical axioms in a derivation from D ---- *)
+structure SyntaxDiagonalProofKit =
+struct
 local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxNameKit SyntaxCodeTermKit SyntaxSortKit
-       SyntaxImageKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit SyntaxDiagonalKit
-  fun prove step ts facts = case (step,ts,facts) of
-      (DiagonalStep,_,[term,image]) => use (freshAll thm_diagonal_pair ts) (both term image)
-    | (SecondPartStep,_,[m]) => andE2 (partsAreSets (in_set m))
-    | (SameSecondPartStep,[x,p,q,a],[m,inA]) =>
-        generalize (vari "y") (fn y => suppose (gl_of m) (In (pr (p,y)) (diagonalPairs x)) (fn n =>
-          rw (use (freshAll thm_diagonal_unique [x,p,q,y]) (both (at m n) n)) (In y a) (at inA n)))
-    | _ => err "a step for DiagonalPairs"
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxDerivationKit
+       SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
+       SyntaxSortKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit SyntaxDiagonalKit
+  structure S = SyntaxCodeSubstitutionKit
+  structure C = SyntaxCalculusKit
+  val (splitAnd,joinAnd) = (ClosureKit.splitAnd,ClosureKit.joinAnd)
+  val formula = SyntaxCodeKit.Formula
+in
   (* |- n = n' and |- (n', t) in CodeTermPairs, where n' is the code n of a given name, written with pairs and the empty set for the bit 0 *)
   fun nameWritten n =
     let
@@ -208,36 +209,6 @@ local
             let val (a,b) = pairParts c val (first,second) = (term a,term b)
             in ruleAt pairPlace [a,b,codeTerm first,codeTerm second] [first,second] end
     in (eq,term (#2 (dest_eq (concl eq)))) end
-in
-  val _ =
-    let val (eq,fact) = nameWritten pairName
-        val (name,t) = pairParts (#1 (dest_in (concl fact)))
-    in check (pairTermStepCode t) (theorem pairTermLetters
-         (fn w => pairTermRule w formulasOfDiagonals name (map (#var w) pairTermLetters))
-         (fn value => fn facts =>
-            let val ts = map value pairTermLetters
-                val (p,q) = (List.nth (ts,2),List.nth (ts,3)) val def = unf def_pair_code_cert [p,q]
-                val m = ruleAt pairPlace ts facts
-                val (ab,_) = pairParts (#1 (dest_in (concl m)))
-                val m = rw (lift (gl_of m) def) (In (pr (ab,#2 (dest_eq (concl def)))) codeTermPairs) m
-            in rw (lift (gl_of m) eq) (In (pr (ab,pr (num (tagOf "operator"),pr (name,pr (p,pr (q,emp)))))) codeTermPairs) m end)) end
-  val _ = List.app (fn (step,(code,_)) =>
-    let val letters = diagonalLetters step
-    in check code (theorem letters (fn w => diagonalRule w formulasOfDiagonals step (map (#var w) letters)) (fn value => prove step (map value letters))) end) diagonalSteps
-end;
-
-(* ---- the diagonal lemma ---- *)
-local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxDerivationKit
-       SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
-       SyntaxSortKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit SyntaxDiagonalKit
-  structure S = SyntaxCodeSubstitutionKit
-  structure C = SyntaxCalculusKit
-  val (splitAnd,joinAnd) = (ClosureKit.splitAnd,ClosureKit.joinAnd)
-  val (vp,vq,vr,vt) = (vari "p",vari "q",vari "r",vari "t")
-  val formula = SyntaxCodeKit.Formula
-  val Y = nameTerm "y"
-  val yName = S.nameFact Y
   fun var n = codeSymbol "VariableCode" [n]
   fun comprehension (x,p) = codeSymbol "ComprehensionCode" [x,p]
   fun apart n iff th = splitAnd n (fwd iff th)
@@ -299,6 +270,50 @@ local
   fun axiomAt D ax =
     let val z = (case concl ax of EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass z))]))) => z | _ => err "LogicalAxiom")
     in C.axiom D [] (use (freshAll thm_logical_axiom_is_formula [z]) ax) (orI1 (In z D) ax) end
+end
+end;
+
+(* ---- the closed formulas are proved in T, and their codes are the codes in the premises ---- *)
+local
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxNameKit SyntaxCodeTermKit SyntaxSortKit
+       SyntaxImageKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit SyntaxDiagonalKit SyntaxDiagonalProofKit
+  fun prove step ts facts = case (step,ts,facts) of
+      (DiagonalStep,_,[term,image]) => use (freshAll thm_diagonal_pair ts) (both term image)
+    | (SecondPartStep,_,[m]) => andE2 (partsAreSets (in_set m))
+    | (SameSecondPartStep,[x,p,q,a],[m,inA]) =>
+        generalize (vari "y") (fn y => suppose (gl_of m) (In (pr (p,y)) (diagonalPairs x)) (fn n =>
+          rw (use (freshAll thm_diagonal_unique [x,p,q,y]) (both (at m n) n)) (In y a) (at inA n)))
+    | _ => err "a step for DiagonalPairs"
+in
+  val _ =
+    let val (eq,fact) = nameWritten pairName
+        val (name,t) = pairParts (#1 (dest_in (concl fact)))
+    in check (pairTermStepCode t) (theorem pairTermLetters
+         (fn w => pairTermRule w formulasOfDiagonals name (map (#var w) pairTermLetters))
+         (fn value => fn facts =>
+            let val ts = map value pairTermLetters
+                val (p,q) = (List.nth (ts,2),List.nth (ts,3)) val def = unf def_pair_code_cert [p,q]
+                val m = ruleAt pairPlace ts facts
+                val (ab,_) = pairParts (#1 (dest_in (concl m)))
+                val m = rw (lift (gl_of m) def) (In (pr (ab,#2 (dest_eq (concl def)))) codeTermPairs) m
+            in rw (lift (gl_of m) eq) (In (pr (ab,pr (num (tagOf "operator"),pr (name,pr (p,pr (q,emp)))))) codeTermPairs) m end)) end
+  val _ = List.app (fn (step,(code,_)) =>
+    let val letters = diagonalLetters step
+    in check code (theorem letters (fn w => diagonalRule w formulasOfDiagonals step (map (#var w) letters)) (fn value => prove step (map value letters))) end) diagonalSteps
+end;
+
+(* ---- the diagonal lemma ---- *)
+local
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit SyntaxDerivationKit
+       SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
+       SyntaxSortKit SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationMemberKit SyntaxDiagonalKit SyntaxDiagonalProofKit
+  structure S = SyntaxCodeSubstitutionKit
+  structure C = SyntaxCalculusKit
+  val (splitAnd,joinAnd) = (ClosureKit.splitAnd,ClosureKit.joinAnd)
+  val (vp,vq,vr,vt) = (vari "p",vari "q",vari "r",vari "t")
+  val formula = SyntaxCodeKit.Formula
+  val Y = nameTerm "y"
+  val yName = S.nameFact Y
 in
   val thm_diagonal_lemma = law "thm_diagonal_lemma" [vD,vx,vp] (fn [D,x,p] =>
       suppose [] (conjAll [derivesDiagonalSteps D,Neg (Eq x Y),termInstance (x,var x,p,p),In p (notFreeCodes Y)]) (fn h0 =>

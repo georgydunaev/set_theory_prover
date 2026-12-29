@@ -19,11 +19,13 @@ import check_cakeml_subset as linter
 
 class TestCakeMLSubsetLinter(unittest.TestCase):
     def test_pedestal_ml_files_are_cakeml_compatible(self):
-        """All default Obelisk pedestal .ML files must pass CakeML subset checks."""
+        """Every module of the bundle passes, and the linter finds all of them in the list of the exporter (GitHub #141)."""
         report = linter.run_cakeml_linter()
         self.assertTrue(report["compatible"], f"Unexpected CakeML violations: {report}")
         self.assertEqual(report["total_violations"], 0)
-        self.assertGreaterEqual(report["files_checked"], 18)
+        files = {result["file"] for result in report["results"]}
+        self.assertGreaterEqual(files, {"dependent_typechecker.ML", "library_base.ML", "unicodedefs.ML", "ast_formatter.ML"})
+        self.assertEqual(report["files_checked"], len(linter.bundle_modules()))
 
     def test_detects_forbidden_ffi_and_unsafe_constructs(self):
         """Unsafe., Foreign., Socket., Posix., Unix., Windows., CInterface. must be flagged outside comments."""

@@ -29,7 +29,7 @@ mktd1/         MKTD1A: pedestal/ (trusted base) tactics/ library/ main/ site/ ou
 mktd3/         MKTD3: pedestal/ (trusted base) theories/ (the library) library/ (its reader, nbg_*.ML) surface/ odl/
                compiler/ site/ examples/
 mktd2/         MKTD2: the classification of MKTD3 records (no pedestal of its own), site/
-bridge/        the MKTD1A-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
+bridge/        the MKTD3 session, its proof programs and the translator of their statements to the notation of MKTD1A
 site/          exports that span systems: certificates, the SML bundle
 experiments/   kept experiments, not part of the pedestals or the site
 all_obelisk_modules.ML   loads every module (smoke test)
@@ -49,7 +49,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (the labels of `MKTD3.obt` name the MKTD2 records), `obt/` (its pages are read from `MKTD3.obt`) |
 | `mktd2/` | `shared/`, `mktd3/` |
-| `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
+| `bridge/` | `shared/`, `mktd3/` |
 | `experiments/` | `shared/`, `mktd3/`, `obt/` |
 | `site/`, `all_obelisk_modules.ML` | anything |
 

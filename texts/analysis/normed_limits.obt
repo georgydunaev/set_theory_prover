@@ -35,7 +35,7 @@ Schema near_trans (K : OrderedField) (E : (NormedSpace K)) (d : (rel (ring K))) 
 Schema near_sum (K : OrderedField) (E : (NormedSpace K)) (d : (rel (ring K))) (e : (rel (ring K))) (x : (el (vecs E))) (x' : (el (vecs E))) (y : (el (vecs E))) (y' : (el (vecs E))) (h : (IsNear K E d x x')) (k : (IsNear K E e y y')) : (IsNear K E (radd (ring K) d e) (gadd (vecs E) x y) (gadd (vecs E) x' y')) :=
   (fle_trans K (norm E (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y'))) (radd (ring K) (norm E (nsub K E x x')) (norm E (nsub K E y y'))) (radd (ring K) d e)
     (fle_eq K (norm E (gadd (vecs E) (nsub K E x x') (nsub K E y y'))) (norm E (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y'))) (radd (ring K) (norm E (nsub K E x x')) (norm E (nsub K E y y'))) (radd (ring K) (norm E (nsub K E x x')) (norm E (nsub K E y y')))
-      (norm_eq K E (gadd (vecs E) (nsub K E x x') (nsub K E y y')) (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y')) (eq_sym (el (vecs E)) (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y')) (gadd (vecs E) (nsub K E x x') (nsub K E y y')) (group_sub_medial (vecs E) x y x' y')))
+      (norm_eq K E (gadd (vecs E) (nsub K E x x') (nsub K E y y')) (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y')) (eq_sym (el (vecs E)) (nsub K E (gadd (vecs E) x y) (gadd (vecs E) x' y')) (gadd (vecs E) (nsub K E x x') (nsub K E y y')) (group_sum_sub (vecs E) x y x' y')))
       (refl (radd (ring K) (norm E (nsub K E x x')) (norm E (nsub K E y y')))) (norm_triangle K E (nsub K E x x') (nsub K E y y')))
     (fle_add_both K (norm E (nsub K E x x')) d (norm E (nsub K E y y')) e h k)) ;
 # |c x - c y| = |c| |x - y|

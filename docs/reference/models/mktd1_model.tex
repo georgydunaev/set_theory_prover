@@ -199,11 +199,8 @@ Without restriction~R, assigning a syntax variable $\psi$ the tree $L=\neg\Holds
 makes $V(L,\rho)$ depend on itself with no decreasing measure.
 
 \paragraph{Truth of the postulated schemata under R.}
-Two properties of plain $\T$-derivations hold: (i) no rule or axiom of $\T$ inspects
-$\Holds(\T,\cdot)$, so $\T$-derivations remain sound when $\Holds(\T,\cdot)$ is reinterpreted by an
-arbitrary predicate on statements; (ii) replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes
-with object-level substitution and maps plain $\T$-derivations to plain $\T$-derivations while
-leaving $\Fm_0$ formulas unchanged. Under R-assignments:
+\indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} are no postulates: they are theorems of $\T$ about codes of formulas.
+Under R-assignments:
 \begin{itemize}[nosep]
 \item \indexentry{axm_meta_instantiation} and \indexentry{axm_meta_generalisation} hold for
       both values $\T$ and $\F$ of their bound variable $\W$: for $\F$ by the substitution lemma and eigenvariable variation; for $\T$
@@ -212,18 +209,14 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 \item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$
       clause: the outer $C$ and $\varphi$ contribute their denoted trees inside the antecedent's
       quotation.
-\item \indexentry{def_class_conditional} holds because for R-assigned object-level parameters its
-      quoted instances are derived in $\T$ by $\proofctor{IfDef}$.
+\item \indexentry{def_class_conditional} holds: its premise says that the variable $v$ is free neither in
+      $\psi$ nor in the class terms $A$ and $B$. This is the condition of $\proofctor{IfDef}$, which derives the quoted
+      instances for R-assigned object-level parameters in $\T$. The condition on $A$ and $B$ is necessary: for
+      $\psi=\top$ and $v=A$ the equation says $A=\{A\mid A\in A\}$. By regularity this class is empty, so the equation is false for every nonempty $A$.
 \item The Enc equations \indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings (rule
       $\proofctor{EncAx}$, \#8262) hold when $\mathsf{Enc}$ is interpreted by the coding function
       $\mathrm{cod}$ defined below. They are statements of $\F$: $\mathsf{Enc}$ is reflective and never
       occurs in a statement of $\T$.
-\item \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} (stated in $\F$) evaluate to
-      $1$: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ for $\varphi\in\Fm_0$, applying~(ii) yields
-      $\T\vdash\top\to\varphi$, hence $\T\vdash\varphi$; if $\T\vdash\neg\Holds(\T,\bot)$,
-      applying~(ii) yields $\T\vdash\neg\top$, so $\T$ is inconsistent. (Stated with $\T$ in place
-      of $\F$ they would fail by~(i), because $\T$ postulates no derivability conditions for
-      $\Holds(\T,\cdot)$.)
 \end{itemize}
 
 \paragraph{Three statements about $\F$.}
@@ -233,15 +226,14 @@ $\varphi\in\Fm_0$ be the value of the formula variable.
 \item \indexentry{stm_base_subtheory_of_full} evaluates to $1$ for every context and every $\varphi$: a plain derivation of
       $(\T,C\vdash u)$ is valid in $M$ by the soundness theorem of Section~\ref{sec:soundness}, and validity is
       what $\Holds(\F,C\vdash u)$ says.
-\item \indexentry{stm_semantic_completeness_of_full_theory} evaluates to $1$ when $\varphi$ has no free variable: the value of
+\item \indexentry{stm_semantic_completeness_of_full_theory}, stated for $\varphi$ without free variables, evaluates to $1$: the value of
       $\varphi$ is then the same under every assignment, so if $\varphi$ is true under one, it is true under all.
-\item \indexentry{stm_negation_completeness_of_full_theory} evaluates to $1$ when $\varphi$ has no free variable: if $\neg\varphi$ is
+\item \indexentry{stm_negation_completeness_of_full_theory}, stated for $\varphi$ without free variables, evaluates to $1$: if $\neg\varphi$ is
       not true under all assignments, $\varphi$ is true under one, hence under all.
 \end{itemize}
-The last two do not hold for every $\varphi$ with a free variable, although their quantifier ranges over
-these formulas too. Let $\varphi$ be $x=\emptyset$. Under $\rho(x)=\emptyset$ it is true, but it is not true under all
-assignments, so the second statement evaluates to $0$ at this $\rho$. Neither $x=\emptyset$ nor
-$\neg(x=\emptyset)$ is true under all assignments, so the third evaluates to $0$ at every $\rho$.
+The last two need the condition. Let $\varphi$ be $x=\emptyset$. Under $\rho(x)=\emptyset$ it is true, but it is not true under all
+assignments, so without the condition the second statement would evaluate to $0$ at this $\rho$. Neither $x=\emptyset$ nor
+$\neg(x=\emptyset)$ is true under all assignments, so the third would evaluate to $0$ at every $\rho$.
 
 \paragraph{The coding function $\mathrm{cod}$.}
 Write $\langle a,b\rangle$ for the Dunaev pair and $k$ for the $k$-th von Neumann numeral, which the

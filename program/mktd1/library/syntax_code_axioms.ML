@@ -42,7 +42,7 @@ in
 
   (* ---- the shapes of codes; the part 100 + i is the name number i ---- *)
   val symbolNames = [sethoodName,equalityName,atMostOneName,existsUniqueName,descriptionName]
-  val symbolStrings = [sethoodString,equalityString] @ map PedestalDefinitions.binder_symbol ["def_at_most_one","def_exists_unique","def_description"]
+  val symbolStrings = [sethoodString,equalityString] @ map PedestalDefinitions.binder_symbol ["def_at_most_one_binder","def_exists_unique_binder","def_description_binder"]
   val firstName = 100
   val lastTag = SyntaxCodeTermKit.lastTag
   val shapeOf = SyntaxCodeSubstitutionKit.remembered (fn (symbol,n) =>
@@ -236,14 +236,16 @@ local
        SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationStepKit SyntaxRelationMemberKit SyntaxAxiomStepKit
   val vz = vari "z"
   val substitutionPremises = 1 + length substitutionGroupDefs and notFreePremises = 2 + length notFreeGroupDefs
-  val nameFacts = [lem_sethood_name_is_name,lem_equality_name_is_name,lem_at_most_one_name_is_name,lem_exists_unique_name_is_name,
-                   lem_description_name_is_name]
-  (* k (a proof that some t is a code term of c), for c in NameCodes *)
-  fun termOfName m k =
-    choose (andE2 (fwd (elem def_big_domain_cert [codeTermPairs] (subject m)) (subE (lift (gl_of m) thm_name_codes_have_code_terms) m))) (fn _ => k)
+  (* the five names have code terms.  [WHY] Named (#29): the proof for each axiom cites them. *)
+  val nameFacts = map (fn (name,isName) => DefGen.verify name
+      (andE2 (fwd (elem def_big_domain_cert [codeTermPairs] (subject isName)) (subE thm_name_codes_have_code_terms isName))))
+    [("lem_sethood_name_has_code_term",lem_sethood_name_is_name),("lem_equality_name_has_code_term",lem_equality_name_is_name),
+     ("lem_at_most_one_name_has_code_term",lem_at_most_one_name_is_name),
+     ("lem_exists_unique_name_has_code_term",lem_exists_unique_name_is_name),
+     ("lem_description_name_has_code_term",lem_description_name_is_name)]
   fun withNameTerms gl k =
     let fun go (gl,[],ms) = k (map (lift gl) (List.rev ms))
-          | go (gl,f :: fs,ms) = termOfName (lift gl f) (fn m => go (gl_of m,fs,m :: ms))
+          | go (gl,f :: fs,ms) = choose (lift gl f) (fn _ => fn m => go (gl_of m,fs,m :: ms))
     in go (gl,nameFacts,[]) end
   fun pairTerm first second =
     ruleAt pairPlace [setOfCodeTerm first,setOfCodeTerm second,codeTermOf first,codeTermOf second] [first,second]

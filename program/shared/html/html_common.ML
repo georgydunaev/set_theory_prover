@@ -2,7 +2,7 @@
 (* set_theory_prover/program/shared/html/html_common.ML                                  *)
 (* Shared SML HTML, Plain-Text, JSON Escaping & File I/O Helpers             *)
 (* Used by MKTD1A_html_generator.ML, symbol_pages.ML,                        *)
-(* dependent_html_common.ML (MKTD2_html_generator.ML, MKTD3_html_generator.ML) *)
+(* dependent_html_common.ML (MKTD2_html_generator.ML)                       *)
 (* and the export scripts export_MKTD{1,2,3}.ML.                             *)
 (*                                                                           *)
 (* [WHY] De-duplicates string replacement, ANSI/HTML stripping, whitespace   *)
@@ -78,7 +78,6 @@ val outline_source_systems = [nameZFCT, nameNBGT, nameMKTDS, nameMKTD1A, nameMKT
 (* the files of MKTD1A have the extension .mktd1 (decision mktd1/two-outlines) *)
 fun outline_source_format system = if system = nameMKTD1A then "mktd1" else String.map Char.toLower system;
 fun outline_source_file system = system ^ "." ^ outline_source_format system;
-val outline_mktd3_file = outline_source_file nameMKTD3;
 val outline_mktd2_file = outline_source_file nameMKTD2;
 fun outline_formats system =
   (if List.exists (fn s => s = system) outline_source_systems
@@ -275,6 +274,8 @@ val retired_outputs = [
   (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
   "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
   "metatheory.txt", "symbols.txt",
+  (* parts of MKTD1A_entries.md, entry for entry the same; nothing linked to them *)
+  "dependent_types.md", "metatheory.md",
   (* the MKTD3 library in one file, under the former name of its format (#8469) *)
   "MKTD3.nbg",
   "MKTD1A_entries.txt"]
@@ -973,7 +974,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("ConditionalCodeTerm", "definitions/def_conditional_code_term.html", "ConditionalCodeTerm(a, b, c): code of the class term for the code of the conditional class term, written with pairs", "\\mathrm{ConditionalCodeTerm}"),
   ("AtMostOneCodeTerm", "definitions/def_at_most_one_code_term.html", "AtMostOneCodeTerm(k, a, b): code of the class term for the code of the formula that says that there is at most one, written with pairs", "\\mathrm{AtMostOneCodeTerm}"),
   ("ExistsUniqueCodeTerm", "definitions/def_exists_unique_code_term.html", "ExistsUniqueCodeTerm(k, a, b): code of the class term for the code of the formula that says that there is exactly one, written with pairs", "\\mathrm{ExistsUniqueCodeTerm}"),
-  ("DescriptionCodeTerm", "definitions/def_description_code_term.html", "DescriptionCodeTerm(k, a, b): code of the class term for the code of the class term for the only set with a property, written with pairs", "\\mathrm{DescriptionCodeTerm}"),
+  ("DescriptionCodeTerm", "definitions/def_description_code_term.html", "DescriptionCodeTerm(k, a, b): code of the class term for the code of the class term for the only class with a property, written with pairs", "\\mathrm{DescriptionCodeTerm}"),
   ("LogicalAxiomCode", "definitions/def_logical_axiom_code.html", "LogicalAxiomCode(t): code of the formula LogicalAxiom(z), for the code t of z", "\\mathrm{LogicalAxiomCode}"),
   ("ImplicationAxiomStep1Code", "definitions/def_implication_axiom_step1_code.html", "ImplicationAxiomStep1Code: code of the closed formula that every formula of this form is a logical axiom: if p, then if q, then p", "\\mathrm{ImplicationAxiomStep1Code}"),
   ("ImplicationAxiomStep2Code", "definitions/def_implication_axiom_step2_code.html", "ImplicationAxiomStep2Code: code of the closed formula that every formula of this form is a logical axiom: if p gives that q gives u, and p gives q, then p gives u", "\\mathrm{ImplicationAxiomStep2Code}"),
@@ -1007,12 +1008,12 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("AtMostOneAxiomStepCode", "definitions/def_at_most_one_axiom_step_code.html", "AtMostOneAxiomStepCode(k, m): code of the closed formula that every formula of this form is a logical axiom: the meaning of there is at most one", "\\mathrm{AtMostOneAxiomStepCode}"),
   ("AtMostOneAxiomFormCode", "definitions/def_at_most_one_axiom_form_code.html", "AtMostOneAxiomFormCode(k, m): code of the class term for the form of the axiom for there is at most one, at the letters of the closed formula", "\\mathrm{AtMostOneAxiomFormCode}"),
   ("ExistsUniqueAxiomStepCode", "definitions/def_exists_unique_axiom_step_code.html", "ExistsUniqueAxiomStepCode(k, m): code of the closed formula that every formula of this form is a logical axiom: the meaning of there is exactly one", "\\mathrm{ExistsUniqueAxiomStepCode}"),
-  ("DescriptionAxiomStepCode", "definitions/def_description_axiom_step_code.html", "DescriptionAxiomStepCode(k, m, n): code of the closed formula that every formula of this form is a logical axiom: the meaning of the class term for the only set with a property", "\\mathrm{DescriptionAxiomStepCode}"),
-  ("DescriptionAxiomFormCode", "definitions/def_description_axiom_form_code.html", "DescriptionAxiomFormCode(k, m, n): code of the class term for the form of the axiom for the class term for the only set with a property, at the letters of the closed formula", "\\mathrm{DescriptionAxiomFormCode}"),
+  ("DescriptionAxiomStepCode", "definitions/def_description_axiom_step_code.html", "DescriptionAxiomStepCode(k, m, n): code of the closed formula that every formula of this form is a logical axiom: the meaning of the class term for the only class with a property", "\\mathrm{DescriptionAxiomStepCode}"),
+  ("DescriptionAxiomFormCode", "definitions/def_description_axiom_form_code.html", "DescriptionAxiomFormCode(k, m, n): code of the class term for the form of the axiom for the class term for the only class with a property, at the letters of the closed formula", "\\mathrm{DescriptionAxiomFormCode}"),
   ("DerivesConnectiveAxiomSteps", "definitions/def_derives_connective_axiom_steps.html", "DerivesConnectiveAxiomSteps(D): the formulas about the forms of the axioms for implication, conjunction and disjunction are provable", "\\mathrm{DerivesConnectiveAxiomSteps}"),
   ("DerivesNegationAxiomSteps", "definitions/def_derives_negation_axiom_steps.html", "DerivesNegationAxiomSteps(D): the formulas about the forms of the axioms for negation and equivalence are provable", "\\mathrm{DerivesNegationAxiomSteps}"),
   ("DerivesSchemaSteps", "definitions/def_derives_schema_steps.html", "DerivesSchemaSteps(D, a, b): the formulas about the forms of the axioms for comprehension, choice, substitution, let and the conditional class term are provable, for the code terms a, b of two names", "\\mathrm{DerivesSchemaSteps}"),
-  ("DerivesUniquenessSteps", "definitions/def_derives_uniqueness_steps.html", "DerivesUniquenessSteps(D, b, c, d, e): the formulas about the axioms for there is at most one, there is exactly one and the only set with a property are provable, for the code terms b, c, d, e of four names", "\\mathrm{DerivesUniquenessSteps}"),
+  ("DerivesUniquenessSteps", "definitions/def_derives_uniqueness_steps.html", "DerivesUniquenessSteps(D, b, c, d, e): the formulas about the axioms for there is at most one, there is exactly one and the only class with a property are provable, for the code terms b, c, d, e of four names", "\\mathrm{DerivesUniquenessSteps}"),
   ("DerivesAxiomSteps", "definitions/def_derives_axiom_steps.html", "DerivesAxiomSteps(D): all formulas about the forms of the logical axioms, and those for substitution, are provable", "\\mathrm{DerivesAxiomSteps}"),
   ("DerivesAxiom", "definitions/def_derives_axiom.html", "DerivesAxiom(D, z): that z is a logical axiom is provable from D for all code terms of z", "\\mathrm{DerivesAxiom}"),
   ("DerivableSequentsCode", "definitions/def_derivable_sequents_code.html", "DerivableSequentsCode(t): code of the class term DerivableSequents(D), for the code t of D", "\\mathrm{DerivableSequentsCode}"),
@@ -1043,6 +1044,13 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("DerivedCodeTermPairs", "definitions/def_derived_code_term_pairs.html", "DerivedCodeTermPairs(D): codes z for which it is provable from D that z is in CodeTermPairs", "\\mathrm{DerivedCodeTermPairs}"),
   ("DerivesCodeTermSteps", "definitions/def_derives_code_term_steps.html", "DerivesCodeTermSteps(D): it is provable from D how the pairs of a code and its code term are formed", "\\mathrm{DerivesCodeTermSteps}"),
   ("DerivesDiagonalSteps", "definitions/def_derives_diagonal_steps.html", "DerivesDiagonalSteps(D): the formulas about substitution, code terms and DiagonalPairs(y) are provable", "\\mathrm{DerivesDiagonalSteps}"),
+  ("DerivesClosureCode", "definitions/def_derives_closure_code.html", "DerivesClosureCode(t): code of the formula DerivesClosure(D), for the code t of D", "\\mathrm{DerivesClosureCode}"),
+  ("DetachmentInsideStepCode", "definitions/def_detachment_inside_step_code.html", "DetachmentInsideStepCode: code of the closed formula that q is provable from a if p and the implication from p to q are", "\\mathrm{DetachmentInsideStepCode}"),
+  ("ProvableCodeTerm", "definitions/def_provable_code_term.html", "ProvableCodeTerm(n, m, v, q): code of the code term of the formula that p is provable from the members of l, for the codes v and q of the code terms of l and p", "\\mathrm{ProvableCodeTerm}"),
+  ("ProvableName", "definitions/def_provable_name.html", "ProvableName: code of the name Provable", "\\mathrm{ProvableName}"),
+  ("ContextMembersName", "definitions/def_context_members_name.html", "ContextMembersName: code of the name ContextMembers", "\\mathrm{ContextMembersName}"),
+  ("ReflectionStepCode", "definitions/def_reflection_step_code.html", "ReflectionStepCode(n, m): code of the closed formula that what is provable from a list is provably provable from it, for the code terms n and m of the names Provable and ContextMembers", "\\mathrm{ReflectionStepCode}"),
+  ("DerivesLoebSteps", "definitions/def_derives_loeb_steps.html", "DerivesLoebSteps(l, k): the formulas for L\195\182b's theorem are provable from the members of l, where k is the code term of l", "\\mathrm{DerivesLoebSteps}"),
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),
@@ -1062,32 +1070,30 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
   ("Theory",         "symbols/theory-sort.html", ("Object & Metatheory sort (Theory; " ^ nameMKTD1A ^ "-theory in " ^ nameMKTD1A ^ "-system, " ^ nameMKTD3 ^ "-theory in " ^ nameMKTD3 ^ "-system)"), "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
-  ("Term",           "symbols/lcewip-sort.html", "Polymorphic Term sort (Term / Term.Expression", "\\mathsf{Term}"),
-  ("LOE",            "symbols/lcewip-sort.html", "Large Object Expression sort (LOE", "\\mathsf{LOE}"),
+  ("Term",           "symbols/lcewip-sort.html", "Sort of terms (Term; the expressions of terms have the sort Term.Expression)", "\\mathsf{Term}"),
+  ("LOE",            "symbols/lcewip-sort.html", "Large Object Expression sort (LOE = Large.Obj.Expression)", "\\mathsf{LOE}"),
   ("LCEWIP",         "symbols/lcewip-sort.html", "Polymorphic Term Expression sort (Term.Expression, formerly LCEWIP)", "\\mathsf{Term.Expression}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol", "\\mathsf{Enc}"),
-  ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
-  ("Fm.FV",          "symbols/fv-op.html", "Formula Free Variables functional symbol (Fm.FV : Fm -> Class.Expression", "\\mathrm{Fm.FV}"),
-  ("Ctx.FV",         "symbols/fv-op.html", "Context Free Variables functional symbol (Ctx.FV : Ctx.Expression -> Class.Expression", "\\mathrm{Ctx.FV}"),
-  ("ClassTerm.FV",   "symbols/fv-op.html", "Class-Term Free Variables functional symbol (ClassTerm.FV : Class.Expression -> Class.Expression", "\\mathrm{ClassTerm.FV}"),
+  ("Fm.FV",          "symbols/fv-op.html", "Formula Free Variables functional symbol (Fm.FV : Fm -> Class.Expression)", "\\mathrm{Fm.FV}"),
+  ("Ctx.FV",         "symbols/fv-op.html", "Context Free Variables functional symbol (Ctx.FV : Ctx.Expression -> Class.Expression)", "\\mathrm{Ctx.FV}"),
+  ("ClassTerm.FV",   "symbols/fv-op.html", "Class-Term Free Variables functional symbol (ClassTerm.FV : Class.Expression -> Class.Expression)", "\\mathrm{ClassTerm.FV}"),
   ("FV",             "symbols/fv-op.html", "Free Variables functional symbol (Fm.FV, Ctx.FV, ClassTerm.FV)", "\\mathrm{FV}"),
-  ("Fm.IFV",         "symbols/ifv-pred.html", "Formula Is-Free-Variable binary predicate symbol (Fm.IFV : Variable.Expression * Fm -> Fm", "\\mathrm{Fm.IFV}"),
-  ("Ctx.IFV",        "symbols/ifv-pred.html", "Context Is-Free-Variable binary predicate symbol (Ctx.IFV : Variable.Expression * Ctx.Expression -> Fm", "\\mathrm{Ctx.IFV}"),
-  ("ClassTerm.IFV",  "symbols/ifv-pred.html", "Class-Term Is-Free-Variable binary predicate symbol (ClassTerm.IFV : Variable.Expression * Class.Expression -> Fm", "\\mathrm{ClassTerm.IFV}"),
+  ("Fm.IFV",         "symbols/ifv-pred.html", "Formula Is-Free-Variable binary predicate symbol (Fm.IFV : Variable.Expression * Fm -> Fm)", "\\mathrm{Fm.IFV}"),
+  ("Ctx.IFV",        "symbols/ifv-pred.html", "Context Is-Free-Variable binary predicate symbol (Ctx.IFV : Variable.Expression * Ctx.Expression -> Fm)", "\\mathrm{Ctx.IFV}"),
+  ("ClassTerm.IFV",  "symbols/ifv-pred.html", "Class-Term Is-Free-Variable binary predicate symbol (ClassTerm.IFV : Variable.Expression * Class.Expression -> Fm)", "\\mathrm{ClassTerm.IFV}"),
   ("IFV",            "symbols/ifv-pred.html", "Is Free Variable binary predicate symbol (Fm.IFV, Ctx.IFV, ClassTerm.IFV)", "\\mathrm{IFV}"),
-  ("Fm.FFI",         "symbols/ffi-pred.html", "Formula Free-For-Instantiation ternary predicate symbol (Fm.FFI : X.Expression * Variable.Expression * Fm -> Fm", "\\mathrm{Fm.FFI}"),
-  ("ClassTerm.FFI",  "symbols/ffi-pred.html", "Class-Term Free-For-Instantiation ternary predicate symbol (ClassTerm.FFI : X.Expression * Variable.Expression * Class.Expression -> Fm", "\\mathrm{ClassTerm.FFI}"),
+  ("Fm.FFI",         "symbols/ffi-pred.html", "Formula Free-For-Instantiation ternary predicate symbol (Fm.FFI : X.Expression * Variable.Expression * Fm -> Fm)", "\\mathrm{Fm.FFI}"),
+  ("ClassTerm.FFI",  "symbols/ffi-pred.html", "Class-Term Free-For-Instantiation ternary predicate symbol (ClassTerm.FFI : X.Expression * Variable.Expression * Class.Expression -> Fm)", "\\mathrm{ClassTerm.FFI}"),
   ("FFI",            "symbols/ffi-pred.html", "Free For Instantiation capture-avoidance predicate symbol (Fm.FFI, ClassTerm.FFI)", "\\mathrm{FFI}"),
   ("ClassTerm",      "symbols/expression-sort.html", "Syntactic Class Term sort (Class.Expression / ClassTerm)", "\\mathsf{ClassTerm}"),
   ("NFV",            "symbols/nfv-pred.html", "Not Free Variable eigenvariable predicate symbol (NFV)", "\\mathrm{NFV}"),
   ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
   ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
   ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
-  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from formula Verum T / top and Unit type)", "\\mathsf{true}"),
-  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from formula Falsum F / bottom and Void type)", "\\mathsf{false}"),
-  ("Unit",           "symbols/unit-type.html", ("Unit / Singleton Top type in " ^ nameMKTD3 ^ "-system (Unit : Type"), "\\mathsf{Unit}"),
-  ("Void",           "symbols/void-type.html", ("Void / Empty Bottom type in " ^ nameMKTD3 ^ "-system (Void : Type"), "\\mathsf{Void}"),
+  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from the formula Verum T / top and the proposition True)", "\\mathsf{true}"),
+  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from the formula Falsum F / bottom and the proposition False)", "\\mathsf{false}"),
+  ("Unit",           "symbols/unit-type.html", ("Data type Unit of " ^ nameMKTD3 ^ ", Sum(True, False), with one element"), "\\mathsf{Unit}"),
   ("Prop",           "symbols/prop-sort.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
   ("A",              "symbols/variables.html", "Class variable or type variable A", "A"),
   ("B",              "symbols/variables.html", "Class variable or family variable B", "B"),
@@ -1163,8 +1169,8 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_math_left_angle_bracket,      "symbols/quotation.html", "Left quotation angle bracket", "\\langle "),
   (g_math_right_angle_bracket,      "symbols/quotation.html", "Right quotation angle bracket", "\\rangle "),
   (g_rightwards_arrow_with_hook,      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  (g_math_double_struck_digit_one,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit)"), "\\mathbf{1}"),
-  (g_math_double_struck_digit_zero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void)"), "\\mathbf{0}"),
+  (g_math_double_struck_digit_one,  "symbols/True.html", ("The proposition True of " ^ nameMKTD3 ^ " (ASCII: True)"), "\\mathbf{1}"),
+  (g_math_double_struck_digit_zero,  "symbols/False.html", ("The proposition False of " ^ nameMKTD3 ^ " (ASCII: False)"), "\\mathbf{0}"),
   ((g_leftwards_arrow ^ g_rightwards_arrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
   (g_long_left_right_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
   (g_left_right_double_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1A ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
@@ -1202,8 +1208,8 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_precedes_or_equal_to,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
   (g_precedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),
   (g_identical_to,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
-  (g_greek_cap_sigma,          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
-  (g_greek_cap_pi,          "symbols/pi-binder.html", "Dependent product binder / type constructor (Pi)", "\\Pi"),
+  (g_greek_cap_sigma,          "symbols/sigma-binder.html", "Dependent sum unary functional symbol Sigma(B), applied to a family B", "\\Sigma"),
+  (g_greek_cap_pi,          "symbols/pi-binder.html", "Dependent product unary functional symbol Pi(B), applied to a family B", "\\Pi"),
   (g_greek_small_lamda,          "symbols/lambda-binder.html", "Lambda abstraction binder", "\\lambda"),
   (g_greek_small_iota,          "symbols/iota-binder.html", "Definite description binder", "\\iota"),
   (g_greek_small_epsilon,          "symbols/eps-binder.html", "Hilbert epsilon choice binder over sets", "\\varepsilon"),
@@ -1328,7 +1334,8 @@ end;
    section its own rows come first, constants, axioms, then definitions, lemmas and theorems (stable, so
    the spec order holds within one rank), then its subsections. A section marked {Name} is a
    namespace: it may hold its own constants and axioms, and gives its rows the derived names
-   Name__row (anchor ids and tooltips only; the real names do not change).
+   Name__row (anchor ids and tooltips only; the real names do not change). A section marked {signature}
+   holds only declarations and definitions, and outline_tree refuses any other row in it.
    Entries keep their numbers; the tree only groups them. Both generators build their rows and
    call outline_tree. *)
 
@@ -1349,14 +1356,22 @@ type outline_row = {name : string, kind : string, number : {shown : string, href
 fun unnumbered_row {name, kind, html, text} : outline_row =
   {name = name, kind = kind, number = {shown = "", href = NONE}, html = html, text = text};
 
+datatype outline_mark = Unmarked | Structure of string | Signature
+
+(* the structure around the rows of a section with this mark, inside the structure outer *)
+fun outline_scope (outer : string option) (Structure s) = SOME s
+  | outline_scope outer _ = outer;
+
 datatype outline_node =
-    OlSection of {title : string, expanded : bool, namespace : string option,
+    OlSection of {title : string, expanded : bool, mark : outline_mark,
                   children : outline_node list}
   | OlItem of outline_row
+  | OlNote of {html : string, text : string}   (* a comment, with its line end; it has no number *)
 
 datatype outline_spec_line =
-    OlsHeading of int * string * bool * string option   (* level, title, expanded, namespace *)
+    OlsHeading of int * string * bool * outline_mark   (* level, title, expanded, mark *)
   | OlsEntry of string
+  | OlsPlace of string   (* [name]: rows or sections that the generator supplies *)
 
 fun read_outline_spec (fname: string) : outline_spec_line list =
   let
@@ -1367,28 +1382,29 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
           handle IO.Io _ => try_open ps
     fun trim s = Substring.string (Substring.dropr Char.isSpace (Substring.dropl Char.isSpace (Substring.full s)))
     val closedMark = "[closed]"
-    (* a trailing {Name} marks a structure *)
+    (* a trailing {signature} marks a signature, any other {Name} a structure *)
     fun structureMark s =
       if String.isSuffix "}" s then
         case List.rev (String.fields (fn c => c = #"{") s) of
             nm :: (rest as _ :: _) =>
               let val name = String.substring (nm, 0, String.size nm - 1) in
                 if name <> "" andalso CharVector.all (fn c => Char.isAlphaNum c orelse c = #"_") name
-                then (trim (String.concatWith "{" (List.rev rest)), SOME name)
+                then (trim (String.concatWith "{" (List.rev rest)), if name = "signature" then Signature else Structure name)
                 else raise Fail ("outline spec: bad structure name {" ^ name ^ "}")
               end
-          | _ => (s, NONE)
-      else (s, NONE)
+          | _ => (s, Unmarked)
+      else (s, Unmarked)
     fun parse line =
       let val t = trim line in
         if t = "" orelse String.isPrefix "#" t then NONE
         else if String.isPrefix "=" t then
           let
             val level = Substring.size (Substring.takel (fn c => c = #"=") (Substring.full t))
-            val (rest, namespace) = structureMark (trim (String.extract (t, level, NONE)))
+            val (rest, mark) = structureMark (trim (String.extract (t, level, NONE)))
             val closed = String.isSuffix closedMark rest
             val title = if closed then trim (String.substring (rest, 0, String.size rest - String.size closedMark)) else rest
-          in SOME (OlsHeading (level, title, not closed, namespace)) end
+          in SOME (OlsHeading (level, title, not closed, mark)) end
+        else if String.isPrefix "[" t andalso String.isSuffix "]" t then SOME (OlsPlace (String.substring (t, 1, size t - 2)))
         else SOME (OlsEntry t)
       end
   in List.mapPartial parse (String.fields (fn c => c = #"\n") (try_open candidates)) end;
@@ -1419,8 +1435,8 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
           fun line l =
             case words l of
               "use" :: q :: _ => if String.isPrefix "\"" q then file (dirOf f ^ quoted l) else []   (* else the entries to use in a label *)
-            | "section" :: _ => [OlsHeading (1, quoted l, true, NONE)]
-            | "subsection" :: _ => [OlsHeading (2, quoted l, true, NONE)]
+            | "section" :: _ => [OlsHeading (1, quoted l, true, Unmarked)]
+            | "subsection" :: _ => [OlsHeading (2, quoted l, true, Unmarked)]
             | "term" :: "theorem" :: name :: _ => [OlsEntry name]
             | _ => []
         in List.concat (List.map line (String.fields (fn c => c = #"\n") text)) end
@@ -1437,8 +1453,9 @@ fun outline_kind_rank (k : string) : int =
    spec order. *)
 fun outline_sort_children (cs : outline_node list) : outline_node list =
   let
-    val (rows, sections) = List.partition (fn OlItem _ => true | OlSection _ => false) cs
+    val (rows, sections) = List.partition (fn OlSection _ => false | _ => true) cs
     fun rank (OlItem {kind, ...}) = outline_kind_rank kind
+      | rank (OlNote _) = ~1
       | rank (OlSection _) = 4
     fun insert x [] = [x]
       | insert x (y :: ys) = if rank x < rank y then x :: y :: ys else y :: insert x ys
@@ -1450,17 +1467,27 @@ fun outline_sort_children (cs : outline_node list) : outline_node list =
    spec does not place (e.g. a membership lemma after its definition); extra l: the name of a collapsed
    trailing section for the other lemmas (e.g. "Congruence rules"). Unplaced type declarations and
    constants form the leading sections "Types" and "Constants", other unplaced entries the
-   section "Not yet sorted"; an entry placed twice or an unknown name is an error. *)
+   section "Not yet sorted"; an entry placed twice or an unknown name is an error.
+   places: what stands at the lines [name] of the spec. At [membership] stand the lemmas that follow the rows above
+   that line, instead of behind their rows. *)
 fun outline_tree {spec : outline_spec_line list,
                   items : outline_row list,
                   lemmas : outline_row list,
+                  places : (string * outline_node list) list,
                   follows : string -> string option,
                   extra : string -> string option} : outline_node list =
   let
     fun lookup (xs : outline_row list) n = List.find (fn r => #name r = n) xs
-    fun section (title, expanded, namespace, children) =
-      OlSection {title = title, expanded = expanded, namespace = namespace,
-                 children = outline_sort_children children}
+    fun section (title, expanded, mark, children) =
+      let
+        fun declares (OlItem {name, kind, ...}) =
+              outline_kind_rank kind < 2 orelse hd (String.tokens Char.isSpace kind) = "Def" orelse
+              isSome (follows name) orelse   (* a lemma that states what its definition says *)
+              raise Fail ("outline: the signature " ^ title ^ " has the row " ^ name ^ ", which is no declaration or definition")
+          | declares (OlSection {children, ...}) = List.all declares children
+          | declares (OlNote _) = true
+        val _ = if mark = Signature then ignore (List.all declares children) else ()
+      in OlSection {title = title, expanded = expanded, mark = mark, children = outline_sort_children children} end
     val placed = List.mapPartial (fn OlsEntry e => SOME e | _ => NONE) spec
     fun isPlaced e = List.exists (fn x => x = e) placed
     val _ = List.app (fn e =>
@@ -1468,9 +1495,21 @@ fun outline_tree {spec : outline_spec_line list,
                if List.length (List.filter (fn x => x = e) placed) > 1
                then raise Fail ("outline spec: entry placed twice: " ^ e) else ())) placed
     val unplacedLemmas = List.filter (fn r => not (isPlaced (#name r))) lemmas
+    fun followers r = List.map OlItem (List.filter (fn l => follows (#name l) = SOME (#name r)) unplacedLemmas)
+    fun entry e = case lookup (items @ lemmas) e of SOME r => r | NONE => raise Fail e
+    val membership = "membership"
+    fun above [] = []
+      | above (OlsPlace p :: rest) = if p = membership then [] else above rest
+      | above (OlsEntry e :: rest) = e :: above rest
+      | above (_ :: rest) = above rest
+    val collected = if List.exists (fn l => l = OlsPlace membership) spec then above spec else []
     (* a row and the lemmas that follow it *)
-    fun item r = OlItem r :: List.map OlItem (List.filter (fn l => follows (#name l) = SOME (#name r)) unplacedLemmas)
-    fun itemNamed e = case lookup (items @ lemmas) e of SOME r => item r | NONE => raise Fail e
+    fun item r = OlItem r :: (if List.exists (fn e => e = #name r) collected then [] else followers r)
+    fun placeNamed p =
+      if p = membership then List.concat (List.map (followers o entry) collected)
+      else case List.find (fn (n, _) => n = p) places of
+               SOME (_, nodes) => nodes
+             | NONE => raise Fail ("outline spec: unknown place [" ^ p ^ "]")
     (* sections from the flat spec: a heading of level n takes everything up to the next heading
        of level <= n *)
     fun build level lines =
@@ -1482,7 +1521,8 @@ fun outline_tree {spec : outline_spec_line list,
               let val (children, rest') = build n rest
                   val (siblings, rest'') = build level rest'
               in (section (title, ex, st, children) :: siblings, rest'') end
-        | OlsEntry e :: rest => let val (sib, r) = build level rest in (itemNamed e @ sib, r) end
+        | OlsEntry e :: rest => let val (sib, r) = build level rest in (item (entry e) @ sib, r) end
+        | OlsPlace p :: rest => let val (sib, r) = build level rest in (placeNamed p @ sib, r) end
     val (tree, _) = build 0 spec
     val unplaced = List.filter (fn r => not (isPlaced (#name r))) items
     fun isType r = outline_kind_rank (#kind (r : outline_row)) = 0
@@ -1500,17 +1540,18 @@ fun outline_tree {spec : outline_spec_line list,
       List.foldl (fn (r, acc) => let val n = extraName (#name r) in
                     if List.exists (fn x => x = n) acc then acc else acc @ [n] end) [] orphanLemmas
     val extraSections =
-      List.map (fn n => section (n, false, NONE,
+      List.map (fn n => section (n, false, Unmarked,
         List.mapPartial (fn r => if extraName (#name r) = n then SOME (OlItem r) else NONE) orphanLemmas))
         extraTitles
-    fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.concat (List.map item rs))]
+    fun leading (title, rs) = if List.null rs then [] else [section (title, true, Unmarked, List.concat (List.map item rs))]
     val unsorted = if List.null unplacedOthers then []
-                   else [section ("Not yet sorted", true, NONE, List.concat (List.map item unplacedOthers))]
+                   else [section ("Not yet sorted", true, Unmarked, List.concat (List.map item unplacedOthers))]
   in leading ("Types", unplacedTypes) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children
-  | outline_count (OlItem _) = 1;
+  | outline_count (OlItem _) = 1
+  | outline_count (OlNote _) = 0;
 
 (* The derived name of a row inside structure S: S__name (display only). *)
 fun outline_derived_name (st : string option) (name : string) : string =
@@ -1550,8 +1591,8 @@ fun outline_prepare {aliases, definitions, tree} =
     fun index st (OlItem r) =
           (HashArray.update (paths, outline_name_href r, #name r);
            HashArray.update (anchors, #name r, outline_derived_name st (#name r)))
-      | index st (OlSection {namespace, children, ...}) =
-          List.app (index (case namespace of NONE => st | SOME _ => namespace)) children
+      | index st (OlSection {mark, children, ...}) = List.app (index (outline_scope st mark)) children
+      | index _ (OlNote _) = ()
     val _ = List.app (index NONE) tree
     val _ = List.app (fn (path, name) =>
               if Option.isSome (HashArray.sub (anchors, name)) then HashArray.update (paths, path, name)
@@ -1580,9 +1621,10 @@ fun outline_prepare {aliases, definitions, tree} =
                           Substring.string (Substring.triml (size marker) rest)) end
               val html = shownName ^ outline_map_hrefs target (Substring.string afterName)
           in OlItem {name = #name r, kind = #kind r, number = {shown = n, href = numberLink}, html = html, text = #text r} end
-      | prepare (OlSection {title, expanded, namespace, children}) =
-          OlSection {title = title, expanded = expanded, namespace = namespace,
+      | prepare (OlSection {title, expanded, mark, children}) =
+          OlSection {title = title, expanded = expanded, mark = mark,
                      children = List.map prepare children}
+      | prepare (n as OlNote _) = n
   in List.map prepare tree end;
 
 (* The width of the column of numbers: the longest number and a space (operator, 2026-12-27). The numbers of some
@@ -1590,6 +1632,7 @@ fun outline_prepare {aliases, definitions, tree} =
 fun outline_number_width (nodes : outline_node list) =
   let fun longest (OlItem {number, ...}, n) = Int.max (n, size (#shown number))
         | longest (OlSection {children, ...}, n) = List.foldl longest n children
+        | longest (OlNote _, n) = n
   in List.foldl longest 0 nodes + 1 end;
 
 fun outline_tree_html (nodes : outline_node list) : string =
@@ -1604,18 +1647,18 @@ fun outline_tree_html (nodes : outline_node list) : string =
     fun row st (r : outline_row) =
       let val d = outline_derived_name st (#name r)
       in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (number_cell (#number r) ^ #html r) end
-    fun node st (n as OlSection {title, expanded, namespace, children}) =
-          let val st' = case namespace of SOME _ => namespace | NONE => st in
+    fun node st (n as OlSection {title, expanded, mark, children}) =
+          let val st' = outline_scope st mark in
             details "ol-sec" expanded (html_escape title ^ " (" ^ Int.toString (outline_count n) ^ ")" ^
-                                       (case namespace of SOME s => "   structure " ^ html_escape s | NONE => ""))
+                                       (case mark of Structure s => "   structure " ^ html_escape s | Signature => "   signature" | Unmarked => ""))
               (String.concat (List.map (node st') children))
           end
       | node st (OlItem r) = row st r
+      | node _ (OlNote {html, ...}) = html
   in String.concat (List.map (node NONE) nodes) end;
 
-(* The rows of the tree without the numbers. Section titles and remarks are comments of a theory file.
-   level: the number of sections around the nodes. *)
-fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
+(* The rows of the tree without the numbers. Section titles and remarks are comments of a theory file. *)
+fun outline_tree_text (nodes : outline_node list) : string =
   let
     fun row st (r : outline_row) =
       let val (first, others) = Substring.splitl (fn c => c <> #"\n") (Substring.full (#text r))
@@ -1624,17 +1667,17 @@ fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
         (if Option.isSome st then "   " ^ outline_comment_text (outline_derived_name st (#name r)) else "") ^
         Substring.string others
       end
-    fun node st depth (OlSection {title, namespace, children, ...}) =
-          let val st' = case namespace of SOME _ => namespace | NONE => st in
+    fun node st depth (OlSection {title, mark, children, ...}) =
+          let val st' = outline_scope st mark in
             "\n" ^ commentMark ^ " " ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
-            (case namespace of SOME s => "   {structure " ^ s ^ "}" | NONE => "") ^ "\n" ^
+            (case mark of Structure s => "   {structure " ^ s ^ "}" | Signature => "   {signature}" | Unmarked => "") ^ "\n" ^
             (* [WHY] a subsection starts with its own blank line; only rows need one here *)
             (case children of OlSection _ :: _ => "" | _ => "\n") ^
             String.concat (List.map (node st' (depth + 1)) children)
           end
       | node st _ (OlItem r) = row st r
-  in String.concat (List.map (node NONE level) nodes) end;
-val outline_tree_text = outline_tree_text_below 0;
+      | node _ _ (OlNote {text, ...}) = text
+  in String.concat (List.map (node NONE 0) nodes) end;
 
 (* The theory file of an outline whose entries have no .obt source.
    sections: the file that places the entries, if there is one. *)
@@ -1683,7 +1726,7 @@ fun outline_rules_text path notes =
   in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
      String.concatWith "\n" (body lines) end;
 
-(* rules: the text of the first section (outline_rules_text; in MKTD1A pedestal_rules_text), or "" *)
+(* rules: the text of the first section (outline_rules_text), or "" *)
 fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_text_file system,

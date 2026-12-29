@@ -726,10 +726,14 @@ local
   (* gl |- m in omega,  gl |- n in omega,  gl |- succ n = succ m  ==>  gl |- m = n *)
   fun succInj thM thN thEq = O.by O.thm_ordinal_successor_injective [O.omToOn thM, O.omToOn thN] [eqSym thEq]
   (* gl |- succ m = emp,  gl |- m in omega  ==>  gl |- Bot *)
+  val lem_successor_not_empty = lawUnder "lem_successor_not_empty" [vm] (fn [m] => [Set m] | _ => err "successor")
+    (fn [m] => (fn [s] =>
+        let val e = Eq (succ m) emp
+            val g = e :: gl_of s
+        in negI (negE (lift g (allE thm_not_in_emptyset [m])) (rw (hyp g e) (In m emp) (V.selfInSucc (lift g s)))) end
+      | _ => err "successor") | _ => err "successor")
   fun succNotEmp thM thEq =
-    let val (m, _) = dest_in (concl thM)
-    in negE (lift (gl_of thM) (allE thm_not_in_emptyset [m]))
-            (rw thEq (In m emp) (V.selfInSucc (in_set thM))) end
+    negE (lift (gl_of thM) (citeLaw lem_successor_not_empty [#1 (dest_in (concl thM))] [in_set thM])) thEq
 
   val axv = fresh ()
   fun allWords n = Fa axv (Impl (In (EVar axv) X) (Set (words (EVar axv, n))))

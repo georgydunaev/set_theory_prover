@@ -2,7 +2,7 @@
   program/mktd1/site/derivations.ML
   The derivations that this export publishes: their names, their addresses and their data. MKTD1A/proofs/NAME.json is
   the data of one, and js/derivation.js of the site draws it on the page derivation.html?name=NAME.
-  Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
+  Loaded by MKTD1A_html_generator.ML, after the files it loads before this one.
 
   [WHY] (operator, 2026-12-27) A wrong link or colour must be impossible, not found by a check. So the sort of every
   part is a constructor here and a type of JSON value in the file, never something read from the characters of a text:

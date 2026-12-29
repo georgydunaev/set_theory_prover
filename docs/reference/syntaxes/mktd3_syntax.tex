@@ -107,8 +107,8 @@ non-dependent sums $\Sigma x{:}A.\,B$ with $x\notin\mathrm{FV}(B)$ are written $
 
 \paragraph{Syntactic distinctions.}
 The primitive base type $\Set$ (constructor \code{TSet}, written \code{SetSort} in program text) is distinct from the library predicate
-constant $\modellink{MKTD3/symbols/set-pred.html}{\code{Const "Set"}} : \Class\to\Prop$. A binder
-$\Pi x{:}\Class.\,(\code{Set}\,x \to B)$ and a binder $\Pi x{:}\Set.\,B$ are distinct ASTs.
+constant $\modellink{MKTD3/symbols/set-pred.html}{\code{Const "isSet"}} : \Class\to\Prop$. A binder
+$\Pi x{:}\Class.\,(\code{isSet}\,x \to B)$ and a binder $\Pi x{:}\Set.\,B$ are distinct ASTs.
 Likewise, a typing annotation $x{:}\Class$ is a binder domain, whereas class membership is the
 binary $\Prop$-valued constant application $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}\,x\,y$.
 
@@ -209,7 +209,7 @@ Two untrusted front-end surface syntaxes compile into \code{DependentSyntax.Term
       (\sourcefile{program/mktd3/surface/proof_expressions.ML}{program/mktd3/surface/proof\_expressions.ML},
       \sourcefile{program/mktd3/surface/proof_expression_to_pedestal.ML}{proof\_expression\_to\_pedestal.ML}): surface binders written
       over sets elaborate into $\Class$-binders accompanied by explicit
-      $\modellink{MKTD3/symbols/set-pred.html}{\code{Set}}\,x$ hypotheses and sethood proof terms.
+      $\modellink{MKTD3/symbols/set-pred.html}{\code{isSet}}\,x$ hypotheses and sethood proof terms.
 \item \emph{ODL modules} (\sourcefile{program/mktd3/odl/}{program/mktd3/odl/},
       \code{docs/reference/bootstrap/BOOTSTRAP.md}): executable Standard-ML-like module files parsed into pure
       \code{Decl list} programs over the computational fragment.

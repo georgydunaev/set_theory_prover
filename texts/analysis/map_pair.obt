@@ -21,10 +21,6 @@ Schema continuous_after (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpa
     (norm_within_intro K E G (mapAfter K E F G g f) a e d' (fst j) (fn (y : (el (vecs E))) => (fn (t : (flt K (norm E (nsub K E y a)) d')) => (((snd i) (f y)) (((snd j) y) t))))))
     ((k d) (fst i)))) ((h e) p)))) ;
 
-# u = u' and v = v' give u - v = u' - v'
-Schema group_sub_eq (G : AbelianGroup) (u : (el G)) (u' : (el G)) (v : (el G)) (v' : (el G)) (e : (Id (el G) u u')) (d : (Id (el G) v v')) : (Id (el G) (gadd G u (gneg G v)) (gadd G u' (gneg G v'))) :=
-  (group_add_eq G u u' (gneg G v) (gneg G v') e (group_neg_eq G v v' d)) ;
-
 # [WHY] Function extensionality is not assumed, and a map matters only on an open set W here (smooth_map.obt). So a property of f at a point of W is
 # carried over to a map with the same values on W by a proof.
 abbrevFm IsNormOpen (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) := ((normOpens K E) W) ;
@@ -229,7 +225,7 @@ Schema scale_remainder (K : OrderedField) (F : (NormedSpace K)) (p : (ScalarPair
       (eq_sym (el (vecs F)) (scaled F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))) (nsub K F (scaled F (rsub (ring K) (fst q) (fst p)) (snd q)) (scaled F (rsub (ring K) (fst q) (fst p)) (snd p))) (scaled_sub K F (rsub (ring K) (fst q) (fst p)) (snd q) (snd p))))))) ;
 
 # |s w| = |s| |w| <= e |w| <= e (|s| + |w|) if |s| + |w| < e
-Schema scale_small (K : OrderedField) (F : (NormedSpace K)) (r : (ScalarPair K F)) (e : (rel (ring K))) (p : (flt K (rzero (ring K)) e)) (l : (flt K (pairNorm K (fieldNormed K) F r) e)) : (fle K (norm F (scaled F (fst r) (snd r))) (rmul (ring K) e (pairNorm K (fieldNormed K) F r))) :=
+Schema scale_small (K : OrderedField) (F : (NormedSpace K)) (r : (ScalarPair K F)) (e : (rel (ring K))) (l : (flt K (pairNorm K (fieldNormed K) F r) e)) : (fle K (norm F (scaled F (fst r) (snd r))) (rmul (ring K) e (pairNorm K (fieldNormed K) F r))) :=
   (fle_eq K (rmul (ring K) (fabs K (fst r)) (norm F (snd r))) (norm F (scaled F (fst r) (snd r))) (rmul (ring K) e (pairNorm K (fieldNormed K) F r)) (rmul (ring K) e (pairNorm K (fieldNormed K) F r)) (eq_sym (rel (ring K)) (norm F (scaled F (fst r) (snd r))) (rmul (ring K) (fabs K (fst r)) (norm F (snd r))) (norm_scaled K F (fst r) (snd r)))
     (refl (rmul (ring K) e (pairNorm K (fieldNormed K) F r)))
     (fmul_le_both K (fabs K (fst r)) e (norm F (snd r)) (pairNorm K (fieldNormed K) F r) (fabs_nonneg K (fst r)) (fst (fle_lt_trans K (fabs K (fst r)) (pairNorm K (fieldNormed K) F r) e (first_norm_le K (fieldNormed K) F r) l))
@@ -243,7 +239,7 @@ Schema scale_has_derivative (K : OrderedField) (F : (NormedSpace K)) (p : (Scala
           (fle_eq K (norm F (scaled F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p)))) (norm F (remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q)) (rmul (ring K) e (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))))) (rmul (ring K) e (norm (scalarProduct K F) (nsub K (scalarProduct K F) q p)))
             (norm_eq K F (scaled F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))) (remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q) (eq_sym (el (vecs F)) (remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q) (scaled F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))) (scale_remainder K F p q)))
             (eq_map (rel (ring K)) (rel (ring K)) (t. (rmul (ring K) e t)) (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p)))) (norm (scalarProduct K F) (nsub K (scalarProduct K F) q p)) (eq_sym (rel (ring K)) (norm (scalarProduct K F) (nsub K (scalarProduct K F) q p)) (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p)))) (product_distance K (fieldNormed K) F p q)))
-            (scale_small K F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))) e i (flt_eq K (norm (scalarProduct K F) (nsub K (scalarProduct K F) q p)) (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p)))) e e (product_distance K (fieldNormed K) F p q) (refl e) l)))))))))) ;
+            (scale_small K F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p))) e (flt_eq K (norm (scalarProduct K F) (nsub K (scalarProduct K F) q p)) (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (rsub (ring K) (fst q) (fst p)) (nsub K F (snd q) (snd p)))) e e (product_distance K (fieldNormed K) F p q) (refl e) l)))))))))) ;
 
 # ---- the product rule for s(x) f(x) ----
 

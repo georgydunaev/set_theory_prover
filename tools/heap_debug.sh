@@ -32,12 +32,9 @@ GENERATORS='^program/(nbgt|base|mktd1|mktd1b|mktd2|mktd3|zfct|rocq|lean|hott|dih
 # reads is fingerprinted: the .ML sources, the entry order files program/mktd1/library/*.txt
 # (mktd1/library/entries.ML), the .mktd1 files the library chain reads (program/mktd1/theories/,
 # PLAN 12), and the environment variables that change what is loaded.
-# [WHY] 2026-12-14: the load itself writes these ignored files. Counted in the fingerprint, they made
-# the first state saved in a fresh clone stale at once.
-WRITTEN_BY_LOAD='^program/tmp/.*\.ML$'
 fingerprint() {
   (cd "${REPO}" && { find program -name '*.ML' -type f; find program/mktd1/library -name '*.txt' -type f; find program/mktd1/theories -name '*.mktd1' -type f; } \
-     | LC_ALL=C sort | grep -Ev "${GENERATORS}" | grep -Ev "${WRITTEN_BY_LOAD}" | xargs sha256sum
+     | LC_ALL=C sort | grep -Ev "${GENERATORS}" | xargs sha256sum
    echo "OBELISK_ALL_CONGRUENCE=${OBELISK_ALL_CONGRUENCE:-} OBELISK_CHECK_ONLY=${OBELISK_CHECK_ONLY:-} OBELISK_CHECK_UPTO=${OBELISK_CHECK_UPTO:-}") \
      | sha256sum | cut -c1-16
 }
@@ -67,12 +64,14 @@ case "${1:-}" in
     take_locks
     rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.trace
     # the files that the load opens, for tools/render_inputs.py; the options are those of tools/export_site.sh
+    # [WHY] shareCommonData: 40 seconds, and the state has 0.5 GB instead of 2.4 GB
     trace=()
     if strace -f -qq --seccomp-bpf -e trace=none true 2>/dev/null; then
       trace=(strace -f -q -y -s 4096 --seccomp-bpf -e signal=none -e trace=openat,clone,?clone3,?fork,?vfork -o "${f}.trace")
     fi
     (cd "${P}" && "${trace[@]}" poly -q --maxheap 3300 </dev/null --eval '
       (use "shared/html/html_common.ML"; use "mktd1/main/all.ML";
+       PolyML.shareCommonData PolyML.rootFunction;
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");
                    OS.Process.exit OS.Process.failure)')

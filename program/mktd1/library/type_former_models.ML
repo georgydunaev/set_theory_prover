@@ -511,9 +511,9 @@ in
         case concl thEU of
             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
           | _ => err "eu_parts"
-      val th = fwd (Thm.BinderDef "def_exists_unique" yv phi []) thEU
+      val th = fwd (Thm.BinderDef "def_exists_unique_binder" yv phi []) thEU
       val zv = DefGen.fresh_var ()
-      val amoU = fwd (Thm.BinderDef "def_at_most_one" yv phi [zv]) (andE2 th)
+      val amoU = fwd (Thm.BinderDef "def_at_most_one_binder" yv phi [zv]) (andE2 th)
       fun amo t1 t2 th1 th2 = use (allE amoU [t1, t2]) (andI th1 th2)
     in
       (andE1 th, amo)
@@ -931,7 +931,7 @@ in
     let
       val G = EVar vG and A = EVar vA and f = EVar vf and g = EVar vg and x = EVar vx
       val phi = fmApproxOn (G, f, A)
-      val bdef = Thm.BinderDef "def_at_most_one" vf phi [vg]
+      val bdef = Thm.BinderDef "def_at_most_one_binder" vf phi [vg]
       val hboth = And phi (fmApproxOn (G, g, A))
       val gl = [hboth]
       val hh = hyp gl hboth
@@ -986,7 +986,7 @@ in
     let
       val G = EVar vG and F = EVar vF and H = EVar vH
       val phi = fmRecSolution (G, F)
-      val bdef = Thm.BinderDef "def_at_most_one" vF phi [vH]
+      val bdef = Thm.BinderDef "def_at_most_one_binder" vF phi [vH]
       val hboth = And phi (fmRecSolution (G, H))
       val gl = [hboth]
       val hh = hyp gl hboth
@@ -1184,21 +1184,21 @@ in
              | _ => err "def_w_type: params"
     }
 
+  (* |- forall B P. WClosed(B, P) -> (WType(B) c= P) *)
+  val thm_w_induction = lawUnder "lem_w_induction" [vF, vP] (fn [B, P] => [wclosedP (B, P)] | _ => err "w_induction")
+    (fn [B, P] => (fn [closed] =>
+        let
+          val u = DefGen.fresh_var ()
+          val g = In (EVar u) (wT B) :: gl_of closed
+          val all = andE2 (fwd (elem def_w_cert [B] (EVar u)) (hyp g (In (EVar u) (wT B))))
+        in subI (wT B) P u (use (allE all [P]) (lift g closed)) end
+      | _ => err "w_induction") | _ => err "w_induction")
   (* gl |- WClosed(B, X)  ==>  gl |- WType(B) c= X *)
   fun w_below th_cl =
-    let
-      val (B, X) = case concl th_cl of
-                       EInject (HP (TpSymbol ("WClosed", _, [EInject (HLO (VClass b)), EInject (HLO (VClass x))]))) => (b, x)
-                     | _ => err "w_below"
-      val gl = gl_of th_cl
-      val u = DefGen.fresh_var ()
-      val eu = EVar u
-      val WB = wT B
-      val g1 = In eu WB :: gl
-      val th_all = andE2 (fwd (elem def_w_cert [B] eu) (hyp g1 (In eu WB)))
-    in
-      subI WB X u (use (allE th_all [X]) (lift g1 th_cl))
-    end
+    case concl th_cl of
+        EInject (HP (TpSymbol ("WClosed", _, [EInject (HLO (VClass B)), EInject (HLO (VClass X))]))) =>
+          citeLaw thm_w_induction [B, X] [th_cl]
+      | _ => err "w_below"
 
   (* |- forall B a f. ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B)))) -> ((a, f) in WType(B)) *)
   val thm_w_intro : Thm =
@@ -1229,17 +1229,6 @@ in
     end
   val thm_w_intro = DefGen.verify "lem_w_intro" thm_w_intro  (* #8221: named where defined, so later uses cite it *)
   val w_intro_l = EqSubst.freshen thm_w_intro
-
-  (* |- forall B P. WClosed(B, P) -> (WType(B) c= P) *)
-  val thm_w_induction : Thm =
-    let
-      val B = EVar vF
-      val P = EVar vP
-      val hc = wclosedP (B, P)
-    in
-      allI vF (allI vP (impI (w_below (hyp [hc] hc))))
-    end
-  val thm_w_induction = DefGen.verify "lem_w_induction" thm_w_induction  (* #8221: named where defined, so later uses cite it *)
 
   (* |- forall B w. (w in WType(B)) ->
                exists a f. ((w = (a, f)) /\ ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B))))) *)

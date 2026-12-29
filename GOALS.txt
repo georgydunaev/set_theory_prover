@@ -115,7 +115,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    union axiom, from Tarski's axiom). The number of theorems is not a measure.
 
 8. Readable for mathematicians (aim A). First the output, later the input.
-   How to tell: every checked statement is shown in Unicode, LaTeX and ASCII with a sentence in
+   How to tell: every checked statement is shown in Unicode and ASCII with a sentence in
    plain words, printed from its syntax tree by one printer; later, a mathematician outside the
    project writes and checks a small new lemma using only the manual.
 

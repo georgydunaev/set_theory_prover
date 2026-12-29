@@ -111,10 +111,6 @@ struct
     | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
     | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
-    (* [WHY] these two rest on the unchecked postulates thm_loeb and thm_second_incompleteness
-       (pedestal allowlist). *)
-    | "thm_loeb"                      => SOME IncompletenessMKTD1APedestal.thm_5_01_loeb
-    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1APedestal.thm_5_02_second_incompleteness
       | _ => NONE
 
     (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the
@@ -153,6 +149,7 @@ struct
         | "axm_regularity"         => SOME Thm.EpsIndAx_closed
         | "thm_size_limitation"     => SOME SizeLimIff_closed
         | "axm_omega_is_set"         => SOME (Thm.OmegaSetAx ())
+        | "axm_pair_set"             => SOME Thm.PairSetAx_closed
         | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
         | _ => NONE
 
@@ -170,6 +167,10 @@ struct
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
         | "axm_class_epsilon"             => SOME (Thm.EpsClassAx_closed vx)
+        | "axm_sigma"                     => SOME LetSubst.thm_sigma_example
+        | "axm_sigma_class"               => SOME LetSubst.thm_sigma_class_example
+        | "axm_zeta"                      => SOME (Thm.ZetaAx_closed vx vt)
+        | "axm_zeta_class"                => SOME LetSubst.thm_zeta_class_example
         | "axm_enc_bot" => SOME (Thm.EncAx "bot" "" [])
         | "axm_enc_top" => SOME (Thm.EncAx "top" "" [])
         | "axm_enc_neg" => SOME (Thm.EncAx "neg" "" [])
@@ -189,21 +190,18 @@ struct
         | "axm_enc_class_epsilon" => SOME (Thm.EncAx "class_epsilon" "" [vx])
         | "axm_enc_operator" => SOME (Thm.EncAx "operator" "def_power_class" [])
         | "axm_enc_predicate" => SOME (Thm.EncAx "predicate" "def_subclass" [])
-        | "axm_enc_class_binder" => SOME (Thm.EncAx "class_binder" "def_description" [vx])
-        | "axm_enc_formula_binder" => SOME (Thm.EncAx "formula_binder" "def_exists_unique" [vx])
+        | "axm_enc_class_binder" => SOME (Thm.EncAx "class_binder" "def_description_binder" [vx])
+        | "axm_enc_formula_binder" => SOME (Thm.EncAx "formula_binder" "def_exists_unique_binder" [vx])
         | "axm_enc_class_conditional" => SOME (Thm.EncAx "class_conditional" "" [])
         | "axm_enc_formula_conditional" => SOME (Thm.EncAx "formula_conditional" "" [])
         | "axm_enc_class_substitution" => SOME (Thm.EncAx "class_substitution" "class" [vx])
         | "axm_enc_formula_substitution" => SOME (Thm.EncAx "formula_substitution" "class" [vx])
         | "axm_enc_class_let" => SOME (Thm.EncAx "class_let" "class" [vx])
         | "axm_enc_formula_let" => SOME (Thm.EncAx "formula_let" "class" [vx])
-        (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
-           a premise-free rule instance, like the comprehension and choice axioms *)
-        | "axm_pair_set"                  => SOME Thm.PairSetAx_closed
         | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
-        | "def_at_most_one_binder"        => SOME (Thm.BinderDef "def_at_most_one" vx top [vy])
-        | "def_exists_unique_binder"      => SOME (Thm.BinderDef "def_exists_unique" vx top [])
-        | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
+        | "def_at_most_one_binder"        => SOME (Thm.BinderDef "def_at_most_one_binder" vx top [vy])
+        | "def_exists_unique_binder"      => SOME (Thm.BinderDef "def_exists_unique_binder" vx top [])
+        | "def_description_binder"        => SOME (Thm.BinderDef "def_description_binder" vx top [vz])
         | _ => NONE
   end
 

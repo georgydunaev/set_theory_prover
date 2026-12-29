@@ -163,9 +163,9 @@ struct
     | "U" => TokUnion
     | "Succ" => TokSucc
     | "Top" => TokTop
-    | "Unit" => TokTop
+    | "True" => TokTop
     | "Bot" => TokBot
-    | "Void" => TokBot
+    | "False" => TokBot
     | "Pi" => TokForall
     | "Sigma" => TokExists
     | "Holds" => TokHolds
@@ -2104,11 +2104,5 @@ struct
     compileSurfaceWith (fn _ => ()) path (readSource path)
 
   val compileFile = compileSurfaceFile
-
-  (* [WHY] Export the same resolved proof terms that compilation checked;
-     reparsing raw declarations would lose formula aliases in annotations. *)
-  fun extractVerifiedTheoremTerms (path: string) : (string * Expr) list =
-    List.map (fn (th: CheckedTheorem) => (#name th, #proofTerm th))
-      (extractCheckedTheorems path)
 
 end;
