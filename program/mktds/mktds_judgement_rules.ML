@@ -57,7 +57,8 @@ struct
         fun p e c = imp (tr e) (ors e c)
         val (sx, st) = (assume (set vx), assume (tr vt))
         fun into e c facts = by facts (ors e c)
-        fun no_free facts sets x c = E.given sets (#not_free (MKTDSSideConditions.prover (facts @ sets)) x c)
+        (* [WHY] only the sets that the theorem needs: the cases of the induction do not remove the others *)
+        fun no_free facts sets x c = (fn th => E.given (List.filter (fn h => List.exists (fn p => p = concl h) (hyps th)) sets) th) (#not_free (MKTDSSideConditions.prover (facts @ sets)) x c)
         (* t = a' or t is below a', for a part a' of e': t is below e' *)
         fun up sets ts (a', e') facts goal =
           let val th = below ts [] (a', e')
