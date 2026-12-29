@@ -14,26 +14,32 @@ abbrevType Scaling (K : AbelianGroup) (H : AbelianGroup) := (Pi (c : (el K)) -> 
 abbrevFm Additive (G : AbelianGroup) (H : AbelianGroup) (f : (Map G H)) :=
   (Forall (x : (el G)) -> (Forall (y : (el G)) -> (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))) ;
 
+Section (H : AbelianGroup) (K : AbelianGroup) ;
+open groups_signs ;
+
 # the laws of an inner product, Definition 7.1.1 and Exercise 7.1.2
-abbrevFm AdditiveLeft (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) :=
-  (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Forall (z : (el H)) -> (Id (el K) ((g (gadd H x y)) z) (gadd K ((g x) z) ((g y) z)))))) ;
-abbrevFm AdditiveRight (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) :=
-  (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Forall (z : (el H)) -> (Id (el K) ((g x) (gadd H y z)) (gadd K ((g x) y) ((g x) z)))))) ;
-abbrevFm Definite (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) :=
-  (Forall (x : (el H)) -> (Forall (e : (Id (el K) ((g x) x) (gzero K))) -> (Id (el H) x (gzero H)))) ;
-abbrevFm Hermitian (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (g : (Form H K)) :=
-  (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g x) y) (conj ((g y) x))))) ;
+abbrevFm AdditiveLeft (g : Form H K) := (Forall (x y z : el H) -> (g (x +_H y)) z =_K (g x) z +_K (g y) z) ;
+abbrevFm AdditiveRight (g : Form H K) := (Forall (x y z : el H) -> (g x) (y +_H z) =_K (g x) y +_K (g x) z) ;
+abbrevFm Definite (g : Form H K) := (Forall (x : el H) (e : (g x) x =_K 0_K) -> x =_H 0_H) ;
+abbrevFm Hermitian (conj : Map K K) (g : Form H K) := (Forall (x y : el H) -> (g x) y =_K conj ((g y) x)) ;
 # <c x, y> = conj(c) <x, y> and <x, c y> = c <x, y>
-abbrevFm ScalesLeft (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H)) (mul : (Scaling K K)) (g : (Form H K)) :=
-  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g ((scale c) x)) y) ((mul (conj c)) ((g x) y)))))) ;
-abbrevFm ScalesRight (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (mul : (Scaling K K)) (g : (Form H K)) :=
-  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g x) ((scale c) y)) ((mul c) ((g x) y)))))) ;
+abbrevFm ScalesLeft (conj : Map K K) (scale : Scaling K H) (mul : Scaling K K) (g : Form H K) :=
+  (Forall (c : el K) (x y : el H) -> (g ((scale c) x)) y =_K (mul (conj c)) ((g x) y)) ;
+abbrevFm ScalesRight (scale : Scaling K H) (mul : Scaling K K) (g : Form H K) :=
+  (Forall (c : el K) (x y : el H) -> (g x) ((scale c) y) =_K (mul c) ((g x) y)) ;
+
+End ;
 
 abbrevFm Involution (K : AbelianGroup) (conj : (Map K K)) := (Forall (a : (el K)) -> (Id (el K) (conj (conj a)) a)) ;
 
+Section (H : AbelianGroup) (K : AbelianGroup) ;
+open groups_signs ;
+
 # S is the adjoint of T, Definition 7.4.5: <S x, y> = <x, T y>
-abbrevFm Adjoint (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (S : (Map H H)) (T : (Map H H)) :=
-  (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el K) ((g (S x)) y) ((g x) (T y))))) ;
+abbrevFm Adjoint (g : Form H K) (S T : Map H H) := (Forall (x y : el H) -> (g (S x)) y =_K (g x) (T y)) ;
+
+End ;
+
 # the same for T : G -> H, with the inner products g of G and h of H
 abbrevFm AdjointBetween (G : AbelianGroup) (H : AbelianGroup) (K : AbelianGroup) (g : (Form G K)) (h : (Form H K)) (S : (Map H G)) (T : (Map G H)) :=
   (Forall (x : (el H)) -> (Forall (y : (el G)) -> (Id (el K) ((g (S x)) y) ((h x) (T y))))) ;

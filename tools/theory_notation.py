@@ -136,6 +136,9 @@ class Scope:
         if name in self.bound:
             raise NotationError(f"{name} is a parameter here, so it cannot be a local name too")
         binders = {x: self.bound.get(x) for x in free(term) - set(parameters)}
+        subscript = split(name.removeprefix("prefix ").removeprefix("|x"))[1]
+        if subscript:
+            binders[subscript] = self.bound.get(subscript)
         return Scope(self.bound, {**self.lets, name: (parameters, term, binders)})
 
     def local(self, name):
@@ -154,9 +157,13 @@ class Scope:
         rest = arguments[len(parameters):]
         return ("app", [term, *rest]) if rest else term
 
-    def sign(self, sign, arguments):
-        one = len(arguments) - sign.endswith("_") == 1
-        name = {"-": "prefix -", "|": "|x|", "-_": "prefix -_", "|_": "|x|_"}[sign] if one else sign
+    def sign(self, sign, arguments, subscript=""):
+        """subscript: as it is written; what a sign means with this subscript goes before what it means with any."""
+        name = {"-": "prefix -", "|": "|x|"}[sign] if len(arguments) == 1 else sign
+        if subscript and f"{name}_{subscript}" in self.lets:
+            name = f"{name}_{subscript}"
+        elif subscript:
+            name, arguments = name + "_", [*arguments, expand(("atom", subscript), self)]
         if name not in self.lets:
             raise NotationError(f"no notation {name} here: a let or an open declares it")
         return self.use(name, arguments)
@@ -182,19 +189,19 @@ def expand(t, scope):
             raise NotationError(f"{head} is a local name, so it binds no variable")
         return ("bind", head, x, expand(a, scope), separator, expand(body, scope.binding(x)))
     if kind == "sign":
-        return scope.sign(t[1], [expand(u, scope) for u in t[2]])
+        subscript = t[2][-1][1] if t[1].endswith("_") else ""
+        return scope.sign(t[1].rstrip("_"), [expand(u, scope) for u in (t[2][:-1] if subscript else t[2])], subscript)
     steps = [(expand(u, scope), back, expand(p, scope), place and expand(place, scope), a and expand(a, scope)) for u, back, p, place, a in t[2]]
-    return chain(expand(t[1], scope), steps, scope, [expand(("atom", t[3]), scope)] if t[3] else [])
+    return chain(expand(t[1], scope), steps, scope, t[3])
 
 
 def chain(first, steps, scope, subscript):
     """calc: the steps put together by eq_trans, eq_map and eq_sym of texts/common/equality.obt."""
-    sign = "=_" if subscript else "="
-    equality = scope.lets.get(sign)
+    equality = scope.lets.get(f"=_{subscript}" if subscript else "=") or scope.lets.get("=_" if subscript else "=")
     if not equality or equality[1][0] != "app" or len(equality[1][1]) != 4 or equality[1][1][0] != ("atom", "Id") \
             or [("atom", x) for x in equality[0][:2]] != equality[1][1][2:]:
         raise NotationError("calc needs a notation let x = y := (Id A x y)")
-    kind = scope.sign(sign, [first, first, *subscript])[1][1]
+    kind = scope.sign("=", [first, first], subscript)[1][1]
     eq = lambda name, *rest: ("app", [("atom", name), *rest])
     proofs, left = [], first
     for right, back, proof, place, of in steps:
@@ -440,7 +447,11 @@ class Reader:
 
 
 def let(scope, definition):
+    """[WHY] With C declared, let x +_C y defines the sign for this C only: then the numbers, the complex numbers and the
+    vectors of any space can all have their +."""
     name, parameters, term = definition
+    if name.endswith("_") and (parameters[-1] in scope.bound or parameters[-1] in scope.lets):
+        name, parameters = name + parameters[-1], parameters[:-1]
     return scope.letting(name, parameters, expand(term, scope.binding(*parameters)))
 
 

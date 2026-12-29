@@ -7,56 +7,69 @@
 use "adjoint.obt";
 use "../common/logic.obt";
 
-abbrevType Subset (H : AbelianGroup) := (Pi (x : (el H)) -> prop) ;
+Section (H : AbelianGroup) ;
+open groups_signs ;
+
+abbrevType Subset := (Pi (x : el H) -> prop) ;
 
 # all the laws of an inner product, Definition 7.1.1 and Exercise 7.1.2: g is an inner product. That <x, x> >= 0 is not said, as the scalars have no order here.
-abbrevFm InnerProduct (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (scale : (Scaling K H)) (mul : (Scaling K K)) (g : (Form H K)) :=
-  (And (l : (AdditiveLeft H K g)) * (And (r : (AdditiveRight H K g)) * (And (sl : (ScalesLeft H K conj scale mul g)) *
-    (And (sr : (ScalesRight H K scale mul g)) * (And (h : (Hermitian H K conj g)) * (Definite H K g)))))) ;
+abbrevFm InnerProduct (K : AbelianGroup) (conj : Map K K) (scale : Scaling K H) (mul : Scaling K K) (g : Form H K) :=
+  (And (l : AdditiveLeft H K g) (r : AdditiveRight H K g) (sl : ScalesLeft H K conj scale mul g) (sr : ScalesRight H K scale mul g) (h : Hermitian H K conj g) *
+    Definite H K g) ;
 
 # T keeps norms: |T x| = |x|
-abbrevFm KeepsNorms (H : AbelianGroup) (H2 : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (g2 : (Form H2 K)) (T : (Map H H2)) :=
-  (Forall (x : (el H)) -> (Id (el K) ((g2 (T x)) (T x)) ((g x) x))) ;
+abbrevFm KeepsNorms (H2 K : AbelianGroup) (g : Form H K) (g2 : Form H2 K) (T : Map H H2) :=
+  (Forall (x : el H) -> (g2 (T x)) (T x) =_K (g x) x) ;
 
 # T is linear, and the laws of the multiplication by scalars in H that the theorems use
-abbrevFm Homogeneous (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (T : (Map H H)) :=
-  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Id (el H) (T ((scale c) x)) ((scale c) (T x))))) ;
-abbrevFm LinearOperator (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) (T : (Map H H)) :=
-  (And (a : (Additive H H T)) * (Homogeneous H K scale T)) ;
-abbrevFm ScalesSums (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
-  (Forall (c : (el K)) -> (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Id (el H) ((scale c) (gadd H x y)) (gadd H ((scale c) x) ((scale c) y)))))) ;
-abbrevFm ScalesCommute (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
-  (Forall (a : (el K)) -> (Forall (b : (el K)) -> (Forall (x : (el H)) -> (Id (el H) ((scale a) ((scale b) x)) ((scale b) ((scale a) x)))))) ;
-abbrevFm VectorLaws (H : AbelianGroup) (K : AbelianGroup) (scale : (Scaling K H)) :=
-  (And (s : (ScalesSums H K scale)) * (ScalesCommute H K scale)) ;
+abbrevFm Homogeneous (K : AbelianGroup) (scale : Scaling K H) (T : Map H H) :=
+  (Forall (c : el K) (x : el H) -> T ((scale c) x) =_H (scale c) (T x)) ;
+abbrevFm LinearOperator (K : AbelianGroup) (scale : Scaling K H) (T : Map H H) :=
+  (And (a : Additive H H T) * Homogeneous H K scale T) ;
+abbrevFm ScalesSums (K : AbelianGroup) (scale : Scaling K H) :=
+  (Forall (c : el K) (x y : el H) -> (scale c) (x +_H y) =_H (scale c) x +_H (scale c) y) ;
+abbrevFm ScalesCommute (K : AbelianGroup) (scale : Scaling K H) :=
+  (Forall (a b : el K) (x : el H) -> (scale a) ((scale b) x) =_H (scale b) ((scale a) x)) ;
+abbrevFm VectorLaws (K : AbelianGroup) (scale : Scaling K H) :=
+  (And (s : ScalesSums H K scale) * ScalesCommute H K scale) ;
+
+End ;
+
+Section (K : AbelianGroup) ;
+open groups_signs ;
 
 # scalars: (a b) c = a (b c) and 1 a = a
-abbrevFm UnitLaws (K : AbelianGroup) (mul : (Scaling K K)) (one : (el K)) :=
-  (And (a : (Forall (a : (el K)) -> (Forall (b : (el K)) -> (Forall (c : (el K)) -> (Id (el K) ((mul ((mul a) b)) c) ((mul a) ((mul b) c))))))) *
-    (Forall (a : (el K)) -> (Id (el K) ((mul one) a) a))) ;
+abbrevFm UnitLaws (mul : Scaling K K) (one : el K) :=
+  (And (a : (Forall (a b c : el K) -> (mul ((mul a) b)) c =_K (mul a) ((mul b) c))) *
+    (Forall (a : el K) -> (mul one) a =_K a)) ;
+
+End ;
+
+Section (H : AbelianGroup) ;
+open groups_signs ;
 
 # A is orthogonal to B, Definition 7.2.1
-abbrevFm Orthogonal (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (A : (Subset H)) (B : (Subset H)) :=
-  (Forall (x : (el H)) -> (Forall (y : (el H)) -> (Forall (h : (A x)) -> (Forall (k : (B y)) -> (Id (el K) ((g x) y) (gzero K)))))) ;
+abbrevFm Orthogonal (K : AbelianGroup) (g : Form H K) (A B : Subset H) :=
+  (Forall (x y : el H) (h : A x) (k : B y) -> (g x) y =_K 0_K) ;
 
-abbrevFm Symmetric (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (T : (Map H H)) := (Adjoint H K g T T) ;
+abbrevFm Symmetric (K : AbelianGroup) (g : Form H K) (T : Map H H) := Adjoint H K g T T ;
 
 # If S is the adjoint of T, then T is the adjoint of S, as adjoint_flip says.
-Schema adjoint_symmetric (H : AbelianGroup) (K : AbelianGroup) (conj : (Map K K)) (g : (Form H K))
-    (gh : (Hermitian H K conj g)) (S : (Map H H)) (T : (Map H H)) (ST : (Adjoint H K g S T))
-    : (Adjoint H K g T S) :=
-  (fn (x : (el H)) => (fn (y : (el H)) =>
-    (adjoint_flip H H K conj g gh g gh T S ST x y))) ;
+Schema adjoint_symmetric (K : AbelianGroup) (conj : Map K K) (g : Form H K) (gh : Hermitian H K conj g)
+    (S T : Map H H) (ST : Adjoint H K g S T) : Adjoint H K g T S :=
+  (fn (x y : el H) => adjoint_flip H H K conj g gh g gh T S ST x y) ;
 
 # <w, u> = <w, v> for all w gives u = v; inner_product_separates is the same for the other argument.
-Schema separates_right (H : AbelianGroup) (K : AbelianGroup) (g : (Form H K)) (gr : (AdditiveRight H K g))
-    (gd : (Definite H K g)) (u : (el H)) (v : (el H)) (e(w : (el H)) : (Id (el K) ((g w) u) ((g w) v)))
-    : (Id (el H) u v) :=
+Schema separates_right (K : AbelianGroup) (g : Form H K) (gr : AdditiveRight H K g) (gd : Definite H K g)
+    (u v : el H) (e(w : el H) : (g w) u =_K (g w) v) : u =_H v :=
   (group_sub_zero H u v
-    ((gd (gadd H u (gneg H v)))
-      (eq_trans (el K) ((g (gadd H u (gneg H v))) (gadd H u (gneg H v))) (gadd K ((g (gadd H u (gneg H v))) u) (gneg K ((g (gadd H u (gneg H v))) v))) (gzero K)
-        (group_hom_sub H K (r. ((g (gadd H u (gneg H v))) r)) (r. s. (((gr (gadd H u (gneg H v))) r) s)) u v)
-        (eq_trans (el K) (gadd K ((g (gadd H u (gneg H v))) u) (gneg K ((g (gadd H u (gneg H v))) v))) (gadd K ((g (gadd H u (gneg H v))) v) (gneg K ((g (gadd H u (gneg H v))) v))) (gzero K)
-          (eq_map (el K) (el K) (t. (gadd K t (gneg K ((g (gadd H u (gneg H v))) v)))) ((g (gadd H u (gneg H v))) u) ((g (gadd H u (gneg H v))) v)
-            (e (gadd H u (gneg H v))))
-          (group_neg_right K ((g (gadd H u (gneg H v))) v)))))) ;
+    ((gd (u -_H v))
+      (calc (g (u -_H v)) (u -_H v)
+        =_K (g (u -_H v)) u -_K (g (u -_H v)) v
+            by group_hom_sub H K (r. (g (u -_H v)) r) (r. s. ((gr (u -_H v)) r) s) u v
+        =_K (g (u -_H v)) v -_K (g (u -_H v)) v
+            by (eq_map (el K) (el K) (t. t -_K (g (u -_H v)) v) ((g (u -_H v)) u) ((g (u -_H v)) v)
+              (e (u -_H v))) at (g (u -_H v)) u -_K (g (u -_H v)) v
+        =_K 0_K                                  by group_neg_right K ((g (u -_H v)) v)))) ;
+
+End ;

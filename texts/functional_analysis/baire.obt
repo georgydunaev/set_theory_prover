@@ -22,74 +22,387 @@
 use "geometric_tails.obt";
 use "../common/dependent_choice.obt";
 
-abbrevFm IsMetric (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) :=
-  (Both (Forall (x : X) -> (Id (rel (ring K)) ((d x) x) (rzero (ring K)))) (Both (Forall (x : X) -> (Forall (y : X) -> (Id (rel (ring K)) ((d x) y) ((d y) x)))) (Forall (x : X) -> (Forall (y : X) -> (Forall (z : X) -> (fle K ((d x) z) (radd (ring K) ((d x) y) ((d y) z)))))))) ;
-abbrevFm MetricCauchy (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (u : (Pi (n : Nat) -> X)) :=
-  (Forall (e : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (Forall (l : Nat) -> (fle K ((d (u (nadd N k))) (u (nadd N l))) e)))))) ;
-abbrevFm MetricLimit (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (u : (Pi (n : Nat) -> X)) (x : X) :=
-  (Forall (e : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (fle K ((d (u (nadd N k))) x) e))))) ;
-abbrevFm MetricComplete (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) :=
-  (Forall (u : (Pi (n : Nat) -> X)) -> (Forall (c : (MetricCauchy K X d u)) -> (Exists (x : X) * (MetricLimit K X d u x)))) ;
-abbrevFm MetricOpen (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (U : (Pi (x : X) -> prop)) :=
-  (Forall (x : X) -> (Forall (h : (U x)) -> (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (z : X) -> (Forall (n : (fle K ((d x) z) r)) -> (U z))))))) ;
-abbrevFm MetricDense (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (U : (Pi (x : X) -> prop)) :=
-  (Forall (x : X) -> (Forall (e : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) e)) -> (Exists (y : X) * (Both (U y) (fle K ((d x) y) e)))))) ;
-abbrevType PointRadius (K : OrderedField) (X : type) := (Sigma (x : X) * (rel (ring K))) ;
-abbrevFm BallStep (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (U : (Pi (x : X) -> prop)) (p : (PointRadius K X)) (q : (PointRadius K X)) :=
-  (Forall (h : (flt K (rzero (ring K)) (snd p))) -> (Both (flt K (rzero (ring K)) (snd q)) (Both (fle K (snd q) (rmul (ring K) (eighthOf K) (snd p))) (Forall (z : X) -> (Forall (n : (fle K ((d (fst q)) z) (snd q))) -> (Both (U z) (fle K ((d (fst p)) z) (snd p)))))))) ;
-Schema eighth_below_half (K : OrderedField) (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) : (fle K (rmul (ring K) (eighthOf K) r) (rmul (ring K) (fhalf K) r)) :=
-  ((fn (h : (fle K (rzero (ring K)) (fhalf K))) => ((fn (a0 : (fle K (rzero (ring K)) (rmul (ring K) (fhalf K) r))) => (fle_eq K (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) r))) (rmul (ring K) (eighthOf K) r) (rmul (ring K) (fhalf K) r) (rmul (ring K) (fhalf K) r) (eq_sym (rel (ring K)) (rmul (ring K) (eighthOf K) r) (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) r))) (halves_of_eighth K r)) (refl (rmul (ring K) (fhalf K) r)) (fle_trans K (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) r))) (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) r)) (rmul (ring K) (fhalf K) r) (half_below K (rmul (ring K) (fhalf K) (rmul (ring K) (fhalf K) r)) (fmul_nonneg K (fhalf K) (rmul (ring K) (fhalf K) r) h a0)) (half_below K (rmul (ring K) (fhalf K) r) a0)))) (fmul_nonneg K (fhalf K) r h r0))) (fst (fhalf_pos K))) ;
-Schema eighth_pos_of (K : OrderedField) (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) : (flt K (rzero (ring K)) (rmul (ring K) (eighthOf K) r)) :=
-  (fmul_pos K (eighthOf K) r (eighth_of_pos K) r0) ;
-Schema ball_inside (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (U : (Pi (x : X) -> prop)) (o : (MetricOpen K X d U)) (e : (MetricDense K X d U)) (x : X) (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) : (Exists (q : (PointRadius K X)) * (BallStep K X d U (pair (x. (rel (ring K))) x r) q)) :=
-  (exists_elim (y. h. (exists_elim (t. g. (exists_elim (s. l. (exists_intro (q. (BallStep K X d U (pair (x. (rel (ring K))) x r) q)) (pair (x. (rel (ring K))) y s) (fn (p : (flt K (rzero (ring K)) (snd (pair (x. (rel (ring K))) x r)))) => (both (flt K (rzero (ring K)) (snd (pair (x. (rel (ring K))) y s))) (Both (fle K (snd (pair (x. (rel (ring K))) y s)) (rmul (ring K) (eighthOf K) (snd (pair (x. (rel (ring K))) x r)))) (Forall (z : X) -> (Forall (n : (fle K ((d (fst (pair (x. (rel (ring K))) y s))) z) (snd (pair (x. (rel (ring K))) y s)))) -> (Both (U z) (fle K ((d (fst (pair (x. (rel (ring K))) x r))) z) (snd (pair (x. (rel (ring K))) x r))))))) (fst l) (both (fle K (snd (pair (x. (rel (ring K))) y s)) (rmul (ring K) (eighthOf K) (snd (pair (x. (rel (ring K))) x r)))) (Forall (z : X) -> (Forall (n : (fle K ((d (fst (pair (x. (rel (ring K))) y s))) z) (snd (pair (x. (rel (ring K))) y s)))) -> (Both (U z) (fle K ((d (fst (pair (x. (rel (ring K))) x r))) z) (snd (pair (x. (rel (ring K))) x r)))))) (snd (snd l)) (fn (z : X) => (fn (n : (fle K ((d (fst (pair (x. (rel (ring K))) y s))) z) (snd (pair (x. (rel (ring K))) y s)))) => (both (U z) (fle K ((d (fst (pair (x. (rel (ring K))) x r))) z) (snd (pair (x. (rel (ring K))) x r))) (((snd g) z) (fle_trans K ((d y) z) (snd (pair (x. (rel (ring K))) y s)) t n (fst (snd l)))) (fle_eq K ((d (fst (pair (x. (rel (ring K))) x r))) z) ((d (fst (pair (x. (rel (ring K))) x r))) z) (radd (ring K) (rmul (ring K) (fhalf K) r) (rmul (ring K) (fhalf K) r)) (snd (pair (x. (rel (ring K))) x r)) (refl ((d (fst (pair (x. (rel (ring K))) x r))) z)) (fhalf_sum K r) (fle_trans K ((d (fst (pair (x. (rel (ring K))) x r))) z) (radd (ring K) ((d x) y) ((d y) z)) (radd (ring K) (rmul (ring K) (fhalf K) r) (rmul (ring K) (fhalf K) r)) ((((snd (snd m)) x) y) z) (fle_add_both K ((d x) y) (rmul (ring K) (fhalf K) r) ((d y) z) (rmul (ring K) (fhalf K) r) (snd h) (fle_trans K ((d y) z) (snd (pair (x. (rel (ring K))) y s)) (rmul (ring K) (fhalf K) r) n (fle_trans K (snd (pair (x. (rel (ring K))) y s)) (rmul (ring K) (eighthOf K) r) (rmul (ring K) (fhalf K) r) (snd (snd l)) (eighth_below_half K r (fst r0))))))))))))))) (smaller_above K t (rmul (ring K) (eighthOf K) r) (rzero (ring K)) (fst g) (eighth_pos_of K r r0)))) ((o y) (fst h)))) (((e x) (rmul (ring K) (fhalf K) r)) (fhalf_of_pos K r r0))) ;
-Schema ball_step (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (U : (Pi (x : X) -> prop)) (o : (MetricOpen K X d U)) (e : (MetricDense K X d U)) (p : (PointRadius K X)) : (Exists (q : (PointRadius K X)) * (BallStep K X d U p q)) :=
-  (or_elim (flt K (rzero (ring K)) (snd p)) (Not (flt K (rzero (ring K)) (snd p))) (Exists (q : (PointRadius K X)) * (BallStep K X d U p q)) (y. (ball_inside K X d m U o e (fst p) (snd p) y)) (n. (exists_intro (q. (BallStep K X d U p q)) p (fn (h : (flt K (rzero (ring K)) (snd p))) => (false_elim (Both (flt K (rzero (ring K)) (snd p)) (Both (fle K (snd p) (rmul (ring K) (eighthOf K) (snd p))) (Forall (z : X) -> (Forall (n : (fle K ((d (fst p)) z) (snd p))) -> (Both (U z) (fle K ((d (fst p)) z) (snd p))))))) (n h))))) (em (flt K (rzero (ring K)) (snd p)))) ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+abbrevFm IsMetric (X : type) (d : (Pi (x y : X) -> Scalar)) :=
+  (Both (Forall (x : X) -> (d x) x = 0)
+    (Both (Forall (x y : X) -> (d x) y = (d y) x) (Forall (x y z : X) -> (d x) z <= (d x) y + (d y) z))) ;
+abbrevFm MetricCauchy (X : type) (d : (Pi (x y : X) -> Scalar)) (u : (Pi (n : Nat) -> X)) :=
+  (Forall (e : Scalar) (p : 0 < e) ->
+    (Exists (N : Nat) * (Forall (k l : Nat) -> (d (u (nadd N k))) (u (nadd N l)) <= e))) ;
+abbrevFm MetricLimit (X : type) (d : (Pi (x y : X) -> Scalar)) (u : (Pi (n : Nat) -> X)) (x : X) :=
+  (Forall (e : Scalar) (p : 0 < e) -> (Exists (N : Nat) * (Forall (k : Nat) -> (d (u (nadd N k))) x <= e))) ;
+abbrevFm MetricComplete (X : type) (d : (Pi (x y : X) -> Scalar)) :=
+  (Forall (u : (Pi (n : Nat) -> X)) (c : MetricCauchy K X d u) -> (Exists (x : X) * MetricLimit K X d u x)) ;
+abbrevFm MetricOpen (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) :=
+  (Forall (x : X) (h : U x) ->
+    (Exists (r : Scalar) * Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> U z))) ;
+abbrevFm MetricDense (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) :=
+  (Forall (x : X) (e : Scalar) (p : 0 < e) -> (Exists (y : X) * Both (U y) ((d x) y <= e))) ;
+abbrevType PointRadius (X : type) := (Sigma (x : X) * Scalar) ;
+abbrevFm BallStep (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) (p q : PointRadius K X) :=
+  (Forall (h : 0 < snd p) ->
+    (Both (0 < snd q)
+      (Both (snd q <= eighthOf K * snd p)
+        (Forall (z : X) (n : (d (fst q)) z <= snd q) -> Both (U z) ((d (fst p)) z <= snd p))))) ;
+Schema eighth_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <= half * r :=
+  ((fn (h : 0 <= half) => (fn (a0 : 0 <= half * r) => fle_eq K (half * (half * (half * r))) (eighthOf K * r) (half * r) (half * r) (eq_sym Scalar (eighthOf K * r) (half * (half * (half * r))) (halves_of_eighth K r)) (refl (half * r)) (fle_trans K (half * (half * (half * r))) (half * (half * r)) (half * r) (half_below K (half * (half * r)) (fmul_nonneg K half (half * r) h a0)) (half_below K (half * r) a0))) (fmul_nonneg K half r h r0))
+    (fst (fhalf_pos K))) ;
+Schema eighth_pos_of (r : Scalar) (r0 : 0 < r) : 0 < eighthOf K * r :=
+  fmul_pos K (eighthOf K) r (eighth_of_pos K) r0 ;
+Schema ball_inside (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (U : (Pi (x : X) -> prop))
+    (o : MetricOpen K X d U) (e : MetricDense K X d U) (x : X) (r : Scalar) (r0 : 0 < r)
+    : (Exists (q : PointRadius K X) * BallStep K X d U (pair (x. Scalar) x r) q) :=
+  (exists_elim
+    (y. h. (exists_elim
+        (t. g. (exists_elim
+            (s. l. (exists_intro
+                (q. BallStep K X d U (pair (x. Scalar) x r) q)
+                (pair (x. Scalar) y s)
+                (fn (p : 0 < snd (pair (x. Scalar) x r)) =>
+                  (both (0 < snd (pair (x. Scalar) y s))
+                    (Both
+                      (snd (pair (x. Scalar) y s) <= eighthOf K * snd (pair (x. Scalar) x r))
+                      (Forall (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) ->
+                        Both (U z) ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r))))
+                    (fst l)
+                    (both
+                      (snd (pair (x. Scalar) y s) <= eighthOf K * snd (pair (x. Scalar) x r))
+                      (Forall (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) ->
+                        Both (U z) ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r)))
+                      (snd (snd l))
+                      (fn (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) =>
+                        (both (U z)
+                          ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r))
+                          (((snd g) z)
+                            (fle_trans K ((d y) z) (snd (pair (x. Scalar) y s)) t n (fst (snd l))))
+                          (fle_eq K ((d (fst (pair (x. Scalar) x r))) z)
+                            ((d (fst (pair (x. Scalar) x r))) z)
+                            (half * r + half * r)
+                            (snd (pair (x. Scalar) x r))
+                            (refl ((d (fst (pair (x. Scalar) x r))) z))
+                            (fhalf_sum K r)
+                            (fle_trans K ((d (fst (pair (x. Scalar) x r))) z) ((d x) y + (d y) z)
+                              (half * r + half * r)
+                              ((((snd (snd m)) x) y) z)
+                              (fle_add_both K ((d x) y) (half * r) ((d y) z) (half * r) (snd h)
+                                (fle_trans K ((d y) z) (snd (pair (x. Scalar) y s)) (half * r) n
+                                  (fle_trans K (snd (pair (x. Scalar) y s)) (eighthOf K * r) (half * r)
+                                    (snd (snd l))
+                                    (eighth_below_half K r (fst r0))))))))))))))
+            (smaller_above K t (eighthOf K * r) 0 (fst g) (eighth_pos_of K r r0))))
+        ((o y) (fst h))))
+    (((e x) (half * r)) (fhalf_of_pos K r r0))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema ball_step (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (U : (Pi (x : X) -> prop))
+    (o : MetricOpen K X d U) (e : MetricDense K X d U) (p : PointRadius K X)
+    : (Exists (q : PointRadius K X) * BallStep K X d U p q) :=
+  (or_elim (0 < snd p) (Not (0 < snd p))
+    (Exists (q : PointRadius K X) * BallStep K X d U p q)
+    (y. ball_inside K X d m U o e (fst p) (snd p) y)
+    (n. (exists_intro (q. BallStep K X d U p q) p
+        (fn (h : 0 < snd p) =>
+          (false_elim
+            (Both (0 < snd p)
+              (Both (snd p <= eighthOf K * snd p)
+                (Forall (z : X) (n : (d (fst p)) z <= snd p) -> Both (U z) ((d (fst p)) z <= snd p))))
+            (n h)))))
+    (em (0 < snd p))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
 
 # ---- a sequence of balls, each in the one before ----
 
-Schema ball_radius_pos (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) (n : Nat) : (flt K (rzero (ring K)) (snd (s n))) :=
-  (nat_rec (n. (flt K (rzero (ring K)) (snd (s n)))) s0 (n. g. (fst ((h n) g))) n) ;
-Schema radius_small (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) (n : Nat) : (fle K (snd (s n)) (reachFrom K (snd (s 0)) n)) :=
-  (nat_rec (n. (fle K (snd (s n)) (reachFrom K (snd (s 0)) n))) (fle_refl K (snd (s 0))) (n. g. (fle_trans K (snd (s (succ n))) (rmul (ring K) (eighthOf K) (snd (s n))) (reachFrom K (snd (s 0)) (succ n)) (fst (snd ((h n) (ball_radius_pos K X d O s h s0 n)))) (fmul_le K (snd (s n)) (nat_rec (j. (rel (ring K))) (snd (s 0)) (j. h. (rmul (ring K) (eighthOf K) h)) n) (eighthOf K) (fst (eighth_of_pos K)) g))) n) ;
-Schema ball_in_ball (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) (n : Nat) (j : Nat) (z : X) (g : (fle K ((d (fst (s (nadd n j)))) z) (snd (s (nadd n j))))) : (fle K ((d (fst (s n))) z) (snd (s n))) :=
-  ((nat_rec (j. (Pi (g : (fle K ((d (fst (s (nadd n j)))) z) (snd (s (nadd n j))))) -> (fle K ((d (fst (s n))) z) (snd (s n))))) (fn (g : (fle K ((d (fst (s (nadd n 0)))) z) (snd (s (nadd n 0))))) => g) (j. i. (fn (g : (fle K ((d (fst (s (nadd n (succ j))))) z) (snd (s (nadd n (succ j)))))) => (i (snd (((snd (snd ((h (nadd n j)) (ball_radius_pos K X d O s h s0 (nadd n j))))) z) g))))) j) g) ;
-Schema centre_in_ball (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) (n : Nat) (j : Nat) : (fle K ((d (fst (s n))) (fst (s (nadd n j)))) (snd (s n))) :=
-  (ball_in_ball K X d O s h s0 n j (fst (s (nadd n j))) (fle_eq K (rzero (ring K)) ((d (fst (s (nadd n j)))) (fst (s (nadd n j)))) (snd (s (nadd n j))) (snd (s (nadd n j))) (eq_sym (rel (ring K)) ((d (fst (s (nadd n j)))) (fst (s (nadd n j)))) (rzero (ring K)) ((fst m) (fst (s (nadd n j))))) (refl (snd (s (nadd n j)))) (fst (ball_radius_pos K X d O s h s0 (nadd n j))))) ;
-Schema centres_cauchy (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (complete : (SupremumLaw K)) (m : (IsMetric K X d)) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) : (MetricCauchy K X d (fn (n : Nat) => (fst (s n)))) :=
-  (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (exists_elim (N. g. (exists_intro (N. (Forall (k : Nat) -> (Forall (l : Nat) -> (fle K ((d ((fn (n : Nat) => (fst (s n))) (nadd N k))) ((fn (n : Nat) => (fst (s n))) (nadd N l))) e)))) N (fn (i : Nat) => (fn (j : Nat) => ((fn (r : (fle K (snd (s N)) (rmul (ring K) (fhalf K) e))) => (fle_eq K ((d ((fn (n : Nat) => (fst (s n))) (nadd N i))) ((fn (n : Nat) => (fst (s n))) (nadd N j))) ((d ((fn (n : Nat) => (fst (s n))) (nadd N i))) ((fn (n : Nat) => (fst (s n))) (nadd N j))) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e (refl ((d ((fn (n : Nat) => (fst (s n))) (nadd N i))) ((fn (n : Nat) => (fst (s n))) (nadd N j)))) (fhalf_sum K e) (fle_trans K ((d ((fn (n : Nat) => (fst (s n))) (nadd N i))) ((fn (n : Nat) => (fst (s n))) (nadd N j))) (radd (ring K) ((d (fst (s (nadd N i)))) (fst (s N))) ((d (fst (s N))) (fst (s (nadd N j))))) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) ((((snd (snd m)) (fst (s (nadd N i)))) (fst (s N))) (fst (s (nadd N j)))) (fle_add_both K ((d (fst (s (nadd N i)))) (fst (s N))) (rmul (ring K) (fhalf K) e) ((d (fst (s N))) (fst (s (nadd N j)))) (rmul (ring K) (fhalf K) e) (fle_eq K ((d (fst (s N))) (fst (s (nadd N i)))) ((d (fst (s (nadd N i)))) (fst (s N))) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e) (((fst (snd m)) (fst (s N))) (fst (s (nadd N i)))) (refl (rmul (ring K) (fhalf K) e)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N i)))) (snd (s N)) (rmul (ring K) (fhalf K) e) (centre_in_ball K X d m O s h s0 N i) r)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N j)))) (snd (s N)) (rmul (ring K) (fhalf K) e) (centre_in_ball K X d m O s h s0 N j) r))))) (fle_trans K (snd (s N)) (reachFrom K (snd (s 0)) N) (rmul (ring K) (fhalf K) e) (radius_small K X d O s h s0 N) g)))))) (powered_small em K complete (eighthOf K) (eighth_is_factor K) (snd (s 0)) (fst s0) (rmul (ring K) (fhalf K) e) (fhalf_of_pos K e e0))))) ;
-Schema limit_in_ball (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (s : (Pi (n : Nat) -> (PointRadius K X))) (h : (Forall (n : Nat) -> (BallStep K X d (O n) (s n) (s (succ n))))) (s0 : (flt K (rzero (ring K)) (snd (s 0)))) (x : X) (l : (MetricLimit K X d (fn (n : Nat) => (fst (s n))) x)) (n : Nat) : (fle K ((d (fst (s n))) x) (snd (s n))) :=
-  (fle_with_room K ((d (fst (s n))) x) (snd (s n)) (fn (t : (rel (ring K))) => (fn (t0 : (flt K (rzero (ring K)) t)) => (exists_elim (N. g. (fle_trans K ((d (fst (s n))) x) (radd (ring K) ((d (fst (s n))) (fst (s (nadd n N)))) ((d (fst (s (nadd n N)))) x)) (radd (ring K) (snd (s n)) t) ((((snd (snd m)) (fst (s n))) (fst (s (nadd n N)))) x) (fle_add_both K ((d (fst (s n))) (fst (s (nadd n N)))) (snd (s n)) ((d (fst (s (nadd n N)))) x) t (centre_in_ball K X d m O s h s0 n N) (transport Nat (z. (fle K ((d (fst (s z))) x) t)) (nadd N n) (nadd n N) (nadd_comm N n) (g n))))) ((l t) t0))))) ;
+Schema ball_radius_pos (X : type) (d : (Pi (x y : X) -> Scalar)) (O : (Pi (n : Nat) (x : X) -> prop))
+    (s : (Pi (n : Nat) -> PointRadius K X)) (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n))))
+    (s0 : 0 < snd (s zero)) (n : Nat) : 0 < snd (s n) :=
+  nat_rec (n. 0 < snd (s n)) s0 (n. g. fst ((h n) g)) n ;
+Schema radius_small (X : type) (d : (Pi (x y : X) -> Scalar)) (O : (Pi (n : Nat) (x : X) -> prop))
+    (s : (Pi (n : Nat) -> PointRadius K X)) (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n))))
+    (s0 : 0 < snd (s zero)) (n : Nat) : snd (s n) <= reachFrom K (snd (s zero)) n :=
+  (nat_rec
+    (n. snd (s n) <= reachFrom K (snd (s zero)) n)
+    (fle_refl K (snd (s zero)))
+    (n. g. (fle_trans K (snd (s (succ n))) (eighthOf K * snd (s n)) (reachFrom K (snd (s zero)) (succ n))
+        (fst (snd ((h n) (ball_radius_pos K X d O s h s0 n))))
+        (fmul_le K (snd (s n))
+          (nat_rec (j. Scalar) (snd (s zero)) (j. h. eighthOf K * h) n)
+          (eighthOf K)
+          (fst (eighth_of_pos K))
+          g)))
+    n) ;
+Schema ball_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (O : (Pi (n : Nat) (x : X) -> prop))
+    (s : (Pi (n : Nat) -> PointRadius K X)) (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n))))
+    (s0 : 0 < snd (s zero)) (n j : Nat) (z : X) (g : (d (fst (s (nadd n j)))) z <= snd (s (nadd n j)))
+    : (d (fst (s n))) z <= snd (s n) :=
+  ((nat_rec
+     (j. (Pi (g : (d (fst (s (nadd n j)))) z <= snd (s (nadd n j))) -> (d (fst (s n))) z <= snd (s n)))
+     (fn (g : (d (fst (s (nadd n zero)))) z <= snd (s (nadd n zero))) => g)
+     (j. i. (fn (g : (d (fst (s (nadd n (succ j))))) z <= snd (s (nadd n (succ j)))) =>
+         i (snd (((snd (snd ((h (nadd n j)) (ball_radius_pos K X d O s h s0 (nadd n j))))) z) g))))
+     j)
+    g) ;
+Schema centre_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d)
+    (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
+    (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero)) (n j : Nat)
+    : (d (fst (s n))) (fst (s (nadd n j))) <= snd (s n) :=
+  (ball_in_ball K X d O s h s0 n j (fst (s (nadd n j)))
+    (fle_eq K 0
+      ((d (fst (s (nadd n j)))) (fst (s (nadd n j))))
+      (snd (s (nadd n j)))
+      (snd (s (nadd n j)))
+      (eq_sym Scalar ((d (fst (s (nadd n j)))) (fst (s (nadd n j)))) 0 ((fst m) (fst (s (nadd n j)))))
+      (refl (snd (s (nadd n j))))
+      (fst (ball_radius_pos K X d O s h s0 (nadd n j))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema centres_cauchy (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K) (m : IsMetric K X d)
+    (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
+    (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero))
+    : MetricCauchy K X d (fn (n : Nat) => fst (s n)) :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (N. g. (exists_intro
+          (N. (Forall (k l : Nat) ->
+              (d ((fn (n : Nat) => fst (s n)) (nadd N k))) ((fn (n : Nat) => fst (s n)) (nadd N l)) <= e))
+          N
+          (fn (i j : Nat) =>
+            ((fn (r : snd (s N) <= half * e) => fle_eq K ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) (half * e + half * e) e (refl ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j)))) (fhalf_sum K e) (fle_trans K ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) ((d (fst (s (nadd N i)))) (fst (s N)) + (d (fst (s N))) (fst (s (nadd N j)))) (half * e + half * e) ((((snd (snd m)) (fst (s (nadd N i)))) (fst (s N))) (fst (s (nadd N j)))) (fle_add_both K ((d (fst (s (nadd N i)))) (fst (s N))) (half * e) ((d (fst (s N))) (fst (s (nadd N j)))) (half * e) (fle_eq K ((d (fst (s N))) (fst (s (nadd N i)))) ((d (fst (s (nadd N i)))) (fst (s N))) (half * e) (half * e) (((fst (snd m)) (fst (s N))) (fst (s (nadd N i)))) (refl (half * e)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N i)))) (snd (s N)) (half * e) (centre_in_ball K X d m O s h s0 N i) r)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N j)))) (snd (s N)) (half * e) (centre_in_ball K X d m O s h s0 N j) r))))
+              (fle_trans K (snd (s N)) (reachFrom K (snd (s zero)) N) (half * e)
+                (radius_small K X d O s h s0 N)
+                g)))))
+      (powered_small em K complete (eighthOf K) (eighth_is_factor K) (snd (s zero)) (fst s0) (half * e)
+        (fhalf_of_pos K e e0)))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema limit_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d)
+    (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
+    (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero)) (x : X)
+    (l : MetricLimit K X d (fn (n : Nat) => fst (s n)) x) (n : Nat) : (d (fst (s n))) x <= snd (s n) :=
+  (fle_with_room K ((d (fst (s n))) x) (snd (s n))
+    (fn (t : Scalar) (t0 : 0 < t) =>
+      (exists_elim
+        (N. g. (fle_trans K ((d (fst (s n))) x)
+            ((d (fst (s n))) (fst (s (nadd n N))) + (d (fst (s (nadd n N)))) x)
+            (snd (s n) + t)
+            ((((snd (snd m)) (fst (s n))) (fst (s (nadd n N)))) x)
+            (fle_add_both K ((d (fst (s n))) (fst (s (nadd n N)))) (snd (s n)) ((d (fst (s (nadd n N)))) x)
+              t
+              (centre_in_ball K X d m O s h s0 n N)
+              (transport Nat (z. (d (fst (s z))) x <= t) (nadd N n) (nadd n N) (nadd_comm N n) (g n)))))
+        ((l t) t0)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
 
 # ---- Theorem 4.1.1 ----
 
-Schema baire (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (complete : (SupremumLaw K)) (dc : (DependentChoice (NumberedOf (PointRadius K X)))) (m : (IsMetric K X d)) (B : (MetricComplete K X d)) (O : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (o : (Forall (n : Nat) -> (MetricOpen K X d (O n)))) (e : (Forall (n : Nat) -> (MetricDense K X d (O n)))) : (MetricDense K X d (fn (x : X) => (Forall (n : Nat) -> ((O n) x)))) :=
-  (fn (a : X) => (fn (r : (rel (ring K))) => (fn (r0 : (flt K (rzero (ring K)) r)) => (exists_elim (s. f. ((fn (s0 : (flt K (rzero (ring K)) (snd (s 0)))) => (exists_elim (x. l. ((fn (i : (Forall (n : Nat) -> (fle K ((d (fst (s n))) x) (snd (s n))))) => (exists_intro (y. (Both ((fn (x : X) => (Forall (n : Nat) -> ((O n) x))) y) (fle K ((d a) y) r))) x (both ((fn (x : X) => (Forall (n : Nat) -> ((O n) x))) x) (fle K ((d a) x) r) (fn (n : Nat) => (fst (((snd (snd (((snd f) n) (ball_radius_pos K X d O s (snd f) s0 n)))) x) (i (succ n))))) (transport (PointRadius K X) (z. (fle K ((d (fst z)) x) (snd z))) (s 0) (pair (x. (rel (ring K))) a r) (fst f) (i 0))))) (fn (n : Nat) => (limit_in_ball K X d m O s (snd f) s0 x l n)))) ((B (fn (n : Nat) => (fst (s n)))) (centres_cauchy em K X d complete m O s (snd f) s0)))) (transport (PointRadius K X) (z. (flt K (rzero (ring K)) (snd z))) (pair (x. (rel (ring K))) a r) (s 0) (eq_sym (PointRadius K X) (s 0) (pair (x. (rel (ring K))) a r) (fst f)) r0))) (numbered_choice (PointRadius K X) dc (n. p. q. (BallStep K X d (O n) p q)) (fn (n : Nat) => (fn (p : (PointRadius K X)) => (ball_step em K X d m (O n) (o n) (e n) p))) (pair (x. (rel (ring K))) a r)))))) ;
+Schema baire (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K)
+    (dc : DependentChoice (NumberedOf (PointRadius K X))) (m : IsMetric K X d) (B : MetricComplete K X d)
+    (O : (Pi (n : Nat) (x : X) -> prop)) (o : (Forall (n : Nat) -> MetricOpen K X d (O n)))
+    (e : (Forall (n : Nat) -> MetricDense K X d (O n)))
+    : MetricDense K X d (fn (x : X) => (Forall (n : Nat) -> (O n) x)) :=
+  (fn (a : X) (r : Scalar) (r0 : 0 < r) =>
+    (exists_elim
+      (s. f. ((fn (s0 : 0 < snd (s zero)) => exists_elim (x. l. (fn (i : (Forall (n : Nat) -> (d (fst (s n))) x <= snd (s n))) => exists_intro (y. Both ((fn (x : X) => (Forall (n : Nat) -> (O n) x)) y) ((d a) y <= r)) x (both ((fn (x : X) => (Forall (n : Nat) -> (O n) x)) x) ((d a) x <= r) (fn (n : Nat) => fst (((snd (snd (((snd f) n) (ball_radius_pos K X d O s (snd f) s0 n)))) x) (i (succ n)))) (transport (PointRadius K X) (z. (d (fst z)) x <= snd z) (s zero) (pair (x. Scalar) a r) (fst f) (i zero)))) (fn (n : Nat) => limit_in_ball K X d m O s (snd f) s0 x l n)) ((B (fn (n : Nat) => fst (s n))) (centres_cauchy em K X d complete m O s (snd f) s0)))
+          (transport (PointRadius K X) (z. 0 < snd z) (pair (x. Scalar) a r) (s zero)
+            (eq_sym (PointRadius K X) (s zero) (pair (x. Scalar) a r) (fst f))
+            r0)))
+      (numbered_choice (PointRadius K X) dc (n. p. q. BallStep K X d (O n) p q)
+        (fn (n : Nat) (p : PointRadius K X) => ball_step em K X d m (O n) (o n) (e n) p)
+        (pair (x. Scalar) a r)))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
 
 # ---- first and second category ----
 
-abbrevFm MetricClosure (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (M : (Pi (x : X) -> prop)) (y : X) :=
-  (Forall (e : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) e)) -> (Exists (z : X) * (Both (M z) (fle K ((d y) z) e))))) ;
-abbrevFm NowhereDense (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (M : (Pi (x : X) -> prop)) :=
-  (Forall (x : X) -> (Forall (r : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) r)) -> (Not (Forall (y : X) -> (Forall (n : (fle K ((d x) y) r)) -> (MetricClosure K X d M y))))))) ;
-abbrevTerm outsideClosure (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (M : (Pi (x : X) -> prop)) : (Pi (x : X) -> prop) :=
-  (fn (y : X) => (Not (MetricClosure K X d M y))) ;
-Schema outside_dense (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (M : (Pi (x : X) -> prop)) (n : (NowhereDense K X d M)) : (MetricDense K X d (outsideClosure K X d M)) :=
-  (fn (x : X) => (fn (r : (rel (ring K))) => (fn (r0 : (flt K (rzero (ring K)) r)) => (by_contradiction em (Exists (y : X) * (Both ((outsideClosure K X d M) y) (fle K ((d x) y) r))) (no. ((((n x) r) r0) (fn (y : X) => (fn (i : (fle K ((d x) y) r)) => (by_contradiction em (MetricClosure K X d M y) (c. (no (exists_intro (y. (Both ((outsideClosure K X d M) y) (fle K ((d x) y) r))) y (both ((outsideClosure K X d M) y) (fle K ((d x) y) r) c i))))))))))))) ;
-Schema outside_open (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (M : (Pi (x : X) -> prop)) : (MetricOpen K X d (outsideClosure K X d M)) :=
-  (fn (x : X) => (fn (c : ((outsideClosure K X d M) x)) => (by_contradiction em (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (z : X) -> (Forall (n : (fle K ((d x) z) r)) -> ((outsideClosure K X d M) z))))) (no. (c (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (by_contradiction em (Exists (z : X) * (Both (M z) (fle K ((d x) z) e))) (f. ((fn (h0 : (flt K (rzero (ring K)) (rmul (ring K) (fhalf K) e))) => (no (exists_intro (r. (Both (flt K (rzero (ring K)) r) (Forall (z : X) -> (Forall (n : (fle K ((d x) z) r)) -> ((outsideClosure K X d M) z))))) (rmul (ring K) (fhalf K) e) (both (flt K (rzero (ring K)) (rmul (ring K) (fhalf K) e)) (Forall (z : X) -> (Forall (n : (fle K ((d x) z) (rmul (ring K) (fhalf K) e))) -> ((outsideClosure K X d M) z))) h0 (fn (z : X) => (fn (i : (fle K ((d x) z) (rmul (ring K) (fhalf K) e))) => (fn (k : (MetricClosure K X d M z)) => (exists_elim (w. g. (f (exists_intro (z. (Both (M z) (fle K ((d x) z) e))) w (both (M w) (fle K ((d x) w) e) (fst g) (fle_eq K ((d x) w) ((d x) w) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e (refl ((d x) w)) (fhalf_sum K e) (fle_trans K ((d x) w) (radd (ring K) ((d x) z) ((d z) w)) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) ((((snd (snd m)) x) z) w) (fle_add_both K ((d x) z) (rmul (ring K) (fhalf K) e) ((d z) w) (rmul (ring K) (fhalf K) e) i (snd g)))))))) ((k (rmul (ring K) (fhalf K) e)) h0))))))))) (fhalf_of_pos K e e0))))))))))) ;
-Schema in_closure (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (m : (IsMetric K X d)) (M : (Pi (x : X) -> prop)) (x : X) (h : (M x)) : (MetricClosure K X d M x) :=
-  (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (exists_intro (z. (Both (M z) (fle K ((d x) z) e))) x (both (M x) (fle K ((d x) x) e) h (fle_eq K (rzero (ring K)) ((d x) x) e e (eq_sym (rel (ring K)) ((d x) x) (rzero (ring K)) ((fst m) x)) (refl e) (fst e0)))))) ;
+abbrevFm MetricClosure (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) (y : X) :=
+  (Forall (e : Scalar) (p : 0 < e) -> (Exists (z : X) * Both (M z) ((d y) z <= e))) ;
+abbrevFm NowhereDense (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) :=
+  (Forall (x : X) (r : Scalar) (p : 0 < r) ->
+    Not (Forall (y : X) (n : (d x) y <= r) -> MetricClosure K X d M y)) ;
+abbrevTerm outsideClosure (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop))
+    : (Pi (x : X) -> prop) := (fn (y : X) => Not (MetricClosure K X d M y)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema outside_dense (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) (n : NowhereDense K X d M)
+    : MetricDense K X d (outsideClosure K X d M) :=
+  (fn (x : X) (r : Scalar) (r0 : 0 < r) =>
+    (by_contradiction em
+      (Exists (y : X) * Both ((outsideClosure K X d M) y) ((d x) y <= r))
+      (no. ((((n x) r) r0)
+          (fn (y : X) (i : (d x) y <= r) =>
+            (by_contradiction em (MetricClosure K X d M y)
+              (c. (no
+                  (exists_intro
+                    (y. Both ((outsideClosure K X d M) y) ((d x) y <= r))
+                    y
+                    (both ((outsideClosure K X d M) y) ((d x) y <= r) c i)))))))))) ;
+Schema outside_open (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (M : (Pi (x : X) -> prop))
+    : MetricOpen K X d (outsideClosure K X d M) :=
+  (fn (x : X) (c : (outsideClosure K X d M) x) =>
+    (by_contradiction em
+      (Exists (r : Scalar) * Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> (outsideClosure K X d M) z))
+      (no. (c
+          (fn (e : Scalar) (e0 : 0 < e) =>
+            (by_contradiction em
+              (Exists (z : X) * Both (M z) ((d x) z <= e))
+              (f. ((fn (h0 : 0 < half * e) => no (exists_intro (r. Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> (outsideClosure K X d M) z)) (half * e) (both (0 < half * e) (Forall (z : X) (n : (d x) z <= half * e) -> (outsideClosure K X d M) z) h0 (fn (z : X) (i : (d x) z <= half * e) (k : MetricClosure K X d M z) => exists_elim (w. g. f (exists_intro (z. Both (M z) ((d x) z <= e)) w (both (M w) ((d x) w <= e) (fst g) (fle_eq K ((d x) w) ((d x) w) (half * e + half * e) e (refl ((d x) w)) (fhalf_sum K e) (fle_trans K ((d x) w) ((d x) z + (d z) w) (half * e + half * e) ((((snd (snd m)) x) z) w) (fle_add_both K ((d x) z) (half * e) ((d z) w) (half * e) i (snd g))))))) ((k (half * e)) h0)))))
+                  (fhalf_of_pos K e e0))))))))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema in_closure (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (M : (Pi (x : X) -> prop)) (x : X)
+    (h : M x) : MetricClosure K X d M x :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (exists_intro (z. Both (M z) ((d x) z <= e)) x
+      (both (M x) ((d x) x <= e) h
+        (fle_eq K 0 ((d x) x) e e (eq_sym Scalar ((d x) x) 0 ((fst m) x)) (refl e) (fst e0))))) ;
 # M is the union of the sets N(n), each nowhere dense
-abbrevFm FirstCategory (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (M : (Pi (x : X) -> prop)) :=
-  (Exists (N : (Pi (n : Nat) -> (Pi (x : X) -> prop))) * (Both (Forall (n : Nat) -> (NowhereDense K X d (N n))) (Forall (x : X) -> (Both (Forall (h : (M x)) -> (Exists (n : Nat) * ((N n) x))) (Forall (h : (Exists (n : Nat) * ((N n) x))) -> (M x)))))) ;
-Schema first_category_complement (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (complete : (SupremumLaw K)) (dc : (DependentChoice (NumberedOf (PointRadius K X)))) (m : (IsMetric K X d)) (B : (MetricComplete K X d)) (M : (Pi (x : X) -> prop)) (f : (FirstCategory K X d M)) : (MetricDense K X d (fn (x : X) => (Not (M x)))) :=
-  (exists_elim (N. h. (fn (x : X) => (fn (r : (rel (ring K))) => (fn (r0 : (flt K (rzero (ring K)) r)) => (exists_elim (y. g. (exists_intro (y. (Both ((fn (x : X) => (Not (M x))) y) (fle K ((d x) y) r))) y (both ((fn (x : X) => (Not (M x))) y) (fle K ((d x) y) r) (fn (k : (M y)) => (exists_elim (n. j. (((fst g) n) (in_closure K X d m (N n) y j))) ((fst ((snd h) y)) k))) (snd g)))) ((((baire em K X d complete dc m B (fn (n : Nat) => (outsideClosure K X d (N n))) (fn (n : Nat) => (outside_open em K X d m (N n))) (fn (n : Nat) => (outside_dense em K X d (N n) ((fst h) n)))) x) r) r0)))))) f) ;
+abbrevFm FirstCategory (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) :=
+  (Exists (N : (Pi (n : Nat) (x : X) -> prop)) *
+    (Both
+      (Forall (n : Nat) -> NowhereDense K X d (N n))
+      (Forall (x : X) ->
+        (Both
+          (Forall (h : M x) -> (Exists (n : Nat) * (N n) x))
+          (Forall (h : (Exists (n : Nat) * (N n) x)) -> M x))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema first_category_complement (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K)
+    (dc : DependentChoice (NumberedOf (PointRadius K X))) (m : IsMetric K X d) (B : MetricComplete K X d)
+    (M : (Pi (x : X) -> prop)) (f : FirstCategory K X d M) : MetricDense K X d (fn (x : X) => Not (M x)) :=
+  (exists_elim
+    (N. h. (fn (x : X) (r : Scalar) (r0 : 0 < r) =>
+        (exists_elim
+          (y. g. (exists_intro
+              (y. Both ((fn (x : X) => Not (M x)) y) ((d x) y <= r))
+              y
+              (both ((fn (x : X) => Not (M x)) y) ((d x) y <= r)
+                (fn (k : M y) =>
+                  exists_elim (n. j. ((fst g) n) (in_closure K X d m (N n) y j)) ((fst ((snd h) y)) k))
+                (snd g))))
+          ((((baire em K X d complete dc m B
+               (fn (n : Nat) => outsideClosure K X d (N n))
+               (fn (n : Nat) => outside_open em K X d m (N n))
+               (fn (n : Nat) => outside_dense em K X d (N n) ((fst h) n)))
+              x)
+             r)
+            r0))))
+    f) ;
 # if X has a point and is the union of the sets N(n), the closure of one of them contains a ball
-Schema second_category (em : ExcludedMiddle) (K : OrderedField) (X : type) (d : (Pi (x : X) -> (Pi (y : X) -> (rel (ring K))))) (complete : (SupremumLaw K)) (dc : (DependentChoice (NumberedOf (PointRadius K X)))) (m : (IsMetric K X d)) (B : (MetricComplete K X d)) (a : X) (N : (Pi (n : Nat) -> (Pi (x : X) -> prop))) (u : (Forall (x : X) -> (Exists (n : Nat) * ((N n) x)))) : (Exists (n : Nat) * (Exists (x : X) * (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y))))))) :=
-  (by_contradiction em (Exists (n : Nat) * (Exists (x : X) * (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y))))))) (no. (exists_elim (y. g. (exists_elim (n. j. (((fst g) n) (in_closure K X d m (N n) y j))) (u y))) ((((baire em K X d complete dc m B (fn (n : Nat) => (outsideClosure K X d (N n))) (fn (n : Nat) => (outside_open em K X d m (N n))) (fn (n : Nat) => (outside_dense em K X d (N n) (fn (x : X) => (fn (r : (rel (ring K))) => (fn (r0 : (flt K (rzero (ring K)) r)) => (fn (c : (Forall (y : X) -> (Forall (n' : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y)))) => (no (exists_intro (n. (Exists (x : X) * (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y))))))) n (exists_intro (x. (Exists (r : (rel (ring K))) * (Both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y)))))) x (exists_intro (r. (Both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y))))) r (both (flt K (rzero (ring K)) r) (Forall (y : X) -> (Forall (i : (fle K ((d x) y) r)) -> (MetricClosure K X d (N n) y))) r0 c)))))))))))) a) (rone (ring K))) (fzero_lt_one K))))) ;
+Schema second_category (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K)
+    (dc : DependentChoice (NumberedOf (PointRadius K X))) (m : IsMetric K X d) (B : MetricComplete K X d) (a : X)
+    (N : (Pi (n : Nat) (x : X) -> prop)) (u : (Forall (x : X) -> (Exists (n : Nat) * (N n) x)))
+    : (Exists (n : Nat) (x : X) (r : Scalar) * Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)) :=
+  (by_contradiction em
+    (Exists (n : Nat) (x : X) (r : Scalar) *
+      Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
+    (no. (exists_elim
+        (y. g. exists_elim (n. j. ((fst g) n) (in_closure K X d m (N n) y j)) (u y))
+        ((((baire em K X d complete dc m B
+             (fn (n : Nat) => outsideClosure K X d (N n))
+             (fn (n : Nat) => outside_open em K X d m (N n))
+             (fn (n : Nat) =>
+               (outside_dense em K X d (N n)
+                 (fn (x : X) (r : Scalar) (r0 : 0 < r) (c : (Forall (y : X) (n' : (d x) y <= r) -> MetricClosure K X d (N n) y)) =>
+                   (no
+                     (exists_intro
+                       (n. (Exists (x : X) (r : Scalar) *
+                           Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)))
+                       n
+                       (exists_intro
+                         (x. (Exists (r : Scalar) *
+                             Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)))
+                         x
+                         (exists_intro
+                           (r. Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
+                           r
+                           (both (0 < r)
+                             (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)
+                             r0
+                             c)))))))))
+            a)
+           1)
+          (fzero_lt_one K))))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
 
 # ---- a normed space with |x - y| as the distance ----
 
-Schema norm_is_metric (K : OrderedField) (E : (NormedSpace K)) : (IsMetric K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y))))) :=
-  (both (Forall (x : (el (vecs E))) -> (Id (rel (ring K)) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) x) (rzero (ring K)))) (Both (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Id (rel (ring K)) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) x)))) (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Forall (z : (el (vecs E))) -> (fle K (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) z) (radd (ring K) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) z))))))) (fn (x : (el (vecs E))) => (eq_trans (rel (ring K)) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) x) (norm E (gzero (vecs E))) (rzero (ring K)) (norm_eq K E (nsub K E x x) (gzero (vecs E)) (group_neg_right (vecs E) x)) (norm_zero K E))) (both (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Id (rel (ring K)) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) x)))) (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Forall (z : (el (vecs E))) -> (fle K (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) z) (radd (ring K) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) z)))))) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (eq_trans (rel (ring K)) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (norm E (gneg (vecs E) (nsub K E y x))) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) x) (eq_map (el (vecs E)) (rel (ring K)) (r. (norm E r)) (nsub K E x y) (gneg (vecs E) (nsub K E y x)) (eq_sym (el (vecs E)) (gneg (vecs E) (gadd (vecs E) y (gneg (vecs E) x))) (gadd (vecs E) x (gneg (vecs E) y)) (eq_trans (el (vecs E)) (gneg (vecs E) (gadd (vecs E) y (gneg (vecs E) x))) (gneg (vecs E) (gadd (vecs E) (gneg (vecs E) x) y)) (gadd (vecs E) x (gneg (vecs E) y)) (eq_map (el (vecs E)) (el (vecs E)) (z. (gneg (vecs E) z)) (gadd (vecs E) y (gneg (vecs E) x)) (gadd (vecs E) (gneg (vecs E) x) y) (gcomm (vecs E) y (gneg (vecs E) x))) (eq_trans (el (vecs E)) (gneg (vecs E) (gadd (vecs E) (gneg (vecs E) x) y)) (gadd (vecs E) (gneg (vecs E) (gneg (vecs E) x)) (gneg (vecs E) y)) (gadd (vecs E) x (gneg (vecs E) y)) (group_neg_add (vecs E) (gneg (vecs E) x) y) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) z (gneg (vecs E) y))) (gneg (vecs E) (gneg (vecs E) x)) x (group_neg_neg (vecs E) x)))))) (norm_neg K E (nsub K E y x))))) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (z : (el (vecs E))) => (fle_eq K (norm E (gadd (vecs E) (nsub K E x y) (nsub K E y z))) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) z) (radd (ring K) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) z)) (radd (ring K) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) z)) (eq_map (el (vecs E)) (rel (ring K)) (r. (norm E r)) (gadd (vecs E) (nsub K E x y) (nsub K E y z)) (nsub K E x z) (eq_trans (el (vecs E)) (gadd (vecs E) (gadd (vecs E) x (gneg (vecs E) y)) (gadd (vecs E) y (gneg (vecs E) z))) (gadd (vecs E) x (gadd (vecs E) (gneg (vecs E) y) (gadd (vecs E) y (gneg (vecs E) z)))) (gadd (vecs E) x (gneg (vecs E) z)) (gassoc (vecs E) x (gneg (vecs E) y) (gadd (vecs E) y (gneg (vecs E) z))) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) x z)) (gadd (vecs E) (gneg (vecs E) y) (gadd (vecs E) y (gneg (vecs E) z))) (gneg (vecs E) z) (group_neg_add_cancel (vecs E) y (gneg (vecs E) z))))) (refl (radd (ring K) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) x) y) (((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (norm E (nsub K E x y)))) y) z))) (norm_triangle K E (nsub K E x y) (nsub K E y z)))))))) ;
+Schema norm_is_metric (E : NormedSpace K) : IsMetric K (Vec E) (fn (x y : Vec E) => |x -_E y|_E) :=
+  (both
+    (Forall (x : Vec E) -> ((fn (x y : Vec E) => |x -_E y|_E) x) x = 0)
+    (Both
+      (Forall (x y : Vec E) ->
+        ((fn (x y : Vec E) => |x -_E y|_E) x) y = ((fn (x y : Vec E) => |x -_E y|_E) y) x)
+      (Forall (x y z : Vec E) ->
+        ((fn (x y : Vec E) => |x -_E y|_E) x) z <= ((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z))
+    (fn (x : Vec E) =>
+      (calc ((fn (x y : Vec E) => |x -_E y|_E) x) x
+        = |0_E|_E  by norm_eq K E (x -_E x) 0_E (group_neg_right (vecs E) x)
+        = 0        by norm_zero K E))
+    (both
+      (Forall (x y : Vec E) ->
+        ((fn (x y : Vec E) => |x -_E y|_E) x) y = ((fn (x y : Vec E) => |x -_E y|_E) y) x)
+      (Forall (x y z : Vec E) ->
+        ((fn (x y : Vec E) => |x -_E y|_E) x) z <= ((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z)
+      (fn (x y : Vec E) =>
+        (calc ((fn (x y : Vec E) => |x -_E y|_E) x) y
+          = | -_E (y -_E x)|_E
+              by (eq_map (Vec E) Scalar (r. |r|_E) (x -_E y) (-_E (y -_E x))
+                (eq_sym (Vec E) (-_E (y +_E (-_E x))) (x +_E (-_E y))
+                  (calc -_E (y +_E (-_E x))
+                    =_E -_E (-_E x +_E y)        by gcomm (vecs E) y (-_E x)
+                    =_E -_E (-_E x) +_E (-_E y)  by group_neg_add (vecs E) (-_E x) y
+                    =_E x +_E (-_E y)            by group_neg_neg (vecs E) x)))
+          = ((fn (x y : Vec E) => |x -_E y|_E) y) x  by norm_neg K E (y -_E x)))
+      (fn (x y z : Vec E) =>
+        (fle_eq K (|x -_E y +_E (y -_E z)|_E)
+          (((fn (x y : Vec E) => |x -_E y|_E) x) z)
+          (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z)
+          (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z)
+          (eq_map (Vec E) Scalar (r. |r|_E) (x -_E y +_E (y -_E z)) (x -_E z)
+            (calc x +_E (-_E y) +_E (y +_E (-_E z))
+              =_E x +_E (-_E y +_E (y +_E (-_E z)))  by gassoc (vecs E) x (-_E y) (y +_E (-_E z))
+              =_E x +_E (-_E z)                      by group_neg_add_cancel (vecs E) y (-_E z)))
+          (refl (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z))
+          (norm_triangle K E (x -_E y) (y -_E z)))))) ;
+
+End ;

@@ -56,6 +56,31 @@ Notation field_signs (K : OrderedField) ;
   let half := (fhalf K) ;
 End ;
 
+# The same signs with longer names for the ring and its elements.
+# [WHY] In the texts about normed spaces F, G and R are the names of spaces and maps.
+Notation scalar_signs (K : OrderedField) ;
+  let Large := (LargeType 0) ;
+  let Ring := (ring K) ;
+  let Scalar := (rel Ring) ;
+  let Group := (additive Ring) ;
+  # [WHY] 0 and 1 are the numbers of K below, so the natural numbers 0 and 1 need names.
+  let zero := 0 ;
+  let one := 1 ;
+  let 0 := (rzero Ring) ;
+  let 1 := (rone Ring) ;
+  let x + y := (radd Ring x y) ;
+  let - x := (rneg Ring x) ;
+  let x * y := (rmul Ring x y) ;
+  let x = y := (Id Scalar x y) ;
+  let x ≠ y := (Not (x = y)) ;
+  let x <= y := (fle K x y) ;
+  let x < y := (flt K x y) ;
+  let inv x := (finv K x) ;
+  let max x y := (fmax K x y) ;
+  let |x| := (fabs K x) ;
+  let half := (fhalf K) ;
+End ;
+
 Section (K : OrderedField) ;
 open field_signs K ;
 

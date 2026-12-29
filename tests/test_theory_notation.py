@@ -90,6 +90,14 @@ class TestTheoryNotation(unittest.TestCase):
                    "Schema a (K : type) : (Id (vec A) x z) := (eq_trans (vec A) (sc A c x) (sc A d x) z\n"
                    "(eq_map (rel K) (vec A) (u. (sc A u x)) c d (eq_sym (rel K) d c e)) h) ;")
 
+    def test_a_subscript_with_its_own_meaning(self):
+        """With C declared, the definition is for this subscript only, and goes before the one for any subscript."""
+        head = "Section (K : type) ; let x +_E y := (add E x y) ; let 0_E := (zero E) ; let C := (cx K) ; let x +_C y := (plus x y) ;" \
+               "let -_C x := (minus x) ; let 0_C := (nil C) ; let x =_C y := (Id C x y) ;"
+        self.gives(head + "Thm a : f (a +_C -_C b) (a +_B 0_B) 0_C := calc a =_C b by p =_C c by q ; End ;".replace("+_C -_C b", "+_C (-_C b)"),
+                   "Schema a (K : type) : (f (plus a (minus b)) (add B a (zero B)) (nil (cx K))) := (eq_trans (cx K) a b c p q) ;")
+        self.refuses(head + "Thm a : (All (C : B) -> (P (x +_C y))) := p ; End ;", "C has another meaning here")
+
     def test_a_binder_with_several_variables(self):
         self.gives("Section (A : type) ; Thm a : (All (x y : A) (h : (P x)) -> (Q h y)) := (fn (x y : A) => f (x y) (z. z)) ; End ;",
                    "Schema a (A : type) : (All (x : A) -> (All (y : A) -> (All (h : (P x)) -> (Q h y))))\n"
