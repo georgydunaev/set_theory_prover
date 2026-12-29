@@ -45,8 +45,6 @@ fun option _ NONE = SNode ("NONE", [])
 
 fun to_string (SAtom s) = s
   | to_string _ = raise Codec "string" ;
-fun to_char (SAtom s) = if String.size s = 1 then String.sub (s, 0) else raise Codec "char"
-  | to_char _ = raise Codec "char" ;
 fun to_bool (SNode ("true", [])) = true
   | to_bool (SNode ("false", [])) = false
   | to_bool _ = raise Codec "bool" ;

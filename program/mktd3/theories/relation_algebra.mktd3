@@ -43,16 +43,6 @@ term theorem thm_rel_compose_pairs_only :
                (ex_intro Class (fn (a : Class) => (pair_starting p a)) x
                  (ex_intro Class (fn (b : Class) => (Id Class p (DOPair x b))) y (fst hy))))))));
 
-term theorem thm_rel_converse_pair :
-  (Pi (R x y : Class) -> (Iff (In (DOPair x y) (RelConverse R)) (In (DOPair y x) R)))
-  := (fn (R x y : Class) =>
-       ((fn (h : (In (DOPair x y) (RelConverse R))) =>
-           ((fn (c : (And (isSet x) (isSet y))) => ((fst (thm_rel_converse_edge R x y (fst c) (snd c))) h))
-             (thm_dunaev_pair_components_set x y (thm_member_is_set (DOPair x y) (RelConverse R) h)))),
-         (fn (h : (In (DOPair y x) R)) =>
-           ((fn (c : (And (isSet y) (isSet x))) => ((snd (thm_rel_converse_edge R x y (snd c) (fst c))) h))
-             (thm_dunaev_pair_components_set y x (thm_member_is_set (DOPair y x) R h))))));
-
 term theorem thm_rel_converse_pairs_only :
   (Pi (R : Class) -> (pairs_only (RelConverse R)))
   := (fn (R p : Class) (h : (In p (RelConverse R))) =>

@@ -1,9 +1,9 @@
 (* ========================================================================== *)
 (* File: program/mktd1/library/incompleteness.ML                                            *)
 (* Module: functor IncompletenessMKTD1APedestalFn                                *)
-(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation-axm_meta_conecessitation *)
-(*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness are not here: they are proved in        *)
-(*     syntax_code_loeb.ML.                                                                                                   *)
+(* Purpose: assembles the MKTD1A Thm values for axm_meta_instantiation, axm_meta_generalisation, *)
+(*     axm_meta_conecessitation (universe_definitions.ML section 10).  thm_loeb and            *)
+(*     thm_second_incompleteness are not here: they are proved in syntax_code_loeb.ML.        *)
 (* ========================================================================== *)
 
 (* ========================================================================== *)

@@ -89,7 +89,7 @@ symbol & arity & shown & names \\
 A formula is well formed if every bound variable $\#i$ lies under more than $i$ quantifiers and
 every application $f(t_1,\dots,t_n)$ uses a symbol of the signature with its arity.
 The pedestal checks well-formedness of every formula a user supplies (\code{well\_formed}), and
-that a term it puts in place of a name has no bound variable (\code{closed\_term}).
+that a term it puts in place of a name has no bound variable (\code{well\_formed\_term}).
 \end{definition}
 
 Because bound variables carry no names, two formulas that differ only in the names of their bound

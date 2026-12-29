@@ -23,7 +23,7 @@ term theorem thm_binary_union_set :
 # Other proofs use the pair through these theorems and do not unfold its definition.
 discouraged DOPair : model-specific use thm_dunaev_pair_set thm_dunaev_pair_components_set
     thm_dunaev_pr1_derived thm_dunaev_pr2_derived thm_dunaev_pair_injectivity
-  allowed def_dunaev_opair thm_rel_converse_edge thm_universe_pair_closed;
+  allowed def_dunaev_opair thm_rel_converse_pair thm_universe_pair_closed;
 
 abbrevTerm dp_tag1 : Class := (Singleton EmptySet);
 abbrevTerm dp_tag2 : Class := (UPair EmptySet (Singleton EmptySet));

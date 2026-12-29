@@ -5,7 +5,7 @@
   Theories named in statements (FACTBOOK section 2): T, the base theory (MK with Tarski's axiom
   axm_tarski_universes; its axioms can be listed by a program); F, the theory of the intended model M, i.e. all
   sentences true in M (complete, not r.e.). The rules Credo (rul_soundness_of_full_theory) and Omnis (rul_omnis) connect
-  derivability in F with Holds; stm_semantic_completeness_of_full_theory-stm_base_subtheory_of_full are metatheorems about F. Formulas of stratum 0
+  derivability in F with Holds; stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory, stm_base_subtheory_of_full are metatheorems about F. Formulas of stratum 0
   (Fm_0) speak only about classes; reflective formulas speak about syntax or derivability
   (FACTBOOK section 6). [WHY] An unsourced consistency-strength chain stood here until
   2026-11-28; it was removed (no unchecked claims).
@@ -1151,7 +1151,6 @@ fun Fm_id f = f;
 
 
 type   Variable   =      Variable_t;
-type Large_Type_t = Huge_Col_Expre sion;
 
 type TyVariable = TyVariable_WEXPRESSION;
 type 'a_Expression TyBound = 'a_Expression TyBound_t;
@@ -1168,12 +1167,6 @@ PolyML.use "mktd1/pedestal/termtypes.ML";
 fun smaf smty = (EInject (HSI (SYpConstructor smty)));
 fun hugf laty = (EInject (HHI ( OpConstructor laty)));
 
-val SYpVoid   = smaf UVoid;
-val SYpUnit   = smaf UUnit;
-val SYpNat    = smaf UNat;
-val SYpChar   = smaf UChar;
-val SYpString = smaf UString;
-  
 val SYpCtx    = smaf UCtx;
 val SYpPrf    = smaf UPrf;
 val SYpRestr  = smaf URestr;
@@ -1191,7 +1184,6 @@ val SYpUn         = smaf o UUn;
 val SYpExpression = smaf o UExpression;
 
 val TWoInPr  = (EInject (HHI OpWoInPr));
-val TLOST    = (EInject (HHI OpLOST  ));
 val TSet     = (EInject (HHI OpSet   ));(**MV to HSI? No.**)
 val TClass   = (EInject (HHI OpClass ));
 val TFamily  = (EInject (HHI OpFamily));
@@ -1224,7 +1216,6 @@ Generic large object expression type:
 TLOE  === TLarge_Obj_Expression
 TTerm
 **)
-val siTerm = (smaf UTerm);
 
 val  TTerm = (hugf UTerm);
 val  TTerm_Expression = (addexpr TTerm);
@@ -1232,9 +1223,6 @@ val  TTerm_Expression = (addexpr TTerm);
 val  TLOE  = (hugf ULOE );
 
 val TTruth_Expression = (addexpr TTruth);
-val TBool_Expression  = (addexpr TBool);
-
-val TTruth_Expression_Expression = addexpr TTruth_Expression;
 
 (**** Fm is the same as Bool.Expression / Truth.Expression *)
 val TFm = TTruth_Expression;
@@ -1271,14 +1259,9 @@ val TRestr_Expression = addexpr TRestr;
 
 val TSet_Expression = addexpr TSet;
 
-val TClass_Variable = (hugf (Us_Variable TClass));
-val TClass_Variable_Expression = addexpr TClass_Variable;
-
 val TClass_Expression = addexpr TClass;
-val TClass_Expression_Expression = addexpr TClass_Expression;
 
 (** TCtx_Expression defined above **)
-val TCtx_Expression_Expression = addexpr TCtx_Expression;
   
 val TVariable = (hugf UVariable);
 val TVariable_Expression = addexpr TVariable;
@@ -1437,9 +1420,6 @@ type 'a CongSpec =
 };
 
 
-fun cntinc dsz = dsz;
-fun cntdec dsz = dsz;
-
 
 (**********************************************************************)
 
@@ -1571,7 +1551,6 @@ struct
     (fn lt => (EInject (HHI (OpConstructor (UList lt))))) A.storing_huge_type;
 
 end);
-type 'a List_t = 'a list;
 
 functor Expre (A:Type_Base_0) =
 struct
@@ -1837,7 +1816,6 @@ structure Bool_Base_0 (*: Type_Base_0 *) =
   );
 structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
 type Bool = Bool.t;
-type Bool_Expression = Bool.Expression.t
 
 (*********************)
 
@@ -1949,7 +1927,6 @@ end(* ) *);
 
 structure Name = MAKE(structure A_Base_0 = Name_Base_0);
 type Name = Name.t;
-type Namw = Name; (** backwards-compatibility alias for historical typo *)
 
 (*********************)
 

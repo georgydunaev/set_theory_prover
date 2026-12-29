@@ -4,6 +4,7 @@
 \newcommand{\Cn}{\mathrm{Cn}}
 \newcommand{\inj}{\preccurlyeq}
 \newcommand{\sinj}{\prec}
+\newcommand{\cf}{\operatorname{cf}}
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
 \title{Ordinals and Cardinals in the MKTD1A Library}
@@ -102,6 +103,14 @@ $A\inj\Pow(X)$: there are as many functions from $X$ to $A$ as subsets of $X$,
 \item K\"onig's inequality, for class families over a set: \pedestalthm{thm_koenig}. The
 theorem on cofinality, in the form that $A$ is smaller than the class of functions from $S$ to $A$ when
 $A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \pedestalthm{thm_koenig_cofinality}.
+\item Cofinality is defined for every ordinal $a$, as the least ordinal $b$ with a function $g:b\to a$ such that every
+$x\in a$ is contained in some $g(y)$. This agrees with the definition by subsets: $\cf a\subseteq|S|$ for every cofinal
+$S\subseteq a$, and equality holds for some $S$, \pedestalthm{thm_cofinality_least} and
+\pedestalthm{thm_cofinal_subclass_exists}; and $\cf a$ is a cardinal, \pedestalthm{thm_cofinality_is_cardinal}. The
+consequences of K\"onig's inequality for infinite cardinals are $\kappa<\kappa^{\cf\kappa}$,
+\pedestalthm{thm_cardinal_less_cofinal_power}, and $\kappa<\cf(2^\kappa)$, \pedestalthm{thm_cofinality_of_power_class}.
+So $2^{\aleph_0}\neq\aleph_\omega$, \pedestalthm{thm_power_of_omega_is_not_aleph_omega}. By the regularity of
+$\kappa^+$, $\cf(\kappa^+)=\kappa^+$: \pedestalthm{thm_cofinality_of_successor_cardinal}.
 \item Hausdorff's formula: \pedestalthm{thm_hausdorff_formula}. The
 machine proof of the case $\mu\le\kappa$ does not count the functions for each bound $\delta$. It chooses for every
 $f:\mu\to\kappa^+$ a bound $\delta$ and for every $\delta<\kappa^+$ an injection $j_\delta:\delta\to\kappa$, and sends $f$ to

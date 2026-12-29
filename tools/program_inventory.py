@@ -58,6 +58,7 @@ ROLES = {
     "mktds/mktds_arithmetic_bounds.ML": ("library", "MKTDS Peano arithmetic decides a bounded quantifier if it decides the instances"),
     "mktds/mktds_arithmetic_laws.ML": ("library", "MKTDS Peano arithmetic proves the laws of + and * for closed terms; a procedure uses them"),
     "mktds/mktds_arithmetic_sets.ML": ("library", "MKTDS each finite set of numerals is named by two numbers, by divisibility"),
+    "mktds/mktds_arithmetic_numbers.ML": ("library", "MKTDS the numbers of coded formulas and proofs"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
@@ -77,7 +78,6 @@ ROLES = {
     "base/base_relations.ML": ("library", "BASE products, relations and functions"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
-    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1A-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
@@ -106,7 +106,7 @@ ROLES = {
     "mktd3/library/nbg_quat_ext.ML": ("library", "proof expressions: quotation schemas"),
     "mktd3/library/nbg_quat_stage3.ML": ("library", "proof expressions: quotation and antiquotation stage III"),
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation-axm_meta_conecessitation"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1APedestalFn: MKTD1A Thm values of axm_meta_instantiation, axm_meta_generalisation, axm_meta_conecessitation"),
     # untrusted front ends: their output is checked by a pedestal
     "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1A pedestal (PLAN 12)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),
@@ -191,17 +191,16 @@ ROLES = {
     "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1A pages: registered symbols, symbol index, glossary, decisions"),
     "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1A pages: outline and library theorem pages"),
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
-    "mktd3/site/MKTD3_html_generator.ML": ("generator", "the former MKTD3 pages, replaced by obt/site/mktd3_pages.ML"),
     "obt/site/mktd3_pages.ML": ("generator", "the MKTD3 pages: the notation of MKTD3 for obt/site/type_theory_pages.ML"),
     "shared/html/marked_signs.ML": ("generator", "a printed formula whose signs carry their ASCII form and the entry that explains them"),
     "mktd3/site/formula_signs.ML": ("generator", "a term of MKTD2 or MKTD3 as a list of signs with their Unicode form, ASCII form and link"),
-    "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
+    "mktd3/site/dependent_html_common.ML": ("generator", "rendering of the MKTD2 pages and of the pedestal symbol pages of MKTD3"),
     "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
     "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1A, MKTD3, both) of each symbol page"),
     "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared pedestal)"),
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/used_by.ML": ("generator", "the field Used by of an entry page and the page of the most used entries, for all systems"),
-    "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
+    "shared/html/shared_theorems.ML": ("generator", "which entries of the six systems state the same theorem; the field In Systems"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
     "mktd1/site/derivation_names.ML": ("generator", "names for the contexts, formulas and terms that occur again in a derivation"),
@@ -219,7 +218,6 @@ ROLES = {
     "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the pedestals or the site
     "experiments/lcf.ML": ("experiment", "a separate LCF-style pedestal"),
-    "experiments/nat_prover.ML": ("experiment", "automated prover for natural numbers"),
     "experiments/resolution_prover.ML": ("experiment", "resolution prover"),
     "experiments/tableaux_prover.ML": ("experiment", "tableaux prover"),
     "experiments/tptp_translator.ML": ("experiment", "TPTP exporter"),
@@ -232,7 +230,6 @@ ROLES = {
     "experiments/mktd1_proof_codes_rules.ML": ("experiment", "the lemmas for it, one for each rule and each former"),
     "experiments/mktd1_proof_codes_translation.ML": ("experiment", "the program from a proof in T to the proof for its code"),
     "experiments/hol_definitions.ML": ("experiment", "HOL-style definitional extension"),
-    "experiments/hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
 }
 
 USE = re.compile(r'(?:CheckSelection\.useIfNeeded|PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
@@ -245,10 +242,6 @@ FOLDER_ROLES = (("/pedestal/", "pedestal"), ("/library/", "library"), ("/tactics
                 ("shared/html/", "generator"), ("shared/libs/", "tool"), ("bridge/", "front end"),
                 ("/surface/", "front end"), ("/odl/", "front end"), ("/compiler/", "tool"),
                 ("experiments/", "experiment"), ("/examples/", "tool"))
-
-
-# Files that nothing loads any more and whose deletion waits for the operator, with the issue.
-WAITING = {"mktd3/site/MKTD3_html_generator.ML": "#9"}
 
 
 def folder_role(name):
@@ -339,14 +332,14 @@ def entry_points():
                                   "ISABELLE",
                                   "Metamath")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
-        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
+        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML",)],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.
     bundle_src = strip_comments(open(os.path.join(PROG, "site/export_certificates_and_bundles.ML")).read())
-    m = re.search(r"ordered_unfolded_modules\s*:\s*string list\s*=\s*\[(.*?)\]", bundle_src, re.S)
+    m = re.search(r"ordered_unfolded_modules\s*:\s*string list\s*=\s*\w*\s*\[(.*?)\]", bundle_src, re.S)
     roots["SML bundle (export_certificates_and_bundles.ML)"] = [
-        os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
+        os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1))
         if os.path.exists(os.path.join(PROG, n))]
     # a file is named by its path from the repository, from program/ or from one of its folders, or by its name alone
     by_name = {}
@@ -387,7 +380,7 @@ def main():
             problems.append(name + ": an experiment outside program/experiments/")
         if role == "?":
             problems.append(name + ": no role in ROLES")
-        if not by and name not in WAITING:
+        if not by:
             problems.append(name + ": loaded by nothing")
         rows.append("| `%s` | %s | %s | %s |" % (name, role, what, "; ".join(by) or "nothing"))
     if "--check" in sys.argv:

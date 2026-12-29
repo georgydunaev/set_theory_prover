@@ -2,6 +2,9 @@
 
    DerivesClosureCode(t)            the code of the formula with this symbol, for the code t of its argument,
    DetachmentInsideStepCode         the code of the closed formula "from p --> q and p, both provable from a, q is provable from a",
+   ProvableCodeTerm(n,m,v,q)        the code of the code term of the formula "p is provable from the members of l", for the codes v and q of the code terms
+                                    of l and p,
+   ProvableName, ContextMembersName   the codes of the two names,
    ReflectionStepCode(n,m)          the code of the closed formula D3: what is provable from the list l is provably provable from it, if DerivesClosure
                                     holds for l; here n and m are the code terms of the names Provable and ContextMembers,
    DerivesLoebSteps(l,k)            these formulas, those of D3 and of the diagonal lemma, and DerivesClosure for the list with the code term k, are provable from l.
@@ -27,11 +30,14 @@ in
   val derivesClosureCodeDef = define "DerivesClosureCode" [vari "t"] (predicateApplied (derivesClosure emp))
 
   (* ---- the closed formulas, for codes and for the formulas themselves (as SyntaxStepShapeKit) ---- *)
-  type ('c,'f) loebWriting = {derivation : ('c,'f) derivationWriting, codeTerms : 'c, members : 'c -> 'c, closure : 'c -> 'f}
+  type ('c,'f) loebWriting = {derivation : ('c,'f) derivationWriting, codeTerms : 'c, members : 'c -> 'c, closure : 'c -> 'f,
+                               provableTerm : ('c * 'c * 'c * 'c -> 'c) option}     (* NONE: written with pairs *)
   val codesOfLoeb : (Class.Expression,Class.Expression) loebWriting =
-    {derivation = codesOfDerivations, codeTerms = codeTermClass, members = membersCode, closure = derivesClosureCode}
+    {derivation = codesOfDerivations, codeTerms = codeTermClass, members = membersCode, closure = derivesClosureCode,
+     provableTerm = SOME (fn (n,m,v,q) => codeSymbol "ProvableCodeTerm" [n,m,v,q])}
   val termsOfLoeb : (Class.Expression,Class.Expression) loebWriting =
-    {derivation = termsOfDerivations, codeTerms = codeTermClass, members = membersCode, closure = derivesClosureCode}
+    {derivation = termsOfDerivations, codeTerms = codeTermClass, members = membersCode, closure = derivesClosureCode,
+     provableTerm = NONE}
   val insideLetters = ["a","p","q"]
   fun insideRule (w : ('c,'f) writing) (k : ('c,'f) loebWriting) ts = case ts of
       [a,p,q] =>
@@ -39,15 +45,22 @@ in
         in {premises = [formula p,formula q],result = #implies w (given (#code d ("ImplicationCode",[p,q])),#implies w (given p,given q))} end
     | _ => err "insideRule"
   val reflectionLetters = ["u","v","p","q"]
+  (* the term <predicate,<n,<<operator,<m,<c,{}>>>,<t,{}>>>>, the code of the formula Provable(ContextMembers(l),p) when n and m are the names
+     and c and t are the codes of l and p, as terms *)
+  fun provablePairs (w : ('c,'f) writing) (n,m,c,t) =
+    let val pair = #pair w
+    in pair (#tag w (tagOf "predicate"),pair (n,pair (pair (#tag w (tagOf "operator"),pair (m,pair (c,#empty w))),pair (t,#empty w)))) end
+  (* [WHY] A symbol of its own: written out, ReflectionStepCode has more than 160 symbols. *)
+  val provableTermDef = define "ProvableCodeTerm" [vn,vm,vari "v",vari "q"]
+    (fn [n,m,v,q] => provablePairs codes (n,m,v,q) | _ => err "ProvableCodeTerm")
   (* n and m are the names Provable and ContextMembers *)
   fun reflectionRule (w : ('c,'f) writing) (k : ('c,'f) loebWriting) (n,m) ts = case ts of
       [l,c,p,t] =>
         let
-          val pair = #pair w and D = #members k l
-          fun isTerm cd = One (#member w (pair cd,#codeTerms k))
+          val D = #members k l
+          fun isTerm cd = One (#member w (#pair w cd,#codeTerms k))
           fun given q = #provable (#derivation k) (D,q)
-          val inside = pair (#tag w (tagOf "operator"),pair (m,pair (c,#empty w)))
-          val code = pair (#tag w (tagOf "predicate"),pair (n,pair (inside,pair (t,#empty w))))
+          val code = Option.getOpt (#provableTerm k,provablePairs w) (n,m,c,t)
         in {premises = [isTerm (l,c),isTerm (p,t),One (#closure k D)],result = #implies w (given p,given code)} end
     | _ => err "reflectionRule"
   val insideStepCode = codeSymbol "DetachmentInsideStepCode" []
@@ -61,6 +74,10 @@ in
 
   (* ---- the premise ---- *)
   val provableName = nameTerm "Provable" and membersName = nameTerm "ContextMembers"
+  fun nameSymbol symbol t = (codeSymbol symbol [],PedestalDefinitions.new_class_definition {
+    name = "def" ^ snake symbol, params = [], extra_bound = [], lhs = fn _ => codeSymbol symbol [], rhs = fn _ => fn _ => t})
+  val (provableSymbol,provableNameDef) = nameSymbol "ProvableName" provableName
+  val (membersSymbol,membersNameDef) = nameSymbol "ContextMembersName" membersName
   fun derivesLoebSteps (l,k) = EInject (HP (TpSymbol ("DerivesLoebSteps",false,[lo l,lo k])))
   val loebStepsDef = PedestalDefinitions.new_pred_definition {
     name = "def_derives_loeb_steps", params = [vl,vk], extra_bound = [vn,vm],
@@ -68,7 +85,7 @@ in
     rhs = fn [l,k] => (fn [n,m] =>
         let val D = contextMembers l
         in conjAll [derivesClosure D,derivesDiagonalSteps D,provable (D,insideStepCode),
-             Fa n (Fa m (Impl (And (In (pr (provableName,EVar n)) codeTermPairs) (In (pr (membersName,EVar m)) codeTermPairs))
+             Fa n (Fa m (Impl (And (In (pr (provableSymbol,EVar n)) codeTermPairs) (In (pr (membersSymbol,EVar m)) codeTermPairs))
                           (provable (D,reflectionStepCode (EVar n,EVar m))))),
              provable (D,derivesClosureCode (membersCode k))] end
       | _ => err "DerivesLoebSteps binders") | _ => err "DerivesLoebSteps arguments" }
@@ -84,6 +101,9 @@ end
 end;
 val def_derives_closure_code_cert = SyntaxLoebKit.derivesClosureCodeDef;
 val def_detachment_inside_step_code_cert = SyntaxLoebKit.insideStepDef;
+val def_provable_code_term_cert = SyntaxLoebKit.provableTermDef;
+val def_provable_name_cert = SyntaxLoebKit.provableNameDef;
+val def_context_members_name_cert = SyntaxLoebKit.membersNameDef;
 val def_reflection_step_code_cert = SyntaxLoebKit.reflectionStepDef;
 val def_derives_loeb_steps_cert = SyntaxLoebKit.loebStepsDef;
 
@@ -97,7 +117,8 @@ local
     {derivation = {contexts = formulasOfContexts, terms = termCodes, code = fn (symbol,ts) => pairsOf (codeSymbol symbol ts),
                    axiom = axiomSymbol "LogicalAxiom", sequents = derivableSequents, provable = provable, termInstance = termInstance,
                    freshInstance = freshInstance},
-     codeTerms = codeTermPairs, members = contextMembers, closure = derivesClosure}
+     codeTerms = codeTermPairs, members = contextMembers, closure = derivesClosure,
+     provableTerm = NONE}
   fun nameIn t = pairParts (#1 (dest_in t))
 in
   val _ = check insideStepCode (theorem insideLetters (fn w => insideRule w formulas (map (#var w) insideLetters))
@@ -186,7 +207,9 @@ local
                val codeTermSteps = hd (tl (apart 5 (unf diagonalStepsDef [D]) (up (hd (tl (apart 5 (unf loebStepsDef [l,k]) steps))))))
                fun termFact m m' =
                  pairAt (use (use (freshAll thm_derives_code_term_pairs [D,subject m]) codeTermSteps) (up m)) (up m) (up m')
-               val step = use (allE (up reflection) [codeTermOf nT,codeTermOf mT]) (both (up nT) (up mT))
+               fun named (symbol,def) m = rw (at (eqSym (unf def [])) m) (isCodeTerm (symbol,codeTermOf m)) m
+               val step = use (allE (up reflection) [codeTermOf nT,codeTermOf mT])
+                 (both (named (provableSymbol,provableNameDef) (up nT)) (named (membersSymbol,membersNameDef) (up mT)))
                val th = reflectionAt (D,[codeTermOf nT,codeTermOf mT],[k,codeTermOf kTT,codeTermOf pT,codeTermOf pTT])
                           (map (up o closedByTerm) [nT,mT] @ map (up o closedByTerm) [kT,kTT,pT,pTT]) step
                           [termFact kT kTT,termFact pT pTT,up within]

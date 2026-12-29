@@ -255,13 +255,7 @@ in
   (* bIn : b in A,  xIn : x in P(H(b)),  pSet : P(H(b)) set  ==>  x in U {P(H(b)) | b in A} *)
   fun familyIntro H bIn xIn pSet =
     let val (b,A) = dest_in (concl bIn)
-        val g = gl_of xIn
-        val P = pow (app H b)
-        val rule = kappa_iff (family H A) P
-        val ex = #2 (conj (rhsOf rule))
-        val inFamily = bwd rule (andI (lift g pSet)
-                         (exI ex b (andI (lift g bIn) (eqRefl g P))))
-    in unionIntro inFamily xIn end
+    in citeLaw (Thm.named_theorem "lem_member_of_stage_family") [H,A,b,#1 (dest_in (concl xIn))] [bIn,xIn,pSet] end
   fun familyElim H m k =
     unionElim m (fn y => fn info =>
       let val parts = fwd (kappa_iff (case dest_in (concl (andE1 info)) of (_,K) => K) y) (andE1 info)
@@ -324,13 +318,16 @@ local
   val fv = DefGen.fresh_var () and av = DefGen.fresh_var () and bv = DefGen.fresh_var ()
   val F = EVar fv and a = EVar av and b = EVar bv
   val R = eRestrict (F,a)
+  val lem_restriction_graph_pair = lawUnder "lem_restriction_graph_pair" [vF,va,vx]
+    (fn [F,a,t] => [classFn F,In t a,In t (dom F)] | _ => err "restriction")
+    (fn [F,a,t] => (fn [cf,mA,mDom] =>
+        let val p = pr (t,app F t)
+            val pF = pairIn F cf mDom
+            val first = rw (eqSym (firstOf (t,app F t))) (In (CPr1 p) a) mA
+        in bwd (elem def_domain_restriction_cert [F,a] p) (andI (in_set pF) (andI pF first)) end
+      | _ => err "restriction") | _ => err "restriction")
   fun inRestriction cf mA mDom =       (* t in a, t in Dom F  ==>  (t,F(t)) in F|a *)
-    let val (t,_) = dest_in (concl mA)
-        val p = pr (t,app F t)
-        val pF = pairIn F cf mDom
-        val p1 = firstOf (t,app F t)
-        val first = rw (eqSym p1) (In (CPr1 p) a) mA
-    in bwd (elem def_domain_restriction_cert [F,a] p) (andI (in_set pF) (andI pF first)) end
+    citeLaw lem_restriction_graph_pair [F,a,#1 (dest_in (concl mA))] [cf,mA,mDom]
 
   val restrictionDomain =
     let

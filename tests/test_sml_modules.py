@@ -2,8 +2,8 @@
 """
 Unit test suite verifying the integrity, signatures, and mathematical properties
 of the Standard ML modules:
-  - program/unification.ML (Robinson Unification)
-  - program/subsumption.ML (Clause Subsumption)
+  - program/experiments/unification.ML (Robinson Unification)
+  - program/experiments/subsumption.ML (Clause Subsumption)
   - program/mktd3/surface/proof_expressions.ML (NBG Propositions-as-Types with Verified Theorems)
 """
 

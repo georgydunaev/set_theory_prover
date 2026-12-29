@@ -1,5 +1,5 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
-   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_sets.ML and
+   read from library.mktds; the other theorems have their proofs in Standard ML. Load after mktds_arithmetic_numbers.ML and
    mktds_reader.ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 
 structure MKTDSTheorems =
@@ -51,7 +51,7 @@ struct
       List.map sml_entry
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
-               MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets
+               MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets MKTDSArithmeticNumbers
         in
       [("axiom_lemma", "in a coded theory, by_axiom(a) is a proof of the axiom a", axiom_lemma),
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
@@ -112,6 +112,14 @@ struct
            ("product_is_invertible", "a product of numbers that are invertible modulo m is invertible modulo m", product_is_invertible),
            ("divisor_is_not_invertible", "if m > 1 divides a and a is invertible modulo m, PA proves falsity", divisor_is_not_invertible),
            ("finite_sets_have_names", "two numbers name the members up to n of a class, by divisibility, if PA is consistent", finite_sets_have_names),
+           ("number_pair_injective", "if PA is consistent and proves (a + b) * (a + b) + a = (c + d) * (c + d) + c, it proves a = c and b = d",
+            number_pair_injective),
+           ("codes_are_trees", "codes are built from the empty set and its singleton by pairs", codes_are_trees),
+           ("proofs_are_trees", "proofs built from trees are trees", proofs_are_trees),
+           ("numbers_are_numerals", "only trees have numbers, and these are numerals", numbers_are_numerals),
+           ("trees_have_numbers", "each tree has a number", trees_have_numbers),
+           ("number_is_unique", "if PA is consistent, two trees are equal exactly if their numbers are", number_is_unique),
+           ("each_pair_has_a_name", "each pair of a proof and a formula, both trees, has a numeral as its name", each_pair_has_a_name),
            ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
            ("tower_begins", "the tower of theories begins with d", tower_begins),
            ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),

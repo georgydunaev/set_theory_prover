@@ -39,14 +39,21 @@ in
   fun powIn ma mb = by thm_ordinal_power_in_on [ma,mb] []
   fun powRule g ma mb z = allE (by thm_ordinal_power_one_step [lift g ma,lift g mb] []) [z]
   (* m : z in 1 ==> z in a ^ b;  cIn : c in b, m : z in (a ^ c) * a ==> z in a ^ b *)
-  fun powBase ma mb m =
-    let val g = longest [ma,mb,m] val rule = powRule g ma mb (subject m)
-        val (_,ex) = dest_or (rhsOf rule)
-    in bwd rule (orI1 ex (lift g m)) end
+  val lem_ordinal_power_contains_one = lawUnder "lem_ordinal_power_contains_one" [va,vb,vz]
+    (fn [a,b,z] => [In a on,In b on,In z one] | _ => err "power")
+    (fn _ => (fn [ma,mb,m] =>
+        let val rule = powRule (gl_of m) ma mb (subject m) in bwd rule (orI1 (#2 (dest_or (rhsOf rule))) m) end
+      | _ => err "power"))
+  val lem_member_of_earlier_ordinal_power = lawUnder "lem_member_of_earlier_ordinal_power" [va,vb,vc,vz]
+    (fn [a,b,c,z] => [In a on,In b on,In c b,In z (ordProd (ordPow (a,c),a))] | _ => err "power")
+    (fn _ => (fn [ma,mb,cIn,m] =>
+        let val rule = powRule (gl_of m) ma mb (subject m)
+            val (z1,ex) = dest_or (rhsOf rule)
+        in bwd rule (orI2 z1 (exI ex (subject cIn) (andI cIn m))) end
+      | _ => err "power"))
+  fun powBase ma mb m = citeLaw lem_ordinal_power_contains_one [subject ma,subject mb,subject m] [ma,mb,m]
   fun powStep ma mb cIn m =
-    let val g = longest [ma,mb,cIn,m] val rule = powRule g ma mb (subject m)
-        val (z1,ex) = dest_or (rhsOf rule)
-    in bwd rule (orI2 z1 (exI ex (subject cIn) (andI (lift g cIn) (lift g m)))) end
+    citeLaw lem_member_of_earlier_ordinal_power [subject ma,subject mb,subject cIn,subject m] [ma,mb,cIn,m]
   fun powElim ma mb m base step =
     let val g = longest [ma,mb,m]
         val either = fwd (powRule g ma mb (subject m)) (lift g m)

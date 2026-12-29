@@ -14,8 +14,6 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 (* [WHY] The generated syntax modules expose mutable eq_ref hooks. Pedestal
    equality must use immutable structural comparison: changing a presentation
    hook must never turn Top and Bot into equal premises (MP/Cut/DisjL). *)
-fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
-fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
 
 (* D6: contexts are compared as sets (04_subst.ML, ctx_list_same_set). *)
@@ -31,8 +29,6 @@ fun ctx_split_first (p : Truth.Expression.Expression -> bool) (l : Truth.Express
   in
     go ([], l)
   end;
-
-fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 
 
 (******************************************DERIVATION NOT OBSOLETE *)
@@ -174,10 +170,6 @@ fun Cut_Stmt_Expression
   | (_,_) => raise (excErr "Cut_Stmt_Expression: malformed context")
 ;
 
-
-
-fun liftNullary consta : Truth.Expression expression = mk_quote consta;
-
 fun liftUnaryTerm oper (tA:Truth.Expression expression) : Truth.Expression expression =
   mk_quote (oper (mk_anti tA));
 
@@ -186,9 +178,6 @@ fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression ex
 val  NegTerm = liftUnaryTerm Neg;
 
 val ImplTerm = liftBinaryTerm Impl;
-
-fun ForaTerm vty = liftUnaryTerm (Fora vty);
-fun ExisTerm vty = liftUnaryTerm (Exis vty);
 
 fun Truth_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) x =
   Option.map mk_quote (Truth_Expression_subst va lvl xm (mk_anti x));
@@ -215,11 +204,9 @@ fun ImplL_Stmt_Expression
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx.Expression of T2."
   | tB :: l =>
-    if not (Ctx_eq (XCtx Ant1) (XCtx l)) then (
-      Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant1), eeA));
-      Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant2), eeC));
+    if not (Ctx_eq (XCtx Ant1) (XCtx l)) then
       ERROR "ImplL: contexts do not coincide."
-    ) else
+    else
       (ApStmt (Fau, Ctx_EQuote (XCtx ((ImplTerm tA tB)::l)), eeC))
   )
   ))
@@ -516,7 +503,9 @@ fun ForaR_Stmt_Expression
   (if Theory.Expression.isFree local_isFree_state wau orelse (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (sequent_formula_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
+    (* This also checks that y is free for x in A: where a binder of A would capture y, the substitution is
+       refused (NONE). *)
+    (case Truth_Expression_subst (mk_tyvar_large_obj ty y) Nat.zero x tA of
       NONE => ERROR ("ForaR: " ^ eClassSubst) 
     | SOME Ayx' => (
       if (Truth_Expression_Expression_eq Ayx (Fm_EQuote Ayx')) then
@@ -555,7 +544,9 @@ fun ExisL_Stmt_Expression
   (let val tB = tBe in
   (case Fm_Unquote tAe of
     tA =>
-    (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x tA of  (** double check it! *)
+    (* As in ForaR_Stmt_Expression: refused (NONE) unless y is free for x in A. That y is an eigenvariable is
+       checked below. *)
+    (case Truth_Expression_subst (mk_tyvar_large_obj ty y) Nat.zero x tA of
        NONE      => ERROR ("ExisL: " ^ eClassSubst) 
      | SOME tAyx' =>
     (* D6: the instance A[y/x] may stand anywhere; its first occurrence is replaced in place.
@@ -577,42 +568,6 @@ fun ExisL_Stmt_Expression
 
 ) end))))
 ;
-
-
-fun SubDef_Stmt_Expression
-  (A':Variable)
-  (B':Variable)
-  (x':Variable)
-  : Stmt.Expression = (
-  if (x'=A') orelse (x'=B') then
-      ERROR ("SubDef: " ^ "this bound variable can't be used.")
-  else
-      let
-        val x = (CEVar x')
-        val A = (CEVar A')
-        val B = (CEVar B')
-      in
-        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Iff (Sub A B) (Fora (TyVariable_id (x',TClass)) (Impl (In x A) (In x B)))))))
-      end
-);
-
-
-fun SetDef_Stmt_Expression
-  (B':Variable)
-  (x':Variable)
-  : Stmt.Expression = (
-  if (x'=B') then
-      ERROR ("SetDef: " ^ "this bound variable can't be used.")
-      (* can be "x' should be not free in class B" *)
-  else
-      let
-        val x = (CEVar x')
-        val B = (CEVar B')
-      in
-        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (B',TClass)) (Iff (Set B) (Exis (TyVariable_id (x',TClass)) (In B x)))))
-      end
-);
-
 
 (**
 Other rules
@@ -728,36 +683,16 @@ fun MP_Stmt_Expression
       if are_equal then
         if (Truth_Expression_Expression_eq eFA1 (Fm_EQuote eFA2)) then
           Stmt_Expression th (Ctx_EQuote (XCtx l)) B (*(MP_prf (proof A) (proof AtoB))*)
-        else (
-          print_endl ("qqqqq");
-         Truth.Expression.Expression.show eFA1;
-          print_endl ("wwwww");
-         Truth.Expression.show eFA2;
-          ERROR ("MP: antecedental formula"^" is different from "^".")
-        )
-      else (
-        Stmt.Expression.show A;
-        Stmt.Expression.show AtoB;
+        else
+          ERROR ("MP: the antecedent " ^ Truth.Expression.dStr dStr_init eFA2 ^
+                 " is different from the formula " ^ Truth.Expression.Expression.dStr dStr_init eFA1 ^
+                 " of the first premise.")
+      else
         ERROR("MP: contexts do not coincide.")
-      )
     end
   | _ => ERROR("MP: not even an implication.")
   else ERROR("MP: different theories.")
 ;
-
-(* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
-fun EqDef_Stmt_Expression
-  (A': Variable)
-  (B': Variable)
-  : Stmt.Expression = (
-  let
-    val A = CEVar A'
-    val B = CEVar B'
-  in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
-  end
-);
-
 
 (*|-forall W: P
  -------------
@@ -815,23 +750,6 @@ val EpsIndAx_Stmt_Expression : Stmt.Expression =
 val PowSetAx_Stmt_Expression : Stmt.Expression =
   let val X = CEVar GlobVar.vX
   in closed_class_axiom [GlobVar.vX] (Impl (Set X) (Set (Power X))) end;
-
-(** Rule: PowDef **)
-fun PowDef_Stmt_Expression (v:Variable)(K:Class.Expression) : Stmt.Expression =
-(*   (Class_Expression_isFree bovar v K)  ->  ((v.K) constant expression)
-sic! it may be enough, but is not computabely or even , since
-((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
- forall v : (K unique).
-
- We have lots of unspecified classes, just because (t exists) <-> T, by construction.
-
-
-*)
-  if (Class.Expression.isFree (isFree_cons [] (TyVariable_id (v,TClass)) Nat.zero) K) then
-    ERROR "PowDef: variable should be fresh"
-  else
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (Power K) (Class (v) (Sub (CEVar v) K))))
-;
 
 (** =========================================================================
     HOL4-Inspired Opaque Pedestal Definition Store

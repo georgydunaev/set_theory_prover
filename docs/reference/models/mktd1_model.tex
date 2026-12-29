@@ -209,8 +209,10 @@ Under R-assignments:
 \item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$
       clause: the outer $C$ and $\varphi$ contribute their denoted trees inside the antecedent's
       quotation.
-\item \indexentry{def_class_conditional} holds because for R-assigned object-level parameters its
-      quoted instances are derived in $\T$ by $\proofctor{IfDef}$.
+\item \indexentry{def_class_conditional} holds: its premise says that the variable $v$ is free neither in
+      $\psi$ nor in the class terms $A$ and $B$. This is the condition of $\proofctor{IfDef}$, which derives the quoted
+      instances for R-assigned object-level parameters in $\T$. The condition on $A$ and $B$ is necessary: for
+      $\psi=\top$ and $v=A$ the equation says $A=\{A\mid A\in A\}$. By regularity this class is empty, so the equation is false for every nonempty $A$.
 \item The Enc equations \indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings (rule
       $\proofctor{EncAx}$, \#8262) hold when $\mathsf{Enc}$ is interpreted by the coding function
       $\mathrm{cod}$ defined below. They are statements of $\F$: $\mathsf{Enc}$ is reflective and never

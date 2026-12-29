@@ -20,9 +20,6 @@ struct
       CompileSuccess of (string * Term) list
     | CompileError of string
 
-  (* Primitive types are AST constructors, not assumed named declarations. *)
-  val initialContext : Context = []
-
   fun compileString (source: string) : CompileReport =
     let
       val m = ODLModule.loadSource source

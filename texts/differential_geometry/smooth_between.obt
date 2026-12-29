@@ -57,18 +57,27 @@ Schema reads_after (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) 
     (exists_intro (k'. (Id (el (vecs G)) (h' (h (x t))) (z (part P U'' (psi (phi (fst t))) k')))) k'
       (eq_trans (el (vecs G)) (h' (h (x t))) (h' (y (part N U' (phi (fst t)) k))) (z (part P U'' (psi (phi (fst t))) k')) (eq_map (el (vecs (normedPower K n))) (el (vecs G)) (v. (h' v)) (h (x t)) (y (part N U' (phi (fst t)) k)) e) e')))
     ((r' (part N U' (phi (fst t)) k)) (transport (el (vecs (normedPower K n))) (v. (W' v)) (h (x t)) (y (part N U' (phi (fst t)) k)) e (snd w))))) ((r t) (fst w))))) ;
+# the composition of two local forms
 # k: phi(s) in U', and h(x(s)) = y(phi(s))
+Schema form_after (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (x : (Reading K M E U)) (N : (LargeType 0)) (n : Nat) (U' : (Sets N)) (y : (Reading K N (normedPower K n) U')) (P : (LargeType 0)) (G : (NormedSpace K)) (U'' : (Sets P)) (z : (Reading K P G U'')) (phi(m : M) : N) (psi(q : N) : P) (s : (Part M U)) (W : (Sets (el (vecs E)))) (h : (Fun K E (normedPower K n)))
+    (i : (IsLocalForm K M E U x N (normedPower K n) U' y phi s W h)) (k : (U' (phi (fst s)))) (e : (Id (el (vecs (normedPower K n))) (h (x s)) (y (part N U' (phi (fst s)) k)))) (W' : (Sets (el (vecs (normedPower K n))))) (h' : (Fun K (normedPower K n) G))
+    (j : (IsLocalForm K N (normedPower K n) U' y P G U'' z psi (part N U' (phi (fst s)) k) W' h')) : (IsLocalForm K M E U x P G U'' z (m. (setAfter M N P psi phi m)) s (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h)) :=
+  (both (Both (IsNormOpen K E (partSentInto K E (normedPower K n) W h W')) ((partSentInto K E (normedPower K n) W h W') (x s))) (Both (IsSmooth K E G (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h)) (ReadsAs K M E U x P G U'' z (m. (setAfter M N P psi phi m)) (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h)))
+    (both (IsNormOpen K E (partSentInto K E (normedPower K n) W h W')) ((partSentInto K E (normedPower K n) W h W') (x s))
+      (part_sent_open K E (normedPower K n) W (fst (fst i)) h (smooth_continuous_on K E (normedPower K n) W h (fst (snd i))) W' (fst (fst j)))
+      (both (W (x s)) (W' (h (x s))) (snd (fst i)) (transport (el (vecs (normedPower K n))) (v. (W' v)) (y (part N U' (phi (fst s)) k)) (h (x s)) (eq_sym (el (vecs (normedPower K n))) (h (x s)) (y (part N U' (phi (fst s)) k)) e) (snd (fst j)))))
+    (both (IsSmooth K E G (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h)) (ReadsAs K M E U x P G U'' z (m. (setAfter M N P psi phi m)) (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h))
+      (smooth_compose_power K E G n (partSentInto K E (normedPower K n) W h W') (part_sent_open K E (normedPower K n) W (fst (fst i)) h (smooth_continuous_on K E (normedPower K n) W h (fst (snd i))) W' (fst (fst j))) W' h' h
+        (fn (v : (el (vecs E))) => (fn (w : ((partSentInto K E (normedPower K n) W h W') v)) => (snd w))) (fst (snd j))
+        (smooth_restrict K E (normedPower K n) (partSentInto K E (normedPower K n) W h W') W (fn (v : (el (vecs E))) => (fn (w : ((partSentInto K E (normedPower K n) W h W') v)) => (fst w))) h (fst (snd i))))
+      (reads_after K M E U x N n U' y P G U'' z phi psi W h W' h' (snd (snd i)) (snd (snd j))))) ;
 Schema local_form_after (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (x : (Reading K M E U)) (N : (LargeType 0)) (n : Nat) (U' : (Sets N)) (y : (Reading K N (normedPower K n) U')) (P : (LargeType 0)) (G : (NormedSpace K)) (U'' : (Sets P)) (z : (Reading K P G U'')) (phi(m : M) : N) (psi(q : N) : P) (s : (Part M U)) (W : (Sets (el (vecs E)))) (h : (Fun K E (normedPower K n)))
     (i : (IsLocalForm K M E U x N (normedPower K n) U' y phi s W h)) (k : (U' (phi (fst s)))) (e : (Id (el (vecs (normedPower K n))) (h (x s)) (y (part N U' (phi (fst s)) k))))
     (l : (HasLocalForm K N (normedPower K n) U' y P G U'' z psi (part N U' (phi (fst s)) k))) : (HasLocalForm K M E U x P G U'' z (m. (setAfter M N P psi phi m)) s) :=
   (exists_elim (W'. l'. (exists_elim (h'. j.
-    (local_form K M E U x P G U'' z (m. (setAfter M N P psi phi m)) s (partSentInto K E (normedPower K n) W h W') (mapAfter K E (normedPower K n) G h' h)
-      (part_sent_open K E (normedPower K n) W (fst (fst i)) h (smooth_continuous_on K E (normedPower K n) W h (fst (snd i))) W' (fst (fst j)))
-      (both (W (x s)) (W' (h (x s))) (snd (fst i)) (transport (el (vecs (normedPower K n))) (v. (W' v)) (y (part N U' (phi (fst s)) k)) (h (x s)) (eq_sym (el (vecs (normedPower K n))) (h (x s)) (y (part N U' (phi (fst s)) k)) e) (snd (fst j))))
-      (smooth_compose_power K E G n (partSentInto K E (normedPower K n) W h W') (part_sent_open K E (normedPower K n) W (fst (fst i)) h (smooth_continuous_on K E (normedPower K n) W h (fst (snd i))) W' (fst (fst j))) W' h' h
-        (fn (v : (el (vecs E))) => (fn (w : ((partSentInto K E (normedPower K n) W h W') v)) => (snd w))) (fst (snd j))
-        (smooth_restrict K E (normedPower K n) (partSentInto K E (normedPower K n) W h W') W (fn (v : (el (vecs E))) => (fn (w : ((partSentInto K E (normedPower K n) W h W') v)) => (fst w))) h (fst (snd i))))
-      (reads_after K M E U x N n U' y P G U'' z phi psi W h W' h' (snd (snd i)) (snd (snd j))))) l')) l) ;
+    (exists_intro (V. (FormOn K M E U x P G U'' z (m. (setAfter M N P psi phi m)) s V)) (partSentInto K E (normedPower K n) W h W')
+      (exists_intro (g. (IsLocalForm K M E U x P G U'' z (m. (setAfter M N P psi phi m)) s (partSentInto K E (normedPower K n) W h W') g)) (mapAfter K E (normedPower K n) G h' h)
+        (form_after K M E U x N n U' y P G U'' z phi psi s W h i k e W' h' j)))) l')) l) ;
 
 # ---- smooth maps, in all charts ----
 

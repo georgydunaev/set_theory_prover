@@ -80,7 +80,7 @@ val outline_spec = read_outline_spec "mktd1/outline.txt";
    it. The labels of unplaced lemmas come last, as those lemmas do in the outline. *)
 fun same_advice_above name use =
   let
-    val placed = List.mapPartial (fn OlsEntry e => SOME e | OlsHeading _ => NONE) outline_spec
+    val placed = List.mapPartial (fn OlsEntry e => SOME e | _ => NONE) outline_spec
     fun same e = case DiscouragedUsage.advice e of SOME a => #use a = use | NONE => false
   in case List.find same (placed @ List.map #1 (DiscouragedUsage.labels ())) of
          SOME e => if e = name then NONE else SOME e
@@ -132,12 +132,12 @@ fun theorem_page (number, title, row) =
   page_start ("Theorem " ^ number ^ " &mdash; " ^ title, "../") ^
   render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub;
 
-(* The first section of the outline: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
+(* The section at the line [pedestal] of outline.txt: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
    [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
    file when its constructors are not those of Prf_p. The group Axioms is left out: each of its rows is an
    entry in the section Axioms of the outline. *)
 val pedestal_rules_file = "docs/reference/proof_constructors.tsv";
-fun pedestal_rules () : outline_node list =
+fun pedestal_rule_groups () : outline_node list =
   let
     val input = TextIO.openIn ("../" ^ pedestal_rules_file)
     val lines = String.tokens (fn c => c = #"\n") (TextIO.inputAll input) before TextIO.closeIn input
@@ -160,12 +160,12 @@ fun pedestal_rules () : outline_node list =
     (* from the last line to the first: the rows below the heading, the groups below them *)
     fun add (line, (rows, groups)) =
       if String.isPrefix heading line then
-        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, namespace = NONE,
+        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, mark = Unmarked,
                         children = rows} :: groups)
       else if String.isPrefix "#" line then (rows, groups)
       else (row line :: rows, groups)
     val (_, groups) = List.foldr add ([], []) lines
-  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | OlItem _ => true) groups end;
+  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | _ => true) groups end;
 val pedestal_rules_title = "Rules of the pedestal";
 val pedestal_rules_notes =
   let val (gamma, delta) = (g_greek_cap_gamma, g_greek_cap_delta)
@@ -179,14 +179,11 @@ val pedestal_rules_notes =
    "The axioms of the pedestal are in the section Axioms.",
    "Every formula, term and context given to a rule must satisfy restriction R ([site:models/mktd1_model.pdf|model of " ^ nameMKTD1A ^ "])."]
   end;
-fun pedestal_rules_html rules =
-  htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-    (htSummaryA [htAttr "class" "ol-head"] pedestal_rules_title ^
-     String.concat (List.map (fn n => LinkedComment.outline_html pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^ outline_tree_html rules);
-fun pedestal_rules_text rules =
-  "\n# = " ^ pedestal_rules_title ^ "\n\n" ^
-  String.concat (List.map (fn n => LinkedComment.outline_text pedestal_rules_title n ^ "\n") pedestal_rules_notes) ^
-  outline_tree_text_below 1 rules;
+fun pedestal_rules () : outline_node =
+  OlSection {title = pedestal_rules_title, expanded = true, mark = Unmarked,
+             children = List.map (fn n => OlNote {html = LinkedComment.outline_html pedestal_rules_title n ^ "\n",
+                                                  text = LinkedComment.outline_text pedestal_rules_title n ^ "\n"}) pedestal_rules_notes @
+                        pedestal_rule_groups ()};
 
 (* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
    chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1A;" line. Until PLAN 12
@@ -205,6 +202,19 @@ fun mktd1_source_bundle () : string =
        "# library chain (mktd1/library/foundations.ML); the rest of the library is still SML."]
   in String.concatWith "\n" (header @ List.concat (List.map file (!Mktd1Reader.chain))) end;
 
+(* show () without the colours of shared/libs/colors.ML.
+   [WHY] A printer puts a colour around every sign, and the text of a derivation has none: writing the colours and removing
+   them again took more time than the text (GitHub #107). The signs with a colour of their own still have it. *)
+fun without_colours show =
+  let
+    val colours = [USUAL_COLOR, BOUND_OBJ_VAR_COLOR, FREE_OBJ_VAR_COLOR, BOUND_FM_VAR_COLOR, FREE_FM_VAR_COLOR, FM_VAR_COLOR,
+                   SMALL_TYPE_COLOR, LARGE_TYPE_COLOR, HUGE_TYPE_COLOR, TYPE_COLOR, PRED_SYMB_COLOR, FUNC_SYMB_COLOR,
+                   PRED_CONST_COLOR, FUNC_CONST_COLOR]
+    val saved = List.map ! colours
+    fun back () = ListPair.app op:= (colours, saved)
+    val _ = List.app (fn c => c := "") colours
+  in (show () before back ()) handle e => (back (); raise e) end;
+
 fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
@@ -215,17 +225,23 @@ fun write_outline () : int =
        export (#8214), and a sequent derived twice in different ways was printed twice with its
        whole subderivation. *)
     type derivation_step = {result: Derivations.result, place: Derivations.place, statement: Stmt.Expression}
-    type node = {statement: Stmt.Expression, key: string option ref}
+    (* one key per distinct sequent, however many proof nodes state it: its number and its text.
+       [WHY] The tables of a derivation use the number: a text has hundreds of characters, and a table reads all of them. *)
+    type key = {number: int, text: string}
+    datatype node = Node of {statement: Stmt.Expression, key: key option ref, premise: Prf -> node}
+    fun statement_of (Node {statement, ...}) = statement
     val nodes = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
-    (* one string per distinct sequent, however many proof nodes state it *)
-    val keys : string HashArray.hash = HashArray.hash 65536
+    val citations : node HashArray.hash = HashArray.hash 1024
+    val keys : key HashArray.hash = HashArray.hash 65536
+    val key_count = ref 0
     fun intern text =
       case HashArray.sub (keys, text) of
           SOME key => key
-        | NONE => (HashArray.update (keys, text, text); text)
+        | NONE => let val key = {number = !key_count, text = text}
+                  in key_count := !key_count + 1; HashArray.update (keys, text, key); key end
     fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
-    fun plain show = strip_ansi (with_show_types false show)
+    fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
     (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)
     fun shown_as key show = if DisplayName.may_occur key then plain (fn () => TreePrinter.names_shown show) else key
     fun shown show = shown_as (plain show) show
@@ -241,16 +257,29 @@ fun write_outline () : int =
        decided in visit from that text. Only proofs outside alias bodies come here (visit passes
        the premises of an alias, never its body), so every key is derived in the empty
        environment; bodies go through Thm.derive_in with their own premises. *)
-    fun node_of (p : Prf) : node =
-      NodeMemo.lookup nodes p (fn () =>
-        {key = ref NONE,
-         statement =
-           case p of
-               (* [WHY] an alias body reads its premises through slots, so it is derived with
-                  the premises' conclusions bound to them *)
-               Prf_id (PAlias_prf (_, ps, body)) =>
-                 Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
-             | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p})
+    (* [WHY] A node keeps the nodes of its premises: NodeMemo does not store a small subproof, so its conclusion was derived
+       again for every step above it. A citation has no subproof; its node is kept by the cited name. *)
+    fun new_node p =
+      let
+        val premises = NodeMemo.new (fn _ => SOME 0) : (Prf, node) NodeMemo.table   (* few nodes: one bucket is enough *)
+        fun premise q = NodeMemo.lookup premises q (fn () => node_of q)
+        val conclusion = statement_of o premise
+      in
+        Node {key = ref NONE, premise = premise,
+              statement =
+                case p of
+                    (* [WHY] an alias body reads its premises through slots, so it is derived with
+                       the premises' conclusions bound to them *)
+                    Prf_id (PAlias_prf (_, ps, body)) => Thm.derive_in (List.map conclusion ps) body
+                  | _ => Thm.inference_conclusion conclusion p}
+      end
+    and node_of (p : Prf) : node =
+      case p of
+          Prf_id (PThm_prf nm) =>
+            (case HashArray.sub (citations, nm) of
+                 SOME nd => nd
+               | NONE => let val nd = new_node p in HashArray.update (citations, nm, nd); nd end)
+        | _ => NodeMemo.lookup nodes p (fn () => new_node p)
     fun sequent_parts text st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>
@@ -258,15 +287,31 @@ fun write_outline () : int =
                   text (fn () => Ctx.Expression.dStr dStr_init ctx),
                   text (fn () => Truth.Expression.Expression.dStr dStr_init fm))
         | _ => NONE
+    (* [WHY] The steps of a proof have the same few theories and contexts, so the texts printed last are kept. The trees are
+       compared, not their places in memory: the result is the same however a proof shares them. *)
+    fun recent print =
+      let val known = ref []
+          fun text tree =
+            case List.find (fn (other, _) => other = tree) (!known) of
+                SOME (_, t) => t
+              | NONE => let val t = plain (fn () => print dStr_init tree)
+                        in known := (tree, t) :: List.take (!known, Int.min (List.length (!known), 7)); t end
+      in text end
+    val theory_text = recent Theory.Expression.dStr
+    val context_text = recent Ctx.Expression.dStr
     fun sequent_key st =
-      case sequent_parts plain st of
-          SOME (t, c, f) => String.concatWith "\n" [t, c, f]
-        | NONE => plain (fn () => Stmt.Expression.dStr dStr_init st)
+      case st of
+          EInject (HA (ApStmt (thy, ctx, fm))) =>
+            String.concatWith "\n" [theory_text thy, context_text ctx, plain (fn () => Truth.Expression.Expression.dStr dStr_init fm)]
+        | _ => plain (fn () => Stmt.Expression.dStr dStr_init st)
     (* [WHY] A step whose sequent is the statement of another named result (an index theorem or a
        library lemma with a derivation page) is cited by that name and not expanded: each page
        shows its own proof down to the named results it uses, as a written proof would. *)
-    val named : Derivations.result HashArray.hash = HashArray.hash 1024
-    val _ = List.app (fn (r, th) => HashArray.update (named, sequent_key (Thm.Stmt_Expression th), r)) Derivations.all
+    val named =
+      let val results = List.map (fn (r, th) => (#number (intern (sequent_key (Thm.Stmt_Expression th))), r)) Derivations.all
+          val table = Array.array (!key_count, NONE)
+      in List.app (fn (k, r) => Array.update (table, k, SOME r)) results; table end
+    fun named_result ({number, ...} : key) = if number < Array.length named then Array.sub (named, number) else NONE
     val library_example = ref NONE : string option ref
     (* [WHY] #8224, define then generate: the worked example of each proof constructor (the
        step with the shortest sequent among all derivation pages, and its premises) is recorded
@@ -367,51 +412,57 @@ fun write_outline () : int =
        [WHY] A step used to be cited from whatever page printed its sequent first, so a proof cited steps of
        unrelated proofs. *)
     datatype premise = Step of int | Result of Derivations.result   (* the index of a step; a named result *)
-    type step = {proof : Prf, key : string, premises : (premise * Stmt.Expression) list}
+    type step = {proof : Prf, statement : Stmt.Expression, key : key, premises : (premise * Stmt.Expression) list}
     val read_back = ref 0
     fun write_derivation (result, th) =
       let
         val name = Derivations.name result
         val steps = ref ([] : step list)   (* the last one first *)
         val count = ref 0
-        val printed : int HashArray.hash = HashArray.hash 1024
-        fun key_of nd =
-          case !(#key nd) of
-              SOME key => key
-            | NONE => let val key = intern (sequent_key (#statement nd)) in #key nd := SOME key; key end
-        fun visit is_root (p : Prf) : premise =
+        val printed : (int * int) list Array.array = Array.array (1024, [])   (* the number of a key and its step *)
+        fun step_of ({number, ...} : key) =
+          Option.map #2 (List.find (fn (k, _) => k = number) (Array.sub (printed, number mod Array.length printed)))
+        fun print_step ({number, ...} : key, i) =
+          let val b = number mod Array.length printed in Array.update (printed, b, (number, i) :: Array.sub (printed, b)) end
+        fun key_of (Node {key, statement, ...}) =
+          case !key of
+              SOME known => known
+            | NONE => let val new = intern (sequent_key statement) in key := SOME new; new end
+        (* the step or the result that proves the conclusion of p, and that conclusion *)
+        fun visit is_root (p : Prf, nd as Node {premise, statement, ...}) : premise * Stmt.Expression =
           let
-            val key = key_of (node_of p)
+            val key = key_of nd
             (* [WHY] #8220: a pedestal citation PThm_prf nm is a link to the derivation of nm, like a sequent that
                states a named result; a lemma label that names an index entry has the page of the entry *)
             val cited = if is_root then NONE else
-                          case (HashArray.sub (named, key), p) of
+                          case (named_result key, p) of
                               (SOME other, _) => if Derivations.name other = name then NONE else SOME other
                             | (NONE, Prf_id (PThm_prf nm)) => SOME (Derivations.the nm)
                             | _ => NONE
-          in
-            case (cited, HashArray.sub (printed, key)) of
+            val place =
+            case (cited, step_of key) of
                 (SOME other, _) => Result other
               | (NONE, SOME i) => Step i
               | (NONE, NONE) =>
                   let
                     (* a proof alias is one step citing its premises; its body is on its page *)
                     val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
-                    val premises = List.map (fn q => (visit false q, #statement (node_of q))) children
+                    val premises = List.map (fn q => visit false (q, premise q)) children
                   in
                     (* the sequent of this step may have been derived for one of its premises *)
-                    case HashArray.sub (printed, key) of
+                    case step_of key of
                         SOME i => Step i
                       | NONE =>
                           let val i = !count
                           in count := i + 1;
-                             steps := {proof = p, key = key, premises = premises} :: !steps;
-                             HashArray.update (printed, key, i);
+                             steps := {proof = p, statement = statement, key = key, premises = premises} :: !steps;
+                             print_step (key, i);
                              Step i end
                   end
-          end
-        val root = case visit true (Thm.prf th) of Step i => i | Result other => raise Fail (name ^ " cites " ^ Derivations.name other)
-        val _ = if #statement (node_of (Thm.prf th)) = Thm.Stmt_Expression th then ()
+          in (place, statement) end
+        val (conclusion, proved_statement) = visit true (Thm.prf th, node_of (Thm.prf th))
+        val root = case conclusion of Step i => i | Result other => raise Fail (name ^ " cites " ^ Derivations.name other)
+        val _ = if proved_statement = Thm.Stmt_Expression th then ()
                 else raise Fail ("Derivation conclusion differs from " ^ name)
         val all = Vector.fromList (List.rev (!steps))
         (* the number of a step; 0: the conclusion does not use it. The premises of a step come before it. *)
@@ -424,8 +475,8 @@ fun write_outline () : int =
         val _ = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
         val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
         (* theory, context and formula of a step: the texts from its key (sequent_key), with the names as they are shown *)
-        fun parts ({key, proof, ...} : step) =
-          case (#statement (node_of proof), Substring.position "\n" (Substring.full key)) of
+        fun parts ({key, statement, ...} : step) =
+          case (statement, Substring.position "\n" (Substring.full (#text key))) of
               (EInject (HA (ApStmt (thy, ctx, fm))), (t, rest)) =>
                 let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
                     fun part text show = shown_as (Substring.string text) show
@@ -434,7 +485,7 @@ fun write_outline () : int =
                     formula = (fm, part (Substring.triml 1 f) (fn () => Truth.Expression.Expression.dStr dStr_init fm))} end
             | _ => raise Fail (name ^ ": a step does not state a sequent")
         val names = DerivationNames.table ()
-        fun grouped print = TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print)
+        fun grouped print = without_colours (fn () => TreePrinter.grouped (DerivationNames.add names) (fn () => with_show_types false print))
         (* [WHY] many steps have the same context; it is printed once *)
         val context_lines : (Ctx.Expression * DerivationNames.line) list HashArray.hash = HashArray.hash 1024
         fun context_line (ctx, text) =
@@ -446,12 +497,12 @@ fun write_outline () : int =
                        val line = DerivationNames.line
                                     (DerivationNames.add names (DerivationNames.Context, TreePrinter.ContextTree ctx, shown))
                    in HashArray.update (context_lines, text, (ctx, line) :: known); line end end
+        val kept_parts = List.map (fn i => (i, parts (Vector.sub (all, i)))) kept
         (* the conclusion is written without names: it is the statement of the result *)
-        fun sequent_lines i =
-          let val {theory, context as (_, c), formula = (fm, f)} = parts (Vector.sub (all, i))
-          in if i = root then List.map DerivationNames.line [theory, c, f]
+        fun sequent_lines (i, {theory, context as (_, c), formula = (fm, f)}) =
+          ( if i = root then List.map DerivationNames.line [theory, c, f]
              else [DerivationNames.line theory, context_line context,
-                   DerivationNames.line (grouped (fn () => Truth.Expression.Expression.dStr dStr_init fm))] end
+                   DerivationNames.line (grouped (fn () => Truth.Expression.Expression.dStr dStr_init fm))])
         fun number i = Array.sub (numbers, i)
         fun step_at (i, statement) : derivation_step =
           {result = result, place = Derivations.StepNumber (number i), statement = statement}
@@ -459,23 +510,23 @@ fun write_outline () : int =
           | premise_step (Result other, statement) = {result = other, place = Derivations.Conclusion, statement = statement}
         fun record i =
           let
-            val {proof as Prf_id raw, key, premises} = Vector.sub (all, i)
-            val step = step_at (i, #statement (node_of proof))
+            val {proof as Prf_id raw, statement, key, premises} = Vector.sub (all, i)
+            val step = step_at (i, statement)
           in
             (case (!library_example, raw) of
                  (NONE, PInCtx_prf (added as EInject (HX (XCtx (_ :: _))), child)) =>
                    if List.null (Thm.prev_proofs child) then () else
-                     library_example := SOME (example (#statement (node_of child)) added (#statement step) ^
+                     library_example := SOME (example (statement_of (node_of child)) added (#statement step) ^
                        htP (htAA [htAttr "href" ("../" ^ Derivations.place_address (result, #place step))]
                            (html_escape name ^ ", step " ^ Int.toString (number i))))
                | _ => ());
             (case raw of
-                 PAlias_prf (nm, _, body) => record_alias_example (nm, String.size key, step, List.map #2 premises, body)
-               | _ => record_example (rule_name proof, String.size key, step, List.map premise_step premises))
+                 PAlias_prf (nm, _, body) => record_alias_example (nm, String.size (#text key), step, List.map #2 premises, body)
+               | _ => record_example (rule_name proof, String.size (#text key), step, List.map premise_step premises))
           end
         val _ = List.app record kept
         (* the names are known after every text was added *)
-        val sequents = DerivationNames.written names (List.concat (List.map sequent_lines kept))
+        val sequents = DerivationNames.written names (List.concat (List.map sequent_lines kept_parts))
         fun step_lines (i :: rest, (n1, theory) :: (n2, context) :: (n3, formula) :: sequents) =
               let val {proof, premises, ...} : step = Vector.sub (all, i)
                   fun premise (Step k, _) = Derivations.Step (number k) | premise (Result r, _) = Derivations.Result r
@@ -490,10 +541,9 @@ fun write_outline () : int =
            compared with the rules, the premises and the printed sequents of the proof. *)
         val read = DerivationReader.read data handle DerivationReader.Refused why => raise Fail (name ^ ": " ^ why)
         val steps = List.mapPartial (fn Derivations.StepLine s => SOME s | _ => NONE) lines
-        val proved = ListPair.mapEq (fn (i, {rule, premises, ...}) =>
-              let val {theory, context = (_, c), formula = (_, f)} = parts (Vector.sub (all, i))
-              in {rule = Derivations.read_rule rule, premises = List.map Derivations.read_premise premises,
-                  theory = theory, context = c, formula = f} end) (kept, steps)
+        val proved = ListPair.mapEq (fn ((_, {theory, context = (_, c), formula = (_, f)}), {rule, premises, ...}) =>
+              {rule = Derivations.read_rule rule, premises = List.map Derivations.read_premise premises,
+               theory = theory, context = c, formula = f}) (kept_parts, steps)
         val _ = if #postulates read = postulates andalso #steps read = proved then ()
                 else raise Fail (name ^ ": the data of the derivation does not read back as its proof")
         val _ = read_back := !read_back + 1
@@ -561,7 +611,7 @@ fun write_outline () : int =
       end
     (* [WHY] The outline is a tree of collapsible sections
        (program/mktd1/outline.txt). A membership lemma lem_X_membership belongs to its
-       definition def_X and follows it; congruence lemmas form the collapsed section "Congruence rules"; the
+       definition def_X and follows it, or stands at the line [membership]; congruence lemmas form the collapsed section "Congruence rules"; the
        spec places the other lemmas. Every axiom sits in "Axioms". *)
     val spec = outline_spec
     fun one (r as (_, kind, name, _, _)) =
@@ -631,9 +681,7 @@ fun write_outline () : int =
     (* The occurrence printer gives each defined head its pedestal registration key.
        Map the notation-page spelling of the same head back to that definition. *)
     fun definingRow (key,name) =
-      let val entry = if PedestalDefinitions.is_binder_definition name then name ^ "_binder" else name
-      in if List.exists (fn r => #name r = entry) statements then SOME (reference_page key, entry)
-         else NONE end
+      if List.exists (fn r => #name r = name) statements then SOME (reference_page key, name) else NONE
     val aliases = List.mapPartial definingRow symbol_definitions @
       List.mapPartial (fn r => if String.isPrefix "Def" (#kind r) then SOME ("definitions/" ^ #name r ^ ".html", #name r)
                                else NONE) statements @
@@ -688,7 +736,8 @@ fun write_outline () : int =
         fun allowed open_ = List.exists (fn (lv, t, st) => (lv = 1 andalso t = "Axioms") orelse st) open_
         fun walk [] _ acc = acc
           | walk (OlsHeading (n, t, _, st) :: r) open_ acc =
-              walk r ((n, t, Option.isSome st) :: List.filter (fn (lv, _, _) => lv < n) open_) acc
+              walk r ((n, t, case st of Structure _ => true | _ => false) :: List.filter (fn (lv, _, _) => lv < n) open_) acc
+          | walk (OlsPlace _ :: r) open_ acc = walk r open_ acc
           | walk (OlsEntry e :: r) open_ acc =
               walk r open_ (if not (allowed open_) andalso
                                List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
@@ -696,14 +745,13 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    (* the rules of the pedestal stand first and are numbered with the other rows *)
-    val rules = pedestal_rules ()
-    val numbered = outline_prepare {aliases = aliases, definitions = [], tree = rules @ outline_tree
-      {spec = spec, items = entryItems, lemmas = lemmaItems, follows = follows, extra = extra}}
-    val (rules, tree) = (List.take (numbered, length rules), List.drop (numbered, length rules))
+    val tree = outline_prepare {aliases = aliases, definitions = [], tree = outline_tree
+      {spec = spec, items = entryItems, lemmas = lemmaItems, places = [("pedestal", [pedestal_rules ()])],
+       follows = follows, extra = extra}}
     fun remember (OlSection {children,...}) = List.app remember children
       | remember (OlItem row) =
           HashArray.update (outline_positions, #name row, #shown (#number row))
+      | remember (OlNote _) = ()
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val plain = outline_text
@@ -712,9 +760,9 @@ fun write_outline () : int =
        generator = "set_theory_prover/program/mktd1/site/MKTD1A_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
-       rules = pedestal_rules_text rules, tree = tree}
+       rules = "", tree = tree}
     val page =
-      outline_document (nameMKTD1A, outline_number_width numbered, pedestal_rules_html rules ^ outline_tree_html tree)
+      outline_document (nameMKTD1A, outline_number_width tree, outline_tree_html tree)
     val _ = write_both (outline_text_file nameMKTD1A) plain
     val _ = write_both (outline_source_file nameMKTD1A) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page

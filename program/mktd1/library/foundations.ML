@@ -1387,9 +1387,9 @@ fun credo_rul () : Rule = (
 fun binder_definition_rul (rule_name, definition) () : Rule =
   (rule_name, [], [], PedestalDefinitions.binder_canonical_formula definition);
 
-val at_most_one_binder_rul = binder_definition_rul ("AtMostOneBinder", "def_at_most_one");
-val exists_unique_binder_rul = binder_definition_rul ("ExistsUniqueBinder", "def_exists_unique");
-val description_binder_rul = binder_definition_rul ("DescriptionBinder", "def_description");
+val at_most_one_binder_rul = binder_definition_rul ("AtMostOneBinder", "def_at_most_one_binder");
+val exists_unique_binder_rul = binder_definition_rul ("ExistsUniqueBinder", "def_exists_unique_binder");
+val description_binder_rul = binder_definition_rul ("DescriptionBinder", "def_description_binder");
 
 (* InT (pedestal rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
    unchecked postulates, derive (T, G |- phi). *)
@@ -1793,6 +1793,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/aleph_sequence.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/grothendieck_universe.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_height.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/inaccessible_stages.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cofinality_laws.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_codes.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_relations.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_derivations.ML";

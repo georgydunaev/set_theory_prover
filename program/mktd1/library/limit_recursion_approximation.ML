@@ -16,7 +16,7 @@ val lem_union_of_approximations =
     val w = DefGen.fresh_var () and other = DefGen.fresh_var () and zv = DefGen.fresh_var ()
     val z = EVar zv
     fun iffRight th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-    val unique = fwd (Thm.BinderDef "def_at_most_one" vf (fmApproxOn (G,f,b)) [other])
+    val unique = fwd (Thm.BinderDef "def_at_most_one_binder" vf (fmApproxOn (G,f,b)) [other])
                      (allE thm_approximation_unique [G,b])
     val union = elem def_unary_union_cert [K] z
     val ex = case iffRight union of
@@ -238,9 +238,9 @@ local
       (* Unfold the uniqueness theorem with its own binder f. Instantiate
          the resulting universal statement at the extension witness h below. *)
       val approx = fmApproxOn (G, EVar vf, L)
-      val amoP = fwd (Thm.BinderDef "def_at_most_one" vf approx [wv])
+      val amoP = fwd (Thm.BinderDef "def_at_most_one_binder" vf approx [wv])
                      (lift limCtx (allE thm_approximation_unique [G, L]))
-      val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
+      val amoDefPQ = Thm.BinderDef "def_at_most_one_binder" hv phi [wv]
       val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
       val gb = hboth :: limCtx
       val hb = hyp gb hboth
@@ -248,7 +248,7 @@ local
       val amoPQ = bwd (lift limCtx amoDefPQ)
                     (allI hv (allI wv (impI eqHW)))
     in
-      bwd (lift limCtx (Thm.BinderDef "def_exists_unique" hv phi [])) (andI limitProof amoPQ)
+      bwd (lift limCtx (Thm.BinderDef "def_exists_unique_binder" hv phi [])) (andI limitProof amoPQ)
     end
   (* Upgrade atL (exists f. ApproxOn(G, f, A)) to exists! f by thm_approximation_unique *)
   val atLUnique =
@@ -256,7 +256,7 @@ local
       val (fv, phi) = dest_ex (concl atL)
       val amo = lift gL (allE thm_approximation_unique [G, L])
     in
-      bwd (lift gL (Thm.BinderDef "def_exists_unique" fv phi [])) (andI atL amo)
+      bwd (lift gL (Thm.BinderDef "def_exists_unique_binder" fv phi [])) (andI atL amo)
     end
 in
   val lem_ordinal_recursion_approximation = DefGen.verify "lem_ordinal_recursion_approximation"
@@ -374,7 +374,7 @@ val thm_transfinite_recursion =
     val phi = fmRecSolution (G, F)
     val exSol = exI (Ex vF phi) graph solGraph
     val amoSol = lift base (allE thm_recursion_graph_unique [G])
-    val euSol = bwd (lift base (Thm.BinderDef "def_exists_unique" vF phi [])) (andI exSol amoSol)
+    val euSol = bwd (lift base (Thm.BinderDef "def_exists_unique_binder" vF phi [])) (andI exSol amoSol)
   in
     DefGen.verify "thm_transfinite_recursion" (allI vG (impI euSol))
   end;

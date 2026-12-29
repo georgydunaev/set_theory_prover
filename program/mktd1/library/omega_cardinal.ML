@@ -262,28 +262,27 @@ local
     in
       mp (use (allE th_inj_l [g, s, t]) thInj) (andI (andI thS thT) thEq)
     end
-  (* gl |- f class-injection  ==>  gl |- forall x. (x in Dom f --> f(x) set) *)
-  fun inj_sv thInj =
-    let
-      val g = case concl thInj of EInject f => (case destHPClassInjection f of SOME g => g | NONE => err "inj_sv") | _ => err "inj_sv"
-      val th_cf = class_injection_function g thInj
-      val th_sv = andE2 (fwd (unf def_class_function_cert [g]) th_cf)
-    in
-      fwd (unf def_set_valued_cert [g]) th_sv
-    end
+  val lem_class_injection_value_is_set = lawUnder "lem_class_injection_value_is_set" [vF,vx]
+    (fn [g,s] => [injP g,In s (dom g)] | _ => err "injection")
+    (fn [g,s] => (fn [inj,m] =>
+        let val function = fwd (unf def_class_function_cert [g]) (class_injection_function g inj)
+        in use (allE (fwd (unf def_set_valued_cert [g]) (andE2 function)) [s]) m end
+      | _ => err "injection") | _ => err "injection")
+  (* gl |- f class-injection,  gl |- s in Dom f  ==>  gl |- f(s) set *)
   fun inj_val_set thInj thDom =
-    let val (s, _) = dest_in (concl thDom) in mp (allE (inj_sv thInj) [s]) thDom end
+    let val (s, _) = dest_in (concl thDom)
+        val g = case concl thInj of EInject f => (case destHPClassInjection f of SOME g => g | NONE => err "inj_val_set") | _ => err "inj_val_set"
+    in citeLaw lem_class_injection_value_is_set [g, s] [thInj, thDom] end
+  val lem_value_in_image = lawUnder "lem_value_in_image" [vF,vA,vx]
+    (fn [g,A,s] => [In s A,Set (vof g s)] | _ => err "image")
+    (fn [g,A,s] => (fn [m,isSet] =>
+        let val e = elem def_relational_image_cert [g, A] (vof g s)
+            val ex = case concl e of EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r | _ => err "image"
+        in bwd e (andI isSet (exI ex s (andI m (eqRefl (gl_of m) (vof g s))))) end
+      | _ => err "image") | _ => err "image")
   (* gl |- s in A,  gl |- g(s) set  ==>  gl |- g(s) in g[A] *)
   fun img_intro g thSA thSet =
-    let
-      val (s, A) = dest_in (concl thSA)
-      val e = elem def_relational_image_cert [g, A] (vof g s)
-      val exf = case concl e of
-                    EInject (HP (TpIff (_, EInject (HP (TpConj [_, r]))))) => r
-                  | _ => err "img_intro"
-    in
-      bwd e (andI thSet (exI exf s (andI thSA (eqRefl (gl_of thSA) (vof g s)))))
-    end
+    let val (s, A) = dest_in (concl thSA) in citeLaw lem_value_in_image [g, A, s] [thSA, thSet] end
   fun img_elim g thB =
     let
       val (b, gA) = dest_in (concl thB)
@@ -495,8 +494,9 @@ local
   val k = EVar vk
   val bI = (ClassBound vp (Ex vk (And (In k om) (Eq p (pr (k, k))))))
   val eI = CKappa (bI)
+  (* The proofs of three facts on I; each is proved once below, at a variable (#8448). *)
   (* gl |- c in omega  ==>  gl |- (c, c) in I *)
-  fun pair_in_I thC =
+  fun prove_pair_in_I thC =
     let
       val (c, _) = dest_in (concl thC)
       val gl = gl_of thC
@@ -506,8 +506,11 @@ local
     in
       bwd e (andI th_set (exI exf c (andI thC (eqRefl gl (pr (c, c))))))
     end
+  val lem_omega_identity_member = lawUnder "lem_omega_identity_member" [vx] (fn [c] => [In c om] | _ => err "identity")
+    (fn _ => (fn [m] => prove_pair_in_I m | _ => err "identity"))
+  fun pair_in_I thC = citeLaw lem_omega_identity_member [#1 (dest_in (concl thC))] [thC]
   (* gl |- (c, d) in I  ==>  gl |- (c in omega) /\ (d = c) *)
-  fun pair_of_I thP =
+  fun prove_pair_of_I thP =
     let
       val (cd, _) = dest_in (concl thP)
       val (c, d) = pairParts cd
@@ -527,6 +530,10 @@ local
           andI (rw (eqSym th_ce) (In c om) th_e_om) (eqTrans th_de (eqSym th_ce))
         end)
     end
+  val lem_omega_identity_pair = lawUnder "lem_omega_identity_pair" [vx,vy] (fn [c,d] => [In (pr (c, d)) eI] | _ => err "identity")
+    (fn _ => (fn [m] => prove_pair_of_I m | _ => err "identity"))
+  fun pair_of_I thP =
+    let val (c, d) = pairParts (#1 (dest_in (concl thP))) in citeLaw lem_omega_identity_pair [c, d] [thP] end
   fun dom_I_intro thC =
     let
       val (c, _) = dest_in (concl thC)
@@ -543,7 +550,7 @@ local
       exE_as (DefGen.fresh_var ()) th_ex (fn h => andE1 (pair_of_I (hyp (h :: gl_of thD) h)))
     end
   (* gl |- c in omega  ==>  gl |- I(c) = c *)
-  fun val_I thC =
+  fun prove_val_I thC =
     let
       val (c, _) = dest_in (concl thC)
       val gl = gl_of thC
@@ -581,6 +588,10 @@ local
       eqTrans (eqTrans th_def th_if) (eqI th_sub1 th_sub2)
     end
 
+  val lem_omega_identity_value = lawUnder "lem_omega_identity_value" [vx] (fn [c] => [In c om] | _ => err "identity")
+    (fn _ => (fn [m] => prove_val_I m | _ => err "identity"))
+  fun val_I thC = citeLaw lem_omega_identity_value [#1 (dest_in (concl thC))] [thC]
+
   val th_I_cf =
     let
       (* set-valued *)
@@ -596,8 +607,8 @@ local
                             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
                           | _ => err "exuniq shape"
       val g2 = Set (vof eI x) :: g
-      val th_eu_def = lift g2 (Thm.BinderDef "def_exists_unique" yv phi_y [])
-      val th_uq_def_gen = Thm.BinderDef "def_at_most_one" yv phi_y [vz]
+      val th_eu_def = lift g2 (Thm.BinderDef "def_exists_unique_binder" yv phi_y [])
+      val th_uq_def_gen = Thm.BinderDef "def_at_most_one_binder" yv phi_y [vz]
       val th_exy = exI (Ex yv phi_y) x (pair_in_I (lift g2 th_x_om))
       val uq_rhs = case concl th_uq_def_gen of EInject (HP (TpIff (_, r))) => r | _ => err "uq"
       val th_uq =

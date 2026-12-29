@@ -194,7 +194,7 @@ is a compelling clarity or deployment need and a semantic justification.
 
 ## Next implementation decision
 
-The implemented pilots are documented in [BOOTSTRAP.md](BOOTSTRAP.md): the
+The implemented pilots are documented in [BOOTSTRAP.md](../reference/bootstrap/BOOTSTRAP.md): the
 stage-zero runner, full computational normalization and inspection, fixed lists,
 sums and trees, an instruction-list arithmetic mktd3/compiler/VM (including a finite-tree
 variant with a checked general stack invariant), and finite-data ODL
@@ -203,9 +203,9 @@ checker. Its successful result carries a universally quantified validity proof;
 caller-supplied success flags or arbitrary axiom constructors are not accepted.
 The older Church/prefix checker remains an explicitly labeled prototype.
 
-[COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md) separates computational
+[COMPUTATION_CONTRACT.md](../reference/bootstrap/COMPUTATION_CONTRACT.md) separates computational
 normalization from nonterminating mathematical definition exposure.
-[BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) distinguishes the checked
+[BOOTSTRAP_CORRECTNESS.md](../reference/bootstrap/BOOTSTRAP_CORRECTNESS.md) distinguishes the checked
 soundness contract of the certified fragment and the finite-tree compiler's
 checked stack invariant from mathematical arguments for the older prototypes. Next: prove the pure core's metatheory and the
 implementation correspondences, provide general readable inductive declarations,

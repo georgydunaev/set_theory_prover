@@ -24,7 +24,7 @@ local
         "Power" => (g_math_script_cap_p, "Power") | "Union" => (g_n_ary_union, "Union") | "Inter" => (g_n_ary_intersection, "Inter")
       | "DunaevPr1" => ("pr1", "pr1") | "DunaevPr2" => ("pr2", "pr2") | "Mark" => ("mark", "mark")
       | "EmptySet" => (g_empty_set, "EmptySet") | "omega" => (g_greek_small_omega, "omega")
-      | "False" => (g_math_double_struck_digit_zero, "Void") | "True" => (g_math_double_struck_digit_one, "Unit")
+      | "False" => (g_math_double_struck_digit_zero, "False") | "True" => (g_math_double_struck_digit_one, "True")
       | "prop" => ("Prop", "Prop") | _ => (c, c)
   (* symbols that stand between their two arguments *)
   fun infix_sign c =

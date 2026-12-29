@@ -81,7 +81,7 @@ In the table $p:\varphi$ says that the expression $p$ proves $\varphi$. An appli
 \code{refl(a)}, \ \code{sym(p)}, \ \code{trans(p, q)} & $a=a$; \ $b=a$ from $a=b$; \ $a=c$ from $a=b$ and $b=c$ \\
 \code{rewrite(p, u. phi, q)} & $\varphi[b/u]$ from $p:a=b$ and $q:\varphi[a/u]$ \\
 \code{unfold(p, phi)}, \ \code{fold(p, phi)}, \ \code{(p : phi)} & $\varphi$ from $p:\psi$, where $\varphi$ and $\psi$ are equal by definition \\
-\code{compr(x. phi, a)} & $a\in\{x\mid\varphi\}\leftrightarrow\ab{Set}(a)\wedge\varphi[a/x]$ \\
+\code{compr(x. phi, a)} & $a\in\{x\mid\varphi\}\leftrightarrow\ab{isSet}(a)\wedge\varphi[a/x]$ \\
 \code{ext(a, b)}, \ \code{heredity(a, b)}, \ \code{dunaev\_proj(a, b)} & the axioms of extensionality, of heredity and of the Dunaev pair for $a$, $b$ \\
 \bottomrule
 \end{longtable}

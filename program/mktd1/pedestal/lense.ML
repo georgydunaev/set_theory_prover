@@ -103,21 +103,6 @@ val isBinderLens : bool dStr_lens = {
   }
 }
 
-val suppress_typ_onceLens : bool dStr_lens = {
-  field_get = fn p => #field_suppress_typ_once p,
-  field_set = fn new_suppress_typ_once => fn p => {
-    field_stored_typ     = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    (*field_already_variable = #field_already_variable p,*)
-    field_flag             = #field_flag p,
-    field_innerflag        = #field_innerflag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= new_suppress_typ_once
-  }
-}
-
-
 fun set_stored_typ sto_ty dsz = (#field_set typLens) (sto_ty) dsz;
 
 fun alqu    dsz = (#field_set aqLens) (true ) dsz;
@@ -134,5 +119,3 @@ fun innerflagoff  dsz = (#field_set innerflagLens) (false) dsz;
 fun mkbound dsz = (#field_set isBinderLens) (true ) dsz;
 fun mkfree  dsz = (#field_set isBinderLens) (false) dsz;
 
-fun mksupp    dsz = (#field_set suppress_typ_onceLens) (true ) dsz;
-fun mkunsupp  dsz = (#field_set suppress_typ_onceLens) (false) dsz;

@@ -53,8 +53,8 @@ abbrevPrf own_cardinality (k : Class) (c : (isCard k)) : (Id Class (Cardinality 
 
 # A cardinal greater than |A| is at least the next cardinal.
 term theorem thm_next_cardinal_least :
-  (Pi (A k : Class) (_ : (isSet A)) (_ : (In k ON)) (_ : (isCard k)) (_ : (In (Cardinality A) k)) -> (Subclass (CardSucc A) k))
-  := (fn (A k : Class) (sa : (isSet A)) (hk : (In k ON)) (ck : (isCard k)) (h : (In (Cardinality A) k)) =>
+  (Pi (A k : Class) (_ : (In k ON)) (_ : (isCard k)) (_ : (In (Cardinality A) k)) -> (Subclass (CardSucc A) k))
+  := (fn (A k : Class) (hk : (In k ON)) (ck : (isCard k)) (h : (In (Cardinality A) k)) =>
        (typed (Subclass (CardSucc A) k)
          (fn (b : Class) (hb : (And (In b ON) (CardLessEq b A))) =>
            (or_elim (Subclass k b) (In b k) (thm_ordinals_comparable_by_inclusion k b hk (fst hb)) (In b k)
@@ -149,15 +149,15 @@ term theorem thm_aleph_zero :
   := (thm_iteration_zero infinite_cardinals omega aleph_step thm_alephs_iterable);
 
 term theorem thm_cardinal_in_next_cardinal :
-  (Pi (k : Class) (_ : (In k ON)) (_ : (isCard k)) -> (In k (CardSucc k)))
-  := (fn (k : Class) (hk : (In k ON)) (ck : (isCard k)) => (typed (In k (CardSucc k)) (hk, (thm_card_less_eq_reflexive k))));
+  (Pi (k : Class) (_ : (In k ON)) -> (In k (CardSucc k)))
+  := (fn (k : Class) (hk : (In k ON)) => (typed (In k (CardSucc k)) (hk, (thm_card_less_eq_reflexive k))));
 
 term theorem thm_aleph_successor :
   (Pi (a : Class) (_ : (In a ON)) -> (Id Class (Aleph (Succ a)) (CardSucc (Aleph a))))
   := (fn (a : Class) (ha : (In a ON)) =>
        ((fn (k : (infinite_cardinal (Aleph a))) =>
           (thm_iteration_successor infinite_cardinals omega aleph_step a thm_alephs_iterable ha
-            (thm_trans_member_subset (CardSucc (Aleph a)) (Aleph a) (fst (snd (fst (thm_next_cardinal_infinite (Aleph a) k)))) (thm_cardinal_in_next_cardinal (Aleph a) (fst k) (fst (snd k))))))
+            (thm_trans_member_subset (CardSucc (Aleph a)) (Aleph a) (fst (snd (fst (thm_next_cardinal_infinite (Aleph a) k)))) (thm_cardinal_in_next_cardinal (Aleph a) (fst k)))))
          (thm_aleph_infinite_cardinal a ha)));
 
 term theorem thm_aleph_limit :
@@ -169,7 +169,7 @@ term theorem thm_aleph_strictly_monotone :
   := (fn (a c : Class) (ha : (In a ON)) (hc : (In c a)) =>
        ((fn (k : (infinite_cardinal (Aleph c))) =>
           (ms_restrict (CardSucc (Aleph c)) (Aleph a) (Aleph c) (thm_iteration_below_subset infinite_cardinals omega aleph_step a c thm_alephs_iterable ha hc)
-            (thm_cardinal_in_next_cardinal (Aleph c) (fst k) (fst (snd k)))))
+            (thm_cardinal_in_next_cardinal (Aleph c) (fst k))))
          (thm_aleph_infinite_cardinal c (on_below a c ha hc))));
 
 term theorem thm_ordinal_subset_aleph :
@@ -212,7 +212,7 @@ term theorem thm_every_infinite_cardinal_is_aleph :
                                             (false_elim (In x k) (thm_no_class_in_itself c (ms_restrict m c c ((snd hm) c (typed (In c (reaching k)) ((fst oc), (oc, s)))) (fst hc)))))
                                           (fn (g : (In (Aleph c) k)) =>
                                             (ms_restrict (CardSucc (Aleph c)) k x
-                                              (thm_next_cardinal_least (Aleph c) k (fst (fst ic)) (fst hk) (fst (snd hk))
+                                              (thm_next_cardinal_least (Aleph c) k (fst hk) (fst (snd hk))
                                                 (ms_member_from_eq (Aleph c) k (Cardinality (Aleph c)) (own_cardinality (Aleph c) (fst (snd ic))) g)) (snd hc)))))
                                        (thm_aleph_infinite_cardinal c oc)))
                                     (on_below m c (fst (snd rm)) (fst hc))))))))))))))

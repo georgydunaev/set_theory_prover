@@ -51,21 +51,12 @@ local
         val moved = rw eq (In right carrier) (bwd (kappa_iff carrier left) (andI setLeft fact))
     in andE2 (fwd (kappa_iff carrier right) moved) end
 
-  (* |- forall f x b. ((x, b) in f /\ (b set /\ isSingleValued(f))) --> f(x) = b
-     [WHY] eval_by_sv generalises over a name that may be free in a larger context, so it is applied
-     once, to variables, and the closed law is instantiated. *)
-  val evaluation =
-    let
-      val fv = fresh () and xv = fresh () and bv = fresh ()
-      val f = EVar fv and x = EVar xv and b = EVar bv
-      val h = And (In (pr (x, b)) f) (And (Set b) (singleValuedP f))
-      val th = hyp [h] h
-      val single = fwd (unf def_single_valued_cert [f]) (andE2 (andE2 th))
-    in allI fv (allI xv (allI bv (impI (eval_by_sv (andE1 th) (andE1 (andE2 th)) single)))) end
-  fun valueAt thP setB single =
+  (* thP : (x, b) in f,  single : f is single-valued  ==>  f(x) = b *)
+  fun valueAt thP single =
     let val (p, f) = dest_in (concl thP)
         val (x, b) = pairParts p
-    in use (allE evaluation [f, x, b]) (andI thP (andI setB single)) end
+        val law = allE (EqSubst.freshen (Mktd1Reader.theorem "lem_single_valued_graph_value")) [f, x, b]
+    in use (use law single) thP end
 
   (* ---- set functions: gl |- f in Arrow(A, X) ---- *)
   fun arrowParts thF =
@@ -80,7 +71,7 @@ local
     in exEn 2 (use (allE pairs [subject thZ]) thZ) (fn [u, v] => fn body =>
          let val L = lift (gl_of body)
              val pairIn = rw (andE1 body) (In (pr (u, v)) (#2 (dest_in (concl thZ)))) (L thZ)
-             val value = valueAt pairIn (in_set (andE2 (andE2 body))) (L single)
+             val value = valueAt pairIn (L single)
          in k (andE1 body) (andE1 (andE2 body)) (andE2 (andE2 body)) value end
          | _ => err "arrowElim") end
   val thm_function_space_value = lawUnder "thm_function_space_value" [GlobVar.vA, GlobVar.vX, GlobVar.vf, GlobVar.va]
@@ -158,7 +149,7 @@ local
       val thK = bwd iff (andI setK (andI pairs (andI (bwd totalIff total) (bwd singleIff single))))
     in {k = K, arrow = thK, value = fn thB =>
           let val {single, ...} = arrowParts (lift (gl_of thB) thK)
-          in valueAt (nodeIn thB) (in_set (inX thB)) single end} end
+          in valueAt (nodeIn thB) single end} end
   val thm_function_space_domain_is_set = lawUnder "thm_function_space_domain_is_set" [GlobVar.vA, GlobVar.vX, GlobVar.vf]
     (fn [A, X, f] => [In f (arrowT (A, X))] | _ => err "function space")
     (fn [A, X, f] => (fn [thF] =>
