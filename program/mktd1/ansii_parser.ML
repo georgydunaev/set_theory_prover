@@ -16,7 +16,6 @@
       class comprehensions {x | phi(x)}.
 **)
 use "shared/libs/display_name.ML";
-use "shared/libs/display_name.ML";
 signature ANSII_PARSER =
 sig
   exception AnsiiParseError of string
