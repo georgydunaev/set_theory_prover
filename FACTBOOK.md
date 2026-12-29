@@ -521,14 +521,15 @@ reads them and the printers write them.
 
 ## 9. SML constructor naming
 
-For a stem such as `EmptySet` or `In`:
-1. Pattern constructors: `Cp<Stem>` in `Class_p`, `Tp<Stem>` in `Truth_p` (e.g. `CpEmptySet`,
-   `TpIn`).
-2. Head-injected: `CH<Stem> = HC o Cp<Stem>` and `HP<Stem> = HP o Tp<Stem>` (e.g. `CHEmptySet`,
-   `HPIn`).
-3. Full expressions: `C<Stem>` (e.g. `CEmptySet`), `EP<Stem> = EInject o HP<Stem>`,
-   `F<Stem> = Fm_id o EP<Stem>` (e.g. `FIn`). Typed aliases spell out the argument sorts:
-   `CEmptySet_Class_Expression`, `FIn_Class_Class_Truth_Expression`.
+The name of a constructor or of the function that builds a node shows the stage. For a stem such as `Kappa` or `In`:
+1. Constructors of a node (stage 1a): `Cp<Stem>` in `Class_p`, `Tp<Stem>` in `Truth_p` (`CpKappa`, `TpIn`). A defined
+   symbol has no constructor of its own: its node is `CpSymbol` or `TpSymbol` with the name of the symbol, such as
+   `CpSymbol ("EmptySet", false, [])`.
+2. Heads (stage 1b): `CH<Stem>` is a node of `Class_p` under `HC`, `HP<Stem>` a node of `Truth_p` under `HP`
+   (`CHKappa = HC o CpKappa`, `CHEmptySet`, `HPIn = HP o TpIn`).
+3. Expressions (stage 1c): `C<Stem>` applies `EInject` to `CH<Stem>` (`CKappa`, `CEmptySet`); `EP<Stem>` applies it to
+   `HP<Stem>`, and `F<Stem> = Fm_id o EP<Stem>` (`FIn`), where `Fm_id` is the identity.
+4. Codes of formulas (stage 2): `<Stem>Term` in `05_rules.ML` (`NegTerm`, `ImplTerm`).
 
 ## 10. Points of view
 
