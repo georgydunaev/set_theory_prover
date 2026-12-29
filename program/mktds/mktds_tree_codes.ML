@@ -18,8 +18,8 @@ struct
     structure W = MKTDSArithmeticValues
     val [k, t] = List.map V ["k", "t"]
     val [vk, vt] = List.map Var [k, t]
-    val (numerals, shows, closed_terms, trees, has) = (A.numerals, E.shows, E.closed_terms, M.trees, M.has)
-    fun is s t = shows (A.equal s t)
+    open E.Numbers
+    val (trees, has) = (M.trees, M.has)
   in
     (* isNumberOf(c, t): the closed term c has the number of the tree t as its value *)
     val () = define_form ("isNumberOf", ["c", "t"], conjs [mem vt trees, mem vc closed_terms, ex_in k numerals (conj (has vt vk) (is vc vk))])

@@ -22,12 +22,11 @@ struct
     structure G = MKTDSRuleFormulas
     val [j, k, l, n, p, q, t] = List.map V ["j", "k", "l", "n", "p", "q", "t"]
     val [vj, vk, vl, vn, vp, vq, vt] = List.map Var [j, k, l, n, p, q, t]
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
+    open E.Numbers
+    val (has, trees) = (M.has, M.trees)
     val p0 = A.pa_zero
     val hc = N.hc
-    fun is s t = shows (A.equal s t)
     val is_number = C.is_number
-    val number_closed = E.closed_numeral
     fun ends h = case concl h of Node (_, _, [c, t]) => (c, t) | _ => raise MKTDS "ends"
   in
     (* ---- numbers of trees ---- *)

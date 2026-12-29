@@ -18,12 +18,8 @@ struct
     structure K = MKTDSArithmeticBounds
     val [k, l, m, n, w] = List.map V ["k", "l", "m", "n", "w"]
     val [vk, vl, vm, vn, vw] = List.map Var [k, l, m, n, w]
-    val (succ, plus, times, equal, shows, closed_terms, numerals) = (A.succ, A.plus, A.times, A.equal, E.shows, E.closed_terms, A.numerals)
+    open E.Numbers
     val p0 = A.pa_zero
-    val number_closed = E.closed_numeral
-    fun is s t = shows (equal s t)
-    fun closed_ x = assume (mem (Var x) closed_terms)
-    fun number x = assume (mem (Var x) numerals)
     fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     val hc = N.hc
     val absurd = N.absurd

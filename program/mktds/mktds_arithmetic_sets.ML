@@ -13,13 +13,9 @@ struct
     structure L = MKTDSArithmeticLaws
     val [e, i, k, m, n, p, q] = List.map V ["e", "i", "k", "m", "n", "p", "q"]
     val [ve, vi, vk, vm, vn, vp, vq] = List.map Var [e, i, k, m, n, p, q]
-    val (succ, plus, times, equal, shows, closed_terms, numerals) = (A.succ, A.plus, A.times, A.equal, E.shows, E.closed_terms, A.numerals)
+    open E.Numbers
     val zero = A.pa_zero
     val one = succ zero
-    fun is s t = shows (equal s t)
-    fun closed_ x = assume (mem (Var x) closed_terms)
-    fun number x = assume (mem (Var x) numerals)
-    val number_closed = E.closed_numeral
     fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     val inconsistent = shows code_bot
   in

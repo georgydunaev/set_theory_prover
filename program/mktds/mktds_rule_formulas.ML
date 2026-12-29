@@ -23,8 +23,7 @@ struct
     structure V' = MKTDSMetalemmaVerifier
     val [k, l, n, p, q] = List.map V ["k", "l", "n", "p", "q"]
     val [vk, vl, vn, vp, vq] = List.map Var [k, l, n, p, q]
-    val (succ, plus, times, numerals, shows, closed_terms) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms)
-    fun is s t = shows (A.equal s t)
+    open E.Numbers
     val variable = A.variable
   in
     (* ---- "p is less than n, and in the set" ---- *)

@@ -17,10 +17,8 @@ struct
     structure U = MKTDSSubstitutionValues
     val [e, k, l, n, t] = List.map MKTDSLanguage.V ["e", "k", "l", "n", "t"]
     val [ve, vk, vl, vn, vt] = List.map Var [e, k, l, n, t]
-    val (succ, plus, equal, shows, numerals) = (A.succ, A.plus, A.equal, E.shows, A.numerals)
+    open E.Numbers
     val p0 = A.pa_zero
-    val number_closed = E.closed_numeral
-    fun is s t = shows (equal s t)
     val sub_ = A.substitution
     (* the names y, z and the code c, with z not free in c *)
     val (hy, hz, apart, hc, absent) = (K.hy, K.hz, K.apart, K.hc, K.absent)

@@ -217,5 +217,15 @@ struct
             val no = A.in_pa sets (oneg e) (Lam (e, App (Known (assume (refutes v1 v2)), v1_v2)))
           in orE2 (allInE (allInE different_numerals_refuted n1) n2) (orI1 (refutes vs vt) yes) (orI2 (shows e) no) end))
       in allInI s closed_terms (allInI t closed_terms th) end
+
+    (* what most libraries about numbers in PA speak of; they write: open MKTDSArithmeticEquations.Numbers *)
+    structure Numbers =
+    struct
+      val (succ, plus, times, equal, numerals, shows, closed_terms) = (succ, plus, times, equal, numerals, shows, closed_terms)
+      fun is s t = shows (equal s t)                                (* PA |- s = t *)
+      fun closed_ x = assume (mem (Var x) closed_terms)
+      fun number x = assume (mem (Var x) numerals)
+      val number_closed = closed_numeral
+    end
   end
 end;

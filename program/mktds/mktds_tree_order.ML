@@ -15,11 +15,9 @@ struct
     structure M = MKTDSArithmeticNumbers
     val [k, l, m, n] = List.map V ["k", "l", "m", "n"]
     val [vk, vl, vm, vn] = List.map Var [k, l, m, n]
-    val (succ, plus, times, shows, closed_terms, numerals, has, trees) = (A.succ, A.plus, A.times, E.shows, E.closed_terms, A.numerals, M.has, M.trees)
+    open E.Numbers
+    val (has, trees) = (M.has, M.trees)
     val p0 = A.pa_zero
-    val number_closed = E.closed_numeral
-    fun is s t = shows (A.equal s t)
-    fun closed_ x = assume (mem (Var x) closed_terms)
     val code_pair = M.code_pair
     fun sides th = case concl th of Node (_, _, [_, Node (_, _, [s, t])]) => (s, t) | _ => raise MKTDS "sides"
     fun square u = times u u

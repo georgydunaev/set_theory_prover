@@ -3,10 +3,10 @@
    Choices: mktds_selector_proofs.ML.dev.md. *)
 use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_proof_formula.ML";
-structure MKTDSCertificateLaws =
+(* the names that the structures of this file share; they open it *)
+structure MKTDSPredicateWords =
 struct
-  local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
+  local open MKTDSLanguage MKTDSProver in
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -19,15 +19,21 @@ struct
     structure C = MKTDSTreeCodes
     structure G = MKTDSRuleFormulas
     structure D = MKTDSTrueNumbers
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
-    val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
+    open E.Numbers
+    val (has, trees) = (M.has, M.trees)
+    val (element, hc) = (A.element, N.hc)
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun is s t = shows (A.equal s t)
-    fun number x = assume (mem (Var x) numerals)
-    structure P = MKTDSCertificates
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
     fun opened_pairs q th = up_to [F.pa_pair_name] q th
+  end
+end;
+structure MKTDSCertificateLaws =
+struct
+  local
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
+    open MKTDSPredicateWords
+    structure P = MKTDSCertificates
   in
     (* ---- the least number with a property ----
        least p from: for the statement p about numerals, |- p(n) and |- n in numerals: goal, where use gets a numeral with p and
@@ -168,28 +174,9 @@ functor MKTDSJudgementPredicate (structure P0 : MKTDS_JUDGEMENT_FORMULA structur
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
-    structure A = MKTDSArithmetic
-    structure E = MKTDSArithmeticEquations
-    structure L = MKTDSArithmeticLaws
-    structure N = MKTDSArithmeticSets
-    structure M = MKTDSArithmeticNumbers
-    structure O = MKTDSTreeOrder
-    structure F = MKTDSArithmeticFormulas
-    structure T = MKTDSArithmeticTruth
-    structure W = MKTDSArithmeticValues
-    structure C = MKTDSTreeCodes
-    structure G = MKTDSRuleFormulas
-    structure D = MKTDSTrueNumbers
     structure P = struct open MKTDSCertificates P0 end
     open MKTDSCertificateLaws
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
-    val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
-    val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
-    val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun is s t = shows (A.equal s t)
-    fun number x = assume (mem (Var x) numerals)
-    val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
-    fun opened_pairs q th = up_to [F.pa_pair_name] q th
+    open MKTDSPredicateWords
   in
     (* ---- environments: numerals for the inputs, and then j for y_ or u_ ----
        [WHY] not k and l: the statements about bounds bind them *)
@@ -458,26 +445,7 @@ structure MKTDSProofNumbers =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
-    structure A = MKTDSArithmetic
-    structure E = MKTDSArithmeticEquations
-    structure L = MKTDSArithmeticLaws
-    structure N = MKTDSArithmeticSets
-    structure M = MKTDSArithmeticNumbers
-    structure O = MKTDSTreeOrder
-    structure F = MKTDSArithmeticFormulas
-    structure T = MKTDSArithmeticTruth
-    structure W = MKTDSArithmeticValues
-    structure C = MKTDSTreeCodes
-    structure G = MKTDSRuleFormulas
-    structure D = MKTDSTrueNumbers
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
-    val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
-    val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
-    val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun is s t = shows (A.equal s t)
-    fun number x = assume (mem (Var x) numerals)
-    val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
-    fun opened_pairs q th = up_to [F.pa_pair_name] q th
+    open MKTDSPredicateWords
     open MKTDSCertificateLaws
     structure P = MKTDSCertificates
   in
@@ -531,26 +499,7 @@ struct
   structure Instances = MKTDSJudgementPredicate (structure P0 = MKTDSProofFormula structure K = MKTDSProofNumbers)
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
-    structure A = MKTDSArithmetic
-    structure E = MKTDSArithmeticEquations
-    structure L = MKTDSArithmeticLaws
-    structure N = MKTDSArithmeticSets
-    structure M = MKTDSArithmeticNumbers
-    structure O = MKTDSTreeOrder
-    structure F = MKTDSArithmeticFormulas
-    structure T = MKTDSArithmeticTruth
-    structure W = MKTDSArithmeticValues
-    structure C = MKTDSTreeCodes
-    structure G = MKTDSRuleFormulas
-    structure D = MKTDSTrueNumbers
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
-    val (element, number_closed, hc) = (A.element, E.closed_numeral, N.hc)
-    val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
-    val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
-    fun is s t = shows (A.equal s t)
-    fun number x = assume (mem (Var x) numerals)
-    val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
-    fun opened_pairs q th = up_to [F.pa_pair_name] q th
+    open MKTDSPredicateWords
     open MKTDSProofNumbers
     structure P = MKTDSProofFormula
   in
