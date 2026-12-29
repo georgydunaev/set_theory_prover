@@ -1,4 +1,4 @@
-(* The kernel reports GitHub #206 to #213: definitions and signatures, levels of propositions, uniqueness of pairs,
+(* The kernel reports GitHub #206 to #213 and #124: definitions and signatures, one type for a name that a definition uses, levels of propositions, uniqueness of pairs,
    large types as values in MKTD2. The library is not loaded: the first checks need omega to be a new name. *)
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
 use "program/mktd3/pedestal/dependent_syntax.ML";
@@ -64,6 +64,28 @@ struct
     ("two signatures may declare the same name", List.length (assume [] ("TestP", TNat)) = 1)
   ]
 
+  (* A name that a definition uses has one type in every context. KindK : Prop makes KindP := KindK a proposition; with
+     KindK : LargeType 0 its two elements would be two proofs of KindP, and proof irrelevance would give False. *)
+  val kindK = Const "KindK"
+  val propCtx = define (assume [] ("KindK", TProp)) (DefPred ("KindP", 0, kindK))
+  val irrelevance = Pi ("A", TProp, Pi ("a", Var "A", Pi ("b", Var "A", Id (Var "A", Var "a", Var "b"))))
+  fun twoElements sort = [("KindIrr", irrelevance), ("KindK", sort), ("kindU", kindK), ("kindV", kindK),
+    ("kindNe", arrow (Id (kindK, Const "kindU", Const "kindV"), bot)), ("KindP", TProp)]
+  val equalProofs = App (Const "kindNe", App (App (App (Const "KindIrr", Const "KindP"), Const "kindU"), Const "kindV"))
+  val _ = define [("KindB", Universe 0), ("kindC", Const "KindB")]
+            (DefPred ("KindQ", 0, Id (Const "KindB", Const "kindC", Const "kindC")))
+  val oneType = [
+    ("two elements of a type are not two proofs of a definition", not (accepts (twoElements (Universe 0)) equalProofs bot)),
+    ("the context is reported", List.exists (fn (n, _) => n = "KindK") (illFormedContextEntries (twoElements (Universe 0)))),
+    ("with the type of the definition the proof is right", accepts (twoElements TProp) equalProofs bot),
+    ("assume refuses the other type", refused "used in a definition" (fn () => assume [] ("KindK", Universe 0))),
+    ("assume accepts the same type", List.length (assume [] ("KindK", TProp)) = 1),
+    ("a name in the type of a used name keeps its type too", refused "used in a definition" (fn () => assume [] ("KindB", TProp))),
+    ("a context without a name that a definition uses is reported",
+      List.exists (fn (n, _) => n = "KindP") (illFormedContextEntries [("KindP", TProp)])),
+    ("the context of the definition is well formed", null (illFormedContextEntries propCtx))
+  ]
+
   (* #208: a proposition is at level 0 whatever it quantifies over *)
   fun reflexive ty = Pi ("X", ty, Id (ty, Var "X", Var "X"))
   val levels = [
@@ -126,7 +148,7 @@ struct
     ("a type", grows (TypeDecl ("TestSame", [("x", ta)], Id (ta, x, x))))
   ]
 
-  val checks = omegaBefore @ omegaAfter @ signatures @ levels @ pairs @ values @ names @ order
+  val checks = omegaBefore @ omegaAfter @ signatures @ oneType @ levels @ pairs @ values @ names @ order
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_as FAILED: " ^ n ^ "\n")) checks
   val _ = print ("slice_as: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length checks) ^ " passed\n")

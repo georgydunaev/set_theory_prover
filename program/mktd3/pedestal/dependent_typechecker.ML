@@ -73,6 +73,23 @@ struct
 
   fun definitionsOf name = List.filter (fn d => definitionHead d = name) (definitionTable ())
 
+  (* The declared names that the added definitions use, with the types they had when the definition was checked.
+     [WHY] Conversion unfolds a definition in every context, but its body was checked in one. With K : Prop there,
+     P := K makes P a proposition; in a context with K : LargeType 0, two elements of K became two proofs of P,
+     and proof irrelevance proves False. So such a name keeps its type in every context, and so do the names in it. *)
+  local
+    val used : Context ref = ref []
+    fun fixed name = Option.isSome (falseRule name) orelse name = "In" orelse not (List.null (definitionsOf name))
+    fun record ctx name =
+      if fixed name orelse List.exists (fn (n, _) => n = name) (!used) then ()
+      else case List.find (fn (n, _) => n = name) (List.rev ctx) of
+             NONE => ()
+           | SOME (_, ty) => (used := (name, ty) :: !used; List.app (record ctx) (constsOf ty @ freeVars ty))
+  in
+    fun typesUsed name = List.mapPartial (fn (n, ty) => if n = name then SOME ty else NONE) (!used)
+    fun recordTypesUsed ctx d = List.app (record ctx) (constsOf (definitionBody d) @ constsOf (definitionType d))
+  end
+
   (* A name with a fixed meaning has one type in every context, up to the names of bound variables.
      [WHY] #8513: conversion unfolds a definition by its name, whatever the context says of it. With Bool : Prop,
      the two elements of the registered Bool are proofs of one proposition, so proof irrelevance and a transport
@@ -85,7 +102,8 @@ struct
       declarationName name;
       case falseRule name of SOME ty' => only "A rule of False" ty' | NONE => ();
       if name = "In" then only "Membership" membershipType else ();
-      List.app (only "A definition" o definitionType) (definitionsOf name)
+      List.app (only "A definition" o definitionType) (definitionsOf name);
+      List.app (only "A name used in a definition") (typesUsed name)
     end
 
   (* A new declaration takes a name that no definition and no entry of ctx has.
@@ -1037,7 +1055,7 @@ struct
         val _ = checkDefinition ctx d
       in
         (case definitionsOf c of
-           [] => (unused (); appendDefinition d)
+           [] => (unused (); recordTypesUsed ctx d; appendDefinition d)
          | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
          | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
         ctx @ [(c, ty)]
@@ -1047,19 +1065,25 @@ struct
   (* Well-formedness of a whole context, read as a telescope in declaration
      order (the head of the list is declared first): every declared type must be
      a type in the context of the EARLIER entries only, and no name is declared
-     twice.  Returns the offending names with a reason.
+     twice.  A defined name needs the names that its definition uses: without them the context would hide
+     what the definition assumes.  Returns the offending names with a reason.
      [WHY] Checking each entry against the full context (the previous rule) let
      a postulate refer to itself or to a later postulate, i.e. circular
      postulates were not rejected. *)
   fun illFormedContextEntries (ctx: Context) : (string * string) list =
     let
+      fun entry c = Option.isSome (falseRule c) orelse List.exists (fn (n, _) => n = c) ctx
+      fun missing name =
+        List.find (not o entry) (List.concat (List.map (constsOf o definitionBody) (definitionsOf name)))
       fun go (_, [], acc) = List.rev acc
         | go (prev, (name, ty) :: rest, acc) =
             let
               val acc1 =
                 if List.exists (fn (m, _) => m = name) prev
                 then (name, "declared twice") :: acc
-                else acc
+                else case missing name of
+                       SOME c => (name, "its definition uses " ^ c ^ ", which the context does not declare") :: acc
+                     | NONE => acc
               val acc2 =
                 (declared (name, ty); ignore (sortOf (List.rev prev) ty); acc1)
                 handle TypeError msg => (name, msg) :: acc1
