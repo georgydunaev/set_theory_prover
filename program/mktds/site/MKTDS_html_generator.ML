@@ -121,7 +121,7 @@ local
     in
       records_of sec
         (List.map (fn (name, e, meaning) => symbol (name, e, "Primitive symbol", [("Meaning", html_escape meaning)])) primitive @
-         List.map defined (List.filter (fn d => #result d = sort) (MKTDSPedestal.definitions ())))
+         List.map defined (List.filter (fn d => #result d = sort) MKTDSProofCodes.system_definitions))
     end
   val term_records = language 3 Term
     [("class_term", class x formula_p, "the class of the sets x that satisfy P"),
@@ -138,7 +138,7 @@ local
   val definition_records = records_of 5 (List.map (fn d : definition => fn num =>
     let val sentence = P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition (#name d) (P.bound_names d)))
     in {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = def_name (#name d),
-        fields = [("Statement", formula_cell sentence)], text = sentence} end) (MKTDSPedestal.definitions ()))
+        fields = [("Statement", formula_cell sentence)], text = sentence} end) MKTDSProofCodes.system_definitions)
   fun meaning name =
     case name of
       "double_negation" => "classical logic: a formula that is not false is true"
@@ -178,7 +178,12 @@ local
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.theorem theorem))] @
               (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, proof source],
-     text = P.theorem theorem}) MKTDSTheorems.entries)
+     text = P.theorem theorem}) MKTDSTheorems.system_entries)
+
+  (* [WHY] A label must name an entry of the pages; the examples of the library are not on them (decision mktds/library). *)
+  val labels = List.filter (fn (name, _) => List.exists (fn e : MKTDSTheorems.entry => #name e = name) MKTDSTheorems.system_entries
+                                            orelse List.exists (fn e : MKTDSTheorems.scheme => #name e = name) MKTDSTheorems.schemes)
+                           (!MKTDSTheorems.labels)
 
   val about =
     htP (nameMKTDS ^ " is Morse-Kelley class theory with global choice and the axiom of Tarski, written with schemes: axioms " ^
@@ -191,11 +196,13 @@ local
          "A " ^ htEm "theorem" ^ " has no metavariables. A proof of a theorem may use a theorem scheme; it counts when each side condition of " ^
          "the instance is proved. The pedestal turns a side condition into a formula of the same theory, about codes of variables, terms and formulas, " ^
          "and a theorem with this formula removes it. In a step by a rule or an axiom the pedestal decides the condition itself.") ^
+    htP ("The formalisation of selector proofs, after S. Artemov, with coded Peano arithmetic, is a library over " ^ nameMKTDS ^ " with an outline of its own: " ^
+         htAA [htAttr "href" "../SelectorProofs/outline.html"] "Selector proofs" ^ ".") ^
     htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
 in
-  val _ = publish_labelled (!MKTDSTheorems.labels) {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
+  val _ = publish_labelled labels {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
-                   citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.entries,
+                   citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.system_entries,
                    sections = [("Inference rules", rule_records), ("Side conditions", condition_records),
                                ("Language of terms", term_records), ("Language of formulas", formula_records), ("Definitions", definition_records),
                                ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorem_records)]}

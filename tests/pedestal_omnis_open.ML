@@ -106,9 +106,8 @@ val _ = refuses "two sorts" "one name in a theory place and as a formula variabl
 val _ = refuses "another sort" "a formula variable bound at Class" (stmt Tau [] (all vphi TClass ap))
 val _ = refuses "syntax variable" "a theory variable as an object"
           (stmt Tau [] (all vx TTheory inx))
-val _ = refuses "not checked" "eval" (stmt Tau [] (EEval (EVar vphi)))
-val _ = refuses "not checked" "eval of a class term"
-          (stmt Tau [] (EInject (HP (TpIn (CEVar vx, EEval (EVar vphi))))))
+val _ = refuses "not checked" "a computed class term"
+          (stmt Tau [] (EInject (HP (TpIn (CEVar vx, EAnti (EAnti (EVar vphi)))))))
 val _ = refuses "computed theory" "a computed theory" (stmt (EAnti (EVar vW)) [] Top)
 val _ = refuses "computed context" "a computed context"
           (EInject (HA (ApStmt (Tau, EAnti (EVar vphi), Fm_EQuote Top))))

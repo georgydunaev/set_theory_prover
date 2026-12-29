@@ -8,7 +8,6 @@
 # Before the first call: bash tools/heap_debug.sh save. The state is in build/heap/closure/ or build/heap/loeb/, piece.0.state after the first call, then piece.1.state, ...; the
 # last one holds everything, and the one before it is deleted.
 # [WHY] The state depends on the Poly/ML binary and on the state of heap_debug.sh; do not save that one again while this work goes on.
-# [WHY] Before a state is saved, equal parts of the proofs are merged (PolyML.shareCommonData): the proofs of 227 pieces of work had 10 GB before and 2 GB after it.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 case "${CLOSURE_LIST:-closure}" in
@@ -28,7 +27,7 @@ run() {   # run STATE CODE
     --eval "val () = ($2; OS.Process.exit OS.Process.success) handle e => (print (\"failed: \" ^ exnMessage e ^ \"\\n\"); OS.Process.exit OS.Process.failure);" </dev/null
 }
 save() {  # the code that saves piece number $1 on top of the state of heap_debug.sh
-  echo 'PolyML.shareCommonData PolyML.rootFunction; use "experiments/save_child_quickly.ML"; '"PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", 1)"
+  echo 'use "experiments/save_child_quickly.ML"; '"PolyML.SaveState.saveChild (\"${DIR}/piece.$1.tmp\", 1)"
 }
 if [ -z "${N}" ]; then
   BASE="$(ls -t "${REPO}"/build/heap/mktd1.*.state | head -1)"

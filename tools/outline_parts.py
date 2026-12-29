@@ -249,24 +249,29 @@ def published(site, system):
     return joined([path.read_text(encoding="utf-8") for path in files(site, system)])
 
 
+def write(site, system, pages):
+    """Writes the parts of an outline to the site, each with its short name, and removes the parts that are gone."""
+    folder = Path(site) / system
+    folder.mkdir(exist_ok=True)
+    kept = {folder / file_name(system, number, stored=True): page for number, page in enumerate(pages, 1)}
+    for path, page in kept.items():
+        path.write_text(page, encoding="utf-8")
+        short = path.with_name(path.name.removeprefix(system + "_"))
+        if not short.is_symlink():
+            os.symlink(path.name, short)
+    for path in set(folder.glob(f"{system}_outline*.html")) - set(kept):
+        path.with_name(path.name.removeprefix(system + "_")).unlink(missing_ok=True)
+        path.unlink()
+
+
 def main():
     if len(sys.argv) < 2:
         sys.stderr.write(__doc__)
         return 2
     site = Path(sys.argv[1])
     for system in sys.argv[2:] or sorted(p.parent.name for p in site.glob("*/*_outline.html") if p.name == p.parent.name + "_outline.html"):
-        old = files(site, system)
         pages = checked_split(published(site, system), system)
-        for number, page in enumerate(pages, 1):
-            path = site / system / file_name(system, number, stored=True)
-            path.write_text(page, encoding="utf-8")
-            old = [p for p in old if p != path]
-            short = path.with_name(file_name(system, number))
-            if not short.is_symlink():
-                os.symlink(path.name, short)
-        for path in old:
-            path.with_name(path.name.removeprefix(system + "_")).unlink(missing_ok=True)
-            path.unlink()
+        write(site, system, pages)
         print(f"{system}: {len(pages)} part{'s' * (len(pages) > 1)}")
     return 0
 

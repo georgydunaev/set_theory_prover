@@ -1,0 +1,83 @@
+"""tools/library_outlines.py: the outlines of the theories of texts/, here of two small libraries."""
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "tools"))
+import library_outlines
+
+SPEC = """@ One | One | base
+A comment, see https://example.org/a.
+# Chapter
+base/pairs | Pairs
+
+@ Two | Two | more
+# Chapter
+more/uses | Uses
+"""
+PAIRS = f'''# texts/base/pairs.obt
+# Said of the file.
+#
+# Not on the page.
+use "{REPO}/program/mktd3/theories/mktd3_types.obt";
+
+# the same element
+abbrevFm Same (A : type) (x : A) (y : A) := (Id A x y) ;
+Schema same (A : type) (x : A) : (Same A x x) :=
+  (refl A x) ;
+'''
+USES = '''use "../base/pairs.obt";
+Schema again (A : type) (x : A) : (Same A x x) := (same A x) ;
+'''
+
+
+class LibraryOutlines(unittest.TestCase):
+    def test_rows_links_and_files_without_a_chapter(self):
+        with tempfile.TemporaryDirectory() as folder:
+            texts = Path(folder) / "texts"
+            for name, text in (("base/pairs", PAIRS), ("base/new_file", USES.replace("../base/", "")), ("more/uses", USES)):
+                path = texts / (name + ".obt")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            made = library_outlines.Outlines(SPEC, texts, folder)
+            one, two = [made.page(library) for library in made.libraries]
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("again", "2.1")])
+        self.assertIn(library_outlines.REST + " (1)", one)
+        self.assertIn("# Said of the file.", one)
+        self.assertNotIn("Not on the page", one)
+        self.assertIn('  <span class="ol-comment"># the same element</span>', one)
+        self.assertIn('<a class="ol-name" href="../texts/base/pairs.html#L9">same</a>', one)
+        self.assertIn('href="../texts/base/pairs.html#L10" data-last="L10"', one)
+        self.assertIn('href="#Same"', one)
+        self.assertIn('href="../MKTD3/outline.html"', one)
+        self.assertIn('href="../One/outline.html#Same"', two)
+        self.assertNotIn('href="@', one + two)
+
+    def test_the_library_over_mktds(self):
+        spec = "@ Lib | Lib | program/mktds\nAbout.\n# Chapter\nmktds/mktds_proof_codes | Codes\nSaid of the file.\n"
+        rows = ["Def\tmktds/mktds_proof_codes.ML\tby_axiom\t∀a. by_axiom(a) = ⟨∅, a⟩",
+                "Def\tmktds/mktds_other.ML\tgraph\tgraph = {@pair | ∃z ∈ @pair. isSet(z)}",
+                "Thm\taxiom_lemma\twhat it means\t⊢ ∀a set. isSet(by_axiom(a))"]
+        with tempfile.TemporaryDirectory() as folder:
+            system = Path(folder) / "MKTDS"
+            system.mkdir()
+            (system / "MKTDS_outline.html").write_text("".join(f'<span id="{n}"><span class="ol-num">1.1 </span></span>' for n in ("def_isSet", "forall_sets", "exists_in")),
+                                                       encoding="utf-8")
+            made = library_outlines.MktdsOutline(spec, folder, rows)
+            page = made.page(made.libraries[0])
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', page), [("by_axiom", "1.1"), ("axiom_lemma", "1.2"), ("graph", "2.1")])
+        for text in ("# Said of the file.", "# what it means", library_outlines.REST + " (1)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
+                     '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
+                     '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. '):
+            self.assertIn(text, page)
+
+    def test_the_list_of_the_libraries_can_be_read(self):
+        found = library_outlines.libraries(library_outlines.SPEC.read_text(encoding="utf-8"), library_outlines.TEXTS)
+        self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "SelectorProofs"])
+
+
+if __name__ == "__main__":
+    unittest.main()

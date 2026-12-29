@@ -11,6 +11,7 @@
 #   set_theory_prover/docs/explain/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
 #   set_theory_prover/docs/explain/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
 #   docs/reference/{formalised,textbooks}.tsv, texts/ -> labels [.mktd3] in papers/ and mathematics/; site texts/
+#   texts/, program/mktds/, docs/reference/library_outlines.txt -> the outlines of the libraries (site Analysis/, FunctionalAnalysis/, DifferentialGeometry/, SelectorProofs/)
 #   docs/explain/tutorials/{nbgt,base,mktd{1,2,3},obt,compiler}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   theory files that are programs                    -> site compiler/ and the list in about.html (tools/compiler_pages.py)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
@@ -117,7 +118,8 @@ push_site() {
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html; do
+  for d in foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html \
+      $(python3 "${P}/set_theory_prover/tools/library_outlines.py" --folders); do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -162,6 +164,20 @@ if changed formalised set_theory_prover docs/reference/formalised.tsv docs/refer
     FAILED="${FAILED} formalised"
   fi
   BUILT="${BUILT} formalised@${S_SHA}"
+fi
+
+# The outlines of the libraries of texts/, after the pages of the texts that their rows link. They link rows of the outlines of MKTD3 and MKTDS.
+# [WHY] The only step here that runs Poly/ML: it prints the statements of texts/, some 15 seconds, and loads MKTDS with its library, 1 to 2 minutes.
+M_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
+if changed libraries set_theory_prover texts docs/reference/library_outlines.txt tools/library_outlines.py tools/outline_parts.py program/obt program/mktds program/base program/shared \
+    || changed librarylinks "${SITE_NAME}" 'MKTD3/MKTD3_outline*.html' 'MKTDS/MKTDS_outline*.html'; then
+  status "RUNNING outlines of the libraries (set_theory_prover ${S_SHA})"
+  if timeout 700 python3 "${P}/set_theory_prover/tools/library_outlines.py" "${SITE}"; then
+    NEW_STAMPS+=("libraries ${S_SHA}" "librarylinks ${M_SHA}")
+  else
+    FAILED="${FAILED} libraries"
+  fi
+  BUILT="${BUILT} libraries@${S_SHA}"
 fi
 
 if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models docs/reference/references.bib tools/build_models.sh; then

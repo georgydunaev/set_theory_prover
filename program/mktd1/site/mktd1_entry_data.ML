@@ -145,7 +145,6 @@ local
     | judgements (FFI (t, c, x, f)) = [fn () => has_type t c, fn () => is_type c, fn () => is_variable x, fn () => is_formula f]
     | judgements (NFV (c, x, f)) =
         [fn () => is_type c, fn () => is_variable x, fn () => is_formula (EVar GlobVar.valpha), fn () => is_formula f]
-    | judgements (CondFm _) = []
     | judgements TransferableProof = []
   (* one judgement once, in the order of the side conditions *)
   fun without_repetition js =
@@ -194,11 +193,9 @@ in
   type entry_texts = {formula : captured, schema : captured, judgements : captured, side : captured}
   fun no_marks text : captured = (text, Vector.fromList [])
   fun capture_untyped print = capture (fn () => with_show_types false print)
-  (* extra: the side conditions of the entry beside those of a rule *)
-  fun entry_texts (d : Entry_Data, extra : SideCond list) : entry_texts =
+  fun entry_texts (d : Entry_Data) : entry_texts =
     let fun side own = capture_untyped (fn () =>
-              let val own = own ()
-              in conjunction_text ((if is_trivial_side_condition own then [] else [own]) @ List.map side_condition_text extra) end)
+              let val own = own () in conjunction_text (if is_trivial_side_condition own then [] else [own]) end)
         fun views print = (capture_untyped print, capture (fn () => with_show_types true print))
         fun stated text = {formula = no_marks text, schema = no_marks text, judgements = no_marks "", side = side (fn () => "")}
     in case d of
@@ -254,7 +251,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val yty = #field_yty e
             val status = sort_to_status ename yty
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
-            val texts = entry_texts (#field_data e, entry_side_conditions ename)
+            val texts = entry_texts (#field_data e)
             val _ = entry_occurrences := (ename, texts) :: !entry_occurrences
             val (fm_str, judg_str) = (TreePrinter.plain (#formula texts), TreePrinter.plain (#judgements texts))
             val (sc_str, ast_str) = (TreePrinter.plain (#side texts), TreePrinter.plain (#schema texts))

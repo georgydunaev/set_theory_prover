@@ -46,8 +46,11 @@ struct
         R.Scheme {name, cites, ...} => SOME (name, cites) | R.Theorem {name, cites, ...} => SOME (name, cites)
       | R.Discouraged _ => NONE) declarations
 
-    val entries : entry list = sets @ read_entries @
-      (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
+    (* [WHY] (operator, 2026-12-29) the formalisation of selector proofs is a library over MKTDS with an outline of its own, and the
+       pages of MKTDS do not repeat it: decision mktds/library *)
+    val system_entries : entry list = sets @ read_entries
+    (* coded theories, selector proofs (docs/explain/SELECTOR_PROOFS.md) and examples *)
+    val library_entries : entry list =
       List.map sml_entry
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
@@ -147,6 +150,11 @@ struct
            ("rules_describe_true_numbers",
             "if a and b name the smaller numbers of true judgements, one formula of PA says that n is the number of a true judgement",
             from_consistency MKTDSTrueNumbers.rules_describe_true_numbers),
+           ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
+           ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
+           ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
+           ("arithmetic_is_sound", "what PA proves is true in the standard model", MKTDSArithmeticModel.arithmetic_is_sound),
+           ("arithmetic_is_consistent", "PA does not prove falsity", MKTDSArithmeticModel.arithmetic_is_consistent),
            ("naturals_have_a_bound", "two natural numbers are elements of a third one", naturals_have_a_bound),
            ("tower_begins", "the tower of theories begins with d", tower_begins),
            ("tower_goes_on", "each theory of the tower has one more axiom than the one before", tower_goes_on),
@@ -178,5 +186,6 @@ struct
            demonstration ("inconsistency_scheme_example", "a theory with a name of a pair, that satisfies the hypotheses of inconsistency_scheme_only_instances",
             inconsistency_scheme_example)]
         end
+    val entries : entry list = system_entries @ library_entries
   end
 end;

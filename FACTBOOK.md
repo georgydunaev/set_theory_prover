@@ -299,7 +299,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 - **Unchecked postulates.** `PedestalDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`
-  and the reflective principles `axm_meta_instantiation`, `axm_meta_generalisation`, `axm_meta_conecessitation`. Generated reports mark them
+  and the reflective principle `axm_meta_conecessitation`. Generated reports mark them
   "Postulated (Unchecked Pedestal Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
@@ -681,5 +681,7 @@ is ascribed `THM_PEDESTAL`. The MKTD3 `definitionTable` grows only by `Dependent
 function that adds without a check is given out once, by `DependentDefinitions.takeAppendDefinition`, and the type
 checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
-contexts above are part of the base for the results checked in them. Not
+contexts above are part of the base for the results checked in them. A name is either declared (`assume`, `checkDecl`)
+or defined (`define`), in all signatures together, because conversion unfolds a definition in every signature (GitHub
+#207). A context written by hand is not recorded; for it only names that a definition mentions are refused. Not
 excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.

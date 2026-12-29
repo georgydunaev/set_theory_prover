@@ -21,6 +21,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic_sets.ML` | two numbers name a finite set of numerals (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_numbers.ML` | the numbers of coded formulas and proofs (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_substitution_values.ML` | a substitution in a code has one result (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_model.ML` | PA is consistent, by its standard model (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_search.ML` | PA decides "the least number with r has q" (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_proof_rules.ML` | how names, terms, substitutions and proofs are built, read backwards (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_values.ML` | numerals put for the variables of a code, by an environment (`mktds_selector_proofs.ML.dev.md`) | no |

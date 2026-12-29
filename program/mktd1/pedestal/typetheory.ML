@@ -957,7 +957,6 @@ and
   (** It injects all constants of the type 'a_Expre. **)
   (** Constructor "EAnti" **)
   | EAnti   of 'a_expre sion expre sion
-  | EEval   of 'a_expre sion expre sion (** evaluates the expression under the current (local) assignement **)
   (** Constructor "ELOS":
   simulates
   **)

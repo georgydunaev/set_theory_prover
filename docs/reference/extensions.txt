@@ -63,10 +63,10 @@ pedestal names refer to program/.
 
 3.1 Formulas about formulas (reflection).
 
-Quotation, antiquotation and evaluation
+Quotation and antiquotation
   The quotation ‹e› is an expression that names the formula or term e, one metalevel above e; antiquotation ⟦u⟧ is
-  the expression that u names; eval(u) evaluates u under the current assignment. Pedestal:
-  HQuote, EAnti, EEval. Status: experimental.
+  the expression that u names; outside a quotation it has the value of that expression. Pedestal:
+  HQuote, EAnti. Status: experimental.
 
 Theories as part of the language, and Holds
   Every statement names the theory it is derived in (𝒯, ℱ, or a variable 𝒲 of sort Theory), and the formula
@@ -97,10 +97,10 @@ Stratification (a restriction that guards the principles above)
   points (FACTBOOK section 3). Status: implemented, tested by slices that try to derive a contradiction; argument not
   written.
 
-Reflective principles
-  Instantiation, generalisation and co-necessitation for Holds (axm_meta_instantiation,
-  axm_meta_generalisation, axm_meta_conecessitation). Status: unchecked postulates (marked on every
-  dependent entry).
+Reflective principle
+  Co-necessitation for Holds (axm_meta_conecessitation). Status: unchecked postulate (marked on every
+  dependent entry). Instantiation and generalisation for Holds are not stated: at object level they are
+  thm_forall_at_class and the rule ForaR (rul_generalisation).
 
 Löb's theorem and Gödel's second incompleteness theorem
   Theorems of 𝒯 about codes of formulas (thm_loeb, thm_second_incompleteness, program/mktd1/library/syntax_code_loeb.ML), no postulates

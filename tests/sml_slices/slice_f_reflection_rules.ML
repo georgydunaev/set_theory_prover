@@ -99,7 +99,7 @@ struct
   val class_value = EInject (HLO (VClass CEmptySet))
   val active_subst = ssz_cons [] [RSubst (vx, class_value)] Nat.zero
   val indirect_statements : Stmt.Expression list =
-    [EVar vx, EAnti (EVar vx), EEval (EVar vx), EIf (FTop, stmt_top, stmt_top),
+    [EVar vx, EAnti (EVar vx), EIf (FTop, stmt_top, stmt_top),
      ELOS (EInject (HLO (VSmall_Obj (EInject (HSO (SDpStmt stmt_top)))))),
      ELet (stmt_top, class_value, vx), ESubst (stmt_top, class_value, vx)]
   fun preserves_empty stmt =

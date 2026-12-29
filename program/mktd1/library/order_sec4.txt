@@ -1,5 +1,3 @@
-axm_meta_instantiation
-axm_meta_generalisation
 axm_meta_conecessitation
 def_reduced_var_subst
 thm_reduced_var_subst_laws

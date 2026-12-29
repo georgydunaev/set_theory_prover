@@ -818,11 +818,8 @@ datatype SideCond =
               )
 (* [WHY] Every side condition is data, shown in every view (entries page,
    outlines, JSON), not only in a comment.
-   CondFm: a schematic side condition written as a formula of the metalanguage over the
-   metavariables of the entry (e.g. not Ctx.IFV(x, Gamma)); it is decided only for an instance.
    TransferableProof: InT requires a transferable derivation of its premise; the pedestal checks
    it on the proof itself (07_theorems.ML, InT_guard), not on the displayed schema. *)
-| CondFm   of Truth.Expression
 | TransferableProof
 ;
 
@@ -962,7 +959,6 @@ in
   | NFV tupl4 => NFV_fu tupl4 (**(nfvstr NFV_str_tuple)**)
   |  varIsOf tupl2 =>  varIsOf_fu tupl2
   | termIsOf tupl2 => termIsOf_fu tupl2
-  | CondFm f => Truth.Expression.dStr dStr_init f
   | TransferableProof => transfer_condition (fn (_, label) => label)
 end
 );

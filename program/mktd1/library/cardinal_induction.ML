@@ -13,6 +13,7 @@ in
   fun le a b = EInject (HPLessEq (a,b))
   fun lt a b = EInject (HPLess (a,b))
   fun isCard a = EInject (HPCard a)
+  fun eSuccCard X = EInject (HC (CpSymbol ("SuccCard",false,[lo X])))   (* def_successor_cardinal, cardinal_successor.mktd1 *)
   fun proper a = EInject (HPProper a)
   fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
   (* Prove P(X1,..,Xn) at fresh variables, then quantify under the given names: the names may

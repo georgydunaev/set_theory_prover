@@ -87,7 +87,7 @@ local
             val mh = lift gh m
             val s1 = fwd (allE thm_class_le_iff_cardinality_sub [k,a]) (hyp gh h)
             val s2 = rw (lift gh (own k cardK)) (Sub k (CCard a)) s1
-            val s3 = use (allE lem_ordinal_cardinality_sub [a]) (inOn mh (lift gh onK))
+            val s3 = use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [a]) (inOn mh (lift gh onK))
         in bwd (unf def_card_less_cert [a,k]) (negI (absurdSelf (into s3 (into s2 mh)))) end
       | _ => err "cardinal") | _ => err "cardinal")
   (* {f(v) | v in D} <~ D: global choice takes a preimage *)
@@ -208,7 +208,7 @@ in
                   val sub = subI (size c) L sv (inLeft tail (unionIntro inC (hyp (h :: gi) h)))
                   val le1 = leTrans (at (allE lem_class_injects_into_cardinality [P c]) info) (leSub sub)
                 in rw (andE2 info) (le x L) le1 end)))
-            val union = use (use (use (allE thm_infinite_union_bound [L,K]) omL) kL) each
+            val union = use (use (use (allE (Mktd1Reader.theorem "thm_infinite_union_bound") [L,K]) omL) kL) each
             val xv = DefGen.fresh_var ()
             val cover = subI (stage b) (cup K) xv
               (stageElim (stageLaw (at onB (hyp (In (EVar xv) (stage b) :: g) (In (EVar xv) (stage b)))))

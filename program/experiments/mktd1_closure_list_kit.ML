@@ -127,24 +127,25 @@ in
       (* The cited theorems, each one after those that it cites: then a piece of work is one theorem, and can be stored. *)
       val order =
         let
-          val (names,_,_) = cone (map (ThmWithPrf.prf o #2) needed)
-          val seen = ref ([] : string list) and result = ref ([] : string list)
-          fun visit nm = if List.exists (fn m => m = nm) (!seen) then () else
-            (seen := nm :: !seen; List.app visit (#1 (cone [ThmWithPrf.prf (ThmWithPrf.named_theorem nm)])); result := nm :: !result)
-        in List.app visit (List.rev names); List.rev (!result) end
+          val seen = Array.array (65536,[]) : string list Array.array and result = ref ([] : string list)
+          fun place nm = CharVector.foldl (fn (c,h) => (h * 31 + ord c) mod 65536) 0 nm
+          fun visit nm = let val i = place nm in if List.exists (fn m => m = nm) (Array.sub (seen,i)) then () else
+            (Array.update (seen,i,nm :: Array.sub (seen,i)); List.app visit (citedBy (ThmWithPrf.prf (ThmWithPrf.named_theorem nm))); result := nm :: !result) end
+        in List.app (fn (_,th) => List.app visit (citedBy (ThmWithPrf.prf th))) needed; List.rev (!result) end
       val {D,list,asContext,member} = axiomClass name axioms
       val () = say ("the class of the axioms: " ^ seconds start ^ " s")
-      (* [WHY] Checked for T at once: the pedestal remembers it for a named theorem, so the last InT is short. *)
-      fun inT th = (ignore (ThmWithPrf.InT th); th)
+      (* th with the name nm. [WHY] Its proof is checked for T at once and released: the pedestal remembers the check, and all proofs together
+         need 30 GB for the list of Loeb's theorem. *)
+      fun finished nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
       val count = ref 0
-      fun keep _ th = (count := !count + 1; inT (ThmWithPrf.name_theorem ("derivable_in_" ^ name ^ "_" ^ Int.toString (!count)) th))
+      fun keep _ th = (count := !count + 1; finished ("derivable_in_" ^ name ^ "_" ^ Int.toString (!count)) th)
       val translation = translate {D = D,member = member,keep = keep}
       val table = ref ([] : (Class.Expression * Thm) list)
       (* the closed formula number i, with its code as in the premise *)
       fun derived (i,(code,th)) =
         let
           val v = provableAt (D,code) (provableByCode D (#proof translation ("step_" ^ Int.toString i) (ThmWithPrf.prf th)))
-        in table := (code,inT (ThmWithPrf.name_theorem ("lem_step_from_" ^ name ^ "_" ^ Int.toString i) v)) :: !table end
+        in table := (code,finished ("lem_step_from_" ^ name ^ "_" ^ Int.toString i) v) :: !table end
       (* what is left to prove, with the names for the measurement *)
       val left = ref (map (fn nm => (nm,fn () => ignore (#named translation nm))) order
                       @ map (fn (i,step) => ("step_" ^ Int.toString i,fn () => derived (i,step))) (SyntaxStepShapeKit.indexed needed))
@@ -152,12 +153,14 @@ in
       fun advance budget =
         let
           val begun = Time.now ()
+          fun late () = Time.>= (Time.- (Time.now (),begun),Time.fromSeconds budget)
           fun go () = case !left of
               [] => ()
             | (nm,prove) :: rest =>
                 (prove (); #forget translation (); left := rest;
-                 say ("  " ^ nm ^ ": " ^ seconds begun ^ " s, peak " ^ peak () ^ ", left " ^ Int.toString (length rest));
-                 if Time.< (Time.- (Time.now (),begun),Time.fromSeconds budget) then go () else ())
+                 if length rest mod 25 = 0 orelse late ()
+                 then say ("  " ^ nm ^ ": " ^ seconds begun ^ " s, peak " ^ peak () ^ ", left " ^ Int.toString (length rest)) else ();
+                 if late () then () else go ())
         in go (); null (!left) end
       (* |- the closed formula with the code p is provable from D *)
       fun step (_,p) = case List.find (fn (code,_) => code = p) (!table) of SOME (_,th) => th | NONE => raise NoStep

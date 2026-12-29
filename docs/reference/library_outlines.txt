@@ -1,0 +1,316 @@
+The outlines of the libraries: theories that are built on MKTD3 in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
+"@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
+beginning of its outline; an address in them becomes a link. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
+A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
+a last chapter of its library under its own name, so a new file needs no line here to be on the page.
+Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
+The third field program/mktds stands for the files that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
+
+@ Analysis | Analysis | common numbers topology analysis
+A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
+Its symbols such as ∀, ∃ and = are those of MKTD3 and lead to the outline of that system: https://obeliskproofassistant.github.io/MKTD3/outline.html
+A structure such as OrderedField is a Type block whose rules are assumed; the last chapter defines each structure by the types of MKTD3 and proves its rules.
+# Logic and equality
+common/logic | Negation, conjunction, disjunction
+common/equality | Equality
+common/classical | Principles beyond the core, as premises
+common/choice_on_set | Unique choice on a set
+# Algebra
+common/abelian_group_laws | Laws of an abelian group
+common/abelian_group | Abelian groups
+common/commutative_ring_laws | Laws of a commutative ring
+common/commutative_ring | Commutative rings
+common/ring_abbreviations | Differences and squares in a ring
+common/ordered_field_laws | Laws of an ordered field
+common/ordered_field | Ordered fields
+common/positive_cone | An order from the elements that are not negative
+common/complete_ordered_field_laws | Suprema and the law of completeness
+common/complete_ordered_field | Complete ordered fields
+common/ordered_field_estimates | Estimates in an ordered field
+common/halving | Division by two and by three
+# Natural numbers, integers and rational numbers
+common/nat_addition | Sums of natural numbers
+common/dependent_choice | Dependent choice, as a premise
+common/zorn | The lemma of Zorn, as a premise
+numbers/naturals | The semiring of the natural numbers
+numbers/division | Division with remainder
+numbers/representatives | Laws of operations on representatives
+numbers/integers | The ring of the integers
+numbers/integer_order | The order of the integers
+numbers/fractions | Fractions over a ring
+numbers/fraction_codes | A list of natural numbers for each fraction below one
+numbers/rational_codes | One element for each rational number
+numbers/rationals | The ring of the rational numbers
+numbers/rational_field | The ordered field of the rational numbers
+# Real numbers
+numbers/predicates | Equality of predicates
+numbers/cuts | Cuts in an ordered field
+numbers/cut_operations | Operations on cuts
+numbers/cut_arithmetic | Sum and product of cuts
+numbers/cut_supremum | The supremum of a family of cuts
+numbers/cut_differences | Differences of cuts
+numbers/cut_inverse | The inverse of a cut
+numbers/cuts_of_elements | The cuts of the elements of the field
+numbers/positive_numbers | Numbers that are not negative, as a structure
+numbers/differences | The ring of the differences of positive numbers
+numbers/difference_field | The ordered field of the differences
+numbers/nonneg_suprema | Completeness from the suprema of positive elements
+numbers/difference_embedding | The positive numbers among their differences
+numbers/cut_numbers | The complete ordered field of cuts
+numbers/rational_archimedean | The rational numbers are Archimedean
+numbers/real_numbers | The real numbers
+numbers/dense_embeddings | Dense embeddings of ordered fields
+numbers/field_embedding | An ordered field among differences
+numbers/real_rationals | The rational numbers among the real numbers
+# Topology
+topology/topological_space | Topological spaces and continuous maps
+topology/subspace | Subspaces
+topology/product | Products and powers
+topology/countable | Countable sets and countable bases
+topology/limit | Limits
+topology/order_topology | The topology of an ordered field
+topology/field_arithmetic | Continuity of sums and products
+topology/countable_basis | Countable bases of products and subspaces
+topology/dense_basis | A countable basis from a dense set
+numbers/countable_numbers | The rational numbers are countable
+numbers/real_basis | A countable basis of the real numbers
+# Normed spaces
+analysis/normed_space_laws | Laws of a normed space
+analysis/normed_space | Normed spaces
+analysis/scaled_signs | Signs in a normed space
+analysis/normed_product | Products of normed spaces and bounded linear maps
+analysis/norm_topology | The topology of a normed space
+# Derivatives
+analysis/limit_in_field | Limits in an ordered field
+analysis/derivative | The derivative of a function
+analysis/quotient_rule | The quotient rule
+analysis/differentiable_map | Differentiable maps between normed spaces
+analysis/derivative_as_linear_map | The two notions of derivative agree
+analysis/partial_derivative | Partial derivatives and the Jacobian matrix
+analysis/map_pair | Pairs of continuous maps
+analysis/mean_value | The mean value inequality
+analysis/smooth_map | Maps of class C^k and smooth maps
+analysis/smooth_coordinates | The classes C^k in coordinates
+analysis/local_class | The classes C^k are local
+analysis/linear_families | Families of linear maps
+analysis/from_partials | Continuous partial derivatives
+# Complete spaces
+analysis/normed_limits | Limits, Cauchy sequences and Banach spaces
+analysis/complete_spaces | Products and powers are complete
+analysis/fixed_point | The fixed point theorem on a closed set
+analysis/contraction | The fixed point theorem of Banach
+# The inverse function theorem
+analysis/tangent_map | The tangent map
+analysis/inverse_derivative | The derivative of an inverse map
+analysis/nearly_linear | Maps that are nearly linear
+analysis/inverse_function | The inverse function theorem
+analysis/inverse_class | The class of an inverse map
+# Differential equations
+analysis/approximate_solution | Paths that nearly follow a field
+analysis/compare_paths | Two paths that follow the same field
+analysis/solution_exists | Existence and uniqueness for short times
+analysis/two_sided_solution | Solutions in both directions of time
+analysis/path_velocity | Paths with a velocity
+analysis/flow_derivative | The derivative of the flow
+analysis/regular_near | Bounds of a smooth map near a point
+analysis/flow_exists | The flow for short times
+analysis/flow_field | The derivative field of the flow
+analysis/path_derivative | Paths with a derivative
+analysis/integral_curve | Integral curves
+analysis/linear_equation | Linear equations
+analysis/linear_transport | The transport map of a linear equation
+analysis/product_velocity | The product rule for a time-dependent bilinear map
+analysis/flow_smooth | The flow is smooth for short times
+analysis/long_solution | Solutions over long times
+analysis/smooth_flow | The flow is smooth for all times
+analysis/smooth_family | Bounds for smooth families of linear maps
+analysis/smooth_curve | Integral curves are smooth
+analysis/slower_run | Integral curves at another speed
+# The rules of the structures, proved
+common/abelian_group_model | Abelian groups as records
+common/commutative_ring_model | Commutative rings as records
+common/ordered_field_model | Ordered fields as records
+common/complete_ordered_field_model | Complete ordered fields as records
+topology/topological_space_model | Topological spaces as records
+analysis/normed_space_model | Normed spaces as records
+
+@ FunctionalAnalysis | Functional analysis | functional_analysis
+A library over MKTD3: normed spaces, Hilbert spaces and their bounded operators, after the lecture notes Functional Analysis 1 of S. Beckus and E. Rosenberger (University of Potsdam, Winter Term 2023/24).
+It continues the library of analysis, whose definitions and theorems are not repeated here; their names lead to its outline: https://obeliskproofassistant.github.io/Analysis/outline.html
+The logic is that of MKTD3: https://obeliskproofassistant.github.io/MKTD3/outline.html
+Which statements of the notes are formalised, and which premises they have: https://obeliskproofassistant.github.io/papers/index.html#textbooks
+# The algebra of operators and inner products
+functional_analysis/forms | Words for maps and forms
+functional_analysis/adjoint | The algebra of adjoint operators
+functional_analysis/operators | Words for operators and inner products
+functional_analysis/inner_product | The algebra of inner products
+functional_analysis/resolvent | The algebra of resolvents
+functional_analysis/normal | Unitary and normal operators
+functional_analysis/polarisation | The polarisation identity
+functional_analysis/complement | Orthogonal complements and sums
+functional_analysis/projection | The algebra of orthogonal projections
+functional_analysis/riesz | The algebra of the representation theorem
+# Real and complex scalars
+functional_analysis/real_estimates | Estimates for limits and nearest points
+functional_analysis/complex_field_laws | Laws of the complex numbers
+functional_analysis/complex_field | The complex numbers as a structure
+# Bounded operators on normed spaces
+functional_analysis/operator_norm | The operator norm
+functional_analysis/bounded_continuous | Bounded operators are the continuous ones
+functional_analysis/operators_complete | The space of bounded operators is complete
+functional_analysis/invertible | Invertible operators
+functional_analysis/nearby_inverse | Operators near an invertible one
+functional_analysis/complex_normed_space | Complex normed spaces
+# Inner product spaces
+functional_analysis/inner_product_space_laws | Laws of an inner product space
+functional_analysis/complex_numbers | The complex numbers as pairs
+functional_analysis/inner_product_space | Inner product spaces
+functional_analysis/cauchy_schwarz | The inequality of Cauchy and Schwarz
+functional_analysis/norm | The norm of an inner product space
+functional_analysis/parallelogram_norm | The theorem of Jordan and von Neumann
+functional_analysis/vector_space_laws | Laws of the vectors
+functional_analysis/inner_product_normed | An inner product space is a normed space
+functional_analysis/space_over | Two spaces over the same scalars
+# Hilbert spaces
+functional_analysis/limits | Limits and closed sets
+functional_analysis/hilbert_space | Hilbert spaces
+functional_analysis/hilbert_is_banach | A Hilbert space is a Banach space
+functional_analysis/complete_product | Completeness of products
+functional_analysis/coordinate_space | The spaces R^n and C^n
+functional_analysis/real_hilbert_examples | R^n and C^n over the constructed real numbers
+functional_analysis/hilbert_coordinates | The norms of R^n are equivalent
+# Orthogonality and projections
+functional_analysis/orthogonality | Orthogonal vectors and nearest points
+functional_analysis/orthonormal | Orthonormal families and the inequality of Bessel
+functional_analysis/projection_theorem | The projection theorem of Hilbert
+functional_analysis/projection_order | The order of the projections
+functional_analysis/closed_subspace | Closed subspaces
+functional_analysis/closed_subspace_order | The order of the closed subspaces
+# The dual space and sesquilinear forms
+functional_analysis/riesz_theorem | The representation theorem of Fréchet and Riesz
+functional_analysis/bounded_form | Bounded sesquilinear forms
+functional_analysis/linear_relation | Linear relations
+functional_analysis/lax_milgram | The lemma of Lax and Milgram
+# Adjoint operators
+functional_analysis/adjoint_between_spaces | The adjoint of an operator between two spaces
+functional_analysis/adjoint_between_range | The range of the adjoint
+functional_analysis/adjoint_operator | The adjoint of an operator on a space
+functional_analysis/symmetric_norm | The norm of a symmetric operator
+# Spectrum
+functional_analysis/eigenvalue | Eigenvalues
+functional_analysis/resolvent_set | The resolvent set and the spectrum
+functional_analysis/inverse_continuous | The inverse and the resolvent are continuous
+functional_analysis/imaginary_unit | Square roots on the unit circle
+functional_analysis/complex_numbers_unit | The complex numbers have the number i
+functional_analysis/uniform_lower_bound | One lower bound for a disc of operators
+functional_analysis/spectrum_not_empty | The spectrum is not empty
+functional_analysis/spectral_radius | The spectral radius
+functional_analysis/spectral_radius_theorem | The spectral radius is the largest modulus in the spectrum
+functional_analysis/selfadjoint_spectrum | The spectrum of a self-adjoint operator
+functional_analysis/selfadjoint_spectrum_exists | The norm of a self-adjoint operator and its spectrum
+functional_analysis/normal_spectral_radius | The norm of a normal operator is its spectral radius
+functional_analysis/uniform_boundedness | The principle of uniform boundedness
+functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
+functional_analysis/dense_convergence | Convergence from a dense set
+functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
+functional_analysis/geometric_tails | Sequences with small steps
+functional_analysis/baire | The category theorem of Baire
+functional_analysis/resolvent_series | The resolvent as a power series
+functional_analysis/open_mapping | The open mapping theorem
+functional_analysis/closed_graph | The closed graph theorem
+functional_analysis/hahn_banach | The theorem of Hahn and Banach
+functional_analysis/functionals | Bounded functionals on a normed space
+functional_analysis/complex_functionals | Functionals on a complex normed space
+# The rules of the structures, proved
+functional_analysis/complex_field_model | The complex numbers as records
+functional_analysis/inner_product_space_model | Inner product spaces as records
+functional_analysis/space_over_model | Spaces over given scalars as records
+
+@ DifferentialGeometry | Differential geometry | differential_geometry
+A library over MKTD3: manifolds, smooth maps, tangent vectors, vector fields and curvature, after the lecture notes Differential Geometry of C. Bär (University of Potsdam, version of July 6, 2023).
+It continues the library of analysis, whose definitions and theorems are not repeated here; their names lead to its outline: https://obeliskproofassistant.github.io/Analysis/outline.html
+The logic is that of MKTD3: https://obeliskproofassistant.github.io/MKTD3/outline.html
+Which statements of the notes are formalised, and which premises they have: https://obeliskproofassistant.github.io/papers/index.html#textbooks
+The chapters on connections and curvature have the algebra of the proofs only: the manifold, the fields and the connection are premises there.
+# Topological manifolds
+differential_geometry/topological_manifold | Manifolds and their charts
+differential_geometry/chart_maps | The parts of a chart
+differential_geometry/chart | Charts
+differential_geometry/chart_topology | The topology given by charts
+differential_geometry/coordinate_space | Charts with values in K^n
+differential_geometry/countable_charts | Countably many charts
+differential_geometry/real_charts | Charts with values in R^n
+# Smooth manifolds
+differential_geometry/smooth_between | Smooth maps and smooth atlases
+differential_geometry/smooth_atlas | The topology of a smooth atlas
+differential_geometry/maximal_atlas | The maximal smooth atlas
+# Tangent vectors
+differential_geometry/derivative_in_charts | The derivative in charts
+differential_geometry/tangent_vectors | The tangent space
+differential_geometry/differential | The differential of a smooth map
+differential_geometry/velocity | Velocities of curves
+# Vector fields
+differential_geometry/vector_field | Smooth vector fields and integral curves
+differential_geometry/field_charts | A smooth field in one chart around each point
+differential_geometry/field_curve_unique | Integral curves are unique
+# Connections
+differential_geometry/levi_civita | The Levi-Civita connection is unique
+differential_geometry/levi_civita_existence | The Levi-Civita connection exists
+# Geodesics
+differential_geometry/parallel_transport | Parallel transport in a chart
+differential_geometry/parallel_across_charts | Parallel transport across charts
+differential_geometry/chart_change_transport | Parallel fields under a change of charts
+differential_geometry/parallel_on_manifold | Parallel transport on a manifold
+differential_geometry/smooth_bounds | Bounds for parallel transport from smoothness
+differential_geometry/geodesic | Geodesics in a chart
+differential_geometry/geodesics_in_charts | Geodesics under a change of charts
+differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
+differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
+differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
+differential_geometry/exponential_map | The exponential map in a chart
+# Submanifolds
+differential_geometry/second_fundamental_form | The second fundamental form
+differential_geometry/gauss_formula | The Gauss formula
+differential_geometry/sectional_curvature | The sectional curvature of a submanifold
+# Curvature
+differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
+differential_geometry/curvature_tensor | The symmetries of the curvature tensor
+differential_geometry/curvature_tensoriality | Functions as factors of the arguments
+differential_geometry/plane_curvature | The curvature of a plane
+differential_geometry/curvature_determined | The curvature tensor from its values on planes
+differential_geometry/sectional_determines | The sectional curvature determines the curvature tensor
+# The rules of the structures, proved
+differential_geometry/chart_model | Charts as records
+
+@ SelectorProofs | Selector proofs | program/mktds
+A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
+One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
+A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
+Not formalised yet: a formula of Peano arithmetic that is its proof predicate. So the theorems about provability operators have their properties as hypotheses.
+Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
+The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
+# Selector proofs
+mktds/mktds_proof_codes | Coded theories and their proofs
+Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
+mktds/mktds_selector_proofs | Serial properties and selector proofs
+Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
+mktds/mktds_truth_classes | Examples that satisfy the hypotheses
+Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
+mktds/mktds_theory_towers | Towers of theories
+Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
+# Peano arithmetic
+mktds/mktds_arithmetic | Peano arithmetic as a coded theory
+Here is also Proposition 2(i) of the paper: a strong proof gives a selector.
+mktds/mktds_arithmetic_equations | Equations between closed terms
+mktds/mktds_arithmetic_laws | Laws of addition and multiplication
+mktds/mktds_arithmetic_model | The standard model and consistency
+The meaning of a code is defined by recursion for all sets, each axiom is true, and so Peano arithmetic is consistent.
+# Side conditions
+mktds/mktds_metalemma_verifier | A verifier of side conditions
+A coded theory that proves the clauses about codes proves each side condition that holds. A quotation is the coded term that denotes a name or a code.
+# Towards the proof predicate of Peano arithmetic
+mktds/mktds_arithmetic_bounds | Bounded quantifiers
+mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
+mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
+mktds/mktds_substitution_values | The result of a substitution
+mktds/mktds_arithmetic_search | The least number with a property

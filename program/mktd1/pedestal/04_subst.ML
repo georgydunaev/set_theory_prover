@@ -74,8 +74,6 @@ in
             possible occurrence rather than crashing; this over-approximation
             is sound for capture/eigenvariable checks (TKT-004). *)
          true
-  | EEval   (att) =>
-         true
   | ELOS va =>
       (Large.Obj.Expression.isFree (ifz:isFree.state) va)
   | ESubst (ct, va, v) =>
@@ -473,7 +471,6 @@ fun Class_Expression_isFree
        sion_isFree. Comparing only the name of k in [[k]] allowed ForaR over y with [[k]] in the
        context, and then y in W |- forall y. y in W. *)
     | EAnti _         => sion_isFree (fn _ => fn _ => true) ifz t
-    | EEval _         => sion_isFree (fn _ => fn _ => true) ifz t
     | ELOS va         => Large.Obj.Expression.isFree ifz va
     | ESubst (ct, va, v) =>
         (Large.Obj.Expression.isFree ifz va)
@@ -903,9 +900,9 @@ fun
      (  Small.Col.Expression.simSubst  (ssz:simSubst.state) sty) (*not ".Term.si"!*)
     )
   )
-  (* [WHY] #8095: non-EInject forms (EVar, EAnti, EEval, ELOS, ESubst, EIf) previously raised
+  (* [WHY] #8095: non-EInject forms (EVar, EAnti, ELOS, ESubst, EIf) previously raised
      ERROR.  As in Huge_Col_Expression_simSubst: refuse (NONE) when a substituted variable may
-     occur (sion_isFree over-approximates EAnti/EEval as occurring), else the expression is
+     occur (sion_isFree over-approximates EAnti as occurring), else the expression is
      unchanged, which is exact. *)
   | _ =>
       if List.exists
@@ -944,7 +941,7 @@ fun
 
 (* [WHY] Substitution into small types is not implemented.  Returning the type unchanged
    (the earlier behaviour, marked "BUG!!! TODO!") silently ignored a substitution whose
-   variable occurs in the type (e.g. a Type-variable A used as a quantifier type in axm_meta_instantiation).
+   variable occurs in the type (e.g. a Type-variable A used as a quantifier type).
    Now such a substitution is refused (NONE), as in Huge_Col_Expression_simSubst (#8091);
    a type without the variable is returned unchanged, which is exact. *)
 fun Small_Col_Expression_simSubst
@@ -1100,7 +1097,6 @@ in
               | _ => NONE)
        | _ => if class_may_occur u then NONE else SOME u)
   | EAnti _ => if class_may_occur u then NONE else SOME u
-  | EEval _ => if class_may_occur u then NONE else SOME u
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | EIf (p, t1, t2) =>
       Option.mymap3
@@ -1249,13 +1245,6 @@ fun
                 (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
            (#field_rl ssz)
       then NONE else SOME at
-  | EEval _ =>
-      if List.exists
-           (fn RSubst (v, va) =>
-              Truth_Expression_isFree
-                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
-           (#field_rl ssz)
-      then NONE else SOME at
   | ESubst (ct, va, v) =>
       let
         val ssz' = bound_state (TyVariable_id (v, TClass)) ssz
@@ -1354,7 +1343,7 @@ fun
        substitution cannot manufacture a correctly typed replacement, and
        SML lacks the polymorphic recursion needed for a generic traversal.
        [WHY] #8090: If any active substitution in #field_rl ssz targets a
-       variable that occurs free in ttp (including any EAnti/EEval antiquotation,
+       variable that occurs free in ttp (including any EAnti antiquotation,
        for which Truth.Expression.Expression.isFree conservatively returns true),
        reject the substitution (NONE) rather than silently dropping it and
        allowing ForaR/ForaL to quantify or instantiate across quotation. *)

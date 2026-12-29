@@ -338,13 +338,6 @@ end
 val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
-(* [WHY] rul_forall_abstraction/2.05 are shown for theorems (empty context); the pedestal rule with a context Gamma
-   also needs x not free in Gamma (same formula as in axm_meta_generalisation). *)
-val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
-  EInject (HP (TpCtxIFV (
-    EVar GlobVar.vx,
-    EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar GlobVar.vGamma)))))))))))));
-
 (* *)
 
 
@@ -411,10 +404,8 @@ fun EI_rul () : Rule = (
 (*     freshness side condition sidconNFV = NFV(X, x, beta) ("variable x     *)
 (*     of type X does not occur free in formula beta"), while rul_generalisation           *)
 (*     (Generalisation_rul) has empty object-level side condition list []    *)
-(*     for Gamma = [] and is paired with its full context-indexed metatheory *)
-(*     counterpart axm_meta_generalisation (generalisation_def_entry_fm), *)
-(*     which explicitly requires the context freshness side condition        *)
-(*     not Ctx.IFV(v, Gamma) via TpNeg (TpCtxIFV (v, Gamma)).                *)
+(*     for Gamma = []. The pedestal rule ForaR has any context, in which     *)
+(*     the variable must not be free.                                        *)
 (* ========================================================================= *)
 
 fun FA_rul () : Rule = (
@@ -441,7 +432,7 @@ fun FA_rul () : Rule = (
       )))
     );
     
-    val ur = ("FA", [sidconNFV, sidconCtxNFV], [BtoA], B_to_FxA);
+    val ur = ("FA", [sidconNFV], [BtoA], B_to_FxA);
   in
     ur
   end
@@ -462,7 +453,7 @@ fun EA_rul () : Rule = (
       )))
     );
     
-    val ur = ("EA", [sidconNFV, sidconCtxNFV], [AtoB], ExA_to_B);
+    val ur = ("EA", [sidconNFV], [AtoB], ExA_to_B);
   in
     ur
   end
@@ -1268,7 +1259,7 @@ fun soundness_of_T_axm_entry_fm () = (
 
        
     val eval_kon = (
-      (EEval
+      (EAnti
         (EVar vphi)
       )
     );
@@ -1311,7 +1302,7 @@ fun soundness_of_F_axm_entry_fm () = (
     );
     
     val kon = (
-      (EEval
+      (EAnti
         (EVar vphi)
       )
     );
@@ -1421,9 +1412,9 @@ fun soundness_def_entry_show () = (
 (*   1. Semantic Completeness / Omniscience (Entry stm_semantic_completeness_of_full_theory                      *)
 (*      stm_semantic_completeness_of_full_theory, pedestal constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
-(*        forall (phi:Fm) without free variables, eval(phi) ==> (F, [] |- phi) *)
+(*        forall (phi:Fm) without free variables, [[phi]] ==> (F, [] |- phi)   *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
-(*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
+(*      intended metatheoretic evaluation eval_M is                          *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry stm_negation_completeness_of_full_theory                          *)
 (*      stm_negation_completeness_of_full_theory, pedestal constructor              *)
@@ -1472,7 +1463,7 @@ fun semantic_completeness_of_F_axm_entry_fm () = (
     );
     
     val ant = (
-      (EEval 
+      (EAnti
         (EVar vphi)
       )
     );
@@ -1777,14 +1768,16 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_arithmetic_power.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_arithmetic_limits.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_induction.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cantor.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_successor.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_successor.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_products.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_sums.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_squares.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_infinite_squares.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_regular.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_powers.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_cofinality.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/function_restrictions.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/relation_injections.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_regular.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_cofinality.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_power_laws.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_induction_cases.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";

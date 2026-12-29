@@ -132,6 +132,8 @@ local
         | _ => NONE) (String.fields (fn c => c = #"\n") text)
 in
   type notation = notation
+  (* for library_rows.ML *)
+  val (premise, rule_text, rule_name, distinct) = (premise, rule_text, rule_name, distinct)
   (* The pages of a theory file. source: how the pages name the file; path: from program/, or an absolute path; source_text: see
      MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.

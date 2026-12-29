@@ -3,6 +3,7 @@ axm_comprehension_elim
 axm_comprehension_intro
 thm_class_comprehension
 thm_class_comprehension_at_class
+thm_forall_at_class
 def_is_proper_class
 def_empty_set
 def_universal_class

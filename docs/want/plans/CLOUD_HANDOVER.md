@@ -31,7 +31,7 @@ Delete this file when the issues in work are closed.
 | #64 | Done for MKTD1A (`program/shared/libs/display_name.ML`, decision `systems/display-names`). Settled (see Decisions): `A_1` stays an old name (the new form is `A_{1}`), `\Gamma_{1}` is refused, and `\omega`, `\Pi` and four others need a subscript. MKTDS is done too. Theory files, NBGT, BASE and MKTD3 too (PR 79, 88, 90); closed |
 | #11 | Done; 10 small rows stay (4 are statements, 6 are 6 or 7 symbols used twice) |
 | #26 | Done: formulas, LaTeX, links and the formation rules come from syntax trees (`program/mktd1/site/mktd1_tree_printer.ML`); the symbol pages take their data from one table with a row for each symbol (`program/mktd1/site/symbol_ontology_registry.ML`) |
-| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's present JavaScript cannot draw the new data, so `tools/regen_site_detached.sh` applies `docs/want/plans/derivation_names_site.patch` in the commit that publishes the new MKTD1A pages. After that, delete the patch. Open: names with parameters |
+| #27 | Done: one mechanism on syntax trees (`program/mktd1/site/derivation_names.ML`), every written derivation is read back (`derivation_reader.ML`); 95.0 MB became 78.5 MB. The site's JavaScript reads the old and the new form of the data (website PR 15). Open: names with parameters |
 
 ## State of 2026-12-28, 15:36 UTC
 The operator asked to push everything and to start no new work; work under way goes on. This section says what is open and how to go on.
@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-il82xh` | #111 | The premise of `thm_loeb` for one list | The closed formulas and the assembly are written (`mktd1_loeb_list.ML`); the proofs from the list have to run in pieces: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh` | See the pull requests |
+| `claude/project-thread-7usxi3` | #111 | The premise of `thm_loeb` for one list | Program on main: `mktd1_loeb_second_list.sh` (the proofs from the list, in stored pieces; then `assemble`). The list is made in 3 minutes (4.1 million nodes, 2,186 definitions and axioms); the first piece, with the largest theorem, takes 7 minutes. Two tables of finished proofs that held most of the memory are gone. The assembly was tried on a small part only. The other program for the same result, `mktd1_loeb_list.ML`, had no state after 9 minutes and 9.5 GB. |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -56,13 +56,14 @@ deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` w
 the library checked as a whole as theory files or rendered. If `--changed` fails on main, look there first.
 
 ### #38, #33 (done) and what follows
-- `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about ten minutes in three pieces and 12 GB of
+- `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about three minutes in one piece and 11 GB of
   memory. To repeat it: `bash tools/heap_debug.sh save` once, `CLOSURE_MAXHEAP=11000 bash program/experiments/mktd1_closure_list.sh 200` until it says "left 0", then the same with `assemble`. The stored pieces (3 GB) are only on the disk of the container.
 - **#8** and **#28** are done: PLAN 10, step 6, and the decision `mktd1/no-bridge`. What is left is **#111**, the premise `DerivesLoebSteps(l, k)` for one list.
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch
-- Not started: #39, #18, #17, #15, #3, #4, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: three more SML files are `.mktd1` sources now (see `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
+- #4 is done (2026-12-29): `EEval`, `CF` and `CondFm` are deleted, `⟦𝛗⟧` is the only way down one metalevel.
+- Not started: #39, #18, #17, #15, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: the files named on the issue are done, `cardinal_regular` the last; the other SML files of the library are larger (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
 - Partly done, see the table above: #27 (open until the first publication of the site).
 - Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 

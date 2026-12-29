@@ -6,6 +6,8 @@
    says how its formula was reached: by_axiom(a), or by_mp(u, v). *)
 structure MKTDSProofCodes =
 struct
+  (* the definitions of the system itself: from here on, all definitions belong to the library Selector proofs (decision mktds/library) *)
+  val system_definitions = MKTDSPedestal.definitions ()
   local open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver in
     (* ---- definitions ---- *)
     fun define_symbol result (name, args, body) =

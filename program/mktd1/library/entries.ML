@@ -225,7 +225,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ForaR also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -235,7 +235,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the pedestal rule with a context " ^ s_context_variable ^ ".")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []). With a non-empty context " ^ s_context_variable ^ " the pedestal rule ExisL also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -246,7 +246,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". For a non-empty context " ^ s_context_variable ^ " see axm_meta_generalisation, which requires " ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ").")),
+  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". With a non-empty context " ^ s_context_variable ^ " the pedestal rule ForaR also requires " ^ g_not_sign ^ "Ctx.IFV(x, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -3673,32 +3673,6 @@ fun unary_intersection_def_entry () : Entry =
 };
 
 
-fun instantiation_def_entry () : Entry =
-{
-  field_title       = (
-      "Instantiation"
-    ),
-  field_yty         = YAxm,
-  field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = SOME (("Unchecked postulate (side condition: t is free for v in " ^ g_greek_small_phi ^ "). One object-level instance is checked by the pedestal (sequent_4_01_instantiation).")),
-  field_cmd         = instantiation_def_entry_cmd
-};
-
-
-fun generalisation_def_entry () : Entry =
-{
-  field_title       = (
-      "Generalisation"
-    ),
-  field_yty         = YAxm,
-  (** field_data    = DShow (generalisation_def_entry_show), **)
-  field_data        = DFm (generalisation_def_entry_fm),
-  field_opt_comment = SOME (
-      ("Unchecked postulate. v must not be free in " ^ s_context_variable ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the pedestal (sequent_4_02_generalisation)."
-    ),
-  field_cmd         = generalisation_def_entry_cmd
-};
-
 fun conecessitation_def_entry () : Entry =
 {
   field_title       = (
@@ -3748,14 +3722,6 @@ fun exis_uniq_def_entry () : Entry =
 
 
 
-
-(* [WHY] Side conditions of entries that are not rules (rules carry theirs
-   in their SideCond list), shown with the entry in every view. *)
-fun entry_side_conditions (ename : string) : SideCond list =
-  case ename of
-    "axm_meta_instantiation" =>
-      [FFI (EVar GlobVar.vt, EVar GlobVar.vA, EVar GlobVar.vv, EVar GlobVar.vphi)]
-  | _ => [];
 
 (* The named theorems behind DunaevPair (library/ordered_pairs.ML): what proofs use of the pair instead of its construction. *)
 val pairTheorems = ["thm_dunaev_first_projection", "thm_dunaev_second_projection", "thm_dunaev_opair_injective",
@@ -4097,19 +4063,19 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_set_cardinals_proper", checked_class_law "The class of the cardinals that are sets is proper" thm_set_cardinals_proper),
   ("thm_power_class_monotone", checked_class_law "Power classes preserve the order of sizes" thm_power_class_monotone),
   ("thm_power_class_cardinality_cong", checked_class_law "Power classes preserve equality of cardinalities" thm_power_class_cardinality_cong),
-  ("def_successor_cardinal", named_definition "The successor cardinal of a class: the ordinals that inject into it" def_successor_cardinal_cert),
+  ("def_successor_cardinal", named_definition "The successor cardinal of a class: the ordinals that inject into it" (PedestalDefinitions.lookup_cert "def_successor_cardinal")),
   ("def_limit_cardinal", named_definition "A limit cardinal: a nonempty cardinal that is not a successor cardinal" (PedestalDefinitions.lookup_cert "def_limit_cardinal")),
   ("def_functions_class", named_definition "The class of functions from a class X to a class A" def_functions_class_cert),
-  ("def_cofinality", named_definition "The cofinality of an ordinal: the least ordinal that maps cofinally into it" def_cofinality_cert),
-  ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" thm_successor_cardinal_ordinal),
-  ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" thm_successor_cardinal_set),
-  ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in ON" thm_successor_cardinal_in_on),
-  ("thm_successor_cardinal_is_cardinal", checked_class_law "The successor cardinal is a cardinal" thm_successor_cardinal_is_cardinal),
-  ("thm_successor_cardinal_of_proper_class", checked_class_law "The successor cardinal of a proper class is ON" thm_successor_cardinal_of_proper_class),
-  ("thm_set_less_than_successor_cardinal", checked_class_law "Every set is smaller than its successor cardinal" thm_set_less_than_successor_cardinal),
-  ("thm_successor_cardinal_least", checked_class_law "The successor cardinal of X injects into every class larger than X" thm_successor_cardinal_least),
-  ("thm_less_iff_successor_cardinal_le", checked_class_law "For a set X: X < Y exactly when SuccCard(X) injects into Y" thm_less_iff_successor_cardinal_le),
-  ("thm_less_successor_cardinal_iff", checked_class_law "For a set X: Y < SuccCard(X) exactly when Y injects into X" thm_less_successor_cardinal_iff),
+  ("def_cofinality", named_definition "The cofinality of an ordinal: the least ordinal that maps cofinally into it" (PedestalDefinitions.lookup_cert "def_cofinality")),
+  ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" (Mktd1Reader.theorem "thm_successor_cardinal_ordinal")),
+  ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" (Mktd1Reader.theorem "thm_successor_cardinal_set")),
+  ("thm_successor_cardinal_in_on", checked_class_law "The successor cardinal of a set is an ordinal in ON" (Mktd1Reader.theorem "thm_successor_cardinal_in_on")),
+  ("thm_successor_cardinal_is_cardinal", checked_class_law "The successor cardinal is a cardinal" (Mktd1Reader.theorem "thm_successor_cardinal_is_cardinal")),
+  ("thm_successor_cardinal_of_proper_class", checked_class_law "The successor cardinal of a proper class is ON" (Mktd1Reader.theorem "thm_successor_cardinal_of_proper_class")),
+  ("thm_set_less_than_successor_cardinal", checked_class_law "Every set is smaller than its successor cardinal" (Mktd1Reader.theorem "thm_set_less_than_successor_cardinal")),
+  ("thm_successor_cardinal_least", checked_class_law "The successor cardinal of X injects into every class larger than X" (Mktd1Reader.theorem "thm_successor_cardinal_least")),
+  ("thm_less_iff_successor_cardinal_le", checked_class_law "For a set X: X < Y exactly when SuccCard(X) injects into Y" (Mktd1Reader.theorem "thm_less_iff_successor_cardinal_le")),
+  ("thm_less_successor_cardinal_iff", checked_class_law "For a set X: Y < SuccCard(X) exactly when Y injects into X" (Mktd1Reader.theorem "thm_less_successor_cardinal_iff")),
   ("def_one_branch", named_definition "The branches of a tree with one branch" (PedestalDefinitions.lookup_cert "def_one_branch")),
   ("def_two_branches", named_definition "The branches of a tree with two branches" (PedestalDefinitions.lookup_cert "def_two_branches")),
   ("def_state_relations", named_definition "Relations on states" (PedestalDefinitions.lookup_cert "def_state_relations")),
@@ -4364,11 +4330,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_class_product", checked_class_law "An infinite class absorbs a smaller nonempty factor" thm_infinite_class_product),
   ("thm_infinite_class_sum", checked_class_law "An infinite class absorbs a smaller summand" thm_infinite_class_sum),
   ("thm_infinite_class_union", checked_class_law "An infinite class absorbs the union with a smaller class" thm_infinite_class_union),
-  ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" thm_infinite_union_bound),
+  ("thm_infinite_union_bound", checked_class_law "A union of at most X classes, each of size at most X, has size at most X, for X infinite" (Mktd1Reader.theorem "thm_infinite_union_bound")),
   DiscouragedUsage.row { reason = DiscouragedUsage.SpecialCase, use = ["thm_infinite_union_bound"],
     allowed = [] }
-  ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" thm_countable_union),
-  ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" thm_successor_cardinal_regular),
+  ("thm_countable_union", checked_class_law "A countable union of countable sets is countable" (Mktd1Reader.theorem "thm_countable_union")),
+  ("thm_successor_cardinal_regular", checked_class_law "The successor of an infinite cardinal is regular" (Mktd1Reader.theorem "thm_successor_cardinal_regular")),
   DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_functions_extensional"],
     allowed = [] }
   ("thm_functions_agreeing_sub", checked_class_law "Class functions that agree on their domain: one inclusion" thm_functions_agreeing_sub),
@@ -4378,7 +4344,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_infinite_functions_cardinality", checked_class_law "The functions from an infinite set X to A are as many as the subsets of X" thm_infinite_functions_cardinality),
   ("thm_koenig", checked_class_law "The inequality of Koenig: a sum is smaller than the product of larger factors" thm_koenig),
   ("thm_koenig_cofinality", checked_class_law "The inequality of Koenig for a class covered by smaller classes" thm_koenig_cofinality),
-  ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" thm_cofinality),
+  ("thm_cofinality", checked_class_law "The cofinality of an ordinal is attained" (Mktd1Reader.theorem "thm_cofinality")),
   ("thm_cofinality_least", checked_class_law "The cofinality of an ordinal is contained in the cardinality of each cofinal subclass" thm_cofinality_least),
   ("thm_cofinal_subclass_exists", checked_class_law "An ordinal has a cofinal subclass whose cardinality is the cofinality" thm_cofinal_subclass_exists),
   ("thm_cofinality_is_cardinal", checked_class_law "The cofinality of an ordinal is a cardinal" thm_cofinality_is_cardinal),
@@ -4847,6 +4813,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_code_of_variable_x", checked_class_law "The code of a variable, written out" thm_code_of_variable_x),
   ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, by the code of its variable" thm_code_of_no_self_member),
   ("thm_code_of_no_self_member_is_formula_code", checked_class_law "The code of a formula with a binder is a member of FormulaCodes" thm_code_of_no_self_member_is_formula_code),
+  ("thm_forall_at_class", checked_class_law "What holds for all classes holds at a given class" thm_forall_at_class),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
@@ -5039,8 +5006,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_dependent_conditional_false", if_dep_false_entry),
 
   (* Section 4: Metalogical Laws *)
-  ("axm_meta_instantiation",         instantiation_def_entry),
-  ("axm_meta_generalisation",        generalisation_def_entry),
   ("axm_meta_conecessitation",       conecessitation_def_entry),
   ("def_at_most_one_binder",           uniq_def_entry),
   ("def_exists_unique_binder",        exis_uniq_def_entry),

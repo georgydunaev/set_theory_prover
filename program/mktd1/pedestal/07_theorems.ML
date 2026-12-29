@@ -53,10 +53,13 @@ sig
   val node_hash : Prf -> int option
   (* #8220 named theorems: name_theorem nm th enters th under nm and returns the same statement proved
      by the citation PThm_prf nm; named_theorem nm is the theorem with its own proof; named_theorems lists
-     the names in the order they were entered. *)
+     the names in the order they were entered. release_proof nm checks that the proof stored under nm belongs to T, as InT does, and deletes
+     the proof: nm can still be cited, but nothing can read its proof or its footprint any more, and named_theorem nm is refused.
+     [WHY] For a result with more steps than the memory holds (program/experiments, GitHub #111). The library never calls it. *)
   val name_theorem : string -> Thm -> Thm
   val named_theorem : string -> Thm
   val named_theorems : unit -> string list
+  val release_proof : string -> unit
   (* Proof aliases: alias nm rule premises is rule premises, with its proof
      recorded as one use of the derived rule nm (PAlias_prf): the body is rule applied to the
      premises' statements as slots, and the premises' proofs are kept once, beside it. *)
@@ -465,16 +468,26 @@ struct
      statement (no cycles: a name can only cite names entered before it).  The footprints
      (axioms, definitions, extensions, the InT condition) are those of the stored proof, computed
      once per name; nothing a citation stands for is hidden. *)
-  type named_entry = {stmt : Stmt.Expression, proof : Prf,
+  type named_entry = {stmt : Stmt.Expression, proof : Prf option ref,
                       axioms : string list option ref, defs : string list option ref, unchecked : string list option ref,
                       exts : string list option ref, in_t : bool ref, size : LargeInt.int option ref}
-  val named_table : (string * named_entry) list ref = ref []
+  (* [WHY] Buckets by a hash of the name: every rule on a citation reads its statement here, and with one list of 20000 names that search took four
+     fifths of the time of the program for the codes of proofs (GitHub #111). *)
+  val named_table : (string * named_entry) list Array.array = Array.array (65536, [])
+  val named_order : string list ref = ref []
+  fun named_bucket (nm : string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 65536) 0 nm
+  fun find_named (nm : string) : named_entry option =
+    Option.map #2 (List.find (fn (n, _) => n = nm) (Array.sub (named_table, named_bucket nm)))
   fun named_entry (nm : string) : named_entry =
-    case List.find (fn (n, _) => n = nm) (!named_table) of
-        SOME (_, e) => e
+    case find_named nm of
+        SOME e => e
       | NONE => raise (excErr ("PThm_prf: no theorem is named " ^ nm))
-  fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
-  fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
+  fun stored_proof (nm : string) (e : named_entry) : Prf =
+    case !(#proof e) of
+        SOME p => p
+      | NONE => raise (excErr ("the proof of " ^ nm ^ " was checked and released"))
+  fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, stored_proof nm e) end
+  fun named_theorems () : string list = List.rev (!named_order)
   (* the footprint of a citation: computed from the stored proof on first use *)
   fun cached (cell : 'a option ref) (compute : unit -> 'a) : 'a =
     case !cell of
@@ -529,13 +542,16 @@ struct
 
   fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
     (closed_proof ("Thm.name_theorem: " ^ nm) pr;
-     (case List.find (fn (n, _) => n = nm) (!named_table) of
-          SOME (_, e) =>
+     (case find_named nm of
+          SOME e =>
             if #stmt e = st then ()
             else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
         | NONE =>
-            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
-                                 unchecked = ref NONE, exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
+            let
+              val e = {stmt = st, proof = ref (SOME pr), axioms = ref NONE, defs = ref NONE, unchecked = ref NONE, exts = ref NONE,
+                       in_t = ref false, size = ref NONE}
+              val i = named_bucket nm
+            in Array.update (named_table, i, (nm, e) :: Array.sub (named_table, i)); named_order := nm :: !named_order end);
      (st, Prf_id (PThm_prf nm)))
 
   (* [WHY] D7: T is the r.e., incomplete theory and F = Th(M) its complete,
@@ -612,7 +628,7 @@ struct
      | POmegaSetAx_prf => ()
      | PThm_prf nm =>
          let val e = named_entry nm
-         in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
+         in if !(#in_t e) then () else (InT_guard (stored_proof nm e); #in_t e := true) end
      | PAlias_prf _ => ()  (* premises and body are guarded through distinct_nodes *)
      | PSlot_prf _ => ()   (* bound by an alias inside the proof: closed_proof *)
      | PReflDec_prf _ => ()
@@ -701,13 +717,15 @@ struct
       fun add (e, acc) = if List.exists (fn x => x = e) acc then acc else acc @ [e]
       fun rule (Prf_id (PThm_prf nm), acc) =
             let val e = named_entry nm
-            in List.foldl add acc (cached (#exts e) (fn () => principles_used (#proof e))) end
+            in List.foldl add acc (cached (#exts e) (fn () => principles_used (stored_proof nm e))) end
         | rule (q, acc) = (case rule_principle q of SOME e => add (e, acc) | NONE => acc)
     in
       List.foldl rule [] (distinct_nodes pp)
     end;
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
+  (* [WHY] The condition of InT first: a later InT on a proof that cites nm needs it, and it can no longer be computed. *)
+  fun release_proof (nm : string) : unit = (InT_guard_rule (Prf_id (PThm_prf nm)); #proof (named_entry nm) := NONE);
 
 
   (* [WHY] D11 option 2: one rule for every binder definition of the
@@ -1087,7 +1105,7 @@ struct
   fun uses_of (cell : named_entry -> string list option ref) (own : Prf -> string option) (p : Prf) : string list =
     let
       fun step (Prf_id (PThm_prf nm), acc) =
-            let val e = named_entry nm in merge_unique_strs acc (cached (cell e) (fn () => uses_of cell own (#proof e))) end
+            let val e = named_entry nm in merge_unique_strs acc (cached (cell e) (fn () => uses_of cell own (stored_proof nm e))) end
         | step (q, acc) = (case own q of SOME name => add_unique_str name acc | NONE => acc)
     in List.foldl step [] (distinct_nodes p) end
 
@@ -1118,7 +1136,7 @@ struct
     in go root end
   fun prf_node_count p = LargeInt.toInt (prf_count (fn _ => LargeInt.fromInt 1) p)
   fun prf_expanded_node_count p =
-    prf_count (fn nm => let val e = named_entry nm in cached (#size e) (fn () => prf_expanded_node_count (#proof e)) end) p;
+    prf_count (fn nm => let val e = named_entry nm in cached (#size e) (fn () => prf_expanded_node_count (stored_proof nm e)) end) p;
 
   fun prf_tree_summary (max_depth: int) (prf_root: Prf) : string =
     let

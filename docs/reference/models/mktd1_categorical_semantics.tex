@@ -5,6 +5,7 @@
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
 \hypersetup{pdftitle={Entailment and substitution in MKTD1A}}
 \newcommand{\Class}{\mathsf{Class}}
+\newcommand{\aq}[1]{[\![#1]\!]}
 \newcommand{\sem}[1]{[\![#1]\!]}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
@@ -137,10 +138,10 @@ a syntactic replacement through a quotation.
 Let $p$ be a formula-code slot and $f$ install the literal code of
 $x\in y$ in $p$. This is an allowed update even though the quoted formula
 has free object variables. Pulling back the truth set of
-$\mathsf{eval}(p)$ along $f$ gives
+$\aq{p}$ along $f$ gives
 \[
       \{\rho\mid (\rho,p\mapsto\ulcorner x\in y\urcorner)
-                     \models\mathsf{eval}(p)\}
+                     \models\aq{p}\}
       =\{\rho\mid \rho(x)\in\rho(y)\}.
 \]
 With $\rho(x)=\varnothing$, changing $\rho(y)$ from $\varnothing$ to

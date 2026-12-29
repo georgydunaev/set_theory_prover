@@ -99,7 +99,6 @@ struct
           EVar v => variable false (alqu dsz) (TyVariable_id (v, ty))
         | EInject c => inner_dStr dsz c
         | EAnti y => string_termantiq (SOME (ref Color_Off)) (quoted_dStr (set_stored_typ ty (flagoff dsz)) y)
-        | EEval y => sign "eval" ^ "(" ^ quoted_dStr (set_stored_typ ty (flagoff dsz)) y ^ ")"
         | ELOS y => Large.Obj.Expression.dStr (set_stored_typ TLOE dsz) y
         | ESubst (body, term, v) =>
             let val shown = Large.Obj.Expression.dStr (flagoff dsz) term

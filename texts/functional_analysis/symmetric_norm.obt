@@ -1,7 +1,8 @@
 # texts/functional_analysis/symmetric_norm.obt
 # Symmetric and positive operators on an inner product space E, over the real or the complex numbers: the operator norm of a symmetric operator
 # is the least bound of its form <x, T x>. A supplement to section 7.4 of S. Beckus and E. Rosenberger, Functional Analysis 1 (lecture notes,
-# University of Potsdam, Winter Term 2023/24). Not compared with the notes, which were not at hand.
+# University of Potsdam, Winter Term 2023/24). Compared with the notes: they do not state these results. Self-adjoint operators are in Definition 7.4.9 and
+# Remark 7.4.10, S* S is called self-adjoint in Example 7.4.11 (1), and positive operators occur only in Remark 7.2.13, for projections.
 #
 # What is proved, for an operator T on E and a real number c >= 0:
 #   operator_below_form       T symmetric and |<x, T x>| <= c |x|^2 for all x give |T x| <= c |x| for all x

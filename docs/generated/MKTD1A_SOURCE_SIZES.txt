@@ -5,9 +5,12 @@ A shared file of general lemmas has no budget of its own; it is counted in the t
 
 cardinal_aleph_powers.mktd1                 4863 of    4966 ( 97%)  within budget (SML file deleted)
 cardinal_bounds.mktd1                       2853 of    4565 ( 62%)  within budget (SML file deleted)
+cardinal_cofinality.mktd1                   2782 of    3169 ( 87%)  within budget (SML file deleted)
 cardinal_induction_cases.mktd1              4563 of    5821 ( 78%)  within budget (SML file deleted)
-class_function_graphs.mktd1                 2237   shared, cited by class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, program_expressions.mktd1, program_semantics.mktd1, tree_branches.mktd1
-class_maps.mktd1                            3010   shared, cited by cardinal_bounds.mktd1, universal_class_size.mktd1
+cardinal_regular.mktd1                      5998 of    6472 ( 92%)  within budget (SML file deleted)
+cardinal_successor.mktd1                    9241 of   10760 ( 85%)  within budget (SML file deleted)
+class_function_graphs.mktd1                 2237   shared, cited by class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, function_restrictions.mktd1, program_expressions.mktd1, program_semantics.mktd1, relation_injections.mktd1, tree_branches.mktd1
+class_maps.mktd1                            3010   shared, cited by cardinal_bounds.mktd1, relation_injections.mktd1, universal_class_size.mktd1
 class_preuniverses.mktd1                    4786 of    4864 ( 98%)  within budget (SML file deleted)
 cubical_chain.mktd1                        54479   shared, cited by no file
 cubical_free.mktd1                         39485   shared, cited by cubical_chain.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1
@@ -17,10 +20,11 @@ cubical_shift.mktd1                        36896   shared, cited by cubical_chai
 cubical_spheres.mktd1                      59267   shared, cited by cubical_chain.mktd1
 cubical_substitutions.mktd1                41282   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_tube.mktd1, program_assignments.mktd1
 cubical_tube.mktd1                         39927   shared, cited by cubical_chain.mktd1, cubical_spheres.mktd1
-dunaev_pair_parts.mktd1                    15428   shared, cited by class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, family_models.mktd1, hoare_triples.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, tree_branches.mktd1
+dunaev_pair_parts.mktd1                    15428   shared, cited by cardinal_regular.mktd1, class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, family_models.mktd1, hoare_triples.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, relation_injections.mktd1, tree_branches.mktd1
 empty_recursion_approximation.mktd1         2361 of    2381 ( 99%)  within budget (SML file deleted)
 family_models.mktd1                         1521 of    5103 ( 29%)  within budget (SML file deleted)
 formula_lists.mktd1                          656   shared, cited by no file
+function_restrictions.mktd1                 2391   shared, cited by cardinal_cofinality.mktd1, relation_injections.mktd1
 hoare_triples.mktd1                        10452   shared, cited by no file
 kuratowski_injectivity.mktd1                3201 of    3235 ( 98%)  within budget (SML file deleted)
 program_assignments.mktd1                  29076   shared, cited by hoare_triples.mktd1
@@ -29,6 +33,7 @@ program_semantics.mktd1                    59579   shared, cited by cubical_chai
 projection_sets.mktd1                       3885 of    4241 ( 91%)  within budget (SML file deleted)
 proper_universe.mktd1                       2511 of    2928 ( 85%)  within budget (SML file deleted)
 regularity.mktd1                            3120 of    3967 ( 78%)  within budget (SML file deleted)
+relation_injections.mktd1                   6245   shared, cited by cardinal_regular.mktd1
 tree_branches.mktd1                        19669   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1
 type_conditionals.mktd1                     1432 of    4821 ( 29%)  within budget (SML file deleted)
 universal_class_cardinality.mktd1           1529 of    4819 ( 31%)  within budget (moved from universe_definitions.ML)
@@ -38,4 +43,4 @@ universe_height.mktd1                       6257 of    6585 ( 95%)  within budge
 unordered_pair_members.mktd1                 764   shared, cited by class_preuniverses.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_substitutions.mktd1, dunaev_pair_parts.mktd1, kuratowski_injectivity.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, tree_branches.mktd1
 unordered_set_pair.mktd1                    1375 of    1703 ( 80%)  within budget (SML file deleted)
 
-total                                     622910 of   65750 (947%)
+total                                     649567 of   86151 (753%)

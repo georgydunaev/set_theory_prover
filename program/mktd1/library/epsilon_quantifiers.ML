@@ -9,7 +9,9 @@
    [WHY] let, not [[phi]] with the eps-term for x: substitution does not enter [[phi]].
    thm_class_comprehension_at_class states comprehension (ComprIff) at an arbitrary class k in the
    same let form; it needs no "k is free for x in phi", since the let keeps k outside [[phi]].
-   It is here because its proof uses the same helpers (transfer, let_intro, let_elim).
+   thm_forall_at_class states in the same form that what holds for all classes holds at a class k:
+     forall (phi : Fm) (k : Class). (forall x. [[phi]]) --> let x = k in [[phi]]
+   The two are here because their proofs use the same helpers (transfer, let_intro, let_elim).
    For the class epsilon epsC (axm_class_epsilon, no sethood anywhere) the laws hold for
    quantifiers over all classes, unguarded:
      (exists x. A)  <->  A(|epsC x. A / x|)        (forall x. A)  <->  A(|epsC x. ~A / x|)
@@ -126,7 +128,14 @@ in
         val kIn = use (use (allE transfer [k, X, K]) (eqSym xk)) xIn
         val backward = use (impI (let_elim gl phi k kIn)) (andE2 (hyp [rhs] rhs))
       in close (allI vk (DefGen.iff_intro (impI forward) (impI backward))) end
+    (* The instance of a universal statement at an arbitrary class k; no condition "k is a set", since the quantifier is over classes *)
+    fun proof_forall_at_class () =
+      let
+        val all = Fa x phi
+        val k = EVar vk
+      in close (allI vk (impI (let_intro [all] phi k (allE (hyp [Eq X k, all] all) [X])))) end
   in
+    val thm_forall_at_class = DefGen.verify "thm_forall_at_class" (proof_forall_at_class ())
     val thm_class_comprehension_at_class = DefGen.verify "thm_class_comprehension_at_class" (proof_comprehension ())
     val thm_exists_via_epsilon = DefGen.verify "thm_exists_via_epsilon" (proof_exists ())
     val thm_forall_via_epsilon = DefGen.verify "thm_forall_via_epsilon" (proof_forall ())

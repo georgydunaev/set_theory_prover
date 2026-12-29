@@ -134,9 +134,11 @@ fun verification_row base_href proof_status =
 fun discouraged_row base_href (ename : string) : string =
   let
     val root = page_root base_href
+    (* a lemma that is the proof of an entry has no page of its own: the link leads to the entry *)
     fun link name =
       let val shown = htCode (html_escape name)
-      in if LinkedComment.has_page name then htAA [htAttr "href" (root ^ entry_proof_page name)] shown else shown end
+          val page = Option.getOpt (HashArray.sub (Mktd1UsedBy.shown_name, name), name)
+      in if LinkedComment.has_page name then htAA [htAttr "href" (root ^ entry_proof_page page)] shown else shown end
     fun links names = String.concatWith ", " (List.map link names)
     fun named what names = if null names then "" else ". " ^ what ^ ": " ^ links names
     fun row label value =

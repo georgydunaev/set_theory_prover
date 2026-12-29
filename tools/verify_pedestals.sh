@@ -323,6 +323,7 @@ slice "4ab2. MKTD3 W-types: formation, sup, wrec and its computation (slice ak, 
 slice "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)" 90 1500 tests/sml_slices/slice_ao_small_types.ML
 slice "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)" 90 1500 tests/sml_slices/slice_ap_strict_mktd2.ML
 slice "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" 90 1500 tests/sml_slices/slice_aq_mktd3_definitions.ML
+slice "4ab7. MKTD3 signatures, levels of propositions, uniqueness of pairs, large types as values (slice as, GitHub #206 to #213)" 90 1500 tests/sml_slices/slice_as_mktd3_signatures.ML
 
 slice "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" 90 1500 tests/sml_slices/slice_af_odl_bootstrap.ML
 slice "4ad. full normalization, bounded conversion and witness inspection (slice ag)" 90 1500 tests/sml_slices/slice_ag_mktd3_normalization.ML

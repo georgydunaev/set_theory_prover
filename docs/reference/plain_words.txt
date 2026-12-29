@@ -586,12 +586,6 @@ Every class that is closed under forming trees contains all of WType(F).
 @ thm_w_type_inversion
 Every element of WType(F) is a tree (a, f) with a label a of F and a function f from the branches of a into WType(F).
 
-@ axm_meta_instantiation
-For every formula 𝛗, every variable v and every term t that is free for v in 𝛗, it is derivable in every theory from every context: if ⟦𝛗⟧ for every v, then ⟦𝛗⟧ with t for v.
-
-@ axm_meta_generalisation
-For every formula 𝛗, every context C and every variable v that does not occur free in C: if 𝛗 is derivable from C, then ‹∀(⦃v⦄:⟦A⟧) ⟦𝛗⟧› is derivable from C in the same theory.
-
 @ axm_meta_conecessitation
 If it is derivable in ℱ from the empty context that a statement of ℱ is derivable, then the statement is derivable.
 
@@ -603,6 +597,9 @@ If it is derivable in ℱ from the empty context that a statement of ℱ is deri
 
 @ thm_class_comprehension_at_class
 For every formula 𝛗 and every class k: k is an element of the class {x | ⟦𝛗⟧} if and only if (k is a set and ⟦𝛗⟧ holds with k for x).
+
+@ thm_forall_at_class
+For every formula 𝛗 and every class k: if ⟦𝛗⟧ for every class x, then ⟦𝛗⟧ holds with k for x.
 
 @ def_reduced_var_subst
 SubstVar(t, x, v) is t if v = x, and it is v otherwise. It is the substitution of t for x in the single variable v, stated for classes.

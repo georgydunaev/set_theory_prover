@@ -345,11 +345,17 @@ struct
             else case List.find (fn (n, _) => n = w) (valueTheorems ()) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w
+      (* [WHY] the lemmas of class_injections.ML bind generated names, which a text cannot write: a fact forall x. P that a rule wants
+         with other names of the leading variables is generalized again over those names *)
+      fun rebind premise fact =
+        let val (v, body) = SeqKitBase.dest_fora premise in allI v (rebind body (allE fact [EVar v])) end
+        handle _ => fact
       (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
          name or in an unfolded definition: both are shown *)
       fun applied step rule fact = step rule fact
         handle Mktd1Error m => raise Mktd1Error m
-             | _ => fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
+             | _ => (case SeqKitBase.dest_impl (concl rule) of (premise, _) => step rule (rebind premise fact)) handle _ =>
+               fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
                                  ^ " does not apply to " ^ AnsiiParser.printAnsiiTruth (concl fact))
     in
       case (w, args) of

@@ -400,7 +400,8 @@ table under \code{nm} (re-entry is permitted only for the identical statement) a
 citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered strictly
 earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
 axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
-the stored proof (\#8220).
+the stored proof (\#8220). \code{release\_proof nm} checks the stored proof as $\proofctor{InT}$ does and then deletes it: the citation
+stays valid, but its proof and its footprints can no longer be read. Only the programs in \code{program/experiments} call it.
 
 \paragraph{Proof aliases ($\proofctor{Alias}$, $\proofctor{Slot}$).}
 A derived rule (an SML function from theorems to a theorem) is recorded as one node
@@ -445,7 +446,7 @@ and no unchecked general definition (transitively across any $\proofctor{Thm}$ c
 $\mathsf{codes}(S)$ is the set of free variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and
 $\mathsf{Theory}$. It is undefined, and the rule is refused, if $S$ has a free variable of sort
 $\mathsf{Variable}$ or $\mathsf{Type}$, if one name is used at two sorts, or if $S$ contains a node
-whose variables the check does not see: $\mathsf{eval}$, a computed antiquotation, context or theory,
+whose variables the check does not see: a computed antiquotation, context or theory,
 $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$. So
 $\proofctor{Omnis}$ accepts a premise with free code variables, and the conclusion has the same free
 variables. The models paper proves this sound (lemma ``Instances of a plain derivation''). For a
@@ -466,8 +467,7 @@ $\F$. No non-logical axiom is stated in a theory variable.
 \code{PedestalDefinitions.new\_general\_definition} emits a closed statement without a conservativity
 check and is restricted by \code{general\_definition\_allowlist}
 (\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
-the reflective conditional schema \indexentry{def_class_conditional} and the reflective metatheoretic
-schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
+the reflective conditional schema \indexentry{def_class_conditional} and the reflective principle
 \indexentry{axm_meta_conecessitation}. Every proof
 depending on an allow-listed entry carries that dependency in \code{Thm.unchecked\_assumptions}.
 
