@@ -6,22 +6,14 @@ use "mktds/mktds_extension_numeral_sums.ML";
 structure MKTDSExtensionNamed =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
-    val element = A.element
-    val points = P.points
     val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
-    fun left_side th = case concl th of Node (_, _, [s, _]) => s | _ => raise MKTDS "left_side"
-    fun cong f e = move (fn u => eq (f (left_side e)) (f u)) e (refl (f (left_side e)))
     val (k, t, s, x, y) = (V "k", V "t", V "s", V "x", V "y")
     val [vk, vt, vs, vx, vy] = List.map Var [k, t, s, x, y]
     val [ht, hs_, hx, hy] = List.map point_of [vt, vs, vx, vy]
@@ -41,7 +33,7 @@ struct
     fun named_term hs th : quoted = let val (t, _) = named_parts th val [t1, t2, a] = parts 3 (name_facts_of hs th)
           in {point = point hs t, is_tree = t1, is_term = t2, absent = a, quotes = t1} end
     (* use gets |- q in points, |- (q, x) is a numeral and |- PA proves t = q *)
-    fun with_name hs th use = members (andE2 (renamed_to (conj (closed_facts (#1 (named_parts th))) (names_numeral (named_parts th))) (opened_fresh th)), fn (hq, th) => use (hq, andE1 th, andE2 th))
+    fun with_name hs th use = cut_members (andE2 (renamed_to (conj (closed_facts (#1 (named_parts th))) (names_numeral (named_parts th))) (opened_fresh th)), fn (hq, th) => use (hq, andE1 th, andE2 th))
     (* the instance of a provable "for all ..., a" for such terms; opaque x: what is known of the other parts, for the name x *)
     fun at_terms hs opaque th qs =
       let val hs = List.map (fn q : quoted => #point q) qs @ hs
@@ -81,7 +73,7 @@ struct
           val facts = andIs [true_tree hs [t1, t2] u, true_term hs [t1, m1, t2, m2] u, allInI (V "w'") points (impI (concl tw)
                 (true_absent (hw :: hs) [tw, t1, t2, impE (allInE a1 hw) tw, impE (allInE a2 hw) tw] (Var (V "w'")) u))]
           val z = f' vx vy
-      in impIs [concl h1, concl h2] (with_name hs h1 (fn (hq, kq, p) => with_name hs h2 (fn (hr, kr, p') => members (at_points numerals_exist [point hs z], fn (hk, kk) =>
+      in impIs [concl h1, concl h2] (with_name hs h1 (fn (hq, kq, p) => with_name hs h2 (fn (hr, kr, p') => cut_members (at_points numerals_exist [point hs z], fn (hk, kk) =>
            let val hs = hq :: hr :: hk :: point hs z :: hs
                val e = impEs (at_points provable_ [hy, hx, hq, hr, hk]) [kq, kr, kk]
                val law = at_terms hs nothing law [named_term hs h1, numeral_term hs kq, named_term hs h2, numeral_term hs kr, numeral_term hs kk]

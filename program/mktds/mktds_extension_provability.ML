@@ -4,7 +4,7 @@ use "mktds/mktds_extension_trees.ML";
 structure MKTDSExtensionProvability =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSCertificates
     structure E = MKTDSArithmeticEquations
@@ -19,20 +19,13 @@ struct
     structure TP = MKTDSTreeProofs
     structure W = MKTDSExtensionValues
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionTrees
-    val element = A.element
-    val points = P.points
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    (* [WHY] cut: MKTDSExtensionOrder.most_by takes for each variable the hypothesis that it is a point *)
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
     val [f, g, t, u] = List.map V ["f", "g", "t", "u"]
     val [vf, vg, vt, vu] = List.map Var [f, g, t, u]
     val [hf, hg, ha, ht] = List.map point_of [vf, vg, va, vt]
     (* th: "for some x up to .., some y up to .., p": use gets |- x in points, ... and p *)
     fun opened_bounded th use =
       let fun go hs th = case concl th of
-              Node ("ExIn", _, _) => members (th, fn (hx, th) => go (hx :: hs) (andE2 th))
+              Node ("ExIn", _, _) => cut_members (th, fn (hx, th) => go (hx :: hs) (andE2 th))
             | _ => use (List.rev hs) th
       in go [] th end
     (* the second part of a certificate, at the points for its variables *)
@@ -53,7 +46,6 @@ struct
     val predicate_reading = R.reading short_env predicate
     val () = define_form ("isProofNumberIn", ["h", "a"], #2 (F.sides predicate_reading))
     fun proof_number n = sy "isProofNumberIn" [vh_, n]
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
     (* a reading with a symbol u for what it says *)
     fun with_symbol u q = let val ys = body_variables u in F.iff_trans (other_names q (right_side (unfold ys u))) (iffI (fold ys u) (unfold ys u)) end
     (* the reading of the formula c, which is written with the one symbol f and has the only free variable x, as holds_ n, where n is the value of x.
@@ -117,7 +109,7 @@ struct
             val hj = point [hf, hg] j
             val every = assume all_
             val env = R.environment_of [(F.x_, hn)]
-            val th = members (allInE Q.correct_sets_exist hj, fn (ha0, th) => members (th, fn (hb0, own) =>
+            val th = cut_members (allInE Q.correct_sets_exist hj, fn (ha0, th) => cut_members (th, fn (hb0, own) =>
               let
                 val y0 = R.point_pair (element ha0) (R.point_pair (element hb0) j)
                 val hy0 = point [ha0, hb0, hf, hg] y0
@@ -149,7 +141,7 @@ struct
     (* ---- the formula code_provable ---- *)
     val () = define_form ("isProvableIn", ["h", "t"], ex_in f points (proves_point (vf, vt)))
     fun provable_point t = sy "isProvableIn" [vh_, t]
-    fun with_proof h use = members (open_def_with [fresh ()] h, use)                       (* use gets |- f in points and |- f is a proof of t *)
+    fun with_proof h use = cut_members (open_def_with [fresh ()] h, use)                       (* use gets |- f in points and |- f is a proof of t *)
     fun provable_by hf h = case concl h of
         Node (_, _, [_, Node (_, _, [_, _, t])]) => let val z = fresh () in close_def_with [z] (provable_point t) (exInI z (proves_point (Var z, t)) hf h) end
       | _ => raise MKTDS "provable_by"

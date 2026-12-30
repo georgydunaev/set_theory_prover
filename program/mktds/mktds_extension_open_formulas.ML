@@ -4,7 +4,7 @@ use "mktds/mktds_extension_instances.ML";
 structure MKTDSExtensionOpenFormulas =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -16,25 +16,13 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionInstances
-    val element = A.element
-    val points = P.points
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
+    open MKTDSExtensionTuples.Words
     val (k, n, q, f, a, c, x) = (V "k", V "n", V "q", V "f", V "a", V "c", V "x")
     val [vk, vn, vq, vf, va, vc, vx] = List.map Var [k, n, q, f, a, c, x]
     val [hk, hn, hq, hf, ha, hc, hx] = List.map point_of [vk, vn, vq, vf, va, vc, vx]
-    val [xx, xy, xz, _, _, _] = List.map v rule_names
-    val [n1, n2, n3, _, _, _] = rule_names
     val n_ = bound_name
-    val xn = v n_
-    fun number f us = sy ("number_" ^ f) us
-    fun p_imp a b = symbol "code_imp" [a, b]
     fun p_for a t = symbol "code_for_term" [a, t]
     fun says_proof s t = number "says_proof" [s, t]
-    val truth_ = truth_predicate
     val [ta, tc, tq] = List.map (assume o tree) [va, vc, vq]
   in
     (* ---- in an extension: a at the term q is "for all n_, if n_ = q then a" ---- *)
@@ -78,7 +66,7 @@ struct
     fun closed_value_of env r = R.value_name (R.value env r)
     fun at_intro a n hq kq th = folded_ (provable_at a n) (exInI k (conj (numeral vk n) (provable_point (p_for a vk))) hq (andI2 kq th))
     fun with_at th use = case concl th of          (* use gets |- q in points, |- q is the numeral of n and |- a is provable at q *)
-        Node (_, _, [_, a, n]) => members (renamed_to (some_numeral (a, n)) (opened_fresh th), fn (hq, th) => use (hq, andE1 th, andE2 th)) | _ => raise MKTDS "with_at"
+        Node (_, _, [_, a, n]) => cut_members (renamed_to (some_numeral (a, n)) (opened_fresh th), fn (hq, th) => use (hq, andE1 th, andE2 th)) | _ => raise MKTDS "with_at"
     fun symbol_for p reading_ =           (* |- reading <-> p, where p is defined as this *)
       let val (_, q) = F.sides reading_ val d = right_side (unfold (body_variables p) p)
           val out = let val h = assume q in impI q (folded_ p (renamed_to d h)) end

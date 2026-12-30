@@ -5,7 +5,7 @@ use "mktds/mktds_open_provability.ML";
 structure MKTDSConsistencySelector =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -18,18 +18,8 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas MKTDSOpenProvability
-    val element = A.element
-    val points = P.points
+    open MKTDSExtensionTuples.Words
     val shows = E.shows
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun code_tree hc = allInE M.codes_are_trees (R.plain_is_code hc)
-    val [xx, xy, xz, _, _, _] = List.map v rule_names
-    val [n1, n2, n3, _, _, _] = rule_names
-    fun number f us = sy ("number_" ^ f) us
-    val truth_ = truth_predicate
     val [hr, hr', _] = R.closed_variables
     val [r, r'] = List.map element [hr, hr']
     val ha = assume (mem va M.trees)
@@ -53,14 +43,14 @@ struct
                  in case q of
                       Node ("Not", _, [p]) => notI p (notE h (case concl h of Node (_, _, [b]) => back b (move (fn w => proves_point (w, P.point r)) e (assume p)) | _ => raise MKTDS "answer"))
                     | _ => move (fn w => proves_point (w, P.point r)) (sym e) (yes h) end) | _ => raise MKTDS "answer_at_numerals")
-        val e' = point_of_quotation (r', code_tree (R.over [] c))
+        val e' = point_of_quotation (r', plain_tree (R.over [] c))
         val pr = tree_point_in (#tree number_r)
         val name_r = name_of_r ha
         val (_, th) = open_theorem (oimp c (provable_formula r')) (fn hn => fn q =>
           let val (p1, p2) = implication q
               val n = element hn val h = assume p1
               val u = symbol "says_proof" [n, P.point r]
-          in impI p1 (members (at_points numerals_exist [hn], fn (hk, kk) =>
+          in impI p1 (cut_members (at_points numerals_exist [hn], fn (hk, kk) =>
                let val hs = [hk, hn, pr, point_theorem hr, tree_point_in (#tree at_c)]
                    val name_n = name_of_numeral hs kk
                    val t = symbol "number_says_proof" [element hk, element pr]
@@ -76,7 +66,7 @@ struct
       answer_at_numerals (no_proof_, oneg) (fn hs => fn h => fn (u, t) => fn name => use_law untrue_is_refuted_at hs [u, t] [h, name])
     fun everywhere ht th hn =           (* |- a is provable at the numeral of n, from |- a is provable *)
       let val pa = tree_point_in ht
-      in members (at_points numerals_exist [hn], fn (hq, kq) => at_intro (element pa) (element hn) hq kq
+      in cut_members (at_points numerals_exist [hn], fn (hq, kq) => at_intro (element pa) (element hn) hq kq
            (use_law provable_everywhere [hq, pa] [element pa, element hq] [is_tree ht, #is_tree (numeral_term [hq, hn] kq), th])) end
     val proofs_give_provability =       (* a in trees, r its quotation: PA proves "n_ is a proof of a" --> "a is provable at the numeral of n_" *)
       let val e = point_of_quotation (r, ha)
@@ -108,7 +98,7 @@ struct
                   let val z = fresh () val hz = point_of (Var z) val [p1, p2] = List.map (put [] (Var z) x) [p1, p2]
                   in renamed_to q (allInI z points (impI p1 (renamed_to p2 (falsity_at (said (assume p1) hz) (hz, hn))))) end
               | _ => raise MKTDS "provable_falsity")
-          val th = move provable_point (point_of_tree_term [#tree at_r] (element hc)) (impE (allInE theorem_is_provable (code_tree hc)) th)
+          val th = move provable_point (point_of_tree_term [#tree at_r] (element hc)) (impE (allInE theorem_is_provable (plain_tree hc)) th)
       in instance_gives ([at_r], th) (#point at_r) end
 
     (* ---- isProofFormula ---- *)
@@ -127,7 +117,7 @@ struct
     val nothing_in = fn p => fn _ => p
     val falsity_to_falsity = quantified (r, hbot, falsity_everywhere) code_bot nothing_in
     val B = provable_formula r                                       (* with r for falsity: "falsity is provable at the numeral of n_" *)
-    val hB = code_tree (R.over [] B)
+    val hB = plain_tree (R.over [] B)
     val provable_to_falsity = quantified (r', hB, provable_falsity_everywhere) code_bot nothing_in
     val provable_to_provable = quantified (r', hB, provable_falsity_everywhere) B falsity_at
     val quantified_provable = at_quotations (for_closed [hr, hr'] (impIs [own (r, code_bot), own (r', B)] (andI2 provable_to_falsity provable_to_provable)))
@@ -150,8 +140,8 @@ struct
         val a = element ht
         val e = formula_of ht
         val pe = plain_formula ht
-        val te = code_tree pe
-        val tn = code_tree (R.over [pe] (oneg e))
+        val te = plain_tree pe
+        val tn = plain_tree (R.over [pe] (oneg e))
         val two = boxed_ ht (fn w => shows (oimp e w)) (at_quotations (allInE proofs_give_provability ht) [ht])
         val three = boxed_ te (fn w => shows (oimp e w)) (at_quotations (allInE proofs_are_recognised ht) [ht, te])
         val four = boxed_ tn (fn w => shows (oimp (oneg e) w)) (at_quotations (allInE other_numbers_are_recognised ht) [ht, tn])
@@ -172,7 +162,7 @@ struct
     (* the same for "falsity is provable at the numeral of n_" *)
     val provability_proof_formula =
       let val eb = value_of_tree hbot
-          val hB = code_tree (allInE formula_is_plain (closed_number (quotation_number hbot)))
+          val hB = plain_tree (allInE formula_is_plain (closed_number (quotation_number hbot)))
           val B = element hB
           val both = quantified_provable [hbot, hB]
           fun goal a = sy "isProofFormula" [code_proof_of (Pr.quotation a), a, b, A.pa]
@@ -246,7 +236,7 @@ struct
           val th = A.in_pa sets c (App (Known (allInE provable_has_least_proof hr), Known h))
       in for_closed [hr] (impI (concl h) (A.generalised (F.name_of bound_name) th)) end
     val consistency_selector_is_total =  (* PA proves: each n_ has exactly one least proof of "n_ is no proof of falsity", at the numeral of n_ *)
-      let val tn = code_tree (R.over [plain_formula hbot] (oneg e_bot))
+      let val tn = plain_tree (R.over [plain_formula hbot] (oneg e_bot))
           val scheme = move shows (value_of_tree tn) consistency_scheme_provable_in_arithmetic
       in impE (allInE everywhere_exactly_one (closed_number (quotation_number tn))) scheme end
   end

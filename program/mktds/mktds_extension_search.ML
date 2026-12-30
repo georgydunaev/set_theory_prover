@@ -4,7 +4,7 @@ use "mktds/mktds_extension_refutation.ML";
 structure MKTDSExtensionSearch =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -16,23 +16,10 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation
-    val element = A.element
-    val points = P.points
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
+    open MKTDSExtensionTuples.Words
     val (k, m, n, s, t, x) = (V "k", V "m", V "n", V "s", V "t", V "x")
     val [vk, vm, vn, vs, vt, vx] = List.map Var [k, m, n, s, t, x]
     val [hk, hm, hn, hs_, ht, hx] = List.map point_of [vk, vm, vn, vs, vt, vx]
-    val [xx, xy, xz, _, _, _] = List.map v rule_names
-    val [n1, n2, n3, _, _, _] = rule_names
-    val (equal, succ) = (A.equal, A.succ)
-    val xn = v bound_name
-    val (pa_pair, pair_) = (F.pa_pair, R.point_pair)
-    fun p_pair s t = symbol "pa_pair" [s, t]
-    fun number f us = sy ("number_" ^ f) us
-    val truth_ = truth_predicate
     val env0 = R.environment_of []
   in
     (* ---- no step by any rule ---- *)
@@ -192,7 +179,7 @@ struct
              fun by_name (r : J.rule, _, _) th =
                let
                  fun go hs small th = case concl th of
-                     Node ("ExIn", _, _) => members (th, fn (h, th) => go (h :: hs) (andE1 th :: small) (andE2 th))
+                     Node ("ExIn", _, _) => cut_members (th, fn (h, th) => go (h :: hs) (andE1 th :: small) (andE2 th))
                    | q =>
                      let
                        val e_n :: facts = parts (length (conjuncts q)) th
@@ -243,7 +230,7 @@ struct
                           in all_points [s, t] (impI (concl h') (impEs (at_points step_is_impossible [hm, hi, hs_, ht]) [name, below, no, name_of_numeral [ht, hs_] h'])) end
               val steps = renamed_to (all_steps (#point no_step) vi) steps
               val b = bound_number m
-              val th = members (at_points numerals_exist [point hs b], fn (hq, kq) =>
+              val th = cut_members (at_points numerals_exist [point hs b], fn (hq, kq) =>
                 let val hs = hq :: hs
                     val none = impE (at_points (impEs (at_points search_is_provable [point hs b, hm, hi]) [h, steps]) [hq]) kq
                     val named_b = name_of_numeral (point hs b :: hs) kq

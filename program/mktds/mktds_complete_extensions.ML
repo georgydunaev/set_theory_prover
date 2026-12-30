@@ -118,7 +118,7 @@ struct
         val (hg, hp, hn) = (assume (mem vg codes), assume (possible vg), assume (mem vn numerals))
         val goal = ex h (next_stage vh vn vg)
         fun stage h facts = exI (V "h") (next_stage vh vn vg) h (close_def_with [c] (next_stage h vn vg) (andIs facts))
-        fun tree h = allInE M.codes_are_trees h
+        fun tree h = M.code_tree h
         val some = ex_in c codes (has vc vn)
         val hc = assume (mem vc codes)
         val no_code = two_cases some
@@ -175,7 +175,7 @@ struct
         val h0 = allInE (open_def (allInE (open_def (List.nth (us, 1))) ha)) zero_in
         val inside = K.least_induction ("isTreeClosed", trees) (fn u => mem u universe)
           [fn _ => h0, fn _ => ha, K.binary (fn (_, h1) => fn (_, h2) => Model.pair_in_universe us h1 h2)]
-        val below = close_def_with [x] (sub codes universe) (allInI x codes (allInE inside (allInE M.codes_are_trees (assume (mem vx codes)))))
+        val below = close_def_with [x] (sub codes universe) (allInI x codes (allInE inside (M.code_tree (assume (mem vx codes)))))
       in Model.included_in su below end)
     fun choices n g = class x (conj (mem vx codes) (next_stage vx n g))
     val () = define_term ("next_code", ["n", "g"], choice (choices vn vg))
@@ -364,7 +364,7 @@ struct
           let val (gn, pn) = facts_at hn val s = stage (element hn) vg
           in notE (open_def pn) (A.in_pa [set_of gn] (oneg s) (Lam (s, App (Known th, Hyp s)))) end))
         (* the stage that decides the code c *)
-        fun deciding hc k = members (allInE M.trees_have_numbers (allInE M.codes_are_trees hc), fn (hn, number) =>
+        fun deciding hc k = members (allInE M.trees_have_numbers (M.code_tree hc), fn (hn, number) =>
           let val cs = List.nth (parts 4 (open_def (next_at hn)), 3)
           in k (E.succ_numeral hn, open_def (impE (allInE cs hc) number)) end)
         val decided_ = allInI c codes (deciding hc (fn (hm, th) =>

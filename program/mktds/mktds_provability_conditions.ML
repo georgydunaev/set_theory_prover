@@ -5,7 +5,7 @@ use "mktds/mktds_extension_conditions.ML";
 structure MKTDSProvabilityConditions =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure E = MKTDSArithmeticEquations
@@ -20,17 +20,9 @@ struct
     structure TP = MKTDSTreeProofs
     structure X = MKTDSExtensionReflection
     open MKTDSExtensionArithmetic MKTDSExtensionTrees MKTDSExtensionProvability
-    val element = A.element
-    val points = P.points
     val shows = E.shows
     val v = A.variable
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
     fun result_of h = case concl h of Node (_, _, e :: _) => e | _ => raise MKTDS "result_of"
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun code_tree hc = allInE M.codes_are_trees hc
     val (w_, y_, u_) = (F.w_, F.y_, F.u_)
     val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
@@ -138,7 +130,7 @@ struct
               val [number_, sq, put_, forth, back] = parts 5 th
               val (g1, b1) = (element hg, result_of put_)
               val hr1 = E.closed_numeral hn
-              val tg = code_tree hg
+              val tg = M.code_tree hg
               val says_ = impEs (allInE (allInE (allSetE (allInE (allInE unprovable_says tg) ta) sq) hr1) closed_a) [refl qa, number_]
               val f1 = (case concl put_ of Node (_, _, [_, c, _, _]) => c | _ => raise MKTDS "fixed points")
               val at_n = impE (allE b1 (allE f1 (allInE instance_at_number hr1))) put_

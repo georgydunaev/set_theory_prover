@@ -4,7 +4,7 @@ use "mktds/mktds_extension_numerals.ML";
 structure MKTDSExtensionNumeralSums =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure F = MKTDSArithmeticFormulas
@@ -14,20 +14,13 @@ struct
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals
-    val element = A.element
-    val points = P.points
     val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
     val [q, r, s, x, y] = List.map V ["q", "r", "s", "x", "y"]
     val [vq, vr, vs, vx, vy] = List.map Var [q, r, s, x, y]
     val [hq, hr, hs_, hx, hy] = List.map point_of [vq, vr, vs, vx, vy]
     val w' = V "w'"
     val (n_, y_, u_, w_, t_) = (F.n_, F.y_, F.u_, F.w_, F.t_)
     val [xn, xy, xu, xw, xt] = List.map v [n_, y_, u_, w_, t_]
-    fun number f us = sy ("number_" ^ f) us
     val env0 = R.environment_of []
   in
     (* ---- one numeral for each number ---- *)
@@ -41,7 +34,7 @@ struct
     val numerals_exist =
       number_induction (R.exists y_ (code_numeral xy xn)) (fn m => ex_in w' points (numeral (Var w') m))
         (exInI w' (numeral (Var w') zero_) (point [] n0) zero_is_numeral)
-        (fn (hm, ih) => members (ih, fn (h1, h) => exInI w' (numeral (Var w') (next (element hm))) (point [h1] (next_point (element h1))) (impE (at_points next_is_numeral [h1, hm]) h)))
+        (fn (hm, ih) => cut_members (ih, fn (h1, h) => exInI w' (numeral (Var w') (next (element hm))) (point [h1] (next_point (element h1))) (impE (at_points next_is_numeral [h1, hm]) h)))
     val numeral_is_unique =
       number_induction (code_all_ [y_, u_] (oimp (code_numeral xy xn) (oimp (code_numeral xu xn) (A.equal xy xu))))
         (fn m => alls_in [q, r] (imps [numeral vq m, numeral vr m] (eq vq vr)))
@@ -103,7 +96,7 @@ struct
       in (hc, shown (proved_by_completeness hc (impE (iffE2 i) (renamed_to q (prove q))))) end
     (* |- the point of c is provable in h, written with the symbols of c *)
     fun provable_theorem (hc, th) =
-      let val tc = allInE M.codes_are_trees (R.plain_is_code hc)
+      let val tc = plain_tree hc
       in move provable_point (point_of_tree_term [] (element hc)) (impE (allInE theorem_is_provable tc) th) end
     fun at_numerals hs th ks =
       let fun go _ [] th = th | go before_ (k :: ks) th = go (before_ @ [k]) ks (instantiated hs k (fn x => List.map (opaque_quoted x) before_) th) in go [] ks th end
@@ -173,7 +166,7 @@ struct
       (fn (hm, ih) => fn [k1, _, k3] => (fn (h1, k2) =>
          let val m = element hm val hs = hm :: h1 :: hs3
              val w = product vx m val hw = point hs w
-         in members (at_points numerals_exist [hw], fn (h4, k4) =>
+         in cut_members (at_points numerals_exist [hw], fn (h4, k4) =>
               let val hs = h4 :: hw :: hs
                   val th = impEs (at_points ih [hx, hq, h1, h4]) [k1, k2, k4]
                   val k3 = move (numeral vs) (at_points P.product_next [hx, hm]) k3

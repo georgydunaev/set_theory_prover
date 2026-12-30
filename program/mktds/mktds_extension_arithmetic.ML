@@ -18,7 +18,6 @@ struct
     val (n_, a_, b_, c_, d_) = (F.n_, F.a_, F.b_, F.c_, F.d_)
     val [xn, xa, xb, xc, xd] = List.map A.variable [n_, a_, b_, c_, d_]
     val law = MKTDSArithmeticLaws.renamed
-    fun lhs th = case concl th of Node (_, _, [s, _]) => s | _ => raise MKTDS "lhs"
   in
     (* the points, and the theorem or hypothesis that v is one *)
     val (element, points) = (A.element, P.points)
@@ -181,11 +180,11 @@ struct
     fun combine hs eqs (u, v) =
       let
         fun all_ f = List.foldr (fn (p, e) => sum (f p) e) zero_ eqs
-        val (left, right) = (all_ (fn (c, th) => product c (lhs th)), all_ (fn (c, th) => product c (right_side th)))
+        val (left, right) = (all_ (fn (c, th) => product c (left_side th)), all_ (fn (c, th) => product c (right_side th)))
         fun same [] = refl zero_
           | same ((c, th) :: more) =
               let val rest = same more
-              in trans (cong (fn w => sum (product c w) (lhs rest)) th) (cong (sum (product c (right_side th))) rest) end
+              in trans (cong (fn w => sum (product c w) (left_side rest)) th) (cong (sum (product c (right_side th))) rest) end
         val e = trans (ring hs (sum u right) (sum v left)) (cong (sum v) (same eqs))                    (* u + right = v + right *)
       in impE (at_points sums_cancel [point hs u, point hs v, point hs right]) e end
     (* Bot from |- S(u) = 0 *)
