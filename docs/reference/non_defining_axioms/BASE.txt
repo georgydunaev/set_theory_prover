@@ -1,0 +1,10 @@
+# BASE: the axioms that define no symbol (3)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+double_negation
+    Double negation elimination: the logic is classical.
+set_exists
+    There is a set.
+regularity
+    A class with an element has an element that is disjoint from it.

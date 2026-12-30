@@ -1,0 +1,18 @@
+# ZFCT: the axioms that define no symbol (7)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+foundation
+    A set with an element has an element that is disjoint from it.
+pairing
+    For all x and y there is a set that contains both.
+union
+    For each a there is a set that contains the elements of the elements of a.
+power_set
+    For each a there is a set that contains the subsets of a.
+separation
+    The elements of a with the property P are a set.
+replacement
+    If P relates each element of a to exactly one set, there is a set that contains these sets.
+choice
+    For a set of nonempty disjoint sets there is a set that has exactly one element in common with each.

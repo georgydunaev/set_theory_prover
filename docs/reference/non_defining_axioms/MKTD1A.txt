@@ -1,0 +1,14 @@
+# MKTD1A: the axioms that define no symbol (5)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+axm_discourse_non_empty
+    At least one class exists.
+axm_heredity
+    A subclass of a set is a set.
+axm_regularity
+    If 𝒫(X) ⊆ X, then V ⊆ X.
+axm_size_limitation_elim
+    If X ∈ V, then |X| ≺ |V|.
+axm_size_limitation_intro
+    If |X| ≺ |V|, then X ∈ V.

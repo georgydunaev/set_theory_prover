@@ -9,7 +9,9 @@
 # such comments.
 #   background: SYMBOL ...   symbols that the rule passes over when the axiom has another one
 #   ROW ... : SYMBOL         these axioms (or rules) belong to that symbol; a row may end with * for all that begin so
-#   ROW ... : none           these axioms say something about several older symbols and define none of them
+#   ROW: none | TEXT         this axiom says something about several older symbols and defines none of them. TEXT is what it
+#                            states; tools/non_defining_axioms.py writes the lists of these axioms, one file per system
+# MKTD1B, ROCQ, AnTT, HiObTT, CuAgda and SimplexTT have rules and no axioms, so they have no part.
 
 @ MKTD1A
 background: forall-binder quotation antiquotation
@@ -25,14 +27,141 @@ rul_exists_instantiation rul_exists_abstraction: exists-binder
 axm_enc_*: enc
 # the metalevel axioms say what is derivable
 axm_meta_*: turnstile-derivability
-# there is a class; a subclass of a set is a set; the axiom of regularity; a class is a set if it is smaller than V
-axm_discourse_non_empty axm_heredity axm_regularity axm_size_limitation_*: none
+axm_discourse_non_empty: none | At least one class exists.
+axm_heredity: none | A subclass of a set is a set.
+axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
+axm_size_limitation_elim: none | If X ∈ V, then |X| ≺ |V|.
+axm_size_limitation_intro: none | If |X| ≺ |V|, then X ∈ V.
 
 @ MKTD3
 # the row that declares membership; so is that of every symbol with a Type block
 axm_extensionality: In_formation
 # equality of functions: equal values give equal functions
 pst_funext pst_funext_small: Id_formation
-axm_heredity axm_regularity axm_size_limitation: none
-# the logic is classical
-pst_dneg_elim pst_peirce: none
+axm_heredity: none | A subclass of a set is a set.
+axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
+axm_size_limitation: none | If |X| ∈ |V|, then X is a set.
+pst_dneg_elim: none | Double negation elimination: the logic is classical.
+pst_peirce: none | Peirce's law: the logic is classical.
+
+@ MKTD2
+axm_extensionality: In
+pst_funext_small: Id
+axm_heredity: none | A subclass of a set is a set.
+axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
+axm_size_limitation: none | If |X| ∈ |V|, then X is a set.
+pst_dneg_elim: none | Double negation elimination: the logic is classical.
+pst_peirce: none | Peirce's law: the logic is classical.
+
+@ NBGT
+weakening frege: implication
+instantiation quantified_implication: forall
+refl leibniz: equality
+extensionality: membership
+upair_members pairing: upair
+mem_rel_members: mem_rel
+intersection: inter
+complement: compl
+domain: dom
+product_by_v: cross_v
+circular_permutation: circ
+transposition: transp
+image_members replacement: image
+union_members union_set: union
+power_members power_set: power
+infinity omega_inductive omega_least: omega
+global_choice: choice
+tarski universe_contains universe_least: universe
+double_negation: none | Double negation elimination: the logic is classical.
+regularity: none | A set with an element has an element that is disjoint from it.
+
+@ BASE
+weakening frege: implication
+instantiation quantified_implication: forall
+refl leibniz: equality
+extensionality: membership
+comprehension_elim comprehension_intro: class_term
+replacement: image
+union_set: union
+global_choice: choice
+tarski: isClassUniverse
+double_negation: none | Double negation elimination: the logic is classical.
+set_exists: none | There is a set.
+regularity: none | A class with an element has an element that is disjoint from it.
+
+@ MKTDS
+refl leibniz: equality
+extensionality: membership
+comprehension_elim comprehension_intro: class_term
+replacement: image
+union_set: union
+global_choice: choice
+tarski: isClassUniverse
+double_negation: none | Double negation elimination: the logic is classical.
+set_exists: none | There is a set.
+regularity: none | A class with an element has an element that is disjoint from it.
+
+@ ZFCT
+extensionality: In
+infinity: isInductive
+tarski: isUniverse
+foundation: none | A set with an element has an element that is disjoint from it.
+pairing: none | For all x and y there is a set that contains both.
+union: none | For each a there is a set that contains the elements of the elements of a.
+power_set: none | For each a there is a set that contains the subsets of a.
+separation: none | The elements of a with the property P are a set.
+replacement: none | If P relates each element of a to exactly one set, there is a set that contains these sets.
+choice: none | For a set of nonempty disjoint sets there is a set that has exactly one element in common with each.
+
+@ LEAN3
+propext: Eq_formation
+Quot_sound: Quot_formation
+choice_typing: Nonempty_formation
+
+@ LEAN4
+propext: Eq_formation
+Quot_sound: Quot_formation
+choice_typing: Nonempty_formation
+
+@ HoTT
+# which types are equal elements of a universe
+univalence: U_formation
+
+@ DIHoTT
+univalence: U_formation
+leq_isProp leq_refl leq_trans leq_antisym leq_total: Leq_formation
+leq_first: i0_introduction
+leq_last ends_differ: i1_introduction
+nat_discrete: Nat_formation
+
+@ ISABELLE
+refl subst ext eq_reflection: eq_formation
+the_eq_trivial: The_formation
+impI mp: implies_formation
+mem_Collect_eq Collect_mem_eq: Collect_introduction
+someI: Eps_formation
+Suc_Rep_inject Suc_Rep_not_Zero_Rep: Suc_Rep_introduction
+typedef_nat: nat_formation
+True_or_False: none | Each proposition is equal to True or to False: the logic is classical.
+
+@ Metamath
+ax_1 ax_2: wi_typing
+ax_3: wn_typing
+df_bi: wb_typing
+df_an: wa_typing
+df_or: wo_typing
+df_ex: wex_typing
+ax_4 ax_5 ax_10 ax_11: wal_typing
+ax_6 ax_7 ax_12 ax_13 df_cleq: wceq_typing
+ax_8 ax_9 df_clel ax_ext: wcel_typing
+df_sb: wsb_typing
+df_clab: cab_typing
+ax_rep: none | Replacement: the images of the elements of a set under a functional relation are a set.
+ax_sep: none | Separation: the elements of a set with a property are a set.
+ax_nul: none | There is a set without elements.
+ax_pow: none | For each x there is a set that contains the subsets of x.
+ax_pr: none | For all x and y there is a set that contains both.
+ax_un: none | For each x there is a set that contains the elements of the elements of x.
+ax_reg: none | A set with an element has an element that is disjoint from it.
+ax_inf: none | There is an infinite set.
+ax_ac: none | The axiom of choice.

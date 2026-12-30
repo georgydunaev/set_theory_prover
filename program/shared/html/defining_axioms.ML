@@ -20,14 +20,17 @@ struct
       val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll file) before TextIO.closeIn file
       fun read line =
         if words line = [] orelse String.isPrefix "#" line then NONE
-        else case String.fields (fn c => c = #":") line of
-                 ["background", symbols] => SOME (Background (words symbols))
-               | [rows, symbol] =>
-                   (case words symbol of
-                        ["none"] => SOME (Belongs (words rows, NONE))
-                      | [s] => SOME (Belongs (words rows, SOME s))
-                      | _ => raise Fail (source ^ ": one symbol or none: " ^ line))
-               | _ => raise Fail (source ^ ": not a line of the form ROWS: SYMBOL: " ^ line)
+        else
+          let
+            val (before_, rest) = Substring.splitl (fn c => c <> #":") (Substring.full line)
+            val _ = if Substring.isEmpty rest then raise Fail (source ^ ": not a line of the form ROWS: SYMBOL: " ^ line) else ()
+            (* after a sign | the line says what the axiom states, for tools/non_defining_axioms.py *)
+            val after = Substring.string (Substring.takel (fn c => c <> #"|") (Substring.triml 1 rest))
+          in case (words (Substring.string before_), words after) of
+                 (["background"], symbols) => SOME (Background symbols)
+               | (rows, ["none"]) => SOME (Belongs (rows, NONE))
+               | (rows, [s]) => SOME (Belongs (rows, SOME s))
+               | _ => raise Fail (source ^ ": one symbol or none: " ^ line) end
       fun find [] = NONE
         | find (line :: rest) = if line = "@ " ^ system then SOME (body rest) else find rest
       and body [] = []
@@ -35,8 +38,9 @@ struct
     in Option.map (List.mapPartial read) (find lines) end
 
   fun member xs x = List.exists (fn y => y = x) xs
+  fun distinct xs = List.rev (List.foldl (fn (x, seen) => if member seen x then seen else x :: seen) [] xs)
   fun first_word kind = case String.tokens Char.isSpace kind of w :: _ => w | [] => ""
-  fun is_axiom (r : outline_row) = member ["Axm", "Pst"] (first_word (#kind r))
+  fun is_axiom (r : outline_row) = member ["Axm", "AxmSch", "Pst"] (first_word (#kind r))
   (* A row that is a statement declares no symbol. The formation rule of a Type block does: it is the first row of the block,
      and the sign of the type leads to it. *)
   fun is_symbol (r : outline_row) =
@@ -58,7 +62,8 @@ struct
             val all = rows tree
             val names = List.map (#name o #2) all
             val symbols = List.filter (is_symbol o #2) all
-            val symbol_names = List.map (#name o #2) symbols
+            (* by hand a rule may be named too, such as wn_typing of Metamath, which gives the sign wn its type *)
+            val declared = List.map (#name o #2) (List.filter (not o is_axiom o #2) all)
             fun known what xs x = if member xs x then () else raise Fail (source ^ ": " ^ system ^ " has no " ^ what ^ " " ^ x)
             fun fits name pattern =
               if String.isSuffix "*" pattern then String.isPrefix (String.substring (pattern, 0, size pattern - 1)) name
@@ -66,7 +71,7 @@ struct
             val background = List.concat (List.mapPartial (fn Background xs => SOME xs | _ => NONE) lines)
             val corrections = List.concat (List.mapPartial
               (fn Belongs (ps, s) => SOME (List.map (fn p => (p, s)) ps) | _ => NONE) lines)
-            val _ = List.app (known "symbol" symbol_names) (background @ List.mapPartial #2 corrections)
+            val _ = List.app (known "symbol" declared) (background @ List.mapPartial #2 corrections)
             val _ = List.app (fn (p, _) => if List.exists (fn n => fits n p) names then () else known "row" names p) corrections
             fun last_declared (r : outline_row) =
               let
@@ -86,7 +91,8 @@ struct
                 | NONE => if is_axiom r then last_declared r else NONE
             val pairs = List.mapPartial (fn (_, r) => Option.map (fn s => (s, #name r)) (symbol_of r)) all
           in List.mapPartial (fn s => case List.filter (fn (t, _) => t = s) pairs of
-                                          [] => NONE | found => SOME (s, List.map #2 found)) symbol_names end
+                                          [] => NONE | found => SOME (s, distinct (List.map #2 found))) (distinct declared) end
+  (* [WHY] distinct: BASE has theorems with the names of its axioms, and MKTD2 shows its axioms of classes in two sections. *)
 
   (* More links than this in one comment are too many. The axioms then stand together in the outline, and the comment
      names the first one. *)
@@ -116,13 +122,16 @@ struct
         else if together names then label names ^ shown (hd names) ^ " and the " ^ Int.toString (length names - 1) ^ " after it"
         else raise Fail (source ^ ": " ^ system ^ ": more than " ^ Int.toString most ^
                          " axioms for one symbol, and they do not stand together: " ^ String.concatWith ", " names)
+      (* a name that two rows have, as forall in BASE, means the first one *)
+      val waiting = ref table
       fun add (OlItem r) =
-            (case List.find (fn (s, _) => s = #name r) table of
+            (case List.find (fn (s, _) => s = #name r) (!waiting) of
                  NONE => OlItem r
                | SOME (_, names) =>
+                   (waiting := List.filter (fn (s, _) => s <> #name r) (!waiting);
                    OlItem {name = #name r, kind = #kind r, number = #number r,
                            html = #html r ^ "  " ^ htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ comment link names) ^ "\n",
-                           text = #text r ^ "  " ^ outline_comment_text (comment (fn n => n) names) ^ "\n"})
+                           text = #text r ^ "  " ^ outline_comment_text (comment (fn n => n) names) ^ "\n"}))
         | add (OlSection {title, expanded, mark, children}) =
             OlSection {title = title, expanded = expanded, mark = mark, children = List.map add children}
         | add note = note

@@ -1,0 +1,14 @@
+# MKTD2: the axioms that define no symbol (5)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+axm_heredity
+    A subclass of a set is a set.
+axm_regularity
+    If 𝒫(X) ⊆ X, then V ⊆ X.
+axm_size_limitation
+    If |X| ∈ |V|, then X is a set.
+pst_dneg_elim
+    Double negation elimination: the logic is classical.
+pst_peirce
+    Peirce's law: the logic is classical.

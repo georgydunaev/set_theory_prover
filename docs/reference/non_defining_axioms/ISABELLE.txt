@@ -1,0 +1,6 @@
+# ISABELLE: the axioms that define no symbol (1)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+True_or_False
+    Each proposition is equal to True or to False: the logic is classical.
