@@ -416,3 +416,30 @@ Schema even_near (low : BoundedBelowNear K E W g p) : (Exists (R : Scalar) * Eve
     (short_geodesics em K E complete hE B uc W o G k g lc pos p ip xp ie sx low)) ;
 
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- an open set of K^n ----
+# 5.1.17 in both directions, in an open set of K^n: a curve has the least energy among the curves with corners over the same times between the same points exactly if
+# its length is the distance of its end points and its speed is constant.
+# Example: W = the plane without 0, with the scalar product: a segment that does not meet 0, run with constant speed.
+# Counterexample: half of the unit circle in the same W, run with constant speed. Curves near the diameter are shorter and have less energy.
+Schema power_corners_least (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueChoice K) (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)
+    (G : ConnectionMap K (normedPower K n)) (k : IsConnectionMap K (normedPower K n) W G) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (lc : LeviCivitaIn K (normedPower K n) W g G) (pos : IsPositive K (normedPower K n) W g)
+    (xp : Fun K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)) (ie : IsExponential K (normedPower K n) W (acceleration K (normedPower K n) G) xp)
+    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n) (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
+    (c c' : Path K (normedPower K n)) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K (normedPower K n) W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K (normedPower K n) g c c' a b En)
+    : Both (Forall (least : LeastWithCorners K (normedPower K n) W g c a b En) -> Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) (Forall (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) -> LeastWithCorners K (normedPower K n) W g c a b En) :=
+  (both (Forall (least : LeastWithCorners K (normedPower K n) W g c a b En) -> Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) (Forall (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) -> LeastWithCorners K (normedPower K n) W g c a b En)
+    (fn (least : LeastWithCorners K (normedPower K n) W g c a b En) =>
+      (corners_least_shortest em K complete (normedPower K n) W g (fst lc)
+        (fn (p : Vec (normedPower K n)) (ip : W p) =>
+          (even_near em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W o G k g lc pos p ip xp ie sx
+            (power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W o g (fst lc) pos p ip)))
+        c c' s a b ab h L l En e least))
+    (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
+      (corners_shortest_least em K complete (normedPower K n) W g (fst lc) ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+        c c' s a b ab h L l En e (fst x) (meanValue K L (b - a)) (snd x)))) ;
+
+End ;
