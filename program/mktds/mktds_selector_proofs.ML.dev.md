@@ -28,7 +28,8 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 ## Provability operators
 
 - The map b takes a formula a to the formula "a is provable". In an open formula the variable stays free, as in the usual conditions
-  with free variables. The conditions are hypotheses; nothing here proves them for arithmetic or for a coded class theory.
+  with free variables. The conditions are hypotheses. For PA they are theorems
+  (`provability_is_operator`, `mktds_provability_conditions.ML`); for the coded class theory nothing proves them.
 - `[WHY]` The last part of `isProofFormula` is the rule for "for some x": from e ⟶ c follows b(a) ⟶ c. It is stated for the two
   sentences c that the proofs use. For each c it would be false: c = e contains the variable.
 - `[WHY]` `isProvabilityOperator` speaks of all sets a. A provability predicate of arithmetic is extended by reading every set that is no

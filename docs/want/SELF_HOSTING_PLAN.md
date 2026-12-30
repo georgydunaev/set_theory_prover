@@ -14,7 +14,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 3. The type checker of theory files written in a theory file, in the order of
    `program/obt/obt_type_checker.ML`. Done: `program/obt/obt_type_checker.obt` (`obt_type_checker.obt.dev.md`).
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
-   `obt_type_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
+   `obt_type_checker.ML` on every `.obt` file directly in `program/obt`, `program/obt/std` and `examples/obt` (not on `texts/`). Stage 2: it checks its own file.
    Done: `tests/test_obt_type_checker_verdicts.py`. Fixpoint: the program extracted by the stage-1
    program from its own file is the same text. Done: the extractor is in the same theory file
    (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime

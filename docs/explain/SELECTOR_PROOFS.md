@@ -86,7 +86,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | {¬ x:□⊥} has no selector | `inconsistency_scheme_has_no_selector` | no term at all, primitive recursive or not |
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
-| Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a (so also with finitely many); "u is a proof of c in T" is "u is a proof of a ⟶ c in PA"; ZF: section 6 |
+| Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a that is a tree (so also with finitely many); the second theorem assumes that T is consistent; "u is a proof of c in T" is "u is a proof of a ⟶ c in PA"; ZF: section 6 |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
 | the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_instances`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
@@ -94,7 +94,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
-Each set of hypotheses about d can be satisfied: `selector_proof_example`, `consistency_example`, `inconsistency_example`,
+Each set of hypotheses about an arbitrary d can be satisfied (for the theory `extended_mktds` of the row "seen from inside" this is open): `selector_proof_example`, `consistency_example`, `inconsistency_example`,
 `inconsistency_scheme_example`, `consistency_selector_example`, `no_selector_example`, `consistent_theory_proves_rules`. These are small
 models, not PA.
 
@@ -105,7 +105,7 @@ what the short proof of Section 5.2 needs: d is a theory, each theorem of d has 
 is so, and h decides between two terms by the question whether r is a proof of b. The selector is `consistency_selector`: if x is a proof of ⊥, apply a proof of
 "⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
 
-PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So for PA the selector is a formula and not a
+PA has only the terms of 0, S, + and ·, and the number of digits of the number of the numeral n, as a code, grows exponentially with n. So for PA the selector is a formula and not a
 term: section 7, steps 10 and 11. That the formula `isProofFormula(e, a, b, d)` fits PA needs a map b that puts the numeral of the free variable into the formula:
 `open_provability`, and not `arithmetic_provability`, where b(e) says that the closure of e is provable.
 

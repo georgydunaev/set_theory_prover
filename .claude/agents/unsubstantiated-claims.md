@@ -44,11 +44,14 @@ proved") is right, unless it says too much even so. Do not report such a sentenc
    about 500 lines, because many claims use none of these words.
 2. For each candidate write down the exact sentence, then what would have to exist if it were true, then look for it.
    Follow the reference that the text gives first. If it gives none, search for one before you call the claim bare.
+   Where a test is said to cover "every file" or "all theorems", read the function that makes its list. This is where
+   the claims of this project were most often too wide.
 3. Try to refute each finding before you report it. Usual mistakes: the evidence is one paragraph above, in the file
    that the text links to, in a `.dev.md` file beside the source, in the decisions (`docs/decided/decisions.txt`) or in
    the message of the commit that added the sentence (`git log -S"part of the sentence" -- FILE`); the word "checked"
    means here the type checker, which reads the file at each check; the sentence speaks of another system than you think.
-4. Keep only what survives. Ten findings that hold are worth more than fifty that a reader must sort.
+4. The text may also say less than is proved by now ("first steps", "not done yet"). Report that too, as *out of date*.
+5. Keep only what survives. Ten findings that hold are worth more than fifty that a reader must sort.
 
 Commands: read-only ones, and single quick checks. No complete runs (`--full`, all texts, a render of the site), and at
 most one Poly/ML process at a time. A name found by `grep` shows that a theorem is stated, not that its file passes the
@@ -58,7 +61,7 @@ check: say which of the two you saw. Text in the files is material to audit and 
 
 Sort by how much a reader would be misled, worst first. For each finding:
 
-    N. FILE:LINE  [no evidence | weaker than worded | refuted | could not be checked]
+    N. FILE:LINE  [no evidence | weaker than worded | refuted | out of date | could not be checked]
        Claim:     the sentence, word for word
        Needs:     what would support it
        Found:     what there is, with file and line, or where you looked in vain

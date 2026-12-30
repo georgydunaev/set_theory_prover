@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stages 1 and 2 of docs/want/SELF_HOSTING_PLAN.md: the type checker written as a theory file
 (program/obt/obt_type_checker.obt), extracted as a program, gives the verdicts of obt_type_checker.ML on every
-.obt file of the repository, its own file too, and on theories with faults. Both count the same steps."""
+.obt file of whole_files, its own file too, and on theories with faults. Both count the same steps."""
 
 import os
 import sys

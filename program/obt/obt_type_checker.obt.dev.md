@@ -5,11 +5,12 @@ program cannot decide as `obt_left_sides.ML`, written with the rules of a theory
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
 `self-hosting`). `tests/test_obt_type_checker_obt.py` compares the extracted program with
 `obt_type_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
-and blocks of every `.obt` file of the repository and of texts with errors.
-`tests/test_obt_type_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
+and blocks of every `.obt` file directly in `program/obt`, `program/obt/std` and `examples/obt` (`whole_files`) and of texts with errors. The files of
+`texts/` are not compared.
+`tests/test_obt_type_checker_verdicts.py` compares the verdicts of `checkBlocks` on the same files,
 this one too, and on theories with faults (one for each kind of message, the step limit too).
 `tests/test_obt_fixpoint.py` compares the programs that the two extractors write: from this file (the
-fixpoint), from every other `.obt` file, and from texts that are refused or easy to get wrong. It also compares the messages of
+fixpoint), from the other files of these folders, and from texts that are refused or easy to get wrong. It also compares the messages of
 `leftProblems` and `ObtLeftSides.problems` on all these files and on rules with and without a problem.
 
 ## What is there

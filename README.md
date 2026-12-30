@@ -2,8 +2,8 @@
 
 Obelisk is a proof assistant for **MKTD1A, MKTD2 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
-`docs/reference/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
-CakeML). The project website, generated from this repository, is
+`docs/reference/extensions.txt`. It is written in Standard ML and runs with Poly/ML; a linter
+keeps the one-file bundle of MKTD3 within the part that CakeML should accept, but CakeML has not compiled it yet. The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
