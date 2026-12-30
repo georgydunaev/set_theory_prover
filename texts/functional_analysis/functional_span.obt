@@ -1,0 +1,164 @@
+# texts/functional_analysis/functional_span.obt
+# The topology on a vector space V that a family of linear functionals h i gives, by the seminorms |h i x|: its continuous linear functionals are exactly
+# the linear combinations of the h i (continuous_in_span, span_continuous).
+#
+# How to read the names:
+#   absFamily h           the seminorms p i x = |h i x|
+#   InSpan h L            L is a linear combination of finitely many of the h i
+#   V × V                 the pairs of vectors, with the multiples pairMultiple
+#
+# [WHY] The proof goes along the finite sums of seminorms. For a linear L with |L x| <= C (q x + r x) the theorem of Hahn and Banach extends L from the
+# diagonal of V × V, where L (x, x) = L x, to M with |M (x, y)| <= C (q x + r y). So L x = M (x, 0) + M (0, x), where the first part is below C q and the
+# second below C r. No lists of indices and no linear algebra with n functionals are needed.
+# Premises: em (excluded middle), complete (the law of the supremum), and for V × V the lemma of Zorn and unique choice.
+# The statement is not compared with the lecture notes yet.
+use "seminorm_functionals.obt";
+use "../analysis/normed_product.obt";
+
+# ---- the pairs of vectors ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# The group V × V of the pairs, and c (x, y) = (c x, c y).
+# Example: V = R: the plane.
+abbrevTerm pairsOf : AbelianGroup := sumGroup V V ;
+# Example: 2 (1, 3) = (2, 6) for V = R.
+abbrevTerm pairMultiple : (Pi (c : Scalar) (z : SumPairs V V) -> SumPairs V V) := (fn (c : Scalar) (z : SumPairs V V) => sumPair V V (m c (fst z)) (m c (snd z))) ;
+
+# q x + r y for the pair (x, y).
+# Example: V = R, q x = |x| and r y = 2 |y|: |x| + 2 |y| on the plane.
+abbrevTerm pairSize (q r : SizeOn K V m) : SizeOn K (pairsOf K V m) (pairMultiple K V m) := (fn (z : SumPairs V V) => q (fst z) + r (snd z)) ;
+
+# The pairs (x, x).
+# Example: V = R: the line x1 = x2 in the plane.
+# Counterexample: the pair (0, 1).
+abbrevTerm onDiagonal : (Pi (z : SumPairs V V) -> prop) := (fn (z : SumPairs V V) => fst z =_V snd z) ;
+
+Schema pairs_law_one (vl : VectorSpaceLaws K V (c. x. m c x)) (c : Scalar) (z w : SumPairs V V)
+    : Id (SumPairs V V) ((pairMultiple K V m c) (sumAdd V V z w)) (sumAdd V V ((pairMultiple K V m c) z) ((pairMultiple K V m c) w)) :=
+  (sum_pair_eq V V ((pairMultiple K V m c) (sumAdd V V z w)) (sumAdd V V ((pairMultiple K V m c) z) ((pairMultiple K V m c) w))
+    ((((fst (fst vl)) c) (fst z)) (fst w)) ((((fst (fst vl)) c) (snd z)) (snd w))) ;
+Schema pairs_law_two (vl : VectorSpaceLaws K V (c. x. m c x)) (c d : Scalar) (z : SumPairs V V)
+    : Id (SumPairs V V) ((pairMultiple K V m (c + d)) z) (sumAdd V V ((pairMultiple K V m c) z) ((pairMultiple K V m d) z)) :=
+  (sum_pair_eq V V ((pairMultiple K V m (c + d)) z) (sumAdd V V ((pairMultiple K V m c) z) ((pairMultiple K V m d) z))
+    ((((snd (fst vl)) c) d) (fst z)) ((((snd (fst vl)) c) d) (snd z))) ;
+Schema pairs_law_three (vl : VectorSpaceLaws K V (c. x. m c x)) (c d : Scalar) (z : SumPairs V V)
+    : Id (SumPairs V V) ((pairMultiple K V m (c * d)) z) ((pairMultiple K V m c) ((pairMultiple K V m d) z)) :=
+  (sum_pair_eq V V ((pairMultiple K V m (c * d)) z) ((pairMultiple K V m c) ((pairMultiple K V m d) z))
+    ((((fst (snd vl)) c) d) (fst z)) ((((fst (snd vl)) c) d) (snd z))) ;
+Schema pairs_law_four (vl : VectorSpaceLaws K V (c. x. m c x)) (z : SumPairs V V) : Id (SumPairs V V) ((pairMultiple K V m 1) z) z :=
+  (sum_pair_eq V V ((pairMultiple K V m 1) z) z ((snd (snd vl)) (fst z)) ((snd (snd vl)) (snd z))) ;
+Schema pairs_laws (vl : VectorSpaceLaws K V (c. x. m c x)) : VectorSpaceLaws K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) :=
+  (both (Both (ScaleOfSum K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)) (SumOfScalars K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)))
+    (Both (ProductOfScalars K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)) (ScaleOne K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)))
+    (both (ScaleOfSum K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)) (SumOfScalars K (pairsOf K V m) (c. z. (pairMultiple K V m c) z))
+      (fn (c : Scalar) (z w : SumPairs V V) => pairs_law_one K V m vl c z w) (fn (c d : Scalar) (z : SumPairs V V) => pairs_law_two K V m vl c d z))
+    (both (ProductOfScalars K (pairsOf K V m) (c. z. (pairMultiple K V m c) z)) (ScaleOne K (pairsOf K V m) (c. z. (pairMultiple K V m c) z))
+      (fn (c d : Scalar) (z : SumPairs V V) => pairs_law_three K V m vl c d z) (fn (z : SumPairs V V) => pairs_law_four K V m vl z))) ;
+
+Schema pair_size_seminorm (q r : SizeOn K V m) (s : IsSeminorm K V m q) (t : IsSeminorm K V m r) : IsSeminorm K (pairsOf K V m) (pairMultiple K V m) (pairSize K V m q r) :=
+  (both (NormOfSum K (pairsOf K V m) (z. (pairSize K V m q r) z)) (NormOfMultiple K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) (z. (pairSize K V m q r) z))
+    (fn (z w : SumPairs V V) => fle_eq K (q (gadd V (fst z) (fst w)) + r (gadd V (snd z) (snd w))) (q (gadd V (fst z) (fst w)) + r (gadd V (snd z) (snd w)))
+      (q (fst z) + q (fst w) + (r (snd z) + r (snd w))) (q (fst z) + r (snd z) + (q (fst w) + r (snd w))) (refl (q (gadd V (fst z) (fst w)) + r (gadd V (snd z) (snd w))))
+      (calc q (fst z) + q (fst w) + (r (snd z) + r (snd w)) = q (fst z) + r (snd z) + (q (fst w) + r (snd w)) by algebra)
+      (fle_add_both K (q (gadd V (fst z) (fst w))) (q (fst z) + q (fst w)) (r (gadd V (snd z) (snd w))) (r (snd z) + r (snd w)) (((fst s) (fst z)) (fst w)) (((fst t) (snd z)) (snd w))))
+    (fn (c : Scalar) (z : SumPairs V V) => (calc q (m c (fst z)) + r (m c (snd z)) = |c| * q (fst z) + r (m c (snd z)) by ((snd s) c) (fst z)
+      = |c| * q (fst z) + |c| * r (snd z) by ((snd t) c) (snd z) = |c| * (q (fst z) + r (snd z)) by algebra))) ;
+
+Schema diagonal_subspace (vl : VectorSpaceLaws K V (c. x. m c x)) : IsSubspaceOf K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) (onDiagonal K V m) :=
+  (both ((onDiagonal K V m) (gzero (pairsOf K V m)))
+    (Both (Forall (z w : SumPairs V V) (h : (onDiagonal K V m) z) (k : (onDiagonal K V m) w) -> (onDiagonal K V m) (gadd (pairsOf K V m) z w))
+      (Forall (c : Scalar) (z : SumPairs V V) (h : (onDiagonal K V m) z) -> (onDiagonal K V m) ((pairMultiple K V m c) z)))
+    (refl 0_V)
+    (both (Forall (z w : SumPairs V V) (h : (onDiagonal K V m) z) (k : (onDiagonal K V m) w) -> (onDiagonal K V m) (gadd (pairsOf K V m) z w))
+      (Forall (c : Scalar) (z : SumPairs V V) (h : (onDiagonal K V m) z) -> (onDiagonal K V m) ((pairMultiple K V m c) z))
+      (fn (z w : SumPairs V V) (h : fst z =_V snd z) (k : fst w =_V snd w) => group_add_eq V (fst z) (snd z) (fst w) (snd w) h k)
+      (fn (c : Scalar) (z : SumPairs V V) (h : fst z =_V snd z) => eq_map (el V) (el V) (x. m c x) (fst z) (snd z) h))) ;
+
+End ;
+
+# ---- a functional below q + r is a sum of two ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x))
+    (q r : SizeOn K V m) (s : IsSeminorm K V m q) (t : IsSeminorm K V m r) (M : SizeOn K (pairsOf K V m) (pairMultiple K V m))
+    (l : IsLinearFunctional K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) M) (C : rel (ring K)) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# M (x, 0) and M (0, x).
+# Example: M (x, y) = 2 x + 3 y for V = R: 2 x and 3 x.
+abbrevTerm firstPart : SizeOn K V m := (fn (x : el V) => M (sumPair V V x 0_V)) ;
+abbrevTerm secondPart : SizeOn K V m := (fn (x : el V) => M (sumPair V V 0_V x)) ;
+
+Schema pair_same (z w : SumPairs V V) (e : fst z =_V fst w) (d : snd z =_V snd w) : M z = M w := eq_map (SumPairs V V) Scalar (z. M z) z w (sum_pair_eq V V z w e d) ;
+Schema zero_multiplied (c : Scalar) : m c 0_V =_V 0_V := group_hom_zero V V (x. m c x) (x. y. ((((fst (fst vl)) c) x) y)) ;
+Schema first_linear : IsLinearFunctional K V (c. x. m c x) (firstPart K V m vl q r s t M l C) :=
+  (both (Forall (x y : el V) -> M (sumPair V V (gadd V x y) 0_V) = M (sumPair V V x 0_V) + M (sumPair V V y 0_V)) (Forall (c : Scalar) (x : el V) -> M (sumPair V V (m c x) 0_V) = c * M (sumPair V V x 0_V))
+    (fn (x y : el V) => eq_trans Scalar (M (sumPair V V (x +_V y) 0_V)) (M (sumAdd V V (sumPair V V x 0_V) (sumPair V V y 0_V))) (M (sumPair V V x 0_V) + M (sumPair V V y 0_V))
+      (pair_same K V m vl q r s t M l C (sumPair V V (x +_V y) 0_V) (sumAdd V V (sumPair V V x 0_V) (sumPair V V y 0_V)) (refl (x +_V y)) (eq_sym (el V) (0_V +_V 0_V) 0_V (gzero_left V 0_V))) (((fst l) (sumPair V V x 0_V)) (sumPair V V y 0_V)))
+    (fn (c : Scalar) (x : el V) => eq_trans Scalar (M (sumPair V V (m c x) 0_V)) (M ((pairMultiple K V m c) (sumPair V V x 0_V))) (c * M (sumPair V V x 0_V))
+      (pair_same K V m vl q r s t M l C (sumPair V V (m c x) 0_V) ((pairMultiple K V m c) (sumPair V V x 0_V)) (refl (m c x)) (eq_sym (el V) (m c 0_V) 0_V (zero_multiplied K V m vl q r s t M l C c))) (((snd l) c) (sumPair V V x 0_V)))) ;
+Schema second_linear : IsLinearFunctional K V (c. x. m c x) (secondPart K V m vl q r s t M l C) :=
+  (both (Forall (x y : el V) -> M (sumPair V V 0_V (gadd V x y)) = M (sumPair V V 0_V x) + M (sumPair V V 0_V y)) (Forall (c : Scalar) (x : el V) -> M (sumPair V V 0_V (m c x)) = c * M (sumPair V V 0_V x))
+    (fn (x y : el V) => eq_trans Scalar (M (sumPair V V 0_V (x +_V y))) (M (sumAdd V V (sumPair V V 0_V x) (sumPair V V 0_V y))) (M (sumPair V V 0_V x) + M (sumPair V V 0_V y))
+      (pair_same K V m vl q r s t M l C (sumPair V V 0_V (x +_V y)) (sumAdd V V (sumPair V V 0_V x) (sumPair V V 0_V y)) (eq_sym (el V) (0_V +_V 0_V) 0_V (gzero_left V 0_V)) (refl (x +_V y))) (((fst l) (sumPair V V 0_V x)) (sumPair V V 0_V y)))
+    (fn (c : Scalar) (x : el V) => eq_trans Scalar (M (sumPair V V 0_V (m c x))) (M ((pairMultiple K V m c) (sumPair V V 0_V x))) (c * M (sumPair V V 0_V x))
+      (pair_same K V m vl q r s t M l C (sumPair V V 0_V (m c x)) ((pairMultiple K V m c) (sumPair V V 0_V x)) (eq_sym (el V) (m c 0_V) 0_V (zero_multiplied K V m vl q r s t M l C c)) (refl (m c x))) (((snd l) c) (sumPair V V 0_V x)))) ;
+Schema first_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(firstPart K V m vl q r s t M l C) x| <= C * q x :=
+  (fle_eq K (|M (sumPair V V x 0_V)|) (|M (sumPair V V x 0_V)|) (C * (q x + r 0_V)) (C * q x) (refl (|M (sumPair V V x 0_V)|))
+    (calc C * (q x + r 0_V) = C * (q x + 0) by seminorm_zero K V m vl r t = C * q x by algebra) (b (sumPair V V x 0_V))) ;
+Schema second_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(secondPart K V m vl q r s t M l C) x| <= C * r x :=
+  (fle_eq K (|M (sumPair V V 0_V x)|) (|M (sumPair V V 0_V x)|) (C * (q 0_V + r x)) (C * r x) (refl (|M (sumPair V V 0_V x)|))
+    (calc C * (q 0_V + r x) = C * (0 + r x) by seminorm_zero K V m vl q s = C * r x by algebra) (b (sumPair V V 0_V x))) ;
+Schema parts_sum (x : el V) : M (sumPair V V x x) = M (sumPair V V x 0_V) + M (sumPair V V 0_V x) :=
+  (eq_trans Scalar (M (sumPair V V x x)) (M (sumAdd V V (sumPair V V x 0_V) (sumPair V V 0_V x))) (M (sumPair V V x 0_V) + M (sumPair V V 0_V x))
+    (pair_same K V m vl q r s t M l C (sumPair V V x x) (sumAdd V V (sumPair V V x 0_V) (sumPair V V 0_V x)) (calc x =_V x +_V 0_V by algebra) (calc x =_V 0_V +_V x by algebra))
+    (((fst l) (sumPair V V x 0_V)) (sumPair V V 0_V x))) ;
+
+End ;
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# L is linear and |L x| <= C q x.
+# Example: L x = 2 x1 on R^2, q x = |x1| and C = 2.
+# Counterexample: the same with C = 1.
+abbrevFm IsLinearBelow (L q : SizeOn K V m) (C : Scalar) := (Both (IsLinearFunctional K V (c. x. m c x) L) (Forall (x : el V) -> |L x| <= C * q x)) ;
+
+# L is M + N with linear M and N, where |M x| <= C q x and |N x| <= C r x.
+# Example: L x = x1 + x2 on R^2, q x = |x1|, r x = |x2|, C = 1: M x = x1 and N x = x2.
+# Counterexample: the same with L x = 2 x1.
+abbrevFm IsSplit (L q r : SizeOn K V m) (C : Scalar) :=
+  (Exists (M N : SizeOn K V m) * Both (IsLinearBelow K V m vl M q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = M x + N x))) ;
+
+Schema linear_on_diagonal (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m c x) L) : IsLinearOnSubspace K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) (onDiagonal K V m) (z. L (fst z)) :=
+  (both (Forall (z w : SumPairs V V) (h : (onDiagonal K V m) z) (k : (onDiagonal K V m) w) -> L (fst (gadd (pairsOf K V m) z w)) = L (fst z) + L (fst w))
+    (Forall (c : Scalar) (z : SumPairs V V) (h : (onDiagonal K V m) z) -> L (fst ((pairMultiple K V m c) z)) = c * L (fst z))
+    (fn (z w : SumPairs V V) (h : (onDiagonal K V m) z) (k : (onDiagonal K V m) w) => ((fst l) (fst z)) (fst w))
+    (fn (c : Scalar) (z : SumPairs V V) (h : (onDiagonal K V m) z) => ((snd l) c) (fst z))) ;
+Schema below_on_diagonal (L q r : SizeOn K V m) (C : Scalar) (b : (Forall (x : el V) -> |L x| <= C * (q x + r x))) (z : SumPairs V V) (d : fst z =_V snd z) : |L (fst z)| <= C * (q (fst z) + r (snd z)) :=
+  (fle_eq K (|L (fst z)|) (|L (fst z)|) (C * (q (fst z) + r (fst z))) (C * (q (fst z) + r (snd z))) (refl (|L (fst z)|)) (eq_map (el V) Scalar (y. C * (q (fst z) + r y)) (fst z) (snd z) d) (b (fst z))) ;
+
+Schema split_from_pairs (L q r : SizeOn K V m) (s : IsSeminorm K V m q) (t : IsSeminorm K V m r) (C : Scalar) (M : SizeOn K (pairsOf K V m) (pairMultiple K V m)) (l : IsLinearFunctional K (pairsOf K V m) (c. z. (pairMultiple K V m c) z) M)
+    (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (e : (Forall (x : el V) -> L x = M (sumPair V V x x))) : IsSplit K V m vl L q r C :=
+  (exists_intro (M. (Exists (N : SizeOn K V m) * Both (IsLinearBelow K V m vl M q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = M x + N x)))) (firstPart K V m vl q r s t M l C)
+    (exists_intro (N. Both (IsLinearBelow K V m vl (firstPart K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = (firstPart K V m vl q r s t M l C) x + N x))) (secondPart K V m vl q r s t M l C)
+      (proof show (Both (IsLinearBelow K V m vl (firstPart K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl (secondPart K V m vl q r s t M l C) r C) (Forall (x : el V) -> L x = (firstPart K V m vl q r s t M l C) x + (secondPart K V m vl q r s t M l C) x)))
+       by (both (IsLinearFunctional K V (c. x. m c x) (firstPart K V m vl q r s t M l C)) (Forall (x : el V) -> |(firstPart K V m vl q r s t M l C) x| <= C * q x) (first_linear K V m vl q r s t M l C) (fn (x : el V) => first_below K V m vl q r s t M l C b x))
+       and (both (IsLinearFunctional K V (c. x. m c x) (secondPart K V m vl q r s t M l C)) (Forall (x : el V) -> |(secondPart K V m vl q r s t M l C) x| <= C * r x) (second_linear K V m vl q r s t M l C) (fn (x : el V) => second_below K V m vl q r s t M l C b x))
+       and (fn (x : el V) => eq_trans Scalar (L x) (M (sumPair V V x x)) (M (sumPair V V x 0_V) + M (sumPair V V 0_V x)) (e x) (parts_sum K V m vl q r s t M l C x)) qed))) ;
+
+Schema functional_splits (em : ExcludedMiddle) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K (pairsOf K V m))) (uc : UniqueChoice (SumPairs V V) Scalar)
+    (L q r : SizeOn K V m) (s : IsSeminorm K V m q) (t : IsSeminorm K V m r) (C : Scalar) (C0 : 0 <= C) (l : IsLinearFunctional K V (c. x. m c x) L) (b : (Forall (x : el V) -> |L x| <= C * (q x + r x))) : IsSplit K V m vl L q r C :=
+  (exists_elim
+    (M. j. (split_from_pairs K V m vl L q r s t C M (fst j) (fst (snd j)) (fn (x : el V) => eq_sym Scalar (M (sumPair V V x x)) (L x) (((snd (snd j)) (sumPair V V x x)) (refl x)))))
+    (extended_functional K (pairsOf K V m) (pairMultiple K V m) (pairs_laws K V m vl) (pairSize K V m q r) (pair_size_seminorm K V m q r s t) em complete zorn uc (onDiagonal K V m) (diagonal_subspace K V m vl)
+      (z. L (fst z)) (linear_on_diagonal K V m vl L l) C C0 (fn (z : SumPairs V V) (d : (onDiagonal K V m) z) => below_on_diagonal K V m vl L q r C b z d))) ;
+
+End ;
