@@ -10,15 +10,28 @@ use "../topology/field_arithmetic.obt";
 
 # ---- the direct sum of two groups ----
 
+# The type of the pairs (x, y) of an element x of the abelian group G and an element y of the abelian group H.
+# Example: G and H the integers: (2, 5).
 abbrevTerm SumPairs (G : AbelianGroup) (H : AbelianGroup) : (LargeType 0) := (Sigma (x : (el G)) * (el H)) ;
+
+# The pair (x, y) of x in G and y in H.
+# Example: x = 2 and y = 5: (2, 5).
 abbrevTerm sumPair (G : AbelianGroup) (H : AbelianGroup) (x : (el G)) (y : (el H)) : (SumPairs G H) := (pair (x. (el H)) x y) ;
 Schema sum_pair_eq (G : AbelianGroup) (H : AbelianGroup) (p : (SumPairs G H)) (q : (SumPairs G H))
     (e : (Id (el G) (fst p) (fst q))) (d : (Id (el H) (snd p) (snd q))) : (Id (SumPairs G H) p q) :=
   (eq_map2 (el G) (el H) (SumPairs G H) (x. y. (sumPair G H x y)) (fst p) (fst q) (snd p) (snd q) e d) ;
 
+# The sum of two pairs, part by part: (x, y) + (x', y') = (x + x', y + y').
+# Example: (1, 2) + (3, 4) = (4, 6).
 abbrevTerm sumAdd (G : AbelianGroup) (H : AbelianGroup) (p : (SumPairs G H)) (q : (SumPairs G H)) : (SumPairs G H) :=
   (sumPair G H (gadd G (fst p) (fst q)) (gadd H (snd p) (snd q))) ;
+
+# The pair (0, 0) of the zeros of G and H.
+# Example: (0, 0) + (3, 4) = (3, 4).
 abbrevTerm sumZero (G : AbelianGroup) (H : AbelianGroup) : (SumPairs G H) := (sumPair G H (gzero G) (gzero H)) ;
+
+# The negative of a pair, part by part: -(x, y) = (-x, -y).
+# Example: (1, -2) gives (-1, 2).
 abbrevTerm sumNeg (G : AbelianGroup) (H : AbelianGroup) (p : (SumPairs G H)) : (SumPairs G H) := (sumPair G H (gneg G (fst p)) (gneg H (snd p))) ;
 
 Schema sum_comm (G : AbelianGroup) (H : AbelianGroup) (p : (SumPairs G H)) (q : (SumPairs G H)) : (Id (SumPairs G H) (sumAdd G H p q) (sumAdd G H q p)) :=
@@ -39,6 +52,8 @@ Schema sum_group_laws (G : AbelianGroup) (H : AbelianGroup)
     (fn (p : (SumPairs G H)) => (sum_pair_zero_left G H p))
     (fn (p : (SumPairs G H)) => (sum_pair_neg_left G H p))) ;
 
+# The abelian group G × H of the pairs, with the sum part by part.
+# Example: G and H the real numbers: the vectors of the plane with their sum.
 abbrevTerm sumGroup (G : AbelianGroup) (H : AbelianGroup) : AbelianGroup :=
   (mkAbelianGroup (SumPairs G H) (p. q. (sumAdd G H p q)) (sumZero G H) (p. (sumNeg G H p)) (sum_group_laws G H)) ;
 
@@ -47,11 +62,22 @@ open normed_signs K ;
 
 # ---- the product of two normed spaces ----
 
+# The type of the pairs (x, y) of a vector x of the normed space E and a vector y of F.
+# Example: E = R^2 and F = R: ((1, 2), 5).
 abbrevTerm PairOf (E F : NormedSpace K) : Large := SumPairs (vecs E) (vecs F) ;
+
+# The pair (x, y) of the vectors x of E and y of F.
+# Example: x = 1 and y = 2 in R: the vector (1, 2).
 abbrevTerm vpair (E F : NormedSpace K) (x : Vec E) (y : Vec F) : PairOf K E F :=
   sumPair (vecs E) (vecs F) x y ;
+
+# The multiple c (x, y) = (c x, c y) of a pair p = (x, y) of vectors by the number c.
+# Example: 3 (1, 2) = (3, 6).
 abbrevTerm pairScale (E F : NormedSpace K) (c : Scalar) (p : PairOf K E F) : PairOf K E F :=
   vpair K E F (c \Scaling_E fst p) (c \Scaling_F snd p) ;
+
+# The norm |x| + |y| of the pair p = (x, y) of vectors.
+# Example: (3, -4) in R × R has the norm 7. The usual length is 5; it needs a square root.
 abbrevTerm pairNorm (E F : NormedSpace K) (p : PairOf K E F) : Scalar := |fst p|_E + |snd p|_F ;
 
 Schema product_vector_laws (E F : NormedSpace K)
@@ -144,6 +170,8 @@ Schema product_norm_laws (E F : NormedSpace K)
     (product_norm_multiple K E F)
     (product_norm_definite K E F)) ;
 
+# The product E × F of two normed spaces, with |(x, y)| = |x| + |y|.
+# Example: R × R is the plane with the norm |x| + |y|.
 abbrevTerm normedProduct (E F : NormedSpace K) : NormedSpace K :=
   (mkNormedSpace K (sumGroup (vecs E) (vecs F)) (c. p. pairScale K E F c p) (p. pairNorm K E F p)
     (product_norm_laws K E F)) ;
@@ -162,6 +190,8 @@ Schema zero_group_laws (o : OnePoint)
     (fn (x : OnePoint) => (one_point_eq o x))
     (fn (x : OnePoint) => (refl o))) ;
 
+# The abelian group with the one element o.
+# Example: o + o = o and -o = o.
 abbrevTerm zeroGroup (o : OnePoint) : AbelianGroup := (mkAbelianGroup OnePoint (x. y. o) o (x. o) (zero_group_laws o)) ;
 
 Section (K : OrderedField) ;
@@ -185,15 +215,21 @@ Schema zero_norm_laws (o : OnePoint) : NormLaws K (zeroGroup o) (c. x. o) (x. 0)
     (fn (c : Scalar) (x : OnePoint) => eq_sym Scalar (|c| * 0) 0 (ring_mul_zero Ring (|c|)))
     (fn (x : OnePoint) (e : 0 = 0) => one_point_eq x o)) ;
 
+# The normed space with 0 as its only vector.
+# Example: it is K^0, the space without coordinates.
 abbrevTerm zeroNormed : NormedSpace K :=
   mkNormedSpace K (zeroGroup (nil False)) (c. x. nil False) (x. 0) (zero_norm_laws K (nil False)) ;
 
-# K^n
+# The normed space K^n: K^0 has one vector, and K^(n+1) = K^n × K. So |x| is the sum of the |x_i|.
+# Example: K the real numbers and n = 3: |(1, -2, 2)| = 5.
 abbrevTerm normedPower (n : Nat) : NormedSpace K :=
   nat_rec (k. NormedSpace K) (zeroNormed K) (k. E. normedProduct K E (fieldNormed K)) n ;
 
 # ---- linear maps ----
 
+# The map L from the normed space E to F is linear: L(x + y) = L(x) + L(y) and L(c x) = c L(x).
+# Example: L(x, y) = 2 x + 3 y from R^2 to R.
+# Counterexample: L(x) = x + 1 on R, as L(0) = 1.
 abbrevFm IsLinear (E F : NormedSpace K) (L : Fun K E F) :=
   (Both
     (Forall (x y : Vec E) -> L (x +_E y) =_F L x +_F L y)
@@ -220,8 +256,15 @@ Schema linear_compose (E F G : NormedSpace K) (M : Fun K F G) (L : Fun K E F) (h
 
 # ---- bounded maps ----
 
+# |L(x)| <= C |x| for each vector x of E. L is a map from E to F and C a number.
+# Example: L(x, y) = 2 x + 3 y from R^2 to R and C = 3.
+# Counterexample: the same L and C = 2, for (0, 1).
 abbrevFm BoundedBy (E F : NormedSpace K) (L : Fun K E F) (C : Scalar) :=
   (Forall (x : Vec E) -> |L x|_F <= C * |x|_E) ;
+
+# The map L from E to F is bounded: |L(x)| <= C |x| for all x, for some C > 0.
+# Example: L(x) = 2 x on R, with C = 2.
+# Counterexample: L(x) = x^2 on R, as x^2 <= C |x| fails for x = C + 1.
 abbrevFm Bounded (E F : NormedSpace K) (L : Fun K E F) :=
   (Exists (C : Scalar) * Both (0 < C) (BoundedBy K E F L C)) ;
 
@@ -269,13 +312,26 @@ Schema bounded_on_field (F : NormedSpace K) (L : Fun K (fieldNormed K) F) (h : I
           = |t| * |L 1|_F  by norm_scaled K F t (L 1)
           = |L 1|_F * |t|  by rmul_comm Ring (|t|) (|L 1|_F))))) ;
 
-# a map on E x F that is linear, with the sum and the multiples of pairs written out
-# [WHY] The type checker gives up on the lemmas below if it has to find these operations in the structure (normedProduct K E F).
+# The type of the maps from the pairs of vectors of E and F to the vectors of G. [WHY] It is that of the maps on E × F, but written with pairs: the type
+# checker gives up on the lemmas below if it has to find the sum and the multiples in the structure (normedProduct K E F).
+# Example: (x, y) -> x y from R × R to R.
 abbrevTerm PairFun (E F G : NormedSpace K) : Large := (Pi (p : PairOf K E F) -> Vec G) ;
+
+# L(p + q) = L(p) + L(q) for all pairs p and q of vectors of E and F, with the sum of pairs written out.
+# Example: L(x, y) = 2 x + 3 y from R × R to R.
+# Counterexample: L(x, y) = x y: L((1, 0) + (0, 1)) = 1, but L(1, 0) + L(0, 1) = 0.
 abbrevFm PairAdditive (E F G : NormedSpace K) (L : PairFun K E F G) :=
   (Forall (p q : PairOf K E F) -> L (sumAdd (vecs E) (vecs F) p q) =_G L p +_G L q) ;
+
+# L(c p) = c L(p) for each number c and each pair p of vectors, with the multiple of a pair written out.
+# Example: L(x, y) = 2 x + 3 y from R × R to R.
+# Counterexample: L(x, y) = x y: L(2 (1, 1)) = 4, but 2 L(1, 1) = 2.
 abbrevFm PairHomogeneous (E F G : NormedSpace K) (L : PairFun K E F G) :=
   (Forall (c : Scalar) (p : PairOf K E F) -> L (pairScale K E F c p) =_G c \Scaling_G L p) ;
+
+# The map L on the pairs of vectors of E and F is linear: PairAdditive and PairHomogeneous.
+# Example: L(x, y) = 2 x + 3 y from R × R to R.
+# Counterexample: L(x, y) = x y.
 abbrevFm PairLinear (E F G : NormedSpace K) (L : PairFun K E F G) :=
   Both (PairAdditive K E F G L) (PairHomogeneous K E F G L) ;
 
@@ -322,6 +378,9 @@ Schema linear_split (E F G : NormedSpace K) (L : PairFun K E F G) (h : PairLinea
     =_G L (vpair K E F (fst p) 0_F) +_G L (vpair K E F 0_E (snd p))
         by ((fst h) (vpair K E F (fst p) 0_F)) (vpair K E F 0_E (snd p)) ;
 
+# 0 <= x in the ordered field K.
+# Example: 0 and 3.
+# Counterexample: -1.
 abbrevFm NonNegative (x : Scalar) := 0 <= x ;
 # C x + D y <= (C + D) (x + y) for numbers >= 0
 Schema fproducts_le (C D x y : Scalar) (h : Both (NonNegative K C) (NonNegative K D))
@@ -334,9 +393,15 @@ Schema fproducts_le (C D x y : Scalar) (h : Both (NonNegative K C) (NonNegative 
       (fmul_le_right K D (C + D) y (snd k)
         (fle_eq K D D (D + C) (C + D) (refl D) (gcomm Group D C) (fle_add_nonneg K D C (fst h)))))) ;
 
-# |L(p)| <= C |p| for a map L on E x F
+# |L(x, y)| <= C (|x| + |y|) for all x in E and y in F. L is a map from the pairs to G.
+# Example: L(x, y) = 2 x + 3 y from R × R to R and C = 3.
+# Counterexample: the same L and C = 2, for (0, 1).
 abbrevFm PairBoundedBy (E F G : NormedSpace K) (L : PairFun K E F G) (C : Scalar) :=
   (Forall (p : PairOf K E F) -> |L p|_G <= C * pairNorm K E F p) ;
+
+# |L(x, y)| <= C (|x| + |y|) for all x and y, for some number C.
+# Example: L(x, y) = 2 x + 3 y from R × R to R.
+# Counterexample: L(x, y) = x y: for x = y = t it is t^2, which no C (2 t) bounds.
 abbrevFm PairBounded (E F G : NormedSpace K) (L : PairFun K E F G) :=
   (Exists (C : Scalar) * PairBoundedBy K E F G L C) ;
 
@@ -385,7 +450,9 @@ Schema linear_on_pairs (E F G : NormedSpace K) (L : Fun K (normedProduct K E F) 
     (h : IsLinear K (normedProduct K E F) G L) : PairLinear K E F G L :=
   both (PairAdditive K E F G L) (PairHomogeneous K E F G L) (fst h) (snd h) ;
 
-# Each linear map on K^n is bounded.
+# Each linear map from E to F is bounded. It is proved for E = K^n.
+# Example: E = R^2 and F = R: |2 x + 3 y| <= 3 (|x| + |y|).
+# Counterexample: E the polynomials with the norm of the largest coefficient, F = R, L(p) = p'(1): x^n has the norm 1 and the value n.
 abbrevFm LinearBounded (E F : NormedSpace K) :=
   (Forall (L : Fun K E F) (h : IsLinear K E F L) -> Bounded K E F L) ;
 

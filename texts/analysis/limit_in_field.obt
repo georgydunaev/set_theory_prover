@@ -16,9 +16,16 @@ let x - y := (rsub R x y) ;
 
 # ---- the criterion with e and d ----
 
-# f sends the points of D that are nearer to a than d into the ball around l with radius e
+# f sends the points x of D with |x - a| < d into the ball around l with the radius e: |f(x) - l| < e. f is a function on the ordered field K, D a set
+# of its elements.
+# Example: f(x) = 2 x, D all numbers, a = 0, l = 0, e = 1 and d = 1/2.
+# Counterexample: the same with d = 1, for x = 0.9.
 abbrevFm WithinBall (D : Sets F) (f : SpaceMap (orderSpace K) (orderSpace K)) (a l e d : F) :=
   (Forall (x : F) (m : D x) (h : distance K a x < d) -> distance K l (f x) < e) ;
+
+# The usual definition of a limit: for each e > 0 there is a d > 0 with |f(x) - l| < e for all x in D with |x - a| < d.
+# Example: f(x) = (x^2 - 1)/(x - 1), D the x ≠ 1, a = 1 and l = 2.
+# Counterexample: f(x) = |x|/x, D the x ≠ 0, a = 0 and l = 1, as f(x) = -1 for x < 0.
 abbrevFm BallLimit (D : Sets F) (f : SpaceMap (orderSpace K) (orderSpace K)) (a l : F) :=
   (Forall (e : F) (h : 0 < e) -> (Exists (d : F) * Both (0 < d) (WithinBall K D f a l e d))) ;
 
