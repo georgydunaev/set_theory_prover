@@ -15,11 +15,21 @@
 #
 # Idea of falling_low: "some g(n) is at most d on [s, t]" is a transitive relation that holds near each point (interval_chain), so no covering is needed.
 # Premises: excluded middle, the supremum law, unique choice for the integral over one interval (uc) and for I as a function of f (uf).
+#
+# Letters: K is an ordered field, and f a function on the line K with values in K. In the examples K = R and tent(x) = max(0, 1 - |x|).
 use "bump_laws.obt";
 use "../analysis/integral_schwarz.obt";
 use "../common/nat_addition.obt";
+
+# f(u) = 0 for all u < a and all u > b.
+# Example: f(u) = 1 for 0 <= u <= 1 and 0 elsewhere, with a = 0 and b = 1.
+# Counterexample: f = tent, a = 0 and b = 1, because tent(-1/2) = 1/2.
 abbrevFm ZeroOutside (K : OrderedField) (f : (NumFun K (el (vecs (fieldNormed K))))) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Forall (u : (rel (ring K))) -> (Forall (h : (Or (flt K u a) (flt K b u))) -> (Id (rel (ring K)) (f u) (rzero (ring K))))) ;
+
+# J is the integral of f from a to b, for all a <= b such that f is 0 outside of [a, b].
+# Example: f = tent and J = 1. Also f(u) = 1 for all u with each J, because there are no such a and b.
+# Counterexample: f = tent and J = 2.
 abbrevFm LineValue (K : OrderedField) (f : (NumFun K (el (vecs (fieldNormed K))))) (J : (rel (ring K))) :=
   (Forall (a : (rel (ring K))) -> (Forall (b : (rel (ring K))) -> (Forall (ab : (fle K a b)) -> (Forall (z : (ZeroOutside K f a b)) -> (IsIntegral K f a b J))))) ;
 
@@ -76,7 +86,10 @@ Schema line_value_from (em : ExcludedMiddle) (K : OrderedField) (complete : (Sup
   (fn (c : (rel (ring K))) => (fn (d : (rel (ring K))) => (fn (cd : (fle K c d)) => (fn (z' : (ZeroOutside K f c d)) => (integral_other_interval em K complete uc f p a b c d ab cd z z' J q))))) ;
 
 # ---- each bump has a line value ----
-# an interval [-r, r] outside of which f is 0
+
+# r >= 0, and f is 0 outside of the interval [-r, r].
+# Example: f = tent and r = 1.
+# Counterexample: f = tent and r = 1/2.
 abbrevFm ZeroBeyond (K : OrderedField) (f : (NumFun K (el (vecs (fieldNormed K))))) (r : (rel (ring K))) :=
   (Both (fle K (rzero (ring K)) r) (ZeroOutside K f (rneg (ring K) r) r)) ;
 Schema beyond_abs (K : OrderedField) (r : (rel (ring K))) (u : (rel (ring K))) (h : (Or (flt K u (rneg (ring K) r)) (flt K r u))) : (fle K r (fabs K u)) :=
@@ -108,6 +121,10 @@ Schema line_nonneg (em : ExcludedMiddle) (K : OrderedField) (complete : (Supremu
   (exists_elim (r. y. ((fn (l : (fle K (rneg (ring K) r) r)) => (integral_nonneg em K complete f (rneg (ring K) r) r l (fn (u : (rel (ring K))) => (fn (i : (fle K (rneg (ring K) r) u)) => (fn (j : (fle K u r)) => (n u)))) J ((((v (rneg (ring K) r)) r) l) (snd y)))) (around_zero K r (fst y)))) (bump_beyond K f p)) ;
 
 # ---- falling sequences ----
+
+# For the sequence g of functions on K: some g(n) is at most d on all of [a, b].
+# Example: g(n)(u) = u^n, d = 1/2, a = 0 and b = 1/2, with n = 1.
+# Counterexample: the same with b = 1: g(n)(1) = 1 for each n.
 abbrevFm LowOn (K : OrderedField) (g : (Pi (n : Nat) -> (NumFun K (el (vecs (fieldNormed K)))))) (d : (rel (ring K))) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Exists (n : Nat) * (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (fle K ((g n) u) d))))) ;
 Schema falls_later (K : OrderedField) (g : (Pi (n : Nat) -> (NumFun K (el (vecs (fieldNormed K)))))) (z : (FallsToZero K (rel (ring K)) g)) (n : Nat) (k : Nat) (u : (rel (ring K))) : (fle K ((g (nadd n k)) u) ((g n) u)) :=
@@ -137,10 +154,18 @@ Schema line_falls (em : ExcludedMiddle) (K : OrderedField) (complete : (Supremum
   (exists_elim (r. y. ((fn (l : (fle K (rneg (ring K) r) r)) => ((fn (C0 : (fle K (rzero (ring K)) (rsub (ring K) r (rneg (ring K) r)))) => (exists_elim (n. x. (exists_intro (n. (fle K (J n) e)) n (fle_trans K (J n) (rmul (ring K) (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e) (rsub (ring K) r (rneg (ring K) r))) e (integral_compare em K complete (g n) (fn (u : (rel (ring K))) => (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e)) (rneg (ring K) r) r l x (J n) (rmul (ring K) (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e) (rsub (ring K) r (rneg (ring K) r))) (((((v n) (rneg (ring K) r)) r) l) (snd (falling_zero_beyond K g z r y n))) (integral_constant K (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e) (rneg (ring K) r) r)) (fle_eq K (rmul (ring K) (rsub (ring K) r (rneg (ring K) r)) (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e)) (rmul (ring K) (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e) (rsub (ring K) r (rneg (ring K) r))) e e (rmul_comm (ring K) (rsub (ring K) r (rneg (ring K) r)) (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e)) (refl e) (share_total K (rsub (ring K) r (rneg (ring K) r)) C0 e e0))))) (falling_low em K complete g p z (rmul (ring K) (finv K (radd (ring K) (rsub (ring K) r (rneg (ring K) r)) (rone (ring K)))) e) (share_positive K (rsub (ring K) r (rneg (ring K) r)) C0 e e0) (rneg (ring K) r) r l))) (fsub_nonneg K (rneg (ring K) r) r l))) (around_zero K r (fst y)))) (bump_beyond K (g 0) (p 0))) ;
 
 # ---- the integral as a function of the bump ----
+
+# f is a bump and J is its line value (LineValue), or f is no bump and J = 0.
+# Example: f = tent and J = 1. Also f(u) = 1 for all u, and J = 0.
+# Counterexample: f(u) = 1 for all u, and J = 1.
 abbrevFm LineValueOrZero (K : OrderedField) (f : (NumFun K (el (vecs (fieldNormed K))))) (J : (rel (ring K))) :=
   (Or (Both (IsBump K (fieldNormed K) f) (LineValue K f J)) (Both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) J (rzero (ring K))))) ;
 Schema line_or_zero_exists (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (uc : (UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))) (f : (NumFun K (el (vecs (fieldNormed K))))) : (Exists (J : (rel (ring K))) * (Both (LineValueOrZero K f J) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I J))))) :=
   (or_elim (IsBump K (fieldNormed K) f) (Not (IsBump K (fieldNormed K) f)) (Exists (J : (rel (ring K))) * (Both (LineValueOrZero K f J) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I J))))) (p. (exists_elim (J. v. (exists_intro (J. (Both (LineValueOrZero K f J) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I J))))) J (both (LineValueOrZero K f J) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I J))) (or_left (Both (IsBump K (fieldNormed K) f) (LineValue K f J)) (Both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) J (rzero (ring K)))) (both (IsBump K (fieldNormed K) f) (LineValue K f J) p v)) (fn (I : (rel (ring K))) => (fn (w : (LineValueOrZero K f I)) => (or_elim (Both (IsBump K (fieldNormed K) f) (LineValue K f I)) (Both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) I (rzero (ring K)))) (Id (rel (ring K)) I J) (x. (line_value_unique em K complete f p I J (snd x) v)) (x. (false_elim (Id (rel (ring K)) I J) ((fst x) p))) w)))))) (line_value_exists em K complete uc f p))) (n. (exists_intro (J. (Both (LineValueOrZero K f J) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I J))))) (rzero (ring K)) (both (LineValueOrZero K f (rzero (ring K))) (Forall (I : (rel (ring K))) -> (Forall (w : (LineValueOrZero K f I)) -> (Id (rel (ring K)) I (rzero (ring K))))) (or_right (Both (IsBump K (fieldNormed K) f) (LineValue K f (rzero (ring K)))) (Both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) (rzero (ring K)) (rzero (ring K)))) (both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) (rzero (ring K)) (rzero (ring K))) n (refl (rzero (ring K))))) (fn (I : (rel (ring K))) => (fn (w : (LineValueOrZero K f I)) => (or_elim (Both (IsBump K (fieldNormed K) f) (LineValue K f I)) (Both (Not (IsBump K (fieldNormed K) f)) (Id (rel (ring K)) I (rzero (ring K)))) (Id (rel (ring K)) I (rzero (ring K))) (x. (false_elim (Id (rel (ring K)) I (rzero (ring K))) (n (fst x)))) (x. (snd x)) w)))))) (em (IsBump K (fieldNormed K) f))) ;
+
+# For each bump f on the line, I f is the line value of f (LineValue).
+# Example: I f is the usual integral for each bump f, and 7 for each other f.
+# Counterexample: I f = f(0): for the bump f(u) = tent(2 u) this is 1, and its integral is 1/2.
 abbrevFm GivesLineValues (K : OrderedField) (I : (Pi (f : (NumFun K (el (vecs (fieldNormed K))))) -> (rel (ring K)))) :=
   (Forall (f : (NumFun K (el (vecs (fieldNormed K))))) -> (Forall (p : (IsBump K (fieldNormed K) f)) -> (LineValue K f (I f)))) ;
 Schema line_function_exists (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (uc : (UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))) (uf : (UniqueChoice (NumFun K (el (vecs (fieldNormed K)))) (rel (ring K)))) : (Exists (I : (Pi (f : (NumFun K (el (vecs (fieldNormed K))))) -> (rel (ring K)))) * (GivesLineValues K I)) :=

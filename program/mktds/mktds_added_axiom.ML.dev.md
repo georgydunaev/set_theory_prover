@@ -23,7 +23,8 @@ Extensions of a coded theory by axioms, and their own consistency. What the theo
 
 - `[WHY]` One formula A(n) for all axioms up to n: then a proof from the theory n is a proof of A(n) ⟶ c in PA, for each n in the same way. The axiom that the theory n + 1 adds
   is "PA with the axiom A(n) is consistent".
-- A(n) is defined by the recursion that `mktds_arithmetic_model.ML` has for + and ·. Its second argument is not used, and is 0.
+- A(n) is defined by `MKTDSIteration.iterate` (`mktds_iteration.ML`), which also serves the truth definitions (`mktds_partial_truth.ML.dev.md`). It uses the recursion that
+  `mktds_arithmetic_model.ML` has for + and ·. The second argument there is not used, and is 0.
 - `[WHY]` The class `consistency_axioms` is a function on ω, as `extension_tower` wants it.
 
 ## Traps

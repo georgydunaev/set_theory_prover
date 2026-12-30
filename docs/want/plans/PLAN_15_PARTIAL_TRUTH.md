@@ -1,6 +1,9 @@
 # Plan 15: the consistency selector by partial truth definitions
 
-Item 3 of issue #39: Section 3 of S. Artemov, arXiv:2403.12272, read on 2026-12-30. Nothing of it is built. What is there: `docs/explain/SELECTOR_PROOFS.md`.
+Item 3 of issue #39: Section 3 of S. Artemov, arXiv:2403.12272, read on 2026-12-30.
+
+State, 2026-12-30: stage A is built, `program/mktds/mktds_partial_truth.ML` and `mktds_contentual_proofs.ML` with the files that their notes name. Open: stage B. The selector that was
+there before: `docs/explain/SELECTOR_PROOFS.md`.
 
 ## What the paper does
 
@@ -23,16 +26,15 @@ have formulas of each level, so this needs cut elimination in PA besides.
 
 ## Stage A: the proof itself, verified in MKTDS
 
-1. The value of a closed term as a formula of PA. `[WHY]` "PA proves s = t" can not replace it: that a provable equation is true is not provable in PA. It needs a new kind of
-   judgement "the term s has the value k", with its rules, so either a second system of rules beside `mktds_judgements.ML`, or new rules in it. A second one is better: the first
-   is also the proof predicate.
-   The value is the code of a numeral, so that rules on trees can say it: S, sum and product of numerals have two rules each.
-2. Tr_0 for equations by these values; Tr_(n+1) by the cases ⊥, implication and "for all", with the formula for substitution that the 50 rules give. The level is
-   the depth of the formula, not its place in the classes Σ_n: then no normal form is needed, and a numeral put for a variable keeps the level. So Tr_n needs no y: the
-   parameters are put into φ as numerals. Tr_n is defined by recursion on n in MKTDS, as `mktds_iterated_consistency.ML` does it for other formulas.
-3. PA proves Tr_n("φ with the numerals of x put in") ⟷ φ(x) for each φ of level n: induction on φ in MKTDS, each step inside a complete extension of PA
-   (`mktds_complete_extensions.ML.dev.md`). The numbers x of such an extension need not be standard, so the induction is about φ with a finite list of such numbers.
-4. The level of a proof, the conjunction E, and the selector as a function on proofs that are trees. The proof of `least_consistency_proof_is_unique` is not used.
+1. Done. The value of a term as a formula of PA: a finite computation, and not a system of rules like the 50 of the proof predicate. Reasons:
+   `program/mktds/mktds_partial_truth.ML.dev.md`.
+2. Done. Tr_0 for equations by these values; Tr_(n+1) by the cases equation, implication and "for all". The level is the depth of the formula, not its place in the classes Σ_n: then
+   no normal form is needed. Tr_n has the parameters y as an assignment, as in the paper. The first version of this plan put numerals into φ instead; the assignment needs no
+   theorem about substitutions.
+3. Done for sentences: PA proves Tr_n(φ) ⟷ φ for each sentence φ of level n (`truth_definition_is_correct`), and ¬Tr_n(⊥) (`falsity_is_never_true`). For formulas with free
+   variables it holds in each complete extension at each assignment (`truth_is_defined`). Step 4 needs no more, because E is a sentence.
+4. Done for each proof of a sentence, without the conjunction E (reason: the notes named above): `mktds_contentual_proofs.ML`. Not done: this selector as a function, and that it is
+   primitive recursive. What was planned: the level of a proof, the conjunction E, and the selector as a function on proofs that are trees. The proof of `least_consistency_proof_is_unique` is not used.
 
 ## Stage B: the verification in PA
 

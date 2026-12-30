@@ -4,6 +4,10 @@
 #   powerIntegral I n f      f(point) for n = 0, and the integral over K^n of x -> I(t -> f(x, t)) for n + 1
 #   power_integral           if I is an integral on the bumps of K, then (powerIntegral I n) is one on the bumps of K^n
 use "bump_product.obt";
+
+# The integral over K^n of a function f, from an integral I for functions on K: for n = 0 the value of f at the one point of K^0, and for n + 1 the
+# integral over K^n of the function x -> I(t -> f(x, t)).
+# Example: K = R with the usual integral I, n = 2 and f(x, t) = h(x) h(t) with h(x) = max(0, 1 - |x|): 1.
 abbrevTerm powerIntegral (K : OrderedField) (I : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) (n : Nat) : (Pi (f : (NumFun K (el (vecs (normedPower K n))))) -> (rel (ring K))) :=
   (nat_rec (n. (Pi (f : (NumFun K (el (vecs (normedPower K n))))) -> (rel (ring K)))) (fn (f : (NumFun K OnePoint)) => (f (nil False))) (n. J. (fn (f : (NumFun K (XYPairs (el (vecs (normedPower K n))) (rel (ring K))))) => (iterated K (el (vecs (normedPower K n))) (rel (ring K)) J I f))) n) ;
 

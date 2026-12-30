@@ -1,0 +1,277 @@
+# A definable order of L, in which each nonempty set of constructible sets has a least element, and what is before x lies in each
+# level that contains x. First the level after which x appears counts; then, for the sets that arise from the same level w, the least a
+# and with it the least b in w such that x is the set of the z in w with Phi(z,a,b).
+use constructible.steps
+
+# x appears in the step from the level w
+def IsBirth(w, x) := IsLevel(w) ∧ x ∉ w ∧ InStep(x, w)
+
+# a and b are the first in the order r of w from which x arises
+def IsCodeOf(r, w, x, a, b) := a ∈ w ∧ b ∈ w ∧ Arises(x, w, a, b) ∧ (∀c d. c ∈ w ∧ d ∈ w ∧ Arises(x, w, c, d) → ¬ OPairIn(c, a, r))
+  ∧ ∀d. d ∈ w ∧ Arises(x, w, a, d) → ¬ OPairIn(d, b, r)
+
+# the order of the sets that appear in the step from w: w itself is the first
+def IsEarlier(r, w, x, y) := (x = w ∧ y ≠ w) ∨ (x ≠ w ∧ y ≠ w ∧ ∃a b c d. IsCodeOf(r, w, x, a, b) ∧ IsCodeOf(r, w, y, c, d) ∧ (OPairIn(a, c, r) ∨ (a = c ∧ OPairIn(b, d, r))))
+
+# r is the order of the level v
+def IsOrderOf(r, v) := ∀x y. OPairIn(x, y, r) ↔ x ∈ v ∧ y ∈ v ∧ ∃u w. IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)))
+
+def Less(x, y) := ∃u w. IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ ∃r. IsOrderOf(r, w) ∧ IsEarlier(r, w, x, y)))
+
+# r and s order the elements of w in the same way
+def AgreeOn(w, r, s) := ∀x y. x ∈ w ∧ y ∈ w → (OPairIn(x, y, r) ↔ OPairIn(x, y, s))
+
+# ==== births ====
+
+lemma birth_is (v x) hv: IsLevel(v); hx: x ∈ v |- ∃w∈v. IsBirth(w, x)
+  obtain u hu: IsLevel(u) ∧ x ∈ u ∧ ∀w∈u. IsLevel(w) → x ∉ w by only hv hx least_level[v. x ∈ v]
+  obtain w hw: w ∈ u ∧ IsLevel(w) ∧ InStep(x, w) by only hu level_unfolds
+  have b: IsBirth(w, x) by only hu hw IsBirth
+  have c: v ∉ u by only hu hv hx
+  have c2: Comparable(u, v) by only hu hv level_linear
+  have m: w ∈ v by only c c2 hw hv Comparable level_transitive
+  by only m b
+
+lemma birth_unique (u w x) hu: IsBirth(u, x); hw: IsBirth(w, x) |- u = w
+  have c: Comparable(u, w) by only hu hw IsBirth level_linear
+  have a: u ∉ w by only hu hw IsBirth level_step
+  have b: w ∉ u by only hu hw IsBirth level_step
+  by only a b c Comparable
+
+lemma birth_below (v w x) hv: IsLevel(v); hx: x ∈ v; hw: IsBirth(w, x) |- w ∈ v
+  by birth_is birth_unique
+
+# ==== the order of a level ====
+
+lemma code_agree (w r s x a b) h: AgreeOn(w, r, s); c: IsCodeOf(r, w, x, a, b) |- IsCodeOf(s, w, x, a, b)
+  by IsCodeOf AgreeOn
+
+lemma agree_turn (w r s) h: AgreeOn(w, r, s) |- AgreeOn(w, s, r)
+  by AgreeOn
+
+lemma earlier_agree (w r s x y) h: AgreeOn(w, r, s); k: IsEarlier(r, w, x, y) |- IsEarlier(s, w, x, y)
+  cases c: (x = w ∧ y ≠ w) ∨ (x ≠ w ∧ y ≠ w ∧ ∃a b c d. IsCodeOf(r, w, x, a, b) ∧ IsCodeOf(r, w, y, c, d) ∧ (OPairIn(a, c, r) ∨ (a = c ∧ OPairIn(b, d, r)))) by only k IsEarlier
+    { by only c IsEarlier }
+    { obtain a b c' d hc: IsCodeOf(r, w, x, a, b) ∧ IsCodeOf(r, w, y, c', d) ∧ (OPairIn(a, c', r) ∨ (a = c' ∧ OPairIn(b, d, r))) by only c
+      have k1: IsCodeOf(s, w, x, a, b) ∧ IsCodeOf(s, w, y, c', d) by only hc h code_agree
+      have k2: a ∈ w ∧ b ∈ w ∧ c' ∈ w ∧ d ∈ w by only hc IsCodeOf
+      have k3: OPairIn(a, c', s) ∨ (a = c' ∧ OPairIn(b, d, s)) by only hc k2 h AgreeOn
+      by only c k1 k3 IsEarlier }
+
+lemma order_agree (r v s t w) hr: IsOrderOf(r, v); hs: IsOrderOf(s, t); hw: IsLevel(w); wv: w ⊆ v; wt: w ⊆ t |- AgreeOn(w, r, s)
+  have k: ∀w. IsLevel(w) → (∀u∈w. IsLevel(u) → u ⊆ v ∧ u ⊆ t → AgreeOn(u, r, s)) → w ⊆ v ∧ w ⊆ t → AgreeOn(w, r, s)
+    { take w assume hw ih sub
+      have below: ∀u∈w. IsLevel(u) → AgreeOn(u, r, s) by only ih sub hw level_transitive
+      have one: ∀x y. x ∈ w ∧ y ∈ w → ∀u q. IsBirth(u, x) ∧ IsBirth(q, y) ∧ (u ∈ q ∨ (u = q ∧ IsEarlier(r, q, x, y))) → u ∈ q ∨ (u = q ∧ IsEarlier(s, q, x, y))
+        { take x y assume h take u q assume k
+          have m: q ∈ w ∧ IsLevel(q) by only h k hw birth_below IsBirth
+          by only k m below earlier_agree }
+      have two: ∀x y. x ∈ w ∧ y ∈ w → ∀u q. IsBirth(u, x) ∧ IsBirth(q, y) ∧ (u ∈ q ∨ (u = q ∧ IsEarlier(s, q, x, y))) → u ∈ q ∨ (u = q ∧ IsEarlier(r, q, x, y))
+        { take x y assume h take u q assume k
+          have m: q ∈ w ∧ IsLevel(q) by only h k hw birth_below IsBirth
+          by only k m below agree_turn earlier_agree }
+      have m: ∀x y. x ∈ w ∧ y ∈ w → (OPairIn(x, y, r) ↔ OPairIn(x, y, s))
+        { take x y assume h
+          have a1: OPairIn(x, y, r) → OPairIn(x, y, s) by only h one hr hs sub IsOrderOf
+          have a2: OPairIn(x, y, s) → OPairIn(x, y, r) by only h two hr hs sub IsOrderOf
+          by only a1 a2 }
+      by only m AgreeOn }
+  by only k hw wv wt level_induction[w. w ⊆ v ∧ w ⊆ t → AgreeOn(w, r, s)]
+
+lemma order_is_less (r v) hv: IsLevel(v); hr: IsOrderOf(r, v); below: ∀w∈v. IsLevel(w) → ∃s. IsOrderOf(s, w) |- ∀x y. x ∈ v ∧ y ∈ v → (OPairIn(x, y, r) ↔ Less(x, y))
+  take x y assume h
+  have k1: OPairIn(x, y, r) → Less(x, y)
+    { assume k
+      obtain u w hu: IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y))) by only k hr IsOrderOf
+      have m: w ∈ v ∧ IsLevel(w) ∧ w ⊆ v by only h hu hv birth_below IsBirth level_transitive
+      obtain s hs: IsOrderOf(s, w) by only m below
+      have ag: AgreeOn(w, r, s) by only hr hs m order_agree(r, v, s, w, w)
+      have c: u ∈ w ∨ (u = w ∧ ∃r. IsOrderOf(r, w) ∧ IsEarlier(r, w, x, y)) by only hu hs ag earlier_agree
+      by only hu c Less }
+  have k2: Less(x, y) → OPairIn(x, y, r)
+    { assume k
+      obtain u w hu: IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ ∃r. IsOrderOf(r, w) ∧ IsEarlier(r, w, x, y))) by only k Less
+      have m: w ∈ v ∧ IsLevel(w) ∧ w ⊆ v by only h hu hv birth_below IsBirth level_transitive
+      have ag: ∀s. IsOrderOf(s, w) → AgreeOn(w, s, r) by only hr m order_agree
+      have c: u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)) by only hu ag earlier_agree
+      by only h hu c hr IsOrderOf }
+  by only k1 k2
+
+lemma order_is (v) hv: IsLevel(v) |- ∃r. IsOrderOf(r, v)
+  have k: ∀v. IsLevel(v) → (∀w∈v. IsLevel(w) → ∃s. IsOrderOf(s, w)) → ∃r. IsOrderOf(r, v)
+    { take v assume hv ih
+      obtain r hr0: (∀x y. OPairIn(x, y, r) ↔ x ∈ v ∧ y ∈ v ∧ Less(x, y)) ∧ ∀p∈r. ∃x y. isOPair(p, x, y) by relation_is[Less]
+      have hr: ∀x y. OPairIn(x, y, r) ↔ x ∈ v ∧ y ∈ v ∧ Less(x, y) by only hr0
+      have ag: ∀w s. w ∈ v ∧ IsLevel(w) ∧ IsOrderOf(s, w) → AgreeOn(w, s, r)
+        { take w s assume h
+          have b: ∀u∈w. IsLevel(u) → ∃q. IsOrderOf(q, u) by only h hv ih level_transitive
+          have m: ∀x y. x ∈ w ∧ y ∈ w → (OPairIn(x, y, s) ↔ Less(x, y)) by use order_is_less(s, w) only h b
+          have m2: ∀x y. x ∈ w ∧ y ∈ w → (OPairIn(x, y, r) ↔ Less(x, y)) by only hr h hv level_transitive
+          by only m m2 AgreeOn }
+      have m: ∀x y. OPairIn(x, y, r) ↔ x ∈ v ∧ y ∈ v ∧ ∃u w. IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)))
+        { take x y
+          have a1: OPairIn(x, y, r) → x ∈ v ∧ y ∈ v ∧ ∃u w. IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)))
+            { assume h
+              have xy: x ∈ v ∧ y ∈ v by only h hr
+              obtain u w hu: IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ ∃s. IsOrderOf(s, w) ∧ IsEarlier(s, w, x, y))) by only h hr Less
+              have m: w ∈ v ∧ IsLevel(w) by only xy hu hv birth_below IsBirth
+              have c: u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)) by only hu m ag earlier_agree
+              by only xy hu c }
+          have a2: (x ∈ v ∧ y ∈ v ∧ ∃u w. IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y)))) → OPairIn(x, y, r)
+            { assume h
+              obtain u w hu: IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ IsEarlier(r, w, x, y))) by only h
+              have m: w ∈ v ∧ IsLevel(w) by only h hu hv birth_below IsBirth
+              obtain s hs: IsOrderOf(s, w) by only m ih
+              have c: u ∈ w ∨ (u = w ∧ ∃s. IsOrderOf(s, w) ∧ IsEarlier(s, w, x, y)) by only hu m hs ag agree_turn earlier_agree
+              have l: Less(x, y) by only hu c Less
+              by only h l hr }
+          by only a1 a2 }
+      by only m IsOrderOf }
+  by only k hv level_induction[v. ∃r. IsOrderOf(r, v)]
+
+lemma order_less (r v x y) hv: IsLevel(v); hr: IsOrderOf(r, v); hx: x ∈ v; hy: y ∈ v |- OPairIn(x, y, r) ↔ Less(x, y)
+  have b: ∀w∈v. IsLevel(w) → ∃s. IsOrderOf(s, w) by only order_is
+  by only hv hr hx hy b order_is_less
+
+lemma less_below (v x y) hv: IsLevel(v); hx: x ∈ v; h: Less(y, x) |- y ∈ v
+  obtain u w hu: IsBirth(u, y) ∧ IsBirth(w, x) ∧ (u ∈ w ∨ u = w) by only h Less
+  have m: w ∈ v by only hu hv hx birth_below
+  have n: u ∈ v by only m hu hv level_transitive
+  by only n hu hv IsBirth level_step
+
+# ==== it is a well-order ====
+
+def IsWellOrdered(v) := (∀b. b ⊆ v ∧ (∃x. x ∈ b) → ∃m∈b. ∀y∈b. y ≠ m → Less(m, y)) ∧ ∀x y. x ∈ v ∧ y ∈ v ∧ Less(x, y) → ¬ Less(y, x)
+
+lemma less_first (P/1; v x) hv: IsWellOrdered(v); hx: x ∈ v; hp: P(x) |- ∃m∈v. P(m) ∧ ∀y∈v. P(y) → y ≠ m → Less(m, y)
+  sep b hb: x∈v. P(x)
+  by only hv hb hx hp IsWellOrdered
+
+lemma less_total_in (v x y) hv: IsWellOrdered(v); hx: x ∈ v; hy: y ∈ v; n: x ≠ y |- Less(x, y) ∨ Less(y, x)
+  by less_first[z. z = x ∨ z = y]
+
+lemma arises_unique (x y w a b) hx: Arises(x, w, a, b); hy: Arises(y, w, a, b) |- x = y
+  by Arises eq_ext(x, y)
+
+lemma code_is_there (r w x) hr: IsOrderOf(r, w); lw: IsLevel(w); hw: IsWellOrdered(w); hx: InStep(x, w); n: x ∉ w ∧ x ≠ w |- ∃a b. IsCodeOf(r, w, x, a, b)
+  obtain a0 b0 h0: a0 ∈ w ∧ b0 ∈ w ∧ Arises(x, w, a0, b0) by only hx n InStep
+  obtain a ha: a ∈ w ∧ (∃b∈w. Arises(x, w, a, b)) ∧ ∀c∈w. (∃b∈w. Arises(x, w, c, b)) → c ≠ a → Less(a, c) by only hw h0 less_first[a. ∃b∈w. Arises(x, w, a, b)]
+  obtain b1 h1: b1 ∈ w ∧ Arises(x, w, a, b1) by only ha
+  obtain b hb: b ∈ w ∧ Arises(x, w, a, b) ∧ ∀d∈w. Arises(x, w, a, d) → d ≠ b → Less(b, d) by only hw h1 less_first[b. Arises(x, w, a, b)]
+  have as: ∀x y. x ∈ w ∧ y ∈ w ∧ (x = y ∨ Less(x, y)) → ¬ OPairIn(y, x, r) by only hw lw hr order_less IsWellOrdered
+  have k1: ∀c d. c ∈ w ∧ d ∈ w ∧ Arises(x, w, c, d) → ¬ OPairIn(c, a, r) by only ha as
+  have k2: ∀d. d ∈ w ∧ Arises(x, w, a, d) → ¬ OPairIn(d, b, r) by only hb ha as
+  by only ha hb k1 k2 IsCodeOf
+
+lemma code_unique (r w x a b c d) hr: IsOrderOf(r, w); lw: IsLevel(w); hw: IsWellOrdered(w); h: IsCodeOf(r, w, x, a, b); k: IsCodeOf(r, w, x, c, d) |- a = c ∧ b = d
+  have t: ∀x y. x ∈ w ∧ y ∈ w ∧ x ≠ y → OPairIn(x, y, r) ∨ OPairIn(y, x, r) by only hw lw hr order_less less_total_in
+  have e: a = c by only h k t IsCodeOf
+  by only e h k t IsCodeOf
+
+lemma earlier_not_both (r w x y) hr: IsOrderOf(r, w); lw: IsLevel(w); hw: IsWellOrdered(w); h: IsEarlier(r, w, x, y); k: IsEarlier(r, w, y, x) |- ⊥
+  obtain a b c d h1: IsCodeOf(r, w, x, a, b) ∧ IsCodeOf(r, w, y, c, d) ∧ (OPairIn(a, c, r) ∨ (a = c ∧ OPairIn(b, d, r))) by only h k IsEarlier
+  obtain c' d' a' b' k1: IsCodeOf(r, w, y, c', d') ∧ IsCodeOf(r, w, x, a', b') ∧ (OPairIn(c', a', r) ∨ (c' = a' ∧ OPairIn(d', b', r))) by only h k IsEarlier
+  have e: a = a' ∧ b = b' by only h1 k1 hr lw hw code_unique
+  have e2: c = c' ∧ d = d' by only h1 k1 hr lw hw code_unique
+  have m: a ∈ w ∧ b ∈ w ∧ c ∈ w ∧ d ∈ w by only h1 IsCodeOf
+  have as: ∀x y. x ∈ w ∧ y ∈ w ∧ OPairIn(x, y, r) → ¬ OPairIn(y, x, r) by only hw lw hr order_less IsWellOrdered
+  have k2: OPairIn(c, a, r) ∨ (c = a ∧ OPairIn(d, b, r)) by only k1 e e2
+  by only h1 k2 m as
+
+lemma level_asymmetric (v) hv: IsLevel(v); ih: ∀w∈v. IsLevel(w) → IsWellOrdered(w) |- ∀x y. x ∈ v ∧ y ∈ v ∧ Less(x, y) → ¬ Less(y, x)
+  take x y assume h assume k
+  obtain u w h1: IsBirth(u, x) ∧ IsBirth(w, y) ∧ (u ∈ w ∨ (u = w ∧ ∃r. IsOrderOf(r, w) ∧ IsEarlier(r, w, x, y))) by only h Less
+  obtain w' u' k1: IsBirth(w', y) ∧ IsBirth(u', x) ∧ (w' ∈ u' ∨ (w' = u' ∧ ∃r. IsOrderOf(r, u') ∧ IsEarlier(r, u', y, x))) by only k Less
+  have e: u = u' ∧ w = w' by only h1 k1 birth_unique
+  have e2: u = w by only h1 k1 e no_circle not_in_itself
+  have m: w ∈ v ∧ IsLevel(w) by only h h1 hv birth_below IsBirth
+  obtain r hr: IsOrderOf(r, w) ∧ IsEarlier(r, w, x, y) by only h1 e2 not_in_itself
+  obtain s hs: IsOrderOf(s, w) ∧ IsEarlier(s, w, y, x) by only k1 e e2 not_in_itself
+  have ag: AgreeOn(w, s, r) by only hr hs m order_agree
+  have q: IsEarlier(r, w, y, x) by only hs ag earlier_agree
+  by only hr q m ih earlier_not_both
+
+# of the sets of b that appear in the step from w, one is the first
+lemma first_at_birth (r w b x) hr: IsOrderOf(r, w); lw: IsLevel(w); hw: IsWellOrdered(w); hx: x ∈ b ∧ IsBirth(w, x); n: w ∉ b |- ∃m∈b. IsBirth(w, m) ∧ ∀y∈b. IsBirth(w, y) → y ≠ m → IsEarlier(r, w, m, y)
+  have cd: ∀y∈b. IsBirth(w, y) → ∃c d. IsCodeOf(r, w, y, c, d) by only hr lw hw n IsBirth code_is_there
+  obtain a0 b0 h0: IsCodeOf(r, w, x, a0, b0) by only cd hx
+  obtain a ha: a ∈ w ∧ (∃y∈b. IsBirth(w, y) ∧ ∃d. IsCodeOf(r, w, y, a, d)) ∧ ∀c∈w. (∃y∈b. IsBirth(w, y) ∧ ∃d. IsCodeOf(r, w, y, c, d)) → c ≠ a → Less(a, c)
+    by only hw hx h0 IsCodeOf less_first[a. ∃y∈b. IsBirth(w, y) ∧ ∃d. IsCodeOf(r, w, y, a, d)]
+  obtain y1 d1 h1: y1 ∈ b ∧ IsBirth(w, y1) ∧ IsCodeOf(r, w, y1, a, d1) by only ha
+  obtain d hd: d ∈ w ∧ (∃y∈b. IsBirth(w, y) ∧ IsCodeOf(r, w, y, a, d)) ∧ ∀c∈w. (∃y∈b. IsBirth(w, y) ∧ IsCodeOf(r, w, y, a, c)) → c ≠ d → Less(d, c)
+    by only hw h1 IsCodeOf less_first[d. ∃y∈b. IsBirth(w, y) ∧ IsCodeOf(r, w, y, a, d)]
+  obtain m hm: m ∈ b ∧ IsBirth(w, m) ∧ IsCodeOf(r, w, m, a, d) by only hd
+  have k: ∀y∈b. IsBirth(w, y) → y ≠ m → IsEarlier(r, w, m, y)
+    { take y assume hy by' ne
+      obtain c e hc: IsCodeOf(r, w, y, c, e) by only cd hy by'
+      have cw: c ∈ w ∧ e ∈ w by only hc IsCodeOf
+      have q1: c ≠ a → OPairIn(a, c, r) by only cw ha hy by' hc hr lw order_less
+      have q2: c = a → e ≠ d by only hc hm ne IsCodeOf arises_unique
+      have q3: c = a → e ≠ d → OPairIn(d, e, r) by only cw ha hd hy by' hc hr lw order_less
+      have q4: OPairIn(a, c, r) ∨ (a = c ∧ OPairIn(d, e, r)) by only q1 q2 q3
+      have q5: m ≠ w ∧ y ≠ w by only hm hy n
+      by only q4 q5 hc hm IsEarlier }
+  by only hm k
+
+lemma level_first (v) hv: IsLevel(v); ih: ∀w∈v. IsLevel(w) → IsWellOrdered(w) |- ∀b. b ⊆ v ∧ (∃x. x ∈ b) → ∃m∈b. ∀y∈b. y ≠ m → Less(m, y)
+  take b assume h
+  obtain x hx: x ∈ b ∧ x ∈ v by only h
+  obtain w1 h1: w1 ∈ v ∧ IsBirth(w1, x) by only hx hv birth_is
+  obtain w hw: w ∈ v ∧ (∃y∈b. IsBirth(w, y)) ∧ ∀u∈v. u ∈ w → ¬ ∃y∈b. IsBirth(u, y) by only h1 hx minimal[w. ∃y∈b. IsBirth(w, y)]
+  have lw: IsLevel(w) by only hw IsBirth
+  obtain r hr: IsOrderOf(r, w) by only lw order_is
+  have above: ∀m y. m ∈ b ∧ IsBirth(w, m) ∧ y ∈ b ∧ ¬ IsBirth(w, y) → Less(m, y)
+    { take m y assume k
+      obtain u hu: u ∈ v ∧ IsBirth(u, y) by only k h hv birth_is
+      have c: Comparable(w, u) by only hu lw IsBirth level_linear
+      have c2: w ∈ u by only c hu hw k Comparable
+      by only c2 hu k Less }
+  have one: ∃m∈b. IsBirth(w, m) ∧ ∀y∈b. IsBirth(w, y) → y ≠ m → IsEarlier(r, w, m, y)
+    { cases c: w ∈ b ∨ w ∉ b by only
+        { have k: IsBirth(w, w) by only lw IsBirth InStep not_in_itself
+          by only c k IsEarlier }
+        { obtain y hy: y ∈ b ∧ IsBirth(w, y) by only hw
+          by only hr lw hw ih c hy first_at_birth } }
+  obtain m hm: m ∈ b ∧ IsBirth(w, m) ∧ ∀y∈b. IsBirth(w, y) → y ≠ m → IsEarlier(r, w, m, y) by only one
+  have k: ∀y∈b. y ≠ m → Less(m, y)
+    { take y assume hy ne
+      cases c: IsBirth(w, y) ∨ ¬ IsBirth(w, y) by only
+        { by only c hy ne hm hr Less }
+        { by only c hy hm above } }
+  by only hm k
+
+lemma level_well_ordered (v) hv: IsLevel(v) |- IsWellOrdered(v)
+  have k: ∀v. IsLevel(v) → (∀w∈v. IsLevel(w) → IsWellOrdered(w)) → IsWellOrdered(v)
+    { take v assume hv ih
+      have a: ∀b. b ⊆ v ∧ (∃x. x ∈ b) → ∃m∈b. ∀y∈b. y ≠ m → Less(m, y) by use level_first(v) only hv ih
+      have b: ∀x y. x ∈ v ∧ y ∈ v ∧ Less(x, y) → ¬ Less(y, x) by use level_asymmetric(v) only hv ih
+      by only a b IsWellOrdered }
+  by only hv k level_induction[IsWellOrdered]
+
+# ==== the same for all constructible sets ====
+
+lemma less_constructible (x y) h: Less(x, y) |- IsConstructible(x) ∧ IsConstructible(y)
+  by Less IsBirth step_constructible
+
+lemma less_asymmetric (x y) h: Less(x, y) |- ¬ Less(y, x)
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ y ∈ v by only h less_constructible level_with
+  by only h hv level_well_ordered IsWellOrdered
+
+lemma less_total (x y) hx: IsConstructible(x); hy: IsConstructible(y); n: x ≠ y |- Less(x, y) ∨ Less(y, x)
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ y ∈ v by only hx hy level_with
+  by only hv n level_well_ordered less_total_in
+
+lemma less_transitive (x y z) h: Less(x, y); k: Less(y, z) |- Less(x, z)
+  contra no
+  have n: x ≠ z by only h k less_asymmetric
+  have c: Less(z, x) by only h k n no less_constructible less_total
+  obtain v hv: IsLevel(v) ∧ z ∈ v by only k less_constructible IsConstructible
+  have i: x ∈ v ∧ y ∈ v by only hv h k less_below
+  obtain m hm: m ∈ v ∧ (m = x ∨ m = y ∨ m = z) ∧ ∀q∈v. (q = x ∨ q = y ∨ q = z) → q ≠ m → Less(m, q) by only hv i level_well_ordered less_first[q. q = x ∨ q = y ∨ q = z]
+  by only hm h k c hv i less_asymmetric
+
+lemma less_least (P/1; x) hx: IsConstructible(x); hp: P(x) |- ∃m. IsConstructible(m) ∧ P(m) ∧ ∀y. Less(y, m) → ¬ P(y)
+  obtain v hv: IsLevel(v) ∧ x ∈ v by only hx IsConstructible
+  obtain m hm: m ∈ v ∧ P(m) ∧ ∀y∈v. P(y) → y ≠ m → Less(m, y) by only hv hp level_well_ordered less_first[P]
+  have k: ∀y. Less(y, m) → ¬ P(y) by only hm hv less_below less_asymmetric
+  by only hm hv k IsConstructible

@@ -28,6 +28,22 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the SML files, file by file, in the order of the file
 RECORDED = {
+    "ordinal_comparison.mktd1": [
+        ("lem_ordinal_induction",
+         '(forall (P:Class)((forall (k in ON)((forall (z in k)(z in P)) --> (k in P))) --> (ON c= P)))'),
+        ("lem_ordinal_member_is_subclass",
+         '(forall (a:Class)forall (b:Class)((a in ON) --> ((b in a) --> (b c= a))))'),
+        ("lem_ordinal_comparison_symmetric",
+         '(forall (a:Class)forall (b:Class)(((a in b) \\/ ((a=b) \\/ (b in a))) --> ((b in a) \\/ ((b=a) \\/ (a in b)))))'),
+        ("lem_ordinal_inclusion_from_comparison",
+         '(forall (a:Class)forall (b:Class)((a in ON) --> ((b notin a) --> ((forall (z in a)((z in b) \\/ ((z=b) \\/ (b in z)))) --> (a c= b)))))'),
+        ("lem_ordinal_trichotomy",
+         '(forall (A in ON)forall (B in ON)((A in B) \\/ ((A=B) \\/ (B in A))))'),
+        ("lem_nonempty_ordinal_subclass_has_least_element",
+         '(forall (S:Class)((S c= ON) --> ((exists (z:Class)(z in S)) --> exists (m in S)forall (y in S)((m=y) \\/ (m in y)))))'),
+        ("lem_nonempty_ordinal_subclass_contains_intersection",
+         '(forall (S:Class)((S c= ON) --> ((exists (z:Class)(z in S)) --> (InterS in S))))'),
+    ],
     "cardinal_bounds.mktd1": [
         ("lem_cardinality_inclusion_from_ordinal_bounds",
          '(forall (X:Class)forall (D:Class)((forall (a in ON)((D <= a) --> (X <= a))) --> (|X| c= |D|)))'),

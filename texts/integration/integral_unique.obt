@@ -13,6 +13,9 @@
 #   woven u p   the sequence u(0) + p(0), -p(0), u(1) + p(1), -p(1), ...
 use "major_laws.obt";
 # ---- weave ----
+
+# The term number n of the sequence u(0), v(0), u(1), v(1), ...: the terms of u and v by turns. u and v are sequences of numbers in K.
+# Example: u = 1, 2, 3, ... and v = 10, 20, 30, ...: 1, 10, 2, 20, 3, 30, ...
 abbrevTerm weave (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (v : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (rel (ring K)) :=
   (((nat_rec (n. (Pi (u : (Pi (n : Nat) -> (rel (ring K)))) -> (Pi (v : (Pi (n : Nat) -> (rel (ring K)))) -> (rel (ring K))))) (fn (u : (Pi (n : Nat) -> (rel (ring K)))) => (fn (v : (Pi (n : Nat) -> (rel (ring K)))) => (u 0))) (n. r. (fn (u : (Pi (n : Nat) -> (rel (ring K)))) => (fn (v : (Pi (n : Nat) -> (rel (ring K)))) => ((r v) (fn (n : Nat) => (u (succ n))))))) n) u) v) ;
 Schema weave_abs (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (v : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (Id (rel (ring K)) (fabs K (weave K u v n)) (weave K (fn (n : Nat) => (fabs K (u n))) (fn (n : Nat) => (fabs K (v n))) n)) :=
@@ -37,6 +40,9 @@ Schema weave_sum (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumL
   (exists_elim (t. i. (transport (rel (ring K)) (z. (SumsTo K (fn (n : Nat) => (weave K u v n)) z)) t (radd (ring K) a b) (tends_unique K (fn (n : Nat) => (psum K (fn (n : Nat) => (weave K u v n)) (nadd n n))) t (radd (ring K) a b) (tends_doubled K (fn (m : Nat) => (psum K (fn (n : Nat) => (weave K u v n)) m)) t i) (tends_near K (fn (n : Nat) => (radd (ring K) (psum K u n) (psum K v n))) (fn (n : Nat) => (psum K (fn (n : Nat) => (weave K u v n)) (nadd n n))) (radd (ring K) a b) (tends_sum K (fn (n : Nat) => (psum K u n)) (fn (n : Nat) => (psum K v n)) a b h k) (fn (m : Nat) => (eq_sym (rel (ring K)) ((fn (n : Nat) => (psum K (fn (n : Nat) => (weave K u v n)) (nadd n n))) m) ((fn (n : Nat) => (radd (ring K) (psum K u n) (psum K v n))) m) (weave_psum K u v m))))) i)) (major_sums em K complete (fn (n : Nat) => (weave K u v n)) (fn (n : Nat) => (fabs K (weave K u v n))) (fn (n : Nat) => (fle_refl K (fabs K ((fn (n : Nat) => (weave K u v n)) n)))) c)) ;
 
 # ---- woven ----
+
+# The term number n of the sequence u(0) + p(0), -p(0), u(1) + p(1), -p(1), ... for the sequences u and p of numbers in K.
+# Example: u(n) = 1 and p(n) = 2 for all n: 3, -2, 3, -2, ...
 abbrevTerm woven (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (p : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (rel (ring K)) :=
   (weave K (fn (n : Nat) => (radd (ring K) (u n) (p n))) (fn (n : Nat) => (rmul (ring K) (rneg (ring K) (rone (ring K))) (p n))) n) ;
 Schema woven_abs_bounded (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (p : (Pi (n : Nat) -> (rel (ring K)))) (a : (SumsBounded K (fn (n : Nat) => (fabs K (radd (ring K) (u n) (p n)))))) (b : (SumsBounded K (fn (n : Nat) => (fabs K (rmul (ring K) (rneg (ring K) (rone (ring K))) (p n)))))) : (SumsBounded K (fn (n : Nat) => (fabs K (woven K u p n)))) :=

@@ -10,10 +10,21 @@
 #
 # Premises: excluded middle, the supremum law, countable choice for sequences of functions, and unique choice: on X for the function, on the natural numbers for
 # the sequence of its integrals.
+#
+# Letters as in base.obt: K is an ordered field, X a type of points, L the class of the simple functions on X, and I f the integral of f.
+# In the examples K = X = R, L are the Lipschitz functions that are 0 outside of a bounded interval, I is the usual integral, and tent(x) =
+# max(0, 1 - |x|), with the integral 1.
 use "../common/choice_on_set.obt";
 use "monotone_convergence.obt";
+
+# s is the least upper bound of the numbers u(n): u(n) <= s for all n, and s <= c for each other upper bound c.
+# Example: u(n) = n/(n + 1) and s = 1.
+# Counterexample: the same u with s = 2, which is an upper bound but not the least.
 abbrevFm LeastBound (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (s : (rel (ring K))) :=
   (Both (Forall (n : Nat) -> (fle K (u n) s)) (Forall (c : (rel (ring K))) -> (Forall (h : (Forall (n : Nat) -> (fle K (u n) c))) -> (fle K s c)))) ;
+
+# The largest of the numbers u(0), ..., u(n).
+# Example: u = 1, 3, 2, ...: 1, 3, 3 for n = 0, 1, 2.
 abbrevTerm runMax (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (rel (ring K)) :=
   (nat_rec (n. (rel (ring K))) (u 0) (m. r. (fmax K r (u (succ m)))) n) ;
 Schema runmax_grows (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (fle K (runMax K u n) (runMax K u (succ n))) :=
@@ -45,8 +56,17 @@ Schema supremum_function (em : ExcludedMiddle) (K : OrderedField) (complete : (S
 # countable choice for functions from that for sequences of functions
 Schema function_choice (K : OrderedField) (X : (LargeType 0)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (R : (Pi (n : Nat) -> (Pi (t : (NumFun K X)) -> prop))) (h : (Forall (n : Nat) -> (Exists (t : (NumFun K X)) * ((R n) t)))) : (Exists (u : (Pi (n : Nat) -> (NumFun K X))) * (Forall (n : Nat) -> ((R n) (u n)))) :=
   (exists_elim (v. a. (exists_intro (u. (Forall (n : Nat) -> ((R n) (u n)))) (fn (n : Nat) => ((v n) 0)) a)) ((cc (fn (n : Nat) => (fn (s : (Pi (n : Nat) -> (NumFun K X))) => ((R n) (s 0))))) (fn (n : Nat) => (exists_elim (t. a. (exists_intro (x. (((fn (n : Nat) => (fn (s : (Pi (n : Nat) -> (NumFun K X))) => ((R n) (s 0)))) n) x)) (fn (n : Nat) => t) a)) (h n))))) ;
+
+# At each point x outside of the set T, t(x) is the least upper bound of the F(k)(x) with k >= n. Here F is a sequence of functions on X, and t a
+# function on X.
+# Example: F(k)(x) = |x|/(k + 1), T empty and t(x) = |x|/(n + 1).
+# Counterexample: the same F and T with n = 1 and t(x) = |x|, which is the least upper bound for k >= 0.
 abbrevFm TailSupremum (K : OrderedField) (X : (LargeType 0)) (F : (Pi (n : Nat) -> (NumFun K X))) (T : (Pi (x : X) -> prop)) (n : Nat) (t : (NumFun K X)) :=
   (Forall (x : X) -> (Forall (h : (Not (T x))) -> (LeastBound K (fn (k : Nat) => ((F (nadd n k)) x)) (t x)))) ;
+
+# The function t on X has the integral U, and J(n) <= U <= H. Here J is a sequence of numbers and H a number.
+# Example: t = tent, U = 1, J(n) = n/(n + 1) and H = 2, for each n.
+# Counterexample: the same with H = 1/2.
 abbrevFm TailIntegral (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (J : (Pi (n : Nat) -> (rel (ring K)))) (H : (rel (ring K))) (n : Nat) (t : (NumFun K X)) (U : (rel (ring K))) :=
   (Both (IntegralIs K X L I t U) (Both (fle K (J n) U) (fle K U H))) ;
 Schema tail_suprema (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (F : (Pi (n : Nat) -> (NumFun K X))) (J : (Pi (n : Nat) -> (rel (ring K)))) (j : (Forall (n : Nat) -> (IntegralIs K X L I (F n) (J n)))) (T : (Pi (x : X) -> prop)) (null : (IsNull K X L I T)) (g : (NumFun K X)) (H : (rel (ring K))) (h : (IntegralIs K X L I g H)) (gb : (Forall (x : X) -> (Forall (t : (Not (T x))) -> (Forall (n : Nat) -> (fle K ((F n) x) (g x)))))) : (Exists (t : (Pi (n : Nat) -> (NumFun K X))) * (Exists (U : (Pi (n : Nat) -> (rel (ring K)))) * (Forall (n : Nat) -> (Both (TailSupremum K X F T n (t n)) (TailIntegral K X L I J H n (t n) (U n)))))) :=

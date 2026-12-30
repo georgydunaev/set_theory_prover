@@ -27,6 +27,7 @@ formula_lists.mktd1                          656   shared, cited by no file
 function_restrictions.mktd1                 2391   shared, cited by cardinal_cofinality.mktd1, relation_injections.mktd1
 hoare_triples.mktd1                        10452   shared, cited by no file
 kuratowski_injectivity.mktd1                3201 of    3235 ( 98%)  within budget (SML file deleted)
+ordinal_comparison.mktd1                    8434 of    8913 ( 94%)  within budget (SML file deleted)
 program_assignments.mktd1                  29076   shared, cited by hoare_triples.mktd1
 program_expressions.mktd1                  43870   shared, cited by program_assignments.mktd1
 program_semantics.mktd1                    59579   shared, cited by cubical_chain.mktd1, cubical_free_maps.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, hoare_triples.mktd1, program_assignments.mktd1, program_expressions.mktd1
@@ -43,4 +44,4 @@ universe_height.mktd1                       6257 of    6585 ( 95%)  within budge
 unordered_pair_members.mktd1                 764   shared, cited by class_preuniverses.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_substitutions.mktd1, dunaev_pair_parts.mktd1, kuratowski_injectivity.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, tree_branches.mktd1
 unordered_set_pair.mktd1                    1375 of    1703 ( 80%)  within budget (SML file deleted)
 
-total                                     649567 of   86151 (753%)
+total                                     658001 of   95064 (692%)

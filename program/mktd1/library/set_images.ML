@@ -3,7 +3,7 @@
 use "mktd1/library/union_from_tarski.ML";
 use "mktd1/library/class_injections.ML";
 use "mktd1/theories/cardinal_bounds.mktd1";
-use "mktd1/library/ordinal_comparison.ML";
+use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
 local
 open GlobVar ThmWithPrf SeqKit SeqKit.Steps DunaevPairRules
@@ -244,7 +244,7 @@ fun setOfRange setI D operation representatives =
             val z = EVar zv
             val gz = In z K :: gl_of member
             val ordinals = subI K on zv (andE1 (andE2 (fwd (kappa_iff K z) (hyp gz (In z K)))))
-            val least = use (allE lem_nonempty_ordinal_subclass_contains_intersection [K]) ordinals
+            val least = use (allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_contains_intersection") [K]) ordinals
             val wanted = #1 (dest_impl (concl least))
             val nonempty = choose (representatives member) (fn w => fn info =>
               let

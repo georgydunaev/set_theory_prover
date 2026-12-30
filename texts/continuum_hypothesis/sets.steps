@@ -1,0 +1,144 @@
+# Pairs, ordered pairs, unions and images as sets that exist: zfct.obt says each only in a weak form (a set that has
+# at least these elements), and has no term for them.
+use ../../program/obt/zfct.obt
+
+def isUnion(w, a) := ∀x. x ∈ w ↔ ∃y∈a. x ∈ y
+
+# w has the elements of a and those of b
+def isJoin(w, a, b) := ∀x. x ∈ w ↔ x ∈ a ∨ x ∈ b
+
+# ==== which sets there are ====
+
+lemma eq_ext (a b) h: ∀x. x ∈ a ↔ x ∈ b |- a = b
+  by extensionality
+
+lemma empty_is |- ∃e. isEmpty(e)
+  obtain w hw: isInductive(w) by infinity
+  sep e he: x∈w. ⊥
+  by isEmpty
+
+lemma pair_is (x y) |- ∃p. isPair(p, x, y)
+  obtain q hq: x ∈ q ∧ y ∈ q by pairing
+  sep p hp: z∈q. z = x ∨ z = y
+  by isPair
+
+lemma union_is (a) |- ∃w. isUnion(w, a)
+  obtain q hq: ∀y∈a. ∀x∈y. x ∈ q by union
+  sep w hw: x∈q. ∃y∈a. x ∈ y
+  have k: ∀x. x ∈ w ↔ ∃y∈a. x ∈ y by
+  by only k isUnion
+
+lemma join_is (a b) |- ∃w. isJoin(w, a, b)
+  obtain p hp: isPair(p, a, b) by pair_is
+  obtain w hw: isUnion(w, p) by union_is
+  have k: ∀x. x ∈ w ↔ x ∈ a ∨ x ∈ b by isPair isUnion
+  by only k isJoin
+
+lemma succ_is (x) |- ∃s. isSucc(s, x)
+  obtain p hp: isPair(p, x, x) by pair_is
+  obtain s hs: isJoin(s, x, p) by join_is
+  have k: ∀z. z ∈ s ↔ z ∈ x ∨ z = x by isPair isJoin
+  by only k isSucc
+
+lemma power_is (x) |- ∃p. isPower(p, x)
+  obtain q hq: ∀y. y ⊆ x → y ∈ q by power_set
+  sep p hp: y∈q. y ⊆ x
+  have k: ∀y. y ∈ p ↔ y ⊆ x by
+  by only k isPower
+
+# the set of the values of a relation that has at most one value for each x
+lemma image_is (R/2; a) h: ∀x y z. R(x, y) ∧ R(x, z) → y = z |- ∃b. ∀y. y ∈ b ↔ ∃x∈a. R(x, y)
+  sep d hd: x∈a. ∃y. R(x, y)
+  have k: ∀x∈d. ∃y. ∀z. R(x, z) ↔ z = y by
+  obtain c hc: ∀x∈d. ∃y∈c. R(x, y) by only k replacement[R]
+  sep b hb: y∈c. ∃x∈a. R(x, y)
+  have m: ∀y. y ∈ b ↔ ∃x∈a. R(x, y) by
+  by only m
+
+# ==== ordered pairs ====
+
+lemma opair_is (x y) |- ∃p. isOPair(p, x, y)
+  obtain s hs: isPair(s, x, x) by pair_is
+  obtain t ht: isPair(t, x, y) by pair_is
+  obtain p hp: isPair(p, s, t) by pair_is
+  by isOPair
+
+lemma pair_same (p q x y) h: isPair(p, x, y); k: isPair(q, x, y) |- p = q
+  by isPair eq_ext(p, q)
+
+lemma opair_same (p q x y) h: isOPair(p, x, y); k: isOPair(q, x, y) |- p = q
+  by isOPair pair_same
+
+lemma pair_injective (p x y v) h: isPair(p, x, y); k: isPair(p, x, v) |- y = v
+  by isPair
+
+lemma opair_injective (p x y u v) h: isOPair(p, x, y); k: isOPair(p, u, v) |- x = u ∧ y = v
+  obtain s t h1: isPair(s, x, x) ∧ isPair(t, x, y) ∧ isPair(p, s, t) by isOPair
+  obtain s' t' k1: isPair(s', u, u) ∧ isPair(t', u, v) ∧ isPair(p, s', t') by isOPair
+  have e: x = u by only h1 k1 isPair
+  have k2: isPair(s', x, x) ∧ isPair(t', x, v) by
+  have e2: s = s' by pair_same
+  have k3: isPair(p, s, t') by
+  have e3: t = t' by pair_injective
+  have k4: isPair(t, x, v) by
+  by pair_injective
+
+lemma opair_left (p x y u v) h: isOPair(p, x, y); k: isOPair(p, u, v) |- x = u
+  by opair_injective
+
+lemma opair_right (p x y u v) h: isOPair(p, x, y); k: isOPair(p, u, v) |- y = v
+  by opair_injective
+
+lemma opair_in (g p x y) h: isOPair(p, x, y); k: OPairIn(x, y, g) |- p ∈ g
+  by OPairIn opair_same
+
+lemma in_opair (g p x y) h: isOPair(p, x, y); k: p ∈ g |- OPairIn(x, y, g)
+  by OPairIn
+
+# the pairs (x,y) with x in a, y in b and R(x,y)
+lemma relation_is (R/2; a b) |- ∃g. (∀x y. OPairIn(x, y, g) ↔ x ∈ a ∧ y ∈ b ∧ R(x, y)) ∧ ∀p∈g. ∃x y. isOPair(p, x, y)
+  obtain j hj: isJoin(j, a, b) by join_is
+  obtain q hq: isPower(q, j) by power_is
+  obtain q' hq': isPower(q', q) by power_is
+  have big: ∀x∈a. ∀y∈b. ∀p. isOPair(p, x, y) → p ∈ q'
+    { take x assume hx take y assume hy take p assume hp
+      obtain s t h1: isPair(s, x, x) ∧ isPair(t, x, y) ∧ isPair(p, s, t) by isOPair
+      have h2: x ∈ j ∧ y ∈ j by isJoin
+      have h3: s ⊆ j ∧ t ⊆ j by only h1 h2 isPair
+      have h4: s ∈ q ∧ t ∈ q by only h3 hq isPower
+      have h5: p ⊆ q by only h1 h4 isPair
+      by only h5 hq' isPower }
+  sep g hg: p∈q'. ∃x∈a. ∃y∈b. isOPair(p, x, y) ∧ R(x, y)
+  have k1: ∀x y. OPairIn(x, y, g) → x ∈ a ∧ y ∈ b ∧ R(x, y)
+    { take x y assume h
+      obtain p hp: p ∈ g ∧ isOPair(p, x, y) by OPairIn
+      obtain u v k: u ∈ a ∧ v ∈ b ∧ isOPair(p, u, v) ∧ R(u, v) by only hp hg
+      have e: x = u ∧ y = v by only hp k opair_injective
+      by only e k }
+  have k2: ∀x y. x ∈ a ∧ y ∈ b ∧ R(x, y) → OPairIn(x, y, g)
+    { take x y assume h
+      obtain p hp: isOPair(p, x, y) by opair_is
+      have k: p ∈ q' by only h hp big
+      have k3: p ∈ g by only h hp k hg
+      by only k3 hp OPairIn }
+  have k3: ∀p∈g. ∃x y. isOPair(p, x, y) by only hg
+  by only k1 k2 k3
+
+# ==== foundation ====
+
+lemma minimal (P/1; a x) h: x ∈ a; k: P(x) |- ∃u∈a. P(u) ∧ ∀v∈u. v ∈ a → ¬ P(v)
+  sep b hb: v∈a. P(v)
+  have k2: x ∈ b by
+  obtain u hu: u ∈ b ∧ ¬ ∃v. v ∈ u ∧ v ∈ b by only k2 foundation
+  by only hu hb
+
+lemma not_in_itself (x) |- x ∉ x
+  obtain p hp: isPair(p, x, x) by pair_is
+  have k: x ∈ p ∧ ∀z∈p. z = x by only hp isPair
+  by only k foundation
+
+lemma no_circle (x y) h: x ∈ y |- y ∉ x
+  obtain p hp: isPair(p, x, y) by pair_is
+  have k: x ∈ p ∧ y ∈ p ∧ ∀z∈p. z = x ∨ z = y by only hp isPair
+  obtain u hu: u ∈ p ∧ ¬ ∃v. v ∈ u ∧ v ∈ p by only k foundation
+  by
