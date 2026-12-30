@@ -1,0 +1,121 @@
+# The first limit level has an injection into ω. A level v before it is small: a union of v-many bounded sets is bounded, where a set is
+# bounded if it lies in a level before the first limit level. So ω has no injection into v.
+use limit.steps
+use injections.steps
+
+# the elements that r relates to a lie in a level in u
+def IsBounded(u, r, a) := ∃v∈u. IsLevel(v) ∧ ∀n. OPairIn(n, a, r) → n ∈ v
+def IsSmall(u, w) := ∀r. (∀a∈w. IsBounded(u, r, a)) → ∃v∈u. IsLevel(v) ∧ ∀a∈w. ∀n. OPairIn(n, a, r) → n ∈ v
+
+lemma bounds_join (u v w) hu: IsLimit(u); hv: v ∈ u ∧ IsLevel(v); hw: w ∈ u ∧ IsLevel(w) |- ∃t∈u. IsLevel(t) ∧ v ⊆ t ∧ w ⊆ t
+  have c: Comparable(v, w) by only hv hw level_linear
+  by only c hv hw Comparable level_transitive
+
+lemma step_small (u w v) hu: IsLimit(u); hw: IsLevel(w) ∧ w ∈ u; hv: ∀t. t ∈ v ↔ InStep(t, w); s: IsSmall(u, w) |- IsSmall(u, v)
+  have k: ∀r. (∀a∈v. IsBounded(u, r, a)) → ∃t∈u. IsLevel(t) ∧ ∀a∈v. ∀n. OPairIn(n, a, r) → n ∈ t
+    { take r assume h
+      obtain t1 h1: t1 ∈ u ∧ IsLevel(t1) ∧ ∀a∈w. ∀n. OPairIn(n, a, r) → n ∈ t1
+        { have m: ∀a∈w. IsBounded(u, r, a) by only h hv InStep
+          by only s m IsSmall }
+      obtain t2 h2: t2 ∈ u ∧ IsLevel(t2) ∧ ∀n. OPairIn(n, w, r) → n ∈ t2
+        { have m: IsBounded(u, r, w) by only h hv InStep
+          by only m IsBounded }
+      have row: ∀a∈w. ∃t∈u. IsLevel(t) ∧ ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ t
+        { take a assume ha
+          obtain q hq0: (∀n b. OPairIn(n, b, q) ↔ n ∈ u ∧ b ∈ w ∧ ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r)) ∧ ∀p∈q. ∃x y. isOPair(p, x, y) by relation_is[n b. ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r)]
+          have hq: ∀n b. OPairIn(n, b, q) ↔ n ∈ u ∧ b ∈ w ∧ ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r) by only hq0
+          have m: ∀b∈w. IsBounded(u, q, b)
+            { take b assume hb
+              obtain c hc: ∀z. z ∈ c ↔ z ∈ w ∧ Phi(z, a, b) by separation[z. Phi(z, a, b)]
+              have hc2: Arises(c, w, a, b) by only hc Arises
+              have cv: c ∈ v by only hc2 ha hb hv InStep
+              obtain t ht: t ∈ u ∧ IsLevel(t) ∧ ∀n. OPairIn(n, c, r) → n ∈ t by only h cv IsBounded
+              have m1: ∀n. OPairIn(n, b, q) → n ∈ t by only hq hc2 ht arises_unique
+              by only ht m1 IsBounded }
+          obtain t ht: t ∈ u ∧ IsLevel(t) ∧ ∀b∈w. ∀n. OPairIn(n, b, q) → n ∈ t by only s m IsSmall
+          have inu: ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ u
+            { take b assume hb take c n assume hc
+              have cv: c ∈ v by only hc ha hb hv InStep
+              obtain t' h': t' ∈ u ∧ ∀n. OPairIn(n, c, r) → n ∈ t' by only h cv IsBounded
+              by only h' hc hu IsLimit level_transitive }
+          have m2: ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ t by only ht hq inu
+          by only ht m2 }
+      obtain q hq0: (∀n a. OPairIn(n, a, q) ↔ n ∈ u ∧ a ∈ w ∧ ∃b∈w. ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r)) ∧ ∀p∈q. ∃x y. isOPair(p, x, y) by relation_is[n a. ∃b∈w. ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r)]
+      have hq: ∀n a. OPairIn(n, a, q) ↔ n ∈ u ∧ a ∈ w ∧ ∃b∈w. ∃c. Arises(c, w, a, b) ∧ OPairIn(n, c, r) by only hq0
+      have m: ∀a∈w. IsBounded(u, q, a) { take a assume ha obtain t ht: t ∈ u ∧ IsLevel(t) ∧ ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ t by only ha row by only ht hq IsBounded }
+      obtain t3 h3: t3 ∈ u ∧ IsLevel(t3) ∧ ∀a∈w. ∀n. OPairIn(n, a, q) → n ∈ t3 by only s m IsSmall
+      have h4: ∀a∈w. ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ t3
+        { take a assume ha take b assume hb take c n assume hc
+          obtain t ht: t ∈ u ∧ ∀b∈w. ∀c n. Arises(c, w, a, b) ∧ OPairIn(n, c, r) → n ∈ t by only ha row
+          have nu: n ∈ u by only ht hb hc hu IsLimit level_transitive
+          have nq: OPairIn(n, a, q) by only nu ha hb hc hq
+          by only nq ha h3 }
+      obtain t4 h5: t4 ∈ u ∧ IsLevel(t4) ∧ t1 ⊆ t4 ∧ t2 ⊆ t4 by only hu h1 h2 bounds_join
+      obtain t5 h6: t5 ∈ u ∧ IsLevel(t5) ∧ t4 ⊆ t5 ∧ t3 ⊆ t5 by only hu h5 h3 bounds_join
+      have all': ∀a∈v. ∀n. OPairIn(n, a, r) → n ∈ t5
+        { take a assume ha take n assume hn
+          have c: a ∈ w ∨ a = w ∨ ∃d b. d ∈ w ∧ b ∈ w ∧ Arises(a, w, d, b) by only ha hv InStep
+          have d: n ∈ t1 ∨ n ∈ t2 ∨ n ∈ t3 by only c hn h1 h2 h4
+          by only d h5 h6 }
+      by only h6 all' }
+  by only k IsSmall
+
+lemma before_limit_small (u) hu: IsFirstLimit(u) |- ∀v∈u. IsLevel(v) → IsSmall(u, v)
+  have lu: IsLimit(u) by only hu IsFirstLimit
+  have k: ∀v. IsLevel(v) → (∀w∈v. IsLevel(w) → w ∈ u → IsSmall(u, w)) → v ∈ u → IsSmall(u, v)
+    { take v assume hv ih vu
+      cases c: (∃x. x ∈ v) ∨ ¬ ∃x. x ∈ v by only
+        { have nl: ¬ IsLimit(v) by only hu vu IsFirstLimit
+          obtain x hx: x ∈ v ∧ ∀w∈v. IsLevel(w) → x ∉ w by only nl c hv IsLimit
+          obtain w hw: w ∈ v ∧ IsLevel(w) ∧ InStep(x, w) by only hv hx level_unfolds
+          obtain n hn: IsLevel(n) ∧ ∀t. t ∈ n ↔ InStep(t, w) by only hw next_level
+          have c1: Comparable(n, v) by only hn hv level_linear
+          have c2: n ∉ v by only hn hw hx
+          have c3: v ∉ n by only hn hw InStep Arises not_in_itself no_circle
+          have e: n = v by only c1 c2 c3 Comparable
+          have wu: w ∈ u by only hw vu lu IsLimit level_transitive
+          have sw: IsSmall(u, w) by only ih hw wu
+          have e2: ∀t. t ∈ v ↔ InStep(t, w) by only hn e
+          by only lu hw wu e2 sw step_small }
+        { by only c vu hv IsSmall } }
+  by only k level_induction[v. v ∈ u → IsSmall(u, v)]
+
+lemma omega_in_first_limit (u w) hu: IsFirstLimit(u); hw: isOmega(w) |- w ⊆ u ∧ ∀v∈u. IsLevel(v) → ¬ w ⊆ v
+  have k1: w ⊆ u by only hu hw IsFirstLimit limit_inductive isOmega
+  have k2: ∀v∈u. IsLevel(v) → ¬ w ⊆ v
+    { take v assume hv lv sub
+      obtain t ht: IsLevel(t) ∧ w ⊆ t ∧ ∀s∈t. IsLevel(s) → ¬ w ⊆ s by only lv sub least_level[v. w ⊆ v]
+      have l: IsLimit(t) by only hw ht least_above_omega
+      have n: v ∉ t by only ht lv sub
+      have c: Comparable(t, v) by only ht lv level_linear
+      have m: t ∈ u by only c n hv hu IsFirstLimit IsLimit level_transitive Comparable
+      by only m l hu IsFirstLimit }
+  by only k1 k2
+
+lemma omega_not_below (u w v) hu: IsFirstLimit(u); hw: isOmega(w); hv: v ∈ u ∧ IsLevel(v) |- ¬ Injects(w, v)
+  assume h
+  obtain g hg: (∀x∈w. ∃y∈v. OPairIn(x, y, g)) ∧ ∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y by only h Injects
+  have wu: w ⊆ u by only hu hw omega_in_first_limit
+  obtain r hr0: (∀x y. OPairIn(x, y, r) ↔ x ∈ w ∧ y ∈ v ∧ OPairIn(x, y, g)) ∧ ∀p∈r. ∃x y. isOPair(p, x, y) by relation_is[x y. OPairIn(x, y, g)]
+  have hr: ∀x y. OPairIn(x, y, r) ↔ x ∈ w ∧ y ∈ v ∧ OPairIn(x, y, g) by only hr0
+  have lu: IsLimit(u) by only hu IsFirstLimit
+  have b: ∀a∈v. IsBounded(u, r, a)
+    { take a assume ha
+      cases c: (∃n. OPairIn(n, a, r)) ∨ ¬ ∃n. OPairIn(n, a, r) by only
+        { obtain n hn: OPairIn(n, a, r) by only c
+          obtain t ht: t ∈ u ∧ IsLevel(t) ∧ n ∈ t by only hn hr wu lu IsLimit
+          have m: ∀m. OPairIn(m, a, r) → m ∈ t by only hn hr hg ht
+          by only ht m IsBounded }
+        { by only c hv IsBounded } }
+  have s: IsSmall(u, v) by only hu hv before_limit_small
+  obtain t ht: t ∈ u ∧ IsLevel(t) ∧ ∀a∈v. ∀n. OPairIn(n, a, r) → n ∈ t by only s b IsSmall
+  have m: w ⊆ t by only hg hr ht
+  by only m ht hu hw omega_in_first_limit
+
+lemma first_limit_countable (u w) vl: ∀x. IsConstructible(x); hu: IsFirstLimit(u); hw: isOmega(w) |- Injects(u, w)
+  contra no
+  obtain x i hx: x ∈ u ∧ (∀y. y ∈ i ↔ y ∈ u ∧ Less(y, x)) ∧ Injects(w, i) by only no vl greedy(u, w)
+  obtain v hv: v ∈ u ∧ IsLevel(v) ∧ x ∈ v by only hx hu IsFirstLimit IsLimit
+  have m: i ⊆ v by only hx hv less_below
+  have q: Injects(w, v) by only hx m injects_subset injects_transitive
+  by only q hv hu hw omega_not_below
