@@ -1,0 +1,102 @@
+theory MKTD1A;
+use "mktd1/theories/m_type_bisimulation.mktd1";
+use "mktd1/theories/least_classes.mktd1";
+use "mktd1/theories/closed_sets.mktd1";
+use "mktd1/theories/cardinal_products.mktd1";
+# Corecursion into an M-type. A coalgebra on a class X gives each x in X a label a(x) in Dom(F) and for each b in F(a(x)) a next
+# state s(x)(b) in X. If the values of F are sets, exactly one homomorphism goes from X into MType(F) (uniqueness:
+# thm_m_corecursion_unique).
+section "Corecursion into an M-type";
+
+abbrevFm Coalgebra (F X a s) := forall x. x in X --> a(x) in Dom(F) /\ (forall b. b in F(a(x)) --> (s(x))(b) in X);
+abbrevTerm Cons (x b k) := ((a(x), b), k);
+# The members (x, (k, l)) of the least class R: the tree of x has the label l at the word k.
+abbrevFm Entry (C z) := exists v. v in X /\ (z = (v, (EmptySet, a(v))) \/ (exists c g h. c in F(a(v)) /\ (z = (v, (Cons(v, c, g), h)) /\ ((s(v))(c), (g, h)) in C)));
+abbrevFm Case (x k l) := (k = EmptySet /\ l = a(x)) \/ (exists c g. c in F(a(x)) /\ (k = Cons(x, c, g) /\ ((s(x))(c), (g, l)) in R));
+
+lemma lem_tree_relation : forall F X a s. Coalgebra(F, X, a, s) --> (exists R. (forall x. x in X --> (x, (EmptySet, a(x))) in R) /\ ((forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> (x, (Cons(x, b, k), l)) in R) /\ ((forall x k l. (x, (k, l)) in R --> x in X /\ Case(x, k, l)) /\ ((forall z. z in R --> (exists x k l. z = (x, (k, l)))) /\ (forall P. (forall x. x in X --> (x, (EmptySet, a(x))) in P) --> (forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> ((s(x))(b), (k, l)) in P --> (x, (Cons(x, b, k), l)) in P) --> R c= P)))))
+proof
+  take F X a s; assume h;
+  have m : forall C D. C c= D --> {z | Entry(C, z)} c= {z | Entry(D, z)} proof
+    take C D; assume i;
+    parts; part;
+      take z; assume j;
+      obtain x where e : x in X /\ (z = (x, (EmptySet, a(x))) \/ (exists c g h. c in F(a(x)) /\ (z = (x, (Cons(x, c, g), h)) /\ ((s(x))(c), (g, h)) in C))) by andE2 (fwd (compr [{z | Entry(C, z)}] [z]) j);
+      have p : Entry(D, z) proof
+        cases andE2 e;
+        case k by exI [x] (andI (andE1 e) (orI1 k));
+        case k;
+          obtain c g l where q : c in F(a(x)) /\ (z = (x, (Cons(x, c, g), l)) /\ ((s(x))(c), (g, l)) in C) by k;
+          show by exI [x] (andI (andE1 e) (orI2 (exI [c] (exI [g] (exI [l] (andI (andE1 q) (andI (andE1 (andE2 q)) (subE i (andE2 (andE2 q))))))))));
+        qed;
+      qed;
+      show by bwd (compr [{z | Entry(D, z)}] [z]) (andI (in_set j) p);
+    qed;
+  qed;
+  obtain R where r : (forall z. z in R <--> z in {z | Entry(R, z)}) /\ (forall P. {z | Entry(R n+ P, z)} c= P --> R c= P) by least_class [C => {z | Entry(C, z)}] m;
+  have o : forall z. z in R --> Entry(R, z) proof
+    take z; assume i; show by andE2 (fwd (compr [{z | Entry(R, z)}] [z]) (fwd (inst (andE1 r) [z]) i)); qed;
+  have o2 : forall z. z set --> Entry(R, z) --> z in R proof
+    take z; assume i j; show by bwd (inst (andE1 r) [z]) (bwd (compr [{z | Entry(R, z)}] [z]) (andI i j)); qed;
+  have p1 : forall x. x in X --> (x, (EmptySet, a(x))) in R proof
+    take x; assume i;
+    note j = lem_dunaev_pair_set [EmptySet, a(x)] (andI lem_empty_set_is_set (in_set (andE1 (h [x] i))));
+    have e : Entry(R, (x, (EmptySet, a(x)))) by exI [x] (andI i (orI1 (refl [(x, (EmptySet, a(x)))])));
+    show by o2 [(x, (EmptySet, a(x)))] (lem_dunaev_pair_set [x, (EmptySet, a(x))] (andI (in_set i) j)) e;
+  qed;
+  have p2 : forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> (x, (Cons(x, b, k), l)) in R proof
+    take x b k l; assume i j e;
+    note u = fwd (lem_dunaev_pair_set_iff [k, l]) (andE2 (fwd (lem_dunaev_pair_set_iff [(s(x))(b), (k, l)]) (in_set e)));
+    note v = lem_dunaev_pair_set [a(x), b] (andI (in_set (andE1 (h [x] i))) (in_set j));
+    note w = lem_dunaev_pair_set [Cons(x, b, k), l] (andI (lem_dunaev_pair_set [(a(x), b), k] (andI v (andE1 u))) (andE2 u));
+    have t : Entry(R, (x, (Cons(x, b, k), l))) by exI [x] (andI i (orI2 (exI [b] (exI [k] (exI [l] (andI j (andI (refl [(x, (Cons(x, b, k), l))]) e)))))));
+    show by o2 [(x, (Cons(x, b, k), l))] (lem_dunaev_pair_set [x, (Cons(x, b, k), l)] (andI (in_set i) w)) t;
+  qed;
+  have p3 : forall x k l. (x, (k, l)) in R --> x in X /\ Case(x, k, l) proof
+    take x k l; assume i;
+    obtain y where e : y in X /\ ((x, (k, l)) = (y, (EmptySet, a(y))) \/ (exists c g h. c in F(a(y)) /\ ((x, (k, l)) = (y, (Cons(y, c, g), h)) /\ ((s(y))(c), (g, h)) in R))) by o [(x, (k, l))] i;
+    cases andE2 e;
+    case j;
+      note u = thm_dunaev_opair_injective [x, (k, l), y, (EmptySet, a(y))] j;
+      have xx : x in X by rewrite [andE1 u] (andE1 e);
+      have ll : (k, l) = (EmptySet, a(x)) by rewrite [andE1 u] (andE2 u);
+      show by andI xx (orI1 (thm_dunaev_opair_injective [k, l, EmptySet, a(x)] ll));
+    qed;
+    case j;
+      obtain c g n where q : c in F(a(y)) /\ ((x, (k, l)) = (y, (Cons(y, c, g), n)) /\ ((s(y))(c), (g, n)) in R) by j;
+      note u = thm_dunaev_opair_injective [x, (k, l), y, (Cons(y, c, g), n)] (andE1 (andE2 q));
+      note w = thm_dunaev_opair_injective [k, l, Cons(y, c, g), n] (andE2 u);
+      have xx : x in X by rewrite [andE1 u] (andE1 e);
+      have cc : c in F(a(x)) by rewrite [andE1 u] (andE1 q);
+      have kk : k = Cons(x, c, g) by rewrite [andE1 u] (andE1 w);
+      have rr : ((s(x))(c), (g, l)) in R by rewrite [andE1 u, andE2 w] (andE2 (andE2 q));
+      show by andI xx (orI2 (exI [c] (exI [g] (andI cc (andI kk rr)))));
+    qed;
+  qed;
+  have p4 : forall z. z in R --> (exists x k l. z = (x, (k, l))) proof
+    take z; assume i;
+    obtain y where e : y in X /\ (z = (y, (EmptySet, a(y))) \/ (exists c g h. c in F(a(y)) /\ (z = (y, (Cons(y, c, g), h)) /\ ((s(y))(c), (g, h)) in R))) by o [z] i;
+    cases andE2 e;
+    case j by exI [y] (exI [EmptySet] (exI [a(y)] j));
+    case j;
+      obtain c g n where q : c in F(a(y)) /\ (z = (y, (Cons(y, c, g), n)) /\ ((s(y))(c), (g, n)) in R) by j;
+      show by exI [y] (exI [Cons(y, c, g)] (exI [n] (andE1 (andE2 q))));
+    qed;
+  qed;
+  have p5 : forall P. (forall x. x in X --> (x, (EmptySet, a(x))) in P) --> (forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> ((s(x))(b), (k, l)) in P --> (x, (Cons(x, b, k), l)) in P) --> R c= P proof
+    take P; assume i j;
+    have t : forall z. z in {z | Entry(R n+ P, z)} --> z in P proof
+      take z; assume k;
+      obtain y where e : y in X /\ (z = (y, (EmptySet, a(y))) \/ (exists c g h. c in F(a(y)) /\ (z = (y, (Cons(y, c, g), h)) /\ ((s(y))(c), (g, h)) in R n+ P))) by andE2 (fwd (compr [{z | Entry(R n+ P, z)}] [z]) k);
+      cases andE2 e;
+      case u by rewrite [u] (i [y] (andE1 e));
+      case u;
+        obtain c g n where q : c in F(a(y)) /\ (z = (y, (Cons(y, c, g), n)) /\ ((s(y))(c), (g, n)) in R n+ P) by u;
+        note w = fwd (lem_member_of_intersection [R, P, ((s(y))(c), (g, n))]) (andE2 (andE2 q));
+        show by rewrite [andE1 (andE2 q)] (j [y, c, g, n] (andE1 e) (andE1 q) (andE1 w) (andE2 w));
+      qed;
+    qed;
+    show by use (andE2 r) [P] (subI t);
+  qed;
+  show by exI [R] (andI p1 (andI p2 (andI p3 (andI p4 p5))));
+qed;

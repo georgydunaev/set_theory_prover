@@ -1417,7 +1417,7 @@ fun m_coalgebra_hom_def_entry () : Entry =
 {
   field_title       = "Coalgebra homomorphism into an M-type",
   field_yty         = YDef,
-  field_data        = DFm (m_coalgebra_hom_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_coalgebra_hom")),
   field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PPedestalDef_prf): MCoalgHom(F, X, a, s, H) holds iff H maps every state x in X to an M-tree in MType(F) with root label a(x) and branch subtrees H(s(x)(b)). Used in thm_m_corecursion_unique.",
   field_cmd         = Unit_id
 };
@@ -1427,7 +1427,7 @@ fun w_recursion_law_def_entry () : Entry =
 {
   field_title       = "Law of recursion on a W-type",
   field_yty         = YDef,
-  field_data        = DFm (w_recursion_law_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_recursion_law")),
   field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PPedestalDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
   field_cmd         = Unit_id
 };
@@ -1437,7 +1437,7 @@ fun w_algebra_hom_def_entry () : Entry =
 {
   field_title       = "Algebra homomorphism from a W-type",
   field_yty         = YDef,
-  field_data        = DFm (w_algebra_hom_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_algebra_hom")),
   field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PPedestalDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
   field_cmd         = Unit_id
 };
@@ -4798,11 +4798,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_union_injects_into_sum", checked_class_law "The union of two classes injects into their disjoint sum" (Mktd1Reader.theorem "thm_union_injects_into_sum")),
   ("thm_class_product_distributive", checked_class_law "Multiplication of cardinalities distributes over addition" (Mktd1Reader.theorem "thm_class_product_distributive")),
   ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" (Mktd1Reader.theorem "thm_universal_class_is_tight")),
-  ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" thm_m_bisimulation),
-  ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" thm_w_type_recursion),
-  ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" thm_w_type_recursion_unique),
+  ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" (Mktd1Reader.theorem "thm_m_bisimulation")),
+  ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" (Mktd1Reader.theorem "thm_w_type_recursion")),
+  ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" (Mktd1Reader.theorem "thm_w_type_recursion_unique")),
   ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" thm_m_corecursion),
-  ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" thm_m_corecursion_unique),
+  ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" (Mktd1Reader.theorem "thm_m_corecursion_unique")),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),
   ("thm_set2_pair", checked_class_law "The ordinal two is the pair of zero and one" thm_set2_pair),
   ("thm_numeral_tags_distinct", checked_class_law "The three Dunaev pair tags are pairwise distinct" (Mktd1Reader.theorem "thm_numeral_tags_distinct")),

@@ -1,0 +1,141 @@
+theory MKTD1A;
+use "mktd1/theories/least_classes.mktd1";
+use "mktd1/theories/function_spaces.mktd1";
+use "mktd1/library/maps_into.ML";
+# Recursion on a W-type: every algebra a on a class X, a((x, k)) in X for x in Dom(F) and k in Arrow(F(x), X), has exactly one
+# homomorphism H from WType(F). The computation law H((x, f)) = a((x, k)) is stated for every k with k(b) = H(f(b)) for b in F(x).
+# [WHY] The composition of H and f is the only such k, so no new symbol is needed. No hypothesis says that F(x) is a set: if it
+# is a proper class, no f lies in Arrow(F(x), X).
+section "Recursion on a W-type";
+
+definition def_w_recursion_law (F X a H) : WRecursionLaw(F, X, a, H) <--> (forall x f k. x in Dom(F) /\ (f in Arrow(F(x), WType(F)) /\ k in Arrow(F(x), X)) --> (forall b. b in F(x) --> k(b) = H(f(b))) --> H((x, f)) = a((x, k)));
+definition def_w_algebra_hom (F X a H) : WAlgHom(F, X, a, H) <--> MapsInto(H, WType(F), X) /\ WRecursionLaw(F, X, a, H);
+
+# R is the relation "y is the value of w": ((x, f), a((x, k))) is in it if (f(b), k(b)) is in it for every b in F(x). By induction
+# every w has exactly one value, and H(w) is this value.
+abbrevTerm W := WType(F);
+abbrevFm Given (C x f k) := x in Dom(F) /\ (f in Arrow(F(x), W) /\ (k in Arrow(F(x), X) /\ (forall b. b in F(x) --> (f(b), k(b)) in C)));
+abbrevFm Node (C z) := exists u v q. z = ((u, v), a((u, q))) /\ Given(C, u, v, q);
+abbrevTerm Val (w) := eps y. (w, y) in R;
+abbrevTerm Good := {w | w in W /\ (forall y. (w, y) in R <--> y = Val(w))};
+lemma thm_w_type_recursion : forall F X a. (forall x k. x in Dom(F) /\ k in Arrow(F(x), X) --> a((x, k)) in X) --> (exists H. (H class-function /\ Dom(H) = WType(F)) /\ WAlgHom(F, X, a, H))
+proof
+  take F X a; assume h;
+  have m : forall C D. C c= D --> {z | Node(C, z)} c= {z | Node(D, z)} proof
+    take C D; assume s;
+    parts; part;
+      take z; assume i;
+      obtain x f k where e : z = ((x, f), a((x, k))) /\ Given(C, x, f, k) by andE2 (fwd (compr [{z | Node(C, z)}] [z]) i);
+      note g = andE2 e;
+      have q : forall b. b in F(x) --> (f(b), k(b)) in D proof
+        take b; assume n; show by subE s (use (andE2 (andE2 (andE2 g))) [b] n); qed;
+      show by bwd (compr [{z | Node(D, z)}] [z]) (andI (in_set i) (exI [x] (exI [f] (exI [k] (andI (andE1 e) (andI (andE1 g) (andI (andE1 (andE2 g)) (andI (andE1 (andE2 (andE2 g))) q))))))));
+    qed;
+  qed;
+  obtain R where r : (forall z. z in R <--> z in {z | Node(R, z)}) /\ (forall P. {z | Node(R n+ P, z)} c= P --> R c= P) by least_class [C => {z | Node(C, z)}] m;
+  have i : forall x f k. Given(R, x, f, k) --> ((x, f), a((x, k))) in R proof
+    take x f k; assume g;
+    note s = lem_dunaev_pair_set [x, f] (andI (in_set (andE1 g)) (in_set (andE1 (andE2 g))));
+    note t = in_set (h [x, k] (andI (andE1 g) (andE1 (andE2 (andE2 g)))));
+    show by bwd (inst (andE1 r) [((x, f), a((x, k)))]) (bwd (compr [{z | Node(R, z)}] [((x, f), a((x, k)))]) (andI (lem_dunaev_pair_set [(x, f), a((x, k))] (andI s t)) (exI [x] (exI [f] (exI [k] (andI (refl [((x, f), a((x, k)))]) g))))));
+  qed;
+  have j : forall z. z in R --> Node(R, z) proof
+    take z; assume n; show by andE2 (fwd (compr [{z | Node(R, z)}] [z]) (fwd (inst (andE1 r) [z]) n)); qed;
+  have v : forall w y. (w, y) in R --> y in X proof
+    take w y; assume n;
+    obtain x f k where e : (w, y) = ((x, f), a((x, k))) /\ Given(R, x, f, k) by j [(w, y)] n;
+    show by rewrite [andE2 (thm_dunaev_opair_injective [w, y, (x, f), a((x, k))] (andE1 e))] (h [x, k] (andI (andE1 (andE2 e)) (andE1 (andE2 (andE2 (andE2 e))))));
+  qed;
+  have g : forall w. w in Good --> w in W /\ (forall y. (w, y) in R <--> y = Val(w)) proof
+    take w; assume n; show by andE2 (fwd (compr [Good] [w]) n); qed;
+  have o : forall w. w in Good --> (w, Val(w)) in R proof
+    take w; assume n; show by bwd (inst (andE2 (g [w] n)) [Val(w)]) (refl [Val(w)]); qed;
+  have gw : Good c= W proof parts; part; take w; assume n; show by andE1 (g [w] n); qed; qed;
+  have c : forall x f. x in Dom(F) /\ f in Arrow(F(x), Good) --> (x, f) in Good proof
+    take x f; assume n;
+    note fg = andE2 n;
+    note fw = subE (thm_function_space_monotone [F(x), Good, W] gw) fg;
+    have q : forall b. b in F(x) --> f(b) in Good proof
+      take b; assume l; show by lem_function_space_value [F(x), Good, f, b] fg l; qed;
+    have p : forall b. b in F(x) --> Val(f(b)) in X proof
+      take b; assume l; show by v [f(b), Val(f(b))] (o [f(b)] (q [b] l)); qed;
+    obtain k where d : k in Arrow(F(x), X) /\ (forall b. b in F(x) --> k(b) = Val(f(b))) by function_space_map [F(x), X, b => Val(f(b))] (thm_function_space_domain_is_set [F(x), Good, f] fg) p;
+    have l : forall b. b in F(x) --> (f(b), k(b)) in R proof
+      take b; assume l; show by rewrite [use (andE2 d) [b] l] (o [f(b)] (q [b] l)); qed;
+    note o2 = i [x, f, k] (andI (andE1 n) (andI fw (andI (andE1 d) l)));
+    have u : forall z. ((x, f), z) in R --> z = a((x, k)) proof
+      take z; assume t;
+      obtain x2 f2 k2 where e : ((x, f), z) = ((x2, f2), a((x2, k2))) /\ Given(R, x2, f2, k2) by j [((x, f), z)] t;
+      note e1 = thm_dunaev_opair_injective [(x, f), z, (x2, f2), a((x2, k2))] (andE1 e);
+      note e2 = thm_dunaev_opair_injective [x, f, x2, f2] (andE1 e1);
+      note z2 = andE2 (andE2 (andE2 e));
+      have k3 : k2 in Arrow(F(x), X) by rewrite [andE1 e2] (andE1 z2);
+      have s : forall b. b in F(x) --> k2(b) = k(b) proof
+        take b; assume l;
+        have l2 : b in F(x2) by rewrite [eqSym (andE1 e2)] l;
+        have w : (f(b), k2(b)) in R by rewrite [andE2 e2] (use (andE2 z2) [b] l2);
+        show by eqTrans (fwd (inst (andE2 (g [f(b)] (q [b] l))) [k2(b)]) w) (eqSym (use (andE2 d) [b] l));
+      qed;
+      show by rewrite [andE1 e2, eqSym (lem_arrow_equal [F(x), X, X, k2, k] k3 (andE1 d) s)] (andE2 e1);
+    qed;
+    have t : (exists y. y set /\ ((x, f), y) in R) by exI [a((x, k))] (andI (in_set (v [(x, f), a((x, k))] o2)) o2);
+    note z = u [Val((x, f))] (andE2 (fwd (compr [{y | ((x, f), y) in R}] [Val((x, f))]) (use (choice [{y | ((x, f), y) in R}]) t)));
+    have e : forall y. ((x, f), y) in R <--> y = Val((x, f)) proof
+      take y;
+      parts;
+      part; assume l; show by eqTrans (u [y] l) (eqSym z); qed;
+      part; assume l; show by rewrite [eqTrans l z] o2; qed;
+    qed;
+    note s = lem_w_intro [F, x, f] (andI (andE1 n) fw);
+    show by bwd (compr [Good] [(x, f)]) (andI (in_set s) (andI s e));
+  qed;
+  have cl : forall r s. r in Dom(F) /\ s in Arrow(F(r), Good) --> (r, s) in Good proof take r s; show by c [r, s]; qed;
+  note wg = lem_w_induction [F, Good] (bwd (unfold def_w_closed [F, Good]) cl);
+  have t : forall w. w in W --> Val(w) set proof
+    take w; assume n; show by in_set (v [w, Val(w)] (o [w] (subE wg n))); qed;
+  obtain H where hh : H class-function /\ (Dom(H) = W /\ (forall w. w in W --> H(w) = Val(w))) by class_function [W, w => Val(w)] t;
+  note e = andE2 (andE2 hh);
+  have hr : forall w. w in W --> (w, H(w)) in R proof
+    take w; assume n; show by rewrite [e [w] n] (o [w] (subE wg n)); qed;
+  have p : forall x. x in W --> H(x) in X proof take x; assume n; show by v [x, H(x)] (hr [x] n); qed;
+  have q : forall x f k. x in Dom(F) /\ (f in Arrow(F(x), W) /\ k in Arrow(F(x), X)) --> (forall b. b in F(x) --> k(b) = H(f(b))) --> H((x, f)) = a((x, k)) proof
+    take x f k; assume n s;
+    have l : forall b. b in F(x) --> (f(b), k(b)) in R proof
+      take b; assume y; show by rewrite [s [b] y] (hr [f(b)] (lem_function_space_value [F(x), W, f, b] (andE1 (andE2 n)) y)); qed;
+    note y = i [x, f, k] (andI (andE1 n) (andI (andE1 (andE2 n)) (andI (andE2 (andE2 n)) l)));
+    note z = lem_w_intro [F, x, f] (andI (andE1 n) (andE1 (andE2 n)));
+    show by eqTrans (e [(x, f)] z) (eqSym (fwd (inst (andE2 (g [(x, f)] (subE wg z))) [a((x, k))]) y));
+  qed;
+  show by exI [H] (andI (andI (andE1 hh) (andE1 (andE2 hh))) (bwd (unfold def_w_algebra_hom [F, X, a, H]) (andI (bwd (unfold def_maps_into [H, W, X]) p) (bwd (unfold def_w_recursion_law [F, X, a, H]) q))));
+qed;
+
+abbrevTerm Same := {w | w in W /\ H(w) = G(w)};
+lemma thm_w_type_recursion_unique : forall F X a H G. WAlgHom(F, X, a, H) /\ WAlgHom(F, X, a, G) --> FamEqOver(H, G, WType(F))
+proof
+  take F X a H G; assume h;
+  note p = fwd (unfold def_w_algebra_hom [F, X, a, H]) (andE1 h);
+  note q = fwd (unfold def_w_algebra_hom [F, X, a, G]) (andE2 h);
+  have s : forall w. w in Same --> w in W /\ H(w) = G(w) proof
+    take w; assume m; show by andE2 (fwd (compr [Same] [w]) m); qed;
+  have sw : Same c= W proof parts; part; take w; assume m; show by andE1 (s [w] m); qed; qed;
+  have c : forall x f. x in Dom(F) /\ f in Arrow(F(x), Same) --> (x, f) in Same proof
+    take x f; assume m;
+    note fw = subE (thm_function_space_monotone [F(x), Same, W] sw) (andE2 m);
+    have i : forall b. b in F(x) --> f(b) in W /\ H(f(b)) = G(f(b)) proof
+      take b; assume n; show by s [f(b)] (lem_function_space_value [F(x), Same, f, b] (andE2 m) n); qed;
+    have j : forall b. b in F(x) --> H(f(b)) in X proof
+      take b; assume n; show by use (fwd (unfold def_maps_into [H, W, X]) (andE1 p)) [f(b)] (andE1 (i [b] n)); qed;
+    obtain k where k : k in Arrow(F(x), X) /\ (forall b. b in F(x) --> k(b) = H(f(b))) by function_space_map [F(x), X, b => H(f(b))] (thm_function_space_domain_is_set [F(x), Same, f] (andE2 m)) j;
+    have l : forall b. b in F(x) --> k(b) = G(f(b)) proof
+      take b; assume n; show by eqTrans (use (andE2 k) [b] n) (andE2 (i [b] n)); qed;
+    note n = andI (andE1 m) (andI fw (andE1 k));
+    note y = use (fwd (unfold def_w_recursion_law [F, X, a, H]) (andE2 p)) [x, f, k] n (andE2 k);
+    note z = use (fwd (unfold def_w_recursion_law [F, X, a, G]) (andE2 q)) [x, f, k] n l;
+    note w = lem_w_intro [F, x, f] (andI (andE1 m) fw);
+    show by bwd (compr [Same] [(x, f)]) (andI (in_set w) (andI w (eqTrans y (eqSym z))));
+  qed;
+  have cl : forall r s. r in Dom(F) /\ s in Arrow(F(r), Same) --> (r, s) in Same proof take r s; show by c [r, s]; qed;
+  note b = lem_w_induction [F, Same] (bwd (unfold def_w_closed [F, Same]) cl);
+  have e : forall x. x in W --> H(x) = G(x) proof take x; assume m; show by andE2 (s [x] (subE b m)); qed;
+  show by bwd (unfold def_family_equality_over [H, G, W]) e;
+qed;

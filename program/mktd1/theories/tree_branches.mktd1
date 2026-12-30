@@ -1,5 +1,6 @@
 theory MKTD1A;
-use "mktd1/library/w_type_recursion.ML";
+use "mktd1/theories/w_type_recursion.mktd1";
+use "mktd1/theories/function_spaces.mktd1";
 use "mktd1/library/syntax_codes.ML";
 # Trees of a W-type whose label has no, one or two branches, and the law of recursion for them:
 # H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d)))).
@@ -39,17 +40,6 @@ proof
     show by negE (thm_not_in_self [set2]) k;
   qed;
   show ~(set3 = set0) /\ ~(set3 = set1) /\ ~(set3 = set2) by andI (negI a) (negI b) (negI c);
-qed;
-
-lemma lem_function_space_value : forall A X f x. f in Arrow(A, X) --> x in A --> f(x) in X
-proof
-  take A X f x; assume h m;
-  note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
-  obtain y where q : (x, y) in f by use (fwd (unfold def_total_on [f, A]) (andE1 (andE2 p))) [x] m;
-  obtain u v where r : (x, y) = (u, v) /\ (u in A /\ v in X) by use (andE1 p) [(x, y)] q;
-  note e = thm_dunaev_opair_injective [x, y, u, v] (andE1 r);
-  note w = lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) q;
-  show by rewrite [eqSym (eqTrans w (andE2 e))] (andE2 (andE2 r));
 qed;
 
 lemma lem_no_branches : forall X. EmptySet in Arrow(set0, X)

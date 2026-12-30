@@ -1,0 +1,82 @@
+theory MKTD1A;
+use "mktd1/theories/ordinal_iteration.mktd1";
+use "mktd1/theories/omega_ordinal.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/universal_class_not_cardinal.mktd1";
+# Let N(y) be a subclass of X and a set for every y in X. Then every x in X is a member of a set Y c= X with N(y) c= Y for y in Y.
+# Y is the iteration of z |-> Union(N[z n+ X]) from {x}, up to omega.
+section "Sets closed under an operation";
+
+abbrevTerm Next (z) := Union(N[z n+ X]);
+abbrevTerm It := OrdIteration(S, {x});
+lemma thm_closed_set : forall X N x. (forall y. y in X --> N(y) set /\ N(y) c= X) --> x in X --> (exists Y. Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))))
+proof
+  # [WHY] m1 below: the law g of the iteration binds c.
+  take X N x; assume h k;
+  have t : forall z. z in V --> Next(z) set proof
+    take z; assume m;
+    have l : forall w. w in z n+ X --> w in z proof take w; assume n; show by andE1 (fwd (lem_member_of_intersection [z, X, w]) n); qed;
+    note c = HeredityAx [z n+ X, z] (andI (subI l) (in_set m));
+    show by lem_union_set_from_tarski [N[z n+ X]] (thm_set_image [N, z n+ X] c);
+  qed;
+  obtain S where f : S class-function /\ (Dom(S) = V /\ (forall z. z in V --> S(z) = Next(z))) by class_function [V, z => Next(z)] t;
+  note a = lem_singleton_of_set_is_set [x] (in_set k);
+  note d = fwd (unfold def_ordinal_iteration_solution [S, {x}, It]) (thm_ordinal_iteration_solution [S, {x}] a);
+  have i : forall n. n in ON --> (It)(n) set proof
+    take n; assume m;
+    show by thm_class_function_value_is_set [It, n] (andE1 (andE1 d)) (subE (eqSub2 (andE2 (andE1 d))) m);
+  qed;
+  have e : forall n. n in ON --> S((It)(n)) = Next((It)(n)) proof
+    take n; assume m; show by use (andE2 (andE2 f)) [(It)(n)] (thm_set_in_universal_class [(It)(n)] (i [n] m)); qed;
+  have s : forall n. n in ON --> S((It)(n)) set proof
+    take n; assume m; show by rewrite [e [n] m] (t [(It)(n)] (thm_set_in_universal_class [(It)(n)] (i [n] m))); qed;
+  have g : forall n z. n in ON --> (z in (It)(n) <--> z in {x} \/ (exists c. c in n /\ z in S((It)(c)))) proof
+    take n z; assume m;
+    have q : forall c. c in n --> S((It)(c)) set proof take c; assume l; show by s [c] (subE (thm_on_member_subclass [n] m) l); qed;
+    show by lem_iteration_members [S, {x}, n, z] a m q;
+  qed;
+  note oo = thm_omega_in_ordinals;
+  note os = thm_on_member_subclass [omega] oo;
+  note w = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  have u : forall y. y in (It)(omega) --> (exists n. n in omega /\ y in (It)(n)) proof
+    take y; assume m;
+    cases fwd (g [omega, y] oo) m;
+    case l by exI [EmptySet] (andI (andE1 w) (bwd (g [EmptySet, y] (subE os (andE1 w))) (orI1 l)));
+    case l;
+      obtain m1 where q : m1 in omega /\ y in S((It)(m1)) by l;
+      note r = use (andE2 w) [m1] (andE1 q);
+      show by exI [m1 u+ {m1}] (andI r (bwd (g [m1 u+ {m1}, y] (subE os r)) (orI2 (exI [m1] (andI (thm_in_own_successor [m1] (in_set (andE1 q))) (andE2 q))))));
+    qed;
+  qed;
+  have v : forall n z. n in omega --> z in S((It)(n)) --> (exists y. y in (It)(n) n+ X /\ z in N(y)) proof
+    take n z; assume m l;
+    obtain y where q : y in N[(It)(n) n+ X] /\ z in y by andE2 (fwd (elem def_unary_union [N[(It)(n) n+ X]] [z]) (subE (eqSub1 (e [n] (subE os m))) l));
+    obtain b where r : b in (It)(n) n+ X /\ N(b) = y by andE2 (fwd (elem def_relational_image [N, (It)(n) n+ X] [y]) (andE1 q));
+    show by exI [b] (andI (andE1 r) (subE (eqSub2 (andE2 r)) (andE2 q)));
+  qed;
+  have j : (It)(omega) c= X proof
+    parts; part;
+      take z; assume m;
+      cases fwd (g [omega, z] oo) m;
+      case l by rewrite [eqSym (andE2 (fwd (elem def_singleton [x] [z]) l))] k;
+      case l;
+        obtain c where q : c in omega /\ z in S((It)(c)) by l;
+        obtain y where r : y in (It)(c) n+ X /\ z in N(y) by v [c, z] (andE1 q) (andE2 q);
+        show by subE (andE2 (h [y] (andE2 (fwd (lem_member_of_intersection [(It)(c), X, y]) (andE1 r))))) (andE2 r);
+      qed;
+    qed;
+  qed;
+  have b : forall y. y in (It)(omega) --> N(y) c= (It)(omega) proof
+    take y; assume m;
+    note yx = subE j m;
+    obtain n where q : n in omega /\ y in (It)(n) by u [y] m;
+    note r = lem_value_in_image [N, (It)(n) n+ X, y] (bwd (lem_member_of_intersection [(It)(n), X, y]) (andI (andE2 q) yx)) (andE1 (h [y] yx));
+    parts; part;
+      take z; assume l;
+      note p = subE (eqSub2 (e [n] (subE os (andE1 q)))) (subE (thm_member_subclass_of_union [N[(It)(n) n+ X], N(y)] r) l);
+      show by bwd (g [omega, z] oo) (orI2 (exI [n] (andI (andE1 q) p)));
+    qed;
+  qed;
+  have c : x in (It)(omega) by bwd (g [omega, x] oo) (orI1 (bwd (elem def_singleton [x] [x]) (andI (in_set k) (refl [x]))));
+  show by exI [(It)(omega)] (andI (i [omega] oo) (andI c (andI j b)));
+qed;

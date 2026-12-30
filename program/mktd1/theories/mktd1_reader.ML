@@ -743,7 +743,8 @@ struct
       val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
       val _ = ListPair.app (fn (th, (h, expected)) =>
         if sameFormula (concl th, expected) then ()
-        else fail where_ (#name r ^ ": premise " ^ h ^ " proves another formula")) (ths, ListPair.zip (List.map #1 (#premises r), premFms))
+        else fail where_ (#name r ^ ": premise " ^ h ^ " is " ^ AnsiiParser.printAnsiiTruth expected ^ ", its proof proves "
+                          ^ AnsiiParser.printAnsiiTruth (concl th))) (ths, ListPair.zip (List.map #1 (#premises r), premFms))
       val goalFm = formula instAbbrevs where_ (#concl r)
     in
       Thm.alias (#name r)
