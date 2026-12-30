@@ -52,19 +52,22 @@ Schema sub_sum (S : Sets (Vec E)) (s : IsSub K E S) (x y : Vec E) (i : S x) (j :
 Schema square_as_root (q u : Scalar) (e : q * q = inv r * u) : u = q * (q * r) :=
   (eq_sym Scalar (q * (q * r)) u (eq_trans Scalar (q * (q * r)) (r * (q * q)) u (calc q * (q * r) = r * (q * q) by algebra)
       (eq_trans Scalar (r * (q * q)) (r * (inv r * u)) u (eq_map Scalar Scalar (z. r * z) (q * q) (inv r * u) e) (cancel_left K r (inv r) u (finv_right K r (fpos_ne_zero K r r0)))))) ;
+# a vector v with B(v, v) > 0 is a multiple of a point of the surface
+Schema positive_in_span (S : Sets (Vec E)) (s : IsSub K E S) (i : (Forall (x : Vec E) (i : (B x) x = r) -> S x)) (v : Vec E) (l : 0 < (B v) v) : S v :=
+  (exists_elim (q. h. ((fn (e : (B v) v = q * (q * r)) => ((fn (q0 : q ≠ 0) =>
+        (transport (Vec E) (z. S z) (q \Scaling_E (inv q \Scaling_E v)) v
+          (eq_trans (Vec E) (q \Scaling_E (inv q \Scaling_E v)) ((q * inv q) \Scaling_E v) v (eq_sym (Vec E) ((q * inv q) \Scaling_E v) (q \Scaling_E (inv q \Scaling_E v)) (mul_scaled K E q (inv q) v))
+            (eq_trans (Vec E) ((q * inv q) \Scaling_E v) (1 \Scaling_E v) v (eq_map Scalar (Vec E) (z. z \Scaling_E v) (q * inv q) 1 (finv_right K q q0)) (one_scaled K E v)))
+          (sub_multiple em K complete E hE B mt r r0 S s (inv q \Scaling_E v) ((i (inv q \Scaling_E v)) (scaled_length em K complete E hE B mt r r0 v q (inv q) r (finv_left K q q0) e)) q)))
+        (fn (q0 : q = 0) => ((snd l)
+            (eq_sym Scalar ((B v) v) 0 (eq_trans Scalar ((B v) v) (q * (q * r)) 0 e (eq_trans Scalar (q * (q * r)) (0 * (0 * r)) 0 (eq_map Scalar Scalar (z. z * (z * r)) q 0 q0) (calc 0 * (0 * r) = 0 by algebra))))))))
+      (square_as_root em K complete E hE B mt r r0 q ((B v) v) h)))
+          (root_exists em K complete (inv r * ((B v) v)) (fst (fmul_pos K (inv r) ((B v) v) (finv_pos K r r0) (l))))) ;
 Schema sphere_spanning (pos : IsPositive K E (allPoints K E) (fn (x : Vec E) => B)) (x0 : Vec E) (xx : (B x0) x0 = r) : IsSpanning K E (roundSphere K E B r) :=
   (fn (S : Sets (Vec E)) (s : IsSub K E S) (i : (Forall (x : Vec E) (i : (B x) x = r) -> S x)) (v : Vec E) =>
     (or_elim (v =_E 0_E) (v ≠_E 0_E) (S v)
       (e. (transport (Vec E) (z. S z) 0_E v (eq_sym (Vec E) v 0_E e) (sub_nothing em K complete E hE B mt r r0 S s x0 ((i x0) xx))))
-      (n. (exists_elim (q. h. ((fn (e : (B v) v = q * (q * r)) => ((fn (q0 : q ≠ 0) =>
-              (transport (Vec E) (z. S z) (q \Scaling_E (inv q \Scaling_E v)) v
-                (eq_trans (Vec E) (q \Scaling_E (inv q \Scaling_E v)) ((q * inv q) \Scaling_E v) v (eq_sym (Vec E) ((q * inv q) \Scaling_E v) (q \Scaling_E (inv q \Scaling_E v)) (mul_scaled K E q (inv q) v))
-                  (eq_trans (Vec E) ((q * inv q) \Scaling_E v) (1 \Scaling_E v) v (eq_map Scalar (Vec E) (z. z \Scaling_E v) (q * inv q) 1 (finv_right K q q0)) (one_scaled K E v)))
-                (sub_multiple em K complete E hE B mt r r0 S s (inv q \Scaling_E v) ((i (inv q \Scaling_E v)) (scaled_length em K complete E hE B mt r r0 v q (inv q) r (finv_left K q q0) e)) q)))
-              (fn (q0 : q = 0) => ((snd ((((pos v) (refl v)) v) n))
-                  (eq_sym Scalar ((B v) v) 0 (eq_trans Scalar ((B v) v) (q * (q * r)) 0 e (eq_trans Scalar (q * (q * r)) (0 * (0 * r)) 0 (eq_map Scalar Scalar (z. z * (z * r)) q 0 q0) (calc 0 * (0 * r) = 0 by algebra))))))))
-            (square_as_root em K complete E hE B mt r r0 q ((B v) v) h)))
-          (root_exists em K complete (inv r * ((B v) v)) (fst (fmul_pos K (inv r) ((B v) v) (finv_pos K r r0) ((((pos v) (refl v)) v) n))))))
+      (n. (positive_in_span em K complete E hE B mt r r0 S s i v ((((pos v) (refl v)) v) n)))
       (em (v =_E 0_E)))) ;
 Schema sphere_isometry_is_linear (uc : AllUniqueChoice K) (pos : IsPositive K E (allPoints K E) (fn (x : Vec E) => B)) (o : (Forall (x : Vec E) (i : (B x) x = r) -> HasOrthogonal K E B x r)) (x0 : Vec E) (xx : (B x0) x0 = r)
     (phi : Fun K E E) (g : IsGeodesicMap K E B r (roundSphere K E B r) phi) (onto : MapsOnto K E (roundSphere K E B r) phi)
@@ -129,7 +132,7 @@ Schema orthogonal_square (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B 
   (fle_of_not_lt K ((B w) w) 0 (fn (l : 0 < (B w) w) =>
       (flt_not_le K 0 ((B w) w) l (fst (((((neg x0) x00) w) h) (fn (e : w =_E 0_E) => ((snd l) (eq_sym Scalar ((B w) w) 0 (form_at_zero em K complete E hE B mt r r0 x0 x0 x00 x00 w e))))))))) ;
 # w = (q x0 + w) - q x0, and q x0 + w lies on the sheet
-Schema orthogonal_in_span (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0 = r) (S : Sets (Vec E)) (s : IsSub K E S) (i : (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> S x)) (w : Vec E) (h : (B x0) w = 0) : S w :=
+Schema lifted_in_span (x0 : Vec E) (x00 : (B x0) x0 = r) (S : Sets (Vec E)) (s : IsSub K E S) (i : (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> S x)) (w : Vec E) (h : (B x0) w = 0) (l : (B w) w <= 0) : S w :=
   (exists_elim (q. m.
       (transport (Vec E) (z. S z) ((q \Scaling_E x0 +_E 1 \Scaling_E w) -_E q \Scaling_E x0) w
         (eq_trans (Vec E) ((q \Scaling_E x0 +_E 1 \Scaling_E w) -_E q \Scaling_E x0) (1 \Scaling_E w) w (calc (q \Scaling_E x0 +_E 1 \Scaling_E w) -_E q \Scaling_E x0 =_E 1 \Scaling_E w by algebra) (one_scaled K E w))
@@ -139,7 +142,9 @@ Schema orthogonal_in_span (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B
                 (eq_trans Scalar ((B (q \Scaling_E x0 +_E 1 \Scaling_E w)) (q \Scaling_E x0 +_E 1 \Scaling_E w)) (q * (q * r) + 1 * (1 * ((B w) w))) r (combination_square em K complete E hE B mt r r0 x0 w q 1 ((B w) w) x00 (refl ((B w) w)) h) (lifted_square em K complete E hE B mt r r0 ((B w) w) q (snd m)))
                 (transport Scalar (z. 0 < z) (q * r) ((B x0) (q \Scaling_E x0 +_E 1 \Scaling_E w)) (eq_sym Scalar ((B x0) (q \Scaling_E x0 +_E 1 \Scaling_E w)) (q * r) (with_first em K complete E hE B mt r r0 x0 w q 1 x00 h)) (fmul_pos K q r (fst m) r0)))))
           ((i x0) (both ((B x0) x0 = r) (0 < (B x0) x0) x00 (transport Scalar (z. 0 < z) r ((B x0) x0) (eq_sym Scalar ((B x0) x0) r x00) r0))))))
-    (lifting_number em K complete E hE B mt r r0 ((B w) w) (orthogonal_square em K complete E hE B mt r r0 neg x0 x00 w h))) ;
+    (lifting_number em K complete E hE B mt r r0 ((B w) w) l)) ;
+Schema orthogonal_in_span (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0 = r) (S : Sets (Vec E)) (s : IsSub K E S) (i : (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> S x)) (w : Vec E) (h : (B x0) w = 0) : S w :=
+  (lifted_in_span em K complete E hE B mt r r0 x0 x00 S s i w h (orthogonal_square em K complete E hE B mt r r0 neg x0 x00 w h)) ;
 Schema part_number (u : Scalar) : u = (inv r * u) * r :=
   (eq_trans Scalar u (r * (inv r * u)) ((inv r * u) * r) (eq_sym Scalar (r * (inv r * u)) u (cancel_left K r (inv r) u (finv_right K r (fpos_ne_zero K r r0)))) (calc r * (inv r * u) = (inv r * u) * r by algebra)) ;
 Schema sheet_spanning (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0 = r) : IsSpanning K E (sheetOf K E B r x0) :=

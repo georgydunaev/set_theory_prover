@@ -78,18 +78,18 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
     (c v : Path K E) (m : Path K (fieldNormed K)) (geo : IsQuadricGeodesic K E B r c v m a b) ;
 open normed_signs K ;
 
-# the products h = B(c(0), c) and k = B(c(0), v) solve h' = k, k' = w h, where w = m(0)
+# for each vector q the products h = B(q, c) and k = B(q, v) solve h' = k, k' = w h, where w = m(0)
 Schema factor_fixed (t : Scalar) (i : (interval K a b) t) : m t = m 0 :=
   (equal_factors K r (m t) (m 0) ((B (v t)) (v t)) ((B (v 0)) (v 0)) r0 (speed_and_factor em K complete E hE B mt r c v m a b geo t i) (speed_and_factor em K complete E hE B mt r c v m a b geo 0 z) (speed_fixed em K complete E hE B mt r c v m a b geo t 0 i z)) ;
-Schema products_solve (w T : Scalar) (e : m 0 = w) (Tb : T < b) : IsPairSolution K (fieldNormed K) (constantMultiple K 0) (constantMultiple K w) (fn (t : Scalar) => (B (c 0)) (c t)) (fn (t : Scalar) => (B (c 0)) (v t)) 0 T :=
+Schema products_solve (q : Vec E) (w T : Scalar) (e : m 0 = w) (Tb : T < b) : IsPairSolution K (fieldNormed K) (constantMultiple K 0) (constantMultiple K w) (fn (t : Scalar) => (B q) (c t)) (fn (t : Scalar) => (B q) (v t)) 0 T :=
   (fn (t : Scalar) (i : 0 <= t) (j : t <= T) =>
-    (both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => (B (c 0)) (c t)) t ((B (c 0)) (v t) + 0 * ((B (c 0)) (c t)))) (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => (B (c 0)) (v t)) t (w * ((B (c 0)) (c t)) + 0 * ((B (c 0)) (v t))))
-      (slope_value K (fieldNormed K) (fn (t : Scalar) => (B (c 0)) (c t)) t ((B (c 0)) (v t)) ((B (c 0)) (v t) + 0 * ((B (c 0)) (c t))) (product_with_point em K complete E hE B mt r c v m a b geo (c 0) t (inside_until em K complete a b z T Tb t i j))
-        (calc (B (c 0)) (v t) = (B (c 0)) (v t) + 0 * ((B (c 0)) (c t)) by algebra))
-      (slope_value K (fieldNormed K) (fn (t : Scalar) => (B (c 0)) (v t)) t (m t * ((B (c 0)) (c t))) (w * ((B (c 0)) (c t)) + 0 * ((B (c 0)) (v t))) (product_with_velocity em K complete E hE B mt r c v m a b geo (c 0) t (inside_until em K complete a b z T Tb t i j))
-        (eq_trans Scalar (m t * ((B (c 0)) (c t))) (w * ((B (c 0)) (c t))) (w * ((B (c 0)) (c t)) + 0 * ((B (c 0)) (v t)))
-          (eq_map Scalar Scalar (z. z * ((B (c 0)) (c t))) (m t) w (eq_trans Scalar (m t) (m 0) w (factor_fixed em K complete E hE B mt r r0 a b z c v m geo t (inside_until em K complete a b z T Tb t i j)) e))
-          (calc w * ((B (c 0)) (c t)) = w * ((B (c 0)) (c t)) + 0 * ((B (c 0)) (v t)) by algebra))))) ;
+    (both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => (B q) (c t)) t ((B q) (v t) + 0 * ((B q) (c t)))) (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => (B q) (v t)) t (w * ((B q) (c t)) + 0 * ((B q) (v t))))
+      (slope_value K (fieldNormed K) (fn (t : Scalar) => (B q) (c t)) t ((B q) (v t)) ((B q) (v t) + 0 * ((B q) (c t))) (product_with_point em K complete E hE B mt r c v m a b geo q t (inside_until em K complete a b z T Tb t i j))
+        (calc (B q) (v t) = (B q) (v t) + 0 * ((B q) (c t)) by algebra))
+      (slope_value K (fieldNormed K) (fn (t : Scalar) => (B q) (v t)) t (m t * ((B q) (c t))) (w * ((B q) (c t)) + 0 * ((B q) (v t))) (product_with_velocity em K complete E hE B mt r c v m a b geo q t (inside_until em K complete a b z T Tb t i j))
+        (eq_trans Scalar (m t * ((B q) (c t))) (w * ((B q) (c t))) (w * ((B q) (c t)) + 0 * ((B q) (v t)))
+          (eq_map Scalar Scalar (z. z * ((B q) (c t))) (m t) w (eq_trans Scalar (m t) (m 0) w (factor_fixed em K complete E hE B mt r r0 a b z c v m geo t (inside_until em K complete a b z T Tb t i j)) e))
+          (calc w * ((B q) (c t)) = w * ((B q) (c t)) + 0 * ((B q) (v t)) by algebra))))) ;
 
 End ;
 
@@ -99,8 +99,8 @@ open normed_signs K ;
 Schema geodesics_same_product (c v : Path K E) (m : Path K (fieldNormed K)) (geo : IsQuadricGeodesic K E B r c v m a b) (c2 v2 : Path K E) (m2 : Path K (fieldNormed K)) (geo2 : IsQuadricGeodesic K E B r c2 v2 m2 a b)
     (sp : (B (v2 0)) (v2 0) = (B (v 0)) (v 0)) (T : Scalar) (T0 : 0 <= T) (Tb : T < b) : (B (c 0)) (c T) = (B (c2 0)) (c2 T) :=
   (second_order_same em K complete (m 0) T T0 (fn (t : Scalar) => (B (c 0)) (c t)) (fn (t : Scalar) => (B (c 0)) (v t)) (fn (t : Scalar) => (B (c2 0)) (c2 t)) (fn (t : Scalar) => (B (c2 0)) (v2 t))
-    (products_solve em K complete E hE B mt r r0 a b z c v m geo (m 0) T (refl (m 0)) Tb)
-    (products_solve em K complete E hE B mt r r0 a b z c2 v2 m2 geo2 (m 0) T
+    (products_solve em K complete E hE B mt r r0 a b z c v m geo (c 0) (m 0) T (refl (m 0)) Tb)
+    (products_solve em K complete E hE B mt r r0 a b z c2 v2 m2 geo2 (c2 0) (m 0) T
       (equal_factors K r (m2 0) (m 0) ((B (v2 0)) (v2 0)) ((B (v 0)) (v 0)) r0 (speed_and_factor em K complete E hE B mt r c2 v2 m2 a b geo2 0 z) (speed_and_factor em K complete E hE B mt r c v m a b geo 0 z) sp) Tb)
     (eq_trans Scalar ((B (c 0)) (c 0)) r ((B (c2 0)) (c2 0)) (fst ((geo 0) z)) (eq_sym Scalar ((B (c2 0)) (c2 0)) r (fst ((geo2 0) z))))
     (eq_trans Scalar ((B (c 0)) (v 0)) 0 ((B (c2 0)) (v2 0)) (position_orthogonal em K complete E hE B mt r c v m a b geo 0 z) (eq_sym Scalar ((B (c2 0)) (v2 0)) 0 (position_orthogonal em K complete E hE B mt r c2 v2 m2 a b geo2 0 z)))) ;
@@ -261,15 +261,16 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
 open normed_signs K ;
 
 # ---- Theorem 4.4.23 ----
+Schema kept_products_linear (uc : AllUniqueChoice K) (phi : Fun K E E) (keep : KeepsProducts K E B M phi) (onto : MapsOnto K E M phi) (span : IsSpanning K E M)
+    : (Exists (A : Fun K E E) * Both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)) :=
+  (exists_elim (A. im. (exists_intro (A. Both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)) A
+      (both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)
+        (both (IsLinear K E E A) (Forall (v w : Vec E) -> (B (A v)) (A w) = (B v) w) (image_map_linear em K complete E hE B mt M phi keep onto span A im) (fn (v w : Vec E) => (image_map_keeps em K complete E hE B mt M phi keep onto span A im v w)))
+        (fn (x : Vec E) (i : M x) => (eq_sym (Vec E) (A x) (phi x) (image_map_on_points em K complete E hE B mt M phi keep onto span A im x i))))))
+    (image_map_exists em K complete E hE B mt M phi keep onto span uc)) ;
 Schema isometry_is_linear (uc : AllUniqueChoice K) (phi : Fun K E E) (g : IsGeodesicMap K E B r M phi) (onto : MapsOnto K E M phi) (al : AllJoined K E B r M) (span : IsSpanning K E M)
     : (Exists (A : Fun K E E) * Both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)) :=
-  ((fn (keep : KeepsProducts K E B M phi) =>
-      (exists_elim (A. im. (exists_intro (A. Both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)) A
-          (both (KeepsForm K E B A) (Forall (x : Vec E) (i : M x) -> phi x =_E A x)
-            (both (IsLinear K E E A) (Forall (v w : Vec E) -> (B (A v)) (A w) = (B v) w) (image_map_linear em K complete E hE B mt M phi keep onto span A im) (fn (v w : Vec E) => (image_map_keeps em K complete E hE B mt M phi keep onto span A im v w)))
-            (fn (x : Vec E) (i : M x) => (eq_sym (Vec E) (A x) (phi x) (image_map_on_points em K complete E hE B mt M phi keep onto span A im x i))))))
-        (image_map_exists em K complete E hE B mt M phi keep onto span uc)))
-    (products_kept em K complete E hE B mt r r0 M phi g al)) ;
+  (kept_products_linear em K complete E hE B mt r r0 M uc phi (products_kept em K complete E hE B mt r r0 M phi g al) onto span) ;
 # and each such map is an isometry, if it carries M into M
 Schema linear_keeps_geodesics (A : Fun K E E) (k : KeepsForm K E B A) (into : (Forall (x : Vec E) (i : M x) -> M (A x))) : IsGeodesicMap K E B r M A :=
   ((fn (bl : BoundedLinear K E E A) =>
