@@ -23,8 +23,10 @@ struct
   val alias_notes : (string * string) list ref = ref []
   fun alias_rule (nm : string) (note : string) : (Thm list -> Thm) -> Thm list -> Thm =
     (alias_notes := (nm, note) :: !alias_notes; fn rule => fn ths => Thm.alias nm rule ths)
-  (* the alias of 08_tactics.ML, which is loaded before this file *)
-  val _ = alias_notes := [("class_comprehension", "|- forall (phi : Fm) x. x in {x | phi} <-> (x set) /\\ phi")]
+  (* the aliases of 08_tactics.ML, 09_entries.ML and def_generators.ML, which are loaded before this file *)
+  val _ = alias_notes := [("iff_forward", "gl |- A <-> B  ==>  gl |- A --> B"), ("iff_backward", "gl |- A <-> B  ==>  gl |- B --> A"),
+                          ("iff_intro", "gl |- A --> B,  gl |- B --> A  ==>  gl |- A <-> B"),
+                          ("class_comprehension", "|- forall (phi : Fm) x. x in {x | phi} <-> (x set) /\\ phi")]
   fun bad nm = err ("alias " ^ nm ^ ": wrong number of premises")
 
   (* ---------------- toolkit ---------------- *)
@@ -46,15 +48,18 @@ struct
       else err "lift: context is not a suffix"
     end
   (* gl |- h  for a member h of gl *)
+  val hyp_alias = alias_rule "hypothesis" "gl |- A   (A a member of gl)"
   fun hyp gl h =
     let
       fun split (_, []) = err "hyp: formula not in context"
         | split (pre, x :: post) = if x = h then (rev pre, post) else split (x :: pre, post)
       val (pre, post) = split ([], gl)
-      val t0 = Ident Fau h
-      val t1 = if null post then t0 else InCtx (cx post) t0
+      fun found () =
+        let val t0 = Ident Fau h
+            val t1 = if null post then t0 else InCtx (cx post) t0
+        in if null pre then t1 else Weak (cx pre) t1 end
     in
-      if null pre then t1 else Weak (cx pre) t1
+      if null pre andalso null post then found () else hyp_alias (fn _ => found ()) []
     end
 
   fun dest_or f = case f of EInject (HP (TpDisj [a, b])) => (a, b) | _ => err "dest_or"
@@ -123,9 +128,11 @@ struct
   fun disjE thOr cases =
     disjE_alias (fn d :: ths => mp (lift (gl_of d) (impI (DisjL ths))) d | _ => bad "or_elim_list") (thOr :: cases)
   (* gl |- exists v. phi,  phi :: gl |- C  (v not free in gl, C)  ==>  gl |- C *)
-  fun exE thEx thC =
+  val exE_alias = alias_rule "exists_elim" "gl |- exists v. A,  A :: gl |- C  ==>  gl |- C   (v not free in gl, C)"
+  fun ex_elim thEx eigen thC =
     let val (v, phi) = dest_ex (concl thEx)
-    in mp (impI (ExisL (Fm_EQuote phi) v v TClass thC)) thEx end
+    in exE_alias (fn [e, c] => mp (impI (ExisL (Fm_EQuote phi) eigen v TClass c)) e | _ => bad "exists_elim") [thEx, thC] end
+  fun exE thEx thC = ex_elim thEx (#1 (dest_ex (concl thEx))) thC
   (* fm = exists v. phi,  gl |- phi[t/v]  ==>  gl |- fm *)
   fun exI fm t th = let val (v, phi) = dest_ex fm in ExisR (Fm_EQuote phi) (lo t) v th end
   (* gl |- exists v. phi,  k (phi[w/v]) : phi[w/v] :: gl |- C  (w fresh)  ==>  gl |- C.
@@ -139,7 +146,7 @@ struct
             SOME h => h
           | NONE => err "exE_as: substitution failed"
     in
-      mp (impI (ExisL (Fm_EQuote phi) w v TClass (k h))) thEx
+      ex_elim thEx w (k h)
     end
   val botE_alias = alias_rule "bot_elim" "gl |- Bot  ==>  gl |- C"
   fun botE th c = botE_alias (fn [a] => mp (A11 (cx (gl_of a)) c) a | _ => bad "bot_elim") [th]

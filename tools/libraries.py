@@ -43,6 +43,7 @@ SYSTEMS = {
     # [WHY] OBELISK_CHECK_UPTO=nothing: all.ML then stops before the library. def_generators_apply.ML looks at every
     # definition, and the entries at every theorem, so they come after all libraries, with the command run.
     "mktd1": {"top": "mktd1/library/foundations.ML", "before": "mktd1/main/all.ML", "save": 40, "kept": 5,             # 350 MB each
+              "reader": "mktd1/theories/mktd1_reader.ML",
               "after": ["mktd1/library/def_generators_apply.ML", "mktd1/library/entries.ML", "mktd1/library/entry_proofs.ML",
                         "mktd1/library/demo_examples.ML"],
               "environment": {"OBELISK_CHECK_UPTO": "nothing", "OBELISK_ALL_CONGRUENCE": "1"}, "then": "val () = CheckSelection.passedUpto := false;"},
@@ -125,6 +126,10 @@ class System:
         if not (self.program / file).is_file():
             raise Wrong(f"{path[-1]} uses {file}, which does not exist")
         used = [u for u in re.findall(self.USE, self.code(file), re.M) if u not in self.after]
+        # [WHY] A .mktd1 file needs its reader and does not say so. Without this line a changed reader was loaded after the
+        # .mktd1 files that had passed before.
+        if file.endswith(".mktd1") and "reader" in self.settings:
+            used = [self.settings["reader"], *used]
         for u in used:
             self.visit(u, [*path, file])
         self.uses[file] = used

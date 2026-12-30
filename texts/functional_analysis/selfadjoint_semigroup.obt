@@ -1,8 +1,8 @@
 # texts/functional_analysis/selfadjoint_semigroup.obt
 # The semigroup e^(-tA) of a self-adjoint operator A with a domain of its own and <x, A x> >= 0, on a Hilbert space over real or complex scalars: the case of the
 # theorem of Hille and Yosida (hille_yosida.obt) in which its premises are proved here. A step of the second part of the lecture notes on functional
-# analysis (E. Rosenberger, Functional Analysis 2, University of Potsdam, Summer Term 2020). The notes were not at hand, so the statements carry no numbers
-# of the notes and still have to be compared with them.
+# analysis (E. Rosenberger, Functional Analysis 2, University of Potsdam, Summer Term 2020): Corollary 2.73, where the notes
+# have the non-positive operator -A as the generator.
 #
 # How to read the names:
 #   G x z                   x is in the domain of A, and A x = z; G is a Relation, the graph of A

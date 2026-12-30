@@ -1,7 +1,7 @@
 # texts/functional_analysis/unbounded_selfadjoint.obt
 # Symmetric and self-adjoint operators with a domain of their own, bounded or not, on an inner product space E over real or complex scalars. A step of the second
 # part of the lecture notes on functional analysis (E. Rosenberger, Functional Analysis 2, University of Potsdam, Summer Term 2020), which treats unbounded
-# self-adjoint operators. The notes were not at hand, so the statements carry no numbers of the notes and still have to be compared with them.
+# self-adjoint operators: Definition 2.8, Theorem 2.11 (i), Proposition 2.14 (iii) and Theorem 2.21 (i) <=> (iii).
 #
 # How to read the names:
 #   G x z                  x is in the domain of the operator T, and T x = z; G is a Relation (linear_relation.obt), the graph of T

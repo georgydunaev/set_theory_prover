@@ -38,8 +38,23 @@ in
       val sub = andE1 (andE1 (use (allE thm_syntax_code_induction [pairs,everything,everything]) (SyntaxClosureKit.syntaxClosedI classes steps)))
     in suppose [] (In t termCodes) (fn m => andE2 (fwd (kappa_iff pairs t) (into sub m))) end)
 
-  fun numeralsDiffer i j e =
-    if i < j then negE (at (use (allE lem_member_not_equal [num i,num j]) (memberOfNumeral i j)) e) e else numeralsDiffer j i (eqSym e)
+  (* |- ~ set0 = setk /\ ... : each other tag is not the tag k.  [WHY] Named: a proof about the codes with the tag k uses it for
+     each other tag, and each time showed again that the smaller tag is in the larger one. *)
+  val differentTags =
+    let
+      val tags = 1 + List.foldl Int.max 0 (List.mapPartial (fn {shape = Pair (Tag k,_),...} => SOME k | _ => NONE) (syntaxSteps : step list))
+      fun differ i j = use (allE lem_member_not_equal [num i,num j]) (memberOfNumeral i j)
+      fun different k i =
+        if i < k then differ i k
+        else let val e = hyp [Eq (num i) (num k)] (Eq (num i) (num k)) in negI (negE (at (differ k i) e) (eqSym e)) end
+      fun lemma k =
+        let val others = List.filter (fn i => i <> k) (List.tabulate (tags,fn i => i))
+        in DefGen.verify ("lem_tag_" ^ Int.toString k ^ "_is_no_other") (joinAnd (map (different k) others)) end
+    in List.tabulate (tags,lemma) end
+  (* |- ~ seti = setj, for two tags *)
+  fun tagsDiffer i j = conjunct (length differentTags - 1) (if i < j then i else i - 1) (List.nth (differentTags,j))
+  (* e : seti = setj, for two tags  ==>  Bot *)
+  fun numeralsDiffer i j e = negE (at (tagsDiffer i j) e) e
   (* e : t = u, with t of the shape a and u of the shape b.  SOME proof of Bot, if the shapes differ at a tag; first and second
      are the facts "is the code of a term" of the first part of a list. *)
   fun clash (first,second) (a,b) e =

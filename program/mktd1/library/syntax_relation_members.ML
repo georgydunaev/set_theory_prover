@@ -63,12 +63,12 @@ in
   fun unequalAt fact first second =
     use (allE (at (fwd (unf def_derives_unequal_cert (relationParts (concl fact))) fact) first) [codeTermOf first,codeTermOf second])
         (both first second)
-  (* steps : DerivesSyntaxSteps(D),  m : c in the class of a sort ==> DerivesMember(D,c,the code of this class); Var stands for the name *)
+  (* steps : DerivesSyntaxSteps(D),  m : c in the class of a sort ==> DerivesMember(D,c,the code of this class); Var stands for the name.
+     [WHY] The steps are taken apart in their own context, once for all members. *)
   fun sortMember D steps (sort,m) =
     let
-      val steps = at steps m
       fun nameSteps () = List.nth (splitAnd 2 (fwd (unf def_derives_variable_steps_cert [D]) (variableFact D steps)),0)
-      fun by law premise = use (use (allE law [D,subject m]) premise) m
+      fun by law premise = use (use (allE law [D,subject m]) (at premise m)) m
     in case sort of
          Name => by thm_derives_name_codes (nameSteps ())
        | Var => by thm_derives_name_codes (nameSteps ())

@@ -120,6 +120,13 @@ class TestLibraries(unittest.TestCase):
                        ("lemma three : T", "lemma three : ~F")):
             self.assertNotEqual(given, statements(text.replace(*change)), change)
 
+    def test_a_theory_file_is_loaded_after_its_reader(self):
+        self.write("R.ML", "structure R = struct end;\n")
+        self.write("T.mktd1", "theory T;\n")
+        self.write("all.ML", 'use "R.ML";\nuse "T.mktd1";\n')
+        system = System("toy", self.root / "program", {"top": "all.ML", "before": "before.ML", "reader": "R.ML"})
+        self.assertEqual(system.uses["T.mktd1"], ["R.ML"])                   # so a changed reader comes first, and T is checked again
+
     def test_the_loader_refuses_circles_too(self):
         # Without tools/libraries.py: the pages load the libraries with the loader alone.
         self.write("D.ML", 'use "A.ML";\n' + FILES["D.ML"])

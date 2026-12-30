@@ -10,7 +10,8 @@
 # - functional_not_zero: if only 0 has p i x = 0 for all i, then for each x ≠ 0 there is a continuous linear L with L x ≠ 0.
 #
 # Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn) and uc (unique choice) for the last two.
-# The statements are not compared with the lecture notes yet.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Corollary 3.15, Theorem 3.17
+# and Corollary 3.21. The notes allow complex scalars, and have the maximum of finitely many seminorms in place of the sum q.
 use "seminorm_family.obt";
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (I : (LargeType 0)) (p : (Pi (i : I) -> SizeOn K V m)) ;
@@ -143,45 +144,67 @@ Schema extended_functional (em : ExcludedMiddle) (complete : SupremumLaw K) (zor
     (hahn_banach em K complete V zorn uc (c. x. m c x) vl (x. C * q x) (seminorm_sublinear K V m vl q s C C0) U (x. r x) u h
       (fn (x : el V) (i : U x) => fle_trans K (r x) (|r x|) (C * q x) (fle_abs K (r x)) ((b x) i)))) ;
 
-# ---- a functional that is not 0 at w ----
+End ;
 
-# The pairs (c w, c q w): the functional with the value q w at w, on the multiples of w.
-# Example: q x = |x1| + |x2| on R^2 and w = (1, 2): the pairs ((c, 2 c), 3 c).
-abbrevTerm lineGraph (w : el V) : GraphOn K V := (fn (x : el V) (r : Scalar) => (Exists (c : Scalar) * Both (m c w =_V x) (c * q w = r))) ;
-Schema on_line (w : el V) (c : Scalar) (x : el V) (r : Scalar) (e : m c w =_V x) (d : c * q w = r) : ((lineGraph K V m vl q s w) x) r :=
-  (exists_intro (c. Both (m c w =_V x) (c * q w = r)) c (both (m c w =_V x) (c * q w = r) e d)) ;
-Schema line_zero (w : el V) : ((lineGraph K V m vl q s w) (gzero V)) 0 := (on_line K V m vl q s w 0 0_V 0 (zero_multiple K V (c. x. m c x) vl w) (calc 0 * q w = 0 by algebra)) ;
-Schema line_sum (w x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl q s w) x) r) (h : ((lineGraph K V m vl q s w) y) t) : ((lineGraph K V m vl q s w) (gadd V x y)) (r + t) :=
-  (exists_elim (c. i. (exists_elim (d. j. (on_line K V m vl q s w (c + d) (gadd V x y) (r + t)
-    (eq_trans (el V) (m (c + d) w) (m c w +_V m d w) (x +_V y) ((((snd (fst vl)) c) d) w) (group_add_eq V (m c w) x (m d w) y (fst i) (fst j)))
-    (calc (c + d) * q w = c * q w + d * q w by algebra = r + d * q w by snd i = r + t by snd j))) h)) g) ;
-Schema line_multiple (w : el V) (a : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl q s w) x) r) : ((lineGraph K V m vl q s w) (m a x)) (a * r) :=
-  (exists_elim (c. i. (on_line K V m vl q s w (a * c) (m a x) (a * r)
+# ---- a functional with a given value at w ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (w : el V) (d : rel (ring K)) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# The pairs (c w, c d): the functional with the value d at w, on the multiples of w.
+# Example: w = (1, 2) in R^2 and d = 3: the pairs ((c, 2 c), 3 c).
+abbrevTerm lineGraph : GraphOn K V := (fn (x : el V) (r : Scalar) => (Exists (c : Scalar) * Both (m c w =_V x) (c * d = r))) ;
+Schema on_line (c : Scalar) (x : el V) (r : Scalar) (e : m c w =_V x) (f : c * d = r) : ((lineGraph K V m vl w d) x) r :=
+  (exists_intro (c. Both (m c w =_V x) (c * d = r)) c (both (m c w =_V x) (c * d = r) e f)) ;
+Schema line_zero : ((lineGraph K V m vl w d) (gzero V)) 0 := (on_line K V m vl w d 0 0_V 0 (zero_multiple K V (c. x. m c x) vl w) (calc 0 * d = 0 by algebra)) ;
+Schema line_sum (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) : ((lineGraph K V m vl w d) (gadd V x y)) (r + t) :=
+  (exists_elim (a. i. (exists_elim (b. j. (on_line K V m vl w d (a + b) (gadd V x y) (r + t)
+    (eq_trans (el V) (m (a + b) w) (m a w +_V m b w) (x +_V y) ((((snd (fst vl)) a) b) w) (group_add_eq V (m a w) x (m b w) y (fst i) (fst j)))
+    (calc (a + b) * d = a * d + b * d by algebra = r + b * d by snd i = r + t by snd j))) h)) g) ;
+Schema line_multiple (a : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) : ((lineGraph K V m vl w d) (m a x)) (a * r) :=
+  (exists_elim (c. i. (on_line K V m vl w d (a * c) (m a x) (a * r)
     (eq_trans (el V) (m (a * c) w) (m a (m c w)) (m a x) ((((fst (snd vl)) a) c) w) (eq_map (el V) (el V) (z. m a z) (m c w) x (fst i)))
-    (eq_trans Scalar (a * c * q w) (a * (c * q w)) (a * r) (calc a * c * q w = a * (c * q w) by algebra) (eq_map Scalar Scalar (z. a * z) (c * q w) r (snd i))))) g) ;
-Schema line_below (w x : el V) (r : Scalar) (g : ((lineGraph K V m vl q s w) x) r) : r <= 1 * q x :=
-  (exists_elim (c. i. (fle_eq K (c * q w) r (|c| * q w) (1 * q x) (snd i)
-    (eq_trans Scalar (|c| * q w) (q (m c w)) (1 * q x) (eq_sym Scalar (q (m c w)) (|c| * q w) (((snd s) c) w))
-      (eq_trans Scalar (q (m c w)) (q x) (1 * q x) (seminorm_same K V m vl q s (m c w) x (fst i)) (calc q x = 1 * q x by algebra)))
-    (fmul_le_right K c (|c|) (q w) (seminorm_nonneg K V m vl q s w) (fle_abs K c)))) g) ;
-Schema line_functional (w : el V) : IsPartialFunctional K V (c. x. m c x) (x. 1 * q x) (lineGraph K V m vl q s w) :=
-  (both (IsLinearGraph K V (c. x. m c x) (lineGraph K V m vl q s w)) (IsBelow K V (c. x. m c x) (x. 1 * q x) (lineGraph K V m vl q s w))
-    (proof show (Both (((lineGraph K V m vl q s w) (gzero V)) 0) (Both
-        (Forall (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl q s w) x) r) (h : ((lineGraph K V m vl q s w) y) t) -> ((lineGraph K V m vl q s w) (gadd V x y)) (r + t))
-        (Forall (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl q s w) x) r) -> ((lineGraph K V m vl q s w) (m c x)) (c * r))))
-     by (line_zero K V m vl q s w)
-     and (fn (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl q s w) x) r) (h : ((lineGraph K V m vl q s w) y) t) => line_sum K V m vl q s w x y r t g h)
-     and (fn (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl q s w) x) r) => line_multiple K V m vl q s w c x r g) qed)
-    (fn (x : el V) (r : Scalar) (g : ((lineGraph K V m vl q s w) x) r) => line_below K V m vl q s w x r g)) ;
+    (eq_trans Scalar (a * c * d) (a * (c * d)) (a * r) (calc a * c * d = a * (c * d) by algebra) (eq_map Scalar Scalar (z. a * z) (c * d) r (snd i))))) g) ;
+Schema line_functional (p : SizeOn K V m) (b : (Forall (c : Scalar) -> c * d <= p (m c w))) : IsPartialFunctional K V (c. x. m c x) (x. p x) (lineGraph K V m vl w d) :=
+  (both (IsLinearGraph K V (c. x. m c x) (lineGraph K V m vl w d)) (IsBelow K V (c. x. m c x) (x. p x) (lineGraph K V m vl w d))
+    (proof show (Both (((lineGraph K V m vl w d) (gzero V)) 0) (Both
+        (Forall (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) -> ((lineGraph K V m vl w d) (gadd V x y)) (r + t))
+        (Forall (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) -> ((lineGraph K V m vl w d) (m c x)) (c * r))))
+     by (line_zero K V m vl w d)
+     and (fn (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) => line_sum K V m vl w d x y r t g h)
+     and (fn (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) => line_multiple K V m vl w d c x r g) qed)
+    (fn (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) =>
+      (exists_elim (c. i. (fle_eq K (c * d) r (p (m c w)) (p x) (snd i) (eq_map (el V) Scalar (z. p z) (m c w) x (fst i)) (b c))) g))) ;
 
+# L <= p and L w = d, for a sublinear p with c d <= p (c w) for all numbers c.
+Schema functional_with_value (em : ExcludedMiddle) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K V)) (uc : UniqueChoice (el V) Scalar) (p : SizeOn K V m) (sub : IsSublinear K V (c. x. m c x) (x. p x)) (b : (Forall (c : Scalar) -> c * d <= p (m c w)))
+    : (Exists (L : SizeOn K V m) * Both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> L x <= p x) (L w = d))) :=
+  (exists_elim
+    (L. j. (exists_intro (L. Both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> L x <= p x) (L w = d))) L
+      (both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> L x <= p x) (L w = d)) (fst j)
+        (both (Forall (x : el V) -> L x <= p x) (L w = d) (fst (snd j)) ((((snd (snd j)) w) d) (on_line K V m vl w d 1 w d ((snd (snd vl)) w) (calc 1 * d = d by algebra)))))))
+    (hahn_banach_graph em K complete V zorn uc (c. x. m c x) vl (x. p x) sub (lineGraph K V m vl w d) (line_functional K V m vl w d p b))) ;
+
+End ;
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x))
+    (q : SizeOn K V m) (s : IsSeminorm K V m q) ;
+open scalar_signs K ;
+open groups_signs ;
+
+Schema value_on_line (w : el V) (c : Scalar) : c * q w <= 1 * q (m c w) :=
+  (fle_eq K (c * q w) (c * q w) (|c| * q w) (1 * q (m c w)) (refl (c * q w))
+    (eq_trans Scalar (|c| * q w) (q (m c w)) (1 * q (m c w)) (eq_sym Scalar (q (m c w)) (|c| * q w) (((snd s) c) w)) (calc q (m c w) = 1 * q (m c w) by algebra))
+    (fmul_le_right K c (|c|) (q w) (seminorm_nonneg K V m vl q s w) (fle_abs K c))) ;
 Schema functional_at (em : ExcludedMiddle) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K V)) (uc : UniqueChoice (el V) Scalar) (w : el V)
     : (Exists (L : SizeOn K V m) * Both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> |L x| <= 1 * q x) (L w = q w))) :=
   (exists_elim
     (L. j. (exists_intro (L. Both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> |L x| <= 1 * q x) (L w = q w))) L
       (both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> |L x| <= 1 * q x) (L w = q w)) (fst j)
-        (both (Forall (x : el V) -> |L x| <= 1 * q x) (L w = q w) (fn (x : el V) => functional_below K V m vl q s L (fst j) 1 (fst (snd j)) x)
-          ((((snd (snd j)) w) (q w)) (on_line K V m vl q s w 1 w (q w) ((snd (snd vl)) w) (calc 1 * q w = q w by algebra)))))))
-    (hahn_banach_graph em K complete V zorn uc (c. x. m c x) vl (x. 1 * q x) (seminorm_sublinear K V m vl q s 1 (fst (fzero_lt_one K))) (lineGraph K V m vl q s w) (line_functional K V m vl q s w))) ;
+        (both (Forall (x : el V) -> |L x| <= 1 * q x) (L w = q w) (fn (x : el V) => functional_below K V m vl q s L (fst j) 1 (fst (snd j)) x) (snd (snd j))))))
+    (functional_with_value K V m vl w (q w) em complete zorn uc (fn (x : el V) => 1 * q x) (seminorm_sublinear K V m vl q s 1 (fst (fzero_lt_one K))) (fn (c : Scalar) => value_on_line K V m vl q s w c))) ;
 
 End ;
 

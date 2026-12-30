@@ -13,7 +13,7 @@
 # - norm_family_opens, norm_opens_family: the locally convex topology of the one seminorm |x| is that of the norm, so normed spaces are an example.
 #
 # Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn) and uc (unique choice) for weak_hausdorff.
-# The statements are not compared with the lecture notes yet.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Example 3.4 (vii) and (viii).
 use "functional_span.obt";
 use "functionals.obt";
 use "../analysis/norm_topology.obt";
