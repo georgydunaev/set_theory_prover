@@ -1,0 +1,23 @@
+theory MKTD1A;
+use "mktd1/library/members_are_sets.ML";
+# Members of a power class and of a union.
+section "Power class and union";
+
+lemma thm_power_member_subclass : forall A x. x in Power(A) --> x c= A
+proof
+  take A x; assume h : x in Power(A);
+  show x c= A by andE2 (fwd (elem def_power_class [A] [x]) h);
+qed;
+
+# Not lem_power_class_membership: def_generators_apply.ML gives that name to its own derivation.
+lemma lem_member_of_power_class : forall K x. x in Power(K) <--> (x set /\ x c= K)
+proof
+  take K x;
+  show x in Power(K) <--> (x set /\ x c= K) by elem def_power_class [K] [x];
+qed;
+
+lemma lem_member_of_unary_union : forall K w. w in Union(K) <--> (w set /\ (exists y. y in K /\ w in y))
+proof
+  take K w;
+  show w in Union(K) <--> (w set /\ (exists y. y in K /\ w in y)) by elem def_unary_union [K] [w];
+qed;

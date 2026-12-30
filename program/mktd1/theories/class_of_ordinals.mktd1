@@ -3,6 +3,12 @@ use "mktd1/library/members_are_sets.ML";
 # Members of ON and of ordinals; ON is an ordinal.
 section "The class of ordinals";
 
+lemma lem_member_of_class_of_ordinals : forall x. x in ON <--> (x set /\ isOrdClass(x))
+proof
+  take x;
+  show x in ON <--> (x set /\ isOrdClass(x)) by elem def_class_of_ordinals [] [x];
+qed;
+
 lemma lem_member_of_ordinals_is_set : forall x. x in ON --> x set
 proof
   take x; assume m : x in ON;

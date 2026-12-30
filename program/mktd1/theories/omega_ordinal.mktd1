@@ -1,0 +1,57 @@
+theory MKTD1A;
+use "mktd1/theories/empty_set.mktd1";
+use "mktd1/theories/class_of_ordinals.mktd1";
+use "mktd1/theories/ordinal_successor.mktd1";
+use "mktd1/theories/omega_inductive.mktd1";
+# omega is transitive, an ordinal and a member of ON. The class T of the ordinals in omega that are
+# subclasses of omega is inductive; no axiom about unions is needed.
+section "omega is an ordinal";
+abbrevTerm T := {u | u in omega /\ (u c= omega /\ isOrdClass(u))};
+
+lemma lem_natural_number_is_ordinal : omega c= T
+proof
+  note w = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  have z : EmptySet in T by bwd (compr [T] [EmptySet]) (andI (in_set (andE1 w)) (andI (andE1 w) (andI (thm_empty_set_is_subclass [omega]) lem_empty_set_is_ordinal)));
+  have s : forall a. a in T --> a u+ {a} in T proof
+    take a; assume m : a in T;
+    note p = andE2 (fwd (compr [T] [a]) m);
+    note q = use (inst (andE2 w) [a]) (andE1 p);
+    have c : forall x. x in (a u+ {a}) --> x in omega proof
+      take x; assume k : x in (a u+ {a});
+      have r : x in {a} --> x in omega proof
+        assume l : x in {a};
+        show x in omega by rewrite [andE2 (fwd (elem def_singleton [a] [x]) l)] (andE1 p);
+      qed;
+      have l : x in a --> x in omega proof
+        assume l : x in a;
+        show x in omega by subE (andE1 (andE2 p)) l;
+      qed;
+      show x in omega by orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) k)) l r;
+    qed;
+    show a u+ {a} in T by bwd (compr [T] [a u+ {a}]) (andI (in_set q) (andI q (andI (subI c) (use (lem_successor_of_ordinal_is_ordinal [a]) (andE2 (andE2 p))))));
+  qed;
+  show omega c= T by use (lem_omega_in_inductive_class [T]) (bwd (unfold def_inductive_class [T]) (andI z s));
+qed;
+
+lemma thm_omega_transitive : isTransClass(omega)
+proof
+  have s : forall B. B in omega --> B c= omega proof
+    take B; assume m : B in omega;
+    show B c= omega by andE1 (andE2 (andE2 (fwd (compr [T] [B]) (subE lem_natural_number_is_ordinal m))));
+  qed;
+  show isTransClass(omega) by bwd (unfold def_transitive_class [omega]) s;
+qed;
+
+lemma thm_omega_ordinal : isOrdClass(omega)
+proof
+  have s : forall B. B in omega --> isTransClass(B) proof
+    take B; assume m : B in omega;
+    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (andE2 (andE2 (andE2 (fwd (compr [T] [B]) (subE lem_natural_number_is_ordinal m))))));
+  qed;
+  show isOrdClass(omega) by bwd (unfold def_ordinal_class [omega]) (andI thm_omega_transitive s);
+qed;
+
+lemma thm_omega_in_ordinals : omega in ON
+proof
+  show omega in ON by use (lem_set_ordinal_in_ordinals [omega]) (andI OmegaSetAx thm_omega_ordinal);
+qed;
