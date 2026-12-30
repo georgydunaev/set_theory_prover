@@ -301,6 +301,7 @@ functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
+functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
@@ -318,6 +319,8 @@ functional_analysis/graph_projection | The projection onto the graph of an opera
 functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
 functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
+functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
+functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes

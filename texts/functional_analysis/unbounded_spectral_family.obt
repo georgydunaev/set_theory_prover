@@ -382,7 +382,7 @@ Schema graph_family_exists (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h :
                   (resolvent_weighted_pair E G (fst t) (fn (z : Vec) (g : G 0 z) => dense_one_at_zero E G t d z g) s S S' (both (InvertsShift E G s S) (InvertsShift E G (conj s) S') (fst i) (fst j)) c c' k k')))
                 (snd j)))
             (snd i)))
-        (second_resolvent_exists em E (choice_for_vectors em E uc) h G t s n)))
-    (first_resolvent_exists em E (choice_for_vectors em E uc) h G t s n)) ;
+        (second_resolvent_exists em E (unique_choice_for_vectors em E uc) h G t s n)))
+    (first_resolvent_exists em E (unique_choice_for_vectors em E uc) h G t s n)) ;
 
 End ;

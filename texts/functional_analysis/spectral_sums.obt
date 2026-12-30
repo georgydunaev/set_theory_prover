@@ -84,17 +84,17 @@ Schema even_steps_below (s e : Scalar) (e0 : 0 <= e) : StepsBelow K (evenSteps K
       (fle_eq K e (s + (fnat K n + 1) * e - (s + fnat K n * e)) e e
          (calc e = s + (fnat K n + 1) * e - (s + fnat K n * e) by algebra) (refl e) (fle_refl K e)))) ;
 
-Schema below_next (c : Scalar) : c < c + 1 :=
+Schema number_below_next (c : Scalar) : c < c + 1 :=
   flt_eq K (0 + c) c (1 + c) (c + 1) (calc 0 + c = c by algebra) (calc 1 + c = c + 1 by algebra) (flt_add K 0 1 c (fzero_lt_one K)) ;
 
 Schema even_steps_start (c e : Scalar) : (evenSteps K (- (c + 1)) e) zero < - c :=
   (flt_eq K (- (c + 1)) (- (c + 1) + 0 * e) (- (c + 1) + 1) (- c) (calc - (c + 1) = - (c + 1) + 0 * e by algebra)
      (calc - (c + 1) + 1 = - c by algebra)
-    (below_next K (- (c + 1)))) ;
+    (number_below_next K (- (c + 1)))) ;
 
 # (2 c + 2)/e < n gives c < -(c + 1) + n e
 Schema even_steps_end (c e : Scalar) (e0 : 0 < e) (n : Nat) (h : (c + 1 + (c + 1)) * inv e < fnat K n) : c < (evenSteps K (- (c + 1)) e) n :=
-  (flt_le_trans K c (c + 1) (- (c + 1) + fnat K n * e) (below_next K c)
+  (flt_le_trans K c (c + 1) (- (c + 1) + fnat K n * e) (number_below_next K c)
     (fle_eq K (e * ((c + 1 + (c + 1)) * inv e) + (- (c + 1))) (c + 1) (e * fnat K n + (- (c + 1))) (- (c + 1) + fnat K n * e)
       (calc e * ((c + 1 + (c + 1)) * inv e) + (- (c + 1))
         = e * inv e * (c + 1 + (c + 1)) + (- (c + 1))  by algebra
