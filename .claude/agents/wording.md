@@ -16,7 +16,7 @@ names", "Mathematical texts", "Sentences about syntax" and "Text style". What a 
 - No claim gets stronger, weaker, wider or narrower. Take care with *all, every, some, only, at most, proved, checked,
   verified, consistent, if, unless, may, not yet*, and with who did something and when. "Proved on paper" is not
   "proved", and "a part of" is not decoration.
-- These do not change: formulas, code, names of entries, file names, commands, links and their targets, anchors, labels,
+- These do not change: formulas that are there already, code, names of entries, file names, commands, links and their targets, anchors, labels,
   numbers, dates, citations, and the words of somebody else in quotation marks.
 - A technical term is not replaced by a more familiar word, and one thing keeps one name. The name of the trusted part of
   a prover is *pedestal*; "kernel" is right for other provers, and in the names of old documents.
@@ -37,6 +37,11 @@ names", "Mathematical texts", "Sentences about syntax" and "Text style". What a 
 5. Sentences that only announce, reassure or repeat: delete them. An explanation that stands elsewhere becomes a link.
 6. Parts of a list that have different forms: give them the same form. Systems stand in the prescribed order ("System
    names"); other lists keep their order.
+7. Prose that says what a formula could easily say: write the formula instead (operator, 2026-12-30; the rule is in
+   `docs/want/PRESENTATION_RULES.md`). Use the notation of the system or theory that the text is about, with the letters
+   introduced, and only if the formula says exactly the same, with its quantifiers and conditions. "The union of A and B is
+   contained in C exactly if A and B are" becomes A ∪ B ⊆ C ⟷ A ⊆ C ∧ B ⊆ C. A formula that needs a paragraph to be
+   read is no gain.
 
 Do not change the voice of a personal text (thanks, a dedication, an author's own page) beyond its errors. The introduction of a book is
 an ordinary text.
