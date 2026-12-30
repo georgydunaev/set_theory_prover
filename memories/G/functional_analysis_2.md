@@ -18,12 +18,12 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.20 to 1.31 | support, multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
-| 2.12, 2.14 | symmetric extensions | part: 2.14 i), ii) (`adjoint_reverses`, `unique_extension`), iii) (`selfadjoint_is_maximal`) |
+| 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |
 | 2.15, 2.16 | resolvent of a closed operator | `closed_operator.obt`; the resolvent formula is in `resolvent.obt` |
 | 2.21 | criterion for self-adjointness | `selfadjoint_shift_onto`, `selfadjoint_from_shifts`, `selfadjoint_from_defects` |
 | 2.13, 2.20, 2.22 | essential self-adjointness and its criterion | `essential_selfadjoint.obt`, `shifted_values_closed` |
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
-| 2.23, 2.24 | deficiency indices | open |
+| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | part: it is real (`selfadjoint_resolvent_not_real`); that it is not empty is proved for bounded operators only |
 | 2.42 to 2.46 | normal operators, functional calculus | open |

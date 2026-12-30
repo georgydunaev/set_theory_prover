@@ -79,6 +79,9 @@ Schema real_one_defect (x : Vec) : inner x (complex 1_R \Scaling x - x) =_C 0_C 
     =_C inner x x -_C inner x x                  by real_one_product E x
     =_C 0_C                                      by group_neg_right (additive (cf_ring (field_of E))) (inner x x) ;
 
+# c (a x) = a (c x)
+Schema multiples_swapped (c a : Complex) (x : Vec) : c \Scaling (a \Scaling x) = a \Scaling (c \Scaling x) := (eq_trans Vec (c \Scaling (a \Scaling x)) ((c *_C a) \Scaling x) (a \Scaling (c \Scaling x)) (scale_product E c a x) (eq_trans Vec ((c *_C a) \Scaling x) ((a *_C c) \Scaling x) (a \Scaling (c \Scaling x)) (eq_map Complex Vec (z. z \Scaling x) (c *_C a) (a *_C c) (rmul_comm (cf_ring (field_of E)) c a)) (eq_sym Vec (a \Scaling (c \Scaling x)) ((a *_C c) \Scaling x) (scale_product E a c x)))) ;
+
 # 1 x = x
 Schema scale_one (x : Vec) : complex 1_R \Scaling x = x :=
   (group_sub_zero (vectors E) (complex 1_R \Scaling x) x
