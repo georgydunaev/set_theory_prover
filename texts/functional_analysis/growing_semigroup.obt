@@ -1,3 +1,16 @@
+# texts/functional_analysis/growing_semigroup.obt
+# Semigroups e^(-tA) with |e^(-tA)| <= e^(Mt) on a normed space, from the contraction semigroups of A + M (hille_yosida.obt), and back.
+#
+# How to read the names:
+#   IsDecay M d               d(t) = e^(-Mt) (scalar_decay.obt)
+#   timesNumbers r S          the family r(t) S(t)
+#   raisedGraph G M           the graph of A + M, if G is that of A
+#   IsGrowingSemigroup G d T  T is e^(-tA): linear, T(0) = 1, T(s + t) = T(s) T(t), |T(t) x| <= |x| / d(t), T(t) x -> x for t -> 0, and the derivative -A at
+#                             t = 0 on exactly the domain of A
+# Proved:
+# - growing_from_raised: if S is the contraction semigroup of A + M, then S(t) / d(t) is e^(-tA);
+# - raised_from_growing: if T is e^(-tA), then d(t) T(t) is the contraction semigroup of A + M; so growing_unique: T is the only one.
+# Both rest on defect_small: x - t (y + M x) and d(t) (x - t y) differ by at most t^2 (M^2 |x| + M |y|).
 use "scalar_decay.obt";
 
 Section (K : OrderedField) ;
@@ -61,7 +74,7 @@ open normed_signs K ;
 # ---- a family times numbers ----
 
 # (r S)(t) x = r(t) S(t) x.
-# Example: S(t) x = x and r(t) = 1 / (1 + t).
+# Example: for S(t) x = x and r(t) = 1 / (1 + t) it is x / (1 + t).
 abbrevTerm timesNumbers (r : (Pi (t : Scalar) -> Scalar)) (S : TimeFamily K E) : TimeFamily K E :=
   (fn (t : Scalar) (x : Vec E) => r t \Scaling_E (S t) x) ;
 

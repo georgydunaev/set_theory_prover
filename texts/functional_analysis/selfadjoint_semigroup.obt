@@ -504,17 +504,21 @@ Schema selfadjoint_semigroup (h : HilbertSpace E) (uc : UniqueChoice (Sigma (t :
         (steps_generate em E h uc n nq G s d p J j)))
     (time_steps_exist em E h uc G s p)) ;
 
+# the domain of A^2 is dense
+Schema selfadjoint_square_dense (h : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) R) (nq : NormOf E n)
+    (G : Relation E) (s : SelfAdjointGraph E G) (d : DenseDomain E G) (p : PositiveGraph E G)
+    : MeetsEachBall Reals (normedFrom E n nq) (squareDomainOf Reals (normedFrom E n nq) (x. y. G x y)) :=
+  (exists_elim
+    (J. j. (square_domain_dense Reals (normedFrom E n nq) (x. y. G x y) J
+        (time_steps_family E n nq G (selfadjoint_graph_linear E G s) p J j)
+        (dense_domain_in_norm E n nq G d)))
+    (time_steps_exist em E h uc G s p)) ;
+
 Schema selfadjoint_semigroup_unique (h : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) R)
     (nq : NormOf E n) (G : Relation E) (s : SelfAdjointGraph E G) (d : DenseDomain E G) (p : PositiveGraph E G)
     (S T : (Pi (t : Real) -> Operator E)) (g : IsGeneratedBy Reals (normedFrom E n nq) (x. y. G x y) S)
     (k : IsGeneratedBy Reals (normedFrom E n nq) (x. y. G x y) T) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x :=
-  (exists_elim
-    (J. j. (generated_unique em Reals (normedFrom E n nq) (fst h) (x. y. G x y) S T
-        (square_domain_dense Reals (normedFrom E n nq) (x. y. G x y) J
-          (time_steps_family E n nq G (selfadjoint_graph_linear E G s) p J j)
-          (dense_domain_in_norm E n nq G d))
-        g k t t0 x))
-    (time_steps_exist em E h uc G s p)) ;
+  (generated_unique em Reals (normedFrom E n nq) (fst h) (x. y. G x y) S T (selfadjoint_square_dense em E h uc n nq G s d p) g k t t0 x) ;
 
 End ;
 

@@ -1,3 +1,9 @@
+# texts/functional_analysis/scalar_decay.obt
+# The numbers e^(-Mt) for M >= 0 and t >= 0 in a complete ordered field, without a function exp: IsDecay says what is used of them.
+#
+# Proved: decay_exists: there are such numbers. They are T(t) 1 for the contraction semigroup T of the operator x -> M x on the numbers, which hille_yosida.obt
+# gives; that they are > 0 is proved from d(t) = d(t/2)^2 and d(t) >= 1/2 for small t (decay_descent).
+# [WHY] An exponential series would need the product of two series; the theorem of Hille and Yosida has the law d(s + t) = d(s) d(t) already.
 use "hille_yosida.obt";
 
 Section (K : OrderedField) ;

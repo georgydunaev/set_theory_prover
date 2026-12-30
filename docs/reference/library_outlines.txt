@@ -281,6 +281,9 @@ functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
+functional_analysis/scalar_decay | The numbers e^(-Mt)
+functional_analysis/growing_semigroup | Semigroups that may grow
+functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/near_identity | Operators near the identity
 functional_analysis/kato_rellich | The theorem of Kato and Rellich
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
