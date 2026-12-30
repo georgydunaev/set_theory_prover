@@ -29,7 +29,10 @@ axm_meta_*: turnstile-derivability
 axm_discourse_non_empty axm_heredity axm_regularity axm_size_limitation_*: none
 
 @ MKTD3
-axm_extensionality: In
+# the row that declares membership; so is that of every symbol with a Type block
+axm_extensionality: In_formation
+# equality of functions: equal values give equal functions
+pst_funext pst_funext_small: Id_formation
 axm_heredity axm_regularity axm_size_limitation: none
 # the logic is classical
 pst_dneg_elim pst_peirce: none

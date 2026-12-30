@@ -37,9 +37,10 @@ struct
   fun member xs x = List.exists (fn y => y = x) xs
   fun first_word kind = case String.tokens Char.isSpace kind of w :: _ => w | [] => ""
   fun is_axiom (r : outline_row) = member ["Axm", "Pst"] (first_word (#kind r))
-  (* a row that is a statement declares no symbol *)
+  (* A row that is a statement declares no symbol. The formation rule of a Type block does: it is the first row of the block,
+     and the sign of the type leads to it. *)
   fun is_symbol (r : outline_row) =
-    not (is_axiom r) andalso not (member ["Thm", "Lem", "Rul", "Rule", "Stm", notationWord] (first_word (#kind r)))
+    String.isSuffix "_formation" (#name r) orelse not (is_axiom r) andalso not (member ["Thm", "Lem", "Rul", "Rule", "Stm", notationWord] (first_word (#kind r)))
 
   (* the rows with their anchors, in the order of the outline *)
   fun rows tree =
