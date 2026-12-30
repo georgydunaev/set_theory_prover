@@ -131,7 +131,7 @@ axiom of the symbol.
 \code{extensionality} & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
 \midrule
 \code{upair\_members} & $\forall x\,\forall y\,\forall z.\,(z\in\{x,y\}\leftrightarrow\ab{isSet}(z)\wedge(z=x\vee z=y))$ \\
-\code{membership} & $\forall_S x\,\forall_S y.\,(\langle x,y\rangle\in E\leftrightarrow x\in y)$ \\
+\code{mem\_rel\_members} & $\forall_S x\,\forall_S y.\,(\langle x,y\rangle\in E\leftrightarrow x\in y)$ \\
 \code{intersection} & $\forall a\,\forall b\,\forall x.\,(x\in a\cap b\leftrightarrow x\in a\wedge x\in b)$ \\
 \code{complement} & $\forall a\,\forall_S x.\,(x\in\complement a\leftrightarrow\neg\,x\in a)$ \\
 \code{domain} & $\forall a\,\forall_S x.\,(x\in\mathrm{dom}(a)\leftrightarrow\exists y.\,\langle x,y\rangle\in a)$ \\
@@ -144,7 +144,7 @@ axiom of the symbol.
 \midrule
 \code{pairing} & $\forall_S x\,\forall_S y.\,\ab{isSet}(\{x,y\})$ \\
 \code{replacement} & $\forall f\,\forall_S a.\,(\ab{isSingleValued}(f)\to\ab{isSet}(f[a]))$ \\
-\code{union} & $\forall_S a.\,\ab{isSet}(\bigcup a)$ \\
+\code{union\_set} & $\forall_S a.\,\ab{isSet}(\bigcup a)$ \\
 \code{power\_set} & $\forall_S a.\,\ab{isSet}(\mathcal{P}a)$ \\
 \code{infinity} & $\ab{isSet}(\omega)$ \\
 \code{omega\_inductive} & $\ab{isIndClass}(\omega)$ \\
@@ -163,7 +163,7 @@ There is no axiom schema. The class-forming symbols of the first group (\code{up
 \code{power}) are the operations from which, in NBG, G\"odel's class existence theorem obtains
 the classes defined by formulas whose quantifiers range over sets only; that metatheorem is not
 proved in NBGT. The symbols \code{image}, \code{union} and \code{power} give classes for every
-argument (in NBG their existence is a theorem); the axioms \code{replacement}, \code{union} and
+argument (in NBG their existence is a theorem); the axioms \code{replacement}, \code{union\_set} and
 \code{power\_set} say when they are sets. $\omega$ and $U(x)$ are fixed by an existence axiom and
 a minimality axiom, so with \code{extensionality} they are unique. NBGT does not have the full
 class comprehension of Morse--Kelley, and no equivalence with MKTD1A, MKTD2 or MKTD3 is claimed.

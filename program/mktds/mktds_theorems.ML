@@ -1,5 +1,6 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
    read from library.mktds; the other theorems have their proofs in Standard ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
+use "shared/libs/entry_names.ML";
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
@@ -307,5 +308,8 @@ struct
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
     val entries : entry list = system_entries @ library_entries
+    val () = EntryNames.check "MKTDS"
+      {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,
+       symbols = List.map (fn s : symbol => #name s) primitives @ List.map (fn d : definition => #name d) (MKTDSPedestal.definitions ())}
   end
 end;

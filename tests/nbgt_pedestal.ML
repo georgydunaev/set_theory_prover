@@ -2,6 +2,7 @@
    logic, modus ponens, generalisation) and of the natural deduction derived from it
    (NBGTDeduction in program/nbgt/nbgt_theorems.ML).
    Run by tests/test_nbgt_pedestal.py, after the three files of program/nbgt/. *)
+val _ = PolyML.use "shared/libs/entry_names.ML";
 local
   structure K = NBGTPedestal
   open NBGTLanguage NBGTDeduction
@@ -117,9 +118,9 @@ local
   (* the theory: finitely many closed formulas; every theorem is closed and has no hypothesis *)
   val _ = check "axioms are the list of the theory"
     (List.map (fn (n, _) => n) axioms =
-     ["extensionality", "upair_members", "membership", "intersection", "complement", "domain",
+     ["extensionality", "upair_members", "mem_rel_members", "intersection", "complement", "domain",
       "product_by_v", "circular_permutation", "transposition", "image_members", "union_members",
-      "power_members", "pairing", "replacement", "union", "power_set", "infinity",
+      "power_members", "pairing", "replacement", "union_set", "power_set", "infinity",
       "omega_inductive", "omega_least", "regularity", "global_choice", "tarski",
       "universe_contains", "universe_least"])
   (* an axiom is not a conjunction (an equivalence or one defined property is allowed), also
@@ -166,11 +167,17 @@ local
     (MarkedNames.plain (NBGTPrint.formula (m "\\Gamma_{12}" "A_{ij}")) = g_greek_cap_gamma ^ "_{12} " ^ s_in ^ " A_{ij}"
      andalso NBGTPrint.ascii_formula (m "\\Gamma_{12}" "A_{ij}") = "\\Gamma_{12} in A_{ij}")
 
+  (* decision systems/rule-and-symbol-names *)
+  val statements = List.map #1 axioms @ List.map #1 NBGTTheorems.theorems
+  val symbols = List.map #1 functions @ List.map #name term_abbreviations @ List.map #name abbreviations
+  val _ = check ("no axiom or theorem has the name of a symbol " ^ String.concatWith " " (EntryNames.shared (statements, symbols)))
+    (null (EntryNames.shared (statements, symbols)) andalso EntryNames.shared (["union", "a", "union"], symbols) = ["union"])
+
   (* the labels "discouraged" and the citations of the proofs *)
   val citations = List.map (fn (n, pr) => (n, NBGTProof.citations_of NBGTTheorems.proofs pr)) NBGTTheorems.proofs
   fun cites user name = List.exists (fn (u, cs) => u = user andalso DiscouragedUsage.member cs name) citations
   val _ = check "a cited theorem is found, and its axioms are not"
-    (cites "universal_class" "empty_is_empty" andalso not (cites "universal_class" "intersection"))
+    (cites "universal_class_members" "empty_is_empty" andalso not (cites "universal_class_members" "intersection"))
   val _ = List.app (DiscouragedUsage.checkLabel []) NBGTTheorems.discouraged
   val _ = List.app (fn f => check f false) (DiscouragedUsage.faults
     { labels = NBGTTheorems.discouraged, citations = citations,

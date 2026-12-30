@@ -22,7 +22,7 @@ struct
       (all "x y z u" (set' x ==> set' y ==> set' z ==> set' u ==> pair x y == pair z u ==> x == z AND y == u))
     val _ = pairs_theorem "not_in_itself" (all "x" (x NOTIN x))
     val _ = prove "set_of_equal" "" (all "a b" (a == b ==> set' a ==> set' b))
-    val _ = prove "union_is_set" "union" (all "a" (set' a ==> set' (union a)))
+    val _ = prove "union_is_set" "union_set" (all "a" (set' a ==> set' (union a)))
     val _ = prove "join_as_union" "" (all "a b" (set' a ==> set' b ==> union (upair a b) == join a b))
     val _ = prove "join_is_set" "join_as_union set_of_equal union_is_set pairing"
       (all "a b" (set' a ==> set' b ==> set' (join a b)))

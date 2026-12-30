@@ -16,7 +16,7 @@ BROKEN = [
     ("the wrong half of a conjunction", "empty_is_empty", "conjE2", "conjE1"),
     ("another hypothesis", "class_term_unique", "(older last)", "last"),
     ("another axiom", "comprehension", "@comprehension_intro", "@comprehension_elim"),
-    ("comprehension for another formula", "universal_class", "(fun x => (neg bot))", "(fun x => bot)"),
+    ("comprehension for another formula", "universal_class_members", "(fun x => (neg bot))", "(fun x => bot)"),
 ]
 
 
