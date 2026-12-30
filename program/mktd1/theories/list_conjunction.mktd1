@@ -1,0 +1,130 @@
+theory MKTD1A;
+use "mktd1/theories/list_derivations.mktd1";
+use "mktd1/library/syntax_list_connectives.ML";
+# The conjunction of a list l given by a variable, on codes: what a context g derives about it, for every D, GitHub #40.
+section "The conjunction of a list of formulas";
+abbrevFm Member (p g) := (p, g) in ContextMemberPairs;
+abbrevFm Derives (g p) := (g, p) in DerivableSequents(D);
+abbrevFm Formulas (p q) := p in FormulaCodes /\ q in FormulaCodes;
+abbrevTerm All (l) := ListConjunctionCode(l);
+
+lemma lem_derivable_conjunction_axiom : forall D g z. g in ContextCodes --> ConjunctionAxiom(z) --> Derives(g, z)
+proof
+  take D g z; assume c a;
+  show by lem_derivable_propositional_axiom [D, g, z] c (bwd (unfold def_propositional_axiom [z]) (orI2 (orI1 a)));
+qed;
+
+lemma lem_derivable_conjunction : forall D g p q. g in ContextCodes --> Formulas(p, q) --> (Derives(g, ConjunctionCode(p, q)) <--> Derives(g, p) /\ Derives(g, q))
+proof
+  take D g p q; assume c f;
+  note w = thm_conjunction_code_is_formula [p, q] f;
+  parts;
+  part;
+    assume d;
+    have a : ConjunctionAxiom(ImplicationCode(ConjunctionCode(p, q), p)) by bwd (unfold def_conjunction_axiom [ImplicationCode(ConjunctionCode(p, q), p)]) (exI [p] (exI [q] (exI [p] (andI (andI (andE1 f) (andI (andE2 f) (andE1 f))) (orI1 (refl [ImplicationCode(ConjunctionCode(p, q), p)]))))));
+    have b : ConjunctionAxiom(ImplicationCode(ConjunctionCode(p, q), q)) by bwd (unfold def_conjunction_axiom [ImplicationCode(ConjunctionCode(p, q), q)]) (exI [p] (exI [q] (exI [p] (andI (andI (andE1 f) (andI (andE2 f) (andE1 f))) (orI2 (orI1 (refl [ImplicationCode(ConjunctionCode(p, q), q)])))))));
+    show by andI (lem_derivable_by_detachment [D, g, ConjunctionCode(p, q), p] (andI c (andI w (andI (andE1 f) (andI (lem_derivable_conjunction_axiom [D, g, ImplicationCode(ConjunctionCode(p, q), p)] c a) d)))))
+                 (lem_derivable_by_detachment [D, g, ConjunctionCode(p, q), q] (andI c (andI w (andI (andE2 f) (andI (lem_derivable_conjunction_axiom [D, g, ImplicationCode(ConjunctionCode(p, q), q)] c b) d)))));
+  qed;
+  part;
+    assume d;
+    have a : ConjunctionAxiom(ImplicationCode(p, ImplicationCode(q, ConjunctionCode(p, q)))) by bwd (unfold def_conjunction_axiom [ImplicationCode(p, ImplicationCode(q, ConjunctionCode(p, q)))]) (exI [p] (exI [q] (exI [p] (andI (andI (andE1 f) (andI (andE2 f) (andE1 f))) (orI2 (orI2 (orI1 (refl [ImplicationCode(p, ImplicationCode(q, ConjunctionCode(p, q)))]))))))));
+    note i = thm_implication_code_is_formula [q, ConjunctionCode(p, q)] (andI (andE2 f) w);
+    note k = lem_derivable_by_detachment [D, g, p, ImplicationCode(q, ConjunctionCode(p, q))] (andI c (andI (andE1 f) (andI i (andI (lem_derivable_conjunction_axiom [D, g, ImplicationCode(p, ImplicationCode(q, ConjunctionCode(p, q)))] c a) (andE1 d)))));
+    show by lem_derivable_by_detachment [D, g, q, ConjunctionCode(p, q)] (andI c (andI (andE2 f) (andI w (andI k (andE2 d)))));
+  qed;
+qed;
+
+lemma thm_derivable_empty_list_conjunction : forall D g. g in ContextCodes --> Derives(g, All(EmptySet))
+proof
+  take D g; assume c;
+  note f = thm_empty_conjunction_code_is_formula;
+  have a : ConjunctionAxiom(EmptyConjunctionCode) by bwd (unfold def_conjunction_axiom [EmptyConjunctionCode]) (exI [EmptyConjunctionCode] (exI [EmptyConjunctionCode] (exI [EmptyConjunctionCode] (andI (andI f (andI f f)) (orI2 (orI2 (orI2 (refl [EmptyConjunctionCode]))))))));
+  show by rewrite [thm_list_conjunction_code_empty] (lem_derivable_conjunction_axiom [D, g, EmptyConjunctionCode] c a);
+qed;
+
+lemma thm_derivable_longer_list_conjunction : forall D g p l. g in ContextCodes /\ (p in FormulaCodes /\ l in ContextCodes) --> (Derives(g, All((p, l))) <--> Derives(g, p) /\ Derives(g, All(l)))
+proof
+  take D g p l; assume a;
+  show by rewrite [thm_list_conjunction_code_longer [p, l] (andE2 a)] (lem_derivable_conjunction [D, g, p, All(l)] (andE1 a) (andI (andE1 (andE2 a)) (thm_list_conjunction_code_is_formula [l] (andE2 (andE2 a)))));
+qed;
+
+lemma thm_derivable_one_member_conjunction : forall D g p. g in ContextCodes /\ p in FormulaCodes --> (Derives(g, All((p, EmptySet))) <--> Derives(g, p))
+proof
+  take D g p; assume a;
+  note w = thm_derivable_longer_list_conjunction [D, g, p, EmptySet] (andI (andE1 a) (andI (andE2 a) lem_empty_context));
+  parts;
+  part; assume d; show by andE1 (fwd w d); qed;
+  part; assume d; show by bwd w (andI d (thm_derivable_empty_list_conjunction [D, g] (andE1 a))); qed;
+qed;
+
+abbrevTerm Each := {k | Derives(g, All(k)) <--> (forall p. Member(p, k) --> Derives(g, p))};
+lemma thm_derivable_list_conjunction : forall D g l. g in ContextCodes /\ l in ContextCodes --> (Derives(g, All(l)) <--> (forall p. Member(p, l) --> Derives(g, p)))
+proof
+  take D g l; assume c;
+  have z : Derives(g, All(EmptySet)) <--> (forall p. Member(p, EmptySet) --> Derives(g, p)) proof
+    parts;
+    part;
+      assume d; show proof
+        take p; assume m; show by botE (negE (lem_empty_context_no_member [p]) m) {Derives(g, p)}; qed;
+    qed;
+    part; assume e; show by thm_derivable_empty_list_conjunction [D, g] (andE1 c); qed;
+  qed;
+  have s : forall pv gv. pv in FormulaCodes --> gv in ContextCodes --> gv in Each --> (pv, gv) in Each proof
+    take a k; assume f o i;
+    note ih = andE2 (fwd (compr [Each] [k]) i);
+    note w = thm_derivable_longer_list_conjunction [D, g, a, k] (andI (andE1 c) (andI f o));
+    have j : Derives(g, All((a, k))) <--> (forall p. Member(p, (a, k)) --> Derives(g, p)) proof
+      parts;
+      part;
+        assume d; show proof
+          take p; assume m;
+          cases lem_context_member_cases [p, a, k] m;
+          case e by rewrite [e] (andE1 (fwd w d));
+          case n by use (fwd ih (andE2 (fwd w d))) [p] n;
+        qed;
+      qed;
+      part;
+        assume e;
+        have e2 : forall p. Member(p, k) --> Derives(g, p) proof take p; assume m; show by e [p] (lem_later_in_context [p, a, k] f m); qed;
+        show by bwd w (andI (e [a] (lem_first_in_context [a, k] f o)) (bwd ih e2));
+      qed;
+    qed;
+    show by bwd (compr [Each] [(a, k)]) (andI (in_set (lem_longer_context [a, k] f o)) j);
+  qed;
+  note i = lem_context_induction [Each] (bwd (compr [Each] [EmptySet]) (andI (in_set lem_empty_context) z)) s;
+  show by andE2 (fwd (compr [Each] [l]) (subE i (andE2 c)));
+qed;
+
+lemma thm_derivable_from_list_conjunction : forall D l q. l in ContextCodes /\ q in FormulaCodes --> (Derives(l, q) <--> Derives((All(l), EmptySet), q))
+proof
+  take D l q; assume a;
+  note f = thm_list_conjunction_code_is_formula [l] (andE1 a);
+  note one = lem_longer_context [All(l), EmptySet] f lem_empty_context;
+  parts;
+  part;
+    assume d;
+    note e = fwd (thm_derivable_list_conjunction [D, (All(l), EmptySet), l] (andI one (andE1 a))) (lem_derivable_member [D, (All(l), EmptySet), All(l)] (lem_first_in_context [All(l), EmptySet] f lem_empty_context));
+    show by thm_derivable_list_cut [D, l, (All(l), EmptySet), q] (andI (andE1 a) (andI one (andE2 a))) e d;
+  qed;
+  part;
+    assume d;
+    have e : forall p. Member(p, (All(l), EmptySet)) --> Derives(l, p) proof
+      take p; assume m;
+      cases lem_context_member_cases [p, All(l), EmptySet] m;
+      case j by rewrite [j] (bwd (thm_derivable_list_conjunction [D, l, l] (andI (andE1 a) (andE1 a))) (lem_derivable_member [D, l]));
+      case n by botE (negE (lem_empty_context_no_member [p]) n) {Derives(l, p)};
+    qed;
+    show by thm_derivable_list_cut [D, (All(l), EmptySet), l, q] (andI one a) e d;
+  qed;
+qed;
+
+lemma thm_derivable_smaller_list_conjunction : forall D g l k. g in ContextCodes /\ (l in ContextCodes /\ (k in ContextCodes /\ ContextInclusion(l, k))) --> Derives(g, All(k)) --> Derives(g, All(l))
+proof
+  take D g l k; assume a d;
+  note b = andE2 (andE2 a);
+  note e = fwd (thm_derivable_list_conjunction [D, g, k] (andI (andE1 a) (andE1 b))) d;
+  have m : forall p. Member(p, l) --> Derives(g, p) proof
+    take p; assume j; show by e [p] (lem_member_of_larger_context [p, l, k] (andE2 b) j); qed;
+  show by bwd (thm_derivable_list_conjunction [D, g, l] (andI (andE1 a) (andE1 (andE2 a)))) m;
+qed;

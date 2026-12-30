@@ -1,0 +1,100 @@
+theory MKTD1A;
+use "mktd1/theories/omega_successors.mktd1";
+use "mktd1/theories/stage_members.mktd1";
+use "mktd1/library/dunaev_pair_laws.ML";
+# V_omega, the class of hereditarily finite sets, contains the numerals and is closed under successor and ordered pairs. It is no
+# class-universe (thm_hf_not_class_universe).
+section "Hereditarily finite sets";
+abbrevTerm S (a) := (VStageGraph)(a);
+
+lemma lem_successor_stage : forall n x. n in omega --> x c= S(n) --> x set --> x in S(Succ(n))
+proof
+  take n x; assume m s k;
+  note o = subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) (lem_successor_in_omega [n] m);
+  show by thm_subclass_of_earlier_stage [Succ(n), n, x] o (lem_member_of_successor [n] (in_set m)) s k;
+qed;
+
+lemma lem_power_class_in_next_stage : forall X n. n in omega --> X c= S(n) --> Power(X) c= S(Succ(n))
+proof
+  take X n; assume m s;
+  parts;
+  part;
+    take x; assume k;
+    note p = thm_power_member_subclass [X, x] k;
+    have q : forall z. z in x --> z in S(n) proof take z; assume j; show by subE s (subE p j); qed;
+    show by lem_successor_stage [n, x] m (subI q) (in_set k);
+  qed;
+qed;
+
+lemma thm_omega_sub_hf : omega c= S(omega)
+proof show by lem_ordinal_sub_stage [omega] thm_omega_in_ordinals; qed;
+
+lemma thm_hf_empty_member : EmptySet in S(omega)
+proof show by subE thm_omega_sub_hf (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)); qed;
+
+lemma thm_hf_succ_closed : forall a. a in S(omega) --> Succ(a) in S(omega)
+proof
+  take a; assume m;
+  obtain n where h : n in omega /\ a c= S(n) by lem_stage_member_below [omega, a] thm_omega_in_ordinals m;
+  note k = lem_successor_in_omega [n] (andE1 h);
+  note on = thm_on_member_subclass [omega] thm_omega_in_ordinals;
+  have b : n in Succ(n) by lem_member_of_successor [n] (in_set (andE1 h));
+  note up = thm_von_neumann_stage_monotone [n, Succ(n)] (subE on (andE1 h)) (subE on k) (lem_ordinal_member_is_subclass [Succ(n), n] (subE on k) b);
+  have s : forall z. z in Succ(a) --> z in S(Succ(n)) proof
+    take z; assume j;
+    cases lem_successor_cases [z, a] j;
+    case i by subE up (subE (andE2 h) i);
+    case i by rewrite [i] (lem_successor_stage [n, a] (andE1 h) (andE2 h) (in_set m));
+  qed;
+  note q = HeredityAx [Succ(a), S(Succ(n))] (andI (subI s) (lem_von_neumann_stage_set [Succ(n)] (subE on k)));
+  show by thm_subclass_of_earlier_stage [omega, Succ(n), Succ(a)] thm_omega_in_ordinals k (subI s) q;
+qed;
+
+# One stage contains the members of two sets.
+lemma lem_common_finite_stage : forall X Y. X in S(omega) --> Y in S(omega) --> (exists n. n in omega /\ (X c= S(n) /\ Y c= S(n)))
+proof
+  take X Y; assume h k;
+  obtain n where p : n in omega /\ X c= S(n) by lem_stage_member_below [omega, X] thm_omega_in_ordinals h;
+  obtain m where q : m in omega /\ Y c= S(m) by lem_stage_member_below [omega, Y] thm_omega_in_ordinals k;
+  note on = thm_on_member_subclass [omega] thm_omega_in_ordinals;
+  have up : forall c d y. c in omega --> d in omega --> c in d --> y c= S(c) --> y c= S(d) proof
+    take c d y; assume o1 o2 i s;
+    note t = thm_von_neumann_stage_monotone [c, d] (subE on o1) (subE on o2) (lem_ordinal_member_is_subclass [d, c] (subE on o2) i);
+    have u : forall z. z in y --> z in S(d) proof take z; assume j; show by subE t (subE s j); qed;
+    show by subI u;
+  qed;
+  cases lem_ordinal_trichotomy [n] (subE on (andE1 p)) [m] (subE on (andE1 q));
+  case i by exI [m] (andI (andE1 q) (andI (up [n, m, X] (andE1 p) (andE1 q) i (andE2 p)) (andE2 q)));
+  case r;
+    cases r;
+    case e by exI [m] (andI (andE1 q) (andI (rewrite [eqSym e] (andE2 p)) (andE2 q)));
+    case i by exI [n] (andI (andE1 p) (andI (andE2 p) (up [m, n, Y] (andE1 q) (andE1 p) i (andE2 q))));
+  qed;
+qed;
+
+lemma thm_hf_pair_closed : forall a b. a in S(omega) /\ b in S(omega) --> (a, b) in S(omega)
+proof
+  take a b; assume h;
+  obtain n where p : n in omega /\ (a c= S(n) /\ b c= S(n)) by lem_common_finite_stage [a, b] (andE1 h) (andE2 h);
+  have refl0 : forall z. z in S(n) --> z in S(n) proof take z; assume j; show by j; qed;
+  have up : forall m X. m in omega /\ X c= S(m) --> Succ(m) in omega /\ Power(X) c= S(Succ(m)) proof
+    take m X; assume j;
+    show by andI (lem_successor_in_omega [m] (andE1 j)) (lem_power_class_in_next_stage [X, m] (andE1 j) (andE2 j));
+  qed;
+  note q = up [Succ(Succ(Succ(n))), Power(Power(Power(S(n))))] (up [Succ(Succ(n)), Power(Power(S(n)))] (up [Succ(n), Power(S(n))] (up [n, S(n)] (andI (andE1 p) (subI refl0)))));
+  note i = lem_dunaev_pair_in_powers [a, b, S(n)] (andE2 p);
+  have s : forall z. z in (a, b) --> z in S(Succ(Succ(Succ(Succ(n))))) proof take z; assume j; show by subE (andE2 q) (subE i j); qed;
+  show by thm_subclass_of_earlier_stage [omega, Succ(Succ(Succ(Succ(n)))), (a, b)] thm_omega_in_ordinals (andE1 q) (subI s) (lem_dunaev_pair_set [a, b] (andI (in_set (andE1 h)) (in_set (andE2 h))));
+qed;
+
+# A member differs from the set that contains it, so smaller numerals differ from larger ones.
+lemma lem_member_not_equal : forall a b. a in b --> ~(a = b)
+proof
+  take a b; assume m;
+  have n : a = b --> Bot proof
+    assume e;
+    have k : b in b by rewrite [eqSym e] m;
+    show by negE (thm_not_in_self [b]) k;
+  qed;
+  show by negI n;
+qed;

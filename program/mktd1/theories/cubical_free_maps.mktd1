@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_free.mktd1";
+use "mktd1/theories/omega_successors.mktd1";
 # Freeness: a cubical map from K to a Kan complex Y extends to the free Kan complex, and once a filler is chosen for every box
 # of Y the extension that respects the choice is unique. It is the least class of pairs closed under the two forms of cubes.
 section "Cubical maps and chosen fillers";

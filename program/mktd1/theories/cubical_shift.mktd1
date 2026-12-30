@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_kan.mktd1";
 use "mktd1/theories/omega_cardinal.mktd1";
+use "mktd1/theories/omega_successors.mktd1";
 # One direction, set2, is set apart as the direction of a path; ShiftMap moves the other directions up by one to make room.
 # Prepend(v, s) sends the direction of the path to v and the shifted coordinates as s does.
 section "Room for the direction of a path";
@@ -21,12 +22,6 @@ proof
   show by andI a b (andE3 n);
 qed;
 
-lemma lem_successor_member : forall n. n set --> n in Succ(n)
-proof
-  take n; assume h;
-  show by lem_member_of_successor [n] h;
-qed;
-
 lemma lem_no_cycle : forall i l. l in omega --> i in l --> l in i --> Bot
 proof
   take i l; assume h a b;
@@ -36,8 +31,8 @@ qed;
 lemma lem_successor_injective : forall i l. i in omega --> l in omega --> Succ(i) = Succ(l) --> i = l
 proof
   take i l; assume hi hl e;
-  have a : i in Succ(l) by rewrite [e] (lem_successor_member [i] (in_set hi));
-  have b : l in Succ(i) by rewrite [eqSym e] (lem_successor_member [l] (in_set hl));
+  have a : i in Succ(l) by rewrite [e] (lem_member_of_successor [i] (in_set hi));
+  have b : l in Succ(i) by rewrite [eqSym e] (lem_member_of_successor [l] (in_set hl));
   cases lem_successor_cases [i, l] a;
   case m;
     cases lem_successor_cases [l, i] b;
@@ -66,12 +61,6 @@ proof
   show by andE2 (fwd (elem def_unordered_pair [set0, set1] [j]) (subE (eqSub1 thm_set2_pair) h));
 qed;
 
-lemma lem_member_in_successor_all : forall i x. x in i --> x in Succ(i)
-proof
-  take i x; assume h;
-  show by lem_member_in_successor [x, i] h;
-qed;
-
 lemma lem_successor_monotone : forall i c. c in omega --> (i in c --> Succ(i) in Succ(c)) /\ (Succ(i) in Succ(c) --> i in c)
 proof
   take i c; assume h;
@@ -82,7 +71,7 @@ proof
     cases lem_on_omega_compare [Succ(c)] (lem_ordinal_from_omega [Succ(c)] so) [Succ(i)] (lem_successor_in_omega [i] io);
     case h by h;
     case q;
-      have k : c in Succ(i) by subE q (lem_successor_member [c] (in_set h));
+      have k : c in Succ(i) by subE q (lem_member_of_successor [c] (in_set h));
       cases lem_successor_cases [c, i] k;
       case r by botE (lem_no_cycle [i, c] h m r);
       case r;
@@ -93,8 +82,9 @@ proof
   qed;
   have b : Succ(i) in Succ(c) --> i in c proof
     assume m;
-    note is = HeredityAx [i, Succ(i)] (andI (subI (lem_member_in_successor_all [i])) (in_set m));
-    note k = lem_successor_member [i] is;
+    have sb : i c= Succ(i) by rewrite [unfold def_successor [i]] (thm_subclass_of_successor [i]);
+    note is = HeredityAx [i, Succ(i)] (andI sb (in_set m));
+    note k = lem_member_of_successor [i] is;
     cases lem_successor_cases [Succ(i), c] m;
     case q by lem_omega_member_transitive [i, Succ(i), c] h q k;
     case q by rewrite [q] k;
@@ -183,7 +173,7 @@ lemma lem_shift_clash : forall i l k. i in set2 /\ k = i --> ~(l in set2) /\ k =
 proof
   take i l k; assume a b o;
   have e : Succ(l) in set2 by rewrite [eqTrans (eqSym (andE2 a)) (andE2 b)] (andE1 a);
-  show by negE (andE1 b) (lem_omega_member_transitive [l, Succ(l), set2] (andE3 lem_two_members) e (lem_successor_member [l] (in_set o)));
+  show by negE (andE1 b) (lem_omega_member_transitive [l, Succ(l), set2] (andE3 lem_two_members) e (lem_member_of_successor [l] (in_set o)));
 qed;
 
 lemma lem_shift_injective : forall i l k. (i, k) in ShiftMap --> (l, k) in ShiftMap --> i = l
@@ -214,7 +204,7 @@ proof
     show by negE (thm_not_in_self [i]) q;
   qed;
   case p;
-    have q : i in set2 by rewrite [eqSym (andE2 p)] (lem_successor_member [i] (in_set (andE1 a)));
+    have q : i in set2 by rewrite [eqSym (andE2 p)] (lem_member_of_successor [i] (in_set (andE1 a)));
     show by negE (andE1 p) q;
   qed;
 qed;
@@ -496,7 +486,7 @@ proof
     note r = lem_end_below [n, i] h (andE1 q);
     have x1 : i in n --> k in Succ(n) proof
       assume u;
-      show by rewrite [andE2 q] (lem_below_successor [i, n] u);
+      show by rewrite [andE2 q] (lem_member_in_successor [i, n] u);
     qed;
     have x2 : k in Succ(n) --> i in n proof
       assume u;

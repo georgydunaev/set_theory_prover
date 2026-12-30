@@ -297,7 +297,7 @@ local
   val zeroInTwo = rw zero (In emp (num 2)) (memberOfNumeral 0 2)
   val bitStep = all [vN,p,q] (suppositions [In P (num 2),In Q (EVar vN)] (fn [b,n] => NameClosureKit.longerI (b,n) | _ => err "bitStep"))
   val notEmpty = allE DunaevPair.not_empty [P,Q]
-  val differentBits = rw zero (Neg (Eq emp (num 1))) (use (allE lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1))
+  val differentBits = rw zero (Neg (Eq emp (num 1))) (use (allE (Mktd1Reader.theorem "lem_member_not_equal") [num 0,num 1]) (memberOfNumeral 0 1))
   fun turned th = let val (a,b) = dest_eq (case concl th of EInject (HP (TpNeg f)) => f | _ => err "turned")
                   in negI (negE (lift [Eq b a] th) (eqSym (Ident Fau (Eq b a)))) end
   fun partsDiffer (a,c) pick =

@@ -1,0 +1,146 @@
+theory MKTD1A;
+use "mktd1/theories/list_derivations.mktd1";
+use "mktd1/library/syntax_list_connectives.ML";
+# The disjunction of a list l given by a variable, on codes: what a context g derives about it, for every D, GitHub #40.
+section "The disjunction of a list of formulas";
+abbrevFm Member (p g) := (p, g) in ContextMemberPairs;
+abbrevFm Derives (g p) := (g, p) in DerivableSequents(D);
+abbrevFm Formulas (p q) := p in FormulaCodes /\ q in FormulaCodes;
+abbrevTerm Some (l) := ListDisjunctionCode(l);
+abbrevTerm CasesAxiom (p q r) := ImplicationCode(ImplicationCode(p, r), ImplicationCode(ImplicationCode(q, r), ImplicationCode(DisjunctionCode(p, q), r)));
+
+lemma lem_derivable_disjunction_axiom : forall D g z. g in ContextCodes --> DisjunctionAxiom(z) --> Derives(g, z)
+proof
+  take D g z; assume c a;
+  show by lem_derivable_propositional_axiom [D, g, z] c (bwd (unfold def_propositional_axiom [z]) (orI2 (orI2 (orI1 a))));
+qed;
+
+lemma lem_derivable_either : forall D g p q. g in ContextCodes --> Formulas(p, q) --> Derives((p, g), DisjunctionCode(p, q)) /\ Derives((q, g), DisjunctionCode(p, q))
+proof
+  take D g p q; assume c f;
+  note w = thm_disjunction_code_is_formula [p, q] f;
+  have a : DisjunctionAxiom(ImplicationCode(p, DisjunctionCode(p, q))) by bwd (unfold def_disjunction_axiom [ImplicationCode(p, DisjunctionCode(p, q))]) (exI [p] (exI [q] (exI [p] (andI (andI (andE1 f) (andI (andE2 f) (andE1 f))) (orI1 (refl [ImplicationCode(p, DisjunctionCode(p, q))]))))));
+  have b : DisjunctionAxiom(ImplicationCode(q, DisjunctionCode(p, q))) by bwd (unfold def_disjunction_axiom [ImplicationCode(q, DisjunctionCode(p, q))]) (exI [p] (exI [q] (exI [p] (andI (andI (andE1 f) (andI (andE2 f) (andE1 f))) (orI2 (orI1 (refl [ImplicationCode(q, DisjunctionCode(p, q))])))))));
+  show by andI (fwd (lem_derivable_implication [D, g, p, DisjunctionCode(p, q)] c (andI (andE1 f) w)) (lem_derivable_disjunction_axiom [D, g, ImplicationCode(p, DisjunctionCode(p, q))] c a))
+               (fwd (lem_derivable_implication [D, g, q, DisjunctionCode(p, q)] c (andI (andE2 f) w)) (lem_derivable_disjunction_axiom [D, g, ImplicationCode(q, DisjunctionCode(p, q))] c b));
+qed;
+
+lemma lem_derivable_from_disjunction : forall D g p q r. g in ContextCodes --> Formulas(p, q) --> r in FormulaCodes --> (Derives((DisjunctionCode(p, q), g), r) <--> Derives((p, g), r) /\ Derives((q, g), r))
+proof
+  take D g p q r; assume c f h;
+  note w = thm_disjunction_code_is_formula [p, q] f;
+  note e = lem_derivable_either [D, g, p, q] c f;
+  parts;
+  part;
+    assume d;
+    show by andI (lem_derivable_through [D, g, p, DisjunctionCode(p, q), r] c (andI (andE1 f) w) h d (andE1 e))
+                 (lem_derivable_through [D, g, q, DisjunctionCode(p, q), r] c (andI (andE2 f) w) h d (andE2 e));
+  qed;
+  part;
+    assume d;
+    have a : DisjunctionAxiom(CasesAxiom(p, q, r)) by bwd (unfold def_disjunction_axiom [CasesAxiom(p, q, r)]) (exI [p] (exI [q] (exI [r] (andI (andI (andE1 f) (andI (andE2 f) h)) (orI2 (orI2 (orI1 (refl [CasesAxiom(p, q, r)]))))))));
+    note i1 = thm_implication_code_is_formula [p, r] (andI (andE1 f) h);
+    note i2 = thm_implication_code_is_formula [q, r] (andI (andE2 f) h);
+    note i3 = thm_implication_code_is_formula [DisjunctionCode(p, q), r] (andI w h);
+    note i4 = thm_implication_code_is_formula [ImplicationCode(q, r), ImplicationCode(DisjunctionCode(p, q), r)] (andI i2 i3);
+    note d1 = bwd (lem_derivable_implication [D, g, p, r] c (andI (andE1 f) h)) (andE1 d);
+    note d2 = bwd (lem_derivable_implication [D, g, q, r] c (andI (andE2 f) h)) (andE2 d);
+    note k = lem_derivable_by_detachment [D, g, ImplicationCode(p, r), ImplicationCode(ImplicationCode(q, r), ImplicationCode(DisjunctionCode(p, q), r))] (andI c (andI i1 (andI i4 (andI (lem_derivable_disjunction_axiom [D, g, CasesAxiom(p, q, r)] c a) d1))));
+    show by fwd (lem_derivable_implication [D, g, DisjunctionCode(p, q), r] c (andI w h)) (lem_derivable_by_detachment [D, g, ImplicationCode(q, r), ImplicationCode(DisjunctionCode(p, q), r)] (andI c (andI i2 (andI i3 (andI k d2)))));
+  qed;
+qed;
+
+lemma thm_derivable_from_empty_list_disjunction : forall D g q. g in ContextCodes /\ q in FormulaCodes --> Derives((Some(EmptySet), g), q)
+proof
+  take D g q; assume a;
+  note f = andE2 a;
+  have x : DisjunctionAxiom(ImplicationCode(EmptyDisjunctionCode, q)) by bwd (unfold def_disjunction_axiom [ImplicationCode(EmptyDisjunctionCode, q)]) (exI [q] (exI [q] (exI [q] (andI (andI f (andI f f)) (orI2 (orI2 (orI2 (refl [ImplicationCode(EmptyDisjunctionCode, q)]))))))));
+  show by rewrite [thm_list_disjunction_code_empty] (fwd (lem_derivable_implication [D, g, EmptyDisjunctionCode, q] (andE1 a) (andI thm_empty_disjunction_code_is_formula f)) (lem_derivable_disjunction_axiom [D, g, ImplicationCode(EmptyDisjunctionCode, q)] (andE1 a) x));
+qed;
+
+lemma thm_derivable_from_longer_list_disjunction : forall D g p l q. g in ContextCodes /\ (p in FormulaCodes /\ (l in ContextCodes /\ q in FormulaCodes)) --> (Derives((Some((p, l)), g), q) <--> Derives((p, g), q) /\ Derives((Some(l), g), q))
+proof
+  take D g p l q; assume a;
+  note b = andE2 a;
+  show by rewrite [thm_list_disjunction_code_longer [p, l] (andI (andE1 b) (andE1 (andE2 b)))] (lem_derivable_from_disjunction [D, g, p, Some(l), q] (andE1 a) (andI (andE1 b) (thm_list_disjunction_code_is_formula [l] (andE1 (andE2 b)))) (andE2 (andE2 b)));
+qed;
+
+abbrevTerm Each := {k | Derives((Some(k), g), q) <--> (forall p. Member(p, k) --> Derives((p, g), q))};
+lemma thm_derivable_from_list_disjunction : forall D g l q. g in ContextCodes /\ (l in ContextCodes /\ q in FormulaCodes) --> (Derives((Some(l), g), q) <--> (forall p. Member(p, l) --> Derives((p, g), q)))
+proof
+  take D g l q; assume c;
+  note fq = andE2 (andE2 c);
+  have z : Derives((Some(EmptySet), g), q) <--> (forall p. Member(p, EmptySet) --> Derives((p, g), q)) proof
+    parts;
+    part;
+      assume d; show proof
+        take p; assume m; show by botE (negE (lem_empty_context_no_member [p]) m) {Derives((p, g), q)}; qed;
+    qed;
+    part; assume e; show by thm_derivable_from_empty_list_disjunction [D, g, q] (andI (andE1 c) fq); qed;
+  qed;
+  have s : forall pv gv. pv in FormulaCodes --> gv in ContextCodes --> gv in Each --> (pv, gv) in Each proof
+    take a k; assume f o i;
+    note ih = andE2 (fwd (compr [Each] [k]) i);
+    note w = thm_derivable_from_longer_list_disjunction [D, g, a, k, q] (andI (andE1 c) (andI f (andI o fq)));
+    have j : Derives((Some((a, k)), g), q) <--> (forall p. Member(p, (a, k)) --> Derives((p, g), q)) proof
+      parts;
+      part;
+        assume d; show proof
+          take p; assume m;
+          cases lem_context_member_cases [p, a, k] m;
+          case e by rewrite [e] (andE1 (fwd w d));
+          case n by use (fwd ih (andE2 (fwd w d))) [p] n;
+        qed;
+      qed;
+      part;
+        assume e;
+        have e2 : forall p. Member(p, k) --> Derives((p, g), q) proof take p; assume m; show by e [p] (lem_later_in_context [p, a, k] f m); qed;
+        show by bwd w (andI (e [a] (lem_first_in_context [a, k] f o)) (bwd ih e2));
+      qed;
+    qed;
+    show by bwd (compr [Each] [(a, k)]) (andI (in_set (lem_longer_context [a, k] f o)) j);
+  qed;
+  note i = lem_context_induction [Each] (bwd (compr [Each] [EmptySet]) (andI (in_set lem_empty_context) z)) s;
+  show by andE2 (fwd (compr [Each] [l]) (subE i (andE1 (andE2 c))));
+qed;
+
+lemma thm_derivable_list_disjunction : forall D g l p. g in ContextCodes /\ (Member(p, l) /\ Derives(g, p)) --> Derives(g, Some(l))
+proof
+  take D g l p; assume a;
+  note m = andE1 (andE2 a);
+  note s = lem_context_member_parts [p, l] m;
+  note f = thm_list_disjunction_code_is_formula [l] (andE2 s);
+  note k = lem_derivable_member [D, (Some(l), g), Some(l)] (lem_first_in_context [Some(l), g] f (andE1 a));
+  note e = fwd (thm_derivable_from_list_disjunction [D, g, l, Some(l)] (andI (andE1 a) (andI (andE2 s) f))) k;
+  show by lem_derivable_cut [D, g, p, Some(l)] (andE1 a) (andI (andE1 s) f) (andE2 (andE2 a)) (e [p] m);
+qed;
+
+lemma thm_derivable_one_member_disjunction : forall D g p. g in ContextCodes /\ p in FormulaCodes --> (Derives(g, Some((p, EmptySet))) <--> Derives(g, p))
+proof
+  take D g p; assume a;
+  note one = lem_longer_context [p, EmptySet] (andE2 a) lem_empty_context;
+  parts;
+  part;
+    assume d;
+    note m = lem_derivable_member [D, (p, g), p] (lem_first_in_context [p, g] (andE2 a) (andE1 a));
+    note k = bwd (thm_derivable_from_longer_list_disjunction [D, g, p, EmptySet, p] (andI (andE1 a) (andI (andE2 a) (andI lem_empty_context (andE2 a))))) (andI m (thm_derivable_from_empty_list_disjunction [D, g, p] a));
+    show by lem_derivable_cut [D, g, Some((p, EmptySet)), p] (andE1 a) (andI (thm_list_disjunction_code_is_formula [(p, EmptySet)] one) (andE2 a)) d k;
+  qed;
+  part;
+    assume d;
+    show by thm_derivable_list_disjunction [D, g, (p, EmptySet), p] (andI (andE1 a) (andI (lem_first_in_context [p, EmptySet] (andE2 a) lem_empty_context) d));
+  qed;
+qed;
+
+lemma thm_derivable_larger_list_disjunction : forall D g l k. g in ContextCodes /\ (l in ContextCodes /\ (k in ContextCodes /\ ContextInclusion(l, k))) --> Derives(g, Some(l)) --> Derives(g, Some(k))
+proof
+  take D g l k; assume a d;
+  note b = andE2 (andE2 a);
+  note f = thm_list_disjunction_code_is_formula [k] (andE1 b);
+  have e : forall p. Member(p, l) --> Derives((p, g), Some(k)) proof
+    take p; assume m;
+    note h = andE1 (lem_context_member_parts [p, l] m);
+    show by thm_derivable_list_disjunction [D, (p, g), k, p] (andI (lem_longer_context [p, g] h (andE1 a)) (andI (lem_member_of_larger_context [p, l, k] (andE2 b) m) (lem_derivable_member [D, (p, g), p] (lem_first_in_context [p, g] h (andE1 a)))));
+  qed;
+  show by lem_derivable_cut [D, g, Some(l), Some(k)] (andE1 a) (andI (thm_list_disjunction_code_is_formula [l] (andE1 (andE2 a))) f) d (bwd (thm_derivable_from_list_disjunction [D, g, l, Some(k)] (andI (andE1 a) (andI (andE1 (andE2 a)) f))) e);
+qed;
